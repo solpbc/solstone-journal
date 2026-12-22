@@ -2583,7 +2583,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = falta una configuración. revisa la configuración inicial de tu diario
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = el procesamiento confidencial no está activo para este diario. abre la app de razonamiento para ver por qué.
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = el procesamiento confidencial no está activo para este diario. abre la vista de razonamiento para ver por qué.
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = falta el contenido multimedia original sin procesar o está dañado. vuelve a importar
 
@@ -4462,7 +4462,7 @@ journal.window.network.pairing.refusal.randomness.unavailable = aleatoriedad del
 
 journal.window.network.pairing.refusal.nonce.encoding = la codificación del nonce no es válida
 
-journal.window.network.notice.pair.body = si no lo vinculaste, desvincúlalo en la app de red.
+journal.window.network.notice.pair.body = si no lo vinculaste, desvincúlalo en la vista de red.
 
 journal.window.security.notice.restart.title = reiniciar para terminar una actualización de seguridad
 

@@ -3287,7 +3287,7 @@ journal.window.agents.activity.reason.whole.place = filtrar por lugar necesita a
 
 journal.window.agents.connection.label.unnamed = agente conectado
 
-journal.window.agents.notice.connected.body = si lo conectaste, no hay nada que hacer. si no, desconéctalo en la app de agentes.
+journal.window.agents.notice.connected.body = si lo conectaste, no hay nada que hacer. si no, desconéctalo en la vista de agentes.
 
 journal.window.agents.notice.connected.named.title = "{ $agent_name }" ya puede conectar con tu diario
 
@@ -3343,21 +3343,21 @@ journal.window.oauth.connect.return = cuando termines, vuelve a { $return_host }
 
 journal.window.oauth.connect.return.and.scope = cuando termines, volverá a { $return_host }. puede guardar y recuperar sus propias notas. otras lecturas del diario se mantienen dentro de lo que elijas.
 
-journal.window.oauth.error.agent.code = este código ya no funciona para el agente para el que se creó. crea uno nuevo en la app de agentes y luego conecta de nuevo desde tu agente.
+journal.window.oauth.error.agent.code = este código ya no funciona para el agente para el que se creó. crea uno nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
 
 journal.window.oauth.error.attempts = demasiados códigos incorrectos para esta solicitud. conecta de nuevo desde tu agente.
 
-journal.window.oauth.error.code = este código de vinculación ya no funciona. crea uno nuevo en la app de agentes y luego conecta de nuevo desde tu agente.
+journal.window.oauth.error.code = este código de vinculación ya no funciona. crea uno nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
 
-journal.window.oauth.error.expired = esta solicitud venció o ya no es válida. conecta de nuevo desde tu agente, con un código nuevo de la app de agentes si el tuyo ya no está abierto.
+journal.window.oauth.error.expired = esta solicitud venció o ya no es válida. conecta de nuevo desde tu agente, con un código nuevo de la vista de agentes si el tuyo ya no está abierto.
 
 journal.window.oauth.error.facets = no se pudieron verificar las facetas elegidas; vuelve a tu diario y vuelve a intentarlo
 
 journal.window.oauth.error.form.size = la solicitud de autorización excede su límite de tamaño
 
-journal.window.oauth.error.locked = se ingresaron demasiados códigos incorrectos. crea un código nuevo en la app de agentes y luego conecta de nuevo desde tu agente.
+journal.window.oauth.error.locked = se ingresaron demasiados códigos incorrectos. crea un código nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
 
-journal.window.oauth.error.no.code = no hay un código de vinculación abierto. crea uno en la app de agentes y luego conecta de nuevo desde tu agente.
+journal.window.oauth.error.no.code = no hay un código de vinculación abierto. crea uno en la vista de agentes y luego conecta de nuevo desde tu agente.
 
 journal.window.oauth.error.start = no se pudo iniciar la solicitud de autorización
 
@@ -3387,7 +3387,7 @@ journal.window.oauth.reconnect.heading = ¿conectar { $agent_name } de nuevo?
 
 journal.window.oauth.reconnect.scope = elige lo que { $agent_name } puede ver.
 
-journal.window.oauth.reconnect.scope.live = esto es lo que { $agent_name } puede ver ahora. cambia lo que puede ver aquí, o más tarde en la app de agentes.
+journal.window.oauth.reconnect.scope.live = esto es lo que { $agent_name } puede ver ahora. cambia lo que puede ver aquí o más tarde en la vista de agentes.
 
 journal.window.oauth.scope.choose.detail = { $client_name } puede guardar sus propias notas. todo lo demás se mantiene dentro de lo que elijas.
 
@@ -3411,7 +3411,7 @@ journal.window.oauth.scope.whole = tu diario completo
 
 journal.window.oauth.scope.whole.detail = todo lo que hay en tu diario ahora, y todo lo que se agregue después, incluidas las facetas que crees después.
 
-journal.window.oauth.wrong.code = ese código no coincidió. ingrésalo de nuevo, o crea uno nuevo en la app de agentes y luego conecta de nuevo desde tu agente.
+journal.window.oauth.wrong.code = ese código no coincidió. ingrésalo de nuevo, o crea uno nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
 
 journal.window.briefing.coverage.activities = { $count ->
     [one] una actividad

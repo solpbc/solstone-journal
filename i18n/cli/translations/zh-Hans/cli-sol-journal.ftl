@@ -2662,7 +2662,7 @@ journal.cli.sol.link.confirm.done = 你的 journal 的标记已经确认。无�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: 错误：{ $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }为正在等待该标记的链接确认 journal 的标记。{ $line_break }{ $line_break }选项：{ $line_break }{ $h_help }{ $space_5 }显示此帮助信息并退出{ $line_break }{ $label_label }{ $space_2 }链接包标签（默认使用唯一已配对的链接）{ $line_break }{ $mark_mark }{ $space_4 }你的 journal 的网络应用所显示标记的两个词。{ $line_break }{ $space_17 }没有终端可供询问时必须提供。{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }为正在等待该标记的链接确认 journal 的标记。{ $line_break }{ $line_break }选项：{ $line_break }{ $h_help }{ $space_5 }显示此帮助信息并退出{ $line_break }{ $label_label }{ $space_2 }链接包标签（默认使用唯一已配对的链接）{ $line_break }{ $mark_mark }{ $space_4 }你的 journal 的网络视图所显示标记的两个词。{ $line_break }{ $space_17 }没有终端可供询问时必须提供。{ $line_break }
 
 journal.cli.sol.link.confirm.success = 已配对。{ $line_break }
 
@@ -2676,7 +2676,7 @@ journal.cli.sol.link.join.code.malformed = 配对链接格式错误。使用配�
 
 journal.cli.sol.link.join.code.nonlocal = 配对链接指向的地址不在这台设备要连接的本地网络内。
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }选项：{ $line_break }{ $h_help }{ $space_5 }显示此帮助信息并退出{ $line_break }{ $home_home }{ $space_4 }接收端基址 { $url }{ $line_break }{ $code_code }{ $space_4 }配对链接 { $url }{ $line_break }{ $as_as_role }{ $space_3 }加入时使用的可选标签{ $line_break }{ $label_label }{ $space_2 }本机凭据标签（默认使用这台电脑的主机名）{ $line_break }{ $mark_mark }{ $space_4 }你的 journal 的网络应用所显示标记的两个词。{ $line_break }{ $space_17 }没有终端可供询问时必须提供。{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }选项：{ $line_break }{ $h_help }{ $space_5 }显示此帮助信息并退出{ $line_break }{ $home_home }{ $space_4 }接收端基址 { $url }{ $line_break }{ $code_code }{ $space_4 }配对链接 { $url }{ $line_break }{ $as_as_role }{ $space_3 }加入时使用的可选标签{ $line_break }{ $label_label }{ $space_2 }本机凭据标签（默认使用这台电脑的主机名）{ $line_break }{ $mark_mark }{ $space_4 }你的 journal 的网络视图所显示标记的两个词。{ $line_break }{ $space_17 }没有终端可供询问时必须提供。{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = 角色无效；应为其中之一：{ $phone }、{ $observer }{ $line_break }
 
@@ -2730,7 +2730,7 @@ journal.cli.sol.link.mark.join.unverifiable = 无法核实。{ $line_break }这�
 
 journal.cli.sol.link.mark.join.wrong = 未配对。{ $line_break }你给出的标记词与 journal 的标记不一致，因此这台电脑未配对，而且这台电脑所保留的内容没有经此链接传到那个 journal。检查这些词，从你的 journal 获取一条新的配对链接并再次运行 { $solstone_link_join }。{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = 还有一步：核对你的 journal 的标记。{ $line_break }{ $line_break }{ $space_2 }你的 journal 的标记：{ $spoken }{ $line_break }{ $line_break }你的 journal 的网络应用会显示它的标记。这两个标记应该完全一致。{ $line_break }这与你的 journal 一致吗？输入 { $yes } 或 { $no }：{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = 还有一步：检查你的 journal 标记。{ $line_break }{ $line_break }{ $space_2 }你的 journal 标记：{ $spoken }{ $line_break }{ $line_break }你的 journal 会在网络视图里显示同一个标记。两边的标记应完全一致。{ $line_break }这和你的 journal 一致吗？输入 { $yes } 或 { $no }：{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = 还有一步：核对你的 journal 的标记。{ $line_break }{ $line_break }{ $space_2 }你的 journal 的标记：目前不可用{ $line_break }{ $line_break }无法核实。{ $line_break }这台电脑无法得出你的 journal 的标记，因此没有可比较的内容。只有在你确定该链接来自你的 journal 时，才输入 { $continue }。{ $line_break }输入 { $continue } 仍然配对，或输入 { $cancel } 停止：{ $line_break }
 

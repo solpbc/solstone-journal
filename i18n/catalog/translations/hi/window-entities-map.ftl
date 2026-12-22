@@ -1643,7 +1643,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = यह पहचानी गई इकाई छिपी है। इसे फिर दिखाने तक इसके नाम नहीं बदल सकते
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = यह पहचानी गई इकाई छिपी है। पहले इसे पहचानी गई इकाइयों वाले ऐप में फिर दिखाएँ।
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = यह पहचानी गई इकाई छिपी है। पहले इसे पहचानी गई इकाइयों वाले व्यू में फिर दिखाएँ।
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } आवश्यक है
 
@@ -2596,7 +2596,7 @@ journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
     *[other] { $count } बार
     }
 
-journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" किस प्रविष्टि से मेल खाता है?
+journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" इनमें से किससे मेल खाता है?
 
 journal.window.facets.curation.button.label.try.again = फिर कोशिश करें
 
@@ -2724,7 +2724,7 @@ journal.window.facets.curation.response.candidate.preview.status = इस स्
 
 journal.window.facets.curation.response.copy.action.failed = वह काम पूरा नहीं हुआ। फिर कोशिश करें।
 
-journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" किस प्रविष्टि से मेल खाता है?
+journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" इनमें से किससे मेल खाता है?
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 } चुनें
 
@@ -2824,9 +2824,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = कोसाइन
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = सुझाव A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = आवाज़ 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = सुझाव B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = आवाज़ 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = अलग रखें
 

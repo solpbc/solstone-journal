@@ -1460,7 +1460,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = 此实体已隐藏，因此在取消隐藏之前，其名称无法更改
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = 此实体已隐藏。先在实体应用中取消隐藏它。
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = 此实体已隐藏。先在实体视图中取消隐藏它。
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } 为必填
 
@@ -2567,9 +2567,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = 余弦
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = 候选 A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = 声音 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = 候选 B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = 声音 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = 保持分开
 

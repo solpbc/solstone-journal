@@ -285,7 +285,7 @@ journal.mac.runtime.journal.child.containment.unresolved = 你的 journal 已停
 
 journal.mac.runtime.journal.drive.cannot.run = 你的 journal 无法在这个磁盘上运行，因为这个磁盘无法按你的 journal 需要的方式保存文件。为你的 journal 使用 mac 格式的磁盘。
 
-journal.mac.runtime.journal.materialize.failed = 无法准备 journal 运行时
+journal.mac.runtime.journal.materialize.failed = 无法设置你的 journal。重试；如果问题持续，从 solstone.app 重新安装 journal 应用。
 
 journal.mac.runtime.journal.readiness.timeout = journal 没有及时就绪
 
@@ -498,3 +498,5 @@ journal.mac.setup.name.error.required = 输入你希望 journal 使用的姓名�
 journal.mac.setup.name.help = 你的 journal 会在摘要和转写中使用它，也用它来分辨哪一个是你的声音。你可以随时在设置中更改。
 journal.mac.setup.name.label = 你的姓名
 journal.mac.setup.name.placeholder = 名字，或平时大家对你的称呼
+
+journal.mac.setup.runner.failed = 无法完成设置你的 journal。重试。

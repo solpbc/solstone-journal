@@ -287,7 +287,7 @@ journal.mac.runtime.journal.child.containment.unresolved = journal ของค�
 
 journal.mac.runtime.journal.drive.cannot.run = journal ของคุณทำงานบนไดรฟ์นี้ไม่ได้ เพราะไดรฟ์บันทึกไฟล์ในแบบที่ journal ต้องการไม่ได้ ใช้ไดรฟ์ที่ฟอร์แมตสำหรับ mac
 
-journal.mac.runtime.journal.materialize.failed = เตรียมรันไทม์ของ journal ไม่ได้
+journal.mac.runtime.journal.materialize.failed = ตั้งค่า journal ของคุณไม่ได้ ลองอีกครั้ง และหากยังเกิดขึ้นอีก ให้ติดตั้งแอป journal ใหม่จาก solstone.app
 
 journal.mac.runtime.journal.readiness.timeout = journal ไม่พร้อมภายในเวลาที่กำหนด
 
@@ -498,3 +498,5 @@ journal.mac.setup.name.error.required = ป้อนชื่อที่ต้�
 journal.mac.setup.name.help = journal ของคุณใช้ชื่อนี้ในสรุปและข้อความถอดเสียง และเพื่อแยกแยะว่าเสียงไหนเป็นเสียงของคุณ คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า
 journal.mac.setup.name.label = ชื่อของคุณ
 journal.mac.setup.name.placeholder = ชื่อจริง หรือชื่อที่คุณใช้เรียก
+
+journal.mac.setup.runner.failed = ตั้งค่า journal ของคุณให้เสร็จไม่ได้ ลองอีกครั้ง

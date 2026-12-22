@@ -2391,7 +2391,7 @@ journal.window.import.guide.day.one.copy = मूल प्रति रखन�
 
 journal.window.import.guide.day.one.export = { $slot1 } में अपना जर्नल { $slot2 } के रूप में एक्सपोर्ट करें और जो मीडिया लाना चाहते हैं, उसे शामिल करें। एक्सपोर्ट को ZIP ही रखें।
 
-journal.window.import.guide.day.one.review = नीचे { $slot1 } फ़ाइल अपलोड करें। आपके जर्नल के इसे जाँचने के बाद तारीख की सीमा चुनें, ताकि दिखे कि इंपोर्ट से कितने दिन बदलेंगे।
+journal.window.import.guide.day.one.review = जब आपका जर्नल { $slot1 } जाँच ले, तो तारीख की सीमा चुनें ताकि दिखे कि इंपोर्ट से कितने दिन बदलेंगे।
 
 journal.window.import.guide.daylio.export = { $slot1 } में { $slot2 }, फिर { $slot3 } खोलें और { $slot4 } चुनें।
 
@@ -2493,7 +2493,7 @@ journal.window.import.guide.journal.archive.v2.step2 = वह .zip फ़ाइ�
 
 journal.window.import.guide.journal.archive.v2.step3 = फ़ाइल में क्या है यह जाँचने के लिए "प्रीव्यू" चुनें, फिर इस जर्नल में मिलाने की पुष्टि करें।
 
-journal.window.import.guide.linkedin.also = इस इंपोर्ट से आपके लेख, सुझाव और प्रोफ़ाइल भी आते हैं।
+journal.window.import.guide.linkedin.also = इस इंपोर्ट से आपके लेख, सिफ़ारिशें और प्रोफ़ाइल भी आते हैं।
 
 journal.window.import.guide.linkedin.choose = बड़ा डेटा आर्काइव चुनें, फिर उसका अनुरोध करें। छोटे विकल्पों में आपकी पोस्ट, टिप्पणियाँ और रिएक्शन शामिल नहीं होते।
 
@@ -3931,7 +3931,7 @@ journal.window.import.visible.text.checking.import = इंपोर्ट क�
 
 journal.window.import.visible.text.completed = पूरा हुआ
 
-journal.window.import.visible.text.configure.and.start = सेट अप करें और शुरू करें
+journal.window.import.visible.text.configure.and.start = विकल्प
 
 journal.window.import.visible.text.contains.gaps = कुछ हिस्से छूटे हैं
 
@@ -4860,3 +4860,5 @@ journal.window.import.detail.outcome.next.failed.generic = फ़ाइल औ�
 journal.window.import.link.label.view.import.details = इंपोर्ट का विवरण देखें
 journal.window.backup.history.details = इस बैकअप के बारे में
 journal.window.backup.verification.passed = जाँचे गए डेटा में कोई समस्या नहीं मिली
+
+journal.window.import.history.label.added = जोड़ा गया

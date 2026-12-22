@@ -1418,7 +1418,7 @@ journal.window.facets.curation.ambiguity.occurrences =
        *[other] { $count } apariciones
     }
 
-journal.window.facets.curation.ambiguity.question = ¿qué entrada coincide con "{ $ambiguous_name }"?
+journal.window.facets.curation.ambiguity.question = ¿cuál coincide con "{ $ambiguous_name }"?
 
 journal.window.facets.curation.evidence.showing.partial =
     { $shown_quantity ->
@@ -3162,7 +3162,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = esta entidad está oculta. vuelve a mostrarla para poder cambiar sus nombres
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Esta entidad está oculta. Vuelve a mostrarla en la app de entidades.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Esta entidad está oculta. Primero vuelve a mostrarla en la vista de entidades.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } es obligatorio
 
@@ -3768,7 +3768,7 @@ journal.window.facets.curation.response.candidate.preview.status = no se puede p
 
 journal.window.facets.curation.response.copy.action.failed = eso no se completó. vuelve a intentarlo.
 
-journal.window.facets.curation.response.copy.ambiguity.body = ¿qué entrada coincide con "{ $slot1 }"?
+journal.window.facets.curation.response.copy.ambiguity.body = ¿cuál coincide con "{ $slot1 }"?
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = elegir { $slot1 }
 
@@ -3868,9 +3868,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = coseno
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = candidata A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = voz 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = candidata B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = voz 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = dejar por separado
 

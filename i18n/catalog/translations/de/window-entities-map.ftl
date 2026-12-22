@@ -1647,7 +1647,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = blende diese Entität wieder ein, um ihre Namen ändern zu können
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Diese Entität ist ausgeblendet. Blende sie zuerst in der Entitäten-App wieder ein.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Diese Entität ist ausgeblendet. Blende sie zuerst in der Ansicht Entitäten wieder ein.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } ist erforderlich
 
@@ -2830,9 +2830,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = Kosinus
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = Kandidat A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = Stimme 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = Kandidat B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = Stimme 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = getrennt lassen
 

@@ -3414,7 +3414,7 @@ journal.cli.importer.linkedin.already = ယခင်က ထည့်သွင်
 
 journal.cli.importer.linkedin.article = LinkedIn ဆောင်းပါး
 
-journal.cli.importer.linkedin.articleundated = ဤဆောင်းပါးကို မည်သည့်အချိန်က ထုတ်ဝေခဲ့ကြောင်း ထုတ်ယူဖိုင်တွင် မဖော်ပြထားပါ
+journal.cli.importer.linkedin.articleundated = ဤအရာကို မည်သည့်အချိန်က ထုတ်ဝေခဲ့ကြောင်း ထုတ်ယူဖိုင်တွင် မဖော်ပြထားပါ
 
 journal.cli.importer.linkedin.badrows = ဖတ်၍မရသဖြင့် ချန်လှပ်ထားသည့် အရာများ: { $value }
 
@@ -3454,7 +3454,7 @@ journal.cli.importer.linkedin.jobapplication = LinkedIn အလုပ်လျှ
 
 journal.cli.importer.linkedin.jobs = လျှောက်ထားခဲ့သည့် သို့မဟုတ် သိမ်းထားသည့် အလုပ်များကို ထည့်သွင်း
 
-journal.cli.importer.linkedin.jobsfound = ချန်လှပ်ထားသည့် လျှောက်ထားခဲ့သော သို့မဟုတ် သိမ်းထားသော အလုပ်များ: { $value }
+journal.cli.importer.linkedin.jobsfound = ချန်လှပ်ထားသည့် လျှောက်ထားခဲ့သည့် သို့မဟုတ် သိမ်းထားသည့် အလုပ်များ: { $value }
 
 journal.cli.importer.linkedin.left = ဤထုတ်ယူဖိုင်ထဲရှိ မဖွင့်ထားသည့် အခြားဖိုင်များ: { $value }
 
@@ -3478,7 +3478,7 @@ journal.cli.importer.linkedin.reaction = LinkedIn တုံ့ပြန်မှ
 
 journal.cli.importer.linkedin.reactioncelebrate = တုံ့ပြန်မှု: ဂုဏ်ပြု
 
-journal.cli.importer.linkedin.reactioncurious = တုံ့ပြန်မှု: သိချင်
+journal.cli.importer.linkedin.reactioncurious = တုံ့ပြန်မှု: သိလိုစိတ်
 
 journal.cli.importer.linkedin.reactionfunny = တုံ့ပြန်မှု: ရယ်စရာ
 
@@ -3486,7 +3486,7 @@ journal.cli.importer.linkedin.reactioninsightful = တုံ့ပြန်မ�
 
 journal.cli.importer.linkedin.reactionlike = တုံ့ပြန်မှု: နှစ်သက်
 
-journal.cli.importer.linkedin.reactionlove = တုံ့ပြန်မှု: ချစ်
+journal.cli.importer.linkedin.reactionlove = တုံ့ပြန်မှု: ချစ်ခင်
 
 journal.cli.importer.linkedin.reactionsupport = တုံ့ပြန်မှု: အားပေး
 

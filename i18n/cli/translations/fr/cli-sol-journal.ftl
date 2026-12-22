@@ -3011,7 +3011,7 @@ journal.cli.sol.link.confirm.done = la marque de ton journal est déjà confirm�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm } : erreur : { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmer la marque du journal pour un lien en attente.{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_2 }libellé du jeu d’identifiants (seul lien associé par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans l’app réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmer la marque du journal pour un lien en attente.{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_2 }libellé du jeu d’identifiants (seul lien associé par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
 
 journal.cli.sol.link.confirm.success = association réussie.{ $line_break }
 
@@ -3025,7 +3025,7 @@ journal.cli.sol.link.join.code.malformed = Lien d’association mal formé. Util
 
 journal.cli.sol.link.join.code.nonlocal = Le lien d’association pointe vers une adresse hors du réseau local auquel cet appareil va se connecter.
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $home_home }{ $space_4 }{ $url } de base du récepteur{ $line_break }{ $code_code }{ $space_4 }{ $url } du lien d’association{ $line_break }{ $as_as_role }{ $space_3 }rôle facultatif pour l’association{ $line_break }{ $label_label }{ $space_2 }libellé des identifiants locaux (nom d’hôte de cet ordinateur par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans l’app réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $home_home }{ $space_4 }{ $url } de base du récepteur{ $line_break }{ $code_code }{ $space_4 }{ $url } du lien d’association{ $line_break }{ $as_as_role }{ $space_3 }rôle facultatif pour l’association{ $line_break }{ $label_label }{ $space_2 }libellé des identifiants locaux (nom d’hôte de cet ordinateur par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = rôle non valide. Valeurs acceptées : { $phone }, { $observer }{ $line_break }
 
@@ -3079,7 +3079,7 @@ journal.cli.sol.link.mark.join.unverifiable = vérification impossible.{ $line_b
 
 journal.cli.sol.link.mark.join.wrong = aucune association.{ $line_break }les mots que tu as indiqués ne correspondent pas à la marque du journal. Cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : { $spoken }{ $line_break }{ $line_break }ton journal affiche cette même marque dans son app réseau. Elle doit correspondre exactement.{ $line_break }est-ce que ça correspond à ton journal ? tape { $yes } ou { $no } :{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : { $spoken }{ $line_break }{ $line_break }ton journal affiche cette même marque dans sa vue réseau. elle doit correspondre exactement.{ $line_break }est-ce que ça correspond à ton journal ? tape { $yes } ou { $no } :{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : indisponible pour l’instant{ $line_break }{ $line_break }vérification impossible.{ $line_break }cet ordinateur n’a pas pu déterminer la marque de ton journal. Il n’y a donc rien à comparer. Tape { $continue } seulement si tu as la certitude que le lien provient de ton journal.{ $line_break }tape { $continue } pour associer quand même, ou { $cancel } pour arrêter :{ $line_break }
 

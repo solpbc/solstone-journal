@@ -286,7 +286,7 @@ journal.mac.runtime.journal.child.containment.unresolved = आपका जर�
 
 journal.mac.runtime.journal.drive.cannot.run = आपका जर्नल इस ड्राइव पर नहीं चल सकता, क्योंकि यह ड्राइव फ़ाइलों को उस तरीके से नहीं सहेज सकती जिसकी जर्नल को ज़रूरत है। अपने जर्नल के लिए Mac के फ़ॉर्मैट वाली ड्राइव इस्तेमाल करें।
 
-journal.mac.runtime.journal.materialize.failed = जर्नल का रनटाइम तैयार नहीं हो सका
+journal.mac.runtime.journal.materialize.failed = आपका जर्नल सेट अप नहीं हो सका। फिर कोशिश करें, और अगर ऐसा होता रहे, तो solstone.app से जर्नल ऐप फिर इंस्टॉल करें।
 
 journal.mac.runtime.journal.readiness.timeout = जर्नल समय पर तैयार नहीं हुआ
 
@@ -499,3 +499,5 @@ journal.mac.setup.name.error.required = वह नाम लिखें जि�
 journal.mac.setup.name.help = आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।
 journal.mac.setup.name.label = आपका नाम
 journal.mac.setup.name.placeholder = पहला नाम, या आपका प्रचलित नाम
+
+journal.mac.setup.runner.failed = आपके जर्नल का सेटअप पूरा नहीं हो सका। फिर कोशिश करें।

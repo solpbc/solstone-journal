@@ -1904,7 +1904,7 @@ journal.window.home.integrity.not.checked.yet = डेटा की अखंड
 
 journal.window.home.integrity.unavailable = डेटा की अखंडता की सबसे हाल की जाँच पढ़ी नहीं जा सकी।
 
-journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। जर्नल अब { $language } में है। { $language } में बोली गई बात को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ने लायक नहीं होगा।
+journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जर्नल ऐप से या "solstone journal open" चलाकर यह व्यू खोलने पर ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } में बोली गई बात को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ने लायक नहीं होगा।
 
 journal.window.home.languages.unsupported.heading = solstone अब { $language } में उपलब्ध है
 
@@ -2383,7 +2383,7 @@ journal.window.home.status.backup.auth.failed = बैकअप कुंजी 
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · पहले अपलोड की प्रतीक्षा
+journal.window.home.status.device.awaiting = { $device } · अभी कुछ नहीं जोड़ा गया
 
 journal.window.home.status.device.quiet = { $device } · { $age } से कुछ नहीं जोड़ा
 
@@ -3471,7 +3471,7 @@ journal.window.search.status.failure.retry = आपके जर्नल मे
 
 journal.window.search.status.index.rebuilding = खोज का इंडेक्स फिर बन रहा है, इसलिए पुराने दिन अभी शायद न दिखें।
 
-journal.window.search.status.initial = पूरे जर्नल में खोजें। "ठीक यही वाक्यांश" उद्धरण चिह्नों में लिखें या तेज़ नतीजों के लिए ऊपर कम दिनों की सीमा चुनें।
+journal.window.search.status.initial = पूरे जर्नल में खोजें। "ठीक यही वाक्यांश" उद्धरण चिह्नों में लिखें, या तेज़ नतीजों के लिए ऊपर तारीख की सीमा चुनें।
 
 journal.window.search.status.loading = आपके जर्नल में खोज जारी है…
 
@@ -4869,3 +4869,42 @@ journal.window.shared.status.pane.security.device.update.generic = { $device_nam
 journal.window.shared.status.pane.security.journal.update.generic = आपके जर्नल में एक सुरक्षा सुधार नहीं है।
 journal.window.shared.status.pane.security.unnamed.device.update.generic = आपके किसी एक डिवाइस पर solstone ऐप में एक सुरक्षा सुधार नहीं है।
 journal.window.year.days.scroll.earlier = पिछले महीनों के लिए बाईं ओर स्क्रॉल करें
+
+journal.setup.recovery.check = रीस्टोर की स्थिति जाँचें
+journal.setup.recovery.checking = रीस्टोर की स्थिति की जाँच जारी है…
+journal.setup.recovery.continue = रीस्टोर जारी रखें
+journal.setup.recovery.credentials.incomplete = दोनों स्टोरेज क्रेडेंशियल दर्ज करें।
+journal.setup.recovery.credentials.update = स्टोरेज क्रेडेंशियल अपडेट करें
+journal.setup.recovery.details = रीस्टोर का विवरण
+journal.setup.recovery.key.hide = कुंजी छिपाएँ
+journal.setup.recovery.key.label = रिकवरी कुंजी
+journal.setup.recovery.key.required = अपनी रिकवरी कुंजी दर्ज करें।
+journal.setup.recovery.key.show = कुंजी दिखाएँ
+journal.setup.recovery.region = क्षेत्र (वैकल्पिक)
+journal.setup.recovery.restoring = आपका जर्नल रीस्टोर हो रहा है…
+journal.setup.recovery.result.unread = रीस्टोर का नतीजा पढ़ा नहीं जा सका। रीस्टोर की स्थिति जाँचें।
+journal.setup.recovery.secret.hide = सीक्रेट छिपाएँ
+journal.setup.recovery.secret.show = सीक्रेट दिखाएँ
+journal.setup.recovery.stop = रीस्टोर रोकें
+journal.setup.recovery.stop.unread = रोकने का नतीजा पढ़ा नहीं जा सका। रीस्टोर की स्थिति जाँचें।
+journal.setup.recovery.unavailable = रीस्टोर का रिकॉर्ड पढ़ा नहीं जा सकता। आपका जर्नल इस्तेमाल के लिए तैयार नहीं है।
+journal.setup.recovery.unfinished = रीस्टोर पूरा नहीं हुआ है। जारी रखने के लिए अपनी रिकवरी कुंजी दर्ज करें।
+journal.setup.restore.application.key.id = ऐप्लिकेशन कुंजी ID
+journal.setup.restore.back = इसके बजाय नया जर्नल शुरू करें
+journal.setup.restore.choose = बैकअप चुनें
+journal.setup.restore.door = बैकअप से रीस्टोर करें
+journal.setup.restore.explanation = आपका जर्नल आपके चुने हुए बैकअप के रूप में शुरू होता है।
+journal.setup.restore.find = बैकअप ढूँढें
+journal.setup.restore.finding = आपके बैकअप ढूँढे जा रहे हैं…
+journal.setup.restore.heading = जर्नल रीस्टोर
+journal.setup.restore.latest = · सबसे नया
+journal.setup.restore.none = उस गंतव्य पर किसी जर्नल का बैकअप नहीं है।
+journal.setup.restore.older = पुराने बैकअप दिखाएँ
+journal.setup.restore.reason.integrity.failed = बैकअप की अखंडता जाँच विफल रही और वह खराब हो सकता है, इसलिए आपका जर्नल इस्तेमाल के लिए तैयार नहीं है। इसके बजाय नया जर्नल शुरू करें या { $support } पर मदद लें।
+journal.setup.restore.reason.integrity.unverified = बैकअप व्यस्त होने या समय सीमा पूरी होने के कारण अखंडता जाँच नहीं हो सकी, इसलिए आपका जर्नल इस्तेमाल के लिए तैयार नहीं है। फिर कोशिश करें।
+journal.setup.restore.reason.space = इस रीस्टोर के लिए पर्याप्त खाली जगह नहीं है, इसलिए कोई बदलाव नहीं हुआ। थोड़ी जगह खाली करें और फिर कोशिश करें।
+journal.setup.restore.reason.stopped = रीस्टोर बीच में ही रुक गया, इसलिए आपका जर्नल इस्तेमाल के लिए तैयार नहीं है। फिर कोशिश करें या इसके बजाय नया जर्नल शुरू करें।
+journal.setup.restore.start = अपना जर्नल रीस्टोर करें
+journal.setup.restore.starting = रीस्टोर शुरू हो रहा है…
+journal.setup.thinking.requirements = ज़रूरतें
+journal.window.search.transactions.only = सिर्फ़ लेन-देन

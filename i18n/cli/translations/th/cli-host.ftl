@@ -1816,7 +1816,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = ใ
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = ใช้ได้ผ่าน { $literal_solstone_me } เท่านั้น
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: ยังไม่ได้ตั้งค่า hostname สำหรับ journal นี้ ให้ตั้งค่าในแอปเอเจนต์ก่อน
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: ยังไม่ได้ตั้งค่า hostname สำหรับ journal นี้ ให้ตั้งค่าในหน้าเอเจนต์ก่อน
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: อ่านการกำหนดค่าของ journal นี้ไม่ได้
 

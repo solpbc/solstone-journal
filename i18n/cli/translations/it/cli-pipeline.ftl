@@ -1544,7 +1544,7 @@ journal.cli.importer.linkedin.post = post di LinkedIn
 
 journal.cli.importer.linkedin.reaction = reazione di LinkedIn
 
-journal.cli.importer.linkedin.reactioncelebrate = reazione: festeggiare
+journal.cli.importer.linkedin.reactioncelebrate = reazione: festeggia
 
 journal.cli.importer.linkedin.reactioncurious = reazione: curiosità
 

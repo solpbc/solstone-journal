@@ -626,7 +626,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = ตอนเริ่ม Claude Code ให้ตั้ง { $claude_variable } ให้ชี้ไปที่ไฟล์นั้น สำหรับ Codex CLI ให้ตั้ง { $codex_variable } ให้ชี้ไปที่ไฟล์เดียวกัน เปิดการตรวจสอบ TLS ไว้ ใช้การตั้งค่านี้กับเอเจนต์ที่ต้องใช้ที่อยู่นี้เท่านั้น เอเจนต์จะเชื่อถือใบรับรองทุกใบที่ CA ของ journal ลงนาม การตั้งค่านี้ไม่ได้ทำให้เบราว์เซอร์เชื่อถือ CA หากที่อยู่เครือข่ายของอุปกรณ์นี้เปลี่ยน ให้ใช้ที่อยู่ใหม่ CA เดิมจะลงนามในใบรับรองใหม่
 
-journal.window.agents.notice.connected.body = หากคุณเป็นคนเชื่อมต่อ ก็ไม่ต้องทำอะไร หากไม่ได้เชื่อมต่อเอง ให้ยกเลิกการเชื่อมต่อในแอปเอเจนต์
+journal.window.agents.notice.connected.body = หากคุณเป็นคนเชื่อมต่อ ก็ไม่ต้องทำอะไร หากไม่ได้เชื่อมต่อเอง ให้ยกเลิกการเชื่อมต่อในหน้าเอเจนต์
 
 journal.window.agents.notice.connected.named.title = "{ $agent_name }" เข้าถึง journal ของคุณได้แล้ว
 
@@ -1847,7 +1847,7 @@ journal.window.network.mode.hosted.setup.cta = ตั้งค่ารีเล
 
 journal.window.network.mode.hosted.setup.note = รีเลย์เพียงส่งต่อข้อมูลที่เข้ารหัสซึ่งรีเลย์อ่านไม่ได้
 
-journal.window.network.notice.pair.body = หากคุณไม่ได้จับคู่เอง ให้เลิกจับคู่ในแอปเครือข่าย
+journal.window.network.notice.pair.body = หากคุณไม่ได้จับคู่เอง ให้เลิกจับคู่ในหน้าเครือข่าย
 
 journal.window.network.offered.busy = การดำเนินการของบริการกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่
 
@@ -2167,21 +2167,21 @@ journal.window.oauth.connect.return = เมื่อเสร็จแล้ว
 
 journal.window.oauth.connect.return.and.scope = เมื่อเสร็จแล้วจะกลับไปที่ { $return_host } เอเจนต์บันทึกและย้อนดูโน้ตของตัวเองได้ ส่วนข้อมูลอื่นใน journal จะอ่านได้ตามที่คุณเลือก
 
-journal.window.oauth.error.agent.code = รหัสนี้ใช้กับเอเจนต์ที่สร้างรหัสให้ไม่ได้แล้ว สร้างรหัสใหม่ในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
+journal.window.oauth.error.agent.code = รหัสนี้ใช้กับเอเจนต์ที่สร้างรหัสให้ไม่ได้แล้ว สร้างรหัสใหม่ในหน้าเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
 journal.window.oauth.error.attempts = ป้อนรหัสสำหรับคำขอนี้ผิดหลายครั้งเกินไป ให้เชื่อมต่อจากเอเจนต์อีกครั้ง
 
-journal.window.oauth.error.code = รหัสจับคู่นี้ใช้ไม่ได้แล้ว สร้างรหัสใหม่ในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
+journal.window.oauth.error.code = รหัสจับคู่นี้ใช้ไม่ได้แล้ว สร้างรหัสใหม่ในหน้าเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
-journal.window.oauth.error.expired = คำขอนี้หมดอายุหรือใช้ไม่ได้แล้ว ให้เชื่อมต่อจากเอเจนต์อีกครั้ง หากรหัสเดิมปิดแล้ว ให้สร้างรหัสใหม่ในแอปเอเจนต์
+journal.window.oauth.error.expired = คำขอนี้หมดอายุหรือใช้ไม่ได้แล้ว ให้เชื่อมต่อจากเอเจนต์อีกครั้ง หากรหัสเดิมปิดแล้ว ให้สร้างรหัสใหม่ในหน้าเอเจนต์
 
 journal.window.oauth.error.facets = ยืนยัน facet ที่เลือกไม่ได้ กลับไปที่ journal ของคุณแล้วลองอีกครั้ง
 
 journal.window.oauth.error.form.size = คำขออนุญาตมีขนาดเกินขีดจำกัด
 
-journal.window.oauth.error.locked = ป้อนรหัสผิดหลายครั้งเกินไป สร้างรหัสใหม่ในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
+journal.window.oauth.error.locked = ป้อนรหัสผิดหลายครั้งเกินไป สร้างรหัสใหม่ในหน้าเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
-journal.window.oauth.error.no.code = ไม่มีรหัสจับคู่ที่เปิดอยู่ สร้างรหัสในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
+journal.window.oauth.error.no.code = ไม่มีรหัสจับคู่ที่เปิดอยู่ สร้างรหัสในหน้าเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
 journal.window.oauth.error.start = เริ่มคำขออนุญาตไม่ได้
 
@@ -2207,7 +2207,7 @@ journal.window.oauth.reconnect.heading = เชื่อมต่อ { $agent_na
 
 journal.window.oauth.reconnect.scope = เลือกข้อมูลที่ { $agent_name } เข้าถึงได้
 
-journal.window.oauth.reconnect.scope.live = นี่คือข้อมูลที่ { $agent_name } เข้าถึงได้ตอนนี้ เปลี่ยนข้อมูลที่ให้เข้าถึงได้ที่นี่หรือภายหลังในแอปเอเจนต์
+journal.window.oauth.reconnect.scope.live = นี่คือข้อมูลที่ { $agent_name } เข้าถึงได้ตอนนี้ เปลี่ยนข้อมูลที่ให้เข้าถึงได้ที่นี่หรือภายหลังในหน้าเอเจนต์
 
 journal.window.oauth.scope.choose.detail = { $client_name } บันทึกโน้ตของตัวเองได้ ส่วนอื่นทั้งหมดอยู่ภายในขอบเขตที่คุณเลือก
 
@@ -2231,7 +2231,7 @@ journal.window.oauth.scope.whole = journal ทั้งหมดของคุ�
 
 journal.window.oauth.scope.whole.detail = ทุกอย่างใน journal ของคุณตอนนี้และสิ่งที่จะเพิ่มภายหลัง รวมถึง facet ที่คุณจะสร้างใหม่
 
-journal.window.oauth.wrong.code = รหัสไม่ตรงกัน ป้อนอีกครั้งหรือสร้างรหัสใหม่ในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
+journal.window.oauth.wrong.code = รหัสไม่ตรงกัน ป้อนอีกครั้งหรือสร้างรหัสใหม่ในหน้าเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
 journal.window.sol.link.capability.runtime.unavailable = แอป journal ไม่มีรันไทม์บนเครื่องนี้ให้ใช้
 

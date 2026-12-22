@@ -1922,7 +1922,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = य
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = यह सिर्फ़ { $literal_solstone_me } के ज़रिए काम करता है।
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: इस जर्नल के लिए कोई hostname सेट नहीं है। पहले एजेंट ऐप में एक सेट करें।
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: इस जर्नल के लिए कोई hostname सेट नहीं है। पहले एजेंट व्यू में एक सेट करें।
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: इस जर्नल की कॉन्फ़िगरेशन नहीं पढ़ी जा सकी।
 

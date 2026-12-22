@@ -5961,7 +5961,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = 缺少某项设置。检查你的 journal 的设置
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = confidential processing 未对此 journal 启用。打开思考应用以查看原因。
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = confidential processing 未对此 journal 启用。打开思考视图以查看原因。
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = 原始媒体缺失或已损坏。重新导入
 

@@ -1927,7 +1927,7 @@ journal.window.home.integrity.not.checked.yet = es wurde noch keine Integritäts
 
 journal.window.home.integrity.unavailable = die letzte Integritätsprüfung konnte nicht gelesen werden.
 
-journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. das Journal ist jetzt auf { $language }. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
+journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
 
 journal.window.home.languages.unsupported.heading = solstone gibt es jetzt auf { $language }
 
@@ -2407,7 +2407,7 @@ journal.window.home.status.backup.auth.failed = der Sicherungsschlüssel konnte 
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · wartet auf den ersten Upload
+journal.window.home.status.device.awaiting = { $device } · noch nichts hinzugefügt
 
 journal.window.home.status.device.quiet = { $device } · seit { $age } ruhig
 
@@ -3499,7 +3499,7 @@ journal.window.search.status.failure.retry = dein Journal ließ sich nicht durch
 
 journal.window.search.status.index.rebuilding = die Suche wird neu aufgebaut, daher können ältere Tage vorerst fehlen.
 
-journal.window.search.status.initial = durchsuche dein ganzes Journal. setz eine "genaue Wortfolge" in Anführungszeichen oder grenz oben die Tage ein. das geht schneller.
+journal.window.search.status.initial = durchsuche dein ganzes Journal. setze "genaue Wortfolge" in Anführungszeichen oder wähle oben einen Zeitraum – das geht schneller.
 
 journal.window.search.status.loading = dein Journal wird durchsucht…
 
@@ -4898,3 +4898,42 @@ journal.window.shared.status.pane.security.device.update.generic = der solstone-
 journal.window.shared.status.pane.security.journal.update.generic = deinem Journal fehlt ein Sicherheitsfix.
 journal.window.shared.status.pane.security.unnamed.device.update.generic = der solstone-App auf einem deiner Geräte fehlt ein Sicherheitsfix.
 journal.window.year.days.scroll.earlier = für frühere Monate nach links scrollen
+
+journal.setup.recovery.check = Wiederherstellungsstatus prüfen
+journal.setup.recovery.checking = Wiederherstellungsstatus wird geprüft...
+journal.setup.recovery.continue = Wiederherstellung fortsetzen
+journal.setup.recovery.credentials.incomplete = gib beide Speicher-Zugangsdaten ein.
+journal.setup.recovery.credentials.update = Speicher-Zugangsdaten aktualisieren
+journal.setup.recovery.details = Details zur Wiederherstellung
+journal.setup.recovery.key.hide = Schlüssel verbergen
+journal.setup.recovery.key.label = Wiederherstellungsschlüssel
+journal.setup.recovery.key.required = gib deinen Wiederherstellungsschlüssel ein.
+journal.setup.recovery.key.show = Schlüssel anzeigen
+journal.setup.recovery.region = Region (optional)
+journal.setup.recovery.restoring = dein Journal wird wiederhergestellt...
+journal.setup.recovery.result.unread = das Wiederherstellungsergebnis war nicht lesbar. prüfe den Wiederherstellungsstatus.
+journal.setup.recovery.secret.hide = Geheimschlüssel verbergen
+journal.setup.recovery.secret.show = Geheimschlüssel anzeigen
+journal.setup.recovery.stop = Wiederherstellung stoppen
+journal.setup.recovery.stop.unread = das Stoppergebnis war nicht lesbar. prüfe den Wiederherstellungsstatus.
+journal.setup.recovery.unavailable = der Wiederherstellungsdatensatz ist nicht lesbar. dein Journal ist nicht einsatzbereit.
+journal.setup.recovery.unfinished = die Wiederherstellung ist noch nicht fertig. gib zum Fortfahren deinen Wiederherstellungsschlüssel ein.
+journal.setup.restore.application.key.id = Anwendungsschlüssel-ID
+journal.setup.restore.back = stattdessen neues Journal starten
+journal.setup.restore.choose = Sicherung wählen
+journal.setup.restore.door = aus Sicherung wiederherstellen
+journal.setup.restore.explanation = dein Journal startet mit der Sicherung, die du wählst.
+journal.setup.restore.find = Sicherungen suchen
+journal.setup.restore.finding = deine Sicherungen werden gesucht...
+journal.setup.restore.heading = dein Journal wiederherstellen
+journal.setup.restore.latest = · neueste
+journal.setup.restore.none = an diesem Ziel gibt es keine Sicherung eines Journals.
+journal.setup.restore.older = ältere Sicherungen anzeigen
+journal.setup.restore.reason.integrity.failed = die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein – dein Journal ist nicht einsatzbereit. starte stattdessen ein neues Journal oder hole dir Hilfe unter { $support }.
+journal.setup.restore.reason.integrity.unverified = die Integritätsprüfung lief nicht (Sicherung beschäftigt oder Zeitüberschreitung), daher ist dein Journal nicht einsatzbereit. versuch es noch einmal.
+journal.setup.restore.reason.space = nicht genug Speicherplatz für diese Wiederherstellung, nichts geändert. gib etwas Speicherplatz frei und versuch es noch einmal.
+journal.setup.restore.reason.stopped = die Wiederherstellung stoppte vorzeitig – dein Journal ist nicht bereit. versuch es noch einmal oder starte stattdessen ein neues.
+journal.setup.restore.start = dein Journal wiederherstellen
+journal.setup.restore.starting = Wiederherstellung wird gestartet...
+journal.setup.thinking.requirements = Voraussetzungen
+journal.window.search.transactions.only = nur Transaktionen

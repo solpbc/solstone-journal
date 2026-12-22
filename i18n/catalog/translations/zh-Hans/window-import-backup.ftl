@@ -2301,7 +2301,7 @@ journal.window.import.guide.day.one.copy = 保留原始文件会保存整个 { $
 
 journal.window.import.guide.day.one.export = 在 { $slot1 } 中将 journal 导出为 { $slot2 }，并包含你想导入的媒体。保持导出文件为压缩包。
 
-journal.window.import.guide.day.one.review = 在下方上传这个 { $slot1 }。你的 journal 检查完后，选择一个日期范围，就能看到这次导入会更改多少天。
+journal.window.import.guide.day.one.review = 你的 journal 检查完 { $slot1 } 后，选择一个日期范围，就能看到这次导入会更改多少天。
 
 journal.window.import.guide.daylio.export = 在 { $slot1 } 中打开 { $slot2 }，进入 { $slot3 }，然后选择 { $slot4 }。
 
@@ -3733,7 +3733,7 @@ journal.window.import.visible.text.checking.import = 正在检查导入…
 
 journal.window.import.visible.text.completed = 已完成
 
-journal.window.import.visible.text.configure.and.start = 配置并开始
+journal.window.import.visible.text.configure.and.start = 选项
 
 journal.window.import.visible.text.contains.gaps = 包含缺失的段
 
@@ -4580,3 +4580,5 @@ journal.window.import.detail.outcome.next.failed.generic = 检查这个文件和
 journal.window.import.link.label.view.import.details = 查看导入详细信息
 journal.window.backup.history.details = 关于这次备份
 journal.window.backup.verification.passed = 在已检查的数据中未发现问题
+
+journal.window.import.history.label.added = 添加时间

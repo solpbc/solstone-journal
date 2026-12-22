@@ -626,7 +626,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = 启动 Claude Code 时，把 { $claude_variable } 设为那个文件。对于 Codex CLI，把 { $codex_variable } 设为那个文件。保持 TLS 验证开启。这些设置只用于需要此地址的智能体：它会信任你的 journal 的 CA 签发的任何证书。这些设置不会让你的浏览器信任该 CA。如果这台设备的网络地址变了，就用它的新地址；同一 CA 会签发它的新证书。
 
-journal.window.agents.notice.connected.body = 如果是你连接的，无需操作。否则，在“智能体”应用里断开连接。
+journal.window.agents.notice.connected.body = 如果是你连接的，无需操作。否则，在智能体视图中断开连接。
 
 journal.window.agents.notice.connected.named.title = “{ $agent_name }”现在可以访问你的 journal
 
@@ -1847,7 +1847,7 @@ journal.window.network.mode.hosted.setup.cta = 设置中继 →
 
 journal.window.network.mode.hosted.setup.note = 中继只转发它无法读取的加密流量。
 
-journal.window.network.notice.pair.body = 如果不是你配对的，就在“网络”应用里解除配对。
+journal.window.network.notice.pair.body = 如果不是你配对的，就在网络视图中解除配对。
 
 journal.window.network.offered.busy = 该服务操作已在运行中。稍后重试。
 
@@ -2167,21 +2167,21 @@ journal.window.oauth.connect.return = 完成后，它会回到 { $return_host }�
 
 journal.window.oauth.connect.return.and.scope = 完成后将返回 { $return_host }。智能体可以保存并找回自己的笔记。它只能在你选择的范围内读取 journal 里的其他内容。
 
-journal.window.oauth.error.agent.code = 这个码已不能用于当初为它生成的智能体。在智能体应用里生成新的，然后从你的智能体再次连接。
+journal.window.oauth.error.agent.code = 这个码已不能用于当初为它生成的智能体。在智能体视图中生成新的，然后从你的智能体再次连接。
 
 journal.window.oauth.error.attempts = 此请求中输错配对码的次数过多。从你的智能体重新连接。
 
-journal.window.oauth.error.code = 这个配对码已失效。在智能体应用里生成新的，然后从你的智能体再次连接。
+journal.window.oauth.error.code = 这个配对码已失效。在智能体视图中生成新的，然后从你的智能体再次连接。
 
-journal.window.oauth.error.expired = 此请求已过期或不再有效。从你的智能体重新连接。如果原配对码已失效，到“智能体”应用生成新码。
+journal.window.oauth.error.expired = 此请求已过期或不再有效。从你的智能体重新连接。如果原配对码已不再可用，在智能体视图中生成新码。
 
 journal.window.oauth.error.facets = 所选分面无法验证；回到你的 journal 并重试
 
 journal.window.oauth.error.form.size = 授权请求超出大小限制
 
-journal.window.oauth.error.locked = 输错配对码的次数过多。在“智能体”应用里生成新码，再从你的智能体重新连接。
+journal.window.oauth.error.locked = 输错配对码的次数过多。在智能体视图中生成新码，再从你的智能体重新连接。
 
-journal.window.oauth.error.no.code = 目前没有可用的配对码。在“智能体”应用里生成配对码，再从你的智能体重新连接。
+journal.window.oauth.error.no.code = 目前没有可用的配对码。在智能体视图中生成配对码，再从你的智能体重新连接。
 
 journal.window.oauth.error.start = 无法开始授权请求
 
@@ -2207,7 +2207,7 @@ journal.window.oauth.reconnect.heading = 再次连接 { $agent_name }？
 
 journal.window.oauth.reconnect.scope = 选择 { $agent_name } 可以看见的内容。
 
-journal.window.oauth.reconnect.scope.live = 这是 { $agent_name } 现在可以看见的内容。在这里更改，或稍后在智能体应用里更改它可以看见的内容。
+journal.window.oauth.reconnect.scope.live = 这是 { $agent_name } 现在能看到的内容。在这里更改，或稍后在智能体视图中更改它能看到的内容。
 
 journal.window.oauth.scope.choose.detail = { $client_name } 可以保存自己的笔记。除此之外，它的权限仅限于你选择的范围。
 
@@ -2231,7 +2231,7 @@ journal.window.oauth.scope.whole = 你的整个 journal
 
 journal.window.oauth.scope.whole.detail = 你的 journal 里现在的一切，以及之后加入的任何内容，包括你之后新建的分面。
 
-journal.window.oauth.wrong.code = 那个码不匹配。重新输入，或在智能体应用里生成新的，然后从你的智能体再次连接。
+journal.window.oauth.wrong.code = 那个码不匹配。重新输入，或在智能体视图中生成新的，然后从你的智能体再次连接。
 
 journal.window.sol.link.capability.runtime.unavailable = journal 应用不提供这个本机运行时
 

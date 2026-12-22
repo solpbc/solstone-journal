@@ -1924,7 +1924,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = Der
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = Der Code funktioniert nur über { $literal_solstone_me }.
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: für dieses Journal ist kein Hostname eingerichtet. richte zuerst einen in der Agenten-App ein.
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: für dieses Journal ist kein Hostname eingerichtet. richte zuerst einen in der Ansicht Agenten ein.
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: die Konfiguration dieses Journals konnte nicht gelesen werden.
 

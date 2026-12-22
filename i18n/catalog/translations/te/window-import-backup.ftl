@@ -2460,7 +2460,7 @@ journal.window.import.guide.day.one.copy = అసలు ఫైల్ ఉంచ�
 
 journal.window.import.guide.day.one.export = { $slot1 } లో మీ జర్నల్‌ను { $slot2 } గా ఎగుమతి చేసి, తేవాలనుకున్న మీడియాను చేర్చండి. ఎగుమతి జిప్‌గానే ఉంచండి.
 
-journal.window.import.guide.day.one.review = కింద { $slot1 } ఫైల్‌ను అప్‌లోడ్ చేయండి. మీ జర్నల్ దాన్ని సరిచూశాక, దిగుమతి ఎన్ని రోజులు మారుస్తుందో చూడటానికి తేదీ పరిధి ఎంచుకోండి.
+journal.window.import.guide.day.one.review = మీ జర్నల్ { $slot1 } ను సరిచూశాక, దిగుమతి ఎన్ని రోజులు మారుస్తుందో చూడటానికి తేదీ పరిధిని ఎంచుకోండి.
 
 journal.window.import.guide.daylio.export = { $slot1 } లో { $slot2 }, తర్వాత { $slot3 } తెరిచి, { $slot4 } ఎంచుకోండి.
 
@@ -4064,7 +4064,7 @@ journal.window.import.visible.text.checking.import = దిగుమతిని
 
 journal.window.import.visible.text.completed = పూర్తయింది
 
-journal.window.import.visible.text.configure.and.start = కాన్ఫిగర్ చేసి స్టార్ట్ చేయండి
+journal.window.import.visible.text.configure.and.start = ఆప్షన్‌లు
 
 journal.window.import.visible.text.contains.gaps = ఖాళీలు ఉన్నాయి
 
@@ -5037,3 +5037,5 @@ journal.window.import.detail.outcome.next.failed.generic = ఫైల్‌ను
 journal.window.import.link.label.view.import.details = దిగుమతి వివరాలు చూడండి
 journal.window.backup.history.details = ఈ బ్యాకప్ గురించి
 journal.window.backup.verification.passed = సరిచూసిన డేటాలో సమస్యలు ఏవీ కనిపించలేదు
+
+journal.window.import.history.label.added = చేర్చినది

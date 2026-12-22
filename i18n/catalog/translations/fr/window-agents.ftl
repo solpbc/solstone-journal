@@ -672,7 +672,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = au lancement de Claude Code, donne à { $claude_variable } le chemin de ce fichier. fais de même pour { $codex_variable } avec Codex CLI. garde la vérification TLS activée. applique ces réglages uniquement à l’agent qui a besoin de cette adresse : il fera confiance à tout certificat signé par l’autorité de certification de ton journal. ces réglages ne font pas reconnaître cette autorité par ton navigateur. si l’adresse réseau de cet appareil change, utilise la nouvelle adresse ; la même autorité de certification signe son nouveau certificat.
 
-journal.window.agents.notice.connected.body = si tu as connecté l’agent, tu n’as rien à faire. sinon, déconnecte-le dans l’app agents.
+journal.window.agents.notice.connected.body = si tu as connecté l’agent, tu n’as rien à faire. sinon, déconnecte-le dans la vue agents.
 
 journal.window.agents.notice.connected.named.title = "{ $agent_name }" peut maintenant joindre ton journal
 
@@ -1919,7 +1919,7 @@ journal.window.network.mode.hosted.setup.cta = configurer le relais →
 
 journal.window.network.mode.hosted.setup.note = le relais transmet uniquement du trafic chiffré qu’il ne peut pas lire.
 
-journal.window.network.notice.pair.body = si tu n’as pas associé cet appareil, dissocie-le dans l’app réseau.
+journal.window.network.notice.pair.body = si tu n’as pas associé cet appareil, dissocie-le dans la vue réseau.
 
 journal.window.network.offered.busy = l’opération de service est déjà en cours. réessaie dans un instant.
 
@@ -2239,21 +2239,21 @@ journal.window.oauth.connect.return = une fois l’opération terminée, tu revi
 
 journal.window.oauth.connect.return.and.scope = une fois terminé, cela revient vers { $return_host }. il peut enregistrer et retrouver ses propres notes. ses autres lectures du journal restent dans les limites que tu choisis.
 
-journal.window.oauth.error.agent.code = ce code ne fonctionne plus pour l’agent auquel il était destiné. génères-en un nouveau dans l’app agents, puis relance la connexion dans ton agent.
+journal.window.oauth.error.agent.code = ce code ne fonctionne plus pour l’agent auquel il était destiné. génères-en un nouveau dans la vue agents, puis relance la connexion dans ton agent.
 
 journal.window.oauth.error.attempts = trop de codes incorrects pour cette demande. relance la connexion dans ton agent.
 
-journal.window.oauth.error.code = ce code d’association ne fonctionne plus. génères-en un nouveau dans l’app agents, puis relance la connexion dans ton agent.
+journal.window.oauth.error.code = ce code d’association ne fonctionne plus. génères-en un nouveau dans la vue agents, puis relance la connexion dans ton agent.
 
-journal.window.oauth.error.expired = cette demande a expiré ou n’est plus valide. relance la connexion dans ton agent avec un nouveau code de l’app agents si le tien n’est plus actif.
+journal.window.oauth.error.expired = cette demande a expiré ou n’est plus valide. relance la connexion dans ton agent avec un nouveau code de la vue agents si le tien n’est plus actif.
 
 journal.window.oauth.error.facets = impossible de vérifier les facettes choisies ; retourne à ton journal et réessaie
 
 journal.window.oauth.error.form.size = la demande d’autorisation dépasse la taille maximale
 
-journal.window.oauth.error.locked = trop de codes incorrects ont été saisis. génère un nouveau code dans l’app agents, puis relance la connexion dans ton agent.
+journal.window.oauth.error.locked = trop de codes incorrects ont été saisis. génère un nouveau code dans la vue agents, puis relance la connexion dans ton agent.
 
-journal.window.oauth.error.no.code = aucun code d’association actif. génères-en un dans l’app agents, puis relance la connexion dans ton agent.
+journal.window.oauth.error.no.code = aucun code d’association actif. génères-en un dans la vue agents, puis relance la connexion dans ton agent.
 
 journal.window.oauth.error.start = impossible de lancer la demande d’autorisation
 
@@ -2283,7 +2283,7 @@ journal.window.oauth.reconnect.heading = reconnecter { $agent_name } ?
 
 journal.window.oauth.reconnect.scope = choisis ce à quoi { $agent_name } peut accéder.
 
-journal.window.oauth.reconnect.scope.live = voici ce à quoi { $agent_name } peut accéder actuellement. modifie les autorisations ici ou plus tard dans l’app agents.
+journal.window.oauth.reconnect.scope.live = voici ce à quoi { $agent_name } peut accéder actuellement. modifie ce à quoi il peut accéder ici ou plus tard dans la vue agents.
 
 journal.window.oauth.scope.choose.detail = { $client_name } peut enregistrer ses propres notes. tout le reste demeure dans les limites que tu choisis.
 
@@ -2307,7 +2307,7 @@ journal.window.oauth.scope.whole = tout ton journal
 
 journal.window.oauth.scope.whole.detail = tout ce que ton journal contient maintenant et tout ce qui s’y ajoutera, y compris les facettes que tu créeras.
 
-journal.window.oauth.wrong.code = ce code ne correspond pas. saisis-le de nouveau, ou génère un nouveau code dans l’app agents et relance la connexion dans ton agent.
+journal.window.oauth.wrong.code = ce code ne correspond pas. saisis-le de nouveau, ou génère un nouveau code dans la vue agents, puis relance la connexion dans ton agent.
 
 journal.window.sol.link.capability.runtime.unavailable = l’app journal ne fournit pas cet environnement d’exécution local
 

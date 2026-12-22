@@ -2310,7 +2310,7 @@ journal.window.import.guide.day.one.copy = မူရင်းကို ဆက်
 
 journal.window.import.guide.day.one.export = { $slot1 } တွင် ဂျာနယ်ကို { $slot2 } အဖြစ် ထုတ်ယူပြီး ထည့်သွင်းလိုသည့် မီဒီယာများ ထည့်ပါ။ ထုတ်ယူဖိုင်ကို zip ချုံ့ထားမြဲ ထားပါ။
 
-journal.window.import.guide.day.one.review = { $slot1 } ကို အောက်တွင် အပ်လုဒ်လုပ်ပါ။ ဂျာနယ်က စစ်ဆေးပြီးသည်နှင့် ထည့်သွင်းမှုကြောင့် ပြောင်းလဲမည့် ရက်အရေအတွက်ကို ကြည့်ရန် ရက်စွဲအပိုင်းအခြား ရွေးပါ။
+journal.window.import.guide.day.one.review = ဂျာနယ်က { $slot1 } ကို စစ်ဆေးပြီးသည်နှင့် ထည့်သွင်းမှုကြောင့် ပြောင်းလဲမည့် ရက်အရေအတွက်ကို ကြည့်ရန် ရက်စွဲအပိုင်းအခြား ရွေးပါ။
 
 journal.window.import.guide.daylio.export = { $slot1 } တွင် { $slot2 } ကို ဖွင့်ပြီး { $slot3 }၊ ထို့နောက် { $slot4 } ကို ရွေးပါ။
 
@@ -3747,7 +3747,7 @@ journal.window.import.visible.text.checking.import = ထည့်သွင်း
 
 journal.window.import.visible.text.completed = ပြီးပြီ
 
-journal.window.import.visible.text.configure.and.start = ပြင်ဆင်ပြီး စတင်
+journal.window.import.visible.text.configure.and.start = ရွေးစရာများ
 
 journal.window.import.visible.text.contains.gaps = လိုနေသည့် အပိုင်းများရှိသည်
 
@@ -4600,3 +4600,5 @@ journal.window.import.detail.outcome.next.failed.generic = ဖိုင်နှ
 journal.window.import.link.label.view.import.details = ထည့်သွင်းမှု အသေးစိတ် ကြည့်
 journal.window.backup.history.details = ဤအရန်မိတ္တူ အကြောင်း
 journal.window.backup.verification.passed = စစ်ဆေးခဲ့သည့် အချက်အလက်များတွင် ပြဿနာ မတွေ့ပါ
+
+journal.window.import.history.label.added = ထည့်ချိန်

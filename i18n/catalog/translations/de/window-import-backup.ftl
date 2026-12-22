@@ -2392,7 +2392,7 @@ journal.window.import.guide.day.one.copy = das Original zu behalten speichert da
 
 journal.window.import.guide.day.one.export = exportiere in { $slot1 } dein Journal als { $slot2 } samt gewünschten Medien. lass den Export gezippt.
 
-journal.window.import.guide.day.one.review = lade das { $slot1 } unten hoch. sobald dein Journal es geprüft hat, wähle einen Zeitraum, um zu sehen, wie viele Tage der Import ändert.
+journal.window.import.guide.day.one.review = sobald dein Journal das { $slot1 } geprüft hat, wähle einen Zeitraum, um zu sehen, wie viele Tage der Import ändert.
 
 journal.window.import.guide.daylio.export = öffne in { $slot1 } { $slot2 }, dann { $slot3 }, und wähle { $slot4 }.
 
@@ -2504,9 +2504,9 @@ journal.window.import.guide.linkedin.download = lade das { $slot1 } bald nach di
 
 journal.window.import.guide.linkedin.left = er übernimmt keine Nachrichten, Einladungstexte, Bilder oder Videos.
 
-journal.window.import.guide.linkedin.open = öffne an einem Computer die Datenschutzeinstellungen auf { $slot1 } und such nach der Option, eine Kopie deiner Daten zu erhalten.
+journal.window.import.guide.linkedin.open = öffne an einem Computer die Datenschutzeinstellungen auf { $slot1 } und suche nach der Option, eine Kopie deiner Daten zu erhalten.
 
-journal.window.import.guide.linkedin.wait = { $slot1 } schickt vielleicht eine E-Mail innerhalb von Minuten und eine weitere bis zu zwei Tage später. warte auf die zweite, sie enthält alles.
+journal.window.import.guide.linkedin.wait = { $slot1 } schickt vielleicht eine E-Mail innerhalb von Minuten und eine weitere bis zu zwei Tage später. warte auf die zweite, die alles enthält.
 
 journal.window.import.guide.step.number = Schritt { $step_number }
 
@@ -3930,7 +3930,7 @@ journal.window.import.visible.text.checking.import = Import wird geprüft…
 
 journal.window.import.visible.text.completed = abgeschlossen
 
-journal.window.import.visible.text.configure.and.start = konfigurieren und starten
+journal.window.import.visible.text.configure.and.start = Optionen
 
 journal.window.import.visible.text.contains.gaps = enthält Lücken
 
@@ -4852,3 +4852,5 @@ journal.window.import.detail.outcome.next.failed.generic = prüfe die Datei und 
 journal.window.import.link.label.view.import.details = Importdetails anzeigen
 journal.window.backup.history.details = über diese Sicherung
 journal.window.backup.verification.passed = in den geprüften Daten wurden keine Probleme gefunden
+
+journal.window.import.history.label.added = hinzugefügt

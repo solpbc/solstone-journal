@@ -2405,7 +2405,7 @@ journal.cli.sol.link.confirm.done = ဂျာနယ်အမှတ်အသာ�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: အမှား: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }ဂျာနယ်အမှတ်အသားကို စောင့်နေသည့် လင့်ခ်အတွက် အမှတ်အသားကို အတည်ပြုပါ။{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_2 }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက်အက်ပ် ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }ဂျာနယ်အမှတ်အသားကို စောင့်နေသည့် လင့်ခ်အတွက် အမှတ်အသားကို အတည်ပြုပါ။{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_2 }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက် မြင်ကွင်း ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
 
 journal.cli.sol.link.confirm.success = တွဲချိတ်ပြီးသည်။{ $line_break }
 
@@ -2419,7 +2419,7 @@ journal.cli.sol.link.join.code.malformed = တွဲချိတ်လင့်�
 
 journal.cli.sol.link.join.code.nonlocal = တွဲချိတ်လင့်ခ်က ဤစက် ချိတ်ဆက်မည့် စက်တွင်းကွန်ရက် အပြင်ဘက်ရှိ လိပ်စာတစ်ခုကို ညွှန်းနေသည်။
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $home_home }{ $space_4 }လက်ခံရာ အခြေခံ { $url }{ $line_break }{ $code_code }{ $space_4 }တွဲချိတ်လင့်ခ် { $url }{ $line_break }{ $as_as_role }{ $space_3 }ချိတ်ဆက်ရာတွင် သုံးလိုသည့် တာဝန်အမှတ်{ $line_break }{ $label_label }{ $space_2 }စက်တွင်း အထောက်အထားအညွှန်း (မူလအားဖြင့် ဤစက်၏ ဟို့စ်အမည်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက်အက်ပ် ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $home_home }{ $space_4 }လက်ခံရာ အခြေခံ { $url }{ $line_break }{ $code_code }{ $space_4 }တွဲချိတ်လင့်ခ် { $url }{ $line_break }{ $as_as_role }{ $space_3 }ချိတ်ဆက်ရာတွင် သုံးလိုသည့် တာဝန်အမှတ်{ $line_break }{ $label_label }{ $space_2 }စက်တွင်း အထောက်အထားအညွှန်း (မူလအားဖြင့် ဤစက်၏ ဟို့စ်အမည်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက် မြင်ကွင်း ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = တာဝန် မမှန်ပါ။ ဤထဲမှ တစ်ခု လိုသည်: { $phone }၊ { $observer }{ $line_break }
 
@@ -2473,7 +2473,7 @@ journal.cli.sol.link.mark.join.unverifiable = အတည်ပြု၍မရပ�
 
 journal.cli.sol.link.mark.join.wrong = မတွဲချိတ်ရသေးပါ။{ $line_break }ပေးထားသည့် စကားလုံးများက ဂျာနယ်အမှတ်အသားနှင့် မကိုက်ညီသဖြင့် ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ၎င်းက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဤလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ စကားလုံးများကို စစ်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: { $spoken }{ $line_break }{ $line_break }ဂျာနယ်၏ ကွန်ရက်အက်ပ်တွင် ဤတူညီသော အမှတ်အသားကို ပြထားသည်။ အတိအကျ ကိုက်ညီရမည်။{ $line_break }ဤအမှတ်အသားက ဂျာနယ်တွင် ပြထားသည်နှင့် ကိုက်ညီပါသလား။ { $yes } သို့မဟုတ် { $no } ရိုက်ပါ:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: { $spoken }{ $line_break }{ $line_break }ဂျာနယ်၏ ကွန်ရက် မြင်ကွင်းတွင် ဤတူညီသော အမှတ်အသားကို ပြထားသည်။ အတိအကျ ကိုက်ညီရမည်။{ $line_break }ဤအမှတ်အသားက ဂျာနယ်တွင် ပြထားသည်နှင့် ကိုက်ညီပါသလား။ { $yes } သို့မဟုတ် { $no } ရိုက်ပါ:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: လောလောဆယ် မရနိုင်ပါ{ $line_break }{ $line_break }အတည်ပြု၍မရပါ။{ $line_break }ဤကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် တိုက်စစ်စရာ မရှိပါ။ လင့်ခ်က ဂျာနယ်မှ လာကြောင်း သေချာမှသာ { $continue } ကို သုံးပါ။{ $line_break }ဆက်တွဲချိတ်ရန် { $continue } ရိုက်ပါ။ ရပ်ရန် { $cancel } ရိုက်ပါ:{ $line_break }
 

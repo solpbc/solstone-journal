@@ -6415,7 +6415,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = il manque un paramètre. vérifie la configuration de ton journal
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = le traitement confidentiel est inactif pour ce journal. ouvre l’app de réflexion pour voir pourquoi.
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = le traitement confidentiel est inactif pour ce journal. ouvre la vue réflexion pour voir pourquoi.
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = le média brut d’origine est manquant ou endommagé. importe-le de nouveau
 

@@ -2457,7 +2457,7 @@ journal.window.import.guide.day.one.copy = garder l’original enregistre tout l
 
 journal.window.import.guide.day.one.export = dans { $slot1 }, exporte ton journal en { $slot2 } avec les médias souhaités. garde l’export en archive ZIP.
 
-journal.window.import.guide.day.one.review = téléverse le { $slot1 } ci-dessous. une fois que ton journal l’a vérifié, choisis une plage de dates pour voir combien de jours l’importation modifiera.
+journal.window.import.guide.day.one.review = une fois que ton journal a vérifié le { $slot1 }, choisis une plage de dates pour voir combien de jours l’importation modifiera.
 
 journal.window.import.guide.daylio.export = dans { $slot1 }, ouvre { $slot2 }, puis { $slot3 }, et choisis { $slot4 }.
 
@@ -4105,7 +4105,7 @@ journal.window.import.visible.text.checking.import = vérification de l’import
 
 journal.window.import.visible.text.completed = terminé
 
-journal.window.import.visible.text.configure.and.start = configurer et démarrer
+journal.window.import.visible.text.configure.and.start = options
 
 journal.window.import.visible.text.contains.gaps = présente des lacunes
 
@@ -5102,3 +5102,5 @@ journal.window.import.detail.outcome.next.failed.generic = vérifie le fichier e
 journal.window.import.link.label.view.import.details = voir les détails de l’importation
 journal.window.backup.history.details = à propos de cette sauvegarde
 journal.window.backup.verification.passed = aucun problème trouvé dans les données vérifiées
+
+journal.window.import.history.label.added = ajouté

@@ -408,7 +408,7 @@ journal.window.network.mode.hosted.setup.cta = రిలే సెటప్ చ�
 
 journal.window.network.mode.hosted.setup.note = రిలే తాను చదవలేని ఎన్‌క్రిప్ట్ అయిన ట్రాఫిక్‌ను మాత్రమే ముందుకు పంపుతుంది.
 
-journal.window.network.notice.pair.body = మీరు దీన్ని పెయిరింగ్ చేయకపోతే, నెట్‌వర్క్ యాప్‌లో దీని పెయిరింగ్ తీసివేయండి.
+journal.window.network.notice.pair.body = మీరు దీన్ని పెయిరింగ్ చేయకపోతే, నెట్‌వర్క్ వీక్షణలో దీని పెయిరింగ్ తీసివేయండి.
 
 journal.window.network.offered.busy = సేవ ఆపరేషన్ ఇప్పటికే నడుస్తోంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
@@ -6748,7 +6748,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ఒక సెట్టింగ్ లేదు. మీ జర్నల్ సెటప్‌ను సరిచూడండి
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ఈ జర్నల్‌కు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ యాక్టివ్‌గా లేదు. ఎందుకో చూడటానికి ఆలోచన యాప్‌ను తెరవండి.
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ఈ జర్నల్‌కు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ యాక్టివ్‌గా లేదు. ఎందుకో చూడటానికి ఆలోచన వ్యూను తెరవండి.
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = అసలు ముడి మీడియా లేదు, లేదా పాడైంది. దాన్ని మళ్ళీ దిగుమతి చేయండి
 

@@ -2805,7 +2805,7 @@ journal.cli.sol.link.confirm.done = die mark deines Journals ist bereits bestät
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: Fehler: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = Verwendung: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Bestätige die mark des Journals für einen Link, der darauf wartet.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $label_label }{ $space_2 }Link-Bundle-Label (standardmäßig der einzige gekoppelte Link){ $line_break }{ $mark_mark }{ $space_4 }die zwei Wörter der mark, die die Netzwerk-App deines Journals anzeigt.{ $line_break }{ $space_17 }nötig, wenn kein Terminal da ist, um dich zu fragen.{ $line_break }
+journal.cli.sol.link.confirm.help = Verwendung: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Bestätige die mark des Journals für einen Link, der darauf wartet.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $label_label }{ $space_2 }Link-Bundle-Label (standardmäßig der einzige gekoppelte Link){ $line_break }{ $mark_mark }{ $space_4 }die zwei Wörter der mark, die die Ansicht Netzwerk deines Journals anzeigt.{ $line_break }{ $space_17 }nötig, wenn kein Terminal da ist, um dich zu fragen.{ $line_break }
 
 journal.cli.sol.link.confirm.success = gekoppelt.{ $line_break }
 
@@ -2819,7 +2819,7 @@ journal.cli.sol.link.join.code.malformed = Fehlerhafter Kopplungs-Link. Verwende
 
 journal.cli.sol.link.join.code.nonlocal = Der Kopplungs-Link verweist auf eine Adresse außerhalb des lokalen Netzwerks dieses Geräts.
 
-journal.cli.sol.link.join.help = Verwendung: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $home_home }{ $space_4 }Empfänger-Basis { $url }{ $line_break }{ $code_code }{ $space_4 }Kopplungs-Link { $url }{ $line_break }{ $as_as_role }{ $space_3 }Optionales Tag, unter dem beigetreten wird{ $line_break }{ $label_label }{ $space_2 }Lokales Zugangsdaten-Label (standardmäßig der Hostname dieses Computers){ $line_break }{ $mark_mark }{ $space_4 }die zwei Wörter der mark, die die Netzwerk-App deines Journals anzeigt.{ $line_break }{ $space_17 }nötig, wenn kein Terminal da ist, um dich zu fragen.{ $line_break }
+journal.cli.sol.link.join.help = Verwendung: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_5 }diese Hilfe anzeigen und beenden{ $line_break }{ $home_home }{ $space_4 }Empfänger-Basis { $url }{ $line_break }{ $code_code }{ $space_4 }Kopplungs-Link { $url }{ $line_break }{ $as_as_role }{ $space_3 }Optionales Tag, unter dem beigetreten wird{ $line_break }{ $label_label }{ $space_2 }Lokales Zugangsdaten-Label (standardmäßig der Hostname dieses Computers){ $line_break }{ $mark_mark }{ $space_4 }die zwei Wörter der mark, die die Ansicht Netzwerk deines Journals anzeigt.{ $line_break }{ $space_17 }nötig, wenn kein Terminal da ist, um dich zu fragen.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = ungültige Rolle; erwartet wird eines von: { $phone }, { $observer }{ $line_break }
 
@@ -2873,7 +2873,7 @@ journal.cli.sol.link.mark.join.unverifiable = die Überprüfung ist nicht gelung
 
 journal.cli.sol.link.mark.join.wrong = nicht gekoppelt.{ $line_break }die Wörter der mark, die du angegeben hast, stimmen nicht mit der mark des Journals überein, dieser Computer ist also nicht gekoppelt, und nichts, was er behalten hat, ging über diesen Link an jenes Journal. prüfe die Wörter, hol einen frischen Kopplungs-Link von deinem Journal und führe { $solstone_link_join } erneut aus.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = noch ein Schritt: prüfe die mark deines Journals.{ $line_break }{ $line_break }{ $space_2 }die mark deines Journals: { $spoken }{ $line_break }{ $line_break }dein Journal zeigt dieselbe mark in seiner Netzwerk-App. sie sollte genau übereinstimmen.{ $line_break }stimmt das mit deinem Journal überein? gib { $yes } oder { $no } ein:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = noch ein Schritt: prüfe die mark deines Journals.{ $line_break }{ $line_break }{ $space_2 }die mark deines Journals: { $spoken }{ $line_break }{ $line_break }dein Journal zeigt dieselbe mark in seiner Ansicht Netzwerk. sie sollte genau übereinstimmen.{ $line_break }stimmt das mit deinem Journal überein? gib { $yes } oder { $no } ein:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = noch ein Schritt: prüfe die mark deines Journals.{ $line_break }{ $line_break }{ $space_2 }die mark deines Journals: gerade nicht verfügbar{ $line_break }{ $line_break }die Überprüfung ist nicht gelungen.{ $line_break }die mark deines Journals konnte von diesem Computer nicht ermittelt werden, es gibt also nichts zu vergleichen. { $continue } nur, wenn du sicher bist, dass der Link von deinem Journal gekommen ist.{ $line_break }gib { $continue } ein, um trotzdem zu koppeln, oder { $cancel }, um anzuhalten:{ $line_break }
 

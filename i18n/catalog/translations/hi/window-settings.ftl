@@ -6194,7 +6194,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = एक सेटिंग मौजूद नहीं है। अपने जर्नल का सेटअप जाँचें।
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = इस जर्नल के लिए गोपनीय प्रोसेसिंग चालू नहीं है। वजह देखने के लिए विश्लेषण ऐप खोलें।
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = इस जर्नल के लिए गोपनीय प्रोसेसिंग चालू नहीं है। वजह देखने के लिए विश्लेषण व्यू खोलें।
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = मूल मीडिया मौजूद नहीं है या खराब है। इसे फिर इंपोर्ट करें।
 

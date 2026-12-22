@@ -2301,7 +2301,7 @@ journal.window.import.guide.day.one.copy = การเก็บไฟล์ต�
 
 journal.window.import.guide.day.one.export = ใน { $slot1 } ให้ส่งออก journal ของคุณเป็น { $slot2 } และรวมสื่อที่ต้องการนำเข้า เก็บไฟล์ส่งออกไว้เป็นไฟล์ ZIP
 
-journal.window.import.guide.day.one.review = อัปโหลด { $slot1 } ด้านล่าง เมื่อ journal ตรวจสอบแล้ว ให้เลือกช่วงวันที่เพื่อดูว่าการนำเข้าจะเปลี่ยนกี่วัน
+journal.window.import.guide.day.one.review = เมื่อ journal ตรวจสอบ { $slot1 } แล้ว เลือกช่วงวันที่เพื่อดูว่าการนำเข้าจะเปลี่ยนกี่วัน
 
 journal.window.import.guide.daylio.export = ใน { $slot1 } เปิด { $slot2 } จากนั้น { $slot3 } แล้วเลือก { $slot4 }
 
@@ -2405,7 +2405,7 @@ journal.window.import.guide.journal.archive.v2.step3 = เลือก "ดู�
 
 journal.window.import.guide.linkedin.also = การนำเข้านี้ยังรวมบทความ หนังสือแนะนำ และโปรไฟล์ของคุณด้วย
 
-journal.window.import.guide.linkedin.choose = เลือกข้อมูลเก็บถาวรชุดที่ใหญ่กว่า แล้วส่งคำขอ ตัวเลือกที่เล็กกว่าไม่มีโพสต์ ความคิดเห็น และการแสดงความรู้สึกของคุณ
+journal.window.import.guide.linkedin.choose = เลือกไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่า แล้วส่งคำขอ ตัวเลือกที่เล็กกว่าไม่รวมโพสต์ ความคิดเห็น และการแสดงความรู้สึกของคุณ
 
 journal.window.import.guide.linkedin.discard = journal ของคุณไม่เก็บ { $slot1 } ไว้หลังนำเข้า ไฟล์ที่คุณดาวน์โหลดอาจยังมีข้อความและรายละเอียดบัญชีของคุณอยู่ จึงควรลบเมื่อเสร็จแล้ว
 
@@ -2415,7 +2415,7 @@ journal.window.import.guide.linkedin.left = แต่ไม่รวมข้อ
 
 journal.window.import.guide.linkedin.open = บนคอมพิวเตอร์ เปิดการตั้งค่าความเป็นส่วนตัวของข้อมูลบน { $slot1 } แล้วมองหาตัวเลือกสำหรับรับสำเนาข้อมูลของคุณ
 
-journal.window.import.guide.linkedin.wait = { $slot1 } อาจส่งอีเมลฉบับหนึ่งภายในไม่กี่นาที และอีกฉบับภายในไม่เกินสองวันหลังจากนั้น รอฉบับที่สอง ซึ่งมีข้อมูลครบทั้งหมด
+journal.window.import.guide.linkedin.wait = { $slot1 } อาจส่งอีเมลฉบับหนึ่งภายในไม่กี่นาที และอีกฉบับภายในไม่เกิน 2 วันหลังจากนั้น รอฉบับที่สอง ซึ่งมีข้อมูลครบทั้งหมด
 
 journal.window.import.guide.step.number = ขั้นตอนที่ { $step_number }
 
@@ -3733,7 +3733,7 @@ journal.window.import.visible.text.checking.import = กำลังตรวจ
 
 journal.window.import.visible.text.completed = เสร็จแล้ว
 
-journal.window.import.visible.text.configure.and.start = ตั้งค่าและเริ่ม
+journal.window.import.visible.text.configure.and.start = ตัวเลือก
 
 journal.window.import.visible.text.contains.gaps = มีช่วงที่ขาดหาย
 
@@ -4580,3 +4580,5 @@ journal.window.import.detail.outcome.next.failed.generic = ตรวจสอบ
 journal.window.import.link.label.view.import.details = ดูรายละเอียดการนำเข้า
 journal.window.backup.history.details = เกี่ยวกับข้อมูลสำรองนี้
 journal.window.backup.verification.passed = ไม่พบปัญหาในข้อมูลที่ตรวจสอบ
+
+journal.window.import.history.label.added = เพิ่มเมื่อ

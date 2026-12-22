@@ -1868,7 +1868,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = cette entité est masquée, donc ses noms ne peuvent pas changer tant qu’elle n’est pas réaffichée
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Cette entité est masquée. Affiche-la à nouveau dans l’app des entités.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Cette entité est masquée. Affiche-la d’abord à nouveau dans la vue entités.
 
 journal.window.entities.response.detail.to.facet.is.required = le champ { $slot1 } est requis
 
@@ -3141,9 +3141,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = cosinus
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = candidat A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = voix 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = candidat B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = voix 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = garder à part
 

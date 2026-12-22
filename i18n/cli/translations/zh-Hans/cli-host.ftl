@@ -1842,7 +1842,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = 此
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = 此配对码只能通过 { $literal_solstone_me } 使用。
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: 此 journal 还未设置主机名。先在智能体应用中设置主机名。
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: 此 journal 还未设置主机名。先在智能体视图中设置主机名。
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: 无法读取此 journal 的配置。
 

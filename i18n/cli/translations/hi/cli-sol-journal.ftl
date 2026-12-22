@@ -2862,7 +2862,7 @@ journal.cli.sol.link.confirm.done = आपके जर्नल के नि�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: त्रुटि: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = इस्तेमाल: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }निशान की प्रतीक्षा कर रहे लिंक के लिए जर्नल के निशान की पुष्टि करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल का लेबल (डिफ़ॉल्ट रूप से एकमात्र जोड़ी बना लिंक){ $line_break }{ $mark_mark }{ $space_4 }आपके जर्नल के नेटवर्क ऐप में दिख रहे निशान के दो शब्द।{ $line_break }{ $space_17 }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ $line_break }
+journal.cli.sol.link.confirm.help = इस्तेमाल: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }निशान की प्रतीक्षा कर रहे लिंक के लिए जर्नल के निशान की पुष्टि करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल का लेबल (डिफ़ॉल्ट रूप से एकमात्र जोड़ी बना लिंक){ $line_break }{ $mark_mark }{ $space_4 }आपके जर्नल के नेटवर्क व्यू में दिख रहे निशान के दो शब्द।{ $line_break }{ $space_17 }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ $line_break }
 
 journal.cli.sol.link.confirm.success = जोड़ी बन गई।{ $line_break }
 
@@ -2876,7 +2876,7 @@ journal.cli.sol.link.join.code.malformed = जोड़ी बनाने क�
 
 journal.cli.sol.link.join.code.nonlocal = जोड़ी बनाने का लिंक उस लोकल नेटवर्क के बाहर के पते पर जाता है जिससे यह डिवाइस जुड़ने की कोशिश करेगा।
 
-journal.cli.sol.link.join.help = इस्तेमाल: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $home_home }{ $space_4 }डेटा लेने वाले का बेस { $url }{ $line_break }{ $code_code }{ $space_4 }जोड़ी बनाने का { $url }{ $line_break }{ $as_as_role }{ $space_3 }जुड़ने की भूमिका का वैकल्पिक टैग{ $line_break }{ $label_label }{ $space_2 }लोकल क्रेडेंशियल का लेबल (डिफ़ॉल्ट रूप से इस मशीन का होस्टनेम){ $line_break }{ $mark_mark }{ $space_4 }आपके जर्नल के नेटवर्क ऐप में दिख रहे निशान के दो शब्द।{ $line_break }{ $space_17 }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ $line_break }
+journal.cli.sol.link.join.help = इस्तेमाल: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $home_home }{ $space_4 }डेटा लेने वाले का बेस { $url }{ $line_break }{ $code_code }{ $space_4 }जोड़ी बनाने का { $url }{ $line_break }{ $as_as_role }{ $space_3 }जुड़ने की भूमिका का वैकल्पिक टैग{ $line_break }{ $label_label }{ $space_2 }लोकल क्रेडेंशियल का लेबल (डिफ़ॉल्ट रूप से इस मशीन का होस्टनेम){ $line_break }{ $mark_mark }{ $space_4 }आपके जर्नल के नेटवर्क व्यू में दिख रहे निशान के दो शब्द।{ $line_break }{ $space_17 }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = भूमिका अमान्य है। इनमें से एक चाहिए: { $phone }, { $observer }{ $line_break }
 
@@ -2930,7 +2930,7 @@ journal.cli.sol.link.mark.join.unverifiable = पुष्टि नहीं �
 
 journal.cli.sol.link.mark.join.wrong = जोड़ी नहीं बनी।{ $line_break }आपके दिए शब्द जर्नल के निशान से मेल नहीं खाते। इसलिए इस कंप्यूटर की जोड़ी नहीं बनी, और इसने जो कुछ रखा था उसमें से कुछ भी इस लिंक से उस जर्नल में नहीं गया। शब्द जाँचें, अपने जर्नल से नया लिंक लें और { $solstone_link_join } फिर चलाएँ।{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = एक और कदम: अपने जर्नल का निशान जाँचें।{ $line_break }{ $line_break }{ $space_2 }आपके जर्नल का निशान: { $spoken }{ $line_break }{ $line_break }आपके जर्नल के नेटवर्क ऐप में यही निशान दिखता है। दोनों का हूबहू मेल होना चाहिए।{ $line_break }क्या यह आपके जर्नल से मेल खाता है? { $yes } या { $no } टाइप करें:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = एक और कदम: अपने जर्नल का निशान जाँचें।{ $line_break }{ $line_break }{ $space_2 }आपके जर्नल का निशान: { $spoken }{ $line_break }{ $line_break }आपके जर्नल के नेटवर्क व्यू में यही निशान दिखता है। दोनों का हूबहू मेल होना चाहिए।{ $line_break }क्या यह आपके जर्नल से मेल खाता है? { $yes } या { $no } टाइप करें:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = एक और कदम: अपने जर्नल का निशान जाँचें।{ $line_break }{ $line_break }{ $space_2 }आपके जर्नल का निशान: अभी उपलब्ध नहीं{ $line_break }{ $line_break }पुष्टि नहीं हो सकी।{ $line_break }यह कंप्यूटर आपके जर्नल का निशान पता नहीं कर सका, इसलिए मिलाने के लिए कुछ नहीं है। सिर्फ़ तभी { $continue } दें जब आपको यकीन हो कि लिंक आपके जर्नल से आया है।{ $line_break }फिर भी जोड़ी बनाने के लिए { $continue } या रुकने के लिए { $cancel } टाइप करें:{ $line_break }
 

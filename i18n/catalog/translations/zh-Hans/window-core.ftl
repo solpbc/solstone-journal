@@ -1889,7 +1889,7 @@ journal.window.home.integrity.not.checked.yet = 还没有运行过完整性检�
 
 journal.window.home.integrity.unavailable = 无法读取最近一次完整性检查。
 
-journal.window.home.languages.unsupported.body = 我们很重视{ $language }，正在努力实现完整支持。journal 现在已是{ $language }界面。{ $language }语音转写成文字的功能还没准备好，所以这类转写内容还无法阅读。
+journal.window.home.languages.unsupported.body = 我们很重视{ $language }，正在努力实现完整支持。这里的按钮和菜单不会随你的 journal 语言设置变化；从 journal 应用打开此视图，或运行 "solstone journal open" 时，它们会跟随你的电脑语言。将{ $language }语音转写成文字还没准备好，所以这类转写内容无法阅读。
 
 journal.window.home.languages.unsupported.heading = solstone 现在有{ $language }版了
 
@@ -2353,7 +2353,7 @@ journal.window.home.status.backup.auth.failed = 备份密钥无法打开你的�
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · 等待首次上传
+journal.window.home.status.device.awaiting = { $device } · 尚未添加内容
 
 journal.window.home.status.device.quiet = { $device } · 已有 { $age } 未上传
 
@@ -3406,7 +3406,7 @@ journal.window.search.status.failure.retry = 无法搜索你的 journal。重试
 
 journal.window.search.status.index.rebuilding = 搜索正在重新构建，所以较早的日期暂时可能缺失。
 
-journal.window.search.status.initial = 搜索你的整个 journal。用引号写出“精确短语”，或在上方缩小日期范围，以便更快得到结果。
+journal.window.search.status.initial = 搜索你的整个 journal。用引号括起“精确短语”，或在上方缩小日期范围，以便更快得到结果。
 
 journal.window.search.status.loading = 正在搜索你的 journal…
 
@@ -4778,3 +4778,42 @@ journal.window.shared.status.pane.security.device.update.generic = { $device_nam
 journal.window.shared.status.pane.security.journal.update.generic = 你的 journal 缺少一项安全修复。
 journal.window.shared.status.pane.security.unnamed.device.update.generic = 你有一台设备上的 solstone 应用缺少一项安全修复。
 journal.window.year.days.scroll.earlier = 向左滚动查看更早的月份
+
+journal.setup.recovery.check = 检查恢复状态
+journal.setup.recovery.checking = 正在检查恢复状态…
+journal.setup.recovery.continue = 继续恢复
+journal.setup.recovery.credentials.incomplete = 输入两项存储凭据。
+journal.setup.recovery.credentials.update = 更新存储凭据
+journal.setup.recovery.details = 恢复详细信息
+journal.setup.recovery.key.hide = 隐藏密钥
+journal.setup.recovery.key.label = 恢复密钥
+journal.setup.recovery.key.required = 输入你的恢复密钥。
+journal.setup.recovery.key.show = 显示密钥
+journal.setup.recovery.region = 区域（可选）
+journal.setup.recovery.restoring = 正在恢复你的 journal…
+journal.setup.recovery.result.unread = 无法读取恢复结果。检查恢复状态。
+journal.setup.recovery.secret.hide = 隐藏密钥
+journal.setup.recovery.secret.show = 显示密钥
+journal.setup.recovery.stop = 停止恢复
+journal.setup.recovery.stop.unread = 无法读取停止结果。检查恢复状态。
+journal.setup.recovery.unavailable = 无法读取恢复记录。你的 journal 还没准备好使用。
+journal.setup.recovery.unfinished = 恢复尚未完成。输入你的恢复密钥以继续。
+journal.setup.restore.application.key.id = 应用密钥 ID
+journal.setup.restore.back = 改为新建 journal
+journal.setup.restore.choose = 选择备份
+journal.setup.restore.door = 从备份恢复
+journal.setup.restore.explanation = 你的 journal 会以你选择的备份作为起点。
+journal.setup.restore.find = 查找备份
+journal.setup.restore.finding = 正在查找你的备份…
+journal.setup.restore.heading = 恢复你的 journal
+journal.setup.restore.latest = · 最新
+journal.setup.restore.none = 该位置没有 journal 备份。
+journal.setup.restore.older = 显示更早的备份
+journal.setup.restore.reason.integrity.failed = 这份备份未通过完整性检查，可能已损坏，所以你的 journal 还没准备好使用。改为新建 journal，或访问 { $support } 获取帮助。
+journal.setup.restore.reason.integrity.unverified = 备份正忙或已超时，完整性检查未能运行，所以你的 journal 还没准备好使用。重试。
+journal.setup.restore.reason.space = 可用空间不足，无法进行这次恢复，因此未做任何更改。腾出一些空间后再重试。
+journal.setup.restore.reason.stopped = 恢复在中途停止，所以你的 journal 还没准备好使用。重试，或改为新建 journal。
+journal.setup.restore.start = 恢复你的 journal
+journal.setup.restore.starting = 正在启动恢复…
+journal.setup.thinking.requirements = 要求
+journal.window.search.transactions.only = 仅显示交易

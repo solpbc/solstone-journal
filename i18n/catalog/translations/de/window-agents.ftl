@@ -649,7 +649,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = setze beim Start von Claude Code { $claude_variable } auf diese Datei. setze für Codex CLI { $codex_variable } darauf. lass die TLS-Prüfung an. nutze diese Einstellungen nur für den Agenten, der diese Adresse braucht: er vertraut jedem Zertifikat, das die CA deines Journals signiert. diese Einstellungen bringen deinen Browser nicht dazu, der CA zu vertrauen. wenn sich die Netzwerkadresse dieses Geräts ändert, nutze seine neue Adresse; dieselbe CA signiert sein neues Zertifikat.
 
-journal.window.agents.notice.connected.body = wenn du ihn verbunden hast, ist nichts zu tun. wenn nicht, trenne ihn in der Agenten-App.
+journal.window.agents.notice.connected.body = wenn du ihn verbunden hast, ist nichts zu tun. wenn nicht, trenne ihn in der Ansicht Agenten.
 
 journal.window.agents.notice.connected.named.title = "{ $agent_name }" kann dein Journal jetzt erreichen
 
@@ -1527,21 +1527,21 @@ journal.window.oauth.connect.return = wenn du fertig bist, geht es zurück zu { 
 
 journal.window.oauth.connect.return.and.scope = wenn du fertig bist, geht es zurück zu { $return_host }. er kann eigene Notizen speichern und abrufen. andere Lesezugriffe auf das Journal bleiben innerhalb dessen, was du wählst.
 
-journal.window.oauth.error.agent.code = dieser Code funktioniert für den Agenten nicht mehr, für den er erstellt wurde. erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
+journal.window.oauth.error.agent.code = dieser Code funktioniert für den Agenten nicht mehr, für den er erstellt wurde. erstelle in der Ansicht Agenten einen neuen, dann verbinde dich erneut von deinem Agenten aus.
 
 journal.window.oauth.error.attempts = zu viele falsche Codes für diese Anfrage. verbind erneut von deinem Agenten aus.
 
-journal.window.oauth.error.code = dieser Kopplungscode funktioniert nicht mehr. erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
+journal.window.oauth.error.code = dieser Kopplungscode funktioniert nicht mehr. erstelle in der Ansicht Agenten einen neuen, dann verbinde dich erneut von deinem Agenten aus.
 
-journal.window.oauth.error.expired = diese Anfrage ist abgelaufen oder gilt nicht mehr. verbind erneut von deinem Agenten aus, mit einem neuen Code aus der Agenten-App, wenn deiner nicht mehr offen ist.
+journal.window.oauth.error.expired = diese Anfrage ist abgelaufen oder gilt nicht mehr. verbinde dich erneut von deinem Agenten aus, mit einem neuen Code aus der Ansicht Agenten, wenn deiner nicht mehr offen ist.
 
 journal.window.oauth.error.facets = die gewählten Facetten konnten nicht überprüft werden; geh zurück zu deinem Journal und versuch es noch einmal
 
 journal.window.oauth.error.form.size = die Autorisierungsanfrage überschreitet ihre Größengrenze
 
-journal.window.oauth.error.locked = es wurden zu viele falsche Codes eingegeben. erstell in der Agenten-App einen neuen Code, dann verbind erneut von deinem Agenten aus.
+journal.window.oauth.error.locked = es wurden zu viele falsche Codes eingegeben. erstelle in der Ansicht Agenten einen neuen Code, dann verbinde dich erneut von deinem Agenten aus.
 
-journal.window.oauth.error.no.code = es gibt keinen offenen Kopplungscode. erstell in der Agenten-App einen, dann verbind erneut von deinem Agenten aus.
+journal.window.oauth.error.no.code = es gibt keinen offenen Kopplungscode. erstelle in der Ansicht Agenten einen, dann verbinde dich erneut von deinem Agenten aus.
 
 journal.window.oauth.error.start = die Autorisierungsanfrage konnte nicht gestartet werden
 
@@ -1569,7 +1569,7 @@ journal.window.oauth.reconnect.heading = { $agent_name } erneut verbinden?
 
 journal.window.oauth.reconnect.scope = wähl, was { $agent_name } sehen darf.
 
-journal.window.oauth.reconnect.scope.live = das darf { $agent_name } jetzt sehen. ändere hier oder später in der Agenten-App, was es sehen darf.
+journal.window.oauth.reconnect.scope.live = das darf { $agent_name } jetzt sehen. ändere hier oder später in der Ansicht Agenten, was er sehen darf.
 
 journal.window.oauth.scope.choose.detail = { $client_name } kann eigene Notizen speichern. alles andere bleibt innerhalb dessen, was du wählst.
 
@@ -1593,7 +1593,7 @@ journal.window.oauth.scope.whole = dein ganzes Journal
 
 journal.window.oauth.scope.whole.detail = alles, was jetzt in deinem Journal ist, und alles, was später hinzukommt, einschließlich Facetten, die du später erstellst.
 
-journal.window.oauth.wrong.code = dieser Code stimmt nicht überein. gib ihn noch einmal ein oder erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
+journal.window.oauth.wrong.code = dieser Code stimmt nicht überein. gib ihn noch einmal ein oder erstelle in der Ansicht Agenten einen neuen, dann verbinde dich erneut von deinem Agenten aus.
 
 journal.window.sol.link.capability.runtime.unavailable = die Journal-App stellt diese lokale Laufzeitumgebung nicht bereit
 

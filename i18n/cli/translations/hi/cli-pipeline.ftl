@@ -1476,7 +1476,7 @@ journal.cli.importer.linkedin.endorsementreceived = आपको मिला Li
 
 journal.cli.importer.linkedin.event = LinkedIn इवेंट
 
-journal.cli.importer.linkedin.eventnote = आपके LinkedIn इवेंट की सूची में है। एक्सपोर्ट में यह नहीं बताया गया कि आप गए थे या नहीं।
+journal.cli.importer.linkedin.eventnote = आपके LinkedIn इवेंट की सूची में है। एक्सपोर्ट में यह नहीं बताया गया कि आपने इसमें हिस्सा लिया था या नहीं।
 
 journal.cli.importer.linkedin.facts = लोगों के पेज पर दिखाएँ कि कनेक्शन कब बना, और अगर एक्सपोर्ट में हो, तो LinkedIn पर दर्ज नौकरी भी
 
@@ -1506,13 +1506,13 @@ journal.cli.importer.linkedin.post = LinkedIn पोस्ट
 
 journal.cli.importer.linkedin.reaction = LinkedIn रिएक्शन
 
-journal.cli.importer.linkedin.reactioncelebrate = रिएक्शन: जश्न मनाएँ
+journal.cli.importer.linkedin.reactioncelebrate = रिएक्शन: जश्न
 
 journal.cli.importer.linkedin.reactioncurious = रिएक्शन: जिज्ञासा
 
 journal.cli.importer.linkedin.reactionfunny = रिएक्शन: मज़ेदार
 
-journal.cli.importer.linkedin.reactioninsightful = रिएक्शन: उपयोगी
+journal.cli.importer.linkedin.reactioninsightful = रिएक्शन: ज्ञानवर्धक
 
 journal.cli.importer.linkedin.reactionlike = रिएक्शन: लाइक
 
@@ -1522,9 +1522,9 @@ journal.cli.importer.linkedin.reactionsupport = रिएक्शन: सपो
 
 journal.cli.importer.linkedin.receivedfrom = आपके बारे में { $value } ने लिखा:
 
-journal.cli.importer.linkedin.recommendationgiven = आपका लिखा LinkedIn सुझाव
+journal.cli.importer.linkedin.recommendationgiven = आपकी लिखी LinkedIn सिफ़ारिश
 
-journal.cli.importer.linkedin.recommendationreceived = आपके बारे में LinkedIn सुझाव
+journal.cli.importer.linkedin.recommendationreceived = आपके बारे में LinkedIn सिफ़ारिश
 
 journal.cli.importer.linkedin.repost = LinkedIn रीपोस्ट
 

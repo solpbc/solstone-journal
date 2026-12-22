@@ -484,7 +484,7 @@ journal.window.home.held.segment.safety.check = el procesamiento del segmento es
 
 journal.window.home.held.weekly.safety.check = la reflexión semanal está en espera para una revisión de seguridad.
 
-journal.window.home.languages.unsupported.body = { $language } nos importa y estamos trabajando para darle soporte completo. el diario ya está en { $language }. convertir el habla en { $language } a texto todavía no está listo, así que esas transcripciones no se van a poder leer.
+journal.window.home.languages.unsupported.body = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con el idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o al ejecutar "solstone journal open". convertir el habla en { $language } a texto todavía no está listo, así que sus transcripciones no se van a poder leer.
 
 journal.window.home.languages.unsupported.heading = solstone ahora está en { $language }
 
@@ -2467,7 +2467,7 @@ journal.window.search.status.entry.failed = no se pudo abrir esta entrada.{ $slo
 
 journal.window.search.status.index.rebuilding = la búsqueda se está reconstruyendo y los días más antiguos pueden faltar por ahora.
 
-journal.window.search.status.initial = busca en todo tu diario. pon una "frase exacta" entre comillas o acota las fechas arriba para buscar más rápido.
+journal.window.search.status.initial = busca en todo tu diario. pon una "frase exacta" entre comillas o acota a un rango de fechas arriba para resultados más rápidos.
 
 journal.window.search.status.loading = buscando en tu diario…
 
@@ -4590,7 +4590,7 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.quiet = { $device } · sin actividad desde hace { $age }
 
-journal.window.home.status.device.awaiting = { $device } · en espera del primer envío
+journal.window.home.status.device.awaiting = { $device } · nada agregado todavía
 
 journal.window.home.status.device.turned.away = { $device } · se rechazan los envíos
 
@@ -5152,3 +5152,42 @@ journal.window.shared.status.pane.security.device.update.generic = la app de sol
 journal.window.shared.status.pane.security.journal.update.generic = tu diario no tiene una corrección de seguridad.
 journal.window.shared.status.pane.security.unnamed.device.update.generic = la app de solstone en uno de tus dispositivos no tiene una corrección de seguridad.
 journal.window.year.days.scroll.earlier = desplazar a la izquierda para ver meses anteriores
+
+journal.setup.recovery.check = revisar estado de la restauración
+journal.setup.recovery.checking = revisando estado de la restauración...
+journal.setup.recovery.continue = continuar restauración
+journal.setup.recovery.credentials.incomplete = ingresa ambas credenciales de almacenamiento.
+journal.setup.recovery.credentials.update = actualizar credenciales de almacenamiento
+journal.setup.recovery.details = detalles de la restauración
+journal.setup.recovery.key.hide = ocultar clave
+journal.setup.recovery.key.label = clave de recuperación
+journal.setup.recovery.key.required = ingresa tu clave de recuperación.
+journal.setup.recovery.key.show = mostrar clave
+journal.setup.recovery.region = región (opcional)
+journal.setup.recovery.restoring = restaurando tu diario...
+journal.setup.recovery.result.unread = no se pudo leer el resultado de la restauración. revisa el estado de la restauración.
+journal.setup.recovery.secret.hide = ocultar secreto
+journal.setup.recovery.secret.show = mostrar secreto
+journal.setup.recovery.stop = detener restauración
+journal.setup.recovery.stop.unread = no se pudo leer el resultado al detener. revisa el estado de la restauración.
+journal.setup.recovery.unavailable = no se puede leer el registro de restauración. tu diario no está listo para usarse.
+journal.setup.recovery.unfinished = la restauración no terminó. ingresa tu clave de recuperación para continuar.
+journal.setup.restore.application.key.id = id de clave de aplicación
+journal.setup.restore.back = empezar un diario nuevo en su lugar
+journal.setup.restore.choose = elige una copia de seguridad
+journal.setup.restore.door = restaurar desde una copia de seguridad
+journal.setup.restore.explanation = tu diario empieza con la copia de seguridad que elijas.
+journal.setup.restore.find = buscar copias de seguridad
+journal.setup.restore.finding = buscando tus copias de seguridad...
+journal.setup.restore.heading = restaura tu diario
+journal.setup.restore.latest = · más reciente
+journal.setup.restore.none = no hay ninguna copia de seguridad de un diario en ese destino.
+journal.setup.restore.older = mostrar copias de seguridad anteriores
+journal.setup.restore.reason.integrity.failed = la copia de seguridad no pasó su revisión de integridad y puede estar dañada, así que tu diario no está listo para usarse. empieza un diario nuevo en su lugar o pide ayuda en { $support }.
+journal.setup.restore.reason.integrity.unverified = no se pudo revisar la integridad porque la copia estaba ocupada o se agotó el tiempo, así que tu diario no está listo para usarse. vuelve a intentarlo.
+journal.setup.restore.reason.space = no hay suficiente espacio libre para esta restauración, así que no cambió nada. libera algo de espacio y luego vuelve a intentarlo.
+journal.setup.restore.reason.stopped = la restauración se detuvo a medias, así que tu diario no está listo para usarse. reintenta o empieza un diario nuevo en su lugar.
+journal.setup.restore.start = restaurar tu diario
+journal.setup.restore.starting = iniciando restauración...
+journal.setup.thinking.requirements = requisitos
+journal.window.search.transactions.only = solo transacciones

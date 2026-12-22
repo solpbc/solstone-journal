@@ -3175,7 +3175,7 @@ journal.window.import.visible.text.checking.import = revisando la importación�
 
 journal.window.import.visible.text.completed = completado
 
-journal.window.import.visible.text.configure.and.start = configurar e iniciar
+journal.window.import.visible.text.configure.and.start = opciones
 
 journal.window.import.visible.text.contains.gaps = contiene huecos
 
@@ -4876,7 +4876,7 @@ journal.window.import.source.day.one.upload.prompt = elige el { $slot3 } de una 
 
 journal.window.import.guide.day.one.export = en { $slot1 }, exporta tu diario como { $slot2 } e incluye los archivos multimedia que quieras traer. mantén la exportación en ZIP.
 
-journal.window.import.guide.day.one.review = sube el { $slot1 } abajo. cuando tu diario lo haya revisado, elige un rango de fechas para ver cuántos días cambiará la importación.
+journal.window.import.guide.day.one.review = cuando tu diario haya revisado el { $slot1 }, elige un rango de fechas para ver cuántos días cambiará la importación.
 
 journal.window.import.guide.day.one.copy = conservar el original guarda todo el { $slot1 }, incluidas las entradas fuera de las fechas que elijas.
 
@@ -4966,7 +4966,7 @@ journal.window.import.guide.linkedin.left = no trae mensajes, notas de invitaci�
 
 journal.window.import.guide.linkedin.open = en una computadora, abre la configuración de privacidad de datos en { $slot1 } y busca la opción para obtener una copia de tus datos.
 
-journal.window.import.guide.linkedin.wait = es posible que { $slot1 } envíe un correo en cuestión de minutos y otro hasta dos días después. espera el segundo, que lo tiene todo.
+journal.window.import.guide.linkedin.wait = es posible que { $slot1 } envíe un correo en cuestión de minutos y otro hasta dos días después. espera el segundo, que incluye todo.
 
 journal.window.import.daylio.stale = esta vista previa ya no coincide con tu diario. revisa la importación de nuevo.
 
@@ -5339,3 +5339,5 @@ journal.window.import.detail.outcome.next.failed.generic = revisa el archivo y t
 journal.window.import.link.label.view.import.details = ver detalles de la importación
 journal.window.backup.history.details = sobre esta copia de seguridad
 journal.window.backup.verification.passed = no se encontraron problemas en los datos revisados
+
+journal.window.import.history.label.added = agregado

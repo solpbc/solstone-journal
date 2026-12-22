@@ -1798,7 +1798,7 @@ journal.window.home.integrity.not.checked.yet = ဒေတာ ပြည့်စ�
 
 journal.window.home.integrity.unavailable = နောက်ဆုံး ဒေတာ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက်ကို ဖတ်မရပါ။
 
-journal.window.home.languages.unsupported.body = { $language }ဘာသာကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဂျာနယ်ကို ယခု { $language }ဘာသာဖြင့် ပြသထားသည်။ { $language }ဘာသာ စကားသံကို စာသားအဖြစ် ပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် ၎င်း၏ အသံမှ ကူးထားသည့်စာကို ဖတ်၍ မရပါ။
+journal.window.home.languages.unsupported.body = { $language }ဘာသာကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဤနေရာရှိ ခလုတ်များနှင့် မီနူးများသည် ဂျာနယ်၏ ဘာသာစကား ဆက်တင်အတိုင်း မပြောင်းပါ။ ဤမြင်ကွင်းကို ဂျာနယ်အက်ပ်မှ သို့မဟုတ် "solstone journal open" ဖြင့် ဖွင့်သည့်အခါ ကွန်ပျူတာ၏ ဘာသာစကားအတိုင်း လိုက်ပြောင်းသည်။ { $language }ဘာသာ စကားသံကို စာသားအဖြစ် ပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် ၎င်း၏ အသံမှ ကူးထားသည့်စာကို ဖတ်၍ မရပါ။
 
 journal.window.home.languages.unsupported.heading = solstone ကို ယခု { $language }ဘာသာဖြင့် သုံးနိုင်ပြီ
 
@@ -2218,7 +2218,7 @@ journal.window.home.status.backup.auth.failed = အရန်မိတ္တူ �
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · ပထမဆုံး ပေးပို့မှုကို စောင့်နေသည်
+journal.window.home.status.device.awaiting = { $device } · ဘာမှ မထည့်ရသေးပါ
 
 journal.window.home.status.device.quiet = { $device } · မပို့သည်မှာ { $age } ရှိပြီ
 
@@ -4596,3 +4596,42 @@ journal.window.shared.status.pane.security.device.update.generic = { $device_nam
 journal.window.shared.status.pane.security.journal.update.generic = သင့်ဂျာနယ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည်။
 journal.window.shared.status.pane.security.unnamed.device.update.generic = သင့်စက်များထဲမှ စက်တစ်လုံးပေါ်ရှိ solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုအပ်နေသည်။
 journal.window.year.days.scroll.earlier = အစောပိုင်း လများကို ကြည့်ရန် ဘယ်ဘက်သို့ ရွှေ့ပါ
+
+journal.setup.recovery.check = ပြန်ယူမှု အခြေအနေ စစ်ဆေး
+journal.setup.recovery.checking = ပြန်ယူမှု အခြေအနေ စစ်ဆေးနေသည်…
+journal.setup.recovery.continue = ပြန်ယူမှု ဆက်လုပ်
+journal.setup.recovery.credentials.incomplete = သိုလှောင်မှု အထောက်အထား နှစ်ခုလုံး ထည့်ပါ။
+journal.setup.recovery.credentials.update = သိုလှောင်မှု အထောက်အထားများ အပ်ဒိတ်လုပ်
+journal.setup.recovery.details = ပြန်ယူမှု အသေးစိတ်
+journal.setup.recovery.key.hide = ကီး ဖျောက်
+journal.setup.recovery.key.label = ပြန်ရယူကီး
+journal.setup.recovery.key.required = ပြန်ရယူကီးကို ထည့်ပါ။
+journal.setup.recovery.key.show = ကီး ပြ
+journal.setup.recovery.region = ဒေသ (ရွေးချယ်နိုင်)
+journal.setup.recovery.restoring = သင့်ဂျာနယ်ကို ပြန်ယူနေသည်…
+journal.setup.recovery.result.unread = ပြန်ယူမှု ရလဒ်ကို ဖတ်မရပါ။ ပြန်ယူမှု အခြေအနေ စစ်ဆေးပါ။
+journal.setup.recovery.secret.hide = လျှို့ဝှက်ကီး ဖျောက်
+journal.setup.recovery.secret.show = လျှို့ဝှက်ကီး ပြ
+journal.setup.recovery.stop = ပြန်ယူမှု ရပ်
+journal.setup.recovery.stop.unread = ရပ်တန့်မှု ရလဒ်ကို ဖတ်မရပါ။ ပြန်ယူမှု အခြေအနေ စစ်ဆေးပါ။
+journal.setup.recovery.unavailable = ပြန်ယူမှု မှတ်တမ်းကို ဖတ်မရပါ။ သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။
+journal.setup.recovery.unfinished = ပြန်ယူမှု မပြီးသေးပါ။ ဆက်လုပ်ရန် ပြန်ရယူကီးကို ထည့်ပါ။
+journal.setup.restore.application.key.id = အက်ပ်ကီး ID
+journal.setup.restore.back = ယင်းအစား ဂျာနယ်အသစ် စတင်
+journal.setup.restore.choose = အရန်မိတ္တူ ရွေး
+journal.setup.restore.door = အရန်မိတ္တူမှ ပြန်ယူ
+journal.setup.restore.explanation = သင့်ဂျာနယ်သည် ရွေးထားသည့် အရန်မိတ္တူအတိုင်း စတင်မည်။
+journal.setup.restore.find = အရန်မိတ္တူများ ရှာ
+journal.setup.restore.finding = အရန်မိတ္တူများ ရှာနေသည်…
+journal.setup.restore.heading = သင့်ဂျာနယ် ပြန်ယူခြင်း
+journal.setup.restore.latest = · နောက်ဆုံး
+journal.setup.restore.none = ထိုနေရာတွင် ဂျာနယ် အရန်မိတ္တူ မရှိပါ။
+journal.setup.restore.older = အရန်မိတ္တူအဟောင်းများ ပြ
+journal.setup.restore.reason.integrity.failed = အရန်မိတ္တူသည် မှန်ကန်မှု စစ်ဆေးခြင်း မအောင်မြင်ဘဲ ပျက်စီးနေနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ယင်းအစား ဂျာနယ်အသစ် စတင်ပါ၊ သို့မဟုတ် { $support } တွင် အကူအညီ ရယူပါ။
+journal.setup.restore.reason.integrity.unverified = အရန်မိတ္တူ အလုပ်များခြင်း သို့မဟုတ် စောင့်ချိန်ကုန်ခြင်းကြောင့် မှန်ကန်မှု မစစ်နိုင်၍ သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ထပ်စမ်းပါ။
+journal.setup.restore.reason.space = ဤပြန်ယူမှုအတွက် နေရာလွတ် မလုံလောက်သဖြင့် မည်သည့်အရာမျှ မပြောင်းလဲပါ။ နေရာလွတ် အချို့ ပြုလုပ်ပြီး ထပ်စမ်းပါ။
+journal.setup.restore.reason.stopped = ပြန်ယူမှု တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ထပ်စမ်းပါ သို့မဟုတ် ယင်းအစား ဂျာနယ်အသစ် စတင်ပါ။
+journal.setup.restore.start = သင့်ဂျာနယ် ပြန်ယူ
+journal.setup.restore.starting = ပြန်ယူမှု စတင်နေသည်…
+journal.setup.thinking.requirements = လိုအပ်ချက်များ
+journal.window.search.transactions.only = ငွေကြေး လုပ်ဆောင်မှုများသာ

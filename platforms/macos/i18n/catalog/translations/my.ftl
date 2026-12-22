@@ -256,7 +256,7 @@ journal.mac.runtime.journal.child.containment.unresolved = ဂျာနယ် �
 
 journal.mac.runtime.journal.drive.cannot.run = ဤဒရိုက်ဗ်သည် ဂျာနယ်လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များ မသိမ်းနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ် ဒရိုက်ဗ်ကို သုံးပါ။
 
-journal.mac.runtime.journal.materialize.failed = ဂျာနယ် လည်ပတ်ပတ်ဝန်းကျင်ကို ပြင်ဆင်မရပါ။
+journal.mac.runtime.journal.materialize.failed = သင့်ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်မရပါ။ ထပ်စမ်းပါ၊ ဆက်လက် ဖြစ်နေပါက solstone.app မှ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။
 
 journal.mac.runtime.journal.readiness.timeout = ဂျာနယ်သည် သတ်မှတ်ချိန်အတွင်း အဆင်သင့်မဖြစ်ပါ။
 
@@ -498,3 +498,5 @@ journal.mac.setup.name.error.required = သင့်ဂျာနယ်တွင�
 journal.mac.setup.name.help = သင့်ဂျာနယ်သည် ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးသလို မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားရန်လည်း သုံးသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။
 journal.mac.setup.name.label = သင့်အမည်
 journal.mac.setup.name.placeholder = ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်
+
+journal.mac.setup.runner.failed = သင့်ဂျာနယ် ကနဦး စီစဉ်သတ်မှတ်ခြင်းကို အပြီးမသတ်နိုင်ပါ။ ထပ်စမ်းပါ။

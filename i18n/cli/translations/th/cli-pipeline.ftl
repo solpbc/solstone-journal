@@ -1410,7 +1410,7 @@ journal.cli.importer.linkedin.articleundated = ไฟล์ส่งออกไ
 
 journal.cli.importer.linkedin.badrows = รายการที่เว้นไว้เพราะอ่านไม่ได้: { $value }
 
-journal.cli.importer.linkedin.basic = ไฟล์ส่งออกนี้ไม่มีโพสต์ ความคิดเห็น หรือการแสดงความรู้สึก หากคุณขอข้อมูลเก็บถาวรชุดที่ใหญ่กว่า LinkedIn จะส่งสิ่งเหล่านั้นมาในอีเมลฉบับที่สอง ภายในไม่เกินสองวันหลังจากนั้น นำเข้า ZIP นั้นด้วย ระบบจะเพิ่มเฉพาะรายการใหม่
+journal.cli.importer.linkedin.basic = ไฟล์ส่งออกนี้ไม่มีโพสต์ ความคิดเห็น หรือการแสดงความรู้สึก หากคุณขอไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่า LinkedIn จะส่งสิ่งเหล่านั้นมาในอีเมลฉบับที่สอง ภายในไม่เกิน 2 วันหลังจากนั้น นำเข้า ZIP นั้นด้วย ระบบจะเพิ่มเฉพาะรายการใหม่
 
 journal.cli.importer.linkedin.career = โปรไฟล์ LinkedIn ของคุณ
 
@@ -1450,7 +1450,7 @@ journal.cli.importer.linkedin.jobsfound = งานที่คุณสมั�
 
 journal.cli.importer.linkedin.left = ไฟล์อื่นในไฟล์ส่งออกนี้ที่ไม่ได้เปิด: { $value }
 
-journal.cli.importer.linkedin.listedthen = LinkedIn ระบุว่า { $value } ณ วันที่ { $day }
+journal.cli.importer.linkedin.listedthen = LinkedIn ระบุ { $value } ณ { $day }
 
 journal.cli.importer.linkedin.matched = คนใน journal ของคุณที่มีชื่อเต็มตรงกับคนรู้จักบน LinkedIn: { $value } จำนวนนี้จะเปลี่ยนไปเมื่อคนใน journal ของคุณเปลี่ยน
 
@@ -1460,7 +1460,7 @@ journal.cli.importer.linkedin.memberfollow = การติดตามบน L
 
 journal.cli.importer.linkedin.messages = ไฟล์ส่งออกนี้ยังมีข้อความหรือโน้ตในคำเชิญด้วย journal ยังนำเข้าสิ่งเหล่านั้นไม่ได้
 
-journal.cli.importer.linkedin.nothing = ไฟล์นี้ดูไม่ใช่ข้อมูลเก็บถาวรชุดที่ใหญ่กว่าของ LinkedIn ขอไฟล์ชุดนั้นแล้วนำเข้า ZIP ของชุดนั้น
+journal.cli.importer.linkedin.nothing = ไฟล์นี้ดูไม่ใช่ไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่าของ LinkedIn ขอไฟล์ชุดนั้นแล้วนำเข้า ZIP นั้น
 
 journal.cli.importer.linkedin.partial = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
 
@@ -1468,13 +1468,13 @@ journal.cli.importer.linkedin.post = โพสต์บน LinkedIn
 
 journal.cli.importer.linkedin.reaction = การแสดงความรู้สึกบน LinkedIn
 
-journal.cli.importer.linkedin.reactioncelebrate = การแสดงความรู้สึก: ฉลอง
+journal.cli.importer.linkedin.reactioncelebrate = การแสดงความรู้สึก: ร่วมยินดี
 
 journal.cli.importer.linkedin.reactioncurious = การแสดงความรู้สึก: อยากรู้
 
 journal.cli.importer.linkedin.reactionfunny = การแสดงความรู้สึก: ตลกขบขัน
 
-journal.cli.importer.linkedin.reactioninsightful = การแสดงความรู้สึก: ละเอียดลึกซึ้ง
+journal.cli.importer.linkedin.reactioninsightful = การแสดงความรู้สึก: ให้แง่คิด
 
 journal.cli.importer.linkedin.reactionlike = การแสดงความรู้สึก: ชอบ
 
@@ -1496,7 +1496,7 @@ journal.cli.importer.linkedin.sectioncertification = ประกาศนีย
 
 journal.cli.importer.linkedin.sectioneducation = การศึกษา
 
-journal.cli.importer.linkedin.sectionheadline = พาดหัว
+journal.cli.importer.linkedin.sectionheadline = พาดหัวโปรไฟล์
 
 journal.cli.importer.linkedin.sectionposition = ตำแหน่งงาน
 

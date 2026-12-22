@@ -3713,11 +3713,11 @@ journal.cli.importer.linkedin.reactioncurious = reacción: curiosidad
 
 journal.cli.importer.linkedin.reactionfunny = reacción: divertido
 
-journal.cli.importer.linkedin.reactioninsightful = reacción: interesar
+journal.cli.importer.linkedin.reactioninsightful = reacción: interesante
 
 journal.cli.importer.linkedin.reactionlike = reacción: me gusta
 
-journal.cli.importer.linkedin.reactionlove = reacción: encantar
+journal.cli.importer.linkedin.reactionlove = reacción: me encanta
 
 journal.cli.importer.linkedin.reactionsupport = reacción: apoyar
 
@@ -3765,7 +3765,7 @@ journal.cli.importer.linkedin.unplaced = publicaciones, comentarios, reacciones,
 
 journal.cli.importer.linkedin.unreadable = no se pudieron leer estos archivos: { $value }
 
-journal.cli.importer.linkedin.upcoming = eventos que aún no han ocurrido y quedaron fuera: { $value }. importa una exportación posterior para agregarlos.
+journal.cli.importer.linkedin.upcoming = eventos que todavía no ocurren y quedaron fuera: { $value }. importa una exportación posterior para agregarlos.
 
 journal.cli.importer.linkedin.vote = voto en una encuesta de LinkedIn
 

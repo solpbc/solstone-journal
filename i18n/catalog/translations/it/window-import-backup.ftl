@@ -3279,7 +3279,7 @@ journal.window.import.visible.text.checking.import = controllo dell'importazione
 
 journal.window.import.visible.text.completed = completato
 
-journal.window.import.visible.text.configure.and.start = configura e avvia
+journal.window.import.visible.text.configure.and.start = opzioni
 
 journal.window.import.visible.text.contains.gaps = contiene lacune
 
@@ -4805,7 +4805,7 @@ journal.window.import.guide.day.one.copy = conservando l'originale salvi l'inter
 
 journal.window.import.guide.day.one.export = in { $slot1 }, esporta il tuo diario come { $slot2 } e includi i contenuti multimediali che vuoi importare. lascia l'esportazione compressa.
 
-journal.window.import.guide.day.one.review = carica qui sotto il file { $slot1 }. una volta controllato dal tuo diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione.
+journal.window.import.guide.day.one.review = una volta che il tuo diario ha controllato il file { $slot1 }, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione.
 
 journal.window.import.guide.daylio.export = in { $slot1 }, apri { $slot2 }, poi { $slot3 } e scegli { $slot4 }.
 
@@ -4817,7 +4817,7 @@ journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 
 
 journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le referenze e il profilo.
 
-journal.window.import.guide.linkedin.choose = scegli l'archivio dati più grande, poi richiedilo. le scelte più piccole lasciano fuori i tuoi post, commenti e reazioni.
+journal.window.import.guide.linkedin.choose = scegli l'archivio dati più grande, poi richiedilo. le scelte più piccole lasciano fuori i tuoi post, i commenti e le reazioni.
 
 journal.window.import.guide.linkedin.discard = il tuo diario non conserva il file { $slot1 } dopo l'importazione. quello che hai scaricato può ancora contenere i tuoi messaggi e i dettagli del tuo account, quindi eliminalo quando hai finito.
 
@@ -4901,7 +4901,7 @@ journal.window.import.source.linkedin.description = post, commenti, collegamenti
 
 journal.window.import.source.linkedin.name = { $slot1 }
 
-journal.window.import.source.linkedin.upload.prompt = scegli il file { $slot1 } della tua esportazione di { $slot2 }
+journal.window.import.source.linkedin.upload.prompt = scegli il file { $slot1 } dalla tua esportazione di { $slot2 }
 
 journal.window.import.waiting.heading = in attesa della tua revisione
 
@@ -5104,3 +5104,5 @@ journal.window.import.detail.outcome.next.failed.generic = controlla il file e i
 journal.window.import.link.label.view.import.details = vedi i dettagli dell'importazione
 journal.window.backup.history.details = informazioni su questo backup
 journal.window.backup.verification.passed = nessun problema trovato nei dati controllati
+
+journal.window.import.history.label.added = aggiunto

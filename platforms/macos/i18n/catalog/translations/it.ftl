@@ -289,7 +289,7 @@ journal.mac.runtime.journal.child.containment.unresolved = il tuo diario si è f
 
 journal.mac.runtime.journal.drive.cannot.run = il tuo diario non può funzionare su questo disco perché il disco non può salvare i file come serve al tuo diario. usa un disco formattato per mac per il tuo diario.
 
-journal.mac.runtime.journal.materialize.failed = non è stato possibile preparare l'ambiente di esecuzione del diario
+journal.mac.runtime.journal.materialize.failed = non è stato possibile configurare il tuo diario. riprova e, se succede ancora, installa di nuovo l'app del diario da solstone.app.
 
 journal.mac.runtime.journal.readiness.timeout = il diario non era pronto in tempo
 
@@ -500,3 +500,5 @@ journal.mac.setup.name.error.required = inserisci il nome che vuoi che il tuo di
 journal.mac.setup.name.help = il tuo diario lo usa nei riepiloghi e nelle trascrizioni, e per capire qual è la tua voce. puoi cambiarlo in qualsiasi momento nelle impostazioni.
 journal.mac.setup.name.label = il tuo nome
 journal.mac.setup.name.placeholder = nome, o come preferisci che ti chiamino
+
+journal.mac.setup.runner.failed = non è stato possibile completare la configurazione del tuo diario. riprova.

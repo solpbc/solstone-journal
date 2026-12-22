@@ -408,7 +408,7 @@ journal.window.network.mode.hosted.setup.cta = das Relay einrichten →
 
 journal.window.network.mode.hosted.setup.note = das Relay leitet nur verschlüsselten Datenverkehr weiter, den es nicht lesen kann.
 
-journal.window.network.notice.pair.body = wenn du es nicht gekoppelt hast, entkopple es in der App "Netzwerk".
+journal.window.network.notice.pair.body = wenn du es nicht gekoppelt hast, entkopple es in der Ansicht Netzwerk.
 
 journal.window.network.offered.busy = der Dienstvorgang läuft schon. versuch es in einem Moment noch einmal.
 
@@ -6757,7 +6757,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = eine Einstellung fehlt. prüfe die Ersteinrichtung deines Journals
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = vertrauliche Verarbeitung ist für dieses Journal nicht aktiv. öffne die App Denken, um zu sehen, warum.
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = vertrauliche Verarbeitung ist für dieses Journal nicht aktiv. öffne die Ansicht Denken, um zu sehen, warum.
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = unverarbeitete Originalmedien fehlen oder sind beschädigt. importiere sie erneut
 

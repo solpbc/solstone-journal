@@ -614,7 +614,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = quando avvii Claude Code, imposta { $claude_variable } su quel file. per Codex CLI, imposta { $codex_variable } su di esso. tieni attiva la verifica TLS. usa queste impostazioni solo per l'agente che ha bisogno di questo indirizzo: si fiderà di qualsiasi certificato che la CA del tuo diario firma. queste impostazioni non fanno sì che il tuo browser si fidi della CA. se l'indirizzo di rete di questo dispositivo cambia, usa il suo nuovo indirizzo; la stessa CA firma il suo nuovo certificato.
 
-journal.window.agents.notice.connected.body = se l'hai connesso tu, non c'è niente da fare. se no, disconnettilo nell'app degli agenti.
+journal.window.agents.notice.connected.body = se l'hai connesso tu, non c'è niente da fare. se no, disconnettilo nella vista degli agenti.
 
 journal.window.agents.notice.connected.named.title = "{ $agent_name }" ora può connettersi al tuo diario
 
@@ -1483,21 +1483,21 @@ journal.window.oauth.connect.return = quando hai finito, si torna a { $return_ho
 
 journal.window.oauth.connect.return.and.scope = quando hai finito, si torna a { $return_host }. l'agente può salvare e richiamare le proprie note. può leggere il resto del diario solo nei limiti che scegli.
 
-journal.window.oauth.error.agent.code = questo codice non funziona più per l'agente per cui è stato creato. creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.agent.code = questo codice non funziona più per l'agente per cui è stato creato. creane uno nuovo nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
 journal.window.oauth.error.attempts = troppi codici errati per questa richiesta. connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.code = questo codice di abbinamento non funziona più. creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.code = questo codice di abbinamento non funziona più. creane uno nuovo nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.expired = questa richiesta è scaduta o non è più valida. connetti di nuovo dal tuo agente, con un nuovo codice dall'app degli agenti se il tuo non è più aperto.
+journal.window.oauth.error.expired = questa richiesta è scaduta o non è più valida. connetti di nuovo dal tuo agente, con un nuovo codice dalla vista degli agenti se il tuo non è più aperto.
 
 journal.window.oauth.error.facets = non è stato possibile verificare le faccette scelte; torna al tuo diario e riprova
 
 journal.window.oauth.error.form.size = la richiesta di autorizzazione supera il suo limite di dimensione
 
-journal.window.oauth.error.locked = sono stati inseriti troppi codici errati. crea un nuovo codice nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.locked = sono stati inseriti troppi codici errati. crea un nuovo codice nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
-journal.window.oauth.error.no.code = non c'è un codice di abbinamento aperto. creane uno nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.error.no.code = non c'è un codice di abbinamento aperto. creane uno nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
 journal.window.oauth.error.start = non è stato possibile avviare la richiesta di autorizzazione
 
@@ -1527,7 +1527,7 @@ journal.window.oauth.reconnect.heading = connetti di nuovo { $agent_name }?
 
 journal.window.oauth.reconnect.scope = scegli cosa può vedere { $agent_name }.
 
-journal.window.oauth.reconnect.scope.live = ecco cosa può vedere { $agent_name } ora. cambia cosa può vedere qui o più tardi nell'app degli agenti.
+journal.window.oauth.reconnect.scope.live = ecco cosa può vedere { $agent_name } ora. cambia cosa può vedere qui o più tardi nella vista degli agenti.
 
 journal.window.oauth.scope.choose.detail = { $client_name } può salvare le proprie note. tutto il resto resta nei limiti che scegli.
 
@@ -1551,7 +1551,7 @@ journal.window.oauth.scope.whole = tutto il tuo diario
 
 journal.window.oauth.scope.whole.detail = tutto ciò che è nel tuo diario ora, e tutto ciò che viene aggiunto dopo, incluse le faccette che crei dopo.
 
-journal.window.oauth.wrong.code = quel codice non corrisponde. inseriscilo di nuovo, oppure creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
+journal.window.oauth.wrong.code = quel codice non corrisponde. inseriscilo di nuovo, oppure creane uno nuovo nella vista degli agenti, poi connetti di nuovo dal tuo agente.
 
 journal.window.sol.link.capability.runtime.unavailable = l'app del diario non fornisce questo ambiente di esecuzione locale
 

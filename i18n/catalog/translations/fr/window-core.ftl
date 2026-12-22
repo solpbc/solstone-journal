@@ -1975,7 +1975,7 @@ journal.window.home.integrity.not.checked.yet = aucune vérification de l’int�
 
 journal.window.home.integrity.unavailable = impossible de lire la dernière vérification de l’intégrité.
 
-journal.window.home.languages.unsupported.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. le journal est maintenant en { $language }. la transcription de la parole en { $language } n’est pas encore prête, donc ces transcriptions ne seront pas lisibles.
+journal.window.home.languages.unsupported.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. les boutons et menus ici ne changent pas avec le réglage de langue de ton journal ; ils suivent la langue de ton ordinateur quand tu ouvres cette vue depuis l’app journal ou en lançant "solstone journal open". la transcription de la parole en { $language } n’est pas encore prête, donc ces transcriptions ne seront pas lisibles.
 
 journal.window.home.languages.unsupported.heading = solstone est maintenant en { $language }
 
@@ -2515,7 +2515,7 @@ journal.window.home.status.backup.auth.failed = impossible d’ouvrir la destina
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · en attente du premier téléversement
+journal.window.home.status.device.awaiting = { $device } · rien d’ajouté pour l’instant
 
 journal.window.home.status.device.quiet = { $device } · calme depuis { $age }
 
@@ -5223,3 +5223,42 @@ journal.window.shared.status.pane.security.device.update.generic = il manque un 
 journal.window.shared.status.pane.security.journal.update.generic = il manque un correctif de sécurité à ton journal.
 journal.window.shared.status.pane.security.unnamed.device.update.generic = il manque un correctif de sécurité à l’app solstone sur l’un de tes appareils.
 journal.window.year.days.scroll.earlier = faire défiler à gauche pour les mois précédents
+
+journal.setup.recovery.check = vérifier l’état de la restauration
+journal.setup.recovery.checking = vérification de l’état de la restauration en cours...
+journal.setup.recovery.continue = poursuivre la restauration
+journal.setup.recovery.credentials.incomplete = saisis les deux identifiants de stockage.
+journal.setup.recovery.credentials.update = mettre à jour les identifiants de stockage
+journal.setup.recovery.details = détails de la restauration
+journal.setup.recovery.key.hide = masquer la clé
+journal.setup.recovery.key.label = clé de récupération
+journal.setup.recovery.key.required = saisis ta clé de récupération.
+journal.setup.recovery.key.show = afficher la clé
+journal.setup.recovery.region = région (facultatif)
+journal.setup.recovery.restoring = restauration de ton journal en cours...
+journal.setup.recovery.result.unread = impossible de lire le résultat de la restauration. vérifie l’état de la restauration.
+journal.setup.recovery.secret.hide = masquer le secret
+journal.setup.recovery.secret.show = afficher le secret
+journal.setup.recovery.stop = arrêter la restauration
+journal.setup.recovery.stop.unread = impossible de lire le résultat de l’arrêt. vérifie l’état de la restauration.
+journal.setup.recovery.unavailable = impossible de lire l’état enregistré de la restauration. ton journal n’est pas prêt à l’emploi.
+journal.setup.recovery.unfinished = la restauration n’est pas terminée. saisis ta clé de récupération pour continuer.
+journal.setup.restore.application.key.id = identifiant de clé d’application
+journal.setup.restore.back = démarrer plutôt un nouveau journal
+journal.setup.restore.choose = choisir une sauvegarde
+journal.setup.restore.door = restaurer à partir d’une sauvegarde
+journal.setup.restore.explanation = ton journal démarre avec la sauvegarde que tu choisis.
+journal.setup.restore.find = rechercher les sauvegardes
+journal.setup.restore.finding = recherche de tes sauvegardes en cours...
+journal.setup.restore.heading = restauration de ton journal
+journal.setup.restore.latest = · la plus récente
+journal.setup.restore.none = il n’y a aucune sauvegarde de journal à cette destination.
+journal.setup.restore.older = afficher les sauvegardes plus anciennes
+journal.setup.restore.reason.integrity.failed = la sauvegarde a échoué au contrôle d’intégrité et est peut-être endommagée ; ton journal n’est pas prêt. démarre plutôt un nouveau journal ou obtiens de l’aide sur { $support }.
+journal.setup.restore.reason.integrity.unverified = contrôle d’intégrité impossible (sauvegarde occupée ou délai dépassé). ton journal n’est pas prêt à être utilisé. réessaie.
+journal.setup.restore.reason.space = espace insuffisant pour cette restauration, rien n’a changé. libère de l’espace, puis réessaie.
+journal.setup.restore.reason.stopped = la restauration s’est interrompue. ton journal n’est pas prêt à être utilisé. réessaie ou démarre plutôt un nouveau journal.
+journal.setup.restore.start = restaurer ton journal
+journal.setup.restore.starting = démarrage de la restauration en cours...
+journal.setup.thinking.requirements = prérequis
+journal.window.search.transactions.only = transactions uniquement

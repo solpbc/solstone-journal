@@ -1534,7 +1534,7 @@ journal.cli.importer.linkedin.sectioncertification = Zertifikate
 
 journal.cli.importer.linkedin.sectioneducation = Ausbildung
 
-journal.cli.importer.linkedin.sectionheadline = Profil-Slogan
+journal.cli.importer.linkedin.sectionheadline = Profilslogan
 
 journal.cli.importer.linkedin.sectionposition = Positionen
 

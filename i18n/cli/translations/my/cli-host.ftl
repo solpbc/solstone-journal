@@ -1788,7 +1788,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = က
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = { $literal_solstone_me } မှတစ်ဆင့်သာ သုံးနိုင်သည်။
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: ဤဂျာနယ်အတွက် hostname မသတ်မှတ်ရသေးပါ။ အေးဂျင့် အက်ပ်တွင် ဦးစွာ သတ်မှတ်ပါ။
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: ဤဂျာနယ်အတွက် hostname မသတ်မှတ်ရသေးပါ။ အေးဂျင့်များ မြင်ကွင်းတွင် ဦးစွာ သတ်မှတ်ပါ။
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: ဤဂျာနယ်၏ ဆက်တင်ကို ဖတ်၍မရပါ။
 

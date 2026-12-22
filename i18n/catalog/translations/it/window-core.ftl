@@ -1765,7 +1765,7 @@ journal.window.home.held.segment.safety.check = l'elaborazione del segmento è i
 
 journal.window.home.held.weekly.safety.check = la riflessione settimanale è in sospeso per un controllo di sicurezza.
 
-journal.window.home.languages.unsupported.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. il diario ora è in { $language }. la trascrizione del parlato in { $language } non è ancora pronta, quindi queste trascrizioni non saranno leggibili.
+journal.window.home.languages.unsupported.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del computer quando apri questa vista dall'app del diario o eseguendo "solstone journal open". la trascrizione del parlato in { $language } non è ancora pronta, quindi le relative trascrizioni non saranno leggibili.
 
 journal.window.home.languages.unsupported.heading = solstone ora è in { $language }
 
@@ -3070,7 +3070,7 @@ journal.window.search.status.failure.retry = non è stato possibile cercare nel 
 
 journal.window.search.status.index.rebuilding = l’indice si sta ricostruendo. per ora potrebbero mancare i giorni meno recenti.
 
-journal.window.search.status.initial = cerca in tutto il tuo diario. usa le virgolette per una "frase esatta" o limita le date qui sopra per fare prima.
+journal.window.search.status.initial = cerca in tutto il tuo diario. usa le virgolette per una "frase esatta" o restringi le date qui sopra per risultati più rapidi.
 
 journal.window.search.status.loading = cercando nel tuo diario…
 
@@ -4589,7 +4589,7 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.quiet = { $device } · nessuna attività da { $age }
 
-journal.window.home.status.device.awaiting = { $device } · in attesa del primo caricamento
+journal.window.home.status.device.awaiting = { $device } · ancora niente di aggiunto
 
 journal.window.home.status.device.turned.away = { $device } · caricamenti rifiutati
 
@@ -5398,3 +5398,42 @@ journal.window.shared.status.pane.security.device.update.generic = all'app di so
 journal.window.shared.status.pane.security.journal.update.generic = al tuo diario manca una correzione di sicurezza.
 journal.window.shared.status.pane.security.unnamed.device.update.generic = all'app di solstone su uno dei tuoi dispositivi manca una correzione di sicurezza.
 journal.window.year.days.scroll.earlier = scorri a sinistra per i mesi precedenti
+
+journal.setup.recovery.check = controlla stato del ripristino
+journal.setup.recovery.checking = controllo stato del ripristino in corso...
+journal.setup.recovery.continue = continua il ripristino
+journal.setup.recovery.credentials.incomplete = inserisci entrambe le credenziali di archiviazione.
+journal.setup.recovery.credentials.update = aggiorna le credenziali di archiviazione
+journal.setup.recovery.details = dettagli del ripristino
+journal.setup.recovery.key.hide = nascondi chiave
+journal.setup.recovery.key.label = chiave di ripristino
+journal.setup.recovery.key.required = inserisci la tua chiave di ripristino.
+journal.setup.recovery.key.show = mostra chiave
+journal.setup.recovery.region = regione (facoltativa)
+journal.setup.recovery.restoring = ripristino del tuo diario in corso...
+journal.setup.recovery.result.unread = non è stato possibile leggere l'esito del ripristino. controlla stato del ripristino.
+journal.setup.recovery.secret.hide = nascondi segreto
+journal.setup.recovery.secret.show = mostra segreto
+journal.setup.recovery.stop = interrompi ripristino
+journal.setup.recovery.stop.unread = non è stato possibile leggere l'esito dell'arresto. controlla stato del ripristino.
+journal.setup.recovery.unavailable = non è stato possibile leggere il registro del ripristino. il tuo diario non è pronto per l'uso.
+journal.setup.recovery.unfinished = il ripristino non è terminato. inserisci la tua chiave di ripristino per continuare.
+journal.setup.restore.application.key.id = ID della chiave di applicazione
+journal.setup.restore.back = avvia invece un nuovo diario
+journal.setup.restore.choose = scegli un backup
+journal.setup.restore.door = ripristina da un backup
+journal.setup.restore.explanation = il tuo diario inizia con il backup che scegli.
+journal.setup.restore.find = trova backup
+journal.setup.restore.finding = ricerca dei tuoi backup in corso...
+journal.setup.restore.heading = ripristino del tuo diario
+journal.setup.restore.latest = · più recente
+journal.setup.restore.none = non c'è nessun backup di un diario in quella destinazione.
+journal.setup.restore.older = mostra backup meno recenti
+journal.setup.restore.reason.integrity.failed = il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è pronto per l'uso. avvia invece un nuovo diario o chiedi aiuto su { $support }.
+journal.setup.restore.reason.integrity.unverified = il controllo di integrità non è stato eseguito perché il backup era occupato o è scaduto, quindi il tuo diario non è pronto per l'uso. riprova.
+journal.setup.restore.reason.space = non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente. libera un po' di spazio, poi riprova.
+journal.setup.restore.reason.stopped = il ripristino si è fermato a metà, quindi il tuo diario non è pronto per l'uso. riprova o avvia invece un nuovo diario.
+journal.setup.restore.start = ripristina il tuo diario
+journal.setup.restore.starting = avvio del ripristino in corso...
+journal.setup.thinking.requirements = requisiti
+journal.window.search.transactions.only = solo transazioni

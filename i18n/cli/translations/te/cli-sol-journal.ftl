@@ -3188,7 +3188,7 @@ journal.cli.sol.link.confirm.done = మీ జర్నల్ మార్క్
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: లోపం: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = వాడే విధానం: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_2 }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ యాప్ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
+journal.cli.sol.link.confirm.help = వాడే విధానం: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_2 }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ వీక్షణ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
 
 journal.cli.sol.link.confirm.success = పెయిర్ అయింది.{ $line_break }
 
@@ -3202,7 +3202,7 @@ journal.cli.sol.link.join.code.malformed = ఆకృతి తప్పు అ�
 
 journal.cli.sol.link.join.code.nonlocal = పెయిరింగ్ లింక్ ఈ పరికరం లోకల్ నెట్‌వర్క్‌కు బయట ఉన్న చిరునామాను సూచిస్తోంది.
 
-journal.cli.sol.link.join.help = వాడే విధానం: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $home_home }{ $space_4 }స్వీకరించే బేస్ { $url }{ $line_break }{ $code_code }{ $space_4 }పెయిరింగ్ లింక్ { $url }{ $line_break }{ $as_as_role }{ $space_3 }చేరడానికి ఐచ్ఛిక ట్యాగ్{ $line_break }{ $label_label }{ $space_2 }లోకల్ క్రెడెన్షియల్స్ లేబుల్ (ఈ కంప్యూటర్ హోస్ట్‌నేమ్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ యాప్ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
+journal.cli.sol.link.join.help = వాడే విధానం: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $home_home }{ $space_4 }స్వీకరించే బేస్ { $url }{ $line_break }{ $code_code }{ $space_4 }పెయిరింగ్ లింక్ { $url }{ $line_break }{ $as_as_role }{ $space_3 }చేరడానికి ఐచ్ఛిక ట్యాగ్{ $line_break }{ $label_label }{ $space_2 }లోకల్ క్రెడెన్షియల్స్ లేబుల్ (ఈ కంప్యూటర్ హోస్ట్‌నేమ్‌కు డిఫాల్ట్){ $line_break }{ $mark_mark }{ $space_4 }మీ జర్నల్ నెట్‌వర్క్ వీక్షణ చూపే మార్క్‌లోని రెండు పదాలు.{ $line_break }{ $space_17 }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = చెల్లని పాత్ర; వీటిలో ఒకటి కావాలి: { $phone }, { $observer }{ $line_break }
 
@@ -3256,7 +3256,7 @@ journal.cli.sol.link.mark.join.unverifiable = ధృవీకరించలే�
 
 journal.cli.sol.link.mark.join.wrong = పెయిర్ కాలేదు.{ $line_break }మీరు ఇచ్చిన మార్క్ పదాలు జర్నల్ మార్క్‌తో సరిపోవు, కాబట్టి ఈ కంప్యూటర్ పెయిర్ కాలేదు, అది ఉంచుకున్నది ఏదీ ఈ లింక్ ద్వారా ఆ జర్నల్‌కు వెళ్ళలేదు. పదాలు సరిచూడండి, మీ జర్నల్ నుండి కొత్త పెయిరింగ్ లింక్ తీసుకుని { $solstone_link_join } మళ్ళీ రన్ చేయండి.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: { $spoken }{ $line_break }{ $line_break }మీ జర్నల్ ఈ మార్క్‌నే తన నెట్‌వర్క్ యాప్‌లో చూపుతుంది. అది సరిగ్గా సరిపోవాలి.{ $line_break }ఇది మీ జర్నల్‌తో సరిపోతుందా? { $yes } లేదా { $no } టైప్ చేయండి:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: { $spoken }{ $line_break }{ $line_break }మీ జర్నల్ ఈ మార్క్‌నే తన నెట్‌వర్క్ వీక్షణలో చూపుతుంది. అది సరిగ్గా సరిపోవాలి.{ $line_break }ఇది మీ జర్నల్‌తో సరిపోతుందా? { $yes } లేదా { $no } టైప్ చేయండి:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ $line_break }{ $line_break }{ $space_2 }మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు{ $line_break }{ $line_break }ధృవీకరించలేకపోయింది.{ $line_break }ఈ కంప్యూటర్ మీ జర్నల్ మార్క్‌ను తేల్చలేకపోయింది, కాబట్టి పోల్చడానికి ఏమీ లేదు. లింక్ మీ జర్నల్ నుండి వచ్చిందని మీకు ఖచ్చితంగా తెలిస్తేనే { $continue }.{ $line_break }అయినా పెయిరింగ్ చేయడానికి { $continue } టైప్ చేయండి, లేదా ఆపడానికి { $cancel }:{ $line_break }
 

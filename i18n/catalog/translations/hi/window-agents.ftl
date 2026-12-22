@@ -649,7 +649,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = Claude Code शुरू करते समय { $claude_variable } में उस फ़ाइल का पाथ सेट करें। Codex CLI के लिए { $codex_variable } में वही पाथ सेट करें। TLS सत्यापन चालू रखें। ये सेटिंग्स सिर्फ़ उस एजेंट के लिए इस्तेमाल करें जिसे इस पते की ज़रूरत है। वह आपके जर्नल के CA के हस्ताक्षर वाले किसी भी प्रमाणपत्र पर भरोसा करेगा। इन सेटिंग्स से आपका ब्राउज़र CA पर भरोसा नहीं करने लगता। अगर इस डिवाइस का नेटवर्क पता बदल जाए, तो नया पता इस्तेमाल करें। उसी CA के हस्ताक्षर उसके नए प्रमाणपत्र पर होंगे।
 
-journal.window.agents.notice.connected.body = अगर एजेंट आपने कनेक्ट किया है, तो कुछ करने की ज़रूरत नहीं। अगर आपने नहीं किया, तो एजेंट ऐप में इसका कनेक्शन हटाएँ।
+journal.window.agents.notice.connected.body = अगर एजेंट आपने कनेक्ट किया है, तो कुछ करने की ज़रूरत नहीं। अगर आपने नहीं किया, तो एजेंट व्यू में इसका कनेक्शन हटाएँ।
 
 journal.window.agents.notice.connected.named.title = अब "{ $agent_name }" आपके जर्नल तक पहुँच सकता है
 
@@ -1883,7 +1883,7 @@ journal.window.network.mode.hosted.setup.cta = रिले सेट अप क
 
 journal.window.network.mode.hosted.setup.note = रिले सिर्फ़ एन्क्रिप्टेड ट्रैफ़िक आगे भेजता है, जिसे वह पढ़ नहीं सकता।
 
-journal.window.network.notice.pair.body = अगर आपने इसकी जोड़ी नहीं बनाई, तो नेटवर्क ऐप में इसकी जोड़ी हटाएँ।
+journal.window.network.notice.pair.body = अगर आपने इसकी जोड़ी नहीं बनाई, तो नेटवर्क व्यू में इसकी जोड़ी हटाएँ।
 
 journal.window.network.offered.busy = सेवा की कार्रवाई पहले से चल रही है। थोड़ी देर में फिर कोशिश करें।
 
@@ -2203,21 +2203,21 @@ journal.window.oauth.connect.return = पूरा होने पर यह { 
 
 journal.window.oauth.connect.return.and.scope = जब आप ये चरण पूरे कर लें, तो पेज { $return_host } पर लौटता है। एजेंट अपने नोट सहेज और फिर ढूँढ सकता है। जर्नल में इसके अलावा वह सिर्फ़ वही पढ़ सकता है जिसे आप चुनें।
 
-journal.window.oauth.error.agent.code = यह कोड अब उस एजेंट के लिए काम नहीं करता जिसके लिए बनाया गया था। एजेंट ऐप में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.error.agent.code = यह कोड अब उस एजेंट के लिए काम नहीं करता जिसके लिए बनाया गया था। एजेंट व्यू में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
 journal.window.oauth.error.attempts = इस अनुरोध के लिए बहुत बार गलत कोड डाला गया। अपने एजेंट से दोबारा कनेक्ट करें।
 
-journal.window.oauth.error.code = यह जोड़ी कोड अब काम नहीं करता। एजेंट ऐप में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.error.code = यह जोड़ी कोड अब काम नहीं करता। एजेंट व्यू में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
-journal.window.oauth.error.expired = इस अनुरोध की अवधि खत्म हो गई है या यह अब मान्य नहीं है। अपने एजेंट से दोबारा कनेक्ट करें। आपका कोड अब खुला नहीं है, तो एजेंट ऐप से नया कोड बनाएँ।
+journal.window.oauth.error.expired = इस अनुरोध की अवधि खत्म हो गई है या यह अब मान्य नहीं है। अपने एजेंट से दोबारा कनेक्ट करें। आपका कोड अब खुला नहीं है, तो एजेंट व्यू से नया कोड बनाएँ।
 
 journal.window.oauth.error.facets = चुने हुए पहलुओं का सत्यापन नहीं हो सका। अपने जर्नल पर लौटें और फिर कोशिश करें
 
 journal.window.oauth.error.form.size = अनुमति के अनुरोध का आकार तय सीमा से ज़्यादा है
 
-journal.window.oauth.error.locked = बहुत बार गलत कोड डाला गया। एजेंट ऐप में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.error.locked = बहुत बार गलत कोड डाला गया। एजेंट व्यू में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
-journal.window.oauth.error.no.code = कोई जोड़ी कोड खुला नहीं है। एजेंट ऐप में एक कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.error.no.code = कोई जोड़ी कोड खुला नहीं है। एजेंट व्यू में कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
 journal.window.oauth.error.start = अनुमति का अनुरोध शुरू नहीं हो सका
 
@@ -2245,7 +2245,7 @@ journal.window.oauth.reconnect.heading = { $agent_name } से फिर कन
 
 journal.window.oauth.reconnect.scope = चुनें कि { $agent_name } क्या देख सकता है।
 
-journal.window.oauth.reconnect.scope.live = यहाँ दिख रहा है कि { $agent_name } अभी क्या देख सकता है। यह अनुमति यहाँ या बाद में एजेंट ऐप में बदलें।
+journal.window.oauth.reconnect.scope.live = यहाँ दिख रहा है कि { $agent_name } अभी क्या देख सकता है। वह क्या देख सकता है, इसे यहाँ या बाद में एजेंट व्यू में बदलें।
 
 journal.window.oauth.scope.choose.detail = { $client_name } अपने नोट सहेज सकता है। बाकी सब कुछ आपके चुने हुए दायरे में रहता है।
 
@@ -2269,7 +2269,7 @@ journal.window.oauth.scope.whole = आपका पूरा जर्नल
 
 journal.window.oauth.scope.whole.detail = आपके जर्नल में अभी जो कुछ है और जो कुछ बाद में जुड़ेगा, उसमें बाद में बनाए गए पहलू भी शामिल हैं।
 
-journal.window.oauth.wrong.code = वह कोड मेल नहीं खाता। उसे फिर डालें, या एजेंट ऐप में नया कोड बनाएँ और अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.wrong.code = वह कोड मेल नहीं खाता। उसे फिर डालें, या एजेंट व्यू में नया कोड बनाएँ और अपने एजेंट से दोबारा कनेक्ट करें।
 
 journal.window.sol.link.capability.runtime.unavailable = जर्नल ऐप में यह स्थानीय रनटाइम नहीं है।
 

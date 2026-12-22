@@ -1516,7 +1516,7 @@ journal.cli.importer.linkedin.event = évènement LinkedIn
 
 journal.cli.importer.linkedin.eventnote = figure dans tes évènements LinkedIn. l’export n’indique pas si tu y as participé.
 
-journal.cli.importer.linkedin.facts = sur les pages des personnes, afficher la date de mise en relation, et le poste indiqué par LinkedIn si l’export le contient
+journal.cli.importer.linkedin.facts = sur les pages des personnes, afficher la date de mise en relation et le poste indiqué par LinkedIn si l’export le contient
 
 journal.cli.importer.linkedin.jobapplication = candidature LinkedIn
 
@@ -1546,7 +1546,7 @@ journal.cli.importer.linkedin.reaction = réaction LinkedIn
 
 journal.cli.importer.linkedin.reactioncelebrate = réaction : bravo
 
-journal.cli.importer.linkedin.reactioncurious = réaction : curiosité
+journal.cli.importer.linkedin.reactioncurious = réaction : curieux
 
 journal.cli.importer.linkedin.reactionfunny = réaction : drôle
 

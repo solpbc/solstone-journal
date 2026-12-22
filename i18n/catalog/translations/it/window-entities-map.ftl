@@ -1682,7 +1682,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = questa entità è nascosta. mostrala di nuovo per poterne cambiare i nomi
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Questa entità è nascosta. Prima mostrala di nuovo nell'app delle entità.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Questa entità è nascosta. Prima mostrala di nuovo nella vista delle entità.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } è obbligatorio
 
@@ -2859,9 +2859,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = coseno
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = candidata A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = voce 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = candidata B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = voce 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = tieni separate le voci
 

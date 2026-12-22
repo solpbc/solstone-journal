@@ -3350,7 +3350,7 @@ journal.cli.sol.link.confirm.done = la marca de tu diario ya está confirmada. n
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: error: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmar la marca del diario para un enlace que la espera.{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $label_label }{ $space_2 }Etiqueta del paquete de vinculación (predeterminado: el único enlace vinculado){ $line_break }{ $mark_mark }{ $space_4 }las dos palabras de la marca que muestra la app de red de tu diario.{ $line_break }{ $space_17 }hace falta cuando no hay una terminal en la que preguntarte.{ $line_break }
+journal.cli.sol.link.confirm.help = uso: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmar la marca del diario para un enlace que la espera.{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $label_label }{ $space_2 }Etiqueta del paquete de vinculación (predeterminado: el único enlace vinculado){ $line_break }{ $mark_mark }{ $space_4 }las dos palabras de la marca que muestra la vista de red de tu diario.{ $line_break }{ $space_17 }hace falta cuando no hay una terminal en la que preguntarte.{ $line_break }
 
 journal.cli.sol.link.confirm.success = vinculado.{ $line_break }
 
@@ -3364,7 +3364,7 @@ journal.cli.sol.link.join.code.malformed = Enlace de vinculación mal formado. U
 
 journal.cli.sol.link.join.code.nonlocal = El enlace de vinculación apunta a una dirección fuera de la red local a la que se conectará quien se une.
 
-journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $home_home }{ $space_4 }Base del receptor { $url }{ $line_break }{ $code_code }{ $space_4 }enlace de vinculación { $url }{ $line_break }{ $as_as_role }{ $space_3 }Etiqueta opcional para unirse como{ $line_break }{ $label_label }{ $space_2 }Etiqueta local de credenciales (predeterminado: el nombre de este equipo){ $line_break }{ $mark_mark }{ $space_4 }las dos palabras de la marca que muestra la app de red de tu diario.{ $line_break }{ $space_17 }hace falta cuando no hay una terminal en la que preguntarte.{ $line_break }
+journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $home_home }{ $space_4 }Base del receptor { $url }{ $line_break }{ $code_code }{ $space_4 }enlace de vinculación { $url }{ $line_break }{ $as_as_role }{ $space_3 }Etiqueta opcional para unirse como{ $line_break }{ $label_label }{ $space_2 }Etiqueta local de credenciales (predeterminado: el nombre de este equipo){ $line_break }{ $mark_mark }{ $space_4 }las dos palabras de la marca que muestra la vista de red de tu diario.{ $line_break }{ $space_17 }hace falta cuando no hay una terminal en la que preguntarte.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = rol no válido; se esperaba uno de: { $phone }, { $observer }{ $line_break }
 
@@ -3418,7 +3418,7 @@ journal.cli.sol.link.mark.join.unverifiable = no se pudo verificar.{ $line_break
 
 journal.cli.sol.link.mark.join.wrong = no se vinculó.{ $line_break }las palabras de la marca que diste no coinciden con la marca del diario, así que esta computadora no está vinculada, y nada de lo que ha guardado fue a ese diario por este enlace. revisa las palabras, consigue un enlace de vinculación nuevo de tu diario y ejecuta { $solstone_link_join } de nuevo.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: { $spoken }{ $line_break }{ $line_break }tu diario muestra esta misma marca en su app de red. debe coincidir, exactamente.{ $line_break }¿coincide con la marca de tu diario? escribe { $yes } o { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: { $spoken }{ $line_break }{ $line_break }tu diario muestra esta misma marca en su vista de red. debe coincidir exactamente.{ $line_break }¿coincide con la marca de tu diario? escribe { $yes } o { $no }:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. { $continue } solo si tienes la certeza de que el enlace salió de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para detener:{ $line_break }
 

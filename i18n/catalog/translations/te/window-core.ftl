@@ -1929,7 +1929,7 @@ journal.window.home.integrity.not.checked.yet = సమగ్రత సరిచ�
 
 journal.window.home.integrity.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
 
-journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. జర్నల్ ఇప్పుడు { $language }లో ఉంది. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
 journal.window.home.languages.unsupported.heading = solstone ఇప్పుడు { $language }లో అందుబాటులో ఉంది
 
@@ -2409,7 +2409,7 @@ journal.window.home.status.backup.auth.failed = బ్యాకప్ కీ మ
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · మొదటి అప్‌లోడ్ కోసం వేచి ఉంది
+journal.window.home.status.device.awaiting = { $device } · ఇంకా ఏమీ చేరలేదు
 
 journal.window.home.status.device.quiet = { $device } · { $age } నుండి నిశ్శబ్దం
 
@@ -3503,7 +3503,7 @@ journal.window.search.status.failure.retry = మీ జర్నల్‌లో 
 
 journal.window.search.status.index.rebuilding = సెర్చ్ ఇండెక్స్ మళ్లీ తయారవుతోంది. ప్రస్తుతానికి పాత రోజుల ఫలితాలు కనిపించకపోవచ్చు.
 
-journal.window.search.status.initial = మీ జర్నల్ అంతటా వెతకండి. "కచ్చితమైన పదబంధం" కోసం కొటేషన్ మార్కులు వాడండి. త్వరగా వెతకాలంటే పైన తేదీలు తగ్గించండి.
+journal.window.search.status.initial = మీ జర్నల్ అంతటా వెతకండి. "ఖచ్చితమైన పదబంధం" కోసం కొటేషన్ మార్కులు వాడండి, లేదా వేగంగా ఫలితాల కోసం పైన తేదీ పరిధిని ఎంచుకోండి.
 
 journal.window.search.status.loading = మీ జర్నల్‌లో వెతుకుతోంది…
 
@@ -4902,3 +4902,42 @@ journal.window.shared.status.pane.security.device.update.generic = { $device_nam
 journal.window.shared.status.pane.security.journal.update.generic = మీ జర్నల్‌లో ఒక భద్రతా పరిష్కారం లేదు.
 journal.window.shared.status.pane.security.unnamed.device.update.generic = మీ పరికరాలలో ఒకదానిలోని solstone యాప్‌లో ఒక భద్రతా పరిష్కారం లేదు.
 journal.window.year.days.scroll.earlier = ముందటి నెలల కోసం ఎడమకు స్క్రోల్ చేయండి
+
+journal.setup.recovery.check = రీస్టోర్ స్థితిని సరిచూడండి
+journal.setup.recovery.checking = రీస్టోర్ స్థితిని సరిచూస్తోంది...
+journal.setup.recovery.continue = రీస్టోర్ కొనసాగించండి
+journal.setup.recovery.credentials.incomplete = రెండు నిల్వ క్రెడెన్షియల్స్ నమోదు చేయండి.
+journal.setup.recovery.credentials.update = నిల్వ క్రెడెన్షియల్స్ అప్‌డేట్ చేయండి
+journal.setup.recovery.details = రీస్టోర్ వివరాలు
+journal.setup.recovery.key.hide = కీని దాచండి
+journal.setup.recovery.key.label = రికవరీ కీ
+journal.setup.recovery.key.required = మీ రికవరీ కీని నమోదు చేయండి.
+journal.setup.recovery.key.show = కీని చూపించండి
+journal.setup.recovery.region = ప్రాంతం (ఐచ్ఛికం)
+journal.setup.recovery.restoring = మీ జర్నల్ రీస్టోర్ అవుతోంది...
+journal.setup.recovery.result.unread = రీస్టోర్ ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని సరిచూడండి.
+journal.setup.recovery.secret.hide = సీక్రెట్‌ను దాచండి
+journal.setup.recovery.secret.show = సీక్రెట్‌ను చూపించండి
+journal.setup.recovery.stop = రీస్టోర్ ఆపండి
+journal.setup.recovery.stop.unread = ఆపే ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని సరిచూడండి.
+journal.setup.recovery.unavailable = రీస్టోర్ నమోదును చదవడం సాధ్యం కాదు. మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు.
+journal.setup.recovery.unfinished = రీస్టోర్ పూర్తి కాలేదు. కొనసాగించడానికి మీ రికవరీ కీని నమోదు చేయండి.
+journal.setup.restore.application.key.id = అప్లికేషన్ కీ ఐడి
+journal.setup.restore.back = బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి
+journal.setup.restore.choose = బ్యాకప్ ఎంచుకోండి
+journal.setup.restore.door = బ్యాకప్ నుండి రీస్టోర్ చేయండి
+journal.setup.restore.explanation = మీరు ఎంచుకున్న బ్యాకప్‌తో మీ జర్నల్ మొదలవుతుంది.
+journal.setup.restore.find = బ్యాకప్‌లను కనుగొనండి
+journal.setup.restore.finding = మీ బ్యాకప్‌లను వెతుకుతోంది...
+journal.setup.restore.heading = మీ జర్నల్ రీస్టోర్
+journal.setup.restore.latest = · తాజాది
+journal.setup.restore.none = ఆ గమ్యం వద్ద ఏ జర్నల్ బ్యాకప్ లేదు.
+journal.setup.restore.older = పాత బ్యాకప్‌లను చూపించండి
+journal.setup.restore.reason.integrity.failed = బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది, పాడై ఉండవచ్చు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి, లేదా { $support } వద్ద సహాయం పొందండి.
+journal.setup.restore.reason.integrity.unverified = బ్యాకప్ బిజీగా ఉండటం లేదా టైమ్‌అవుట్ వల్ల సమగ్రత సరిచూపు నడవలేదు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి.
+journal.setup.restore.reason.space = ఈ రీస్టోర్‌కు తగినంత ఖాళీ చోటు లేదు, అందుకే ఏమీ మారలేదు. కొంత చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
+journal.setup.restore.reason.stopped = రీస్టోర్ మధ్యలోనే ఆగిపోయింది, అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి లేదా బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి.
+journal.setup.restore.start = మీ జర్నల్‌ను రీస్టోర్ చేయండి
+journal.setup.restore.starting = రీస్టోర్ స్టార్ట్ అవుతోంది...
+journal.setup.thinking.requirements = అవసరాలు
+journal.window.search.transactions.only = లావాదేవీలు మాత్రమే

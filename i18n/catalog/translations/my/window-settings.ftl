@@ -5791,7 +5791,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ဆက်တင်တစ်ခု မရှိပါ။ ဂျာနယ်၏ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးပါ
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ဤဂျာနယ်အတွက် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ထားပါ။ အကြောင်းရင်း သိရန် စဉ်းစားမှုအက်ပ်ကို ဖွင့်ပါ။
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ဤဂျာနယ်အတွက် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ထားပါ။ အကြောင်းရင်း သိရန် စဉ်းစားမှု မြင်ကွင်းကို ဖွင့်ပါ။
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = မူရင်းမီဒီယာ မရှိပါ သို့မဟုတ် ပျက်စီးနေသည်။ ပြန်ထည့်သွင်းပါ
 

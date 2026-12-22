@@ -410,7 +410,7 @@ journal.window.network.mode.hosted.setup.cta = configura il relay →
 
 journal.window.network.mode.hosted.setup.note = il relay inoltra soltanto traffico cifrato che non può leggere.
 
-journal.window.network.notice.pair.body = se non l'hai abbinato tu, dissocialo nell'app della rete.
+journal.window.network.notice.pair.body = se non l'hai abbinato tu, dissocialo nella vista rete.
 
 journal.window.network.offered.busy = l'operazione del servizio è già in esecuzione. riprova tra un momento.
 
@@ -4436,7 +4436,7 @@ journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.aga
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = manca un'impostazione. controlla la configurazione iniziale del tuo diario
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = l'elaborazione confidenziale non è attiva per questo diario. apri l'app di ragionamento per vedere perché.
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = l'elaborazione confidenziale non è attiva per questo diario. apri la vista di ragionamento per vedere perché.
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = mancano i contenuti multimediali originali non elaborati o sono danneggiati. importali di nuovo
 

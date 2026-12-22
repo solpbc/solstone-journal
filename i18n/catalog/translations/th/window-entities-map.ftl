@@ -1460,7 +1460,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = ซ่อนเอนทิตีนี้อยู่ จึงเปลี่ยนชื่อไม่ได้จนกว่าจะเลิกซ่อน
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = ซ่อนเอนทิตีนี้อยู่ เลิกซ่อนในแอปเอนทิตีก่อน
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = ซ่อนเอนทิตีนี้อยู่ เลิกซ่อนในหน้าเอนทิตีก่อน
 
 journal.window.entities.response.detail.to.facet.is.required = ต้องระบุ { $slot1 }
 
@@ -2567,9 +2567,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = โคไซน์
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = รายการที่อาจตรงกัน A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = เสียง 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = รายการที่อาจตรงกัน B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = เสียง 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = เก็บแยกไว้
 
@@ -4840,9 +4840,9 @@ journal.window.entities.linkedin.failed = เปลี่ยนไม่ได�
 
 journal.window.entities.linkedin.heading = จากการนำเข้า LinkedIn ของคุณ
 
-journal.window.entities.linkedin.listed.both = LinkedIn ระบุว่า { $title } ที่ { $company } ณ { $day }
+journal.window.entities.linkedin.listed.both = LinkedIn ระบุ { $title } ที่ { $company } ณ { $day }
 
-journal.window.entities.linkedin.listed.one = LinkedIn ระบุว่า { $value } ณ { $day }
+journal.window.entities.linkedin.listed.one = LinkedIn ระบุ { $value } ณ { $day }
 
 journal.window.entities.linkedin.not.them = ไม่ใช่คนนี้
 

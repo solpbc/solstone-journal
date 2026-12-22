@@ -2067,7 +2067,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = ఇ
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = ఇది { $literal_solstone_me } ద్వారా మాత్రమే పనిచేస్తుంది.
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: ఈ జర్నల్‌కు hostname సెటప్ కాలేదు. ముందు ఏజెంట్‌ల యాప్‌లో సెటప్ చేయండి.
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: ఈ జర్నల్‌కు hostname సెటప్ కాలేదు. ముందు ఏజెంట్‌ల వ్యూలో సెటప్ చేయండి.
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: ఈ జర్నల్ కాన్ఫిగ్ చదవలేకపోయింది.
 

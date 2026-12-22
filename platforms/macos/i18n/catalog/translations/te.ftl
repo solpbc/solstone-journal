@@ -274,7 +274,7 @@ journal.mac.runtime.journal.child.containment.unresolved = మీ జర్న�
 
 journal.mac.runtime.journal.drive.cannot.run = ఈ డ్రైవ్‌లో మీ జర్నల్ నడవదు, ఎందుకంటే మీ జర్నల్‌కు కావలసిన విధంగా ఈ డ్రైవ్ ఫైల్‌లను సేవ్ చేయలేదు. మీ జర్నల్ కోసం mac ఫార్మాట్ చేసిన డ్రైవ్ వాడండి.
 
-journal.mac.runtime.journal.materialize.failed = జర్నల్ రన్‌టైమ్‌ను సిద్ధం చేయలేకపోయింది
+journal.mac.runtime.journal.materialize.failed = మీ జర్నల్‌ను సెటప్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి; ఇలాగే కొనసాగితే, solstone.app నుండి జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.mac.runtime.journal.readiness.timeout = జర్నల్ సమయానికి సిద్ధం కాలేదు
 
@@ -499,3 +499,5 @@ journal.mac.setup.name.error.required = మీ జర్నల్ వాడా�
 journal.mac.setup.name.help = మీ జర్నల్ దీన్ని సారాంశాలు, ట్రాన్స్క్రిప్ట్‌లలో, ఏ గొంతు మీదో గుర్తించడానికి వాడుతుంది. సెట్టింగ్‌లలో దీన్ని ఎప్పుడైనా మార్చవచ్చు.
 journal.mac.setup.name.label = మీ పేరు
 journal.mac.setup.name.placeholder = మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు
+
+journal.mac.setup.runner.failed = మీ జర్నల్ సెటప్ పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.

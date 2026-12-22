@@ -1798,7 +1798,7 @@ journal.window.home.integrity.not.checked.yet = ยังไม่เคยต�
 
 journal.window.home.integrity.unavailable = อ่านผลการตรวจสอบความสมบูรณ์ล่าสุดไม่ได้
 
-journal.window.home.languages.unsupported.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้รองรับอย่างเต็มที่ ตอนนี้ journal เป็นภาษา{ $language }แล้ว แต่การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ข้อความถอดเสียงจึงยังอ่านไม่ได้
+journal.window.home.languages.unsupported.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้รองรับอย่างเต็มที่ ปุ่มและเมนูที่นี่ไม่ได้เปลี่ยนตามการตั้งค่าภาษาของ journal แต่จะเป็นไปตามภาษาของคอมพิวเตอร์เมื่อคุณเปิดหน้านี้จากแอป journal หรือรันคำสั่ง "solstone journal open" การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ข้อความถอดเสียงจึงยังอ่านไม่ได้
 
 journal.window.home.languages.unsupported.heading = solstone มีภาษา{ $language }แล้ว
 
@@ -2218,7 +2218,7 @@ journal.window.home.status.backup.auth.failed = คีย์สำรองข�
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
-journal.window.home.status.device.awaiting = { $device } · รอการอัปโหลดครั้งแรก
+journal.window.home.status.device.awaiting = { $device } · ยังไม่มีรายการที่เพิ่ม
 
 journal.window.home.status.device.quiet = { $device } · ไม่ได้ส่งข้อมูลมา { $age } แล้ว
 
@@ -3261,7 +3261,7 @@ journal.window.search.status.failure.retry = ค้นหาใน journal ข�
 
 journal.window.search.status.index.rebuilding = กำลังสร้างดัชนีการค้นหาใหม่ ข้อมูลวันเก่าอาจยังไม่แสดง
 
-journal.window.search.status.initial = ค้นหาทั้ง journal ใส่ "วลีที่ตรงกัน" ในเครื่องหมายคำพูด หรือจำกัดช่วงวันที่ด้านบนเพื่อให้ได้ผลเร็วขึ้น
+journal.window.search.status.initial = ค้นหาทั้ง journal ใส่ "วลีตรงตัว" ในเครื่องหมายคำพูด หรือจำกัดช่วงวันที่ด้านบนเพื่อให้ได้ผลเร็วขึ้น
 
 journal.window.search.status.loading = กำลังค้นหาใน journal ของคุณ…
 
@@ -4593,3 +4593,42 @@ journal.window.shared.status.pane.security.device.update.generic = แอป sol
 journal.window.shared.status.pane.security.journal.update.generic = journal ของคุณยังขาดแพตช์ความปลอดภัย
 journal.window.shared.status.pane.security.unnamed.device.update.generic = แอป solstone บนอุปกรณ์เครื่องหนึ่งของคุณยังขาดแพตช์ความปลอดภัย
 journal.window.year.days.scroll.earlier = เลื่อนซ้ายเพื่อดูเดือนก่อนหน้า
+
+journal.setup.recovery.check = ตรวจสอบสถานะการกู้คืน
+journal.setup.recovery.checking = กำลังตรวจสอบสถานะการกู้คืน...
+journal.setup.recovery.continue = กู้คืนต่อ
+journal.setup.recovery.credentials.incomplete = ป้อนข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บทั้งสองช่อง
+journal.setup.recovery.credentials.update = อัปเดตข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บ
+journal.setup.recovery.details = รายละเอียดการกู้คืน
+journal.setup.recovery.key.hide = ซ่อนคีย์
+journal.setup.recovery.key.label = คีย์กู้คืน
+journal.setup.recovery.key.required = ป้อนคีย์กู้คืนของคุณ
+journal.setup.recovery.key.show = แสดงคีย์
+journal.setup.recovery.region = ภูมิภาค (ไม่บังคับ)
+journal.setup.recovery.restoring = กำลังกู้คืน journal ของคุณ...
+journal.setup.recovery.result.unread = อ่านผลลัพธ์การกู้คืนไม่ได้ ตรวจสอบสถานะการกู้คืน
+journal.setup.recovery.secret.hide = ซ่อนคีย์ลับ
+journal.setup.recovery.secret.show = แสดงคีย์ลับ
+journal.setup.recovery.stop = หยุดการกู้คืน
+journal.setup.recovery.stop.unread = อ่านผลลัพธ์การหยุดไม่ได้ ตรวจสอบสถานะการกู้คืน
+journal.setup.recovery.unavailable = อ่านข้อมูลการกู้คืนไม่ได้ journal ของคุณยังไม่พร้อมใช้งาน
+journal.setup.recovery.unfinished = การกู้คืนยังไม่เสร็จ ป้อนคีย์กู้คืนของคุณเพื่อทำต่อ
+journal.setup.restore.application.key.id = รหัสคีย์แอปพลิเคชัน
+journal.setup.restore.back = เริ่ม journal ใหม่แทน
+journal.setup.restore.choose = เลือกข้อมูลสำรอง
+journal.setup.restore.door = กู้คืนจากข้อมูลสำรอง
+journal.setup.restore.explanation = journal ของคุณจะเริ่มต้นด้วยข้อมูลสำรองที่คุณเลือก
+journal.setup.restore.find = ค้นหาข้อมูลสำรอง
+journal.setup.restore.finding = กำลังค้นหาข้อมูลสำรองของคุณ...
+journal.setup.restore.heading = กู้คืน journal ของคุณ
+journal.setup.restore.latest = · ล่าสุด
+journal.setup.restore.none = ไม่มีข้อมูลสำรองของ journal ที่ปลายทางนั้น
+journal.setup.restore.older = แสดงข้อมูลสำรองเก่ากว่า
+journal.setup.restore.reason.integrity.failed = ข้อมูลสำรองไม่ผ่านการตรวจสอบความสมบูรณ์และอาจเสียหาย journal ของคุณจึงยังไม่พร้อมใช้งาน เริ่ม journal ใหม่แทน หรือขอความช่วยเหลือได้ที่ { $support }
+journal.setup.restore.reason.integrity.unverified = ตรวจสอบความสมบูรณ์ไม่ได้เพราะข้อมูลสำรองไม่ว่างหรือหมดเวลารอ journal ของคุณจึงยังไม่พร้อมใช้งาน ลองอีกครั้ง
+journal.setup.restore.reason.space = พื้นที่ว่างไม่พอสำหรับการกู้คืนนี้ จึงไม่มีการเปลี่ยนแปลง เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง
+journal.setup.restore.reason.stopped = การกู้คืนหยุดลงกลางคัน journal ของคุณจึงยังไม่พร้อมใช้งาน ลองอีกครั้งหรือเริ่ม journal ใหม่แทน
+journal.setup.restore.start = กู้คืน journal ของคุณ
+journal.setup.restore.starting = กำลังเริ่มกู้คืน...
+journal.setup.thinking.requirements = ข้อกำหนด
+journal.window.search.transactions.only = เฉพาะธุรกรรม

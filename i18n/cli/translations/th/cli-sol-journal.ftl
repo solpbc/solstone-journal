@@ -2661,7 +2661,7 @@ journal.cli.sol.link.confirm.done = ยืนยันเครื่องห�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: ข้อผิดพลาด: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }ยืนยันเครื่องหมายของ journal สำหรับลิงก์ที่รอการยืนยัน{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_5 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $label_label }{ $space_2 }ป้ายชื่อชุดข้อมูลลิงก์ (ค่าเริ่มต้นคือลิงก์เดียวที่จับคู่แล้ว){ $line_break }{ $mark_mark }{ $space_4 }คำสองคำของเครื่องหมายที่แอปเครือข่ายใน journal ของคุณแสดง{ $line_break }{ $space_17 }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }ยืนยันเครื่องหมายของ journal สำหรับลิงก์ที่รอการยืนยัน{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_5 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $label_label }{ $space_2 }ป้ายชื่อชุดข้อมูลลิงก์ (ค่าเริ่มต้นคือลิงก์เดียวที่จับคู่แล้ว){ $line_break }{ $mark_mark }{ $space_4 }คำสองคำของเครื่องหมายที่หน้าเครือข่ายใน journal ของคุณแสดง{ $line_break }{ $space_17 }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ $line_break }
 
 journal.cli.sol.link.confirm.success = จับคู่แล้ว{ $line_break }
 
@@ -2675,7 +2675,7 @@ journal.cli.sol.link.join.code.malformed = ลิงก์จับคู่ผ�
 
 journal.cli.sol.link.join.code.nonlocal = ลิงก์จับคู่ชี้ไปยังที่อยู่นอกเครือข่ายภายในที่เครื่องนี้จะใช้เชื่อมต่อ
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_5 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $home_home }{ $space_4 }{ $url } ฐานของตัวรับ{ $line_break }{ $code_code }{ $space_4 }{ $url } ของลิงก์จับคู่{ $line_break }{ $as_as_role }{ $space_3 }แท็กที่จะใช้เข้าร่วม (ไม่บังคับ){ $line_break }{ $label_label }{ $space_2 }ป้ายชื่อข้อมูลยืนยันตัวตนในเครื่อง (ค่าเริ่มต้นคือชื่อโฮสต์ของเครื่องนี้){ $line_break }{ $mark_mark }{ $space_4 }คำสองคำของเครื่องหมายที่แอปเครือข่ายใน journal ของคุณแสดง{ $line_break }{ $space_17 }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_5 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $home_home }{ $space_4 }{ $url } ฐานของตัวรับ{ $line_break }{ $code_code }{ $space_4 }{ $url } ของลิงก์จับคู่{ $line_break }{ $as_as_role }{ $space_3 }แท็กที่จะใช้เข้าร่วม (ไม่บังคับ){ $line_break }{ $label_label }{ $space_2 }ป้ายชื่อข้อมูลยืนยันตัวตนในเครื่อง (ค่าเริ่มต้นคือชื่อโฮสต์ของเครื่องนี้){ $line_break }{ $mark_mark }{ $space_4 }คำสองคำของเครื่องหมายที่หน้าเครือข่ายใน journal ของคุณแสดง{ $line_break }{ $space_17 }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = บทบาทไม่ถูกต้อง ต้องเป็นค่าใดค่าหนึ่ง: { $phone }, { $observer }{ $line_break }
 
@@ -2729,7 +2729,7 @@ journal.cli.sol.link.mark.join.unverifiable = ตรวจสอบไม่ไ�
 
 journal.cli.sol.link.mark.join.wrong = ยังไม่ได้จับคู่{ $line_break }คำของเครื่องหมายที่คุณระบุไม่ตรงกับเครื่องหมายของ journal จึงยังไม่ได้จับคู่เครื่องนี้ และข้อมูลที่เครื่องนี้เก็บไว้ไม่ได้ถูกส่งไปยัง journal นั้นผ่านลิงก์นี้ ตรวจคำทั้งสอง รับลิงก์จับคู่ใหม่จาก journal ของคุณ แล้วรัน { $solstone_link_join } อีกครั้ง{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ $line_break }{ $line_break }{ $space_2 }เครื่องหมายของ journal ของคุณ: { $spoken }{ $line_break }{ $line_break }journal ของคุณแสดงเครื่องหมายนี้ในแอปเครือข่าย เครื่องหมายทั้งสองต้องตรงกันทุกคำ{ $line_break }ตรงกับที่ journal ของคุณแสดงไหม? พิมพ์ { $yes } หรือ { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ $line_break }{ $line_break }{ $space_2 }เครื่องหมายของ journal: { $spoken }{ $line_break }{ $line_break }journal แสดงเครื่องหมายนี้ในหน้าเครือข่าย เครื่องหมายทั้งสองต้องตรงกันทุกคำ{ $line_break }ตรงกับที่ journal ของคุณแสดงไหม? พิมพ์ { $yes } หรือ { $no }:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ $line_break }{ $line_break }{ $space_2 }เครื่องหมายของ journal ของคุณ: ยังดูไม่ได้ตอนนี้{ $line_break }{ $line_break }ตรวจสอบไม่ได้{ $line_break }เครื่องนี้ระบุเครื่องหมายของ journal ของคุณไม่ได้ จึงไม่มีเครื่องหมายให้เทียบ ใช้ { $continue } เฉพาะเมื่อแน่ใจว่าลิงก์มาจาก journal ของคุณ{ $line_break }พิมพ์ { $continue } เพื่อจับคู่ต่อ หรือ { $cancel } เพื่อหยุด:{ $line_break }
 

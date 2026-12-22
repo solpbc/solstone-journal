@@ -1462,7 +1462,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = ဤမှတ်သားထားသည့် အရာကို ဖျောက်ထားသဖြင့် ပြန်မပြမချင်း အမည်များကို ပြောင်းမရပါ
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = ဤမှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်။ မှတ်သားထားသည့် အရာများ အက်ပ်ထဲတွင် ယခင် ပြန်ပြပါ။
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = ဤမှတ်သားထားသည့် အရာ ဖျောက်ထားသည်။ မှတ်သားထားသည့် အရာများ မြင်ကွင်းတွင် ဦးစွာ ပြန်ပြပါ။
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } လိုအပ်သည်
 
@@ -2367,7 +2367,7 @@ journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
     *[other] တွေ့ရသည် { $count } ကြိမ်
     }
 
-journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" နှင့် မည်သည့်ထည့်သွင်းချက် ကိုက်ညီသနည်း။
+journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" နှင့် မည်သည့်အရာ ကိုက်ညီသနည်း။
 
 journal.window.facets.curation.button.label.try.again = ထပ်စမ်းပါ
 
@@ -2469,7 +2469,7 @@ journal.window.facets.curation.response.candidate.preview.status = အခြေ�
 
 journal.window.facets.curation.response.copy.action.failed = မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
 
-journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" နှင့် မည်သည့်ထည့်သွင်းချက် ကိုက်ညီသနည်း။
+journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" နှင့် မည်သည့်အရာ ကိုက်ညီသနည်း။
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 } ကို ရွေး
 
@@ -2569,9 +2569,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = ကိုဆိုင်း
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = ရွေးစရာ A
+journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = အသံ 1
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = ရွေးစရာ B
+journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = အသံ 2
 
 journal.window.facets.curation.response.copy.speaker.dismiss.action = သီးခြားစီ ထား
 

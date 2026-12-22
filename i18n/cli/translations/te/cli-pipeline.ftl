@@ -3451,7 +3451,7 @@ journal.cli.importer.linkedin.basic = ఈ ఎగుమతిలో పోస్�
 
 journal.cli.importer.linkedin.career = మీ LinkedIn ప్రొఫైల్
 
-journal.cli.importer.linkedin.careernote = { $value } న మీ ప్రొఫైల్‌లో ఉన్నది, ఆ రోజు జరిగిన విషయం కాదు
+journal.cli.importer.linkedin.careernote = { $value } తేదీన మీ ప్రొఫైల్‌లో ఉన్నది, ఆ రోజు జరిగిన విషయం కాదు
 
 journal.cli.importer.linkedin.comment = LinkedIn వ్యాఖ్య
 
@@ -3505,13 +3505,13 @@ journal.cli.importer.linkedin.post = LinkedIn పోస్ట్
 
 journal.cli.importer.linkedin.reaction = LinkedIn ప్రతిస్పందన
 
-journal.cli.importer.linkedin.reactioncelebrate = ప్రతిస్పందన: సెలబ్రేట్ చేసుకోండి
+journal.cli.importer.linkedin.reactioncelebrate = ప్రతిస్పందన: వేడుక
 
 journal.cli.importer.linkedin.reactioncurious = ప్రతిస్పందన: కుతూహలం
 
 journal.cli.importer.linkedin.reactionfunny = ప్రతిస్పందన: తమాషా
 
-journal.cli.importer.linkedin.reactioninsightful = ప్రతిస్పందన: ఇంటెలిజెంట్
+journal.cli.importer.linkedin.reactioninsightful = ప్రతిస్పందన: ఆలోచనాత్మకం
 
 journal.cli.importer.linkedin.reactionlike = ప్రతిస్పందన: లైక్
 
@@ -3551,7 +3551,7 @@ journal.cli.importer.linkedin.small = ప్రతిస్పందనలు, �
 
 journal.cli.importer.linkedin.smallfound = చేర్చని ప్రతిస్పందనలు, పోల్ ఓట్లు, ఫాలోలు, ఎండార్స్‌మెంట్‌లు, పూర్తి చేసిన కోర్సులు: { $value }
 
-journal.cli.importer.linkedin.span = ఈ ఎగుమతులోని తేదీలు: { $value }
+journal.cli.importer.linkedin.span = ఈ ఎగుమతిలోని తేదీలు: { $value }
 
 journal.cli.importer.linkedin.undated = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
 

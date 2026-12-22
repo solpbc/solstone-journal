@@ -289,7 +289,7 @@ journal.mac.runtime.journal.child.containment.unresolved = ton journal s’est a
 
 journal.mac.runtime.journal.drive.cannot.run = ton journal ne peut pas fonctionner sur ce disque, car il ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque au format mac.
 
-journal.mac.runtime.journal.materialize.failed = impossible de préparer l’environnement d’exécution du journal
+journal.mac.runtime.journal.materialize.failed = impossible de configurer ton journal. réessaie, et si le problème persiste, réinstalle l’app journal depuis solstone.app.
 
 journal.mac.runtime.journal.readiness.timeout = le journal n’a pas été prêt dans le délai prévu
 
@@ -500,3 +500,5 @@ journal.mac.setup.name.error.required = saisis le nom que tu veux que ton journa
 journal.mac.setup.name.help = ton journal l’utilise dans les résumés et les transcriptions, et pour reconnaître ta voix. tu peux le modifier à tout moment dans les paramètres.
 journal.mac.setup.name.label = ton nom
 journal.mac.setup.name.placeholder = prénom, ou nom d’usage
+
+journal.mac.setup.runner.failed = impossible de terminer la configuration de ton journal. réessaie.
