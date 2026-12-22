@@ -1912,6 +1912,7 @@ mod tests {
         assert_eq!(decide(&c), decision(Action::Switch, 0));
     }
 
+    #[cfg(unix)]
     #[test]
     fn run_move_covers_the_eleven_reference_exit_sites() {
         let no_service = FakeServiceRunner::new([]);
@@ -2033,6 +2034,7 @@ mod tests {
         assert!(service.calls.lock().unwrap().is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn move_uses_service_bin_to_stop_and_journal_wrapper_bin_to_start() {
         let root = test_root("service-bins");
@@ -2070,6 +2072,7 @@ mod tests {
         ));
     }
 
+    #[cfg(unix)]
     #[test]
     fn move_failures_restart_a_service_stopped_before_the_move() {
         let root = test_root("move-restart-rename");
@@ -2106,6 +2109,7 @@ mod tests {
         assert!(c.target_path.exists());
     }
 
+    #[cfg(unix)]
     #[test]
     fn config_switch_and_move_invoke_solstone_executable_with_journal_service_argv() {
         // switch restart
@@ -2183,6 +2187,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn switch_leaves_a_foreign_journal_wrapper_byte_identical() {
         let root = test_root("switch-wrapper-preflight");
@@ -2479,6 +2484,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn rewrite_always_emits_the_current_wrapper_marker() {
         let root = test_root("wrapper-version");
@@ -2907,6 +2913,7 @@ mod tests {
         assert!(service.calls.lock().unwrap().is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn decide_and_execute_refuse_overlapping_parent_and_child_paths_without_stopping_service() {
         let root = test_root("overlap-refusal");

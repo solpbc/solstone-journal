@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - the one-time language notice on the today view now says that opening the view with `solstone journal open` uses your computer's language on linux only.
+- on windows, starting, stopping or restarting your journal twice at the same time could still show an "access is denied" error. that's fixed.
 
 ## [2.0.118] - 2026-12-22
 

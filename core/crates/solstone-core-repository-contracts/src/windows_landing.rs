@@ -454,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    fn landing_plan_prefers_lib_over_bins_and_skips_untestable_bins() {
+    fn landing_plan_runs_lib_and_bins_and_skips_untestable_bins() {
         let registry = Registry {
             version: 1,
             sets: vec![],

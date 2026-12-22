@@ -2449,7 +2449,7 @@ mod tests {
 
     #[cfg(all(test, feature = "full-tests"))]
     #[test]
-    fn install_provider_hardware_admission_composed_lifecycle() {
+    fn install_provider_refuses_below_bar_hardware_before_acquisition() {
         use solstone_core_local::install::{
             AcquisitionTestGuard, TEST_ACQUIRE_MINT_COUNT, TEST_FETCH_RUNTIME_MEMBER_COUNT,
             TEST_INSTALL_MODEL_COUNT,
@@ -2522,6 +2522,15 @@ mod tests {
             0
         );
         assert_eq!(TEST_INSTALL_MODEL_COUNT.with(std::cell::Cell::get), 0);
+    }
+
+    // The Windows build installs through its own engine and never fetches these runtime members.
+    #[cfg(all(test, feature = "full-tests", not(windows)))]
+    #[test]
+    fn install_provider_admitted_hardware_reaches_acquisition() {
+        use solstone_core_local::install::{
+            AcquisitionTestGuard, TEST_ACQUIRE_MINT_COUNT, TEST_FETCH_RUNTIME_MEMBER_COUNT,
+        };
 
         // 2. Eligible and non-Windows unreadable: counters increase.
         let _g = AcquisitionTestGuard::new(true);

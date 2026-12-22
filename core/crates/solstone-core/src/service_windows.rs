@@ -3220,7 +3220,7 @@ fn consume_saved_intent(ctx: &ServiceContext) -> Result<Option<&'static str>, Ex
         if !is_running {
             start_task(ctx)?;
         }
-        fs::remove_file(&intent_path).map_err(|error| {
+        sign_in_resume::remove_or_gone(&intent_path).map_err(|error| {
             task_error(crate::host_display(
                 "journal.cli.host.windows.service.could.not.consume.update.intent",
                 [("error", &error)],
@@ -3231,7 +3231,7 @@ fn consume_saved_intent(ctx: &ServiceContext) -> Result<Option<&'static str>, Ex
         if !is_enabled {
             set_task_enabled(ctx, &after, true, deadline)?;
         }
-        fs::remove_file(&intent_path).map_err(|error| {
+        sign_in_resume::remove_or_gone(&intent_path).map_err(|error| {
             task_error(crate::host_display(
                 "journal.cli.host.windows.service.could.not.consume.update.intent",
                 [("error", &error)],
@@ -3242,7 +3242,7 @@ fn consume_saved_intent(ctx: &ServiceContext) -> Result<Option<&'static str>, Ex
         if is_enabled || is_running {
             stop_task(ctx, true)?;
         }
-        fs::remove_file(&intent_path).map_err(|error| {
+        sign_in_resume::remove_or_gone(&intent_path).map_err(|error| {
             task_error(crate::host_display(
                 "journal.cli.host.windows.service.could.not.consume.update.intent",
                 [("error", &error)],
