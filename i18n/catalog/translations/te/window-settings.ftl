@@ -4783,6 +4783,8 @@ journal.window.settings.vision.category.label.reading = చదవడం
 
 journal.window.settings.vision.category.label.social = సోషల్
 
+journal.window.settings.vision.category.label.system = సిస్టమ్
+
 journal.window.settings.vision.category.label.terminal = టర్మినల్
 
 journal.window.settings.vision.category.lower = తగ్గించండి{ $slot1 }{ $label }

@@ -4029,6 +4029,8 @@ journal.window.settings.vision.category.label.reading = 阅读
 
 journal.window.settings.vision.category.label.social = 社交
 
+journal.window.settings.vision.category.label.system = 系统
+
 journal.window.settings.vision.category.label.terminal = 终端
 
 journal.window.settings.vision.category.lower = 调低{ $slot1 }{ $label }

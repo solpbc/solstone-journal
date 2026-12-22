@@ -67,6 +67,7 @@ _DESCRIBE_PRIMARY = {
     "productivity",
     "reading",
     "social",
+    "system",
     "terminal",
 }
 _DESCRIBE_SECONDARY = _DESCRIBE_PRIMARY | {"none"}

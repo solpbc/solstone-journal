@@ -85,6 +85,7 @@ pub fn screen_category_label(locale: &str, name: &str) -> Option<String> {
         "productivity" => "journal.window.settings.vision.category.label.productivity",
         "reading" => "journal.window.settings.vision.category.label.reading",
         "social" => "journal.window.settings.vision.category.label.social",
+        "system" => "journal.window.settings.vision.category.label.system",
         "terminal" => "journal.window.settings.vision.category.label.terminal",
         _ => return None,
     };

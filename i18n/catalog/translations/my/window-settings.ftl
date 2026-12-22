@@ -3906,6 +3906,8 @@ journal.window.settings.vision.category.label.reading = စာဖတ်ခြင
 
 journal.window.settings.vision.category.label.social = လူမှုမီဒီယာ
 
+journal.window.settings.vision.category.label.system = စနစ်
+
 journal.window.settings.vision.category.label.terminal = တာမီနယ်
 
 journal.window.settings.vision.category.lower = { $label }{ $slot1 }အဆင့် လျှော့

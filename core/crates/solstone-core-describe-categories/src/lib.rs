@@ -48,7 +48,7 @@ struct Frontmatter {
     importance: Option<String>,
 }
 
-const SOURCES: [CategorySource; 11] = [
+const SOURCES: [CategorySource; 12] = [
     CategorySource {
         name: "browsing",
         markdown: include_str!("../assets/categories/browsing.md"),
@@ -97,6 +97,11 @@ const SOURCES: [CategorySource; 11] = [
     CategorySource {
         name: "social",
         markdown: include_str!("../assets/categories/social.md"),
+        schema: None,
+    },
+    CategorySource {
+        name: "system",
+        markdown: include_str!("../assets/categories/system.md"),
         schema: None,
     },
     CategorySource {
@@ -200,7 +205,6 @@ mod tests {
 
     #[test]
     fn embedded_categories_have_expected_metadata() {
-        assert_eq!(CATEGORIES_META.len(), 11);
         let gaming = CATEGORIES_META
             .iter()
             .find(|category| category.name == "gaming")

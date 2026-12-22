@@ -184102,6 +184102,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.vision.category.label.system",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6162656c2e73797374656d",
+      "namespace": "journal.window.settings.vision.category.label",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.vision.category.label.terminal",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6162656c2e7465726d696e616c",
       "namespace": "journal.window.settings.vision.category.label",

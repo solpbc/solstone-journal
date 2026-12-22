@@ -310,3 +310,19 @@ pub async fn update(
         Err(_) => settings_operation_failed(locale),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use solstone_core_convey_http::window_catalog::screen_category_label;
+
+    #[test]
+    fn every_screen_category_has_a_catalog_label() {
+        for category in solstone_core_describe_categories::CATEGORIES_META.iter() {
+            assert!(
+                screen_category_label("de", category.name).is_some(),
+                "{} has no catalog label",
+                category.name
+            );
+        }
+    }
+}

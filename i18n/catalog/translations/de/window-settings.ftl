@@ -4767,6 +4767,8 @@ journal.window.settings.vision.category.label.reading = Lesen
 
 journal.window.settings.vision.category.label.social = sozial
 
+journal.window.settings.vision.category.label.system = System
+
 journal.window.settings.vision.category.label.terminal = Terminal
 
 journal.window.settings.vision.category.lower = senken{ $slot1 }{ $label }

@@ -18990,6 +18990,8 @@ journal.window.settings.vision.category.label.reading = reading
 
 journal.window.settings.vision.category.label.social = social
 
+journal.window.settings.vision.category.label.system = system
+
 journal.window.settings.vision.category.label.terminal = terminal
 
 journal.window.settings.vision.category.lower = lower{ $slot1 }{ $label }

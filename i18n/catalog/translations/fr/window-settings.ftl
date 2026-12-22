@@ -4421,6 +4421,8 @@ journal.window.settings.vision.category.label.reading = lecture
 
 journal.window.settings.vision.category.label.social = réseaux sociaux
 
+journal.window.settings.vision.category.label.system = système
+
 journal.window.settings.vision.category.label.terminal = terminal
 
 journal.window.settings.vision.category.lower = baisser la priorité de{ $slot1 }{ $label }

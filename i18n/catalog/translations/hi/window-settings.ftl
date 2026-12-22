@@ -4201,6 +4201,8 @@ journal.window.settings.vision.category.label.reading = पढ़ना
 
 journal.window.settings.vision.category.label.social = सोशल मीडिया
 
+journal.window.settings.vision.category.label.system = सिस्टम
+
 journal.window.settings.vision.category.label.terminal = टर्मिनल
 
 journal.window.settings.vision.category.lower = कम करें:{ $slot1 }{ $label }

@@ -24,6 +24,7 @@ $categories
 
 Tie-break rules:
 - If a photo, video, image gallery, or visual media fills most of the screen, choose media even when it is inside a browser.
+- Choose system for a home screen, app launcher, empty desktop or the device's own settings. A settings page inside another app takes that app's category. A file manager window (Finder, File Explorer) is productivity.
 - If the dominant surface is a feed, thread, profile, posts, comments, or timeline, choose social rather than browsing.
 - Choose browsing for ordinary web pages, search, news front pages, shopping, or listings when no article, document, social feed or media viewer dominates.
 - Choose calendar for calendar grids, agenda views, event detail/edit forms, availability pickers, booking pages, and scheduling assistants, even when they appear inside a browser or productivity suite.

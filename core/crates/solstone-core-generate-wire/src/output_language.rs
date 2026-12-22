@@ -21,6 +21,7 @@ const VERBATIM_DESCRIBE_CATEGORIES: &[&str] = &[
     "productivity",
     "reading",
     "social",
+    "system",
     "terminal",
 ];
 
@@ -410,6 +411,7 @@ mod tests {
             "observe.describe.productivity",
             "observe.describe.reading",
             "observe.describe.social",
+            "observe.describe.system",
             "observe.describe.terminal",
         ] {
             let r = req(excluded, Some("keep"));

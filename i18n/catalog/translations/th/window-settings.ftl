@@ -3883,6 +3883,8 @@ journal.window.settings.vision.category.label.reading = อ่าน
 
 journal.window.settings.vision.category.label.social = โซเชียลมีเดีย
 
+journal.window.settings.vision.category.label.system = ระบบ
+
 journal.window.settings.vision.category.label.terminal = เทอร์มินัล
 
 journal.window.settings.vision.category.lower = ลดระดับ{ $slot1 }{ $label }

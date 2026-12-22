@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map view, browsing a week or month is now faster on larger journals.
 - on the thinking view, opening setup or runs no longer slows down other open views.
 - on the experiences view, loading your experiences now finishes faster on larger journals and no longer slows down other open views.
+- your journal now recognizes home screens, app launchers, empty desktops and your device's own settings on your screens as "system". before, it had to call them something else, like media or browsing. they start as "low priority", so few of those screen frames are read in detail. to change that, raise or lower "system" under settings → vision. what's already in your journal stays as it is.
 
 ### Fixed
 

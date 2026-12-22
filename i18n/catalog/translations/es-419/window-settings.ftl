@@ -4418,6 +4418,8 @@ journal.window.settings.vision.category.label.reading = lectura
 
 journal.window.settings.vision.category.label.social = social
 
+journal.window.settings.vision.category.label.system = sistema
+
 journal.window.settings.vision.category.label.terminal = terminal
 
 journal.window.settings.vision.category.lower = bajar{ $slot1 }{ $label }

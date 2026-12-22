@@ -439,6 +439,17 @@ pub fn apply_permanent_settings_copy_and_units_divergence(expected: &mut Value) 
                 Value::String(extraction.to_owned()),
             );
         }
+        // Added after the frozen capture.
+        let added = categories.insert(
+            "system".to_owned(),
+            serde_json::json!({
+                "extraction": "extract when a different settings page is shown; a home screen or empty desktop rarely needs it",
+                "group": "screen analysis",
+                "importance": "low",
+                "label": "system",
+            }),
+        );
+        assert!(added.is_none(), "frozen {pointer} already carries system");
         vision_updated += 1;
     }
     assert_eq!(vision_updated, 9);

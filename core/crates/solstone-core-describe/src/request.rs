@@ -108,6 +108,23 @@ mod tests {
     }
 
     #[test]
+    fn the_answer_schema_allows_exactly_the_embedded_categories() {
+        let schema: serde_json::Value = serde_json::from_str(super::SCHEMA).unwrap();
+        let names = crate::categories::CATEGORIES_META
+            .iter()
+            .map(|category| category.name)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            schema["properties"]["primary"]["enum"],
+            serde_json::json!(names)
+        );
+        assert_eq!(
+            schema["properties"]["secondary"]["enum"],
+            serde_json::json!([names, vec!["none"]].concat())
+        );
+    }
+
+    #[test]
     fn category_rendering_uses_embedded_metadata() {
         let rendered = render_categories();
         assert!(rendered.contains("- browsing: General web browsing"));

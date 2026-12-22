@@ -7,7 +7,16 @@ Category definitions for vision analysis of screencast frames live in
 ## Adding a New Category
 
 Add a `.md` file in that crate's `assets/categories/` with JSON frontmatter
-and an optional extraction prompt. Register it in the crate's `SOURCES` table.
+and an optional extraction prompt. Then:
+
+- register it in the crate's `SOURCES` table
+- add its name to both lists in `core/crates/solstone-core-describe/assets/describe.schema.json`, or the model can never answer with it
+- add its label to `i18n/catalog/` and to `screen_category_label` in `solstone-core-window-catalog`
+- if its reading prompt copies on-screen text instead of writing prose, add it to `VERBATIM_DESCRIBE_CATEGORIES` in `solstone-core-generate-wire`
+- add it to `_DESCRIBE_PRIMARY` in `tools/journal_device_sim/runner.py`
+
+Run real screens of the new kind and of the existing kinds through the bundled
+model before and after. A new name can draw frames away from its neighbours.
 
 ### 1. `<category>.md` (required)
 
