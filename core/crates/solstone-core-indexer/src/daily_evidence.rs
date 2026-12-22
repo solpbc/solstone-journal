@@ -2082,6 +2082,45 @@ mod tests {
     }
 
     #[test]
+    fn a_list_of_connections_is_never_daily_evidence() {
+        let root = root("daily-connections");
+        write(
+            &root,
+            "chronicle/20260910/default/120000_300/talents/sense.json",
+            r#"{"activity_summary":"An ordinary meeting"}"#,
+        );
+        let before = revision(&root, "morning_briefing", None);
+        let sources = || {
+            capture_day_projection(&root, "20260910")
+                .unwrap()
+                .sources
+                .len()
+        };
+        let had = sources();
+        let segment = "chronicle/20260910/import.linkedin/120000_299";
+        write(
+            &root,
+            &format!("{segment}/connections.jsonl"),
+            r#"{"first":"Theo","last":"Park","day":"20260910"}"#,
+        );
+        write(
+            &root,
+            &format!("{segment}/connections_transcript.md"),
+            "connected on LinkedIn with Theo Park",
+        );
+        assert_eq!(revision(&root, "morning_briefing", None), before);
+        assert_eq!(sources(), had);
+        // What the owner did there that day is evidence.
+        write(
+            &root,
+            "chronicle/20260910/import.linkedin/120000_300/social_transcript.md",
+            "Shipping day!",
+        );
+        assert_ne!(revision(&root, "morning_briefing", None), before);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn a_strava_sense_row_never_moves_daily_evidence_and_a_capture_row_beside_it_does() {
         let root = root("daily-strava-sense-row");
         write(&root, "facets/work/facet.json", "{\"title\":\"Work\"}");

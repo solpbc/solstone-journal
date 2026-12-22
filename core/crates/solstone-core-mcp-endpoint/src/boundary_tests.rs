@@ -287,6 +287,15 @@ fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
         )
         .unwrap();
     }
+    // A dated note keeps them listed under a cutoff.
+    fs::write(
+        root.join("facets/alpha/entities/theo/observations.jsonl"),
+        json!({"content": "Met at the harbour", "observed_at": 1_672_600_000_000_i64,
+            "source_day": "20230101"})
+        .to_string()
+            + "\n",
+    )
+    .unwrap();
     let everything = [
         "social",
         "entities",
@@ -333,8 +342,11 @@ fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
                 .unwrap(),
             );
         }
-        for query in ["Theo Park", "Ines Vale"] {
-            all.push(probe(&journal, "search", json!({"query": query})).unwrap());
+        for (query, cards) in [("Theo Park", 1), ("Ines Vale", 0)] {
+            let found = probe(&journal, "search", json!({"query": query})).unwrap();
+            let shown = found["entity_matches"].as_array().map_or(0, Vec::len);
+            assert_eq!(shown, cards, "{found}");
+            all.push(found);
         }
         json!(all).to_string()
     };
@@ -387,7 +399,7 @@ fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
         }
         probe(&journal, "get_entity", request).unwrap()["linkedin"].clone()
     };
-    let whole = json!({"connected_day": "20230105", "listed_company": "Fen & Co",
+    let whole = json!({"connected_day": "20230105", "listed_company": "Fen &amp; Co",
         "listed_as_of": "20261203"});
     assert_eq!(seen(None), whole);
     assert_eq!(seen(Some("20240101")), json!({"connected_day": "20230105"}));
