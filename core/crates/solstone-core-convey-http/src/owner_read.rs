@@ -95,6 +95,26 @@ pub enum OwnerReadRole {
     ItemsRead,
     NetworkClients,
     NetworkDevices,
+    ThinkingState,
+    ThinkingSchedule,
+    ThinkingProviders,
+    ThinkingKeys,
+    ThinkingLocalStatus,
+    ThinkingLocalAvailability,
+    ThinkingLocalBootstrapStatus,
+    ThinkingLocalRuntime,
+    ThinkingGenerators,
+    ThinkingValidateKeys,
+    ThinkingChatgptStatus,
+    ThinkingChatgptModels,
+    ThinkingTalentsDay,
+    ThinkingRun,
+    ThinkingOutput,
+    ThinkingPreview,
+    ThinkingIndex,
+    ThinkingMonthStats,
+    ThinkingBadgeCount,
+    ThinkingUpdatedDays,
 }
 
 impl OwnerReadRole {
@@ -177,6 +197,26 @@ impl OwnerReadRole {
         Self::ItemsRead,
         Self::NetworkClients,
         Self::NetworkDevices,
+        Self::ThinkingState,
+        Self::ThinkingSchedule,
+        Self::ThinkingProviders,
+        Self::ThinkingKeys,
+        Self::ThinkingLocalStatus,
+        Self::ThinkingLocalAvailability,
+        Self::ThinkingLocalBootstrapStatus,
+        Self::ThinkingLocalRuntime,
+        Self::ThinkingGenerators,
+        Self::ThinkingValidateKeys,
+        Self::ThinkingChatgptStatus,
+        Self::ThinkingChatgptModels,
+        Self::ThinkingTalentsDay,
+        Self::ThinkingRun,
+        Self::ThinkingOutput,
+        Self::ThinkingPreview,
+        Self::ThinkingIndex,
+        Self::ThinkingMonthStats,
+        Self::ThinkingBadgeCount,
+        Self::ThinkingUpdatedDays,
     ];
 
     /// The paired-device sync roles. Kept separate from [`Self::ALL`] because
@@ -283,6 +323,28 @@ impl OwnerReadRole {
             }
             Self::NetworkClients => "/app/network/api/clients",
             Self::NetworkDevices => "/app/network/api/devices",
+            Self::ThinkingState => "/app/thinking/api/state",
+            Self::ThinkingSchedule => "/app/thinking/api/schedule",
+            Self::ThinkingProviders => "/app/thinking/api/providers",
+            Self::ThinkingKeys => "/app/thinking/api/keys",
+            Self::ThinkingLocalStatus => "/app/thinking/api/providers/local/status",
+            Self::ThinkingLocalAvailability => "/app/thinking/api/local/availability",
+            Self::ThinkingLocalBootstrapStatus => "/app/thinking/api/local/bootstrap/status",
+            Self::ThinkingLocalRuntime => "/app/thinking/api/local/runtime",
+            Self::ThinkingGenerators => "/app/thinking/api/generators",
+            Self::ThinkingValidateKeys => "/app/thinking/api/validate-keys",
+            Self::ThinkingChatgptStatus => "/app/thinking/api/chatgpt/status",
+            Self::ThinkingChatgptModels => "/app/thinking/api/chatgpt/models",
+            Self::ThinkingTalentsDay => "/app/thinking/api/talents/20260901",
+            Self::ThinkingRun => "/app/thinking/api/run/1767268800000",
+            Self::ThinkingOutput => {
+                "/app/thinking/api/output/20260901/chronicle/20260901/talents/demo.md"
+            }
+            Self::ThinkingPreview => "/app/thinking/api/preview/demo",
+            Self::ThinkingIndex => "/app/thinking/api/index",
+            Self::ThinkingMonthStats => "/app/thinking/api/stats/202609",
+            Self::ThinkingBadgeCount => "/app/thinking/api/badge-count",
+            Self::ThinkingUpdatedDays => "/app/thinking/api/updated-days",
         }
     }
 }

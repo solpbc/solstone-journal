@@ -19,6 +19,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_sol_link::ca::{jid_from_spki, load_ca};
 use solstone_core_thinking::confidential::{
     HandoffCode, HandoffResult, OperationRegistry, Phase, SERVICE_SPP, disable_confidential,
@@ -644,118 +645,125 @@ async fn state(
     let now = fixed_clock
         .and_then(|Extension(clock)| clock.0)
         .unwrap_or_else(jiff::Timestamp::now);
-    let journal = journal.as_ref();
-    match config(&journal.0) {
-        Ok(config) => {
-            let saved_lane = if solstone_core_journal_config::no_thinking_engine_chosen(&journal.0)
-            {
-                solstone_core_journal_config::saved_thinking_lane(&journal.0)
-                    .map(|lane| lane.as_str())
-            } else {
-                None
-            };
-            let capability =
-                solstone_core_sol_link::http::compute_local_capability_in(&journal.0, locale).await;
-            let reason_code = if capability.overall == "blocked" {
-                capability.checks.first().map(|c| c.reason_code)
-            } else {
-                None
-            };
-            let detail = if capability.overall == "blocked" {
-                capability
-                    .checks
-                    .first()
-                    .map(|c| c.detail.as_str())
-                    .unwrap_or("")
-            } else {
-                ""
-            };
-            let portal_language =
-                solstone_core_journal_config::configured_language_from_config(&config);
-            let providers_payload =
-                solstone_core_thinking::providers::payload_at_with_speech_readiness(
-                    &journal.0,
-                    &config,
-                    solstone_core_thinking::local::default_model(),
-                    crate::window_catalog::localize_handoff(
-                        operations.operation(SERVICE_SPP),
-                        locale,
-                        portal_language,
-                    ),
-                    locale,
-                    now,
-                    &speech.catalog,
-                    speech.readiness.as_ref(),
-                );
-            let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
-            let mut state_json = json!({
-                "providers": providers_payload,
-                "keys": solstone_core_thinking::providers::keys(&config),
-                "copy": solstone_core_thinking_copy::localized_thinking_copy_payload(locale),
-                "saved_lane": saved_lane,
-                "host_capabilities": solstone_core_system::owner_host::capabilities(),
-                "local_capability": {
-                    "overall": capability.overall,
-                    "local_admitted": capability.local_admitted,
-                    "fit_band": capability.fit_band,
-                    "recommended_choice": capability.recommended_choice,
-                    "fit_summary": capability.fit_summary,
-                    "reason_code": reason_code,
-                    "detail": detail,
-                },
-                "pressure": pressure,
-                "output_language": solstone_core_journal_config::read_output_language(&journal.0),
-            });
-            if derive_active_brain_lane(&config).lane.as_deref() == Some("spp") {
-                let access_snapshot = match override_runtime {
-                    Some(Extension(val)) => match val.access {
-                        Some(client) => get_or_refresh_access(
-                            &config,
-                            val.portal_base_url.trim_end_matches('/'),
-                            client,
-                            val.now,
-                            &access_cache,
-                        ),
-                        None => AccessSnapshot::unknown(),
-                    },
-                    None => {
-                        let client = match access_client {
-                            Some(Extension(handle)) => handle.0,
-                            None => runtime.access,
-                        };
-                        get_or_refresh_access(
-                            &config,
-                            &runtime.portal_base_url,
-                            client,
-                            Arc::new(Instant::now),
-                            &access_cache,
-                        )
-                    }
+    spawn_blocking_response(OwnerReadRole::ThinkingState, move || {
+        match config(&journal.0) {
+            Ok(config) => {
+                let saved_lane =
+                    if solstone_core_journal_config::no_thinking_engine_chosen(&journal.0) {
+                        solstone_core_journal_config::saved_thinking_lane(&journal.0)
+                            .map(|lane| lane.as_str())
+                    } else {
+                        None
+                    };
+                let capability =
+                    solstone_core_sol_link::http::compute_local_capability_in_sync(
+                        &journal.0, locale,
+                    );
+                let reason_code = if capability.overall == "blocked" {
+                    capability.checks.first().map(|c| c.reason_code)
+                } else {
+                    None
                 };
-                if let Some(obj) = state_json.as_object_mut() {
-                    obj.insert(
-                        "access".to_owned(),
-                        crate::window_catalog::with_portal_language(
-                            access_snapshot.to_json(),
+                let detail = if capability.overall == "blocked" {
+                    capability
+                        .checks
+                        .first()
+                        .map(|c| c.detail.as_str())
+                        .unwrap_or("")
+                } else {
+                    ""
+                };
+                let portal_language =
+                    solstone_core_journal_config::configured_language_from_config(&config);
+                let providers_payload =
+                    solstone_core_thinking::providers::payload_at_with_speech_readiness(
+                        &journal.0,
+                        &config,
+                        solstone_core_thinking::local::default_model(),
+                        crate::window_catalog::localize_handoff(
+                            operations.operation(SERVICE_SPP),
+                            locale,
                             portal_language,
                         ),
+                        locale,
+                        now,
+                        &speech.catalog,
+                        speech.readiness.as_ref(),
                     );
+                let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
+                let mut state_json = json!({
+                    "providers": providers_payload,
+                    "keys": solstone_core_thinking::providers::keys(&config),
+                    "copy": solstone_core_thinking_copy::localized_thinking_copy_payload(locale),
+                    "saved_lane": saved_lane,
+                    "host_capabilities": solstone_core_system::owner_host::capabilities(),
+                    "local_capability": {
+                        "overall": capability.overall,
+                        "local_admitted": capability.local_admitted,
+                        "fit_band": capability.fit_band,
+                        "recommended_choice": capability.recommended_choice,
+                        "fit_summary": capability.fit_summary,
+                        "reason_code": reason_code,
+                        "detail": detail,
+                    },
+                    "pressure": pressure,
+                    "output_language": solstone_core_journal_config::read_output_language(&journal.0),
+                });
+                if derive_active_brain_lane(&config).lane.as_deref() == Some("spp") {
+                    let access_snapshot = match override_runtime {
+                        Some(Extension(val)) => match val.access {
+                            Some(client) => get_or_refresh_access(
+                                &config,
+                                val.portal_base_url.trim_end_matches('/'),
+                                client,
+                                val.now,
+                                &access_cache,
+                            ),
+                            None => AccessSnapshot::unknown(),
+                        },
+                        None => {
+                            let client = match access_client {
+                                Some(Extension(handle)) => handle.0,
+                                None => runtime.access,
+                            };
+                            get_or_refresh_access(
+                                &config,
+                                &runtime.portal_base_url,
+                                client,
+                                Arc::new(Instant::now),
+                                &access_cache,
+                            )
+                        }
+                    };
+                    if let Some(obj) = state_json.as_object_mut() {
+                        obj.insert(
+                            "access".to_owned(),
+                            crate::window_catalog::with_portal_language(
+                                access_snapshot.to_json(),
+                                portal_language,
+                            ),
+                        );
+                    }
                 }
+                json_response(state_json)
             }
-            json_response(state_json)
+            Err(response) => *response,
         }
-        Err(response) => *response,
-    }
+    })
+    .await
 }
 async fn schedule(
     Extension(journal): Extension<Arc<JournalRoot>>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = response_locale(locale);
-    match config(&journal.0) {
-        Ok(config) => json_response(build_schedule_payload(&journal.0, &config, locale)),
-        Err(response) => *response,
-    }
+    spawn_blocking_response(OwnerReadRole::ThinkingSchedule, move || {
+        match config(&journal.0) {
+            Ok(config) => json_response(build_schedule_payload(&journal.0, &config, locale)),
+            Err(response) => *response,
+        }
+    })
+    .await
 }
 
 fn build_schedule_payload(journal: &Path, config: &Map<String, Value>, locale: &str) -> Value {
@@ -954,7 +962,6 @@ async fn providers(
     let now = fixed_clock
         .and_then(|Extension(clock)| clock.0)
         .unwrap_or_else(jiff::Timestamp::now);
-    let journal = journal.as_ref();
     let Some(model) =
         solstone_core_thinking::local::accepted_model(query.get("local_model").map(String::as_str))
     else {
@@ -965,32 +972,37 @@ async fn providers(
                 .unwrap_or_default(),
         ));
     };
-    match config(&journal.0) {
-        Ok(config) => json_response(
-            solstone_core_thinking::providers::payload_at_with_speech_readiness(
-                &journal.0,
-                &config,
-                model,
-                crate::window_catalog::localize_handoff(
-                    operations.operation(SERVICE_SPP),
+    spawn_blocking_response(OwnerReadRole::ThinkingProviders, move || {
+        match config(&journal.0) {
+            Ok(config) => json_response(
+                solstone_core_thinking::providers::payload_at_with_speech_readiness(
+                    &journal.0,
+                    &config,
+                    model,
+                    crate::window_catalog::localize_handoff(
+                        operations.operation(SERVICE_SPP),
+                        locale,
+                        solstone_core_journal_config::configured_language_from_config(&config),
+                    ),
                     locale,
-                    solstone_core_journal_config::configured_language_from_config(&config),
+                    now,
+                    &speech.catalog,
+                    speech.readiness.as_ref(),
                 ),
-                locale,
-                now,
-                &speech.catalog,
-                speech.readiness.as_ref(),
             ),
-        ),
-        Err(response) => *response,
-    }
+            Err(response) => *response,
+        }
+    })
+    .await
 }
 async fn keys(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let journal = journal.as_ref();
-    match config(&journal.0) {
-        Ok(config) => json_response(solstone_core_thinking::providers::keys(&config)),
-        Err(response) => *response,
-    }
+    spawn_blocking_response(OwnerReadRole::ThinkingKeys, move || {
+        match config(&journal.0) {
+            Ok(config) => json_response(solstone_core_thinking::providers::keys(&config)),
+            Err(response) => *response,
+        }
+    })
+    .await
 }
 async fn local_status(
     locale: Option<Extension<ResponseLocale>>,
@@ -998,48 +1010,65 @@ async fn local_status(
     Extension(operations): Extension<Arc<OperationRegistry>>,
 ) -> Response {
     let locale = response_locale(locale);
-    let journal = journal.as_ref();
-    match config(&journal.0) {
-        Ok(config) => json_response(solstone_core_thinking::providers::local_status_only(
-            &journal.0,
-            &config,
-            crate::window_catalog::localize_handoff(
-                operations.operation(SERVICE_SPP),
+    spawn_blocking_response(OwnerReadRole::ThinkingLocalStatus, move || {
+        match config(&journal.0) {
+            Ok(config) => json_response(solstone_core_thinking::providers::local_status_only(
+                &journal.0,
+                &config,
+                crate::window_catalog::localize_handoff(
+                    operations.operation(SERVICE_SPP),
+                    locale,
+                    solstone_core_journal_config::configured_language_from_config(&config),
+                ),
                 locale,
-                solstone_core_journal_config::configured_language_from_config(&config),
-            ),
-            locale,
-        )),
-        Err(response) => *response,
-    }
+            )),
+            Err(response) => *response,
+        }
+    })
+    .await
 }
 async fn availability(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Query(query): Query<HashMap<String, String>>,
 ) -> Response {
-    let journal = journal.as_ref();
-    model_response(
-        &journal.0,
-        query.get("model").map(String::as_str),
-        |model| solstone_core_thinking::local::availability(&journal.0, model),
-    )
+    let requested = query.get("model").map(String::as_str);
+    let Some(model) = solstone_core_thinking::local::accepted_model(requested) else {
+        return json_error(solstone_core_thinking::local::invalid_model(
+            requested.unwrap_or(solstone_core_thinking::local::default_model()),
+        ));
+    };
+    spawn_blocking_response(OwnerReadRole::ThinkingLocalAvailability, move || {
+        json_response(solstone_core_thinking::local::availability(
+            &journal.0, model,
+        ))
+    })
+    .await
 }
 async fn bootstrap_status(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Query(query): Query<HashMap<String, String>>,
 ) -> Response {
-    let journal = journal.as_ref();
-    model_response(
-        &journal.0,
-        query.get("model").map(String::as_str),
-        |model| solstone_core_thinking::local::bootstrap_status(&journal.0, model),
-    )
+    let requested = query.get("model").map(String::as_str);
+    let Some(model) = solstone_core_thinking::local::accepted_model(requested) else {
+        return json_error(solstone_core_thinking::local::invalid_model(
+            requested.unwrap_or(solstone_core_thinking::local::default_model()),
+        ));
+    };
+    spawn_blocking_response(OwnerReadRole::ThinkingLocalBootstrapStatus, move || {
+        json_response(solstone_core_thinking::local::bootstrap_status(
+            &journal.0, model,
+        ))
+    })
+    .await
 }
 async fn models() -> Response {
     json_response(solstone_core_thinking::local::models())
 }
 async fn runtime(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    json_response(solstone_core_thinking::local::runtime(&journal.0))
+    spawn_blocking_response(OwnerReadRole::ThinkingLocalRuntime, move || {
+        json_response(solstone_core_thinking::local::runtime(&journal.0))
+    })
+    .await
 }
 
 async fn retry_local_runtime(
@@ -1792,28 +1821,32 @@ pub(crate) fn send_brain_refresh_request(journal_root: &Path) -> bool {
 }
 
 async fn generators(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let journal = journal.as_ref();
-    match config(&journal.0) {
-        Ok(config) => match solstone_core_thinking::generators::generators(&config) {
-            Ok(value) => json_response(value),
-            Err(detail) => server_error(detail),
-        },
-        Err(response) => *response,
-    }
+    spawn_blocking_response(OwnerReadRole::ThinkingGenerators, move || {
+        match config(&journal.0) {
+            Ok(config) => match solstone_core_thinking::generators::generators(&config) {
+                Ok(value) => json_response(value),
+                Err(detail) => server_error(detail),
+            },
+            Err(response) => *response,
+        }
+    })
+    .await
 }
 async fn validate_keys(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let journal = journal.as_ref();
-    match config(&journal.0) {
-        // This GET deliberately does not probe providers, so configured keys
-        // report `validation_unavailable`. The reference GET probes live
-        // providers; that is a knowing divergence, not an unfinished stub.
-        // POST is the deliberate real-probe path.
-        Ok(config) => json_response(solstone_core_thinking::providers::validate_keys_with(
-            &config,
-            &UnavailableValidator,
-        )),
-        Err(response) => *response,
-    }
+    spawn_blocking_response(OwnerReadRole::ThinkingValidateKeys, move || {
+        match config(&journal.0) {
+            // This GET deliberately does not probe providers, so configured keys
+            // report `validation_unavailable`. The reference GET probes live
+            // providers; that is a knowing divergence, not an unfinished stub.
+            // POST is the deliberate real-probe path.
+            Ok(config) => json_response(solstone_core_thinking::providers::validate_keys_with(
+                &config,
+                &UnavailableValidator,
+            )),
+            Err(response) => *response,
+        }
+    })
+    .await
 }
 
 async fn save_key(
@@ -2370,18 +2403,6 @@ async fn update_generators(
     }
 }
 
-fn model_response(
-    _journal: &Path,
-    requested: Option<&str>,
-    render: impl FnOnce(&str) -> Value,
-) -> Response {
-    match solstone_core_thinking::local::accepted_model(requested) {
-        Some(model) => json_response(render(model)),
-        None => json_error(solstone_core_thinking::local::invalid_model(
-            requested.unwrap_or(solstone_core_thinking::local::default_model()),
-        )),
-    }
-}
 fn config(journal: &Path) -> Result<serde_json::Map<String, Value>, Box<Response>> {
     solstone_core_thinking::read_config(journal)
         .map_err(|error| Box::new(server_error(error.to_string())))
@@ -2833,26 +2854,32 @@ async fn chatgpt_sign_out(
 }
 
 async fn chatgpt_status(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    match solstone_core_thinking::chatgpt::get_status(&journal.0) {
-        Ok(status) => json_response(serde_json::to_value(status).unwrap_or_else(|_| json!({}))),
-        Err(err) => chatgpt_credential_error_response(err),
-    }
+    spawn_blocking_response(OwnerReadRole::ThinkingChatgptStatus, move || {
+        match solstone_core_thinking::chatgpt::get_status(&journal.0) {
+            Ok(status) => json_response(serde_json::to_value(status).unwrap_or_else(|_| json!({}))),
+            Err(err) => chatgpt_credential_error_response(err),
+        }
+    })
+    .await
 }
 
 async fn chatgpt_models(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let transport = Arc::new(solstone_core_thinking::chatgpt::UreqTransport);
-    match solstone_core_thinking::chatgpt::list_models(&journal.0, transport) {
-        Ok(models) => {
-            let projected: Vec<serde_json::Value> = models
-                .into_iter()
-                .map(|m| json!({ "slug": m.slug, "display_name": m.display_name }))
-                .collect();
-            json_response(json!({
-                "models": projected,
-            }))
+    spawn_blocking_response(OwnerReadRole::ThinkingChatgptModels, move || {
+        let transport = Arc::new(solstone_core_thinking::chatgpt::UreqTransport);
+        match solstone_core_thinking::chatgpt::list_models(&journal.0, transport) {
+            Ok(models) => {
+                let projected: Vec<serde_json::Value> = models
+                    .into_iter()
+                    .map(|m| json!({ "slug": m.slug, "display_name": m.display_name }))
+                    .collect();
+                json_response(json!({
+                    "models": projected,
+                }))
+            }
+            Err(err) => chatgpt_credential_error_response(err),
         }
-        Err(err) => chatgpt_credential_error_response(err),
-    }
+    })
+    .await
 }
 
 fn chatgpt_credential_error_response(

@@ -542,14 +542,13 @@ pub async fn compute_local_capability(journal_root: &Path) -> LocalCapabilityRes
     compute_local_capability_in(journal_root, ENGLISH).await
 }
 
-/// Project the same host capability for a journal window request.
-pub async fn compute_local_capability_in(
-    journal_root: &Path,
-    locale: &str,
-) -> LocalCapabilityResponse {
+fn embedded_local_capability(locale: &str) -> Option<LocalCapabilityResponse> {
     let key = solstone_core_local::install::pins::platform_key();
-    if solstone_core_local::embedded::supports_key(&key) {
-        return if solstone_core_local::embedded::identity_for_key(&key).is_some() {
+    if !solstone_core_local::embedded::supports_key(&key) {
+        return None;
+    }
+    Some(
+        if solstone_core_local::embedded::identity_for_key(&key).is_some() {
             LocalCapabilityResponse::simple("ok", true, Vec::new())
         } else {
             LocalCapabilityResponse::simple(
@@ -565,7 +564,31 @@ pub async fn compute_local_capability_in(
                     ),
                 }],
             )
-        };
+        },
+    )
+}
+
+/// Synchronous host-capability computation for callers already running on a
+/// blocking pool thread.
+pub fn compute_local_capability_in_sync(
+    journal_root: &Path,
+    locale: &str,
+) -> LocalCapabilityResponse {
+    if let Some(embedded) = embedded_local_capability(locale) {
+        return embedded;
+    }
+    let inputs = gather_host_inputs(journal_root, env!("CARGO_PKG_VERSION"));
+    let report = build_check_report(&inputs);
+    local_capability_with_facts(&inputs, &report, locale)
+}
+
+/// Project the same host capability for a journal window request.
+pub async fn compute_local_capability_in(
+    journal_root: &Path,
+    locale: &str,
+) -> LocalCapabilityResponse {
+    if let Some(embedded) = embedded_local_capability(locale) {
+        return embedded;
     }
     let journal_root = journal_root.to_path_buf();
     #[cfg(all(test, feature = "full-tests"))]

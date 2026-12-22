@@ -3,23 +3,28 @@
 
 //! Read-only Thinking routes retained from the Python Sol application.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::fmt;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, SystemTime};
 
 use axum::Json;
 use axum::extract::{Extension, Path as AxumPath, Query};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_facets::{list_declared_facet_names, read_facet_declaration};
 use solstone_core_facets_web::date_nav_index;
 use solstone_core_journal_config::{owner_zone, read_journal_config};
 use solstone_core_journal_io::cortex_use::{CortexUseCandidateRead, parse_cortex_use_request};
 use solstone_core_journal_io::paths::resolve_journal_path;
+use solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation;
 use solstone_core_system::catchup::updated_days;
 use solstone_core_talent_cli::compose_talent;
 use solstone_core_talent_config::{
@@ -114,32 +119,35 @@ pub(crate) async fn api_talents_day(
         );
     }
     let facet = query.get("facet").cloned();
-    let overrides = match journal_config(&journal.0) {
-        Ok(config) => config
-            .get("talent_overrides")
-            .and_then(Value::as_object)
-            .cloned(),
-        Err(detail) => return talent_failure(detail),
-    };
-    let configs = match load_talent_configs(
-        &roots.talent_root,
-        &roots.apps_root,
-        overrides.as_ref(),
-        TalentFilter {
-            r#type: None,
-            schedule: None,
-            include_disabled: true,
-        },
-    ) {
-        Ok(configs) => configs,
-        Err(detail) => return talent_failure(detail),
-    };
-    Json(json!({
-        "uses": uses_for_day(&journal.0, &day, facet.as_deref()),
-        "talents": talent_metadata(configs),
-        "facets": facets(&journal.0),
-    }))
-    .into_response()
+    spawn_blocking_response(OwnerReadRole::ThinkingTalentsDay, move || {
+        let overrides = match journal_config(&journal.0) {
+            Ok(config) => config
+                .get("talent_overrides")
+                .and_then(Value::as_object)
+                .cloned(),
+            Err(detail) => return talent_failure(detail),
+        };
+        let configs = match load_talent_configs(
+            &roots.talent_root,
+            &roots.apps_root,
+            overrides.as_ref(),
+            TalentFilter {
+                r#type: None,
+                schedule: None,
+                include_disabled: true,
+            },
+        ) {
+            Ok(configs) => configs,
+            Err(detail) => return talent_failure(detail),
+        };
+        Json(json!({
+            "uses": uses_for_day(&journal.0, &day, facet.as_deref()),
+            "talents": talent_metadata(configs),
+            "facets": facets(&journal.0),
+        }))
+        .into_response()
+    })
+    .await
 }
 
 pub(crate) async fn api_agent_run(
@@ -148,46 +156,49 @@ pub(crate) async fn api_agent_run(
     headers: axum::http::HeaderMap,
     Extension(journal): Extension<Arc<JournalRoot>>,
 ) -> Response {
-    let talents = journal.0.join("talents");
-    let Some((path, active)) = find_run_file(&talents, &use_id) else {
-        return error(
-            "talent_not_found",
-            "that run couldn't be found.",
-            format!("run {use_id} not found"),
-            StatusCode::NOT_FOUND,
-        );
-    };
-    if active {
-        return error(
-            "talent_run_pending",
-            "that run hasn't finished yet.",
-            "",
-            StatusCode::ACCEPTED,
-        );
-    }
-    match read_run(&path, &journal.0, &use_id) {
-        Ok(mut run) => {
-            if query
-                .get("presentation")
-                .is_some_and(|view| view == "owner")
-            {
-                let locale = crate::window_catalog::request_locale(&headers);
-                if locale != "en-US" {
-                    present_daily_error(&mut run, &journal.0, &use_id, locale);
-                }
-                return ([(axum::http::header::VARY, "X-Solstone-Locale")], Json(run))
-                    .into_response();
-            }
-            Json(run).into_response()
+    spawn_blocking_response(OwnerReadRole::ThinkingRun, move || {
+        let talents = journal.0.join("talents");
+        let Some((path, active)) = find_run_file(&talents, &use_id) else {
+            return error(
+                "talent_not_found",
+                "that run couldn't be found.",
+                format!("run {use_id} not found"),
+                StatusCode::NOT_FOUND,
+            );
+        };
+        if active {
+            return error(
+                "talent_run_pending",
+                "that run hasn't finished yet.",
+                "",
+                StatusCode::ACCEPTED,
+            );
         }
-        Err(RunError::Malformed) => error(
-            "talent_run_malformed",
-            "that run couldn't be read.",
-            format!("run {use_id} couldn't be read"),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        ),
-        Err(RunError::Operation(detail)) => talent_failure(detail),
-    }
+        match read_run(&path, &journal.0, &use_id) {
+            Ok(mut run) => {
+                if query
+                    .get("presentation")
+                    .is_some_and(|view| view == "owner")
+                {
+                    let locale = crate::window_catalog::request_locale(&headers);
+                    if locale != "en-US" {
+                        present_daily_error(&mut run, &journal.0, &use_id, locale);
+                    }
+                    return ([(axum::http::header::VARY, "X-Solstone-Locale")], Json(run))
+                        .into_response();
+                }
+                Json(run).into_response()
+            }
+            Err(RunError::Malformed) => error(
+                "talent_run_malformed",
+                "that run couldn't be read.",
+                format!("run {use_id} couldn't be read"),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            ),
+            Err(RunError::Operation(detail)) => talent_failure(detail),
+        }
+    })
+    .await
 }
 
 pub(crate) async fn api_output_file(
@@ -204,82 +215,85 @@ pub(crate) async fn api_output_file(
             StatusCode::BAD_REQUEST,
         );
     }
-    let canonical_root = match fs::canonicalize(&journal.0) {
-        Ok(root) => root,
-        Err(error) => return talent_failure(error.to_string()),
-    };
-    // The run API returns one coordinate: a journal-relative output path.
-    let candidate = match resolve_journal_path(&journal.0, &path) {
-        Ok(path) => path,
-        Err(_) => return invalid_path(),
-    };
-    let resolved = match fs::canonicalize(&candidate) {
-        Ok(path) => path,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return file_not_found(),
-        Err(error) => return file_read_failed(error.to_string()),
-    };
-    // Output fetch deliberately resolves symlinks: in-journal cross-day links are
-    // readable, but any link escaping the journal is refused before its contents leak.
-    if !resolved.starts_with(&canonical_root) {
-        return invalid_path();
-    }
-    if !resolved.is_file() {
-        return file_not_found();
-    }
-    if is_facet_news_path(Path::new(&path))
-        || candidate
-            .strip_prefix(&journal.0)
-            .is_ok_and(is_facet_news_path)
-        || resolved
-            .strip_prefix(&canonical_root)
-            .is_ok_and(is_facet_news_path)
-        || is_under_facet_newsletter(Path::new(&path))
-        || candidate
-            .strip_prefix(&journal.0)
-            .is_ok_and(is_under_facet_newsletter)
-        || resolved
-            .strip_prefix(&canonical_root)
-            .is_ok_and(is_under_facet_newsletter)
-    {
-        return file_not_found();
-    }
-    let content = match fs::read_to_string(&resolved) {
-        Ok(content) => content,
-        Err(_) => return file_read_failed("Could not read file"),
-    };
-    let format = if resolved
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("json"))
-    {
-        "json"
-    } else {
-        "md"
-    };
-    let owner_view = query.get("presentation").is_some_and(|v| v == "owner");
-    let display = (format == "md" && owner_view)
-        .then(|| {
-            solstone_core_format::stored_markdown::project_talent_output(
-                &canonical_root,
-                &resolved,
-                &content,
-                crate::window_catalog::request_locale(&headers),
+    spawn_blocking_response(OwnerReadRole::ThinkingOutput, move || {
+        let canonical_root = match fs::canonicalize(&journal.0) {
+            Ok(root) => root,
+            Err(error) => return talent_failure(error.to_string()),
+        };
+        // The run API returns one coordinate: a journal-relative output path.
+        let candidate = match resolve_journal_path(&journal.0, &path) {
+            Ok(path) => path,
+            Err(_) => return invalid_path(),
+        };
+        let resolved = match fs::canonicalize(&candidate) {
+            Ok(path) => path,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return file_not_found(),
+            Err(error) => return file_read_failed(error.to_string()),
+        };
+        // Output fetch deliberately resolves symlinks: in-journal cross-day links are
+        // readable, but any link escaping the journal is refused before its contents leak.
+        if !resolved.starts_with(&canonical_root) {
+            return invalid_path();
+        }
+        if !resolved.is_file() {
+            return file_not_found();
+        }
+        if is_facet_news_path(Path::new(&path))
+            || candidate
+                .strip_prefix(&journal.0)
+                .is_ok_and(is_facet_news_path)
+            || resolved
+                .strip_prefix(&canonical_root)
+                .is_ok_and(is_facet_news_path)
+            || is_under_facet_newsletter(Path::new(&path))
+            || candidate
+                .strip_prefix(&journal.0)
+                .is_ok_and(is_under_facet_newsletter)
+            || resolved
+                .strip_prefix(&canonical_root)
+                .is_ok_and(is_under_facet_newsletter)
+        {
+            return file_not_found();
+        }
+        let content = match fs::read_to_string(&resolved) {
+            Ok(content) => content,
+            Err(_) => return file_read_failed("Could not read file"),
+        };
+        let format = if resolved
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("json"))
+        {
+            "json"
+        } else {
+            "md"
+        };
+        let owner_view = query.get("presentation").is_some_and(|v| v == "owner");
+        let display = (format == "md" && owner_view)
+            .then(|| {
+                solstone_core_format::stored_markdown::project_talent_output(
+                    &canonical_root,
+                    &resolved,
+                    &content,
+                    crate::window_catalog::request_locale(&headers),
+                )
+            })
+            .flatten();
+        let mut result = json!({"content": content, "format": format, "filename": resolved.file_name().and_then(|name| name.to_str()).unwrap_or_default()});
+        if let Some(display) = display {
+            result["display_content"] = display.into();
+        }
+        if owner_view {
+            (
+                [(axum::http::header::VARY, "X-Solstone-Locale")],
+                Json(result),
             )
-        })
-        .flatten();
-    let mut result = json!({"content": content, "format": format, "filename": resolved.file_name().and_then(|name| name.to_str()).unwrap_or_default()});
-    if let Some(display) = display {
-        result["display_content"] = display.into();
-    }
-    if owner_view {
-        (
-            [(axum::http::header::VARY, "X-Solstone-Locale")],
-            Json(result),
-        )
-            .into_response()
-    } else {
-        Json(result).into_response()
-    }
+                .into_response()
+        } else {
+            Json(result).into_response()
+        }
+    })
+    .await
 }
 
 pub(crate) async fn api_preview_prompt(
@@ -287,69 +301,75 @@ pub(crate) async fn api_preview_prompt(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(roots): Extension<Arc<TalentRoots>>,
 ) -> Response {
-    let overrides = match journal_config(&journal.0) {
-        Ok(config) => config
-            .get("talent_overrides")
-            .and_then(Value::as_object)
-            .cloned(),
-        Err(detail) => return talent_failure(detail),
-    };
-    let config = match load_talent_configs(
-        &roots.talent_root,
-        &roots.apps_root,
-        overrides.as_ref(),
-        TalentFilter {
-            r#type: None,
-            schedule: None,
-            include_disabled: true,
-        },
-    ) {
-        Ok(configs) => configs.into_iter().find(|config| config.key == name),
-        Err(detail) => return talent_failure(detail),
-    };
-    let Some(config) = config else {
-        return error(
-            "talent_not_found",
-            "that run couldn't be found.",
-            format!("no run kind named '{name}'"),
-            StatusCode::NOT_FOUND,
-        );
-    };
-    let composed = match compose_talent(&config, &journal.0, &roots.templates_dir, None) {
-        Ok(composed) => composed,
-        Err(detail) => return talent_failure(detail),
-    };
-    let system_instruction = string_value(&composed, "system_instruction");
-    let extra_context = string_value(&composed, "extra_context");
-    let user_instruction = string_value(&composed, "user_instruction");
-    let mut sections = Vec::new();
-    if !system_instruction.is_empty() {
-        sections.push(format!("## System Instruction\n\n{system_instruction}"));
-    }
-    if !extra_context.is_empty() {
-        sections.push(format!("## Context\n\n{extra_context}"));
-    }
-    if !user_instruction.is_empty() {
-        sections.push(format!("## Instructions\n\n{user_instruction}"));
-    }
-    Json(json!({
-        "name": name,
-        "title": composed
-            .get("title")
-            .cloned()
-            .unwrap_or_else(|| Value::String(config.key.clone())),
-        "full_prompt": sections.join("\n\n"),
-        "multi_facet": composed.get("multi_facet").and_then(Value::as_bool).unwrap_or(false),
-    }))
-    .into_response()
+    spawn_blocking_response(OwnerReadRole::ThinkingPreview, move || {
+        let overrides = match journal_config(&journal.0) {
+            Ok(config) => config
+                .get("talent_overrides")
+                .and_then(Value::as_object)
+                .cloned(),
+            Err(detail) => return talent_failure(detail),
+        };
+        let config = match load_talent_configs(
+            &roots.talent_root,
+            &roots.apps_root,
+            overrides.as_ref(),
+            TalentFilter {
+                r#type: None,
+                schedule: None,
+                include_disabled: true,
+            },
+        ) {
+            Ok(configs) => configs.into_iter().find(|config| config.key == name),
+            Err(detail) => return talent_failure(detail),
+        };
+        let Some(config) = config else {
+            return error(
+                "talent_not_found",
+                "that run couldn't be found.",
+                format!("no run kind named '{name}'"),
+                StatusCode::NOT_FOUND,
+            );
+        };
+        let composed = match compose_talent(&config, &journal.0, &roots.templates_dir, None) {
+            Ok(composed) => composed,
+            Err(detail) => return talent_failure(detail),
+        };
+        let system_instruction = string_value(&composed, "system_instruction");
+        let extra_context = string_value(&composed, "extra_context");
+        let user_instruction = string_value(&composed, "user_instruction");
+        let mut sections = Vec::new();
+        if !system_instruction.is_empty() {
+            sections.push(format!("## System Instruction\n\n{system_instruction}"));
+        }
+        if !extra_context.is_empty() {
+            sections.push(format!("## Context\n\n{extra_context}"));
+        }
+        if !user_instruction.is_empty() {
+            sections.push(format!("## Instructions\n\n{user_instruction}"));
+        }
+        Json(json!({
+            "name": name,
+            "title": composed
+                .get("title")
+                .cloned()
+                .unwrap_or_else(|| Value::String(config.key.clone())),
+            "full_prompt": sections.join("\n\n"),
+            "multi_facet": composed.get("multi_facet").and_then(Value::as_bool).unwrap_or(false),
+        }))
+        .into_response()
+    })
+    .await
 }
 
 pub(crate) async fn api_index(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let counts = talent_use_counts(&journal.0, None)
-        .into_iter()
-        .map(|(day, facets)| (day, facets.values().sum()))
-        .collect::<BTreeMap<_, usize>>();
-    Json(date_nav_index(&counts)).into_response()
+    spawn_blocking_response(OwnerReadRole::ThinkingIndex, move || {
+        let counts = talent_use_counts(&journal.0, None)
+            .into_iter()
+            .map(|(day, facets)| (day, facets.values().sum()))
+            .collect::<BTreeMap<_, usize>>();
+        Json(date_nav_index(&counts)).into_response()
+    })
+    .await
 }
 
 pub(crate) async fn api_stats(
@@ -364,27 +384,35 @@ pub(crate) async fn api_stats(
             StatusCode::BAD_REQUEST,
         );
     }
-    Json(json!(talent_use_counts(&journal.0, Some(&month)))).into_response()
+    spawn_blocking_response(OwnerReadRole::ThinkingMonthStats, move || {
+        Json(json!(talent_use_counts(&journal.0, Some(&month)))).into_response()
+    })
+    .await
 }
 
 pub(crate) async fn api_badge_count(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let zone = owner_zone(&journal.0);
-    let today = solstone_core_time::day_key(jiff::Timestamp::now().to_zoned_datetime(zone).date());
-    let count = uses_for_day(&journal.0, &today, None)
-        .iter()
-        .filter(|use_info| use_info.get("failed").and_then(Value::as_bool) == Some(true))
-        .count();
-    Json(json!({"count": count})).into_response()
+    spawn_blocking_response(OwnerReadRole::ThinkingBadgeCount, move || {
+        let zone = owner_zone(&journal.0);
+        let today =
+            solstone_core_time::day_key(jiff::Timestamp::now().to_zoned_datetime(zone).date());
+        let count = failed_count_for_day(&journal.0, &today);
+        Json(json!({"count": count})).into_response()
+    })
+    .await
 }
 
 pub(crate) async fn api_updated_days(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
-    let zone = owner_zone(&journal.0);
-    let today = solstone_core_time::day_key(jiff::Timestamp::now().to_zoned_datetime(zone).date());
-    let exclude = BTreeSet::from([today]);
-    match updated_days(&journal.0, &exclude) {
-        Ok(days) => Json(json!(days)).into_response(),
-        Err(_) => talent_failure("Unable to load updated days"),
-    }
+    spawn_blocking_response(OwnerReadRole::ThinkingUpdatedDays, move || {
+        let zone = owner_zone(&journal.0);
+        let today =
+            solstone_core_time::day_key(jiff::Timestamp::now().to_zoned_datetime(zone).date());
+        let exclude = BTreeSet::from([today]);
+        match updated_days(&journal.0, &exclude) {
+            Ok(days) => Json(json!(days)).into_response(),
+            Err(_) => talent_failure("Unable to load updated days"),
+        }
+    })
+    .await
 }
 
 fn journal_config(journal: &Path) -> Result<Map<String, Value>, String> {
@@ -571,15 +599,470 @@ fn active_use(path: &Path, journal: &Path) -> Option<(String, Value)> {
     ))
 }
 
+const MAX_CACHED_JOURNALS: usize = 16;
+const RACY_MTIME_WINDOW: Duration = Duration::from_secs(2);
+
+struct OptString(Option<String>);
+
+impl<'de> Deserialize<'de> for OptString {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct OptStringVisitor;
+
+        impl<'de> Visitor<'de> for OptStringVisitor {
+            type Value = OptString;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("any JSON value")
+            }
+
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                Ok(OptString(Some(v.to_owned())))
+            }
+
+            fn visit_string<E: de::Error>(self, v: String) -> Result<Self::Value, E> {
+                Ok(OptString(Some(v)))
+            }
+
+            fn visit_bool<E: de::Error>(self, _: bool) -> Result<Self::Value, E> {
+                Ok(OptString(None))
+            }
+
+            fn visit_i64<E: de::Error>(self, _: i64) -> Result<Self::Value, E> {
+                Ok(OptString(None))
+            }
+
+            fn visit_u64<E: de::Error>(self, _: u64) -> Result<Self::Value, E> {
+                Ok(OptString(None))
+            }
+
+            fn visit_f64<E: de::Error>(self, _: f64) -> Result<Self::Value, E> {
+                Ok(OptString(None))
+            }
+
+            fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(OptString(None))
+            }
+
+            fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(OptString(None))
+            }
+
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                while seq.next_element::<de::IgnoredAny>()?.is_some() {}
+                Ok(OptString(None))
+            }
+
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                while map
+                    .next_entry::<de::IgnoredAny, de::IgnoredAny>()?
+                    .is_some()
+                {}
+                Ok(OptString(None))
+            }
+        }
+
+        deserializer.deserialize_any(OptStringVisitor)
+    }
+}
+
+enum CountField {
+    Name,
+    Facet,
+    Other,
+}
+
+impl<'de> Deserialize<'de> for CountField {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct CountFieldVisitor;
+
+        impl<'de> Visitor<'de> for CountFieldVisitor {
+            type Value = CountField;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a JSON object key")
+            }
+
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                Ok(match v {
+                    "name" => CountField::Name,
+                    "facet" => CountField::Facet,
+                    _ => CountField::Other,
+                })
+            }
+        }
+
+        deserializer.deserialize_str(CountFieldVisitor)
+    }
+}
+
+#[derive(Default)]
+struct CountRow {
+    name: Option<String>,
+    facet: Option<String>,
+}
+
+impl<'de> Deserialize<'de> for CountRow {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct CountRowVisitor;
+
+        impl<'de> Visitor<'de> for CountRowVisitor {
+            type Value = CountRow;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("any JSON value")
+            }
+
+            fn visit_bool<E: de::Error>(self, _: bool) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_i64<E: de::Error>(self, _: i64) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_u64<E: de::Error>(self, _: u64) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_f64<E: de::Error>(self, _: f64) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_str<E: de::Error>(self, _: &str) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(CountRow::default())
+            }
+
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                while seq.next_element::<de::IgnoredAny>()?.is_some() {}
+                Ok(CountRow::default())
+            }
+
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                let mut row = CountRow::default();
+                while let Some(key) = map.next_key::<CountField>()? {
+                    match key {
+                        CountField::Name => row.name = map.next_value::<OptString>()?.0,
+                        CountField::Facet => row.facet = map.next_value::<OptString>()?.0,
+                        CountField::Other => {
+                            let _ = map.next_value::<de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(row)
+            }
+        }
+
+        deserializer.deserialize_any(CountRowVisitor)
+    }
+}
+
+enum BadgeField {
+    Name,
+    Status,
+    Id,
+    Other,
+}
+
+impl<'de> Deserialize<'de> for BadgeField {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct BadgeFieldVisitor;
+
+        impl<'de> Visitor<'de> for BadgeFieldVisitor {
+            type Value = BadgeField;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a JSON object key")
+            }
+
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                Ok(match v {
+                    "name" => BadgeField::Name,
+                    "status" => BadgeField::Status,
+                    "use_id" | "agent_id" => BadgeField::Id,
+                    _ => BadgeField::Other,
+                })
+            }
+        }
+
+        deserializer.deserialize_str(BadgeFieldVisitor)
+    }
+}
+
+#[derive(Default)]
+struct BadgeRow {
+    name: Option<String>,
+    status: Option<String>,
+    has_id: bool,
+}
+
+impl<'de> Deserialize<'de> for BadgeRow {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct BadgeRowVisitor;
+
+        impl<'de> Visitor<'de> for BadgeRowVisitor {
+            type Value = BadgeRow;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("any JSON value")
+            }
+
+            fn visit_bool<E: de::Error>(self, _: bool) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_i64<E: de::Error>(self, _: i64) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_u64<E: de::Error>(self, _: u64) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_f64<E: de::Error>(self, _: f64) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_str<E: de::Error>(self, _: &str) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                while seq.next_element::<de::IgnoredAny>()?.is_some() {}
+                Ok(BadgeRow::default())
+            }
+
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                let mut row = BadgeRow::default();
+                while let Some(key) = map.next_key::<BadgeField>()? {
+                    match key {
+                        BadgeField::Name => row.name = map.next_value::<OptString>()?.0,
+                        BadgeField::Status => row.status = map.next_value::<OptString>()?.0,
+                        BadgeField::Id => {
+                            let _ = map.next_value::<de::IgnoredAny>()?;
+                            row.has_id = true;
+                        }
+                        BadgeField::Other => {
+                            let _ = map.next_value::<de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(row)
+            }
+        }
+
+        deserializer.deserialize_any(BadgeRowVisitor)
+    }
+}
+
+fn count_day_file_text(text: &str) -> BTreeMap<String, usize> {
+    let mut counts = BTreeMap::new();
+    for line in text.lines() {
+        let Ok(row) = serde_json::from_str::<CountRow>(line.trim()) else {
+            continue;
+        };
+        if row.name.as_deref() == Some("facet_newsletter") {
+            continue;
+        }
+        let facet = row
+            .facet
+            .as_deref()
+            .filter(|facet| !facet.is_empty())
+            .unwrap_or("_none");
+        *counts.entry(facet.to_owned()).or_default() += 1;
+    }
+    counts
+}
+
+fn failed_count_for_day_text(text: &str) -> usize {
+    text.lines()
+        .filter_map(|line| serde_json::from_str::<BadgeRow>(line.trim()).ok())
+        .filter(|row| {
+            row.name.as_deref() != Some("facet_newsletter")
+                && row.has_id
+                && matches!(row.status.as_deref(), Some("error" | "unknown"))
+        })
+        .count()
+}
+
+fn failed_count_for_day(journal: &Path, day: &str) -> usize {
+    let path = journal.join("talents").join(format!("{day}.jsonl"));
+    if !path.is_file() {
+        return 0;
+    }
+    let Ok(text) = fs::read_to_string(&path) else {
+        return 0;
+    };
+    failed_count_for_day_text(&text)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct FileStamp {
+    #[cfg(unix)]
+    dev: u64,
+    #[cfg(unix)]
+    ino: u64,
+    #[cfg(unix)]
+    ctime_sec: i64,
+    #[cfg(unix)]
+    ctime_nsec: i64,
+    #[cfg(unix)]
+    mtime_sec: i64,
+    #[cfg(unix)]
+    mtime_nsec: i64,
+    #[cfg(not(unix))]
+    modified: Option<SystemTime>,
+    len: u64,
+}
+
+fn file_stamp(meta: &fs::Metadata) -> (FileStamp, Option<SystemTime>) {
+    let modified = meta.modified().ok();
+    #[cfg(unix)]
+    let stamp = {
+        use std::os::unix::fs::MetadataExt;
+        FileStamp {
+            dev: meta.dev(),
+            ino: meta.ino(),
+            ctime_sec: meta.ctime(),
+            ctime_nsec: meta.ctime_nsec(),
+            mtime_sec: meta.mtime(),
+            mtime_nsec: meta.mtime_nsec(),
+            len: meta.len(),
+        }
+    };
+    #[cfg(not(unix))]
+    let stamp = FileStamp {
+        modified,
+        len: meta.len(),
+    };
+    (stamp, modified)
+}
+
+fn is_settled_mtime(modified: Option<SystemTime>, scan_started: SystemTime) -> bool {
+    modified
+        .and_then(|m| scan_started.duration_since(m).ok())
+        .is_some_and(|age| age > RACY_MTIME_WINDOW)
+}
+
+#[derive(Clone)]
+struct CachedDayFile {
+    day: String,
+    stamp: FileStamp,
+    counts: BTreeMap<String, usize>,
+}
+
+struct JournalCountCache {
+    generation: u64,
+    last_used: u64,
+    files: HashMap<PathBuf, CachedDayFile>,
+}
+
+#[derive(Default)]
+struct TalentCountCache {
+    tick: u64,
+    journals: HashMap<PathBuf, JournalCountCache>,
+}
+
+fn talent_count_cache() -> &'static Mutex<TalentCountCache> {
+    static CACHE: OnceLock<Mutex<TalentCountCache>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(TalentCountCache::default()))
+}
+
+fn normalize_journal_key(journal: &Path) -> PathBuf {
+    fs::canonicalize(journal).unwrap_or_else(|_| journal.to_path_buf())
+}
+
 fn talent_use_counts(
     journal: &Path,
     month: Option<&str>,
 ) -> BTreeMap<String, BTreeMap<String, usize>> {
-    let talents = journal.join("talents");
-    let Ok(entries) = fs::read_dir(talents) else {
-        return BTreeMap::new();
+    talent_use_counts_inner(
+        talent_count_cache(),
+        journal,
+        month,
+        SystemTime::now(),
+        None,
+    )
+    .0
+}
+
+fn talent_use_counts_inner(
+    cache_mutex: &Mutex<TalentCountCache>,
+    journal: &Path,
+    month: Option<&str>,
+    scan_started: SystemTime,
+    before_commit: Option<&dyn Fn()>,
+) -> (BTreeMap<String, BTreeMap<String, usize>>, usize) {
+    let journal_key = normalize_journal_key(journal);
+    let observed_gen = whole_journal_restore_generation(journal);
+
+    let snapshot: HashMap<PathBuf, CachedDayFile> = {
+        let mut cache = cache_mutex
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        cache.tick = cache.tick.saturating_add(1);
+        let tick = cache.tick;
+        if let Some(entry) = cache.journals.get_mut(&journal_key) {
+            entry.last_used = tick;
+            if observed_gen > entry.generation {
+                entry.files.clear();
+                entry.generation = observed_gen;
+                HashMap::new()
+            } else if observed_gen < entry.generation {
+                HashMap::new()
+            } else {
+                entry.files.clone()
+            }
+        } else {
+            HashMap::new()
+        }
     };
+
+    let talents = journal_key.join("talents");
+    let Ok(entries) = fs::read_dir(&talents) else {
+        if let Some(hook) = before_commit {
+            hook();
+        }
+
+        let current_gen = whole_journal_restore_generation(journal);
+        if current_gen == observed_gen {
+            let mut cache = cache_mutex
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if let Some(entry) = cache.journals.get_mut(&journal_key)
+                && entry.generation == observed_gen
+            {
+                match month {
+                    None => entry.files.clear(),
+                    Some(prefix) => entry
+                        .files
+                        .retain(|_, cached| !cached.day.starts_with(prefix)),
+                }
+            }
+        }
+        return (BTreeMap::new(), 0);
+    };
+
     let mut result: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
+    let mut seen_paths: HashSet<PathBuf> = HashSet::new();
+    let mut updates: Vec<(PathBuf, CachedDayFile)> = Vec::new();
+    let mut file_parses: usize = 0;
+
     for path in entries.flatten().map(|entry| entry.path()) {
         let Some(day) = path
             .file_stem()
@@ -588,32 +1071,107 @@ fn talent_use_counts(
         else {
             continue;
         };
-        if !day_key(&day) || month.is_some_and(|month| !day.starts_with(month)) || !path.is_file() {
+        if !day_key(&day) || month.is_some_and(|prefix| !day.starts_with(prefix)) {
             continue;
         }
-        let Ok(text) = fs::read_to_string(path) else {
+        let Ok(meta) = fs::metadata(&path) else {
             continue;
         };
-        for entry in text
-            .lines()
-            .filter_map(|line| serde_json::from_str::<Value>(line.trim()).ok())
+        if !meta.is_file() {
+            continue;
+        }
+        let (pre_stamp, modified) = file_stamp(&meta);
+        let settled = is_settled_mtime(modified, scan_started);
+        if settled
+            && let Some(cached) = snapshot.get(&path)
+            && cached.stamp == pre_stamp
         {
-            if entry.get("name").and_then(Value::as_str) == Some("facet_newsletter") {
-                continue;
+            seen_paths.insert(path);
+            if !cached.counts.is_empty() {
+                let day_entry = result.entry(day).or_default();
+                for (facet, count) in &cached.counts {
+                    *day_entry.entry(facet.clone()).or_default() += count;
+                }
             }
-            let facet = entry
-                .get("facet")
-                .and_then(Value::as_str)
-                .filter(|facet| !facet.is_empty())
-                .unwrap_or("_none");
-            *result
-                .entry(day.clone())
-                .or_default()
-                .entry(facet.to_owned())
-                .or_default() += 1;
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
+        file_parses += 1;
+        let counts = count_day_file_text(&text);
+        if !counts.is_empty() {
+            let day_entry = result.entry(day.clone()).or_default();
+            for (facet, count) in &counts {
+                *day_entry.entry(facet.clone()).or_default() += count;
+            }
+        }
+        if settled {
+            seen_paths.insert(path.clone());
+            updates.push((
+                path,
+                CachedDayFile {
+                    day,
+                    stamp: pre_stamp,
+                    counts,
+                },
+            ));
         }
     }
-    result
+
+    if let Some(hook) = before_commit {
+        hook();
+    }
+
+    let current_gen = whole_journal_restore_generation(journal);
+    if current_gen == observed_gen {
+        let mut cache = cache_mutex
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        cache.tick = cache.tick.saturating_add(1);
+        let tick = cache.tick;
+        let can_commit = match cache.journals.get(&journal_key) {
+            Some(entry) => entry.generation == observed_gen,
+            None => true,
+        };
+        if can_commit {
+            let entry = cache
+                .journals
+                .entry(journal_key.clone())
+                .or_insert_with(|| JournalCountCache {
+                    generation: observed_gen,
+                    last_used: tick,
+                    files: HashMap::new(),
+                });
+            entry.last_used = tick;
+            entry.files.retain(|path, cached| {
+                let in_scope = month.is_none_or(|prefix| cached.day.starts_with(prefix));
+                if !in_scope {
+                    return true;
+                }
+                seen_paths.contains(path)
+            });
+            for (path, cached) in updates {
+                entry.files.insert(path, cached);
+            }
+            while cache.journals.len() > MAX_CACHED_JOURNALS {
+                let victim = cache
+                    .journals
+                    .iter()
+                    .filter(|(k, _)| *k != &journal_key)
+                    .min_by_key(|(_, v)| v.last_used)
+                    .map(|(k, _)| k.clone());
+                match victim {
+                    Some(key) => {
+                        cache.journals.remove(&key);
+                    }
+                    None => break,
+                }
+            }
+        }
+    }
+
+    (result, file_parses)
 }
 
 enum CandidateOutcome {
@@ -1610,5 +2168,613 @@ mod tests {
         let body_val: Value = serde_json::from_slice(&body_bytes).expect("json response");
         assert_eq!(body_val["content"], chronicle_body);
         assert_eq!(body_val["format"], "md");
+    }
+
+    fn reference_count_day_file_text(text: &str) -> BTreeMap<String, usize> {
+        let mut counts = BTreeMap::new();
+        for entry in text
+            .lines()
+            .filter_map(|line| serde_json::from_str::<Value>(line.trim()).ok())
+        {
+            if entry.get("name").and_then(Value::as_str) == Some("facet_newsletter") {
+                continue;
+            }
+            let facet = entry
+                .get("facet")
+                .and_then(Value::as_str)
+                .filter(|facet| !facet.is_empty())
+                .unwrap_or("_none");
+            *counts.entry(facet.to_owned()).or_default() += 1;
+        }
+        counts
+    }
+
+    fn reference_failed_count_for_day_text(text: &str) -> usize {
+        text.lines()
+            .filter_map(|line| serde_json::from_str::<Value>(line.trim()).ok())
+            .filter(|entry| {
+                entry.get("name").and_then(Value::as_str) != Some("facet_newsletter")
+                    && (entry.get("use_id").is_some() || entry.get("agent_id").is_some())
+                    && matches!(
+                        entry.get("status").and_then(Value::as_str),
+                        Some("error" | "unknown")
+                    )
+            })
+            .count()
+    }
+
+    fn talent_use_counts_with_stats(
+        cache: &Mutex<TalentCountCache>,
+        journal: &Path,
+        month: Option<&str>,
+        now: SystemTime,
+    ) -> (BTreeMap<String, BTreeMap<String, usize>>, usize) {
+        talent_use_counts_inner(cache, journal, month, now, None)
+    }
+
+    fn cached_file_paths(cache: &Mutex<TalentCountCache>, journal: &Path) -> HashSet<PathBuf> {
+        let key = normalize_journal_key(journal);
+        cache
+            .lock()
+            .expect("cache lock")
+            .journals
+            .get(&key)
+            .map(|entry| entry.files.keys().cloned().collect())
+            .unwrap_or_default()
+    }
+
+    fn write_aged(path: &Path, bytes: &[u8], age_secs: u64, now: SystemTime) {
+        fs::write(path, bytes).expect("write aged file");
+        let target = now - Duration::from_secs(age_secs);
+        filetime::set_file_mtime(path, FileTime::from_system_time(target)).expect("set mtime");
+    }
+
+    #[test]
+    fn streaming_parsers_match_value_reference_across_edge_cases() {
+        let lines = [
+            // Normal rows and facet_newsletter
+            r#"{"use_id":"u1","name":"brief","facet":"work","status":"completed","extra":{"deep":[1,2,{"a":"b"}]}}"#,
+            r#"{"use_id":"u2","name":"facet_newsletter","facet":"work","status":"error"}"#,
+            r#"{"use_id":"u3","name":"brief","facet":"","status":"error"}"#,
+            r#"{"use_id":"u4","name":"brief","status":"unknown"}"#,
+            r#"{"use_id":"u5","name":123,"facet":456,"status":"error"}"#,
+            // Escaped keys and escaped values
+            r#"{"\u0066acet":"work","use_id":"u6","status":"error"}"#,
+            r#"{"a\"b":1,"facet":"work","agent_id":"a1","status":"unknown"}"#,
+            r#"{"facet":"a\"b\u0021","use_id":"u7","status":"error"}"#,
+            r#"{"\u006eame":"facet_newsletter","facet":"work","use_id":"u8","status":"error"}"#,
+            // Duplicate keys: last-key-wins including scalar and nested containers
+            r#"{"facet":"work","facet":123,"use_id":"u9","status":"completed"}"#,
+            r#"{"facet":"work","facet":{"a":1},"use_id":"u10","status":"completed"}"#,
+            r#"{"facet":"work","facet":["x"],"use_id":"u11","status":"completed"}"#,
+            r#"{"status":"error","status":null,"use_id":"u12","facet":"home"}"#,
+            r#"{"status":"error","status":["x"],"use_id":"u13","facet":"home"}"#,
+            r#"{"status":"completed","status":"error","use_id":"u14","facet":"home"}"#,
+            r#"{"name":"facet_newsletter","name":"ok","facet":"recovered","use_id":"u15","status":"error"}"#,
+            r#"{"name":"ok","name":"facet_newsletter","facet":"hidden","use_id":"u16","status":"error"}"#,
+            r#"{"name":"facet_newsletter","name":123,"facet":"num_name","use_id":"u17","status":"error"}"#,
+            // ID key presence nuances
+            r#"{"use_id":null,"name":"brief","status":"error","facet":"null_uid"}"#,
+            r#"{"agent_id":"a2","name":"brief","status":"error","facet":"agent_only"}"#,
+            r#"{"agent_id":null,"name":"brief","status":"unknown","facet":"null_aid"}"#,
+            r#"{"name":"brief","status":"error","facet":"no_id"}"#,
+            // Non-object JSON values
+            "123",
+            "null",
+            "[1, 2, 3]",
+            r#""just a string""#,
+            "true",
+            // Malformed JSON lines and malformed nested values
+            "{bad json",
+            r#"{"facet":"work","extra":[1,]}"#,
+            r#"{"facet":"work"} trailing"#,
+            "",
+            "   ",
+        ];
+
+        // Join with CRLF and omit final newline to exercise both CRLF and trailing line.
+        let crlf_no_trailing = lines.join("\r\n");
+        let lf_with_trailing = format!("{}\n", lines.join("\n"));
+
+        for text in [&crlf_no_trailing, &lf_with_trailing] {
+            assert_eq!(
+                count_day_file_text(text),
+                reference_count_day_file_text(text),
+                "count_day_file_text parity mismatch"
+            );
+            assert_eq!(
+                failed_count_for_day_text(text),
+                reference_failed_count_for_day_text(text),
+                "failed_count_for_day_text parity mismatch"
+            );
+        }
+
+        // Verify positive expected counts so both sides are non-trivial.
+        let counts = count_day_file_text(&crlf_no_trailing);
+        assert_eq!(counts.get("work"), Some(&3));
+        assert_eq!(counts.get("a\"b!"), Some(&1));
+        assert_eq!(counts.get("recovered"), Some(&1));
+        assert_eq!(counts.get("hidden"), None);
+        assert_eq!(counts.get("num_name"), Some(&1));
+        assert!(counts.get("_none").copied().unwrap_or(0) >= 10);
+        assert_eq!(failed_count_for_day_text(&crlf_no_trailing), 12);
+
+        // Invalid UTF-8 mid-file causes whole-file skip for both counts and badge.
+        let root = tempfile::tempdir().expect("journal");
+        let talents = root.path().join("talents");
+        fs::create_dir_all(&talents).expect("talents");
+        let bad_utf8 = talents.join("20260901.jsonl");
+        let mut bytes =
+            br#"{"use_id":"u1","name":"brief","facet":"work","status":"error"}"#.to_vec();
+        bytes.extend_from_slice(b"\n");
+        bytes.extend_from_slice(&[0xff, 0xfe]);
+        fs::write(&bad_utf8, &bytes).expect("write invalid utf8");
+        assert!(talent_use_counts(root.path(), None).is_empty());
+        assert_eq!(failed_count_for_day(root.path(), "20260901"), 0);
+    }
+
+    #[test]
+    fn failed_count_for_day_matches_uses_for_day_and_handles_missing_dir_and_bad_utf8() {
+        let root = tempfile::tempdir().expect("journal");
+        let talents = root.path().join("talents");
+        fs::create_dir_all(talents.join("demo")).expect("active dir");
+
+        // Missing file -> 0
+        assert_eq!(failed_count_for_day(root.path(), "20260901"), 0);
+
+        // Directory at talents/{day}.jsonl -> 0
+        fs::create_dir_all(talents.join("20260902.jsonl")).expect("dir at file path");
+        assert_eq!(failed_count_for_day(root.path(), "20260902"), 0);
+
+        // Active run in subdirectory never contributes to failed count, while mixed rows match uses_for_day.
+        fs::write(
+            talents.join("demo/1767268800000_active.jsonl"),
+            r#"{"event":"request","use_id":"1767268800000","name":"demo","day":"20260903","ts":1000}"#,
+        )
+        .expect("active run");
+        fs::write(
+            talents.join("20260903.jsonl"),
+            concat!(
+                r#"{"use_id":"1","name":"demo","status":"error","facet":"work"}"#,
+                "\n",
+                r#"{"agent_id":"2","name":"demo","status":"unknown","facet":"home"}"#,
+                "\n",
+                r#"{"use_id":null,"name":"demo","status":"error"}"#,
+                "\n",
+                r#"{"use_id":"3","name":"demo","status":"completed"}"#,
+                "\n",
+                r#"{"use_id":"4","name":"facet_newsletter","status":"error"}"#,
+                "\n",
+                r#"{"name":"demo","status":"error"}"#,
+                "\n",
+            ),
+        )
+        .expect("day file");
+
+        let expected = uses_for_day(root.path(), "20260903", None)
+            .iter()
+            .filter(|use_info| use_info.get("failed").and_then(Value::as_bool) == Some(true))
+            .count();
+        assert_eq!(expected, 3);
+        assert_eq!(failed_count_for_day(root.path(), "20260903"), expected);
+
+        // Invalid UTF-8 day file -> 0 (matches uses_for_day).
+        fs::write(
+            talents.join("20260904.jsonl"),
+            b"{\"use_id\":\"1\",\"name\":\"demo\",\"status\":\"error\"}\n\xff\xfe",
+        )
+        .expect("bad utf8 day file");
+        assert_eq!(failed_count_for_day(root.path(), "20260904"), 0);
+        assert!(uses_for_day(root.path(), "20260904", None).is_empty());
+    }
+
+    #[test]
+    fn talent_count_cache_hits_invalidates_evicts_and_respects_racy_mtime_and_scopes() {
+        let cache = Mutex::new(TalentCountCache::default());
+        let root = tempfile::tempdir().expect("journal");
+        let canonical_talents = normalize_journal_key(root.path()).join("talents");
+        let talents = root.path().join("talents");
+        fs::create_dir_all(&talents).expect("talents");
+
+        let now = SystemTime::now();
+        let nov = talents.join("20261115.jsonl");
+        let dec1 = talents.join("20261201.jsonl");
+        let dec2 = talents.join("20261202.jsonl");
+        let canon = |name: &str| canonical_talents.join(name);
+
+        write_aged(&nov, b"{\"name\":\"brief\",\"facet\":\"work\"}\n", 60, now);
+        write_aged(&dec1, b"{\"name\":\"brief\",\"facet\":\"home\"}\n", 60, now);
+        write_aged(&dec2, b"{\"name\":\"brief\",\"facet\":\"play\"}\n", 60, now);
+
+        // Cold call parses all 3 files; second unchanged call parses 0.
+        let (first, parses_1) = talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(parses_1, 3);
+        let (second, parses_2) = talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(parses_2, 0);
+        assert_eq!(first, second);
+
+        // Appending to one aged day file parses exactly 1 file.
+        write_aged(
+            &dec1,
+            b"{\"name\":\"brief\",\"facet\":\"home\"}\n{\"name\":\"brief\",\"facet\":\"work\"}\n",
+            50,
+            now,
+        );
+        let (after_append, parses_append) =
+            talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(parses_append, 1);
+        assert_eq!(after_append["20261201"]["home"], 1);
+        assert_eq!(after_append["20261201"]["work"], 1);
+
+        // Insert-time racy-mtime falsification:
+        // Write dec_racy with mtime within 2 s of `now`, scan at `now` (must NOT insert into cache),
+        // then advance clock > 2 s past mtime without touching the file; next scan MUST still parse it once.
+        let dec_racy = talents.join("20261203.jsonl");
+        write_aged(
+            &dec_racy,
+            b"{\"name\":\"brief\",\"facet\":\"racy\"}\n",
+            1,
+            now,
+        );
+        let (racy_res, parses_racy_1) =
+            talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(parses_racy_1, 1);
+        assert_eq!(racy_res["20261203"]["racy"], 1);
+        assert!(!cached_file_paths(&cache, root.path()).contains(&canon("20261203.jsonl")));
+        let later = now + Duration::from_secs(10);
+        let (racy_res_2, parses_racy_2) =
+            talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(
+            parses_racy_2, 1,
+            "racy file must not have been cached on the first scan"
+        );
+        assert_eq!(racy_res_2["20261203"]["racy"], 1);
+        let (_, parses_racy_3) = talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(
+            parses_racy_3, 0,
+            "settled file is cached after first aged scan"
+        );
+        assert!(cached_file_paths(&cache, root.path()).contains(&canon("20261203.jsonl")));
+
+        // Same-length in-place rewrite with preserved mtime on Unix (ctime changes).
+        // Retry briefly if the kernel's coarse timestamp clock hasn't ticked yet.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let before_meta = fs::metadata(&dec2).expect("meta");
+            let preserved_mtime = FileTime::from_last_modification_time(&before_meta);
+            let before_ctime = (before_meta.ctime(), before_meta.ctime_nsec());
+            let before_bytes = b"{\"name\":\"brief\",\"facet\":\"play\"}\n";
+            let after_bytes = b"{\"name\":\"brief\",\"facet\":\"work\"}\n";
+            assert_eq!(before_bytes.len(), after_bytes.len());
+            let mut ctime_changed = false;
+            for _ in 0..10 {
+                fs::write(&dec2, after_bytes).expect("same-len rewrite");
+                filetime::set_file_mtime(&dec2, preserved_mtime).expect("restore mtime");
+                let after_meta = fs::metadata(&dec2).expect("after meta");
+                if (after_meta.ctime(), after_meta.ctime_nsec()) != before_ctime {
+                    ctime_changed = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            assert!(ctime_changed, "ctime must advance after rewrite");
+            let (rewritten, parses_rewrite) =
+                talent_use_counts_with_stats(&cache, root.path(), None, later);
+            assert_eq!(
+                parses_rewrite, 1,
+                "ctime change must invalidate same-len rewrite"
+            );
+            assert_eq!(rewritten["20261202"].get("play"), None);
+            assert_eq!(rewritten["20261202"].get("work"), Some(&1));
+        }
+
+        // Truncate/shrink & transition to facet_newsletter-only omits the day.
+        write_aged(
+            &dec2,
+            b"{\"name\":\"facet_newsletter\",\"facet\":\"work\"}\n",
+            40,
+            later,
+        );
+        let (nl_only, parses_nl) = talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(parses_nl, 1);
+        assert!(!nl_only.contains_key("20261202"));
+
+        // Month-scoped scan evicts vanished 202612 files without wiping 202611 cache.
+        fs::remove_file(&dec_racy).expect("remove dec_racy");
+        let (dec_only, parses_dec) =
+            talent_use_counts_with_stats(&cache, root.path(), Some("202612"), later);
+        assert_eq!(parses_dec, 0);
+        assert!(!dec_only.contains_key("20261203"));
+        assert!(!dec_only.contains_key("20261115"));
+        assert!(!cached_file_paths(&cache, root.path()).contains(&canon("20261203.jsonl")));
+        assert!(cached_file_paths(&cache, root.path()).contains(&canon("20261115.jsonl")));
+        let (full_after_dec, parses_after_dec) =
+            talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(
+            parses_after_dec, 0,
+            "month-scoped scan must not evict sibling month 202611"
+        );
+        assert_eq!(full_after_dec["20261115"]["work"], 1);
+        assert!(!full_after_dec.contains_key("20261203"));
+
+        // Invalid UTF-8 rewrite evicts previously cached aged entry cross-platform.
+        assert!(cached_file_paths(&cache, root.path()).contains(&canon("20261201.jsonl")));
+        write_aged(&dec1, &[0xff, 0xfe, 0xfd], 40, later);
+        let (after_bad_utf8, parses_bad_utf8) =
+            talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(parses_bad_utf8, 0);
+        assert!(!after_bad_utf8.contains_key("20261201"));
+        assert!(
+            !cached_file_paths(&cache, root.path()).contains(&canon("20261201.jsonl")),
+            "invalid UTF-8 must evict cached entry"
+        );
+
+        // Replacement by a directory evicts previously cached aged entry.
+        write_aged(
+            &dec1,
+            b"{\"name\":\"brief\",\"facet\":\"restored\"}\n",
+            40,
+            later,
+        );
+        let (restored, parses_restored) =
+            talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(parses_restored, 1);
+        assert_eq!(restored["20261201"]["restored"], 1);
+        assert!(cached_file_paths(&cache, root.path()).contains(&canon("20261201.jsonl")));
+        fs::remove_file(&dec1).expect("remove file");
+        fs::create_dir_all(&dec1).expect("replace with dir");
+        let (after_dir, _) = talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert!(!after_dir.contains_key("20261201"));
+        assert!(
+            !cached_file_paths(&cache, root.path()).contains(&canon("20261201.jsonl")),
+            "directory replacement must evict cached entry"
+        );
+        fs::remove_dir_all(&dec1).expect("cleanup dir");
+
+        // Non-root unreadable file evicts previously cached aged entry on Unix.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let perm_file = talents.join("20261204.jsonl");
+            write_aged(
+                &perm_file,
+                b"{\"name\":\"brief\",\"facet\":\"secret\"}\n",
+                40,
+                later,
+            );
+            let (before_unreadable, parses_perm) =
+                talent_use_counts_with_stats(&cache, root.path(), None, later);
+            assert_eq!(parses_perm, 1);
+            assert_eq!(before_unreadable["20261204"]["secret"], 1);
+            assert!(cached_file_paths(&cache, root.path()).contains(&canon("20261204.jsonl")));
+            fs::set_permissions(&perm_file, fs::Permissions::from_mode(0o000)).expect("chmod 000");
+            if fs::read_to_string(&perm_file).is_err() {
+                let (after_unreadable, _) =
+                    talent_use_counts_with_stats(&cache, root.path(), None, later);
+                assert!(!after_unreadable.contains_key("20261204"));
+                assert!(
+                    !cached_file_paths(&cache, root.path()).contains(&canon("20261204.jsonl")),
+                    "unreadable file must evict cached entry"
+                );
+            }
+            fs::set_permissions(&perm_file, fs::Permissions::from_mode(0o644))
+                .expect("restore perms");
+        }
+
+        // Month-scoped read_dir failure evicts only the queried month and retains sibling months.
+        fs::remove_dir_all(&talents).expect("remove talents dir");
+        let (after_month_rm, parses_month_rm) =
+            talent_use_counts_with_stats(&cache, root.path(), Some("202612"), later);
+        assert_eq!(parses_month_rm, 0);
+        assert!(after_month_rm.is_empty());
+        let cached_after_month_rm = cached_file_paths(&cache, root.path());
+        assert!(
+            cached_after_month_rm.contains(&canon("20261115.jsonl")),
+            "month-scoped read_dir failure must retain sibling month entries"
+        );
+        assert!(
+            !cached_after_month_rm.iter().any(|p| p
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("202612"))),
+            "month-scoped read_dir failure must evict queried month entries"
+        );
+
+        // Full read_dir failure evicts all remaining cached entries.
+        let (after_rm_dir, parses_rm_dir) =
+            talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(parses_rm_dir, 0);
+        assert!(after_rm_dir.is_empty());
+        assert!(cached_file_paths(&cache, root.path()).is_empty());
+
+        // Recreating with identical content must re-parse because removal evicted cache.
+        fs::create_dir_all(&talents).expect("recreate talents");
+        write_aged(
+            &nov,
+            b"{\"name\":\"brief\",\"facet\":\"work\"}\n",
+            60,
+            later,
+        );
+        let (after_recreate, parses_recreate) =
+            talent_use_counts_with_stats(&cache, root.path(), None, later);
+        assert_eq!(parses_recreate, 1);
+        assert_eq!(after_recreate["20261115"]["work"], 1);
+    }
+
+    #[test]
+    fn talent_count_cache_invalidates_on_whole_journal_restore_and_rejects_stale_merge() {
+        use solstone_core_journal_io::whole_journal_restore::{
+            WholeJournalRestoreSource, clear_whole_journal_restore, publish_whole_journal_restore,
+        };
+        use std::sync::Barrier;
+
+        let cache = Arc::new(Mutex::new(TalentCountCache::default()));
+        let root = tempfile::tempdir().expect("journal");
+        let talents = root.path().join("talents");
+        fs::create_dir_all(&talents).expect("talents");
+        let now = SystemTime::now();
+        let day = talents.join("20261210.jsonl");
+        let day2 = talents.join("20261211.jsonl");
+        write_aged(&day, b"{\"name\":\"brief\",\"facet\":\"v1\"}\n", 60, now);
+
+        // Warm cache at gen 0.
+        let (warm, parses_warm) = talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(parses_warm, 1);
+        assert_eq!(warm["20261210"]["v1"], 1);
+        let (_, parses_hit) = talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(parses_hit, 0);
+
+        // Same-stamp negative control: bump restore generation WITHOUT touching any file on disk.
+        let snap1 = "a".repeat(64);
+        let source = WholeJournalRestoreSource::Byo {
+            repository: "test-repo".to_owned(),
+            backend: "local".to_owned(),
+        };
+        let restore1 = publish_whole_journal_restore(root.path(), &source, &snap1, "all")
+            .expect("publish restore 1");
+
+        // Interleaved barrier test BEFORE gen 1 is warmed:
+        // Thread A actually parses `day` (`v1`, `bg_parses == 1`, non-empty `updates`) at gen 1
+        // and pauses right before commit; main thread clears restore (advancing to gen 2),
+        // writes `v2` + a second settled file `20261211.jsonl` (absent from thread A's
+        // `seen_paths`), and warms gen 2; thread A resumes and must neither overwrite `v2` with
+        // its stale `updates` nor evict `20261211.jsonl` via its stale `seen_paths`.
+        let entered = Arc::new(Barrier::new(2));
+        let proceed = Arc::new(Barrier::new(2));
+        let entered_bg = Arc::clone(&entered);
+        let proceed_bg = Arc::clone(&proceed);
+        let cache_bg = Arc::clone(&cache);
+        let path_bg = root.path().to_path_buf();
+        let handle = std::thread::spawn(move || {
+            let hook = move || {
+                entered_bg.wait();
+                proceed_bg.wait();
+            };
+            talent_use_counts_inner(&cache_bg, &path_bg, None, now, Some(&hook))
+        });
+
+        entered.wait();
+        clear_whole_journal_restore(root.path(), &restore1).expect("clear restore 1");
+        write_aged(&day, b"{\"name\":\"brief\",\"facet\":\"v2\"}\n", 50, now);
+        write_aged(
+            &day2,
+            b"{\"name\":\"brief\",\"facet\":\"extra\"}\n",
+            50,
+            now,
+        );
+        let (gen2_counts, gen2_parses) =
+            talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(gen2_parses, 2);
+        assert_eq!(gen2_counts["20261210"].get("v2"), Some(&1));
+        assert_eq!(gen2_counts["20261210"].get("v1"), None);
+        assert_eq!(gen2_counts["20261211"].get("extra"), Some(&1));
+
+        proceed.wait();
+        let (bg_counts, bg_parses) = handle.join().expect("in-flight scan finishes");
+        assert_eq!(
+            bg_parses, 1,
+            "background gen 1 scan must actually parse v1 so its updates vec is non-empty"
+        );
+        assert_eq!(bg_counts["20261210"].get("v1"), Some(&1));
+
+        // Gen 2 entry must still hold both v2 and extra with 0 re-parses (stale gen 1 writeback rejected).
+        let (after_race, parses_after_race) =
+            talent_use_counts_with_stats(&cache, root.path(), None, now);
+        assert_eq!(
+            parses_after_race, 0,
+            "in-flight gen 1 scan must not corrupt or evict gen 2 cache entries"
+        );
+        assert_eq!(after_race["20261210"].get("v2"), Some(&1));
+        assert_eq!(after_race["20261210"].get("v1"), None);
+        assert_eq!(after_race["20261211"].get("extra"), Some(&1));
+    }
+
+    #[test]
+    fn talent_count_cache_handles_concurrent_scans_and_lru_journal_cap() {
+        let now = SystemTime::now();
+        let cache = Arc::new(Mutex::new(TalentCountCache::default()));
+
+        // Concurrent /index and /stats scans across 8 threads.
+        let shared = tempfile::tempdir().expect("shared journal");
+        let talents = shared.path().join("talents");
+        fs::create_dir_all(&talents).expect("talents");
+        for (day, facet) in [
+            ("20261101", "nov"),
+            ("20261201", "dec1"),
+            ("20261202", "dec2"),
+        ] {
+            write_aged(
+                &talents.join(format!("{day}.jsonl")),
+                format!("{{\"name\":\"brief\",\"facet\":\"{facet}\"}}\n").as_bytes(),
+                60,
+                now,
+            );
+        }
+        let handles: Vec<_> = (0..8)
+            .map(|idx| {
+                let root = shared.path().to_path_buf();
+                let cache = Arc::clone(&cache);
+                std::thread::spawn(move || {
+                    for _ in 0..10 {
+                        let month = if idx % 2 == 0 { None } else { Some("202612") };
+                        let (counts, _) = talent_use_counts_with_stats(&cache, &root, month, now);
+                        assert_eq!(counts["20261201"]["dec1"], 1);
+                        assert_eq!(counts["20261202"]["dec2"], 1);
+                        if month.is_none() {
+                            assert_eq!(counts["20261101"]["nov"], 1);
+                        }
+                    }
+                })
+            })
+            .collect();
+        for handle in handles {
+            handle.join().expect("concurrent thread");
+        }
+
+        // LRU cap: touch 17 distinct journals while keeping `active` recently used;
+        // `active` must stay resident (0 parses) while total entries stay <= MAX_CACHED_JOURNALS.
+        let active = tempfile::tempdir().expect("active journal");
+        fs::create_dir_all(active.path().join("talents")).expect("active talents");
+        write_aged(
+            &active.path().join("talents/20261201.jsonl"),
+            b"{\"name\":\"brief\",\"facet\":\"active\"}\n",
+            60,
+            now,
+        );
+        let (_, parses_init) = talent_use_counts_with_stats(&cache, active.path(), None, now);
+        assert_eq!(parses_init, 1);
+
+        let others: Vec<_> = (0..MAX_CACHED_JOURNALS)
+            .map(|i| {
+                let dir = tempfile::tempdir().expect("other journal");
+                fs::create_dir_all(dir.path().join("talents")).expect("talents");
+                write_aged(
+                    &dir.path().join("talents/20261201.jsonl"),
+                    format!("{{\"name\":\"brief\",\"facet\":\"j{i}\"}}\n").as_bytes(),
+                    60,
+                    now,
+                );
+                dir
+            })
+            .collect();
+
+        for (i, other) in others.iter().enumerate() {
+            let _ = talent_use_counts_with_stats(&cache, other.path(), None, now);
+            if i == MAX_CACHED_JOURNALS / 2 {
+                // Re-touch active so it stays strictly newer than the oldest `others[0]`.
+                let (_, p) = talent_use_counts_with_stats(&cache, active.path(), None, now);
+                assert_eq!(p, 0);
+            }
+        }
+
+        let (_, parses_active_after_17) =
+            talent_use_counts_with_stats(&cache, active.path(), None, now);
+        assert_eq!(
+            parses_active_after_17, 0,
+            "recently used active journal must remain resident under 17-journal churn"
+        );
+        let cache_len = cache.lock().expect("cache lock").journals.len();
+        assert!(cache_len <= MAX_CACHED_JOURNALS);
     }
 }

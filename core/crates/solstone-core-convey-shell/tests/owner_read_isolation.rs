@@ -600,9 +600,120 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/link/api/devices",
             RouteClassification::Moved(OwnerReadRole::NetworkDevices),
         ),
+        // Thinking (29 live GET paths in thinking.rs)
+        ("/app/thinking/", RouteClassification::NoQualifyingWork),
+        ("/app/thinking", RouteClassification::NoQualifyingWork),
+        (
+            "/app/thinking/workspace",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/thinking/static/{*rest}",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/thinking/background",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/thinking/api/local/models",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/thinking/api/local/endpoint",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/thinking/api/chatgpt/sign-in/{attempt_id}",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/thinking/api/pace",
+            RouteClassification::AlreadyIsolated,
+        ),
+        (
+            "/app/thinking/api/state",
+            RouteClassification::Moved(OwnerReadRole::ThinkingState),
+        ),
+        (
+            "/app/thinking/api/schedule",
+            RouteClassification::Moved(OwnerReadRole::ThinkingSchedule),
+        ),
+        (
+            "/app/thinking/api/providers",
+            RouteClassification::Moved(OwnerReadRole::ThinkingProviders),
+        ),
+        (
+            "/app/thinking/api/keys",
+            RouteClassification::Moved(OwnerReadRole::ThinkingKeys),
+        ),
+        (
+            "/app/thinking/api/providers/local/status",
+            RouteClassification::Moved(OwnerReadRole::ThinkingLocalStatus),
+        ),
+        (
+            "/app/thinking/api/local/availability",
+            RouteClassification::Moved(OwnerReadRole::ThinkingLocalAvailability),
+        ),
+        (
+            "/app/thinking/api/local/bootstrap/status",
+            RouteClassification::Moved(OwnerReadRole::ThinkingLocalBootstrapStatus),
+        ),
+        (
+            "/app/thinking/api/local/runtime",
+            RouteClassification::Moved(OwnerReadRole::ThinkingLocalRuntime),
+        ),
+        (
+            "/app/thinking/api/generators",
+            RouteClassification::Moved(OwnerReadRole::ThinkingGenerators),
+        ),
+        (
+            "/app/thinking/api/validate-keys",
+            RouteClassification::Moved(OwnerReadRole::ThinkingValidateKeys),
+        ),
+        (
+            "/app/thinking/api/chatgpt/status",
+            RouteClassification::Moved(OwnerReadRole::ThinkingChatgptStatus),
+        ),
+        (
+            "/app/thinking/api/chatgpt/models",
+            RouteClassification::Moved(OwnerReadRole::ThinkingChatgptModels),
+        ),
+        (
+            "/app/thinking/api/talents/{day}",
+            RouteClassification::Moved(OwnerReadRole::ThinkingTalentsDay),
+        ),
+        (
+            "/app/thinking/api/run/{use_id}",
+            RouteClassification::Moved(OwnerReadRole::ThinkingRun),
+        ),
+        (
+            "/app/thinking/api/output/{day}/{*path}",
+            RouteClassification::Moved(OwnerReadRole::ThinkingOutput),
+        ),
+        (
+            "/app/thinking/api/preview/{*name}",
+            RouteClassification::Moved(OwnerReadRole::ThinkingPreview),
+        ),
+        (
+            "/app/thinking/api/index",
+            RouteClassification::Moved(OwnerReadRole::ThinkingIndex),
+        ),
+        (
+            "/app/thinking/api/stats/{month}",
+            RouteClassification::Moved(OwnerReadRole::ThinkingMonthStats),
+        ),
+        (
+            "/app/thinking/api/badge-count",
+            RouteClassification::Moved(OwnerReadRole::ThinkingBadgeCount),
+        ),
+        (
+            "/app/thinking/api/updated-days",
+            RouteClassification::Moved(OwnerReadRole::ThinkingUpdatedDays),
+        ),
     ];
 
-    assert_eq!(table.len(), 142, "Must classify all 142 live GET routes");
+    assert_eq!(table.len(), 171, "Must classify all 171 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -625,7 +736,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         moved_roles, all_roles,
         "Moved roles must equal OwnerReadRole::ALL exactly"
     );
-    assert_eq!(moved_roles.len(), 78);
+    assert_eq!(moved_roles.len(), 98);
 
     let ten_measured = [
         OwnerReadRole::SpeakersKnown,
@@ -662,7 +773,8 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/settings/api/home-assistant",
             "/app/settings/api/lunchmoney",
             "/app/settings/api/bluesky/media/{id}",
-            "/app/settings/api/bluesky/signin/{id}"
+            "/app/settings/api/bluesky/signin/{id}",
+            "/app/thinking/api/pace",
         ]),
         "AlreadyIsolated routes must run their journal reads off the async executor"
     );
@@ -676,8 +788,8 @@ fn owner_read_role_classification_table_exhaustiveness() {
         .collect();
     assert_eq!(
         no_qualifying.len(),
-        53,
-        "NoQualifyingWork must have exactly 53 routes"
+        61,
+        "NoQualifyingWork must have exactly 61 routes"
     );
 }
 
@@ -1048,6 +1160,42 @@ async fn owner_read_cheap_admission_checks_stay_async() {
         0,
         "Unsupported width on browser/thumb should stay async"
     );
+
+    // 13. Thinking cheap parameter checks stay async
+    for (uri, role) in [
+        (
+            "/app/thinking/api/stats/invalid_month",
+            OwnerReadRole::ThinkingMonthStats,
+        ),
+        (
+            "/app/thinking/api/talents/bad-day",
+            OwnerReadRole::ThinkingTalentsDay,
+        ),
+        (
+            "/app/thinking/api/output/bad-day/x.md",
+            OwnerReadRole::ThinkingOutput,
+        ),
+        (
+            "/app/thinking/api/providers?local_model=bogus",
+            OwnerReadRole::ThinkingProviders,
+        ),
+        (
+            "/app/thinking/api/local/availability?model=bogus",
+            OwnerReadRole::ThinkingLocalAvailability,
+        ),
+        (
+            "/app/thinking/api/local/bootstrap/status?model=bogus",
+            OwnerReadRole::ThinkingLocalBootstrapStatus,
+        ),
+    ] {
+        let (status, _) = get(uri, &journal_root).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
+        assert_eq!(
+            test_hooks::entered(role),
+            0,
+            "Invalid request {uri} for {role:?} should stay async"
+        );
+    }
 
     test_hooks::reset();
 }
