@@ -2626,6 +2626,26 @@ module.exports = async function thinkingContractCases(crateDir) {
     return p;
   }
 
+  await test('a saved key shows the provider terms, and only Google adds the free-key note', async () => {
+    const fx = googleFixture({
+      apiKeys: { google: true, anthropic: true, openai: false },
+      keyValidation: { google: { valid: true }, anthropic: { valid: true } },
+      byoModels: { google: 'gemini-2.5-flash', anthropic: 'claude-sonnet-4-5' },
+    });
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+    });
+    const terms = () => p.byId('byoModelTermsLine').querySelector('a').href;
+    assert.strictEqual(p.byId('byoModelPanel').hidden, false);
+    assert.strictEqual(terms(), 'https://ai.google.dev/gemini-api/terms');
+    assert.strictEqual(p.byId('byoModelFreeKeyNote').hidden, false);
+    await pressFrom(p, 'byoBackLink', 200);
+    await pressFrom(p, p.q('[data-byo-provider="anthropic"]'), 500);
+    assert.strictEqual(terms(), 'https://www.anthropic.com/legal/commercial-terms');
+    assert.strictEqual(p.byId('byoModelFreeKeyNote').hidden, true);
+  });
+
   await test('leaving key settings dismisses the clear request for that provider', async () => {
     const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_cloud' });
     await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500);

@@ -30782,6 +30782,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e6c6567616379 = dieser Schlüssel hat nicht funktioniert: { $failure_reason }. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e676f6f676c652e667265652e757365 = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e696e2e7573652e6d616e616765 = nutzt { $provider_name }-Schlüssel · verwalten →
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6c6162656c2e70726f7669646572 = dein { $provider_name }-Schlüssel
@@ -30820,9 +30822,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6f70656e61692e656e647
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70617374652e70726f7669646572 = füge deinen { $provider_name }-Schlüssel ein
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d73 = deine Fragen werden von { $provider_name } verarbeitet, nur kurz für die Verarbeitung gespeichert und nie zum Trainieren verwendet. { $terms_link }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d73 = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it. { $terms_link }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d732e6c6567616379 = deine Fragen werden von { $provider_name } verarbeitet, nur kurz für die Verarbeitung gespeichert und nie zum Trainieren verwendet.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d732e6c6567616379 = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e726561736f6e2e6e6574776f726b = { $provider_name } war nicht erreichbar. prüfe deine Verbindung
 

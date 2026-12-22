@@ -30782,6 +30782,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e6c6567616379 = यह कुंजी काम नहीं आई: { $failure_reason }। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e676f6f676c652e667265652e757365 = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e696e2e7573652e6d616e616765 = { $provider_name } कुंजी इस्तेमाल हो रही है · प्रबंधित करें →
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6c6162656c2e70726f7669646572 = आपकी { $provider_name } कुंजी
@@ -30820,9 +30822,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6f70656e61692e656e647
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70617374652e70726f7669646572 = अपनी { $provider_name } कुंजी पेस्ट करें
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d73 = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी प्रशिक्षण के लिए इस्तेमाल नहीं होते। { $terms_link }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d73 = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it. { $terms_link }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d732e6c6567616379 = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी प्रशिक्षण के लिए इस्तेमाल नहीं होते।
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d732e6c6567616379 = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e726561736f6e2e6e6574776f726b = { $provider_name } तक पहुँच नहीं हो सकी। अपना कनेक्शन जाँचें
 

@@ -55,7 +55,7 @@ this document describes the model requests. what a provider does after receiving
 each provider states its own data-use and retention terms; because you bring your own key or sign-in, those terms and any controls the provider offers are yours to read and set directly:
 
 - Anthropic (developer API): https://www.anthropic.com/legal/commercial-terms and https://privacy.anthropic.com
-- OpenAI (platform/API): https://openai.com/policies/row-terms-of-use and https://platform.openai.com/docs/guides/your-data
+- OpenAI (platform/API): https://openai.com/policies/services-agreement/ and https://platform.openai.com/docs/guides/your-data
 - OpenAI (ChatGPT plan usage and settings): https://chatgpt.com/settings/usage
 - Google (Gemini API): https://ai.google.dev/gemini-api/terms
 

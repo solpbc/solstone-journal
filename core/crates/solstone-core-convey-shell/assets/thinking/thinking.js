@@ -248,7 +248,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   const providerTerms = {
     anthropic: 'https://www.anthropic.com/legal/commercial-terms',
     google: 'https://ai.google.dev/gemini-api/terms',
-    openai: 'https://openai.com/policies/row-terms-of-use',
+    openai: 'https://openai.com/policies/services-agreement/',
   };
   const googleModelResolutionTargetsField = 'google_model_resolution_targets';
 
@@ -4091,6 +4091,22 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return drawn(() => renderByoNow());
   }
 
+  // The agreement is with the company, so the sentence names it, not its model.
+  function drawByoTerms(el, provider, byoText) {
+    const company = mapValue(RUN_PROVIDER_LABELS, provider) || providerLabel(provider);
+    drawPart(el, [provider, company, byoText.terms_link || ''], () => {
+      const link = document.createElement('a');
+      link.className = 'textlink';
+      link.href = providerTerms[provider] || providerTerms.anthropic;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = byoText.terms_link || '';
+      el.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.thinking.keys.provider.processing.terms', [
+        ['provider_name', company]
+      ], { fixed: { terms_link: link } }));
+    });
+  }
+
   function renderByoNow() {
     if (!state.selectedByoProvider) setSelectedByoProvider(defaultByoProvider());
     const byoText = copy.byo_setup || {};
@@ -4180,19 +4196,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       setText('byoPasteTitle', window.JournalI18n.render('journal.window.thinking.keys.paste.provider', [['provider_name', String(providerLabel(provider))]]));
       setText('byoKeyLabel', window.JournalI18n.render('journal.window.thinking.keys.label.provider', [['provider_name', String(providerLabel(provider))]]));
       setText('byoKeyHint', byoText.key_hint || '');
-      const terms = $('byoTermsLine');
-      drawPart(terms, [provider, providerLabel(provider), byoText.terms_link || ''], () => {
-        const link = document.createElement('a');
-        link.className = 'textlink';
-        link.href = providerTerms[provider] || providerTerms.anthropic;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = byoText.terms_link || '';
-        terms.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.thinking.keys.provider.processing.terms', [
-          ['provider_name', providerLabel(provider)]
-        ], { fixed: { terms_link: link } }));
-      });
+      // A saved key opens on the model step, so both steps say the same thing.
+      drawByoTerms($('byoTermsLine'), provider, byoText);
+      drawByoTerms($('byoModelTermsLine'), provider, byoText);
     }
+    setHidden('byoFreeKeyNote', provider !== 'google');
+    setHidden('byoModelFreeKeyNote', provider !== 'google');
 
     writeDisabled($('byoSaveKey'), false);
     writeDisabled($('byoClearKey'), !configured);

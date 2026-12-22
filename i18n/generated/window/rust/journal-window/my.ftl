@@ -29295,6 +29295,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e6c6567616379 = ဤကီး အလုပ်မလုပ်ပါ။ { $failure_reason }။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e676f6f676c652e667265652e757365 = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e696e2e7573652e6d616e616765 = { $provider_name } ကီး သုံးနေသည် · စီမံ →
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6c6162656c2e70726f7669646572 = သင့် { $provider_name } ကီး
@@ -29333,9 +29335,9 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6f70656e61692e656e647
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70617374652e70726f7669646572 = { $provider_name } ကီး ကူးထည့်ပါ
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d73 = မေးခွန်းများကို { $provider_name } က စီမံလုပ်ဆောင်သည်။ စီမံလုပ်ဆောင်ရန် ခဏသာ သိမ်းထားပြီး မော်ဒယ် လေ့ကျင့်ရန် လုံးဝ မသုံးပါ။ { $terms_link }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d73 = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it. { $terms_link }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d732e6c6567616379 = မေးခွန်းများကို { $provider_name } က စီမံလုပ်ဆောင်သည်။ စီမံလုပ်ဆောင်ရန် ခဏသာ သိမ်းထားပြီး မော်ဒယ် လေ့ကျင့်ရန် လုံးဝ မသုံးပါ။
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e70726f76696465722e70726f63657373696e672e7465726d732e6c6567616379 = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e726561736f6e2e6e6574776f726b = { $provider_name } ကို ချိတ်ဆက်မရပါ။ ချိတ်ဆက်မှုကို စစ်ပါ
 

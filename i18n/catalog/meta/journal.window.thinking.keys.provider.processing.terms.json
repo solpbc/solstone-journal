@@ -1,6 +1,6 @@
 {
-  "description": "Thinking view provider processing disclosure followed by its terms link.",
-  "context": "Journal window. Thinking view provider processing disclosure followed by its terms link.",
+  "description": "Thinking view, under the owner's own provider key: what the provider will see and under whose agreement, followed by a link to the provider's terms.",
+  "context": "Journal window, Thinking view. A data-handling claim. { $provider_name } is the company (Google, OpenAI or Anthropic). The provider sees the parts of the journal that processing uses, under the agreement between the owner and the provider. Make no promise about training or retention: it differs by key.",
   "bundles": [
     "journal-window"
   ],
@@ -15,10 +15,10 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "ec16c1e55a4291f840fe590365efff86ab4d9aa3e0e55e77899e837d42cd2fb3",
+  "source_revision": "dd5e67618a52b8cd48f04fff8badce603afc1f7b153a37cad681e061b071923c",
   "max_length": 1000,
-  "risk": "routine",
-  "auto_merge": true,
+  "risk": "consent",
+  "auto_merge": false,
   "surfaces": [
     "journal-window"
   ]

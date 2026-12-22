@@ -1827,6 +1827,7 @@
             <span class="pill" id="prov-google-pill">{{journal.window.thinking.visible.text.pick}}</span>
           </div>
           <p id="prov-google-desc">{{journal.window.thinking.visible.text.use.a.google.ai.studio.key}}</p>
+          <p class="micro">{{journal.window.thinking.keys.google.free.use}}</p>
           <div class="inline-actions">
             <button type="button" class="btn primary" data-byo-provider="google">{{journal.window.thinking.button.label.choose.gemini}}</button>
             <a class="textlink" data-byo-key-link href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"></a>
@@ -1974,6 +1975,7 @@
         </div>
         <p class="micro" id="byoKeyHint"></p>
         <p class="micro" id="byoTermsLine"></p>
+        <p class="notice" id="byoFreeKeyNote" hidden>{{journal.window.thinking.keys.google.free.use}}</p>
         <div class="message" id="byoKeyStatus" aria-live="polite"></div>
         <div class="actions">
           <button type="button" class="btn primary" id="byoSaveKey">{{journal.window.thinking.button.label.check.this.key}}</button>
@@ -2003,6 +2005,8 @@
           <label for="byoModelInput" id="byoModelInputLabel"></label>
           <input type="text" id="byoModelInput" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
+        <p class="micro" id="byoModelTermsLine"></p>
+        <p class="notice" id="byoModelFreeKeyNote" hidden>{{journal.window.thinking.keys.google.free.use}}</p>
         <div class="message" id="byoModelStatus" aria-live="polite"></div>
         <div class="actions">
           <button type="button" class="btn primary" id="byoModelSave"></button>

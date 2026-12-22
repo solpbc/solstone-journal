@@ -1,6 +1,6 @@
 {
-  "description": "Thinking view. keys provider processing terms legacy.",
-  "context": "Journal window. Thinking view. keys provider processing terms legacy.",
+  "description": "The same sentence without a link, served in the Thinking view's copy payload.",
+  "context": "Journal window, Thinking view. A data-handling claim. { $provider_name } is the provider. Make no promise about training or retention: it differs by key.",
   "bundles": [
     "journal-window"
   ],
@@ -11,10 +11,10 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "e6234624474024ffde2c1ab1f037d30c59ce4e2e0ac43108c17977852aefccac",
+  "source_revision": "13082ccede52c9cd00be75d0d18c6f2046da9b5916289eadba391009db5957c6",
   "max_length": 1000,
-  "risk": "routine",
-  "auto_merge": true,
+  "risk": "consent",
+  "auto_merge": false,
   "surfaces": [
     "journal-window"
   ]

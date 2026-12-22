@@ -15438,6 +15438,8 @@ journal.window.thinking.keys.failed.by.reason = { $reason ->
 
 journal.window.thinking.keys.failed.legacy = this key didn't work: { $failure_reason }. paste a different key, or fix it with { $provider_name } and check again.
 
+journal.window.thinking.keys.google.free.use = with a free Google key (one without API billing turned on), Google may use what your journal sends to improve its products and train its AI, and people may read it.
+
 journal.window.thinking.keys.in.use.manage = using { $provider_name } key · manage →
 
 journal.window.thinking.keys.label.provider = your { $provider_name } key
@@ -15470,9 +15472,9 @@ journal.window.thinking.keys.openai.endpoint.option = use an OpenAI API key. thi
 
 journal.window.thinking.keys.paste.provider = paste your { $provider_name } key
 
-journal.window.thinking.keys.provider.processing.terms = your questions are processed by { $provider_name }, stored only briefly for processing, and never used for training. { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it. { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = your questions are processed by { $provider_name }, stored only briefly for processing, and never used for training.
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } will see the parts of your journal that processing uses, under your own agreement with it.
 
 journal.window.thinking.keys.reason.network = couldn't reach { $provider_name }. check your connection
 
