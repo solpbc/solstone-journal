@@ -226,6 +226,10 @@ pub fn hold_import_lock(
 /// refusal and the projection so the two can never disagree about whether an attempt is alive.
 pub const RUNNING_ATTEMPT_BOUND_MS: u64 = 3_600_000;
 
+/// How long a queued start can be waiting behind other imports. One older than this was lost,
+/// whatever else has run since.
+pub(crate) const WAITING_START_BOUND_MS: u64 = 24 * 3_600_000;
+
 /// Whether the process that admitted a `Running` attempt still runs it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AttemptHolder {
@@ -385,7 +389,14 @@ pub fn admit_running_attempt(
 
 /// Take hold of a `Running` attempt another invocation admitted, to carry on with it.
 pub fn resume_running_attempt(journal_root: &Path, import_id: &str) -> Result<(), ImportError> {
-    hold_attempt(journal_root, import_id)
+    hold_attempt(journal_root, import_id)?;
+    // A queued start carrying on with this attempt has begun. Left queued, it would read as
+    // newer than the outcome the attempt is about to record.
+    let begun = record_queued_task(journal_root, import_id, import_id);
+    if begun.is_err() {
+        release_attempt(journal_root, import_id);
+    }
+    begun.map(|_| ())
 }
 
 fn admit_held_attempt(

@@ -696,18 +696,18 @@ fn project(
     };
     let (status, error, error_stage) = derive(bound_ms);
     // Asked as the owner asks: a start still queued past the bound is waiting, not lost,
-    // until the bound has also passed since another import ran.
+    // until the bound has also passed since another import ran or the start is a day old.
+    let now_ms = (now_sec * 1000.0) as u64;
     let queued = metadata
         .as_ref()
         .and_then(queued_task_ms)
+        .filter(|at| now_ms.saturating_sub(*at) <= crate::metadata::WAITING_START_BOUND_MS)
         .is_some_and(|at| attempt.as_ref().is_none_or(|att| at > att.started_at_ms));
     let (status, error, error_stage) = if ask_holder
         && queued
         && error_stage.as_deref() == Some("timeout")
-        && crate::metadata::an_attempt_ran_since(
-            journal_root,
-            ((now_sec * 1000.0) as u64).saturating_sub(bound_ms),
-        ) {
+        && crate::metadata::an_attempt_ran_since(journal_root, now_ms.saturating_sub(bound_ms))
+    {
         derive(u64::MAX)
     } else {
         (status, error, error_stage)

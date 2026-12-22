@@ -532,6 +532,15 @@ fn one_usable_keep_date_is_enough_and_two_unusable_dates_need_review() {
 
 #[test]
 fn a_second_import_finishes_an_interrupted_one_without_repeats() {
+    finishes_an_interrupted_import(false);
+}
+
+#[test]
+fn a_retry_finishes_its_own_interrupted_import_and_reads_as_finished() {
+    finishes_an_interrupted_import(true);
+}
+
+fn finishes_an_interrupted_import(retry: bool) {
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path().join("journal");
     let file = tmp.path().join("facebook.zip");
@@ -596,6 +605,21 @@ fn a_second_import_finishes_an_interrupted_one_without_repeats() {
         d.source = RegistrySource::Facebook;
         super::super::run_bound(d, &journal).0
     };
+    if retry {
+        // As the import page starts it: queued after the attempt a restart cut off.
+        solstone_core_import::record_queued_task(&journal, ID, "2").unwrap();
+        let run = start(ID);
+        assert_eq!(run.exit_code, 0, "{run:?}");
+        assert!(!solstone_core_import::settle_exited_import(&journal, ID, 0, 3).unwrap());
+        assert_eq!(
+            solstone_core_import::project_import_result(&journal, ID).status,
+            solstone_core_import::ProjectionStatus::Success
+        );
+        assert!(!journal.join("imports").join(ID).join(INTENT).exists());
+        assert!(make().iter().all(|plan| plan.items.is_empty()));
+        assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
+        return;
+    }
     // The same export under another import id finishes the first one instead of
     // bringing the same posts in beside it.
     let mut other = dispatch(&file, NEXT, &[], false);
