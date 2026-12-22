@@ -14714,7 +14714,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = scegli { "JSON" } come formato e tutto il periodo come intervallo di date. potrebbero essere impostati diversamente.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = il tuo diario conserva copie piccole delle foto dei tuoi post, non quelle a grandezza originale. questa importazione non include video, messaggi vocali di { "Messenger" } o foto delle chat.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = il tuo diario conserva copie piccole delle foto dei tuoi post e, se lo scegli, delle tue chat. questa importazione non include video, messaggi vocali di { "Messenger" } o foto a grandezza originale.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = su { "Facebook" }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 

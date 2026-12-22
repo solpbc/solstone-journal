@@ -13789,7 +13789,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = choose { "JSON" } as the format and all time as the date range. they may be set to something else.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = your journal keeps small copies of the pictures on your posts, not the full-size ones. this import doesn't bring in videos, { "Messenger" } voice messages or pictures from chats.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = your journal keeps small copies of the pictures on your posts, and of the ones in your chats if you choose. this import doesn't bring in videos, { "Messenger" } voice messages or full-size pictures.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = on { "Facebook" }, open settings and look for the option to export your information. choose to export it to your device.
 

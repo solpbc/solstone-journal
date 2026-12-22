@@ -2317,7 +2317,7 @@ journal.window.import.guide.facebook.encrypted = แชท { $slot1 } ที่�
 
 journal.window.import.guide.facebook.format = เลือก { $slot1 } เป็นรูปแบบ และเลือกช่วงวันที่เป็นทั้งหมด ค่าที่ตั้งไว้อาจเป็นอย่างอื่น
 
-journal.window.import.guide.facebook.left = เจอร์นัลของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ ไม่ใช่รูปขนาดเต็ม การนำเข้านี้ไม่รวมวิดีโอ ข้อความเสียงของ { $slot1 } หรือรูปภาพจากแชท
+journal.window.import.guide.facebook.left = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ และในแชทด้วยหากคุณเลือก การนำเข้านี้ไม่รวมวิดีโอ ข้อความเสียงของ { $slot1 } หรือรูปภาพขนาดเต็ม
 
 journal.window.import.guide.facebook.open = ใน { $slot1 } เปิดการตั้งค่าแล้วมองหาตัวเลือกสำหรับส่งออกข้อมูลของคุณ เลือกส่งออกไปยังอุปกรณ์ของคุณ
 
