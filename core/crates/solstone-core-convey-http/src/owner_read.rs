@@ -115,6 +115,14 @@ pub enum OwnerReadRole {
     ThinkingMonthStats,
     ThinkingBadgeCount,
     ThinkingUpdatedDays,
+    ActivitiesDayRecords,
+    ActivitiesRecordDetail,
+    ExperiencesIndex,
+    ExperiencesList,
+    ExperiencesMonthStats,
+    ExperiencesDay,
+    ExperiencesDetail,
+    ExperiencesSharePreview,
 }
 
 impl OwnerReadRole {
@@ -217,6 +225,14 @@ impl OwnerReadRole {
         Self::ThinkingMonthStats,
         Self::ThinkingBadgeCount,
         Self::ThinkingUpdatedDays,
+        Self::ActivitiesDayRecords,
+        Self::ActivitiesRecordDetail,
+        Self::ExperiencesIndex,
+        Self::ExperiencesList,
+        Self::ExperiencesMonthStats,
+        Self::ExperiencesDay,
+        Self::ExperiencesDetail,
+        Self::ExperiencesSharePreview,
     ];
 
     /// The paired-device sync roles. Kept separate from [`Self::ALL`] because
@@ -345,6 +361,18 @@ impl OwnerReadRole {
             Self::ThinkingMonthStats => "/app/thinking/api/stats/202609",
             Self::ThinkingBadgeCount => "/app/thinking/api/badge-count",
             Self::ThinkingUpdatedDays => "/app/thinking/api/updated-days",
+            Self::ActivitiesDayRecords => "/app/activities/api/day/20260901/records",
+            Self::ActivitiesRecordDetail => {
+                "/app/activities/api/day/20260901/record/span_1?facet=work"
+            }
+            Self::ExperiencesIndex => "/app/experiences/api/index",
+            Self::ExperiencesList => "/app/activities/api/experiences",
+            Self::ExperiencesMonthStats => "/app/activities/api/experiences/stats/202609",
+            Self::ExperiencesDay => "/app/activities/api/day/20260901/experiences",
+            Self::ExperiencesDetail => "/app/activities/api/day/20260901/experience/exp_1",
+            Self::ExperiencesSharePreview => {
+                "/app/activities/api/day/20260901/experience/exp_1/share-preview"
+            }
         }
     }
 }

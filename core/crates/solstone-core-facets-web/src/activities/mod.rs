@@ -252,25 +252,36 @@ async fn list(
 ) -> Response {
     let facet = query_value(query.as_deref(), "facet").filter(|facet| !facet.is_empty());
     let include_hidden = query_value(query.as_deref(), "include_hidden").as_deref() == Some("1");
-    let facets = match facet {
-        Some(facet) => vec![facet],
-        None => match solstone_core_facets::list_declared_facet_names(&root) {
-            Ok(names) => names,
-            Err(error) => return internal(error.to_string()),
+    solstone_core_convey_http::owner_read::spawn_blocking_response(
+        solstone_core_convey_http::owner_read::OwnerReadRole::ActivitiesDayRecords,
+        move || {
+            let facets = match facet {
+                Some(facet) => vec![facet],
+                None => match solstone_core_facets::list_declared_facet_names(&root) {
+                    Ok(names) => names,
+                    Err(error) => return internal(error.to_string()),
+                },
+            };
+            let mut items = Vec::new();
+            for facet in facets {
+                match solstone_core_facets::load_activity_records(
+                    &root,
+                    &facet,
+                    &day,
+                    include_hidden,
+                ) {
+                    Ok(records) => items.extend(records.into_iter().map(|mut record| {
+                        record.insert("facet".to_owned(), Value::String(facet.clone()));
+                        record.insert("day".to_owned(), Value::String(day.clone()));
+                        payload(record)
+                    })),
+                    Err(error) => return internal(error.to_string()),
+                }
+            }
+            Json(json!({"items":items})).into_response()
         },
-    };
-    let mut items = Vec::new();
-    for facet in facets {
-        match solstone_core_facets::load_activity_records(&root, &facet, &day, include_hidden) {
-            Ok(records) => items.extend(records.into_iter().map(|mut record| {
-                record.insert("facet".to_owned(), Value::String(facet.clone()));
-                record.insert("day".to_owned(), Value::String(day.clone()));
-                payload(record)
-            })),
-            Err(error) => return internal(error.to_string()),
-        }
-    }
-    Json(json!({"items":items})).into_response()
+    )
+    .await
 }
 
 async fn record(
@@ -282,27 +293,32 @@ async fn record(
     if facet.is_empty() {
         return not_found(span_id);
     }
-    match solstone_core_facets::get_activity_record(&root, &facet, &day, &span_id) {
-        Ok(Some(value)) => {
-            let mut cache = solstone_core_facets::ActivityMediaCache::new();
-            let (media, removed_media) =
-                solstone_core_facets::hydrate_activity_media_cached(&root, &value, &mut cache);
-            let mut body = payload(value);
-            if let Some(obj) = body.as_object_mut() {
-                if !media.is_empty() {
-                    obj.insert("media".to_owned(), json!(media));
+    solstone_core_convey_http::owner_read::spawn_blocking_response(
+        solstone_core_convey_http::owner_read::OwnerReadRole::ActivitiesRecordDetail,
+        move || match solstone_core_facets::get_activity_record(&root, &facet, &day, &span_id) {
+            Ok(Some(value)) => {
+                let mut cache = solstone_core_facets::ActivityMediaCache::new();
+                let (media, removed_media) =
+                    solstone_core_facets::hydrate_activity_media_cached(&root, &value, &mut cache);
+                let mut body = payload(value);
+                if let Some(obj) = body.as_object_mut() {
+                    if !media.is_empty() {
+                        obj.insert("media".to_owned(), json!(media));
+                    }
+                    if !removed_media.is_empty() {
+                        obj.insert("removed_media".to_owned(), json!(removed_media));
+                    }
                 }
-                if !removed_media.is_empty() {
-                    obj.insert("removed_media".to_owned(), json!(removed_media));
-                }
+                Json(body).into_response()
             }
-            Json(body).into_response()
-        }
-        Ok(None) | Err(solstone_core_facets::ActivityRecordStoreError::MissingDayFile { .. }) => {
-            not_found(span_id)
-        }
-        Err(error) => internal(error.to_string()),
-    }
+            Ok(None)
+            | Err(solstone_core_facets::ActivityRecordStoreError::MissingDayFile { .. }) => {
+                not_found(span_id)
+            }
+            Err(error) => internal(error.to_string()),
+        },
+    )
+    .await
 }
 
 async fn create(

@@ -493,7 +493,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/source",
             RouteClassification::Moved(OwnerReadRole::SourceLink),
         ),
-        // Activities (6 live GET paths in facets-web activities)
+        // Activities & Experiences (17 unconditional GET paths in facets-web activities/mod.rs)
         ("/app/activities/", RouteClassification::NoQualifyingWork),
         (
             "/app/activities/{day}",
@@ -501,6 +501,15 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
         (
             "/app/activities/workspace",
+            RouteClassification::NoQualifyingWork,
+        ),
+        ("/app/experiences/", RouteClassification::NoQualifyingWork),
+        (
+            "/app/experiences/workspace",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/experiences/{day}",
             RouteClassification::NoQualifyingWork,
         ),
         (
@@ -514,6 +523,38 @@ fn owner_read_role_classification_table_exhaustiveness() {
         (
             "/app/activities/api/day/{day}/view",
             RouteClassification::Moved(OwnerReadRole::ActivitiesDayView),
+        ),
+        (
+            "/app/activities/api/day/{day}/records",
+            RouteClassification::Moved(OwnerReadRole::ActivitiesDayRecords),
+        ),
+        (
+            "/app/activities/api/day/{day}/record/{span_id}",
+            RouteClassification::Moved(OwnerReadRole::ActivitiesRecordDetail),
+        ),
+        (
+            "/app/experiences/api/index",
+            RouteClassification::Moved(OwnerReadRole::ExperiencesIndex),
+        ),
+        (
+            "/app/activities/api/experiences",
+            RouteClassification::Moved(OwnerReadRole::ExperiencesList),
+        ),
+        (
+            "/app/activities/api/experiences/stats/{month}",
+            RouteClassification::Moved(OwnerReadRole::ExperiencesMonthStats),
+        ),
+        (
+            "/app/activities/api/day/{day}/experiences",
+            RouteClassification::Moved(OwnerReadRole::ExperiencesDay),
+        ),
+        (
+            "/app/activities/api/day/{anchor_day}/experience/{exp_id}",
+            RouteClassification::Moved(OwnerReadRole::ExperiencesDetail),
+        ),
+        (
+            "/app/activities/api/day/{anchor_day}/experience/{exp_id}/share-preview",
+            RouteClassification::Moved(OwnerReadRole::ExperiencesSharePreview),
         ),
         ("/app/year/", RouteClassification::NoQualifyingWork),
         ("/app/year/workspace", RouteClassification::NoQualifyingWork),
@@ -713,7 +754,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 171, "Must classify all 171 live GET routes");
+    assert_eq!(table.len(), 182, "Must classify all 182 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -736,7 +777,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         moved_roles, all_roles,
         "Moved roles must equal OwnerReadRole::ALL exactly"
     );
-    assert_eq!(moved_roles.len(), 98);
+    assert_eq!(moved_roles.len(), 106);
 
     let ten_measured = [
         OwnerReadRole::SpeakersKnown,
@@ -788,8 +829,8 @@ fn owner_read_role_classification_table_exhaustiveness() {
         .collect();
     assert_eq!(
         no_qualifying.len(),
-        61,
-        "NoQualifyingWork must have exactly 61 routes"
+        64,
+        "NoQualifyingWork must have exactly 64 routes"
     );
 }
 
@@ -1197,6 +1238,80 @@ async fn owner_read_cheap_admission_checks_stay_async() {
         );
     }
 
+    // 14. Activities records and Experiences cheap validation stays async
+    for (uri, expected_status, role) in [
+        (
+            "/app/activities/api/experiences?limit=0",
+            StatusCode::BAD_REQUEST,
+            OwnerReadRole::ExperiencesList,
+        ),
+        (
+            "/app/activities/api/experiences?limit=abc",
+            StatusCode::BAD_REQUEST,
+            OwnerReadRole::ExperiencesList,
+        ),
+        (
+            "/app/activities/api/experiences?from=bad-day",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ExperiencesList,
+        ),
+        (
+            "/app/activities/api/experiences?to=bad-day",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ExperiencesList,
+        ),
+        (
+            "/app/activities/api/experiences?before=bad-day",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ExperiencesList,
+        ),
+        (
+            "/app/activities/api/experiences/stats/invalid_month",
+            StatusCode::BAD_REQUEST,
+            OwnerReadRole::ExperiencesMonthStats,
+        ),
+        (
+            "/app/activities/api/day/bad-day/experiences",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ExperiencesDay,
+        ),
+        (
+            "/app/activities/api/day/bad-day/experience/exp_1",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ExperiencesDetail,
+        ),
+        (
+            "/app/activities/api/day/bad-day/experience/exp_1/share-preview",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ExperiencesSharePreview,
+        ),
+        (
+            "/app/activities/api/day/20260901/record/span_1",
+            StatusCode::NOT_FOUND,
+            OwnerReadRole::ActivitiesRecordDetail,
+        ),
+    ] {
+        let (status, _) = get(uri, &journal_root).await;
+        assert_eq!(status, expected_status, "{uri}");
+        assert_eq!(
+            test_hooks::entered(role),
+            0,
+            "Invalid request {uri} for {role:?} should stay async"
+        );
+    }
+
+    // 15. Share preview resolves missing experience (404) before checking tier (400) inside blocking
+    let (status, _) = get(
+        "/app/activities/api/day/20260901/experience/missing_exp/share-preview?tier=bogus",
+        &journal_root,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(
+        test_hooks::entered(OwnerReadRole::ExperiencesSharePreview),
+        1,
+        "Missing experience + bogus tier must enter blocking and preserve 404 over 400"
+    );
     test_hooks::reset();
 }
 

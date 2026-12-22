@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on larger journals, opening the today view, checking paired devices on the network view, and updating navigation badges now finish faster.
 - on the map view, browsing a week or month is now faster on larger journals.
 - on the thinking view, opening setup or runs no longer slows down other open views.
+- on the experiences view, loading your experiences now finishes faster on larger journals and no longer slows down other open views.
 
 ### Fixed
 

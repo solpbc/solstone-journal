@@ -15,11 +15,12 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_facets::{
     ActivityRef, ExperienceActivitiesMutation, ExperienceDirectPatch, ExperienceMoment,
-    ExperienceStoreError, ShareDetailPolicy, create_owner_experience, get_experience,
-    hydrate_experience, hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
-    list_experiences_in_range, load_activity_records, load_experiences,
+    ExperienceStoreError, FacetDeclarationSnapshot, ShareDetailPolicy, create_owner_experience,
+    get_experience, hydrate_experience, hydrate_experiences, list_declared_facet_names,
+    list_experience_day_stems, list_experiences_in_range, load_activity_records, load_experiences,
     load_experiences_overlapping_day, mutate_experience_activities, observe_facet_declaration,
     project_experience_for_share, set_experience_hidden, update_experience_direct,
 };
@@ -108,13 +109,17 @@ fn unmuted_facets(root: &Path) -> Vec<String> {
         .collect()
 }
 
-fn facet_summary_json(root: &Path, facet_name: &str, count: usize) -> Value {
-    match observe_facet_declaration(root, facet_name) {
-        Ok(Some(d)) => {
+fn facet_summary_json_from(
+    facet_name: &str,
+    decl: Option<&FacetDeclarationSnapshot>,
+    count: usize,
+) -> Value {
+    match decl {
+        Some(d) => {
             let title = if d.title.trim().is_empty() {
                 facet_name.to_owned()
             } else {
-                d.title
+                d.title.clone()
             };
             let icon = d.icon.as_deref().unwrap_or("");
             json!({
@@ -128,7 +133,7 @@ fn facet_summary_json(root: &Path, facet_name: &str, count: usize) -> Value {
                 "muted": d.muted.unwrap_or(false),
             })
         }
-        _ => json!({
+        None => json!({
             "name": facet_name,
             "count": count,
             "title": facet_name,
@@ -211,62 +216,61 @@ pub(super) async fn index(
     State((root, clock)): State<(PathBuf, Clock)>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    let declared = match list_declared_facet_names(&root) {
-        Ok(names) => names,
-        Err(error) => return internal(error.to_string()),
-    };
     let filter_facet = query_value(query.as_deref(), "facet").filter(|s| !s.is_empty());
-    let mut counts = BTreeMap::new();
-    let mut per_facet_counts: BTreeMap<String, usize> = BTreeMap::new();
-    let mut hidden_count = 0_usize;
-    for slug in &declared {
-        let is_muted = observe_facet_declaration(&root, slug)
-            .ok()
-            .flatten()
-            .is_some_and(|d| d.muted == Some(true));
-        let in_scope = match &filter_facet {
-            Some(f) => f == slug,
-            None => !is_muted,
+    spawn_blocking_response(OwnerReadRole::ExperiencesIndex, move || {
+        let declared = match list_declared_facet_names(&root) {
+            Ok(names) => names,
+            Err(error) => return internal(error.to_string()),
         };
-        let rows = match list_experiences_in_range(&root, slug, "00010101", "99991231", true) {
-            Ok(rows) => rows,
-            Err(error) => return map_store_error(error),
-        };
-        let mut visible_in_facet = 0_usize;
-        for row in rows {
-            if row.hidden {
-                if in_scope {
-                    hidden_count += 1;
-                }
-            } else {
-                visible_in_facet += 1;
-                if in_scope {
-                    *counts.entry(row.anchor_day).or_insert(0) += 1;
+        let mut counts = BTreeMap::new();
+        let mut declared_with_meta: Vec<(String, Option<FacetDeclarationSnapshot>, usize)> =
+            Vec::with_capacity(declared.len());
+        let mut hidden_count = 0_usize;
+        for slug in declared {
+            let decl = observe_facet_declaration(&root, &slug).ok().flatten();
+            let is_muted = decl.as_ref().is_some_and(|d| d.muted == Some(true));
+            let in_scope = match &filter_facet {
+                Some(f) => f == &slug,
+                None => !is_muted,
+            };
+            let rows = match list_experiences_in_range(&root, &slug, "00010101", "99991231", true) {
+                Ok(rows) => rows,
+                Err(error) => return map_store_error(error),
+            };
+            let mut visible_in_facet = 0_usize;
+            for row in rows {
+                if row.hidden {
+                    if in_scope {
+                        hidden_count += 1;
+                    }
+                } else {
+                    visible_in_facet += 1;
+                    if in_scope {
+                        *counts.entry(row.anchor_day).or_insert(0) += 1;
+                    }
                 }
             }
+            declared_with_meta.push((slug, decl, visible_in_facet));
         }
-        per_facet_counts.insert(slug.clone(), visible_in_facet);
-    }
-    let coverage = match (counts.keys().next(), counts.keys().next_back()) {
-        (Some(start), Some(end)) => json!({ "start": start, "end": end }),
-        _ => Value::Null,
-    };
-    let facets: Vec<Value> = declared
-        .iter()
-        .map(|slug| {
-            let c = per_facet_counts.get(slug).copied().unwrap_or(0);
-            facet_summary_json(&root, slug, c)
-        })
-        .collect();
-    let today = solstone_core_time::day_key(clock.now().date());
-    Json(json!({
-        "today": today,
-        "coverage": coverage,
-        "counts": counts,
-        "hidden_count": hidden_count,
-        "facets": facets,
-    }))
-    .into_response()
+        let coverage = match (counts.keys().next(), counts.keys().next_back()) {
+            (Some(start), Some(end)) => json!({ "start": start, "end": end }),
+            _ => Value::Null,
+        };
+        let facets: Vec<Value> = declared_with_meta
+            .iter()
+            .map(|(slug, decl, c)| facet_summary_json_from(slug, decl.as_ref(), *c))
+            .collect();
+        let today = solstone_core_time::day_key(clock.now().date());
+        Json(json!({
+            "today": today,
+            "coverage": coverage,
+            "counts": counts,
+            "hidden_count": hidden_count,
+            "facets": facets,
+        }))
+        .into_response()
+    })
+    .await
 }
 
 /// `GET /app/activities/api/experiences?facet={slug}&before={day}&limit={n}&from={YYYYMMDD}&to={YYYYMMDD}&include_hidden=0|1&order=desc|asc`
@@ -303,115 +307,107 @@ pub(super) async fn list_range(
     {
         return super::invalid_day_not_found();
     }
-    let from_bound = from.as_deref().unwrap_or("00010101");
-    let to_bound = to.as_deref().unwrap_or("99991231");
     let facet = query_value(query.as_deref(), "facet").filter(|s| !s.is_empty());
     let include_hidden = query_value(query.as_deref(), "include_hidden").as_deref() == Some("1");
     let ascending = query_value(query.as_deref(), "order").as_deref() == Some("asc");
-    let declared = match list_declared_facet_names(&root) {
-        Ok(names) => names,
-        Err(error) => return internal(error.to_string()),
-    };
-    let facets_scope = match facet {
-        Some(ref f) => vec![f.clone()],
-        None => declared
-            .iter()
-            .filter(|slug| {
-                observe_facet_declaration(&root, slug)
-                    .ok()
-                    .flatten()
-                    .is_none_or(|d| d.muted != Some(true))
-            })
-            .cloned()
-            .collect(),
-    };
-    let mut all = Vec::new();
-    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
-    let mut per_facet_counts: BTreeMap<String, usize> = BTreeMap::new();
-    let mut hidden_count = 0_usize;
-    for slug in &declared {
-        let in_scope = facets_scope.iter().any(|s| s == slug);
-        match list_experiences_in_range(&root, slug, from_bound, to_bound, true) {
-            Ok(rows) => {
-                let mut visible_in_facet = 0_usize;
-                for row in rows {
-                    if row.hidden {
-                        if in_scope {
-                            hidden_count += 1;
-                            if include_hidden {
+    spawn_blocking_response(OwnerReadRole::ExperiencesList, move || {
+        let from_bound = from.as_deref().unwrap_or("00010101");
+        let to_bound = to.as_deref().unwrap_or("99991231");
+        let declared = match list_declared_facet_names(&root) {
+            Ok(names) => names,
+            Err(error) => return internal(error.to_string()),
+        };
+        let mut all = Vec::new();
+        let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+        let mut declared_with_meta: Vec<(String, Option<FacetDeclarationSnapshot>, usize)> =
+            Vec::with_capacity(declared.len());
+        let mut hidden_count = 0_usize;
+        for slug in declared {
+            let decl = observe_facet_declaration(&root, &slug).ok().flatten();
+            let in_scope = match facet {
+                Some(ref f) => f == &slug,
+                None => decl.as_ref().is_none_or(|d| d.muted != Some(true)),
+            };
+            match list_experiences_in_range(&root, &slug, from_bound, to_bound, true) {
+                Ok(rows) => {
+                    let mut visible_in_facet = 0_usize;
+                    for row in rows {
+                        if row.hidden {
+                            if in_scope {
+                                hidden_count += 1;
+                                if include_hidden {
+                                    all.push(row);
+                                }
+                            }
+                        } else {
+                            visible_in_facet += 1;
+                            if in_scope {
+                                *counts.entry(row.anchor_day.clone()).or_insert(0) += 1;
                                 all.push(row);
                             }
                         }
-                    } else {
-                        visible_in_facet += 1;
-                        if in_scope {
-                            *counts.entry(row.anchor_day.clone()).or_insert(0) += 1;
-                            all.push(row);
-                        }
                     }
+                    declared_with_meta.push((slug, decl, visible_in_facet));
                 }
-                per_facet_counts.insert(slug.clone(), visible_in_facet);
+                Err(error) => return map_store_error(error),
             }
-            Err(error) => return map_store_error(error),
         }
-    }
-    let facet_summaries: Vec<Value> = declared
-        .iter()
-        .map(|slug| {
-            let c = per_facet_counts.get(slug).copied().unwrap_or(0);
-            facet_summary_json(&root, slug, c)
-        })
-        .collect();
-    if let Some(ref before_day) = before {
-        all.retain(|row| row.anchor_day.as_str() < before_day.as_str());
-    }
-    if ascending {
-        all.sort_by(|a, b| {
-            a.started_at
-                .cmp(&b.started_at)
-                .then_with(|| a.id.cmp(&b.id))
-        });
-    } else {
-        all.sort_by(|a, b| {
-            b.started_at
-                .cmp(&a.started_at)
-                .then_with(|| b.id.cmp(&a.id))
-        });
-    }
-    let mut has_more = false;
-    let mut next_before: Option<String> = None;
-    if let Some(cap) = limit
-        && all.len() > cap
-    {
-        // Keep complete day boundaries so `before={next_before}` never skips a sibling
-        // Experience on the boundary day.
-        let boundary_day = all[cap - 1].anchor_day.clone();
-        let mut take_n = cap;
-        while take_n < all.len() && all[take_n].anchor_day == boundary_day {
-            take_n += 1;
+        let facet_summaries: Vec<Value> = declared_with_meta
+            .iter()
+            .map(|(slug, decl, c)| facet_summary_json_from(slug, decl.as_ref(), *c))
+            .collect();
+        if let Some(ref before_day) = before {
+            all.retain(|row| row.anchor_day.as_str() < before_day.as_str());
         }
-        if take_n < all.len() {
-            has_more = true;
-            next_before = Some(boundary_day);
-            all.truncate(take_n);
+        if ascending {
+            all.sort_by(|a, b| {
+                a.started_at
+                    .cmp(&b.started_at)
+                    .then_with(|| a.id.cmp(&b.id))
+            });
+        } else {
+            all.sort_by(|a, b| {
+                b.started_at
+                    .cmp(&a.started_at)
+                    .then_with(|| b.id.cmp(&a.id))
+            });
         }
-    }
-    let hydrated = hydrate_experiences(&root, all);
-    Json(json!({
-        "from": from,
-        "to": to,
-        "before": before,
-        "limit": limit,
-        "has_more": has_more,
-        "next_before": next_before,
-        "facet": facet,
-        "include_hidden": include_hidden,
-        "hidden_count": hidden_count,
-        "counts": counts,
-        "facets": facet_summaries,
-        "experiences": hydrated,
-    }))
-    .into_response()
+        let mut has_more = false;
+        let mut next_before: Option<String> = None;
+        if let Some(cap) = limit
+            && all.len() > cap
+        {
+            // Keep complete day boundaries so `before={next_before}` never skips a sibling
+            // Experience on the boundary day.
+            let boundary_day = all[cap - 1].anchor_day.clone();
+            let mut take_n = cap;
+            while take_n < all.len() && all[take_n].anchor_day == boundary_day {
+                take_n += 1;
+            }
+            if take_n < all.len() {
+                has_more = true;
+                next_before = Some(boundary_day);
+                all.truncate(take_n);
+            }
+        }
+        let hydrated = hydrate_experiences(&root, all);
+        Json(json!({
+            "from": from,
+            "to": to,
+            "before": before,
+            "limit": limit,
+            "has_more": has_more,
+            "next_before": next_before,
+            "facet": facet,
+            "include_hidden": include_hidden,
+            "hidden_count": hidden_count,
+            "counts": counts,
+            "facets": facet_summaries,
+            "experiences": hydrated,
+        }))
+        .into_response()
+    })
+    .await
 }
 
 /// `GET /app/activities/api/experiences/stats/{month}?facet={slug}`
@@ -426,34 +422,38 @@ pub(super) async fn month_stats(
         )));
     }
     let facet = query_value(query.as_deref(), "facet").filter(|s| !s.is_empty());
-    let facets = match facet {
-        Some(f) => vec![f],
-        None => match list_declared_facet_names(&root) {
-            Ok(names) => names,
-            Err(error) => return internal(error.to_string()),
-        },
-    };
-    let year: i16 = month[0..4].parse().unwrap_or(2026);
-    let mon: i8 = month[4..6].parse().unwrap_or(1);
-    let last_day = jiff::civil::Date::new(year, mon, 1)
-        .map(|d| d.days_in_month())
-        .unwrap_or(28);
-    let from = format!("{month}01");
-    let to = format!("{month}{last_day:02}");
-    let mut counts: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
-    for slug in &facets {
-        match list_experiences_in_range(&root, slug, &from, &to, false) {
-            Ok(rows) => {
-                for row in rows {
-                    if !row.hidden && row.anchor_day.starts_with(&month) {
-                        *counts.entry(row.anchor_day).or_insert(0) += 1;
+    spawn_blocking_response(OwnerReadRole::ExperiencesMonthStats, move || {
+        let facets = match facet {
+            Some(f) => vec![f],
+            None => match list_declared_facet_names(&root) {
+                Ok(names) => names,
+                Err(error) => return internal(error.to_string()),
+            },
+        };
+        let year: i16 = month[0..4].parse().unwrap_or(2026);
+        let mon: i8 = month[4..6].parse().unwrap_or(1);
+        let last_day = jiff::civil::Date::new(year, mon, 1)
+            .map(|d| d.days_in_month())
+            .unwrap_or(28);
+        let from = format!("{month}01");
+        let to = format!("{month}{last_day:02}");
+        let mut counts: std::collections::BTreeMap<String, usize> =
+            std::collections::BTreeMap::new();
+        for slug in &facets {
+            match list_experiences_in_range(&root, slug, &from, &to, false) {
+                Ok(rows) => {
+                    for row in rows {
+                        if !row.hidden && row.anchor_day.starts_with(&month) {
+                            *counts.entry(row.anchor_day).or_insert(0) += 1;
+                        }
                     }
                 }
+                Err(error) => return map_store_error(error),
             }
-            Err(error) => return map_store_error(error),
         }
-    }
-    Json(counts).into_response()
+        Json(counts).into_response()
+    })
+    .await
 }
 
 /// `GET /app/activities/api/day/{day}/experiences?facet={slug}&include_hidden=0|1`
@@ -467,32 +467,35 @@ pub(super) async fn list_day(
     }
     let facet = query_value(query.as_deref(), "facet").filter(|s| !s.is_empty());
     let include_hidden = query_value(query.as_deref(), "include_hidden").as_deref() == Some("1");
-    let facets = match facet {
-        Some(f) => vec![f],
-        None => match list_declared_facet_names(&root) {
-            Ok(names) => names,
-            Err(error) => return internal(error.to_string()),
-        },
-    };
-    let mut records = Vec::new();
-    for f in facets {
-        match load_experiences_overlapping_day(&root, &f, &day, include_hidden) {
-            Ok(rows) => records.extend(rows),
-            Err(error) => return map_store_error(error),
+    spawn_blocking_response(OwnerReadRole::ExperiencesDay, move || {
+        let facets = match facet {
+            Some(f) => vec![f],
+            None => match list_declared_facet_names(&root) {
+                Ok(names) => names,
+                Err(error) => return internal(error.to_string()),
+            },
+        };
+        let mut records = Vec::new();
+        for f in facets {
+            match load_experiences_overlapping_day(&root, &f, &day, include_hidden) {
+                Ok(rows) => records.extend(rows),
+                Err(error) => return map_store_error(error),
+            }
         }
-    }
-    let mut experiences = hydrate_experiences(&root, records);
-    experiences.sort_by(|a, b| {
-        a.experience
-            .started_at
-            .cmp(&b.experience.started_at)
-            .then_with(|| a.experience.id.cmp(&b.experience.id))
-    });
-    Json(json!({
-        "day": day,
-        "experiences": experiences,
-    }))
-    .into_response()
+        let mut experiences = hydrate_experiences(&root, records);
+        experiences.sort_by(|a, b| {
+            a.experience
+                .started_at
+                .cmp(&b.experience.started_at)
+                .then_with(|| a.experience.id.cmp(&b.experience.id))
+        });
+        Json(json!({
+            "day": day,
+            "experiences": experiences,
+        }))
+        .into_response()
+    })
+    .await
 }
 
 /// `GET /app/activities/api/day/{anchor_day}/experience/{exp_id}?facet={slug}&include_cross_facet_candidates=0|1`
@@ -504,20 +507,23 @@ pub(super) async fn detail(
     if !crate::segments::is_day(&anchor_day) {
         return super::invalid_day_not_found();
     }
-    let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
-        Ok(f) => f,
-        Err(resp) => return *resp,
-    };
-    let include_cross =
-        query_value(query.as_deref(), "include_cross_facet_candidates").as_deref() == Some("1");
-    match get_experience(&root, &facet, &anchor_day, &exp_id) {
-        Ok(Some(exp)) => {
-            let hydrated = hydrate_experience(&root, exp, Some(include_cross));
-            Json(json!({ "experience": hydrated })).into_response()
+    spawn_blocking_response(OwnerReadRole::ExperiencesDetail, move || {
+        let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
+            Ok(f) => f,
+            Err(resp) => return *resp,
+        };
+        let include_cross =
+            query_value(query.as_deref(), "include_cross_facet_candidates").as_deref() == Some("1");
+        match get_experience(&root, &facet, &anchor_day, &exp_id) {
+            Ok(Some(exp)) => {
+                let hydrated = hydrate_experience(&root, exp, Some(include_cross));
+                Json(json!({ "experience": hydrated })).into_response()
+            }
+            Ok(None) => not_found(exp_id),
+            Err(error) => map_store_error(error),
         }
-        Ok(None) => not_found(exp_id),
-        Err(error) => map_store_error(error),
-    }
+    })
+    .await
 }
 
 #[derive(Deserialize)]
@@ -871,23 +877,26 @@ pub(super) async fn share_preview(
     if !crate::segments::is_day(&anchor_day) {
         return super::invalid_day_not_found();
     }
-    let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
-        Ok(f) => f,
-        Err(resp) => return *resp,
-    };
-    let tier = match parse_share_tier(query_value(query.as_deref(), "tier").as_deref()) {
-        Ok(t) => t,
-        Err(resp) => return *resp,
-    };
-    match get_experience(&root, &facet, &anchor_day, &exp_id) {
-        Ok(Some(exp)) => {
-            let hydrated = hydrate_experience(&root, exp, None);
-            let preview = project_experience_for_share(&hydrated, tier);
-            Json(json!({ "preview": preview })).into_response()
+    spawn_blocking_response(OwnerReadRole::ExperiencesSharePreview, move || {
+        let facet = match resolve_experience_facet(&root, query.as_deref(), &anchor_day, &exp_id) {
+            Ok(f) => f,
+            Err(resp) => return *resp,
+        };
+        let tier = match parse_share_tier(query_value(query.as_deref(), "tier").as_deref()) {
+            Ok(t) => t,
+            Err(resp) => return *resp,
+        };
+        match get_experience(&root, &facet, &anchor_day, &exp_id) {
+            Ok(Some(exp)) => {
+                let hydrated = hydrate_experience(&root, exp, None);
+                let preview = project_experience_for_share(&hydrated, tier);
+                Json(json!({ "preview": preview })).into_response()
+            }
+            Ok(None) => not_found(exp_id),
+            Err(error) => map_store_error(error),
         }
-        Ok(None) => not_found(exp_id),
-        Err(error) => map_store_error(error),
-    }
+    })
+    .await
 }
 
 #[cfg(test)]
@@ -1285,5 +1294,128 @@ mod tests {
         // Year sentinel bounds ("20260000".."20269999") used by /app/year/api/view must count 20260304.
         let year_counts = experience_day_counts_between(dir.path(), "20260000", "20269999");
         assert_eq!(year_counts.get("20260304"), Some(&1));
+    }
+
+    #[test]
+    fn facet_summary_json_from_none_preserves_fallback_fields() {
+        let val = facet_summary_json_from("fallback_slug", None, 7);
+        assert_eq!(
+            val,
+            json!({
+                "name": "fallback_slug",
+                "count": 7,
+                "title": "fallback_slug",
+                "color": "",
+                "emoji": "",
+                "icon": "",
+                "icon_svg": Value::Null,
+                "muted": false,
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn single_read_facet_declarations_preserve_muted_minimal_and_malformed_behavior() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+
+        // Unmuted facet with an experience.
+        create_facet(root, "open", "Open", "Open", "#22c55e", "o", None).unwrap();
+        // Muted facet with an experience (create experience first, then mute the facet).
+        create_facet(root, "quiet", "Quiet", "Quiet", "#64748b", "q", None).unwrap();
+
+        // Minimal `{}` facet.json.
+        std::fs::create_dir_all(root.join("facets/minimal")).unwrap();
+        std::fs::write(root.join("facets/minimal/facet.json"), "{}").unwrap();
+
+        // Malformed facet.json dir (must remain omitted from declared list).
+        std::fs::create_dir_all(root.join("facets/broken")).unwrap();
+        std::fs::write(root.join("facets/broken/facet.json"), "{not json").unwrap();
+
+        for (slug, act_id) in [("open", "act_open"), ("quiet", "act_quiet")] {
+            let mut act = serde_json::Map::new();
+            act.insert("id".to_owned(), json!(act_id));
+            act.insert("stream".to_owned(), json!("watch"));
+            act.insert("activity".to_owned(), json!("social"));
+            act.insert("description".to_owned(), json!("Activity"));
+            act.insert("segments".to_owned(), json!(["100000_300"]));
+            let _ = append_activity_record(root, slug, "20260304", act).unwrap();
+            let _ = create_owner_experience(
+                root,
+                slug,
+                vec![ActivityRef {
+                    day: "20260304".to_owned(),
+                    stream: "watch".to_owned(),
+                    id: act_id.to_owned(),
+                    facet: None,
+                }],
+                Some(format!("{slug} title")),
+                None,
+                "owner",
+                "2026-03-04T12:00:00Z",
+            )
+            .unwrap();
+        }
+
+        let quiet_decl = root.join("facets/quiet/facet.json");
+        let mut quiet_val: Value =
+            serde_json::from_slice(&std::fs::read(&quiet_decl).unwrap()).unwrap();
+        quiet_val["muted"] = json!(true);
+        std::fs::write(&quiet_decl, serde_json::to_vec(&quiet_val).unwrap()).unwrap();
+
+        let app = super::super::routes(root.to_path_buf(), Clock::owner(root));
+
+        // Default list_range and index exclude muted facet from counts/experiences,
+        // include unmuted + minimal + muted in `facets` summary, and omit malformed `broken`.
+        for uri in [
+            "/app/activities/api/experiences",
+            "/app/experiences/api/index",
+        ] {
+            let (status, body) = read_json(
+                app.clone()
+                    .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap(),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{uri}");
+            assert_eq!(body["counts"]["20260304"], 1, "{uri}");
+            let facets = body["facets"].as_array().unwrap();
+            let names: Vec<&str> = facets.iter().filter_map(|f| f["name"].as_str()).collect();
+            assert!(names.contains(&"open"), "{uri}: {names:?}");
+            assert!(names.contains(&"quiet"), "{uri}: {names:?}");
+            assert!(names.contains(&"minimal"), "{uri}: {names:?}");
+            assert!(!names.contains(&"broken"), "{uri}: {names:?}");
+            let minimal = facets.iter().find(|f| f["name"] == "minimal").unwrap();
+            assert_eq!(minimal["title"], "minimal");
+            assert_eq!(minimal["muted"], false);
+            let quiet = facets.iter().find(|f| f["name"] == "quiet").unwrap();
+            assert_eq!(quiet["muted"], true);
+            assert_eq!(quiet["count"], 1);
+            if uri.ends_with("experiences") {
+                assert_eq!(body["experiences"].as_array().unwrap().len(), 1);
+                assert_eq!(body["experiences"][0]["primary_facet"], "open");
+            }
+        }
+
+        // Explicit `?facet=quiet` includes the muted facet's experience and counts.
+        for uri in [
+            "/app/activities/api/experiences?facet=quiet",
+            "/app/experiences/api/index?facet=quiet",
+        ] {
+            let (status, body) = read_json(
+                app.clone()
+                    .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap(),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{uri}");
+            assert_eq!(body["counts"]["20260304"], 1, "{uri}");
+            if uri.contains("experiences?facet") {
+                assert_eq!(body["experiences"].as_array().unwrap().len(), 1);
+                assert_eq!(body["experiences"][0]["primary_facet"], "quiet");
+            }
+        }
     }
 }

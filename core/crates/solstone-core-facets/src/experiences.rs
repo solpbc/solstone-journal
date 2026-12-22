@@ -4,7 +4,7 @@
 //! Read-time hydration of lightweight Experience internal refs and decoupled
 //! share-time detail policy projection.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -247,6 +247,27 @@ impl ExperienceHydrationContext {
     }
 }
 
+#[cfg(test)]
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+struct HydrationStats {
+    day_loads: usize,
+    effective_stream_calls: usize,
+    live_segment_dir_calls: usize,
+    media_disk_lookups: usize,
+    merge_lookups: usize,
+}
+
+#[derive(Default)]
+struct HydrationBatchCache {
+    /// Cached `load_activity_records(..., include_hidden = true)` rows per `(facet, day)`.
+    /// Never shared with `nearby_candidate_activities`, which needs `include_hidden = false`.
+    day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>>,
+    media_cache: HashMap<String, Option<HydratedMedia>>,
+    merge_cache: HashMap<String, String>,
+    #[cfg(test)]
+    stats: HydrationStats,
+}
+
 /// Hydrate a list of Experiences from one read of the journal's entity state
 /// (none for an empty list), each exactly as [`hydrate_experience`] would.
 pub fn hydrate_experiences(
@@ -257,9 +278,19 @@ pub fn hydrate_experiences(
         return Vec::new();
     }
     let context = ExperienceHydrationContext::load(journal_root);
+    let mut cache = HydrationBatchCache::default();
+    hydrate_experiences_with_cache(journal_root, experiences, &context, &mut cache)
+}
+
+fn hydrate_experiences_with_cache(
+    journal_root: &Path,
+    experiences: Vec<ExperienceRecord>,
+    context: &ExperienceHydrationContext,
+    cache: &mut HydrationBatchCache,
+) -> Vec<HydratedExperience> {
     experiences
         .into_iter()
-        .map(|experience| hydrate_experience_with(journal_root, experience, None, &context))
+        .map(|experience| hydrate_experience_cached(journal_root, experience, None, context, cache))
         .collect()
 }
 
@@ -271,17 +302,47 @@ pub fn hydrate_experience_with(
     include_nearby: Option<bool>,
     context: &ExperienceHydrationContext,
 ) -> HydratedExperience {
+    let mut cache = HydrationBatchCache::default();
+    hydrate_experience_cached(
+        journal_root,
+        experience,
+        include_nearby,
+        context,
+        &mut cache,
+    )
+}
+
+fn hydrate_experience_cached(
+    journal_root: &Path,
+    experience: ExperienceRecord,
+    include_nearby: Option<bool>,
+    context: &ExperienceHydrationContext,
+    cache: &mut HydrationBatchCache,
+) -> HydratedExperience {
     let hidden_ids = &context.hidden_ids;
     let entities_by_id = &context.entities_by_id;
 
     let mut seen_people = BTreeSet::new();
     let mut people = Vec::new();
     for raw_eid in &experience.entity_refs {
-        let resolved_id = context
-            .identity_map
-            .as_ref()
-            .and_then(|map| live_merge_successor_in(journal_root, map, raw_eid))
-            .unwrap_or_else(|| raw_eid.clone());
+        let resolved_id = match cache.merge_cache.get(raw_eid) {
+            Some(cached) => cached.clone(),
+            None => {
+                let resolved = context
+                    .identity_map
+                    .as_ref()
+                    .and_then(|map| {
+                        #[cfg(test)]
+                        {
+                            cache.stats.merge_lookups += 1;
+                        }
+                        live_merge_successor_in(journal_root, map, raw_eid)
+                    })
+                    .unwrap_or_else(|| raw_eid.clone());
+                cache.merge_cache.insert(raw_eid.clone(), resolved.clone());
+                resolved
+            }
+        };
         if hidden_ids.contains(&resolved_id) || hidden_ids.contains(raw_eid) {
             continue;
         }
@@ -306,26 +367,53 @@ pub fn hydrate_experience_with(
         people.push(person);
     }
 
-    let mut day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>> = BTreeMap::new();
     let mut activities = Vec::with_capacity(experience.activities.len());
     for act_ref in &experience.activities {
         let facet = act_ref
             .effective_facet(&experience.primary_facet)
             .to_owned();
-        let rows = day_cache
-            .entry((facet.clone(), act_ref.day.clone()))
-            .or_insert_with(|| {
-                load_activity_records(journal_root, &facet, &act_ref.day, true).unwrap_or_default()
-            });
-        let found = rows.iter().find(|row| {
+        let day_key = (facet.clone(), act_ref.day.clone());
+        if !cache.day_cache.contains_key(&day_key) {
+            #[cfg(test)]
+            {
+                cache.stats.day_loads += 1;
+            }
+            let loaded =
+                load_activity_records(journal_root, &facet, &act_ref.day, true).unwrap_or_default();
+            cache.day_cache.insert(day_key.clone(), loaded);
+        }
+        let rows = &cache.day_cache[&day_key];
+        let mut found: Option<(&Map<String, Value>, Option<String>)> = None;
+        for row in rows {
             let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");
-            let row_stream =
-                effective_activity_stream(journal_root, &act_ref.day, row).unwrap_or("");
-            row_id == act_ref.id && (act_ref.stream.is_empty() || row_stream == act_ref.stream)
-        });
+            if row_id != act_ref.id {
+                continue;
+            }
+            if act_ref.stream.is_empty() {
+                found = Some((row, None));
+                break;
+            }
+            #[cfg(test)]
+            {
+                cache.stats.effective_stream_calls += 1;
+            }
+            let row_stream = effective_activity_stream(journal_root, &act_ref.day, row);
+            if row_stream.unwrap_or("") == act_ref.stream {
+                found = Some((row, row_stream.map(str::to_owned)));
+                break;
+            }
+        }
         match found {
-            Some(row) => {
-                activities.push(hydrate_activity_row(journal_root, act_ref, &facet, row));
+            Some((row, resolved_stream)) => {
+                activities.push(hydrate_activity_row_with(
+                    journal_root,
+                    act_ref,
+                    &facet,
+                    row,
+                    resolved_stream,
+                    #[cfg(test)]
+                    &mut cache.stats,
+                ));
             }
             None => {
                 activities.push(HydratedActivity {
@@ -356,7 +444,7 @@ pub fn hydrate_experience_with(
             if !seen_media.insert(mref.clone()) {
                 continue;
             }
-            if let Some(item) = hydrate_media_ref(journal_root, mref) {
+            if let Some(item) = hydrate_media_ref_cached(journal_root, mref, cache) {
                 media.push(item);
             }
         }
@@ -371,7 +459,7 @@ pub fn hydrate_experience_with(
             if seg.photo_url.is_some() {
                 let mref = format!("{}/{}/{}", seg.day, seg.stream, seg.segment);
                 if seen_avail.insert(mref.clone())
-                    && let Some(item) = hydrate_media_ref(journal_root, &mref)
+                    && let Some(item) = hydrate_media_ref_cached(journal_root, &mref, cache)
                     && item.live
                 {
                     available_media.push(item);
@@ -591,11 +679,21 @@ pub fn nearby_candidate_activities(
                 }
                 let ref_item = ActivityRef {
                     day: day.clone(),
-                    stream,
+                    stream: stream.clone(),
                     id,
                     facet: is_cross.then(|| facet.clone()),
                 };
-                let hydrated = hydrate_activity_row(journal_root, &ref_item, &facet, &row);
+                #[cfg(test)]
+                let mut ignored_stats = HydrationStats::default();
+                let hydrated = hydrate_activity_row_with(
+                    journal_root,
+                    &ref_item,
+                    &facet,
+                    &row,
+                    Some(stream),
+                    #[cfg(test)]
+                    &mut ignored_stats,
+                );
                 out.push(NearbyCandidateActivity {
                     ref_item,
                     facet: facet.clone(),
@@ -628,6 +726,7 @@ fn transcript_segment_url(day: &str, stream: &str, segment: &str) -> String {
     }
 }
 
+#[cfg(test)]
 fn find_segment_image_url(
     journal_root: &Path,
     day: &str,
@@ -635,9 +734,27 @@ fn find_segment_image_url(
     segment: &str,
 ) -> Option<String> {
     let dir = live_segment_dir(journal_root, day, stream, segment)?;
-    if solstone_core_segment::photo_observation::private_library_photo_segment(&dir) {
+    find_segment_image_url_in_dir(&dir, day, stream, segment)
+}
+
+fn find_segment_image_url_in_dir(
+    dir: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+) -> Option<String> {
+    if solstone_core_segment::photo_observation::private_library_photo_segment(dir) {
         return None;
     }
+    find_segment_image_url_in_public_dir(dir, day, stream, segment)
+}
+
+fn find_segment_image_url_in_public_dir(
+    dir: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+) -> Option<String> {
     const CANDIDATES: &[&str] = &[
         "original.jpg",
         "original.jpeg",
@@ -675,8 +792,7 @@ fn find_segment_image_url(
 
 /// A live segment's own one-line summary, from its Sense output. A segment
 /// that is gone, or whose output is missing or unreadable, has none.
-fn segment_summary(journal_root: &Path, day: &str, stream: &str, segment: &str) -> Option<String> {
-    let dir = live_segment_dir(journal_root, day, stream, segment)?;
+fn segment_summary_in_dir(dir: &Path) -> Option<String> {
     let text = std::fs::read_to_string(dir.join("talents").join("sense.json")).ok()?;
     let json: Value = serde_json::from_str(&text).ok()?;
     json.get("activity_summary")
@@ -686,11 +802,13 @@ fn segment_summary(journal_root: &Path, day: &str, stream: &str, segment: &str) 
         .map(ToOwned::to_owned)
 }
 
-fn hydrate_activity_row(
+fn hydrate_activity_row_with(
     journal_root: &Path,
     act_ref: &ActivityRef,
     facet: &str,
     row: &Map<String, Value>,
+    resolved_stream: Option<String>,
+    #[cfg(test)] stats: &mut HydrationStats,
 ) -> HydratedActivity {
     let (started_at, ended_at, duration_min) = match activity_row_bounds_secs(row) {
         Some((s, e)) => (
@@ -735,9 +853,18 @@ fn hydrate_activity_row(
         .unwrap_or("")
         .trim()
         .to_owned();
-    let stream = effective_activity_stream(journal_root, &act_ref.day, row)
-        .map(str::to_owned)
-        .unwrap_or_else(|| act_ref.stream.clone());
+    let stream = match resolved_stream {
+        Some(stream) => stream,
+        None => {
+            #[cfg(test)]
+            {
+                stats.effective_stream_calls += 1;
+            }
+            effective_activity_stream(journal_root, &act_ref.day, row)
+                .map(str::to_owned)
+                .unwrap_or_else(|| act_ref.stream.clone())
+        }
+    };
     let segments: Vec<String> = row
         .get("segments")
         .and_then(Value::as_array)
@@ -753,13 +880,24 @@ fn hydrate_activity_row(
     let seg_count = segments.len();
     let segment_evidence: Vec<HydratedSegmentEvidence> = segments
         .iter()
-        .map(|seg| HydratedSegmentEvidence {
-            day: act_ref.day.clone(),
-            stream: stream.clone(),
-            segment: seg.clone(),
-            transcript_url: transcript_segment_url(&act_ref.day, &stream, seg),
-            photo_url: find_segment_image_url(journal_root, &act_ref.day, &stream, seg),
-            summary: segment_summary(journal_root, &act_ref.day, &stream, seg),
+        .map(|seg| {
+            #[cfg(test)]
+            {
+                stats.live_segment_dir_calls += 1;
+            }
+            let live_dir = live_segment_dir(journal_root, &act_ref.day, &stream, seg);
+            let photo_url = live_dir
+                .as_deref()
+                .and_then(|dir| find_segment_image_url_in_dir(dir, &act_ref.day, &stream, seg));
+            let summary = live_dir.as_deref().and_then(segment_summary_in_dir);
+            HydratedSegmentEvidence {
+                day: act_ref.day.clone(),
+                stream: stream.clone(),
+                segment: seg.clone(),
+                transcript_url: transcript_segment_url(&act_ref.day, &stream, seg),
+                photo_url,
+                summary,
+            }
         })
         .collect();
     HydratedActivity {
@@ -785,7 +923,37 @@ fn hydrate_activity_row(
     }
 }
 
+#[cfg(test)]
 fn hydrate_media_ref(journal_root: &Path, media_ref: &str) -> Option<HydratedMedia> {
+    let mut cache = HydrationBatchCache::default();
+    hydrate_media_ref_cached(journal_root, media_ref, &mut cache)
+}
+
+fn hydrate_media_ref_cached(
+    journal_root: &Path,
+    media_ref: &str,
+    cache: &mut HydrationBatchCache,
+) -> Option<HydratedMedia> {
+    if let Some(cached) = cache.media_cache.get(media_ref) {
+        return cached.clone();
+    }
+    let computed = hydrate_media_ref_uncached(
+        journal_root,
+        media_ref,
+        #[cfg(test)]
+        &mut cache.stats,
+    );
+    cache
+        .media_cache
+        .insert(media_ref.to_owned(), computed.clone());
+    computed
+}
+
+fn hydrate_media_ref_uncached(
+    journal_root: &Path,
+    media_ref: &str,
+    #[cfg(test)] stats: &mut HydrationStats,
+) -> Option<HydratedMedia> {
     let mut parts = media_ref.splitn(3, '/');
     let day = parts.next()?.to_owned();
     let stream = parts.next()?.to_owned();
@@ -793,15 +961,18 @@ fn hydrate_media_ref(journal_root: &Path, media_ref: &str) -> Option<HydratedMed
     if day.len() != 8 || stream.is_empty() || segment.is_empty() {
         return None;
     }
+    #[cfg(test)]
+    {
+        stats.media_disk_lookups += 1;
+        stats.live_segment_dir_calls += 1;
+    }
     let live_dir = live_segment_dir(journal_root, &day, &stream, &segment).filter(|dir| {
         !solstone_core_segment::photo_observation::private_library_photo_segment(dir)
     });
     let live = live_dir.is_some();
-    let image_url = if live {
-        find_segment_image_url(journal_root, &day, &stream, &segment)
-    } else {
-        None
-    };
+    let image_url = live_dir
+        .as_deref()
+        .and_then(|dir| find_segment_image_url_in_public_dir(dir, &day, &stream, &segment));
     let transcript_url = Some(transcript_segment_url(&day, &stream, &segment));
     let (kind, caption) = if let Some(dir) = live_dir {
         let is_screenshot = stream.contains("screenshot")
@@ -1043,5 +1214,201 @@ mod tests {
             assert!(hydrated.image_url.is_some());
             assert!(!hydrated.caption.is_empty());
         }
+    }
+
+    #[test]
+    fn batch_hydration_shares_caches_deduplicates_segment_and_stream_lookups_and_matches_single() {
+        let dir = tempfile::tempdir().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+
+        // Write day activities JSONL directly so two rows share `id = "shared_act"` with distinct
+        // streams: one named `"watch"` and one streamless (resolved to `"_default"` via segment
+        // dir on disk), plus an unrelated non-matching row and a private library photo activity.
+        let activities_dir = root.join("facets/personal/activities");
+        std::fs::create_dir_all(&activities_dir).expect("activities dir");
+        let jsonl = concat!(
+            r#"{"id":"unrelated_row","activity":"work","description":"Unrelated","segments":["090000_300"]}"#,
+            "\n",
+            r#"{"id":"shared_act","activity":"walk","description":"Streamless default walk","segments":["100000_300"]}"#,
+            "\n",
+            r#"{"id":"shared_act","stream":"watch","activity":"walk","description":"Watch walk","segments":["110000_300"]}"#,
+            "\n",
+            r#"{"id":"photo_act","stream":"photos","activity":"moment","description":"Photo moment","segments":["120000_0","120500_0"]}"#,
+            "\n",
+        );
+        std::fs::write(activities_dir.join("20260304.jsonl"), jsonl).expect("write day jsonl");
+
+        // Streamless `_default` (direct layout) segment + `"watch"` segment + public photo + private library photo.
+        let default_seg = root.join("chronicle/20260304/100000_300/talents");
+        std::fs::create_dir_all(&default_seg).expect("default seg");
+        std::fs::write(
+            default_seg.join("sense.json"),
+            r#"{"activity_summary":"Morning walk default"}"#,
+        )
+        .expect("default sense");
+
+        let watch_seg = root.join("chronicle/20260304/watch/110000_300/talents");
+        std::fs::create_dir_all(&watch_seg).expect("watch seg");
+        std::fs::write(
+            watch_seg.join("sense.json"),
+            r#"{"activity_summary":"Watch walk summary"}"#,
+        )
+        .expect("watch sense");
+
+        let pub_photo = root.join("chronicle/20260304/photos/120000_0");
+        std::fs::create_dir_all(pub_photo.join("talents")).expect("pub photo");
+        std::fs::write(pub_photo.join("original.jpg"), b"jpg").expect("pub jpg");
+        std::fs::write(
+            pub_photo.join("image_transcript.md"),
+            "# Photo\n\n> Public photo caption.\n",
+        )
+        .expect("pub transcript");
+        std::fs::write(
+            pub_photo.join("talents/sense.json"),
+            r#"{"activity_summary":"Public photo summary"}"#,
+        )
+        .expect("pub sense");
+
+        let priv_photo = root.join("chronicle/20260304/photos/120500_0");
+        std::fs::create_dir_all(priv_photo.join("talents")).expect("priv photo");
+        std::fs::write(priv_photo.join("original.jpg"), b"jpg").expect("priv jpg");
+        std::fs::write(
+            priv_photo.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"pending"}"#,
+        )
+        .expect("priv marker");
+        std::fs::write(
+            priv_photo.join("talents/sense.json"),
+            r#"{"activity_summary":"Private photo sense summary preserved"}"#,
+        )
+        .expect("priv sense");
+
+        // Retired entity ref merged into live entity `e_live` so `identity_map` resolves it.
+        let live_ent = root.join("entities/e_live");
+        std::fs::create_dir_all(&live_ent).expect("live entity dir");
+        std::fs::write(
+            live_ent.join("entity.json"),
+            r#"{"id":"e_live","name":"Maya","type":"Person"}"#,
+        )
+        .expect("live entity json");
+        std::fs::write(
+            root.join("entities/retired.json"),
+            r#"{"ids":{"e_old":{"state":"merged","dir":"e_old","successor":"e_live"}}}"#,
+        )
+        .expect("retired json");
+
+        let make_exp = |id: &str, acts: Value, moments: Value| -> ExperienceRecord {
+            serde_json::from_value(json!({
+                "id": id,
+                "primary_facet": "personal",
+                "anchor_day": "20260304",
+                "started_at": "2026-03-04T10:00:00",
+                "ended_at": "2026-03-04T12:30:00",
+                "entity_refs": ["e_old"],
+                "activities": acts,
+                "moments": moments,
+            }))
+            .expect("experience")
+        };
+
+        let exp1 = make_exp(
+            "exp_1",
+            json!([
+                {"day": "20260304", "stream": "watch", "id": "shared_act"},
+                {"day": "20260304", "stream": "photos", "id": "photo_act"},
+            ]),
+            json!([{
+                "id": "m1",
+                "started_at": "2026-03-04T12:00:00",
+                "ended_at": "2026-03-04T12:05:00",
+                "summary": "Snap",
+                "media_refs": ["20260304/photos/120000_0"]
+            }]),
+        );
+        // exp2 uses empty stream `""` to test 0 lookup effective_stream_calls + 1 hydrate call,
+        // and reuses the same moment media ref + retired entity ref.
+        let exp2 = make_exp(
+            "exp_2",
+            json!([
+                {"day": "20260304", "stream": "", "id": "shared_act"},
+            ]),
+            json!([{
+                "id": "m2",
+                "started_at": "2026-03-04T12:00:00",
+                "ended_at": "2026-03-04T12:05:00",
+                "summary": "Shared snap",
+                "media_refs": ["20260304/photos/120000_0"]
+            }]),
+        );
+        // exp3 negative twin: asks for `shared_act` under non-existent stream `"phone"`, must NOT
+        // falsely match either `"_default"` or `"watch"` rows, and still reuses `day_cache` + `merge_cache`.
+        let exp3 = make_exp(
+            "exp_3",
+            json!([
+                {"day": "20260304", "stream": "phone", "id": "shared_act"},
+            ]),
+            json!([]),
+        );
+
+        let batch = vec![exp1.clone(), exp2.clone(), exp3.clone()];
+        let single_expected: Vec<HydratedExperience> = batch
+            .iter()
+            .cloned()
+            .map(|e| hydrate_experience(root, e, None))
+            .collect();
+
+        let context = ExperienceHydrationContext::load(root);
+        let mut cache = HydrationBatchCache::default();
+        let batch_actual = hydrate_experiences_with_cache(root, batch, &context, &mut cache);
+
+        // (a) Exact equality to per-item `hydrate_experience`.
+        assert_eq!(batch_actual, single_expected);
+        // Retired entity `"e_old"` must resolve through `entities/retired.json` to `"e_live"` ("Maya")
+        // across all 3 hydrated experiences.
+        for exp in &batch_actual {
+            assert_eq!(exp.hydrated.people.len(), 1);
+            assert_eq!(exp.hydrated.people[0].entity_id, "e_live");
+            assert_eq!(exp.hydrated.people[0].name, "Maya");
+        }
+        // Private library photo preserves sense summary while withholding photo_url.
+        let photo_ev = &batch_actual[0].hydrated.activities[1].segment_evidence;
+        assert!(photo_ev[0].photo_url.is_some());
+        assert_eq!(photo_ev[0].summary.as_deref(), Some("Public photo summary"));
+        assert_eq!(photo_ev[1].photo_url, None);
+        assert_eq!(
+            photo_ev[1].summary.as_deref(),
+            Some("Private photo sense summary preserved")
+        );
+        // (d) Negative twin: exp3's mismatched stream `"phone"` did not match, while exp1 matched `"watch"`.
+        assert_eq!(
+            batch_actual[0].hydrated.activities[0].description,
+            "Watch walk"
+        );
+        assert_eq!(batch_actual[1].hydrated.activities[0].stream, "_default");
+        assert!(batch_actual[2].hydrated.activities[0].missing);
+
+        // (b) `day_loads == 1` across all 3 Experiences sharing `(personal, 20260304)`.
+        assert_eq!(cache.stats.day_loads, 1);
+        // (c) `effective_stream_calls`:
+        //   - exp1 `shared_act` (`stream="watch"`): checks row 1 (`_default` != watch) + row 2 (`watch` == watch) = 2 (0 on unrelated_row, 0 second call in hydrate_activity_row)
+        //   - exp1 `photo_act` (`stream="photos"`): checks 1 matched row = 1 (0 second call in hydrate_activity_row)
+        //   - exp2 `shared_act` (`stream=""`): 0 in lookup + 1 in hydrate_activity_row = 1
+        //   - exp3 `shared_act` (`stream="phone"`): checks 2 matching-id rows, misses both = 2
+        //   Total = 6 (vs. 4 rows × 4 lookups + 3 hydrates = 19 previously).
+        assert_eq!(cache.stats.effective_stream_calls, 6);
+        // (e) `live_segment_dir_calls`:
+        //   - exp1: 1 (`110000_300`) + 2 (`120000_0`, `120500_0`) = 3 in hydrate_activity_row
+        //   - exp2: 1 (`100000_300`) in hydrate_activity_row
+        //   - media_cache miss once for `20260304/photos/120000_0`: +1
+        //   Total = 5 (never 2× per segment or repeated across `available_media` / sibling experiences).
+        assert_eq!(cache.stats.live_segment_dir_calls, 5);
+        // (f) `media_disk_lookups == 1` across moment `media`, `available_media`, and exp2.
+        assert_eq!(cache.stats.media_disk_lookups, 1);
+        // (g) `merge_lookups == 1` across all 3 Experiences referencing `"e_old"`.
+        assert_eq!(cache.stats.merge_lookups, 1);
     }
 }
