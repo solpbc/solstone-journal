@@ -4797,9 +4797,9 @@ journal.window.settings.vision.detail.category.config.must.be.an.object = కే
 
 journal.window.settings.vision.detail.each.redact.rule.must.be.characters = ప్రతి రిడాక్షన్ నియమం 200 అక్షరాలు లేదా అంతకంటే తక్కువ అయి ఉండాలి
 
-journal.window.settings.vision.detail.extraction = extraction విలువ{ $slot1 }{ $name }{ $slot2 }కు స్ట్రింగ్ అయి ఉండాలి
+journal.window.settings.vision.detail.extraction = { $name }{ $slot1 }కేటగిరీకి extraction{ $slot2 }స్ట్రింగ్ అయి ఉండాలి
 
-journal.window.settings.vision.detail.importance = { $slot1 }{ $name }కు ఇంపార్టెన్స్ విలువ చెల్లదు:{ $slot2 }{ $importance }. వీటిలో ఒకటి అయి ఉండాలి: { $slot3 }
+journal.window.settings.vision.detail.importance = { $name }{ $slot1 }కేటగిరీకి ఇంపార్టెన్స్ విలువ చెల్లదు:{ $slot2 }{ $importance }. వీటిలో ఒకటి అయి ఉండాలి: { $slot3 }
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions 5 నుండి 100 మధ్య పూర్ణాంకం అయి ఉండాలి
 
@@ -4988,7 +4988,7 @@ journal.window.sources.email.choose.estimate.gloss2.link = స్థితి
 
 journal.window.sources.email.choose.estimate.zero = 0 పాత సెగ్మెంట్‌లు · 0 గత రోజులు · పూర్తి చేయడానికి 0 ఆలోచనలు
 
-journal.window.sources.email.choose.folder.cap = Gmail ఖచ్చితమైన గుండ్రని సంఖ్య ఇచ్చింది. అది IMAP ఫోల్డర్ పరిమితి వల్ల కావచ్చు. మీరు పంపిన పాత మెయిల్ కనిపించకపోతే Gmail సెట్టింగ్‌లలో Forwarding and POP/IMAP కింద సరిచూడండి.
+journal.window.sources.email.choose.folder.cap = Gmail ఇచ్చిన సంఖ్య సరిగ్గా రౌండ్ ఫిగర్‌గా ఉంది. అది IMAP ఫోల్డర్ పరిమితి వల్ల కావచ్చు. మీరు పంపిన పాత మెయిల్ కనిపించకపోతే Gmail సెట్టింగ్‌లలో Forwarding and POP/IMAP కింద సరిచూడండి.
 
 journal.window.sources.email.choose.heading = స్వీకరించేవి ఎంచుకోండి
 
@@ -5216,7 +5216,7 @@ journal.window.sources.email.discover.unsupported.microsoft = Outlook, Hotmail, 
 
 journal.window.sources.email.discover.unsupported.rediffmail = ఉచిత Rediffmail మెయిల్‌బాక్స్‌లకు IMAP యాక్సెస్ లేదు. మీకు Rediffmail Pro ఉంటే, కింద మీ సర్వర్ సెట్టింగ్‌లను నమోదు చేయండి.
 
-journal.window.sources.email.discover.unsupported.rogers = ఇతర సంస్థల IMAP యాప్‌ల కోసం యాప్ పాస్‌వర్డ్‌లను Rogers నిలిపివేసింది. దాంతో ఈ మెయిల్‌బాక్స్‌ను IMAP ద్వారా కనెక్ట్ చేయడం సాధ్యం కాదు.
+journal.window.sources.email.discover.unsupported.rogers = మూడో పక్ష IMAP యాప్‌ల కోసం యాప్ పాస్‌వర్డ్‌లను Rogers నిలిపివేసింది. దాంతో ఈ మెయిల్‌బాక్స్‌ను IMAP ద్వారా కనెక్ట్ చేయడం సాధ్యం కాదు.
 
 journal.window.sources.email.discover.unsupported.spectrum = Spectrum IMAP సర్వర్ పాత TLS సెటప్‌ను వాడుతుంది. భద్రతా కారణాలతో మీ జర్నల్ దాన్ని తిరస్కరిస్తుంది. అందువల్ల ఈ మెయిల్‌బాక్స్ నేరుగా కనెక్ట్ కాలేదు.
 
@@ -5464,7 +5464,7 @@ journal.window.sources.email.gmail.stopped.signin = Googleతో మళ్ళీ
 
 journal.window.sources.email.gmail.switch.action = Googleతో సైన్ ఇన్‌కు మారండి
 
-journal.window.sources.email.gmail.switch.body = { $account }ను యాప్ పాస్‌వర్డ్ నుండి మెయిల్ చూడటానికి మాత్రమే ఉన్న Google సైన్-ఇన్‌కు మార్చండి. మీ జర్నల్ సేవ్ చేసిన యాప్ పాస్‌వర్డ్‌ను తీసివేస్తుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు, మీ ప్రస్తుత ఎంపిక అలాగే ఉంటాయి.
+journal.window.sources.email.gmail.switch.body = { $account } ఖాతాను యాప్ పాస్‌వర్డ్ నుండి మెయిల్ చూడటానికి మాత్రమే ఉన్న Google సైన్-ఇన్‌కు మార్చండి. మీ జర్నల్ సేవ్ చేసిన యాప్ పాస్‌వర్డ్‌ను తీసివేస్తుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు, మీ ప్రస్తుత ఎంపిక అలాగే ఉంటాయి.
 
 journal.window.sources.email.gmail.switch.error.account = మీరు { $actual } ఖాతాలో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్‌ను మార్చడానికి { $expected } ఖాతాతో సైన్ ఇన్ చేయండి.
 
@@ -5798,8 +5798,8 @@ journal.window.sources.folders.heading = ఫోల్డర్‌లు
 
 journal.window.sources.folders.items =
     { $quantity ->
-        [one] 1 ఐటమ్
-       *[other] { $count } ఐటమ్‌లు
+        [one] 1 అంశం
+       *[other] { $count } అంశాలు
     }
 
 journal.window.sources.folders.kind.documents = డాక్యుమెంట్‌లు
@@ -6128,13 +6128,13 @@ journal.window.sources.photos.bringing.pause.caption.nodevice = పాజ్ చ
 
 journal.window.sources.photos.bringing.progress =
     { $quantity ->
-        [one] { $device } నుంచి మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాయి.
+        [one] { $device } నుంచి మొత్తం 1 ఫోటోలో తనిఖీ అయినవి: { $done }.
        *[other] { $device } నుంచి మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి.
     }
 
 journal.window.sources.photos.bringing.progress.nodevice =
     { $quantity ->
-        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాయి.
+        [one] మొత్తం 1 ఫోటోలో తనిఖీ అయినవి: { $done }.
        *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి.
     }
 
@@ -6166,15 +6166,15 @@ journal.window.sources.photos.choose.range.helper = మీరు ప్రార
 
 journal.window.sources.photos.choose.range.none.count = 0 పాత ఫోటోలు
 
-journal.window.sources.photos.choose.rules = మీరు తీసినవి, మీరు గుర్తు పెట్టినవి (ఇష్టమైనవిగా పెట్టినవి, ఎడిట్ చేసినవి లేదా మీ సొంత ఆల్బమ్‌లలోనివి) మీ జర్నల్ ఎంచుకుంటుంది. ప్రొఫైల్ ఫోటో సూచనలు ఆన్‌లో ఉంటే, మీ క్షణాలకు దగ్గరగా ఇతరులు తీసిన ఫోటోలలో మీటింగ్‌ల నుంచి జర్నల్ గుర్తుపట్టినవారు కనిపించే ఫోటోలను కూడా ఎంచుకుంటుంది. ఒరిజినల్‌లు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. మీరు ఎంచుకున్న కాలపరిధిలోని చిన్న కాపీలను మాత్రమే మీ జర్నల్ అడుగుతుంది.
+journal.window.sources.photos.choose.rules = మీరు తీసిన ఫోటోలను, మీరు గుర్తు పెట్టిన ఫోటోలను (ఇష్టమైనవిగా పెట్టినవి, ఎడిట్ చేసినవి లేదా మీ సొంత ఆల్బమ్‌లలోనివి) మీ జర్నల్ ఎంచుకుంటుంది. ప్రొఫైల్ చిత్రం సూచనలు ఆన్‌లో ఉంటే, మీ క్షణాలకు దగ్గరగా ఇతరులు తీసిన ఫోటోలలో సమావేశాల నుంచి జర్నల్ గుర్తుపట్టినవారు కనిపించే ఫోటోలను కూడా ఎంచుకుంటుంది. అసలు ప్రతులు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. మీరు ఎంచుకున్న కాలపరిధిలోని చిన్న కాపీలను మాత్రమే మీ జర్నల్ అడుగుతుంది.
 
-journal.window.sources.photos.choose.summary = { $device }లో { $earliest } వరకు వెనక్కి వెళ్ళి { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+journal.window.sources.photos.choose.summary = { $device }లో { $earliest } వరకు వెనక్కి వెళ్ళి { $total } అంశాలను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
 journal.window.sources.photos.choose.summary.bare = స్కాన్ పూర్తయింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-journal.window.sources.photos.choose.summary.nodevice = { $earliest } వరకు వెనక్కి వెళ్ళి { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+journal.window.sources.photos.choose.summary.nodevice = { $earliest } వరకు వెనక్కి వెళ్ళి { $total } అంశాలను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-journal.window.sources.photos.choose.summary.noearliest = { $device }లో { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+journal.window.sources.photos.choose.summary.noearliest = { $device }లో { $total } అంశాలను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
 journal.window.sources.photos.devices.multi = { $devices }
 
@@ -6208,7 +6208,7 @@ journal.window.sources.photos.estimate.zero.days = 0 గత రోజులు
 
 journal.window.sources.photos.estimate.zero.photos = 0 పాత ఫోటోలు
 
-journal.window.sources.photos.estimate.zero.thoughts = పూర్తి చేయాల్సినవి 0 ఆలోచనలు
+journal.window.sources.photos.estimate.zero.thoughts = పూర్తి చేయాల్సిన 0 ఆలోచనలు
 
 journal.window.sources.photos.fact.device = పరికరం
 
@@ -6236,14 +6236,14 @@ journal.window.sources.photos.fact.trashed = మీరు ట్రాష్‌�
 
 journal.window.sources.photos.leftout.choose.summary =
     { $quantity ->
-        [one] { $range } కాలపరిధిలో 1 ఐటమ్ మినహాయించబడింది
-       *[other] { $range } కాలపరిధిలో { $count } ఐటమ్‌లు మినహాయించబడ్డాయి
+        [one] { $range } కాలపరిధిలో 1 అంశం మినహాయించబడింది
+       *[other] { $range } కాలపరిధిలో { $count } అంశాలు మినహాయించబడ్డాయి
     }
 
 journal.window.sources.photos.leftout.choose.summary.all =
     { $quantity ->
-        [one] మీ లైబ్రరీ మొత్తంలో 1 ఐటమ్ మినహాయించబడింది
-       *[other] మీ లైబ్రరీ మొత్తంలో { $count } ఐటమ్‌లు మినహాయించబడ్డాయి
+        [one] మీ లైబ్రరీ మొత్తంలో 1 అంశం మినహాయించబడింది
+       *[other] మీ లైబ్రరీ మొత్తంలో { $count } అంశాలు మినహాయించబడ్డాయి
     }
 
 journal.window.sources.photos.leftout.none.body.faces = వీడియోలు, స్క్రీన్‌షాట్‌లు, దాదాపు ఒకేలా ఉన్న ఫోటోలు, ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు షాట్‌లు ఆటోమేటిక్‌గా మినహాయించబడతాయి. సేవ్ చేసిన లేదా షేర్ చేసిన చిత్రాలను మీరు గుర్తు పెట్టకపోతే, వాటిలో మీ క్షణాలకు దగ్గరగా, మీటింగ్‌ల నుంచి మీ జర్నల్ గుర్తుపట్టినవారు కనిపించకపోతే, అవీ మినహాయించబడతాయి.
@@ -6264,16 +6264,16 @@ journal.window.sources.photos.leftout.note.steady.nofaces = సేవ్ చే�
 
 journal.window.sources.photos.leftout.steady.summary =
     { $quantity ->
-        [one] 1 ఐటమ్ మినహాయించబడింది
-       *[other] { $count } ఐటమ్‌లు మినహాయించబడ్డాయి
+        [one] 1 అంశం మినహాయించబడింది
+       *[other] { $count } అంశాలు మినహాయించబడ్డాయి
     }
 
-journal.window.sources.photos.off.note.none = ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తొలగిపోయాయి.
+journal.window.sources.photos.off.note.none = ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తీసివేయబడ్డాయి.
 
 journal.window.sources.photos.off.note.stay =
     { $quantity ->
-        [one] ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తొలగిపోయాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న 1 ఫోటో అలాగే ఉంటుంది.
-       *[other] ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తొలగిపోయాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న { $count } ఫోటోలు అలాగే ఉంటాయి.
+        [one] ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తీసివేయబడ్డాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న 1 ఫోటో అలాగే ఉంటుంది.
+       *[other] ఫోటోలు ఆఫ్‌లో ఉన్నాయి. స్కాన్ చేసిన లైబ్రరీ వివరాలు తీసివేయబడ్డాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న { $count } ఫోటోలు అలాగే ఉంటాయి.
     }
 
 journal.window.sources.photos.off.reentry = మళ్ళీ ఆన్ చేయడానికి { $device }లోని solstone యాప్‌లో ఫోటోలను తెరవండి.
@@ -6282,8 +6282,8 @@ journal.window.sources.photos.off.reentry.nodevice = మళ్ళీ ఆన్ �
 
 journal.window.sources.photos.paused.backfill =
     { $quantity ->
-        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాక ఆగింది. మీరు కొనసాగించే వరకు ఇంకే ఫోటోలూ రావు.
-       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక ఆగింది. మీరు కొనసాగించే వరకు ఇంకే ఫోటోలూ రావు.
+        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాక పాజ్ అయింది. మీరు కొనసాగించే వరకు ఇంకే ఫోటోలూ రావు.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక పాజ్ అయింది. మీరు కొనసాగించే వరకు ఇంకే ఫోటోలూ రావు.
     }
 
 journal.window.sources.photos.paused.heading = ఫోటో సింక్ పాజ్ అయింది
@@ -6344,7 +6344,7 @@ journal.window.sources.photos.row.attention.album = మీరు తీసిన
 
 journal.window.sources.photos.row.bringing.in =
     { $quantity ->
-        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాయి
+        [one] మొత్తం 1 ఫోటోలో తనిఖీ అయినవి: { $done }
        *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి
     }
 
@@ -6378,8 +6378,8 @@ journal.window.sources.photos.row.open = ఫోటోలను తెరవం�
 
 journal.window.sources.photos.row.paused.backfill =
     { $quantity ->
-        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాక ఆగింది. ఇక ఫోటోలు రావు.
-       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక ఆగింది. ఇక ఫోటోలు రావు.
+        [one] మొత్తం 1 ఫోటోలో { $done } తనిఖీ అయ్యాక పాజ్ అయింది. ఇక ఫోటోలు రావు.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక పాజ్ అయింది. ఇక ఫోటోలు రావు.
     }
 
 journal.window.sources.photos.row.paused.steady = పాజ్ అయి ఉంది. మీ లైబ్రరీ నుండి ఫోటోలు రావడం లేదు.
@@ -6396,7 +6396,7 @@ journal.window.sources.photos.row.scan.done =
 
 journal.window.sources.photos.row.scan.done.generic = స్కాన్ పూర్తయింది. ఏవి తీసుకురావాలో ఎంచుకోండి.
 
-journal.window.sources.photos.row.scan.paused = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
+journal.window.sources.photos.row.scan.paused = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
 
 journal.window.sources.photos.row.scan.paused.nodevice = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
@@ -6404,7 +6404,7 @@ journal.window.sources.photos.row.scanning = యాప్ మీ లైబ్ర
 
 journal.window.sources.photos.row.scanning.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
 
-journal.window.sources.photos.row.scanning.rescan = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి.
+journal.window.sources.photos.row.scanning.rescan = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total } అంశాల్లో { $checked } తనిఖీ అయ్యాయి.
 
 journal.window.sources.photos.row.scanning.rescan.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది.
 
@@ -6414,29 +6414,29 @@ journal.window.sources.photos.scan.note = దాచిన ఫోటోలను 
 
 journal.window.sources.photos.scan.note.rescan = దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. స్కాన్ జరుగుతున్నప్పుడు ఈ పేజీ నుంచి వెళ్ళవచ్చు.
 
-journal.window.sources.photos.scan.paused = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
+journal.window.sources.photos.scan.paused = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.scan.paused.empty = స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
+journal.window.sources.photos.scan.paused.empty = స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
 
 journal.window.sources.photos.scan.paused.empty.nodevice = స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
 journal.window.sources.photos.scan.paused.nodevice = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.scan.progress = { $device }లో మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి
+journal.window.sources.photos.scan.progress = { $device }లో మొత్తం { $total } అంశాల్లో { $checked } తనిఖీ అయ్యాయి
 
 journal.window.sources.photos.scan.progress.empty = { $device }లో మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
 
 journal.window.sources.photos.scan.progress.empty.nodevice = మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
 
-journal.window.sources.photos.scan.progress.nodevice = మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి
+journal.window.sources.photos.scan.progress.nodevice = మొత్తం { $total } అంశాల్లో { $checked } తనిఖీ అయ్యాయి
 
 journal.window.sources.photos.scan.stat.brought = ఇప్పటివరకు తీసుకొచ్చిన ఫోటోలు
 
 journal.window.sources.photos.scan.stat.brought.zero = 0 (వివరాలు మాత్రమే)
 
-journal.window.sources.photos.scan.stat.checked = తనిఖీ చేసిన ఐటమ్‌లు
+journal.window.sources.photos.scan.stat.checked = తనిఖీ చేసిన అంశాలు
 
-journal.window.sources.photos.scan.stat.earliest = ఇప్పటివరకు తనిఖీ చేసిన వాటిలో అతి పాత ఐటమ్
+journal.window.sources.photos.scan.stat.earliest = ఇప్పటివరకు తనిఖీ చేసిన వాటిలో అతి పాత అంశం
 
 journal.window.sources.photos.title = ఫోటోలు
 
@@ -6448,8 +6448,8 @@ journal.window.sources.photos.transfer.received = ఎంచుకున్న �
 
 journal.window.sources.photos.trash.modal.body =
     { $quantity ->
-        [one] ఈ ఫోటో ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తుంది. కొంతకాలం తర్వాత శాశ్వతంగా తొలగిపోతుంది. అంతవరకు దాన్ని రీస్టోర్ చేయవచ్చు. ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటో ఆధారంగా తయారైన కార్యకలాపాల నుంచి అది ఇప్పుడే తొలగిపోతుంది. అది ఉన్న రోజు, వారం గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటో ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటో తర్వాత సింక్‌లో తిరిగి రాదు.
-       *[other] ఈ ఫోటోలు ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తాయి. కొంతకాలం తర్వాత శాశ్వతంగా తొలగిపోతాయి. అంతవరకు వాటిని రీస్టోర్ చేయవచ్చు. ప్రతి ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటోల ఆధారంగా తయారైన కార్యకలాపాల నుంచి అవి ఇప్పుడే తొలగిపోతాయి. అవి ఉన్న రోజులు, వారాల గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటోల ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటోలు తర్వాత సింక్‌లో తిరిగి రావు.
+        [one] ఈ ఫోటో ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అంతవరకు దాన్ని రీస్టోర్ చేయవచ్చు. ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటో ఆధారంగా తయారైన కార్యకలాపాల నుంచి అది ఇప్పుడే తీసివేయబడుతుంది. అది ఉన్న రోజు, వారం గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటో ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటో తర్వాత సింక్‌లో తిరిగి రాదు.
+       *[other] ఈ ఫోటోలు ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అంతవరకు వాటిని రీస్టోర్ చేయవచ్చు. ప్రతి ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటోల ఆధారంగా తయారైన కార్యకలాపాల నుంచి అవి ఇప్పుడే తీసివేయబడతాయి. అవి ఉన్న రోజులు, వారాల గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటోల ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటోలు తర్వాత సింక్‌లో తిరిగి రావు.
     }
 
 journal.window.sources.photos.trash.modal.confirm = ట్రాష్‌కు తరలించండి
@@ -6468,9 +6468,9 @@ journal.window.sources.photos.trash.receipt =
 
 journal.window.sources.photos.trash.receipt.open = ట్రాష్‌ను తెరవండి
 
-journal.window.sources.photos.turnoff.modal.body = దీనితో { $device } నుంచి సింక్ ఆగుతుంది. స్కాన్ చేసిన లైబ్రరీ వివరాలు (ఫోటోల సమయాలు, ప్రదేశాలు, మినహాయించిన వాటి సంఖ్యలు) తొలగిపోతాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
+journal.window.sources.photos.turnoff.modal.body = దీనితో { $device } నుంచి సింక్ ఆగుతుంది. స్కాన్ చేసిన లైబ్రరీ వివరాలు (ఫోటోల సమయాలు, ప్రదేశాలు, మినహాయించిన వాటి సంఖ్యలు) తీసివేయబడతాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
 
-journal.window.sources.photos.turnoff.modal.body.nodevice = దీనితో ఫోటో సింక్ ఆగుతుంది. స్కాన్ చేసిన లైబ్రరీ వివరాలు (ఫోటోల సమయాలు, ప్రదేశాలు, మినహాయించిన వాటి సంఖ్యలు) తొలగిపోతాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
+journal.window.sources.photos.turnoff.modal.body.nodevice = దీనితో ఫోటో సింక్ ఆగుతుంది. స్కాన్ చేసిన లైబ్రరీ వివరాలు (ఫోటోల సమయాలు, ప్రదేశాలు, మినహాయించిన వాటి సంఖ్యలు) తీసివేయబడతాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
 
 journal.window.sources.photos.turnoff.modal.title = ఫోటోలను ఆఫ్ చేయాలా?
 
@@ -7722,7 +7722,7 @@ journal.window.sources.bluesky.row.paused = { $account } పాజ్ అయి 
 
 journal.window.sources.bluesky.row.retrying = { $account } దాని ఖాతా హోస్ట్ కోసం వేచి ఉంది, ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.sources.bluesky.row.attention.one = { $account } ను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+journal.window.sources.bluesky.row.attention.one = { $account } ఖాతాను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.bluesky.row.attention.many = మొత్తం { $total } ఖాతాలలో { $attention } ఖాతాలను సరిచూడాలి.
 
@@ -7846,7 +7846,7 @@ journal.window.sources.bluesky.confirm.kinds.err = తీసుకురావ�
 
 journal.window.sources.bluesky.confirm.unsupported.summary = చేర్చని ఇతర సేకరణలు ({ $count })
 
-journal.window.sources.bluesky.confirm.unsupported.body = మీ జర్నల్ ఈ కలెక్షన్‌లను సేవ్ చేయకుండా వదిలివేస్తుంది:
+journal.window.sources.bluesky.confirm.unsupported.body = మీ జర్నల్ ఈ సేకరణలను సేవ్ చేయకుండా వదిలివేస్తుంది:
 
 journal.window.sources.bluesky.confirm.range.heading = ఈ రోజుకు ముందువి
 
@@ -7916,13 +7916,13 @@ journal.window.sources.bluesky.state.ratelimit = మీ ఖాతా హోస�
 
 journal.window.sources.bluesky.state.ratelimit.plain = మీ ఖాతా హోస్ట్ మీ జర్నల్‌ను వేగం తగ్గించమని కోరింది. అది ఆటోమేటిక్‌గా కొనసాగుతుంది.
 
-journal.window.sources.bluesky.state.offline = చివరిసారి సరిచూసినప్పుడు { $pds } ను చేరలేకపోయింది. అది అందుబాటులోకి వచ్చినప్పుడు మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.sources.bluesky.state.offline = చివరిసారి సరిచూసినప్పుడు { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది. అది అందుబాటులోకి వచ్చినప్పుడు మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.sources.bluesky.state.paused = ఈ ఖాతా పాజ్ అయి ఉంది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.bluesky.state.attn.host = ఇటీవలి సరిచూపుల్లో { $pds } ను చేరలేకపోయింది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+journal.window.sources.bluesky.state.attn.host = ఇటీవలి సరిచూపుల్లో { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.bluesky.state.attn.host.short = ఇటీవలి సరిచూపుల్లో { $pds } ను చేరలేకపోయింది.
+journal.window.sources.bluesky.state.attn.host.short = ఇటీవలి సరిచూపుల్లో { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది.
 
 journal.window.sources.bluesky.state.attn.account = { $account } కోసం పబ్లిక్ రికార్డ్‌లను దాని హోస్ట్ నుండి చదవలేకపోయింది. ఆ ఖాతా ప్రస్తుత హోస్ట్‌లో యాక్టివ్‌గా, అందుబాటులో ఉందో సరిచూడండి లేదా ఖాతాను మళ్ళీ ధృవీకరించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
@@ -7972,7 +7972,7 @@ journal.window.sources.bluesky.disc.safe.one = { $account } నుండి ఇ�
 
 journal.window.sources.bluesky.disc.safe.many = { $account } నుండి ఇప్పటికే తీసుకొచ్చినదంతా మీ జర్నల్‌లో అలాగే ఉంటుంది, మీ ఇతర కనెక్ట్ చేసిన ఖాతాలపై ఎలాంటి ప్రభావం ఉండదు.
 
-journal.window.sources.bluesky.disc.changes = కొత్త పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనల కోసం { $account } ను సరిచూడడం మీ జర్నల్ ఆపివేస్తుంది. అనుభవాలను పంచుకోవడం వేరుగా ఉంటుంది, దానిపై ఎలాంటి ప్రభావం ఉండదు.
+journal.window.sources.bluesky.disc.changes = కొత్త పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనల కోసం { $account } ఖాతాను సరిచూడడం మీ జర్నల్ ఆపివేస్తుంది. అనుభవాలను పంచుకోవడం వేరుగా ఉంటుంది, దానిపై ఎలాంటి ప్రభావం ఉండదు.
 
 journal.window.sources.bluesky.disc.reopen = ఈ ఖాతాను మీరు తర్వాత ఎప్పుడైనా మళ్ళీ కనెక్ట్ చేయవచ్చు.
 
@@ -8047,7 +8047,7 @@ journal.window.sources.email.microsoft.code.expired = సైన్-ఇన్ ప
 
 journal.window.sources.email.microsoft.code.new = కొత్త కోడ్ పొందండి
 
-journal.window.sources.email.microsoft.switch.disconnected.note = ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీరు తర్వాత { $account }ను మళ్ళీ కనెక్ట్ చేస్తే, మీ జర్నల్ దాన్ని మళ్ళీ స్కాన్ చేస్తుంది, ఏవి స్వీకరించాలో మీరు ఎంచుకుంటారు.
+journal.window.sources.email.microsoft.switch.disconnected.note = ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. మీరు తర్వాత { $account } ఖాతాను మళ్ళీ కనెక్ట్ చేస్తే, మీ జర్నల్ దాన్ని మళ్ళీ స్కాన్ చేస్తుంది, ఏవి స్వీకరించాలో మీరు ఎంచుకుంటారు.
 
 journal.window.sources.email.microsoft.switch.modal.title = { $current } నుండి Outlookకు మారాలా?
 
@@ -8106,7 +8106,7 @@ journal.window.sources.email.microsoft.disconnected.reconnect = Outlookను �
 
 journal.window.sources.email.microsoft.error.no.mailbox = ఈ Microsoft ఖాతాకు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
 
-journal.window.sources.email.microsoft.error.no.mailbox.account = { $account }కు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } ఖాతాకు Outlook.com మెయిల్‌బాక్స్ లేదు. మెయిల్ ఉన్న వ్యక్తిగత Outlook.com, Hotmail, Live, లేదా MSN ఖాతాతో సైన్ ఇన్ చేయండి.
 
 journal.window.sources.email.microsoft.reconnect.error.account = మీరు { $expected }కు బదులుగా { $actual }లో సైన్ ఇన్ చేశారు. ఈ మెయిల్‌బాక్స్ కొనసాగించడానికి { $expected }తో సైన్ ఇన్ చేయండి, లేదా వేరే మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడానికి మెయిల్‌బాక్స్ మార్చండి.
 

@@ -2112,7 +2112,7 @@ journal.window.speakers.attribution.attribution.response.detail.sentence.not.fou
 
 journal.window.speakers.attribution.attribution.response.detail.source.was.not.a.string = మూలం స్ట్రింగ్ కాదు
 
-journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = తెలియని మీ గొంతు కల్తీ కారణం:{ $slot1 }{ $reason }
+journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = మీ గొంతు కల్తీకి సంబంధించిన తెలియని కారణం:{ $slot1 }{ $reason }
 
 journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.stream.and = చెల్లే రోజు, ప్రవాహం, సెగ్మెంట్‌ను ఉపయోగించండి, తర్వాత వాక్యం ఎంచుకోండి.
 
@@ -2154,9 +2154,9 @@ journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = మీ గొంతు రిఫరెన్స్‌కు శ్రద్ధ కావాలి కాబట్టి ఆ గొంతు సేవ్ చేయలేకపోయింది.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = ఆ గొంతు ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అది బిజీగా ఉంది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = ఆ గొంతును ఇప్పుడు అప్‌డేట్ చేయడం సాధ్యం కాలేదు, ఎందుకంటే అది బిజీగా ఉంది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = అవి బిజీగా ఉన్నాయి కాబట్టి ఆ మాట్లాడిన వారి ఆపాదింపులు ఇప్పుడు అప్‌డేట్ చేయలేకపోయాయి. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
+journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = అవి బిజీగా ఉన్నాయి కాబట్టి ఆ మాట్లాడిన వారి ఆపాదింపులను ఇప్పుడు అప్‌డేట్ చేయడం సాధ్యం కాలేదు. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.speakers.button.label.all = అన్నీ
 
@@ -2275,7 +2275,7 @@ journal.window.speakers.copy.overview.known.voices.empty = ఇంకా మర�
 
 journal.window.speakers.copy.overview.known.voices.header = తెలిసిన గొంతులు
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = దాచిన స్వర నమూనాలు ఎంత దగ్గరగా వినిపిస్తాయో చుక్కలు చూపుతాయి.
+journal.window.speakers.copy.overview.known.voices.quality.hint = సేవ్ చేసిన గొంతు నమూనాలు ఎంత ఒకేలా వినిపిస్తాయో చుక్కలు చూపుతాయి.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = ఇటీవలి
 
@@ -2299,7 +2299,7 @@ journal.window.speakers.copy.overview.owner.progress.unknown = నేర్చ�
 
 journal.window.speakers.copy.overview.owner.refreshed.prefix = అప్‌డేట్ చేసిన తేదీ
 
-journal.window.speakers.copy.overview.owner.samples.cap.suffix = (నమూనా cap)
+journal.window.speakers.copy.overview.owner.samples.cap.suffix = (నమూనా పరిమితి)
 
 journal.window.speakers.copy.overview.owner.samples.label = గొంతు నమూనాలు
 
@@ -2329,7 +2329,7 @@ journal.window.speakers.copy.overview.quality.teaching.zero = గొంతు �
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = ఇంకా పేరు లేదు
 
-journal.window.speakers.copy.overview.quality.unreadable.warning = కొన్ని లోకల్ మాట్లాడిన వారి ఫైల్‌లు చదవలేకపోయాయి
+journal.window.speakers.copy.overview.quality.unreadable.warning = కొన్ని లోకల్ మాట్లాడిన వారి ఫైల్‌లను చదవడం సాధ్యం కాలేదు
 
 journal.window.speakers.copy.overview.today.link.label = ఈ రోజు సమీక్ష →
 
@@ -2437,7 +2437,7 @@ journal.window.speakers.copy.owner.teach.title = మీ గొంతు నే�
 
 journal.window.speakers.copy.owner.undo.cancel.label = సేవ్ చేసిన గొంతును ఉంచండి
 
-journal.window.speakers.copy.owner.undo.confirm.body = సేవ్ చేసిన గొంతు శాశ్వతంగా తీసివేయబడుతుంది. మీరు కొత్త గొంతును నేర్పేవరకు గత సంభాషణల్లో మాట్లాడిన వారి ఆటోమేటిక్ లేబుల్‌లు తొలగిపోతాయి. ఇందులో ఇతరుల లేబుల్‌లు కూడా ఉన్నాయి.
+journal.window.speakers.copy.owner.undo.confirm.body = సేవ్ చేసిన గొంతు శాశ్వతంగా తీసివేయబడుతుంది. మీరు కొత్త గొంతును నేర్పేవరకు గత సంభాషణల్లో మాట్లాడిన వారి ఆటోమేటిక్ లేబుల్‌లు తీసివేయబడతాయి. ఇందులో ఇతరుల లేబుల్‌లు కూడా ఉన్నాయి.
 
 journal.window.speakers.copy.owner.undo.confirm.label = సేవ్ చేసిన గొంతును తీసివేయండి
 
@@ -2459,7 +2459,7 @@ journal.window.speakers.copy.owner.undo.fold.item4 = ముందు ఎగు�
 
 journal.window.speakers.copy.owner.undo.fold.summary = పాత వ్రాతలు, ఊహించిన పేర్లు, ఎగుమతులు
 
-journal.window.speakers.copy.owner.undo.hold.note = ఇది పూర్తయ్యాక "నా గొంతును నేర్పండి" మళ్ళీ సిద్ధంగా ఉంటుంది. తీసివేత నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు.
+journal.window.speakers.copy.owner.undo.hold.note = ఇది పూర్తయ్యాక "నా గొంతు నేర్పండి" మళ్ళీ సిద్ధంగా ఉంటుంది. తీసివేత నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు.
 
 journal.window.speakers.copy.owner.undo.label = సేవ్ చేసిన గొంతును తీసివేయండి
 
@@ -2517,7 +2517,7 @@ journal.window.speakers.disclosure.label.why.not.yet = ఇంకా ఎందు
 
 journal.window.speakers.discovery.invalid.embeddings = అవి వాడలేనివి కాబట్టి కొన్ని గొంతు నమూనాలు దాటవేయబడ్డాయి.
 
-journal.window.speakers.discovery.labels.busy = మరో అప్‌డేట్ నడుస్తోంది కాబట్టి మాట్లాడిన వారి లేబుల్‌లు అప్‌డేట్ చేయలేకపోయాయి.
+journal.window.speakers.discovery.labels.busy = మరో అప్‌డేట్ నడుస్తోంది కాబట్టి మాట్లాడిన వారి లేబుల్‌లను అప్‌డేట్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.speakers.discovery.not.ran = కొత్త గొంతుల కోసం ఇంకా వెతకలేదు. మొదలుపెట్టడానికి పైన "కొత్త గొంతులు వెతకండి" ఎంచుకోండి.
 
@@ -2553,13 +2553,13 @@ journal.window.speakers.discovery.voice.owner.unavailable = మీ గొంత�
 
 journal.window.speakers.discovery.voice.principal = మీ సొంత గొంతు వేరుగా సెటప్ అయి ఉంది, ఇక్కడ కాదు.
 
-journal.window.speakers.discovery.voiceprint.busy = మరో అప్‌డేట్ నడుస్తోంది కాబట్టి ఆ గొంతు అప్‌డేట్ చేయలేకపోయింది.
+journal.window.speakers.discovery.voiceprint.busy = మరో అప్‌డేట్ నడుస్తోంది కాబట్టి ఆ గొంతును అప్‌డేట్ చేయడం సాధ్యం కాలేదు.
 
-journal.window.speakers.error.attribution.owner.identity.invalid = కాన్ఫిగ్ చేసిన మీ గుర్తింపుకు శ్రద్ధ కావాలి కాబట్టి ఆ మాట్లాడిన వారి ఆపాదింపు మార్చలేకపోయింది.
+journal.window.speakers.error.attribution.owner.identity.invalid = కాన్ఫిగ్ చేసిన మీ గుర్తింపుకు శ్రద్ధ కావాలి కాబట్టి ఆ మాట్లాడిన వారి ఆపాదింపును మార్చడం సాధ్యం కాలేదు.
 
 journal.window.speakers.error.change.conflict = మాట్లాడిన వారికి సంబంధించిన ఆ మార్పును ఇప్పుడు చేయడం సాధ్యం కాదు.
 
-journal.window.speakers.error.change.not.found = ఆ మాట్లాడిన వారి మార్పు దొరకలేకపోయింది.
+journal.window.speakers.error.change.not.found = ఆ మాట్లాడిన వారి మార్పు దొరకలేదు.
 
 journal.window.speakers.error.change.one.way = గొంతుకు పేరు పెట్టడం అన్‌డూ చేయలేరు.
 
@@ -2599,13 +2599,13 @@ journal.window.speakers.error.status.owner.identity.invalid = కాన్ఫి
 
 journal.window.speakers.error.task.conflict = ఆ మాట్లాడిన వారి పని వేరే ఆప్షన్‌లతో ఇప్పటికే నడుస్తోంది.
 
-journal.window.speakers.error.task.not.found = ఆ మాట్లాడిన వారి పని దొరకలేకపోయింది.
+journal.window.speakers.error.task.not.found = ఆ మాట్లాడిన వారి పని దొరకలేదు.
 
 journal.window.speakers.error.that.day.couldn.t.be.used = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.speakers.error.that.month.couldn.t.be.used =ఆ నెలను ఉపయోగించలేకపోయింది.
 
-journal.window.speakers.error.that.request.couldn.t.be.used = ఆ అభ్యర్థన ఉపయోగించలేకపోయింది.
+journal.window.speakers.error.that.request.couldn.t.be.used = ఆ అభ్యర్థనను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.speakers.error.that.request.didn.t.finish = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
@@ -2668,7 +2668,7 @@ journal.window.speakers.known.show.all.count = { $count_quantity ->
 
 journal.window.speakers.media.error.file.not.found = ఆ ఫైల్ అందుబాటులో లేదు.
 
-journal.window.speakers.media.error.invalid.path = ఆ పాత్ ఉపయోగించలేకపోయింది.
+journal.window.speakers.media.error.invalid.path = ఆ పాత్‌ను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.speakers.notice.couldn.t.load.voice.samples = గొంతు నమూనాలు లోడ్ చేయలేకపోయింది.
 
@@ -2678,7 +2678,7 @@ journal.window.speakers.option.label.correct = దిద్దండి…
 
 journal.window.speakers.owner.cooldown.until.day = ఆ గొంతు మళ్ళీ సూచించబడదు. { $retry_day } తర్వాత మీ జర్నల్ మీ గొంతు కోసం మళ్ళీ వెతుకుతుంది, లేదా ఇప్పుడు నేర్పవచ్చు.
 
-journal.window.speakers.owner.line.labels.error.entity.store.unreadable = జర్నల్ ఎంటిటీలు చదవలేకపోయింది: { $detail }
+journal.window.speakers.owner.line.labels.error.entity.store.unreadable = జర్నల్ ఎంటిటీలను చదవడం సాధ్యం కాదు: { $detail }
 
 journal.window.speakers.owner.line.labels.error.file.unreadable = సెగ్మెంట్ పంక్తులకు మీరు పెట్టిన లేబుల్‌లను చదవడం సాధ్యం కాలేదు: { $detail }
 
@@ -2708,7 +2708,7 @@ journal.window.speakers.owner.line.labels.error.source.unsupported = సెగ�
 
 journal.window.speakers.owner.line.labels.error.write = పంక్తులకు మీరు పెట్టిన లేబుల్‌లను రాయడం సాధ్యం కాలేదు: { $detail }
 
-journal.window.speakers.owner.line.labels.error.wrong.source = { $requested } లైన్‌లకు లేబుల్ పెట్టలేం. సెగ్మెంట్ లేబుల్ మూలం { $labelled }
+journal.window.speakers.owner.line.labels.error.wrong.source = { $requested } లైన్‌లకు లేబుల్ పెట్టడం సాధ్యం కాదు. సెగ్మెంట్ లేబుల్ మూలం { $labelled }
 
 journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
         [one] ఇప్పటి వరకు ఆడియో ఉన్న { $recordings } రికార్డింగ్
@@ -2717,8 +2717,8 @@ journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
 
 journal.window.speakers.owner.redo.progress.note =
     { $required_quantity ->
-        [one] పొడవైన { $required } మాటను గుర్తించాక "నా గొంతును అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
-       *[other] పొడవైన { $required } మాటలను గుర్తించాక "నా గొంతును అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+        [one] పొడవైన { $required } మాటను గుర్తించాక "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+       *[other] పొడవైన { $required } మాటలను గుర్తించాక "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
     }
 
 journal.window.speakers.owner.relabel.incomplete = { $count_quantity ->
@@ -2764,14 +2764,14 @@ journal.window.speakers.owner.teach.progress.note =
     }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
-        [one] { $statements }, మొత్తం { $required_quantity ->
-        [one] { $required } పొడవైన మాట
-       *[other] { $required } పొడవైన మాటలు
-    } నేర్పబడింది
-       *[other] { $statements }, మొత్తం { $required_quantity ->
-        [one] { $required } పొడవైన మాట
-       *[other] { $required } పొడవైన మాటలు
-    } నేర్పబడింది
+        [one] మొత్తం { $required_quantity ->
+        [one] { $required } పొడవైన మాటలో
+       *[other] { $required } పొడవైన మాటలలో
+    } { $statements } నేర్పబడింది
+       *[other] మొత్తం { $required_quantity ->
+        [one] { $required } పొడవైన మాటలో
+       *[other] { $required } పొడవైన మాటలలో
+    } { $statements } నేర్పబడ్డాయి
     }
 
 journal.window.speakers.owner.teaching.progress = { $statements_quantity ->
@@ -2839,7 +2839,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.person.couldn.t.be
 
 journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.data.in = ఆ అభ్యర్థనలో డేటా లేదు.
 
-journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహం ఉపయోగించలేకపోయింది.
+journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = మాట్లాడిన వారి ఆ సూచన పాతబడింది.
 
@@ -2857,7 +2857,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = ఆ గొంతు నమూనా ప్రస్తుతం సూచించిన గొంతులో భాగం కాదు.
 
-journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = ఆ గొంతు ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అది బిజీగా ఉంది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
+journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = ఆ గొంతును ఇప్పుడు అప్‌డేట్ చేయడం సాధ్యం కాలేదు, ఎందుకంటే అది బిజీగా ఉంది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = తీసివేయడానికి సేవ్ చేసిన గొంతు లేదు.
 
@@ -3126,7 +3126,7 @@ journal.window.speakers.window.state.text.you.corrected = మీరు దిద
 
 journal.window.speakers.window.state.text.you.identified = మీరు గుర్తించారు
 
-journal.window.speakers.wipe.error.not.utf8 = మీ జర్నల్‌లో ఒక పేరు చదవలేకపోయింది: { $path }
+journal.window.speakers.wipe.error.not.utf8 = మీ జర్నల్‌లో ఒక పేరును చదవడం సాధ్యం కాదు: { $path }
 
 journal.window.speakers.wipe.error.path = ఆర్టిఫ్యాక్ట్ పాత్ విఫలమైంది: { $error }
 
@@ -4927,7 +4927,7 @@ journal.window.speakers.known.samples.loading = గొంతు నమూనా�
 
 journal.window.speakers.known.samples.empty = సేవ్ చేసిన గొంతు నమూనాలు ఏవీ కనబడలేదు.
 
-journal.window.speakers.known.samples.error = గొంతు నమూనాలను లోడ్ చేయలేకపోయాము.
+journal.window.speakers.known.samples.error = గొంతు నమూనాలను లోడ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.health.work.retry.wait = ఆలోచన పలుమార్లు విఫలమైంది. మళ్ళీ ప్రయత్నించే ముందు మీ జర్నల్ కొన్ని నిమిషాలు వేచి ఉంది.
 

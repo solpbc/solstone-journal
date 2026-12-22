@@ -1667,7 +1667,7 @@ journal.cli.sol.call.body.range = 时间范围：{ $start } 至 { $end }
 
 journal.cli.sol.call.body.sources = 来源：{ $sources }
 
-journal.cli.sol.call.body.unreadable = 无法读取 身体应用的响应。
+journal.cli.sol.call.body.unreadable = 无法读取身体应用的响应。
 
 journal.cli.sol.call.facets.accepted = 已将候选分面 '{ $name_key }' 接受为 '{ $facet }'。
 
@@ -1739,7 +1739,7 @@ journal.cli.sol.call.transcripts.range.flags = 错误：无法混用 { $literal_
 
 journal.cli.sol.call.transcripts.segments.empty = 没有段。
 
-journal.cli.sol.call.transcripts.source.flags = 错误：无法将 { $literal_1 }/{ $literal_2 } 与单独的来源标志混用。
+journal.cli.sol.call.transcripts.source.flags = 错误：无法将 { $literal_1 }/{ $literal_2 } 与单独的来源旗标混用。
 
 journal.cli.sol.call.transcripts.speakers.heading = { $day }/{ $stream }/{ $segment } 的说话人：
 
@@ -1831,7 +1831,7 @@ journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id
 
 journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity } 没有身份历史。
 
-journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = entity 没有身份历史。
+journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = 该实体没有身份历史。
 
 journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = 错误：实体 'entity' 已隐藏。
 
@@ -1865,7 +1865,7 @@ journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } 已隐�
 
 journal.cli.sol.entities.list.no.entities.found = 未找到实体。
 
-journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name }（{ $entity_type }）: { $description }
+journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name }（{ $entity_type }）：{ $description }
 
 journal.cli.sol.entities.merge.approval = 合并无法撤销。先不带 { $option_commit } 预览，拥有者批准后，再带 { $option_commit } { $option_yes } 运行一次。
 
@@ -2145,7 +2145,7 @@ journal.cli.sol.help.apps = 应用（{ $invocation }）：
 
 journal.cli.sol.help.authority = 依据：{ $path }
 
-journal.cli.sol.help.command.activities.create = 根据 { $argv } 旗标或从 { $stdin } 读取的 { $json }创建一条新的合成活动记录。
+journal.cli.sol.help.command.activities.create = 根据 { $argv } 旗标或从 { $stdin } 读取的 { $json } 创建一条新的合成活动记录。
 
 journal.cli.sol.help.command.activities.get = 按 ID 获取一条活动记录。
 
@@ -2301,7 +2301,7 @@ journal.cli.sol.help.command.link.set.label = 设置或清除已配对设备的�
 
 journal.cli.sol.help.command.link.status = 报告登记状态、{ $listen_ws } 状态、正在使用的隧道数和中继端点。
 
-journal.cli.sol.help.command.link.top.level.status = 显示 链接状态以及检测到的远程 journal 版本
+journal.cli.sol.help.command.link.top.level.status = 显示链接状态以及检测到的远程 journal 版本
 
 journal.cli.sol.help.command.link.unpair = 撤销已配对设备的访问权限。该设备下次重新连接会在 { $tls } 握手时失败。
 
@@ -2341,7 +2341,7 @@ journal.cli.sol.help.command.speakers.backfill.resume = 继续一次已中断或
 
 journal.cli.sol.help.command.speakers.backfill.status = 显示一次说话人归属回填操作的状态。
 
-journal.cli.sol.help.command.speakers.bootstrap = 用只有一名说话人的段初始化声纹。{ $line_break }{ $line_break }扫描整个 journal，找出 { $speakers_file } 恰好列出{ $line_break }一个说话人的段。这些段里，所有非拥有者嵌入向量都属于该{ $line_break }说话人。保存为声纹时，用拥有者质心做{ $line_break }扣除拥有者的声音成分。
+journal.cli.sol.help.command.speakers.bootstrap = 用只有一名说话人的段初始化声纹。{ $line_break }{ $line_break }扫描整个 journal，找出 { $speakers_file } 恰好列出{ $line_break }一个说话人的段。这些段里，所有非拥有者嵌入向量都属于该{ $line_break }说话人。保存为声纹时，用拥有者质心{ $line_break }扣除拥有者的声音成分。
 
 journal.cli.sol.help.command.speakers.build.from.tags = 用已验证的手动拥有者标签构建拥有者声音质心。
 
@@ -2648,11 +2648,11 @@ journal.cli.sol.link.bundle.files.missing = 缺少 { $pl } 套件文件：{ $pat
 
 journal.cli.sol.link.bundle.home.missing = 无法解析这台设备配对凭据的主目录。
 
-journal.cli.sol.link.bundle.invalid = 标签 '{ $label }' 在 { $path } 的 链接包无效：{ $error }。运行 `{ $solstone_link_join }` 以配对这台设备
+journal.cli.sol.link.bundle.invalid = 标签 '{ $label }' 在 { $path } 的链接包无效：{ $error }。运行 `{ $solstone_link_join }` 以配对这台设备。
 
-journal.cli.sol.link.bundle.multiple = 找到多个 链接包：{ $labels }。传入 { $label } 以选择一个
+journal.cli.sol.link.bundle.multiple = 找到多个链接包：{ $labels }。传入 { $label } 以选择一个。
 
-journal.cli.sol.link.bundle.none = 在 { $path } 下未找到 链接包。运行 `{ $solstone_link_join }` 以配对这台设备
+journal.cli.sol.link.bundle.none = 在 { $path } 下未找到链接包。运行 `{ $solstone_link_join }` 以配对这台设备。
 
 journal.cli.sol.link.bundle.path.missing = 未找到 { $pl } 套件：{ $path }
 
@@ -2861,7 +2861,7 @@ journal.cli.sol.link.transport.framing = 提供服务时 { $spl } 数据流帧�
 
 journal.cli.sol.link.transport.http = 无法解析经此链接传来的 journal 响应。更新两端或重试。
 
-journal.cli.sol.link.transport.io = 提供服务时链接传输 I/O 失败。检查 journal 在 { $lan_vpn } 或中继上是否可到达，然后重试。
+journal.cli.sol.link.transport.io = 提供服务时链接传输 I/O 失败。检查 journal 在 { $lan_vpn } 或中继上是否能连上，然后重试。
 
 journal.cli.sol.link.transport.json = 无法解析中继或桥接的 { $json }。检查中继 { $url } 并重试。
 
@@ -2891,7 +2891,7 @@ journal.cli.sol.profile.description = 描述：{ $value }
 
 journal.cli.sol.profile.detached = 已分离的分面：{ $detached_label }
 
-journal.cli.sol.profile.entity.id = 实体 id: { $value }
+journal.cli.sol.profile.entity.id = 实体 id：{ $value }
 
 journal.cli.sol.profile.full.interactions = { $space_2 }近 30 天互动次数：{ $value }
 
@@ -2925,7 +2925,7 @@ journal.cli.sol.resident.startup = 原生 { $solstone_name } 常驻进程启动�
 
 journal.cli.sol.root.inspect = 原生 { $solstone_name } 项目根目录解析失败：无法检查当前可执行文件：{ $error }
 
-journal.cli.sol.root.package = 原生 { $solstone_name } 项目根目录解析失败：无法从 { $path } 定位Git 检出的源码或已安装的 { $solstone_name } 软件包
+journal.cli.sol.root.package = 原生 { $solstone_name } 项目根目录解析失败：无法从 { $path } 定位 Git 检出的源码或已安装的 { $solstone_name } 软件包
 
 journal.cli.sol.skills.agent.invalid = { $skill_command }: 错误：不支持 { $agent_flag } { $agent }
 
@@ -2935,7 +2935,7 @@ journal.cli.sol.skills.argument.invalid = { $skill_command }: 错误：无法识
 
 journal.cli.sol.skills.bundle.linked = 随附的 skill 包含链接项或特殊项
 
-journal.cli.sol.skills.cleanup.failed = 刷新用户 skill: 已安装 { $path }；{ $backup } 处的旧 skill 清理失败：{ $error }
+journal.cli.sol.skills.cleanup.failed = 刷新用户 skill：已安装 { $path }；{ $backup } 处的旧 skill 清理失败：{ $error }
 
 journal.cli.sol.skills.config.decode = journal 配置解码错误：{ $kind }
 
@@ -2947,7 +2947,7 @@ journal.cli.sol.skills.copy.symlink = 用户 skill 树中不允许符号链接
 
 journal.cli.sol.skills.cwd.failed = { $solstone }: 原生 skill 的当前工作目录不可用：{ $error }。从可访问的目录运行此命令。
 
-journal.cli.sol.skills.exe.current = 无法确定当前 exe: { $error }
+journal.cli.sol.skills.exe.current = 无法确定当前 exe：{ $error }
 
 journal.cli.sol.skills.exe.parent = 当前 exe 没有父目录
 
@@ -3077,7 +3077,7 @@ journal.cli.sol.skills.tree.directory = skill 树需要一个普通目录
 
 journal.cli.sol.skills.tree.linked = 用户 skill 树中不允许链接项
 
-journal.cli.sol.skills.tree.reference = 捆绑的 skill 引用需要一个含有作为普通文件的 { $skill_file } 的目录
+journal.cli.sol.skills.tree.reference = 随附的 skill 引用需要一个目录，且其中的 { $skill_file } 须为普通文件
 
 journal.cli.sol.skills.tree.special = 用户 skill 树中不允许特殊项
 
@@ -3229,7 +3229,7 @@ journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = �
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = 用同一个 { $option_request_id } { $request_id } 重试。
 
-journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }试 '{ $help_command }' 查看帮助。{ $line_break }{ $box_left } 错误 { $box_top }{ $line_break }{ $box_edge } 无效值：必须提供 name 或 { $entity_option }{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
+journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }试试 '{ $help_command }' 查看帮助。{ $line_break }{ $box_left } 错误 { $box_top }{ $line_break }{ $box_edge } 无效值：必须提供 name 或 { $entity_option }{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = 错误：{ $option_stream_layout } 的值无效
 
@@ -3624,7 +3624,7 @@ journal.cli.sol.update.catalogue.version = 请求的平台版本无效。
 
 journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }更新你已安装的 { $brand } journal 和应用。{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }检查是否有可用更新，而不改动任何内容{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }以 JSON 格式输出结果{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }使用的发布途径（{ $lane_values }）{ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }要安装的指定目标版本{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }暂停更新，使后续更新不会安装它们{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }解除更新暂停{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }回退到较早保留的安装{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }自动同意无人值守更新提示{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }：你的 journal 是否每天自动更新{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }显示此帮助信息
 
-journal.cli.sol.update.receipt.claimed.twice = 组件 { $component } 被目录树回执和软件包回执同时声明
+journal.cli.sol.update.receipt.claimed.twice = 组件 { $component } 被目录树回执和软件包回执同时认领
 
 journal.cli.sol.update.receipt.duplicate.roles = journal 组件和 cli 组件都已写入
 
@@ -3748,7 +3748,7 @@ journal.cli.sol.update.summary.hold.unheld = 暂停：未暂停
 
 journal.cli.sol.update.summary.hold.unknown = 暂停：未知
 
-journal.cli.sol.update.summary.journal = journal: { $value }
+journal.cli.sol.update.summary.journal = journal：{ $value }
 
 journal.cli.sol.update.summary.lane = 发布途径：{ $value }
 

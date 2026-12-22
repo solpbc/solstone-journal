@@ -4648,7 +4648,7 @@ journal.window.sources.email.gmail.error.scope = Google 返回的权限不是仅
 
 journal.window.sources.email.gmail.error.unavailable = Google 登录在这里不可用。你可以改用 Google 应用专用密码。
 
-journal.window.sources.email.gmail.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
+journal.window.sources.email.gmail.fold.index = 你的 journal 在本机保存邮件头索引，以便加快扫描。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.gmail.fold.provider = 如果你为 journal 选择了外部模型提供商，journal 发给该提供商的内容适用其条款。
 
@@ -4676,7 +4676,7 @@ journal.window.sources.email.gmail.needed.row = 重新使用 Google 登录即可
 
 journal.window.sources.email.gmail.needed.row.nooffer = 使用 Google 应用专用密码连接即可恢复同步。
 
-journal.window.sources.email.gmail.password.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或应用专用密码失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
+journal.window.sources.email.gmail.password.fold.index = 你的 journal 在本机保存邮件头索引，以便加快扫描。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或应用专用密码失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.gmail.password.fold.revoke = 断开连接会移除你的应用专用密码并停止同步。你也可以随时在你的 Google 账户中撤销此应用专用密码；更改你的 Google 密码会自动撤销所有应用专用密码。
 
@@ -4741,7 +4741,7 @@ journal.window.sources.email.gmail.switch.heading = 切换为使用 Google 登�
 
 journal.window.sources.email.gmail.switch.receipt = 已切换为使用 Google 登录。已从你的 journal 中移除应用专用密码，你的邮件和选择保持不变。如果不再需要，你可以在 Google 中删除旧的应用专用密码。
 
-journal.window.sources.email.gmail.trust.surface = 你的 journal 只向 Google 申请查看邮件和设置的权限，不会在 Gmail 中发送、更改或删除任何内容。它直接连接 Google，sol pbc 不参与登录或同步。
+journal.window.sources.email.gmail.trust.surface = 你的 journal 只向 Google 申请查看邮件和设置的权限，从不在 Gmail 中发送、更改或删除任何内容。它直接连接 Google，sol pbc 不参与登录和同步。
 
 journal.window.sources.email.imap.attention.password.alert = 你的邮件服务器已停止接受此密码。在你的邮件提供商设置中更新或创建新密码，并保存在这里以恢复同步；已在你的 journal 中的邮件会保留。
 
@@ -5623,7 +5623,7 @@ journal.window.sources.photos.row.scan.done = { $quantity ->
 
 journal.window.sources.photos.row.scan.done.generic = 扫描完成。选择要导入的内容。
 
-journal.window.sources.photos.row.scan.paused = 扫描已在 { $checked } / { $total } 项处暂停。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
+journal.window.sources.photos.row.scan.paused = 扫描已暂停。已检查 { $checked } 项，共 { $total } 项。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
 
 journal.window.sources.photos.row.scan.paused.nodevice = 扫描已暂停。已检查 { $checked } 项，共 { $total } 项。重新打开 solstone 应用，再次扫描你的图库。
 
@@ -5641,7 +5641,7 @@ journal.window.sources.photos.scan.note = 隐藏的照片绝不会被读取。�
 
 journal.window.sources.photos.scan.note.rescan = 已隐藏的照片绝不会被读取。扫描运行时你可以离开此页面。
 
-journal.window.sources.photos.scan.paused = 扫描已在 { $checked } / { $total } 项处暂停。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
+journal.window.sources.photos.scan.paused = 扫描已暂停。已检查 { $checked } 项，共 { $total } 项。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
 
 journal.window.sources.photos.scan.paused.empty = 扫描已暂停。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
 
@@ -6940,7 +6940,7 @@ journal.window.sources.bluesky.confirm.zero.note = 已勾选但目前为 0 项�
 
 journal.window.sources.bluesky.confirm.kinds.err = 至少选择一种要导入的内容。
 
-journal.window.sources.bluesky.confirm.unsupported.summary = 未纳入的其他集合 ({ $count })
+journal.window.sources.bluesky.confirm.unsupported.summary = 未纳入的其他集合（{ $count }）
 
 journal.window.sources.bluesky.confirm.unsupported.body = 你的 journal 会忽略以下集合，不会保存它们：
 
@@ -6962,11 +6962,11 @@ journal.window.sources.bluesky.confirm.est.days = { $count } 天
 
 journal.window.sources.bluesky.confirm.est.thoughts = { $count } 次思考
 
-journal.window.sources.bluesky.confirm.est.gloss.before = 较早的历史会按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以随时暂停，入口在 
+journal.window.sources.bluesky.confirm.est.gloss.before = 较早的历史会按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以暂停，入口在 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = 暂时无法估算
 
-journal.window.sources.bluesky.confirm.est.unknown.before = 你的 journal 在读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以随时暂停，入口在 
+journal.window.sources.bluesky.confirm.est.unknown.before = 你的 journal 在读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以暂停，入口在 
 
 journal.window.sources.bluesky.confirm.action.history = 添加账户并导入历史内容
 
@@ -6978,7 +6978,7 @@ journal.window.sources.bluesky.confirm.action.cancel = 取消，不添加
 
 journal.window.sources.bluesky.acct.details.summary = 账户详细信息
 
-journal.window.sources.bluesky.acct.details.with.unsupported = 账户详情 · 未纳入的集合 ({ $count })
+journal.window.sources.bluesky.acct.details.with.unsupported = 账户详细信息 · 未纳入的集合（{ $count }）
 
 journal.window.sources.bluesky.acct.did.note = 即使你更改用户名或更换托管服务器，也会继续对应这个永久 ID。
 
@@ -6994,7 +6994,7 @@ journal.window.sources.bluesky.prog.col.repost = 正在读取转发
 
 journal.window.sources.bluesky.prog.col.like = 正在读取点赞
 
-journal.window.sources.bluesky.prog.sep.before = 获取在此进行；较早历史的处理单独运行，可随时暂停，入口在 
+journal.window.sources.bluesky.prog.sep.before = 获取在此进行；较早历史的处理单独运行，可暂停，入口在 
 
 journal.window.sources.bluesky.prog.sep.after = 。暂停较早历史处理期间，今天的新内容仍会到达。
 
@@ -7026,7 +7026,7 @@ journal.window.sources.bluesky.state.attn.account.short = 无法从托管 { $acc
 
 journal.window.sources.bluesky.fact.in.journal = 在你的 journal 里
 
-journal.window.sources.bluesky.fact.counts = 帖子 ({ $posts }) · 文章 ({ $articles }) · 转发 ({ $reposts }) · 点赞 ({ $likes })
+journal.window.sources.bluesky.fact.counts = 帖子（{ $posts }） · 文章（{ $articles }） · 转发（{ $reposts }） · 点赞（{ $likes }）
 
 journal.window.sources.bluesky.fact.bringing = 导入的内容
 
@@ -7094,7 +7094,7 @@ journal.window.sources.email.microsoft.trust.surface = 你的 journal 只向 Mic
 
 journal.window.sources.email.microsoft.fold.scan = 你的 journal 先通过 Microsoft 的邮件接口读取邮件头，再只读取并保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
 
-journal.window.sources.email.microsoft.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Outlook 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
+journal.window.sources.email.microsoft.fold.index = 你的 journal 在本机保存邮件头索引，以便加快扫描。在 Outlook 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。断开连接也会移除邮件头索引。
 
 journal.window.sources.email.microsoft.fold.services = 如果你打开由 sol pbc 运营的可选服务，你导入的邮件会遵循各项服务的规则。加密备份会保存一份只有你能读取的加密副本。confidential processing 使用 sol pbc 运营的机密硬件；该服务不保留内容，没有人审阅，也不用于训练。专用网络通过无法读取流量内容的中继连接你的设备和你的 journal。solstone.me 是一个地址和无法读取流量内容的中继，供你在智能体应用中授予访问权限的智能体使用。
 

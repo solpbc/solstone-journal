@@ -110,7 +110,7 @@ journal.window.health.action.one.of.those.values.couldn.t.be.used = 其中一个
 
 journal.window.health.action.reprocess.failed.cause = 重新处理失败：{ $slot1 }{ $cause }
 
-journal.window.health.action.retry.identity.invalid = 重试身份无效
+journal.window.health.action.retry.identity.invalid = 重试标识无效
 
 journal.window.health.action.retry.record.unrecognized = 无法识别的重试记录
 
@@ -281,11 +281,11 @@ journal.window.health.device.upload.count.since = { $quantity ->
 }
 
 journal.window.health.device.upload.count.source = { $quantity ->
-    *[other] { $source }: 拒收了 { $count } 次上传
+    *[other] { $source }：拒收了 { $count } 次上传
 }
 
 journal.window.health.device.upload.count.source.since = { $quantity ->
-    *[other] { $source }: 自 { $day } 起拒收了 { $count } 次上传
+    *[other] { $source }：自 { $day } 起拒收了 { $count } 次上传
 }
 
 journal.window.health.device.upload.reason.code = 原因代码：{ $code }
@@ -294,9 +294,9 @@ journal.window.health.device.upload.unknown = 有一次上传被拒收
 
 journal.window.health.device.upload.unknown.since = 自 { $day } 起有一次上传被拒收
 
-journal.window.health.device.upload.unknown.source = { $source }: 有一次上传被拒收
+journal.window.health.device.upload.unknown.source = { $source }：有一次上传被拒收
 
-journal.window.health.device.upload.unknown.source.since = { $source }: 自 { $day } 起有一次上传被拒收
+journal.window.health.device.upload.unknown.source.since = { $source }：自 { $day } 起有一次上传被拒收
 
 journal.window.health.disclosure.label.inspection.details = 检查详细信息
 
@@ -358,7 +358,7 @@ journal.window.health.glance.devices.silent = { $quantity ->
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = 正在检查你的 journal 的状况…
 
-journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = 你有一台设备最近连不上你的 journal。
+journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = 你有一台设备最近没有连上你的 journal。
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = 目前不知道部分设备的送达情况。
 
@@ -1071,7 +1071,7 @@ journal.window.health.status.unknown = 未知
 
 journal.window.health.status.unnamed = 未命名
 
-journal.window.health.status.updating.older.days = 正在更新更早的日子
+journal.window.health.status.updating.older.days = 正在更新较早日期的内容
 
 journal.window.health.status.uploads.rejected = 上传被拒收
 
@@ -1147,7 +1147,7 @@ journal.window.health.visible.text.checking.backup.status = 正在检查备份�
 
 journal.window.health.visible.text.checking.journal.backlog = 正在检查 journal 积压工作…
 
-journal.window.health.visible.text.checking.processing = 正在检查处理…
+journal.window.health.visible.text.checking.processing = 正在检查处理状态…
 
 journal.window.health.visible.text.checking.this.work = 正在检查这项工作…
 
@@ -1268,7 +1268,7 @@ journal.window.health.visible.text.terminal.sessions = 终端会话
 
 journal.window.health.visible.text.the.journal.has.not.finished.checking = journal 还没有检查完待处理的工作。让 journal 继续运行，即可在这里查看进度。
 
-journal.window.health.visible.text.the.retry.could.not.be.saved = 无法保存这次重试。重试。
+journal.window.health.visible.text.the.retry.could.not.be.saved = 无法保存这次重试。再试一次。
 
 journal.window.health.visible.text.thinking = 思考
 
@@ -1311,11 +1311,11 @@ journal.window.health.vitals.connection.updated = 更新于 { $age }
 journal.window.health.vitals.health.accessible = 运行状况：{ $status }
 
 journal.window.health.vitals.heartbeat.stopped = { $quantity ->
-    *[other] { $warning_start }{ $count } 次 journal 运行已停止报到：{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+    *[other] { $warning_start }{ $count } 次 journal 运行已停止上报状态：{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
 }
 
 journal.window.health.vitals.heartbeat.warning = { $quantity ->
-    *[other] 警告，{ $count } 次 journal 运行已停止报到
+    *[other] 警告，{ $count } 次 journal 运行已停止上报状态
 }
 
 journal.window.health.vitals.queues.accessible = 队列：{ $status }
@@ -1328,9 +1328,9 @@ journal.window.health.vitals.schedules.count = { $quantity ->
 
 journal.window.health.vitals.service.active = { $service }：运行中
 
-journal.window.health.vitals.service.crashed = { $service }: 意外退出
+journal.window.health.vitals.service.crashed = { $service }：意外退出
 
-journal.window.health.vitals.service.retrying = { $service }: 正在重试（正在重试）
+journal.window.health.vitals.service.retrying = { $service }：正在重试（正在重试）
 
 journal.window.health.vitals.service.retrying.label = { $service }（正在重试）
 
@@ -1547,7 +1547,7 @@ journal.window.health.work.hold.tasks.current = { $quantity ->
 }
 
 journal.window.health.work.hold.tasks.last.check = { $quantity ->
-    *[other] { $scope }: 上次检查时有 { $count } 项任务处于暂留。
+    *[other] { $scope }：上次检查时有 { $count } 项任务处于暂留状态。
 }
 
 journal.window.health.work.hold.unavailable = 排队工作的状态不可用。上次已知状态，检查于 { $checked_at }。
@@ -2437,7 +2437,7 @@ journal.window.speakers.option.label.assign = 指定…
 
 journal.window.speakers.option.label.correct = 更正…
 
-journal.window.speakers.owner.cooldown.until.day = 不会再提供这个声音。你的 journal 会在 { $retry_day } 之后再次寻找你的声音，你也可以现在就教它。
+journal.window.speakers.owner.cooldown.until.day = 不会再提供这个声音。你的 journal 会在 { $retry_day } 之后再次寻找你的声音，你也可以现在就教 journal 识别你的声音。
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = 无法读取 journal 的实体：{ $detail }
 
@@ -2453,15 +2453,15 @@ journal.window.speakers.owner.line.labels.error.merge.recovery.pending = 有一�
 
 journal.window.speakers.owner.line.labels.error.no.lines = 未指定发言行
 
-journal.window.speakers.owner.line.labels.error.not.a.person = { $id } 不是人
+journal.window.speakers.owner.line.labels.error.not.a.person = { $id } 不属于人物类型
 
 journal.window.speakers.owner.line.labels.error.owner.not.admitted = journal 的拥有者身份尚未确定
 
-journal.window.speakers.owner.line.labels.error.person.hidden = 人 { $id } 已隐藏
+journal.window.speakers.owner.line.labels.error.person.hidden = 人物 { $id } 已隐藏
 
 journal.window.speakers.owner.line.labels.error.person.merged = { $id } 已合并到 { $successor }
 
-journal.window.speakers.owner.line.labels.error.person.not.found = 找不到人 { $id }
+journal.window.speakers.owner.line.labels.error.person.not.found = 找不到人物 { $id }
 
 journal.window.speakers.owner.line.labels.error.segment.unavailable = 这个段无法接受拥有者行标签：{ $detail }
 
@@ -2498,7 +2498,7 @@ journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
 journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } 证据
 
 journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
-    *[other] 出现在 { $streams } 个地点
+    *[other] 出现在 { $streams } 处
 }
 
 journal.window.speakers.owner.status.error = 无法加载拥有者状态：{ $detail }
@@ -2524,7 +2524,7 @@ journal.window.speakers.owner.teaching.statements = { $statements_quantity ->
 }
 
 journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
-    *[other] 这个声音出现在你的 journal 里的 { $statements } 句说过的话中。决定前先听几个样本。
+    *[other] 这个声音出现在你的 journal 里的 { $statements } 句发言中。决定前先听几个样本。
 }
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 必须是非空的十六进制哈希值
@@ -2746,7 +2746,7 @@ journal.window.speakers.who.keep.separate.heading = 和 { $person_name } 不是�
 journal.window.speakers.who.keep.separate.reason = { $person_name } 已经在你的 journal 里了。如果这是其他人，两者会保持分开，绝不混在一起。
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
-    *[other] 共 { $statements } 句说过的话，分布在 { $conversations_quantity ->
+    *[other] 共 { $statements } 句发言，分布在 { $conversations_quantity ->
         *[other] { $conversations } 段对话
     }中，都在你的 journal 里。你可以撤销此操作。
 }

@@ -3531,7 +3531,7 @@ journal.window.shared.app.disclosure.label.show.details = వివరాలు 
 
 journal.window.shared.app.label.try.now = ఇప్పుడు ప్రయత్నించండి
 
-journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 } బ్యాక్‌గ్రౌండ్ పని
+journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 }బ్యాక్‌గ్రౌండ్ పని
 
 journal.window.shared.app.notification.segments = { $count }{ $slot1 }సెగ్మెంట్‌లు
 
@@ -3766,7 +3766,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, లెక్క ఇంకా ఖరారు కాలేదు
 
-journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 } నుండి పరిధి ముగుస్తుంది
+journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 }నుండి పరిధిని పూర్తి చేస్తుంది
 
 journal.window.shared.day.grid.range.cleared = ఎంచుకున్న పరిధి తీసివేయబడింది
 
@@ -4052,13 +4052,13 @@ journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
     *[other] చివరిసారి { $count } వారాల క్రితం తిరస్కరించబడింది
 }
 
-journal.window.shared.status.pane.security.device.update.version = { $device_name } పరికరంలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version }కు అప్‌డేట్ చేయండి).
+journal.window.shared.status.pane.security.device.update.version = { $device_name } పరికరంలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version } వెర్షన్‌కు అప్‌డేట్ చేయండి).
 
-journal.window.shared.status.pane.security.journal.update.version = మీ జర్నల్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version }కు అప్‌డేట్ చేయండి).
+journal.window.shared.status.pane.security.journal.update.version = మీ జర్నల్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version } వెర్షన్‌కు అప్‌డేట్ చేయండి).
 
 journal.window.shared.status.pane.security.restart = మీ జర్నల్‌ను రీస్టార్ట్ చేయండి
 
-journal.window.shared.status.pane.security.unnamed.device.update.version = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version }కు అప్‌డేట్ చేయండి).
+journal.window.shared.status.pane.security.unnamed.device.update.version = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version } వెర్షన్‌కు అప్‌డేట్ చేయండి).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ఒక పరికరం మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
 
@@ -4162,9 +4162,9 @@ journal.window.shared.status.pane.window.explanation.installed.from.a.package.up
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = డేటా వినియోగాన్ని లెక్కించని కనెక్షన్‌లో ఇన్‌స్టాల్ అవుతుంది
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = రోజుకోసారి మీ జర్నల్, solstone యాప్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తాయి. మీ జర్నల్ దానంతట అదే రీస్టార్ట్ కాదు.
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = రోజుకోసారి మీ జర్నల్, solstone యాప్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తాయి. మీ జర్నల్ ఎప్పుడూ దానంతట అదే రీస్టార్ట్ కాదు.
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = రోజుకోసారి మీ జర్నల్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తుంది. దానంతట అదే రీస్టార్ట్ కాదు.
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = రోజుకోసారి మీ జర్నల్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తుంది. అది ఎప్పుడూ దానంతట అదే రీస్టార్ట్ కాదు.
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = మీ జర్నల్‌ను స్వయంచాలకంగా అప్‌డేట్ చేయాలా?
 
@@ -4243,7 +4243,7 @@ journal.window.shell.error.pinned.must.be.a.boolean = pinned విలువ బ
 
 journal.window.shell.error.pins.request.must.be.an.object = pins అభ్యర్థన ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.shell.error.that.view.can.t.be.pinned = ఆ వీక్షణను పిన్ చేయడం సాధ్యం కాలేదు
+journal.window.shell.error.that.view.can.t.be.pinned = ఆ వీక్షణను పిన్ చేయడం సాధ్యం కాదు
 
 journal.window.shell.error.the.pins.request.could.not.be.read = pins అభ్యర్థనను చదవలేకపోయింది
 

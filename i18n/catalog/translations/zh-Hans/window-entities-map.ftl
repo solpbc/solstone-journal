@@ -134,11 +134,11 @@ journal.window.entities.copy.cards.empty = 这个分面里还没有实体。把�
 
 journal.window.entities.copy.conn.ambiguous = 这可能匹配不止一个实体。
 
-journal.window.entities.copy.conn.calendar.only = 仅限日历
+journal.window.entities.copy.conn.calendar.only = 仅来自日历
 
 journal.window.entities.copy.conn.empty = 还没有关联记录。这个实体与其他人或事物一起出现时，这里就会显示关联。
 
-journal.window.entities.copy.conn.events.only = 仅限日程
+journal.window.entities.copy.conn.events.only = 仅来自共同出现
 
 journal.window.entities.copy.conn.evidence.caption = 这背后的时刻：证据，不是结论
 
@@ -200,11 +200,11 @@ journal.window.entities.copy.conn.load.failed = 无法加载关联。重试。
 
 journal.window.entities.copy.conn.row.meta = { $slot1 } 个时刻 · { $slot2 }
 
-journal.window.entities.copy.conn.row.meta.attendance = 一起的日程 { $slot1 } 场 · { $slot2 }
+journal.window.entities.copy.conn.row.meta.attendance = 共同出现 { $slot1 } 次 · { $slot2 }
 
 journal.window.entities.copy.conn.row.meta.one = 1 个时刻 · { $slot1 }
 
-journal.window.entities.copy.conn.row.meta.one.attendance = 一起的日程 1 场 · { $slot1 }
+journal.window.entities.copy.conn.row.meta.one.attendance = 共同出现 1 次 · { $slot1 }
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
@@ -230,7 +230,7 @@ journal.window.entities.copy.conn.source.words.relation = 你的 journal 留着�
 
 journal.window.entities.copy.conn.source.words.speaker = 对话
 
-journal.window.entities.copy.conn.summary = { $slot1 } 项有直接证据 · { $slot2 } 项仅来自一起的日程
+journal.window.entities.copy.conn.summary = { $slot1 } 项有直接证据 · { $slot2 } 项仅来自共同出现
 
 journal.window.entities.copy.conn.summary.calendar = { $slot1 } 项仅来自你的日历
 
@@ -246,7 +246,7 @@ journal.window.entities.copy.conn.with.you.summary.scheduled = 仅在你的日�
 
 journal.window.entities.copy.conn.with.you.toggle = 这背后的时刻 ›
 
-journal.window.entities.copy.detach.confirm = 把 { $slot1 } 从 { $slot2 } 取消关联？它仍在你的 journal 里，你可以随时重新关联它。
+journal.window.entities.copy.detach.confirm = 取消 { $slot1 } 与 { $slot2 } 的关联？它仍在你的 journal 里，你可以随时重新关联。
 
 journal.window.entities.copy.detach.done = 已从 { $slot1 } 取消关联。{ $slot2 } 仍在你的 journal 里。
 
@@ -645,7 +645,7 @@ journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gon
 }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
-    *[other] 在下面或回收站里查找它们。
+    *[other] 在下面或回收站里查找。
 }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
@@ -685,7 +685,7 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
 }
 
 journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
-    *[other] 其余的没有被抹掉。在下面或回收站里查找它们。
+    *[other] 其余的没有被抹掉。在下面或回收站里查找。
 }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
@@ -822,9 +822,9 @@ journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = 你的 journal 无法更新它的实体记录。没有任何内容被抹掉。
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = 你的 journal 无法更新它的实体记录，所以这次没有移动。
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = 你的 journal 无法更新它的实体记录，所以没有移动这一项。
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = 你的 journal 无法更新它的实体记录，所以这次没有抹掉。
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = 你的 journal 无法更新它的实体记录，所以没有抹掉这一项。
 
 journal.window.entities.entity.delete.copy.recover.recover = 恢复
 
@@ -888,22 +888,22 @@ journal.window.entities.faces.unconfirmed.alt = 会议中可能是 { $entity_nam
 
 journal.window.entities.faces.unconfirmed.alt.photos = 会议或照片中可能是 { $entity_name } 的一张头像，未确认
 
-journal.window.entities.facet.detach.confirm = 把 { $entity_name } 从 { $facet_name } 取消关联？它仍留在你的 journal 里，你可以随时重新关联。
+journal.window.entities.facet.detach.confirm = 取消 { $entity_name } 与 { $facet_name } 的关联？它仍留在你的 journal 里，你可以随时重新关联。
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-    *[other] 把 { $total } 个实体从 { $facet_name } 取消关联？它们仍留在你的 journal 里，你可以随时重新关联。
+    *[other] 取消 { $total } 个实体与 { $facet_name } 的关联？它们仍留在你的 journal 里，你可以随时重新关联。
 }
 
 journal.window.entities.facet.detach.done = 已从 { $facet_name } 取消关联。{ $entity_name } 仍在你的 journal 里。
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-    *[other] 已把 { $total } 个实体从 { $facet_name } 取消关联。它们仍在你的 journal 里。
+    *[other] 已取消 { $total } 个实体与 { $facet_name } 的关联。它们仍在你的 journal 里。
 }
 
 journal.window.entities.facet.detach.set.none = 无法从 { $facet_name } 取消关联任何内容。
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-    *[other] 已取消关联 { $done } 个，共 { $total } 个来自 { $facet_name } 的实体。
+    *[other] 已取消 { $done } 个实体（共 { $total } 个）与 { $facet_name } 的关联。
 }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
@@ -1027,9 +1027,9 @@ journal.window.entities.hide.undo.records.missing.several.entities = { $records_
 }
 
 journal.window.entities.hide.undo.stopped = { $restored_quantity ->
-    *[other] 撤销在放回 { $restored } 个，共 { $total_quantity ->
+    *[other] 撤销在放回 { $restored } 个（共 { $total_quantity ->
         *[other] { $total }
-    } 个之后停止。其余的仍在“已隐藏”里。
+    } 个）后停止。其余的仍在“已隐藏”里。
 }
 
 journal.window.entities.link.label.back.to.entities = ← 返回实体
@@ -1514,7 +1514,7 @@ journal.window.entities.response.operation.limit.invalid = limit 无效：{ $lim
 
 journal.window.entities.response.photo.entity.not.found = 找不到那个人。
 
-journal.window.entities.response.photo.face.action.changed = 自页面加载以来，这已更改。刷新页面。
+journal.window.entities.response.photo.face.action.changed = 页面加载后，这项内容发生了变化。刷新页面。
 
 journal.window.entities.response.photo.face.not.found = 该照片不再可用。
 
@@ -1687,7 +1687,7 @@ journal.window.entities.trust.merge.preview.no.counts = 没有需要更新的笔
 journal.window.entities.trust.merge.preview.photo.conflict = 两者都有选定的头像，所以“{ $target_name }”上的那张会留下。
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
-    *[other] 新增的别名：{ $aliases } · 新增的电子邮件地址： { $emails_quantity ->
+    *[other] 新增的别名：{ $aliases } · 新增的电子邮件地址：{ $emails_quantity ->
         *[other] { $emails }
     }
 }
@@ -1820,7 +1820,7 @@ journal.window.entities.voice.remove.body = 从 { $name } 已保存的声音样�
 
 journal.window.entities.voice.remove.body.unnamed = 从此人已保存的声音样本中永久移除这个样本。过去的说话人标签保持原样。今后匹配录音里的说话人时，不会再用这个样本来识别此人。
 
-journal.window.entities.voice.remove.last.body = 永久移除 { $name } 的最后一个声音样本。对 { $name } 的自动声音匹配会停止，直到你再次将这段声音标为此人。过去的说话人标签保持原样。
+journal.window.entities.voice.remove.last.body = 永久移除 { $name } 的最后一个声音样本。对 { $name } 的自动声音匹配会停止，直到你再次将某段声音标为此人。过去的说话人标签保持原样。
 
 journal.window.entities.voice.remove.last.body.unnamed = 永久移除这个人的最后一个声音样本。对这个人的自动声音匹配会停止，直到你再次把说话人标为此人。过去的说话人标签保持原样。
 
@@ -2034,7 +2034,7 @@ journal.window.facets.activities.hidden.showing.count = { $quantity ->
     *[other] 显示 { $count } 个已隐藏
 }
 
-journal.window.facets.activities.hide.group.confirm.action = 隐藏全部 { $count }
+journal.window.facets.activities.hide.group.confirm.action = 隐藏全部 { $count } 条
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
     *[other] 这条记录关联了另外 { $others } 条，跨 { $days } 天。隐藏后，视图、搜索结果和新的智能体请求结果都不会显示这 { $total } 条记录。你的体能训练数据保持原样，而且你可以随时打开“显示已隐藏”。
@@ -2065,7 +2065,7 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
 journal.window.facets.activities.history.changed.unclassified = 你更改了{ $slot1 }
 
 journal.window.facets.activities.history.corrected.lines = { $quantity ->
-    *[other] 你更正了 { $count } 行的说话人
+    *[other] 你更正了 { $count } 句发言的说话人
 }
 
 journal.window.facets.activities.history.found.stream = 在来自 { $stream_name } 的段里找到
@@ -2083,13 +2083,13 @@ journal.window.facets.activities.history.undo.subline = 也会还原重叠的活
 journal.window.facets.activities.line.correction.help = 你的回答只适用于勾选的发言，不会更改声音。要让你的 journal 认出某个声音，或者整理已认识的声音，前往{ $speakers_start }说话人{ $speakers_end }。
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
-    *[other] { $count } 行
+    *[other] { $count } 句发言
 }
 
-journal.window.facets.activities.line.play.time = 播放 { $time } 的这一行
+journal.window.facets.activities.line.play.time = 播放 { $time } 的这句发言
 
 journal.window.facets.activities.line.question.selected = { $quantity ->
-    *[other] 你勾选的 { $count } 行是谁说的？
+    *[other] 你勾选的 { $count } 句发言是谁说的？
 }
 
 journal.window.facets.activities.months.short.apr = 4月
@@ -2172,7 +2172,7 @@ journal.window.facets.activities.response.error.message.activities.couldn.t.be.u
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = 只有你能移除一次更正。
 
-journal.window.facets.activities.response.error.message.only.you.can.say.who.said = 只有你能说明这些行是谁说的。
+journal.window.facets.activities.response.error.message.only.you.can.say.who.said = 只有你能说明这些发言是谁说的。
 
 journal.window.facets.activities.response.error.message.only.you.can.separate.a.group = 只有你能分开一组。
 
@@ -2194,7 +2194,7 @@ journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.
 
 journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = 这条记录正在移动。完成后你就可以编辑它。
 
-journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = 无法保存那些行是谁说的。
+journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = 无法保存那些发言的说话人。
 
 journal.window.facets.activities.scope.selected.facet = 正在显示 { $facet_name }
 
@@ -2224,7 +2224,7 @@ journal.window.facets.activities.tip.schematic.segments = 段
 
 journal.window.facets.activities.tip.schematic.segments.sub = 录音、屏幕、照片
 
-journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = 某一行显示的人不对
+journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = 某句发言显示的人不对
 
 journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = 活动在结束后过一会儿出现在这里，并且还会随着更多内容进来而变长。
 
@@ -2256,7 +2256,7 @@ journal.window.facets.activities.window.explanation.hidden.with.the.solstone.com
 
 journal.window.facets.activities.window.explanation.it.won.t.join.this.group = 它不会再加入这一组。没有删除任何内容。
 
-journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = 你的 journal 归给你的那些行
+journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = 你的 journal 归给你的那些发言
 
 journal.window.facets.activities.window.explanation.more.than.one.source = 不止一个来源
 
@@ -2278,7 +2278,7 @@ journal.window.facets.activities.window.explanation.say.it.the.way.you.d = 用�
 
 journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = 视为已取消或已拒绝
 
-journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = 其中有些行不属于这项活动。
+journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = 其中有些发言不属于这项活动。
 
 journal.window.facets.activities.window.explanation.someone.i.don.t.know = 一个我不认识的人
 
@@ -2292,11 +2292,11 @@ journal.window.facets.activities.window.explanation.the.journal.adds.activities.
 
 journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = 这些发言的说话人无法更正。你可以改为告诉你的 journal 发生了什么。
 
-journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = 这些行在显示之后变了。返回后再打开它们。
+journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = 这些发言在显示之后变了。返回后再打开它们。
 
 journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = 这是当时正在播放的录音或视频
 
-journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = 先勾选你想更正的行。
+journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = 先勾选你想更正的发言。
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = 通过 solstone 命令取消隐藏
 
@@ -2304,7 +2304,7 @@ journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body =
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = 它基于什么
 
-journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = 你勾选的那些行是谁说的？
+journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = 你勾选的那些发言是谁说的？
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = 是的，当时正在播放
 
@@ -2690,15 +2690,15 @@ journal.window.facets.curation.suggestions.kind.what.happened = 实际发生的�
 journal.window.facets.curation.suggestions.kind.who.said.it = 是谁说的
 
 journal.window.facets.curation.suggestions.lines.assigned.named = { $quantity ->
-    *[other] 这 { $count } 行是 { $speaker } 说的
+    *[other] 这 { $count } 句发言是 { $speaker } 说的
 }
 
 journal.window.facets.curation.suggestions.lines.assigned.owner = { $quantity ->
-    *[other] 这 { $count } 行是 { $speaker_start }你{ $speaker_end }说的
+    *[other] 这 { $count } 句发言是 { $speaker_start }你{ $speaker_end }说的
 }
 
 journal.window.facets.curation.suggestions.lines.assigned.unknown = { $quantity ->
-    *[other] 这 { $count } 行是 { $speaker_start }你不认识的人{ $speaker_end }说的
+    *[other] 这 { $count } 句发言是 { $speaker_start }你不认识的人{ $speaker_end }说的
 }
 
 journal.window.facets.curation.suggestions.name.alias = { $former_name }，又称 { $new_name }
@@ -2717,7 +2717,7 @@ journal.window.facets.curation.suggestions.open.activity = 打开这项活动
 
 journal.window.facets.curation.suggestions.open.duplicates = 打开可能的重复项
 
-journal.window.facets.curation.suggestions.open.lines = 打开这些行
+journal.window.facets.curation.suggestions.open.lines = 打开这些发言
 
 journal.window.facets.curation.suggestions.open.person.name = 打开 { $person_name }
 
@@ -2801,7 +2801,7 @@ journal.window.facets.curation.visible.text.cluster = 聚类：
 
 journal.window.facets.curation.visible.text.could.not.load.suggestions = 无法加载建议。
 
-journal.window.facets.curation.visible.text.day = 天：
+journal.window.facets.curation.visible.text.day = 日期：
 
 journal.window.facets.curation.visible.text.loading.suggestions = 正在加载建议…
 
@@ -3509,7 +3509,7 @@ journal.window.facets.experiences.sheet.custody.signed = 你的 journal 自行�
 
 journal.window.facets.experiences.sheet.custody.unshare = 取消分享后，这条记录会从空间中移除。对方的应用下次检查时也会移除这条记录。已经拿到副本的人仍可能保留自己的副本。
 
-journal.window.facets.experiences.sheet.edit.words = 想要不同的文字？ { $edit_start }编辑这次经历{ $edit_end }。更改会到达它被分享给的每一个人。
+journal.window.facets.experiences.sheet.edit.words = 想要不同的文字？{ $edit_start }编辑这次经历{ $edit_end }。更改会送达每一位分享对象。
 
 journal.window.facets.experiences.sheet.error.send = 无法确认这次更改是否到达了你的 Atmosphere 账户。你的选择还在这里。重试。
 
@@ -3699,7 +3699,7 @@ journal.window.location.day.place.context = { $specific }；{ $broader }
 
 journal.window.location.day.place.inside = 在 { $place }，位于 { $inside }
 
-journal.window.location.day.place.named = 在 { $owner_name }（你命名的地点）； { $location }
+journal.window.location.day.place.named = 在 { $owner_name }（你命名的地点）；{ $location }
 
 journal.window.location.day.readings.area = { $quantity ->
     *[other] 读数 { $area }，{ $when }：{ $count } 个读数，来自 { $device }。
@@ -4278,7 +4278,7 @@ journal.window.map.month.choice.trip = 在{ $slot1 }{ $date }{ $slot2 }行程中
 journal.window.map.month.day.location.none = 你的 journal 没有{ $slot1 }{ $date }的位置数据。定位可能已暂停或关闭，或者手机可能没能连上你的 journal。你的 journal 无法分辨是哪一种。
 
 journal.window.map.month.day.stay.readings = { $quantity ->
-    *[other] 你的 journal 根据 { $count } 个你的手机读数得出的一次停留
+    *[other] 你的 journal 根据你手机的 { $count } 个读数得出的一次停留
 }
 
 journal.window.map.month.days.show.fewer = 显示更少的天
@@ -4664,7 +4664,7 @@ journal.window.map.window.explanation.your.journal.couldn.t.read.part = 你的 j
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = 你的手表只给出大致位置，所以它的读数只标明城镇，不标明建筑物。
 
-journal.window.entities.detail.tabs.label = 条目分区
+journal.window.entities.detail.tabs.label = 实体标签页
 
 journal.window.entities.detail.tab.voice = 声音
 
@@ -4674,7 +4674,7 @@ journal.window.entities.detail.hero.clue.badge = 分面线索
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } 已隐藏
 
-journal.window.entities.detail.hero.hidden.body = 它的笔记以及所属分面中的识别记录不会出现在搜索结果中，已连接的代理也无法访问。取消隐藏即可恢复。
+journal.window.entities.detail.hero.hidden.body = 它的笔记以及所属分面中的检测记录不会出现在搜索结果中，已连接的智能体也无法访问。取消隐藏即可恢复。
 
 journal.window.entities.detail.hero.id.title = 这个名字看起来像是一个 ID
 
@@ -4706,7 +4706,7 @@ journal.window.entities.voice.stop = 停止样本
 
 journal.window.entities.voice.playing = 正在播放样本…
 
-journal.window.entities.voice.recording.removed = 录音已从你的日志中移除
+journal.window.entities.voice.recording.removed = 录音已从你的 journal 中移除
 
 journal.window.entities.voice.audio.unavailable = 音频样本不可用
 

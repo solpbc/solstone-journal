@@ -1542,7 +1542,7 @@ journal.window.home.action.see.the.run = 查看这次运行 →
 
 journal.window.home.action.undo = 撤销
 
-journal.window.home.action.what.it.fixes = 它修复什么 ↗
+journal.window.home.action.what.it.fixes = 修复了什么 ↗
 
 journal.window.home.activity.source.browser = 来自你的浏览器
 
@@ -1743,11 +1743,11 @@ journal.window.home.health.awaiting.first.headline = 你的其中一台设备上
 
 journal.window.home.health.backlog.day.needs.help = journal 中有一天的处理需要帮忙。
 
-journal.window.home.health.device.age = { $device } ({ $age })
+journal.window.home.health.device.age = { $device }（{ $age }）
 
 journal.window.home.health.device.setup = 设置一台 →
 
-journal.window.home.health.device.sources = { $device } ({ $sources })
+journal.window.home.health.device.sources = { $device }（{ $sources }）
 
 journal.window.home.health.devices.view = 查看设备 →
 
@@ -1860,7 +1860,7 @@ journal.window.home.integrity.issue.missing.original = { $quantity ->
 }
 
 journal.window.home.integrity.issue.quarantined.ingest = { $quantity ->
-   *[other] 有 { $count } 个传入文件被搁置了。
+   *[other] 有 { $count } 个传入文件已暂放。
 
 }
 
@@ -1885,7 +1885,7 @@ journal.window.home.integrity.not.checked.yet = 还没有运行过完整性检�
 
 journal.window.home.integrity.unavailable = 无法读取最近一次完整性检查。
 
-journal.window.home.languages.unsupported.body = 我们很重视{ $language }，正在努力实现完整支持。这里的按钮和菜单不会随你的 journal 语言设置变化；从 journal 应用打开此视图，或运行 "solstone journal open" 时，它们会跟随你的电脑语言。将{ $language }语音转写成文字还没准备好，所以这类转写内容无法阅读。
+journal.window.home.languages.unsupported.body = 我们很重视{ $language }，正在努力实现完整支持。这里的按钮和菜单不会随你的 journal 语言设置变化；从 journal 应用打开此视图，或在 linux 上运行 "solstone journal open" 时，它们会跟随你的电脑语言。将{ $language }语音转写成文字还没准备好，所以这类转写内容无法阅读。
 
 journal.window.home.languages.unsupported.heading = solstone 现在有{ $language }版了
 
@@ -2021,14 +2021,14 @@ journal.window.home.originals.confirm.bulk.delete.first = 这会删除 { $origin
 
 journal.window.home.originals.confirm.bulk.delete.third = 其他内容不会一并删除。
 
-journal.window.home.originals.confirm.bulk.trash.third = 它们会在回收站里等待，然后回收站会抹掉它们，空间也会回来。
+journal.window.home.originals.confirm.bulk.trash.third = 它们会在回收站里等待，然后回收站会抹掉它们，空间也会随之释放。
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = 这会把 { $original_count } 个原始文件移到回收站。
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = 在那之前你可以恢复它们。
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
-   *[other] 回收站会在 { $retention_days } 天后抹掉它们，空间也会在那时回来。
+   *[other] 回收站会在 { $retention_days } 天后抹掉它们，空间也会在那时释放。
 
 }
 
@@ -2074,19 +2074,19 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
 journal.window.home.originals.confirm.mixed.summary = 这会删除这些原始文件中的 { $deleted_count } 个，并把 { $trashed_count } 个移到回收站。其他内容不会一并删除或移入回收站。
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-   *[other] 将移到回收站的那些会在那里等待，然后回收站会抹掉它们，空间也会回来。
+   *[other] 将移到回收站的那些会在那里等待，然后回收站会抹掉它们，空间也会随之释放。
 
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
-   *[other] 它移到回收站的那些会在 { $days_quantity ->
+   *[other] 将移到回收站的那些会在 { $days_quantity ->
       *[other] { $retention_days } 天
-   }后被抹掉，空间也会在那时回来。
+   }后被抹掉，空间也会在那时释放。
 
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-   *[other] 它们会在回收站里等待，然后回收站会抹掉它们，空间也会回来。
+   *[other] 它们会在回收站里等待，然后回收站会抹掉它们，空间也会随之释放。
 
 }
 
@@ -2108,7 +2108,7 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
    *[other] 回收站会在 { $days_quantity ->
       *[other] { $retention_days } 天
-   }后抹掉它们，空间也会在那时回来。
+   }后抹掉它们，空间也会在那时释放。
 
 }
 
@@ -2246,12 +2246,12 @@ journal.window.home.originals.receipt.refused.named = { $original_name }：{ $re
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-   *[other] 它们会在 { $erase_day } 被抹掉，空间也在那时回来。你可以在回收站里更早抹掉它们。
+   *[other] 它们会在 { $erase_day } 被抹掉，空间也会在那时释放。你可以在回收站里更早抹掉它们。
 
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
-   *[other] 它们从回收站被抹掉时，空间会回来。
+   *[other] 它们从回收站被抹掉时，空间会释放。
 
 }
 
@@ -2378,7 +2378,7 @@ journal.window.home.status.import.more.count = { $quantity ->
 
 journal.window.home.status.import.ready = { $source } · 可以检查了
 
-journal.window.home.status.import.swept.note = 等待中的副本到达一小时后，你的 journal 移除它。
+journal.window.home.status.import.swept.note = 等待中的副本到达一小时后，你的 journal 会将其移除。
 
 journal.window.home.status.import.waiting.note = 开始之前可以检查了。
 
@@ -2502,7 +2502,7 @@ journal.window.home.visible.text.no.recent.activity.yet.today = 今天还没有�
 
 journal.window.home.visible.text.no.speech.was.found.in.the = 没有发现语音，这段开始于
 
-journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没有可写出来的内容。
+journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没有可写成文稿的内容。
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨天的内容还没写成摘要。
 
@@ -2598,7 +2598,7 @@ journal.window.home.week.cell.accessible.not.ready = { $weekday } { $day }，没
 
 journal.window.home.week.cell.accessible.nothing.shared = { $weekday } { $day }，你的 journal 里没有内容
 
-journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $legacy_space }
+journal.window.home.week.cell.accessible.unknown = { $weekday } { $day }，{ $legacy_space }
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }，无法读取
 
@@ -3476,9 +3476,9 @@ journal.window.shared.app.window.explanation.removing.them.from.your.backups.nex
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = 你继续备份之后，会从你的备份中移除它们。
 
-journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = 然后，从备份恢复你的 journal 也无法把它带回来。你的备份会留下，其中的其他一切也还在。
+journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = 这样，从备份恢复你的 journal 也无法找回它。你的备份会留下，其中的其他一切也还在。
 
-journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = 然后，从备份恢复你的 journal 也无法把它们带回来。你的备份会留下，其中的其他一切也还在。
+journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = 这样，从备份恢复你的 journal 也无法找回它们。你的备份会留下，其中的其他一切也还在。
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = 你的 journal 刚才无法检查你的备份，所以这次让它们保持原样。
 
@@ -3596,14 +3596,14 @@ journal.window.shared.date.nav.accessible.name.previous = 上一个
 
 journal.window.shared.date.nav.accessible.name.previous.day = 上一天
 
-journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
+journal.window.shared.date.nav.cell.date.and.count = { $day_label }，{ $quantity_label }
 
-journal.window.shared.date.nav.days.counting = 仍在计数天数…
+journal.window.shared.date.nav.days.counting = 仍在统计天数…
 
-journal.window.shared.date.nav.days.loading = 正在加载各天…
+journal.window.shared.date.nav.days.loading = 正在加载日期…
 
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
-    *[other] 无法计数 { $count } 天。仍在尝试。
+    *[other] 无法统计 { $count } 天。仍在尝试。
 
 }
 
@@ -3631,7 +3631,7 @@ journal.window.shared.date.nav.months.label.october = 10月
 
 journal.window.shared.date.nav.months.label.september = 9月
 
-journal.window.shared.date.nav.months.loading = 正在加载各月…
+journal.window.shared.date.nav.months.loading = 正在加载月份…
 
 journal.window.shared.date.nav.visible.text.pick.a.day = 选择一天
 
@@ -3987,7 +3987,7 @@ journal.window.shared.status.pane.updated.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.version.current.up.to.date = v{ $current_version } · 已是最新
 
-journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件源：{ $repository_link }
+journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件仓库：{ $repository_link }
 
 journal.window.shared.status.pane.version.unknown.up.to.date = 版本未知 · 已是最新
 
@@ -4642,7 +4642,7 @@ journal.window.home.languages.pilot.local.body.model.only = 你现在可以在�
 
 journal.window.home.languages.pilot.local.body.total = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的语音文件。confidential processing 不支持转写{ $language }。
 journal.window.home.languages.pilot.local.body.zero.extra = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。{ $language }会使用那里已有的语音文件，无需额外下载。confidential processing 不支持转写{ $language }。
-journal.window.home.languages.pilot.local.body.no.estimate = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。请前往转写设置查看你的 journal 所在的电脑是否需要下载语音文件。confidential processing 不支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.no.estimate = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。前往转写设置查看你的 journal 所在的电脑是否需要下载语音文件。confidential processing 不支持转写{ $language }。
 
 journal.window.home.languages.pilot.local.action = 打开转写设置
 
@@ -4696,9 +4696,9 @@ journal.window.health.speech.packs.explanation.offline.zero.saved = 你的 journ
 
 journal.window.health.speech.packs.explanation.metered = 自动下载会在按流量计费的连接上暂停。连接到不按流量计费的网络后，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载{ $language }语音文件，你也可以在转写设置中开始下载。
 
-journal.window.health.speech.packs.explanation.manual = 此 journal 已关闭自动下载语音包。请在转写设置中安装{ $language }。
+journal.window.health.speech.packs.explanation.manual = 此 journal 已关闭自动下载语音包。在转写设置中安装{ $language }。
 
-journal.window.health.speech.packs.explanation.suppressed = 此 journal 已移除或取消{ $language }。请在转写设置中安装它，或在转写页更改等待中录音的语言。
+journal.window.health.speech.packs.explanation.suppressed = 此 journal 已移除或取消{ $language }。在转写设置中安装它，或在转写页更改等待中录音的语言。
 
 journal.window.health.speech.packs.explanation.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间（当前可用 { $free }）。在那里腾出空间，然后在转写设置中重试。
 

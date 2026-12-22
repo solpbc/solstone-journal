@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = 清理后，恢复密钥必须恰好�
 
 journal.cli.backup.config.stored.keys = 备份密钥如有设置，必须是字符串
 
-journal.cli.backup.config.teardown.recovery.corrupt = 删除恢复记录已损坏或无效。
+journal.cli.backup.config.teardown.recovery.corrupt = “删除备份”恢复记录已损坏或无效。
 
-journal.cli.backup.config.teardown.recovery.delete = 无法删除删除恢复记录。
+journal.cli.backup.config.teardown.recovery.delete = 无法删除“删除备份”恢复记录。
 
-journal.cli.backup.config.teardown.recovery.read = 无法读取删除恢复记录。
+journal.cli.backup.config.teardown.recovery.read = 无法读取“删除备份”恢复记录。
 
-journal.cli.backup.config.teardown.recovery.write = 无法保存删除恢复记录。
+journal.cli.backup.config.teardown.recovery.write = 无法保存“删除备份”恢复记录。
 
 journal.cli.backup.config.unsupported.backend = 不支持此备份存储类型
 
@@ -80,7 +80,7 @@ journal.cli.backup.enable.complete = 备份已启用。
 
 journal.cli.backup.enable.complete.key = 备份已启用。你的恢复密钥：{ $line_break }{ $key_grid }
 
-journal.cli.backup.enable.confirm.key = 你的恢复密钥（写下来，这是恢复的唯一方法）：{ $line_break }{ $key_grid }{ $line_break } 通过管道把密钥传回以确认：{ $command_enable }
+journal.cli.backup.enable.confirm.key = 你的恢复密钥（写下来，这是恢复的唯一方法）：{ $line_break }{ $key_grid }{ $line_break }通过管道把密钥传回以确认：{ $command_enable }
 
 journal.cli.backup.enable.destination.required = 先设置目的地：{ $command_destination_set }
 
@@ -208,9 +208,9 @@ journal.cli.backup.payload.unsupported = 不支持此存储类型。
 
 journal.cli.backup.prune.complete = 按保留规则清理已完成。
 
-journal.cli.backup.prune.detail.failure.rclone.unavailable = 清理失败：{ $rclone_program } 程序不可用。 { $detail_field }{ $detail }
+journal.cli.backup.prune.detail.failure.rclone.unavailable = 清理失败：{ $rclone_program } 程序不可用。{ $detail_field }{ $detail }
 
-journal.cli.backup.prune.detail.failure.restic.unavailable = 清理失败：{ $restic_program } 备份程序不可用。 { $detail_field }{ $detail }
+journal.cli.backup.prune.detail.failure.restic.unavailable = 清理失败：{ $restic_program } 备份程序不可用。{ $detail_field }{ $detail }
 
 journal.cli.backup.prune.failure.access = 清理失败：目的地拒绝了此次写入
 
@@ -2996,7 +2996,7 @@ journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.i
 
 journal.cli.transcribe.error.confidential.the.confidential.endpoint.has.no.credential = 机密端点没有凭据
 
-journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = 机密通路没有 机密 { $code_byo } 端点
+journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = 机密通路没有机密 { $code_byo } 端点
 
 journal.cli.transcribe.error.confidential.the.confidential.lane.is.no.longer.active = 机密通路已不再活跃
 
@@ -3580,9 +3580,9 @@ journal.cli.transcribe.sound.windows.signed = Windows CED 需要已签名的软�
 
 journal.cli.transcribe.stage.confidential.cap = 音频为 { $seconds }s，将发送 { $bytes } 字节；机密 STT 最多接受 { $limit } 字节
 
-journal.cli.transcribe.stage.confidential.verification.clear = 未能清除 { $path } 的 机密转写验证：{ $error }
+journal.cli.transcribe.stage.confidential.verification.clear = 未能清除 { $path } 的机密转写验证：{ $error }
 
-journal.cli.transcribe.stage.confidential.verification.record = 未能保存 { $path } 的 机密转写验证：{ $error }
+journal.cli.transcribe.stage.confidential.verification.record = 未能保存 { $path } 的机密转写验证：{ $error }
 
 journal.cli.transcribe.stage.embedded.missing.draft = 逐段识别时缺少转写草稿暂存队列
 
@@ -3615,4 +3615,4 @@ journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_
 journal.cli.setup.retarget.config.unreadable = 无法读取已保存的 journal 设置：{ $error }
 journal.cli.setup.retarget.rollback.failed = 首次设置失败，且无法还原之前保存的 journal 绑定：{ $error }
 
-journal.cli.client.error.port.closed = 此端口的本地访问已关闭。请使用运行 journal 的账户，确认选中了正确的 journal，然后取消设置 { $variable } 并重试。
+journal.cli.client.error.port.closed = 此端口的本地访问已关闭。使用运行 journal 的账户，确认选中了正确的 journal，然后取消设置 { $variable } 并重试。

@@ -10,7 +10,7 @@ journal.cli.backfill.flags.missing = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.backfill.flags.unknown = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: error: 无法识别的参数：{ $argument }
 
-journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break } 把空的处理记录回填到卡住的、仅有标头的原生 { $line_break }{ $handlers } 输出 { $line_break }{ $line_break } 选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 } 显示此帮助信息并退出 { $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format } 格式的日期；默认所有日期 { $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 } 用空的处理记录重写符合条件的 { $jsonl_format } 标头 { $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 } 预览符合条件的输出，不写入更改 { $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 } 启用详细输出 { $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 } 启用调试日志
+journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }把空的处理记录回填到卡住的、仅有标头的原生{ $line_break }{ $handlers } 输出{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }显示此帮助信息并退出{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format } 格式的日期；默认所有日期{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }用空的处理记录重写符合条件的 { $jsonl_format } 标头{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }预览符合条件的输出，不写入更改{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }启用详细输出{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }启用调试日志
 
 journal.cli.backfill.identity.ambiguous = 名为 "{ $default_stream }" 的数据流目录无法表示为记录标识：{ $path }
 
@@ -58,31 +58,31 @@ journal.cli.brain.check.random = 无法生成安全随机字节
 
 journal.cli.brain.heading.blocked = 思考已阻塞：{ $reason }
 
-journal.cli.brain.heading.blocked.component = 思考已阻塞：{ $reason } ({ $component })
+journal.cli.brain.heading.blocked.component = 思考已阻塞：{ $reason }（{ $component }）
 
 journal.cli.brain.heading.checking = 思考检查中：{ $reason }
 
-journal.cli.brain.heading.checking.component = 思考检查中：{ $reason } ({ $component })
+journal.cli.brain.heading.checking.component = 思考检查中：{ $reason }（{ $component }）
 
 journal.cli.brain.heading.other = 思考 { $state }：{ $reason }
 
-journal.cli.brain.heading.other.component = 思考 { $state }：{ $reason } ({ $component })
+journal.cli.brain.heading.other.component = 思考 { $state }：{ $reason }（{ $component }）
 
 journal.cli.brain.heading.unhealthy = 思考无法工作：{ $reason }
 
-journal.cli.brain.heading.unhealthy.component = 思考无法工作：{ $reason } ({ $component })
+journal.cli.brain.heading.unhealthy.component = 思考无法工作：{ $reason }（{ $component }）
 
 journal.cli.brain.heading.unknown = 思考未知：{ $reason }
 
-journal.cli.brain.heading.unknown.component = 思考未知：{ $reason } ({ $component })
+journal.cli.brain.heading.unknown.component = 思考未知：{ $reason }（{ $component }）
 
-journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break } 选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 } 显示此帮助信息并退出 { $line_break }{ $indent_2 }{ $json_option }{ $gap_16 } 输出 { $json_format }，而不是纯文本 { $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
+journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }显示此帮助信息并退出{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }输出 { $json_format }，而不是纯文本{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
 
-journal.cli.brain.help.renew = usage: { $syntax }{ $line_break }{ $line_break } 选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 } 显示此帮助信息并退出
+journal.cli.brain.help.renew = usage: { $syntax }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }显示此帮助信息并退出
 
-journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break } 查看当前启用的思考配置状态，并在限定时间内刷新。{ $line_break }{ $line_break } 位置参数：{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status } 显示当前启用的思考配置状态 { $line_break }    { $refresh } 在限定时间内检查当前的思考配置 { $line_break }{ $line_break } 选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 } 显示此帮助信息并退出
+journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }查看当前启用的思考配置状态，并在限定时间内刷新。{ $line_break }{ $line_break }位置参数：{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }显示当前启用的思考配置状态{ $line_break }    { $refresh }在限定时间内检查当前的思考配置{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }显示此帮助信息并退出
 
-journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break } 选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 } 显示此帮助信息并退出 { $line_break }{ $indent_2 }{ $json_option }{ $gap_6 } 输出 { $json_format }，而不是纯文本
+journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }显示此帮助信息并退出{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }输出 { $json_format }，而不是纯文本
 
 journal.cli.brain.hold.capacity = 无法确定可暂时停用的凭据数量上限
 
@@ -218,7 +218,7 @@ journal.cli.brain.validation.unknown.value = 未知值
 
 journal.cli.brain.validation.unsupported.binding.version = 不支持的绑定版本
 
-journal.cli.brain.validation.unsupported.schema.version = 不支持的 模式 版本
+journal.cli.brain.validation.unsupported.schema.version = 不支持的模式版本
 
 journal.cli.brain.writer.active.brain.fingerprint.is.unavailable = 活动思考指纹不可用
 
@@ -446,7 +446,7 @@ journal.cli.depict.admission.obsolete = 过时的 { $windows } 启动标记
 
 journal.cli.depict.admission.offer.mismatch = 启动提议的出处不匹配
 
-journal.cli.depict.admission.parent.mismatch = 启动服务器不是恰好的直接父进程
+journal.cli.depict.admission.parent.mismatch = 启动服务器不是确切的直接父进程
 
 journal.cli.depict.admission.parent.provenance = 无效的父级启动出处
 
@@ -490,7 +490,7 @@ journal.cli.depict.detection.unavailable.windows = 物体检测不可用。修�
 
 journal.cli.depict.help = usage: { $syntax }
 
-journal.cli.depict.metadata.invalid = 原生 depict: { $variable } { $format } 无效
+journal.cli.depict.metadata.invalid = 原生 depict：{ $variable } { $format } 无效
 
 journal.cli.describe.cancelled = 描述已取消
 
@@ -606,7 +606,7 @@ journal.cli.describe.pipeline.publish.source.has.no.normal.name = 源没有普�
 
 journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = 发布前源身份已改变
 
-journal.cli.describe.pipeline.publish.source.identity.is.negative = 来源标识为负
+journal.cli.describe.pipeline.publish.source.identity.is.negative = 源身份标识为负
 
 journal.cli.describe.pipeline.publish.source.name.changed.before.publication = 发布前源名称已改变
 
@@ -630,7 +630,7 @@ journal.cli.describe.pipeline.response.id = 会话响应省略了 id
 
 journal.cli.describe.pipeline.response.unmatched = 未关联的响应
 
-journal.cli.describe.pipeline.retry.binding = { $ocr } 重试帧对应已改变
+journal.cli.describe.pipeline.retry.binding = { $ocr } 重试帧绑定已改变
 
 journal.cli.describe.pipeline.retry.evidence.missing = 缺少重试证据
 
@@ -654,7 +654,7 @@ journal.cli.describe.pipeline.retry.io.file.reparse = 条目是 reparse point
 
 journal.cli.describe.pipeline.retry.io.fsync = { $path } 的父目录 fsync 已降级：{ $error }
 
-journal.cli.describe.pipeline.retry.io.parent.identity = 发布前已绑父目录身份已改变
+journal.cli.describe.pipeline.retry.io.parent.identity = 绑定的父目录身份在发布前已改变
 
 journal.cli.describe.pipeline.retry.io.parent.kind = 父路径不是目录
 
@@ -2044,7 +2044,7 @@ journal.cli.share.provider.entity.invalid = 加载 journal 实体 { $entity } �
 
 journal.cli.share.provider.matching = 正在为 { $entity } 匹配 { $facet }/{ $day }/{ $activity }
 
-journal.cli.share.provider.model.unconfigured = 尚未选择模型。在思考里选一个。
+journal.cli.share.provider.model.unconfigured = 尚未选择模型。在思考页选一个。
 
 journal.cli.share.provider.person.absent = 这个 journal 里没有名为“{ $query }”的人
 
@@ -2384,7 +2384,7 @@ journal.cli.talent.compose.schema.path.escapes.talent.directory = talent { $tale
 
 journal.cli.talent.compose.schema.path.must.be.relative = talent { $talent }：模式路径必须是相对路径：{ $path }
 
-journal.cli.talent.compose.schema.path.must.not.contain = talent { $talent }：模式路径不能包含 '..': { $path }
+journal.cli.talent.compose.schema.path.must.not.contain = talent { $talent }：模式路径不能包含 '..'：{ $path }
 
 journal.cli.talent.compose.settings = 读取 journal 配置失败：{ $detail }
 
@@ -2540,17 +2540,17 @@ journal.cli.talent.daily.retry.scope = 每日重试范围已改变
 
 journal.cli.talent.daily.review.aliases = 拟转为实体的检查项缺少别名
 
-journal.cli.talent.daily.review.eligibility = 缺少已冻结的审阅资格
+journal.cli.talent.daily.review.eligibility = 缺少已冻结的可检查项列表
 
 journal.cli.talent.daily.review.hints = 缺少已冻结的审阅提示
 
 journal.cli.talent.daily.review.inputs = 缺少已冻结的审阅准入输入
 
-journal.cli.talent.daily.review.merges = 审阅输出缺少合并
+journal.cli.talent.daily.review.merges = 检查输出缺少 merges 字段
 
 journal.cli.talent.daily.review.name = 已冻结的候选缺少名称
 
-journal.cli.talent.daily.review.owner = 缺少已冻结的审阅拥有者状态
+journal.cli.talent.daily.review.owner = 缺少供检查使用的已冻结拥有者状态
 
 journal.cli.talent.daily.review.promotion = 缺少已冻结的候选项转为实体操作的拥有者状态
 
@@ -2668,7 +2668,7 @@ journal.cli.talent.hook.facets.list = 无法列出分面：{ $error }
 
 journal.cli.talent.hook.facts.size = 实体事实上下文有 { $count } 个字符；上限是 { $maximum }
 
-journal.cli.talent.hook.failure = { $phase } 钩子 '{ $stage }'，用于 talent '{ $talent }': { $detail }
+journal.cli.talent.hook.failure = { $phase } 钩子 '{ $stage }'，用于 talent '{ $talent }'：{ $detail }
 
 journal.cli.talent.hook.identities.read = 无法读取实体身份：{ $error }
 
@@ -2680,7 +2680,7 @@ journal.cli.talent.hook.lookup.dotcomponent = 路径组件 '{ $candidate }' 无�
 
 journal.cli.talent.hook.lookup.empty = 路径组件 '{ $candidate }' 无效：名称为空
 
-journal.cli.talent.hook.lookup.kind = { $path } 不是目录 ({ $kind })
+journal.cli.talent.hook.lookup.kind = { $path } 不是目录（{ $kind }）
 
 journal.cli.talent.hook.lookup.layout = 直接布局要求流 "{ $default_stream }"，实际为 { $stream }
 
@@ -2718,7 +2718,7 @@ journal.cli.talent.hook.week.incomplete = 结束于 { $end } 的周在今天 { $
 
 journal.cli.talent.last.age = { $age } 前
 
-journal.cli.talent.last.age.duration = { $age } 前 ({ $duration })
+journal.cli.talent.last.age.duration = { $age } 前（{ $duration }）
 
 journal.cli.talent.list.empty = 没有找到符合过滤条件的提示词。
 
@@ -3002,7 +3002,7 @@ journal.cli.top.header.task = 任务
 
 journal.cli.top.header.uptime = 运行时长
 
-journal.cli.top.malformed.events = 格式错误的事件：{ $count } ({ $reason })
+journal.cli.top.malformed.events = 格式错误的事件：{ $count }（{ $reason }）
 
 journal.cli.top.observe.describe = 描述
 

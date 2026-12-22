@@ -145,19 +145,19 @@ journal.cli.doctor.backlog.checked.capped = { $day_count ->
 }
 }
 
-journal.cli.doctor.backlog.deferred = { $name } 在 { $location }停止；本地日期变更后，可在之后的一次运行中重试
+journal.cli.doctor.backlog.deferred = { $name } 在 { $location } 停止；本地日期变更后，可在之后的一次运行中重试
 
-journal.cli.doctor.backlog.deferred.reason = { $name } 在 { $location }停止，原因：{ $reason }；本地日期变更后，可在之后的一次运行中重试
+journal.cli.doctor.backlog.deferred.reason = { $name } 在 { $location } 停止，原因：{ $reason }；本地日期变更后，可在之后的一次运行中重试
 
-journal.cli.doctor.backlog.eligible = { $name } 在 { $location }停止；下次符合条件时可重试
+journal.cli.doctor.backlog.eligible = { $name } 在 { $location } 停止；下次符合条件时可重试
 
-journal.cli.doctor.backlog.eligible.reason = { $name } 在 { $location }停止，原因：{ $reason }；下次符合条件时可重试
+journal.cli.doctor.backlog.eligible.reason = { $name } 在 { $location } 停止，原因：{ $reason }；下次符合条件时可重试
 
 journal.cli.doctor.backlog.empty.date = 无
 
-journal.cli.doctor.backlog.exhausted = { $name } 在 { $location }自动重试后停止；运行 { $command }
+journal.cli.doctor.backlog.exhausted = { $name } 在 { $location } 自动重试后停止；运行 { $command }
 
-journal.cli.doctor.backlog.exhausted.reason = { $name } 在 { $location }自动重试后停止，原因：{ $reason }；运行 { $command }
+journal.cli.doctor.backlog.exhausted.reason = { $name } 在 { $location } 自动重试后停止，原因：{ $reason }；运行 { $command }
 
 journal.cli.doctor.backlog.hold.retry = { $day }：{ $reason }（重试 { $unit }）
 
@@ -209,13 +209,13 @@ journal.cli.doctor.backlog.pending.oldest = { $pending_count ->
 } 卡住了；最早未完成日期为 { $day }
 }
 
-journal.cli.doctor.backlog.resolve = { $name } 在 { $location }停止；重新处理过去某一天的数据前，先解决冲突
+journal.cli.doctor.backlog.resolve = { $name } 在 { $location } 停止；重新处理过去某一天的数据前，先解决冲突
 
-journal.cli.doctor.backlog.resolve.reason = { $name } 在 { $location }停止，原因：{ $reason }；重新处理过去某一天的数据前，先解决冲突
+journal.cli.doctor.backlog.resolve.reason = { $name } 在 { $location } 停止，原因：{ $reason }；重新处理过去某一天的数据前，先解决冲突
 
-journal.cli.doctor.backlog.retry = { $name } 在 { $location }停止；运行 { $command }
+journal.cli.doctor.backlog.retry = { $name } 在 { $location } 停止；运行 { $command }
 
-journal.cli.doctor.backlog.retry.reason = { $name } 在 { $location }停止，原因：{ $reason }；运行 { $command }
+journal.cli.doctor.backlog.retry.reason = { $name } 在 { $location } 停止，原因：{ $reason }；运行 { $command }
 
 journal.cli.doctor.backlog.review.started = { $name } 可能已在 { $location } 开始更改实体检查结果，但未确认完成。重新处理前，先解决这项尚在进行的更改
 
@@ -283,13 +283,13 @@ journal.cli.doctor.backup.date.unknown = 未知日期
 journal.cli.doctor.backup.details = 在你的 journal 里打开备份或状态以查看详细信息
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
-   *[other] 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间： { $seconds } 秒；副本不完整，有些文件没有复制；当前覆盖范围和校验结果未知
+   *[other] 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间：{ $seconds } 秒；副本不完整，有些文件没有复制；当前覆盖范围和校验结果未知
 }
 
 journal.cli.doctor.backup.history.incomplete.undated = 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间：未知；副本不完整，有些文件没有复制；当前覆盖范围和校验结果未知
 
 journal.cli.doctor.backup.history.success.dated = { $quantity ->
-   *[other] 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间： { $seconds } 秒；当前覆盖范围和校验结果未知
+   *[other] 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间：{ $seconds } 秒；当前覆盖范围和校验结果未知
 }
 
 journal.cli.doctor.backup.history.success.undated = 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间：未知；当前覆盖范围和校验结果未知
@@ -378,7 +378,7 @@ journal.cli.doctor.client.ingest.health.repair = 更新或重启设备，然后�
 
 journal.cli.doctor.client.transport.refusal.healthy = 过去 7 天没有设备的请求被拒绝
 
-journal.cli.doctor.client.transport.refusal.repair = 连接仍在，只是正忙。如果反复出现，报告
+journal.cli.doctor.client.transport.refusal.repair = 连接仍在，只是正忙。如果反复出现，报告此问题
 
 journal.cli.doctor.clients.ledger.unavailable = 已授权客户端账本不可用：{ $reason }
 
@@ -621,7 +621,7 @@ journal.cli.doctor.journal.caught.up.inventory.unavailable = 整个 journal 的�
 
 journal.cli.doctor.journal.caught.up.inventory.waiting = 整个 journal 的检查还没有结果
 
-journal.cli.doctor.journal.caught.up.outside.backlog = 不在近期待处理队列中的每日单元，日期是 { $day }
+journal.cli.doctor.journal.caught.up.outside.backlog = { $day } 的每日单元不在近期待处理队列中
 
 journal.cli.doctor.journal.caught.up.repair = 重新运行 { $doctor_command }；如果问题持续，查看你的 journal 的日志
 
@@ -890,7 +890,7 @@ journal.cli.doctor.skill.state.link.missing = { $skill } 缺失，位置是 { $p
 
 journal.cli.doctor.skill.state.link.stale = { $path } 处的 router skill 链接已过时
 
-journal.cli.doctor.skill.state.links.ready = router skill { $brand }，journal 已安装且为最新
+journal.cli.doctor.skill.state.links.ready = router skill { $brand }、journal 已安装且为最新
 
 journal.cli.doctor.source.default = 默认
 
@@ -1070,13 +1070,13 @@ journal.cli.doctor.unretryable.transcribe.input.open = 无法打开 { $path }：
 
 journal.cli.doctor.unretryable.transcribe.input.read = 无法读取 { $path }：{ $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path } 的第一行 不是有效的 utf-8：{ $error }
+journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path } 的第一行不是有效的 utf-8：{ $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.json = { $path } 的第一行 不是有效的 json：{ $error }
+journal.cli.doctor.unretryable.transcribe.input.row.json = { $path } 的第一行不是有效的 json：{ $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.large = { $path } 的第一行 超出字节上限
+journal.cli.doctor.unretryable.transcribe.input.row.large = { $path } 的第一行超出字节上限
 
-journal.cli.doctor.unretryable.transcribe.input.row.unavailable = { $path } 的第一行 无法确定，或超出字节上限
+journal.cli.doctor.unretryable.transcribe.input.row.unavailable = { $path } 的第一行无法确定，或超出字节上限
 
 journal.cli.doctor.unretryable.transcribe.input.scan.failed = 无法确定有多少段录音是 journal 不会自行重试的（{ $reason }）
 
@@ -1318,23 +1318,23 @@ journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solsto
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = 接口约定：浏览器模式的字节内容与 { $literal_1 } 不一致
 
-journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = 接口约定：无法读取浏览器 模式 { $path }：{ $error }
+journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = 接口约定：无法读取浏览器模式 { $path }：{ $error }
 
 journal.cli.host.contract.build.bundle.invalid.json.schema.path = 接口约定：无效 { $literal_1 } 模式 { $path }：{ $error }
 
-journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = 接口约定：缺少必需的 模式 来源：{ $sources }
+journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = 接口约定：缺少必需的模式来源：{ $sources }
 
 journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = 接口约定：{ $path }：journal 接口约定格式 id 重复 '{ $format_id }'
 
 journal.cli.host.contract.build.bundle.path.format.id.must.be = 接口约定：{ $path }：{ $literal_1 } 必须是字符串
 
-journal.cli.host.contract.build.bundle.schema.must.be.json.object = 接口约定：模式 必须是 { $literal_1 } 对象：{ $path }
+journal.cli.host.contract.build.bundle.schema.must.be.json.object = 接口约定：模式必须是 { $literal_1 } 对象：{ $path }
 
 journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }构建 journal 接口约定套件。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }检查套件是否为最新，且不写入。{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }接口约定的源码检出，或已安装软件包的根目录。{ $line_break }
 
 journal.cli.host.contract.build.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }按各自的 模式 检查套件和 journal 文件。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }要额外验证的 journal 根目录（可重复）。{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }接口约定的源码检出，或已安装软件包的根目录。{ $line_break }
+journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }按各自的模式检查套件和 journal 文件。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }要额外验证的 journal 根目录（可重复）。{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }接口约定的源码检出，或已安装软件包的根目录。{ $line_break }
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
@@ -1356,7 +1356,7 @@ journal.cli.host.contract.from.root.package.tree.not.found.path = 接口约定�
 
 journal.cli.host.contract.help = usage: { $syntax }{ $line_break }{ $line_break }构建并验证 journal 接口约定套件。{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }构建接口约定套件。{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }检查套件和 journal 文件。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }
 
-journal.cli.host.contract.load.json.invalid.json.in.path = 接口约定：无效 { $literal_1 } 在 { $path }：{ $error }
+journal.cli.host.contract.load.json.invalid.json.in.path = 接口约定：{ $path } 中的 { $literal_1 } 无效：{ $error }
 
 journal.cli.host.contract.metadata.path.allowed.producers.must.be = 接口约定：{ $path }：{ $literal_1 } 必须是列表
 
@@ -1392,7 +1392,7 @@ journal.cli.host.contract.validate.headered.jsonl.invalid.utf8 = 无效 { $liter
 
 journal.cli.host.contract.validate.headered.jsonl.line.must.be.json.object = 行必须是 { $literal_1 } 对象
 
-journal.cli.host.contract.validate.headered.jsonl.missing.schema.definition = 缺少 模式 定义
+journal.cli.host.contract.validate.headered.jsonl.missing.schema.definition = 缺少模式定义
 
 journal.cli.host.contract.validate.json.invalid.json = 无效 { $literal_1 }：{ $error }
 
@@ -1405,7 +1405,7 @@ journal.cli.host.contract.walk.four.levels.cannot.read.entry = 接口约定：�
 
 journal.cli.host.contract.walk.schema.files.cannot.read.path = 接口约定：无法读取 { $path }：{ $error }
 
-journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = 接口约定：无法读取 模式 条目：{ $error }
+journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = 接口约定：无法读取模式条目：{ $error }
 
 journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } Web 界面{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }服务端口{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }启用详细输出{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }启用调试日志{ $line_break }
 
@@ -1475,7 +1475,7 @@ journal.cli.host.health.media.depth.stale = 媒体处理器：{ $depth } 项待�
 
 journal.cli.host.health.media.idle = 媒体处理器：空闲
 
-journal.cli.host.health.media.pending = 媒体处理器：{ $depth } 待处理
+journal.cli.host.health.media.pending = 媒体处理器：{ $depth } 项待处理
 
 journal.cli.host.health.media.stale = 媒体处理器：状态已过时（距上次上报 { $seconds } 秒）
 
@@ -1874,7 +1874,7 @@ journal.cli.host.mcp.permission.evaluation = 评估：{ $evaluation }
 
 journal.cli.host.mcp.permission.generation = 第 { $generation } 代
 
-journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }管理连接的权限。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }显示权限，可以是每一个连接，或一个{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }设置一个连接的权限{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }清除一个连接的权限{ $line_break }
+journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }管理连接的权限。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }显示所有连接或单个连接的权限{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }设置一个连接的权限{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }清除一个连接的权限{ $line_break }
 
 journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }读取：分面（{ $facets }）
 
@@ -1916,7 +1916,7 @@ journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = 已为连接 { $connection } 设置 { $literal_mcp } 读取权限（第 { $generation } 代）。
 
-journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }显示权限，可以是每一个连接，或其中一个。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer 令牌连接，按它的标签{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } 连接，按客户端 ID{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }使用 { $flag }，当一个客户端 ID 有多项授权时，用它指定其中一项{ $line_break }
+journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }显示所有连接或单个连接的权限。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer 令牌连接，按它的标签{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } 连接，按客户端 ID{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }使用 { $flag }，当一个客户端 ID 有多项授权时，用它指定其中一项{ $line_break }
 
 journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }以指定连接的身份发起一次 { $term_8 } 读取，无需打开端口。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }bearer 令牌连接，按它的标签{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 } 连接，按客户端 ID{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }使用 { $flag_18 }，当一个客户端 ID 有多项授权时，用它指定其中一项{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }要调用的工具{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }该工具的参数，作为 { $term } 对象{ $line_break }
 
@@ -1962,7 +1962,7 @@ journal.cli.host.mcp.token.create.help = usage: { $syntax }{ $line_break }{ $lin
 
 journal.cli.host.mcp.token.created.bearer.token.for.label = 已为标签 { $label } 创建 bearer 令牌。
 
-journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = 在智能体连接之前授予读取权限。已先连上的智能体会继续使用旧的工具列表，直到重新连接。
+journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = 在智能体连接之前授予权限。已先连上的智能体会继续使用旧的工具列表，直到重新连接。
 
 journal.cli.host.mcp.token.help = usage: { $syntax }{ $line_break }{ $line_break }管理 { $term } bearer 令牌。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }为连接创建一个 bearer 令牌{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }列出令牌{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }撤销一个令牌{ $line_break }
 
@@ -2154,7 +2154,7 @@ journal.cli.host.parser.mcp.token.the.following.arguments.are.required.create.li
 
 journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: error: 无法识别的参数：{ $arguments }
 
-journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: error: 选择无效：{ $value }（从以下项中选择 { $literal }）
+journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: error: 选择无效：{ $value }（从以下项中选择：{ $literal }）
 
 journal.cli.host.parser.spl.the.following.arguments.are.required.service = { $command }: error: 缺少以下参数：{ $literal }
 
@@ -2368,7 +2368,7 @@ journal.cli.host.service.open.your.journal = 打开你的 journal：{ $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = 打开你的 journal：{ $open }
 
-journal.cli.host.service.parse.stale.launchd.unit = 解析过时项 { $launchd } 单元：{ $error }
+journal.cli.host.service.parse.stale.launchd.unit = 解析已过时的 { $launchd } 单元：{ $error }
 
 journal.cli.host.service.port.invalid = error: 无效的端口 '{ $value }'
 
@@ -2378,7 +2378,7 @@ journal.cli.host.service.read = read: { $error }
 
 journal.cli.host.service.ready.timeout = 服务在 120 秒内没有就绪
 
-journal.cli.host.service.recheck.stale.launchd.unit = 重新检查过时项 { $launchd } 单元：{ $error }
+journal.cli.host.service.recheck.stale.launchd.unit = 重新检查已过时的 { $launchd } 单元：{ $error }
 
 journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
    [change-journal-folder] 更改 journal 文件夹被拒绝：有另一个单元响应此名称。journal 不会覆盖它。如果是有意这样配置的，自行完成更改 journal 文件夹。在 Linux 上，运行 "{ $restart_command }"，然后用 "{ $inspect_command }" 确认正在运行的版本
@@ -2671,13 +2671,13 @@ journal.cli.host.service.wrote = 已写入 { $path }
 
 journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }绑定地址：{ $space_14 }{ $address }
 
-journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: error: 参数 { $literal }: 无效的选择：'{ $value }'（从以下项中选择 { $literal_3 }）
+journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: error: 参数 { $literal }: 无效的选择：'{ $value }'（从以下项中选择：{ $literal_3 }）
 
 journal.cli.host.settings.convey.help = usage: { $syntax }{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }显示 convey 绑定地址和仪表盘 { $term } 状态{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }
 
 journal.cli.host.settings.convey.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: error: 参数 { $literal }: 无效的选择：'{ $value }'（从以下项中选择 { $literal_3 }）
+journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: error: 参数 { $literal }: 无效的选择：'{ $value }'（从以下项中选择：{ $literal_3 }）
 
 journal.cli.host.settings.error.unrecognized.arguments = { $command }: error: 无法识别的参数：{ $value }
 
@@ -3575,9 +3575,9 @@ journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }卡片�
 
 journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }卡片：无法读取
 
-journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: 此构建未编译卡片权限
+journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: 此构建未编入卡片权限
 
-journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: 请从 { $values } 中选择一个预设
+journal.cli.host.mcp.permission.set.preset.invalid = { $command_solstone_journal_mcp_permission_set }: 从 { $values } 中选择一个预设
 
 journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } 不能与 { $flag_category } 或 { $flag_places_precision } 同时使用
 
@@ -3587,7 +3587,7 @@ journal.cli.host.parser.mcp.permission.set.tiles.conflict = { $command }: error:
 
 journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: error: { $flag_no_tiles } 需要 { $flag_preset } 或至少一个 { $flag_category }；使用 { $sub_clear } 移除所有权限
 
-journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: error: 请传入 { $flag_preset }、至少一个 { $flag_category } 或 { $flag_tiles }
+journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: error: 传入 { $flag_preset }、至少一个 { $flag_category } 或 { $flag_tiles }
 
 journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: error: { $flag } 后需要参数
 

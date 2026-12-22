@@ -1273,7 +1273,7 @@ journal.window.export.days.formatted = { $quantity ->
        *[other] { $count } 天
     }
 
-journal.window.export.disambig.backup = 备份：按计划持续进行的加密副本。在备份页设置或恢复。
+journal.window.export.disambig.backup = 备份：按计划持续生成的加密副本。在备份页设置或恢复。
 
 journal.window.export.disambig.export = 导出：这个 journal 的一次性可转移的 ZIP 文件，包括你的设置和凭据。
 
@@ -1681,13 +1681,13 @@ journal.window.import.body.facet.shared.yes = 是
 
 journal.window.import.body.history.busy = { $reason }{ $slot1 }等它完成后，再次导入该导出。
 
-journal.window.import.body.history.carried = 在完成前停止了。由你对{ $slot1 }{ $time } 的导入继续完成。
+journal.window.import.body.history.carried = 在完成前停止了。由你在{ $slot1 }{ $time } 的导入继续处理。
 
-journal.window.import.body.history.carried.running = 在完成前停止了。由你对{ $slot1 }{ $time } 的导入继续，目前正在运行。
+journal.window.import.body.history.carried.running = 在完成前停止了。由你在{ $slot1 }{ $time } 的导入继续处理，目前正在运行。
 
-journal.window.import.body.history.followed.done = 在完成前停止了。你对{ $slot1 }{ $time }{ $slot2 }的导入在它之后运行了。
+journal.window.import.body.history.followed.done = 在完成前停止了。你在{ $slot1 }{ $time }{ $slot2 }的导入在它之后运行了。
 
-journal.window.import.body.history.followed.running = 在完成前停止了。你对{ $slot1 }{ $time }{ $slot2 }的导入正在运行。
+journal.window.import.body.history.followed.running = 在完成前停止了。你在{ $slot1 }{ $time }{ $slot2 }的导入正在运行。
 
 journal.window.import.body.history.partly.saved.many = 你的 journal 有 { $count }{ $slot1 }个部分没有保存完成。再次导入任一 { $slot2 } 导出时，会重试它们。
 
@@ -1831,13 +1831,13 @@ journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.n
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = 它们现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以逐个恢复它们。
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = 它们迁入的一部分内容可能会留下，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = 它们导入的一部分内容可能会留下，因为你的 journal 先前已通过另一次导入收到这部分内容。它仍归那次导入。
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = 它们迁入的一部分内容可能会留下，而且不会被抹掉，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = 它们导入的一部分内容可能会留下，而且不会被抹掉，因为你的 journal 先前已通过另一次导入收到这部分内容。它仍归那次导入。
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = 它迁入的一部分内容可能会留下，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = 它导入的一部分内容可能会留下，因为你的 journal 先前已通过另一次导入收到这部分内容。它仍归那次导入。
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 它迁入的一部分内容可能会留下，而且不会被抹掉，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 它导入的一部分内容可能会留下，而且不会被抹掉，因为你的 journal 先前已通过另一次导入收到这部分内容。它仍归那次导入。
 
 journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 由这次导入生成的活动会立即去掉这次导入的内容，相关日期和周次的文稿也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。
 
@@ -1855,9 +1855,9 @@ journal.window.import.consent.import.removal.title.delete.this.import = 删除�
 
 journal.window.import.consent.import.removal.title.erase.this.import.now = 立即抹掉这次导入？
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = 它迁入的全部内容都会留下，而且不会被抹掉，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = 它导入的全部内容都会留下，而且不会被抹掉，因为你的 journal 先前已通过另一次导入收到这些内容。它们仍归那次导入。
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = 它迁入的全部内容都会留下，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = 它导入的全部内容都会留下，因为你的 journal 先前已通过另一次导入收到这些内容。它们仍归那次导入。
 
 journal.window.import.consent.removal.again.apple.health.erase = 每份 Apple Health 导出都留着你的全部历史，所以再次导入一份会把这次抹掉的内容带回来。
 
@@ -2129,7 +2129,7 @@ journal.window.import.detail.merge.merged = { $quantity ->
    *[other] { $count } 项已合并
     }
 
-journal.window.import.detail.merge.owner.collision = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人作为普通实体进来了。
+journal.window.import.detail.merge.owner.collision = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人已作为普通实体被导入。
 
 journal.window.import.detail.merge.owner.collision.staged = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人已选中待合并，没有被添加。
 
@@ -2231,7 +2231,7 @@ journal.window.import.guide.apple.health.line1 = 获取你的 { $slot1 } 导出
 
 journal.window.import.guide.apple.health.line11 = 导入之前
 
-journal.window.import.guide.apple.health.line13 = 这次导入会读取体能训练、睡眠、正念时间、心率和其他读数，步数和距离之类的每日合计，以及食物和症状之类的已保存的条目。导出里的其他内容都会被排除，摘要会写明它跳过的其他种类的记录。这些内容保存在你的 journal 文件夹里，所以这个文件夹复制到哪里，它们就到哪里，而且如果你使用加密备份，其中也会包含它们。导出本身在导入之后不会被保留。
+journal.window.import.guide.apple.health.line13 = 这次导入会读取体能训练、睡眠、正念时长、心率和其他读数，步数和距离之类的每日合计，以及食物和症状之类的已保存的条目。导出里的其他内容都会被排除，摘要会写明它跳过的其他种类的记录。这些内容保存在你的 journal 文件夹里，所以这个文件夹复制到哪里，它们就到哪里，而且如果你使用加密备份，其中也会包含它们。导出本身在导入之后不会被保留。
 
 journal.window.import.guide.apple.health.line15 = 再次导入同一份导出只会带回你删除的内容，更新的导出还会添加新内容。你在身体视图中隐藏过的日期会保持隐藏。
 
@@ -2241,7 +2241,7 @@ journal.window.import.guide.apple.health.line4 = 轻点 { $slot1 }，然后轻�
 
 journal.window.import.guide.apple.health.line5 = 轻点 { $slot1 }，然后轻点 { $slot2 }。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
 
-journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你正在上传的设备。用 { $slot2 } 发到 mac，或保存到“文件” 再复制过来，两种都可以
+journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你正在上传的设备。用 { $slot2 } 发到 mac，或保存到“文件”再复制过来，两种都可以
 
 journal.window.import.guide.apple.health.line7 = 在这里上传
 
@@ -2317,7 +2317,7 @@ journal.window.import.guide.facebook.encrypted = 端到端加密的 { $slot1 } �
 
 journal.window.import.guide.facebook.format = 格式选择 { $slot1 }，日期范围选择所有时间。它们可能预设为其他选项。
 
-journal.window.import.guide.facebook.left = 你的日志会保留帖子中照片的小尺寸副本，而不是原尺寸照片。这项导入不会导入视频、{ $slot1 } 语音消息或聊天中的照片。
+journal.window.import.guide.facebook.left = 你的 journal 会保留帖子中照片的小尺寸副本，而不是原尺寸照片。这项导入不会导入视频、{ $slot1 } 语音消息或聊天中的照片。
 
 journal.window.import.guide.facebook.open = 在 { $slot1 } 中打开设置，找到导出你的信息的选项。选择导出到你的设备。
 
@@ -2381,7 +2381,7 @@ journal.window.import.guide.ics.line9 = 在你的 Mac 上打开 { $slot1 } 应�
 
 journal.window.import.guide.journal.archive.line1 = 移动 journal
 
-journal.window.import.guide.journal.archive.line3 = 在要移动的 journal 上，打开它的导入屏幕。
+journal.window.import.guide.journal.archive.line3 = 在要移动的 journal 上，打开它的导入页面。
 
 journal.window.import.guide.journal.archive.line4 = 选择 { $slot1 }，然后选择 { $slot2 }。
 
@@ -2389,7 +2389,7 @@ journal.window.import.guide.journal.archive.line5 = 把下载的 { $slot1 } 带�
 
 journal.window.import.guide.journal.archive.line6 = 在这里上传 { $slot1 }，选择 { $slot2 } 以检查其中包含哪些日期的内容，然后选择 { $slot3 } 来合并它。
 
-journal.window.import.guide.journal.archive.line8 = 如果另一个 journal 在另一台电脑上，先从那个 journal 的导入屏幕下载它的 { $slot1 }，再在这里上传。
+journal.window.import.guide.journal.archive.line8 = 如果另一个 journal 在另一台电脑上，先从那个 journal 的导入页面下载它的 { $slot1 }，再在这里上传。
 
 journal.window.import.guide.journal.archive.v2.heading = 合并另一个 journal 的导出
 
@@ -2549,7 +2549,7 @@ journal.window.import.import.delete.copy.done.done = 完成
 
 journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = 这项内容仍在导入，因此没有被抹掉。导入完成后重试。
 
-journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 这项内容未能抹掉。重试。
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = 在身体视图中隐藏的日期，再次导入或同步时仍会保持隐藏。
 
@@ -2597,13 +2597,13 @@ journal.window.import.import.delete.copy.select.select = 选择
 
 journal.window.import.import.delete.copy.selectall.select.all = 全选
 
-journal.window.import.import.delete.copy.title.couldn.t.erase.those = 无法抹掉那些
+journal.window.import.import.delete.copy.title.couldn.t.erase.those = 无法抹掉那些导入
 
 journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = 无法把它移到回收站
 
 journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = 无法把它们移到回收站
 
-journal.window.import.import.delete.copy.title.couldn.t.recover.those = 无法恢复那些
+journal.window.import.import.delete.copy.title.couldn.t.recover.those = 无法恢复那些导入
 
 journal.window.import.import.delete.copy.title.moved.to.the.trash = 已移到回收站
 
@@ -3103,7 +3103,7 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
    *[other] 来自这次导入、已单独移到回收站的 { $waiting_segments } 段内容，也会随这次导入一起抹掉。
     }
 
-journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这张磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
+journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这块磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
    *[other] 已排除 { $count } 张 HEIC 照片。通过 iphone、ipad 或 mac 上的 solstone 应用导入该文件夹即可包含 HEIC 照片。
@@ -3297,7 +3297,7 @@ journal.window.import.source.apple.health.description = 从 { $slot1 } 导出导
 
 journal.window.import.source.apple.health.name = { $slot1 }
 
-journal.window.import.source.apple.health.upload.prompt = 从你的 iphone 上的 “健康” App上传 export.zip
+journal.window.import.source.apple.health.upload.prompt = 从你的 iphone 上的“健康”App 上传 export.zip
 
 journal.window.import.source.apple.journal.description = 从 { $slot1 } 导出导入条目、照片和语音录音
 
@@ -3659,7 +3659,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = 导入未确认
 
-journal.window.import.strings.untimed.ask.ask.us.to.add.it = 让我们加上
+journal.window.import.strings.untimed.ask.ask.us.to.add.it = 联系我们添加支持
 
 journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = 这个文件里没有找到各轮发言的时间，所以它按导入的开始时间归为一段，每一行都按原文保留。如果你的转写用 journal 还不能读取的方式标记时间，
 

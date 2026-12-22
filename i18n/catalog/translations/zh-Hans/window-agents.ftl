@@ -2263,7 +2263,7 @@ journal.window.stats.backlog.action.contrast = 立即处理会完成待处理的
 
 journal.window.stats.backlog.automatic = 处理会自动继续，从最新的一天开始。
 
-journal.window.stats.backlog.catching.up = 正在跟上
+journal.window.stats.backlog.catching.up = 正在补处理
 
 journal.window.stats.backlog.caught.up = 你的 journal 已全部跟上。
 
@@ -2353,9 +2353,9 @@ journal.window.stats.chart.hours.empty.heading = 还没有活动
 
 journal.window.stats.chart.hours.screen = 屏幕
 
-journal.window.stats.chart.hours.tip = { $day }：音频：{ $audio } 小时、屏幕：{ $screen } 小时
+journal.window.stats.chart.hours.tip = { $day }：音频 { $audio } 小时、屏幕 { $screen } 小时
 
-journal.window.stats.chart.hours.tip.disk = { $day }：音频：{ $audio } 小时、屏幕：{ $screen } 小时，磁盘：{ $storage }
+journal.window.stats.chart.hours.tip.disk = { $day }：音频 { $audio } 小时、屏幕 { $screen } 小时，磁盘 { $storage }
 
 journal.window.stats.chart.hours.value = { $hours } 小时
 
