@@ -811,13 +811,23 @@ function placed({ y = 500, arrival = null, observes = true } = {}) {
     clearTimeout(id) { if (id) timers[id - 1] = null; },
     ...(observes ? { observe: (observer) => observer } : {}),
   };
-  const root = { querySelectorAll: () => elements };
+  // The row two cards make, side by side or one under the other.
+  let row = null;
+  const box = (at, height) => ({ top: at - window.scrollY, bottom: at - window.scrollY + height, height });
+  const makeRow = (top, stacked, lines) => ({
+    isConnected: true, stacked, at: top + window.scrollY, contains: (el) => lines.includes(el),
+    get children() { return [0, this.stacked ? 416 : 0].map((down) => ({ getBoundingClientRect: () => box(this.at + down, 400) })); },
+    getBoundingClientRect() { return box(this.at, this.stacked ? 816 : 400); }, getClientRects: () => [1],
+  });
+  const root = { querySelectorAll: () => elements, querySelector: () => row };
   home.keepPlace(ctx, root);
   return {
     window, make,
     // The page gets this much shorter, and the browser clamps where it was.
     shorten(by) { tall -= by; const end = tall - window.innerHeight; if (window.scrollY > end) { window.scrollY = end; scrolled = true; } },
     set(...next) { elements = next; },
+    // Draws the row again, as a live refresh does.
+    row(top, stacked, ...lines) { if (row) row.isConnected = false; row = top === null ? null : makeRow(top, stacked, lines); return row; },
     fire: (type) => (on[type] || []).forEach((fn) => fn()),
     rest: (ms = 150) => timers.splice(0).forEach((timer) => { if (timer && timer.ms <= ms) timer.fn(); }),
     resize: () => act(resized),
@@ -896,6 +906,79 @@ const places = {
       assert.strictEqual(p.top(near), 200, `redrawn: ${redrawn}`);
       assert.strictEqual(p.top(reworded), 240, `redrawn: ${redrawn}`);
     }
+  },
+  'one level with it, or just under it, does not stand in'() {
+    for (const beside of [240, 243]) {
+      const p = placed();
+      const line = p.make('the line being read', 240);
+      const other = p.make('the line beside it', beside);
+      p.set(line, other); p.fire('wheel'); p.rest();
+      line.isConnected = false;
+      other.at += 120;
+      p.set(p.make('the line, reworded', 240), other);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 500, `at ${beside}`);
+    }
+  },
+  'side by side, a change in either card moves neither, and one above moves both'() {
+    for (const changed of [0, 1]) {
+      const p = placed();
+      const lines = [p.make('a name', 240), p.make('the week', 240)];
+      p.set(...lines); p.row(100, false, ...lines); p.fire('wheel'); p.rest();
+      for (const by of [62, -20]) { // a name comes, or goes, over the line in that card
+        lines[changed].at += by;
+        p.row(100, false, ...lines);
+        p.resize();
+        assert.strictEqual(p.window.scrollY, 500, `card ${changed}, by ${by}`);
+      }
+      lines.forEach((line) => { line.at += 90; });
+      lines[1].isConnected = false; // and the week is reworded in the same step
+      const reworded = p.make('the week, reworded', p.top(lines[1]));
+      p.set(lines[0], reworded);
+      p.row(190, false, lines[0], reworded);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 590, 'text that arrives above');
+    }
+  },
+  'one card under the other, each line is held by itself'() {
+    const p = placed();
+    const name = p.make('a name', -100);
+    const week = p.make('the week', 240);
+    p.set(name, week); p.row(-200, true, name, week); p.fire('wheel'); p.rest();
+    week.at += 62; // a name comes in the card above it
+    p.row(-200, true, name, week);
+    p.resize();
+    assert.strictEqual(p.top(week), 240);
+  },
+  'when the width puts the cards apart or together, the page is held through it and after it'() {
+    for (const stacked of [false, true]) { // how they stood before
+      const p = placed();
+      const name = p.make('a name', 240);
+      const week = p.make('the week', stacked ? 656 : 240);
+      p.set(name, week);
+      const row = p.row(100, stacked, name, week); p.fire('wheel'); p.rest();
+      row.stacked = !stacked;
+      row.at += 120; name.at += 120; // the text above takes more lines
+      week.at = name.at + (stacked ? 0 : 416);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 620);
+      name.at += 62;
+      p.resize();
+      assert.strictEqual(p.window.scrollY, stacked ? 620 : 682, 'then as the cards stand now');
+    }
+  },
+  'a row that goes leaves the page where it is'() {
+    const p = placed();
+    const lines = [p.make('a name', 240), p.make('the week', 240)];
+    p.set(...lines); p.row(100, false, ...lines); p.fire('wheel'); p.rest();
+    lines[1].isConnected = false;
+    lines[0].at += 62; // one card is left, with a new name in it
+    p.set(lines[0]); p.row(null);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500);
+    lines[0].at += 30;
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 530, 'and then its lines are held');
   },
   'words that grow or shrink leave the page where it is, with only others below'() {
     for (const by of [180, -30]) {

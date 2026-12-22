@@ -13,12 +13,16 @@
 
   // Text above the passage being read can change height at any time: a status
   // note comes or goes, a newer story replaces this one, a font arrives. This
-  // remembers which passages were on screen, and where, and puts the nearest
-  // one that is still there back where it was. The browser does this itself on
-  // some versions, but never for a passage that was drawn again. It only ever
+  // remembers which passages were on screen, and where, and puts the one being
+  // read back where it was. If its own words changed, an unchanged one above it
+  // is put back instead, and with none the page is left alone. The browser does
+  // this itself on some versions, but never for a passage drawn again. It only ever
   // answers a change in the page: while the reader is moving it stands aside,
   // and then remembers afresh from wherever they stopped.
   const PASSAGES = 'p, li, h1, h2, h3, h4, blockquote, pre, dt, dd, summary, button, a';
+  // Connections and the week. While they stand side by side, a line in one
+  // cannot be held without moving the other, so the row is held by its top.
+  const ROW = '.pulse-pair--two';
   const READING_LINE = 0.3;
   const STILL_MS = 150;
   const RESTORE_MS = 10000;
@@ -38,12 +42,17 @@
       at = window.scrollY || 0;
       if (at <= 0) return;
       const line = window.innerHeight * READING_LINE;
-      root.querySelectorAll(PASSAGES).forEach(function (el) {
+      const row = root.querySelector(ROW);
+      const [one, two] = row ? Array.from(row.children, function (el) { return el.getBoundingClientRect(); }) : [];
+      const beside = Boolean(two) && two.top < one.bottom;
+      const see = function (el, text) {
         const box = el.getBoundingClientRect();
         if (!box.height || box.bottom <= 0 || box.top >= window.innerHeight) return;
         const off = box.top > line ? box.top - line : Math.max(0, line - box.bottom);
-        seen.push({ el, text: el.tagName + ' ' + el.textContent, top: box.top, off });
-      });
+        seen.push({ el, text: text || el.tagName + ' ' + el.textContent, top: box.top, off });
+      };
+      root.querySelectorAll(PASSAGES).forEach(function (el) { if (!beside || !row.contains(el)) see(el); });
+      if (beside) see(row, ROW);
       seen.sort(function (a, b) { return a.off - b.off; });
     }
 
@@ -65,6 +74,7 @@
             const text = el.tagName + ' ' + el.textContent;
             drawn.set(text, drawn.has(text) ? null : el);
           });
+          drawn.set(ROW, root.querySelector(ROW));
         }
         const again = drawn.get(passage.text);
         if (!again || !again.getClientRects().length) return false;
@@ -84,8 +94,9 @@
       // end of a page can be part of a pixel past what its whole height says.
       if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
       const here = finder();
-      // The passage being read. While that one changes, the nearest above it: one
-      // below would move the page by however much the new words are longer.
+      // The passage being read. When its words changed, the nearest unchanged one
+      // above it: one below would move the page by however much the new words are
+      // longer.
       const passage = seen.find(function (other) {
         return (other === seen[0] || other.top < seen[0].top) && here(other);
       });
