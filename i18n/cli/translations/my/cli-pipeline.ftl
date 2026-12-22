@@ -2746,14 +2746,6 @@ journal.cli.transcribe.error.process.terminate = ဆင့်ပွားပရ�
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned } အကြောင်းရင်း အလွတ်မဖြစ်ရပါ
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } လိုသည်
-
-journal.cli.transcribe.error.publish.parent = ရလဒ် သိမ်းမည့်နေရာတွင် မိခင်ဖိုင်လမ်းညွှန် မရှိပါ
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } လိုသည်
-
-journal.cli.transcribe.error.publish.sibling = လုပ်ဆောင်မှု၏ raw သည် တစ်ဖိုင်လမ်းညွှန်တည်းရှိ ဖိုင်အမည် ဖြစ်ရမည်
-
 journal.cli.transcribe.error.speaker.analysis = ပြောသူ ဆန်းစစ်မှု မအောင်မြင်ပါ: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = အသံမှ ကူးထားသည့်စာ အပြည့်အစုံ၏ ပြောဆိုချက်တွင် မှန်ကန်သည့် { $field } မပါပါ

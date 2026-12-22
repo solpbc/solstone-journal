@@ -4070,14 +4070,6 @@ journal.cli.transcribe.error.process.terminate = failed to terminate child: { $e
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned } reason must be nonempty
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } is required
-
-journal.cli.transcribe.error.publish.parent = output has no parent
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } is required
-
-journal.cli.transcribe.error.publish.sibling = processing raw must be a sibling filename
-
 journal.cli.transcribe.error.speaker.analysis = speaker analysis failed: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = full transcript statement has no valid { $field }

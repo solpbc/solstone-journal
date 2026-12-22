@@ -220,6 +220,19 @@ fn request() -> Value {
     json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1,"teach_voice":true})
 }
 
+/// Save a found voice the way owner detection does: the candidate lock, then the write.
+fn save_owner_candidate(
+    root: &std::path::Path,
+    candidate: &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate,
+) -> Result<(), solstone_core_speaker_resolve::owner_candidate::OwnerCandidateError> {
+    let _lock = solstone_core_speaker_resolve::owner_candidate::hold_owner_candidate_lock(root)?;
+    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock_checked(
+        root,
+        candidate,
+        &|| Ok(()),
+    )
+}
+
 #[tokio::test]
 async fn speakers_status_and_quality_report_the_same_nonzero_observations() {
     let journal = Journal::new();
@@ -891,7 +904,7 @@ async fn owner_write_routes_cover_ready_detect_build_rebuild_confirm_reject_and_
     fs::write(seg_dir.join("audio.flac"), audio_bytes).expect("flac");
     write_embeddings(&seg_dir.join("audio.npz"), std::slice::from_ref(&emb));
 
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate(
+    save_owner_candidate(
         &journal.0,
         &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate {
             centroid: emb.clone(),
@@ -968,7 +981,7 @@ async fn owner_write_routes_cover_ready_detect_build_rebuild_confirm_reject_and_
     assert_eq!(after_confirm["reason"], "centroid_exists");
 
     // Re-create candidate to test reject
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate(
+    save_owner_candidate(
         &journal.0,
         &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate {
             centroid: emb.clone(),
@@ -2427,7 +2440,7 @@ async fn owner_confirm_evidentiary_rejections() {
     fs::write(seg_dir.join("audio.flac"), audio_bytes).expect("flac");
     write_embeddings(&seg_dir.join("audio.npz"), std::slice::from_ref(&emb));
 
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate(
+    save_owner_candidate(
         &journal.0,
         &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate {
             centroid: emb.clone(),
@@ -2510,7 +2523,7 @@ async fn owner_set_aside_clears_candidate_and_sets_no_cluster() {
     let journal = Journal::new();
     journal.entity("owner", true);
 
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate(
+    save_owner_candidate(
         &journal.0,
         &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate {
             centroid: unit(1.0, 0.0),

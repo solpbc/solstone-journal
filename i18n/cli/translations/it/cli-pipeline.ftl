@@ -3292,14 +3292,6 @@ journal.cli.transcribe.error.process.terminate = non è stato possibile terminar
 
 journal.cli.transcribe.error.process.unowned.reason = il motivo di { $code_explicitlyunowned } deve essere non vuoto
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } è obbligatorio
-
-journal.cli.transcribe.error.publish.parent = l'output non ha una directory superiore
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } è obbligatorio
-
-journal.cli.transcribe.error.publish.sibling = raw deve essere il nome di un file nella stessa directory
-
 journal.cli.transcribe.error.speaker.analysis = l'analisi del parlante non è riuscita: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = l'enunciato della trascrizione completa non ha { $field } valido

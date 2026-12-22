@@ -320,13 +320,8 @@ fn prune_returned_voice(journal: &Path, item: &Item, id: &str) -> Result<(), Str
 }
 
 /// Move every voice file to the trash, telling the journal's own search, and
-/// erase it at once when the owner asks.
-pub fn wipe(journal: &Path, surface: Surface, erase: bool) -> Result<Wiped, TrashError> {
-    wipe_with(journal, surface, erase, false)
-}
-
-/// [`wipe`], with the owner's choice, for an erase now, to also remove it from
-/// their backups.
+/// erase it at once when the owner asks. `backups` is the owner's choice, for
+/// an erase now, to also remove it from their backups.
 pub fn wipe_with(
     journal: &Path,
     surface: Surface,

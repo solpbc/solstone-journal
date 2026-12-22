@@ -3197,14 +3197,6 @@ journal.cli.transcribe.error.process.terminate = Kindprozess konnte nicht beende
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned }-Grund darf nicht leer sein
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } ist erforderlich
-
-journal.cli.transcribe.error.publish.parent = Ausgabe hat kein übergeordnetes Verzeichnis
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } ist erforderlich
-
-journal.cli.transcribe.error.publish.sibling = raw muss eine Datei im selben Verzeichnis benennen
-
 journal.cli.transcribe.error.speaker.analysis = Sprecheranalyse ist fehlgeschlagen: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = vollständige Transkript-Äußerung: kein gültiger Wert für { $field }

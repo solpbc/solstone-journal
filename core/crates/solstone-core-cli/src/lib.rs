@@ -12,18 +12,11 @@ pub use solstone_core_cli_boundary::DESCRIBE_USAGE;
 #[path = "../../solstone-core-system-health/tests/support/fixtures.rs"]
 mod health_text_fixture;
 
-macro_rules! speaker_resolve_usage {
-    () => {
-        "  solstone-core speaker-resolve <accumulate-voiceprints|write-owner-centroid|rebuild-owner-centroid|write-owner-candidate|read-owner-candidate|screen-owner-contamination|clear-owner-candidate|write-voiceprint|remove-voiceprint|backfill-voiceprint-last-seen|write-stub-labels|write-full-labels|patch-labels|restore-label-rows|append-correction|wipe-speaker-artifacts|identify|undo-identify|bootstrap-voiceprints|seed-from-imports|merge-names|backfill|backfill-status>\n"
-    };
-}
-
 // Embedded callers and the terminal share the same command inventory.
 macro_rules! core_usage_syntax {
     () => {
         concat!(
-            "  solstone-core --version\n  solstone-core warm [--json]\n  solstone-core check [--json]\n  solstone-core setup-copy [-h] [--json]\n  solstone-core assets\n  solstone-core doctor [--verbose] [--json | --jsonl] [--port PORT] [--feature NAME] [--readiness]\n  solstone-core journal-path [--journal PATH] [--create]\n  solstone-core indexer [--journal PATH] [--reset] [--rebuild-edges] [--rescan | --rescan-full | --rescan-file PATH]\n  solstone-core indexer search [QUERY] [--journal PATH] [--json] [--limit N] [--offset N] [--day DAY] [--day-from DAY] [--day-to DAY] [--facet FACET] [--agent AGENT] [--stream STREAM] [--time-bucket BUCKET] [--relax] [--counts] [--order relevance|recency]\n  solstone-core indexer counts [QUERY] [--journal PATH] [--json] [--day DAY] [--day-from DAY] [--day-to DAY] [--facet FACET] [--agent AGENT] [--stream STREAM] [--time-bucket BUCKET] [--relax]\n  solstone-core indexer agents [--journal PATH] [--json]\n  solstone-core indexer coverage [--journal PATH] [--json]\n  solstone-core indexer path-lookup [--journal PATH] [--json] [--apply]\n  solstone-core indexer classifications [--journal PATH] [--json] [--apply] [--drain]\n  solstone-core indexer drain [--journal PATH] [--json] [--force] [--budget-seconds N]\n  solstone-core journal-config read [--journal PATH]\n  solstone-core journal-config commit [--journal PATH] [--lock-timeout-ms N] --expect <fingerprint|absent>\n  solstone-core speaker-transcript-write\n",
-            speaker_resolve_usage!(),
+            "  solstone-core --version\n  solstone-core warm [--json]\n  solstone-core check [--json]\n  solstone-core setup-copy [-h] [--json]\n  solstone-core assets\n  solstone-core doctor [--verbose] [--json | --jsonl] [--port PORT] [--feature NAME] [--readiness]\n  solstone-core journal-path [--journal PATH] [--create]\n  solstone-core indexer [--journal PATH] [--reset] [--rebuild-edges] [--rescan | --rescan-full | --rescan-file PATH]\n  solstone-core indexer search [QUERY] [--journal PATH] [--json] [--limit N] [--offset N] [--day DAY] [--day-from DAY] [--day-to DAY] [--facet FACET] [--agent AGENT] [--stream STREAM] [--time-bucket BUCKET] [--relax] [--counts] [--order relevance|recency]\n  solstone-core indexer counts [QUERY] [--journal PATH] [--json] [--day DAY] [--day-from DAY] [--day-to DAY] [--facet FACET] [--agent AGENT] [--stream STREAM] [--time-bucket BUCKET] [--relax]\n  solstone-core indexer agents [--journal PATH] [--json]\n  solstone-core indexer coverage [--journal PATH] [--json]\n  solstone-core indexer path-lookup [--journal PATH] [--json] [--apply]\n  solstone-core indexer classifications [--journal PATH] [--json] [--apply] [--drain]\n  solstone-core indexer drain [--journal PATH] [--json] [--force] [--budget-seconds N]\n  solstone-core journal-config read [--journal PATH]\n  solstone-core journal-config commit [--journal PATH] [--lock-timeout-ms N] --expect <fingerprint|absent>\n",
             "  solstone-core local probe-nvidia\n  solstone-core local plan\n  solstone-core local connect\n  solstone-core local install <pins|paths|fingerprint|verify|cuda|manifest|inspect|probe-binary|run> ...\n  solstone-core local generate\n  solstone-core generate --contract\n  solstone-core generate --one-shot\n  solstone-core generate --session --max-in-flight N\n  solstone-core brain refresh --session [--journal PATH] [--run-id ID] [--expect-fingerprint SHA256 | --expect-absent] [--bundled-runtime-fingerprint SHA256]\n  solstone-core brain prerequisite-renewal --session [--journal PATH] [--run-id ID] [--expect-fingerprint SHA256] [--bundled-runtime-fingerprint SHA256]\n  solstone-core brain record-runtime-failure [--journal PATH]\n  solstone-core brain inspect [--journal PATH] [--bundled-runtime-fingerprint SHA256]\n  solstone-core brain fingerprint\n  solstone journal convey --port PORT [--journal PATH]\n  solstone journal schedule [-v | --verbose] [-d | --debug]\n  solstone-core grab [DAY [STREAM [SEGMENT [SCREEN [FRAME_ID[,FRAME_ID...]]]]]] [--out PATH] [--force] [--json] [-v | --verbose] [-d | --debug] [-h | --help]\n  solstone-core spl service [-v | --verbose] [-d | --debug]\n  solstone-core supervisor [PORT] [--direct-port DIRECT_PORT] [--no-daily] [--journal PATH] [--no-convey] [--no-cortex] [--no-spl] [--no-schedule]\n",
             "  solstone journal top [-h] [-v | --verbose] [-d | --debug]\n  solstone journal health [-h] [-v | --verbose] [-d | --debug]\n  solstone journal health logs [-h] [-c N] [-f] [--since TIME] [--service NAME] [--grep PATTERN] [-v | --verbose] [-d | --debug]\n",
             "  solstone-core sense [-v | --verbose] [-d | --debug]\n",
@@ -49,7 +42,6 @@ macro_rules! core_usage_syntax {
 pub const USAGE: &str = concat!("Usage:\n", core_usage_syntax!());
 pub const USAGE_COMMANDS: &str = core_usage_syntax!();
 
-pub const SPEAKER_RESOLVE_USAGE: &str = speaker_resolve_usage!();
 pub const THINK_USAGE: &str = "usage: solstone journal think [-h] [--day DAY] [--segment SEGMENT] [--refresh] [--from-scratch] [--segments] [--facet NAME] [--activity ID] [--reactivate] [--stream STREAM] [--flush] [--settle] [-j N] [--no-timeout] [--segment-workers N] [--no-activity-prompts] [--skip-talents SKIP_TALENTS] [--live] [--updated] [--weekly] [--cadence] [--dry-run] [--sense-batch] [-v] [-d]\n";
 /// The usage line the ERROR path prints, verbatim from the reference.
 /// It names `journal grab`, not `solstone-core grab`: the owner-facing verb
@@ -885,8 +877,6 @@ pub enum Command {
     JournalPath(JournalPathOptions),
     Indexer(Box<IndexerCommand>),
     JournalConfig(JournalConfigCommand),
-    SpeakerTranscriptWrite,
-    SpeakerResolve(SpeakerResolveCommand),
     Local(LocalCommand),
     Generate(GenerateCommand),
     Brain(BrainCommand),
@@ -1226,33 +1216,6 @@ pub struct SupervisorOptions {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SupervisorUsageError(pub String);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SpeakerResolveCommand {
-    AccumulateVoiceprints,
-    WriteOwnerCentroid,
-    RebuildOwnerCentroid,
-    WriteOwnerCandidate,
-    ReadOwnerCandidate,
-    ScreenOwnerContamination,
-    ClearOwnerCandidate,
-    WriteVoiceprint,
-    RemoveVoiceprint,
-    BackfillVoiceprintLastSeen,
-    WriteStubLabels,
-    WriteFullLabels,
-    PatchLabels,
-    RestoreLabelRows,
-    AppendCorrection,
-    WipeSpeakerArtifacts,
-    Identify,
-    UndoIdentify,
-    BootstrapVoiceprints,
-    SeedFromImports,
-    MergeNames,
-    Backfill,
-    BackfillStatus,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LocalCommand {
@@ -1942,12 +1905,6 @@ fn evaluate_args_with_copy(copy: ParserCopy<'_>, args: &[OsString]) -> Result<Co
             } else {
                 Ok(parse_config(rest).map_or(Command::ConfigUsage, Command::Config))
             }
-        }
-        [command] if command == OsStr::new("speaker-transcript-write") => {
-            Ok(Command::SpeakerTranscriptWrite)
-        }
-        [command, rest @ ..] if command == OsStr::new("speaker-resolve") => {
-            parse_speaker_resolve(rest).map(Command::SpeakerResolve)
         }
         [command, rest @ ..] if command == OsStr::new("local") => {
             parse_local(rest).map(Command::Local)
@@ -3417,75 +3374,6 @@ fn parse_schedule(
         }
     }
     Ok(ScheduleParse::Run(ScheduleOptions { verbose, debug }))
-}
-
-fn parse_speaker_resolve(args: &[OsString]) -> Result<SpeakerResolveCommand, UsageError> {
-    match args {
-        [command] if command == OsStr::new("accumulate-voiceprints") => {
-            Ok(SpeakerResolveCommand::AccumulateVoiceprints)
-        }
-        [command] if command == OsStr::new("write-owner-centroid") => {
-            Ok(SpeakerResolveCommand::WriteOwnerCentroid)
-        }
-        [command] if command == OsStr::new("rebuild-owner-centroid") => {
-            Ok(SpeakerResolveCommand::RebuildOwnerCentroid)
-        }
-        [command] if command == OsStr::new("write-owner-candidate") => {
-            Ok(SpeakerResolveCommand::WriteOwnerCandidate)
-        }
-        [command] if command == OsStr::new("read-owner-candidate") => {
-            Ok(SpeakerResolveCommand::ReadOwnerCandidate)
-        }
-        [command] if command == OsStr::new("screen-owner-contamination") => {
-            Ok(SpeakerResolveCommand::ScreenOwnerContamination)
-        }
-        [command] if command == OsStr::new("clear-owner-candidate") => {
-            Ok(SpeakerResolveCommand::ClearOwnerCandidate)
-        }
-        [command] if command == OsStr::new("write-voiceprint") => {
-            Ok(SpeakerResolveCommand::WriteVoiceprint)
-        }
-        [command] if command == OsStr::new("remove-voiceprint") => {
-            Ok(SpeakerResolveCommand::RemoveVoiceprint)
-        }
-        [command] if command == OsStr::new("backfill-voiceprint-last-seen") => {
-            Ok(SpeakerResolveCommand::BackfillVoiceprintLastSeen)
-        }
-        [command] if command == OsStr::new("write-stub-labels") => {
-            Ok(SpeakerResolveCommand::WriteStubLabels)
-        }
-        [command] if command == OsStr::new("write-full-labels") => {
-            Ok(SpeakerResolveCommand::WriteFullLabels)
-        }
-        [command] if command == OsStr::new("patch-labels") => {
-            Ok(SpeakerResolveCommand::PatchLabels)
-        }
-        [command] if command == OsStr::new("restore-label-rows") => {
-            Ok(SpeakerResolveCommand::RestoreLabelRows)
-        }
-        [command] if command == OsStr::new("append-correction") => {
-            Ok(SpeakerResolveCommand::AppendCorrection)
-        }
-        [command] if command == OsStr::new("wipe-speaker-artifacts") => {
-            Ok(SpeakerResolveCommand::WipeSpeakerArtifacts)
-        }
-        [command] if command == OsStr::new("identify") => Ok(SpeakerResolveCommand::Identify),
-        [command] if command == OsStr::new("undo-identify") => {
-            Ok(SpeakerResolveCommand::UndoIdentify)
-        }
-        [command] if command == OsStr::new("bootstrap-voiceprints") => {
-            Ok(SpeakerResolveCommand::BootstrapVoiceprints)
-        }
-        [command] if command == OsStr::new("seed-from-imports") => {
-            Ok(SpeakerResolveCommand::SeedFromImports)
-        }
-        [command] if command == OsStr::new("merge-names") => Ok(SpeakerResolveCommand::MergeNames),
-        [command] if command == OsStr::new("backfill") => Ok(SpeakerResolveCommand::Backfill),
-        [command] if command == OsStr::new("backfill-status") => {
-            Ok(SpeakerResolveCommand::BackfillStatus)
-        }
-        _ => Err(UsageError),
-    }
 }
 
 fn parse_generate(args: &[OsString]) -> GenerateCommand {
@@ -9154,65 +9042,6 @@ mod tests {
     }
 
     #[test]
-    fn parses_speaker_transcript_write_without_arguments() {
-        assert_eq!(
-            evaluate_args(&args(&["speaker-transcript-write"])),
-            Ok(Command::SpeakerTranscriptWrite)
-        );
-        assert_eq!(
-            evaluate_args(&args(&["speaker-transcript-write", "--redo"])),
-            Err(UsageError)
-        );
-    }
-
-    #[test]
-    fn parses_speaker_resolve_verbs() {
-        for (verb, expected) in [
-            ("write-stub-labels", SpeakerResolveCommand::WriteStubLabels),
-            ("write-full-labels", SpeakerResolveCommand::WriteFullLabels),
-            ("patch-labels", SpeakerResolveCommand::PatchLabels),
-            (
-                "restore-label-rows",
-                SpeakerResolveCommand::RestoreLabelRows,
-            ),
-            ("append-correction", SpeakerResolveCommand::AppendCorrection),
-            (
-                "backfill-voiceprint-last-seen",
-                SpeakerResolveCommand::BackfillVoiceprintLastSeen,
-            ),
-            ("write-voiceprint", SpeakerResolveCommand::WriteVoiceprint),
-            ("remove-voiceprint", SpeakerResolveCommand::RemoveVoiceprint),
-            (
-                "wipe-speaker-artifacts",
-                SpeakerResolveCommand::WipeSpeakerArtifacts,
-            ),
-            (
-                "clear-owner-candidate",
-                SpeakerResolveCommand::ClearOwnerCandidate,
-            ),
-            (
-                "screen-owner-contamination",
-                SpeakerResolveCommand::ScreenOwnerContamination,
-            ),
-            ("identify", SpeakerResolveCommand::Identify),
-            ("undo-identify", SpeakerResolveCommand::UndoIdentify),
-            (
-                "bootstrap-voiceprints",
-                SpeakerResolveCommand::BootstrapVoiceprints,
-            ),
-            ("seed-from-imports", SpeakerResolveCommand::SeedFromImports),
-            ("merge-names", SpeakerResolveCommand::MergeNames),
-            ("backfill", SpeakerResolveCommand::Backfill),
-            ("backfill-status", SpeakerResolveCommand::BackfillStatus),
-        ] {
-            assert_eq!(
-                evaluate_args(&args(&["speaker-resolve", verb])),
-                Ok(Command::SpeakerResolve(expected)),
-            );
-        }
-    }
-
-    #[test]
     fn formats_version_line() {
         assert_eq!(version_line("1.2.3"), "solstone-core 1.2.3\n");
     }
@@ -9232,8 +9061,6 @@ mod tests {
             "journal-path",
             "indexer",
             "journal-config",
-            "speaker-transcript-write",
-            "speaker-resolve",
             "local",
             "generate",
             "brain",

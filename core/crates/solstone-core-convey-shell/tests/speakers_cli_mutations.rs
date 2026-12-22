@@ -193,6 +193,19 @@ fn content_snapshot(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     snapshot
 }
 
+/// Save a found voice the way owner detection does: the candidate lock, then the write.
+fn save_owner_candidate(
+    root: &std::path::Path,
+    candidate: &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate,
+) -> Result<(), solstone_core_speaker_resolve::owner_candidate::OwnerCandidateError> {
+    let _lock = solstone_core_speaker_resolve::owner_candidate::hold_owner_candidate_lock(root)?;
+    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock_checked(
+        root,
+        candidate,
+        &|| Ok(()),
+    )
+}
+
 #[tokio::test]
 async fn ac7_resolve_names_defaults_to_dry_run_and_returns_native_stats() {
     let journal = Journal::new();
@@ -253,7 +266,7 @@ async fn reject_cli_records_the_same_rejection_as_the_browser() {
     let journal = Journal::new();
     journal.entity("owner", true);
     fs::create_dir_all(journal.0.join("awareness")).expect("awareness");
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate(
+    save_owner_candidate(
         &journal.0,
         &solstone_core_speaker_resolve::owner_candidate::OwnerCandidate {
             centroid: vec![1.0; 256],
@@ -1135,8 +1148,10 @@ async fn owner_status_unbound_on_identities_only_legacy_samples() {
     let _lock =
         solstone_core_speaker_resolve::owner_candidate::hold_owner_candidate_lock(&journal.0)
             .unwrap();
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock(
-        &journal.0, &candidate,
+    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock_checked(
+        &journal.0,
+        &candidate,
+        &|| Ok(()),
     )
     .unwrap();
     drop(_lock);
@@ -1181,8 +1196,10 @@ async fn owner_confirm_empty_body_refuses() {
     let _lock =
         solstone_core_speaker_resolve::owner_candidate::hold_owner_candidate_lock(&journal.0)
             .unwrap();
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock(
-        &journal.0, &candidate,
+    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock_checked(
+        &journal.0,
+        &candidate,
+        &|| Ok(()),
     )
     .unwrap();
     drop(_lock);
@@ -1226,8 +1243,10 @@ async fn owner_set_aside_stale_version_refuses() {
     let _lock =
         solstone_core_speaker_resolve::owner_candidate::hold_owner_candidate_lock(&journal.0)
             .unwrap();
-    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock(
-        &journal.0, &candidate,
+    solstone_core_speaker_resolve::owner_candidate::write_owner_candidate_in_lock_checked(
+        &journal.0,
+        &candidate,
+        &|| Ok(()),
     )
     .unwrap();
     drop(_lock);
@@ -1261,7 +1280,7 @@ async fn owner_reject_cli_missing_version_refuses() {
 async fn test_hooks_pause_after_snapshot_concurrent_status_waits() {
     use solstone_core_convey_shell::speakers_owner_write::test_hooks;
     use solstone_core_speaker_resolve::owner_candidate::{
-        OwnerCandidate, hold_owner_candidate_lock, write_owner_candidate_in_lock,
+        OwnerCandidate, hold_owner_candidate_lock, write_owner_candidate_in_lock_checked,
     };
 
     test_hooks::reset();
@@ -1282,7 +1301,8 @@ async fn test_hooks_pause_after_snapshot_concurrent_status_waits() {
             version: "20260808T120000Z".to_owned(),
             evidence_tier: "evidentiary".to_owned(),
         };
-        write_owner_candidate_in_lock(&j_root, &candidate).expect("write candidate");
+        write_owner_candidate_in_lock_checked(&j_root, &candidate, &|| Ok(()))
+            .expect("write candidate");
 
         test_hooks::wait_if_pause_after_snapshot();
 
@@ -1331,7 +1351,7 @@ async fn test_hooks_stale_confirm_cannot_clear_replacement() {
     use solstone_core_convey_shell::speakers_owner_write::test_hooks;
     use solstone_core_speaker_resolve::owner_candidate::{
         OwnerCandidate, hold_owner_candidate_lock, load_owner_candidate,
-        write_owner_candidate_in_lock,
+        write_owner_candidate_in_lock_checked,
     };
 
     test_hooks::reset();
@@ -1365,7 +1385,8 @@ async fn test_hooks_stale_confirm_cannot_clear_replacement() {
     };
     {
         let _lock = hold_owner_candidate_lock(&journal.0).expect("candidate lock");
-        write_owner_candidate_in_lock(&journal.0, &candidate_a).expect("write candidate A");
+        write_owner_candidate_in_lock_checked(&journal.0, &candidate_a, &|| Ok(()))
+            .expect("write candidate A");
     }
 
     test_hooks::set_hold_confirm_or_reject(true);
@@ -1397,7 +1418,8 @@ async fn test_hooks_stale_confirm_cannot_clear_replacement() {
             version: "20260808T120000Z".to_owned(),
             evidence_tier: "evidentiary".to_owned(),
         };
-        write_owner_candidate_in_lock(&journal.0, &candidate_b).expect("write candidate B");
+        write_owner_candidate_in_lock_checked(&journal.0, &candidate_b, &|| Ok(()))
+            .expect("write candidate B");
         fs::write(
             journal.0.join("awareness/current.json"),
             json!({

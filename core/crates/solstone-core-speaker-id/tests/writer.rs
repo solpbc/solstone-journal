@@ -929,7 +929,10 @@ fn malformed_evidence_object_errors() {
     }]);
     let req = request(&directory, statements, json!([]), json!([]), 0);
     let error = write(req).unwrap_err();
-    assert_eq!(error.reason(), "invalid-statement");
+    assert!(matches!(
+        error,
+        SpeakerTranscriptWriteError::InvalidStatement { .. }
+    ));
 }
 
 #[test]
@@ -944,7 +947,10 @@ fn turn_boundary_suspect_false_errors() {
     }]);
     let req = request(&directory, statements, json!([]), json!([]), 0);
     let error = write(req).unwrap_err();
-    assert_eq!(error.reason(), "invalid-statement");
+    assert!(matches!(
+        error,
+        SpeakerTranscriptWriteError::InvalidStatement { .. }
+    ));
 }
 
 #[test]
@@ -959,7 +965,10 @@ fn speaker_turn_evidence_null_errors() {
     }]);
     let req = request(&directory, statements, json!([]), json!([]), 0);
     let error = write(req).unwrap_err();
-    assert_eq!(error.reason(), "invalid-statement");
+    assert!(matches!(
+        error,
+        SpeakerTranscriptWriteError::InvalidStatement { .. }
+    ));
 }
 
 #[test]
@@ -974,7 +983,10 @@ fn turn_boundary_suspect_null_errors() {
     }]);
     let req = request(&directory, statements, json!([]), json!([]), 0);
     let error = write(req).unwrap_err();
-    assert_eq!(error.reason(), "invalid-statement");
+    assert!(matches!(
+        error,
+        SpeakerTranscriptWriteError::InvalidStatement { .. }
+    ));
 }
 
 fn python_splitlines(value: &str) -> Vec<&str> {

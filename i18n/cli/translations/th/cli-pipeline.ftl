@@ -3112,14 +3112,6 @@ journal.cli.transcribe.error.process.terminate = หยุดโปรเซส�
 
 journal.cli.transcribe.error.process.unowned.reason = เหตุผลของ { $code_explicitlyunowned } ต้องมีข้อความ
 
-journal.cli.transcribe.error.publish.output = ต้องระบุ { $code_output_jsonl_path }
-
-journal.cli.transcribe.error.publish.parent = ปลายทางของผลลัพธ์ไม่มีไดเรกทอรีระดับบน
-
-journal.cli.transcribe.error.publish.raw = ต้องระบุ { $code_header_raw }
-
-journal.cli.transcribe.error.publish.sibling = ค่า raw สำหรับการประมวลผลต้องเป็นชื่อไฟล์ในไดเรกทอรีเดียวกัน
-
 journal.cli.transcribe.error.speaker.analysis = วิเคราะห์ผู้พูดไม่สำเร็จ: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = ข้อความย่อยในการถอดเสียงฉบับเต็มไม่มี { $field } ที่ถูกต้อง

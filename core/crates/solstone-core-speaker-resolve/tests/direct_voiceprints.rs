@@ -12,7 +12,8 @@ use solstone_core_entity::{EncoderIdentity, load_entity_voiceprints_file, save_v
 use solstone_core_journal_io::{SegmentLayout, segment_path};
 use solstone_core_npy::write_npy;
 use solstone_core_speaker_resolve::direct_voiceprints::{
-    DirectVoiceprintsError, execute_direct_voiceprints_phase, plan_direct_voiceprints,
+    DirectVoiceprintMutationError, DirectVoiceprintsError, execute_direct_voiceprints_phase,
+    plan_direct_voiceprints, write_voiceprint,
 };
 use solstone_core_speaker_resolve::identify_operations::MemberProvenance;
 use zip::write::SimpleFileOptions;
@@ -290,7 +291,7 @@ fn playback_admission_covers_direct_planning_replay_and_single_row_assignment() 
             saved
         );
         let item = &before.items[0];
-        solstone_core_speaker_resolve::direct_voiceprints::write_voiceprint(
+        write_voiceprint(
             t.path(),
             "assigned",
             item.embedding.clone(),
@@ -303,4 +304,32 @@ fn playback_admission_covers_direct_planning_replay_and_single_row_assignment() 
             saved
         );
     }
+}
+
+#[test]
+fn a_voice_sample_is_refused_for_anything_that_is_not_a_person() {
+    let t = Temp::new();
+    let path = t.path().join("entities/terminal");
+    fs::create_dir_all(&path).unwrap();
+    fs::write(
+        path.join("entity.json"),
+        json!({"id":"terminal","name":"Terminal","type":"Tool"}).to_string(),
+    )
+    .unwrap();
+    let before = content_snapshot(t.path());
+    for id in ["terminal", "nobody"] {
+        let error = write_voiceprint(
+            t.path(),
+            id,
+            vector(1.0, 0.0),
+            json!({"day":"20260808","segment_key":"120000_300","source":"audio","sentence_id":7}),
+            &encoder(),
+        )
+        .unwrap_err();
+        assert!(
+            matches!(error, DirectVoiceprintMutationError::NotPerson),
+            "{id}: {error}"
+        );
+    }
+    assert_eq!(content_snapshot(t.path()), before);
 }

@@ -3292,14 +3292,6 @@ journal.cli.transcribe.error.process.terminate = impossible d’arrêter le proc
 
 journal.cli.transcribe.error.process.unowned.reason = la raison de { $code_explicitlyunowned } ne peut pas être vide
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } est obligatoire
-
-journal.cli.transcribe.error.publish.parent = la sortie n’a pas de parent
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } est obligatoire
-
-journal.cli.transcribe.error.publish.sibling = le brut du traitement doit être un nom de fichier voisin
-
 journal.cli.transcribe.error.speaker.analysis = échec de l’analyse des personnes qui parlent : { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = l’énoncé de la transcription complète n’a pas de champ { $field } valide

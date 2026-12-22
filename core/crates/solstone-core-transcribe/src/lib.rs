@@ -63,7 +63,6 @@ mod windows_onnx;
 // stage pieces without treating that staged integration as a lint failure.
 #[allow(dead_code)]
 mod processing;
-mod publication;
 mod scratch;
 #[allow(dead_code)]
 mod speakers;
@@ -87,7 +86,6 @@ pub use model_assets::{
     FIRERED_VAD_SHA256, ModelAssetError, PYANNOTE_SEGMENTATION_SHA256, SFACE_SHA256,
     WESPEAKER_RESNET34_SHA256, YUNET_SHA256, resolve_model_asset,
 };
-pub use publication::publish_transcript_request;
 pub use scratch::{ANALYSIS_SCRATCH_MAX_AGE, sweep_stale_analysis_scratch};
 pub use speakers::SpeakerAnalyzeError;
 pub use speakers_installation::{

@@ -159,7 +159,6 @@ test = false
 [dependencies]
 solstone-core-window-catalog.workspace = true
 solstone-core-cli-copy.workspace = true
-solstone-core-removals.workspace = true
 env_logger.workspace = true
 jiff.workspace = true
 log.workspace = true
@@ -207,7 +206,6 @@ solstone-core-spl.workspace = true
 solstone-core-sense.workspace = true
 solstone-core-cortex.workspace = true
 solstone-core-spp-ratls.workspace = true
-solstone-core-speaker-id.workspace = true
 solstone-core-speaker-resolve.workspace = true
 solstone-core-system.workspace = true
 solstone-core-time.workspace = true
@@ -261,7 +259,7 @@ rcgen.workspace = true
 rustls.workspace = true
 rusqlite.workspace = true
 sha2.workspace = true
-solstone-core-npy.workspace = true
+solstone-core-speaker-id.workspace = true
 spl-core.workspace = true
 tempfile = "3.24.0"
 tokio-tungstenite = { version = "0.26.2", default-features = false, features = ["handshake"] }

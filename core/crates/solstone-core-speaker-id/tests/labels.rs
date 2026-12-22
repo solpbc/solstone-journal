@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 use solstone_core_journal_io::{LockError, LockOptions, hold_lock};
 use solstone_core_speaker_id::labels::{
     LabelsError, patch_labels, read_labels_for_patch, write_full_labels, write_full_labels_checked,
-    write_stub_labels, write_stub_labels_checked,
+    write_stub_labels_checked,
 };
 
 const FULL: &[u8] = b"{\n  \"unknown_top\": {\n    \"preserve\": \"yes\"\n  },\n  \"labels\": [\n    {\n      \"sentence_id\": 1,\n      \"speaker\": \"Jos\\u00e9 \\ud83d\\ude3a\",\n      \"confidence\": \"medium\",\n      \"method\": \"acoustic\",\n      \"owner_margin_declined\": true,\n      \"unknown_row\": \"kept\"\n    },\n    {\n      \"sentence_id\": 2,\n      \"speaker\": null,\n      \"confidence\": \"low\",\n      \"method\": \"context\",\n      \"unknown_row\": \"also_kept\"\n    }\n  ],\n  \"owner_centroid_last_refreshed_at\": \"2026-08-08T00:00:00Z\",\n  \"voiceprint_versions\": {\n    \"jos\\u00e9\": 2\n  },\n  \"candidate_evidence\": [\n    {\n      \"name\": \"Jos\\u00e9 \\ud83d\\ude3a\"\n    }\n  ],\n  \"candidate_evidence_gaps\": [\n    {\n      \"source\": \"screen\",\n      \"reason\": \"Caf\\u00e9 \\ud83e\\uddea\"\n    }\n  ]\n}\n";
@@ -179,7 +179,7 @@ fn ac3_stub_matches_python_bytes_and_creates_file() {
     let segment = temporary_segment("stub");
     let path = labels_path(&segment);
 
-    write_stub_labels(&segment, "déjà 🌟").expect("stub write succeeds");
+    write_stub_labels_checked(&segment, "déjà 🌟", &|| Ok(())).expect("stub write succeeds");
 
     assert_eq!(fs::read(&path).expect("labels are readable"), STUB);
     assert!(path.exists());
@@ -435,7 +435,8 @@ fn ac11_corrupt_corrections_do_not_block_stub_or_patch() {
     let path = labels_path(&segment);
     fs::write(corrections_path(&segment), b"not json").expect("corrupt corrections are written");
 
-    write_stub_labels(&segment, "skip").expect("stub succeeds without corrections read");
+    write_stub_labels_checked(&segment, "skip", &|| Ok(()))
+        .expect("stub succeeds without corrections read");
     let patches = [(
         4,
         serde_json::json!({"speaker": "patched"})
@@ -465,7 +466,8 @@ fn ac12_each_labels_write_refuses_a_held_lock_without_writing() {
     let stub_segment = temporary_segment("stub-lock");
     let stub_path = labels_path(&stub_segment);
     let _stub_lock = hold_lock(&stub_path, LockOptions::default()).expect("lock is held");
-    let error = write_stub_labels(&stub_segment, "skip").expect_err("stub write times out");
+    let error = write_stub_labels_checked(&stub_segment, "skip", &|| Ok(()))
+        .expect_err("stub write times out");
     assert!(matches!(error, LabelsError::Lock(LockError::Timeout(_))));
     assert!(!stub_path.exists());
 

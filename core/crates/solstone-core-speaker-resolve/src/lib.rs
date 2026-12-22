@@ -64,7 +64,7 @@ pub mod voiceprint_metadata;
 mod voiceprint_playback;
 mod zip_names;
 
-pub use owner_admission::{OWNER_IDENTITY_INVALID_REASON, OWNER_TARGET_MISMATCH_REASON};
+pub use owner_admission::OWNER_IDENTITY_INVALID_REASON;
 
 /// Clean up speaker-side open review candidates and discovery-cluster caches
 /// referencing an entity that was just detached to the trash.

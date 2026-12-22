@@ -171,10 +171,6 @@ pub fn write_full_labels_checked(
 
 /// Write a skipped-labels payload, replacing every label the speaker step wrote.
 /// Labels the owner set by hand stay.
-pub fn write_stub_labels(segment_dir: &Path, reason: &str) -> Result<(), LabelsError> {
-    write_stub_labels_checked(segment_dir, reason, &|| Ok(()))
-}
-
 pub fn write_stub_labels_checked(
     segment_dir: &Path,
     reason: &str,
@@ -1050,7 +1046,7 @@ mod tests {
         )
         .unwrap();
 
-        write_stub_labels(&segment, "no_owner_centroid").unwrap();
+        write_stub_labels_checked(&segment, "no_owner_centroid", &|| Ok(())).unwrap();
 
         let written: Value =
             serde_json::from_slice(&fs::read(labels_path(&segment)).unwrap()).unwrap();

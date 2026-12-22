@@ -3108,14 +3108,6 @@ journal.cli.transcribe.error.process.terminate = 终止子进程失败：{ $erro
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned } 的原因必须非空
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } 是必需的
-
-journal.cli.transcribe.error.publish.parent = 输出没有父目录
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } 是必需的
-
-journal.cli.transcribe.error.publish.sibling = 处理记录中的 raw 字段必须是同一目录下的文件名
-
 journal.cli.transcribe.error.speaker.analysis = 说话人分析失败：{ $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = 完整转写语句没有有效的 { $field }

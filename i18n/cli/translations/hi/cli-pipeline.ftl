@@ -3193,14 +3193,6 @@ journal.cli.transcribe.error.process.terminate = चाइल्ड प्रो
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned } का कारण खाली नहीं होना चाहिए
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } ज़रूरी है
-
-journal.cli.transcribe.error.publish.parent = आउटपुट की कोई ठीक ऊपर की डायरेक्टरी नहीं है
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } ज़रूरी है
-
-journal.cli.transcribe.error.publish.sibling = प्रोसेसिंग का raw उसी डायरेक्टरी की फ़ाइल का नाम होना चाहिए
-
 journal.cli.transcribe.error.speaker.analysis = वक्ता का विश्लेषण विफल रहा: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = बातचीत के पूरे टेक्स्ट के कथन में मान्य { $field } नहीं है

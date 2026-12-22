@@ -311,7 +311,10 @@ mod tests {
         let unnamed = view(root.path()).unwrap();
         assert!(unnamed.is_some());
         // A stub, written when attribution skips a recording, names no one.
-        solstone_core_speaker_id::labels::write_stub_labels(&dir, "no_embeddings").unwrap();
+        solstone_core_speaker_id::labels::write_stub_labels_checked(&dir, "no_embeddings", &|| {
+            Ok(())
+        })
+        .unwrap();
         assert!(dir.join("talents/speaker_labels.json").is_file());
         assert_eq!(view(root.path()).unwrap(), unnamed);
         // Nor does a malformed labels file.

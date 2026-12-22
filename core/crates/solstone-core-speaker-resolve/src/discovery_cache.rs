@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use solstone_core_entity::hold_entity_trust_lock;
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use thiserror::Error;
@@ -74,69 +74,6 @@ pub fn canonical_members(
         .collect::<Result<Vec<_>, _>>()?;
     members.sort();
     Ok(members)
-}
-
-/// Validation failure for `reviewed_near_match_entity_ids`.
-#[derive(Debug, Error, PartialEq, Eq)]
-pub enum ReviewedNearMatchIdsError {
-    #[error("reviewed_near_match_entity_ids must be a list")]
-    NotList,
-    #[error("reviewed_near_match_entity_ids must contain strings")]
-    InvalidItem,
-    #[error("reviewed_near_match_entity_ids must be unique")]
-    Duplicate { entity_id: String },
-}
-
-impl ReviewedNearMatchIdsError {
-    /// Return the Python-compatible invalid-request response shape.
-    #[must_use]
-    pub fn invalid_request_response(&self) -> Value {
-        match self {
-            Self::NotList => json!({
-                "status": "invalid_request",
-                "error": "reviewed_near_match_entity_ids must be a list",
-            }),
-            Self::InvalidItem => json!({
-                "status": "invalid_request",
-                "error": "reviewed_near_match_entity_ids must contain strings",
-            }),
-            Self::Duplicate { entity_id } => json!({
-                "status": "invalid_request",
-                "error": "reviewed_near_match_entity_ids must be unique",
-                "invalid_reviewed_near_match_entity_ids": [
-                    {"entity_id": entity_id, "reason": "duplicate"}
-                ],
-            }),
-        }
-    }
-}
-
-/// Validate, trim, and preserve the caller's reviewed near-match IDs.
-pub fn normalize_reviewed_near_match_ids(
-    value: Option<&Value>,
-) -> Result<Vec<String>, ReviewedNearMatchIdsError> {
-    let Some(value) = value else {
-        return Ok(Vec::new());
-    };
-    if value.is_null() {
-        return Ok(Vec::new());
-    }
-    let items = value.as_array().ok_or(ReviewedNearMatchIdsError::NotList)?;
-    let mut result = Vec::with_capacity(items.len());
-    for item in items {
-        let entity_id = item
-            .as_str()
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .ok_or(ReviewedNearMatchIdsError::InvalidItem)?;
-        if result.iter().any(|existing| existing == entity_id) {
-            return Err(ReviewedNearMatchIdsError::Duplicate {
-                entity_id: entity_id.to_owned(),
-            });
-        }
-        result.push(entity_id.to_owned());
-    }
-    Ok(result)
 }
 
 fn required_member_string(
@@ -259,6 +196,8 @@ fn prune_cluster_value_for_entity(cluster: &mut Value, entity_id: &str) -> bool 
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     #[test]

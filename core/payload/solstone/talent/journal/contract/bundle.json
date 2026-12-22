@@ -352,7 +352,7 @@
           "producer_write_paths": [
             "chronicle/YYYYMMDD/{stream}/HHMMSS_LEN/audio.jsonl"
           ],
-          "reference_writer": "solstone-core speaker-transcript-write",
+          "reference_writer": "solstone-core-speaker-id",
           "schema_owner": "solstone-core-speaker-id",
           "write_discipline": "headered_jsonl atomic whole-file replace"
         }

@@ -7,7 +7,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use solstone_core_journal_io::{LockOptions, hold_lock};
 use solstone_core_speaker_resolve::owner_candidate::{
-    OwnerCandidate, load_owner_candidate, write_owner_candidate,
+    OwnerCandidate, OwnerCandidateError, hold_owner_candidate_lock, load_owner_candidate,
+    write_owner_candidate_in_lock_checked,
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -27,6 +28,15 @@ impl TempDir {
     }
 }
 
+/// Save a found voice the way owner detection does: the candidate lock, then the write.
+fn save_owner_candidate(
+    root: &Path,
+    candidate: &OwnerCandidate,
+) -> Result<(), OwnerCandidateError> {
+    let _lock = hold_owner_candidate_lock(root)?;
+    write_owner_candidate_in_lock_checked(root, candidate, &|| Ok(()))
+}
+
 #[test]
 fn ac20_owner_candidate_busy_lock_preserves_bytes_and_sidecar() {
     let temporary = TempDir::new();
@@ -37,11 +47,11 @@ fn ac20_owner_candidate_busy_lock_preserves_bytes_and_sidecar() {
         version: "v1".into(),
         evidence_tier: "high".into(),
     };
-    write_owner_candidate(temporary.path(), &candidate).unwrap();
+    save_owner_candidate(temporary.path(), &candidate).unwrap();
     let path = temporary.path().join("awareness/owner_candidate.npz");
     let before = fs::read(&path).unwrap();
     let guard = hold_lock(&path, LockOptions::default()).unwrap();
-    let error = write_owner_candidate(
+    let error = save_owner_candidate(
         temporary.path(),
         &OwnerCandidate {
             centroid: vec![0.0, 1.0],
@@ -74,7 +84,7 @@ fn ac21_owner_candidate_round_trips_the_five_member_record() {
         version: "owner-candidate-v1".to_owned(),
         evidence_tier: "high".to_owned(),
     };
-    write_owner_candidate(temporary.path(), &candidate).unwrap();
+    save_owner_candidate(temporary.path(), &candidate).unwrap();
     let loaded = load_owner_candidate(temporary.path()).unwrap().unwrap();
     assert_eq!(loaded.cluster_size, 17);
     assert_eq!(loaded.threshold, 0.41);
@@ -98,9 +108,7 @@ fn ac21_owner_candidate_round_trips_the_five_member_record() {
 #[test]
 fn ac22_hold_owner_candidate_lock_blocks_concurrent_write() {
     let temporary = TempDir::new();
-    let lock_guard =
-        solstone_core_speaker_resolve::owner_candidate::hold_owner_candidate_lock(temporary.path())
-            .expect("hold lock");
+    let lock_guard = hold_owner_candidate_lock(temporary.path()).expect("hold lock");
 
     let candidate = OwnerCandidate {
         centroid: vec![1.0, 0.0],
@@ -109,7 +117,7 @@ fn ac22_hold_owner_candidate_lock_blocks_concurrent_write() {
         version: "v1".into(),
         evidence_tier: "high".into(),
     };
-    let error = write_owner_candidate(temporary.path(), &candidate).unwrap_err();
+    let error = save_owner_candidate(temporary.path(), &candidate).unwrap_err();
     assert!(
         error
             .to_string()
@@ -118,7 +126,7 @@ fn ac22_hold_owner_candidate_lock_blocks_concurrent_write() {
     drop(lock_guard);
 
     // After dropping lock, writing succeeds
-    write_owner_candidate(temporary.path(), &candidate).unwrap();
+    save_owner_candidate(temporary.path(), &candidate).unwrap();
     assert!(
         temporary
             .path()

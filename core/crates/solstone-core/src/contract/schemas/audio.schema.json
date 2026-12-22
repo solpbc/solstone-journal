@@ -99,7 +99,7 @@
   "x-journal-contract": {
     "format_id": "audio-jsonl",
     "schema_owner": "solstone-core-speaker-id",
-    "reference_writer": "solstone-core speaker-transcript-write",
+    "reference_writer": "solstone-core-speaker-id",
     "allowed_producers": ["journal transcriber", "native observers via ingest"],
     "write_discipline": "headered_jsonl atomic whole-file replace",
     "file_kind": "headered_jsonl",

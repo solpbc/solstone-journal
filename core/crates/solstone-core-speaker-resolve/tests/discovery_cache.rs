@@ -8,8 +8,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use serde_json::{Value, json};
 use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_resolve::discovery_cache::{
-    ReviewedNearMatchIdsError, canonical_members, discovery_cache_path, load_discovery_cache,
-    normalize_reviewed_near_match_ids,
+    canonical_members, discovery_cache_path, load_discovery_cache,
 };
 use solstone_core_speaker_resolve::identify_operations::MemberProvenance;
 
@@ -104,63 +103,5 @@ fn canonical_members_sort_the_shared_provenance_type() {
                 sentence_id: 2,
             },
         ],
-    );
-}
-
-#[test]
-fn reviewed_near_match_ids_normalize_none_and_valid_trimmed_ids() {
-    assert_eq!(
-        normalize_reviewed_near_match_ids(None).unwrap(),
-        Vec::<String>::new()
-    );
-    assert_eq!(
-        normalize_reviewed_near_match_ids(Some(&json!([" ent-bob ", "ent-carol"]))).unwrap(),
-        vec!["ent-bob", "ent-carol"],
-    );
-}
-
-#[test]
-fn reviewed_near_match_ids_report_each_python_invalid_request_shape() {
-    let not_list = normalize_reviewed_near_match_ids(Some(&json!("ent-bob"))).unwrap_err();
-    assert_eq!(not_list, ReviewedNearMatchIdsError::NotList);
-    assert_eq!(
-        not_list.invalid_request_response(),
-        json!({
-            "status": "invalid_request",
-            "error": "reviewed_near_match_entity_ids must be a list",
-        }),
-    );
-
-    let invalid_item = normalize_reviewed_near_match_ids(Some(&json!([" "]))).unwrap_err();
-    assert_eq!(invalid_item, ReviewedNearMatchIdsError::InvalidItem);
-    assert_eq!(
-        invalid_item.invalid_request_response(),
-        json!({
-            "status": "invalid_request",
-            "error": "reviewed_near_match_entity_ids must contain strings",
-        }),
-    );
-    assert_eq!(
-        normalize_reviewed_near_match_ids(Some(&json!([42]))).unwrap_err(),
-        ReviewedNearMatchIdsError::InvalidItem,
-    );
-
-    let duplicate =
-        normalize_reviewed_near_match_ids(Some(&json!(["ent-bob", " ent-bob "]))).unwrap_err();
-    assert_eq!(
-        duplicate,
-        ReviewedNearMatchIdsError::Duplicate {
-            entity_id: "ent-bob".into(),
-        }
-    );
-    assert_eq!(
-        duplicate.invalid_request_response(),
-        json!({
-            "status": "invalid_request",
-            "error": "reviewed_near_match_entity_ids must be unique",
-            "invalid_reviewed_near_match_entity_ids": [
-                {"entity_id": "ent-bob", "reason": "duplicate"}
-            ],
-        }),
     );
 }

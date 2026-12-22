@@ -1705,14 +1705,6 @@ journal.cli.transcribe.error.process.terminate = no se pudo terminar el proceso 
 
 journal.cli.transcribe.error.process.unowned.reason = el motivo de { $code_explicitlyunowned } no puede estar vacío
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } es obligatorio
-
-journal.cli.transcribe.error.publish.parent = la salida no tiene directorio padre
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } es obligatorio
-
-journal.cli.transcribe.error.publish.sibling = raw debe ser el nombre de un archivo del mismo directorio
-
 journal.cli.transcribe.error.speaker.analysis = falló el análisis de hablante: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = un enunciado de la transcripción completa no tiene un { $field } válido

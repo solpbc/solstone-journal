@@ -1635,14 +1635,6 @@ journal.cli.transcribe.error.process.terminate = చైల్డ్ ప్రా
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned } కారణం ఖాళీ కాకూడదు
 
-journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } అవసరం
-
-journal.cli.transcribe.error.publish.parent = అవుట్‌పుట్‌కు పై డైరెక్టరీ లేదు
-
-journal.cli.transcribe.error.publish.raw = { $code_header_raw } అవసరం
-
-journal.cli.transcribe.error.publish.sibling = raw అదే డైరెక్టరీలోని ఫైల్ పేరు అయి ఉండాలి
-
 journal.cli.transcribe.error.speaker.analysis = మాట్లాడిన వారిని విశ్లేషించడం విఫలమైంది: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = పూర్తి ట్రాన్స్క్రిప్ట్ మాటకు చెల్లిన { $field } లేదు

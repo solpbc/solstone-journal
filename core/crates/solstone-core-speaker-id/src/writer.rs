@@ -22,7 +22,6 @@ use crate::ascii_json;
 use crate::npz::NpzMembers;
 
 const REQUEST_SCHEMA: &str = "solstone-speaker-transcript-write-request-v1";
-pub const RESPONSE_SCHEMA: &str = "solstone-speaker-transcript-write-response-v1";
 const MAX_BASE_TIME_US: u64 = 86_399_999_999;
 const EMBEDDING_WIDTH: usize = 256;
 
@@ -86,27 +85,6 @@ pub enum SpeakerTranscriptWriteError {
 }
 
 impl SpeakerTranscriptWriteError {
-    pub fn reason(&self) -> &'static str {
-        match self {
-            Self::MalformedRequest { .. } => "malformed-request",
-            Self::UnknownSchema { .. } => "unknown-schema",
-            Self::MissingStatementId { .. } => "missing-statement-id",
-            Self::InvalidStatementId { .. } => "invalid-statement-id",
-            Self::DuplicateStatementId { .. } => "duplicate-statement-id",
-            Self::InvalidStatement { .. } => "invalid-statement",
-            Self::InvalidHeader { .. } => "invalid-header",
-            Self::InvalidOutputPath { .. } => "invalid-output-path",
-            Self::DestinationExists { .. } => "destination-exists",
-            Self::PayloadUnreadable { .. } => "payload-unreadable",
-            Self::PayloadInvalid { .. } => "payload-invalid",
-            Self::PayloadNonFinite { .. } => "payload-non-finite",
-            Self::OutputUnwritable { .. } => "output-unwritable",
-            Self::NpzVerificationFailed { .. } => "npz-verification-failed",
-            Self::Internal { .. } => "internal-error",
-            Self::Cancelled => "cancelled",
-        }
-    }
-
     pub fn detail(&self) -> String {
         self.render(solstone_core_cli_copy::ENGLISH)
     }

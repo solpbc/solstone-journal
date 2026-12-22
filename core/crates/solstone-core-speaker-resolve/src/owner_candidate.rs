@@ -111,14 +111,8 @@ pub fn hold_owner_candidate_lock(
     hold_lock(&path, LockOptions::default()).map_err(OwnerCandidateError::Lock)
 }
 
-/// Write and reload-verify the five-member candidate snapshot while holding the candidate lock.
-pub fn write_owner_candidate_in_lock(
-    journal_root: &Path,
-    candidate: &OwnerCandidate,
-) -> Result<(), OwnerCandidateError> {
-    write_owner_candidate_in_lock_checked(journal_root, candidate, &|| Ok(()))
-}
-
+/// Write and reload-verify the five-member candidate snapshot while holding
+/// the candidate lock.
 pub fn write_owner_candidate_in_lock_checked(
     journal_root: &Path,
     candidate: &OwnerCandidate,
@@ -168,23 +162,6 @@ pub fn clear_owner_candidate_in_lock_checked(
     }
     checkpoint().map_err(OwnerCandidateError::Invalid)?;
     remove_file(journal_root, "awareness/owner_candidate.npz").map_err(OwnerCandidateError::Path)
-}
-
-/// Write and reload-verify the five-member candidate snapshot.
-pub fn write_owner_candidate(
-    journal_root: &Path,
-    candidate: &OwnerCandidate,
-) -> Result<(), OwnerCandidateError> {
-    let _lock = hold_owner_candidate_lock(journal_root)?;
-    write_owner_candidate_in_lock(journal_root, candidate)
-}
-
-/// Remove the owner candidate under the sidecar lock.
-///
-/// An absent snapshot is a successful no-op, matching the Python clear paths.
-pub fn clear_owner_candidate(journal_root: &Path) -> Result<Removed, OwnerCandidateError> {
-    let _lock = hold_owner_candidate_lock(journal_root)?;
-    clear_owner_candidate_in_lock(journal_root)
 }
 
 fn owner_candidate_path(journal_root: &Path) -> Result<std::path::PathBuf, OwnerCandidateError> {
@@ -300,7 +277,7 @@ mod tests {
         let candidate = sample_candidate();
 
         let lock = hold_owner_candidate_lock(root).expect("acquire lock");
-        write_owner_candidate_in_lock(root, &candidate).expect("write in lock");
+        write_owner_candidate_in_lock_checked(root, &candidate, &|| Ok(())).expect("write in lock");
 
         let loaded = load_owner_candidate(root).expect("load candidate");
         assert_eq!(loaded, Some(candidate));

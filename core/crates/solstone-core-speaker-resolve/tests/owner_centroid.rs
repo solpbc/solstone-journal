@@ -10,7 +10,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use serde_json::json;
 use solstone_core_npy::write_npy;
 use solstone_core_speaker_resolve::owner_centroid::{
-    OwnerCentroidWriteError, OwnerCentroidWriteInput, load_owner_centroid, write_owner_centroid,
+    OwnerCentroidRebuildInput, OwnerCentroidWriteError, OwnerCentroidWriteInput,
+    load_owner_centroid, rebuild_owner_centroid, write_owner_centroid,
 };
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -204,6 +205,58 @@ fn foreign_centroid_target_is_refused_without_creating_or_retargeting_an_artifac
     assert!(!principal_path.exists());
     assert!(!temporary.path().join("entities/foreign").exists());
     assert_eq!(content_snapshot(temporary.path()), before);
+}
+
+fn write_input() -> OwnerCentroidWriteInput {
+    OwnerCentroidWriteInput {
+        centroid: vec![1.0, 0.0],
+        cluster_size: 10,
+        timestamp: "2026-08-08T12:00:00Z".to_owned(),
+        evidence_tier: "high".to_owned(),
+    }
+}
+
+fn rebuild_input() -> OwnerCentroidRebuildInput {
+    OwnerCentroidRebuildInput {
+        centroid: vec![1.0, 0.1],
+        embeddings_count: 10,
+        timestamp: "2026-08-09T12:00:00Z".to_owned(),
+        evidence_hash: "evidence".to_owned(),
+        evidence_intra_cosine_p25: 0.9,
+        evidence_tier: "high".to_owned(),
+        override_regression: false,
+    }
+}
+
+#[test]
+fn a_rebuild_aimed_at_someone_else_is_refused_and_changes_nothing() {
+    let temporary = TempDir::new();
+    seed_principal(&temporary);
+    let refused = || {
+        let before = content_snapshot(temporary.path());
+        let error = rebuild_owner_centroid(temporary.path(), "foreign", &rebuild_input())
+            .expect_err("foreign target is refused");
+        assert!(matches!(
+            error,
+            OwnerCentroidWriteError::TargetMismatch { .. }
+        ));
+        assert_eq!(content_snapshot(temporary.path()), before);
+    };
+    refused();
+    write_owner_centroid(temporary.path(), "principal", &write_input()).expect("save a voice");
+    refused();
+}
+
+#[test]
+fn a_journal_with_no_owner_refuses_a_write_and_a_rebuild_and_changes_nothing() {
+    let temporary = TempDir::new();
+    let written = write_owner_centroid(temporary.path(), "principal", &write_input())
+        .expect_err("no owner to write for");
+    assert!(matches!(written, OwnerCentroidWriteError::IdentityInvalid));
+    let rebuilt = rebuild_owner_centroid(temporary.path(), "principal", &rebuild_input())
+        .expect_err("no owner to rebuild for");
+    assert!(matches!(rebuilt, OwnerCentroidWriteError::IdentityInvalid));
+    assert_eq!(content_snapshot(temporary.path()), BTreeMap::new());
 }
 
 #[test]

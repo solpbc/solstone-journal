@@ -679,7 +679,12 @@ mod tests {
         let root = journal();
         let segments = heard_voice(root.path(), 0);
         let past = &segments[0];
-        solstone_core_speaker_id::labels::write_stub_labels(past, "no_owner_centroid").unwrap();
+        solstone_core_speaker_id::labels::write_stub_labels_checked(
+            past,
+            "no_owner_centroid",
+            &|| Ok(()),
+        )
+        .unwrap();
         assert!(labels(past)["labels"].as_array().unwrap().is_empty());
 
         save_voice(root.path(), 0);

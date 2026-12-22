@@ -7,7 +7,5 @@ mod convey_process;
 mod convey_restart_grammar;
 #[path = "convey_restart_no_python_spawn.rs"]
 mod convey_restart_no_python_spawn;
-#[path = "speaker_resolve.rs"]
-mod speaker_resolve;
 #[path = "spl_service.rs"]
 mod spl_service;
