@@ -80,21 +80,31 @@
       const page = document.scrollingElement || document.documentElement;
       // Something else has moved the page since: the reader, a focus, or the
       // browser's own anchoring. That stands, so look again rather than undo it.
-      // A page that got too short for the place it was at is no one's move.
-      if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight) { wait(); return; }
+      // A page that got too short for the place it was at is no one's move. The
+      // end of a page can be part of a pixel past what its whole height says.
+      if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
       const here = finder();
       const passage = seen.find(here); // the nearest one left
       if (!passage) { look(); return; }
-      // Hold by this one from now on, even if one that was nearer comes back.
-      seen = [passage].concat(seen.filter(function (other) { return other !== passage; }));
       const moved = passage.el.getBoundingClientRect().top - passage.top;
       if (Math.abs(moved) >= 1) {
         window.scrollTo({ top: now + moved, left: window.scrollX || 0, behavior: 'instant' });
       }
       at = window.scrollY || 0;
-      // The others belong where they now stand beside this one. Left as first
-      // seen, the next to stand in for it would undo a change between them.
       const off = passage.el.getBoundingClientRect().top - passage.top;
+      if (at > 0 && Math.abs(off) < 1) {
+        // Remember afresh, with whatever this change brought. The passage being
+        // read still comes first. One that only stood in for it does not: what
+        // is being read is then what that passage was changed to.
+        const read = passage === seen[0] ? passage.el : null;
+        look();
+        seen.forEach(function (other) { other.top -= off; });
+        seen.sort(function (a, b) { return (b.el === read) - (a.el === read); });
+        return;
+      }
+      // At the very top, or on a page too short to reach its place, what shows
+      // is not what was being read. The same passages are kept, each where it
+      // now stands beside this one.
       seen.forEach(function (other) {
         if (other !== passage && here(other)) other.top = other.el.getBoundingClientRect().top - off;
       });

@@ -720,7 +720,7 @@ function placed({ y = 500, arrival = null, observes = true } = {}) {
     getClientRects() { return this.height ? [1] : []; },
   });
   Object.assign(window, { scrollX: 0, scrollY: y, innerHeight: 800, solRouter: { arrival: () => arrival },
-    scrollTo({ top }) { window.scrollY = Math.round(top); scrolled = true; },
+    scrollTo({ top }) { window.scrollY = Math.min(Math.round(top), tall - window.innerHeight); scrolled = true; },
     ResizeObserver: class { constructor(fn) { resized = fn; } observe() {} unobserve() {} disconnect() {} } });
   window.document.scrollingElement = page;
   const ctx = {
@@ -788,10 +788,11 @@ const places = {
     p.set(line, next); p.fire('wheel'); p.rest();
     line.isConnected = false; next.isConnected = false;
     const again = p.make('the line being read', 340);
-    p.set(p.make('new words', 200), again);
+    const after = p.make('the line after it', 400);
+    p.set(p.make('new words', 200), again, after);
     p.resize();
     assert.strictEqual(p.top(again), 240);
-    again.isConnected = false;
+    again.isConnected = false; after.isConnected = false;
     const left = p.make('the line after it', 420);
     p.set(left);
     p.resize();
@@ -830,21 +831,125 @@ const places = {
     p.resize();
     assert.strictEqual(p.top(rewritten), 250);
   },
-  'a passage that comes back does not take the place from the one that stood in'() {
-    const p = placed();
+  'a passage reworded is held by its new words, whatever arrives beside it'() {
+    for (const [side, beside] of [['above', 200], ['below', 262]]) {
+      const p = placed();
+      const line = p.make('the line being read', 240);
+      const neighbour = p.make('the line beside it', beside);
+      p.set(line, neighbour); p.fire('wheel'); p.rest();
+      line.isConnected = false;
+      const reworded = p.make('the line, reworded', 240);
+      p.set(reworded, neighbour);
+      p.resize();
+      // A paragraph arrives between the two.
+      if (side === 'above') reworded.at += 120; else neighbour.at += 120;
+      p.resize();
+      assert.strictEqual(p.top(reworded), 240, side);
+      // The old words come back in its place, and are not put where they once were.
+      const back = p.make('the line being read', 340);
+      reworded.isConnected = false;
+      const y = p.window.scrollY;
+      p.set(back, neighbour);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, y, side);
+    }
+  },
+  'a page too short while a neighbour stands in still goes back to the passage'() {
+    const p = placed({ y: 4000 });
+    const before = p.make('the line before it', -60);
+    const line = p.make('the line being read', 240);
+    const next = p.make('the line after it', 300);
+    p.set(before, line, next); p.fire('wheel'); p.rest();
+    line.isConnected = false;
+    const reworded = p.make('the line, reworded', 240);
+    p.set(before, reworded, next);
+    p.shorten(500);
+    p.resize();
+    assert.strictEqual(p.top(before), 240, 'control: the page cannot reach, and another line shows there');
+    p.shorten(-500);
+    reworded.at += 100; next.at += 100;
+    p.resize();
+    assert.strictEqual(p.top(reworded), 240);
+  },
+  'a page too short keeps each passage beside the one it is held by'() {
+    const p = placed({ y: 4000 });
     const line = p.make('the line being read', 240);
     const next = p.make('the line after it', 300);
     p.set(line, next); p.fire('wheel'); p.rest();
+    next.at += 50;
+    p.shorten(500);
+    p.resize();
+    assert.strictEqual(p.top(line), 540, 'control: the page cannot reach');
     line.isConnected = false;
-    p.set(p.make('the line, reworded', 240), next);
+    const reworded = p.make('the line, reworded', 540);
+    p.set(reworded, next);
+    p.shorten(-500);
     p.resize();
-    next.at += 300; // three lines arrive between them, and the page follows the one it holds by
+    assert.strictEqual(p.top(reworded), 240);
+  },
+  'a page held all the way to its top still finds its way back'() {
+    const p = placed({ y: 60 });
+    const line = p.make('the line being read', 240);
+    p.set(line); p.fire('wheel'); p.rest();
+    line.at -= 60; // a note above goes
     p.resize();
-    assert.strictEqual(p.top(next), 300);
-    const back = p.make('the line being read', 0);
-    p.set(back, next);
+    assert.strictEqual(p.window.scrollY, 0, 'control: held at the very top');
+    assert.strictEqual(p.top(line), 240);
+    line.at += 60; // and comes back
     p.resize();
-    assert.strictEqual(p.top(next), 300);
+    assert.strictEqual(p.top(line), 240);
+  },
+  'words that arrive are held by too'() {
+    const p = placed();
+    const line = p.make('the line being read', 240);
+    const foot = p.make('the foot of the page', 700);
+    p.set(line, foot); p.fire('wheel'); p.rest();
+    const arrived = p.make('the line after it', 300);
+    foot.at += 400;
+    p.set(line, arrived, foot);
+    p.resize();
+    line.isConnected = false; // reworded, with more arriving below the screen
+    const reworded = p.make('the line, reworded', 240);
+    foot.at += 120;
+    p.set(reworded, arrived, foot);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500);
+    assert.strictEqual(p.top(reworded), 240);
+  },
+  'a passage being read stays the one held by when another arrives nearer'() {
+    const p = placed();
+    const line = p.make('the line being read', 300); // the reading line falls in the gap before it
+    p.set(line); p.fire('wheel'); p.rest();
+    const arrived = p.make('a new line', 235);
+    p.set(arrived, line);
+    p.resize();
+    line.at += 90;
+    p.resize();
+    assert.strictEqual(p.top(line), 300);
+  },
+  'a move from the very end of the page is not taken back'() {
+    const p = placed({ y: 4200.4 }); // the page ends at 4200 by its whole height
+    const line = p.make('the last line', 240);
+    p.set(line); p.fire('wheel'); p.rest();
+    p.window.scrollY = 3000; p.fire('scroll');
+    assert.strictEqual(p.window.scrollY, 3000);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 3000);
+  },
+  'less than a pixel at each rewording does not add up'() {
+    const p = placed();
+    let line = p.make('the line being read', 240);
+    const next = p.make('the line after it', 300);
+    p.set(line, next); p.fire('wheel'); p.rest();
+    for (let n = 1; n <= 10; n += 1) {
+      const at = line.at + 0.4;
+      line.isConnected = false;
+      line = p.make(`the line, reworded ${n}`, 0);
+      line.at = at; next.at += 0.4;
+      p.set(line, next);
+      p.resize();
+    }
+    assert(Math.abs(p.top(line) - 240) < 1, `moved ${p.top(line) - 240}`);
   },
   'words that appear twice, or have no box, name nothing'() {
     const p = placed();
