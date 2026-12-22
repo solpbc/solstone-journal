@@ -171,6 +171,11 @@ pub struct PublicationRecord {
     pub day_markers: Vec<DayMarkerOutcome>,
 }
 
+/// How many arrived segments one import announces. Open pages refresh on any one of them, and
+/// thinking starts from the drain that follows, which finds every segment on disk. Each one is
+/// its own connection and goes to every listener, so tens of thousands at once swamp them.
+const ANNOUNCED_SEGMENTS: usize = 32;
+
 /// Whether a file sits in any of these segments, each a day, stream and segment.
 /// One lookup per file: an import can hold tens of thousands of both.
 fn is_path_under_any(path: &Path, segments: &HashSet<[&str; 3]>) -> bool {
@@ -493,16 +498,19 @@ pub fn publish_with_operations(
     };
     record = write_publication_record(input.import_dir, &record)?;
     // The durable coordinate scope is visible before any admission wakeup.
-    for segment in &record.segments {
-        if thinks(segment) {
-            operations.emit_observed(
-                input.journal,
-                input.revision,
-                &segment.day,
-                &segment.segment,
-                &segment.stream,
-            );
-        }
+    for segment in record
+        .segments
+        .iter()
+        .filter(|segment| thinks(segment))
+        .take(ANNOUNCED_SEGMENTS)
+    {
+        operations.emit_observed(
+            input.journal,
+            input.revision,
+            &segment.day,
+            &segment.segment,
+            &segment.stream,
+        );
     }
     if let Some(day) = thinking_days.last() {
         operations.emit_drain(input.journal, input.revision, day);
@@ -690,6 +698,20 @@ mod tests {
             index_only: &[],
             may_write_record: None,
         }
+    }
+
+    #[test]
+    fn a_large_import_announces_a_few_segments_and_drains_once() {
+        let temporary = tempfile::TempDir::new().unwrap();
+        let segments: Vec<_> = (0..100)
+            .map(|at| segment("20260801", &format!("12{:02}{:02}_1", at / 60, at % 60)))
+            .collect();
+        let fake = FakeOperations::with_advances((1..=100).map(advance).collect());
+        let record =
+            publish_with_operations(input(temporary.path(), None, &segments, &[]), &fake).unwrap();
+        assert_eq!(record.segments.len(), 100);
+        assert_eq!(fake.observed.borrow().len(), ANNOUNCED_SEGMENTS);
+        assert_eq!(*fake.drains.borrow(), ["20260801"]);
     }
 
     #[test]
