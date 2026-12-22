@@ -2380,6 +2380,8 @@ journal.window.speakers.error.invalid.sort.parameter = พารามิเต�
 
 journal.window.speakers.error.invalid.speaker.parameter = พารามิเตอร์ speaker ไม่ถูกต้อง
 
+journal.window.speakers.error.naming.needs.request.id = คำสั่งนี้ต้องใช้ solstone รุ่นใหม่กว่าบนคอมพิวเตอร์ที่คุณรัน อัปเดต solstone บนเครื่องนั้น หรือรันคำสั่งอีกครั้งพร้อม --request-id และค่าที่คุณยังไม่เคยใช้
+
 journal.window.speakers.error.no.transcript.found = ไม่พบข้อความถอดเสียง
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = มีค่าหนึ่งที่ใช้ไม่ได้

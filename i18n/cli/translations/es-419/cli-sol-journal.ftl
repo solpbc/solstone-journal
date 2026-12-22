@@ -3969,6 +3969,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entidades con
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Pares de similitud alta: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Omitidos porque elegiste dejarlos por separado ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Fusionar variantes de nombre no se puede deshacer. Revisa el informe sin { $option_commit } y, cuando el propietario lo apruebe, vuelve a ejecutarlo con { $option_commit } { $option_yes }.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Pares comparados: { $count }

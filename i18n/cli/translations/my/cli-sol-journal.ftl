@@ -3064,6 +3064,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = အသံလ�
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = ဆင်တူမှု မြင့်သည့် အတွဲများ: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }သီးခြားစီ ထားရန် သင်ရွေးခဲ့၍ ကျော်ထားသည် ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = အခြားခေါ်အမည်များကို ပေါင်းစည်းပြီးလျှင် ပြန်ဖျက်၍မရပါ။ { $option_commit } မပါဘဲ အစီရင်ခံစာကို ဦးစွာ ကြည့်ပါ။ ပိုင်ရှင်က ခွင့်ပြုပြီးမှ { $option_commit } { $option_yes } နှင့် ထပ်လုပ်ပါ။
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = တိုက်ကြည့်ပြီးသည့် အတွဲများ: { $count }

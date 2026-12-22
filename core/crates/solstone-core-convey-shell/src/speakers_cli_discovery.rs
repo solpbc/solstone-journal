@@ -15,7 +15,9 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 
 use crate::JournalRoot;
-use crate::speakers_discovery_write::{IdentifyPreflightError, preflight_identify_cluster};
+use crate::speakers_discovery_write::{
+    IdentifyPreflightError, naming_request_id, preflight_identify_cluster,
+};
 use crate::window_catalog;
 
 pub async fn identify(
@@ -43,12 +45,20 @@ pub async fn identify(
             "name or entity_id is required",
         );
     }
-    let request_id = body
-        .get("request_id")
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-        .unwrap_or("native-cli")
-        .to_owned();
+    let resolve_only = body
+        .get("resolve_only")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let Some(request_id) = naming_request_id(&body, resolve_only) else {
+        // A terminal from before it made its own ID shows only the message.
+        return err(
+            locale,
+            "missing_required_field",
+            "journal.window.speakers.error.naming.needs.request.id",
+            "request_id is required",
+            StatusCode::BAD_REQUEST,
+        );
+    };
     let reviewed = body
         .get("reviewed_near_match_entity_ids")
         .and_then(Value::as_array)
@@ -60,10 +70,6 @@ pub async fn identify(
                 .collect()
         })
         .unwrap_or_default();
-    let resolve_only = body
-        .get("resolve_only")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
     let create_new = body
         .get("create_new")
         .and_then(Value::as_bool)
@@ -76,13 +82,14 @@ pub async fn identify(
     crate::speakers::run_blocking(move || {
         match preflight_identify_cluster(&root.0, cluster_id) {
             Ok(()) => {}
+            // Nothing has started yet, so this isn't a naming to retry.
             Err(IdentifyPreflightError::Failed(detail)) => {
                 return err(
                     locale,
                     "speaker_command_failed",
                     "journal.window.speakers.error.that.speaker.command.didn.t.finish",
                     &detail,
-                    StatusCode::INTERNAL_SERVER_ERROR,
+                    StatusCode::CONFLICT,
                 );
             }
         }

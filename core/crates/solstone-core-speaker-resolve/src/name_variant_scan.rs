@@ -8,12 +8,13 @@ use std::path::Path;
 use serde::Serialize;
 use solstone_core_entity::{
     EncoderIdentity, EntityMergeOptions, EntityStoreError, commit_entity_merge,
-    is_admissible_person, load_all_journal_entities, normalize_embedding, read_identity_map,
-    try_load_entity_voiceprints_in_dir,
+    hold_entity_trust_lock, is_admissible_person, load_all_journal_entities, normalize_embedding,
+    read_identity_map, try_load_entity_voiceprints_in_dir,
 };
 use solstone_core_entity_matching::is_name_variant_match;
 
 use crate::bootstrap::{NAME_MERGE_THRESHOLD, dot};
+use crate::pair_answers::{PairState, pair_state, suggestion_dismissed};
 
 const EMBEDDING_WIDTH: usize = 256;
 
@@ -63,12 +64,21 @@ pub struct NameVariantAutoMerged {
     pub preview: solstone_core_entity::EntityMergePreview,
 }
 
+/// A ready pair left alone because the owner already said they are different people.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct NameVariantKeptSeparate {
+    pub canonical: String,
+    pub alias: String,
+    pub similarity: f64,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct ResolveNameVariantsStats {
     pub entities_with_voiceprints: usize,
     pub pairs_compared: usize,
     pub matches_found: Vec<NameVariantMatch>,
     pub auto_merged: Vec<NameVariantAutoMerged>,
+    pub kept_separate: Vec<NameVariantKeptSeparate>,
     pub ambiguous: Vec<NameVariantAmbiguity>,
     pub errors: Vec<String>,
 }
@@ -208,6 +218,9 @@ pub fn detect_name_variant_candidates(
 }
 
 /// Apply a completed scan's ready candidates when requested, retaining per-merge failures.
+///
+/// A merge can't be undone, so a pair the owner kept separate is never merged,
+/// nor is one whose answers can't be read.
 pub fn resolve_name_variant_candidates(
     scan: NameVariantScan,
     journal_root: &Path,
@@ -222,6 +235,37 @@ pub fn resolve_name_variant_candidates(
         ..ResolveNameVariantsStats::default()
     };
     for candidate in scan.candidates {
+        // Held from the check to the merge, so an answer can't land in between.
+        // A dismissed suggestion is written under its own lock and still can.
+        let _trust = if commit {
+            match hold_entity_trust_lock(journal_root) {
+                Ok(lock) => Some(lock),
+                Err(error) => {
+                    stats.errors.push(merge_failure(&candidate, &error));
+                    continue;
+                }
+            }
+        } else {
+            None
+        };
+        match owner_kept_separate(journal_root, &candidate) {
+            Ok(false) => {}
+            Ok(true) => {
+                stats.kept_separate.push(NameVariantKeptSeparate {
+                    canonical: candidate.target_label,
+                    alias: candidate.source_label,
+                    similarity: candidate.similarity,
+                });
+                continue;
+            }
+            Err(error) => {
+                stats.errors.push(format!(
+                    "Skipped {} -> {}: the owner's earlier answers couldn't be read: {error}",
+                    candidate.source_label, candidate.target_label
+                ));
+                continue;
+            }
+        }
         let preview = match solstone_core_entity::preview_entity_merge(
             journal_root,
             &candidate.source_id,
@@ -247,10 +291,7 @@ pub fn resolve_name_variant_candidates(
                 encoder,
             )
         {
-            stats.errors.push(format!(
-                "Failed to merge {} -> {}: {error}",
-                candidate.source_label, candidate.target_label
-            ));
+            stats.errors.push(merge_failure(&candidate, &error));
             continue;
         }
         stats.auto_merged.push(NameVariantAutoMerged {
@@ -261,6 +302,24 @@ pub fn resolve_name_variant_candidates(
         });
     }
     stats
+}
+
+fn owner_kept_separate(
+    journal_root: &Path,
+    candidate: &NameVariantCandidate,
+) -> Result<bool, String> {
+    let (source, target) = (&candidate.source_id, &candidate.target_id);
+    Ok(
+        pair_state(journal_root, source, target)? == PairState::OwnerAnswered
+            || suggestion_dismissed(journal_root, source, target)?,
+    )
+}
+
+fn merge_failure(candidate: &NameVariantCandidate, error: &dyn std::fmt::Display) -> String {
+    format!(
+        "Failed to merge {} -> {}: {error}",
+        candidate.source_label, candidate.target_label
+    )
 }
 
 fn plain_mean_centroid(embeddings: &[f32]) -> Option<Vec<f32>> {

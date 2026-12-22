@@ -3353,6 +3353,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = 有声纹的�
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = 高度相似的配对数：{ $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }已跳过，因为你选择保持分开（{ $count }）：
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = 合并名称变体后无法撤销。先不带 { $option_commit } 查看报告，等拥有者同意后，再带 { $option_commit } { $option_yes } 运行。
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = 已比较的配对数：{ $count }

@@ -3806,6 +3806,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entità con i
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Coppie ad alta somiglianza: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Saltati perché hai scelto di tenerli separati ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = L'unione delle varianti dei nomi non si può annullare. Rivedi il rapporto senza { $option_commit }, poi, dopo la tua approvazione, esegui di nuovo il comando con { $option_commit } { $option_yes }.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Coppie confrontate: { $count }

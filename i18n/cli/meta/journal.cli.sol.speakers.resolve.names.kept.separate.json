@@ -1,0 +1,28 @@
+{
+  "description": "Heading over the pairs of people the speakers resolve names command left apart because the owner had said they are different people.",
+  "context": "The list follows on the next lines, one pair of names each. count is the number of pairs.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

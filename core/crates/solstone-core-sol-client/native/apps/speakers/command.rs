@@ -815,7 +815,7 @@ pub fn repair(ctx: CommandContext<'_>) -> CommandOutput {
     // operation to follow.
     let operation_id = match parsed.value("--operation-id") {
         Some(id) => Some(id.to_owned()),
-        None if commit => Some(mint_repair_operation_id(ctx)),
+        None if commit => Some(mint_operation_id(ctx, "repair")),
         None => None,
     };
     let json_output = parsed.flag("--json");
@@ -965,13 +965,13 @@ pub fn repair_resume(ctx: CommandContext<'_>) -> CommandOutput {
 
 const REPAIR_POLL_INTERVAL: Duration = Duration::from_secs(30);
 
-fn mint_repair_operation_id(ctx: CommandContext<'_>) -> String {
+fn mint_operation_id(ctx: CommandContext<'_>, kind: &str) -> String {
     let now = ctx.clock.map_or_else(SystemTime::now, |clock| clock.now());
     let millis = now
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis();
-    format!("repair_{millis}")
+    format!("{kind}_{millis}")
 }
 
 fn repair_check_status_advice(locale: &str, operation_id: &str) -> String {
@@ -1564,7 +1564,15 @@ pub fn identify(ctx: CommandContext<'_>) -> CommandOutput {
             2,
         );
     }
-    let request_id = parsed.value("--request-id").map(str::to_string);
+    let given_request_id = parsed
+        .value("--request-id")
+        .filter(|value| !value.trim().is_empty())
+        .map(str::to_string);
+    let resolve_only = parsed.flag("--resolve-only");
+    // Checking a name stores nothing, so only a naming needs an ID to retry with.
+    let request_id = given_request_id
+        .clone()
+        .or_else(|| (!resolve_only).then(|| mint_operation_id(ctx, "identify")));
     let reviewed_ids = parsed.values("--reviewed-near-match-entity-id");
     let reviewed_ids_json = if reviewed_ids.is_empty() {
         Value::Null
@@ -1583,13 +1591,17 @@ pub fn identify(ctx: CommandContext<'_>) -> CommandOutput {
             "entity_id": entity_id,
             "create_new": parsed.flag("--create"),
             "entity_type": parsed.value("--entity-type").unwrap_or("Person"),
-            "resolve_only": parsed.flag("--resolve-only"),
+            "resolve_only": resolve_only,
             "request_id": request_id,
             "reviewed_near_match_entity_ids": reviewed_ids_json,
         })),
     ) {
         Ok(result) => result,
-        Err(error) if is_identify_failure(&error) => {
+        // Repeating a refused naming can't succeed, so a made-up ID isn't offered.
+        Err(error) if error.reason_code() == Some("speaker_identify_conflict") => {
+            return identify_error(locale, error, given_request_id.as_deref());
+        }
+        Err(error) if is_identify_failure(&error) || (!resolve_only && may_have_named(&error)) => {
             return identify_error(locale, error, request_id.as_deref());
         }
         Err(error) if error.reason_code() == Some("speaker_command_failed") => {
@@ -2567,13 +2579,14 @@ fn identify_error(locale: &str, error: ClientError, request_id: Option<&str>) ->
         .map(str::to_string)
         .or_else(|| string_field(payload, "request_id"));
     let mut err = String::new();
+    // A timeout's detail is about the connection, not the naming.
+    let detail = match &error {
+        ClientError::Timeout { .. } => None,
+        _ => error.detail_for(locale),
+    };
     emit(
         &mut err,
-        crate::agent_output::literal_links(
-            &error
-                .detail_for(locale)
-                .unwrap_or_else(|| error.message_for(locale)),
-        ),
+        crate::agent_output::literal_links(&detail.unwrap_or_else(|| error.message_for(locale))),
     );
     if let Some(request_id) = retry_request_id {
         emit(
@@ -2607,6 +2620,17 @@ fn identify_error(locale: &str, error: ClientError, request_id: Option<&str>) ->
         stdout: String::new(),
         stderr: err,
         exit: 1,
+    }
+}
+
+/// Whether a naming that failed this way may have started, so it is worth retrying.
+fn may_have_named(error: &ClientError) -> bool {
+    match error {
+        ClientError::Timeout { .. } => true,
+        _ => {
+            error.reason_code() == Some("speaker_command_failed")
+                && error.status().is_some_and(|status| status >= 500)
+        }
     }
 }
 
@@ -2808,6 +2832,28 @@ fn render_resolve_names(locale: &str, out: &mut String, stats: &Value) {
                 out,
                 format!(
                     "  {} -> {} ({})",
+                    value_to_string(item.get("alias")),
+                    value_to_string(item.get("canonical")),
+                    value_to_string(item.get("similarity")),
+                ),
+            );
+        }
+    }
+    let kept_separate = array_field(stats, "kept_separate");
+    if !kept_separate.is_empty() {
+        emit(
+            out,
+            display_for(
+                locale,
+                "journal.cli.sol.speakers.resolve.names.kept.separate",
+                [("count", &(kept_separate.len()))],
+            ),
+        );
+        for item in kept_separate {
+            emit(
+                out,
+                format!(
+                    "  {} / {} ({})",
                     value_to_string(item.get("alias")),
                     value_to_string(item.get("canonical")),
                     value_to_string(item.get("similarity")),
@@ -4434,6 +4480,102 @@ mod tests {
             link_serve: None,
             link_status_probe: None,
         })
+    }
+
+    fn naming_call(
+        request_id: &str,
+        result: Result<HttpResponse, ClientError>,
+    ) -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: "/app/speakers/api/discovery/identify-cli".to_string(),
+                params: vec![],
+                json: Some(json!({
+                    "cluster_id": 7,
+                    "name": "Ada",
+                    "entity_id": null,
+                    "create_new": false,
+                    "entity_type": "Person",
+                    "resolve_only": false,
+                    "request_id": request_id,
+                    "reviewed_near_match_entity_ids": null,
+                })),
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result,
+        }
+    }
+
+    fn refused(reason_code: &str, status: u16) -> ClientError {
+        ClientError::ReasonRejected {
+            status,
+            error: "refused".to_string(),
+            reason_code: Some(reason_code.to_string()),
+            detail: Some("what went wrong".to_string()),
+            payload: Box::new(Value::Null),
+        }
+    }
+
+    #[test]
+    fn each_naming_makes_its_own_request_id_unless_one_is_given() {
+        for (millis, args, sent) in [
+            (1_000, vec!["7", "Ada"], "identify_1000"),
+            (2_000, vec!["7", "Ada"], "identify_2000"),
+            (3_000, vec!["7", "Ada", "--request-id", "mine"], "mine"),
+        ] {
+            let clock = FakeClock::at_unix(millis / 1_000);
+            let answer = json_response(json!({"status": "identified"}), TimeoutPolicy::Api);
+            let transport = ScriptedHttpTransport::new(vec![naming_call(sent, Ok(answer))]);
+            let output = run_speaker_command(identify, &args, &transport, &clock);
+            assert_eq!(output.exit, 0, "{}", output.stderr);
+            transport.assert_done();
+        }
+    }
+
+    #[test]
+    fn a_naming_that_may_have_started_says_which_request_id_to_retry() {
+        for (error, retry) in [
+            (ClientError::timeout(None), true),
+            (refused("speaker_command_failed", 500), true),
+            (refused("speaker_identify_recoverable", 409), true),
+            (refused("speaker_identify_repair_required", 409), true),
+            // Refused before anything was written, so a retry can't succeed.
+            (refused("speaker_command_failed", 409), false),
+            (refused("speaker_identify_conflict", 409), false),
+        ] {
+            let case = format!("{error:?}");
+            for (args, id) in [
+                (vec!["7", "Ada"], "identify_5000"),
+                (vec!["7", "Ada", "--request-id", "mine"], "mine"),
+            ] {
+                let transport =
+                    ScriptedHttpTransport::new(vec![naming_call(id, Err(error.clone()))]);
+                let output =
+                    run_speaker_command(identify, &args, &transport, &FakeClock::at_unix(5));
+                assert_eq!(output.exit, 1, "{case}");
+                let given =
+                    id == "mine" && error.reason_code() == Some("speaker_identify_conflict");
+                assert_eq!(
+                    output.stderr.contains(&format!("--request-id {id}")),
+                    retry || given,
+                    "{case}: {}",
+                    output.stderr
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn resolve_names_lists_the_pairs_the_owner_kept_separate() {
+        let mut out = String::new();
+        render_resolve_names(
+            "en-US",
+            &mut out,
+            &json!({"kept_separate": [{"alias": "Alex", "canonical": "Alex Smith", "similarity": 0.97}]}),
+        );
+        assert!(out.contains("Alex / Alex Smith (0.97)"), "{out}");
     }
 
     #[test]

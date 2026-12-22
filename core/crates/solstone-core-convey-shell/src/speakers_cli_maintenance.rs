@@ -79,6 +79,17 @@ async fn bootstrap_call(
                 "configured owner identity is not admitted",
                 StatusCode::CONFLICT,
             ),
+            Ok(value) if value["error"] == "speaker_owner_centroid_required" => {
+                let message = "journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run";
+                // The terminal shows the detail, so it says what to do too.
+                err(
+                    locale,
+                    "speaker_owner_centroid_required",
+                    message,
+                    &window_catalog::text(locale, message),
+                    StatusCode::CONFLICT,
+                )
+            }
             Ok(value) => Json(value).into_response(),
             Err(error) => err(
                 locale,
@@ -1063,7 +1074,7 @@ fn bootstrap_value(outcome: solstone_core_speaker_resolve::bootstrap::BootstrapO
             json!({"error":"speaker_owner_identity_invalid"})
         }
         solstone_core_speaker_resolve::bootstrap::BootstrapOutcome::NoOwnerCentroid => {
-            json!({"error":"owner_centroid_required"})
+            json!({"error":"speaker_owner_centroid_required"})
         }
         solstone_core_speaker_resolve::bootstrap::BootstrapOutcome::Completed(stats) => {
             json!({"segments_scanned":stats.segments_scanned,"single_speaker_segments":stats.single_speaker_segments,"speakers_found":stats.speakers_found,"entities_created":stats.entities_created,"embeddings_saved":stats.embeddings_saved,"embeddings_skipped_owner":stats.embeddings_skipped_owner,"embeddings_skipped_duplicate":stats.embeddings_skipped_duplicate,"speakers_unmatched":stats.speakers_unmatched,"errors":stats.errors})
@@ -1076,7 +1087,7 @@ fn seed_value(outcome: solstone_core_speaker_resolve::bootstrap::SeedFromImports
             json!({"error":"speaker_owner_identity_invalid"})
         }
         solstone_core_speaker_resolve::bootstrap::SeedFromImportsOutcome::NoOwnerCentroid => {
-            json!({"error":"owner_centroid_required"})
+            json!({"error":"speaker_owner_centroid_required"})
         }
         solstone_core_speaker_resolve::bootstrap::SeedFromImportsOutcome::Completed(stats) => {
             json!({"segments_scanned":stats.segments_scanned,"segments_with_speakers":stats.segments_with_speakers,"speakers_found":stats.speakers_found,"embeddings_saved":stats.embeddings_saved,"embeddings_skipped_owner":stats.embeddings_skipped_owner,"embeddings_skipped_duplicate":stats.embeddings_skipped_duplicate,"speakers_unmatched":stats.speakers_unmatched,"errors":stats.errors})

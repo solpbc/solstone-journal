@@ -13,71 +13,15 @@ use solstone_core_entity::{
 };
 use solstone_core_facets::facet_links::LinkDirs;
 use solstone_core_journal_link::Place;
-use solstone_core_speaker_resolve::keep_separate::find_assertion;
+use solstone_core_speaker_resolve::pair_answers::{PairState, pair_state, same_pair};
 
 use super::store::{SuggestionReceipt, SuggestionRecord};
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum PairState {
-    Free,
-    OwnerAnswered,
-    JournalCandidate,
-}
 
 pub(super) fn pair_key(first: &str, second: &str) -> String {
     let mut ids = [first, second];
     ids.sort_unstable();
     // Use a structured pair so separators in a durable ID cannot collide.
     format!("same_person:{}", json!(ids))
-}
-
-fn same_pair(first: &str, second: &str, left: &str, right: &str) -> bool {
-    (first == left && second == right) || (first == right && second == left)
-}
-
-pub(super) fn pair_state(root: &Path, first: &str, second: &str) -> Result<PairState, String> {
-    let mut candidate = false;
-    for row in load_merge_candidates_strict(root).map_err(|error| error.to_string())? {
-        let (Some(source), Some(target)) =
-            (row["source_slug"].as_str(), row["target_slug"].as_str())
-        else {
-            continue;
-        };
-        if !same_pair(first, second, source, target) {
-            continue;
-        }
-        if row["status"] == "dismissed" {
-            return Ok(PairState::OwnerAnswered);
-        }
-        candidate |= entity_merge_open_class(&row) != EntityMergeOpenClass::Other;
-    }
-    let speaker_candidates =
-        solstone_core_speaker_resolve::speaker_review_candidates::load_candidates_strict(root)
-            .map_err(|error| error.to_string())?;
-    for row in speaker_candidates {
-        let (Some(source), Some(target)) = (row["source_id"].as_str(), row["target_id"].as_str())
-        else {
-            continue;
-        };
-        if !same_pair(first, second, source, target) {
-            continue;
-        }
-        if row["status"] == "dismissed" {
-            return Ok(PairState::OwnerAnswered);
-        }
-        candidate |= row["status"] == "open";
-    }
-    if find_assertion(root, first, second)
-        .map_err(|error| error.to_string())?
-        .is_some()
-    {
-        return Ok(PairState::OwnerAnswered);
-    }
-    Ok(if candidate {
-        PairState::JournalCandidate
-    } else {
-        PairState::Free
-    })
 }
 
 fn pair(record: &SuggestionRecord) -> Option<[&str; 2]> {

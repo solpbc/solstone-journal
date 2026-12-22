@@ -3743,6 +3743,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = వాయి�
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = ఎక్కువ పోలిక జంటలు: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }మీరు వేరుగా ఉంచాలని ఎంచుకున్నందున వదిలేసినవి ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = పేరు వేరియంట్‌లను జత చేయడం అన్‌డూ చేయలేం. { $option_commit } లేకుండా నివేదికను సమీక్షించండి, తర్వాత మీరు ఆమోదించాక { $option_commit } { $option_yes } తో మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = పోల్చిన జంటలు: { $count }

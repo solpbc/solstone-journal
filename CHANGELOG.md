@@ -39,6 +39,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the transcripts view, images that couldn't be read are now marked in the day strip, as audio already was.
 - when the body view is empty, it now lists each way to bring in workouts and other body data on its own line, so a tap no longer opens the wrong one.
 - on the speakers view, naming a voice as someone new now works when there are already other people in your journal. before, it stopped partway: the new person was added, but the voice stayed unnamed. if that happened to you, choose "who is this?" on that voice again, enter the same name, and choose the person you added. if you tried more than one name, the others may have added people too, and you can delete those on the entities view.
+- `solstone call speakers resolve-names --commit` could merge two people after you chose to keep them separate. it now skips them and lists the pairs it skipped. people it already merged stay merged.
+- naming a second voice with `solstone call speakers identify` no longer needs `--request-id`. before, every naming after the first was refused without one. if a naming doesn't finish in time, it now shows the request ID to try again with. to name a voice from a computer with an older version of solstone, update solstone there first.
+- in settings → storage, the number of segments no longer includes ones you deleted.
+- `solstone call speakers bootstrap` and `solstone call speakers seed-from-imports` now say when you need to set up your voice first. before, they showed a table of `None`.
 
 ## [2.0.118] - 2026-12-22
 

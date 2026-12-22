@@ -2635,6 +2635,8 @@ journal.window.speakers.error.invalid.sort.parameter = చెల్లని క
 
 journal.window.speakers.error.invalid.speaker.parameter = చెల్లని మాట్లాడిన వారి పరామితి
 
+journal.window.speakers.error.naming.needs.request.id = దీనికి మీరు ఈ కమాండ్ నడిపిన కంప్యూటర్‌లో solstone కొత్త వెర్షన్ కావాలి. అక్కడ solstone అప్‌డేట్ చేయండి, లేదా --request-id, మీరు ఇంతకు ముందు వాడని విలువతో కమాండ్‌ను మళ్ళీ నడపండి.
+
 journal.window.speakers.error.no.transcript.found = ట్రాన్స్క్రిప్ట్ దొరకలేదు
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.

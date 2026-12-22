@@ -3536,6 +3536,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entitäten mi
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Paare mit hoher Ähnlichkeit: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Übersprungen, weil du sie getrennt lassen wolltest ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Das Zusammenführen von Namensvarianten lässt sich nicht rückgängig machen. Prüfe den Bericht ohne { $option_commit }, und führe den Befehl nach deiner Freigabe erneut mit { $option_commit } { $option_yes } aus.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Verglichene Paare: { $count }

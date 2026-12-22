@@ -3806,6 +3806,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entités avec
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Paires très similaires : { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Ignorés, car tu as choisi de les garder à part ({ $count }) :
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = La fusion de variantes de nom est définitive. Vérifie le rapport sans { $option_commit }, puis, une fois l’autorisation du propriétaire obtenue, relance avec { $option_commit } { $option_yes }.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Paires comparées : { $count }

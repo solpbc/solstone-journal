@@ -2204,6 +2204,8 @@ journal.window.speakers.error.invalid.sort.parameter = Parametro di ordinamento 
 
 journal.window.speakers.error.invalid.speaker.parameter = Parametro del parlante non valido
 
+journal.window.speakers.error.naming.needs.request.id = serve una versione più recente di solstone sul computer da cui hai eseguito il comando. aggiorna solstone su quel computer, oppure esegui di nuovo il comando con --request-id e un valore che non hai mai usato.
+
 journal.window.speakers.error.no.transcript.found = Nessuna trascrizione trovata
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = non è stato possibile usare uno di quei valori.

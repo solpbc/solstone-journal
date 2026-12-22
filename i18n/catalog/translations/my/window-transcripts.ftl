@@ -2386,6 +2386,8 @@ journal.window.speakers.error.invalid.sort.parameter = sort သတ်မှတ�
 
 journal.window.speakers.error.invalid.speaker.parameter = speaker သတ်မှတ်ချက် မမှန်ပါ
 
+journal.window.speakers.error.naming.needs.request.id = ဤ command ကို run ခဲ့သည့် ကွန်ပျူတာတွင် solstone ဗားရှင်းအသစ် လိုသည်။ ထိုကွန်ပျူတာတွင် solstone ကို အပ်ဒိတ်လုပ်ပါ၊ သို့မဟုတ် --request-id နှင့် ယခင်က မသုံးဖူးသော တန်ဖိုးတစ်ခုဖြင့် command ကို ထပ် run ပါ။
+
 journal.window.speakers.error.no.transcript.found = အသံမှ ကူးထားသည့်စာ မတွေ့ပါ
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။

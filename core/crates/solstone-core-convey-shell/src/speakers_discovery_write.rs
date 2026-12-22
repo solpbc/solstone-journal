@@ -135,16 +135,13 @@ pub async fn identify(
             "entity_id or name is required",
         );
     }
-    let request_id = body
-        .get("request_id")
-        .and_then(Value::as_str)
-        .filter(|value| !value.trim().is_empty())
-        .unwrap_or("native-web")
-        .to_owned();
     let resolve_only = body
         .get("resolve_only")
         .and_then(Value::as_bool)
         .unwrap_or(false);
+    let Some(request_id) = naming_request_id(&body, resolve_only) else {
+        return bad(locale, "missing_required_field", "request_id is required");
+    };
     let create_new = body
         .get("create_new")
         .and_then(Value::as_bool)
@@ -207,6 +204,17 @@ pub async fn identify(
         }
     })
     .await
+}
+
+/// The caller's ID for this naming. The operation ID derives from it, so a
+/// default would join unrelated namings. Checking a name stores nothing and
+/// needs none; the placeholder only satisfies the shared request.
+pub(crate) fn naming_request_id(body: &Value, resolve_only: bool) -> Option<String> {
+    body.get("request_id")
+        .and_then(Value::as_str)
+        .filter(|value| !value.trim().is_empty())
+        .or(resolve_only.then_some("resolve-only"))
+        .map(str::to_owned)
 }
 
 /// Name one speaker-pool voice as an existing person everywhere it is still unnamed.

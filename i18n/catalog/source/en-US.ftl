@@ -14047,6 +14047,8 @@ journal.window.speakers.error.invalid.sort.parameter = Invalid sort parameter
 
 journal.window.speakers.error.invalid.speaker.parameter = Invalid speaker parameter
 
+journal.window.speakers.error.naming.needs.request.id = this needs a newer version of solstone on the computer you ran it from. update solstone there, or run the command again with --request-id and a value you haven't used before.
+
 journal.window.speakers.error.no.transcript.found = No transcript found
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = one of those values couldn't be used.

@@ -433,7 +433,7 @@ async fn identify_uses_the_standard_voiceprint_busy_response_for_a_held_trust_lo
     let (status, body) = call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
-        json!({"cluster_id":7,"name":"target"}),
+        json!({"cluster_id":7,"name":"target","request_id":"held-lock"}),
     )
     .await;
 
@@ -481,7 +481,7 @@ async fn identify_succeeds_on_direct_and_mixed_members() {
             let (status, body) = call(
                 &journal.0,
                 route,
-                json!({"cluster_id":7,"name":"target","create_new":true}),
+                json!({"cluster_id":7,"name":"target","create_new":true,"request_id":"members"}),
             )
             .await;
 
@@ -571,7 +571,7 @@ async fn identify_succeeds_on_direct_and_mixed_members() {
             let (status, body) = call(
                 &journal.0,
                 route,
-                json!({"cluster_id":7,"name":"target","create_new":true}),
+                json!({"cluster_id":7,"name":"target","create_new":true,"request_id":"members"}),
             )
             .await;
 
@@ -639,7 +639,7 @@ async fn identify_direct_member_uses_the_standard_voiceprint_busy_response_for_a
     let (status, body) = call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
-        json!({"cluster_id":7,"name":"target"}),
+        json!({"cluster_id":7,"name":"target","request_id":"held-lock"}),
     )
     .await;
 
@@ -1087,6 +1087,85 @@ async fn dismissal_history_preserves_each_callers_admission_and_error_policy() {
         assert_eq!(status, scan_status, "{body}");
         assert_eq!(fs::read_to_string(&history_path).expect("history"), history);
     }
+}
+
+#[tokio::test]
+async fn a_naming_needs_a_request_id_and_checking_a_name_does_not() {
+    for (route, id) in [
+        ("/app/speakers/api/discovery/identify", json!("7")),
+        ("/app/speakers/api/discovery/identify-cli", json!(7)),
+    ] {
+        let journal = Journal::new();
+        journal.entity("owner", true);
+        journal.candidate_segment(1, json!({"labels":[]}), &[unit(0.0, 1.0)]);
+        journal.cache(candidate_members(1));
+        let before = snapshot(&journal.0);
+
+        // What the page posts when it checks a name.
+        let check = json!({
+            "cluster_id":id,"name":"target","create_new":true,"resolve_only":true,"entity_type":"Person",
+        });
+        let (status, body) = call(&journal.0, route, check).await;
+        assert_eq!(status, StatusCode::OK, "{route}: {body}");
+
+        for request_id in [Value::Null, json!(""), json!(" ")] {
+            let naming = json!({
+                "cluster_id":id,"name":"target","create_new":true,"request_id":request_id,
+            });
+            let (status, body) = call(&journal.0, route, naming).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{route}: {body}");
+            assert_eq!(body["reason_code"], "missing_required_field", "{route}");
+            assert_eq!(body["detail"], "request_id is required", "{route}");
+        }
+        assert_eq!(snapshot(&journal.0), before, "{route}");
+    }
+}
+
+#[tokio::test]
+async fn two_voices_are_named_one_after_the_other() {
+    for route in [
+        "/app/speakers/api/discovery/identify",
+        "/app/speakers/api/discovery/identify-cli",
+    ] {
+        let journal = Journal::new();
+        journal.entity("owner", true);
+        for (index, person) in [(1, "first"), (2, "second")] {
+            journal.entity(person, false);
+            journal.candidate_segment(index, json!({"labels":[]}), &[unit(0.0, 1.0)]);
+            journal.cache(json!([candidate_members(index)[index - 1]]));
+            let naming = json!({
+                "cluster_id":7,"entity_id":person,"request_id":format!("naming-{index}"),
+            });
+            let (status, body) = call(&journal.0, route, naming).await;
+            assert_eq!(status, StatusCode::OK, "{route}: {body}");
+            assert_eq!(body["status"], "identified", "{route}: {body}");
+            assert_eq!(body["entity_id"], person, "{route}: {body}");
+        }
+    }
+}
+
+/// The terminal offers a retry only for a naming that may have started.
+#[tokio::test]
+async fn naming_a_voice_that_is_not_in_the_scan_is_refused_before_it_starts() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("target", false);
+    journal.candidate_segment(1, json!({"labels":[]}), &[unit(0.0, 1.0)]);
+    journal.cache(candidate_members(1));
+    let (status, body) = call(
+        &journal.0,
+        "/app/speakers/api/discovery/identify-cli",
+        json!({"cluster_id":99,"entity_id":"target","request_id":"not-in-the-scan"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body["reason_code"], "speaker_command_failed");
+    assert!(
+        !journal
+            .0
+            .join("speakers/identify-operations.jsonl")
+            .exists()
+    );
 }
 
 /// "alex" is already here, and the owner names a voice "alexa" as someone new.

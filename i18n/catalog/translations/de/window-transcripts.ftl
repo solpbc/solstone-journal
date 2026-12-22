@@ -2637,6 +2637,8 @@ journal.window.speakers.error.invalid.sort.parameter = Ungültiger Sortierparame
 
 journal.window.speakers.error.invalid.speaker.parameter = Ungültiger Sprecherparameter
 
+journal.window.speakers.error.naming.needs.request.id = das braucht eine neuere Version von solstone auf dem Computer, auf dem du den Befehl ausgeführt hast. aktualisiere solstone dort, oder führe den Befehl noch einmal mit --request-id und einem Wert aus, den du noch nicht verwendet hast.
+
 journal.window.speakers.error.no.transcript.found = Kein Transkript gefunden
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = einer dieser Werte konnte nicht verwendet werden.

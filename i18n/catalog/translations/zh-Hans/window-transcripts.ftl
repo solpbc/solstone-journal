@@ -2380,6 +2380,8 @@ journal.window.speakers.error.invalid.sort.parameter = 无效的 sort 参数
 
 journal.window.speakers.error.invalid.speaker.parameter = 无效的 speaker 参数
 
+journal.window.speakers.error.naming.needs.request.id = 你运行这条命令的电脑需要较新版本的 solstone。在那台电脑上更新 solstone，或者带 --request-id 和一个没用过的值重新运行命令。
+
 journal.window.speakers.error.no.transcript.found = 找不到转写
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = 其中一个值无法使用。

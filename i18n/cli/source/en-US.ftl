@@ -9632,6 +9632,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entities with
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = High-similarity pairs: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Skipped because you chose to keep them separate ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Merging name variants can't be undone. Review the report without { $option_commit }, then, once the owner approves, run it again with { $option_commit } { $option_yes }.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Pairs compared: { $count }

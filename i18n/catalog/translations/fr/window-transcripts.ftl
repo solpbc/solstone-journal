@@ -2877,6 +2877,8 @@ journal.window.speakers.error.invalid.sort.parameter = Paramètre sort non valid
 
 journal.window.speakers.error.invalid.speaker.parameter = Paramètre speaker non valide
 
+journal.window.speakers.error.naming.needs.request.id = cette commande exige une version plus récente de solstone sur l’ordinateur où tu l’as lancée. mets solstone à jour sur cet ordinateur, ou relance la commande avec --request-id et une valeur que tu n’as encore jamais utilisée.
+
 journal.window.speakers.error.no.transcript.found = Aucune transcription trouvée
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = impossible d’utiliser l’une de ces valeurs.

@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_entity_matching::normalize_resolution_query;
 use solstone_core_journal_io::paths::{PathOrDay, iter_segments_skipping_unreadable_streams};
 use solstone_core_journal_link::Place;
+use solstone_core_speaker_resolve::pair_answers::{PairState, pair_state};
 use unicode_general_category::{GeneralCategory, get_general_category};
 use unicode_normalization::UnicodeNormalization;
 
@@ -1625,10 +1626,10 @@ fn execute_admitted(
                     Vec::new(),
                 ))
             };
-            let pair_state = merge::pair_state(journal_root, &first, &second)
+            let pair_state = pair_state(journal_root, &first, &second)
                 .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
             let similarity_key = merge::pair_key(&live_first, &live_second);
-            if pair_state == merge::PairState::OwnerAnswered
+            if pair_state == PairState::OwnerAnswered
                 || records.iter().any(|record| {
                     record.kind == "same_person"
                         && record.status == "dismissed"
@@ -1661,7 +1662,7 @@ fn execute_admitted(
             ) {
                 return Ok(result);
             }
-            if pair_state == merge::PairState::JournalCandidate {
+            if pair_state == PairState::JournalCandidate {
                 return answer("already_exists", "a similar suggestion already exists");
             }
             if let Some(existing) = records

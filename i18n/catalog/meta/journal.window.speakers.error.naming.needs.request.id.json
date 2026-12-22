@@ -1,0 +1,16 @@
+{
+  "description": "Refusal shown in a terminal whose solstone is older than the journal it talks to, when it names a voice.",
+  "context": "Shown alone, as the whole answer to the command. --request-id is a command option and stays as written.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "efd7bfa107c462f2c418d2cb9152481578dc4b4c60d3784d1e362fe524437c17",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

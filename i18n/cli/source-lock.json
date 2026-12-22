@@ -330870,6 +330870,68 @@
       ]
     },
     {
+      "id": "journal.cli.sol.speakers.resolve.names.kept.separate",
+      "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+      "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+      "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7",
+      "locales": [
+        {
+          "locale": "de",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "es-419",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "fr",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "hi",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "it",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "my",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "te",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "th",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        },
+        {
+          "locale": "zh-Hans",
+          "source": "cda555c99bbbe9bab8d38ef71213038ebda85f14036b7685efc6e019cb7114a1",
+          "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+          "protected": "f9f7e7b88cdf0b18cd50a7d9741937e5c0fc01dc4800cc552823000c13334bd7"
+        }
+      ]
+    },
+    {
       "id": "journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t",
       "source": "bfe124bab2c73ef2e7646b49e7f2c96969e0740f6cd76f07cce060e1ebda67b5",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

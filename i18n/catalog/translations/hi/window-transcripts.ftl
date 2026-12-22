@@ -2680,6 +2680,8 @@ journal.window.speakers.error.invalid.sort.parameter = sort पैरामी�
 
 journal.window.speakers.error.invalid.speaker.parameter = speaker पैरामीटर अमान्य है
 
+journal.window.speakers.error.naming.needs.request.id = इसके लिए उस कंप्यूटर पर solstone का नया वर्शन चाहिए, जहाँ आपने यह कमांड चलाई। वहाँ solstone अपडेट करें, या --request-id और ऐसी वैल्यू के साथ कमांड फिर चलाएँ जो आपने पहले इस्तेमाल न की हो।
+
 journal.window.speakers.error.no.transcript.found = बातचीत का टेक्स्ट नहीं मिला
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = उन मानों में से एक का इस्तेमाल नहीं हो सका।

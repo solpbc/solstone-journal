@@ -3609,6 +3609,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = आवाज�
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = ज़्यादा समानता वाली जोड़ियाँ: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }छोड़ दिए गए, क्योंकि आपने इन्हें अलग रखना चुना ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = नाम के अलग रूप मिलाने के बाद बदलाव वापस नहीं ले सकते। { $option_commit } के बिना रिपोर्ट देखें। जर्नल के मालिक की मंज़ूरी मिलने पर { $option_commit } { $option_yes } के साथ फिर चलाएँ।
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = तुलना की गई जोड़ियाँ: { $count }

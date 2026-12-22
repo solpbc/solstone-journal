@@ -1595,3 +1595,244 @@ async fn reset_voice_requires_one_target_and_explicit_commit() {
     assert!(voice.is_file());
     assert_eq!((saved(&neighbor), saved(&owner)), before);
 }
+
+const RESOLVE_NAMES: &str = "/app/speakers/api/resolve-names";
+
+/// Two people whose names and voices say they are one: a pair ready to merge.
+fn ready_pair() -> Journal {
+    let journal = Journal::new();
+    journal.named_entity("alex", "Alex", false);
+    journal.named_entity("alex_smith", "Alex Smith", false);
+    journal.voiceprint("alex");
+    journal.voiceprint("alex_smith");
+    journal
+}
+
+async fn answer(journal: &Journal, uri: &str, body: Value) {
+    let (status, value) = call(router(journal.0.clone()), uri, body).await;
+    assert_eq!(status, StatusCode::OK, "{uri}: {value}");
+    assert_eq!(value["status"], "dismissed", "{uri}: {value}");
+}
+
+/// The daily pass opens a candidate for every ready pair.
+fn open_speaker_candidate(journal: &Journal) {
+    let scan = solstone_core_speaker_resolve::name_variant_scan::detect_name_variant_candidates(
+        &journal.0,
+    )
+    .expect("scan");
+    assert_eq!(scan.candidates.len(), 1);
+    solstone_core_speaker_resolve::speaker_review_candidates::record_name_variant_candidate(
+        &journal.0,
+        &scan.candidates[0],
+    )
+    .expect("speaker candidate");
+}
+
+fn open_same_person_suggestion(journal: &Journal) -> String {
+    let id = format!("sc_{}", "a".repeat(32));
+    let record = serde_json::from_value(json!({
+        "id": id, "schema": solstone_core_mcp_endpoint::suggestions::SUGGESTION_SCHEMA,
+        "status": "pending", "kind": "same_person", "basis": "owner_said", "reason": "test",
+        "value": {"keep_id": "alex_smith"}, "operation_id": "op", "request_sha256": "0",
+        "similarity_key": "same_person:[\"alex\",\"alex_smith\"]", "authority_id": "test",
+        "source": "test", "label": "test", "created_at": "2026-08-08T00:00:00Z",
+        "updated_at": "2026-08-08T00:00:00Z",
+        "target": {"entity_id": "alex_smith", "facet": "work", "other_entity_id": "alex", "other_facet": "work"},
+        "baseline": {"people": [{"name": "Alex Smith"}, {"name": "Alex"}]}, "tool_result": {},
+    }))
+    .expect("suggestion record");
+    solstone_core_mcp_endpoint::suggestions::store::write_new_record(&journal.0, &record)
+        .expect("suggestion");
+    id
+}
+
+/// Naming a new voice "Alex" while saying it isn't the Alex Smith already here.
+async fn name_someone_new(journal: &Journal) {
+    journal.entity("owner", true);
+    let segment = journal.0.join("chronicle/20260808/main/120000_1");
+    fs::create_dir_all(segment.join("talents")).expect("segment");
+    fs::write(
+        segment.join("talents/speaker_labels.json"),
+        r#"{"labels":[]}"#,
+    )
+    .expect("labels");
+    write_embeddings_npz(&segment.join("audio.npz"), 1, false, 1);
+    fs::create_dir_all(journal.0.join("awareness")).expect("awareness");
+    fs::write(
+        journal.0.join("awareness/discovery_clusters.json"),
+        json!({"version":"x","clusters":{"7":[{
+            "day":"20260808","stream":"main","segment_key":"120000_1","source":"audio","sentence_id":1,
+        }]}})
+        .to_string(),
+    )
+    .expect("clusters");
+    let (status, value) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/discovery/identify",
+        json!({
+            "cluster_id":7,"name":"Alex","create_new":true,"request_id":"someone-new",
+            "reviewed_near_match_entity_ids":["alex_smith"],
+        }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["entity_id"], "alex", "{value}");
+}
+
+#[tokio::test]
+async fn resolve_names_never_merges_a_pair_the_owner_kept_separate() {
+    for store in [
+        "speaker candidate",
+        "entity candidate",
+        "naming",
+        "suggestion",
+    ] {
+        let journal = if store == "naming" {
+            let journal = Journal::new();
+            journal.named_entity("alex_smith", "Alex Smith", false);
+            journal.voiceprint("alex_smith");
+            name_someone_new(&journal).await;
+            journal
+        } else {
+            ready_pair()
+        };
+        match store {
+            "speaker candidate" => {
+                open_speaker_candidate(&journal);
+                answer(
+                    &journal,
+                    "/app/curation/api/speaker/dismiss",
+                    json!({"key":"alex|alex_smith","source_id":"alex","target_id":"alex_smith"}),
+                )
+                .await;
+            }
+            "entity candidate" => {
+                // The other way round from the scan's pair, as a facet can record it.
+                solstone_core_entity::record_merge_candidate(
+                    &journal.0,
+                    "work",
+                    "20260808",
+                    "Alex Smith",
+                    "alex_smith",
+                    "Alex",
+                    "alex",
+                    "same meetings",
+                    None,
+                    None,
+                    None,
+                )
+                .expect("entity candidate");
+                answer(
+                    &journal,
+                    "/app/curation/api/entity/dismiss",
+                    json!({"facet":"work","source_slug":"alex_smith","target_slug":"alex"}),
+                )
+                .await;
+            }
+            "suggestion" => {
+                let id = open_same_person_suggestion(&journal);
+                let response = solstone_core_mcp_endpoint::suggestions::owner::dismiss_suggestion(
+                    axum::Extension(std::sync::Arc::new(journal.0.clone())),
+                    axum::extract::Path(id),
+                )
+                .await;
+                assert_eq!(response.status(), StatusCode::OK);
+            }
+            _ => {}
+        }
+
+        let before = content_snapshot(&journal.0.join("entities"));
+        for commit in [false, true] {
+            let (status, value) = call(
+                router(journal.0.clone()),
+                RESOLVE_NAMES,
+                json!({"commit":commit}),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{store}: {value}");
+            assert_eq!(value["auto_merged"], json!([]), "{store}: {value}");
+            assert_eq!(value["errors"], json!([]), "{store}: {value}");
+            assert_eq!(
+                value["kept_separate"],
+                json!([{"canonical":"Alex Smith","alias":"Alex","similarity":1.0}]),
+                "{store}: {value}"
+            );
+        }
+        assert_eq!(
+            content_snapshot(&journal.0.join("entities")),
+            before,
+            "{store}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn resolve_names_still_merges_a_pair_the_journal_is_only_asking_about() {
+    let journal = ready_pair();
+    open_speaker_candidate(&journal);
+    open_same_person_suggestion(&journal);
+    let (status, value) = call(
+        router(journal.0.clone()),
+        RESOLVE_NAMES,
+        json!({"commit":true}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["errors"], json!([]));
+    assert_eq!(value["auto_merged"][0]["alias"], "Alex");
+    assert_eq!(value["kept_separate"], json!([]));
+    assert!(!journal.0.join("entities/alex").exists());
+}
+
+#[tokio::test]
+async fn resolve_names_merges_nothing_when_the_owners_answers_cannot_be_read() {
+    let suggestion = format!(
+        "mcp-endpoint/correction-suggestions/records/sc_{}.json",
+        "b".repeat(32)
+    );
+    for (store, content) in [
+        ("speakers/review-candidates.jsonl", "{broken\n"),
+        ("entities/review-candidates.jsonl", "{broken\n"),
+        ("speakers/keep-separate.jsonl", "{broken\n"),
+        (suggestion.as_str(), "{broken"),
+        (
+            suggestion.as_str(),
+            r#"{"kind":"same_person","status":"dismissed","target":{"entity_id":"alex"}}"#,
+        ),
+    ] {
+        let journal = ready_pair();
+        let path = journal.0.join(store);
+        fs::create_dir_all(path.parent().expect("store directory")).expect("store directory");
+        fs::write(&path, content).expect("damaged store");
+        let (status, value) = call(
+            router(journal.0.clone()),
+            RESOLVE_NAMES,
+            json!({"commit":true}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{store}: {value}");
+        assert_eq!(value["auto_merged"], json!([]), "{store}: {value}");
+        assert_eq!(value["errors"].as_array().map(Vec::len), Some(1), "{store}");
+        assert!(journal.0.join("entities/alex").exists(), "{store}");
+    }
+}
+
+#[tokio::test]
+async fn bootstrap_routes_refuse_without_a_saved_owner_voice() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    let before = content_snapshot(&journal.0);
+    for uri in [
+        "/app/speakers/api/bootstrap",
+        "/app/speakers/api/seed-from-imports",
+    ] {
+        for commit in [false, true] {
+            let (status, value) =
+                call(router(journal.0.clone()), uri, json!({"commit":commit})).await;
+            assert_eq!(status, StatusCode::CONFLICT, "{uri}: {value}");
+            assert_eq!(value["reason_code"], "speaker_owner_centroid_required");
+            assert_eq!(value["detail"], value["error"], "{uri}");
+        }
+    }
+    assert_eq!(content_snapshot(&journal.0), before);
+}

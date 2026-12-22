@@ -116717,6 +116717,32 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.speakers.resolve.names.kept.separate",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465",
+      "namespace": "journal.cli.sol.speakers.resolve.names.kept",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74",
       "namespace": "journal.cli.sol.speakers.resolve.names.merging.name.variants.can",

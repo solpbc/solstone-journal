@@ -3352,6 +3352,8 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = เอนท�
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = คู่ที่คล้ายกันมาก: { $count }
 
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }ข้ามไปเพราะคุณเลือกเก็บแยกไว้ ({ $count }):
+
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = การรวมชื่อที่เขียนต่างกันย้อนกลับไม่ได้ ตรวจทานรายงานโดยไม่ใช้ { $option_commit } จากนั้นเมื่อเจ้าของอนุมัติแล้ว ให้รันอีกครั้งด้วย { $option_commit } { $option_yes }
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = คู่ที่เปรียบเทียบแล้ว: { $count }
