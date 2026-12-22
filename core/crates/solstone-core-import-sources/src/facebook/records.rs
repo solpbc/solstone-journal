@@ -304,11 +304,9 @@ fn beside_coordinates(value: &Value) -> Vec<String> {
 const ENGLISH_ONLY: &[&str] = &[
     "Last modified",
     "Location",
-    "Place tags",
     "Coordinates",
     "Address",
     "Reaction",
-    "Owner",
     "Start time",
     "End time",
     "Publish time",
@@ -340,12 +338,10 @@ fn labelled(surface: Surface, row: &Value) -> Option<Record> {
         usable(row["timestamp"].as_i64()).or_else(|| times.first().copied())
     }?;
     let mut record = Record::new(surface, at);
+    // A link row carries `href`; the owner's own text may begin with a link too.
     let plain = |item: &Value| {
         let value = text(&item["value"]);
-        let link = item["href"].is_string()
-            || value.starts_with("https://")
-            || value.starts_with("http://");
-        (!link && !value.is_empty()).then_some(value)
+        (!item["href"].is_string() && !value.is_empty()).then_some(value)
     };
     let field = |label: &str, by_position: Option<String>| {
         if has(label) || english {
@@ -363,19 +359,20 @@ fn labelled(surface: Surface, row: &Value) -> Option<Record> {
             record.until = times.get(1).copied().filter(|end| *end >= at);
         }
         Surface::Post => {
-            let beside = beside_coordinates(&row["label_values"]);
-            let (places, mut words): (Vec<_>, Vec<_>) =
-                values.partition(|value| beside.contains(value));
-            if !words.is_empty() {
-                record.words = words.remove(0);
-            }
-            let place = places
-                .into_iter()
-                .next()
-                .or_else(|| beside.last().cloned())
-                .or_else(|| words.into_iter().next());
-            record.words = field("Message", Some(record.words));
-            record.place = field("Location", place);
+            // The message comes before the location. One value alone is kept as
+            // the place: a place must never read as something the owner wrote.
+            let mut values: Vec<String> = top
+                .iter()
+                .filter(|item| text(&item["label"]) != "Message")
+                .filter_map(plain)
+                .collect();
+            let message = (!has("Message") && values.len() > 1).then(|| values.remove(0));
+            record.words = field("Message", message);
+            let place = values.into_iter().next();
+            record.place = field(
+                "Location",
+                place.or_else(|| beside_coordinates(&row["label_values"]).pop()),
+            );
             if record.place.is_empty() {
                 record.place = named("Name");
             }

@@ -401,6 +401,63 @@ fn an_export_in_another_language_gives_the_same_records() {
 }
 
 #[test]
+fn a_place_never_reads_as_words_and_a_leading_link_is_kept() {
+    let link = json!({"label": "URL", "value": "https://e.org/1", "href": "https://e.org/1"});
+    let export = |[message, location, _, address, coordinates, ..]: [&str; 11]| {
+        let place = json!({"dict": [{"label": coordinates, "value": "(47.6, -122.3)"},
+            {"label": address, "value": "1 Pier Road"}]});
+        let row = |at: i64, words: Option<&str>, put: Option<&str>, tags: Option<&Value>| {
+            let mut values = Vec::new();
+            values.extend(words.map(|words| json!({"label": message, "value": words})));
+            values.extend(put.map(|put| json!({"label": location, "value": put})));
+            values.extend(tags.cloned());
+            values.push(link.clone());
+            json!({"timestamp": at, "label_values": values})
+        };
+        let linked = |at| row(at, Some("https://e.org worth reading"), None, None);
+        contents(&[
+            (
+                POSTS,
+                json!([{"timestamp": T, "attachments": [{"data": [{"place": {"name": "Ferry dock"}}]}]}]),
+            ),
+            (
+                "your_facebook_activity/posts/check-ins.json",
+                json!([
+                    row(T, None, Some("Ferry dock"), None),
+                    row(T + 60, None, Some("The dock"), Some(&place)),
+                    row(T + 120, Some("Ferry dock"), Some("Ferry dock"), Some(&place)),
+                ]),
+            ),
+            ("your_facebook_activity/posts/archive.json", json!([linked(T + 180)])),
+            (
+                "your_facebook_activity/posts/posts_on_other_pages_and_profiles.json",
+                json!([linked(T + 240)]),
+            ),
+        ])
+        .records
+    };
+    let english = export(LANGUAGES[0]);
+    let mut read: Vec<_> = english
+        .iter()
+        .map(|r| (r.at - T, r.words.as_str(), r.place.as_str()))
+        .collect();
+    read.sort_unstable();
+    assert_eq!(
+        read,
+        [
+            (0, "", "Ferry dock"),
+            (60, "", "The dock"),
+            (120, "Ferry dock", "Ferry dock"),
+            (180, "https://e.org worth reading", ""),
+            (240, "https://e.org worth reading", ""),
+        ]
+    );
+    for labels in &LANGUAGES[1..] {
+        assert_eq!(export(*labels), english, "{}", labels[1]);
+    }
+}
+
+#[test]
 fn a_calendar_file_inside_the_export_does_not_make_it_a_calendar() {
     use solstone_core_import::detect::ORDERED_FILE_IMPORTER_NAMES;
     let export = zip(&[
@@ -443,11 +500,10 @@ fn links_and_false_sizes_are_refused_and_an_oversized_file_is_named() {
     }
     let mut short = NamedTempFile::new().unwrap();
     short.write_all(&bytes).unwrap();
-    if let Ok(Some(mut export)) = Export::open(short.path()) {
-        let found = read(&mut export).unwrap();
-        assert!(found.records.is_empty());
-        assert_eq!(found.unreadable.len(), 1);
-    }
+    let mut export = Export::open(short.path()).unwrap().unwrap();
+    let found = read(&mut export).unwrap();
+    assert!(found.records.is_empty());
+    assert_eq!(found.unreadable.len(), 1);
 
     let whole = zip(&[(POSTS, rows.as_bytes())]);
     let mut export = Export::open(whole.path()).unwrap().unwrap();
