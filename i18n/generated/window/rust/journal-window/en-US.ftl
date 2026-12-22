@@ -13681,9 +13681,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e646f776e6c6f6164 = { "Facebook" } tells you when your files are ready. download them soon, because the links expire.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = end-to-end encrypted { "Messenger" } chats come in a separate download. you can import that { "ZIP" } here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = choose { "JSON" } as the format and all time as the date range. they may be set to something else.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = this import doesn't bring in pictures, videos or { "Messenger" } chats.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = this import doesn't bring in pictures, videos or { "Messenger" } voice messages.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = on { "Facebook" }, open settings and look for the option to export your information. choose to export it to your device.
 
@@ -14816,7 +14818,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = upload an { "Evernote" } export
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = posts, comments and events from a { "Facebook" } export
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = posts, comments, events and chats from a { "Facebook" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

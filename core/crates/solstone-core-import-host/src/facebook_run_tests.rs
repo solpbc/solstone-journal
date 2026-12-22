@@ -92,10 +92,19 @@ fn review(journal: &Path, media: &Path, id: &str, choices: &[(&str, &str)]) -> V
 
 /// An uploaded export, reviewed and started as the Import page does it.
 fn bring_in(journal: &Path, id: &str, extra: Option<&str>, choices: &[(&str, &str)]) -> Value {
+    bring_in_export(journal, id, choices, |file| export(file, extra))
+}
+
+fn bring_in_export(
+    journal: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+    make: impl Fn(&Path),
+) -> Value {
     let dir = journal.join("imports").join(id);
     fs::create_dir_all(&dir).unwrap();
     let file = dir.join("facebook.zip");
-    export(&file, extra);
+    make(&file);
     let mut meta = json!({"source_type": "facebook", "source_hint": "facebook", "timestamp": id,
         "file_path": file, "source_hash": solstone_core_import::hash_source(&file).unwrap().as_str(),
         "confirmation_required": true, "bulk_selection": selection(choices)});
@@ -278,4 +287,265 @@ fn a_calendar_import_at_the_same_second_leaves_both_events_whole() {
             );
         }
     }
+}
+
+/// A post, and two chats that overlap in time. `more` adds a message to the first.
+fn chats(path: &Path, more: bool) {
+    let chat = |who: &str, folder: &str, said: &[(i64, &str, &str)]| {
+        let said: Vec<_> = said
+            .iter()
+            .rev()
+            .map(|(at, who, words)| {
+                json!({"sender_name": who, "timestamp_ms": (T + at) * 1000 + 7, "content": words})
+            })
+            .collect();
+        (
+            format!("your_facebook_activity/messages/inbox/{folder}/message_1.json"),
+            json!({"participants": [{"name": who}, {"name": "Robin Vale"}],
+                "title": who, "messages": said}),
+        )
+    };
+    let mut sam = vec![
+        (0, "Sam Reyes", "are you coming on Friday?"),
+        (60, "Robin Vale", "yes, seven at the harbour"),
+        (700, "Sam Reyes", "see you there"),
+    ];
+    if more {
+        sam.push((90_000, "Sam Reyes", "that was fun"));
+    }
+    let files = [
+        (
+            "your_facebook_activity/personal_information/profile_information/profile_information.json".to_owned(),
+            json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}}),
+        ),
+        (
+            "your_facebook_activity/posts/your_posts_1.json".to_owned(),
+            json!([{"timestamp": T, "data": [{"post": "We took the ferry."}]}]),
+        ),
+        chat("Sam Reyes", "samreyes_77", &sam),
+        chat(
+            "Dana Fox",
+            "danafox_78",
+            &[
+                (30, "Dana Fox", "did the parcel arrive?"),
+                (90, "Robin Vale", "this morning"),
+            ],
+        ),
+    ];
+    let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+    for (name, value) in files {
+        zip.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(value.to_string().as_bytes()).unwrap();
+    }
+    zip.finish().unwrap();
+}
+
+/// Every chat in the journal: its stream and what each file says.
+fn chat_streams(journal: &Path) -> BTreeMap<String, String> {
+    let mut found: BTreeMap<String, String> = BTreeMap::new();
+    let Ok(days) = fs::read_dir(journal.join("chronicle")) else {
+        return found;
+    };
+    for stream in days
+        .flatten()
+        .filter_map(|day| fs::read_dir(day.path()).ok())
+        .flat_map(|rows| rows.flatten())
+    {
+        let name = stream.file_name().into_string().unwrap();
+        if !name.starts_with("import.facebook_messenger.") {
+            continue;
+        }
+        for segment in fs::read_dir(stream.path()).unwrap().flatten() {
+            if let Ok(text) =
+                fs::read_to_string(segment.path().join("conversation_transcript.jsonl"))
+            {
+                found.entry(name.clone()).or_default().push_str(&text);
+            }
+        }
+    }
+    found
+}
+
+const ALL: &[(&str, &str)] = &[("chats", "all")];
+
+#[test]
+fn chats_land_in_a_stream_each_and_only_new_messages_follow() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let size = bring_in_export(journal, FIRST, ALL, |file| chats(file, false));
+    assert_eq!(size["entries"], 6, "{size}");
+    let held = chat_streams(journal);
+    assert_eq!(held.len(), 2);
+    let sam = held
+        .iter()
+        .find(|(_, text)| text.contains("Friday"))
+        .unwrap();
+    assert!(!sam.1.contains("parcel"));
+    let said: Vec<Value> = sam
+        .1
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .filter(|line: &Value| line.get("text").is_some())
+        .collect();
+    assert_eq!(said.len(), 3);
+    for line in &said {
+        let mine = line["text"] == "yes, seven at the harbour";
+        assert_eq!(line["speaker"], if mine { "You" } else { "Sam Reyes" });
+        assert_eq!(line["is_owner"], mine);
+    }
+
+    let import = journal.join("imports").join(FIRST);
+    let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
+    assert!(
+        finish.contains("messages added: 5") && finish.contains("events added: 1"),
+        "{finish}"
+    );
+    for name in [
+        "finish.txt",
+        "takeout-facebook_messenger.json",
+        "imported.json",
+    ] {
+        if let Ok(text) = fs::read_to_string(import.join(name)) {
+            for private in ["Sam", "Reyes", "Dana", "Robin", "Friday", "parcel"] {
+                assert!(!text.contains(private), "{name}: {text}");
+            }
+        }
+    }
+    let rows = fs::read_to_string(import.join("content_manifest.jsonl")).unwrap();
+    assert!(held.keys().all(|stream| rows.contains(stream)));
+
+    let file = tmp.path().join("again.zip");
+    chats(&file, false);
+    assert_eq!(review(journal, &file, SECOND, ALL)["entries"], 0);
+    bring_in_export(journal, SECOND, ALL, |file| chats(file, true));
+    let after = chat_streams(journal);
+    assert_eq!(after.len(), 2);
+    assert_eq!(after[sam.0].matches("that was fun").count(), 1);
+    assert_eq!(after[sam.0].matches("Friday").count(), 1);
+
+    // Removing the first import takes its messages, and a later one restores them.
+    use solstone_core_import::import_trash::Imports;
+    use solstone_core_removals::{Action, Page, Surface};
+    use solstone_core_retention::{NoIndex, made_from::NothingMade};
+    Imports::new(&NoIndex, &NothingMade)
+        .trash(
+            journal,
+            FIRST,
+            Action::ImportDelete,
+            Surface::Web { page: Page::Import },
+        )
+        .unwrap();
+    let left = chat_streams(journal);
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert!(!left[sam.0].contains("Friday"));
+    chats(&file, true);
+    assert_eq!(review(journal, &file, "20261203_030000", ALL)["entries"], 6);
+}
+
+#[test]
+fn chats_wait_for_how_far_back_and_never_start_without_it() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+    let file = tmp.path().join("facebook.zip");
+    chats(&file, false);
+    let size = review(&journal, &file, FIRST, &[]);
+    assert_eq!(size["ready"], false, "{size}");
+    let started = run(&journal, &file, FIRST, &[], false);
+    assert_ne!(started.exit_code, 0);
+    assert!(!journal.join("chronicle").exists());
+    let none = review(&journal, &file, FIRST, &[("chats", "none")]);
+    assert_eq!(none["entries"], 1, "{none}");
+    let reviewed = review(&journal, &file, FIRST, ALL);
+    assert_eq!(reviewed, review(&journal, &file, FIRST, ALL));
+    assert!(reviewed["plan_digest"].is_string() && reviewed["ready"] == true);
+}
+
+#[test]
+fn a_message_is_found_with_the_name_of_who_sent_it() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    bring_in_export(journal, FIRST, ALL, |file| chats(file, false));
+    solstone_core_indexer_store::scan::scan_journal(journal, true).unwrap();
+    for (words, who, other) in [
+        ("Friday", "Sam Reyes", "Dana Fox"),
+        ("parcel", "Dana Fox", "Sam Reyes"),
+    ] {
+        let found = solstone_core_indexer_query::search(
+            journal,
+            solstone_core_indexer_query::OwnerBoundary,
+            &solstone_core_indexer_query::SearchRequest {
+                query: words.to_owned(),
+                limit: 10,
+                ..Default::default()
+            },
+            jiff::civil::date(2026, 12, 3),
+        )
+        .unwrap();
+        let shown = format!("{found:?}");
+        assert!(shown.contains(who) && !shown.contains(other), "{shown}");
+    }
+}
+
+/// The same chat under a new number: the owner says which one it is, and that
+/// is saved although there is nothing to add.
+#[test]
+fn an_answer_that_adds_nothing_is_saved_and_names_the_chat() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let export = |path: &Path, number: u32| {
+        let said = json!([{"sender_name": "Robin Vale", "timestamp_ms": T * 1000 + 60_000, "content": "yes"},
+            {"sender_name": "Sam Reyes", "timestamp_ms": T * 1000, "content": "Friday?"}]);
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        for (name, value) in [
+            (
+                "your_facebook_activity/personal_information/profile_information/profile_information.json".to_owned(),
+                json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}}),
+            ),
+            (
+                format!("your_facebook_activity/messages/inbox/sam_{number}/message_1.json"),
+                json!({"participants": [{"name": "Sam Reyes"}, {"name": "Robin Vale"}],
+                    "title": "Sam Reyes", "messages": said}),
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(value.to_string().as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    bring_in_export(journal, FIRST, ALL, |file| export(file, 1));
+    let file = tmp.path().join("again.zip");
+    export(&file, 9);
+    let asked = review(journal, &file, SECOND, ALL);
+    assert_eq!(asked["ready"], false);
+    let choice = asked["bulk_choices"].as_array().unwrap().last().unwrap();
+    let offer = &choice["options"][1];
+    // The day depends on the zone of the machine running the test.
+    assert!(
+        offer["label"]
+            .as_str()
+            .unwrap()
+            .contains("Sam Reyes (2017-07-1"),
+        "{offer}"
+    );
+    let choices = [
+        ("chats", "all"),
+        (
+            choice["key"].as_str().unwrap(),
+            offer["value"].as_str().unwrap(),
+        ),
+    ];
+    let saved = bring_in_export(journal, SECOND, &choices, |file| export(file, 9));
+    assert_eq!(
+        (&saved["entries"], &saved["ready"]),
+        (&json!(0), &json!(true))
+    );
+    let after = review(journal, &file, "20261203_030000", ALL);
+    assert!(
+        !after["bulk_choices"].to_string().contains("chat_"),
+        "{after}"
+    );
+    assert_eq!(chat_streams(journal).len(), 1);
 }

@@ -532,13 +532,13 @@ journal.cli.importer.facebook.already = ya se habían traído antes: { $value }
 
 journal.cli.importer.facebook.archived = publicación archivada de Facebook
 
-journal.cli.importer.facebook.chats = archivos de chats de Messenger que no se trajeron: { $value }
+journal.cli.importer.facebook.chats = chats de Messenger que no se trajeron: { $value }
 
 journal.cli.importer.facebook.comment = comentario de Facebook
 
 journal.cli.importer.facebook.dated = fecha que le pusiste: { $value }
 
-journal.cli.importer.facebook.description = traer tus publicaciones, comentarios y eventos desde una exportación de Facebook
+journal.cli.importer.facebook.description = traer tus publicaciones, comentarios, eventos y chats de Messenger desde una exportación de Facebook
 
 journal.cli.importer.facebook.edited = editados desde que los trajiste por primera vez, se dejaron como estaban: { $value }
 
@@ -556,6 +556,18 @@ journal.cli.importer.facebook.groupjoin = te uniste a un grupo de Facebook
 
 journal.cli.importer.facebook.grouppost = publicación en un grupo de Facebook
 
+journal.cli.importer.facebook.held = ¿es un chat que ya trajiste, u otro chat de esta exportación? { $value }
+
+journal.cli.importer.facebook.heldchoose = sin responder, dejarlo fuera
+
+journal.cli.importer.facebook.heldlater = más chats por preguntarte, fuera por ahora: { $value }. importa esta exportación otra vez para responder sobre ellos.
+
+journal.cli.importer.facebook.heldseparate = no, un chat aparte
+
+journal.cli.importer.facebook.heldthat = sí, el mismo chat que { $value }
+
+journal.cli.importer.facebook.heldwaiting = chats que quedan fuera hasta que respondas sobre ellos: { $value }
+
 journal.cli.importer.facebook.hosted = organizaste este evento
 
 journal.cli.importer.facebook.html = esta exportación está en formato HTML. exporta tu información de nuevo y elige JSON como formato.
@@ -564,7 +576,21 @@ journal.cli.importer.facebook.media = fotos, videos y archivos de audio que no s
 
 journal.cli.importer.facebook.mediaonly = esta parte de la exportación solo tiene fotos y videos. elige otra parte.
 
-journal.cli.importer.facebook.nothing = no hay publicaciones, comentarios ni eventos para traer de esta exportación.
+journal.cli.importer.facebook.messages = mensajes para agregar: { $value }
+
+journal.cli.importer.facebook.messagesadded = mensajes agregados: { $value }
+
+journal.cli.importer.facebook.messagesalready = mensajes que ya se habían traído antes: { $value }
+
+journal.cli.importer.facebook.messagesedited = mensajes editados desde que los trajiste por primera vez, se dejaron como estaban: { $value }
+
+journal.cli.importer.facebook.messagesundated = mensajes que quedaron fuera porque no tienen una fecha utilizable: { $value }
+
+journal.cli.importer.facebook.newchats = chats de Messenger con mensajes para agregar: { $value }
+
+journal.cli.importer.facebook.nothing = no hay publicaciones, comentarios, eventos ni chats para traer de esta exportación.
+
+journal.cli.importer.facebook.notyours = chats en los que nunca escribiste, quedaron fuera: { $value }
 
 journal.cli.importer.facebook.otherpage = publicación de Facebook en otra página o perfil
 
@@ -577,6 +603,20 @@ journal.cli.importer.facebook.pictures = fotos y videos que no se trajeron: { $v
 journal.cli.importer.facebook.place = lugar: { $value }
 
 journal.cli.importer.facebook.post = publicación de Facebook
+
+journal.cli.importer.facebook.reach = desde cuándo traer los chats de Messenger
+
+journal.cli.importer.facebook.reachall = todo
+
+journal.cli.importer.facebook.reachchoose = elige desde cuándo
+
+journal.cli.importer.facebook.reachfive = los últimos 5 años
+
+journal.cli.importer.facebook.reachnone = no traer chats
+
+journal.cli.importer.facebook.reachone = el último año
+
+journal.cli.importer.facebook.reachthree = los últimos 3 años
 
 journal.cli.importer.facebook.reaction = reacción de Facebook
 
@@ -594,15 +634,31 @@ journal.cli.importer.facebook.story = historia de Facebook
 
 journal.cli.importer.facebook.trash = publicaciones en tu papelera de Facebook que quedaron fuera: { $value }
 
+journal.cli.importer.facebook.twoyou = chat que quedó fuera porque dos personas en él tienen tu nombre: { $value }
+
 journal.cli.importer.facebook.undated = elementos que quedaron fuera porque no tienen una fecha utilizable: { $value }
+
+journal.cli.importer.facebook.unnamed = chat sin nombre
 
 journal.cli.importer.facebook.unreadable = no se pudieron leer estos archivos: { $value }
 
 journal.cli.importer.facebook.unrecognized = elementos que quedaron fuera porque el diario todavía no puede leerlos: { $value }
 
+journal.cli.importer.facebook.unsent = mensajes anulados, quedaron fuera: { $value }
+
 journal.cli.importer.facebook.upcoming = eventos que aún no han ocurrido y quedaron fuera: { $value }. importa una exportación posterior para agregarlos.
 
+journal.cli.importer.facebook.who = ¿cuál de estos nombres es el tuyo en estos chats?
+
+journal.cli.importer.facebook.whochoose = elige tu nombre
+
+journal.cli.importer.facebook.whosure = { $value } (en todos los chats)
+
 journal.cli.importer.facebook.with = personas etiquetadas: { $value }
+
+journal.cli.importer.facebook.wordless = mensajes sin palabras, como fotos y stickers, quedaron fuera: { $value }
+
+journal.cli.importer.facebook.yourname = tu nombre en estos chats: { $value }
 
 journal.cli.setup.retarget.config.unreadable = no se pudo leer la configuración guardada del diario: { $error }
 

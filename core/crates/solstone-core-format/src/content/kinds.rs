@@ -726,6 +726,16 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
         "apple_health" | "oura" | "garmin" | "strava" => C::Body,
         "obsidian" | "evernote" | "old_blogs" | "apple_notes" | "apple_journal" | "day_one"
         | "daylio" | "kindle" => C::Notes,
+        // One kind cannot cover an import that also brought in chats, so its
+        // summary is shown to no agent.
+        "facebook"
+            if manifest["files_created"].as_array()?.iter().any(|file| {
+                file.as_str()
+                    .is_none_or(|file| file.contains(super::segment_items::MESSENGER_PREFIX))
+            }) =>
+        {
+            return None;
+        }
         "facebook" | "linkedin" => C::Social,
         "document" => C::Documents,
         "ics" => C::Calendar,
@@ -992,6 +1002,31 @@ mod tests {
     }
 
     #[test]
+    fn a_facebook_summary_is_social_until_the_import_holds_chats() {
+        let journal = tempfile::tempdir().unwrap();
+        let import = journal.path().join("imports/20261203_010000");
+        std::fs::create_dir_all(&import).unwrap();
+        std::fs::write(import.join("summary.md"), "words").unwrap();
+        let shown = |files: serde_json::Value| {
+            let mut manifest = serde_json::json!({"source_type": "facebook"});
+            if !files.is_null() {
+                manifest["files_created"] = files;
+            }
+            std::fs::write(import.join("imported.json"), manifest.to_string()).unwrap();
+            std::fs::write(import.join("manifest.json"), manifest.to_string()).unwrap();
+            agent_indexed_permission(Some(journal.path()), "imports/20261203_010000/summary.md")
+        };
+        let post = "chronicle/20170714/import.facebook/024000_300/social_transcript.md";
+        let chat = "chronicle/20170714/import.facebook_messenger.aaaaaaaaaaaa/024000_300/conversation_transcript.jsonl";
+        assert_eq!(
+            shown(serde_json::json!([post])),
+            Some(AdmittedCategory::Social)
+        );
+        assert_eq!(shown(serde_json::json!([post, chat])), None);
+        assert_eq!(shown(serde_json::Value::Null), None);
+    }
+
+    #[test]
     fn manual_imports_keep_index_and_segment_permissions_agreeing() {
         use super::super::{ContentUnit, OfferedTo};
         for (stream, file, permission) in [
@@ -1035,6 +1070,15 @@ mod tests {
             segment_file_permission(email_path),
             AdmittedCategory::Messages
         );
+        let chat = format!(
+            "20170714/import.facebook_messenger.{}/024000_300/conversation_transcript.jsonl",
+            "a".repeat(12)
+        );
+        assert_eq!(
+            agent_indexed_permission(None, &chat),
+            Some(AdmittedCategory::Messages)
+        );
+        assert_eq!(segment_file_permission(&chat), AdmittedCategory::Messages);
         // A generic text conversation's medium is unresolved; it stays out of agent search.
         let text_path = "20261118/import.text/101600_300/conversation_transcript.jsonl";
         assert_eq!(agent_indexed_permission(None, text_path), None);

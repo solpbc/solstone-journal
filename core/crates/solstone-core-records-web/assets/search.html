@@ -257,10 +257,11 @@
   const memorySource=memoryPath(String(hit.path||''));
   // A memory names the agent that saved it. The name is the agent's own choice; the key tells two apart.
   const streamLabel=itemLabel||(memorySource&&hit.creation_label?String(hit.creation_label)+' · '+memorySource.source.slice(0,4):rawStream&&window.JournalFormat?window.JournalFormat.stream(rawStream):'');
-  // Don't say the type twice: drop the agent label when the stream label
+  // Don't say the type twice: drop the agent label when it is the stream's own
+  // name (an imported conversation) or the stream label
   // already says it, as its what word ("Audio" beside an audio label) or as
   // an import ("Imported" beside an imported label).
-  let showAgentLabel=!itemLabel&&!social&&Boolean(hit.agent_label);
+  let showAgentLabel=!itemLabel&&!social&&Boolean(hit.agent_label)&&hit.agent!==rawStream;
   if(showAgentLabel&&rawStream){
    const agentKey=String(hit.agent||hit.agent_label).trim().toLowerCase().replace(/_/g,' ');
    const says=window.JournalFormat.streamSays(rawStream);

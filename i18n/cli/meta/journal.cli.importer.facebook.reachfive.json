@@ -1,0 +1,16 @@
+{
+  "description": "Facebook export import and review.",
+  "context": "Shown when reviewing the Messenger chats in a Facebook export. $value is a number, or the name of a person or a chat.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5874a38463aed40541922ca4d0cc8d1be7c7cba2a4296800eec6d9c1f247e023",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

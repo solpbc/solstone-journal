@@ -19,7 +19,7 @@ Pick the single best match from the schema enum (`email`, `messaging`, `ai_conve
 
 ### activity_summary
 - Start with a **past-tense verb**, with **no subject/name/pronoun before the verb** when the owner acted (e.g., `"Replied to Samira Patel about meeting at South Mesa trailhead at 7:30."`, `"Reviewed Dev Kapoor's pull request fixing raft lease renewal."`).
-- Preserve who did what: if someone else acted or sent a message the owner received/read, name them accurately (`"Received Dev Kapoor's forwarded cloud storage quote for Q2 budget review."`).
+$chat_rule- Preserve who did what: if someone else acted or sent a message the owner received/read, name them accurately (`"Received Dev Kapoor's forwarded cloud storage quote for Q2 budget review."`).
 - A document, forward, quote, receipt, or image establishes its contents; **never infer** that the owner paid an invoice, signed a contract, or executed a plan unless explicitly stated.
 - When working with an AI assistant, say what the owner asked or decided, never attribute the assistant's generated explanation as the owner's own work.
 - Write `"solstone"` in lowercase if referencing the product.
@@ -28,7 +28,7 @@ Pick the single best match from the schema enum (`email`, `messaging`, `ai_conve
 Classify into the owner's configured facets (`minItems: 1`). **List each facet slug at most once. At most ONE facet may be `level: "high"`.**
 **Default to ONE facet (`level: "high"`).** Add a second facet at `level: "medium"` ONLY when the segment contains a distinct, substantial second thread that independently belongs to that facet. Do NOT add a second facet at `level: "medium"` merely because a specific project or topic sits under a broader company, work, or personal umbrella facet (pick the more specific facet at `"high"`, and omit the umbrella facet or mark it `"low"`), or because a shared tool, contact, app, or passing reference appears.
 - `facet`: MUST be one of the configured facet slugs listed above. Never invent a slug here.
-- `activity`: 1-sentence past-tense summary for that facet (same verb-first rule as `activity_summary`).
+- `activity`: 1-sentence past-tense summary for that facet (same rules as `activity_summary`).
 - `level`: `"high"` (primary focus), `"medium"` (distinct, substantial second thread), or `"low"` (loose fallback match when no configured facet truly fits, or umbrella overlap). For a real photo or image the owner took or saved, file it in its closest matching configured facet (such as personal/life or the relevant work/project facet) at `level: "high"` — do NOT mark all facets `"low"` merely because a photo shows an everyday scene, meal, place, pet, or moment rather than a formal project. Reserve all-`"low"` + `speculative_facet` for genuine out-of-scope historical records (such as a distinct unconfigured hobby, former company, or separate life area outside every facet's stated scope).
 
 ### speculative_facet

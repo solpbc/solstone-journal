@@ -143,6 +143,7 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
         if untimed == Some(true)
             || (!native_chat
                 && !email_stream
+                && !super::segment_items::messenger_stream(stream)
                 && !relative
                     .split('/')
                     .nth(1)
@@ -171,6 +172,7 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
             Some("import.gemini") => Some("Gemini"),
             Some("import.text") => Some("imported"),
             Some("import.email") => Some("email"),
+            Some(stream) if super::segment_items::messenger_stream(stream) => Some("Messenger"),
             _ => None,
         },
         content_kind,
@@ -575,7 +577,7 @@ pub fn file_medium_with_header(
     if !is_conversation_jsonl(stream, name) {
         return None;
     }
-    if stream == "import.email" {
+    if stream == "import.email" || super::segment_items::messenger_stream(stream) {
         return Some(Written);
     }
     if is_transcribe() {
@@ -1216,6 +1218,39 @@ mod tests {
         .unwrap();
         assert!(fields.get("role").is_none());
         assert_eq!(fields["author"], "Unknown");
+    }
+
+    #[test]
+    fn a_messenger_chat_is_written_messages_with_its_first_and_last_times() {
+        let root = tempfile::tempdir().unwrap();
+        let relative = "20170714/import.facebook_messenger.0123456789ab/024000_300";
+        let seg = root.path().join("chronicle").join(relative);
+        std::fs::create_dir_all(&seg).unwrap();
+        let header = json!({"imported": {"id": "20261203_010000"}, "title": "Sam Reyes",
+            "first_sent_at": "2017-07-14T02:40:00Z", "last_sent_at": "2017-07-14T02:41:00Z"});
+        let row = json!({"start": "00:00:00", "speaker": "Sam Reyes", "is_owner": false,
+            "source_ms": 1_500_000_000_000_i64, "sent_at": "2017-07-14T02:40:00Z", "text": "hi"});
+        std::fs::write(
+            seg.join("conversation_transcript.jsonl"),
+            format!("{header}\n{row}\n"),
+        )
+        .unwrap();
+        let item =
+            conversation_item(root.path(), relative, "conversation_transcript.jsonl").unwrap();
+        assert_eq!(item.source, Some("Messenger"));
+        assert_eq!(item.content_kind, Some("messages"));
+        assert_eq!(item.first_sent_at.as_deref(), Some("2017-07-14T02:40:00Z"));
+        let row: crate::content::JsonObject = serde_json::from_value(row).unwrap();
+        let fields = message_fields(
+            "import.facebook_messenger.0123456789ab",
+            "conversation_transcript.jsonl",
+            0,
+            &row,
+            false,
+        )
+        .unwrap();
+        assert_eq!(fields["author"], "Sam Reyes");
+        assert_eq!(fields["sent_at"], "2017-07-14T02:40:00Z");
     }
 
     #[test]

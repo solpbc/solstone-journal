@@ -3020,7 +3020,8 @@ pub(crate) fn is_spoken_audio_file(name: &str) -> bool {
 
 /// How a segment joins its stream's activities. What arrives from an import
 /// or a syncing source is one item to an activity, unless it was spoken: a
-/// recording runs on like any captured stream.
+/// recording runs on like any captured stream, and so does one chat, whose
+/// messages are only its parts.
 pub(crate) fn segment_coalesce_scope(
     journal: &std::path::Path,
     segment_dir: &std::path::Path,
@@ -3038,7 +3039,8 @@ pub(crate) fn segment_coalesce_scope(
             .flatten()
             .any(|entry| entry.file_name().to_str().is_some_and(is_spoken_audio_file))
     });
-    if spoken {
+    let chat = stream.is_some_and(solstone_core_format::content::segment_items::messenger_stream);
+    if spoken || chat {
         CoalesceScope::ContinuousStream
     } else {
         CoalesceScope::DiscreteItem
@@ -3068,6 +3070,10 @@ fn written_line_people(line: &Value, email: bool) -> Vec<(String, Option<String>
             .filter(|s| s.contains('@'))
     };
     let mut people = Vec::new();
+    // The name shown for a closed account is not anyone's.
+    if line.get("speaker_role").and_then(Value::as_str) == Some("unknown") {
+        return people;
+    }
     if let Some(sender) = text(
         line.get("sender")
             .or_else(|| line.get("author"))
@@ -7832,6 +7838,47 @@ fn an_email_names_who_it_was_written_to_and_never_the_owner_or_a_copied_bystande
             ("Sam Reyes", "corresponded", "Corresponded in email reply."),
         ]
     );
+}
+
+#[cfg(test)]
+#[test]
+fn a_messenger_chat_runs_on_and_names_its_writers_but_not_a_closed_account() {
+    use solstone_core_system::activity_state::CoalesceScope;
+    let root = span_journal();
+    let journal = root.path();
+    let stream = "import.facebook_messenger.0123456789ab";
+    let seg = journal.join(format!("chronicle/20210510/{stream}/100000_300"));
+    std::fs::create_dir_all(&seg).unwrap();
+    std::fs::write(
+        seg.join("conversation_transcript.jsonl"),
+        concat!(
+            "{\"title\":\"Sam Reyes\"}\n",
+            "{\"speaker\":\"Sam Reyes\",\"is_owner\":false,\"text\":\"Friday?\"}\n",
+            "{\"speaker\":\"You\",\"is_owner\":true,\"text\":\"yes\"}\n",
+            "{\"speaker\":\"Facebook user\",\"speaker_role\":\"unknown\",\"is_owner\":false,\"text\":\"me too\"}\n",
+        ),
+    )
+    .unwrap();
+    assert!(matches!(
+        segment_coalesce_scope(journal, &seg, Some(stream)),
+        CoalesceScope::ContinuousStream
+    ));
+    assert!(matches!(
+        segment_coalesce_scope(journal, &seg, Some("import.facebook")),
+        CoalesceScope::DiscreteItem
+    ));
+    let mut record = serde_json::json!({"id":"a","title":"Chat","segments":["100000_300"]})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(journal, "20210510", "work", stream, &mut record);
+    let names: Vec<&str> = record["participation"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["Sam Reyes"]);
 }
 
 #[cfg(test)]

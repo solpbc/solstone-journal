@@ -395,7 +395,7 @@ fn windows<T>(mut items: Vec<(Timestamp, T)>, zone: &TimeZone, by_offset: bool) 
     windows
 }
 
-fn clock_offset(offset: SignedDuration) -> String {
+pub(crate) fn clock_offset(offset: SignedDuration) -> String {
     let offset = offset.as_secs().max(0);
     format!(
         "{:02}:{:02}:{:02}",

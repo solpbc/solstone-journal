@@ -291,6 +291,7 @@ fn ai_chat_header(source_key: &str, metadata: Option<&JsonObject>) -> String {
         "claude" => "Claude".to_string(),
         "gemini" => "Gemini".to_string(),
         "email" => "Email".to_string(),
+        _ if source_key.starts_with("facebook_messenger.") => "Facebook Messenger".to_string(),
         "ai_chat" => "AI chat".to_string(),
         _ => capitalize_source(source_key),
     };

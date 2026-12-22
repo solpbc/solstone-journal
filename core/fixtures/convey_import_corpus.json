@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "9f5f9037fd2b9c43a394b85e461e14474f16397223f657fcecbb641ae0c7a81e",
+        "body_sha256": "e2fc27f2944ff2a6f1004cd7bb5829cc688e5a65383c11a903348f20f878e85c",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1230,7 +1230,7 @@
             },
             {
               "accept": ".zip",
-              "description": "posts, comments and events from a Facebook export",
+              "description": "posts, comments, events and chats from a Facebook export",
               "display_name": "Facebook",
               "has_guide": true,
               "icon": "book-open",
@@ -1576,7 +1576,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "9f5f9037fd2b9c43a394b85e461e14474f16397223f657fcecbb641ae0c7a81e",
+        "body_sha256": "e2fc27f2944ff2a6f1004cd7bb5829cc688e5a65383c11a903348f20f878e85c",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2358,7 +2358,7 @@
             },
             {
               "accept": ".zip",
-              "description": "posts, comments and events from a Facebook export",
+              "description": "posts, comments, events and chats from a Facebook export",
               "display_name": "Facebook",
               "has_guide": true,
               "icon": "book-open",

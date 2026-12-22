@@ -419,6 +419,76 @@ fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
 }
 
 #[test]
+fn a_messenger_chat_follows_the_messages_grant_and_never_social() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    setup_facets(journal.path());
+    let stream = "import.facebook_messenger.0123456789ab";
+    write_segment_file(
+        journal.path(),
+        DAY,
+        stream,
+        SEGMENT,
+        "alpha",
+        "conversation_transcript.jsonl",
+        concat!(
+            "{\"imported\":{\"id\":\"20261203_010000\"},\"title\":\"Sam Reyes\"}\n",
+            "{\"start\":\"00:00:00\",\"speaker\":\"Sam Reyes\",\"is_owner\":false,\"text\":\"heldchat words\"}\n",
+        ),
+    );
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    write_activity_line(
+        journal.path(),
+        "alpha",
+        DAY,
+        "chat",
+        "Talked about Friday",
+        100,
+        Some("conversation"),
+        Some(&[SEGMENT]),
+        None,
+        None,
+        Some(stream),
+        None,
+        None,
+    );
+    let hits =
+        |phrase| probe(&journal, "search", json!({"query":phrase})).unwrap()["results"].clone();
+    for messages in [false, true] {
+        let mut permission = ReadPermission::default_whole_journal();
+        permission.categories.retain(|kind| kind != "messages");
+        permission.categories.push("social".into());
+        if messages {
+            permission.categories.push("messages".into());
+        }
+        PermissionStore::open(journal.path())
+            .set_permission(CONNECTION, permission)
+            .unwrap();
+        assert_eq!(
+            hits("heldchat").to_string().contains("Sam Reyes"),
+            messages,
+            "{}",
+            hits("heldchat")
+        );
+        let read = probe(&journal, "list_transcripts", json!({"day": DAY}))
+            .unwrap()
+            .to_string();
+        assert!(messages || !read.contains("heldchat"), "{read}");
+        let listed = probe(&journal, "list_activities", json!({"day": DAY})).unwrap();
+        let sources = probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference":listed["activities"][0]["reference"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            sources["units"].to_string().contains("heldchat"),
+            messages,
+            "{sources}"
+        );
+    }
+}
+
+#[test]
 fn topic_provenance_gates_search_and_fetch_of_existing_index_rows() {
     use solstone_core_format::content::AdmittedCategory as Kind;
     use solstone_core_format::content::kinds::permission_words;

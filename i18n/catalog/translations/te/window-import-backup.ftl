@@ -2472,9 +2472,11 @@ journal.window.import.guide.daylio.title = మీ { $slot1 } ఎగుమతి 
 
 journal.window.import.guide.facebook.download = మీ ఫైల్‌లు సిద్ధమైనప్పుడు { $slot1 } మీకు తెలియజేస్తుంది. లింక్‌ల గడువు ముగుస్తుంది కాబట్టి వాటిని త్వరగా డౌన్‌లోడ్ చేయండి.
 
+journal.window.import.guide.facebook.encrypted = ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ చేసిన { $slot1 } చాట్‌లు వేరే డౌన్‌లోడ్‌లో వస్తాయి. ఆ { $slot2 } ను కూడా ఇక్కడ దిగుమతి చేయవచ్చు.
+
 journal.window.import.guide.facebook.format = ఫార్మాట్‌గా { $slot1 }, తేదీ పరిధిగా మొత్తం సమయం ఎంచుకోండి. అక్కడ ముందే వేరేవి ఎంచుకుని ఉండవచ్చు.
 
-journal.window.import.guide.facebook.left = ఈ దిగుమతి చిత్రాలు, వీడియోలు లేదా { $slot1 } చాట్‌లను తీసుకురాదు.
+journal.window.import.guide.facebook.left = ఈ దిగుమతి చిత్రాలు, వీడియోలు లేదా { $slot1 } వాయిస్ సందేశాలను తీసుకురాదు.
 
 journal.window.import.guide.facebook.open = { $slot1 } లో సెట్టింగ్‌లు తెరిచి, మీ సమాచారాన్ని ఎగుమతి చేసే ఎంపిక కోసం చూడండి. దాన్ని మీ పరికరానికి ఎగుమతి చేసేలా ఎంచుకోండి.
 
@@ -3672,7 +3674,7 @@ journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = ఒక { $slot1 } ఎగుమతి అప్‌లోడ్ చేయండి
 
-journal.window.import.source.facebook.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు
+journal.window.import.source.facebook.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు, చాట్‌లు
 
 journal.window.import.source.facebook.name = { $slot1 }
 

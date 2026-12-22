@@ -739,9 +739,11 @@ journal.window.import.detail.provenance.processed = procesado { $finished_at }
 
 journal.window.import.guide.facebook.download = { $slot1 } te avisa cuando tus archivos están listos. descárgalos pronto, porque los enlaces vencen.
 
+journal.window.import.guide.facebook.encrypted = los chats de { $slot1 } cifrados de extremo a extremo vienen en una descarga aparte. también puedes importar ese { $slot2 } aquí.
+
 journal.window.import.guide.facebook.format = elige { $slot1 } como formato y todo el historial como rango de fechas. es posible que tengan otra opción seleccionada.
 
-journal.window.import.guide.facebook.left = esta importación no trae fotos, videos ni chats de { $slot1 }.
+journal.window.import.guide.facebook.left = esta importación no trae fotos, videos ni mensajes de voz de { $slot1 }.
 
 journal.window.import.guide.facebook.open = en { $slot1 }, abre la configuración y busca la opción para exportar tu información. elige exportarla a tu dispositivo.
 
@@ -1327,7 +1329,7 @@ journal.window.import.selection.count =
 
 journal.window.import.selection.file.name = selecciona { $file_name }
 
-journal.window.import.source.facebook.description = publicaciones, comentarios y eventos de una exportación de { $slot1 }
+journal.window.import.source.facebook.description = publicaciones, comentarios, eventos y chats de una exportación de { $slot1 }
 
 journal.window.import.source.facebook.name = { $slot1 }
 

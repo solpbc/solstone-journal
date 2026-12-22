@@ -112,6 +112,18 @@ pub fn social_stream(stream: &str) -> bool {
     stream.strip_prefix("import.bluesky.").is_some_and(valid_id)
 }
 
+/// Messenger chats from a Facebook export. Each chat has its own stream.
+pub const MESSENGER_PREFIX: &str = "import.facebook_messenger.";
+
+pub fn messenger_stream(stream: &str) -> bool {
+    stream.strip_prefix(MESSENGER_PREFIX).is_some_and(|id| {
+        id.len() == 12
+            && id
+                .bytes()
+                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+    })
+}
+
 /// Whether everything on a stream is social media, whichever service it came
 /// from. Permissions, topics and prompts ask this; [`social_stream`] only names
 /// Bluesky's records.

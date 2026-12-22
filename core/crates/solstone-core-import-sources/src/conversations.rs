@@ -12,7 +12,28 @@ use crate::ImportPlan;
 use crate::save::{RenderedImport, SegmentFile};
 
 /// The transcript file a conversation segment carries.
-pub const TRANSCRIPT_FILE: &str = "conversation_transcript.jsonl";
+pub(crate) const TRANSCRIPT_FILE: &str = "conversation_transcript.jsonl";
+
+/// One line of an imported exchange. Search and the transcript page read `start`
+/// and `speaker`, so a line without them holds no words anyone can find.
+pub(crate) fn exchange_row(
+    start: &str,
+    speaker: &str,
+    text: &str,
+    source_ms: i64,
+    sent_at: Option<jiff::Timestamp>,
+    is_owner: Option<bool>,
+) -> Value {
+    json!({
+        "start": start,
+        "speaker": speaker,
+        "text": text,
+        "source": "import",
+        "source_ms": source_ms,
+        "sent_at": sent_at.map(|time| time.to_string()),
+        "is_owner": is_owner,
+    })
+}
 
 /// Render each planned segment as a transcript, and each conversation as one browsable item.
 #[must_use]
@@ -47,19 +68,18 @@ pub fn render(source: RegistrySource, plan: ImportPlan, import_id: &str) -> Rend
             } else {
                 &entry.speaker
             };
-            let mut row = json!({
-                "start": entry.start,
-                "speaker": speaker,
-                "text": entry.text,
-                "source": "import",
-                "source_ms": entry.source_ms,
-                "sent_at": entry.sent_at.map(|time| time.to_string()),
-                "is_owner": match entry.speaker.as_str() {
+            let mut row = exchange_row(
+                &entry.start,
+                speaker,
+                &entry.text,
+                entry.source_ms,
+                entry.sent_at,
+                match entry.speaker.as_str() {
                     "Human" => Some(true),
                     "Assistant" => Some(false),
                     _ => None,
                 },
-            });
+            );
             if entry.speaker == "Unknown" {
                 row["speaker_role"] = json!("unknown");
             }

@@ -263,6 +263,8 @@ fn classify_record_with_origin(
             ProvenancePart::Import {
                 source: if stem.starts_with(solstone_core_format::content::granola::STREAM_PREFIX) {
                     "granola".to_owned()
+                } else if solstone_core_format::content::segment_items::messenger_stream(stem) {
+                    "facebook_messenger".to_owned()
                 } else {
                     source.to_owned()
                 },
@@ -571,6 +573,7 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
                 "old_blogs" => "old blogs".to_owned(),
                 "facebook" => "Facebook".to_owned(),
                 "linkedin" => "LinkedIn".to_owned(),
+                "facebook_messenger" => "Messenger".to_owned(),
                 "apple_notes" => "Apple Notes".to_owned(),
                 "day_one" => "Day One".to_owned(),
                 "google_keep" => "Google Keep".to_owned(),
@@ -753,6 +756,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             "old_blogs" => ("old blogs".to_owned(), true),
             "facebook" => ("Facebook".to_owned(), true),
             "linkedin" => ("LinkedIn".to_owned(), true),
+            "facebook_messenger" => ("Messenger".to_owned(), true),
             "apple_notes" => ("Apple Notes".to_owned(), true),
             "day_one" => ("Day One".to_owned(), true),
             "google_keep" => ("Google Keep".to_owned(), true),
@@ -998,6 +1002,22 @@ mod tests {
                 classify_record(stem, &record, &BTreeMap::new(), &BTreeMap::new()),
                 ProvenancePart::Import {
                     source: "granola".into()
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn every_messenger_chat_reads_as_messenger() {
+        let record: solstone_core_segment::StreamRecord = serde_json::from_value(json!({"name":"any","kind":"import","host":null,"platform":null,"created_at":1,"last_day":null,"last_segment":null,"seq":1})).unwrap();
+        for stem in [
+            "import.facebook_messenger.0123456789ab",
+            "import.facebook_messenger.ba9876543210",
+        ] {
+            assert_eq!(
+                classify_record(stem, &record, &BTreeMap::new(), &BTreeMap::new()),
+                ProvenancePart::Import {
+                    source: "facebook_messenger".into()
                 }
             );
         }

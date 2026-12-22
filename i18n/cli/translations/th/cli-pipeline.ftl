@@ -1134,13 +1134,13 @@ journal.cli.importer.facebook.already = นำเข้าไว้ก่อน�
 
 journal.cli.importer.facebook.archived = โพสต์บน Facebook ที่เก็บถาวร
 
-journal.cli.importer.facebook.chats = ไฟล์แชท Messenger ที่ไม่ได้นำเข้า: { $value }
+journal.cli.importer.facebook.chats = แชท Messenger ที่ไม่ได้นำเข้า: { $value }
 
 journal.cli.importer.facebook.comment = ความคิดเห็นบน Facebook
 
 journal.cli.importer.facebook.dated = วันที่ที่คุณระบุไว้: { $value }
 
-journal.cli.importer.facebook.description = นำเข้าโพสต์ ความคิดเห็น และงานกิจกรรมของคุณจากไฟล์ส่งออกของ Facebook
+journal.cli.importer.facebook.description = นำเข้าโพสต์ ความคิดเห็น งานกิจกรรม และแชท Messenger ของคุณจากไฟล์ส่งออกของ Facebook
 
 journal.cli.importer.facebook.edited = มีการแก้ไขหลังจากที่คุณนำเข้าครั้งแรก เก็บไว้ตามเดิม: { $value }
 
@@ -1158,6 +1158,18 @@ journal.cli.importer.facebook.groupjoin = เข้าร่วมกลุ่�
 
 journal.cli.importer.facebook.grouppost = โพสต์ในกลุ่ม Facebook
 
+journal.cli.importer.facebook.held = นี่คือแชทที่คุณนำเข้าไว้แล้ว หรือเป็นอีกแชทหนึ่งในไฟล์ส่งออกนี้ { $value }
+
+journal.cli.importer.facebook.heldchoose = ยังไม่ตอบ ให้เว้นไว้
+
+journal.cli.importer.facebook.heldlater = แชทอื่นที่ต้องถามคุณ เว้นไว้ก่อน: { $value } นำเข้าไฟล์ส่งออกนี้อีกครั้งเพื่อตอบเกี่ยวกับแชทเหล่านี้
+
+journal.cli.importer.facebook.heldseparate = ไม่ใช่ เป็นคนละแชท
+
+journal.cli.importer.facebook.heldthat = ใช่ แชทเดียวกับ { $value }
+
+journal.cli.importer.facebook.heldwaiting = แชทที่เว้นไว้จนกว่าคุณจะตอบ: { $value }
+
 journal.cli.importer.facebook.hosted = คุณเป็นผู้จัดงานกิจกรรมนี้
 
 journal.cli.importer.facebook.html = ไฟล์ส่งออกนี้อยู่ในรูปแบบ HTML ส่งออกข้อมูลของคุณอีกครั้งแล้วเลือก JSON เป็นรูปแบบ
@@ -1166,7 +1178,21 @@ journal.cli.importer.facebook.media = รูปภาพ วิดีโอ แ�
 
 journal.cli.importer.facebook.mediaonly = ไฟล์ส่งออกส่วนนี้มีแค่รูปภาพและวิดีโอ เลือกส่วนอื่น
 
-journal.cli.importer.facebook.nothing = ไม่มีโพสต์ ความคิดเห็น หรืองานกิจกรรมให้นำเข้าจากไฟล์ส่งออกนี้
+journal.cli.importer.facebook.messages = ข้อความที่จะเพิ่ม: { $value }
+
+journal.cli.importer.facebook.messagesadded = ข้อความที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.facebook.messagesalready = ข้อความที่นำเข้าไว้ก่อนแล้ว: { $value }
+
+journal.cli.importer.facebook.messagesedited = ข้อความที่มีการแก้ไขหลังจากที่คุณนำเข้าครั้งแรก เก็บไว้ตามเดิม: { $value }
+
+journal.cli.importer.facebook.messagesundated = ข้อความที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
+
+journal.cli.importer.facebook.newchats = แชท Messenger ที่มีข้อความให้เพิ่ม: { $value }
+
+journal.cli.importer.facebook.nothing = ไม่มีโพสต์ ความคิดเห็น งานกิจกรรม หรือแชทให้นำเข้าจากไฟล์ส่งออกนี้
+
+journal.cli.importer.facebook.notyours = แชทที่คุณไม่เคยเขียน เว้นไว้: { $value }
 
 journal.cli.importer.facebook.otherpage = โพสต์บน Facebook ในเพจหรือโปรไฟล์อื่น
 
@@ -1179,6 +1205,20 @@ journal.cli.importer.facebook.pictures = รูปภาพและวิดี
 journal.cli.importer.facebook.place = สถานที่: { $value }
 
 journal.cli.importer.facebook.post = โพสต์บน Facebook
+
+journal.cli.importer.facebook.reach = นำเข้าแชท Messenger ย้อนหลังไปถึงเมื่อใด
+
+journal.cli.importer.facebook.reachall = ทั้งหมด
+
+journal.cli.importer.facebook.reachchoose = เลือกช่วงเวลาย้อนหลัง
+
+journal.cli.importer.facebook.reachfive = 5 ปีที่ผ่านมา
+
+journal.cli.importer.facebook.reachnone = ไม่นำเข้าแชท
+
+journal.cli.importer.facebook.reachone = 1 ปีที่ผ่านมา
+
+journal.cli.importer.facebook.reachthree = 3 ปีที่ผ่านมา
 
 journal.cli.importer.facebook.reaction = การแสดงความรู้สึกบน Facebook
 
@@ -1196,15 +1236,31 @@ journal.cli.importer.facebook.story = สตอรี่บน Facebook
 
 journal.cli.importer.facebook.trash = โพสต์ในถังขยะ Facebook ของคุณ ที่เว้นไว้: { $value }
 
+journal.cli.importer.facebook.twoyou = แชทที่เว้นไว้เพราะมีสองคนในแชทใช้ชื่อเดียวกับคุณ: { $value }
+
 journal.cli.importer.facebook.undated = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
+
+journal.cli.importer.facebook.unnamed = แชทที่ไม่มีชื่อ
 
 journal.cli.importer.facebook.unreadable = อ่านไฟล์เหล่านี้ไม่ได้: { $value }
 
 journal.cli.importer.facebook.unrecognized = รายการที่เว้นไว้เพราะ journal ยังอ่านไม่ได้: { $value }
 
+journal.cli.importer.facebook.unsent = ข้อความที่ยกเลิกการส่ง เว้นไว้: { $value }
+
 journal.cli.importer.facebook.upcoming = งานกิจกรรมที่ยังไม่เกิดขึ้น ที่เว้นไว้: { $value } นำเข้าไฟล์ส่งออกที่ใหม่กว่าในภายหลังเพื่อเพิ่ม
 
+journal.cli.importer.facebook.who = ชื่อใดเป็นของคุณในแชทเหล่านี้
+
+journal.cli.importer.facebook.whochoose = เลือกชื่อของคุณ
+
+journal.cli.importer.facebook.whosure = { $value } (อยู่ในทุกแชท)
+
 journal.cli.importer.facebook.with = แท็ก: { $value }
+
+journal.cli.importer.facebook.wordless = ข้อความที่ไม่มีคำ เช่น รูปภาพและสติกเกอร์ เว้นไว้: { $value }
+
+journal.cli.importer.facebook.yourname = ชื่อของคุณในแชทเหล่านี้: { $value }
 
 journal.cli.importer.force.day.notice = หมายเหตุ: ไฟล์นี้ลงวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } การนำเข้าด้วย --force ครั้งนี้จะใช้ { $planned } ระบบจะไม่ย้ายช่วงที่มีอยู่
 

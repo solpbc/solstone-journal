@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Opens one export ZIP. Only files named in [`FILES`] are ever decoded: an
-//! export can also hold a browser cookie that signs in to the account.
+//! Opens one export ZIP. Only files named in [`FILES`], the profile and chat
+//! files are ever decoded: an export can also hold a browser cookie that signs
+//! in to the account.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 use zip::ZipArchive;
 
@@ -20,6 +22,8 @@ const MAX_ARCHIVE: u64 = 4 * 1024 * 1024 * 1024;
 const MAX_EXPANDED: u64 = 8 * 1024 * 1024 * 1024;
 const MAX_MEMBERS: usize = 100_000;
 const MAX_JSON: u64 = 256 * 1024 * 1024;
+/// The most read from an unknown ZIP to tell what it is.
+const MAX_PEEK: u64 = 16 * 1024 * 1024;
 
 const ACTIVITY_ROOTS: [&str; 2] = ["your_facebook_activity", "your_activity_across_facebook"];
 
@@ -61,6 +65,12 @@ pub(super) const FILES: &[(&str, Shape)] = &[
     ("friends/friends", Shape::Friend),
 ];
 
+/// The owner's own name, which tells their messages from everyone else's.
+const PROFILES: [&str; 2] = [
+    "personal_information/profile_information/profile_information",
+    "profile_information/profile_information",
+];
+
 /// Filenames distinctive enough to recognize the older layout, which has no
 /// activity root. Other services also use folders named `posts` and `messages`.
 const OLDER_MARKERS: &[&str] = &[
@@ -93,13 +103,28 @@ pub(super) struct Found {
     size: u64,
 }
 
+/// One file of messages. A main export keeps a folder for each chat, with files
+/// named `message_1.json` in it. The separate download of encrypted chats keeps
+/// one flat file for each chat, such as `Ada Example_1.json`.
+#[derive(Clone, Debug)]
+pub(super) struct ChatFile {
+    /// The file's full name in the ZIP.
+    pub entry: String,
+    pub path: String,
+    /// The chat's folder, or nothing for a flat file.
+    pub folder: Option<String>,
+    pub part: u64,
+    index: usize,
+    size: u64,
+}
+
 pub struct Export {
     zip: ZipArchive<File>,
     pub(super) files: Vec<Found>,
     remaining: u64,
     pub(super) limit: u64,
-    /// Chat files, counted for the review and not opened.
-    pub chats: usize,
+    pub(super) chats: Vec<ChatFile>,
+    profile: Option<(usize, u64)>,
     /// Pictures, videos and sound, counted for the review and not opened.
     pub media: usize,
     refusal: Option<Refusal>,
@@ -158,6 +183,71 @@ fn older_folder(name: &str) -> Option<&str> {
         .then_some(folder)
 }
 
+/// The chat folder and part number of `messages/inbox/ada_12/message_3.json`,
+/// or the part number alone of `messages/Ada Example_3.json`.
+fn chat_part(relative: &str, flat: bool) -> Option<(Option<String>, u64)> {
+    let below = if flat {
+        relative
+    } else {
+        relative.strip_prefix("messages/")?
+    };
+    let (folder, name) = below
+        .rsplit_once('/')
+        .map_or((None, below), |(folder, name)| (Some(folder), name));
+    let (base, part) = name.strip_suffix(".json")?.rsplit_once('_')?;
+    if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    if folder.is_some() && (flat || base != "message") {
+        return None;
+    }
+    Some((folder.map(str::to_owned), part.parse().ok()?))
+}
+
+/// The folder of a separate encrypted-chat download, which has no activity root
+/// and no distinctive filename, so one of its files is read to be sure.
+fn encrypted_folder(zip: &mut ZipArchive<File>, names: &[String]) -> io::Result<Option<String>> {
+    let mut folder = None;
+    let mut files = Vec::new();
+    for (index, name) in names.iter().enumerate() {
+        let (parent, file) = name.split_at(name.rfind('/').map_or(0, |at| at + 1));
+        if chat_part(file, true).is_none() {
+            continue;
+        }
+        if *folder.get_or_insert(parent) != parent {
+            return Ok(None);
+        }
+        files.push((zip.by_index(index)?.size(), index));
+    }
+    files.sort_unstable();
+    for (size, index) in files.into_iter().take(3) {
+        if size <= MAX_PEEK
+            && decode::<super::messages::ChatJson>(zip, index, size)
+                .is_ok_and(|chat| chat.is_encrypted())
+        {
+            return Ok(folder.map(str::to_owned));
+        }
+    }
+    Ok(None)
+}
+
+/// Read one member whole, including its CRC, within its declared size.
+fn decode<T: DeserializeOwned>(
+    zip: &mut ZipArchive<File>,
+    index: usize,
+    size: u64,
+) -> io::Result<T> {
+    let mut bytes = Vec::new();
+    zip.by_index(index)?
+        .take(size + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() as u64 != size {
+        return Err(invalid("export file length changed"));
+    }
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+    serde_json::from_slice(bytes).map_err(|_| invalid("export file is not readable JSON"))
+}
+
 fn is_media(extension: &str) -> bool {
     matches!(
         extension.to_ascii_lowercase().as_str(),
@@ -188,7 +278,9 @@ impl Export {
         if zip.len() > MAX_MEMBERS {
             return Err(invalid("export ZIP contains too many entries"));
         }
-        let (mut zip, names) = crate::zip_names::prove_open_zip(zip).map_err(invalid)?;
+        let (mut zip, names) = crate::zip_names::prove_open_zip(zip)
+            // Its own error can give a chat's path, which holds a person's name.
+            .map_err(|_| invalid("export ZIP has unsafe or repeated names"))?;
 
         let mut folders: BTreeSet<&str> = names
             .iter()
@@ -203,13 +295,18 @@ impl Export {
             }
             folders = names.iter().filter_map(|name| older_folder(name)).collect();
         }
-        let Some(folder) = folders.first().map(|folder| (*folder).to_owned()) else {
-            return Ok(None);
+        let (folder, flat) = match folders.first() {
+            Some(folder) => ((*folder).to_owned(), false),
+            None => match encrypted_folder(&mut zip, &names)? {
+                Some(folder) => (folder, true),
+                None => return Ok(None),
+            },
         };
 
         let several = folders.len() > 1;
         let mut found: BTreeMap<String, Found> = BTreeMap::new();
-        let (mut chats, mut media, mut html) = (0, 0, false);
+        let (mut chats, mut profile) = (Vec::new(), None);
+        let (mut media, mut html) = (0, false);
         for (index, name) in names.iter().enumerate() {
             let entry = zip.by_index(index)?;
             if !safe_path(name)
@@ -233,8 +330,21 @@ impl Export {
                 continue;
             };
             media += usize::from(is_media(extension));
-            chats +=
-                usize::from(extension == "json" && relative.starts_with("messages/") && numbered);
+            if let Some((folder, part)) = chat_part(relative, flat) {
+                chats.push(ChatFile {
+                    entry: name.clone(),
+                    path: relative.to_owned(),
+                    folder,
+                    part,
+                    index,
+                    size: entry.size(),
+                });
+                continue;
+            }
+            if extension == "json" && PROFILES.contains(&stem.as_str()) {
+                profile = Some((index, entry.size()));
+                continue;
+            }
             let Some((_, shape)) = FILES.iter().find(|(known, _)| *known == stem) else {
                 html |= extension == "html" && relative.contains('/');
                 continue;
@@ -260,11 +370,11 @@ impl Export {
         }
         let refusal = if several {
             Some(Refusal::SeveralExports)
-        } else if !found.is_empty() {
+        } else if !found.is_empty() || !chats.is_empty() {
             None
         } else if html {
             Some(Refusal::Html)
-        } else if media > 0 && chats == 0 {
+        } else if media > 0 {
             Some(Refusal::MediaOnly)
         } else {
             Some(Refusal::Nothing)
@@ -275,6 +385,7 @@ impl Export {
             remaining: MAX_EXPANDED,
             limit: MAX_JSON,
             chats,
+            profile,
             media,
             refusal,
         }))
@@ -284,22 +395,29 @@ impl Export {
         self.refusal
     }
 
-    /// Decode one known file whole, including its CRC, within its declared size.
+    /// Decode one known file whole, within what this export may still expand to.
     pub(super) fn json(&mut self, file: &Found) -> io::Result<Value> {
-        if file.size > self.limit.min(self.remaining) {
+        self.decode(file.index, file.size)
+    }
+
+    pub(super) fn chat(&mut self, file: &ChatFile) -> io::Result<super::messages::ChatJson> {
+        self.decode(file.index, file.size)
+    }
+
+    /// The name on the owner's profile, where the export has one.
+    pub(super) fn owner_name(&mut self) -> Option<String> {
+        let (index, size) = self.profile?;
+        let profile: Value = self.decode(index, size).ok()?;
+        let name = super::records::text(&profile["profile_v2"]["name"]["full_name"]);
+        (!name.is_empty()).then_some(name)
+    }
+
+    fn decode<T: DeserializeOwned>(&mut self, index: usize, size: u64) -> io::Result<T> {
+        if size > self.limit.min(self.remaining) {
             return Err(invalid("export file exceeds the read limit"));
         }
-        self.remaining -= file.size;
-        let mut bytes = Vec::new();
-        self.zip
-            .by_index(file.index)?
-            .take(file.size + 1)
-            .read_to_end(&mut bytes)?;
-        if bytes.len() as u64 != file.size {
-            return Err(invalid("export file length changed"));
-        }
-        let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
-        serde_json::from_slice(bytes).map_err(invalid)
+        self.remaining -= size;
+        decode(&mut self.zip, index, size)
     }
 }
 

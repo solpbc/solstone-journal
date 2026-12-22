@@ -168,7 +168,7 @@ fn mentions(text: &str) -> String {
     out
 }
 
-fn text(value: &Value) -> String {
+pub(super) fn text(value: &Value) -> String {
     value
         .as_str()
         .map(|s| mentions(&repair(s)).trim().to_owned())

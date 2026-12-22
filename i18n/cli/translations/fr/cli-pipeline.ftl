@@ -1210,13 +1210,13 @@ journal.cli.importer.facebook.already = déjà importés auparavant : { $value 
 
 journal.cli.importer.facebook.archived = publication Facebook archivée
 
-journal.cli.importer.facebook.chats = fichiers de discussion Messenger, non importés : { $value }
+journal.cli.importer.facebook.chats = discussions Messenger, non importées : { $value }
 
 journal.cli.importer.facebook.comment = commentaire Facebook
 
 journal.cli.importer.facebook.dated = date que tu as indiquée : { $value }
 
-journal.cli.importer.facebook.description = importer tes publications, commentaires et évènements depuis un export Facebook
+journal.cli.importer.facebook.description = importer tes publications, commentaires, évènements et discussions Messenger depuis un export Facebook
 
 journal.cli.importer.facebook.edited = modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
 
@@ -1234,6 +1234,18 @@ journal.cli.importer.facebook.groupjoin = groupe Facebook rejoint
 
 journal.cli.importer.facebook.grouppost = publication dans un groupe Facebook
 
+journal.cli.importer.facebook.held = est-ce une discussion déjà importée, ou une autre discussion de cet export ? { $value }
+
+journal.cli.importer.facebook.heldchoose = pas de réponse, la laisser de côté
+
+journal.cli.importer.facebook.heldlater = autres discussions à vérifier avec toi, laissées de côté : { $value }. réimporte cet export pour répondre à leur sujet.
+
+journal.cli.importer.facebook.heldseparate = non, une discussion distincte
+
+journal.cli.importer.facebook.heldthat = oui, la même discussion que { $value }
+
+journal.cli.importer.facebook.heldwaiting = discussions laissées de côté en attendant ta réponse : { $value }
+
 journal.cli.importer.facebook.hosted = tu as organisé cet évènement
 
 journal.cli.importer.facebook.html = cet export est au format HTML. exporte à nouveau tes informations et choisis le format JSON.
@@ -1242,7 +1254,21 @@ journal.cli.importer.facebook.media = photos, vidéos et fichiers audio, non imp
 
 journal.cli.importer.facebook.mediaonly = cette partie de l’export ne contient que des photos et des vidéos. choisis une autre partie.
 
-journal.cli.importer.facebook.nothing = cet export ne contient aucune publication, aucun commentaire ni aucun évènement à importer.
+journal.cli.importer.facebook.messages = messages à ajouter : { $value }
+
+journal.cli.importer.facebook.messagesadded = messages ajoutés : { $value }
+
+journal.cli.importer.facebook.messagesalready = messages déjà importés auparavant : { $value }
+
+journal.cli.importer.facebook.messagesedited = messages modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
+
+journal.cli.importer.facebook.messagesundated = messages laissés de côté, faute de date exploitable : { $value }
+
+journal.cli.importer.facebook.newchats = discussions Messenger avec des messages à ajouter : { $value }
+
+journal.cli.importer.facebook.nothing = cet export ne contient aucune publication, aucun commentaire, aucun évènement ni aucune discussion à importer.
+
+journal.cli.importer.facebook.notyours = discussions où tu n’as jamais écrit, laissées de côté : { $value }
 
 journal.cli.importer.facebook.otherpage = publication Facebook sur une autre page ou un autre profil
 
@@ -1255,6 +1281,20 @@ journal.cli.importer.facebook.pictures = photos et vidéos non importées : { $
 journal.cli.importer.facebook.place = lieu : { $value }
 
 journal.cli.importer.facebook.post = publication Facebook
+
+journal.cli.importer.facebook.reach = jusqu’où remonter pour importer les discussions Messenger
+
+journal.cli.importer.facebook.reachall = tout
+
+journal.cli.importer.facebook.reachchoose = choisis jusqu’où remonter
+
+journal.cli.importer.facebook.reachfive = les 5 dernières années
+
+journal.cli.importer.facebook.reachnone = ne pas importer les discussions
+
+journal.cli.importer.facebook.reachone = la dernière année
+
+journal.cli.importer.facebook.reachthree = les 3 dernières années
 
 journal.cli.importer.facebook.reaction = réaction Facebook
 
@@ -1272,15 +1312,31 @@ journal.cli.importer.facebook.story = story Facebook
 
 journal.cli.importer.facebook.trash = publications dans ta corbeille Facebook, laissées de côté : { $value }
 
+journal.cli.importer.facebook.twoyou = discussion laissée de côté, car deux personnes y portent ton nom : { $value }
+
 journal.cli.importer.facebook.undated = éléments laissés de côté, faute de date exploitable : { $value }
+
+journal.cli.importer.facebook.unnamed = discussion sans nom
 
 journal.cli.importer.facebook.unreadable = impossible de lire ces fichiers : { $value }
 
 journal.cli.importer.facebook.unrecognized = éléments laissés de côté, car le journal ne sait pas encore les lire : { $value }
 
+journal.cli.importer.facebook.unsent = messages retirés, laissés de côté : { $value }
+
 journal.cli.importer.facebook.upcoming = évènements à venir, laissés de côté : { $value }. importe un export plus récent pour les ajouter.
 
+journal.cli.importer.facebook.who = quel est ton nom dans ces discussions ?
+
+journal.cli.importer.facebook.whochoose = choisis ton nom
+
+journal.cli.importer.facebook.whosure = { $value } (dans toutes les discussions)
+
 journal.cli.importer.facebook.with = avec identification de : { $value }
+
+journal.cli.importer.facebook.wordless = messages sans texte, comme les photos et les autocollants, laissés de côté : { $value }
+
+journal.cli.importer.facebook.yourname = ton nom dans ces discussions : { $value }
 
 journal.cli.importer.force.day.notice = remarque : ce fichier date du { $fresh } et une importation précédente a utilisé le { $stored }. cette importation avec --force utilisera le { $planned }. les segments existants ne sont pas déplacés.
 

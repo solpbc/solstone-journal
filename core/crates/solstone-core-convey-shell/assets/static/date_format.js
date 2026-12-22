@@ -148,6 +148,7 @@
     old_blogs: 'old blogs',
     facebook: 'Facebook',
     linkedin: 'LinkedIn',
+    facebook_messenger: 'Messenger',
     apple_journal: 'Apple Journal',
     day_one: 'Day One',
     google_keep: 'Google Keep',
@@ -191,6 +192,9 @@
     }
     if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
       return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.granola]]);
+    }
+    if (/^import\.facebook_messenger\.[0-9a-f]{12}$/.test(raw)) {
+      return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.facebook_messenger]]);
     }
     // Exactly one dot with a name on each side, the shape the journal's own
     // table reads; anything else is unknown there too.
@@ -257,7 +261,8 @@
       if (raw === 'photos') {
         return { what: 'photos', imported: false };
       }
-      if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
+      if ((raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length)
+          || /^import\.facebook_messenger\.[0-9a-f]{12}$/.test(raw)) {
         return { what: null, imported: true };
       }
       const parts = raw.split('.');

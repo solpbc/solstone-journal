@@ -43,6 +43,7 @@ const NON_MEDIA_IMPORT_STREAMS: &[&str] = &[
 #[must_use]
 pub fn is_non_media_import_stream(stream: &str) -> bool {
     NON_MEDIA_IMPORT_STREAMS.contains(&stream)
+        || solstone_core_format::content::segment_items::messenger_stream(stream)
 }
 
 /// Collect journal-relative segment paths belonging to imports that explicitly

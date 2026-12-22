@@ -25,13 +25,13 @@ const EVENTS: &str = "ics";
 pub const SNAPSHOT: &str = "social.json";
 pub const PASSAGE: &str = "social_transcript.md";
 const EVENT_PASSAGE: &str = "event_transcript.md";
-type Selection = BTreeMap<String, String>;
+pub(super) type Selection = BTreeMap<String, String>;
 
-fn copy(key: &str) -> String {
+pub(super) fn copy(key: &str) -> String {
     solstone_core_cli_copy::text(&format!("journal.cli.importer.facebook.{key}"))
 }
 
-fn detail(key: &str, value: &str) -> String {
+pub(super) fn detail(key: &str, value: &str) -> String {
     solstone_core_cli_copy::strings(
         &format!("journal.cli.importer.facebook.{key}"),
         [("value", value)],
@@ -147,18 +147,15 @@ fn history(journal: &Path) -> io::Result<BTreeMap<(Surface, i64), Vec<String>>> 
 }
 
 /// The first free segment name at `clock`, trying each length in turn.
-fn coordinate(
+pub(super) fn coordinate(
     journal: &Path,
-    source: &str,
+    stream: &str,
     day: &str,
     clock: &str,
     mut lengths: impl Iterator<Item = i64>,
     reserved: &mut BTreeSet<(String, String)>,
 ) -> io::Result<String> {
-    let dir = journal
-        .join("chronicle")
-        .join(day)
-        .join(format!("import.{source}"));
+    let dir = journal.join("chronicle").join(day).join(stream);
     loop {
         let length = lengths
             .next()
@@ -285,7 +282,7 @@ fn item(
     }))
 }
 
-fn chosen_day(selection: &Selection, key: &str) -> io::Result<Option<Date>> {
+pub(super) fn chosen_day(selection: &Selection, key: &str) -> io::Result<Option<Date>> {
     match selection.get(key).map(String::as_str) {
         None | Some("") => Ok(None),
         Some(day) => day.parse().map(Some).map_err(invalid),
@@ -310,13 +307,14 @@ fn yes_no(
     Ok(chosen)
 }
 
-/// Two plans: what the owner posted, and the events they joined.
+/// What the owner posted, the events they joined, and the chats they wrote in.
 pub fn plan(
     media: &Path,
     journal: &Path,
     selection: &Selection,
     zone: &TimeZone,
     today: Date,
+    import_id: &str,
 ) -> io::Result<Vec<ProductPlan>> {
     let mut export = Export::open(media)?.ok_or_else(|| invalid(copy("nothing")))?;
     if let Some(refusal) = export.refusal() {
@@ -344,6 +342,26 @@ pub fn plan(
 
     let (mut undated, mut upcoming, mut small_found) = (found.undated, 0, 0);
     let mut span: Option<(Date, Date)> = None;
+    let mut spans = |day: Date| {
+        span = Some(span.map_or((day, day), |(a, b)| (a.min(day), b.max(day))));
+    };
+    let latest = today
+        .tomorrow()
+        .and_then(|day| zone.to_timestamp(day.at(0, 0, 0, 0)))
+        .map_err(invalid)?
+        .as_millisecond()
+        - 1;
+    let chats = super::messages::read(&mut export, latest);
+    for chat in &chats.chats {
+        for message in chat
+            .messages
+            .first()
+            .into_iter()
+            .chain(chat.messages.last())
+        {
+            spans(super::chat_plan::day(message.at, zone)?);
+        }
+    }
     let mut wanted = Vec::new();
     let small = if found.records.iter().any(|r| r.surface.is_small()) {
         yes_no(&mut posts, selection, "small", copy("small"))?
@@ -364,7 +382,7 @@ pub fn plan(
             small_found += 1;
             continue;
         }
-        span = Some(span.map_or((day, day), |(a, b)| (a.min(day), b.max(day))));
+        spans(day);
         if from.is_some_and(|from| day < from) || through.is_some_and(|through| day > through) {
             continue;
         }
@@ -387,7 +405,7 @@ pub fn plan(
         let clock = window.segment_key.split('_').next().unwrap_or_default();
         let segment = coordinate(
             journal,
-            SOURCE,
+            &stream,
             &window.day,
             clock,
             WINDOW_SECONDS..i64::from(i32::MAX),
@@ -439,7 +457,7 @@ pub fn plan(
         // A calendar import starts at a length of 300 and counts up.
         let segment = coordinate(
             journal,
-            EVENTS,
+            &events.stream,
             &day,
             &at.strftime("%H%M%S").to_string(),
             (1..WINDOW_SECONDS).rev(),
@@ -486,18 +504,37 @@ pub fn plan(
         ("unrecognized", found.unrecognized),
         ("trash", found.trash),
         ("otherpeople", found.other_people),
-        ("chats", export.chats),
         ("media", export.media),
     ] {
         if count > 0 {
             posts.lines.push(detail(key, &count.to_string()));
         }
     }
+    let place = super::chat_plan::Place {
+        journal,
+        selection,
+        zone,
+        today,
+        from,
+        through,
+        import_id,
+    };
+    let (chats, whole) = super::chat_plan::plan(
+        chats,
+        export.owner_name(),
+        super::chat_plan::history(journal)?,
+        &place,
+        &mut posts,
+    )?;
     if !found.unreadable.is_empty() {
         posts
             .lines
             .push(detail("unreadable", &keep_plan::sample(&found.unreadable)));
+    }
+    if !found.unreadable.is_empty() || !whole {
         posts.ready &= yes_no(&mut posts, selection, "partial", copy("partial"))?;
     }
-    Ok(vec![posts, events])
+    let mut plans = vec![posts, events];
+    plans.extend(chats);
+    Ok(plans)
 }

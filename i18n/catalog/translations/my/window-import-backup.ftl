@@ -2322,9 +2322,11 @@ journal.window.import.guide.daylio.title = { $slot1 } ထုတ်ယူဖိ�
 
 journal.window.import.guide.facebook.download = ဖိုင်များ အသင့်ဖြစ်လျှင် { $slot1 } က အသိပေးမည်။ လင့်ခ်များ သက်တမ်းကုန်တတ်၍ မကြာမီ ဒေါင်းလုဒ်လုပ်ပါ။
 
+journal.window.import.guide.facebook.encrypted = အစမှအဆုံး ကုဒ်ဝှက်ထားသည့် { $slot1 } ချတ်များသည် သီးခြား ဒေါင်းလုဒ်တွင် ပါသည်။ ထို { $slot2 } ကိုလည်း ဤနေရာတွင် ထည့်သွင်းနိုင်သည်။
+
 journal.window.import.guide.facebook.format = ဖော်မတ်အဖြစ် { $slot1 } ကို ရွေးပြီး ရက်စွဲအပိုင်းအခြားအဖြစ် အချိန်အားလုံးကို ရွေးပါ။ အခြားအရာများ ရွေးထားပြီး ဖြစ်နေနိုင်သည်။
 
-journal.window.import.guide.facebook.left = ဤထည့်သွင်းမှုတွင် ပုံများ၊ ဗီဒီယိုများ သို့မဟုတ် { $slot1 } ချတ်များ မပါဝင်ပါ။
+journal.window.import.guide.facebook.left = ဤထည့်သွင်းမှုတွင် ပုံများ၊ ဗီဒီယိုများ သို့မဟုတ် { $slot1 } အသံမက်ဆေ့ချ်များ မပါဝင်ပါ။
 
 journal.window.import.guide.facebook.open = { $slot1 } တွင် ဆက်တင်များကို ဖွင့်ပြီး အချက်အလက်များ ထုတ်ယူရန် ရွေးချယ်စရာကို ရှာပါ။ သင့်စက်သို့ ထုတ်ယူရန် ရွေးပါ။
 
@@ -3355,7 +3357,7 @@ journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့်ဖိုင်ကို အပ်လုဒ်တင်ပါ
 
-journal.window.import.source.facebook.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များ
+journal.window.import.source.facebook.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အစီအစဉ်များနှင့် ချတ်များ
 
 journal.window.import.source.facebook.name = { $slot1 }
 

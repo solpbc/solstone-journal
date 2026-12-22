@@ -2404,9 +2404,11 @@ journal.window.import.guide.daylio.title = hol dir deinen { $slot1 }-Export
 
 journal.window.import.guide.facebook.download = { $slot1 } sagt dir Bescheid, wenn deine Dateien bereit sind. lade sie bald herunter, denn die Links laufen ab.
 
+journal.window.import.guide.facebook.encrypted = Ende-zu-Ende-verschlüsselte { $slot1 }-Chats kommen in einem separaten Download. auch dieses { $slot2 } kannst du hier importieren.
+
 journal.window.import.guide.facebook.format = wähle { $slot1 } als Format und den gesamten Zeitraum als Datumsbereich. vielleicht ist dort etwas anderes eingestellt.
 
-journal.window.import.guide.facebook.left = dieser Import übernimmt keine Bilder, Videos oder { $slot1 }-Chats.
+journal.window.import.guide.facebook.left = dieser Import übernimmt keine Bilder, Videos oder { $slot1 }-Sprachnachrichten.
 
 journal.window.import.guide.facebook.open = öffne auf { $slot1 } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
 
@@ -3538,7 +3540,7 @@ journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = lade einen { $slot1 }-Export hoch
 
-journal.window.import.source.facebook.description = Beiträge, Kommentare und Veranstaltungen aus einem { $slot1 }-Export
+journal.window.import.source.facebook.description = Beiträge, Kommentare, Veranstaltungen und Chats aus einem { $slot1 }-Export
 
 journal.window.import.source.facebook.name = { $slot1 }
 

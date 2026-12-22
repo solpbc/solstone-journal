@@ -530,13 +530,13 @@ journal.cli.importer.facebook.already = ఇంతకు ముందే తీ�
 
 journal.cli.importer.facebook.archived = ఆర్కైవ్ చేసిన Facebook పోస్ట్
 
-journal.cli.importer.facebook.chats = తీసుకురాని Messenger చాట్ ఫైల్‌లు: { $value }
+journal.cli.importer.facebook.chats = తీసుకురాని Messenger చాట్‌లు: { $value }
 
 journal.cli.importer.facebook.comment = Facebook వ్యాఖ్య
 
 journal.cli.importer.facebook.dated = మీరు ఇచ్చిన తేదీ: { $value }
 
-journal.cli.importer.facebook.description = Facebook ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లను తీసుకురండి
+journal.cli.importer.facebook.description = Facebook ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు, Messenger చాట్‌లను తీసుకురండి
 
 journal.cli.importer.facebook.edited = మొదటిసారి తీసుకువచ్చిన తర్వాత సవరించినవి, ఉన్నవి ఉన్నట్లే ఉంచాం: { $value }
 
@@ -554,6 +554,18 @@ journal.cli.importer.facebook.groupjoin = Facebook గ్రూప్‌లో �
 
 journal.cli.importer.facebook.grouppost = Facebook గ్రూప్ పోస్ట్
 
+journal.cli.importer.facebook.held = ఇది మీరు ఇంతకు ముందే తీసుకువచ్చిన చాటా, లేక ఈ ఎగుమతులోని మరో చాటా? { $value }
+
+journal.cli.importer.facebook.heldchoose = సమాధానం ఇవ్వలేదు, దీన్ని చేర్చవద్దు
+
+journal.cli.importer.facebook.heldlater = మిమ్మల్ని అడగాల్సిన మరిన్ని చాట్‌లు, ప్రస్తుతానికి చేర్చలేదు: { $value }. సమాధానం ఇవ్వడానికి ఈ ఎగుమతిని మళ్ళీ దిగుమతి చేయండి.
+
+journal.cli.importer.facebook.heldseparate = కాదు, వేరే చాట్
+
+journal.cli.importer.facebook.heldthat = అవును, అదే చాట్: { $value }
+
+journal.cli.importer.facebook.heldwaiting = మీరు సమాధానం ఇచ్చే వరకు చేర్చని చాట్‌లు: { $value }
+
 journal.cli.importer.facebook.hosted = ఈ ఈవెంట్‌ను మీరు నిర్వహించారు
 
 journal.cli.importer.facebook.html = ఈ ఎగుమతి HTML ఫార్మాట్‌లో ఉంది. మీ సమాచారాన్ని మళ్ళీ ఎగుమతి చేసి, ఫార్మాట్‌గా JSON ఎంచుకోండి.
@@ -562,7 +574,21 @@ journal.cli.importer.facebook.media = తీసుకురాని చిత�
 
 journal.cli.importer.facebook.mediaonly = ఎగుమతులోని ఈ భాగంలో చిత్రాలు, వీడియోలు మాత్రమే ఉన్నాయి. వేరే భాగాన్ని ఎంచుకోండి.
 
-journal.cli.importer.facebook.nothing = ఈ ఎగుమతి నుండి తీసుకురావడానికి పోస్ట్‌లు, వ్యాఖ్యలు లేదా ఈవెంట్‌లు ఏవీ లేవు.
+journal.cli.importer.facebook.messages = చేర్చాల్సిన సందేశాలు: { $value }
+
+journal.cli.importer.facebook.messagesadded = చేర్చిన సందేశాలు: { $value }
+
+journal.cli.importer.facebook.messagesalready = ఇంతకు ముందే తీసుకువచ్చిన సందేశాలు: { $value }
+
+journal.cli.importer.facebook.messagesedited = మొదటిసారి తీసుకువచ్చిన తర్వాత సవరించిన సందేశాలు, ఉన్నవి ఉన్నట్లే ఉంచాం: { $value }
+
+journal.cli.importer.facebook.messagesundated = వాడగల తేదీ లేనందున చేర్చని సందేశాలు: { $value }
+
+journal.cli.importer.facebook.newchats = చేర్చాల్సిన సందేశాలు ఉన్న Messenger చాట్‌లు: { $value }
+
+journal.cli.importer.facebook.nothing = ఈ ఎగుమతి నుండి తీసుకురావడానికి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు లేదా చాట్‌లు ఏవీ లేవు.
+
+journal.cli.importer.facebook.notyours = మీరు ఎప్పుడూ రాయని, చేర్చని చాట్‌లు: { $value }
 
 journal.cli.importer.facebook.otherpage = మరో పేజీ లేదా ప్రొఫైల్‌లో Facebook పోస్ట్
 
@@ -575,6 +601,20 @@ journal.cli.importer.facebook.pictures = తీసుకురాని చి�
 journal.cli.importer.facebook.place = ప్రదేశం: { $value }
 
 journal.cli.importer.facebook.post = Facebook పోస్ట్
+
+journal.cli.importer.facebook.reach = Messenger చాట్‌లను ఎంత వెనుకటి నుండి తీసుకురావాలి
+
+journal.cli.importer.facebook.reachall = అన్నీ
+
+journal.cli.importer.facebook.reachchoose = ఎంత వెనుకటి నుండో ఎంచుకోండి
+
+journal.cli.importer.facebook.reachfive = గత 5 ఏళ్లు
+
+journal.cli.importer.facebook.reachnone = చాట్‌లను తీసుకురావద్దు
+
+journal.cli.importer.facebook.reachone = గత ఏడాది
+
+journal.cli.importer.facebook.reachthree = గత 3 ఏళ్లు
 
 journal.cli.importer.facebook.reaction = Facebook ప్రతిస్పందన
 
@@ -592,15 +632,31 @@ journal.cli.importer.facebook.story = Facebook స్టోరీ
 
 journal.cli.importer.facebook.trash = మీ Facebook ట్రాష్‌లో ఉన్నందున చేర్చని పోస్ట్‌లు: { $value }
 
+journal.cli.importer.facebook.twoyou = ఇద్దరికి మీ పేరే ఉన్నందున చేర్చని చాట్: { $value }
+
 journal.cli.importer.facebook.undated = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
+
+journal.cli.importer.facebook.unnamed = పేరు లేని చాట్
 
 journal.cli.importer.facebook.unreadable = ఈ ఫైల్‌లను చదవలేకపోయాం: { $value }
 
 journal.cli.importer.facebook.unrecognized = జర్నల్ ఇంకా చదవలేనందున చేర్చని అంశాలు: { $value }
 
+journal.cli.importer.facebook.unsent = పంపడం రద్దు చేసిన, చేర్చని సందేశాలు: { $value }
+
 journal.cli.importer.facebook.upcoming = ఇంకా జరగనందున చేర్చని ఈవెంట్‌లు: { $value }. వాటిని చేర్చడానికి తర్వాతి ఎగుమతిని దిగుమతి చేయండి.
 
+journal.cli.importer.facebook.who = ఈ చాట్‌లలో మీ పేరు ఏది?
+
+journal.cli.importer.facebook.whochoose = మీ పేరును ఎంచుకోండి
+
+journal.cli.importer.facebook.whosure = { $value } (ప్రతి చాట్‌లో)
+
 journal.cli.importer.facebook.with = ట్యాగ్ చేసినవారు: { $value }
+
+journal.cli.importer.facebook.wordless = చిత్రాలు, స్టిక్కర్‌ల వంటి మాటలు లేని, చేర్చని సందేశాలు: { $value }
+
+journal.cli.importer.facebook.yourname = ఈ చాట్‌లలో మీ పేరు: { $value }
 
 journal.cli.think.argument.integer = ఆర్గ్యుమెంట్ { $option }: చెల్లని పూర్ణాంకం విలువ
 

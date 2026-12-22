@@ -1001,13 +1001,13 @@ journal.cli.importer.facebook.already = ယခင်က ထည့်သွင်
 
 journal.cli.importer.facebook.archived = သိမ်းဆည်းထားသည့် Facebook ပို့စ်
 
-journal.cli.importer.facebook.chats = မထည့်သွင်းထားသည့် Messenger ချတ်ဖိုင်များ: { $value }
+journal.cli.importer.facebook.chats = မထည့်သွင်းထားသည့် Messenger ချတ်များ: { $value }
 
 journal.cli.importer.facebook.comment = Facebook မှတ်ချက်
 
 journal.cli.importer.facebook.dated = သင် သတ်မှတ်ခဲ့သည့် ရက်စွဲ: { $value }
 
-journal.cli.importer.facebook.description = Facebook ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များကို ထည့်သွင်းပါ
+journal.cli.importer.facebook.description = Facebook ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အစီအစဉ်များနှင့် Messenger ချတ်များကို ထည့်သွင်းပါ
 
 journal.cli.importer.facebook.edited = ပထမဆုံး ထည့်သွင်းပြီးနောက် တည်းဖြတ်ထား၍ ရှိရင်းစွဲအတိုင်း ထားသည်များ: { $value }
 
@@ -1025,6 +1025,18 @@ journal.cli.importer.facebook.groupjoin = Facebook အုပ်စုတစ်�
 
 journal.cli.importer.facebook.grouppost = Facebook အုပ်စု ပို့စ်
 
+journal.cli.importer.facebook.held = ဤသည်မှာ ထည့်သွင်းပြီးသား ချတ်လား၊ ဤထုတ်ယူဖိုင်ထဲရှိ အခြားချတ်လား။ { $value }
+
+journal.cli.importer.facebook.heldchoose = မဖြေရသေးပါ၊ ချန်လှပ်ထားပါ
+
+journal.cli.importer.facebook.heldlater = မေးရန်ကျန်၍ ယခု ချန်လှပ်ထားသည့် ချတ်များ: { $value }။ ဖြေရန် ဤထုတ်ယူဖိုင်ကို ထပ်မံ ထည့်သွင်းပါ။
+
+journal.cli.importer.facebook.heldseparate = မဟုတ်ပါ၊ သီးခြားချတ် ဖြစ်သည်
+
+journal.cli.importer.facebook.heldthat = ဟုတ်သည်၊ ချတ်တစ်ခုတည်း ဖြစ်သည်: { $value }
+
+journal.cli.importer.facebook.heldwaiting = သင် ဖြေသည်အထိ ချန်လှပ်ထားသည့် ချတ်များ: { $value }
+
 journal.cli.importer.facebook.hosted = ဤအစီအစဉ်ကို သင် ကျင်းပခဲ့သည်
 
 journal.cli.importer.facebook.html = ဤထုတ်ယူဖိုင်သည် HTML ဖော်မတ်ဖြစ်သည်။ အချက်အလက်များကို ထပ်ထုတ်ယူပြီး ဖော်မတ်အဖြစ် JSON ကို ရွေးပါ။
@@ -1033,7 +1045,21 @@ journal.cli.importer.facebook.media = မထည့်သွင်းထားသ
 
 journal.cli.importer.facebook.mediaonly = ထုတ်ယူဖိုင်၏ ဤအပိုင်းတွင် ပုံများနှင့် ဗီဒီယိုများသာ ပါသည်။ အခြားအပိုင်းကို ရွေးပါ။
 
-journal.cli.importer.facebook.nothing = ဤထုတ်ယူဖိုင်တွင် ထည့်သွင်းရန် ပို့စ်၊ မှတ်ချက် သို့မဟုတ် အစီအစဉ် မရှိပါ။
+journal.cli.importer.facebook.messages = ထည့်မည့် မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.facebook.messagesadded = ထည့်ပြီးသည့် မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.facebook.messagesalready = ယခင်က ထည့်သွင်းပြီးသား မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.facebook.messagesedited = ပထမဆုံး ထည့်သွင်းပြီးနောက် တည်းဖြတ်ထား၍ ရှိရင်းစွဲအတိုင်း ထားသည့် မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.facebook.messagesundated = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.facebook.newchats = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် Messenger ချတ်များ: { $value }
+
+journal.cli.importer.facebook.nothing = ဤထုတ်ယူဖိုင်တွင် ထည့်သွင်းရန် ပို့စ်၊ မှတ်ချက်၊ အစီအစဉ် သို့မဟုတ် ချတ် မရှိပါ။
+
+journal.cli.importer.facebook.notyours = သင် တစ်ခါမျှ မရေးဖူး၍ ချန်လှပ်ထားသည့် ချတ်များ: { $value }
 
 journal.cli.importer.facebook.otherpage = အခြား စာမျက်နှာ သို့မဟုတ် ပရိုဖိုင်ပေါ်ရှိ Facebook ပို့စ်
 
@@ -1046,6 +1072,20 @@ journal.cli.importer.facebook.pictures = မထည့်သွင်းထား
 journal.cli.importer.facebook.place = နေရာ: { $value }
 
 journal.cli.importer.facebook.post = Facebook ပို့စ်
+
+journal.cli.importer.facebook.reach = Messenger ချတ်များကို မည်သည့်အချိန်အထိ နောက်ပြန် ထည့်သွင်းမည်
+
+journal.cli.importer.facebook.reachall = အားလုံး
+
+journal.cli.importer.facebook.reachchoose = မည်သည့်အချိန်အထိ ဆိုသည်ကို ရွေးပါ
+
+journal.cli.importer.facebook.reachfive = ပြီးခဲ့သည့် ၅ နှစ်
+
+journal.cli.importer.facebook.reachnone = ချတ်များကို မထည့်သွင်းပါ
+
+journal.cli.importer.facebook.reachone = ပြီးခဲ့သည့် ၁ နှစ်
+
+journal.cli.importer.facebook.reachthree = ပြီးခဲ့သည့် ၃ နှစ်
 
 journal.cli.importer.facebook.reaction = Facebook တုံ့ပြန်မှု
 
@@ -1063,15 +1103,31 @@ journal.cli.importer.facebook.story = Facebook စတိုရီ
 
 journal.cli.importer.facebook.trash = Facebook အမှိုက်ပုံးထဲရှိ၍ ချန်လှပ်ထားသည့် ပို့စ်များ: { $value }
 
+journal.cli.importer.facebook.twoyou = လူနှစ်ဦးက သင့်အမည်နှင့် တူနေ၍ ချန်လှပ်ထားသည့် ချတ်: { $value }
+
 journal.cli.importer.facebook.undated = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
+
+journal.cli.importer.facebook.unnamed = အမည်မရှိသည့် ချတ်
 
 journal.cli.importer.facebook.unreadable = ဤဖိုင်များကို ဖတ်၍မရပါ: { $value }
 
 journal.cli.importer.facebook.unrecognized = ဂျာနယ်က မဖတ်နိုင်သေး၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
 
+journal.cli.importer.facebook.unsent = ပြန်ရုပ်သိမ်းထား၍ ချန်လှပ်ထားသည့် မက်ဆေ့ချ်များ: { $value }
+
 journal.cli.importer.facebook.upcoming = မကျင်းပသေး၍ ချန်လှပ်ထားသည့် အစီအစဉ်များ: { $value }။ ထပ်ထည့်ရန် နောက်ပိုင်း ထုတ်ယူသည့်ဖိုင်ကို ထည့်သွင်းပါ။
 
+journal.cli.importer.facebook.who = ဤချတ်များတွင် မည်သည့်အမည်သည် သင့်အမည် ဖြစ်သနည်း။
+
+journal.cli.importer.facebook.whochoose = သင့်အမည်ကို ရွေးပါ
+
+journal.cli.importer.facebook.whosure = { $value } (ချတ်တိုင်းတွင် ပါသည်)
+
 journal.cli.importer.facebook.with = တဂ်ထားသူများ: { $value }
+
+journal.cli.importer.facebook.wordless = ပုံများ၊ စတစ်ကာများကဲ့သို့ စာသားမပါ၍ ချန်လှပ်ထားသည့် မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.facebook.yourname = ဤချတ်များထဲရှိ သင့်အမည်: { $value }
 
 journal.cli.importer.force.day.notice = အသိပေးချက်: ဤဖိုင်၏ ရက်စွဲမှာ { $fresh } ဖြစ်ပြီး ယခင် ထည့်သွင်းမှုတွင် { $stored } ကို သုံးခဲ့သည်။ ဤ --force ထည့်သွင်းမှုတွင် { $planned } ကို သုံးမည်။ ရှိပြီးသား အပိုင်းများကို မရွှေ့ပါ။
 

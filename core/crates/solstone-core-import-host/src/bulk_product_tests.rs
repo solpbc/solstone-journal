@@ -544,7 +544,12 @@ fn finishes_an_interrupted_import(retry: bool) {
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path().join("journal");
     let file = tmp.path().join("facebook.zip");
-    let at = 1_500_000_000;
+    let at: i64 = 1_500_000_000;
+    let chat = |who: &str| {
+        json!({"participants": [{"name": who}, {"name": "Robin Vale"}], "title": who,
+            "messages": [{"sender_name": who, "timestamp_ms": at * 1000 + 60_000, "content": "yes"},
+                {"sender_name": "Robin Vale", "timestamp_ms": at * 1000, "content": "Friday?"}]})
+    };
     let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
     for (name, value) in [
         (
@@ -556,28 +561,42 @@ fn finishes_an_interrupted_import(retry: bool) {
             json!({"event_responses_v2": {"events_joined": [
                 {"name": "Harbour walk", "start_timestamp": at + 86_400}]}}),
         ),
+        (
+            "your_facebook_activity/personal_information/profile_information/profile_information.json",
+            json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}}),
+        ),
+        (
+            "your_facebook_activity/messages/inbox/sam_1/message_1.json",
+            chat("Sam Reyes"),
+        ),
+        (
+            "your_facebook_activity/messages/inbox/dana_2/message_1.json",
+            chat("Dana Fox"),
+        ),
     ] {
         zip.start_file(name, zip::write::SimpleFileOptions::default())
             .unwrap();
         zip.write_all(value.to_string().as_bytes()).unwrap();
     }
     zip.finish().unwrap();
-    let mut d = dispatch(&file, ID, &[], false);
+    let all = [("chats", "all")];
+    let mut d = dispatch(&file, ID, &all, false);
     d.source = RegistrySource::Facebook;
     let zone = solstone_core_journal_config::owner_zone(&journal);
     let today = jiff::civil::date(2026, 12, 1);
-    let make = || {
+    let make = |id: &str| {
         solstone_core_import_sources::facebook::plan(
             &file,
             &journal,
             &d.bulk_selection,
             &zone,
             today,
+            id,
         )
         .unwrap()
     };
     let none = |_: &PlannedAsset| Err(std::io::Error::from(std::io::ErrorKind::NotFound));
-    let plans = make();
+    let plans = make(ID);
     let reviewed = review(&d, &journal, &plans, none).unwrap();
     confirm(&journal, &file, ID, &reviewed.size);
     let facts =
@@ -592,7 +611,7 @@ fn finishes_an_interrupted_import(retry: bool) {
         reindex: &reindex,
     };
     let intent = prepare(&d, &journal, &seams, &plans, &reviewed, facts.generation).unwrap();
-    assert_eq!(intent.outputs.len(), 2);
+    assert_eq!(intent.outputs.len(), 4);
     let stage = payload(&journal, &intent).unwrap();
     let first = coordinate(&intent.outputs[0]).unwrap();
     let second = coordinate(&intent.outputs[1]).unwrap();
@@ -601,7 +620,7 @@ fn finishes_an_interrupted_import(retry: bool) {
     solstone_core_import::release_attempt(&journal, ID);
 
     let start = |id: &str| {
-        let mut d = dispatch(&file, id, &[], false);
+        let mut d = dispatch(&file, id, &all, false);
         d.source = RegistrySource::Facebook;
         super::super::run_bound(d, &journal).0
     };
@@ -616,16 +635,16 @@ fn finishes_an_interrupted_import(retry: bool) {
             solstone_core_import::ProjectionStatus::Success
         );
         assert!(!journal.join("imports").join(ID).join(INTENT).exists());
-        assert!(make().iter().all(|plan| plan.items.is_empty()));
+        assert!(make(ID).iter().all(|plan| plan.items.is_empty()));
         assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
         return;
     }
     // The same export under another import id finishes the first one instead of
     // bringing the same posts in beside it.
-    let mut other = dispatch(&file, NEXT, &[], false);
+    let mut other = dispatch(&file, NEXT, &all, false);
     other.source = RegistrySource::Facebook;
-    let planned = review(&other, &journal, &make(), none).unwrap();
-    assert_eq!(planned.size["entries"], 2);
+    let planned = review(&other, &journal, &make(NEXT), none).unwrap();
+    assert_eq!(planned.size["entries"], 6);
     confirm(&journal, &file, NEXT, &planned.size);
     assert_ne!(start(NEXT).exit_code, 0);
     for placed in [&first, &second] {
@@ -637,6 +656,6 @@ fn finishes_an_interrupted_import(retry: bool) {
             .count();
         assert_eq!(count, 1, "{}", placed.display());
     }
-    assert!(make().iter().all(|plan| plan.items.is_empty()));
+    assert!(make(ID).iter().all(|plan| plan.items.is_empty()));
     assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
 }

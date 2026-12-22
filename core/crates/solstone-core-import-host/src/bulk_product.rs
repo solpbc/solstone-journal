@@ -16,7 +16,7 @@ use solstone_core_import_sources::takeout::{
     self, Archive, keep, keep_plan,
     plan::{self, PlannedAsset, ProductPlan},
 };
-use solstone_core_import_sources::{image, save};
+use solstone_core_import_sources::{facebook, image, save};
 use solstone_core_journal_io::{
     AtomicWriteOptions, LockOptions, atomic_replace, contained_path, create_directory_with_mode,
     hold_lock,
@@ -202,9 +202,9 @@ fn review(
     let mut choices = Vec::new();
     let mut any = false;
     for p in plans {
-        lines.extend(p.lines.iter().cloned());
+        lines.extend(p.lines.iter().chain(&p.asides).cloned());
         choices.extend(p.choices.iter().cloned());
-        any |= !p.files.is_empty() || !p.assets.is_empty();
+        any |= !p.files.is_empty() || !p.assets.is_empty() || p.settles;
         for asset in &p.assets {
             if !inputs.contains_key(&asset.digest) {
                 let bytes = read(asset).map_err(message)?;
@@ -283,6 +283,7 @@ fn review(
         }
         any = plans.iter().any(|p| {
             !p.files.is_empty()
+                || p.settles
                 || p.assets
                     .iter()
                     .any(|a| a.keep_original || !omitted.contains(&a.digest))
@@ -290,7 +291,7 @@ fn review(
     }
     let work = BulkReviewWork {
         changed_segments: size.recordings.len() - never_thought_about(plans),
-        attachment_thoughts: extra,
+        attachment_thoughts: extra + plans.iter().map(|p| p.thoughts).sum::<usize>(),
     };
     let entries: usize = plans.iter().map(|p| p.entries).sum();
     let mut value: Value = serde_json::from_str(&size.render(true)).map_err(message)?;
@@ -556,9 +557,10 @@ fn payload(journal: &Path, i: &Intent) -> Outcome<PathBuf> {
 fn coordinate(o: &Output) -> Outcome<PathBuf> {
     if !solstone_core_format::segment::is_date_key(&o.day)
         || solstone_core_format::segment::segment_key(&o.segment).as_ref() != Some(&o.segment)
-        || !o.stream.strip_prefix("import.").is_some_and(|s| {
-            !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
-        })
+        || !(solstone_core_format::content::segment_items::messenger_stream(&o.stream)
+            || o.stream.strip_prefix("import.").is_some_and(|s| {
+                !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
+            }))
     {
         return Err("invalid product placement".into());
     }
@@ -727,10 +729,9 @@ fn prepare(
         }
         lines.extend(plan.lines.iter().cloned());
         for f in &plan.files {
-            let stream = format!("import.{}", plan.source);
             let rel = Path::new("chronicle")
                 .join(&f.day)
-                .join(&stream)
+                .join(&plan.stream)
                 .join(&f.segment)
                 .join(&f.name);
             let path = beneath(stage, &rel)?;
@@ -855,15 +856,28 @@ fn prepare(
         receipts.push(name);
     }
     let entries: u64 = plans.iter().map(|p| p.entries as u64).sum();
-    let count = entries.to_string();
-    let added = match d.source.name() {
-        source @ ("facebook" | "linkedin") => solstone_core_cli_copy::strings(
-            &format!("journal.cli.importer.{source}.added"),
-            [("value", count.as_str())],
-        ),
-        _ => keep_plan::detail("added", &count),
-    };
-    lines.insert(0, added);
+    let messages: u64 = plans
+        .iter()
+        .filter(|p| p.source == facebook::MESSENGER)
+        .map(|p| p.entries as u64)
+        .sum();
+    let source = d.source.name();
+    for (key, count) in [("messagesadded", messages), ("added", entries - messages)] {
+        if count == 0 && (key == "messagesadded" || source == "facebook") {
+            continue;
+        }
+        let count = count.to_string();
+        lines.insert(
+            0,
+            match source {
+                "facebook" | "linkedin" => solstone_core_cli_copy::strings(
+                    &format!("journal.cli.importer.{source}.{key}"),
+                    [("value", count.as_str())],
+                ),
+                _ => keep_plan::detail("added", &count),
+            },
+        );
+    }
     if !retained.is_empty() {
         lines.push(keep_plan::detail("retained", &retained.len().to_string()));
     }

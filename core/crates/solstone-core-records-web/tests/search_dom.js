@@ -215,6 +215,8 @@ test('renderHit drops an agent label the stream label already says, and keeps an
   assert.strictEqual(agentShown({ stream: 'ja1r', agent: 'screen', agent_label: '⟦Şćřḗḗƞ⟧' }), false);
   assert.strictEqual(agentShown({ stream: 'import.oura', agent: 'imported', agent_label: '⟦Īḿƥǿřŧḗḓ⟧' }), false);
   assert.strictEqual(agentShown({ stream: 'ja1r', agent_label: 'Describe' }), true);
+  // An imported conversation is indexed under its stream's name.
+  assert.strictEqual(agentShown({ stream: 'import.chat.1a2b', agent: 'import.chat.1a2b', agent_label: 'import.chat.1a2b' }), false);
 });
 
 test('a filed note replaces file-derived metadata and keeps the matched entry action', () => {

@@ -31,6 +31,9 @@ pub struct PlannedAsset {
 
 pub struct ProductPlan {
     pub source: &'static str,
+    /// Where these files go: `import.<source>`, unless the source keeps more
+    /// than one stream. Only one plan of such a source carries its records.
+    pub stream: String,
     pub files: Vec<SegmentFile>,
     pub items: Vec<Value>,
     pub assets: Vec<PlannedAsset>,
@@ -40,6 +43,13 @@ pub struct ProductPlan {
     pub skipped: usize,
     pub choices: Vec<Value>,
     pub lines: Vec<String>,
+    /// Shown in the review only. They can name people, so the finish text and
+    /// the receipt leave them out.
+    pub asides: Vec<String>,
+    /// Thoughts beyond one for each segment.
+    pub thoughts: usize,
+    /// The owner answered something worth keeping, even if nothing is added.
+    pub settles: bool,
     pub ready: bool,
 }
 
@@ -47,6 +57,7 @@ impl ProductPlan {
     pub fn new(source: &'static str) -> Self {
         Self {
             source,
+            stream: format!("import.{source}"),
             files: Vec::new(),
             items: Vec::new(),
             assets: Vec::new(),
@@ -56,6 +67,9 @@ impl ProductPlan {
             skipped: 0,
             choices: Vec::new(),
             lines: Vec::new(),
+            asides: Vec::new(),
+            thoughts: 0,
+            settles: false,
             ready: true,
         }
     }
@@ -73,6 +87,7 @@ pub fn digest(
     for plan in products {
         hash.update(serde_json::to_vec(&(
             plan.source,
+            &plan.stream,
             plan.ready,
             &plan.records,
             &plan.metadata,
@@ -104,7 +119,7 @@ pub fn size(products: &[ProductPlan]) -> ImportSize {
         for file in &plan.files {
             size.recordings.insert(Recording {
                 day: file.day.clone(),
-                stream: format!("import.{}", plan.source),
+                stream: plan.stream.clone(),
                 segment: file.segment.clone(),
             });
         }

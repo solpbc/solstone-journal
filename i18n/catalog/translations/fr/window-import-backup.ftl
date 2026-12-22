@@ -2469,9 +2469,11 @@ journal.window.import.guide.daylio.title = récupère ton export { $slot1 }
 
 journal.window.import.guide.facebook.download = { $slot1 } te prévient quand tes fichiers sont prêts. télécharge-les sans trop attendre, car les liens expirent.
 
+journal.window.import.guide.facebook.encrypted = les discussions { $slot1 } chiffrées de bout en bout arrivent dans un téléchargement séparé. tu peux aussi importer ce { $slot2 } ici.
+
 journal.window.import.guide.facebook.format = choisis le format { $slot1 } et une plage de dates qui couvre toute la période. d’autres réglages sont peut-être déjà sélectionnés.
 
-journal.window.import.guide.facebook.left = cette importation n’inclut pas les photos, les vidéos ni les discussions { $slot1 }.
+journal.window.import.guide.facebook.left = cette importation n’inclut pas les photos, les vidéos ni les messages vocaux { $slot1 }.
 
 journal.window.import.guide.facebook.open = sur { $slot1 }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 
@@ -3713,7 +3715,7 @@ journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = téléverse un export { $slot1 }
 
-journal.window.import.source.facebook.description = publications, commentaires et évènements d’un export { $slot1 }
+journal.window.import.source.facebook.description = publications, commentaires, évènements et discussions d’un export { $slot1 }
 
 journal.window.import.source.facebook.name = { $slot1 }
 

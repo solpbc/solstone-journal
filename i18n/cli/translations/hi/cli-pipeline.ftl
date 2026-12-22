@@ -1172,13 +1172,13 @@ journal.cli.importer.facebook.already = पहले ही लाए जा च
 
 journal.cli.importer.facebook.archived = आर्काइव की गई Facebook पोस्ट
 
-journal.cli.importer.facebook.chats = Messenger चैट फ़ाइलें, जो नहीं लाई गईं: { $value }
+journal.cli.importer.facebook.chats = Messenger चैट, जो नहीं लाई गईं: { $value }
 
 journal.cli.importer.facebook.comment = Facebook टिप्पणी
 
 journal.cli.importer.facebook.dated = आपकी दी हुई तारीख: { $value }
 
-journal.cli.importer.facebook.description = Facebook एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ और इवेंट लाएँ
+journal.cli.importer.facebook.description = Facebook एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ, इवेंट और Messenger चैट लाएँ
 
 journal.cli.importer.facebook.edited = पहली बार लाने के बाद संपादित किए गए, जैसे थे वैसे ही रखे गए: { $value }
 
@@ -1196,6 +1196,18 @@ journal.cli.importer.facebook.groupjoin = Facebook ग्रुप से जु
 
 journal.cli.importer.facebook.grouppost = Facebook ग्रुप पोस्ट
 
+journal.cli.importer.facebook.held = क्या यह चैट आप पहले ही ला चुके हैं, या यह इस एक्सपोर्ट की कोई दूसरी चैट है? { $value }
+
+journal.cli.importer.facebook.heldchoose = जवाब नहीं दिया, इसे बाहर रखें
+
+journal.cli.importer.facebook.heldlater = और चैट जिनके बारे में पूछना है, अभी बाहर रखी गईं: { $value }. जवाब देने के लिए इस एक्सपोर्ट को फिर से इंपोर्ट करें।
+
+journal.cli.importer.facebook.heldseparate = नहीं, अलग चैट
+
+journal.cli.importer.facebook.heldthat = हाँ, वही चैट: { $value }
+
+journal.cli.importer.facebook.heldwaiting = आपके जवाब देने तक बाहर रखी गई चैट: { $value }
+
 journal.cli.importer.facebook.hosted = आपने यह इवेंट होस्ट किया
 
 journal.cli.importer.facebook.html = यह एक्सपोर्ट HTML फ़ॉर्मैट में है। अपनी जानकारी फिर से एक्सपोर्ट करें और फ़ॉर्मैट में JSON चुनें।
@@ -1204,7 +1216,21 @@ journal.cli.importer.facebook.media = तस्वीरें, वीडिय�
 
 journal.cli.importer.facebook.mediaonly = एक्सपोर्ट के इस हिस्से में सिर्फ़ तस्वीरें और वीडियो हैं। कोई दूसरा हिस्सा चुनें।
 
-journal.cli.importer.facebook.nothing = इस एक्सपोर्ट में लाने के लिए कोई पोस्ट, टिप्पणी या इवेंट नहीं है।
+journal.cli.importer.facebook.messages = जोड़े जाने वाले संदेश: { $value }
+
+journal.cli.importer.facebook.messagesadded = जोड़े गए संदेश: { $value }
+
+journal.cli.importer.facebook.messagesalready = पहले ही लाए जा चुके संदेश: { $value }
+
+journal.cli.importer.facebook.messagesedited = पहली बार लाने के बाद संपादित किए गए संदेश, जैसे थे वैसे ही रखे गए: { $value }
+
+journal.cli.importer.facebook.messagesundated = उपयोगी तारीख न होने से बाहर रखे गए संदेश: { $value }
+
+journal.cli.importer.facebook.newchats = जोड़ने लायक संदेशों वाली Messenger चैट: { $value }
+
+journal.cli.importer.facebook.nothing = इस एक्सपोर्ट में लाने के लिए कोई पोस्ट, टिप्पणी, इवेंट या चैट नहीं है।
+
+journal.cli.importer.facebook.notyours = जिन चैट में आपने कभी नहीं लिखा, बाहर रखी गईं: { $value }
 
 journal.cli.importer.facebook.otherpage = किसी दूसरे पेज या प्रोफ़ाइल पर Facebook पोस्ट
 
@@ -1217,6 +1243,20 @@ journal.cli.importer.facebook.pictures = तस्वीरें और वी�
 journal.cli.importer.facebook.place = जगह: { $value }
 
 journal.cli.importer.facebook.post = Facebook पोस्ट
+
+journal.cli.importer.facebook.reach = Messenger चैट कितने पीछे तक लानी हैं
+
+journal.cli.importer.facebook.reachall = सब कुछ
+
+journal.cli.importer.facebook.reachchoose = चुनें कि कितने पीछे तक
+
+journal.cli.importer.facebook.reachfive = पिछले 5 साल
+
+journal.cli.importer.facebook.reachnone = चैट न लाएँ
+
+journal.cli.importer.facebook.reachone = पिछला एक साल
+
+journal.cli.importer.facebook.reachthree = पिछले 3 साल
 
 journal.cli.importer.facebook.reaction = Facebook रिएक्शन
 
@@ -1234,15 +1274,31 @@ journal.cli.importer.facebook.story = Facebook स्टोरी
 
 journal.cli.importer.facebook.trash = आपके Facebook ट्रैश की पोस्ट, बाहर रखी गईं: { $value }
 
+journal.cli.importer.facebook.twoyou = बाहर रखी गई चैट, क्योंकि इसमें दो लोगों का नाम आपके नाम जैसा है: { $value }
+
 journal.cli.importer.facebook.undated = उपयोगी तारीख न होने से बाहर रखे गए आइटम: { $value }
+
+journal.cli.importer.facebook.unnamed = बिना नाम की चैट
 
 journal.cli.importer.facebook.unreadable = ये फ़ाइलें पढ़ी नहीं जा सकीं: { $value }
 
 journal.cli.importer.facebook.unrecognized = बाहर रखे गए आइटम, क्योंकि जर्नल इन्हें अभी पढ़ नहीं सकता: { $value }
 
+journal.cli.importer.facebook.unsent = वापस लिए गए संदेश, बाहर रखे गए: { $value }
+
 journal.cli.importer.facebook.upcoming = बाहर रखे गए इवेंट जो अभी हुए नहीं हैं: { $value }। इन्हें जोड़ने के लिए बाद का एक्सपोर्ट इंपोर्ट करें।
 
+journal.cli.importer.facebook.who = इन चैट में आपका नाम कौन सा है?
+
+journal.cli.importer.facebook.whochoose = अपना नाम चुनें
+
+journal.cli.importer.facebook.whosure = { $value } (हर चैट में)
+
 journal.cli.importer.facebook.with = टैग किए गए: { $value }
+
+journal.cli.importer.facebook.wordless = बिना शब्दों वाले संदेश, जैसे तस्वीरें और स्टिकर, बाहर रखे गए: { $value }
+
+journal.cli.importer.facebook.yourname = इन चैट में आपका नाम: { $value }
 
 journal.cli.importer.force.day.notice = सूचना: इस फ़ाइल की तारीख { $fresh } है। पहले के इंपोर्ट ने { $stored } इस्तेमाल किया था। यह --force इंपोर्ट { $planned } इस्तेमाल करेगा। मौजूदा खंड अपनी जगह रहेंगे।
 

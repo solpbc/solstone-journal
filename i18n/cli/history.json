@@ -55166,6 +55166,110 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.facebook.held",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c64",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.heldchoose",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c6463686f6f7365",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.heldlater",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c646c61746572",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.heldseparate",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c647365706172617465",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.heldthat",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c6474686174",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.heldwaiting",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c6477616974696e67",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.facebook.hosted",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564",
       "namespace": "journal.cli.importer.facebook",
@@ -55222,6 +55326,126 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.facebook.messages",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.messagesadded",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d657373616765736164646564",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.messagesalready",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573616c7265616479",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.messagesedited",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573656469746564",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.messagesundated",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573756e6461746564",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.newchats",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e65776368617473",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.facebook.nothing",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e67",
       "namespace": "journal.cli.importer.facebook",
@@ -55230,6 +55454,26 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.notyours",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f74796f757273",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },
@@ -55320,6 +55564,90 @@
     {
       "id": "journal.cli.importer.facebook.post",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706f7374",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reach",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7265616368",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reachall",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7265616368616c6c",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reachchoose",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e726561636863686f6f7365",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reachfive",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e726561636866697665",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reachnone",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e72656163686e6f6e65",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reachone",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e72656163686f6e65",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.reachthree",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e72656163687468726565",
       "namespace": "journal.cli.importer.facebook",
       "owner": "journal",
       "tombstone": false,
@@ -55450,6 +55778,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.facebook.twoyou",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e74776f796f75",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.facebook.undated",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e756e6461746564",
       "namespace": "journal.cli.importer.facebook",
@@ -55466,6 +55814,18 @@
           "max": null
         }
       ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.unnamed",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e756e6e616d6564",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
       "protected_slots": [],
       "selector": null
     },
@@ -55510,6 +55870,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.facebook.unsent",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e756e73656e74",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.facebook.upcoming",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7570636f6d696e67",
       "namespace": "journal.cli.importer.facebook",
@@ -55530,8 +55910,92 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.facebook.who",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e77686f",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.whochoose",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e77686f63686f6f7365",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.whosure",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e77686f73757265",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.facebook.with",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e77697468",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.wordless",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e776f72646c657373",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.facebook.yourname",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e796f75726e616d65",
       "namespace": "journal.cli.importer.facebook",
       "owner": "journal",
       "tombstone": false,

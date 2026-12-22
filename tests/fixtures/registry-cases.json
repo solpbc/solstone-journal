@@ -235,6 +235,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.facebook_messenger.0123456789ab/120000_60/conversation_transcript.jsonl",
+    "pattern": "*/import.facebook_messenger.*/*/conversation_transcript.jsonl",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.chatgpt/120000_60/imported_audio.jsonl",
     "pattern": "*/import.chatgpt/*/imported_audio.jsonl",
     "condition": "Path"

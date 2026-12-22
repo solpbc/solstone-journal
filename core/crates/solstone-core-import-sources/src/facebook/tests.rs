@@ -266,7 +266,7 @@ fn equal_seconds_junk_times_and_bad_files_are_all_accounted_for() {
         ),
     ]);
     let mut export = Export::open(file.path()).unwrap().unwrap();
-    assert_eq!(export.chats, 1);
+    assert_eq!(export.chats.len(), 1);
     let found = read(&mut export).unwrap();
     assert_eq!(found.records.len(), 2);
     assert_eq!((found.undated, found.unrecognized, found.trash), (2, 1, 1));
@@ -548,6 +548,7 @@ mod planning {
             &choices,
             &jiff::tz::TimeZone::UTC,
             date(2020, 1, 1),
+            "20200101_000000",
         )
     }
 

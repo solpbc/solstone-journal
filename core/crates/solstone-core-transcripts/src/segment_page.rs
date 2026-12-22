@@ -1199,6 +1199,11 @@ fn source_channel(
                 Some("import.claude") => "Claude Conversation",
                 Some("import.gemini") => "Gemini Conversation",
                 Some("import.email") => "Email",
+                Some(stream)
+                    if solstone_core_format::content::segment_items::messenger_stream(stream) =>
+                {
+                    "Messenger"
+                }
                 _ => "Imported Messages",
             };
         }

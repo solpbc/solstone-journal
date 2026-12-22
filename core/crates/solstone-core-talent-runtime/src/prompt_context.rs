@@ -9,6 +9,7 @@ use std::path::Path;
 
 use jiff::civil::Date;
 use serde_json::{Map, Value};
+use solstone_core_format::content::segment_items::messenger_stream;
 use solstone_core_format::segment::{
     activity_segment_bounds as segment_bounds, estimate_duration_minutes,
 };
@@ -545,6 +546,9 @@ fn stream_content_description(
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
             "import.kindle" => return "imported Kindle reading highlights".to_owned(),
+            _ if messenger_stream(stream) => {
+                return "messages from one imported Facebook Messenger chat".to_owned();
+            }
             _ => {
                 return format!("imported content from {}", &stream["import.".len()..]);
             }
@@ -594,7 +598,10 @@ fn imported_recording_rule(
     let Some(name) = stream.and_then(|stream| stream.strip_prefix("import.")) else {
         return String::new();
     };
-    if is_browser_route(stream, source, kind) || UNSPOKEN_IMPORTS.contains(&name) {
+    if is_browser_route(stream, source, kind)
+        || UNSPOKEN_IMPORTS.contains(&name)
+        || stream.is_some_and(messenger_stream)
+    {
         return String::new();
     }
     IMPORTED_RECORDING_RULE.to_owned()
@@ -665,6 +672,14 @@ fn stream_import_guidance(
                     "## Content Guidance\n\n",
                     "These are reading highlights. Describe what was being read and what the reader found ",
                     "noteworthy. What themes or ideas do these highlights capture?"
+                )
+                .to_owned();
+            }
+            _ if messenger_stream(stream) => {
+                return concat!(
+                    "## Content Guidance\n\n",
+                    "This is a written chat between people. Say what was talked about, what was asked ",
+                    "and answered, and what was settled, and keep each message with its writer."
                 )
                 .to_owned();
             }

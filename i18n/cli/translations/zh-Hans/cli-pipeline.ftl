@@ -1134,13 +1134,13 @@ journal.cli.importer.facebook.already = 之前已导入：{ $value }
 
 journal.cli.importer.facebook.archived = 已归档的 Facebook 帖子
 
-journal.cli.importer.facebook.chats = 未导入的 Messenger 聊天文件：{ $value }
+journal.cli.importer.facebook.chats = 未导入的 Messenger 聊天：{ $value }
 
 journal.cli.importer.facebook.comment = Facebook 评论
 
 journal.cli.importer.facebook.dated = 你为它设定的日期：{ $value }
 
-journal.cli.importer.facebook.description = 从 Facebook 导出导入你的帖子、评论和活动
+journal.cli.importer.facebook.description = 从 Facebook 导出导入你的帖子、评论、活动和 Messenger 聊天
 
 journal.cli.importer.facebook.edited = 首次导入后又编辑过，已保持原样：{ $value }
 
@@ -1158,6 +1158,18 @@ journal.cli.importer.facebook.groupjoin = 加入了一个 Facebook 小组
 
 journal.cli.importer.facebook.grouppost = Facebook 小组帖子
 
+journal.cli.importer.facebook.held = 这是你已导入过的聊天，还是这份导出中的另一个聊天？{ $value }
+
+journal.cli.importer.facebook.heldchoose = 未回答，暂不包含
+
+journal.cli.importer.facebook.heldlater = 还有需要向你确认的聊天，暂未包含：{ $value }。再次导入这份导出即可回答。
+
+journal.cli.importer.facebook.heldseparate = 不是，另一个聊天
+
+journal.cli.importer.facebook.heldthat = 是，同一个聊天：{ $value }
+
+journal.cli.importer.facebook.heldwaiting = 在你回答之前未包含的聊天：{ $value }
+
 journal.cli.importer.facebook.hosted = 你主办了这个活动
 
 journal.cli.importer.facebook.html = 这份导出是 HTML 格式。重新导出你的信息，并选择 JSON 作为格式。
@@ -1166,7 +1178,21 @@ journal.cli.importer.facebook.media = 未导入的照片、视频和音频文件
 
 journal.cli.importer.facebook.mediaonly = 导出的这一部分只有照片和视频。选择另一部分。
 
-journal.cli.importer.facebook.nothing = 这份导出中没有可导入的帖子、评论或活动。
+journal.cli.importer.facebook.messages = 要添加的消息：{ $value }
+
+journal.cli.importer.facebook.messagesadded = 已添加的消息：{ $value }
+
+journal.cli.importer.facebook.messagesalready = 之前已导入的消息：{ $value }
+
+journal.cli.importer.facebook.messagesedited = 首次导入后又编辑过的消息，已保持原样：{ $value }
+
+journal.cli.importer.facebook.messagesundated = 因没有可用日期而未包含的消息：{ $value }
+
+journal.cli.importer.facebook.newchats = 有消息可添加的 Messenger 聊天：{ $value }
+
+journal.cli.importer.facebook.nothing = 这份导出中没有可导入的帖子、评论、活动或聊天。
+
+journal.cli.importer.facebook.notyours = 你从未发言的聊天，未包含：{ $value }
 
 journal.cli.importer.facebook.otherpage = 在其他主页或个人主页上的 Facebook 帖子
 
@@ -1179,6 +1205,20 @@ journal.cli.importer.facebook.pictures = 未导入的照片和视频：{ $value 
 journal.cli.importer.facebook.place = 地点：{ $value }
 
 journal.cli.importer.facebook.post = Facebook 帖子
+
+journal.cli.importer.facebook.reach = 导入多久以前的 Messenger 聊天
+
+journal.cli.importer.facebook.reachall = 全部
+
+journal.cli.importer.facebook.reachchoose = 选择时间范围
+
+journal.cli.importer.facebook.reachfive = 最近 5 年
+
+journal.cli.importer.facebook.reachnone = 不导入聊天
+
+journal.cli.importer.facebook.reachone = 最近 1 年
+
+journal.cli.importer.facebook.reachthree = 最近 3 年
 
 journal.cli.importer.facebook.reaction = Facebook 心情回应
 
@@ -1196,15 +1236,31 @@ journal.cli.importer.facebook.story = Facebook 快拍
 
 journal.cli.importer.facebook.trash = 你的 Facebook 回收站中未包含的帖子：{ $value }
 
+journal.cli.importer.facebook.twoyou = 因聊天中有两个人与你同名而未包含的聊天：{ $value }
+
 journal.cli.importer.facebook.undated = 因没有可用日期而未包含的项：{ $value }
+
+journal.cli.importer.facebook.unnamed = 没有名称的聊天
 
 journal.cli.importer.facebook.unreadable = 无法读取这些文件：{ $value }
 
 journal.cli.importer.facebook.unrecognized = 因 journal 尚无法读取而未包含的项：{ $value }
 
+journal.cli.importer.facebook.unsent = 已撤回的消息，未包含：{ $value }
+
 journal.cli.importer.facebook.upcoming = 尚未发生、未包含的活动：{ $value }。以后导入较新的导出即可添加。
 
+journal.cli.importer.facebook.who = 这些聊天中哪个名字是你的？
+
+journal.cli.importer.facebook.whochoose = 选择你的名字
+
+journal.cli.importer.facebook.whosure = { $value }（出现在每个聊天中）
+
 journal.cli.importer.facebook.with = 标记的人：{ $value }
+
+journal.cli.importer.facebook.wordless = 没有文字的消息（如图片和贴图），未包含：{ $value }
+
+journal.cli.importer.facebook.yourname = 你在这些聊天中的名字：{ $value }
 
 journal.cli.importer.force.day.notice = 提示：此文件的日期是 { $fresh }，上一次导入用的是 { $stored }。这次 --force 导入将使用 { $planned }。现有的段不会移动。
 
