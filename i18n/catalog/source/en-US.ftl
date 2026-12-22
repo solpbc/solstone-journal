@@ -9320,6 +9320,15 @@ journal.window.entities.copy.faces.unconfirmed.alt = a face from a meeting that 
 journal.window.entities.copy.faces.unconfirmed.badge = not confirmed
 
 journal.window.entities.copy.faces.undo = undo
+journal.window.entities.linkedin.heading = from your LinkedIn import
+journal.window.entities.linkedin.connected = connected on LinkedIn on { $day }
+journal.window.entities.linkedin.listed.both = LinkedIn listed { $title } at { $company } as of { $day }
+journal.window.entities.linkedin.listed.one = LinkedIn listed { $value } as of { $day }
+journal.window.entities.linkedin.open = open the day you connected
+journal.window.entities.linkedin.not.them = not them
+journal.window.entities.linkedin.removed = you said the LinkedIn connection with this name is someone else.
+journal.window.entities.linkedin.undo = undo
+journal.window.entities.linkedin.failed = that couldn't be changed. try again.
 
 journal.window.entities.copy.faces.undone = undone.
 
@@ -19915,6 +19924,7 @@ journal.window.shared.import.item.kind.photo = photo
 
 journal.window.shared.import.item.kind.social = social media
 journal.window.shared.import.item.source.facebook = Facebook
+journal.window.shared.import.item.source.linkedin = LinkedIn
 journal.window.shared.import.item.source.imported = imported
 
 journal.window.shared.import.item.source.obsidian = Obsidian
@@ -29083,7 +29093,18 @@ journal.window.import.guide.facebook.download = { $slot1 } tells you when your f
 journal.window.import.guide.facebook.several = if you get more than one { $slot1 }, import them one at a time.
 journal.window.import.guide.facebook.left = this import doesn't bring in pictures, videos or { $slot1 } chats.
 journal.window.import.guide.facebook.sign.in = your journal doesn't keep the { $slot1 } after the import. the one you downloaded can hold a saved { $slot2 } sign-in, so delete it when you're done.
+journal.window.import.source.linkedin.name = { $slot1 }
+journal.window.import.source.linkedin.description = posts, comments, connections and events from a { $slot1 } export
+journal.window.import.source.linkedin.upload.prompt = choose the { $slot1 } from your { $slot2 } export
+journal.window.import.guide.linkedin.open = on a computer, open the data privacy settings on { $slot1 } and look for the option to get a copy of your data.
+journal.window.import.guide.linkedin.choose = choose the larger data archive, then request it. the smaller choices leave out your posts, comments and reactions.
+journal.window.import.guide.linkedin.wait = { $slot1 } may send one email within minutes and another up to two days later. wait for the second one, which has everything.
+journal.window.import.guide.linkedin.download = download the { $slot1 } soon after that email. the link stops working after 72 hours.
+journal.window.import.guide.linkedin.also = this import also brings in your articles, recommendations and profile.
+journal.window.import.guide.linkedin.left = it doesn't bring in messages, invitation notes, pictures or videos.
+journal.window.import.guide.linkedin.discard = your journal doesn't keep the { $slot1 } after the import. the one you downloaded can still have your messages and account details in it, so delete it when you're done.
 journal.window.sources.facebook.activity.reaction = reacted to something on { $slot1 }.
+journal.window.sources.linkedin.activity.reaction = reacted to something on { $slot1 }.
 journal.window.import.source.blog.name = old blogs
 journal.window.import.source.blog.description = bring posts and comments from an old blog into your journal
 journal.window.import.source.blog.upload.prompt = choose your blog export

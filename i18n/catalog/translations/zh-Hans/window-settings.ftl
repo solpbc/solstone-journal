@@ -7234,6 +7234,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
     *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。Outlook 中不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
 }
 
+journal.window.sources.linkedin.activity.reaction = 在 { $slot1 } 上对某项内容作出了回应。
+
 journal.window.network.pair.updated = 获取最新版应用的链接
 
 journal.window.network.pair.older = 配对旧版应用

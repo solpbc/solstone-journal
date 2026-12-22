@@ -1,0 +1,16 @@
+{
+  "description": "LinkedIn export import and review.",
+  "context": "Shown when reviewing a LinkedIn export, or written beside a record it brought into the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "730fd442d32292215bd0ccdfb6f2521742f137f4fc039e504c1b1a2fcafd5821",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

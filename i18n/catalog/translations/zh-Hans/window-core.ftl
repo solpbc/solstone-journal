@@ -3773,6 +3773,8 @@ journal.window.shared.import.item.source.gemini = Gemini
 
 journal.window.shared.import.item.source.imported = 已导入
 
+journal.window.shared.import.item.source.linkedin = LinkedIn
+
 journal.window.shared.import.item.source.obsidian = Obsidian
 
 journal.window.shared.import.item.source.pdf = PDF

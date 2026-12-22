@@ -8141,6 +8141,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] ఇది { $date } నాటి సింక్ నుండి { $count } ఈమెయిల్ సందేశాలను మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
     }
 
+journal.window.sources.linkedin.activity.reaction = { $slot1 } లో ఒకదానికి ప్రతిస్పందించారు.
+
 journal.window.network.pair.updated = తాజా యాప్ కోసం లింక్ పొందండి
 
 journal.window.network.pair.older = పాత యాప్‌ను పెయిరింగ్ చేయండి

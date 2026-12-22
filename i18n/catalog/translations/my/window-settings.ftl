@@ -7057,6 +7057,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Outlook တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
     }
 
+journal.window.sources.linkedin.activity.reaction = { $slot1 } ပေါ်ရှိ တစ်စုံတစ်ရာကို တုံ့ပြန်ခဲ့သည်။
+
 journal.window.network.pair.updated = နောက်ဆုံးထွက်အက်ပ်အတွက် လင့်ခ် ရယူ
 
 journal.window.network.pair.older = အက်ပ်အဟောင်း တွဲချိတ်

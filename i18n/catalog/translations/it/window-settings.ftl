@@ -8338,6 +8338,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
    *[other] sposta { $count } messaggi della sincronizzazione del { $date } nel cestino del diario. in Outlook non cambia nulla. puoi recuperare i messaggi dal cestino finché non vengono cancellati. i messaggi eliminati non tornano con una sincronizzazione successiva.
     }
 
+journal.window.sources.linkedin.activity.reaction = reazione a qualcosa su { $slot1 }.
+
 journal.window.network.pair.updated = ottieni un link per l'ultima versione dell'app
 
 journal.window.network.pair.older = abbina una versione precedente dell'app

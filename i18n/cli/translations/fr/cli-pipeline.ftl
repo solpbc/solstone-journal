@@ -1420,6 +1420,138 @@ journal.cli.importer.keep.untitled = note sans titre
 
 journal.cli.importer.keep.yes = oui
 
+journal.cli.importer.linkedin.added = éléments ajoutés : { $value }
+
+journal.cli.importer.linkedin.already = déjà importés auparavant : { $value }
+
+journal.cli.importer.linkedin.article = article LinkedIn
+
+journal.cli.importer.linkedin.articleundated = l’export n’indique pas quand ceci a été publié
+
+journal.cli.importer.linkedin.badrows = éléments laissés de côté, car ils n’ont pas pu être lus : { $value }
+
+journal.cli.importer.linkedin.basic = cet export ne contient aucune publication, aucun commentaire ni aucune réaction. si tu as demandé l’archive de données la plus complète, LinkedIn les envoie dans un second e-mail, jusqu’à deux jours plus tard. importe aussi ce ZIP, et seules les nouveautés seront ajoutées.
+
+journal.cli.importer.linkedin.career = ton profil LinkedIn
+
+journal.cli.importer.linkedin.careernote = ce que ton profil indiquait le { $value }, pas quelque chose qui s’est passé ce jour-là
+
+journal.cli.importer.linkedin.comment = commentaire LinkedIn
+
+journal.cli.importer.linkedin.companyfollow = abonnement à une entreprise sur LinkedIn
+
+journal.cli.importer.linkedin.connectedwith = mise en relation sur LinkedIn avec { $value }
+
+journal.cli.importer.linkedin.connections = nouvelles relations LinkedIn : { $value }
+
+journal.cli.importer.linkedin.course = cours LinkedIn Learning terminé
+
+journal.cli.importer.linkedin.description = importer tes publications, commentaires, relations et évènements depuis un export LinkedIn
+
+journal.cli.importer.linkedin.drafts = brouillons d’articles, laissés de côté : { $value }
+
+journal.cli.importer.linkedin.edited = modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
+
+journal.cli.importer.linkedin.endorsementgiven = recommandation de compétence LinkedIn que tu as donnée
+
+journal.cli.importer.linkedin.endorsementreceived = recommandation de compétence LinkedIn que tu as reçue
+
+journal.cli.importer.linkedin.event = évènement LinkedIn
+
+journal.cli.importer.linkedin.eventnote = figure dans tes évènements LinkedIn. l’export n’indique pas si tu y as participé.
+
+journal.cli.importer.linkedin.facts = sur les pages des personnes, afficher la date de mise en relation, et le poste indiqué par LinkedIn si l’export le contient
+
+journal.cli.importer.linkedin.jobapplication = candidature LinkedIn
+
+journal.cli.importer.linkedin.jobs = inclure les offres d’emploi auxquelles tu as postulé ou que tu as enregistrées
+
+journal.cli.importer.linkedin.jobsfound = offres d’emploi auxquelles tu as postulé ou que tu as enregistrées, laissées de côté : { $value }
+
+journal.cli.importer.linkedin.left = autres fichiers de cet export, non ouverts : { $value }
+
+journal.cli.importer.linkedin.listedthen = LinkedIn indiquait { $value } au { $day }
+
+journal.cli.importer.linkedin.matched = personnes dans ton journal ayant le même nom complet qu’une relation : { $value }. ce nombre change quand les personnes dans ton journal changent.
+
+journal.cli.importer.linkedin.media = la photo ou la vidéo qui accompagnait ceci n’a pas été importée
+
+journal.cli.importer.linkedin.memberfollow = abonnement LinkedIn
+
+journal.cli.importer.linkedin.messages = cet export contient aussi des messages ou des notes d’invitation. le journal ne peut pas encore les importer.
+
+journal.cli.importer.linkedin.nothing = ça ne ressemble pas à l’archive de données la plus complète de LinkedIn. demande celle-là et importe son ZIP.
+
+journal.cli.importer.linkedin.partial = continuer sans les fichiers qui n’ont pas pu être lus
+
+journal.cli.importer.linkedin.post = publication LinkedIn
+
+journal.cli.importer.linkedin.postmissing = l’export ne contient pas la publication elle-même
+
+journal.cli.importer.linkedin.reaction = réaction LinkedIn
+
+journal.cli.importer.linkedin.reactioncelebrate = réaction : bravo
+
+journal.cli.importer.linkedin.reactioncurious = réaction : curiosité
+
+journal.cli.importer.linkedin.reactionfunny = réaction : drôle
+
+journal.cli.importer.linkedin.reactioninsightful = réaction : instructif
+
+journal.cli.importer.linkedin.reactionlike = réaction : j’aime
+
+journal.cli.importer.linkedin.reactionlove = réaction : j’adore
+
+journal.cli.importer.linkedin.reactionsupport = réaction : soutien
+
+journal.cli.importer.linkedin.receivedfrom = écrit à ton sujet par { $value } :
+
+journal.cli.importer.linkedin.recommendationgiven = recommandation LinkedIn que tu as écrite
+
+journal.cli.importer.linkedin.recommendationreceived = recommandation LinkedIn à ton sujet
+
+journal.cli.importer.linkedin.repost = republication LinkedIn
+
+journal.cli.importer.linkedin.savedjob = offre d’emploi LinkedIn enregistrée
+
+journal.cli.importer.linkedin.sectioncertification = certifications
+
+journal.cli.importer.linkedin.sectioneducation = formation
+
+journal.cli.importer.linkedin.sectionheadline = titre de profil
+
+journal.cli.importer.linkedin.sectionposition = postes
+
+journal.cli.importer.linkedin.sectionproject = projets
+
+journal.cli.importer.linkedin.sectionpublication = publications
+
+journal.cli.importer.linkedin.sectionskill = compétences
+
+journal.cli.importer.linkedin.sectionsummary = résumé
+
+journal.cli.importer.linkedin.several = ce ZIP contient plusieurs exports LinkedIn. importe chaque export dans son propre ZIP.
+
+journal.cli.importer.linkedin.small = inclure les réactions, votes aux sondages, abonnements, recommandations de compétences et cours terminés
+
+journal.cli.importer.linkedin.smallfound = réactions, votes aux sondages, abonnements, recommandations de compétences et cours terminés, laissés de côté : { $value }
+
+journal.cli.importer.linkedin.span = dates dans cet export : { $value }
+
+journal.cli.importer.linkedin.undated = éléments laissés de côté, faute de date exploitable : { $value }
+
+journal.cli.importer.linkedin.unfollowed = abonnement arrêté depuis
+
+journal.cli.importer.linkedin.unnamed = relations laissées de côté, car l’export n’indique pas leur nom : { $value }
+
+journal.cli.importer.linkedin.unplaced = publications, commentaires, réactions, votes et republications laissés de côté, car leurs horaires ne sont pas fiables : { $value }
+
+journal.cli.importer.linkedin.unreadable = impossible de lire ces fichiers : { $value }
+
+journal.cli.importer.linkedin.upcoming = évènements à venir, laissés de côté : { $value }. importe un export plus récent pour les ajouter.
+
+journal.cli.importer.linkedin.vote = vote à un sondage LinkedIn
+
 journal.cli.importer.list.desc.apple.health = Prévisualiser les données du fichier export.xml d’Apple Health sans écrire dans le journal
 
 journal.cli.importer.list.desc.apple.journal = entrées d’un export Apple Journal

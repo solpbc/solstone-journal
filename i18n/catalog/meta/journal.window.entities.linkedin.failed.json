@@ -1,0 +1,16 @@
+{
+  "description": "What a LinkedIn import says about a person, on their page.",
+  "context": "Shown on a person's page, apart from the journal's own notes. LinkedIn is a brand name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8712c70ab441a0532f617bcfe1b0b78872ebe62eac780cc054e7faa669ae1a44",
+  "max_length": 94,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

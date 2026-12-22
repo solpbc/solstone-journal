@@ -2560,6 +2560,20 @@ journal.window.import.guide.journal.archive.v2.step2 = ఆ .zip ఫైల్‌�
 
 journal.window.import.guide.journal.archive.v2.step3 = దానిలో ఏముందో సరిచూడటానికి ప్రివ్యూ ఎంచుకోండి. ఆపై ఈ జర్నల్‌లో జత చేయడానికి నిర్ధారించండి.
 
+journal.window.import.guide.linkedin.also = ఈ దిగుమతి మీ వ్యాసాలు, సిఫార్సులు, ప్రొఫైల్‌ను కూడా తీసుకువస్తుంది.
+
+journal.window.import.guide.linkedin.choose = పెద్ద డేటా ఆర్కైవ్‌ను ఎంచుకుని, దాన్ని అభ్యర్థించండి. చిన్న ఎంపికల్లో మీ పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు ఉండవు.
+
+journal.window.import.guide.linkedin.discard = దిగుమతి తర్వాత మీ జర్నల్ { $slot1 } ను ఉంచుకోదు. మీరు డౌన్‌లోడ్ చేసినదానిలో మీ సందేశాలు, ఖాతా వివరాలు ఇంకా ఉండవచ్చు, కాబట్టి పని పూర్తయ్యాక దాన్ని తొలగించండి.
+
+journal.window.import.guide.linkedin.download = ఆ ఈమెయిల్ వచ్చాక { $slot1 } ను త్వరగా డౌన్‌లోడ్ చేయండి. 72 గంటల తర్వాత లింక్ పనిచేయదు.
+
+journal.window.import.guide.linkedin.left = ఇది సందేశాలు, ఆహ్వాన నోట్‌లు, చిత్రాలు లేదా వీడియోలను తీసుకురాదు.
+
+journal.window.import.guide.linkedin.open = కంప్యూటర్‌లో, { $slot1 } లో డేటా గోప్యత సెట్టింగ్‌లు తెరిచి, మీ డేటా కాపీని పొందే ఎంపిక కోసం చూడండి.
+
+journal.window.import.guide.linkedin.wait = { $slot1 } కొన్ని నిమిషాల్లో ఒక ఈమెయిల్‌ను, రెండు రోజుల తర్వాత వరకు మరొకదాన్ని పంపవచ్చు. రెండో దాని కోసం వేచి ఉండండి, అందులో అన్నీ ఉంటాయి.
+
 journal.window.import.guide.step.number = దశ { $step_number }
 
 journal.window.import.guide.strava.line1 = మీ { $slot1 } డౌన్‌లోడ్ తీసుకోండి
@@ -3687,6 +3701,12 @@ journal.window.import.source.journal.archive.description = మరో జర్�
 journal.window.import.source.journal.archive.name = జర్నల్
 
 journal.window.import.source.journal.archive.upload.prompt = మీ జర్నల్ ఎగుమతి { $slot1 } ఫైల్‌ను అప్‌లోడ్ చేయండి
+
+journal.window.import.source.linkedin.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లు
+
+journal.window.import.source.linkedin.name = { $slot1 }
+
+journal.window.import.source.linkedin.upload.prompt = మీ { $slot2 } ఎగుమతి నుండి { $slot1 } ను ఎంచుకోండి
 
 journal.window.import.source.quick.description = త్వరిత దిగుమతి కోసం టెక్స్ట్ పేస్ట్ చేయండి లేదా ఏ ఫైల్ అయినా వదలండి
 

@@ -3619,6 +3619,8 @@ journal.window.shared.import.item.source.gemini = Gemini
 
 journal.window.shared.import.item.source.imported = นำเข้าแล้ว
 
+journal.window.shared.import.item.source.linkedin = LinkedIn
+
 journal.window.shared.import.item.source.obsidian = Obsidian
 
 journal.window.shared.import.item.source.pdf = PDF

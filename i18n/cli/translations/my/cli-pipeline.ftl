@@ -3352,6 +3352,138 @@ journal.cli.importer.keep.untitled = ခေါင်းစဉ်မဲ့ မှ
 
 journal.cli.importer.keep.yes = ဟုတ်သည်
 
+journal.cli.importer.linkedin.added = ထည့်သွင်းပြီးသည့် အရာများ: { $value }
+
+journal.cli.importer.linkedin.already = ယခင်က ထည့်သွင်းပြီးသား: { $value }
+
+journal.cli.importer.linkedin.article = LinkedIn ဆောင်းပါး
+
+journal.cli.importer.linkedin.articleundated = ဤဆောင်းပါးကို မည်သည့်အချိန်က ထုတ်ဝေခဲ့ကြောင်း ထုတ်ယူဖိုင်တွင် မဖော်ပြထားပါ
+
+journal.cli.importer.linkedin.badrows = ဖတ်၍မရသဖြင့် ချန်လှပ်ထားသည့် အရာများ: { $value }
+
+journal.cli.importer.linkedin.basic = ဤထုတ်ယူဖိုင်တွင် ပို့စ်၊ မှတ်ချက် သို့မဟုတ် တုံ့ပြန်မှု မရှိပါ။ ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်ကို တောင်းဆိုထားပါက LinkedIn သည် ၎င်းတို့ကို ဒုတိယအီးမေးလ်ဖြင့် အများဆုံး နှစ်ရက်အကြာတွင် ပို့သည်။ ထို ZIP ကိုလည်း ထည့်သွင်းပါ။ အသစ်များကိုသာ ထည့်မည်။
+
+journal.cli.importer.linkedin.career = သင့် LinkedIn ပရိုဖိုင်
+
+journal.cli.importer.linkedin.careernote = { $value } တွင် သင့်ပရိုဖိုင်၌ ဖော်ပြထားသည့်အရာ ဖြစ်ပြီး ထိုနေ့က ဖြစ်ပျက်ခဲ့သည့်အရာ မဟုတ်ပါ
+
+journal.cli.importer.linkedin.comment = LinkedIn မှတ်ချက်
+
+journal.cli.importer.linkedin.companyfollow = LinkedIn ကုမ္ပဏီ လိုက်ကြည့်မှု
+
+journal.cli.importer.linkedin.connectedwith = LinkedIn တွင် { $value } နှင့် ချိတ်ဆက်ခဲ့သည်
+
+journal.cli.importer.linkedin.connections = LinkedIn အဆက်အသွယ်အသစ်များ: { $value }
+
+journal.cli.importer.linkedin.course = ပြီးဆုံးသည့် LinkedIn Learning သင်တန်း
+
+journal.cli.importer.linkedin.description = LinkedIn ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များနှင့် အစီအစဉ်များကို ထည့်သွင်းပါ
+
+journal.cli.importer.linkedin.drafts = ချန်လှပ်ထားသည့် ဆောင်းပါးမူကြမ်းများ: { $value }
+
+journal.cli.importer.linkedin.edited = ပထမဆုံး ထည့်သွင်းပြီးနောက် တည်းဖြတ်ထား၍ ရှိရင်းစွဲအတိုင်း ထားသည်များ: { $value }
+
+journal.cli.importer.linkedin.endorsementgiven = သင် ပေးခဲ့သည့် LinkedIn ကျွမ်းကျင်မှု ထောက်ခံချက်
+
+journal.cli.importer.linkedin.endorsementreceived = သင် ရရှိခဲ့သည့် LinkedIn ကျွမ်းကျင်မှု ထောက်ခံချက်
+
+journal.cli.importer.linkedin.event = LinkedIn အစီအစဉ်
+
+journal.cli.importer.linkedin.eventnote = သင့် LinkedIn အစီအစဉ်များထဲတွင် ပါသည်။ သင် သွားခဲ့ခြင်း ရှိမရှိ ထုတ်ယူဖိုင်တွင် မဖော်ပြထားပါ။
+
+journal.cli.importer.linkedin.facts = လူများ၏ စာမျက်နှာတွင် ချိတ်ဆက်ခဲ့သည့်အချိန်ကို ပြပြီး ထုတ်ယူဖိုင်တွင် ပါပါက LinkedIn တွင် ဖော်ပြထားသည့် အလုပ်ကိုပါ ပြ
+
+journal.cli.importer.linkedin.jobapplication = LinkedIn အလုပ်လျှောက်ထားမှု
+
+journal.cli.importer.linkedin.jobs = လျှောက်ထားခဲ့သည့် သို့မဟုတ် သိမ်းထားသည့် အလုပ်များကို ထည့်သွင်း
+
+journal.cli.importer.linkedin.jobsfound = ချန်လှပ်ထားသည့် လျှောက်ထားခဲ့သော သို့မဟုတ် သိမ်းထားသော အလုပ်များ: { $value }
+
+journal.cli.importer.linkedin.left = ဤထုတ်ယူဖိုင်ထဲရှိ မဖွင့်ထားသည့် အခြားဖိုင်များ: { $value }
+
+journal.cli.importer.linkedin.listedthen = { $day } အရ LinkedIn တွင် { $value } ဟု ဖော်ပြထားသည်
+
+journal.cli.importer.linkedin.matched = သင့်ဂျာနယ်ထဲတွင် အဆက်အသွယ်တစ်ဦးနှင့် အမည်အပြည့်အစုံ တူသူများ: { $value }။ သင့်ဂျာနယ်ထဲရှိ လူများ ပြောင်းလဲသည်နှင့်အမျှ ဤအရေအတွက် ပြောင်းလဲသည်။
+
+journal.cli.importer.linkedin.media = ဤအရာနှင့် တွဲပါသည့် ပုံ သို့မဟုတ် ဗီဒီယိုကို မထည့်သွင်းထားပါ
+
+journal.cli.importer.linkedin.memberfollow = LinkedIn လိုက်ကြည့်မှု
+
+journal.cli.importer.linkedin.messages = ဤထုတ်ယူဖိုင်တွင် မက်ဆေ့ချ်များ သို့မဟုတ် ဖိတ်ကြားချက် မှတ်စုများလည်း ပါသည်။ ဂျာနယ်က ၎င်းတို့ကို မထည့်သွင်းနိုင်သေးပါ။
+
+journal.cli.importer.linkedin.nothing = ဤဖိုင်သည် LinkedIn ၏ ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်နှင့် မတူပါ။ ထိုဖိုင်ကို တောင်းဆိုပြီး ၎င်း၏ ZIP ကို ထည့်သွင်းပါ။
+
+journal.cli.importer.linkedin.partial = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
+
+journal.cli.importer.linkedin.post = LinkedIn ပို့စ်
+
+journal.cli.importer.linkedin.postmissing = ထုတ်ယူဖိုင်တွင် ပို့စ်ကိုယ်တိုင် မပါဝင်ပါ
+
+journal.cli.importer.linkedin.reaction = LinkedIn တုံ့ပြန်မှု
+
+journal.cli.importer.linkedin.reactioncelebrate = တုံ့ပြန်မှု: ဂုဏ်ပြု
+
+journal.cli.importer.linkedin.reactioncurious = တုံ့ပြန်မှု: သိချင်
+
+journal.cli.importer.linkedin.reactionfunny = တုံ့ပြန်မှု: ရယ်စရာ
+
+journal.cli.importer.linkedin.reactioninsightful = တုံ့ပြန်မှု: အမြင်သစ်ရ
+
+journal.cli.importer.linkedin.reactionlike = တုံ့ပြန်မှု: နှစ်သက်
+
+journal.cli.importer.linkedin.reactionlove = တုံ့ပြန်မှု: ချစ်
+
+journal.cli.importer.linkedin.reactionsupport = တုံ့ပြန်မှု: အားပေး
+
+journal.cli.importer.linkedin.receivedfrom = သင့်အကြောင်း { $value } ရေးထားသည်:
+
+journal.cli.importer.linkedin.recommendationgiven = သင် ရေးပေးခဲ့သည့် LinkedIn ထောက်ခံစာ
+
+journal.cli.importer.linkedin.recommendationreceived = သင့်အကြောင်း ရေးထားသည့် LinkedIn ထောက်ခံစာ
+
+journal.cli.importer.linkedin.repost = LinkedIn ပြန်မျှဝေမှု
+
+journal.cli.importer.linkedin.savedjob = LinkedIn တွင် သိမ်းထားသည့် အလုပ်
+
+journal.cli.importer.linkedin.sectioncertification = အသိအမှတ်ပြု လက်မှတ်များ
+
+journal.cli.importer.linkedin.sectioneducation = ပညာရေး
+
+journal.cli.importer.linkedin.sectionheadline = ခေါင်းစီး
+
+journal.cli.importer.linkedin.sectionposition = ရာထူးများ
+
+journal.cli.importer.linkedin.sectionproject = ပရောဂျက်များ
+
+journal.cli.importer.linkedin.sectionpublication = ထုတ်ဝေထားသည့် စာပေများ
+
+journal.cli.importer.linkedin.sectionskill = ကျွမ်းကျင်မှုများ
+
+journal.cli.importer.linkedin.sectionsummary = အနှစ်ချုပ်
+
+journal.cli.importer.linkedin.several = ဤ ZIP ထဲတွင် LinkedIn ထုတ်ယူဖိုင် တစ်ခုထက်ပို၍ ပါသည်။ ထုတ်ယူဖိုင်တစ်ခုစီကို သီးခြား ZIP အဖြစ် ထည့်သွင်းပါ။
+
+journal.cli.importer.linkedin.small = တုံ့ပြန်မှု၊ စစ်တမ်းမဲ၊ လိုက်ကြည့်မှု၊ ကျွမ်းကျင်မှု ထောက်ခံချက်နှင့် ပြီးဆုံးသည့် သင်တန်းများကို ထည့်သွင်း
+
+journal.cli.importer.linkedin.smallfound = ချန်လှပ်ထားသည့် တုံ့ပြန်မှု၊ စစ်တမ်းမဲ၊ လိုက်ကြည့်မှု၊ ကျွမ်းကျင်မှု ထောက်ခံချက်နှင့် ပြီးဆုံးသည့် သင်တန်းများ: { $value }
+
+journal.cli.importer.linkedin.span = ဤထုတ်ယူဖိုင်ထဲရှိ ရက်စွဲများ: { $value }
+
+journal.cli.importer.linkedin.undated = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
+
+journal.cli.importer.linkedin.unfollowed = နောက်ပိုင်းတွင် လိုက်ကြည့်ခြင်း ရပ်ခဲ့သည်
+
+journal.cli.importer.linkedin.unnamed = ထုတ်ယူဖိုင်တွင် အမည် မပါ၍ ချန်လှပ်ထားသည့် အဆက်အသွယ်များ: { $value }
+
+journal.cli.importer.linkedin.unplaced = အချိန်ကို ယုံကြည်၍မရသဖြင့် ချန်လှပ်ထားသည့် ပို့စ်၊ မှတ်ချက်၊ တုံ့ပြန်မှု၊ မဲနှင့် ပြန်မျှဝေမှုများ: { $value }
+
+journal.cli.importer.linkedin.unreadable = ဤဖိုင်များကို ဖတ်၍မရပါ: { $value }
+
+journal.cli.importer.linkedin.upcoming = မကျင်းပသေး၍ ချန်လှပ်ထားသည့် အစီအစဉ်များ: { $value }။ ထပ်ထည့်ရန် နောက်ပိုင်း ထုတ်ယူသည့်ဖိုင်ကို ထည့်သွင်းပါ။
+
+journal.cli.importer.linkedin.vote = LinkedIn စစ်တမ်းမဲ
+
 journal.cli.importer.list.desc.apple.journal = Apple Journal ထုတ်ယူဖိုင်မှ မှတ်တမ်းများ
 
 journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ထုတ်ယူဖိုင်မှ မှတ်တမ်းများနှင့် ပူးတွဲဖိုင်များ

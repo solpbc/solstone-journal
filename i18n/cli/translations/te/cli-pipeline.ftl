@@ -3381,6 +3381,138 @@ journal.cli.importer.blog.partial = పైన జాబితా చేసిన
 
 journal.cli.importer.blog.skipped = దాటవేసిన ఎంట్రీలు: { $value }
 
+journal.cli.importer.linkedin.added = చేర్చిన అంశాలు: { $value }
+
+journal.cli.importer.linkedin.already = ఇంతకు ముందే తీసుకువచ్చినవి: { $value }
+
+journal.cli.importer.linkedin.article = LinkedIn వ్యాసం
+
+journal.cli.importer.linkedin.articleundated = ఇది ఎప్పుడు ప్రచురించబడిందో ఎగుమతిలో లేదు
+
+journal.cli.importer.linkedin.badrows = చదవలేకపోయినందున చేర్చని అంశాలు: { $value }
+
+journal.cli.importer.linkedin.basic = ఈ ఎగుమతిలో పోస్ట్‌లు, వ్యాఖ్యలు లేదా ప్రతిస్పందనలు లేవు. మీరు పెద్ద డేటా ఆర్కైవ్‌ను అభ్యర్థించి ఉంటే, LinkedIn వాటిని రెండో ఈమెయిల్‌లో పంపుతుంది, అది రెండు రోజుల తర్వాత వరకు రావచ్చు. ఆ ZIP ను కూడా దిగుమతి చేయండి, కొత్తవి మాత్రమే చేరతాయి.
+
+journal.cli.importer.linkedin.career = మీ LinkedIn ప్రొఫైల్
+
+journal.cli.importer.linkedin.careernote = { $value } న మీ ప్రొఫైల్‌లో ఉన్నది, ఆ రోజు జరిగిన విషయం కాదు
+
+journal.cli.importer.linkedin.comment = LinkedIn వ్యాఖ్య
+
+journal.cli.importer.linkedin.companyfollow = LinkedIn లో సంస్థ ఫాలో
+
+journal.cli.importer.linkedin.connectedwith = LinkedIn లో కనెక్ట్ అయిన వ్యక్తి: { $value }
+
+journal.cli.importer.linkedin.connections = కొత్త LinkedIn కనెక్షన్‌లు: { $value }
+
+journal.cli.importer.linkedin.course = పూర్తి చేసిన LinkedIn Learning కోర్సు
+
+journal.cli.importer.linkedin.description = LinkedIn ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లను తీసుకురండి
+
+journal.cli.importer.linkedin.drafts = చేర్చని వ్యాసాల డ్రాఫ్ట్‌లు: { $value }
+
+journal.cli.importer.linkedin.edited = మొదటిసారి తీసుకువచ్చిన తర్వాత సవరించినవి, ఉన్నవి ఉన్నట్లే ఉంచాం: { $value }
+
+journal.cli.importer.linkedin.endorsementgiven = మీరు ఇచ్చిన LinkedIn నైపుణ్య ఎండార్స్‌మెంట్
+
+journal.cli.importer.linkedin.endorsementreceived = మీకు వచ్చిన LinkedIn నైపుణ్య ఎండార్స్‌మెంట్
+
+journal.cli.importer.linkedin.event = LinkedIn ఈవెంట్
+
+journal.cli.importer.linkedin.eventnote = మీ LinkedIn ఈవెంట్‌ల జాబితాలో ఉంది. మీరు వెళ్లారో లేదో ఎగుమతిలో లేదు.
+
+journal.cli.importer.linkedin.facts = వ్యక్తుల పేజీల్లో, మీరు ఎప్పుడు కనెక్ట్ అయ్యారో, ఎగుమతిలో ఉంటే LinkedIn లో ఉన్న ఉద్యోగాన్ని చూపండి
+
+journal.cli.importer.linkedin.jobapplication = LinkedIn ఉద్యోగ దరఖాస్తు
+
+journal.cli.importer.linkedin.jobs = మీరు దరఖాస్తు చేసిన లేదా సేవ్ చేసిన ఉద్యోగాలను చేర్చండి
+
+journal.cli.importer.linkedin.jobsfound = మీరు దరఖాస్తు చేసిన లేదా సేవ్ చేసిన, చేర్చని ఉద్యోగాలు: { $value }
+
+journal.cli.importer.linkedin.left = ఈ ఎగుమతిలో తెరవని ఇతర ఫైల్‌లు: { $value }
+
+journal.cli.importer.linkedin.listedthen = { $day } నాటికి LinkedIn లో ఉన్నది: { $value }
+
+journal.cli.importer.linkedin.matched = మీ జర్నల్‌లో ఒక కనెక్షన్‌తో ఒకే పూర్తి పేరు ఉన్న వ్యక్తులు: { $value }. మీ జర్నల్‌లోని వ్యక్తులు మారే కొద్దీ ఇది మారుతుంది.
+
+journal.cli.importer.linkedin.media = దీనితో ఉన్న చిత్రం లేదా వీడియోను తీసుకురాలేదు
+
+journal.cli.importer.linkedin.memberfollow = LinkedIn ఫాలో
+
+journal.cli.importer.linkedin.messages = ఈ ఎగుమతిలో సందేశాలు లేదా ఆహ్వాన నోట్‌లు కూడా ఉన్నాయి. జర్నల్ వాటిని ఇంకా తీసుకురాలేదు.
+
+journal.cli.importer.linkedin.nothing = ఇది LinkedIn పెద్ద డేటా ఆర్కైవ్‌లా కనిపించడం లేదు. దాన్ని అభ్యర్థించి, దాని ZIP ను దిగుమతి చేయండి.
+
+journal.cli.importer.linkedin.partial = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
+
+journal.cli.importer.linkedin.post = LinkedIn పోస్ట్
+
+journal.cli.importer.linkedin.postmissing = ఎగుమతిలో ఆ పోస్ట్ లేదు
+
+journal.cli.importer.linkedin.reaction = LinkedIn ప్రతిస్పందన
+
+journal.cli.importer.linkedin.reactioncelebrate = ప్రతిస్పందన: సెలబ్రేట్ చేసుకోండి
+
+journal.cli.importer.linkedin.reactioncurious = ప్రతిస్పందన: కుతూహలం
+
+journal.cli.importer.linkedin.reactionfunny = ప్రతిస్పందన: తమాషా
+
+journal.cli.importer.linkedin.reactioninsightful = ప్రతిస్పందన: ఇంటెలిజెంట్
+
+journal.cli.importer.linkedin.reactionlike = ప్రతిస్పందన: లైక్
+
+journal.cli.importer.linkedin.reactionlove = ప్రతిస్పందన: ప్రేమ
+
+journal.cli.importer.linkedin.reactionsupport = ప్రతిస్పందన: మద్దతు
+
+journal.cli.importer.linkedin.receivedfrom = మీ గురించి { $value } రాసినది:
+
+journal.cli.importer.linkedin.recommendationgiven = మీరు రాసిన LinkedIn సిఫార్సు
+
+journal.cli.importer.linkedin.recommendationreceived = మీ గురించి LinkedIn సిఫార్సు
+
+journal.cli.importer.linkedin.repost = LinkedIn రీపోస్ట్
+
+journal.cli.importer.linkedin.savedjob = LinkedIn లో సేవ్ చేసిన ఉద్యోగం
+
+journal.cli.importer.linkedin.sectioncertification = సర్టిఫికేషన్‌లు
+
+journal.cli.importer.linkedin.sectioneducation = విద్య
+
+journal.cli.importer.linkedin.sectionheadline = హెడ్‌లైన్
+
+journal.cli.importer.linkedin.sectionposition = ఉద్యోగ హోదాలు
+
+journal.cli.importer.linkedin.sectionproject = ప్రాజెక్ట్‌లు
+
+journal.cli.importer.linkedin.sectionpublication = ప్రచురణలు
+
+journal.cli.importer.linkedin.sectionskill = నైపుణ్యాలు
+
+journal.cli.importer.linkedin.sectionsummary = సారాంశం
+
+journal.cli.importer.linkedin.several = ఈ ZIP లో ఒకటి కంటే ఎక్కువ LinkedIn ఎగుమతులు ఉన్నాయి. ప్రతి ఎగుమతిని విడి ZIP గా దిగుమతి చేయండి.
+
+journal.cli.importer.linkedin.small = ప్రతిస్పందనలు, పోల్ ఓట్లు, ఫాలోలు, ఎండార్స్‌మెంట్‌లు, పూర్తి చేసిన కోర్సులను చేర్చండి
+
+journal.cli.importer.linkedin.smallfound = చేర్చని ప్రతిస్పందనలు, పోల్ ఓట్లు, ఫాలోలు, ఎండార్స్‌మెంట్‌లు, పూర్తి చేసిన కోర్సులు: { $value }
+
+journal.cli.importer.linkedin.span = ఈ ఎగుమతులోని తేదీలు: { $value }
+
+journal.cli.importer.linkedin.undated = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
+
+journal.cli.importer.linkedin.unfollowed = తర్వాత అన్‌ఫాలో చేశారు
+
+journal.cli.importer.linkedin.unnamed = ఎగుమతిలో పేర్లు లేనందున చేర్చని కనెక్షన్‌లు: { $value }
+
+journal.cli.importer.linkedin.unplaced = సమయాలను నమ్మలేనందున చేర్చని పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు, ఓట్లు, రీపోస్ట్‌లు: { $value }
+
+journal.cli.importer.linkedin.unreadable = ఈ ఫైల్‌లను చదవలేకపోయాం: { $value }
+
+journal.cli.importer.linkedin.upcoming = ఇంకా జరగనందున చేర్చని ఈవెంట్‌లు: { $value }. వాటిని చేర్చడానికి తర్వాతి ఎగుమతిని దిగుమతి చేయండి.
+
+journal.cli.importer.linkedin.vote = LinkedIn పోల్ ఓటు
+
 journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ఎగుమతి నుండి మూడ్‌లు, కార్యకలాపాలు, నోట్‌లు
 
 journal.cli.client.network.pair.mark = మార్క్: { $mark }

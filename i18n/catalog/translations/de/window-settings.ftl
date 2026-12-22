@@ -8128,6 +8128,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Outlook ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
 
+journal.window.sources.linkedin.activity.reaction = Reaktion auf etwas auf { $slot1 }.
+
 journal.window.network.pair.updated = Link für die neueste App anfordern
 
 journal.window.network.pair.older = ältere App koppeln

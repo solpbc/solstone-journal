@@ -3622,6 +3622,8 @@ journal.window.shared.import.item.source.gemini = Gemini
 
 journal.window.shared.import.item.source.imported = ထည့်သွင်းထားသည်
 
+journal.window.shared.import.item.source.linkedin = LinkedIn
+
 journal.window.shared.import.item.source.obsidian = Obsidian
 
 journal.window.shared.import.item.source.pdf = PDF

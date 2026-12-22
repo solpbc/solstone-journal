@@ -4833,3 +4833,21 @@ journal.window.entities.list.select.page.count = { $total_quantity ->
     *[other] เลือก { $total } รายการในหน้านี้
 }
 journal.window.facets.experiences.people.signin.required = ลงชื่อเข้าใช้ด้วย Atmosphere ด้านบนเพื่อเชื่อมโยงบุคคลหรือเริ่มกลุ่ม
+
+journal.window.entities.linkedin.connected = เชื่อมต่อกันบน LinkedIn เมื่อ { $day }
+
+journal.window.entities.linkedin.failed = เปลี่ยนไม่ได้ ลองอีกครั้ง
+
+journal.window.entities.linkedin.heading = จากการนำเข้า LinkedIn ของคุณ
+
+journal.window.entities.linkedin.listed.both = LinkedIn ระบุว่า { $title } ที่ { $company } ณ { $day }
+
+journal.window.entities.linkedin.listed.one = LinkedIn ระบุว่า { $value } ณ { $day }
+
+journal.window.entities.linkedin.not.them = ไม่ใช่คนนี้
+
+journal.window.entities.linkedin.open = เปิดวันที่คุณเชื่อมต่อกัน
+
+journal.window.entities.linkedin.removed = คุณบอกไว้ว่าคนรู้จักบน LinkedIn ที่ใช้ชื่อนี้เป็นคนอื่น
+
+journal.window.entities.linkedin.undo = เลิกทำ

@@ -5808,3 +5808,21 @@ journal.window.entities.list.select.page.count = { $total_quantity ->
    *[other] seleccionar { $total } en esta página
 }
 journal.window.facets.experiences.people.signin.required = inicia sesión con Atmosphere arriba para vincular a alguien o iniciar un grupo.
+
+journal.window.entities.linkedin.connected = se conectaron en LinkedIn el { $day }
+
+journal.window.entities.linkedin.failed = no se pudo cambiar. vuelve a intentarlo.
+
+journal.window.entities.linkedin.heading = de tu importación de LinkedIn
+
+journal.window.entities.linkedin.listed.both = LinkedIn indicaba { $title } en { $company } al { $day }
+
+journal.window.entities.linkedin.listed.one = LinkedIn indicaba { $value } al { $day }
+
+journal.window.entities.linkedin.not.them = no es esta persona
+
+journal.window.entities.linkedin.open = abrir el día en que se conectaron
+
+journal.window.entities.linkedin.removed = dijiste que el contacto de LinkedIn con este nombre es otra persona.
+
+journal.window.entities.linkedin.undo = deshacer

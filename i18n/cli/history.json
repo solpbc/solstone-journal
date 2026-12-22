@@ -56806,6 +56806,965 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.linkedin.added",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.already",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.article",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.articleundated",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.badrows",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.basic",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.career",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.careernote",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.comment",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.companyfollow",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.connectedwith",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.connections",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.course",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.description",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.drafts",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.edited",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.endorsementgiven",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.endorsementreceived",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.event",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.eventnote",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.facts",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.jobapplication",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.jobs",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.jobsfound",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.left",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.listedthen",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.matched",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.media",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.memberfollow",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.messages",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.nothing",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.partial",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.post",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.postmissing",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f73746d697373696e67",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reaction",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactioncelebrate",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactioncurious",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactionfunny",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactioninsightful",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactionlike",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactionlove",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reactionsupport",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.receivedfrom",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.recommendationgiven",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.recommendationreceived",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.repost",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.savedjob",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectioncertification",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectioneducation",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectionheadline",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectionposition",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectionproject",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectionpublication",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectionskill",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.sectionsummary",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.several",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.small",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.smallfound",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.span",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.undated",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.unfollowed",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.unnamed",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.unplaced",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.upcoming",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.vote",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.list.desc.apple.health",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468",
       "namespace": "journal.cli.importer.list.desc.apple",

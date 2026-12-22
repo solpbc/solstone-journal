@@ -4284,6 +4284,8 @@ journal.window.shared.import.item.kind.message = messaggio
 
 journal.window.shared.import.item.source.email = email
 
+journal.window.shared.import.item.source.linkedin = LinkedIn
+
 journal.window.shell.guard.read.only = questo diario è in sola lettura.
 
 journal.window.body.document.tally.count.value.plain.at = { $quantity ->

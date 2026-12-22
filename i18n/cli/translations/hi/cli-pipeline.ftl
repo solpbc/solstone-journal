@@ -1382,6 +1382,138 @@ journal.cli.importer.keep.untitled = बिना शीर्षक वाल�
 
 journal.cli.importer.keep.yes = हाँ
 
+journal.cli.importer.linkedin.added = जोड़े गए आइटम: { $value }
+
+journal.cli.importer.linkedin.already = पहले ही लाए जा चुके आइटम: { $value }
+
+journal.cli.importer.linkedin.article = LinkedIn लेख
+
+journal.cli.importer.linkedin.articleundated = एक्सपोर्ट में यह नहीं बताया गया कि इसे कब प्रकाशित किया गया
+
+journal.cli.importer.linkedin.badrows = बाहर रखे गए आइटम, क्योंकि उन्हें पढ़ा नहीं जा सका: { $value }
+
+journal.cli.importer.linkedin.basic = इस एक्सपोर्ट में कोई पोस्ट, टिप्पणी या रिएक्शन नहीं है। अगर आपने बड़े डेटा आर्काइव का अनुरोध किया था, तो LinkedIn इन्हें दूसरे ईमेल में भेजता है, जो दो दिन बाद तक आ सकता है। वह ZIP भी इंपोर्ट करें। सिर्फ़ नए आइटम जोड़े जाते हैं।
+
+journal.cli.importer.linkedin.career = आपकी LinkedIn प्रोफ़ाइल
+
+journal.cli.importer.linkedin.careernote = { $value } को आपकी प्रोफ़ाइल में जो दर्ज था, न कि उस दिन हुई कोई बात
+
+journal.cli.importer.linkedin.comment = LinkedIn टिप्पणी
+
+journal.cli.importer.linkedin.companyfollow = LinkedIn पर कंपनी को फ़ॉलो
+
+journal.cli.importer.linkedin.connectedwith = LinkedIn पर { $value } से कनेक्शन बना
+
+journal.cli.importer.linkedin.connections = नए LinkedIn कनेक्शन: { $value }
+
+journal.cli.importer.linkedin.course = पूरा किया गया LinkedIn Learning कोर्स
+
+journal.cli.importer.linkedin.description = LinkedIn एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ, कनेक्शन और इवेंट लाएँ
+
+journal.cli.importer.linkedin.drafts = लेखों के ड्राफ़्ट, बाहर रखे गए: { $value }
+
+journal.cli.importer.linkedin.edited = पहली बार लाने के बाद संपादित किए गए, जैसे थे वैसे ही रखे गए: { $value }
+
+journal.cli.importer.linkedin.endorsementgiven = आपका दिया LinkedIn कौशल एंडोर्समेंट
+
+journal.cli.importer.linkedin.endorsementreceived = आपको मिला LinkedIn कौशल एंडोर्समेंट
+
+journal.cli.importer.linkedin.event = LinkedIn इवेंट
+
+journal.cli.importer.linkedin.eventnote = आपके LinkedIn इवेंट की सूची में है। एक्सपोर्ट में यह नहीं बताया गया कि आप गए थे या नहीं।
+
+journal.cli.importer.linkedin.facts = लोगों के पेज पर दिखाएँ कि कनेक्शन कब बना, और अगर एक्सपोर्ट में हो, तो LinkedIn पर दर्ज नौकरी भी
+
+journal.cli.importer.linkedin.jobapplication = LinkedIn पर नौकरी के लिए आवेदन
+
+journal.cli.importer.linkedin.jobs = वे नौकरियाँ शामिल करें जिनके लिए आपने आवेदन किया या जिन्हें सहेजा
+
+journal.cli.importer.linkedin.jobsfound = नौकरियाँ जिनके लिए आपने आवेदन किया या जिन्हें सहेजा, बाहर रखी गईं: { $value }
+
+journal.cli.importer.linkedin.left = इस एक्सपोर्ट की दूसरी फ़ाइलें, जो नहीं खोली गईं: { $value }
+
+journal.cli.importer.linkedin.listedthen = { $day } की स्थिति के अनुसार LinkedIn पर दर्ज: { $value }
+
+journal.cli.importer.linkedin.matched = आपके जर्नल के वे लोग जिनका पूरा नाम किसी कनेक्शन के पूरे नाम जैसा ही है: { $value }। आपके जर्नल के लोग बदलने पर यह भी बदलता है।
+
+journal.cli.importer.linkedin.media = इसके साथ की तस्वीर या वीडियो नहीं लाया गया
+
+journal.cli.importer.linkedin.memberfollow = LinkedIn पर फ़ॉलो
+
+journal.cli.importer.linkedin.messages = इस एक्सपोर्ट में संदेश या आमंत्रण के साथ लिखे नोट भी हैं। जर्नल इन्हें अभी नहीं ला सकता।
+
+journal.cli.importer.linkedin.nothing = यह LinkedIn का बड़ा डेटा आर्काइव नहीं लगता। उसका अनुरोध करें और उसकी ZIP इंपोर्ट करें।
+
+journal.cli.importer.linkedin.partial = जो फ़ाइलें पढ़ी नहीं जा सकीं, उनके बिना आगे बढ़ें
+
+journal.cli.importer.linkedin.post = LinkedIn पोस्ट
+
+journal.cli.importer.linkedin.postmissing = एक्सपोर्ट में खुद वह पोस्ट शामिल नहीं है
+
+journal.cli.importer.linkedin.reaction = LinkedIn रिएक्शन
+
+journal.cli.importer.linkedin.reactioncelebrate = रिएक्शन: जश्न मनाएँ
+
+journal.cli.importer.linkedin.reactioncurious = रिएक्शन: जिज्ञासा
+
+journal.cli.importer.linkedin.reactionfunny = रिएक्शन: मज़ेदार
+
+journal.cli.importer.linkedin.reactioninsightful = रिएक्शन: उपयोगी
+
+journal.cli.importer.linkedin.reactionlike = रिएक्शन: लाइक
+
+journal.cli.importer.linkedin.reactionlove = रिएक्शन: बेहद पसंद
+
+journal.cli.importer.linkedin.reactionsupport = रिएक्शन: सपोर्ट
+
+journal.cli.importer.linkedin.receivedfrom = आपके बारे में { $value } ने लिखा:
+
+journal.cli.importer.linkedin.recommendationgiven = आपका लिखा LinkedIn सुझाव
+
+journal.cli.importer.linkedin.recommendationreceived = आपके बारे में LinkedIn सुझाव
+
+journal.cli.importer.linkedin.repost = LinkedIn रीपोस्ट
+
+journal.cli.importer.linkedin.savedjob = LinkedIn पर सहेजी गई नौकरी
+
+journal.cli.importer.linkedin.sectioncertification = प्रमाणपत्र
+
+journal.cli.importer.linkedin.sectioneducation = शिक्षा
+
+journal.cli.importer.linkedin.sectionheadline = हेडलाइन
+
+journal.cli.importer.linkedin.sectionposition = पद
+
+journal.cli.importer.linkedin.sectionproject = प्रोजेक्ट
+
+journal.cli.importer.linkedin.sectionpublication = प्रकाशन
+
+journal.cli.importer.linkedin.sectionskill = कौशल
+
+journal.cli.importer.linkedin.sectionsummary = सार
+
+journal.cli.importer.linkedin.several = इस ZIP में एक से ज़्यादा LinkedIn एक्सपोर्ट हैं। हर एक्सपोर्ट को उसकी अलग ZIP के रूप में इंपोर्ट करें।
+
+journal.cli.importer.linkedin.small = रिएक्शन, पोल के वोट, फ़ॉलो, एंडोर्समेंट और पूरे किए गए कोर्स शामिल करें
+
+journal.cli.importer.linkedin.smallfound = रिएक्शन, पोल के वोट, फ़ॉलो, एंडोर्समेंट और पूरे किए गए कोर्स, बाहर रखे गए: { $value }
+
+journal.cli.importer.linkedin.span = इस एक्सपोर्ट की तारीखें: { $value }
+
+journal.cli.importer.linkedin.undated = उपयोगी तारीख न होने से बाहर रखे गए आइटम: { $value }
+
+journal.cli.importer.linkedin.unfollowed = बाद में अनफ़ॉलो किया गया
+
+journal.cli.importer.linkedin.unnamed = बाहर रखे गए कनेक्शन, क्योंकि एक्सपोर्ट में उनके नाम नहीं हैं: { $value }
+
+journal.cli.importer.linkedin.unplaced = बाहर रखी गई पोस्ट, टिप्पणियाँ, रिएक्शन, वोट और रीपोस्ट, क्योंकि उनके समय पर भरोसा नहीं किया जा सकता: { $value }
+
+journal.cli.importer.linkedin.unreadable = ये फ़ाइलें पढ़ी नहीं जा सकीं: { $value }
+
+journal.cli.importer.linkedin.upcoming = बाहर रखे गए इवेंट जो अभी हुए नहीं हैं: { $value }। इन्हें जोड़ने के लिए बाद का एक्सपोर्ट इंपोर्ट करें।
+
+journal.cli.importer.linkedin.vote = LinkedIn पोल में वोट
+
 journal.cli.importer.list.desc.apple.health = जर्नल में लिखे बिना Apple Health की export.xml का प्रीव्यू देखें
 
 journal.cli.importer.list.desc.apple.journal = Apple Journal एक्सपोर्ट से प्रविष्टियाँ

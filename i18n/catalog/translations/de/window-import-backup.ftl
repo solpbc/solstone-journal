@@ -2492,6 +2492,20 @@ journal.window.import.guide.journal.archive.v2.step2 = übertrage diese .zip-Dat
 
 journal.window.import.guide.journal.archive.v2.step3 = wähle "Vorschau", um den Inhalt zu prüfen. Bestätige dann, um ihn mit diesem Journal zusammenzuführen.
 
+journal.window.import.guide.linkedin.also = dieser Import übernimmt auch deine Artikel, deine Empfehlungen und dein Profil.
+
+journal.window.import.guide.linkedin.choose = wähle das größere Datenarchiv und fordere es an. bei den kleineren Optionen fehlen deine Beiträge, Kommentare und Reaktionen.
+
+journal.window.import.guide.linkedin.discard = dein Journal behält das { $slot1 } nach dem Import nicht. das heruntergeladene kann noch deine Nachrichten und Kontodaten enthalten, also lösche es, wenn du fertig bist.
+
+journal.window.import.guide.linkedin.download = lade das { $slot1 } bald nach dieser E-Mail herunter. der Link funktioniert nach 72 Stunden nicht mehr.
+
+journal.window.import.guide.linkedin.left = er übernimmt keine Nachrichten, Einladungstexte, Bilder oder Videos.
+
+journal.window.import.guide.linkedin.open = öffne an einem Computer die Datenschutzeinstellungen auf { $slot1 } und such nach der Option, eine Kopie deiner Daten zu erhalten.
+
+journal.window.import.guide.linkedin.wait = { $slot1 } schickt vielleicht eine E-Mail innerhalb von Minuten und eine weitere bis zu zwei Tage später. warte auf die zweite, sie enthält alles.
+
 journal.window.import.guide.step.number = Schritt { $step_number }
 
 journal.window.import.guide.strava.line1 = hol dir deinen { $slot1 }-Download
@@ -3553,6 +3567,12 @@ journal.window.import.source.journal.archive.description = importiere den vollst
 journal.window.import.source.journal.archive.name = Journal
 
 journal.window.import.source.journal.archive.upload.prompt = lade deine Journal-Export-{ $slot1 }-Datei hoch
+
+journal.window.import.source.linkedin.description = Beiträge, Kommentare, Kontakte und Veranstaltungen aus einem { $slot1 }-Export
+
+journal.window.import.source.linkedin.name = { $slot1 }
+
+journal.window.import.source.linkedin.upload.prompt = { $slot1 } aus deinem { $slot2 }-Export wählen
 
 journal.window.import.source.quick.description = füge Text ein oder leg eine beliebige Datei für den Schnellimport ab
 

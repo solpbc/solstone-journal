@@ -7773,6 +7773,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] cela met { $count } e-mails de la synchronisation du { $date } dans la corbeille de ton journal. rien ne change dans Outlook. les messages restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. les messages supprimés ne reviennent pas lors d’une synchronisation ultérieure.
     }
 
+journal.window.sources.linkedin.activity.reaction = réaction à quelque chose sur { $slot1 }.
+
 journal.window.network.pair.updated = obtenir un lien pour l’app la plus récente
 
 journal.window.network.pair.older = associer une ancienne app

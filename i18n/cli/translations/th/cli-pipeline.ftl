@@ -1344,6 +1344,138 @@ journal.cli.importer.keep.untitled = โน้ตไม่มีชื่อ
 
 journal.cli.importer.keep.yes = ใช่
 
+journal.cli.importer.linkedin.added = รายการที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.linkedin.already = นำเข้าไว้ก่อนแล้ว: { $value }
+
+journal.cli.importer.linkedin.article = บทความบน LinkedIn
+
+journal.cli.importer.linkedin.articleundated = ไฟล์ส่งออกไม่ได้บอกว่าบทความนี้เผยแพร่เมื่อใด
+
+journal.cli.importer.linkedin.badrows = รายการที่เว้นไว้เพราะอ่านไม่ได้: { $value }
+
+journal.cli.importer.linkedin.basic = ไฟล์ส่งออกนี้ไม่มีโพสต์ ความคิดเห็น หรือการแสดงความรู้สึก หากคุณขอข้อมูลเก็บถาวรชุดที่ใหญ่กว่า LinkedIn จะส่งสิ่งเหล่านั้นมาในอีเมลฉบับที่สอง ภายในไม่เกินสองวันหลังจากนั้น นำเข้า ZIP นั้นด้วย ระบบจะเพิ่มเฉพาะรายการใหม่
+
+journal.cli.importer.linkedin.career = โปรไฟล์ LinkedIn ของคุณ
+
+journal.cli.importer.linkedin.careernote = สิ่งที่โปรไฟล์ของคุณระบุไว้ในวันที่ { $value } ไม่ใช่เหตุการณ์ที่เกิดขึ้นในวันนั้น
+
+journal.cli.importer.linkedin.comment = ความคิดเห็นบน LinkedIn
+
+journal.cli.importer.linkedin.companyfollow = การติดตามบริษัทบน LinkedIn
+
+journal.cli.importer.linkedin.connectedwith = เชื่อมต่อกับ { $value } บน LinkedIn
+
+journal.cli.importer.linkedin.connections = คนรู้จักใหม่บน LinkedIn: { $value }
+
+journal.cli.importer.linkedin.course = หลักสูตร LinkedIn Learning ที่เรียนจบแล้ว
+
+journal.cli.importer.linkedin.description = นำเข้าโพสต์ ความคิดเห็น คนรู้จัก และงานกิจกรรมของคุณจากไฟล์ส่งออกของ LinkedIn
+
+journal.cli.importer.linkedin.drafts = ฉบับร่างบทความ ที่เว้นไว้: { $value }
+
+journal.cli.importer.linkedin.edited = มีการแก้ไขหลังจากที่คุณนำเข้าครั้งแรก เก็บไว้ตามเดิม: { $value }
+
+journal.cli.importer.linkedin.endorsementgiven = คำรับรองทักษะบน LinkedIn ที่คุณให้
+
+journal.cli.importer.linkedin.endorsementreceived = คำรับรองทักษะบน LinkedIn ที่คุณได้รับ
+
+journal.cli.importer.linkedin.event = งานกิจกรรมบน LinkedIn
+
+journal.cli.importer.linkedin.eventnote = อยู่ในรายการงานกิจกรรมบน LinkedIn ของคุณ ไฟล์ส่งออกไม่ได้บอกว่าคุณไปหรือไม่
+
+journal.cli.importer.linkedin.facts = ในหน้าของแต่ละคน แสดงว่าคุณเชื่อมต่อกันเมื่อใด และตำแหน่งงานที่ LinkedIn ระบุไว้หากมีในไฟล์ส่งออก
+
+journal.cli.importer.linkedin.jobapplication = การสมัครงานบน LinkedIn
+
+journal.cli.importer.linkedin.jobs = รวมงานที่คุณสมัครหรือบันทึกไว้
+
+journal.cli.importer.linkedin.jobsfound = งานที่คุณสมัครหรือบันทึกไว้ ที่เว้นไว้: { $value }
+
+journal.cli.importer.linkedin.left = ไฟล์อื่นในไฟล์ส่งออกนี้ที่ไม่ได้เปิด: { $value }
+
+journal.cli.importer.linkedin.listedthen = LinkedIn ระบุว่า { $value } ณ วันที่ { $day }
+
+journal.cli.importer.linkedin.matched = คนใน journal ของคุณที่มีชื่อเต็มตรงกับคนรู้จักบน LinkedIn: { $value } จำนวนนี้จะเปลี่ยนไปเมื่อคนใน journal ของคุณเปลี่ยน
+
+journal.cli.importer.linkedin.media = ไม่ได้นำเข้ารูปภาพหรือวิดีโอที่มาพร้อมกับรายการนี้
+
+journal.cli.importer.linkedin.memberfollow = การติดตามบน LinkedIn
+
+journal.cli.importer.linkedin.messages = ไฟล์ส่งออกนี้ยังมีข้อความหรือโน้ตในคำเชิญด้วย journal ยังนำเข้าสิ่งเหล่านั้นไม่ได้
+
+journal.cli.importer.linkedin.nothing = ไฟล์นี้ดูไม่ใช่ข้อมูลเก็บถาวรชุดที่ใหญ่กว่าของ LinkedIn ขอไฟล์ชุดนั้นแล้วนำเข้า ZIP ของชุดนั้น
+
+journal.cli.importer.linkedin.partial = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
+
+journal.cli.importer.linkedin.post = โพสต์บน LinkedIn
+
+journal.cli.importer.linkedin.postmissing = ไฟล์ส่งออกไม่มีตัวโพสต์เอง
+
+journal.cli.importer.linkedin.reaction = การแสดงความรู้สึกบน LinkedIn
+
+journal.cli.importer.linkedin.reactioncelebrate = การแสดงความรู้สึก: ฉลอง
+
+journal.cli.importer.linkedin.reactioncurious = การแสดงความรู้สึก: อยากรู้
+
+journal.cli.importer.linkedin.reactionfunny = การแสดงความรู้สึก: ตลกขบขัน
+
+journal.cli.importer.linkedin.reactioninsightful = การแสดงความรู้สึก: ละเอียดลึกซึ้ง
+
+journal.cli.importer.linkedin.reactionlike = การแสดงความรู้สึก: ชอบ
+
+journal.cli.importer.linkedin.reactionlove = การแสดงความรู้สึก: รัก
+
+journal.cli.importer.linkedin.reactionsupport = การแสดงความรู้สึก: สนับสนุน
+
+journal.cli.importer.linkedin.receivedfrom = { $value } เขียนเกี่ยวกับคุณ:
+
+journal.cli.importer.linkedin.recommendationgiven = หนังสือแนะนำบน LinkedIn ที่คุณเขียน
+
+journal.cli.importer.linkedin.recommendationreceived = หนังสือแนะนำบน LinkedIn เกี่ยวกับคุณ
+
+journal.cli.importer.linkedin.repost = รีโพสต์บน LinkedIn
+
+journal.cli.importer.linkedin.savedjob = งานที่บันทึกไว้บน LinkedIn
+
+journal.cli.importer.linkedin.sectioncertification = ประกาศนียบัตร
+
+journal.cli.importer.linkedin.sectioneducation = การศึกษา
+
+journal.cli.importer.linkedin.sectionheadline = พาดหัว
+
+journal.cli.importer.linkedin.sectionposition = ตำแหน่งงาน
+
+journal.cli.importer.linkedin.sectionproject = โครงการ
+
+journal.cli.importer.linkedin.sectionpublication = ผลงานตีพิมพ์
+
+journal.cli.importer.linkedin.sectionskill = ทักษะ
+
+journal.cli.importer.linkedin.sectionsummary = สรุป
+
+journal.cli.importer.linkedin.several = ZIP นี้มีไฟล์ส่งออกของ LinkedIn มากกว่าหนึ่งชุด นำเข้าแต่ละชุดเป็น ZIP แยกกัน
+
+journal.cli.importer.linkedin.small = รวมการแสดงความรู้สึก การโหวตในโพล การติดตาม คำรับรองทักษะ และหลักสูตรที่เรียนจบแล้ว
+
+journal.cli.importer.linkedin.smallfound = การแสดงความรู้สึก การโหวตในโพล การติดตาม คำรับรองทักษะ และหลักสูตรที่เรียนจบแล้ว ที่เว้นไว้: { $value }
+
+journal.cli.importer.linkedin.span = วันที่ในไฟล์ส่งออกนี้: { $value }
+
+journal.cli.importer.linkedin.undated = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
+
+journal.cli.importer.linkedin.unfollowed = เลิกติดตามแล้วในภายหลัง
+
+journal.cli.importer.linkedin.unnamed = คนรู้จักบน LinkedIn ที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้ระบุชื่อ: { $value }
+
+journal.cli.importer.linkedin.unplaced = โพสต์ ความคิดเห็น การแสดงความรู้สึก การโหวต และรีโพสต์ที่เว้นไว้เพราะเวลาเชื่อถือไม่ได้: { $value }
+
+journal.cli.importer.linkedin.unreadable = อ่านไฟล์เหล่านี้ไม่ได้: { $value }
+
+journal.cli.importer.linkedin.upcoming = งานกิจกรรมที่ยังไม่เกิดขึ้น ที่เว้นไว้: { $value } นำเข้าไฟล์ส่งออกที่ใหม่กว่าในภายหลังเพื่อเพิ่ม
+
+journal.cli.importer.linkedin.vote = การโหวตในโพลบน LinkedIn
+
 journal.cli.importer.list.desc.apple.health = ดูตัวอย่างข้อมูล export.xml ของ Apple Health โดยไม่เขียนลง journal
 
 journal.cli.importer.list.desc.apple.journal = รายการจากไฟล์ส่งออกของ Apple Journal

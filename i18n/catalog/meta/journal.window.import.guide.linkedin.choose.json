@@ -1,0 +1,16 @@
+{
+  "description": "LinkedIn export import text.",
+  "context": "A brand or format name fills each slot. Shown on the import card, in its guide, or as a one-line activity summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5583f505e6814d24cea97670de085bb254e48007ea37acaeaa8ad142d4cb00e4",
+  "max_length": 211,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

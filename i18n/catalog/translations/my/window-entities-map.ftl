@@ -4839,3 +4839,21 @@ journal.window.entities.list.select.page.count = {
     *[other] ဤစာမျက်နှာပေါ်ရှိ { $total } ခုကို ရွေး
 }
 journal.window.facets.experiences.people.signin.required = တစ်စုံတစ်ဦးကို ချိတ်ဆက်ရန် သို့မဟုတ် အဖွဲ့တစ်ခု စတင်ရန် အထက်တွင် Atmosphere ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.entities.linkedin.connected = { $day } တွင် LinkedIn ၌ ချိတ်ဆက်ခဲ့သည်
+
+journal.window.entities.linkedin.failed = ပြောင်း၍မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.entities.linkedin.heading = သင့် LinkedIn ထည့်သွင်းမှုမှ
+
+journal.window.entities.linkedin.listed.both = { $day } အရ LinkedIn တွင် { $company } ၌ { $title } ဟု ဖော်ပြထားသည်
+
+journal.window.entities.linkedin.listed.one = { $day } အရ LinkedIn တွင် { $value } ဟု ဖော်ပြထားသည်
+
+journal.window.entities.linkedin.not.them = ဤလူ မဟုတ်ပါ
+
+journal.window.entities.linkedin.open = ချိတ်ဆက်ခဲ့သည့်နေ့ကို ဖွင့်
+
+journal.window.entities.linkedin.removed = ဤအမည်ရှိ LinkedIn အဆက်အသွယ်သည် အခြားသူဖြစ်ကြောင်း သင် ပြောထားသည်။
+
+journal.window.entities.linkedin.undo = ပြန်ရုပ်သိမ်း

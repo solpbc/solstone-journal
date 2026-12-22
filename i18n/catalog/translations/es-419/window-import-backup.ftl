@@ -4938,6 +4938,12 @@ journal.window.import.source.daylio.description = trae los estados de ánimo, ac
 
 journal.window.import.source.daylio.choose = elige tu archivo { $slot2 } de { $slot1 }
 
+journal.window.import.source.linkedin.description = publicaciones, comentarios, contactos y eventos de una exportación de { $slot1 }
+
+journal.window.import.source.linkedin.name = { $slot1 }
+
+journal.window.import.source.linkedin.upload.prompt = elige el { $slot1 } de tu exportación de { $slot2 }
+
 journal.window.import.guide.daylio.title = obtén tu exportación de { $slot1 }
 
 journal.window.import.guide.daylio.export = en { $slot1 }, abre { $slot2 }, luego { $slot3 }, y elige { $slot4 }.
@@ -4945,6 +4951,20 @@ journal.window.import.guide.daylio.export = en { $slot1 }, abre { $slot2 }, lueg
 journal.window.import.guide.daylio.share = comparte el archivo con la app de solstone o elígelo aquí.
 
 journal.window.import.guide.daylio.media = las fotos y notas de voz se quedan en { $slot1 }. el { $slot2 } incluye tus entradas como texto.
+
+journal.window.import.guide.linkedin.also = esta importación también trae tus artículos, recomendaciones y perfil.
+
+journal.window.import.guide.linkedin.choose = elige el archivo de datos más grande y luego solicítalo. las opciones más pequeñas dejan fuera tus publicaciones, comentarios y reacciones.
+
+journal.window.import.guide.linkedin.discard = tu diario no conserva el { $slot1 } después de importar. el que descargaste todavía puede contener tus mensajes y los datos de tu cuenta, así que elimínalo cuando termines.
+
+journal.window.import.guide.linkedin.download = descarga el { $slot1 } poco después de ese correo. el enlace deja de funcionar a las 72 horas.
+
+journal.window.import.guide.linkedin.left = no trae mensajes, notas de invitación, fotos ni videos.
+
+journal.window.import.guide.linkedin.open = en una computadora, abre la configuración de privacidad de datos en { $slot1 } y busca la opción para obtener una copia de tus datos.
+
+journal.window.import.guide.linkedin.wait = es posible que { $slot1 } envíe un correo en cuestión de minutos y otro hasta dos días después. espera el segundo, que lo tiene todo.
 
 journal.window.import.daylio.stale = esta vista previa ya no coincide con tu diario. revisa la importación de nuevo.
 

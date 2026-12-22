@@ -3253,6 +3253,8 @@ journal.window.shared.import.item.source.obsidian = Obsidian
 
 journal.window.shared.import.item.source.evernote = Evernote
 
+journal.window.shared.import.item.source.linkedin = LinkedIn
+
 journal.window.shared.import.item.source.pdf = PDF
 
 journal.window.shared.import.item.label = { $kind } · { $source }

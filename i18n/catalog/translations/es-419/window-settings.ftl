@@ -8343,6 +8343,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
    *[other] esto mueve { $count } mensajes de correo de la sincronización del { $date } a la papelera de tu diario. no cambia nada en Outlook. los mensajes se quedan en la papelera hasta que se borren y puedes recuperarlos hasta entonces. los mensajes eliminados no vuelven en una sincronización posterior.
 }
 
+journal.window.sources.linkedin.activity.reaction = reacción a algo en { $slot1 }.
+
 journal.window.network.pair.updated = obtener un enlace para la app más reciente
 
 journal.window.network.pair.older = vincular una app anterior

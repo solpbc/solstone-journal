@@ -1,0 +1,16 @@
+{
+  "description": "The source of posts and activity imported from LinkedIn.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0ba00db0a2ce532facc337af8e2338204389d77e828bc3ccda2fe88985be8d4b",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

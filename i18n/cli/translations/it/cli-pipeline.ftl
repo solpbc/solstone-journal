@@ -1420,6 +1420,138 @@ journal.cli.importer.keep.untitled = nota senza titolo
 
 journal.cli.importer.keep.yes = sì
 
+journal.cli.importer.linkedin.added = elementi aggiunti: { $value }
+
+journal.cli.importer.linkedin.already = già importati in precedenza: { $value }
+
+journal.cli.importer.linkedin.article = articolo di LinkedIn
+
+journal.cli.importer.linkedin.articleundated = l'esportazione non dice quando è stato pubblicato
+
+journal.cli.importer.linkedin.badrows = elementi lasciati fuori perché non è stato possibile leggerli: { $value }
+
+journal.cli.importer.linkedin.basic = questa esportazione non contiene post, commenti o reazioni. se hai richiesto l'archivio dati più grande, LinkedIn li invia in una seconda email, fino a due giorni dopo. importa anche quello ZIP: verrà aggiunto solo ciò che è nuovo.
+
+journal.cli.importer.linkedin.career = il tuo profilo LinkedIn
+
+journal.cli.importer.linkedin.careernote = ciò che il tuo profilo riportava in data { $value }, non qualcosa che è successo quel giorno
+
+journal.cli.importer.linkedin.comment = commento di LinkedIn
+
+journal.cli.importer.linkedin.companyfollow = follow di un'azienda su LinkedIn
+
+journal.cli.importer.linkedin.connectedwith = collegamento su LinkedIn con { $value }
+
+journal.cli.importer.linkedin.connections = nuovi collegamenti LinkedIn: { $value }
+
+journal.cli.importer.linkedin.course = corso di LinkedIn Learning completato
+
+journal.cli.importer.linkedin.description = importa i tuoi post, commenti, collegamenti ed eventi da un'esportazione di LinkedIn
+
+journal.cli.importer.linkedin.drafts = bozze di articoli, lasciate fuori: { $value }
+
+journal.cli.importer.linkedin.edited = modificati dopo la prima importazione, lasciati com'erano: { $value }
+
+journal.cli.importer.linkedin.endorsementgiven = conferma di una competenza data da te su LinkedIn
+
+journal.cli.importer.linkedin.endorsementreceived = conferma di una tua competenza ricevuta su LinkedIn
+
+journal.cli.importer.linkedin.event = evento di LinkedIn
+
+journal.cli.importer.linkedin.eventnote = presente nei tuoi eventi LinkedIn. l'esportazione non dice se hai partecipato.
+
+journal.cli.importer.linkedin.facts = nelle pagine delle persone, mostra la data del collegamento e, se l'esportazione lo contiene, il lavoro indicato da LinkedIn
+
+journal.cli.importer.linkedin.jobapplication = candidatura a un lavoro su LinkedIn
+
+journal.cli.importer.linkedin.jobs = includi le offerte di lavoro a cui hai inviato una candidatura o che hai salvato
+
+journal.cli.importer.linkedin.jobsfound = offerte di lavoro a cui hai inviato una candidatura o che hai salvato, lasciate fuori: { $value }
+
+journal.cli.importer.linkedin.left = altri file in questa esportazione, non aperti: { $value }
+
+journal.cli.importer.linkedin.listedthen = LinkedIn indicava { $value } in data { $day }
+
+journal.cli.importer.linkedin.matched = persone nel tuo diario con lo stesso nome completo di un collegamento: { $value }. questo numero cambia al cambiare delle persone nel tuo diario.
+
+journal.cli.importer.linkedin.media = la foto o il video che lo accompagnava non è stato importato
+
+journal.cli.importer.linkedin.memberfollow = follow su LinkedIn
+
+journal.cli.importer.linkedin.messages = questa esportazione contiene anche messaggi o note di invito. il diario non può ancora importarli.
+
+journal.cli.importer.linkedin.nothing = questo non sembra l'archivio dati più grande di LinkedIn. richiedi quello e importa il suo ZIP.
+
+journal.cli.importer.linkedin.partial = continua senza i file che non è stato possibile leggere
+
+journal.cli.importer.linkedin.post = post di LinkedIn
+
+journal.cli.importer.linkedin.postmissing = l'esportazione non include il post stesso
+
+journal.cli.importer.linkedin.reaction = reazione di LinkedIn
+
+journal.cli.importer.linkedin.reactioncelebrate = reazione: festeggiare
+
+journal.cli.importer.linkedin.reactioncurious = reazione: curiosità
+
+journal.cli.importer.linkedin.reactionfunny = reazione: divertente
+
+journal.cli.importer.linkedin.reactioninsightful = reazione: geniale
+
+journal.cli.importer.linkedin.reactionlike = reazione: consiglia
+
+journal.cli.importer.linkedin.reactionlove = reazione: cuore
+
+journal.cli.importer.linkedin.reactionsupport = reazione: sostegno
+
+journal.cli.importer.linkedin.receivedfrom = scritto su di te da { $value }:
+
+journal.cli.importer.linkedin.recommendationgiven = referenza LinkedIn scritta da te
+
+journal.cli.importer.linkedin.recommendationreceived = referenza LinkedIn su di te
+
+journal.cli.importer.linkedin.repost = post diffuso su LinkedIn
+
+journal.cli.importer.linkedin.savedjob = offerta di lavoro salvata su LinkedIn
+
+journal.cli.importer.linkedin.sectioncertification = certificazioni
+
+journal.cli.importer.linkedin.sectioneducation = formazione
+
+journal.cli.importer.linkedin.sectionheadline = sommario
+
+journal.cli.importer.linkedin.sectionposition = posizioni lavorative
+
+journal.cli.importer.linkedin.sectionproject = progetti
+
+journal.cli.importer.linkedin.sectionpublication = pubblicazioni
+
+journal.cli.importer.linkedin.sectionskill = competenze
+
+journal.cli.importer.linkedin.sectionsummary = riepilogo
+
+journal.cli.importer.linkedin.several = questo ZIP contiene più di un'esportazione di LinkedIn. importa ogni esportazione come ZIP separato.
+
+journal.cli.importer.linkedin.small = includi reazioni, voti nei sondaggi, follow, conferme di competenze e corsi completati
+
+journal.cli.importer.linkedin.smallfound = reazioni, voti nei sondaggi, follow, conferme di competenze e corsi completati, lasciati fuori: { $value }
+
+journal.cli.importer.linkedin.span = date in questa esportazione: { $value }
+
+journal.cli.importer.linkedin.undated = elementi lasciati fuori perché senza una data utilizzabile: { $value }
+
+journal.cli.importer.linkedin.unfollowed = in seguito hai tolto il follow
+
+journal.cli.importer.linkedin.unnamed = collegamenti lasciati fuori perché l'esportazione non ne indica il nome: { $value }
+
+journal.cli.importer.linkedin.unplaced = post, commenti, reazioni, voti e post diffusi lasciati fuori perché i loro orari non sono affidabili: { $value }
+
+journal.cli.importer.linkedin.unreadable = non è stato possibile leggere questi file: { $value }
+
+journal.cli.importer.linkedin.upcoming = eventi non ancora avvenuti, lasciati fuori: { $value }. importa un'esportazione successiva per aggiungerli.
+
+journal.cli.importer.linkedin.vote = voto in un sondaggio di LinkedIn
+
 journal.cli.importer.list.desc.apple.health = Mostra l'anteprima dei dati export.xml di Apple Health senza scrivere nel diario
 
 journal.cli.importer.list.desc.apple.journal = voci da un'esportazione di Apple Journal

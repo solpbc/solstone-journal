@@ -7509,6 +7509,8 @@ journal.window.sources.email.microsoft.steady.boundary1 = जर्नल मे
 
 journal.window.sources.email.microsoft.steady.check.started = Outlook में नए संदेशों की जाँच जारी है।
 
+journal.window.sources.linkedin.activity.reaction = { $slot1 } पर किसी चीज़ पर रिएक्शन दिया।
+
 journal.window.sources.email.microsoft.runs.modal.body =
     { $quantity ->
         [one] इससे { $date } के सिंक का { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। Outlook में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।

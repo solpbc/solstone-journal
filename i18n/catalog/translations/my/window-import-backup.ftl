@@ -2410,6 +2410,20 @@ journal.window.import.guide.journal.archive.v2.step2 = ထို .zip ဖို�
 
 journal.window.import.guide.journal.archive.v2.step3 = ဖိုင်ထဲတွင် ပါသည့်အရာများကို စစ်ရန် အစမ်းကြည့်ကို ရွေးပါ။ ဤဂျာနယ်ထဲသို့ ပေါင်းစည်းရန် အတည်ပြုပါ။
 
+journal.window.import.guide.linkedin.also = ဤထည့်သွင်းမှုသည် သင့်ဆောင်းပါးများ၊ ထောက်ခံစာများနှင့် ပရိုဖိုင်ကိုလည်း ထည့်သွင်းပေးသည်။
+
+journal.window.import.guide.linkedin.choose = ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်ကို ရွေးပြီး တောင်းဆိုပါ။ ပိုသေးသည့် ရွေးချယ်စရာများတွင် သင့်ပို့စ်များ၊ မှတ်ချက်များနှင့် တုံ့ပြန်မှုများ မပါဝင်ပါ။
+
+journal.window.import.guide.linkedin.discard = ထည့်သွင်းပြီးနောက် ဂျာနယ်သည် { $slot1 } ကို မသိမ်းထားပါ။ ဒေါင်းလုဒ်လုပ်ထားသည့်ဖိုင်တွင် သင့်မက်ဆေ့ချ်များနှင့် အကောင့်အသေးစိတ် ကျန်ရှိနေနိုင်၍ ပြီးလျှင် ဖျက်ပါ။
+
+journal.window.import.guide.linkedin.download = ထိုအီးမေးလ် ရပြီးနောက် မကြာမီ { $slot1 } ကို ဒေါင်းလုဒ်လုပ်ပါ။ လင့်ခ်သည် 72 နာရီအကြာတွင် အလုပ်မလုပ်တော့ပါ။
+
+journal.window.import.guide.linkedin.left = မက်ဆေ့ချ်များ၊ ဖိတ်ကြားချက် မှတ်စုများ၊ ပုံများ သို့မဟုတ် ဗီဒီယိုများ မပါဝင်ပါ။
+
+journal.window.import.guide.linkedin.open = ကွန်ပျူတာတွင် { $slot1 } ၏ ဒေတာ ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု ဆက်တင်များကို ဖွင့်ပြီး သင့်ဒေတာမိတ္တူ ရယူရန် ရွေးချယ်စရာကို ရှာပါ။
+
+journal.window.import.guide.linkedin.wait = { $slot1 } သည် အီးမေးလ်တစ်စောင်ကို မိနစ်ပိုင်းအတွင်း ပို့ပြီး နောက်တစ်စောင်ကို အများဆုံး နှစ်ရက်အကြာတွင် ပို့နိုင်သည်။ အားလုံးပါဝင်သည့် ဒုတိယအီးမေးလ်ကို စောင့်ပါ။
+
 journal.window.import.guide.step.number = အဆင့် { $step_number }
 
 journal.window.import.guide.strava.line1 = { $slot1 } မှ ဖိုင်ဒေါင်းလုဒ်လုပ်ပါ
@@ -3370,6 +3384,12 @@ journal.window.import.source.journal.archive.description = အခြားဂျ
 journal.window.import.source.journal.archive.name = ဂျာနယ်
 
 journal.window.import.source.journal.archive.upload.prompt = ဂျာနယ်မှ ထုတ်ယူထားသည့် { $slot1 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.linkedin.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များနှင့် အစီအစဉ်များ
+
+journal.window.import.source.linkedin.name = { $slot1 }
+
+journal.window.import.source.linkedin.upload.prompt = { $slot2 } ထုတ်ယူဖိုင်မှ { $slot1 } ကို ရွေးပါ
 
 journal.window.import.source.quick.description = အမြန်ထည့်သွင်းရန် စာသားကူးထည့်ပါ၊ သို့မဟုတ် ဖိုင်တစ်ခုခု ဆွဲချပါ
 

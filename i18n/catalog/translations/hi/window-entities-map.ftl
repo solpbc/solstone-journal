@@ -5202,3 +5202,21 @@ journal.window.entities.list.select.page.count = { $total_quantity ->
    *[other] इस पेज के सभी { $total } चुनें
 }
 journal.window.facets.experiences.people.signin.required = किसी को लिंक करने या कोई ग्रुप शुरू करने के लिए ऊपर Atmosphere से साइन इन करें।
+
+journal.window.entities.linkedin.connected = LinkedIn पर { $day } को कनेक्शन बना
+
+journal.window.entities.linkedin.failed = इसे बदला नहीं जा सका। फिर कोशिश करें।
+
+journal.window.entities.linkedin.heading = आपके LinkedIn इंपोर्ट से
+
+journal.window.entities.linkedin.listed.both = { $day } की स्थिति के अनुसार LinkedIn पर दर्ज: { $company } में { $title }
+
+journal.window.entities.linkedin.listed.one = { $day } की स्थिति के अनुसार LinkedIn पर दर्ज: { $value }
+
+journal.window.entities.linkedin.not.them = यह वह व्यक्ति नहीं
+
+journal.window.entities.linkedin.open = कनेक्शन बनने का दिन खोलें
+
+journal.window.entities.linkedin.removed = आपने बताया कि इस नाम का LinkedIn कनेक्शन कोई और है।
+
+journal.window.entities.linkedin.undo = बदलाव वापस लें

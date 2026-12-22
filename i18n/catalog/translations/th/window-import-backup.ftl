@@ -2401,6 +2401,20 @@ journal.window.import.guide.journal.archive.v2.step2 = นำไฟล์ .zip �
 
 journal.window.import.guide.journal.archive.v2.step3 = เลือก "ดูตัวอย่าง" เพื่อตรวจดูข้อมูล แล้วจึงยืนยันเพื่อรวมเข้ากับ journal นี้
 
+journal.window.import.guide.linkedin.also = การนำเข้านี้ยังรวมบทความ หนังสือแนะนำ และโปรไฟล์ของคุณด้วย
+
+journal.window.import.guide.linkedin.choose = เลือกข้อมูลเก็บถาวรชุดที่ใหญ่กว่า แล้วส่งคำขอ ตัวเลือกที่เล็กกว่าไม่มีโพสต์ ความคิดเห็น และการแสดงความรู้สึกของคุณ
+
+journal.window.import.guide.linkedin.discard = journal ของคุณไม่เก็บ { $slot1 } ไว้หลังนำเข้า ไฟล์ที่คุณดาวน์โหลดอาจยังมีข้อความและรายละเอียดบัญชีของคุณอยู่ จึงควรลบเมื่อเสร็จแล้ว
+
+journal.window.import.guide.linkedin.download = ดาวน์โหลด { $slot1 } โดยเร็วหลังได้รับอีเมลฉบับนั้น ลิงก์จะใช้ไม่ได้หลังจาก 72 ชั่วโมง
+
+journal.window.import.guide.linkedin.left = แต่ไม่รวมข้อความ โน้ตในคำเชิญ รูปภาพ หรือวิดีโอ
+
+journal.window.import.guide.linkedin.open = บนคอมพิวเตอร์ เปิดการตั้งค่าความเป็นส่วนตัวของข้อมูลบน { $slot1 } แล้วมองหาตัวเลือกสำหรับรับสำเนาข้อมูลของคุณ
+
+journal.window.import.guide.linkedin.wait = { $slot1 } อาจส่งอีเมลฉบับหนึ่งภายในไม่กี่นาที และอีกฉบับภายในไม่เกินสองวันหลังจากนั้น รอฉบับที่สอง ซึ่งมีข้อมูลครบทั้งหมด
+
 journal.window.import.guide.step.number = ขั้นตอนที่ { $step_number }
 
 journal.window.import.guide.strava.line1 = รับไฟล์ดาวน์โหลดจาก { $slot1 }
@@ -3356,6 +3370,12 @@ journal.window.import.source.journal.archive.description = นำเข้าไ
 journal.window.import.source.journal.archive.name = journal
 
 journal.window.import.source.journal.archive.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot1 } ของ journal
+
+journal.window.import.source.linkedin.description = โพสต์ ความคิดเห็น คนรู้จัก และงานกิจกรรมจากไฟล์ส่งออกของ { $slot1 }
+
+journal.window.import.source.linkedin.name = { $slot1 }
+
+journal.window.import.source.linkedin.upload.prompt = เลือก { $slot1 } จากไฟล์ส่งออก { $slot2 } ของคุณ
 
 journal.window.import.source.quick.description = วางข้อความหรือวางไฟล์ใดก็ได้เพื่อนำเข้าด่วน
 

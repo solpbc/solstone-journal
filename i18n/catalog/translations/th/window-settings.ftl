@@ -7029,6 +7029,8 @@ journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
        *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงใน Outlook ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
     }
 
+journal.window.sources.linkedin.activity.reaction = แสดงความรู้สึกต่อบางสิ่งบน { $slot1 }
+
 journal.window.network.pair.updated = รับลิงก์สำหรับแอปเวอร์ชันล่าสุด
 
 journal.window.network.pair.older = จับคู่แอปเวอร์ชันเก่า

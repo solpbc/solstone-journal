@@ -4833,3 +4833,21 @@ journal.window.entities.list.select.page.count = { $total_quantity ->
    *[other] 选择本页的 { $total } 项
 }
 journal.window.facets.experiences.people.signin.required = 在上方通过 Atmosphere 登录，即可关联他人或发起群组。
+
+journal.window.entities.linkedin.connected = { $day } 在 LinkedIn 上加为好友
+
+journal.window.entities.linkedin.failed = 无法更改。重试。
+
+journal.window.entities.linkedin.heading = 来自你的 LinkedIn 导入
+
+journal.window.entities.linkedin.listed.both = 截至 { $day }，LinkedIn 列出的是 { $company } 的 { $title }
+
+journal.window.entities.linkedin.listed.one = 截至 { $day }，LinkedIn 列出的是 { $value }
+
+journal.window.entities.linkedin.not.them = 不是这个人
+
+journal.window.entities.linkedin.open = 打开你们加为好友的那一天
+
+journal.window.entities.linkedin.removed = 你说过，LinkedIn 上叫这个名字的好友是另一个人。
+
+journal.window.entities.linkedin.undo = 撤销

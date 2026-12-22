@@ -1344,6 +1344,138 @@ journal.cli.importer.keep.untitled = 无标题笔记
 
 journal.cli.importer.keep.yes = 是
 
+journal.cli.importer.linkedin.added = 已添加的项：{ $value }
+
+journal.cli.importer.linkedin.already = 之前已导入：{ $value }
+
+journal.cli.importer.linkedin.article = LinkedIn 文章
+
+journal.cli.importer.linkedin.articleundated = 导出中没有说明这篇文章的发布时间
+
+journal.cli.importer.linkedin.badrows = 因无法读取而未包含的项：{ $value }
+
+journal.cli.importer.linkedin.basic = 这份导出中没有帖子、评论或回应。如果你请求的是较大的数据归档，LinkedIn 会在第二封电子邮件中发送这些内容，最晚在两天后送达。把那个 ZIP 也导入，只会添加新的内容。
+
+journal.cli.importer.linkedin.career = 你的 LinkedIn 职业档案
+
+journal.cli.importer.linkedin.careernote = 这是你的职业档案在 { $value } 列出的内容，不是当天发生的事
+
+journal.cli.importer.linkedin.comment = LinkedIn 评论
+
+journal.cli.importer.linkedin.companyfollow = LinkedIn 公司关注
+
+journal.cli.importer.linkedin.connectedwith = 在 LinkedIn 上与 { $value } 加为好友
+
+journal.cli.importer.linkedin.connections = 新的 LinkedIn 好友：{ $value }
+
+journal.cli.importer.linkedin.course = 已学完的 LinkedIn Learning 课程
+
+journal.cli.importer.linkedin.description = 从 LinkedIn 导出导入你的帖子、评论、好友和活动
+
+journal.cli.importer.linkedin.drafts = 未包含的文章草稿：{ $value }
+
+journal.cli.importer.linkedin.edited = 首次导入后又编辑过，已保持原样：{ $value }
+
+journal.cli.importer.linkedin.endorsementgiven = 你给出的 LinkedIn 技能认可
+
+journal.cli.importer.linkedin.endorsementreceived = 你收到的 LinkedIn 技能认可
+
+journal.cli.importer.linkedin.event = LinkedIn 活动
+
+journal.cli.importer.linkedin.eventnote = 列在你的 LinkedIn 活动中。导出中没有说明你是否去了。
+
+journal.cli.importer.linkedin.facts = 在人物页面上，显示你们加为好友的时间；如果导出中有，也显示 LinkedIn 列出的职位
+
+journal.cli.importer.linkedin.jobapplication = LinkedIn 职位申请
+
+journal.cli.importer.linkedin.jobs = 包含你申请或收藏的职位
+
+journal.cli.importer.linkedin.jobsfound = 未包含的你申请或收藏的职位：{ $value }
+
+journal.cli.importer.linkedin.left = 这份导出中未打开的其他文件：{ $value }
+
+journal.cli.importer.linkedin.listedthen = 截至 { $day }，LinkedIn 列出的是 { $value }
+
+journal.cli.importer.linkedin.matched = 你的 journal 中与某位 LinkedIn 好友全名相同的人：{ $value }。这个数字会随你的 journal 中的人变化而变化。
+
+journal.cli.importer.linkedin.media = 与此一起的照片或视频未导入
+
+journal.cli.importer.linkedin.memberfollow = LinkedIn 关注
+
+journal.cli.importer.linkedin.messages = 这份导出中还有消息或邀请附言。journal 尚无法导入这些内容。
+
+journal.cli.importer.linkedin.nothing = 这看起来不是 LinkedIn 较大的那份数据归档。请求那一份，然后导入它的 ZIP。
+
+journal.cli.importer.linkedin.partial = 不包含无法读取的文件而继续
+
+journal.cli.importer.linkedin.post = LinkedIn 帖子
+
+journal.cli.importer.linkedin.postmissing = 导出中不包含帖子本身
+
+journal.cli.importer.linkedin.reaction = LinkedIn 回应
+
+journal.cli.importer.linkedin.reactioncelebrate = 回应：庆祝
+
+journal.cli.importer.linkedin.reactioncurious = 回应：好奇
+
+journal.cli.importer.linkedin.reactionfunny = 回应：有趣
+
+journal.cli.importer.linkedin.reactioninsightful = 回应：有见地
+
+journal.cli.importer.linkedin.reactionlike = 回应：赞
+
+journal.cli.importer.linkedin.reactionlove = 回应：比心
+
+journal.cli.importer.linkedin.reactionsupport = 回应：支持
+
+journal.cli.importer.linkedin.receivedfrom = 由 { $value } 写的关于你的内容：
+
+journal.cli.importer.linkedin.recommendationgiven = 你写的 LinkedIn 推荐信
+
+journal.cli.importer.linkedin.recommendationreceived = 写给你的 LinkedIn 推荐信
+
+journal.cli.importer.linkedin.repost = LinkedIn 转发
+
+journal.cli.importer.linkedin.savedjob = 在 LinkedIn 上收藏的职位
+
+journal.cli.importer.linkedin.sectioncertification = 资格认证
+
+journal.cli.importer.linkedin.sectioneducation = 教育经历
+
+journal.cli.importer.linkedin.sectionheadline = 个性头衔
+
+journal.cli.importer.linkedin.sectionposition = 工作经历
+
+journal.cli.importer.linkedin.sectionproject = 项目
+
+journal.cli.importer.linkedin.sectionpublication = 出版作品
+
+journal.cli.importer.linkedin.sectionskill = 技能
+
+journal.cli.importer.linkedin.sectionsummary = 简介
+
+journal.cli.importer.linkedin.several = 这个 ZIP 中有不止一份 LinkedIn 导出。把每份导出作为单独的 ZIP 导入。
+
+journal.cli.importer.linkedin.small = 包含回应、投票、关注、技能认可和已学完的课程
+
+journal.cli.importer.linkedin.smallfound = 未包含的回应、投票、关注、技能认可和已学完的课程：{ $value }
+
+journal.cli.importer.linkedin.span = 这份导出中的日期：{ $value }
+
+journal.cli.importer.linkedin.undated = 因没有可用日期而未包含的项：{ $value }
+
+journal.cli.importer.linkedin.unfollowed = 后来已取消关注
+
+journal.cli.importer.linkedin.unnamed = 因导出中没有姓名而未包含的好友：{ $value }
+
+journal.cli.importer.linkedin.unplaced = 因时间不可信而未包含的帖子、评论、回应、投票和转发：{ $value }
+
+journal.cli.importer.linkedin.unreadable = 无法读取这些文件：{ $value }
+
+journal.cli.importer.linkedin.upcoming = 尚未发生、未包含的活动：{ $value }。以后导入较新的导出即可添加。
+
+journal.cli.importer.linkedin.vote = LinkedIn 投票
+
 journal.cli.importer.list.desc.apple.health = 预览 Apple Health 的 export.xml 数据，不写入 journal
 
 journal.cli.importer.list.desc.apple.journal = 来自 Apple Journal 导出的条目

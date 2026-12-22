@@ -4813,6 +4813,20 @@ journal.window.import.guide.daylio.share = condividi il file con l'app di solsto
 
 journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 }
 
+journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le referenze e il profilo.
+
+journal.window.import.guide.linkedin.choose = scegli l'archivio dati più grande, poi richiedilo. le scelte più piccole lasciano fuori i tuoi post, commenti e reazioni.
+
+journal.window.import.guide.linkedin.discard = il tuo diario non conserva il file { $slot1 } dopo l'importazione. quello che hai scaricato può ancora contenere i tuoi messaggi e i dettagli del tuo account, quindi eliminalo quando hai finito.
+
+journal.window.import.guide.linkedin.download = scarica il file { $slot1 } subito dopo quell'email. il link smette di funzionare dopo 72 ore.
+
+journal.window.import.guide.linkedin.left = non include messaggi, note di invito, foto o video.
+
+journal.window.import.guide.linkedin.open = su un computer, apri le impostazioni sulla privacy dei dati su { $slot1 } e cerca l'opzione per ottenere una copia dei tuoi dati.
+
+journal.window.import.guide.linkedin.wait = { $slot1 } può inviare un'email entro pochi minuti e un'altra fino a due giorni dopo. aspetta la seconda, che contiene tutto.
+
 journal.window.import.keep.description = importa note, elenchi di controllo, allegati di Google Keep e blog di Blogger da un'esportazione di Google Takeout
 
 journal.window.import.keep.guide = in Google Takeout, seleziona Keep ed esportalo come ZIP. scegli lo ZIP qui. puoi rivedere quali note verranno importate e scegliere se conservare copie dei relativi allegati.
@@ -4880,6 +4894,12 @@ journal.window.import.source.daylio.choose = scegli il tuo file { $slot2 } di { 
 journal.window.import.source.daylio.description = importa umori, attività e note salvati in { $slot1 }
 
 journal.window.import.source.daylio.name = { $slot1 }
+
+journal.window.import.source.linkedin.description = post, commenti, collegamenti ed eventi da un'esportazione di { $slot1 }
+
+journal.window.import.source.linkedin.name = { $slot1 }
+
+journal.window.import.source.linkedin.upload.prompt = scegli il file { $slot1 } della tua esportazione di { $slot2 }
 
 journal.window.import.waiting.heading = in attesa della tua revisione
 

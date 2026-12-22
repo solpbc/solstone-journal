@@ -5258,3 +5258,21 @@ journal.window.entities.list.select.page.count = { $total_quantity ->
    *[other] ఈ పేజీలో { $total } ఎంచుకోండి
 }
 journal.window.facets.experiences.people.signin.required = ఒకరిని లింక్ చేయడానికి లేదా గ్రూప్ ప్రారంభించడానికి పైన Atmosphereతో సైన్ ఇన్ చేయండి.
+
+journal.window.entities.linkedin.connected = LinkedIn లో కనెక్ట్ అయిన తేదీ: { $day }
+
+journal.window.entities.linkedin.failed = దాన్ని మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.entities.linkedin.heading = మీ LinkedIn దిగుమతి నుండి
+
+journal.window.entities.linkedin.listed.both = { $day } నాటికి LinkedIn లో ఉన్నది: { $company } లో { $title }
+
+journal.window.entities.linkedin.listed.one = { $day } నాటికి LinkedIn లో ఉన్నది: { $value }
+
+journal.window.entities.linkedin.not.them = ఈ వ్యక్తి కాదు
+
+journal.window.entities.linkedin.open = మీరు కనెక్ట్ అయిన రోజును తెరవండి
+
+journal.window.entities.linkedin.removed = ఈ పేరుతో ఉన్న LinkedIn కనెక్షన్ వేరే వ్యక్తి అని మీరు చెప్పారు.
+
+journal.window.entities.linkedin.undo = అన్‌డూ చేయండి
