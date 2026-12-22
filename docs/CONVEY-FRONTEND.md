@@ -364,6 +364,15 @@ server is probably still running it.
 Shell-level reads pass `scope: 'shell'` and outlive mounts. A plain `fetch`
 read needs its own `signal`.
 
+**What a failed read means is decided once.** `window.readOutcome(error)`
+(`static/api.js`) answers for an error that `apiJson` or `ctx.read` rejected
+with: `transient` when no usable answer came, so what the view already shows
+still stands; `denied` when this address was refused; `failed` for everything
+else, a write and a mistake in the view's own code included. Never guess it
+from the error's type or status. It can't tell a brief `503` from a lasting
+one, so a view that keeps its content through a `transient` read must still say
+so when the failure lasts. The today view does this in `home.js`.
+
 **`/sse/events` wire contract.** Changes to it are additive only: the phone
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
 - On connect: `event: hello`, `retry: 2000` and
