@@ -5651,6 +5651,7 @@ name = "solstone-core-entity"
 version = "2.0.118"
 dependencies = [
  "caseless",
+ "getrandom 0.3.4",
  "jiff 1.0.0",
  "log",
  "md5",
@@ -5660,6 +5661,7 @@ dependencies = [
  "sha2 0.10.9",
  "solstone-core-cli-copy",
  "solstone-core-entity-matching",
+ "solstone-core-format",
  "solstone-core-indexer-todo",
  "solstone-core-journal-config",
  "solstone-core-journal-io",
@@ -6039,6 +6041,7 @@ dependencies = [
  "solstone-core-callosum",
  "solstone-core-cli-copy",
  "solstone-core-email",
+ "solstone-core-entity",
  "solstone-core-entity-matching",
  "solstone-core-facets",
  "solstone-core-format",

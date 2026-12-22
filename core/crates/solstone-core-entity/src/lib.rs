@@ -28,6 +28,7 @@ pub use solstone_core_journal_io::MalformedPolicy;
 pub use store::faceprints;
 pub use store::facet_links;
 pub use store::hidden_names;
+pub use store::linkedin;
 pub use store::{
     AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityGroupResolveRequest,
     AmbiguityObservation, CanonicalKeyField, CensusEntity, ENTITY_REVIEW_POLICY_VERSION,

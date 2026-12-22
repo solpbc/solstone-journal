@@ -561,6 +561,14 @@ impl Kind for Entities<'_> {
             }
         }
     }
+
+    fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        let Some((id, _)) = held_identity(journal, item) else {
+            return Ok(());
+        };
+        solstone_core_entity::linkedin::forget_person(journal, &id)
+            .map_err(|error| format!("what was said about its connections stayed: {error}"))
+    }
 }
 
 /// Queue the detections of each facet whose link moved: a hidden entity's

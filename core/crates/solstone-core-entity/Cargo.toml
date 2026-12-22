@@ -15,10 +15,12 @@ test-hooks = []
 
 [dependencies]
 solstone-core-trash.workspace = true
+solstone-core-format.workspace = true
 solstone-core-segment.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-indexer-todo.workspace = true
 caseless = "0.2.2"
+getrandom.workspace = true
 jiff.workspace = true
 log.workspace = true
 md5.workspace = true

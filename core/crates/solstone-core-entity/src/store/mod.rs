@@ -15,6 +15,7 @@ mod history;
 mod identity;
 mod journal_entities;
 mod lifecycle;
+pub mod linkedin;
 mod map;
 pub(crate) mod merge;
 mod merge_rollback;
