@@ -204,9 +204,9 @@ journal.mac.health.check.screen.recording = స్క్రీన్ రిక�
 
 journal.mac.health.check.unknown.checking.permissions = తెలియదు, అనుమతులు సరిచూస్తోంది
 
-journal.mac.health.microphone.permission.help = సిస్టమ్ సెట్టింగ్‌లు › గోప్యత & భద్రత తెరిచి, { $product } కోసం మైక్రోఫోన్‌ను అనుమతించండి
+journal.mac.health.microphone.permission.help = System Settings › Privacy & Security తెరిచి, { $product } కోసం Microphone అనుమతించండి
 
-journal.mac.health.screen.permission.help = సిస్టమ్ సెట్టింగ్‌లు › గోప్యత & భద్రత తెరిచి, { $product } కోసం స్క్రీన్ & సిస్టమ్ ఆడియో రికార్డింగ్‌ను అనుమతించండి
+journal.mac.health.screen.permission.help = System Settings › Privacy & Security తెరిచి, { $product } కోసం Screen & System Audio Recording అనుమతించండి
 
 journal.mac.home.browser.explanation = ఈ యాప్ మీ జర్నల్‌ను ఈ mac లో నడుస్తూ ఉంచుతుంది. మీ జర్నల్ మీ బ్రౌజర్‌లో తెరుచుకుంటుంది.
 
@@ -238,7 +238,7 @@ journal.mac.location.start.new.journal.confirm.template = { $path } లోని
 
 journal.mac.location.start.new.journal.confirm.title = కొత్త జర్నల్ స్టార్ట్ చేయాలా?
 
-journal.mac.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్ లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ దానికి ఇక్కడ తిరిగి రావచ్చు.
+journal.mac.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్ లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ జర్నల్‌కు ఇక్కడ తిరిగి రావచ్చు.
 
 journal.mac.location.switch.button = మార్చండి
 
