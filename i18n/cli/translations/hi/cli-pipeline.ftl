@@ -1448,8 +1448,6 @@ journal.cli.importer.linkedin.partial = जो फ़ाइलें पढ़�
 
 journal.cli.importer.linkedin.post = LinkedIn पोस्ट
 
-journal.cli.importer.linkedin.postmissing = एक्सपोर्ट में खुद वह पोस्ट शामिल नहीं है
-
 journal.cli.importer.linkedin.reaction = LinkedIn रिएक्शन
 
 journal.cli.importer.linkedin.reactioncelebrate = रिएक्शन: जश्न मनाएँ

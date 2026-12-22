@@ -57305,18 +57305,6 @@
       "selector": null
     },
     {
-      "id": "journal.cli.importer.linkedin.postmissing",
-      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f73746d697373696e67",
-      "namespace": "journal.cli.importer.linkedin",
-      "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
-      "format_intent": "text",
-      "arguments": [],
-      "protected_slots": [],
-      "selector": null
-    },
-    {
       "id": "journal.cli.importer.linkedin.reaction",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e",
       "namespace": "journal.cli.importer.linkedin",

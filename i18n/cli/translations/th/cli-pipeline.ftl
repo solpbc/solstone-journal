@@ -1410,8 +1410,6 @@ journal.cli.importer.linkedin.partial = ดำเนินการต่อโ�
 
 journal.cli.importer.linkedin.post = โพสต์บน LinkedIn
 
-journal.cli.importer.linkedin.postmissing = ไฟล์ส่งออกไม่มีตัวโพสต์เอง
-
 journal.cli.importer.linkedin.reaction = การแสดงความรู้สึกบน LinkedIn
 
 journal.cli.importer.linkedin.reactioncelebrate = การแสดงความรู้สึก: ฉลอง

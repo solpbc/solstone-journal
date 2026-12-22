@@ -1448,8 +1448,6 @@ journal.cli.importer.linkedin.partial = ohne die Dateien fortfahren, die nicht g
 
 journal.cli.importer.linkedin.post = LinkedIn-Beitrag
 
-journal.cli.importer.linkedin.postmissing = der Export enthält den Beitrag selbst nicht
-
 journal.cli.importer.linkedin.reaction = LinkedIn-Reaktion
 
 journal.cli.importer.linkedin.reactioncelebrate = Reaktion: Applaus

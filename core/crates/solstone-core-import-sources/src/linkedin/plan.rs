@@ -390,12 +390,6 @@ fn passage(record: &Record, zone: &TimeZone) -> io::Result<String> {
     if record.media {
         lines.push(copy("media"));
     }
-    if matches!(
-        record.surface,
-        Surface::Comment | Surface::Reaction | Surface::Vote | Surface::Repost
-    ) {
-        lines.push(copy("postmissing"));
-    }
     lines.extend(record.links.iter().cloned());
     Ok(lines.join("\n\n"))
 }

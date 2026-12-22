@@ -3418,8 +3418,6 @@ journal.cli.importer.linkedin.partial = ဖတ်၍မရသည့် ဖို
 
 journal.cli.importer.linkedin.post = LinkedIn ပို့စ်
 
-journal.cli.importer.linkedin.postmissing = ထုတ်ယူဖိုင်တွင် ပို့စ်ကိုယ်တိုင် မပါဝင်ပါ
-
 journal.cli.importer.linkedin.reaction = LinkedIn တုံ့ပြန်မှု
 
 journal.cli.importer.linkedin.reactioncelebrate = တုံ့ပြန်မှု: ဂုဏ်ပြု

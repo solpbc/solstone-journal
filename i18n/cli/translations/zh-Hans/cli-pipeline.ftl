@@ -1410,8 +1410,6 @@ journal.cli.importer.linkedin.partial = 不包含无法读取的文件而继续
 
 journal.cli.importer.linkedin.post = LinkedIn 帖子
 
-journal.cli.importer.linkedin.postmissing = 导出中不包含帖子本身
-
 journal.cli.importer.linkedin.reaction = LinkedIn 回应
 
 journal.cli.importer.linkedin.reactioncelebrate = 回应：庆祝

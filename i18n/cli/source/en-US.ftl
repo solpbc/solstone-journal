@@ -13834,7 +13834,6 @@ journal.cli.importer.linkedin.careernote = what your profile listed on { $value 
 journal.cli.importer.linkedin.articleundated = the export doesn't say when this was published
 journal.cli.importer.linkedin.eventnote = listed in your LinkedIn events. the export doesn't say whether you went.
 journal.cli.importer.linkedin.receivedfrom = written about you by { $value }:
-journal.cli.importer.linkedin.postmissing = the export doesn't include the post itself
 journal.cli.importer.linkedin.media = the picture or video that went with this was not brought in
 journal.cli.importer.linkedin.unfollowed = since unfollowed
 journal.cli.importer.linkedin.reactionlike = reaction: like

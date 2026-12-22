@@ -3447,8 +3447,6 @@ journal.cli.importer.linkedin.partial = చదవలేకపోయిన ఫై
 
 journal.cli.importer.linkedin.post = LinkedIn పోస్ట్
 
-journal.cli.importer.linkedin.postmissing = ఎగుమతిలో ఆ పోస్ట్ లేదు
-
 journal.cli.importer.linkedin.reaction = LinkedIn ప్రతిస్పందన
 
 journal.cli.importer.linkedin.reactioncelebrate = ప్రతిస్పందన: సెలబ్రేట్ చేసుకోండి
