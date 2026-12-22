@@ -55,7 +55,7 @@ pub(crate) struct EmbeddedContext<'a> {
 
 pub(crate) fn select_backend(
     resolved: Result<String, TranscribeError>,
-    embedded: Option<&EmbeddedContext<'_>>,
+    embedded: &EmbeddedContext<'_>,
     requested: Option<&str>,
     config: &solstone_core_journal_config::JournalConfigRead,
 ) -> Result<String, TranscribeError> {
@@ -64,20 +64,16 @@ pub(crate) fn select_backend(
     }
     // Lost credentials or endpoint fields must not turn a confidential choice
     // into local inference. Keep that choice and let its normal admission refuse.
-    if embedded.is_some()
-        && crate::config::confidential_audio_enabled(config)
+    if crate::config::confidential_audio_enabled(config)
         && !matches!(requested, Some("parakeet" | "parakeet-cpp"))
         && (requested == Some("confidential")
             || crate::backend::confidential::confidential_provenance(config).is_some())
     {
         return Ok("confidential".into());
     }
-    match (resolved, embedded) {
-        (Ok(backend), _) if backend == "confidential" => Ok(backend),
-        (Ok(_), Some(runtime)) | (Err(TranscribeError::SttSurface { .. }), Some(runtime)) => {
-            Ok(runtime.asr.model_info().backend)
-        }
-        (resolved, _) => resolved,
+    match resolved {
+        Ok(backend) if backend == "confidential" => Ok(backend),
+        _ => Ok(embedded.asr.model_info().backend),
     }
 }
 
@@ -299,14 +295,10 @@ mod tests {
                     service_io: &|_| {},
                 };
                 assert_eq!(
-                    select_backend(resolve(), Some(&context), requested, &config).unwrap(),
+                    select_backend(resolve(), &context, requested, &config).unwrap(),
                     expected,
                     "field={field}, backend={backend:?}, audio={audio_enabled}"
                 );
-                // The desktop resolver's result (including refusal) remains untouched.
-                let original = resolve();
-                let desktop = select_backend(resolve(), None, requested, &config);
-                assert_eq!(format!("{desktop:?}"), format!("{original:?}"));
             }
         }
     }
@@ -333,7 +325,7 @@ mod tests {
                 available_bytes: None,
                 floor_bytes: None,
             }),
-            Some(&context),
+            &context,
             Some("confidential"),
             &config,
         )
@@ -398,7 +390,7 @@ mod tests {
             assert_eq!(
                 select_backend(
                     resolved,
-                    Some(&context),
+                    &context,
                     crate::requested_backend(None, &config).unwrap(),
                     &config
                 )
@@ -408,7 +400,7 @@ mod tests {
             assert!(matches!(
                 select_backend(
                     Err(TranscribeError::Cancelled),
-                    Some(&context),
+                    &context,
                     crate::requested_backend(None, &config).unwrap(),
                     &config
                 ),
@@ -472,11 +464,7 @@ mod tests {
             config: None,
         };
         assert_eq!(
-            select_backend(Ok("confidential".into()), Some(&context), None, &config).unwrap(),
-            "confidential"
-        );
-        assert_eq!(
-            select_backend(Ok("confidential".into()), None, None, &config).unwrap(),
+            select_backend(Ok("confidential".into()), &context, None, &config).unwrap(),
             "confidential"
         );
     }

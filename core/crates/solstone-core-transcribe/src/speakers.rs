@@ -22,7 +22,7 @@ use std::time::Instant;
 
 use serde_json::{Map, Value, json};
 use solstone_core_observe_audio::{AudioError, write_f32le_exclusive};
-use solstone_core_speakers::SpeakerTurnEvidence;
+use solstone_core_speakers::{SpeakerTurnEvidence, statement_sample_range};
 #[cfg(unix)]
 use solstone_core_system::lifecycle::{RunId, hosted_child_launch_provenance};
 #[cfg(unix)]
@@ -49,12 +49,6 @@ const ENCODER_ID: &str = "wespeaker-resnet34-256";
 const PAYLOAD_FORMAT: &str = "raw-f32le-row-major-v1";
 const PAYLOAD_DTYPE: &str = "float32-le";
 const SPEAKER_ANALYSIS_FAILURE_PATH: &str = "native";
-
-/// Shortest statement the speakers helper embeds. It must equal the helper's
-/// `solstone_core_speakers::MIN_STATEMENT_DURATION_S`: the adapter predicts the
-/// helper's admitted statement ids with it and refuses any mismatch, so a
-/// divergence fails every segment that holds a statement between the two values.
-pub(crate) const MIN_STATEMENT_DURATION_S: f64 = 0.3;
 
 /// Native helper invocation limits.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -198,7 +192,6 @@ pub(crate) fn analyze_speakers(
     statements_pre_restore: &[Map<String, Value>],
     statements_restored: &[Map<String, Value>],
     sample_rate: u32,
-    min_statement_duration: f64,
     #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<SpeakerAnalyzeResult, SpeakerAnalyzeError> {
     let installation = validate_speakers_analyze_runtime().map_err(|error| {
@@ -231,7 +224,6 @@ pub(crate) fn analyze_speakers(
             statements_pre_restore,
             statements_restored,
             sample_rate,
-            min_statement_duration,
             &installation.wespeaker_model,
             &installation.pyannote_model,
             |request| {
@@ -300,7 +292,6 @@ pub(crate) fn analyze_speakers(
     _statements_pre_restore: &[Map<String, Value>],
     _statements_restored: &[Map<String, Value>],
     _sample_rate: u32,
-    _min_statement_duration: f64,
 ) -> Result<SpeakerAnalyzeResult, SpeakerAnalyzeError> {
     Err(SpeakerAnalyzeError::new(
         raw_path,
@@ -349,7 +340,6 @@ pub(crate) fn analyze_speakers_embedded(
         statements_pre_restore,
         statements_restored,
         16_000,
-        MIN_STATEMENT_DURATION_S,
         &wespeaker,
         &pyannote,
         |input| {
@@ -400,7 +390,6 @@ fn analyze_in_temp_dir<F>(
     statements_pre_restore: &[Map<String, Value>],
     statements_restored: &[Map<String, Value>],
     sample_rate: u32,
-    min_statement_duration: f64,
     wespeaker_model: &Path,
     pyannote_model: &Path,
     invoke: F,
@@ -426,7 +415,6 @@ where
         statement_audio,
         statements_pre_restore,
         sample_rate,
-        min_statement_duration,
     )?;
     let request = serde_json::to_vec(&request)
         .map_err(|error| SpeakerAnalyzeError::new(raw_path, "request", error.to_string(), None))?;
@@ -1595,7 +1583,7 @@ fn ensure_span_parity(
     Ok(())
 }
 
-/// Whether the adapter's own admission test admits this one statement.
+/// Whether the speakers helper would embed this one statement.
 pub(crate) fn admits_statement(
     raw_path: &Path,
     audio: &[f32],
@@ -1607,27 +1595,17 @@ pub(crate) fn admits_statement(
         audio,
         std::slice::from_ref(statement),
         sample_rate,
-        MIN_STATEMENT_DURATION_S,
     )
     .is_ok_and(|admitted| !admitted.is_empty())
 }
 
+/// The ids the helper will send back embeddings for. Any other set is refused.
 fn admitted_statement_ids(
     raw_path: &Path,
     audio: &[f32],
     statements: &[Map<String, Value>],
     sample_rate: u32,
-    min_statement_duration: f64,
 ) -> Result<Vec<i64>, SpeakerAnalyzeError> {
-    if sample_rate == 0 || !min_statement_duration.is_finite() || min_statement_duration < 0.0 {
-        return Err(SpeakerAnalyzeError::new(
-            raw_path,
-            "request",
-            "invalid-admission-input",
-            None,
-        ));
-    }
-    let duration = audio.len() as f64 / f64::from(sample_rate);
     let mut admitted = Vec::new();
     for statement in statements {
         let (Some(start), Some(end)) = (
@@ -1636,19 +1614,9 @@ fn admitted_statement_ids(
         ) else {
             continue;
         };
-        let start = start.clamp(0.0, duration);
-        let end = end.clamp(0.0, duration);
-        if end - start < min_statement_duration {
-            continue;
+        if statement_sample_range(start, end, audio.len(), sample_rate).is_some() {
+            admitted.push(statement_id(raw_path, statement)?);
         }
-        let start_sample = (start * f64::from(sample_rate)) as usize;
-        let end_sample = (end * f64::from(sample_rate)) as usize;
-        if end_sample.saturating_sub(start_sample)
-            < (min_statement_duration * f64::from(sample_rate)) as usize
-        {
-            continue;
-        }
-        admitted.push(statement_id(raw_path, statement)?);
     }
     if admitted.len() != admitted.iter().collect::<BTreeSet<_>>().len() {
         return Err(SpeakerAnalyzeError::new(
@@ -2417,9 +2385,9 @@ mod tests {
     use serde_json::{Map, Value, json};
 
     use super::{
-        MIN_STATEMENT_DURATION_S, RESPONSE_SCHEMA, SpeakerAnalyzeError, SpeakersAnalyzeBudget,
-        accepted_result_from_response, admitted_statement_ids, create_speakers_analyze_temp_dir_in,
-        remove_partial_sidecar, with_cleaned_temp_dir,
+        RESPONSE_SCHEMA, SpeakerAnalyzeError, SpeakersAnalyzeBudget, accepted_result_from_response,
+        admitted_statement_ids, create_speakers_analyze_temp_dir_in, remove_partial_sidecar,
+        with_cleaned_temp_dir,
     };
     use crate::TranscribeError;
 
@@ -2497,7 +2465,7 @@ mod tests {
         let raw = Path::new("input.wav");
         let statements = vec![statement(1, -1.0, 2.0), statement(2, 0.1, 0.15)];
         assert_eq!(
-            admitted_statement_ids(raw, &[0.0; 16_000], &statements, 16_000, 0.1).unwrap(),
+            admitted_statement_ids(raw, &[0.0; 16_000], &statements, 16_000).unwrap(),
             vec![1]
         );
     }
@@ -2509,14 +2477,7 @@ mod tests {
         let raw = Path::new("input.wav");
         let statements = vec![statement(1, 0.0, 1.0), statement(2, 1.0, 1.27)];
         assert_eq!(
-            admitted_statement_ids(
-                raw,
-                &[0.0; 32_000],
-                &statements,
-                16_000,
-                MIN_STATEMENT_DURATION_S
-            )
-            .unwrap(),
+            admitted_statement_ids(raw, &[0.0; 32_000], &statements, 16_000).unwrap(),
             vec![1]
         );
     }
@@ -2526,7 +2487,7 @@ mod tests {
         let raw = Path::new("input.wav");
         let statements = vec![statement(1, 0.0, 0.5), statement(1, 0.5, 1.0)];
         assert_eq!(
-            admitted_statement_ids(raw, &[0.0; 16_000], &statements, 16_000, 0.1)
+            admitted_statement_ids(raw, &[0.0; 16_000], &statements, 16_000)
                 .unwrap_err()
                 .reason,
             "duplicate-admitted-statement-id"

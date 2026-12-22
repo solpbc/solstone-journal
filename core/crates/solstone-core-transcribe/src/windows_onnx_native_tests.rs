@@ -123,7 +123,6 @@ fn installed_onnx_callers_infer_with_real_generation() {
         &statements,
         &statements,
         16_000,
-        0.5,
         &context,
     )
     .unwrap();

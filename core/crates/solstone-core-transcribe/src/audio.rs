@@ -145,20 +145,8 @@ pub(crate) fn run_vad(
     }
 }
 
-/// Run the same VAD request and response contract in process.
-#[cfg(all(feature = "embedded", unix))]
-pub(crate) fn run_vad_embedded(
-    audio: &[f32],
-    min_speech_seconds: f64,
-    models: &Path,
-    scratch: &Path,
-) -> Result<VadResult, TranscribeError> {
-    run_vad_embedded_with_admission(audio, min_speech_seconds, models, scratch)
-        .map(|outcome| outcome.vad)
-}
-
-/// Run the embedded VAD contract and retain boundary-clamped pad metadata for
-/// single-unit short-recording admission.
+/// Run the same VAD request and response contract in process, and retain
+/// boundary-clamped pad metadata for single-unit short-recording admission.
 #[cfg(all(feature = "embedded", unix))]
 pub(crate) fn run_vad_embedded_with_admission(
     audio: &[f32],

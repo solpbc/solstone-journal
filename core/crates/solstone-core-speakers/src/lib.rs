@@ -34,8 +34,8 @@ pub use segmentation::{
     compute_speaker_window_stats, decide_speaker_evidence, run_pyannote_segmentation_pass,
 };
 pub use statements::{
-    AdmittedStatement, MIN_STATEMENT_DURATION_S, StatementAdmissionResult, StatementSpan,
-    admit_statement_features,
+    AdmittedStatement, StatementAdmissionResult, StatementSpan, admit_statement_features,
+    min_statement_samples, statement_sample_range,
 };
 
 #[derive(Debug, Clone, PartialEq)]

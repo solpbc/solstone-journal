@@ -2014,6 +2014,7 @@ fn stage_recording(
     };
     let vad = draft.summary.vad();
     let audio_seconds = draft.summary.audio_seconds();
+    let audio_samples = draft.summary.total_samples;
     let source = source_from_path(job.audio_path);
     let base_time = base_time_us_of_day(job.audio_path);
     let (published_jsonl, published_npz) = transcript_paths(job.audio_path);
@@ -2122,7 +2123,7 @@ fn stage_recording(
             .map_err(|error| spool_payload(scratch, error))?;
             embedding_rows += 1;
         } else if let Some((duration_s, values)) =
-            reembed_statement(job, spool, start_s, end_s, audio_seconds, &|| {
+            reembed_statement(job, spool, start_s, end_s, audio_samples, &|| {
                 checkpoint().is_err()
             })?
         {
@@ -2401,35 +2402,24 @@ fn reembed_statement(
     spool: &mut DraftSpool,
     start_s: f64,
     end_s: f64,
-    audio_duration_s: f64,
+    audio_samples: usize,
     cancel: &dyn Fn() -> bool,
 ) -> Result<Option<(f64, Vec<f32>)>, TranscribeError> {
     #[cfg(all(test, feature = "full-tests"))]
     if crate::speakers::embedded_unit_speaker_empty() {
         return Ok(None);
     }
-    if !start_s.is_finite() || !end_s.is_finite() || !audio_duration_s.is_finite() {
+    let Some(range) =
+        solstone_core_speakers::statement_sample_range(start_s, end_s, audio_samples, SAMPLE_RATE)
+    else {
         return Ok(None);
-    }
-    // Same admission as admit_statement_features: clamp, then the floating
-    // 0.3 s gate, then truncating sample coordinates. Rounding the endpoints
-    // first admits a span the maintained gate rejects and shifts the PCM.
-    let start_s = start_s.max(0.0).min(audio_duration_s);
-    let end_s = end_s.max(0.0).min(audio_duration_s);
-    if end_s - start_s < solstone_core_speakers::MIN_STATEMENT_DURATION_S {
-        return Ok(None);
-    }
-    let start_sample = (start_s * f64::from(SAMPLE_RATE)) as usize;
-    let end_sample = (end_s * f64::from(SAMPLE_RATE)) as usize;
-    if end_sample <= start_sample {
-        return Ok(None);
-    }
+    };
+    let (start_sample, end_sample) = (range.start, range.end);
     let measured = spool
         .measure_statement_audio(start_sample, end_sample, cancel)
         .map_err(|error| spool_io(job.embedded.scratch, error))?;
-    let min_samples =
-        (solstone_core_speakers::MIN_STATEMENT_DURATION_S * f64::from(SAMPLE_RATE)) as usize;
-    if measured.samples == 0 || measured.samples < min_samples {
+    // Quiet audio cut from the span can leave less than the span promised.
+    if measured.samples < solstone_core_speakers::min_statement_samples(SAMPLE_RATE) {
         return Ok(None);
     }
     #[cfg(all(test, feature = "full-tests"))]

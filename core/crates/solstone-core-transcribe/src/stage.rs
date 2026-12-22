@@ -820,12 +820,8 @@ pub(crate) fn process_one_with_speech_runtime(
             )
             .map(|resolution| resolution.backend)
         };
-        let backend = crate::embedded::select_backend(
-            resolve_backend(),
-            Some(runtime),
-            explicit_backend,
-            config,
-        );
+        let backend =
+            crate::embedded::select_backend(resolve_backend(), runtime, explicit_backend, config);
         let backend = backend.inspect_err(|error| {
             emit_backend_error(
                 BackendErrorContext {
@@ -874,10 +870,6 @@ pub(crate) fn process_one_with_speech_runtime(
         Err(error) => {
             timings.add_ms("decode", elapsed_ms(decoded_at));
             let write_at = Instant::now();
-            #[cfg(all(feature = "embedded", unix))]
-            if let Some(runtime) = embedded {
-                runtime.checkpoint()?;
-            }
             let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
             let (commit, intent_lock) = lock_speech_for_commit(
                 speech_route.guard(),
@@ -912,7 +904,7 @@ pub(crate) fn process_one_with_speech_runtime(
                     &claim,
                     &commit,
                     #[cfg(all(feature = "embedded", unix))]
-                    embedded,
+                    None,
                 );
             }
             drop(commit);
@@ -976,21 +968,8 @@ pub(crate) fn process_one_with_speech_runtime(
     };
     timings.add_ms("decode", elapsed_ms(decoded_at));
     let audio_seconds = full_audio.len() as f64 / f64::from(SAMPLE_RATE);
-    #[cfg(all(feature = "embedded", unix))]
-    if let Some(runtime) = embedded {
-        runtime.checkpoint()?;
-    }
     let vad_at = Instant::now();
     let compute_vad = || {
-        #[cfg(all(feature = "embedded", unix))]
-        if let Some(runtime) = embedded {
-            return crate::audio::run_vad_embedded(
-                &full_audio,
-                min_speech_seconds(config),
-                runtime.models,
-                runtime.scratch,
-            );
-        }
         run_vad(
             &full_audio,
             min_speech_seconds(config),
@@ -1005,10 +984,6 @@ pub(crate) fn process_one_with_speech_runtime(
     #[cfg(not(all(test, feature = "full-tests")))]
     let vad = compute_vad()?;
     timings.add_ms("vad", elapsed_ms(vad_at));
-    #[cfg(all(feature = "embedded", unix))]
-    if let Some(runtime) = embedded {
-        runtime.checkpoint()?;
-    }
     // Voice-only: zero what is left out before anything below sees the audio.
     let (full_audio, vad) = match owner_voice_print.as_ref() {
         None => (full_audio, vad),
@@ -1025,17 +1000,13 @@ pub(crate) fn process_one_with_speech_runtime(
                         audio,
                         statements,
                         #[cfg(all(feature = "embedded", unix))]
-                        embedded,
+                        None,
                         #[cfg(windows)]
                         generation,
                     )
                 },
             );
             timings.add_ms("owner_voice_filter", elapsed_ms(filter_at));
-            #[cfg(all(feature = "embedded", unix))]
-            if let Some(runtime) = embedded {
-                runtime.checkpoint()?;
-            }
             let step = match step {
                 Ok(step) => step,
                 Err(crate::owner_voice::FirstPassProblem::HelperOutdated) => {
@@ -1135,8 +1106,6 @@ pub(crate) fn process_one_with_speech_runtime(
             let masked_vad = masked_audio_vad(
                 &step.audio,
                 config,
-                #[cfg(all(feature = "embedded", unix))]
-                embedded,
                 #[cfg(windows)]
                 generation,
             )?;
@@ -1147,10 +1116,6 @@ pub(crate) fn process_one_with_speech_runtime(
 
     if !vad.has_speech {
         let write_at = Instant::now();
-        #[cfg(all(feature = "embedded", unix))]
-        if let Some(runtime) = embedded {
-            runtime.checkpoint()?;
-        }
         let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
         let (commit, intent_lock) = lock_speech_for_commit(
             speech_route.guard(),
@@ -1184,7 +1149,7 @@ pub(crate) fn process_one_with_speech_runtime(
             &claim,
             &commit,
             #[cfg(all(feature = "embedded", unix))]
-            embedded,
+            None,
         );
         drop(commit);
         speech_route
@@ -1224,42 +1189,29 @@ pub(crate) fn process_one_with_speech_runtime(
     }
 
     let backend = match &speech_route {
-        AdmittedSpeechRoute::Baseline { .. } => {
-            let resolve_backend = || {
-                resolve_default_backend(
-                    explicit_backend,
-                    local_stt_backend(),
-                    read_available_bytes(),
-                    platform_floor_bytes(),
-                    confidential::confidential_channel_plausible(config),
-                    confidential_audio_enabled(config),
-                )
-                .map(|resolution| resolution.backend)
-            };
-            #[cfg(all(feature = "embedded", unix))]
-            let backend = crate::embedded::select_backend(
-                resolve_backend(),
-                embedded,
-                explicit_backend,
-                config,
+        AdmittedSpeechRoute::Baseline { .. } => resolve_default_backend(
+            explicit_backend,
+            local_stt_backend(),
+            read_available_bytes(),
+            platform_floor_bytes(),
+            confidential::confidential_channel_plausible(config),
+            confidential_audio_enabled(config),
+        )
+        .map(|resolution| resolution.backend)
+        .inspect_err(|error| {
+            emit_backend_error(
+                BackendErrorContext {
+                    audio_path,
+                    journal_path,
+                    audio_seconds,
+                    reduced_seconds: None,
+                    timings: &timings,
+                    vad: &vad,
+                },
+                error,
+                None,
             );
-            #[cfg(not(all(feature = "embedded", unix)))]
-            let backend = resolve_backend();
-            backend.inspect_err(|error| {
-                emit_backend_error(
-                    BackendErrorContext {
-                        audio_path,
-                        journal_path,
-                        audio_seconds,
-                        reduced_seconds: None,
-                        timings: &timings,
-                        vad: &vad,
-                    },
-                    error,
-                    None,
-                );
-            })?
-        }
+        })?,
         AdmittedSpeechRoute::AdditionalLocal { profile_id, .. } => {
             format!("additional-local:{profile_id}")
         }
@@ -1291,10 +1243,6 @@ pub(crate) fn process_one_with_speech_runtime(
             let mut parakeet_connection: Option<parakeet_cpp::ParakeetConnection> = None;
             let dispatch = |samples: &[f32]| {
                 asr_at.get_or_insert_with(Instant::now);
-                #[cfg(all(feature = "embedded", unix))]
-                if let Some(runtime) = embedded.filter(|_| backend != "confidential") {
-                    return runtime.transcribe(samples);
-                }
                 if uses_parakeet_cpp(&backend) {
                     return dispatch_parakeet_cpp_with_connection(
                         config,
@@ -1312,7 +1260,7 @@ pub(crate) fn process_one_with_speech_runtime(
                     samples,
                     attestation_state,
                     #[cfg(all(feature = "embedded", unix))]
-                    embedded,
+                    None,
                 )
             };
             let result = if backend == "confidential" {
@@ -1469,10 +1417,6 @@ pub(crate) fn process_one_with_speech_runtime(
     let (transcription, model_info, speech_provenance) = match dispatched {
         Ok(result) => result,
         Err(error) => {
-            #[cfg(all(feature = "embedded", unix))]
-            if let Some(runtime) = embedded {
-                runtime.checkpoint()?;
-            }
             if matches!(error, TranscribeError::Cancelled) {
                 return Err(error);
             }
@@ -1555,10 +1499,6 @@ pub(crate) fn process_one_with_speech_runtime(
 
     if transcription.spans.is_empty() {
         let write_at = Instant::now();
-        #[cfg(all(feature = "embedded", unix))]
-        if let Some(runtime) = embedded {
-            runtime.checkpoint()?;
-        }
         let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
         let (commit, intent_lock) = lock_speech_for_commit(
             speech_route.guard(),
@@ -1592,7 +1532,7 @@ pub(crate) fn process_one_with_speech_runtime(
             &claim,
             &commit,
             #[cfg(all(feature = "embedded", unix))]
-            embedded,
+            None,
         );
         drop(commit);
         speech_route
@@ -1637,58 +1577,25 @@ pub(crate) fn process_one_with_speech_runtime(
         |mapping| restore_statement_timestamps(&statements, mapping),
     );
     let speakers_at = Instant::now();
-    let compute_speakers = || -> Result<
-        Result<crate::speakers::SpeakerAnalyzeResult, crate::speakers::SpeakerAnalyzeError>,
-        TranscribeError,
-    > {
-        #[cfg(all(feature = "embedded", unix))]
-        {
-            if let Some(runtime) = embedded {
-                runtime.checkpoint()?;
-                return Ok(crate::speakers::analyze_speakers_embedded(
-                    audio_path,
-                    &full_audio,
-                    statement_audio,
-                    reduced_audio.as_deref(),
-                    &statements,
-                    &restored,
-                    runtime.models,
-                    runtime.scratch,
-                ));
-            }
-            Ok(analyze_speakers(
-                audio_path,
-                &full_audio,
-                statement_audio,
-                reduced_audio.as_deref(),
-                &statements,
-                &restored,
-                SAMPLE_RATE,
-                crate::speakers::MIN_STATEMENT_DURATION_S,
-            ))
-        }
-        #[cfg(not(all(feature = "embedded", unix)))]
-        {
-            Ok(analyze_speakers(
-                audio_path,
-                &full_audio,
-                statement_audio,
-                reduced_audio.as_deref(),
-                &statements,
-                &restored,
-                SAMPLE_RATE,
-                crate::speakers::MIN_STATEMENT_DURATION_S,
-                #[cfg(windows)]
-                generation,
-            ))
-        }
+    let compute_speakers = || {
+        analyze_speakers(
+            audio_path,
+            &full_audio,
+            statement_audio,
+            reduced_audio.as_deref(),
+            &statements,
+            &restored,
+            SAMPLE_RATE,
+            #[cfg(windows)]
+            generation,
+        )
     };
     #[cfg(all(test, feature = "full-tests"))]
     let speaker_analysis = PROCESSING_TEST_SPEAKERS
         .with(|hook| hook.borrow_mut().take())
-        .map_or_else(compute_speakers, |hook| Ok(hook(&restored)))?;
+        .map_or_else(compute_speakers, |hook| hook(&restored));
     #[cfg(not(all(test, feature = "full-tests")))]
-    let speaker_analysis = compute_speakers()?;
+    let speaker_analysis = compute_speakers();
     let speaker_result = match speaker_analysis {
         Ok(result) => result,
         Err(error) => {
@@ -1732,10 +1639,6 @@ pub(crate) fn process_one_with_speech_runtime(
         )?;
     }
     let write_at = Instant::now();
-    #[cfg(all(feature = "embedded", unix))]
-    if let Some(runtime) = embedded {
-        runtime.checkpoint()?;
-    }
     let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
     let (commit, intent_lock) = lock_speech_for_commit(
         speech_route.guard(),
@@ -1800,7 +1703,7 @@ pub(crate) fn process_one_with_speech_runtime(
         &claim,
         &commit,
         #[cfg(all(feature = "embedded", unix))]
-        embedded,
+        None,
     );
     drop(commit);
     speech_route
@@ -2488,7 +2391,6 @@ pub(crate) fn first_pass_analysis(
         statements,
         statements,
         SAMPLE_RATE,
-        crate::speakers::MIN_STATEMENT_DURATION_S,
         #[cfg(windows)]
         generation,
     )
@@ -2498,18 +2400,8 @@ pub(crate) fn first_pass_analysis(
 pub(crate) fn masked_audio_vad(
     audio: &[f32],
     config: &JournalConfigRead,
-    #[cfg(all(feature = "embedded", unix))] embedded: Option<&crate::embedded::EmbeddedContext<'_>>,
     #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<solstone_core_observe_audio::VadResult, TranscribeError> {
-    #[cfg(all(feature = "embedded", unix))]
-    if let Some(runtime) = embedded {
-        return crate::audio::run_vad_embedded(
-            audio,
-            min_speech_seconds(config),
-            runtime.models,
-            runtime.scratch,
-        );
-    }
     run_vad(
         audio,
         min_speech_seconds(config),
