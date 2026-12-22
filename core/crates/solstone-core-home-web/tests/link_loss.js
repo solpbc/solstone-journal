@@ -797,6 +797,55 @@ const places = {
     p.resize();
     assert.strictEqual(p.top(left), 300);
   },
+  'a change between two passages is not undone when the first is reworded'() {
+    for (const redrawn of [false, true]) { // the second one in place, or drawn again
+      const p = placed();
+      const line = p.make('the line being read', 240);
+      let next = p.make('the line after it', 300);
+      p.set(line, next); p.fire('wheel'); p.rest();
+      if (redrawn) { next.isConnected = false; next = p.make('the line after it', 300); p.set(line, next); }
+      next.at += 300;
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 500, 'control: nothing above it changed');
+      line.isConnected = false;
+      const reworded = p.make('the line, reworded', 240);
+      p.set(reworded, next);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 500, `redrawn: ${redrawn}`);
+      reworded.at += 40; next.at += 40;
+      p.resize();
+      assert.strictEqual(p.top(next), 600, 'and it is held from where it stood');
+    }
+  },
+  'a page rewritten whole is held from what it says now'() {
+    const p = placed();
+    const line = p.make('the line being read', 240);
+    p.set(line); p.fire('wheel'); p.rest();
+    line.isConnected = false;
+    const rewritten = p.make('a new story', 250);
+    p.set(rewritten);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500, 'control: nothing to hold by');
+    rewritten.at += 120;
+    p.resize();
+    assert.strictEqual(p.top(rewritten), 250);
+  },
+  'a passage that comes back does not take the place from the one that stood in'() {
+    const p = placed();
+    const line = p.make('the line being read', 240);
+    const next = p.make('the line after it', 300);
+    p.set(line, next); p.fire('wheel'); p.rest();
+    line.isConnected = false;
+    p.set(p.make('the line, reworded', 240), next);
+    p.resize();
+    next.at += 300; // three lines arrive between them, and the page follows the one it holds by
+    p.resize();
+    assert.strictEqual(p.top(next), 300);
+    const back = p.make('the line being read', 0);
+    p.set(back, next);
+    p.resize();
+    assert.strictEqual(p.top(next), 300);
+  },
   'words that appear twice, or have no box, name nothing'() {
     const p = placed();
     const line = p.make('open', 240);

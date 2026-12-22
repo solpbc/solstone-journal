@@ -53,12 +53,12 @@
       still = ctx.setTimeout(look, STILL_MS);
     }
 
-    // The nearest remembered passage that is still on the page, in place or
-    // drawn again with the same words. Words that appear twice name neither.
-    function survivor() {
+    // Finds a remembered passage that is still on the page, in place or drawn
+    // again with the same words. Words that appear twice name neither.
+    function finder() {
       let drawn = null;
-      for (const passage of seen) {
-        if (passage.el.isConnected && passage.el.getClientRects().length) return passage;
+      return function (passage) {
+        if (passage.el.isConnected && passage.el.getClientRects().length) return true;
         if (!drawn) {
           drawn = new Map();
           root.querySelectorAll(PASSAGES).forEach(function (el) {
@@ -67,12 +67,10 @@
           });
         }
         const again = drawn.get(passage.text);
-        if (again && again.getClientRects().length) {
-          passage.el = again;
-          return passage;
-        }
-      }
-      return null;
+        if (!again || !again.getClientRects().length) return false;
+        passage.el = again;
+        return true;
+      };
     }
 
     function hold() {
@@ -84,13 +82,22 @@
       // browser's own anchoring. That stands, so look again rather than undo it.
       // A page that got too short for the place it was at is no one's move.
       if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight) { wait(); return; }
-      const passage = survivor();
-      if (!passage) return;
+      const here = finder();
+      const passage = seen.find(here); // the nearest one left
+      if (!passage) { look(); return; }
+      // Hold by this one from now on, even if one that was nearer comes back.
+      seen = [passage].concat(seen.filter(function (other) { return other !== passage; }));
       const moved = passage.el.getBoundingClientRect().top - passage.top;
       if (Math.abs(moved) >= 1) {
         window.scrollTo({ top: now + moved, left: window.scrollX || 0, behavior: 'instant' });
       }
       at = window.scrollY || 0;
+      // The others belong where they now stand beside this one. Left as first
+      // seen, the next to stand in for it would undo a change between them.
+      const off = passage.el.getBoundingClientRect().top - passage.top;
+      seen.forEach(function (other) {
+        if (other !== passage && here(other)) other.top = other.el.getBoundingClientRect().top - off;
+      });
     }
 
     ctx.on(window, 'scroll', function () {
