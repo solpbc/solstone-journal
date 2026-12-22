@@ -1139,7 +1139,7 @@ journal.cli.journal.facet.doctor.history.unknown = చర్యల లాగ్�
 
 journal.cli.journal.facet.doctor.history.unrecorded = చర్యల లాగ్‌ల ప్రకారం రిటైర్ అయినా ఇంకా నమోదు కాని ఫాసెట్ పేర్లు (నమోదు చేయడానికి { $fix_flag } తో రన్ చేయండి):
 
-journal.cli.journal.facet.doctor.leftovers.failed = జతలో మిగిలినవి చదవలేకపోయాయి: { $error }
+journal.cli.journal.facet.doctor.leftovers.failed = జతలో మిగిలిన వాటిని చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.facet.doctor.leftovers.kept = ఫాసెట్ జత నుండి మిగిలిన ఫోల్డర్‌లు, కొన్ని ఫైళ్ల ఏకైక కాపీని ఉంచి ఉండవచ్చు. వాటిని తొలగించకండి; ట్రాష్‌కు తరలించడానికి { $fix_flag } తో రన్ చేయండి: { $folders }
 
@@ -1229,8 +1229,8 @@ journal.cli.journal.facet.doctor.registration.failed = { $slug } రిజిస
 journal.cli.journal.facet.doctor.repair.failed = రిటైర్ అయిన ఫాసెట్ పేర్లను బాగు చేయలేకపోయింది: { $error }
 
 journal.cli.journal.facet.doctor.repaired.count = { $repaired ->
-    [one] { $repaired } ఆర్ఫన్ ఫాసెట్ బాగు చేయబడింది. సెర్చ్ తాజా అవుతోంది.
-   *[other] { $repaired } ఆర్ఫన్ ఫాసెట్‌లు బాగు చేయబడ్డాయి. సెర్చ్ తాజా అవుతోంది.
+    [one] { $repaired } ఆర్ఫన్ ఫాసెట్ బాగు చేయబడింది. సెర్చ్ అప్‌డేట్ అవుతోంది.
+   *[other] { $repaired } ఆర్ఫన్ ఫాసెట్‌లు బాగు చేయబడ్డాయి. సెర్చ్ అప్‌డేట్ అవుతోంది.
     }
 
 journal.cli.journal.facet.doctor.repaired.heading = బాగు చేసిన ఆర్ఫన్ ఫాసెట్‌లు:
@@ -1331,7 +1331,7 @@ journal.cli.journal.facet.link.successor.missing = జత చేసిన గమ
 
 journal.cli.journal.facet.log.action.queue = చర్యల లాగ్ సెర్చ్ అప్‌డేట్‌ను వరుసలో పెట్టడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.facet.log.detections.queue = ఫాసెట్ గుర్తించడాలు సెర్చ్ కోసం వరుసలో లేవు facet={ $facet } cause={ $error }
+journal.cli.journal.facet.log.detections.queue = ఫాసెట్‌లో గుర్తించిన అంశాలు సెర్చ్ కోసం వరుసలో లేవు facet={ $facet } cause={ $error }
 
 journal.cli.journal.facet.log.trash.unfinished = ట్రాష్ అంశం { $id }: తరలింది, తర్వాత పూర్తి అవుతుంది: { $error }
 
@@ -1359,7 +1359,7 @@ journal.cli.journal.facet.merge.destination.id = '{ $destination }' కు ఇ�
 
 journal.cli.journal.facet.merge.destination.retired = '{ $destination }' రిటైర్ అయిన ఫాసెట్ పేరుగా నమోదు అయి ఉంది; వివరాల కోసం '{ $doctor_command }' రన్ చేయండి
 
-journal.cli.journal.facet.merge.detections.failed = దాని గుర్తించడాలు వరుసలో లేవు
+journal.cli.journal.facet.merge.detections.failed = దానిలో గుర్తించిన అంశాలు వరుసలో లేవు
 
 journal.cli.journal.facet.merge.failed = ఫాసెట్ జత విఫలమైంది
 
@@ -1647,7 +1647,7 @@ journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.n
 
 journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key } స్ట్రింగ్ లేదా { $null_input } అయి ఉండాలి
 
-journal.cli.journal.indexer.calendar.validation.segment.grid = సెగ్మెంట్ జర్నల్ గ్రిడ్‌లో ఒక 300-సెకను విండోను పేర్కొనాలి
+journal.cli.journal.indexer.calendar.validation.segment.grid = సెగ్మెంట్ జర్నల్ గ్రిడ్‌లో ఒక 300-సెకన్ల విండోను పేర్కొనాలి
 
 journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = సెగ్మెంట్ తన రోజులో ఒక వ్యవధిని పేర్కొనాలి
 
@@ -1836,7 +1836,7 @@ journal.cli.journal.indexer.merge.start = ఇండెక్స్ సరైన�
 
 journal.cli.journal.indexer.migration.child = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: చైల్డ్ ఫైల్ తాజాది కాదు: { $rel }
 
-journal.cli.journal.indexer.migration.discovery = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: టాలెంట్ కనుగోలు సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.migration.discovery = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: టాలెంట్‌లను కనుగొనడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.indexer.migration.files = మైగ్రేషన్ తర్వాత ఇండెక్స్ ఫైల్‌లు మిగిలి ఉన్నాయి: { $paths }
 
@@ -1972,9 +1972,9 @@ journal.cli.journal.indexer.scan.summary = { $indexed ->
 
 journal.cli.journal.indexer.speaker.duplicate = { $composite_id } కోసం మాట్లాడిన వారి ఎడ్జ్ ట్రాన్స్క్రిప్ట్‌లో { $field } { $sentence } మళ్ళీ ఉంది
 
-journal.cli.journal.indexer.speaker.missing = { $composite_id } కోసం మాట్లాడిన వారు ఎడ్జ్ ట్రాన్స్క్రిప్ట్ లేదు
+journal.cli.journal.indexer.speaker.missing = { $composite_id } కోసం మాట్లాడిన వారి ఎడ్జ్ ట్రాన్స్క్రిప్ట్ లేదు
 
-journal.cli.journal.indexer.speaker.unresolved = { $composite_id } కోసం మాట్లాడిన వారు ఎడ్జ్ ట్రాన్స్క్రిప్ట్ పరిష్కారం కాలేదు
+journal.cli.journal.indexer.speaker.unresolved = { $composite_id } కోసం మాట్లాడిన వారి ఎడ్జ్ ట్రాన్స్క్రిప్ట్ పరిష్కారం కాలేదు
 
 journal.cli.journal.indexer.status.check = చివరి సెర్చ్ సరిచూపు: { $time } ms వద్ద, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }
 

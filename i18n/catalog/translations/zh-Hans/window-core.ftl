@@ -204,13 +204,13 @@ journal.setup.name.label = 你的名字
 
 journal.setup.name.placeholder = 名字，或你常用的称呼
 
-journal.setup.refusal.action.is.required = 需要操作
+journal.setup.refusal.action.is.required = action 为必填
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } 为必填
 
 journal.setup.refusal.bad.request = 错误请求
 
-journal.setup.refusal.choice.is.required = 需要选项
+journal.setup.refusal.choice.is.required = choice 为必填
 
 journal.setup.refusal.choose.local.thinking.before.starting.its.download = 在开始下载之前选择本机思考
 
@@ -220,7 +220,7 @@ journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.mod
 
 journal.setup.refusal.conflict = 冲突
 
-journal.setup.refusal.forbidden = 禁止
+journal.setup.refusal.forbidden = 禁止访问
 
 journal.setup.refusal.identity.proposal.conflict = 身份提议冲突
 
@@ -429,7 +429,7 @@ journal.window.body.document.experience.named.words = { $kind }：{ $name }，{ 
 
 journal.window.body.document.heading = { $year }年{ $month }{ $day }日（{ $weekday }）的身体数据
 
-journal.window.body.document.heading.raw = { $day } 的身体
+journal.window.body.document.heading.raw = { $day } 的身体数据
 
 journal.window.body.document.tally.count.plain.at = { $quantity ->
     *[other] { $name }：{ $count } 段，{ $start }
@@ -3212,14 +3212,14 @@ journal.window.search.banner.absent.waiting = { $waiting_quantity ->
 journal.window.search.banner.behind = 搜索还没有跟上你的 journal，所以有些结果可能已过时。
 
 journal.window.search.banner.behind.changes = { $changes_quantity ->
-       *[other] 搜索正在补处理 { $changes } 项更改，所以有些结果可能还不是最新的。
+       *[other] 搜索正在补录 { $changes } 项更改，所以有些结果可能还不是最新的。
     }
 
 journal.window.search.banner.build.action = 构建搜索索引
 
 journal.window.search.banner.failing = 搜索索引有问题，所以结果可能不完整或不可用。
 
-journal.window.search.banner.open.status = 打开状态
+journal.window.search.banner.open.status = 打开“状态”
 
 journal.window.search.banner.rebuilding = 正在构建搜索索引…
 
@@ -3245,7 +3245,7 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
        *[other] { $shown_quantity ->
-           *[other] 显示这一天 { $match_count } 条匹配结果中的前 { $shown_count } 个。
+           *[other] 显示这一天 { $match_count } 条匹配结果中的前 { $shown_count } 条。
        }
     }
 

@@ -76,11 +76,11 @@ journal.cli.describe.usage.help = వాడుక: { $syntax }
 
 journal.cli.describe.usage.help.extra = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $help_flag } ఇతర ఆర్గ్యుమెంట్‌లు తీసుకోదు
 
-journal.cli.describe.usage.jobs.positive = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $jobs_flag } ధనాత్మక పూర్ణాంకం కావాలి
+journal.cli.describe.usage.jobs.positive = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $jobs_flag } కు ధనాత్మక పూర్ణాంకం కావాలి
 
 journal.cli.describe.usage.jobs.repeated = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $jobs_flag } ఒకటి కంటే ఎక్కువసార్లు ఇవ్వబడింది
 
-journal.cli.describe.usage.journal.path = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $journal_flag } పాత్ కావాలి
+journal.cli.describe.usage.journal.path = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $journal_flag } కు పాత్ కావాలి
 
 journal.cli.describe.usage.journal.repeated = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $journal_flag } ఒకటి కంటే ఎక్కువసార్లు ఇవ్వబడింది
 
@@ -165,7 +165,7 @@ journal.cli.backfill.flags.unknown = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }కేవలం హెడర్‌తో ఆగిపోయిన స్థానిక{ $line_break }{ $handlers } అవుట్‌పుట్‌లకు ఖాళీ ప్రాసెసింగ్ నమోదులను బ్యాక్‌ఫిల్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }సహాయం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }రోజు { $date_format } ఫార్మాట్‌లో (ఇవ్వకపోతే అన్ని రోజులు){ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }అర్హమైన { $jsonl_format } హెడర్‌లను ఖాళీ నమోదులతో మళ్ళీ రాయండి{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }మార్పులు రాయకుండా అర్హమైన అవుట్‌పుట్‌లు చూడండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
-journal.cli.backfill.identity.ambiguous = పేరు "{ $default_stream }" ఉన్న ప్రవాహ డైరెక్టరీ నమోదు గుర్తింపుగా రాయలేం: { $path }
+journal.cli.backfill.identity.ambiguous = పేరు "{ $default_stream }" ఉన్న ప్రవాహ డైరెక్టరీని నమోదు గుర్తింపుగా రాయలేం: { $path }
 
 journal.cli.backfill.identity.duplicate = ఒకటి కంటే ఎక్కువ సెగ్మెంట్‌లు ప్రవాహం { $stream } కీ { $key } పంచుకుంటున్నాయి
 
@@ -379,7 +379,7 @@ journal.cli.retention.proposal.unrecorded = ప్రతిపాదన నమ�
 
 journal.cli.retention.proposal.young = పాలసీ అర్హత: TooYoung { $open_brace } anchor: { $anchor }, age_days: { $age_days }, period: Days({ $period_days }) { $close_brace }
 
-journal.cli.retention.removal.uncertain = తొలగింపు పూర్తి చేయలేకపోయింది లేదా నిర్ధారించలేకపోయింది. రీస్టోర్ అవసరం.
+journal.cli.retention.removal.uncertain = తొలగింపు పూర్తి చేయలేకపోయింది లేదా నిర్ధారించలేకపోయింది. రికవరీ అవసరం.
 
 journal.cli.retention.recovery.activity.binding = మీ జర్నల్‌ను సరిచూడలేకపోయింది, కాబట్టి ఈ తొలగింపు ఆగింది
 
@@ -606,7 +606,7 @@ journal.cli.segment.move.fail.tail.write = దశ 4 ప్రవాహం చి
 
 journal.cli.segment.move.markers.touched = అప్‌డేట్ చేసిన స్థితి గుర్తులు: { $days }
 
-journal.cli.segment.move.no.duration = మూలం సెగ్మెంట్ కీకు వ్యవధి లేదు
+journal.cli.segment.move.no.duration = మూలం సెగ్మెంట్ కీకి వ్యవధి లేదు
 
 journal.cli.segment.move.no.marker = మూలం సెగ్మెంట్‌లో { $stream_file } లేదు
 
@@ -783,7 +783,7 @@ journal.cli.offload.stopped.readback.tool.unavailable = బయటికి త�
 
 journal.cli.offload.stopped.readback.unsupported = బయటికి తరలించడం ఆగింది: ఈ ప్లాట్‌ఫామ్‌లో ఆర్కైవ్ అయిన ఫైల్‌లను చదవడం అందుబాటులో లేదు.
 
-journal.cli.offload.stopped.readback.unsupported.backend = బయటికి తరలించడం ఆగింది: ఈ బ్యాకప్ గమ్యం ఆర్కైవ్ అయిన ఫైల్‌లను చదవడానికి మద్దతు లేదు.
+journal.cli.offload.stopped.readback.unsupported.backend = బయటికి తరలించడం ఆగింది: ఈ బ్యాకప్ గమ్యం ఆర్కైవ్ అయిన ఫైల్‌లను చదవడానికి మద్దతు ఇవ్వదు.
 
 journal.cli.offload.stopped.readback.unsupported.tool.version = బయటికి తరలించడం ఆగింది: ఇన్‌స్టాల్ అయిన ఆర్కైవ్ టూల్ వెర్షన్‌కు మద్దతు లేదు.
 
@@ -809,53 +809,53 @@ journal.cli.brain.check.key.missing = ప్రొవైడర్‌కు క�
 
 journal.cli.brain.check.key.rejected = ప్రొవైడర్ ఈ కీని నిరాకరించింది, మరియు మీ జర్నల్ ఫలితం సేవ్ అయిందని నిర్ధారించలేకపోయింది.
 
-journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $json_format } సాదా అవుట్‌పుట్ బదులు ఇవ్వండి{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
+journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }సాదా అవుట్‌పుట్‌కు బదులుగా { $json_format } ఇవ్వండి{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
 
 journal.cli.brain.help.renew = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి
 
 journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }యాక్టివ్ ఆలోచన స్థితి మరియు పరిమిత రిఫ్రెష్ CLI.{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }యాక్టివ్ ఆలోచన స్థితి చూపండి{ $line_break }    { $refresh }ఒక పరిమిత యాక్టివ్ ఆలోచన సరిచూపు రన్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి
 
-journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }{ $json_format } సాదా అవుట్‌పుట్ బదులు ఇవ్వండి
+journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }సాదా అవుట్‌పుట్‌కు బదులుగా { $json_format } ఇవ్వండి
 
 journal.cli.brain.ready.byo = ఆలోచన సిద్ధంగా ఉంది: మీ సొంత మోడల్
 
-journal.cli.brain.ready.byo.checked = ఆలోచన సిద్ధంగా ఉంది: మీ సొంత మోడల్, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.byo.checked = ఆలోచన సిద్ధంగా ఉంది: మీ సొంత మోడల్, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.byo.model = ఆలోచన సిద్ధంగా ఉంది: మీ సొంత మోడల్ { $model }
 
-journal.cli.brain.ready.byo.model.checked = ఆలోచన సిద్ధంగా ఉంది: మీ సొంత మోడల్ { $model }, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.byo.model.checked = ఆలోచన సిద్ధంగా ఉంది: మీ సొంత మోడల్ { $model }, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.local = ఆలోచన సిద్ధంగా ఉంది: లోకల్ ఆలోచన
 
-journal.cli.brain.ready.local.checked = ఆలోచన సిద్ధంగా ఉంది: లోకల్ ఆలోచన, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.local.checked = ఆలోచన సిద్ధంగా ఉంది: లోకల్ ఆలోచన, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.local.model = ఆలోచన సిద్ధంగా ఉంది: లోకల్ ఆలోచన { $model }
 
-journal.cli.brain.ready.local.model.checked = ఆలోచన సిద్ధంగా ఉంది: లోకల్ ఆలోచన { $model }, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.local.model.checked = ఆలోచన సిద్ధంగా ఉంది: లోకల్ ఆలోచన { $model }, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.other = ఆలోచన సిద్ధంగా ఉంది: { $lane }
 
-journal.cli.brain.ready.other.checked = ఆలోచన సిద్ధంగా ఉంది: { $lane }, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.other.checked = ఆలోచన సిద్ధంగా ఉంది: { $lane }, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.other.model = ఆలోచన సిద్ధంగా ఉంది: { $lane } { $model }
 
-journal.cli.brain.ready.other.model.checked = ఆలోచన సిద్ధంగా ఉంది: { $lane } { $model }, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.other.model.checked = ఆలోచన సిద్ధంగా ఉంది: { $lane } { $model }, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.spp = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
 
-journal.cli.brain.ready.spp.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.spp.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.spp.model = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $model }
 
-journal.cli.brain.ready.spp.model.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $model }, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.spp.model.checked = ఆలోచన సిద్ధంగా ఉంది: కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $model }, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.unknown = ఆలోచన సిద్ధంగా ఉంది: తెలియదు
 
-journal.cli.brain.ready.unknown.checked = ఆలోచన సిద్ధంగా ఉంది: తెలియదు, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.unknown.checked = ఆలోచన సిద్ధంగా ఉంది: తెలియదు, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.ready.unknown.model = ఆలోచన సిద్ధంగా ఉంది: తెలియదు { $model }
 
-journal.cli.brain.ready.unknown.model.checked = ఆలోచన సిద్ధంగా ఉంది: తెలియదు { $model }, { $age } క్రితం సరిచూసింది
+journal.cli.brain.ready.unknown.model.checked = ఆలోచన సిద్ధంగా ఉంది: తెలియదు { $model }, { $age } క్రితం సరిచూడబడింది
 
 journal.cli.brain.usage = usage: { $syntax }
 
@@ -905,7 +905,7 @@ journal.cli.brain.validation.detail = { $field }: { $reason }
 
 journal.cli.brain.validation.diagnostic.enum.value.not.allowed = డయాగ్నస్టిక్ ఎనమ్ విలువకు అనుమతి లేదు
 
-journal.cli.brain.validation.diagnostic.key.not.allowed = డయాగ్నస్టిక్ కీకు అనుమతి లేదు
+journal.cli.brain.validation.diagnostic.key.not.allowed = డయాగ్నస్టిక్ కీకి అనుమతి లేదు
 
 journal.cli.brain.validation.diagnostic.value.must.be.an.enum.string = డయాగ్నస్టిక్ విలువ ఎనమ్ స్ట్రింగ్ అయి ఉండాలి
 
@@ -979,7 +979,7 @@ journal.cli.brain.writer.brain.lane.changed = ఆలోచన లేన్ మ�
 
 journal.cli.brain.writer.brain.prerequisite.evidence.is.unsafe = ఆలోచన ముందస్తు షరతు ఆధారం సురక్షితం కాదు
 
-journal.cli.brain.writer.brain.record.changed.during.inspection = పరిశీలించడం సమయంలో ఆలోచన నమోదు మారింది
+journal.cli.brain.writer.brain.record.changed.during.inspection = పరిశీలిస్తున్న సమయంలో ఆలోచన నమోదు మారింది
 
 journal.cli.brain.writer.brain.refresh.checking.marker.is.absent = ఆలోచన రిఫ్రెష్ సరిచూపు గుర్తు లేదు
 
@@ -995,7 +995,7 @@ journal.cli.brain.writer.brain.runtime.failure.marker.changed = ఆలోచన 
 
 journal.cli.brain.writer.configuration.rejection.changed.after.publication = ప్రచురణ తర్వాత కాన్ఫిగ్ నిరాకరణ మారింది
 
-journal.cli.brain.writer.credential.authority.changed.during.inspection = పరిశీలించడం సమయంలో క్రెడెన్షియల్ అథారిటీ మారింది
+journal.cli.brain.writer.credential.authority.changed.during.inspection = పరిశీలిస్తున్న సమయంలో క్రెడెన్షియల్ అథారిటీ మారింది
 
 journal.cli.brain.writer.credential.authority.changed.during.observation = పరిశీలన సమయంలో క్రెడెన్షియల్ అథారిటీ మారింది
 
@@ -1025,7 +1025,7 @@ journal.cli.brain.writer.credential.observation.lacks.original.binding = క్�
 
 journal.cli.brain.writer.credential.observations.are.not.an.object = క్రెడెన్షియల్ పరిశీలనలు ఆబ్జెక్ట్ కావు
 
-journal.cli.brain.writer.credential.process.state.changed.during.inspection = పరిశీలించడం సమయంలో క్రెడెన్షియల్ ప్రాసెస్ స్థితి మారింది
+journal.cli.brain.writer.credential.process.state.changed.during.inspection = పరిశీలిస్తున్న సమయంలో క్రెడెన్షియల్ ప్రాసెస్ స్థితి మారింది
 
 journal.cli.brain.writer.credential.publication.reservation.is.absent = క్రెడెన్షియల్ ప్రచురణ రిజర్వేషన్ లేదు
 
@@ -1041,7 +1041,7 @@ journal.cli.brain.writer.protected.fingerprint.key.changed.after.rejection = న
 
 journal.cli.brain.writer.protected.fingerprint.key.changed.during.admission = అంగీకారం సమయంలో రక్షిత ఫింగర్‌ప్రింట్ కీ మారింది
 
-journal.cli.brain.writer.protected.fingerprint.key.changed.during.inspection = పరిశీలించడం సమయంలో రక్షిత ఫింగర్‌ప్రింట్ కీ మారింది
+journal.cli.brain.writer.protected.fingerprint.key.changed.during.inspection = పరిశీలిస్తున్న సమయంలో రక్షిత ఫింగర్‌ప్రింట్ కీ మారింది
 
 journal.cli.brain.writer.protected.fingerprint.key.changed.during.validation = సరిచూపు సమయంలో రక్షిత ఫింగర్‌ప్రింట్ కీ మారింది
 
@@ -1926,15 +1926,15 @@ journal.cli.describe.pipeline.root.query.verified.journal.root.identity = ధృ
 
 journal.cli.describe.pipeline.root.read.source.file.identity = మూల ఫైల్ గుర్తింపు చదవడం: { $detail }
 
-journal.cli.describe.pipeline.root.restat.acquired.journal.root = restat పొందిన జర్నల్ రూట్: { $detail }
+journal.cli.describe.pipeline.root.restat.acquired.journal.root = పొందిన జర్నల్ రూట్‌పై restat: { $detail }
 
-journal.cli.describe.pipeline.root.stat.acquired.journal.root = stat పొందిన జర్నల్ రూట్: { $detail }
+journal.cli.describe.pipeline.root.stat.acquired.journal.root = పొందిన జర్నల్ రూట్‌పై stat: { $detail }
 
-journal.cli.describe.pipeline.root.stat.canonical.root.component = stat క్యానానికల్ రూట్ కాంపోనెంట్: { $detail }
+journal.cli.describe.pipeline.root.stat.canonical.root.component = క్యానానికల్ రూట్ కాంపోనెంట్‌పై stat: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = stat తెరిచిన క్యానానికల్ రూట్ కాంపోనెంట్: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = తెరిచిన క్యానానికల్ రూట్ కాంపోనెంట్‌పై stat: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.filesystem.root = stat తెరిచిన ఫైల్‌సిస్టమ్ రూట్: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.filesystem.root = తెరిచిన ఫైల్‌సిస్టమ్ రూట్‌పై stat: { $detail }
 
 journal.cli.describe.pipeline.row.frame = describe వరుస { $frame_key } వదిలేసింది
 
@@ -2528,7 +2528,7 @@ journal.cli.maintenance.backup.verify.skipped = బ్యాకప్ ధృవ�
 
 journal.cli.maintenance.description.backup.erase = తుడిచివేసిన వాటిని మీ బ్యాకప్‌ల నుంచి కూడా తీసివేయాలని ఎంచుకుంటే, అక్కడి నుంచీ తీసివేయండి.
 
-journal.cli.maintenance.description.backup.offload = బ్యాకప్ తర్వాత సరిచూసిన ముడి మీడియాను బయటికి తరలించండి.
+journal.cli.maintenance.description.backup.offload = బ్యాకప్ తర్వాత ధృవీకరించిన ముడి మీడియాను బయటికి తరలించండి.
 
 journal.cli.maintenance.description.backup.prune = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నిలుపుదల విధానాన్ని అమలు చేయండి.
 
@@ -2620,12 +2620,12 @@ journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: కొన�
 
 journal.cli.maintenance.health.prune.result = { $files_quantity ->
     [one] { $dirs_quantity ->
-        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ అయింది { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ అయింది { $cutoff_field }{ $cutoff }
+        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ చేసింది { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ చేసింది { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
-        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ అయింది { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ అయింది { $cutoff_field }{ $cutoff }
+        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ చేసింది { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ చేసింది { $cutoff_field }{ $cutoff }
     }
 }
 
@@ -2700,7 +2700,7 @@ journal.cli.maintenance.schedule.state.shape = { $path } వద్ద షెడ�
 
 journal.cli.maintenance.speakers.error.owner.voice.look.failed = మీ గొంతు వెతకడం విఫలమైంది: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = మాట్లాడిన వారి అభ్యర్థి కన్సాలిడేట్ విఫలమైంది: { $error }
+journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = మాట్లాడిన వారి అభ్యర్థి కన్సాలిడేషన్ విఫలమైంది: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.pair.refresh.failed = మాట్లాడిన వారి అభ్యర్థి జత రిఫ్రెష్ విఫలమైంది: { $error }
 
@@ -3122,11 +3122,11 @@ journal.cli.schedule.error.entry.invalid = షెడ్యూల్ '{ $name }' 
 
 journal.cli.schedule.error.cmd.invalid = షెడ్యూల్ '{ $name }' లో చెల్లని cmd ఉంది
 
-journal.cli.schedule.error.config.unreadable = { $path } వద్ద షెడ్యూల్‌లు కాన్ఫిగ్ చదవలేనిది
+journal.cli.schedule.error.config.unreadable = { $path } వద్ద షెడ్యూల్‌ల కాన్ఫిగ్ చదవలేనిది
 
-journal.cli.schedule.error.config.not.object = { $path } వద్ద షెడ్యూల్‌లు కాన్ఫిగ్ JSON ఆబ్జెక్ట్ అయి ఉండాలి
+journal.cli.schedule.error.config.not.object = { $path } వద్ద షెడ్యూల్‌ల కాన్ఫిగ్ JSON ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.cli.schedule.error.config.malformed = { $path } వద్ద షెడ్యూల్‌లు కాన్ఫిగ్ ఆకృతి తప్పు
+journal.cli.schedule.error.config.malformed = { $path } వద్ద షెడ్యూల్‌ల కాన్ఫిగ్ ఆకృతి తప్పు
 
 journal.cli.schedule.error.state.unreadable = { $path } వద్ద షెడ్యూలర్ స్థితి చదవలేనిది
 

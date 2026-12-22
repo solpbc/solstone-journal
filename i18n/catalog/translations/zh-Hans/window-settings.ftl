@@ -549,7 +549,7 @@ journal.window.settings.clues.waiting.summary = { $quantity ->
 
 }
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = 是否同时从备份中移除已抹掉的内容
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = “同时从你的备份中移除已抹掉的内容”只能是开启或关闭
 
 journal.window.settings.config.detail.backend = 后端无效：{ $slot1 }{ $backend }。必须是以下之一：{ $slot2 }{ $allowed }
 
@@ -603,7 +603,7 @@ journal.window.settings.config.detail.unknown.section = 未知的部分：{ $slo
 
 journal.window.settings.consent.facet.delete.copy.back.back = 返回
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。一分钟后再重试。
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。一分钟后重试。
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = 删除这个分面
 
@@ -827,7 +827,7 @@ journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kep
 
 journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 它到不了这些地方：你的备份以前所在的位置、你的 journal 在另一个文件夹里时做的备份、你的 journal 在记下每个文件位置之前归档的媒体、你的其他设备做的副本，以及你的 journal 还没法这样做之前就被抹掉的内容。
 
-journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 你的 journal 把它写进你所留内容里的文字，例如一个人的详细信息，可以留在抹掉之前的备份里。
+journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 你的 journal 把它写进你所留内容里的文字，例如一个人的详细信息，可能会留在抹掉之前的备份里。
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = 这涵盖你的备份现在所在位置的备份，包括你恢复这个 journal 之前保留下来的备份，以及媒体归档。媒体归档会留着你仍然拥有的媒体。
 
@@ -859,7 +859,7 @@ journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving
 
 journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = 它在移入回收站的过程中停住了。你的 journal 会继续尝试完成移动，完成后你可以恢复或抹掉它。
 
-journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = 它还持有一个导入。
+journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = 它还包含一项导入。
 
 journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = 先恢复为这段时间提供了部分内容的那项导入。该导入在回收站里。
 
@@ -1134,7 +1134,7 @@ journal.window.settings.garmin.disconnected.days = { $quantity ->
 
 journal.window.settings.garmin.expires.label = 到期日
 
-journal.window.settings.garmin.expires.note = 如果你填入在 { $garmin_connect } 上选择的日期，你的 journal 会在这里和来源里提前一周显示提醒。否则，它仍会在最后 24 小时内显示一次。
+journal.window.settings.garmin.expires.note = 如果你填入在 { $garmin_connect } 上选择的日期，你的 journal 会在这里和来源里提前一周显示提醒。否则，它仍会在最后 24 小时内显示一条提醒。
 
 journal.window.settings.garmin.expiring.on = 你的 { $garmin } 个人 API 密钥将于 { $date } 到期。在同步暂停前，到 { $link } 新建密钥，并在下方选择“使用新密钥”。
 
@@ -1724,7 +1724,7 @@ journal.window.settings.plaud.response.audio.not.ready = { $provider } 里有一
 
 journal.window.settings.plaud.response.auth = { $provider } 不再接受已保存的登录。再次登录即可继续。
 
-journal.window.settings.plaud.response.busy = 你的 journal 已在检查 { $provider }。等它结束后再重试。
+journal.window.settings.plaud.response.busy = 你的 journal 已在检查 { $provider }。等它结束后重试。
 
 journal.window.settings.plaud.response.callback.invalid = 那不是来自 { $provider } 的登录地址。从浏览器地址栏复制完整地址后再试一次。
 
@@ -3109,7 +3109,7 @@ journal.window.settings.storage.originals.summary = { $quantity ->
 
 }
 
-journal.window.settings.storage.originals.zero.byte.link = 打开状态
+journal.window.settings.storage.originals.zero.byte.link = 打开“状态”
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
    *[other] 磁盘上有 { $count } 段的原始文件为 0 字节。
@@ -3158,9 +3158,9 @@ journal.window.settings.timezone.scope.generic = 保存后会把你的 journal �
 
 journal.window.settings.timezone.scope.named = 保存后会把你的 journal 中已有日程的日期和搜索时间更新为 { $tz }，并调整每日维护的运行时间。不会移除任何内容。
 
-journal.window.settings.tooltip.double.click.to.edit = 双击即可编辑
+journal.window.settings.tooltip.double.click.to.edit = 选择即可编辑
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = 双击即可编辑说明
+journal.window.settings.tooltip.double.click.to.edit.instructions = 选择即可编辑说明
 
 journal.window.settings.tooltip.remove = 移除
 
@@ -3217,7 +3217,7 @@ journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
 }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
-    *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容，但你的存储空间没有删除它们的副本。
+    *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容，但你的存储服务没有删除它们的副本。
 
 }
 
@@ -3534,7 +3534,7 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
 journal.window.settings.trash.replace.item.body.dated = 这会永久抹掉 journal 中现有的副本，并用 { $day } 移到回收站的副本替换它。从那天起所做的更改会丢失。
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
-    *[other] 恢复会永久替换你的 journal 中已有的 { $count } 份副本。此后所做的更改将会丢失。
+    *[other] 恢复会永久替换你的 journal 中已有的 { $count } 份副本。移到回收站后所做的更改会丢失。
 
 }
 
@@ -3633,7 +3633,7 @@ journal.window.settings.visible.text.categories = 类别
 
 journal.window.settings.visible.text.checking = 正在检查…
 
-journal.window.settings.visible.text.choose.a.lucide.override.or.keep = 选择 { $slot1 } 图标来改用，或继续使用表情符号
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = 选择要改用的 { $slot1 } 图标，或继续使用表情符号
 
 journal.window.settings.visible.text.choose.whether.to.keep.your.original = 选择保留原始音频、视频和屏幕帧，还是在处理后将其列入待移除列表。
 
@@ -3775,7 +3775,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = 从现�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = 内容在被抹掉前会在回收站里停留多久。已在回收站里的内容保留原有日期。
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = 每种屏幕的重要程度，以及模型查看屏幕时遵循的说明。双击一条说明即可编辑。
+journal.window.settings.visible.text.how.much.each.kind.of.screen = 每种屏幕的重要程度，以及模型查看屏幕时遵循的说明。选择一条说明即可编辑。
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } 时区标识符
 
@@ -3783,7 +3783,7 @@ journal.window.settings.visible.text.identity = 身份
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = 已安装用于本地转写的 { $slot1 } 模型版本
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = 模型描述你的屏幕时遵循的说明。这些规则不适用于屏幕文字。屏幕文字会遮盖部分密码和其他机密，但可能会遗漏。双击一条规则即可编辑。
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = 模型描述你的屏幕时遵循的说明。这些规则不适用于屏幕文字。屏幕文字会遮盖部分密码和其他机密，但可能会遗漏。选择一条规则即可编辑。
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = 只有当人脸位于对方姓名旁或单独出现在对方视频画面中时，它才会把人脸与人匹配。只有当你选中某张图片后，它才会成为对方的头像。
 
@@ -6189,7 +6189,7 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = 自�
 
 journal.window.settings.speech.packs.metered.active = 检测到你的 journal 所在的电脑正使用按流量计费的连接。自动下载已暂停，直到它连上不按流量计费的网络。
 
-journal.window.settings.speech.packs.metered.unknown = 你的 journal 所在的电脑无法判断其连接是否按流量计费。如果该连接有流量限制，请关闭自动下载。
+journal.window.settings.speech.packs.metered.unknown = 你的 journal 所在的电脑无法判断其连接是否按流量计费。如果该连接有流量限制，关闭自动下载。
 
 journal.window.settings.speech.packs.tier.pilot = 本机试点
 
@@ -6277,7 +6277,7 @@ journal.window.settings.speech.packs.details.reclaimable = 移除后可释放的
 
 journal.window.settings.speech.packs.details.peak = 安装期间所需的峰值空间：{ $peak }
 
-journal.window.settings.speech.packs.details.origin.note = 语音包从由 sol pbc 运营的 updates.solstone.app 下载；这些请求会留下与访问普通网站类似的日志。不会发送任何录音、转写内容或 journal 标识符。
+journal.window.settings.speech.packs.details.origin.note = 语音包从由 sol pbc 运营的 updates.solstone.app 下载；这些请求会留下与访问任何网站时同一类的日志。不会发送任何录音、转写内容或 journal 标识符。
 
 journal.window.settings.speech.packs.remove.confirm.title = 移除{ $language }语音文件？
 
@@ -6329,7 +6329,7 @@ journal.window.settings.speech.packs.error.stale.operation = 在你的请求到�
 
 journal.window.settings.speech.packs.error.journal.changed = 此设置页面此前显示的是另一个 journal。已刷新为最新状态。
 
-journal.window.settings.speech.packs.error.metered.hold = 你的 journal 所在的电脑正使用按流量计费的连接。选择“仍然下载”以立即运行此次下载。
+journal.window.settings.speech.packs.error.metered.hold = 你的 journal 所在的电脑正使用按流量计费的连接。选择“仍然下载”，立即开始这次下载。
 
 journal.window.settings.speech.packs.error.low.disk = 你的 journal 所在的电脑上可用磁盘空间不足，无法安装{ $language }语音文件。在那里腾出空间，然后重试。
 

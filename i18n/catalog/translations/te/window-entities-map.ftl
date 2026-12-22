@@ -4838,15 +4838,15 @@ journal.window.map.response.accuracy.busy = లొకేషన్ ఖచ్చ�
 
 journal.window.map.response.accuracy.busy.detail = డౌన్‌లోడ్ నడుస్తోంది
 
-journal.window.map.response.accuracy.download.failed = లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ చేయలేకపోయింది.
+journal.window.map.response.accuracy.download.failed = లొకేషన్ ఖచ్చితత్వాన్ని డౌన్‌లోడ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.map.response.accuracy.not.offered = మీ జర్నల్ ఈ వెర్షన్‌లో లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ లేదు.
 
 journal.window.map.response.accuracy.not.offered.detail = ఏమీ ఇవ్వబడలేదు
 
-journal.window.map.response.accuracy.remove.failed = లొకేషన్ ఖచ్చితత్వం తీసివేయలేకపోయింది.
+journal.window.map.response.accuracy.remove.failed = లొకేషన్ ఖచ్చితత్వాన్ని తీసివేయడం సాధ్యం కాలేదు.
 
-journal.window.map.response.area.unavailable = మీ జర్నల్‌తో వచ్చే ప్రదేశాల పేర్లు చదవలేకపోయాయి.
+journal.window.map.response.area.unavailable = మీ జర్నల్‌తో వచ్చే ప్రదేశాల పేర్లను చదవడం సాధ్యం కాలేదు.
 
 journal.window.map.response.day.invalid = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
@@ -4856,11 +4856,11 @@ journal.window.map.response.edit.alias = { $slot1 } { $slot2 }, { $slot3 } ల�
 
 journal.window.map.response.edit.body = అభ్యర్థన బాడీ ఒక { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.map.response.edit.failed = ఆ మార్పు సేవ్ చేయలేకపోయింది.
+journal.window.map.response.edit.failed = ఆ మార్పును సేవ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.map.response.edit.hidden = { $slot1 } { $slot2 } లేదా { $slot3 } అయి ఉండాలి
 
-journal.window.map.response.edit.invalid = ఆ మార్పు వాడలేకపోయింది.
+journal.window.map.response.edit.invalid = ఆ మార్పును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.map.response.edit.name = { $slot1 } స్ట్రింగ్ లేదా { $slot2 } అయి ఉండాలి
 
@@ -4968,7 +4968,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = ఖచ్చితమై�
 
 journal.window.map.visible.text.saved = సేవ్ అయింది.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = మసకలు 1 రోజు నుండి, అతి లేతది, 2 నుండి 3, 4 నుండి 7, 8 నుండి 14 గుండా, 15 లేదా అంతకంటే ఎక్కువ రోజుల వరకు, అతి ముదురు, ఉంటాయి.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = రంగు ఛాయలు 1 రోజు (అతి లేతది), 2 నుండి 3, 4 నుండి 7, 8 నుండి 14, 15 లేదా అంతకంటే ఎక్కువ రోజులు (అతి ముదురు) క్రమంలో ఉంటాయి.
 
 journal.window.map.visible.text.show.fewer = తక్కువ చూపండి
 
@@ -4976,7 +4976,7 @@ journal.window.map.visible.text.stops = ఆగిన చోట్లు
 
 journal.window.map.visible.text.stops.in.order = ఆగిన చోట్లు, క్రమంలో
 
-journal.window.map.visible.text.that.change.couldn.t.be.saved = ఆ మార్పు సేవ్ చేయలేకపోయింది.
+journal.window.map.visible.text.that.change.couldn.t.be.saved = ఆ మార్పును సేవ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.map.visible.text.the.shade.counts.days.not.hours = రంగు గంటల్ని కాదు, రోజుల్ని సూచిస్తుంది. ఎన్ని నివేదికలున్నా ఒక్కో ప్రాంతంలో రోజుకు ఒక్కసారే లెక్క. రాక లేదా బయలుదేరిన సమయం తెలియకున్నా సందర్శన జరిగిన రోజు లెక్కలోకి వస్తుంది.
 
@@ -5066,7 +5066,7 @@ journal.window.map.window.explanation.this.trip.s.busiest.area = ఈ ప్ర�
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = మీ జర్నల్ ఈ వెర్షన్‌లో లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ లేదు.
 
-journal.window.map.window.explanation.tied.for.the.most.days = అత్యధిక రోజులకు సమానం
+journal.window.map.window.explanation.tied.for.the.most.days = అత్యధిక రోజులున్న ప్రాంతాల్లో ఒకటి
 
 journal.window.map.window.explanation.where.two.reports.cover.the.same = రెండు నివేదికల్లో ఒకే సమయం ఉంటే, గంటల లెక్కలో ఆ సమయం ఒక్కసారే చేరుతుంది.
 

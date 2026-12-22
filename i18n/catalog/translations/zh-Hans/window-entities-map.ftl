@@ -87,7 +87,7 @@ journal.window.entities.connections.you.latest.family.of = { $moments_quantity -
 }
 
 journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近认识（{ $day }）
+    *[other] { $moments } 个一起的时刻 · 最近的相识关系记录（{ $day }）
 }
 
 journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->

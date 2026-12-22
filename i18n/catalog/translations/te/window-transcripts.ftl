@@ -1245,7 +1245,7 @@ journal.window.health.talent.names.screen.screen.descriptions = స్క్ర�
 
 journal.window.health.text.checking.backup.status = బ్యాకప్ స్థితిని సరిచూస్తోంది…
 
-journal.window.health.thinking.brain.checked = { $lane }, సరిచూసింది { $age }
+journal.window.health.thinking.brain.checked = { $lane }, { $age } సరిచూసింది
 
 journal.window.health.thinking.brain.reason = { $lane }: { $reason }
 
@@ -1255,7 +1255,7 @@ journal.window.health.thinking.check.progress.segments = సెగ్మెం�
 
 journal.window.health.thinking.check.running = నడుస్తోంది: { $agents }
 
-journal.window.health.thinking.last.run.finished = చివరి రన్ పూర్తయింది { $age }
+journal.window.health.thinking.last.run.finished = చివరి రన్ { $age } పూర్తయింది
 
 journal.window.health.thinking.recent.errors = { $quantity ->
         [one] { $count } ఇటీవలి లోపం
@@ -1444,9 +1444,9 @@ journal.window.health.visible.text.your.devices = మీ పరికరాల�
 
 journal.window.health.visible.text.your.request.is.saved = మీ అభ్యర్థన సేవ్ అయింది.
 
-journal.window.health.vitals.connection.quiet.since = { $duration } లో అప్‌డేట్‌లు లేవు
+journal.window.health.vitals.connection.quiet.since = { $duration }గా అప్‌డేట్‌లు లేవు
 
-journal.window.health.vitals.connection.updated = అప్‌డేట్ అయింది { $age }
+journal.window.health.vitals.connection.updated = { $age } అప్‌డేట్ అయింది
 
 journal.window.health.vitals.health.accessible = స్థితి: { $status }
 
@@ -1620,8 +1620,8 @@ journal.window.health.work.band.activities = { $quantity ->
     }
 
 journal.window.health.work.band.owner.requests = { $quantity ->
-        [one] { $count } రోజును మళ్ళీ చేయమని అభ్యర్థన
-       *[other] { $count } రోజును మళ్ళీ చేయమని అభ్యర్థనలు
+        [one] ఒక రోజును మళ్ళీ చేయమని { $count } అభ్యర్థన
+       *[other] ఒక రోజును మళ్ళీ చేయమని { $count } అభ్యర్థనలు
     }
 
 journal.window.health.work.band.paused = పాజ్ అయి ఉంది
@@ -1743,7 +1743,7 @@ journal.window.health.work.hold.retry.all.result =
 
 journal.window.health.work.hold.see.what.went.wrong = తప్పు ఏమైందో చూడండి →
 
-journal.window.health.work.hold.stale = పక్కన పెట్టబడిన పనిని చివరిసారి సరిచూసింది { $checked_at }. దాని స్థితిని మళ్ళీ సరిచూస్తోంది.
+journal.window.health.work.hold.stale = పక్కన పెట్టబడిన పనిని చివరిసారి { $checked_at } సరిచూసింది. దాని స్థితిని మళ్ళీ సరిచూస్తోంది.
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
         [one] { $scope }: { $count } పని భద్రతా పరిశీలన కోసం నిలిచి ఉంది.

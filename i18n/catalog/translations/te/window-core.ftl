@@ -1619,8 +1619,8 @@ journal.window.home.activity.source.watch.named = మీ వాచ్ నుం�
 journal.window.home.activity.title.fallback = పేరు లేని కార్యకలాపం
 
 journal.window.home.attention.agent.errors.count = { $quantity ->
-    [one] { $count } ఏజెంట్ లోపం ఈ రోజు. ఏమైందో అడగండి
-    *[other] { $count } ఏజెంట్ లోపాలు ఈ రోజు. ఏమైందో అడగండి
+    [one] ఈ రోజు { $count } ఏజెంట్ లోపం. ఏమైందో అడగండి
+    *[other] ఈ రోజు { $count } ఏజెంట్ లోపాలు. ఏమైందో అడగండి
 }
 
 journal.window.home.attention.heading = మీ కోసం వేచి ఉంది
@@ -1681,7 +1681,7 @@ journal.window.home.briefing.late.hour.count = { $quantity ->
     *[other] ఇది { $hours } గం ఆలస్యం.
 }
 
-journal.window.home.briefing.written.timestamp = { $written_at } సమయానికి రాయబడింది
+journal.window.home.briefing.written.timestamp = రాసిన సమయం: { $written_at }
 
 journal.window.home.button.label.show.all = అన్నీ చూపండి →
 
@@ -1717,33 +1717,33 @@ journal.window.home.connections.moments.recent.count = { $quantity ->
 }
 
 journal.window.home.device.last.added.day = { $quantity ->
-    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } రోజు క్రితం.
-    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } రోజుల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } రోజు క్రితం చేర్చింది.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } రోజుల క్రితం చేర్చింది.
 }
 
 journal.window.home.device.last.added.hour = { $quantity ->
-    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } గంట క్రితం.
-    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } గంటల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } గంట క్రితం చేర్చింది.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } గంటల క్రితం చేర్చింది.
 }
 
 journal.window.home.device.last.added.minute = { $quantity ->
-    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నిమిషం క్రితం.
-    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నిమిషాల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } నిమిషం క్రితం చేర్చింది.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } నిమిషాల క్రితం చేర్చింది.
 }
 
 journal.window.home.device.last.added.month = { $quantity ->
-    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నెల క్రితం.
-    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } నెలల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } నెల క్రితం చేర్చింది.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } నెలల క్రితం చేర్చింది.
 }
 
 journal.window.home.device.last.added.second = { $quantity ->
-    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } సెకను క్రితం.
-    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } సెకన్ల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } సెకను క్రితం చేర్చింది.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } సెకన్ల క్రితం చేర్చింది.
 }
 
 journal.window.home.device.last.added.week = { $quantity ->
-    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } వారం క్రితం.
-    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి చేర్చింది { $count } వారాల క్రితం.
+    [one] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } వారం క్రితం చేర్చింది.
+    *[other] { $name }లోని solstone యాప్ మీ జర్నల్‌కు చివరిసారి { $count } వారాల క్రితం చేర్చింది.
 }
 
 journal.window.home.device.paired = { $name }లోని{ $slot1 }solstone యాప్{ $slot2 }పెయిర్ అయింది.
@@ -1804,7 +1804,7 @@ journal.window.home.health.quiet.elapsed.hour = { $quantity ->
     *[other] { $device } మీ జర్నల్‌కు { $count } గంటలుగా ఏమీ చేర్చలేదు.
 }
 
-journal.window.home.health.quiet.elapsed.just.now = { $device } మీ జర్నల్‌కు చివరిసారి చేర్చింది ఇప్పుడే.
+journal.window.home.health.quiet.elapsed.just.now = { $device } మీ జర్నల్‌కు చివరిసారి ఇప్పుడే చేర్చింది.
 
 journal.window.home.health.quiet.elapsed.minute = { $quantity ->
     [one] { $device } మీ జర్నల్‌కు { $count } నిమిషంగా ఏమీ చేర్చలేదు.
@@ -1855,7 +1855,7 @@ journal.window.home.held.search.safety.check = సెర్చ్ అప్‌�
 
 journal.window.home.held.segment.safety.check = సెగ్మెంట్ ప్రాసెసింగ్ భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
-journal.window.home.held.weekly.safety.check = వారపు ప్రతిఫలనం భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
+journal.window.home.held.weekly.safety.check = వారపు రిఫ్లెక్షన్ భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
 journal.window.home.integrity.incomplete.days =
     { $quantity ->
@@ -1925,7 +1925,7 @@ journal.window.home.integrity.not.checked.yet = సమగ్రత సరిచ�
 
 journal.window.home.integrity.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
 
-journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా linux లో "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
 journal.window.home.languages.unsupported.heading = solstone ఇప్పుడు { $language }లో అందుబాటులో ఉంది
 
@@ -1966,7 +1966,7 @@ journal.window.home.narrative.coverage.overlap = ఎంట్రీలు ఒక
 
 journal.window.home.narrative.coverage.started = { $start_time } నుండి ప్రాసెస్ అయిన ఎంట్రీలు ఇందులో చేరి ఉన్నాయి.
 
-journal.window.home.narrative.updated.timestamp = { $updated_at } సమయానికి అప్‌డేట్ అయింది
+journal.window.home.narrative.updated.timestamp = అప్‌డేట్ చేసిన సమయం: { $updated_at }
 
 journal.window.home.needs.device.one = { $name }{ $slot1 } మీ జర్నల్‌కు డేటా పంపలేకపోతోంది.
 
@@ -2004,8 +2004,8 @@ journal.window.home.needs.voice.unusable = ఉన్న నమూనాలతో
 journal.window.home.night.briefing.not.written = నిన్నటి సారాంశం రాయలేదు.
 
 journal.window.home.night.gap.additional = { $quantity ->
-    [one] …మరియు { $count } ఇంకా పూర్తి కాలేదు.
-    *[other] …మరియు { $count } ఇంకా పూర్తి కాలేదు.
+    [one] …మరో { $count } పూర్తి కాలేదు.
+    *[other] …మరో { $count } పూర్తి కాలేదు.
 }
 
 journal.window.home.night.gap.runs.failed = { $quantity ->
@@ -2357,11 +2357,11 @@ journal.window.home.section.heading.next = తర్వాత
 
 journal.window.home.section.heading.your.week = మీ వారం
 
-journal.window.home.security.device = solstone యాప్,{ $slot1 }{ $device },{ $slot2 } దీనికి భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot3 }{ $version }{ $slot4 } లేదా తర్వాతికి అప్‌డేట్ చేయండి.
+journal.window.home.security.device = { $device } పరికరంలోని{ $slot1 }solstone యాప్‌లో{ $slot2 }భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot3 }{ $version }{ $slot4 }లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
-journal.window.home.security.journal = మీ జర్నల్‌కు భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot1 }{ $version }{ $slot2 } లేదా తర్వాతికి అప్‌డేట్ చేయండి.
+journal.window.home.security.journal = మీ జర్నల్‌కు భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot1 }{ $version }{ $slot2 }లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
-journal.window.home.security.unnamed.device = మీ పరికరాల్లో ఒకదానిపైని solstone యాప్‌కు భద్రతా పరిష్కారం లేదు. దాన్ని { $version } లేదా తర్వాతికి అప్‌డేట్ చేయండి.
+journal.window.home.security.unnamed.device = మీ పరికరాల్లో ఒకదానిపైని solstone యాప్‌కు భద్రతా పరిష్కారం లేదు. దాన్ని { $version } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
 journal.window.home.setup.action.choose = ఎంచుకోండి →
 
@@ -2407,7 +2407,7 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.awaiting = { $device } · ఇంకా ఏమీ చేరలేదు
 
-journal.window.home.status.device.quiet = { $device } · { $age } నుండి నిశ్శబ్దం
+journal.window.home.status.device.quiet = { $device } · { $age }గా నిశ్శబ్దం
 
 journal.window.home.status.device.turned.away = { $device } · అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
 
@@ -3465,7 +3465,7 @@ journal.window.search.response.read.file.absent = జర్నల్ ఫైల�
 
 journal.window.search.response.read.mixed.entry = ఇండెక్స్‌లోని ఎంట్రీతో పాటు { $slot1 }, { $slot2 } లేదా { $slot3 } ఇవ్వకూడదు
 
-journal.window.search.response.read.mixed.file = { $slot1 } ను { $slot2 }, { $slot3 }, లేదా { $slot4 } తో కలపలేకపోతుంది
+journal.window.search.response.read.mixed.file = { $slot1 } ను { $slot2 }, { $slot3 } లేదా { $slot4 } తో కలిపి వాడకూడదు
 
 journal.window.search.response.read.required = { $slot1 } లేదా { $slot2 } కావాలి
 

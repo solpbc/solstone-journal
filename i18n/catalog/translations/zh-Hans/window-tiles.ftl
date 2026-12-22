@@ -2,7 +2,7 @@ journal.window.agents.name.tiles.run = Tiles (tiles.run)
 
 journal.window.agents.pair.tiles.authenticate.disambiguated = 装好 solstone 插件后，Tiles (tiles.run) 已经有这个地址。在 Tiles (tiles.run) 的对话里输入 { $command } { $copy_button }
 
-journal.window.agents.pair.tiles.helper = tiles.run 上的本地 AI 助手，和你 journal 里的卡片是分开的。
+journal.window.agents.pair.tiles.helper = tiles.run 上的本地 AI 助手，和你的 journal 里的卡片是分开的。
 
 journal.window.agents.tiles.disabled = { $agent_name } 无法通过此连接读取卡片文件或提交卡片建议。之前的建议仍保留在卡片视图中。
 

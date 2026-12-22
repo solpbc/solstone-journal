@@ -111,7 +111,7 @@ journal.window.backup.capacity.mb = { $amount } { $unit }
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
 journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
-       *[other] 你的 journal 有 { $days } 天（{ $backup_size }）只存在于那份备份中。
+       *[other] 你的 journal 有 { $days } 天的内容（{ $backup_size }）只存在于那份备份中。
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
@@ -342,11 +342,11 @@ journal.window.backup.copy.management.rotate.key.caption = 你的旧密钥会立
 
 journal.window.backup.copy.management.rotate.key.summary = 替换你的恢复密钥
 
-journal.window.backup.copy.management.status.labels.backup.attempt.unknown = 还不知道最近一次备份尝试。
+journal.window.backup.copy.management.status.labels.backup.attempt.unknown = 最近一次备份尝试未知。
 
 journal.window.backup.copy.management.status.labels.backup.history.note = 这是过去的结果。它不能确认当前备份目的地里存了什么，也不能确认是否已经验证过。
 
-journal.window.backup.copy.management.status.labels.backup.history.unknown = 还不知道上次成功的备份。
+journal.window.backup.copy.management.status.labels.backup.history.unknown = 上次成功的备份未知。
 
 journal.window.backup.copy.management.status.labels.destination = 你的备份存放的位置
 
@@ -1057,7 +1057,7 @@ journal.window.backup.status.activity.subscription.sentence = { $operation_kind 
    *[approve] 批准归档等待在服务门户完成。
     }
 
-journal.window.backup.status.attempt.earlier.setup = 最近一次已保存的尝试使用了不同的目的地或不同的凭据来保存备份。
+journal.window.backup.status.attempt.earlier.setup = 最近一次有记录的尝试使用了不同的目的地或不同的凭据来保存备份。
 
 journal.window.backup.status.backup.off = 备份已关闭。
 
@@ -1163,13 +1163,13 @@ journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.ch
 
 journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = 最近一次有记录的备份尝试失败。
 
-journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = 最近一次已保存的备份副本不完整。
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = 最近一次有记录的备份副本不完整。
 
-journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = 没有保存原因。
+journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = 没有记录原因。
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = 你的备份设置中的备份库不是以 { $slot1 } 或 { $slot2 } 开头来匹配它的存储类型，所以备份已停止。把目的地改为以 { $slot3 } 或 { $slot4 } 开头的备份库
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = 这些是已保存的结果。它们不能确认你当前目的地里有什么，也不能确认它是否已验证。
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = 这些是有记录的结果。它们不能确认你当前目的地里有什么，也不能确认它是否已验证。
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = 这台电脑无法设置或恢复加密备份。
 

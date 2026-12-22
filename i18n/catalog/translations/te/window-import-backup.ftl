@@ -1774,11 +1774,11 @@ journal.window.import.body.history.followed.done = పూర్తి కాక�
 
 journal.window.import.body.history.followed.running = పూర్తి కాకముందే ఆగింది. మీ { $time }{ $slot1 }దిగుమతి{ $slot2 }ఇప్పుడు నడుస్తోంది.
 
-journal.window.import.body.history.partly.saved.many = మీ జర్నల్‌లో { $count }{ $slot1 }భాగాలు సేవ్ పూర్తి కాలేదు. ఏ { $slot2 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం వాటిని ప్రయత్నిస్తుంది.
+journal.window.import.body.history.partly.saved.many = మీ జర్నల్‌లో { $count }{ $slot1 }భాగాలు సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot2 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం వాటిని ప్రయత్నిస్తుంది.
 
-journal.window.import.body.history.partly.saved.one = మీ జర్నల్‌లో 1 భాగం సేవ్ పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం దాన్ని ప్రయత్నిస్తుంది.
+journal.window.import.body.history.partly.saved.one = మీ జర్నల్‌లో 1 భాగం సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం దాన్ని ప్రయత్నిస్తుంది.
 
-journal.window.import.body.history.partly.saved.unknown = మీ జర్నల్‌లో కొన్ని భాగాలు సేవ్ పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం వాటిని ప్రయత్నిస్తుంది.
+journal.window.import.body.history.partly.saved.unknown = మీ జర్నల్‌లో కొన్ని భాగాలు సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం వాటిని ప్రయత్నిస్తుంది.
 
 journal.window.import.body.history.stopped.default = అది పూర్తి కాకముందే ఆగింది. పూర్తి చేయడానికి ఎగుమతిని మళ్ళీ దిగుమతి చేయండి.
 
@@ -2024,11 +2024,11 @@ journal.window.import.day.one.future = ఈ రోజు తర్వాతి �
 
 journal.window.import.day.one.identity = { $slot1 } ID లేని ఎంట్రీలు
 
-journal.window.import.day.one.invalid = ఈ ఎగుమతులోని ఎంట్రీలను మీ జర్నల్ చదవలేకపోయింది. కొత్త { $slot1 } ఎగుమతితో ప్రయత్నించండి.
+journal.window.import.day.one.invalid = ఈ ఎగుమతిలోని ఎంట్రీలను మీ జర్నల్ చదవలేకపోయింది. కొత్త { $slot1 } ఎగుమతితో ప్రయత్నించండి.
 
 journal.window.import.day.one.matched = మీ జర్నల్‌లో ఇప్పటికే ఉన్న ఎంట్రీలు
 
-journal.window.import.day.one.missing = ఎగుమతులో లేని జోడింపులు
+journal.window.import.day.one.missing = ఎగుమతిలో లేని జోడింపులు
 
 journal.window.import.day.one.removed = మీరు ఇంతకుముందు తీసివేసిన ఎంట్రీలు
 
@@ -2042,7 +2042,7 @@ journal.window.import.day.one.unplaced = వాడగల తేదీ లేన�
 
 journal.window.import.day.one.unsupported = మీ జర్నల్ చదవలేని ఫార్మాట్‌లో ఉన్న జోడింపులు
 
-journal.window.import.day.one.verify = ఈ ఎగుమతులోని జోడింపును మీ జర్నల్ ధృవీకరించలేకపోయింది.
+journal.window.import.day.one.verify = ఈ ఎగుమతిలోని జోడింపును మీ జర్నల్ ధృవీకరించలేకపోయింది.
 
 journal.window.import.day.one.version = మీ జర్నల్ ఫార్మాట్ వెర్షన్ 1.0 లో ఉన్న { $slot1 } { $slot2 } ఎగుమతులను చదవగలదు.
 
@@ -2300,9 +2300,9 @@ journal.window.import.detail.preview.other.units = { $count } { $unit }
 
 journal.window.import.detail.preview.pages.unavailable =
     { $quantity ->
-        [one] 1 పేజీ వెలికితీయలేకపోయింది
-       *[other] { $count } పేజీలు వెలికితీయలేకపోయాయి
-    }
+    [one] 1 పేజీని వెలికితీయడం సాధ్యం కాలేదు
+   *[other] { $count } పేజీలను వెలికితీయడం సాధ్యం కాలేదు
+}
 
 journal.window.import.detail.preview.recordings =
     { $recording_quantity ->
@@ -2390,7 +2390,7 @@ journal.window.import.guide.apple.health.line1 = మీ { $slot1 } ఎగుమ�
 
 journal.window.import.guide.apple.health.line11 = దిగుమతి చేయడానికి ముందు
 
-journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎగుమతులో మిగతావి దిగుమతి కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. దిగుమతి అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
+journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎగుమతిలో మిగతావి దిగుమతి కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. దిగుమతి అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే మీరు తొలగించినది మాత్రమే తిరిగి వస్తుంది; కొత్త ఎగుమతి కొత్తవాటిని కూడా చేరుస్తుంది. శరీరం వ్యూలో మీరు దాచిన రోజు దాగి ఉంటుంది.
 
@@ -2424,7 +2424,7 @@ journal.window.import.guide.chatgpt.line1 = మీ { $slot1 } చరిత్ర
 
 journal.window.import.guide.chatgpt.line10 = { $slot1 } ఫైల్‌ను ఇక్కడ అప్‌లోడ్ చేయండి
 
-journal.window.import.guide.chatgpt.line3 = తెరవండి [{ $slot1 }]({ $slot2 })
+journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) తెరవండి
 
 journal.window.import.guide.chatgpt.line4 = కింది ఎడమ మూలలో ఉన్న మీ ప్రొఫైల్ ఐకాన్‌ను క్లిక్ చేయండి
 
@@ -2434,7 +2434,7 @@ journal.window.import.guide.chatgpt.line6 = { $slot1 } కు వెళ్ళం
 
 journal.window.import.guide.chatgpt.line7 = { $slot1 } క్లిక్ చేయండి
 
-journal.window.import.guide.chatgpt.line8 = మీకు డౌన్‌లోడ్ లింక్‌తో ఇమెయిల్ వస్తుంది. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు
+journal.window.import.guide.chatgpt.line8 = మీకు డౌన్‌లోడ్ లింక్‌తో ఈమెయిల్ వస్తుంది. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు
 
 journal.window.import.guide.chatgpt.line9 = ఈమెయిల్ నుండి { $slot1 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
 
@@ -2442,7 +2442,7 @@ journal.window.import.guide.claude.line1 = మీ { $slot1 } చరిత్ర�
 
 journal.window.import.guide.claude.line10 = { $slot1 } ఫైల్‌ను ఇక్కడ అప్‌లోడ్ చేయండి
 
-journal.window.import.guide.claude.line3 = తెరవండి [{ $slot1 }]({ $slot2 })
+journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) తెరవండి
 
 journal.window.import.guide.claude.line4 = కింది ఎడమ మూలలో ఉన్న మీ ప్రొఫైల్ ఐకాన్‌ను క్లిక్ చేయండి
 
@@ -2592,7 +2592,7 @@ journal.window.import.guide.step.number = దశ { $step_number }
 
 journal.window.import.guide.strava.line1 = మీ { $slot1 } డౌన్‌లోడ్ తీసుకోండి
 
-journal.window.import.guide.strava.line10 = డౌన్‌లోడ్ పెద్దది కావచ్చు, ఎందుకంటే అందులో మీ ఫోటోలు, ఇంకా ఉంటాయి. ఈ దిగుమతి దాని లోపల మీ వ్యాయామాల జాబితా మాత్రమే తెరుస్తుంది, { $slot1 }. మిగతాది అప్‌లోడ్ చేయకూడదనుకుంటే, దాన్ని అన్‌జిప్ చేసి ఆ ఫైల్‌ను మాత్రమే అప్‌లోడ్ చేయండి.
+journal.window.import.guide.strava.line10 = డౌన్‌లోడ్ పెద్దది కావచ్చు, ఎందుకంటే అందులో మీ ఫోటోలు, ఇతర వివరాలు కూడా ఉంటాయి. ఈ దిగుమతి దాని లోపల మీ వ్యాయామాల జాబితా మాత్రమే తెరుస్తుంది, { $slot1 }. మిగతాది అప్‌లోడ్ చేయకూడదనుకుంటే, దాన్ని అన్‌జిప్ చేసి ఆ ఫైల్‌ను మాత్రమే అప్‌లోడ్ చేయండి.
 
 journal.window.import.guide.strava.line12 = దిగుమతి చేయడానికి ముందు
 
@@ -2606,7 +2606,7 @@ journal.window.import.guide.strava.line5 = { $slot1 } ఎంచుకోండ�
 
 journal.window.import.guide.strava.line6 = { $slot1 } ఎంచుకోండి
 
-journal.window.import.guide.strava.line7 = { $slot1 } మీకు లింక్ ఇమెయిల్ చేస్తుంది. దీనికి కొన్ని గంటలు పట్టవచ్చు. { $slot2 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
+journal.window.import.guide.strava.line7 = { $slot1 } మీకు లింక్ ఈమెయిల్ చేస్తుంది. దీనికి కొన్ని గంటలు పట్టవచ్చు. { $slot2 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
 
 journal.window.import.guide.strava.line8 = దీన్ని ఇక్కడ అప్‌లోడ్ చేయండి
 
@@ -2761,7 +2761,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = అవి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ఈ దిగుమతులోని సెగ్మెంట్‌లు ఏవైనా విడిగా ట్రాష్‌లో ఉంటే, అవీ దీనితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ఈ దిగుమతిలోని సెగ్మెంట్‌లు ఏవైనా విడిగా ట్రాష్‌లో ఉంటే, అవీ దీనితో పాటు తుడిచివేయబడతాయి.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = ట్రాష్ తెరవండి
 
@@ -3214,9 +3214,9 @@ journal.window.import.progress.thinking.ready =
 
 journal.window.import.progress.thinking.unreadable =
     { $quantity ->
-        [one] { $count } సరిచూడలేకపోయింది
-       *[other] { $count } సరిచూడలేకపోయాయి
-    }
+    [one] { $count } సెగ్మెంట్‌ను సరిచూడడం సాధ్యం కాలేదు
+   *[other] { $count } సెగ్మెంట్‌లను సరిచూడడం సాధ్యం కాలేదు
+}
 
 journal.window.import.progress.thinking.waiting =
     { $quantity ->
@@ -3294,9 +3294,9 @@ journal.window.import.removal.receipt.import.recover.failed = ఆ దిగు�
 
 journal.window.import.removal.receipt.marked =
     { $quantity ->
-        [one] { $marked_count } తరలించలేకపోయింది, కింద గుర్తించబడింది.
-       *[other] { $marked_count } తరలించలేకపోయాయి, కింద గుర్తించబడ్డాయి.
-    }
+    [one] { $marked_count } దిగుమతిని తరలించడం సాధ్యం కాలేదు, అది కింద గుర్తించబడింది.
+   *[other] { $marked_count } దిగుమతులను తరలించడం సాధ్యం కాలేదు, అవి కింద గుర్తించబడ్డాయి.
+}
 
 journal.window.import.removal.receipt.moved.imports =
     { $quantity ->
@@ -3383,9 +3383,9 @@ journal.window.import.removal.receipt.recovered.imports =
 
 journal.window.import.removal.receipt.still =
     { $quantity ->
-        [one] { $still_listed } తరలించలేకపోయింది, ఇంకా మీ జర్నల్‌లో ఉంది, కింద గుర్తించబడింది.
-       *[other] { $still_listed } తరలించలేకపోయాయి, ఇంకా మీ జర్నల్‌లో ఉన్నాయి, కింద గుర్తించబడ్డాయి.
-    }
+    [one] { $still_listed } దిగుమతిని తరలించడం సాధ్యం కాలేదు, అది ఇంకా మీ జర్నల్‌లో ఉంది, కింద గుర్తించబడింది.
+   *[other] { $still_listed } దిగుమతులను తరలించడం సాధ్యం కాలేదు, అవి ఇంకా మీ జర్నల్‌లో ఉన్నాయి, కింద గుర్తించబడ్డాయి.
+}
 
 journal.window.import.removal.shared.erase =
     { $quantity ->
@@ -3434,7 +3434,7 @@ journal.window.import.response.error.that.file.is.too.large.to = ఆ ఫైల�
 
 journal.window.import.response.error.that.file.isn.t.available = ఆ ఫైల్ అందుబాటులో లేదు.
 
-journal.window.import.response.error.that.import.couldn.t.be.moved = ఆ దిగుమతి తరలించలేకపోయింది, కాబట్టి ఏమీ తొలగలేదు.
+journal.window.import.response.error.that.import.couldn.t.be.moved = ఆ దిగుమతిని తరలించడం సాధ్యం కాలేదు, కాబట్టి ఏమీ తొలగలేదు.
 
 journal.window.import.response.error.that.import.couldn.t.be.started = ఆ దిగుమతి ఇప్పటికే ఉంది, కాబట్టి మొదలు కాలేదు.
 
@@ -3442,9 +3442,9 @@ journal.window.import.response.error.that.import.isn.t.in.your = ఆ దిగ�
 
 journal.window.import.response.error.that.import.metadata.couldn.t.be = ఆ దిగుమతి మెటాడేటా అప్‌డేట్ కాలేదు.
 
-journal.window.import.response.error.that.import.metadata.couldn.t.be.variant2 = ఆ దిగుమతి మెటాడేటా చదవలేకపోయింది.
+journal.window.import.response.error.that.import.metadata.couldn.t.be.variant2 = ఆ దిగుమతి మెటాడేటాను చదవడం సాధ్యం కాలేదు.
 
-journal.window.import.response.error.that.imported.content.couldn.t.be = ఆ దిగుమతి అయిన కంటెంట్ చదవలేకపోయింది.
+journal.window.import.response.error.that.imported.content.couldn.t.be = ఆ దిగుమతి అయిన కంటెంట్‌ను చదవడం సాధ్యం కాలేదు.
 
 journal.window.import.response.error.the.import.could.not.be.prepared = దిగుమతి సిద్ధం కాలేదు.
 
@@ -3488,7 +3488,7 @@ journal.window.import.response.evernote.count.note =
        *[other] { $count } నోట్‌లు
     }
 
-journal.window.import.response.evernote.empty = ఈ ఎగుమతులో నోట్‌లు లేవు.
+journal.window.import.response.evernote.empty = ఈ ఎగుమతిలో నోట్‌లు లేవు.
 
 journal.window.import.response.evernote.ended.empty = ఈ ఎగుమతి ముందే ఆగిపోయింది. 0 నోట్‌లు వచ్చాయి.
 
@@ -3574,7 +3574,7 @@ journal.window.import.response.removal.set.held = { $reason }.
 
 journal.window.import.response.removal.set.not.allowed = ఈ దిగుమతిని ఇక్కడ తొలగించలేం.
 
-journal.window.import.response.removal.set.unreadable = ఈ దిగుమతులో ఒక భాగం చదవలేకపోయింది, కాబట్టి దానిలో ఏమీ తొలగించలేదు
+journal.window.import.response.removal.set.unreadable = ఈ దిగుమతిలో ఒక భాగాన్ని చదవడం సాధ్యం కాలేదు, కాబట్టి దానిలో ఏమీ తొలగించలేదు
 
 journal.window.import.scope.audio.video = ఆడియో లేదా వీడియో
 
@@ -4925,8 +4925,8 @@ journal.window.import.takeoutphotos.idle.heading = సమీక్ష కోస�
 journal.window.import.takeoutphotos.leftout.ambiguous = స్పష్టంగా లేని తేదీ లేదా సరిపోలిక
 journal.window.import.takeoutphotos.leftout.busymoments = ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు ఫోటోలు
 journal.window.import.takeoutphotos.leftout.footer = మినహాయించిన దేనికీ ఫోటో కంటెంట్ ఉంచదు. మీ ఎగుమతి ఏ మార్పూ లేకుండా అలాగే ఉంటుంది.
-journal.window.import.takeoutphotos.leftout.localdups = ఈ ఎగుమతులోని నకలు కాపీలు
-journal.window.import.takeoutphotos.leftout.localdupsnote = ఎగుమతులో ఒకే ఫోటోకు ఉన్న కాపీలన్నింటినీ లోకల్‌గా ఒక్కటిగానే పరిగణించింది
+journal.window.import.takeoutphotos.leftout.localdups = ఈ ఎగుమతిలోని నకలు కాపీలు
+journal.window.import.takeoutphotos.leftout.localdupsnote = ఎగుమతిలో ఒకే ఫోటోకు ఉన్న కాపీలన్నింటినీ లోకల్‌గా ఒక్కటిగానే పరిగణించింది
 journal.window.import.takeoutphotos.leftout.neardups = దాదాపు ఒకేలా ఉన్న ఫోటోలు
 journal.window.import.takeoutphotos.leftout.noise = మినహాయించిన ఇతర ఫోటోలు
 journal.window.import.takeoutphotos.leftout.other = మినహాయించిన ఇతర అంశాలు
@@ -4947,8 +4947,8 @@ journal.window.import.takeoutphotos.leftout.unsupportedformat = మద్దత�
 journal.window.import.takeoutphotos.leftout.unsupportedformatnote = JPEG, PNG కాకుండా HEIC లాంటి ఇతర ఫార్మాట్‌లు
 journal.window.import.takeoutphotos.leftout.videos = వీడియోలు
 journal.window.import.takeoutphotos.localdups = { $quantity ->
-    [one] ఈ ఎగుమతులో 1 నకలు కాపీ ఉంది. ఆ ఫోటోకు ఉన్న కాపీలను లోకల్‌గా ఒక్కటిగానే పరిగణించింది.
-   *[other] ఈ ఎగుమతులో { $display } నకలు కాపీలు ఉన్నాయి. ఒక్కో ఫోటోకు ఉన్న కాపీలను లోకల్‌గా ఒక్కటిగానే పరిగణించింది.
+    [one] ఈ ఎగుమతిలో 1 నకలు కాపీ ఉంది. ఆ ఫోటోకు ఉన్న కాపీలను లోకల్‌గా ఒక్కటిగానే పరిగణించింది.
+   *[other] ఈ ఎగుమతిలో { $display } నకలు కాపీలు ఉన్నాయి. ఒక్కో ఫోటోకు ఉన్న కాపీలను లోకల్‌గా ఒక్కటిగానే పరిగణించింది.
 }
 journal.window.import.takeoutphotos.pinnedrange = మీరు ఇంతకుముందు ఎంచుకున్న తేదీ పరిధి అలాగే ఉంది: { $range }.
 journal.window.import.takeoutphotos.range.all = అంతా

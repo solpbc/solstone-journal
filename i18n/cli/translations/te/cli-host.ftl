@@ -22,7 +22,7 @@ journal.cli.doctor.backup.status.invalid.pause = బ్యాకప్ స్థ
 
 journal.cli.doctor.backup.status.unavailable.journal = బ్యాకప్ స్థితి అందుబాటులో లేదు: జర్నల్ చదవలేకపోయింది
 
-journal.cli.doctor.backup.status.unavailable.settings = బ్యాకప్ స్థితి అందుబాటులో లేదు: సెట్టింగ్‌లు చదవలేకపోయాయి
+journal.cli.doctor.backup.status.unavailable.settings = బ్యాకప్ స్థితి అందుబాటులో లేదు: సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు
 
 journal.cli.doctor.capture.health.inspect = ప్రతి పరికరాన్ని పరిశీలించడానికి { $health_path } తెరవండి
 
@@ -68,7 +68,7 @@ journal.cli.doctor.config.dir.readable.home.unusable = హోమ్ డైరె
 
 journal.cli.doctor.config.dir.readable.config.will.create = హోమ్ డైరెక్టరీలో రాయవచ్చు. ఇన్‌స్టాలేషన్ { $path } సృష్టిస్తుంది
 
-journal.cli.doctor.config.dir.readable.config.unwritable = సర్వీస్ కాన్ఫిగ్ డైరెక్టరీ రాయలేం: { $path }
+journal.cli.doctor.config.dir.readable.config.unwritable = సర్వీస్ కాన్ఫిగ్ డైరెక్టరీలో రాయలేం: { $path }
 
 journal.cli.doctor.config.dir.readable.owner.windows = Windows యూజర్ ఖాతా ప్రధాన డైరెక్టరీని Windowsలో మాత్రమే చదవగలరు
 
@@ -118,7 +118,7 @@ journal.cli.doctor.journal.caught.up.coverage.unavailable = { $day } న రో�
 
 journal.cli.doctor.journal.caught.up.backlog.unavailable = పూర్తిగా తేల్చలేకపోయింది; బ్యాక్‌లాగ్ చదవడం విఫలమైంది: { $error }
 
-journal.cli.doctor.journal.caught.up.definitions.unavailable = పూర్తిగా తేల్చలేకపోయింది; రోజువారీ ప్రాసెస్ నిర్వచనాలు కనుగొనలేకపోయాయి: { $error }
+journal.cli.doctor.journal.caught.up.definitions.unavailable = పూర్తిగా తేల్చలేకపోయింది; రోజువారీ ప్రాసెస్ నిర్వచనాలను కనుగొనడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.doctor.journal.caught.up.facets.day.unavailable = పూర్తిగా తేల్చలేకపోయింది; { $day } కు యాక్టివ్ ఫాసెట్‌లు సరిచూడలేకపోయింది: { $error }
 
@@ -126,13 +126,13 @@ journal.cli.doctor.journal.caught.up.chronicle.unavailable = పూర్తి�
 
 journal.cli.doctor.journal.caught.up.chronicle.entry.unavailable = పూర్తిగా తేల్చలేకపోయింది; chronicle ఎంట్రీ చదవలేకపోయింది: { $error }
 
-journal.cli.doctor.journal.caught.up.configs.unavailable = పూర్తిగా తేల్చలేకపోయింది; రోజువారీ కాన్ఫిగ్‌లు చదవలేకపోయాయి: { $error }
+journal.cli.doctor.journal.caught.up.configs.unavailable = పూర్తిగా తేల్చలేకపోయింది; రోజువారీ కాన్ఫిగ్‌లను చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.doctor.journal.caught.up.units.entry.unavailable = పూర్తిగా తేల్చలేకపోయింది; { $day } కు రోజువారీ యూనిట్ ఎంట్రీ చదవలేకపోయింది: { $error }
 
 journal.cli.doctor.journal.caught.up.units.unavailable = పూర్తిగా తేల్చలేకపోయింది; { $day } కు రోజువారీ యూనిట్‌ల డైరెక్టరీ చదవలేకపోయింది: { $error }
 
-journal.cli.doctor.journal.caught.up.facets.unavailable = పూర్తిగా తేల్చలేకపోయింది; ఫాసెట్‌లు చదవలేకపోయాయి: { $error }
+journal.cli.doctor.journal.caught.up.facets.unavailable = పూర్తిగా తేల్చలేకపోయింది; ఫాసెట్‌లను చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.doctor.journal.caught.up.unit.invalid = పూర్తిగా తేల్చలేకపోయింది; రోజు { $day } న ఆకృతి తప్పు రోజువారీ యూనిట్ ఫైల్ { $file_name }: { $source }
 
@@ -158,7 +158,7 @@ journal.cli.doctor.journal.dir.writable.parent.unwritable = జర్నల్ �
 
 journal.cli.doctor.journal.dir.writable.parent.writable = జర్నల్ డైరెక్టరీ లేదు; పేరెంట్ { $path } రాయగలది
 
-journal.cli.doctor.journal.dir.writable.unwritable = జర్నల్ డైరెక్టరీ రాయలేం: { $path }
+journal.cli.doctor.journal.dir.writable.unwritable = జర్నల్ డైరెక్టరీలో రాయలేం: { $path }
 
 journal.cli.doctor.journal.dir.writable.writable = జర్నల్ డైరెక్టరీ రాయగలది: { $path }
 
@@ -218,7 +218,7 @@ journal.cli.doctor.local.bin.solstone.reachable.path.absent = { $brand } { $path
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.ready = { $brand } { $path_variable } మీద { $path } వద్ద ఉంది
 
-journal.cli.doctor.orphan.segment.pdf.repair = PDF అసలు పక్కన చదవగల { $transcript_file } చేర్చండి, తర్వాత { $doctor_command } మళ్ళీ నడపండి
+journal.cli.doctor.orphan.segment.pdf.repair = PDF అసలు ప్రతి పక్కన చదవగల { $transcript_file } చేర్చండి, తర్వాత { $doctor_command } మళ్ళీ నడపండి
 
 journal.cli.doctor.orphan.segment.pdf.clear = ముడి PDF అసలు ప్రతులన్నిటికీ చదవగల డాక్యుమెంట్ ట్రాన్స్‌క్రిప్ట్‌లు ఉన్నాయి
 
@@ -254,7 +254,7 @@ journal.cli.doctor.sense.dispatch.clear = చివరి విజయవంత�
 
 journal.cli.doctor.sense.dispatch.count.out.of.range = Sense స్థితి అసంపూర్ణం: డిస్పాచ్ లోపం లెక్క మద్దతు ఉన్న పరిధి బయట ఉంది
 
-journal.cli.doctor.sense.dispatch.count.invalid = Sense స్థితి అసంపూర్ణం: సరైన అప్రతికూలం కాని డిస్పాచ్ లోపం లెక్క లేదు
+journal.cli.doctor.sense.dispatch.count.invalid = Sense స్థితి అసంపూర్ణం: సరైన ఋణాత్మకం కాని డిస్పాచ్ లోపం లెక్క లేదు
 
 journal.cli.doctor.service.absent = లోకల్ జర్నల్ సర్వీస్ లేదు
 
@@ -330,9 +330,9 @@ journal.cli.doctor.unretryable.transcribe.input.entry.unreadable = { $path } ల
 
 journal.cli.doctor.unretryable.transcribe.input.scan.failed = జర్నల్ దానంతట అది మళ్ళీ ప్రయత్నించని రికార్డింగ్‌లు ఎన్నో తేల్చలేకపోయింది ({ $reason })
 
-journal.cli.doctor.unretryable.transcribe.input.segments.unreadable = { $day } రోజు సెగ్మెంట్‌లు జాబితా చేయలేకపోయాయి: { $error }
+journal.cli.doctor.unretryable.transcribe.input.segments.unreadable = { $day } రోజు సెగ్మెంట్‌లను జాబితా చేయడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.doctor.unretryable.transcribe.input.days.unreadable = chronicle రోజులు చదవలేకపోయాయి: { $error }
+journal.cli.doctor.unretryable.transcribe.input.days.unreadable = chronicle రోజులను చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.doctor.unretryable.transcribe.input.row.unavailable = { $path } లో మొదటి వరుస నిర్ధారించలేం లేదా బైట్ పరిమితి దాటింది
 
@@ -344,7 +344,7 @@ journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path } లో 
 
 journal.cli.doctor.unretryable.transcribe.input.identity.invalid = { $path } లో సెగ్మెంట్ గుర్తింపు తప్పు: { $error }
 
-journal.cli.doctor.unretryable.transcribe.input.handler.missing = { $path }లోని ప్రాసెసింగ్ రికార్డులో handler ఫీల్డ్ లేదు
+journal.cli.doctor.unretryable.transcribe.input.handler.missing = { $path }లోని ప్రాసెసింగ్ నమోదులో handler ఫీల్డ్ లేదు
 
 journal.cli.doctor.brain.age.unknown = తెలియదు
 
@@ -413,7 +413,7 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
 }
 
 journal.cli.doctor.orphan.pdf.found = { $quantity ->
-    [one] చదవగల డాక్యుమెంట్ ట్రాన్స్‌క్రిప్ట్ లేని { $count } ముడి PDF అసలు: { $paths }
+    [one] చదవగల డాక్యుమెంట్ ట్రాన్స్‌క్రిప్ట్ లేని { $count } ముడి PDF అసలు ప్రతి: { $paths }
    *[other] చదవగల డాక్యుమెంట్ ట్రాన్స్‌క్రిప్ట్ లేని { $count } ముడి PDF అసలు ప్రతులు: { $paths }
 }
 
@@ -673,11 +673,11 @@ journal.cli.doctor.backlog.pending.oldest = { $pending_count ->
     [one] { $pending } రోజు వేచి ఉంది, { $stuck } { $stuck_count ->
         [one] రోజు
        *[other] రోజులు
-    } ఇరుక్కుంది; పాతది మిగిలి ఉన్నది { $day }
+    } ఇరుక్కుంది; మిగిలి ఉన్నవాటిలో పాతది { $day }
    *[other] { $pending } రోజులు వేచి ఉన్నాయి, { $stuck } { $stuck_count ->
         [one] రోజు
        *[other] రోజులు
-    } ఇరుక్కున్నాయి; పాతది మిగిలి ఉన్నది { $day }
+    } ఇరుక్కున్నాయి; మిగిలి ఉన్నవాటిలో పాతది { $day }
 }
 
 journal.cli.doctor.backlog.resolve = { $name } { $location } మీద ఆగింది; గత రోజును మళ్ళీ ప్రాసెస్ చేసే ముందు సంఘర్షణను పరిష్కరించండి
@@ -790,7 +790,7 @@ journal.cli.doctor.durability.admission.helper = { $finding ->
     [spawn] జనరేషన్ { $generation } అంగీకారం { $admission }: సహాయకం { $identity }, స్పాన్ విఫలమైంది
     [unidentified] జనరేషన్ { $generation } అంగీకారం { $admission }: సహాయకం { $identity }, గుర్తు తెలియదు
     [rejected] జనరేషన్ { $generation } అంగీకారం { $admission }: సహాయకం { $identity }, నిరాకరించి తీసివేయబడింది
-   *[reused] జనరేషన్ { $generation } అంగీకారం { $admission }: సహాయకం { $identity }, మరో యూజర్ pid ను మళ్ళీ వాడింది
+   *[reused] జనరేషన్ { $generation } అంగీకారం { $admission }: సహాయకం { $identity }, దాని pid ను మరో యూజర్ ఖాతా మళ్ళీ వాడింది
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
@@ -801,7 +801,7 @@ journal.cli.doctor.durability.admission.service = { $finding ->
     [spawn] జనరేషన్ { $generation } అంగీకారం { $admission }: సర్వీస్ { $identity }, స్పాన్ విఫలమైంది
     [unidentified] జనరేషన్ { $generation } అంగీకారం { $admission }: సర్వీస్ { $identity }, గుర్తు తెలియదు
     [rejected] జనరేషన్ { $generation } అంగీకారం { $admission }: సర్వీస్ { $identity }, నిరాకరించి తీసివేయబడింది
-   *[reused] జనరేషన్ { $generation } అంగీకారం { $admission }: సర్వీస్ { $identity }, మరో యూజర్ pid ను మళ్ళీ వాడింది
+   *[reused] జనరేషన్ { $generation } అంగీకారం { $admission }: సర్వీస్ { $identity }, దాని pid ను మరో యూజర్ ఖాతా మళ్ళీ వాడింది
 }
 
 journal.cli.doctor.durability.clean = నివేదించాల్సిన రీస్టోర్ నమోదు లేదు
@@ -971,7 +971,7 @@ journal.cli.doctor.vad.timeout = { $vad } సహాయకం { $timeout } లో
 
 journal.cli.doctor.vad.unresolved = { $vad } సహాయకం పాత్ రిజల్వ్ చేయలేకపోయింది: { $cause }
 
-journal.cli.doctor.sync.directory.required = ఫ్లాట్-డైరెక్టరీ వారసుడు డైరెక్టరీ కాదు: { $path }
+journal.cli.doctor.sync.directory.required = ఫ్లాట్-డైరెక్టరీలోని ఎంట్రీ డైరెక్టరీ కాదు: { $path }
 
 journal.cli.doctor.sync.entry.changed = పరిశీలనలో ఎంట్రీ మారింది: { $reason }
 
@@ -1023,9 +1023,9 @@ journal.cli.doctor.sync.reason.oversized = సాధారణ ఫైల్ { $si
 
 journal.cli.doctor.sync.reason.read = పరిశీలించిన ఫైల్ చదవలేకపోయింది
 
-journal.cli.doctor.sync.size = పరిశీలించి చదివే పరిమితి ఫ్లాట్-డైరెక్టరీ ఎంట్రీ దాటింది: { $path } { $kind }, { $size } బైట్‌లు { $limit } దాటాయి
+journal.cli.doctor.sync.size = ఫ్లాట్-డైరెక్టరీ ఎంట్రీ పరిశీలించి చదివే పరిమితిని దాటింది: { $path } { $kind }, { $size } బైట్‌లు { $limit } దాటాయి
 
-journal.cli.doctor.sync.symlink = ఫ్లాట్-డైరెక్టరీ వారసుడు సింలింక్: { $path }
+journal.cli.doctor.sync.symlink = ఫ్లాట్-డైరెక్టరీలోని ఎంట్రీ సింలింక్: { $path }
 
 journal.cli.doctor.sync.unsupported = ఇన్‌స్టాల్: శ్రద్ధ కావాలి{ $newline }ఈ ప్లాట్‌ఫామ్‌లో సింక్ మళ్ళీ స్కాన్ సామర్థ్యం అందుబాటులో లేదు.
 
@@ -1057,7 +1057,7 @@ journal.cli.doctor.windows.parakeet.layout = నడుస్తున్న జ�
 
 journal.cli.doctor.windows.parakeet.member = సంతకం చేసిన { $parakeet_name } యాప్ పేలోడ్ { $member } ను నిరాకరిస్తోంది: { $error }
 
-journal.cli.doctor.windows.parakeet.parent = నడుస్తున్న జర్నల్ ఎగ్జిక్యూటబుల్‌కు కలిగి ఉన్న డైరెక్టరీ లేదు: { $path }
+journal.cli.doctor.windows.parakeet.parent = నడుస్తున్న జర్నల్ ఎగ్జిక్యూటబుల్‌కు దాన్ని కలిగి ఉన్న డైరెక్టరీ లేదు: { $path }
 
 journal.cli.doctor.windows.parakeet.platform = Windows { $parakeet_name } ప్యాకేజీ సరిచూపుకు Windows రన్‌టైమ్ కావాలి
 
@@ -1073,7 +1073,7 @@ journal.cli.doctor.windows.onnx.platform = { $windows } { $onnx } ప్యా�
 
 journal.cli.doctor.windows.onnx.verification = సంతకం చేసిన { $onnx } యాప్ పేలోడ్ ధృవీకరించలేకపోయింది: { $error }
 
-journal.cli.doctor.vad.executable = { $vad } సహాయకం కు ప్రస్తుత ఎగ్జిక్యూటబుల్ తేల్చలేకపోయింది: { $error }
+journal.cli.doctor.vad.executable = { $vad } సహాయకానికి ప్రస్తుత ఎగ్జిక్యూటబుల్ తేల్చలేకపోయింది: { $error }
 
 journal.cli.doctor.vad.layout = { $vad } సహాయకం లుకప్ నడుస్తున్న సంతకం చేసిన యాప్ పేలోడ్ బయట ఉంది
 
@@ -1159,11 +1159,11 @@ journal.cli.doctor.device.day.listing.registry.error = పరికర ప్ర
 
 journal.cli.install.archive.binary = { $binary_name } ఆర్కైవ్‌లో లేదు
 
-journal.cli.install.archive.digest = { $algorithm } సరిపోలడం లేదు: ఊహించినది { $expected }, వచ్చింది { $actual }
+journal.cli.install.archive.digest = { $algorithm } సరిపోలడం లేదు: ఉండాల్సింది { $expected }, వచ్చింది { $actual }
 
 journal.cli.install.archive.download = డౌన్‌లోడ్ విఫలమైంది: { $message }
 
-journal.cli.install.archive.host = డౌన్‌లోడ్ హోస్ట్ నిరాకరించింది: { $host }
+journal.cli.install.archive.host = డౌన్‌లోడ్ హోస్ట్ నిరాకరించబడింది: { $host }
 
 journal.cli.install.archive.origin = డౌన్‌లోడ్ మూలం { $host } వద్ద అందుబాటులో లేదు: { $message }
 
@@ -1174,8 +1174,8 @@ journal.cli.install.archive.redirect = డౌన్‌లోడ్ రీడై�
 journal.cli.install.archive.scheme = { $host } కు డౌన్‌లోడ్ స్కీమ్ నిరాకరించబడింది: { $scheme }
 
 journal.cli.install.archive.size = { $quantity ->
-    [one] డౌన్‌లోడ్ పరిమాణం సరిపోలడం లేదు: ఊహించినది { $expected } బైట్, వచ్చింది { $actual }
-   *[other] డౌన్‌లోడ్ పరిమాణం సరిపోలడం లేదు: ఊహించినది { $expected } బైట్‌లు, వచ్చింది { $actual }
+    [one] డౌన్‌లోడ్ పరిమాణం సరిపోలడం లేదు: ఉండాల్సింది { $expected } బైట్, వచ్చింది { $actual }
+   *[other] డౌన్‌లోడ్ పరిమాణం సరిపోలడం లేదు: ఉండాల్సింది { $expected } బైట్‌లు, వచ్చింది { $actual }
 }
 
 journal.cli.install.archive.userinfo = డౌన్‌లోడ్ URLలోని అథారిటీ భాగంలో వినియోగదారు సమాచారం (userinfo) ఉండకూడదు: { $authority }
@@ -1206,7 +1206,7 @@ journal.cli.install.coreml.catalog.conflict = { $artifact } కేటలాగ�
 
 journal.cli.install.coreml.catalog.empty = { $artifact } కేటలాగ్ వరుసలు కనబడలేదు
 
-journal.cli.install.coreml.catalog.mismatch = parakeet { $coreml } కేటలాగ్ వెర్షన్ సరిపోలడం లేదు: కనబడింది { $found }, ఊహించినది { $expected }
+journal.cli.install.coreml.catalog.mismatch = parakeet { $coreml } కేటలాగ్ వెర్షన్ సరిపోలడం లేదు: కనబడింది { $found }, ఉండాల్సింది { $expected }
 
 journal.cli.install.coreml.platform = parakeet { $coreml } కు మద్దతు { $host } మీద మాత్రమే, { $os_name }/{ $arch } మీద కాదు
 
@@ -1291,13 +1291,13 @@ journal.cli.install.mlx.directory.unset = { $env } పెట్టలేదు, 
 
 journal.cli.install.mlx.entry.read = డైరెక్టరీ ఎంట్రీని చదవలేకపోయాం: { $error }
 
-journal.cli.install.mlx.file.digest = { $file } కు sha256 సరిపోలడం లేదు: ఊహించినది { $expected } వచ్చింది { $actual }
+journal.cli.install.mlx.file.digest = { $file } కు sha256 సరిపోలడం లేదు: ఉండాల్సింది { $expected }, వచ్చింది { $actual }
 
 journal.cli.install.mlx.file.missing = కావలసిన ఫైల్ లేదు: { $file }
 
 journal.cli.install.mlx.file.regular = సాధారణ ఫైల్ కాదు: { $file }
 
-journal.cli.install.mlx.file.size = { $file } కు పరిమాణం సరిపోలడం లేదు: ఊహించినది { $expected } వచ్చింది { $actual }
+journal.cli.install.mlx.file.size = { $file } కు పరిమాణం సరిపోలడం లేదు: ఉండాల్సింది { $expected }, వచ్చింది { $actual }
 
 journal.cli.install.mlx.helper.explicit = ప్రత్యేకంగా పెట్టిన { $mlx } సహాయకం చెల్లదు, లేదా { $library } లేదు: { $path }
 
@@ -1359,7 +1359,7 @@ journal.cli.install.status.conflict.interrupted.target.fingerprint.does.not.matc
 
 journal.cli.install.status.conflict.new.in.flight.attempt.reused.attempt.id = ఇన్‌స్టాల్ స్థితి సంఘర్షణ: కొత్తగా జరుగుతున్న ప్రయత్నం, ప్రయత్నం ఐడిని మళ్ళీ వాడింది
 
-journal.cli.install.status.conflict.non.idle.install.status.requires.attempt.id = ఇన్‌స్టాల్ స్థితి సంఘర్షణ: ఇన్‌స్టాల్ స్థితి పని లేకుండా కాకపోతే ప్రయత్నం ఐడి కావాలి
+journal.cli.install.status.conflict.non.idle.install.status.requires.attempt.id = ఇన్‌స్టాల్ స్థితి సంఘర్షణ: ఇన్‌స్టాల్ స్థితి idle కాకపోతే ప్రయత్నం ఐడి కావాలి
 
 journal.cli.install.status.conflict.only.in.flight.installs.can.be.interrupted = ఇన్‌స్టాల్ స్థితి సంఘర్షణ: జరుగుతున్న ఇన్‌స్టాల్‌లకు మాత్రమే అంతరాయం కలగవచ్చు
 
@@ -1493,7 +1493,7 @@ journal.cli.host.config.plan.switch = స్విచ్
 
 journal.cli.host.config.plan.target.path.state = టార్గెట్:  { $path } ({ $state })
 
-journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = సేవ్ అయిన జర్నల్ లొకేషన్ గుర్తు తెలియదు లేదా చదవలేకపోయింది; సెట్టింగ్‌లు మారలేదు
+journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = సేవ్ అయిన జర్నల్ లొకేషన్ గుర్తించబడలేదు లేదా దాన్ని చదవడం సాధ్యం కాలేదు; సెట్టింగ్‌లు మారలేదు
 
 journal.cli.host.config.preflight.coordinates.settings.could.not.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయాం. వాటిలో ఏ మార్పూ చేయలేదు: { $error }
 
@@ -1806,7 +1806,7 @@ journal.cli.host.health.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }నిర్దిష్ట నియమాలతో స్థితిని తనిఖీ చేసి సమస్యలను బాగుచేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }చివరిసారి ఎప్పుడు తనిఖీ చేసినా పూర్తి తనిఖీని నడపండి{ $line_break }
+journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }నిర్దిష్ట నియమాలతో స్థితిని సరిచూసి సమస్యలను బాగుచేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }చివరిసారి ఎప్పుడు సరిచూసినా పూర్తి సరిచూపును నడపండి{ $line_break }
 
 journal.cli.host.heartbeat.oplog = heartbeat oplog సృష్టించలేకపోయింది: { $detail }
 
@@ -1820,7 +1820,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = ద�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet assets: { $model } { $literal_4 } మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }ఇన్‌స్టాల్ చేసి సరిచూడండి { $term } యొక్క బండిల్ { $argument } మోడల్‌లు (లోకల్ { $argument_8 } తో పాటు బండిల్{ $line_break }{ $term_9 }{ $path } assets). డిఫాల్ట్ చర్య లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను సరిచూసి{ $line_break }లేకపోతే తెస్తుంది; { $flag } మళ్ళీ తెస్తుంది; { $flag_12 } సరిచూపు మాత్రమే చేసి నిష్క్రమిస్తుంది{ $line_break }సమస్య ఉంటే నిష్క్రమణ కోడ్ సున్నా కాదు.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }బండిల్ assets మరియు లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను తెచ్చుకోకుండా{ $line_break }{ $spaces_24 }సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }సిద్ధతను పట్టించుకోకుండా మళ్ళీ తెచ్చుకోండి{ $path_20 } లోకల్ { $argument_8 }{ $line_break }{ $spaces_24 }ఆర్టిఫ్యాక్ట్‌లు.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }జర్నల్ సిద్ధతకు కావాల్సిన బండిల్ మోడల్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి లేదా సరిచూడండి{ $line_break }{ $spaces_24 }ఐచ్ఛిక ప్రొవైడర్‌ల ఫైల్‌లను డౌన్‌లోడ్ చేయవద్దు.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }ఇన్‌స్టాల్ చేయాల్సిన లేదా సరిచూడాల్సిన జర్నల్ వేరియంట్. { $literal } ప్రాధాన్యం ఇస్తుంది{ $line_break }{ $spaces_24 }{ $argument_26 } ను { $literal_27 }{ $path_28 } పై, తర్వాత { $literal }గుర్తిస్తుంది.{ $line_break }
+journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term } యొక్క బండిల్ { $argument } మోడల్‌లను ఇన్‌స్టాల్ చేసి సరిచూడండి (లోకల్ { $argument_8 } తో పాటు బండిల్{ $line_break }{ $term_9 }{ $path } assets). డిఫాల్ట్ చర్య లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను సరిచూసి{ $line_break }లేకపోతే తెస్తుంది; { $flag } మళ్ళీ తెస్తుంది; { $flag_12 } సరిచూపు మాత్రమే చేసి నిష్క్రమిస్తుంది{ $line_break }సమస్య ఉంటే నిష్క్రమణ కోడ్ సున్నా కాదు.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }బండిల్ assets మరియు లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను తెచ్చుకోకుండా{ $line_break }{ $spaces_24 }సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }సిద్ధతను పట్టించుకోకుండా లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను{ $line_break }{ $spaces_24 }మళ్ళీ తెచ్చుకోండి{ $path_20 }.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }జర్నల్ సిద్ధతకు కావాల్సిన బండిల్ మోడల్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి లేదా సరిచూడండి{ $line_break }{ $spaces_24 }ఐచ్ఛిక ప్రొవైడర్‌ల ఫైల్‌లను డౌన్‌లోడ్ చేయవద్దు.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }ఇన్‌స్టాల్ చేయాల్సిన లేదా సరిచూడాల్సిన జర్నల్ వేరియంట్. { $literal } అనేది { $literal_27 }{ $path_28 } పై{ $line_break }{ $spaces_24 }{ $argument_26 } ను పాటిస్తుంది, తర్వాత { $literal }గుర్తిస్తుంది.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; { $literal_1 } ఆబ్జెక్ట్-గుర్తించే Asset ఫైల్‌లను ఇన్‌స్టాల్ చేయడం లేదు
 
@@ -1886,7 +1886,7 @@ journal.cli.host.install.models.usage = usage: { $syntax }{ $line_break }{ $spac
 
 journal.cli.host.install.provider.dispatch.message.provider.install.failed = { $provider } ఇన్‌స్టాల్ విఫలమైంది
 
-journal.cli.host.install.provider.global.local.model.assets.downloading.llama = లోకల్ మోడల్ assets: { $literal_4 } రన్‌టైమ్ ({ $literal_7 }; { $literal_6 } బిల్డ్ { $literal_5 }-లైసెన్స్ ఉన్న రన్‌టైమ్ కాంపోనెంట్‌లు కూడా ఉన్నాయి) మరియు మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
+journal.cli.host.install.provider.global.local.model.assets.downloading.llama = లోకల్ మోడల్ assets: { $literal_4 } రన్‌టైమ్ ({ $literal_7 }; { $literal_6 } బిల్డ్‌లో { $literal_5 }-లైసెన్స్ ఉన్న రన్‌టైమ్ కాంపోనెంట్‌లు కూడా ఉన్నాయి) మరియు మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.and = లోకల్ thinking అవసరమైనప్పుడు మోడల్ మరియు విజన్ ప్రొజెక్టర్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ చేస్తుంది. రన్‌టైమ్ జర్నల్‌తో పాటు ఉంటుంది. { $literal_1 } చూడండి.
 
@@ -1894,7 +1894,7 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } మరియు దాని మాట మోడల్ windowsలో జర్నల్‌తో పాటు వస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $literal_1 } చూడండి.
 
-journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. mac బదులుగా తన { $literal_2 } మోడల్‌తో లిప్యంతరం చేస్తుంది.
+journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. mac బదులుగా తన { $literal_2 } మోడల్‌తో ట్రాన్స్క్రిప్ట్ రూపొందిస్తుంది.
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } జర్నల్‌తోనే వస్తుంది. అది నడవడానికి ముందు, మీ జర్నల్ { $literal_2 } నుండి మాట మోడల్‌ను ({ $literal_4 }) ఈ జర్నల్ ప్రొవైడర్ క్యాష్‌లోకి తెస్తుంది. { $literal_1 } చూడండి.
 
@@ -2029,11 +2029,11 @@ journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
 }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
-    [one] పరిధిలోని { $count } నమోదు పార్స్ చేయలేకపోయింది, పైన లెక్కలో లేదు.
-   *[other] పరిధిలోని { $count } నమోదులు పార్స్ చేయలేకపోయాయి, పైన లెక్కలో లేవు.
+    [one] పరిధిలోని { $count } నమోదును పార్స్ చేయడం సాధ్యం కాలేదు, అది పైన లెక్కలో లేదు.
+   *[other] పరిధిలోని { $count } నమోదులను పార్స్ చేయడం సాధ్యం కాలేదు, అవి పైన లెక్కలో లేవు.
 }
 
-journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } endpoint నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } endpoint స్థితి చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer టోకెన్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }ఏజెంట్ పెయిరింగ్ కోడ్‌ను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }నమోదైన { $term_16 } క్లయింట్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }కనెక్షన్ అనుమతులను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }పోర్ట్ తెరవకుండా { $term } ద్వారా ఒకసారి చదవండి{ $line_break }
+journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } endpoint నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } endpoint స్థితి చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer టోకెన్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }ఏజెంట్ పెయిరింగ్ కోడ్‌ను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }రిజిస్టర్ అయిన { $term_16 } క్లయింట్‌లను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }కనెక్షన్ అనుమతులను నిర్వహించండి{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }కనెక్షన్‌లు ఏమి అడిగాయి, ప్రతి అభ్యర్థన ఎలా ముగిసింది చూపండి{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }పోర్ట్ తెరవకుండా { $term } ద్వారా ఒకసారి చదవండి{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }ఈ కంప్యూటర్‌లోని ఏజెంట్‌ల కోసం కనెక్షన్ నడపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
@@ -2043,15 +2043,15 @@ journal.cli.host.mcp.local.door.mcp.local.door.failed = mcp local-door విఫ
 
 journal.cli.host.mcp.oauth.error.detail = { $command_solstone_journal_mcp } { $command } { $operation }: { $error }
 
-journal.cli.host.mcp.oauth.help = usage: { $syntax }{ $line_break }{ $line_break }నమోదైన { $term } క్లయింట్‌లను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }నమోదైన { $term } క్లయింట్‌లను జాబితా చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_6 }నమోదైన { $term } క్లయింట్‌ను రివోక్ చేయండి{ $line_break }
+journal.cli.host.mcp.oauth.help = usage: { $syntax }{ $line_break }{ $line_break }రిజిస్టర్ అయిన { $term } క్లయింట్‌లను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }రిజిస్టర్ అయిన { $term } క్లయింట్‌లను జాబితా చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_6 }రిజిస్టర్ అయిన { $term } క్లయింట్‌ను రివోక్ చేయండి{ $line_break }
 
-journal.cli.host.mcp.oauth.list.help = usage: { $syntax }{ $line_break }{ $line_break }నమోదైన { $term } క్లయింట్‌లను జాబితా చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
+journal.cli.host.mcp.oauth.list.help = usage: { $syntax }{ $line_break }{ $line_break }రిజిస్టర్ అయిన { $term } క్లయింట్‌లను జాబితా చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
 journal.cli.host.mcp.oauth.oauth.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_oauth } ఈ బిల్డ్‌లో కంపైల్ కాలేదు
 
 journal.cli.host.mcp.oauth.oauth.revoke.no.such.oauth.client = { $command_solstone_journal_mcp_oauth_revoke }: అలాంటి { $literal_oauth } క్లయింట్ లేదు
 
-journal.cli.host.mcp.oauth.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }నమోదైన { $term } క్లయింట్‌ను రివోక్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_13 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_2 }రివోక్ చేయాల్సిన క్లయింట్{ $line_break }
+journal.cli.host.mcp.oauth.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }రిజిస్టర్ అయిన { $term } క్లయింట్‌ను రివోక్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_13 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_2 }రివోక్ చేయాల్సిన క్లయింట్{ $line_break }
 
 journal.cli.host.mcp.oauth.revoked.oauth.client = { $literal_oauth } క్లయింట్ { $client_id } రివోక్ చేయబడింది.
 
@@ -2927,7 +2927,7 @@ journal.cli.host.supervisor.binding.installation.root = ఇన్‌స్టా
 
 journal.cli.host.supervisor.binding.journal.token = జర్నల్ టోకెన్: { $error }
 
-journal.cli.host.supervisor.binding.owner.storage = యజమాని నిల్వ: { $error }
+journal.cli.host.supervisor.binding.owner.storage = మీ నిల్వ: { $error }
 
 journal.cli.host.supervisor.binding.root.token = రూట్ డైరెక్టరీ టోకెన్: { $error }
 
@@ -3055,13 +3055,13 @@ journal.cli.host.warm.linux.static = Linuxలో { $solstone_core }, { $solstone
 
 journal.cli.host.warm.mac = macOS మీద ప్రతి Mach-O { $library } ను లింక్ చేస్తుంది. ప్రాపర్టీ ఖాళీ కాదు, కానీ Linux కంటే వేరు: warm అక్కడ సంతకం, క్వారంటైన్, { $dyld } వైఫల్యాలను చూపిస్తుంది.
 
-journal.cli.host.warm.platforms = ప్లాట్‌ఫామ్ పరిమితి ఉన్న warm వరుసలు: { $rows }. వాటి వర్తింపు ఈ హోస్ట్‌ను చేర్చకపోతే అవి వర్తించదు అని నివేదిస్తాయి, warm విఫలం చేయవు.
+journal.cli.host.warm.platforms = ప్లాట్‌ఫామ్ పరిమితి ఉన్న warm వరుసలు: { $rows }. ఈ హోస్ట్‌కు అవి వర్తించకపోతే వర్తించదు అని నివేదిస్తాయి, అప్పుడు వాటి వల్ల warm విఫలం కాదు.
 
 journal.cli.host.warm.repair.development = { $space_2 }బాగుచేయడం: కాన్ఫిగర్ చేసిన డెవలప్‌మెంట్ వాతావరణంలో ఈ క్రేట్‌ను బిల్డ్ చేయండి.
 
-journal.cli.host.warm.repair.execution = { $space_2 }బాగుచేయడం: నివేదించిన హోస్ట్ అమలు వైఫల్యాన్ని బాగుచేసి, అవసరమైతే యజమాని హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.host.warm.repair.execution = { $space_2 }బాగుచేయడం: నివేదించిన హోస్ట్ అమలు వైఫల్యాన్ని బాగుచేసి, అవసరమైతే సంబంధిత హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.host.warm.repair.missing = { $space_2 }బాగుచేయడం: ఈ వాతావరణాన్ని తయారు చేసిన ఇన్‌స్టాలర్ కుటుంబంతో యజమాని హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి లేదా అప్‌గ్రేడ్ చేయండి.
+journal.cli.host.warm.repair.missing = { $space_2 }బాగుచేయడం: ఈ వాతావరణాన్ని తయారు చేసిన ఇన్‌స్టాలర్ కుటుంబంతో సంబంధిత హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి లేదా అప్‌గ్రేడ్ చేయండి.
 
 journal.cli.host.warm.repair.platform = { $space_2 }బాగుచేయడం: ఈ ప్లాట్‌ఫామ్‌లో బాగుచేయడం అవసరం లేదు.
 
@@ -3077,7 +3077,7 @@ journal.cli.host.warm.row.missing = లేదు { $binary }: నడుస్త
 
 journal.cli.host.warm.row.no.code = లోడ్ కాలేదు { $binary }: ఎగ్జిట్ కోడ్ లేకుండా ఆగింది
 
-journal.cli.host.warm.row.platform = వర్తించదు { $binary }: Linux మాత్రమే బైనరీ ఈ ప్లాట్‌ఫామ్‌కు వర్తించదు
+journal.cli.host.warm.row.platform = వర్తించదు { $binary }: Linux కోసం మాత్రమే ఉన్న బైనరీ ఈ ప్లాట్‌ఫామ్‌కు వర్తించదు
 
 journal.cli.host.warm.row.signal = లోడ్ కాలేదు { $binary }: సిగ్నల్ { $signal } తో ఆగింది
 
@@ -3096,9 +3096,9 @@ journal.cli.host.windows.service.background.service.is.not.installed = బ్య
 
 journal.cli.host.windows.service.background.service.stopped = బ్యాక్‌గ్రౌండ్ సర్వీస్ ఆగింది
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతు మార్చలేకపోయింది.{ $break_line }`{ $command_solstone_journal_service_status }` నడిపి సరిచూడండి.{ $break_line }వివరాలు: { $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతును మార్చడం సాధ్యం కాలేదు.{ $break_line }`{ $command_solstone_journal_service_status }` నడిపి సరిచూడండి.{ $break_line }వివరాలు: { $reason }
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతు సరిచూడలేకపోయింది.{ $break_line }కాసేపు తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే విఫలమవుతూ ఉంటే, కింది వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి.{ $break_line }వివరాలు: { $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతును సరిచూడడం సాధ్యం కాలేదు.{ $break_line }కాసేపు తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే విఫలమవుతూ ఉంటే, కింది వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి.{ $break_line }వివరాలు: { $reason }
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = అన్‌ఇన్‌స్టాల్‌కు ముందు గడువు పరిధి దాటింది
 
@@ -3118,11 +3118,11 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = ప్�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = ఇన్‌స్టాల్ బైండింగ్‌ను లోడ్ చేయలేకపోయింది: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = వినియోగదారు బేస్ డైరెక్టరీని గుర్తించలేకపోయాం: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = మీ బేస్ డైరెక్టరీని గుర్తించలేకపోయాం: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows }లో సైన్ ఇన్ చేసినప్పుడు సర్వీస్ మళ్లీ నడిచేలా సిద్ధం చేయలేకపోయాం: { $error }
 
-journal.cli.host.windows.service.could.not.read.update.intent.record = అప్‌డేట్ ఉద్దేశ నమోదు‌ను చదవలేకపోయింది: { $error }
+journal.cli.host.windows.service.could.not.read.update.intent.record = అప్‌డేట్ ఉద్దేశ నమోదును చదవలేకపోయింది: { $error }
 
 journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = ఎగ్జిక్యూటబుల్ డైరెక్టరీ నుంచి గుర్తింపు రూట్‌ను నిర్ధారించలేకపోయాం
 
@@ -3130,9 +3130,9 @@ journal.cli.host.windows.service.could.not.resolve.root.token = రూట్ ట
 
 journal.cli.host.windows.service.could.not.resolve.uninstall.root = అన్‌ఇన్‌స్టాల్ చేయాల్సిన రూట్ డైరెక్టరీని గుర్తించలేకపోయాం
 
-journal.cli.host.windows.service.could.not.retrieve.user.sid = వాడుకరి { $literal_sid } తీసుకురాలేకపోయింది: { $error }
+journal.cli.host.windows.service.could.not.retrieve.user.sid = వాడుకరి { $literal_sid } విలువను తీసుకురాలేకపోయింది: { $error }
 
-journal.cli.host.windows.service.could.not.write.update.intent.record = అప్‌డేట్ ఉద్దేశ నమోదు‌ను రాయలేకపోయింది: { $error }
+journal.cli.host.windows.service.could.not.write.update.intent.record = అప్‌డేట్ ఉద్దేశ నమోదును రాయలేకపోయింది: { $error }
 
 journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = డైరెక్ట్ వర్కర్ ప్రాసెస్‌ను ఆపే అభ్యర్థన: { $termination }; గమనించిన స్థితి: { $observed }
 
@@ -3146,13 +3146,13 @@ journal.cli.host.windows.service.installed.command.contains.invalid.text = ఇ�
 
 journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback = ఇన్‌స్టాల్ చేసిన పనిలో చదివిన చర్య, కాన్ఫిగర్ చేసిన చర్యతో సరిపోలలేదు
 
-journal.cli.host.windows.service.is.registered.expected = { $registered } రిజిస్టర్ అయింది, ఊహించినది { $expected }
+journal.cli.host.windows.service.is.registered.expected = { $registered } రిజిస్టర్ అయింది, ఉండాల్సింది { $expected }
 
 journal.cli.host.windows.service.it.belongs.to.a.different.installation.of.the.journal = ఇది జర్నల్ యొక్క వేరే ఇన్‌స్టాల్‌కు చెందుతుంది
 
 journal.cli.host.windows.service.it.is.registered.to.another.account = ఇది మరో ఖాతాకు రిజిస్టర్ అయింది
 
-journal.cli.host.windows.service.it.runs.the.journal.at.expected = ఇది జర్నల్‌ను { $registered } వద్ద నడుపుతుంది, ఊహించినది { $journal }
+journal.cli.host.windows.service.it.runs.the.journal.at.expected = ఇది జర్నల్‌ను { $registered } వద్ద నడుపుతుంది, ఉండాల్సింది { $journal }
 
 journal.cli.host.windows.service.journal = జర్నల్: { $error }
 
@@ -3176,7 +3176,7 @@ journal.cli.host.windows.service.selected.journal.differs.from.the.saved.install
 
 journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = సర్వీస్ అసాధారణంగా ముగిసింది. క్లీనప్ జరిగిందో లేదో ఇంకా నిర్ధారించలేదు
 
-journal.cli.host.windows.service.service.forwarder.admission.is.invalid = సర్వీస్ ఫార్వర్డ్ అంగీకారం తప్పు
+journal.cli.host.windows.service.service.forwarder.admission.is.invalid = సర్వీస్ ఫార్వర్డర్ అంగీకారం చెల్లదు
 
 journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = సర్వీస్ ఇన్‌స్టాలేషన్ గార్డ్, సేవ్ చేసిన బైండింగ్‌తో సరిపోలడం లేదు
 
@@ -3188,7 +3188,7 @@ journal.cli.host.windows.service.service.readiness.identity.changed = సర్�
 
 journal.cli.host.windows.service.service.run.exited.during.admission = సర్వీస్ రన్ అంగీకారం మధ్యలో నిష్క్రమించింది
 
-journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = సర్వీస్ షెడ్యూలర్ ఇన్‌స్టాన్స్ తన అంగీకరించబడిన ఫార్వర్డ్‌తో సరిపోలడం లేదు
+journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = సర్వీస్ షెడ్యూలర్ ఇన్‌స్టాన్స్ దాని అంగీకరించబడిన ఫార్వర్డర్‌తో సరిపోలడం లేదు
 
 journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified = సర్వీస్‌ను ఆపే గడువు ముగిసింది. క్లీనప్ జరిగిందో లేదో ఇంకా నిర్ధారించలేదు
 
@@ -3200,7 +3200,7 @@ journal.cli.host.windows.service.service.task.changed.during.stop = సర్వ
 
 journal.cli.host.windows.service.service.task.changed.while.recording.its.state = స్థితిని నమోదు చేస్తుండగా సర్వీస్ పని మారింది
 
-journal.cli.host.windows.service.service.task.deletion.was.not.observed = సర్వీస్ పని తీసివేత కనబడలేదు
+journal.cli.host.windows.service.service.task.deletion.was.not.observed = సర్వీస్ పని తొలగింపు కనబడలేదు
 
 journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = సర్వీస్ పని ప్రస్తుత ఇన్‌స్టాల్ బైండింగ్‌కు వేరు
 
@@ -3274,7 +3274,7 @@ journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.c
 
 journal.cli.host.windows.service.your.journal.is.ready = మీ జర్నల్ సిద్ధంగా ఉంది
 
-journal.cli.check.disk.error = { $path } వద్ద ఖాళీ చోటు సరిచూడలేకపోయింది: { $message }
+journal.cli.check.disk.error = { $path } వద్ద ఖాళీ చోటు ధృవీకరించలేకపోయింది: { $message }
 
 journal.cli.check.disk.free = { $path } వద్ద { $gb } GB ఖాళీ (20 GB కావాలి)
 
@@ -3294,9 +3294,9 @@ journal.cli.check.gpu.low.linux = GPU { $gpu } వద్ద { $gb } GB ఉంద
 
 journal.cli.check.gpu.low.windows = GPU { $gpu } వద్ద { $gb } GB ఉంది; బండిల్ చేసిన లోకల్ మోడల్‌లకు కనీసం 6 GB కావాలి
 
-journal.cli.check.gpu.nvidia = NVIDIA GPU వద్ద { $gb } GB ఉంది
+journal.cli.check.gpu.nvidia = { $gb } GB ఉన్న NVIDIA GPU
 
-journal.cli.check.gpu.nvidia.cpu = NVIDIA GPU వద్ద { $gb } GB ఉంది; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
+journal.cli.check.gpu.nvidia.cpu = { $gb } GB ఉన్న NVIDIA GPU; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
 
 journal.cli.check.gpu.nvidia.low = NVIDIA GPU వద్ద { $gb } GB ఉంది — బండిల్ చేసిన లోకల్ మోడల్‌లకు కనీసం 6 GB కావాలి
 
@@ -3306,15 +3306,15 @@ journal.cli.check.gpu.readiness.unknown = GPU సిద్ధత తేల్చ
 
 journal.cli.check.gpu.render.permission = { $path } కింద GPU render నోడ్ ఉంది. ఈ యూజర్ ఖాతాతో దాన్ని తెరవలేరు. `{ $repair }` నడిపి మీ ఖాతాను render గ్రూప్‌లో చేర్చండి. తర్వాత లాగ్ అవుట్ చేసి, మళ్ళీ లాగ్ ఇన్ అయ్యాక `{ $command }` నడపండి
 
-journal.cli.check.gpu.unified = NVIDIA GPU వద్ద { $gb } GB ఉంది (యూనిఫైడ్ మెమరీ)
+journal.cli.check.gpu.unified = { $gb } GB ఉన్న NVIDIA GPU (యూనిఫైడ్ మెమరీ)
 
-journal.cli.check.gpu.unified.cpu = NVIDIA GPU వద్ద { $gb } GB ఉంది (యూనిఫైడ్ మెమరీ); మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
+journal.cli.check.gpu.unified.cpu = { $gb } GB ఉన్న NVIDIA GPU (యూనిఫైడ్ మెమరీ); మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
 
 journal.cli.check.gpu.unknown = GPU మెమరీ చదవలేకపోయింది. లోకల్ ఆలోచనకు కనీసం 6 GB కావాలి
 
-journal.cli.check.gpu.vulkan = Vulkan GPU { $gpu } వద్ద { $gb } GB ఉంది
+journal.cli.check.gpu.vulkan = { $gb } GB ఉన్న Vulkan GPU { $gpu }
 
-journal.cli.check.gpu.vulkan.cpu = Vulkan GPU { $gpu } వద్ద { $gb } GB ఉంది; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
+journal.cli.check.gpu.vulkan.cpu = { $gb } GB ఉన్న Vulkan GPU { $gpu }; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
 
 journal.cli.check.gpu.vulkan.incomplete = NVIDIA GPU కనబడలేదు మరియు Vulkan ప్రోబ్ పూర్తి కాలేదు — GPU సిద్ధత తెలియదు
 
@@ -3346,7 +3346,7 @@ journal.cli.check.memory.eligible = { $gb } GB మెమరీ 16 GB కని�
 
 journal.cli.check.memory.minimum = బండిల్ చేసిన లోకల్ మోడల్‌లకు Apple Silicon కు కనీసం 16 GB మెమరీ కావాలి (ఈ Mac వద్ద { $gb } GB ఉంది)
 
-journal.cli.check.memory.unknown = అందుబాటులో ఉన్న మెమరీ సరిచూడలేకపోయింది
+journal.cli.check.memory.unknown = అందుబాటులో ఉన్న మెమరీని ధృవీకరించలేకపోయింది
 
 journal.cli.check.overall.blocked = సిద్ధంగా లేదు. ఈ కంప్యూటర్‌లో బండిల్ చేసిన లోకల్ మోడల్‌లను ఇంకా నడపలేరు.
 
@@ -3368,7 +3368,7 @@ journal.cli.check.ram.low = { $gb } GB సిస్టమ్ మెమరీ క
 
 journal.cli.check.ram.total = { $gb } GB సిస్టమ్ మెమరీ
 
-journal.cli.check.ram.unknown = సిస్టమ్ మెమరీ సరిచూడలేకపోయింది
+journal.cli.check.ram.unknown = సిస్టమ్ మెమరీని ధృవీకరించలేకపోయింది
 
 journal.cli.check.title = { $command } — ఈ కంప్యూటర్ బండిల్ చేసిన లోకల్ మోడల్‌లతో జర్నల్‌ను నడపగలదా?
 
@@ -3395,7 +3395,7 @@ journal.cli.install.windows.payload.schema = స్కీమా{ $line_break }  
 
 journal.cli.install.windows.payload.target = టార్గెట్{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.source.commit = మూలం-కమిట్{ $line_break }  { $detail }
+journal.cli.install.windows.payload.source.commit = సోర్స్-కమిట్{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
 
@@ -3421,7 +3421,7 @@ journal.cli.install.pdfium.windows.executable.location = నడుస్తు�
 
 journal.cli.install.pdfium.windows.package.root = ప్యాకేజీ bin డైరెక్టరీకి ప్యాకేజీ రూట్ లేదు: { $path }
 
-journal.cli.install.pdfium.windows.payload.verify = సంతకం చేసిన PDF యాప్ పేలోడ్ ధృవీకరించలేకపోయింది: { $error }
+journal.cli.install.pdfium.windows.payload.verify = సంతకం చేసిన PDF యాప్ పేలోడ్‌ను ధృవీకరించలేకపోయింది: { $error }
 
 journal.cli.install.pdfium.windows.payload.refuses = సంతకం చేసిన PDF యాప్ పేలోడ్ { $member } ను నిరాకరిస్తోంది: { $error }
 
@@ -3453,7 +3453,7 @@ journal.cli.install.rfdetr.bundled.missing = ప్యాకేజీతో ర�
 
 journal.cli.install.rfdetr.asset.missing = rf-detr అసెట్ లేదు: { $label }
 
-journal.cli.install.rfdetr.size.mismatch = { $label } కు పరిమాణం సరిపోలడం లేదు: ఊహించినది { $expected }, వచ్చింది { $actual }
+journal.cli.install.rfdetr.size.mismatch = { $label } కు పరిమాణం సరిపోలడం లేదు: ఉండాల్సింది { $expected }, వచ్చింది { $actual }
 
 journal.cli.install.rfdetr.sha256.mismatch = { $label } కు sha256 సరిపోలడం లేదు
 
@@ -3519,9 +3519,9 @@ journal.cli.install.fit.platform.llama.ok = { $key } కు పిన్ చే�
 
 journal.cli.install.fit.platform.llama.blocked = ప్లాట్‌ఫామ్ { $key } కు పిన్ చేసిన llama-server ఆర్టిఫ్యాక్ట్ లేదు
 
-journal.cli.install.fit.ram.unknown = { $model } కు అందుబాటులో ఉన్న మెమరీ ధృవీకరించలేకపోయింది
+journal.cli.install.fit.ram.unknown = { $model } కు అందుబాటులో ఉన్న మెమరీని ధృవీకరించలేకపోయింది
 
-journal.cli.install.fit.ram.ok = { $available } GB అందుబాటులో ఉన్న మెమరీ { $model } కు కావలసిన { $required } GB ను చేరుతుంది
+journal.cli.install.fit.ram.ok = { $available } GB అందుబాటులో ఉన్న మెమరీ { $model } కు కావలసిన { $required } GB కి సరిపోతుంది
 
 journal.cli.install.fit.ram.insufficient = { $model } కు మెమరీ సరిపోదు ({ $required } GB అందుబాటులో కావాలి, { $available } GB అందుబాటులో ఉంది)
 
@@ -3602,7 +3602,7 @@ journal.cli.host.windows.service.stop.before.switching = మరో ఫోల్�
 journal.cli.host.windows.service.switch.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లను చదవలేకపోయాం: { $error }
 journal.cli.host.windows.service.switch.folder.missing = ఆ జర్నల్ ఫోల్డర్ అక్కడ లేదు
 journal.cli.host.windows.service.switch.rollback.failed = మీ జర్నల్ ఏ ఫోల్డర్‌ను ఉపయోగిస్తుందో నిర్ధారించలేకపోయాం ({ $error })
-journal.cli.host.windows.service.switch.folder.unwritable = { $path } లో ఫైల్‌లను సేవ్ చేయడానికి windows మిమ్మల్ని అనుమతించడం లేదు, కాబట్టి అక్కడ జర్నల్ నడవలేదు. మీరు ఇంకా { $current } లోని మీ జర్నల్‌లోనే ఉన్నారు. ఆ ఫోల్డర్‌లో ఫైల్‌లను సేవ్ చేయడానికి అనుమతి పొందండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.cli.host.windows.service.switch.folder.unwritable = { $path } లో ఫైల్‌లను సేవ్ చేయడానికి windows మిమ్మల్ని అనుమతించడం లేదు, కాబట్టి అక్కడ జర్నల్ నడవదు. మీరు ఇంకా { $current } లోని మీ జర్నల్‌లోనే ఉన్నారు. ఆ ఫోల్డర్‌లో ఫైల్‌లను సేవ్ చేయడానికి అనుమతి పొందండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 journal.cli.host.windows.service.switch.returned.not.started = { $target } లోని జర్నల్ స్టార్ట్ కాలేదు, కాబట్టి మీరు { $previous } లోని జర్నల్‌కు తిరిగి వచ్చారు, కానీ అది కూడా స్టార్ట్ కాలేదు. ఒక నిమిషం ఆగండి, తర్వాత మీ జర్నల్‌ను స్టార్ట్ చేయండి.
 journal.cli.host.windows.service.switch.returned.running = { $target } లోని జర్నల్ స్టార్ట్ కాలేదు, కాబట్టి మీరు { $previous } లోని జర్నల్‌కు తిరిగి వచ్చారు, అది నడుస్తోంది.
 journal.cli.host.windows.service.switch.returned.stopped = { $target } లోని జర్నల్ స్టార్ట్ కాలేదు, కాబట్టి మీరు { $previous } లోని జర్నల్‌కు తిరిగి వచ్చారు. మీరు మార్చడానికి ముందు ఉన్నట్టే అది ఇంకా ఆగి ఉంది.
