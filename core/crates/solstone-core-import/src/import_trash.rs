@@ -1391,31 +1391,44 @@ fn forget_connections(journal: &Path, item: &Item, id: &str) -> Result<(), Strin
     if gone.is_empty() {
         return Ok(());
     }
-    let mut others = Vec::new();
-    for entry in solstone_core_journal_io::list_dir_entries(&journal.join("imports"))
-        .map_err(|error| error.to_string())?
+    // When what the others hold can't be told, no answer is let go. An answer
+    // names no one, and losing one could show the wrong person.
+    let Some(held) = held_by_others(journal, item) else {
+        return Ok(());
+    };
+    solstone_core_entity::linkedin::forget_connections(journal, &gone, &held)
+        .map_err(|error| error.to_string())
+}
+
+/// What every other LinkedIn import holds: here, in the trash, or stopped part
+/// way between. `None` when any of it can't be read.
+fn held_by_others(
+    journal: &Path,
+    item: &Item,
+) -> Option<Vec<solstone_core_entity::linkedin::Marks>> {
+    let mut receipts: Vec<PathBuf> =
+        solstone_core_journal_io::list_dir_entries(&journal.join("imports"))
+            .ok()?
+            .into_iter()
+            .map(|entry| entry.path.join(LINKEDIN_RECEIPT))
+            .collect();
+    let trashed = solstone_core_trash::list(journal).ok()?;
+    for other in trashed
+        .into_iter()
+        .chain(solstone_core_trash::moving(journal).ok()?)
     {
-        others.push(entry.path.join(LINKEDIN_RECEIPT));
-    }
-    for other in solstone_core_trash::list(journal).map_err(|error| error.to_string())? {
         if let Unit::Import { source, id } = &other.unit
             && source == "linkedin"
             && other.id != item.id
         {
-            others.push(held_receipt(journal, &other.id, id)?);
+            receipts.push(held_receipt(journal, &other.id, id).ok()?);
         }
     }
     let mut held = Vec::new();
-    for receipt in others {
-        match connections_held(&receipt) {
-            Ok(rows) => held.extend(rows),
-            // What it holds can't be told, so no answer is let go. An answer
-            // names no one, and losing one could show the wrong person.
-            Err(_) => return Ok(()),
-        }
+    for receipt in receipts {
+        held.extend(connections_held(&receipt).ok()?);
     }
-    solstone_core_entity::linkedin::forget_connections(journal, &gone, &held)
-        .map_err(|error| error.to_string())
+    Some(held)
 }
 
 const LINKEDIN_RECEIPT: &str = "takeout-linkedin.json";

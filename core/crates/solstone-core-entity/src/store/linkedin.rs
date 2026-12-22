@@ -345,7 +345,8 @@ fn read_records(file: &Path) -> io::Result<Vec<Placed>> {
     );
     read_optional_text(file)
         .map_err(failed)?
-        .unwrap_or_default()
+        // It was listed a moment ago, so what it held isn't known.
+        .ok_or(io::ErrorKind::NotFound)?
         .lines()
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
