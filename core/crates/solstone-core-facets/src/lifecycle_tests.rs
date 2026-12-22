@@ -276,6 +276,40 @@ fn guarded_delete_excludes_its_own_correction_and_identify_operation_rows() {
 }
 
 #[test]
+fn guarded_delete_excludes_only_its_own_keep_separate_rows() {
+    // Its own row, another naming's, and an answer the owner gave directly.
+    for (operation, deleted) in [
+        (json!("op-1"), true),
+        (json!("op-2"), false),
+        (Value::Null, false),
+    ] {
+        let temporary = TempDir::new();
+        let (identity, history) = create_identify_entity(temporary.path(), "target", "op-1");
+        open_index(temporary.path()).unwrap();
+        write_text(
+            temporary.path(),
+            "speakers/keep-separate.jsonl",
+            &format!(
+                "{}\n",
+                json!({"event_kind":"assert_source","entity_id_a":"other","entity_id_b":"target","operation_id":operation})
+            ),
+        );
+
+        let outcome = delete_created_entity_if_unreferenced(
+            temporary.path(),
+            "target",
+            "op-1",
+            &identity,
+            &[history],
+        )
+        .unwrap();
+
+        assert_eq!(outcome.deleted, deleted, "{operation}");
+        assert_eq!(outcome.references.keep_separate, usize::from(!deleted));
+    }
+}
+
+#[test]
 fn guarded_delete_refuses_an_entity_review_candidate_reference() {
     let temporary = TempDir::new();
     let (identity, history) = create_identify_entity(temporary.path(), "target", "op-1");

@@ -1082,7 +1082,7 @@ fn validate_near_matches(
     Ok(Ok(request.reviewed_near_match_entity_ids.iter().map(|reviewed| {
         let key = pair_key(&target.entity_id, reviewed);
         let (left, right) = key.split_once('|').expect("pair key contains separator");
-        json!({"pair_key":key,"entity_id_a":left,"entity_id_b":right,"planned_target_entity_id":target.entity_id,"reviewed_id":reviewed,"prior_record":null,"intended_record":{"pair_key":key,"entity_id_a":left,"entity_id_b":right,"source_kind":"explicit_create_near_match","operation_id":operation_id,"detection_count":0},"detection_count_used":0,"source_kind":"explicit_create_near_match"})
+        json!({"pair_key":key,"entity_id_a":left,"entity_id_b":right,"planned_target_entity_id":target.entity_id,"reviewed_id":reviewed,"prior_record":null,"intended_record":{"pair_key":key,"entity_id_a":left,"entity_id_b":right,"source_kind":"explicit_create_near_match","operation_id":operation_id,"detection_count":1},"detection_count_used":1,"source_kind":"explicit_create_near_match"})
     }).collect()))
 }
 
@@ -1379,7 +1379,12 @@ fn keep_separate_entries(plan: &Value) -> Result<Vec<KeepSeparatePhaseEntry>, Ex
                     .ok_or_else(|| ExecuteError::Unexpected("entity b".into()))?
                     .into(),
                 source_kind: e["source_kind"].as_str().unwrap_or_default().into(),
-                detection_count_used: e["detection_count_used"].as_i64().unwrap_or_default(),
+                // Older plans saved 0, which the store refuses, so those namings
+                // stopped here. The person is new: this is the pair's first detection.
+                detection_count_used: e["detection_count_used"]
+                    .as_i64()
+                    .unwrap_or_default()
+                    .max(1),
             })
         })
         .collect()

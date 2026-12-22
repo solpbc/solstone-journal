@@ -38,6 +38,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the status view, devices quiet for less than two hours are now listed as recently quiet instead of needing attention, and your journal's version shows even when its update status is unknown.
 - on the transcripts view, images that couldn't be read are now marked in the day strip, as audio already was.
 - when the body view is empty, it now lists each way to bring in workouts and other body data on its own line, so a tap no longer opens the wrong one.
+- on the speakers view, naming a voice as someone new now works when there are already other people in your journal. before, it stopped partway: the new person was added, but the voice stayed unnamed. if that happened to you, choose "who is this?" on that voice again, enter the same name, and choose the person you added. if you tried more than one name, the others may have added people too, and you can delete those on the entities view.
 
 ## [2.0.118] - 2026-12-22
 

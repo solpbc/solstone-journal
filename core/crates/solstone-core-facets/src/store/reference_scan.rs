@@ -65,8 +65,10 @@ pub(crate) fn scan_entity_references(
         entity_id,
         &mut breakdown,
         |row, id| {
-            row.get("entity_id_a") == Some(&Value::String(id.to_owned()))
-                || row.get("entity_id_b") == Some(&Value::String(id.to_owned()))
+            !operation_id.is_some_and(|operation_id| {
+                row.get("operation_id").and_then(Value::as_str) == Some(operation_id)
+            }) && (row.get("entity_id_a") == Some(&Value::String(id.to_owned()))
+                || row.get("entity_id_b") == Some(&Value::String(id.to_owned())))
         },
         |counts| &mut counts.keep_separate,
     )?;

@@ -1088,3 +1088,178 @@ async fn dismissal_history_preserves_each_callers_admission_and_error_policy() {
         assert_eq!(fs::read_to_string(&history_path).expect("history"), history);
     }
 }
+
+/// "alex" is already here, and the owner names a voice "alexa" as someone new.
+fn someone_new() -> (Journal, Value) {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("alex", false);
+    journal.candidate_segment(1, json!({"labels":[]}), &[unit(0.0, 1.0)]);
+    journal.cache(candidate_members(1));
+    let naming = json!({
+        "cluster_id":"7","request_id":"someone-new","entity_type":"Person",
+        "name":"alexa","create_new":true,"reviewed_near_match_entity_ids":["alex"],
+    });
+    (journal, naming)
+}
+
+/// One "alexa", with the voice sample and the label.
+fn assert_someone_new_was_named(journal: &Journal, status: StatusCode, body: &Value) {
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["status"], "identified", "{body}");
+    assert_eq!(body["entity_id"], "alexa", "{body}");
+    assert_eq!(body["voiceprints_saved"], 1, "{body}");
+
+    let people = solstone_core_entity::load_all_journal_entities(&journal.0)
+        .expect("people")
+        .into_iter()
+        .map(|person| person.id)
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(people, ["alex", "alexa", "owner"].map(str::to_owned).into());
+    let samples = solstone_core_entity::load_entity_voiceprints_file(&journal.0, "alexa")
+        .expect("voice samples");
+    assert_eq!(samples.metadata.len(), 1);
+    let labels: Value = serde_json::from_slice(
+        &fs::read(
+            journal
+                .0
+                .join("chronicle")
+                .join(DAY)
+                .join(STREAM)
+                .join("120000_1/talents/speaker_labels.json"),
+        )
+        .expect("labels"),
+    )
+    .expect("labels json");
+    assert_eq!(labels["labels"][0]["speaker"], "alexa");
+}
+
+fn assert_kept_separate(journal: &Journal) {
+    assert!(
+        solstone_core_speaker_resolve::keep_separate::find_assertion(&journal.0, "alex", "alexa")
+            .expect("keep separate")
+            .is_some()
+    );
+}
+
+const NAMING_ROUTE: &str = "/app/speakers/api/discovery/identify";
+
+/// The page's name check: the same name, and nothing written.
+async fn check_name(journal: &Journal) -> Value {
+    let (status, body) = call(
+        &journal.0,
+        NAMING_ROUTE,
+        json!({"cluster_id":"7","name":"alexa","create_new":true,"resolve_only":true,"entity_type":"Person"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    body
+}
+
+/// A naming that stopped at "keep separate" because its stored plan has a count of 0.
+async fn stopped_naming() -> (Journal, Value) {
+    let (journal, naming) = someone_new();
+    let store = journal.0.join("speakers/keep-separate.jsonl");
+    fs::create_dir_all(&store).expect("something in the way of the store");
+    let (status, body) = call(&journal.0, NAMING_ROUTE, naming.clone()).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body["reason_code"], "speaker_identify_recoverable");
+    fs::remove_dir(&store).expect("clear the store");
+
+    let ledger = journal.0.join("speakers/identify-operations.jsonl");
+    let mut stored = 0;
+    let rows = fs::read_to_string(&ledger)
+        .expect("ledger")
+        .lines()
+        .map(|line| {
+            let mut row: Value = serde_json::from_str(line).expect("ledger row");
+            if let Some(entry) = row.pointer_mut("/prepared_plan/keep_separate_assertions/0") {
+                entry["detection_count_used"] = json!(0);
+                entry["intended_record"]["detection_count"] = json!(0);
+                stored += 1;
+            }
+            format!("{row}\n")
+        })
+        .collect::<String>();
+    assert_eq!(stored, 1);
+    fs::write(&ledger, rows).expect("older plan");
+    (journal, naming)
+}
+
+#[tokio::test]
+async fn a_voice_is_named_as_someone_new_beside_other_people() {
+    let (journal, naming) = someone_new();
+    let checked = check_name(&journal).await;
+    assert_eq!(checked["candidates"][0]["id"], "alex", "{checked}");
+
+    let (status, body) = call(&journal.0, NAMING_ROUTE, naming).await;
+    assert_someone_new_was_named(&journal, status, &body);
+    assert_kept_separate(&journal);
+}
+
+#[tokio::test]
+async fn a_naming_stopped_with_a_zero_count_finishes_on_retry() {
+    let (journal, naming) = stopped_naming().await;
+    let (status, body) = call(&journal.0, NAMING_ROUTE, naming).await;
+    assert_someone_new_was_named(&journal, status, &body);
+    assert_kept_separate(&journal);
+}
+
+/// Undoing a naming takes the new person away, unless something else has since
+/// said "keep separate" about them.
+#[tokio::test]
+async fn undoing_a_naming_takes_the_new_person_away_unless_they_are_kept_separate_since() {
+    // Nothing since, the owner's own answer, another naming's.
+    for since in [None, Some(None), Some(Some("idop_another"))] {
+        let (journal, naming) = someone_new();
+        solstone_core_indexer_store::db::open_index(&journal.0).expect("index");
+        let (status, body) = call(&journal.0, NAMING_ROUTE, naming).await;
+        assert_someone_new_was_named(&journal, status, &body);
+        if let Some(operation) = since {
+            solstone_core_speaker_resolve::keep_separate::record_keep_separate_assertion(
+                &journal.0, "alex", "alexa", "owner", operation, 1,
+            )
+            .expect("a later answer");
+        }
+
+        let (status, report) = call(
+            &journal.0,
+            "/app/speakers/api/discovery/identify/undo",
+            json!({"operation_id":body["operation_id"]}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{since:?}: {report}");
+        let people = solstone_core_entity::load_all_journal_entities(&journal.0)
+            .expect("people")
+            .into_iter()
+            .map(|person| person.id)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            people.contains(&"alexa".to_owned()),
+            since.is_some(),
+            "{since:?}: {people:?}: {report}"
+        );
+        assert!(people.contains(&"alex".to_owned()), "{people:?}");
+        if since.is_some() {
+            assert_kept_separate(&journal);
+        }
+    }
+}
+
+/// Reopening the page makes a new request ID, and the name now finds the person
+/// the stopped naming added.
+#[tokio::test]
+async fn a_stopped_naming_does_not_block_naming_the_voice_again() {
+    let (journal, _) = stopped_naming().await;
+    let checked = check_name(&journal).await;
+    assert_eq!(checked["status"], "resolved", "{checked}");
+    assert_eq!(checked["entity_id"], "alexa", "{checked}");
+
+    let (status, body) = call(
+        &journal.0,
+        NAMING_ROUTE,
+        json!({"cluster_id":"7","entity_id":"alexa","entity_type":"Person","request_id":"came-back"}),
+    )
+    .await;
+    assert_someone_new_was_named(&journal, status, &body);
+}
