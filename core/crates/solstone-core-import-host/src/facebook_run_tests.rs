@@ -228,17 +228,54 @@ fn what_the_owner_deletes_stays_deleted_until_the_import_goes() {
 }
 
 #[test]
-fn events_leave_a_calendar_entry_at_the_same_second_alone() {
-    let tmp = tempfile::tempdir().unwrap();
-    let journal = tmp.path();
-    bring_in(journal, FIRST, None, &[]);
-    let taken = segments(journal, "import.ics");
-    let clock = |dir: &Path| {
-        let name = dir.file_name().unwrap().to_string_lossy().into_owned();
-        let (clock, length) = name.split_once('_').unwrap();
-        (clock.to_owned(), length.parse::<i64>().unwrap())
+fn a_calendar_import_at_the_same_second_leaves_both_events_whole() {
+    let day_file = |journal: &Path| {
+        let file = journal.join("work.ics");
+        // The second the export's two events start.
+        fs::write(&file, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:trip\r\nDTSTART:20170715T024000Z\r\nDTEND:20170715T034000Z\r\nSUMMARY:Dentist\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n").unwrap();
+        file
     };
-    assert_eq!(clock(&taken[0]).0, clock(&taken[1]).0);
-    // Calendar files use lengths of 300 and up.
-    assert!(taken.iter().all(|dir| clock(dir).1 < 300), "{taken:?}");
+    let calendar = |journal: &Path| {
+        let file = day_file(journal);
+        let (result, _) = run_bound(
+            RegistryDispatch {
+                media: file,
+                source: RegistrySource::Ics,
+                timestamp: SECOND.into(),
+                dry_run: false,
+                json: true,
+                force: false,
+                owner_timestamp: None,
+                fallback_timestamp: None,
+                facet: Default::default(),
+                listed_moves_shown: None,
+                bulk_selection: BTreeMap::new(),
+            },
+            journal,
+        );
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+    };
+    for calendar_first in [true, false] {
+        let tmp = tempfile::tempdir().unwrap();
+        let journal = tmp.path();
+        fs::create_dir_all(journal.join("imports")).unwrap();
+        if calendar_first {
+            calendar(journal);
+        }
+        bring_in(journal, FIRST, None, &[]);
+        if !calendar_first {
+            calendar(journal);
+        }
+        let texts: Vec<String> = segments(journal, "import.ics")
+            .iter()
+            .filter_map(|dir| fs::read_to_string(dir.join("event_transcript.md")).ok())
+            .collect();
+        for name in ["Harbour walk", "Book club", "Dentist"] {
+            assert_eq!(
+                texts.iter().filter(|text| text.contains(name)).count(),
+                1,
+                "{name} {calendar_first} {texts:?}"
+            );
+        }
+    }
 }

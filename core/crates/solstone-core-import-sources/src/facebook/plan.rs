@@ -46,11 +46,21 @@ fn hash<T: Serialize>(value: &T) -> io::Result<String> {
 /// segment, so a segment the owner deleted is not brought back.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Held {
+    /// Lets the shared commit notice two imports of the same moment, so one that
+    /// was interrupted finishes before the other is planned.
+    identity: String,
     surface: Surface,
     at: i64,
     content: String,
     day: String,
     segment: String,
+}
+
+fn moment(surface: Surface, at: i64) -> io::Result<String> {
+    Ok(format!(
+        "{}:{at}",
+        serde_json::to_value(surface)?.as_str().unwrap_or_default()
+    ))
 }
 
 /// An archived post or a reel is the same post in another file, and which file
@@ -391,6 +401,7 @@ pub fn plan(
                 .items
                 .push(item(&record, &text, &window.day, &segment, &stream)?);
             receipts.push(Held {
+                identity: moment(identity(&record), record.at)?,
                 surface: identity(&record),
                 at: record.at,
                 content: content(&record)?,
@@ -439,6 +450,7 @@ pub fn plan(
             .items
             .push(item(&record, &text, &day, &segment, "import.ics")?);
         receipts.push(Held {
+            identity: moment(Surface::Event, record.at)?,
             surface: Surface::Event,
             at: record.at,
             content: content(&record)?,

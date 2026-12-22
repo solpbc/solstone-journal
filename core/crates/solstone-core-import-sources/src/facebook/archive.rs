@@ -97,6 +97,7 @@ pub struct Export {
     zip: ZipArchive<File>,
     pub(super) files: Vec<Found>,
     remaining: u64,
+    pub(super) limit: u64,
     /// Chat files, counted for the review and not opened.
     pub chats: usize,
     /// Pictures, videos and sound, counted for the review and not opened.
@@ -272,6 +273,7 @@ impl Export {
             zip,
             files: found.into_values().collect(),
             remaining: MAX_EXPANDED,
+            limit: MAX_JSON,
             chats,
             media,
             refusal,
@@ -284,7 +286,7 @@ impl Export {
 
     /// Decode one known file whole, including its CRC, within its declared size.
     pub(super) fn json(&mut self, file: &Found) -> io::Result<Value> {
-        if file.size > MAX_JSON.min(self.remaining) {
+        if file.size > self.limit.min(self.remaining) {
             return Err(invalid("export file exceeds the read limit"));
         }
         self.remaining -= file.size;

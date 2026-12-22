@@ -591,12 +591,30 @@ fn an_interrupted_import_into_two_streams_finishes_without_repeats() {
     fs::rename(stage.join(&first), journal.join(&first)).unwrap();
     solstone_core_import::release_attempt(&journal, ID);
 
-    let again = || {
-        let mut d = dispatch(&file, ID, &[], false);
+    let start = |id: &str| {
+        let mut d = dispatch(&file, id, &[], false);
         d.source = RegistrySource::Facebook;
         super::super::run_bound(d, &journal).0
     };
-    let run = again();
+    // The same export under another import id finishes the first one instead of
+    // bringing the same posts in beside it.
+    let mut other = dispatch(&file, NEXT, &[], false);
+    other.source = RegistrySource::Facebook;
+    let planned = review(&other, &journal, &make(), none).unwrap();
+    assert_eq!(planned.size["entries"], 2);
+    confirm(&journal, &file, NEXT, &planned.size);
+    assert_ne!(start(NEXT).exit_code, 0);
+    for placed in [&first, &second] {
+        let stream = journal.join(placed);
+        let count = fs::read_dir(stream.parent().unwrap())
+            .unwrap()
+            .flatten()
+            .filter(|row| row.path().is_dir())
+            .count();
+        assert_eq!(count, 1, "{}", placed.display());
+    }
+    assert!(make().iter().all(|plan| plan.items.is_empty()));
+    let run = start(ID);
     assert_eq!(run.exit_code, 0, "{}", run.stderr);
     assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
     assert!(make().iter().all(|plan| plan.items.is_empty()));

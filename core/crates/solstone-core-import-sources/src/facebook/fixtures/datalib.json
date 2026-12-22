@@ -1,0 +1,960 @@
+{
+ "first": {
+  "connections/friends/your_friends.json": {
+   "friends_v2": [
+    {
+     "name": "William Riker",
+     "timestamp": 1334460000
+    },
+    {
+     "name": "Data",
+     "timestamp": 1334460300
+    },
+    {
+     "name": "Beverly Crusher",
+     "timestamp": 1337860200
+    }
+   ]
+  },
+  "your_facebook_activity/comments_and_reactions/comments.json": {
+   "comments_v2": [
+    {
+     "timestamp": 1498274400,
+     "attachments": [
+      {
+       "data": [
+        {
+         "media": {
+          "uri": "your_facebook_activity/posts/media/your_posts/200000000000004.png",
+          "creation_timestamp": 1498272360,
+          "media_metadata": {
+           "photo_metadata": {
+            "exif_data": [
+             {
+              "upload_ip": "10.0.0.1",
+              "taken_timestamp": 1498272365
+             }
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1498274400,
+        "comment": "And the same view an hour later.",
+        "author": "Jean-Luc Picard"
+       }
+      }
+     ],
+     "title": "Jean-Luc Picard commented on his own photo."
+    },
+    {
+     "timestamp": 1498465200,
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1498465200,
+        "comment": "Enjoy the chair, Will.",
+        "author": "Jean-Luc Picard"
+       }
+      }
+     ],
+     "title": "Jean-Luc Picard commented on William Riker's post."
+    },
+    {
+     "timestamp": 1499736000,
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1499736000,
+        "comment": "Guinan's synthehol never disappoints. \u00f0\u009f\u008d\u00b8",
+        "author": "Jean-Luc Picard"
+       }
+      }
+     ],
+     "title": "Jean-Luc Picard commented on his own album."
+    }
+   ]
+  },
+  "your_facebook_activity/comments_and_reactions/likes_and_reactions.json": [
+   {
+    "timestamp": 1498463400,
+    "media": [],
+    "label_values": [
+     {
+      "label": "Reaction",
+      "value": "Like"
+     },
+     {
+      "label": "URL",
+      "value": "https://www.facebook.com/will.riker/posts/pfbid0RIKER",
+      "href": "https://www.facebook.com/will.riker/posts/pfbid0RIKER"
+     },
+     {
+      "label": "Name",
+      "value": "William Riker"
+     }
+    ],
+    "fbid": "500000000000001"
+   },
+   {
+    "timestamp": 1499736300,
+    "media": [],
+    "label_values": [
+     {
+      "label": "Reaction",
+      "value": "Love"
+     },
+     {
+      "label": "URL",
+      "value": "https://www.facebook.com/photo.php?fbid=200000000000002&set=a.100000000000001",
+      "href": "https://www.facebook.com/photo.php?fbid=200000000000002&set=a.100000000000001"
+     },
+     {
+      "dict": [
+       {
+        "dict": [
+         {
+          "label": "Name",
+          "value": "Guinan"
+         }
+        ],
+        "title": ""
+       }
+      ],
+      "title": "Owner"
+     }
+    ],
+    "fbid": "500000000000002"
+   }
+  ],
+  "your_facebook_activity/comments_and_reactions/likes_and_reactions_1.json": [
+   {
+    "timestamp": 1498463400,
+    "data": [
+     {
+      "reaction": {
+       "reaction": "LIKE",
+       "actor": "Jean-Luc Picard"
+      }
+     }
+    ],
+    "title": "Jean-Luc Picard liked William Riker's post."
+   },
+   {
+    "timestamp": 1499736300,
+    "data": [
+     {
+      "reaction": {
+       "reaction": "LOVE",
+       "actor": "Jean-Luc Picard"
+      }
+     }
+    ],
+    "title": "Jean-Luc Picard reacted to Guinan's photo."
+   }
+  ],
+  "your_facebook_activity/groups/group_posts_and_comments.json": {
+   "group_posts_v2": [
+    {
+     "timestamp": 1498800000,
+     "title": "Jean-Luc Picard posted in Starfleet Academy Alumni.",
+     "data": [
+      {
+       "post": "Class of 2327: reunion at Boothby's garden. Bring your own trowel."
+      }
+     ]
+    },
+    {
+     "timestamp": 1498900000,
+     "title": "Jean-Luc Picard shared a link in Ten Forward Regulars.",
+     "data": [
+      {
+       "post": "Guinan's new menu \u00e2\u0080\u0094 try the Saurian brandy."
+      }
+     ],
+     "attachments": [
+      {
+       "data": [
+        {
+         "external_context": {
+          "url": "https://tenforward.example/menu"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "timestamp": 1499000000,
+     "title": "Jean-Luc Picard posted in Away Team Photographers.",
+     "attachments": [
+      {
+       "data": [
+        {
+         "media": {
+          "uri": "your_facebook_activity/posts/media/your_posts/200000000000003.png",
+          "creation_timestamp": 1498999000,
+          "media_metadata": {
+           "photo_metadata": {
+            "exif_data": [
+             {
+              "upload_ip": "10.0.0.1"
+             }
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "data": []
+    }
+   ]
+  },
+  "your_facebook_activity/groups/your_comments_in_groups.json": {
+   "group_comments_v2": [
+    {
+     "timestamp": 1498850000,
+     "title": "Jean-Luc Picard commented on Wesley Crusher's post in Starfleet Academy Alumni.",
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1498850000,
+        "comment": "Proud of you, Ensign.",
+        "author": "Jean-Luc Picard",
+        "group": "Starfleet Academy Alumni"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "your_facebook_activity/groups/your_group_membership_activity.json": {
+   "groups_joined_v2": [
+    {
+     "timestamp": 1490600000,
+     "title": "Jean-Luc Picard became a member of Starfleet Academy Alumni.",
+     "data": [
+      {
+       "name": "Starfleet Academy Alumni"
+      }
+     ]
+    },
+    {
+     "timestamp": 1491600000,
+     "title": "Jean-Luc Picard became a member of Ten Forward Regulars.",
+     "data": [
+      {
+       "name": "Ten Forward Regulars"
+      }
+     ]
+    }
+   ]
+  },
+  "your_facebook_activity/posts/posts_on_other_pages_and_profiles.json": {
+   "timestamp": 1498461600,
+   "media": [],
+   "label_values": [
+    {
+     "label": "Message",
+     "value": "Happy birthday, Number One. The bridge is yours for the day."
+    },
+    {
+     "label": "Last modified",
+     "timestamp_value": 1498465200
+    },
+    {
+     "label": "Media",
+     "media": []
+    },
+    {
+     "label": "Target"
+    },
+    {
+     "label": "Detected dialect",
+     "value": "English (All)"
+    },
+    {
+     "dict": [],
+     "title": "Attachments"
+    },
+    {
+     "label": "Feeling/activity",
+     "value": "feeling grateful"
+    },
+    {
+     "timestamp_value": 1498461600
+    }
+   ],
+   "fbid": "400000000000001"
+  },
+  "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json": [
+   {
+    "timestamp": 1498224000,
+    "attachments": [
+     {
+      "data": [
+       {
+        "place": {
+         "name": "Ten Forward",
+         "coordinate": {
+          "latitude": 0.0,
+          "longitude": 0.0
+         },
+         "address": "Deck 10, USS Enterprise"
+        }
+       }
+      ]
+     },
+     {
+      "data": [
+       {
+        "place": {
+         "name": "Ten Forward",
+         "coordinate": {
+          "latitude": 0.0,
+          "longitude": 0.0
+         },
+         "address": "Deck 10, USS Enterprise",
+         "url": "https://www.facebook.com/pages/Ten-Forward/300000000000001"
+        }
+       }
+      ]
+     }
+    ],
+    "data": [
+     {
+      "post": "Tea, Earl Grey, hot. \u00e2\u0098\u0095 Evening in Ten Forward with the senior staff."
+     },
+     {}
+    ],
+    "title": "Jean-Luc Picard was at Ten Forward."
+   },
+   {
+    "timestamp": 1498272600,
+    "attachments": [
+     {
+      "data": [
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/your_posts/200000000000003.png",
+         "creation_timestamp": 1498272300,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1498272305
+            }
+           ]
+          }
+         },
+         "description": "The bridge at dawn."
+        }
+       },
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/your_posts/200000000000004.png",
+         "creation_timestamp": 1498272360,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1498272365
+            }
+           ]
+          }
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "tags": [
+     {
+      "name": "Data"
+     }
+    ],
+    "data": [
+     {
+      "post": "Two views of the bridge before alpha shift."
+     },
+     {}
+    ],
+    "title": "Jean-Luc Picard added 2 new photos."
+   },
+   {
+    "timestamp": 1498627200,
+    "attachments": [
+     {
+      "data": [
+       {
+        "life_event": {
+         "title": "Took command of the Enterprise",
+         "description": "Stardate 41153.7 \u00e2\u0080\u0094 a new ship, a new crew. \u00e2\u009c\u00a8\n\n2048:William Riker",
+         "start_date": {
+          "year": 2364,
+          "month": 1,
+          "day": 5
+         },
+         "place": {
+          "name": "Farpoint Station",
+          "coordinate": {
+           "latitude": 0.0,
+           "longitude": 0.0
+          },
+          "address": "Deneb IV"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "data": [
+     {
+      "backdated_timestamp": 1334370000
+     },
+     {}
+    ],
+    "title": "Jean-Luc Picard added a life event from January 5, 2364: Took command of the Enterprise"
+   },
+   {
+    "timestamp": 1499696400,
+    "attachments": [
+     {
+      "data": [
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/TenForwardNights_100000000000001/200000000000001.png",
+         "creation_timestamp": 1499695800,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1499695805
+            }
+           ]
+          }
+         },
+         "title": "Ten Forward Nights"
+        }
+       },
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/TenForwardNights_100000000000001/200000000000002.png",
+         "creation_timestamp": 1499695920,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1499695925
+            }
+           ]
+          }
+         },
+         "title": "Ten Forward Nights"
+        }
+       }
+      ]
+     }
+    ],
+    "data": [
+     {}
+    ],
+    "title": "Jean-Luc Picard added 2 new photos."
+   }
+  ]
+ },
+ "later": {
+  "connections/friends/your_friends.json": {
+   "friends_v2": [
+    {
+     "name": "Reginald Barclay",
+     "timestamp": 1500000000
+    },
+    {
+     "name": "William Riker",
+     "timestamp": 1334460000
+    },
+    {
+     "name": "Data",
+     "timestamp": 1334460300
+    },
+    {
+     "name": "Beverly Howard",
+     "timestamp": 1337860200
+    }
+   ]
+  },
+  "your_facebook_activity/comments_and_reactions/comments.json": {
+   "comments_v2": [
+    {
+     "timestamp": 1498274400,
+     "attachments": [
+      {
+       "data": [
+        {
+         "media": {
+          "uri": "your_facebook_activity/posts/media/your_posts/200000000000004.png",
+          "creation_timestamp": 1498272360,
+          "media_metadata": {
+           "photo_metadata": {
+            "exif_data": [
+             {
+              "upload_ip": "10.0.0.1",
+              "taken_timestamp": 1498272365
+             }
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1498274400,
+        "comment": "And the same view an hour later.",
+        "author": "Jean-Luc Picard"
+       }
+      }
+     ],
+     "title": "Jean-Luc Picard commented on his own photo."
+    },
+    {
+     "timestamp": 1498465200,
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1498465200,
+        "comment": "Enjoy the chair, Will. Mind the armrests.",
+        "author": "Jean-Luc Picard"
+       }
+      }
+     ],
+     "title": "Jean-Luc Picard commented on William Riker's post."
+    },
+    {
+     "timestamp": 1499736000,
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1499736000,
+        "comment": "Guinan's synthehol never disappoints. \u00f0\u009f\u008d\u00b8",
+        "author": "Jean-Luc Picard"
+       }
+      }
+     ],
+     "title": "Jean-Luc Picard commented on his own album."
+    }
+   ]
+  },
+  "your_facebook_activity/comments_and_reactions/likes_and_reactions.json": [
+   {
+    "timestamp": 1498463400,
+    "media": [],
+    "label_values": [
+     {
+      "label": "Reaction",
+      "value": "Like"
+     },
+     {
+      "label": "URL",
+      "value": "https://www.facebook.com/will.riker/posts/pfbid0RIKER",
+      "href": "https://www.facebook.com/will.riker/posts/pfbid0RIKER"
+     },
+     {
+      "label": "Name",
+      "value": "William Riker"
+     }
+    ]
+   },
+   {
+    "timestamp": 1499736300,
+    "media": [],
+    "label_values": [
+     {
+      "label": "Reaction",
+      "value": "Love"
+     },
+     {
+      "label": "URL",
+      "value": "https://www.facebook.com/photo.php?fbid=200000000000002&set=a.100000000000001",
+      "href": "https://www.facebook.com/photo.php?fbid=200000000000002&set=a.100000000000001"
+     },
+     {
+      "dict": [
+       {
+        "dict": [
+         {
+          "label": "Name",
+          "value": "Guinan"
+         }
+        ],
+        "title": ""
+       }
+      ],
+      "title": "Owner"
+     }
+    ]
+   }
+  ],
+  "your_facebook_activity/comments_and_reactions/likes_and_reactions_1.json": [
+   {
+    "timestamp": 1498463400,
+    "data": [
+     {
+      "reaction": {
+       "reaction": "LIKE",
+       "actor": "Jean-Luc Picard"
+      }
+     }
+    ],
+    "title": "Jean-Luc Picard liked William Riker's post."
+   },
+   {
+    "timestamp": 1499736300,
+    "data": [
+     {
+      "reaction": {
+       "reaction": "LOVE",
+       "actor": "Jean-Luc Picard"
+      }
+     }
+    ],
+    "title": "Jean-Luc Picard reacted to Guinan's photo."
+   }
+  ],
+  "your_facebook_activity/groups/group_posts_and_comments.json": {
+   "group_posts_v2": [
+    {
+     "timestamp": 1498800000,
+     "title": "Jean-Luc Picard posted in Starfleet Academy Alumni.",
+     "data": [
+      {
+       "post": "Class of 2327: reunion at Boothby's garden. Bring your own trowel."
+      }
+     ]
+    },
+    {
+     "timestamp": 1498900000,
+     "title": "Jean-Luc Picard shared a link in Ten Forward Regulars.",
+     "data": [
+      {
+       "post": "Guinan's new menu \u00e2\u0080\u0094 try the Saurian brandy."
+      }
+     ],
+     "attachments": [
+      {
+       "data": [
+        {
+         "external_context": {
+          "url": "https://tenforward.example/menu"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "timestamp": 1499000000,
+     "title": "Jean-Luc Picard posted in Away Team Photographers.",
+     "attachments": [
+      {
+       "data": [
+        {
+         "media": {
+          "uri": "your_facebook_activity/posts/media/your_posts/200000000000003.png",
+          "creation_timestamp": 1498999000,
+          "media_metadata": {
+           "photo_metadata": {
+            "exif_data": [
+             {
+              "upload_ip": "10.0.0.1"
+             }
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "data": []
+    }
+   ]
+  },
+  "your_facebook_activity/groups/your_comments_in_groups.json": {
+   "group_comments_v2": [
+    {
+     "timestamp": 1498850000,
+     "title": "Jean-Luc Picard commented on Wesley Crusher's post in Starfleet Academy Alumni.",
+     "data": [
+      {
+       "comment": {
+        "timestamp": 1498850000,
+        "comment": "Proud of you, Ensign.",
+        "author": "Jean-Luc Picard",
+        "group": "Starfleet Academy Alumni"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "your_facebook_activity/posts/posts_on_other_pages_and_profiles.json": {
+   "timestamp": 1498461600,
+   "media": [],
+   "label_values": [
+    {
+     "label": "Message",
+     "value": "Happy birthday, Number One. The bridge is yours for the day."
+    },
+    {
+     "label": "Last modified",
+     "timestamp_value": 1498465200
+    },
+    {
+     "label": "Media",
+     "media": []
+    },
+    {
+     "label": "Target"
+    },
+    {
+     "label": "Detected dialect",
+     "value": "English (All)"
+    },
+    {
+     "dict": [],
+     "title": "Attachments"
+    },
+    {
+     "label": "Feeling/activity",
+     "value": "feeling grateful"
+    },
+    {
+     "label": "Publish time",
+     "timestamp_value": 0
+    },
+    {
+     "label": "Profile type at creation",
+     "value": "Profile"
+    },
+    {
+     "label": "Text effects disabled",
+     "value": "False"
+    },
+    {
+     "title": "Location tag",
+     "dict": [
+      {
+       "title": "",
+       "dict": [
+        {
+         "label": "Name",
+         "value": "Main Bridge"
+        },
+        {
+         "label": "Address",
+         "value": "Deck 1, USS Enterprise"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json": [
+   {
+    "timestamp": 1498224000,
+    "attachments": [
+     {
+      "data": [
+       {
+        "place": {
+         "name": "Ten Forward",
+         "coordinate": {
+          "latitude": 0.0,
+          "longitude": 0.0
+         },
+         "address": "Deck 10, USS Enterprise"
+        }
+       }
+      ]
+     },
+     {
+      "data": [
+       {
+        "place": {
+         "name": "Ten Forward",
+         "coordinate": {
+          "latitude": 0.0,
+          "longitude": 0.0
+         },
+         "address": "Deck 10, USS Enterprise",
+         "url": "https://www.facebook.com/pages/Ten-Forward/300000000000001"
+        }
+       }
+      ]
+     }
+    ],
+    "data": [
+     {
+      "post": "Tea, Earl Grey, hot. \u00e2\u0098\u0095 Evening in Ten Forward with the senior staff. Data won at poker."
+     },
+     {}
+    ],
+    "title": "Jean-Luc Picard was at Ten Forward."
+   },
+   {
+    "timestamp": 1498272600,
+    "attachments": [
+     {
+      "data": [
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/your_posts/200000000000003.png",
+         "creation_timestamp": 1498272300,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1498272305
+            }
+           ]
+          }
+         },
+         "description": "The bridge at dawn."
+        }
+       },
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/your_posts/200000000000004.png",
+         "creation_timestamp": 1498272360,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1498272365
+            }
+           ]
+          }
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "tags": [
+     {
+      "name": "Data"
+     }
+    ],
+    "data": [
+     {
+      "post": "Two views of the bridge before alpha shift."
+     },
+     {}
+    ],
+    "title": "Jean-Luc Picard added 2 new photos."
+   },
+   {
+    "timestamp": 1498627200,
+    "attachments": [
+     {
+      "data": [
+       {
+        "life_event": {
+         "title": "Took command of the Enterprise",
+         "description": "Stardate 41153.7 \u00e2\u0080\u0094 a new ship, a new crew. \u00e2\u009c\u00a8\n\n2048:William Riker",
+         "start_date": {
+          "year": 2364,
+          "month": 1,
+          "day": 5
+         },
+         "place": {
+          "name": "Farpoint Station",
+          "coordinate": {
+           "latitude": 0.0,
+           "longitude": 0.0
+          },
+          "address": "Deneb IV"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "data": [
+     {
+      "backdated_timestamp": 1334370000
+     },
+     {}
+    ],
+    "title": "Jean-Luc Picard added a life event from January 5, 2364: Took command of the Enterprise"
+   },
+   {
+    "timestamp": 1499696400,
+    "attachments": [
+     {
+      "data": [
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/TenForwardNights_100000000000001/200000000000001.png",
+         "creation_timestamp": 1499695800,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1499695805
+            }
+           ]
+          }
+         },
+         "title": "Ten Forward Nights"
+        }
+       },
+       {
+        "media": {
+         "uri": "your_facebook_activity/posts/media/TenForwardNights_100000000000001/200000000000002.png",
+         "creation_timestamp": 1499695920,
+         "media_metadata": {
+          "photo_metadata": {
+           "exif_data": [
+            {
+             "upload_ip": "10.0.0.1",
+             "taken_timestamp": 1499695925
+            }
+           ]
+          }
+         },
+         "title": "Ten Forward Nights"
+        }
+       }
+      ]
+     }
+    ],
+    "data": [
+     {}
+    ],
+    "title": "Jean-Luc Picard added 2 new photos."
+   }
+  ]
+ }
+}

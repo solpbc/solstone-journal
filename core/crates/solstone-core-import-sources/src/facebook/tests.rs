@@ -273,24 +273,193 @@ fn equal_seconds_junk_times_and_bad_files_are_all_accounted_for() {
     assert_eq!(found.unreadable, ["comments_and_reactions/comments.json"]);
 }
 
+/// Labels per language: message, location, place tags, address, coordinates,
+/// reaction, last modified, name, start time, end time, description.
+const LANGUAGES: [[&str; 11]; 3] = [
+    [
+        "Message",
+        "Location",
+        "Place tags",
+        "Address",
+        "Coordinates",
+        "Reaction",
+        "Last modified",
+        "Name",
+        "Start time",
+        "End time",
+        "Description",
+    ],
+    [
+        "Nachricht",
+        "Ort",
+        "Ortsmarkierungen",
+        "Adresse",
+        "Koordinaten",
+        "Reaktion",
+        "Zuletzt geändert",
+        "Name",
+        "Startzeit",
+        "Endzeit",
+        "Beschreibung",
+    ],
+    [
+        "Message",
+        "Lieu",
+        "Lieux identifiés",
+        "Adresse",
+        "Coordonnées",
+        "Réaction",
+        "Dernière modification",
+        "Nom",
+        "Heure de début",
+        "Heure de fin",
+        "Description",
+    ],
+];
+
 #[test]
 fn an_export_in_another_language_gives_the_same_records() {
-    let export =
-        |message: &str, reaction: &str| {
-            contents(&[
-            ("your_facebook_activity/posts/check-ins.json",
-             json!([{"timestamp": T, "label_values": [{"label": message, "value": "lunch"}]}])),
-            ("your_facebook_activity/comments_and_reactions/likes_and_reactions.json",
-             json!([{"timestamp": T, "label_values": [{"label": reaction, "value": "Like"},
-                {"label": "URL", "value": "https://e.org", "href": "https://e.org"}]}])),
+    let export = |labels: [&str; 11]| {
+        let [
+            message,
+            location,
+            tags,
+            address,
+            coordinates,
+            reaction,
+            modified,
+            name,
+            start,
+            end,
+            description,
+        ] = labels;
+        let link = json!({"label": "URL", "value": "https://e.org/1", "href": "https://e.org/1"});
+        let place = json!({"title": tags, "dict": [
+            {"label": coordinates, "value": "(47.6, -122.3)"},
+            {"label": address, "value": "1 Pier Road"},
+            {"label": name, "value": "Ferry dock"}]});
+        let at = |label: &str, at: i64| json!({"label": label, "timestamp_value": at});
+        let hosted = |title: &str| {
+            json!({"label_values": [{"label": name, "value": title}, at(start, T + 900),
+                at(end, T + 1800), {"label": description, "value": "Bring a coat."}, link]})
+        };
+        contents(&[
+            (
+                POSTS,
+                json!([{"timestamp": T, "data": [{"post": "lunch"}],
+                    "attachments": [{"data": [{"place": {"name": "Ferry dock"}}]}]}]),
+            ),
+            (
+                "your_facebook_activity/posts/check-ins.json",
+                json!([
+                    // The same check-in as the post above, then one with no words.
+                    {"timestamp": T, "label_values": [{"label": message, "value": "lunch"},
+                        {"label": location, "value": "Ferry dock"}, place, link]},
+                    {"timestamp": T + 60, "label_values": [
+                        {"label": location, "value": "Ferry dock"}, place, link]},
+                ]),
+            ),
+            (
+                "your_facebook_activity/posts/archive.json",
+                json!([{"timestamp": T + 120, "label_values": [
+                    {"label": message, "value": "put away"}, link]}]),
+            ),
+            (
+                "your_facebook_activity/comments_and_reactions/likes_and_reactions.json",
+                json!([{"timestamp": T + 180, "label_values": [
+                    {"label": reaction, "value": "Like"}, link, at(modified, T + 180)]}]),
+            ),
+            (
+                "your_facebook_activity/events/events_you_hosted.json",
+                json!([hosted("Harbour walk"), hosted("Book club")]),
+            ),
         ])
         .records
-        };
-    let english = export("Message", "Reaction");
-    assert_eq!(english.len(), 2);
-    let german = export("Nachricht", "Reaktion");
-    assert_eq!(english[0], german[0]);
-    assert_eq!(english[1].at, german[1].at);
+    };
+    let english = export(LANGUAGES[0]);
+    let of = |surface| english.iter().filter(move |r| r.surface == surface);
+    let posts: Vec<_> = of(Surface::Post)
+        .map(|r| (r.words.as_str(), r.place.as_str()))
+        .collect();
+    assert_eq!(posts, [("lunch", "Ferry dock"), ("", "Ferry dock")]);
+    assert_eq!(of(Surface::Archived).next().unwrap().words, "put away");
+    assert_eq!(of(Surface::Reaction).next().unwrap().name, "Like");
+    let mut events: Vec<_> = of(Surface::Event)
+        .map(|r| (r.name.as_str(), r.description.as_str()))
+        .collect();
+    events.sort_unstable();
+    assert_eq!(
+        events,
+        [
+            ("Book club", "Bring a coat."),
+            ("Harbour walk", "Bring a coat.")
+        ]
+    );
+    for labels in &LANGUAGES[1..] {
+        assert_eq!(export(*labels), english, "{}", labels[1]);
+    }
+}
+
+#[test]
+fn a_calendar_file_inside_the_export_does_not_make_it_a_calendar() {
+    use solstone_core_import::ORDERED_FILE_IMPORTER_NAMES;
+    let export = zip(&[
+        (POSTS, b"[]"),
+        (
+            "your_facebook_activity/events/party.ics",
+            b"BEGIN:VCALENDAR",
+        ),
+    ]);
+    let first = ORDERED_FILE_IMPORTER_NAMES.iter().find(|name| {
+        let source = solstone_core_import::RegistrySource::from_name(name).unwrap();
+        crate::registry::claims(source, export.path()).unwrap_or(false)
+    });
+    assert_eq!(first, Some(&"facebook"));
+}
+
+#[test]
+fn links_and_false_sizes_are_refused_and_an_oversized_file_is_named() {
+    let mut link = NamedTempFile::new().unwrap();
+    let mut writer = ::zip::ZipWriter::new(link.as_file_mut());
+    let options = ::zip::write::SimpleFileOptions::default();
+    writer.start_file(POSTS, options).unwrap();
+    writer.write_all(b"[]").unwrap();
+    writer
+        .add_symlink(
+            "your_facebook_activity/posts/x.json",
+            "/etc/passwd",
+            options,
+        )
+        .unwrap();
+    writer.finish().unwrap();
+    assert!(Export::open(link.path()).is_err());
+
+    let rows = json!([post(T, "one")]).to_string();
+    let mut bytes = build_zip(&[ascii(POSTS, rows.as_bytes())]);
+    // The uncompressed size: offset 22 of a local header, 24 of a central one.
+    for (mark, offset) in [(b"PK\x03\x04", 22), (b"PK\x01\x02", 24)] {
+        let at = bytes.windows(4).position(|w| w == mark).unwrap() + offset;
+        bytes[at..at + 4].copy_from_slice(&2_u32.to_le_bytes());
+    }
+    let mut short = NamedTempFile::new().unwrap();
+    short.write_all(&bytes).unwrap();
+    if let Ok(Some(mut export)) = Export::open(short.path()) {
+        let found = read(&mut export).unwrap();
+        assert!(found.records.is_empty());
+        assert_eq!(found.unreadable.len(), 1);
+    }
+
+    let whole = zip(&[(POSTS, rows.as_bytes())]);
+    let mut export = Export::open(whole.path()).unwrap().unwrap();
+    export.limit = rows.len() as u64 - 1;
+    let found = read(&mut export).unwrap();
+    assert!(found.records.is_empty());
+    assert_eq!(found.unreadable.len(), 1);
+    assert!(
+        found.unreadable[0].contains("your_posts"),
+        "{:?}",
+        found.unreadable
+    );
 }
 
 mod planning {
@@ -361,6 +530,29 @@ mod planning {
         let neighbor = sort_new(records(&[post(T, "beside"), post(T, "one")]), &held).unwrap();
         assert_eq!(neighbor.new.len(), 1);
         assert_eq!(neighbor.new[0].words, "beside");
+    }
+
+    /// The same synthetic account exported twice, with edits between and the
+    /// second in a newer layout without ids. Dates are moved into the past.
+    /// Source and license: `fixtures/LICENSE-datalib`.
+    #[test]
+    fn a_second_layout_of_the_same_account_adds_only_the_new_friend() {
+        let exports: BTreeMap<String, BTreeMap<String, Value>> =
+            serde_json::from_str(include_str!("fixtures/datalib.json")).unwrap();
+        let files = |name: &str| -> Vec<(&str, Value)> {
+            exports[name]
+                .iter()
+                .map(|(path, value)| (path.as_str(), value.clone()))
+                .collect()
+        };
+        let journal = tempfile::tempdir().unwrap();
+        let first = file(&files("first"));
+        let first = &planned(journal.path(), first.path(), &[("small", "yes")]).unwrap()[0];
+        assert_eq!(first.entries, 19, "{:?}", first.lines);
+        let later = sort_new(contents(&files("later")).records, &held(first)).unwrap();
+        let new: Vec<_> = later.new.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(new, ["Reginald Barclay"], "{:?}", later.new);
+        assert_eq!((later.already, later.edited), (15, 2));
     }
 
     #[test]

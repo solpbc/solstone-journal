@@ -8,11 +8,11 @@
 //! staged removals), private Photos library stills, owner timezone `today`,
 //! and symlink containment.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::SystemTime;
 
 use axum::extract::{Extension, Path as RoutePath, Query, State};
@@ -792,6 +792,160 @@ fn excluded_import_stream(stream: &str) -> bool {
     )
 }
 
+/// What the item list needs from one import's own files.
+#[derive(Default)]
+struct ImportReceipt {
+    source_type: String,
+    filename: Option<String>,
+    segments: BTreeSet<(String, String, String)>,
+    degraded: bool,
+}
+
+type ReceiptStamp = [Option<(u64, SystemTime)>; 4];
+type ReceiptCache = HashMap<PathBuf, (ReceiptStamp, Arc<ImportReceipt>)>;
+
+/// Read again only when one of an import's files changes: every list request
+/// needs them, and a large import's run to tens of megabytes.
+static IMPORT_RECEIPTS: LazyLock<Mutex<ReceiptCache>> = LazyLock::new(Default::default);
+
+fn import_receipt(dir: &Path) -> Arc<ImportReceipt> {
+    let stamp = [
+        "import.json",
+        "imported.json",
+        "manifest.json",
+        "content_manifest.jsonl",
+    ]
+    .map(|name| {
+        let meta = fs::symlink_metadata(dir.join(name)).ok()?;
+        Some((meta.len(), meta.modified().ok()?))
+    });
+    if let Ok(cache) = IMPORT_RECEIPTS.lock()
+        && let Some((held, receipt)) = cache.get(dir)
+        && *held == stamp
+    {
+        return Arc::clone(receipt);
+    }
+    let receipt = Arc::new(read_import_receipt(dir));
+    // A file that could not be read is tried again next time.
+    if !receipt.degraded
+        && let Ok(mut cache) = IMPORT_RECEIPTS.lock()
+    {
+        cache.insert(dir.to_owned(), (stamp, Arc::clone(&receipt)));
+    }
+    receipt
+}
+
+fn read_import_receipt(dir: &Path) -> ImportReceipt {
+    let mut degraded = false;
+    let mut import_json: Option<Value> = None;
+    let import_json_path = dir.join("import.json");
+    if import_json_path.exists() {
+        match read_bounded_string(&import_json_path, 256 * 1024)
+            .ok()
+            .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
+        {
+            Some(v) => import_json = Some(v),
+            None => degraded = true,
+        }
+    }
+    let mut imported_json: Option<Value> = None;
+    let imported_json_path = dir.join("imported.json");
+    if imported_json_path.exists() {
+        match read_bounded_string(&imported_json_path, MAX_IMPORT_RECEIPT_BYTES)
+            .ok()
+            .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
+        {
+            Some(v) => imported_json = Some(v),
+            None => degraded = true,
+        }
+    }
+    let mut manifest_json: Option<Value> = None;
+    let manifest_json_path = dir.join("manifest.json");
+    if manifest_json_path.exists() {
+        match read_bounded_string(&manifest_json_path, MAX_IMPORT_RECEIPT_BYTES)
+            .ok()
+            .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
+        {
+            Some(v) => manifest_json = Some(v),
+            None => degraded = true,
+        }
+    }
+
+    let source_type = imported_json
+        .as_ref()
+        .and_then(|v| {
+            v.get("source_type")
+                .or_else(|| v.get("importer"))
+                .and_then(Value::as_str)
+        })
+        .or_else(|| {
+            manifest_json
+                .as_ref()
+                .and_then(|v| v.get("source_type").and_then(Value::as_str))
+        })
+        .or_else(|| {
+            import_json.as_ref().and_then(|v| {
+                v.get("source_type")
+                    .or_else(|| v.get("source"))
+                    .and_then(Value::as_str)
+            })
+        })
+        .unwrap_or("")
+        .to_owned();
+
+    if excluded_import_source_type(&source_type) {
+        return ImportReceipt {
+            source_type,
+            degraded,
+            ..Default::default()
+        };
+    }
+
+    let default_stream = if source_type.is_empty() {
+        String::new()
+    } else {
+        format!("import.{source_type}")
+    };
+
+    let mut segments = BTreeSet::new();
+    if let Some(imported) = imported_json.as_ref() {
+        collect_segments_from_imported_json(imported, &default_stream, &mut segments);
+    }
+    let manifest_jsonl = dir.join("content_manifest.jsonl");
+    if is_regular_file(&manifest_jsonl) {
+        match read_bounded_string(&manifest_jsonl, MAX_IMPORT_RECEIPT_BYTES) {
+            Ok((raw, _)) => {
+                for line in raw.lines() {
+                    let trimmed = line.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
+                    match serde_json::from_str::<Value>(trimmed) {
+                        Ok(val) => {
+                            collect_segments_from_manifest_row(&val, &default_stream, &mut segments)
+                        }
+                        Err(_) => degraded = true,
+                    }
+                }
+            }
+            Err(_) => degraded = true,
+        }
+    }
+
+    let filename = import_json
+        .as_ref()
+        .and_then(|v| v.get("original_filename").and_then(Value::as_str))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    ImportReceipt {
+        source_type,
+        filename,
+        segments,
+        degraded,
+    }
+}
+
 fn load_imports(
     root: &Path,
     locale: &str,
@@ -808,6 +962,7 @@ fn load_imports(
         *degraded = true;
         return;
     };
+    let mut seen = HashSet::new();
     for entry in entries {
         let Ok(entry) = entry else {
             *degraded = true;
@@ -821,108 +976,14 @@ fn load_imports(
         if !is_real_dir(&dir) {
             continue;
         }
-        let mut import_json: Option<Value> = None;
-        let import_json_path = dir.join("import.json");
-        if import_json_path.exists() {
-            match read_bounded_string(&import_json_path, 256 * 1024)
-                .ok()
-                .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
-            {
-                Some(v) => import_json = Some(v),
-                None => *degraded = true,
-            }
-        }
-        let mut imported_json: Option<Value> = None;
-        let imported_json_path = dir.join("imported.json");
-        if imported_json_path.exists() {
-            match read_bounded_string(&imported_json_path, MAX_IMPORT_RECEIPT_BYTES)
-                .ok()
-                .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
-            {
-                Some(v) => imported_json = Some(v),
-                None => *degraded = true,
-            }
-        }
-        let mut manifest_json: Option<Value> = None;
-        let manifest_json_path = dir.join("manifest.json");
-        if manifest_json_path.exists() {
-            match read_bounded_string(&manifest_json_path, MAX_IMPORT_RECEIPT_BYTES)
-                .ok()
-                .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
-            {
-                Some(v) => manifest_json = Some(v),
-                None => *degraded = true,
-            }
-        }
-
-        let source_type = imported_json
-            .as_ref()
-            .and_then(|v| {
-                v.get("source_type")
-                    .or_else(|| v.get("importer"))
-                    .and_then(Value::as_str)
-            })
-            .or_else(|| {
-                manifest_json
-                    .as_ref()
-                    .and_then(|v| v.get("source_type").and_then(Value::as_str))
-            })
-            .or_else(|| {
-                import_json.as_ref().and_then(|v| {
-                    v.get("source_type")
-                        .or_else(|| v.get("source"))
-                        .and_then(Value::as_str)
-                })
-            })
-            .unwrap_or("")
-            .to_owned();
-
-        if excluded_import_source_type(&source_type) {
+        seen.insert(dir.clone());
+        let receipt = import_receipt(&dir);
+        *degraded |= receipt.degraded;
+        if receipt.segments.is_empty() {
             continue;
         }
-
-        let default_stream = if source_type.is_empty() {
-            String::new()
-        } else {
-            format!("import.{source_type}")
-        };
-
-        let mut segments = BTreeSet::new();
-        if let Some(imported) = imported_json.as_ref() {
-            collect_segments_from_imported_json(imported, &default_stream, &mut segments);
-        }
-        let manifest_jsonl = dir.join("content_manifest.jsonl");
-        if is_regular_file(&manifest_jsonl) {
-            match read_bounded_string(&manifest_jsonl, MAX_IMPORT_RECEIPT_BYTES) {
-                Ok((raw, _)) => {
-                    for line in raw.lines() {
-                        let trimmed = line.trim();
-                        if trimmed.is_empty() {
-                            continue;
-                        }
-                        match serde_json::from_str::<Value>(trimmed) {
-                            Ok(val) => collect_segments_from_manifest_row(
-                                &val,
-                                &default_stream,
-                                &mut segments,
-                            ),
-                            Err(_) => *degraded = true,
-                        }
-                    }
-                }
-                Err(_) => *degraded = true,
-            }
-        }
-
-        if segments.is_empty() {
-            continue;
-        }
-
-        let filename = import_json
-            .as_ref()
-            .and_then(|v| v.get("original_filename").and_then(Value::as_str))
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
+        let source_type = receipt.source_type.clone();
+        let filename = receipt.filename.as_deref();
         let has_filename = filename.is_some();
         let source_title = if has_filename || source_type.is_empty() {
             None
@@ -935,11 +996,11 @@ fn load_imports(
             (None, Some(title)) => format!("{title} · {}", format_import_date(&ts, today)),
         };
 
-        for coord in segments {
+        for coord in &receipt.segments {
             if coord.1 == solstone_core_segment::PHOTOS_SOURCE {
                 continue;
             }
-            import_by_segment.insert(coord, ts.clone());
+            import_by_segment.insert(coord.clone(), ts.clone());
         }
         imports_by_id.insert(
             ts.clone(),
@@ -951,6 +1012,10 @@ fn load_imports(
                 has_filename,
             },
         );
+    }
+
+    if let Ok(mut cache) = IMPORT_RECEIPTS.lock() {
+        cache.retain(|dir, _| !dir.starts_with(&imports_dir) || seen.contains(dir));
     }
 
     // Disambiguate same-day imports that resolved to identical labels by appending
@@ -5001,6 +5066,18 @@ mod tests {
             ScanContext::load(tmp.path(), true, crate::window_catalog::ENGLISH, "20261202");
         assert!(!context.degraded);
         assert!(context.import_by_segment.len() >= 8_000);
+
+        // A changed file is read again.
+        fs::write(import.join("imported.json"), "{}").unwrap();
+        fs::write(import.join("manifest.json"), "{}").unwrap();
+        fs::write(
+            import.join("content_manifest.jsonl"),
+            r#"{"segments":[{"day":"20170714","stream":"import.facebook","key":"000001_300"}]}"#,
+        )
+        .unwrap();
+        let context =
+            ScanContext::load(tmp.path(), true, crate::window_catalog::ENGLISH, "20261202");
+        assert_eq!(context.import_by_segment.len(), 1);
     }
 
     #[tokio::test]

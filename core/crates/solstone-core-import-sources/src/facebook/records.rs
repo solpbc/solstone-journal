@@ -270,15 +270,55 @@ fn pairs<'a>(value: &'a Value, out: &mut Vec<(String, &'a Value)>) {
     }
 }
 
-/// Labels follow the export's language. English names are used when present;
-/// otherwise only what the structure itself says is kept.
-fn labelled(surface: Surface, row: &Value) -> Option<Record> {
-    let mut top = Vec::new();
-    for item in list(&row["label_values"]) {
-        if item["label"].is_string() {
-            top.push((text(&item["label"]), item));
+/// The strings listed beside a `(latitude, longitude)` pair: a place's name and
+/// address, whatever language their labels are in.
+fn beside_coordinates(value: &Value) -> Vec<String> {
+    for row in list(value) {
+        let values: Vec<String> = list(&row["dict"])
+            .iter()
+            .map(|item| text(&item["value"]))
+            .filter(|value| !value.is_empty())
+            .collect();
+        let pair = |value: &String| {
+            value
+                .strip_prefix('(')
+                .and_then(|value| value.strip_suffix(')'))
+                .and_then(|value| value.split_once(','))
+                .is_some_and(|(a, b)| {
+                    a.trim().parse::<f64>().is_ok() && b.trim().parse::<f64>().is_ok()
+                })
+        };
+        if values.iter().any(pair) {
+            return values.into_iter().filter(|value| !pair(value)).collect();
+        }
+        let within = beside_coordinates(&row["dict"]);
+        if !within.is_empty() {
+            return within;
         }
     }
+    Vec::new()
+}
+
+/// Labels only an English export uses. `URL`, `Name`, `Message`, `Description`
+/// and `Photos` are left out: other languages write them the same way.
+const ENGLISH_ONLY: &[&str] = &[
+    "Last modified",
+    "Location",
+    "Place tags",
+    "Coordinates",
+    "Address",
+    "Reaction",
+    "Owner",
+    "Start time",
+    "End time",
+    "Publish time",
+];
+
+/// Labels follow the export's language. Each field is read by its English label
+/// when that is there. When it is not, and nothing shows the export is English,
+/// the field is read by where its value sits.
+fn labelled(surface: Surface, row: &Value) -> Option<Record> {
+    let top = list(&row["label_values"]);
     let mut all = Vec::new();
     pairs(&row["label_values"], &mut all);
     let named = |label: &str| {
@@ -287,6 +327,8 @@ fn labelled(surface: Surface, row: &Value) -> Option<Record> {
             .map(|(_, item)| text(&item["value"]))
             .unwrap_or_default()
     };
+    let has = |label: &str| all.iter().any(|(name, _)| name == label);
+    let english = ENGLISH_ONLY.iter().any(|label| has(label));
     let times: Vec<i64> = all
         .iter()
         .filter_map(|(_, item)| usable(item["timestamp_value"].as_i64()))
@@ -298,48 +340,48 @@ fn labelled(surface: Surface, row: &Value) -> Option<Record> {
         usable(row["timestamp"].as_i64()).or_else(|| times.first().copied())
     }?;
     let mut record = Record::new(surface, at);
-    let english = [
-        "Message",
-        "URL",
-        "Name",
-        "Location",
-        "Reaction",
-        "Last modified",
-    ];
-    let first_plain = || {
-        top.iter()
-            .find(|(_, item)| item["value"].is_string() && !item["href"].is_string())
-            .map(|(_, item)| text(&item["value"]))
-            .unwrap_or_default()
+    let plain = |item: &Value| {
+        let value = text(&item["value"]);
+        let link = item["href"].is_string()
+            || value.starts_with("https://")
+            || value.starts_with("http://");
+        (!link && !value.is_empty()).then_some(value)
     };
-    let foreign = !all
-        .iter()
-        .any(|(label, _)| english.contains(&label.as_str()));
-    match surface {
-        Surface::Reaction => {
-            record.name = named("Reaction");
-            if foreign {
-                record.name = first_plain();
-            }
+    let field = |label: &str, by_position: Option<String>| {
+        if has(label) || english {
+            named(label)
+        } else {
+            by_position.unwrap_or_default()
         }
+    };
+    let mut values = top.iter().filter_map(plain);
+    match surface {
+        Surface::Reaction => record.name = field("Reaction", values.next()),
         Surface::Event => {
-            record.name = named("Name");
-            if foreign {
-                record.name = first_plain();
-            }
-            record.description = named("Description");
+            record.name = field("Name", values.next());
+            record.description = field("Description", values.next());
             record.until = times.get(1).copied().filter(|end| *end >= at);
         }
-        _ => {
-            record.words = named("Message");
-            if foreign {
-                record.words = first_plain();
+        Surface::Post => {
+            let beside = beside_coordinates(&row["label_values"]);
+            let (places, mut words): (Vec<_>, Vec<_>) =
+                values.partition(|value| beside.contains(value));
+            if !words.is_empty() {
+                record.words = words.remove(0);
             }
-            record.place = named("Location");
-            if record.place.is_empty() && surface == Surface::Post {
+            let place = places
+                .into_iter()
+                .next()
+                .or_else(|| beside.last().cloned())
+                .or_else(|| words.into_iter().next());
+            record.words = field("Message", Some(record.words));
+            record.place = field("Location", place);
+            if record.place.is_empty() {
                 record.place = named("Name");
             }
         }
+        // What the owner wrote comes first; the rest is Facebook's detail.
+        _ => record.words = field("Message", top.first().and_then(plain)),
     }
     record.pictures = list(&row["media"]).len();
     for (_, item) in &all {
