@@ -11701,8 +11701,6 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e737461747
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e756e697175652e737065616b657273 = Unique speakers: { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e63616e2e6275696c642e66726f6d2e74616773 = Can build from tags: { $available }
-
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e67756964616e6365 = Guidance: { $guidance }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6d616e75616c2e74616773 = Manual tags: { $tags }
@@ -11723,28 +11721,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e7461677
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = error: Owner voice candidates must be confirmed in the browser.{ "\u000a" }Review and confirm at { $review_entry }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e616c72656164792e636f7272656374 = Already correct: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e636f72726563746564 = Corrected { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $old } -> { $new_speaker }
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e707265766965772e776974682e736f6c73746f6e652e63616c6c2e737065616b657273 = Preview with: { "solstone call speakers propagate-correction" } { $old_speaker } { $new_speaker }
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e70726f7061676174696f6e2e617661696c61626c652e73746174656d656e74732e696e2e7365676d656e7473 = { $i18nCategory ->
-    [one] { $i18nCategory-segments_quantity ->
-        [one] Propagation available: { $statements } statement in { $segments } segment would change
-       *[other] Propagation available: { $statements } statement in { $segments } segments would change
-    }
-   *[other] { $i18nCategory-segments_quantity ->
-        [one] Propagation available: { $statements } statements in { $segments } segment would change
-       *[other] Propagation available: { $statements } statements in { $segments } segments would change
-    }
-}
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e70726f7061676174696f6e2e6e6f7468696e672e656c73652e776f756c642e6368616e6765 = Propagation: nothing else would change
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e756e61737369676e65642e756e61737369676e6564 = unassigned
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e766f6963657072696e742e72656d6f76616c = Voiceprint removal: { $outcome }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e6c696e652e636f72726563746564 = Corrected { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6461792e7365676d656e74732e73686f77696e672e6f662e7365676d656e74732e6c696d6974 = { $i18nCategory ->
     [one] Showing { $shown } of { $total } segment (limit { $limit })
@@ -11947,6 +11924,12 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e73656e74656e6365732e73656e746
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = Owner sentence already tagged: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Tagged owner sentence: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e7570646174696e67 = your voice is saved. your journal is relabeling past conversations across all months now.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e77616974696e67 = your voice is saved. past conversations will update within a day.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564 = your voice isn't saved yet. run { "solstone call speakers build-from-tags" } to see why.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = couldn't erase now; it waits in the trash
 
@@ -13560,11 +13543,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v6e6577 = { 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — mandatory
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (exists) — if audio embeddings (the model layer only if { "recommend.speaker_attribution" })
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (exists) — if audio embeddings
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (new) — if audio embeddings (the model layer only if { "recommend.speaker_attribution" })
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (new) — if audio embeddings
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — if audio embeddings (the model layer only if { "recommend.speaker_attribution" })
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — if audio embeddings
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e7461626c652e6661636574_v67656e657261746f725f6578697374696e67 = gen  { $name }/{ $facet } (exists)
 

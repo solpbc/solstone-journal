@@ -2180,10 +2180,10 @@ journal.cli.think.plan.step.sense = { $presence ->
    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — လုပ်ရန် လိုအပ်သည်
 }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ရှိပြီး) — အသံ embedding များ ရှိလျှင် (မော်ဒယ်အလွှာကို { $recommend_speaker_attribution } ဖြစ်မှသာ သုံးမည်)
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (အသစ်) — အသံ embedding များ ရှိလျှင် (မော်ဒယ်အလွှာကို { $recommend_speaker_attribution } ဖြစ်မှသာ သုံးမည်)
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — အသံ embedding များ ရှိလျှင် (မော်ဒယ်အလွှာကို { $recommend_speaker_attribution } ဖြစ်မှသာ သုံးမည်)
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ရှိပြီး) — အသံ embedding များ ရှိလျှင်
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (အသစ်) — အသံ embedding များ ရှိလျှင်
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — အသံ embedding များ ရှိလျှင်
 }
 
 journal.cli.think.plan.table.facet = { $row ->

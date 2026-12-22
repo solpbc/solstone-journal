@@ -2888,8 +2888,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = embed
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = ပြောသူ တစ်ဦးချင်း အရေအတွက်: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = အမှတ်များမှ တည်ဆောက်နိုင်မှု: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = လမ်းညွှန်ချက်: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = ကိုယ်တိုင် ထည့်ထားသည့် အမှတ်များ: { $tags }
@@ -2910,23 +2908,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = သတ်မှတ်ချ
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = အမှား: ပိုင်ရှင်ဖြစ်နိုင်သည့် အသံများကို ဘရောက်ဇာတွင် အတည်ပြုရမည်။{ $line_break }{ $review_entry } တွင် ပြန်စစ်ပြီး အတည်ပြုပါ
 
-journal.cli.sol.speakers.correct.already.correct = မှန်ပြီးသား: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } ကို ပြင်ပြီး: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = ကြိုကြည့်ရန် သုံးပါ: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-   *[other] { $segments_quantity ->
-       *[other] ပြင်ဆင်ချက်ကို ဖြန့်နိုင်သည်: အပိုင်း { $segments } ခုရှိ ပြောထားသည့် အချက် { $statements } ခု ပြောင်းမည်
-    }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = ပြင်ဆင်ချက် ဖြန့်သွင်းမှု: အခြားဘာမှ မပြောင်းပါ
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = မသတ်မှတ်ရသေးပါ
-
-journal.cli.sol.speakers.correct.voiceprint.removal = အသံလက္ခဏာ ဖယ်ရှားမှု: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } ကို ပြင်ပြီး: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
    *[other] အပိုင်း { $total } ခုအနက် { $shown } ခု ပြထားသည် (အများဆုံး { $limit })
@@ -3085,6 +3067,12 @@ journal.cli.sol.speakers.sentences.sentences.for = { $day }/{ $stream }/{ $segme
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = ပိုင်ရှင်အသံ ဝါကျအဖြစ် မှတ်သားထားပြီးသား: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = ပိုင်ရှင်အသံ ဝါကျအဖြစ် မှတ်သားပြီး: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = မိမိအသံကို သိမ်းထားသည်။ ဂျာနယ်က လအားလုံးမှ ယခင်စကားဝိုင်းများကို ယခု အညွှန်းပြန်တပ်နေသည်။
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = မိမိအသံကို သိမ်းထားသည်။ ယခင်စကားဝိုင်းများကို တစ်ရက်အတွင်း အပ်ဒိတ်လုပ်မည်။
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = မိမိအသံကို မသိမ်းရသေးပါ။ အကြောင်းရင်းကို ကြည့်ရန် { $command } ကို လုပ်ဆောင်ပါ။
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = ယခု အပြီးဖျက်၍မရပါ။ အမှိုက်ပုံးထဲတွင် စောင့်နေသည်။
 

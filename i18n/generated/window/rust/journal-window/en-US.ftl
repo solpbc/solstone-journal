@@ -27915,14 +27915,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e616e63686f722e6861732
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636865636b2e6e616d652e6572726f72 = couldn't check this name. try again.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79 = fix matching lines
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373 = just this line
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6e6f6e65 = nothing else would change.
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6f66666572 = these two can be looked up across segments to show you what else would change.
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e73636f7065 = this line is fixed.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e646973636f766572792e6572726f72 = couldn't look for new voices right now.
@@ -28213,44 +28205,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e756e646f2e646f6e65 = 
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e766965772e766f6963652e73616d706c6573 = view voice samples
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74 = { $i18nCategory ->
-    [one] fix 1 more line
-   *[other] fix all { $lines } lines
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65 = { $i18nCategory ->
-    [one] fixed { $lines } more line across { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } recording.
-       *[other] { $recordings } recordings.
-    }
-   *[other] fixed { $lines } more lines across { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } recording.
-       *[other] { $recordings } recordings.
-    }
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74 = { $i18nCategory ->
-    [one] this line is fixed. { $lines } more line across { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } looks like the same mix-up.
-   *[other] this line is fixed. { $lines } more lines across { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } look like the same mix-up.
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564 = { $i18nCategory ->
-    [one] this line is fixed. { $lines } more line across { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } looks like the same mix-up between { $old_speaker } and { $new_speaker }.
-   *[other] this line is fixed. { $lines } more lines across { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } look like the same mix-up between { $old_speaker } and { $new_speaker }.
-}
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6461792e646973636f766572792e6d6f7265 = { $i18nCategory ->
     [one] show { $count } more
    *[other] show { $count } more
@@ -28310,8 +28264,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e766f6963657
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6174747269627574696f6e2e6f776e65722e6964656e746974792e696e76616c6964 = that speaker attribution couldn't be changed because your configured owner identity needs attention.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6174747269627574696f6e2e73746174652e696e76616c6964 = that speaker attribution couldn't be changed.
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6368616e67652e636f6e666c696374 = that speaker change can't run right now.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6368616e67652e6e6f742e666f756e64 = that speaker change couldn't be found.
@@ -28347,8 +28299,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f6e652e6f662e74686
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f776e65722e636f6e6669726d2e6964656e746974792e696e76616c6964 = that owner voice couldn't be confirmed because your configured owner identity needs attention.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f776e65722e636f6e6669726d2e7265766965772e7265717569726564 = Confirm this candidate in the Speakers browser page.
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e73656e74656e63652e6e6f742e666f756e64 = that sentence couldn't be found.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e737065616b65722e7175616c6974792e636f756c646e2e742e62652e6c6f616465642e626563617573652e796f75722e636f6e666967757265642e6f776e65722e6964656e74697479 = speaker quality couldn't be loaded because your configured owner identity needs attention.
 

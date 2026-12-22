@@ -625,7 +625,7 @@ async fn tag_cli_mutates_direct_and_named_twins_independently() {
     fs::create_dir_all(direct_dir.join("talents")).expect("direct talents");
     fs::write(
         direct_dir.join("audio.jsonl"),
-        "{\"sentence_id\":1,\"text\":\"direct hello\"}\n",
+        "{\"raw\":\"audio.flac\"}\n{\"start\":\"00:00:01\",\"sentence_id\":1,\"text\":\"direct hello\"}\n",
     )
     .expect("direct transcript");
     write_embeddings_npz(&direct_dir.join("audio.npz"), 1, true, 0);
@@ -639,7 +639,7 @@ async fn tag_cli_mutates_direct_and_named_twins_independently() {
     fs::create_dir_all(named_dir.join("talents")).expect("named talents");
     fs::write(
         named_dir.join("audio.jsonl"),
-        "{\"sentence_id\":1,\"text\":\"named hello\"}\n",
+        "{\"raw\":\"audio.flac\"}\n{\"start\":\"00:00:01\",\"sentence_id\":1,\"text\":\"named hello\"}\n",
     )
     .expect("named transcript");
     write_embeddings_npz(&named_dir.join("audio.npz"), 1, true, 1);

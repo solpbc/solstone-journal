@@ -1033,7 +1033,7 @@
         "json": {
           "can_build_from_tags": false,
           "embeddings_available": 0,
-          "guidance": "Use solstone call speakers tag-owner <day> <stream> <segment> <source> <sentence-id> on owner sentences in raw media until you have 30 validated owner tags; 30 more needed. Then run solstone call speakers build-from-tags.",
+          "guidance": "Use solstone call speakers tag-owner <day> <stream> <segment> <source> <sentence-id> on owner sentences in raw media until you have 30 validated owner tags; 30 more needed. The last one saves your voice; if it doesn't, run solstone call speakers build-from-tags to see why.",
           "manual_tags_count": 0,
           "next_step": "seed_manual_tags",
           "segments_available": 0,

@@ -2215,14 +2215,6 @@ journal.window.speakers.copy.anchor.has.voice = in deinem Journal · deren Stimm
 
 journal.window.speakers.copy.check.name.error = dieser Name konnte nicht geprüft werden. versuch es noch einmal.
 
-journal.window.speakers.copy.correct.propagate.apply = übereinstimmende Zeilen korrigieren
-
-journal.window.speakers.copy.correct.propagate.dismiss = nur diese Zeile
-
-journal.window.speakers.copy.correct.propagate.none = sonst würde sich nichts ändern.
-
-journal.window.speakers.copy.correct.propagate.offer = du kannst über mehrere Segmente nach den beiden suchen und sehen, was sich sonst ändern würde.
-
 journal.window.speakers.copy.correct.scope = diese Zeile ist korrigiert.
 
 journal.window.speakers.copy.discovery.error = neue Stimmen konnten gerade jetzt nicht gesucht werden.
@@ -2513,48 +2505,6 @@ journal.window.speakers.copy.undo.done = rückgängig gemacht. diese Stimme ist 
 
 journal.window.speakers.copy.view.voice.samples = Stimmproben anzeigen
 
-journal.window.speakers.correct.propagate.apply.count =
-    { $lines_quantity ->
-        [one] 1 weitere Zeile korrigieren
-       *[other] alle { $lines } Zeilen korrigieren
-    }
-
-journal.window.speakers.correct.propagate.done =
-    { $lines_quantity ->
-        [one] { $lines } weitere Zeile in { $recordings_quantity ->
-            [one] { $recordings } Aufnahme
-           *[other] { $recordings } Aufnahmen
-        } korrigiert.
-       *[other] { $lines } weitere Zeilen in { $recordings_quantity ->
-            [one] { $recordings } Aufnahme
-           *[other] { $recordings } Aufnahmen
-        } korrigiert.
-    }
-
-journal.window.speakers.correct.propagate.offer.count =
-    { $lines_quantity ->
-        [one] diese Zeile wurde korrigiert. { $lines } weitere Zeile in { $recordings_quantity ->
-            [one] { $recordings } Aufnahme
-           *[other] { $recordings } Aufnahmen
-        } klingt nach derselben Verwechslung.
-       *[other] diese Zeile wurde korrigiert. { $lines } weitere Zeilen in { $recordings_quantity ->
-            [one] { $recordings } Aufnahme
-           *[other] { $recordings } Aufnahmen
-        } klingen nach derselben Verwechslung.
-    }
-
-journal.window.speakers.correct.propagate.offer.named =
-    { $lines_quantity ->
-        [one] diese Zeile wurde korrigiert. { $lines } weitere Zeile in { $recordings_quantity ->
-            [one] { $recordings } Aufnahme
-           *[other] { $recordings } Aufnahmen
-        } klingt nach derselben Verwechslung von { $old_speaker } und { $new_speaker }.
-       *[other] diese Zeile wurde korrigiert. { $lines } weitere Zeilen in { $recordings_quantity ->
-            [one] { $recordings } Aufnahme
-           *[other] { $recordings } Aufnahmen
-        } klingen nach derselben Verwechslung von { $old_speaker } und { $new_speaker }.
-    }
-
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
         [one] { $count } wiederkehrendes Stimmmuster stimmt mit keiner Person überein, die du benannt hast. hör dir ein paar Proben an und benenne sie.
        *[other] { $count } wiederkehrende Stimmmuster stimmen mit keiner Person überein, die du benannt hast. hör dir ein paar Proben an und benenne sie.
@@ -2609,8 +2559,6 @@ journal.window.speakers.discovery.voiceprint.busy = diese Stimme konnte nicht ak
 
 journal.window.speakers.error.attribution.owner.identity.invalid = diese Sprecherzuordnung konnte nicht geändert werden, weil deine eingerichtete Identität Aufmerksamkeit braucht.
 
-journal.window.speakers.error.attribution.state.invalid = diese Sprecherzuordnung konnte nicht geändert werden.
-
 journal.window.speakers.error.change.conflict = diese Sprecheränderung kann gerade nicht angewendet werden.
 
 journal.window.speakers.error.change.not.found = diese Sprecheränderung konnte nicht gefunden werden.
@@ -2646,8 +2594,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = einer diese
 journal.window.speakers.error.owner.confirm.identity.invalid = diese eigene Stimme konnte nicht bestätigt werden, weil deine eingerichtete Identität Aufmerksamkeit braucht.
 
 journal.window.speakers.error.owner.confirm.review.required = Bestätige die vorgeschlagene Stimme auf der Seite "Sprecher" im Browser.
-
-journal.window.speakers.error.sentence.not.found = dieser Satz konnte nicht gefunden werden.
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = die Qualität der Sprechererkennung konnte nicht geladen werden, weil deine eingerichtete Identität geprüft werden muss.
 

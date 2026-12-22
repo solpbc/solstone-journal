@@ -27915,14 +27915,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e616e63686f722e6861732
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636865636b2e6e616d652e6572726f72 = dieser Name konnte nicht geprüft werden. versuch es noch einmal.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79 = übereinstimmende Zeilen korrigieren
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373 = nur diese Zeile
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6e6f6e65 = sonst würde sich nichts ändern.
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6f66666572 = du kannst über mehrere Segmente nach den beiden suchen und sehen, was sich sonst ändern würde.
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e73636f7065 = diese Zeile ist korrigiert.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e646973636f766572792e6572726f72 = neue Stimmen konnten gerade jetzt nicht gesucht werden.
@@ -28213,44 +28205,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e756e646f2e646f6e65 = 
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e766965772e766f6963652e73616d706c6573 = Stimmproben anzeigen
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74 = { $i18nCategory ->
-    [one] 1 weitere Zeile korrigieren
-   *[other] alle { $lines } Zeilen korrigieren
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65 = { $i18nCategory ->
-    [one] { $lines } weitere Zeile in { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } Aufnahme
-       *[other] { $recordings } Aufnahmen
-    } korrigiert.
-   *[other] { $lines } weitere Zeilen in { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } Aufnahme
-       *[other] { $recordings } Aufnahmen
-    } korrigiert.
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74 = { $i18nCategory ->
-    [one] diese Zeile wurde korrigiert. { $lines } weitere Zeile in { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } Aufnahme
-       *[other] { $recordings } Aufnahmen
-    } klingt nach derselben Verwechslung.
-   *[other] diese Zeile wurde korrigiert. { $lines } weitere Zeilen in { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } Aufnahme
-       *[other] { $recordings } Aufnahmen
-    } klingen nach derselben Verwechslung.
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564 = { $i18nCategory ->
-    [one] diese Zeile wurde korrigiert. { $lines } weitere Zeile in { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } Aufnahme
-       *[other] { $recordings } Aufnahmen
-    } klingt nach derselben Verwechslung von { $old_speaker } und { $new_speaker }.
-   *[other] diese Zeile wurde korrigiert. { $lines } weitere Zeilen in { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } Aufnahme
-       *[other] { $recordings } Aufnahmen
-    } klingen nach derselben Verwechslung von { $old_speaker } und { $new_speaker }.
-}
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6461792e646973636f766572792e6d6f7265 = { $i18nCategory ->
     [one] show { $count } more
    *[other] show { $count } more
@@ -28310,8 +28264,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e766f6963657
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6174747269627574696f6e2e6f776e65722e6964656e746974792e696e76616c6964 = diese Sprecherzuordnung konnte nicht geändert werden, weil deine eingerichtete Identität Aufmerksamkeit braucht.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6174747269627574696f6e2e73746174652e696e76616c6964 = diese Sprecherzuordnung konnte nicht geändert werden.
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6368616e67652e636f6e666c696374 = diese Sprecheränderung kann gerade nicht angewendet werden.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6368616e67652e6e6f742e666f756e64 = diese Sprecheränderung konnte nicht gefunden werden.
@@ -28347,8 +28299,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f6e652e6f662e74686
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f776e65722e636f6e6669726d2e6964656e746974792e696e76616c6964 = diese eigene Stimme konnte nicht bestätigt werden, weil deine eingerichtete Identität Aufmerksamkeit braucht.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f776e65722e636f6e6669726d2e7265766965772e7265717569726564 = Bestätige die vorgeschlagene Stimme auf der Seite "Sprecher" im Browser.
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e73656e74656e63652e6e6f742e666f756e64 = dieser Satz konnte nicht gefunden werden.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e737065616b65722e7175616c6974792e636f756c646e2e742e62652e6c6f616465642e626563617573652e796f75722e636f6e666967757265642e6f776e65722e6964656e74697479 = die Qualität der Sprechererkennung konnte nicht geladen werden, weil deine eingerichtete Identität geprüft werden muss.
 

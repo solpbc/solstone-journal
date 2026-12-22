@@ -3311,8 +3311,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = Top-S
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = Eindeutige Sprecher: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = Aufbau aus Tags möglich: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = Anleitung: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = Manuelle Tags: { $tags }
@@ -3333,28 +3331,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = Schwelle: { $threshold }
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = Fehler: Deine Stimmkandidaten müssen im Browser bestätigt werden.{ $line_break }Prüfe und bestätige unter { $review_entry }
 
-journal.cli.sol.speakers.correct.already.correct = Bereits korrekt: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = Korrigiert { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = Vorschau mit: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    [one] { $segments_quantity ->
-        [one] Weitergabe verfügbar: { $statements } Aussage in { $segments } Segment würde sich ändern
-       *[other] Weitergabe verfügbar: { $statements } Aussage in { $segments } Segmenten würde sich ändern
-    }
-   *[other] { $segments_quantity ->
-        [one] Weitergabe verfügbar: { $statements } Aussagen in { $segments } Segment würden sich ändern
-       *[other] Weitergabe verfügbar: { $statements } Aussagen in { $segments } Segmenten würden sich ändern
-    }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = Weitergabe: sonst würde sich nichts ändern
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = nicht zugewiesen
-
-journal.cli.sol.speakers.correct.voiceprint.removal = Entfernen des Stimmabdrucks: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = Korrigiert { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     [one] Zeige { $shown } von { $total } Segment (Limit { $limit })
@@ -3557,6 +3534,12 @@ journal.cli.sol.speakers.sentences.sentences.for = Sätze für { $day }/{ $strea
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Dein Satz ist bereits getaggt: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Getaggter Satz von dir: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = deine Stimme ist gespeichert. dein Journal aktualisiert gerade die Sprecherzuordnungen vergangener Gespräche aus allen Monaten.
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = deine Stimme ist gespeichert. vergangene Gespräche werden innerhalb eines Tages aktualisiert.
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = deine Stimme ist noch nicht gespeichert. führe { $command } aus, um den Grund zu sehen.
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = konnte jetzt nicht endgültig gelöscht werden; es bleibt im Papierkorb
 

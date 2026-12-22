@@ -2688,10 +2688,10 @@ journal.cli.think.plan.step.sense = { $presence ->
    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — obbligatorio
     }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — se ci sono embedding audio (il livello del modello si attiva solo se { $recommend_speaker_attribution })
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — se ci sono embedding audio (il livello del modello si attiva solo se { $recommend_speaker_attribution })
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — se ci sono embedding audio (il livello del modello si attiva solo se { $recommend_speaker_attribution })
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (esiste) — se ci sono embedding audio
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (nuovo) — se ci sono embedding audio
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — se ci sono embedding audio
     }
 
 journal.cli.think.plan.table.facet = { $row ->

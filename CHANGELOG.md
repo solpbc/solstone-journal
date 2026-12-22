@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the agents view, each request now says what the agent asked for. opening one lists what your journal released, with the day, time and kind where it has them, and each link opens the item or the view it's in. the raw record is under technical details.
 - on the transcripts view, activity from your computer now reads as one line with the app and window title, and the folder for a terminal. the rest is under technical details.
 - on the speakers view, a segment with lines to review now opens with those lines showing. unnamed voices show eight at a time, starting with the ones heard on the most days, with a small play button beside each quote.
+- in the terminal, `solstone call speakers tag-owner` now does the same as "that's me" on the speakers view. once enough tags pass the quality check, it saves your voice, starts relabeling your past conversations and tells you so. you no longer need to run `build-from-tags` yourself.
 
 ### Fixed
 
@@ -43,6 +44,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - naming a second voice with `solstone call speakers identify` no longer needs `--request-id`. before, every naming after the first was refused without one. if a naming doesn't finish in time, it now shows the request ID to try again with. to name a voice from a computer with an older version of solstone, update solstone there first.
 - in settings → storage, the number of segments no longer includes ones you deleted.
 - `solstone call speakers bootstrap` and `solstone call speakers seed-from-imports` now say when you need to set up your voice first. before, they showed a table of `None`.
+- in the terminal, `solstone call speakers correct` now prints the person you corrected the line to. since 2.0.102, it printed `unassigned -> None` and `Voiceprint removal: None`.
+- in the terminal, when `solstone call speakers build-from-tags` can't save your voice, it now says why. before, it printed `Reason: None`.
 
 ## [2.0.118] - 2026-12-22
 

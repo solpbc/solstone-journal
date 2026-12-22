@@ -2213,14 +2213,6 @@ journal.window.speakers.copy.anchor.has.voice = మీ జర్నల్‌ల�
 
 journal.window.speakers.copy.check.name.error = ఈ పేరు సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.speakers.copy.correct.propagate.apply = సరిపోలిన పంక్తులను సరిదిద్దండి
-
-journal.window.speakers.copy.correct.propagate.dismiss = ఈ లైన్ మాత్రమే
-
-journal.window.speakers.copy.correct.propagate.none = ఇంకేమీ మారదు.
-
-journal.window.speakers.copy.correct.propagate.offer = ఈ ఇద్దరి కోసం ఇతర సెగ్మెంట్‌లలో వెతికి, ఇంకేమి మారుతుందో చూడవచ్చు.
-
 journal.window.speakers.copy.correct.scope = ఈ పంక్తి సరిదిద్దబడింది.
 
 journal.window.speakers.copy.discovery.error = కొత్త గొంతుల కోసం ఇప్పుడు వెతకడం సాధ్యం కాలేదు.
@@ -2511,48 +2503,6 @@ journal.window.speakers.copy.undo.done = అన్‌డూ అయింది. 
 
 journal.window.speakers.copy.view.voice.samples = గొంతు నమూనాలు చూడండి
 
-journal.window.speakers.correct.propagate.apply.count =
-    { $lines_quantity ->
-        [one] మరో 1 లైన్‌ను సరిచేయండి
-       *[other] మొత్తం { $lines } లైన్‌లను సరిచేయండి
-    }
-
-journal.window.speakers.correct.propagate.done =
-    { $lines_quantity ->
-        [one] { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్ సరిచేయబడింది.
-       *[other] { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లు సరిచేయబడ్డాయి.
-    }
-
-journal.window.speakers.correct.propagate.offer.count =
-    { $lines_quantity ->
-        [one] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లో ఇదే పొరపాటు కనిపిస్తోంది.
-       *[other] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లలో ఇదే పొరపాటు కనిపిస్తోంది.
-    }
-
-journal.window.speakers.correct.propagate.offer.named =
-    { $lines_quantity ->
-        [one] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లో { $old_speaker }, { $new_speaker } మధ్య ఇదే పొరపాటు కనిపిస్తోంది.
-       *[other] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లలో { $old_speaker }, { $new_speaker } మధ్య ఇదే పొరపాటు కనిపిస్తోంది.
-    }
-
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
         [one] { $count } పునరావృత గొంతు ప్యాటర్న్ మీరు పేరు పెట్టిన వారిలో ఎవరితోనూ సరిపోలేదు. కొన్ని నమూనాలు వినండి, దానికి పేరు పెట్టండి.
        *[other] { $count } పునరావృత గొంతు ప్యాటర్న్‌లు మీరు పేరు పెట్టిన వారిలో ఎవరితోనూ సరిపోలేదు. కొన్ని నమూనాలు వినండి, వాటికి పేరు పెట్టండి.
@@ -2607,8 +2557,6 @@ journal.window.speakers.discovery.voiceprint.busy = మరో అప్‌డే
 
 journal.window.speakers.error.attribution.owner.identity.invalid = కాన్ఫిగ్ చేసిన మీ గుర్తింపుకు శ్రద్ధ కావాలి కాబట్టి ఆ మాట్లాడిన వారి ఆపాదింపు మార్చలేకపోయింది.
 
-journal.window.speakers.error.attribution.state.invalid = ఆ మాట్లాడిన వారి ఆపాదింపు మార్చలేకపోయింది.
-
 journal.window.speakers.error.change.conflict = మాట్లాడిన వారికి సంబంధించిన ఆ మార్పును ఇప్పుడు చేయడం సాధ్యం కాదు.
 
 journal.window.speakers.error.change.not.found = ఆ మాట్లాడిన వారి మార్పు దొరకలేకపోయింది.
@@ -2644,8 +2592,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = ఆ వి�
 journal.window.speakers.error.owner.confirm.identity.invalid = కాన్ఫిగ్ చేసిన మీ గుర్తింపుకు శ్రద్ధ కావాలి కాబట్టి మీ గొంతు నిర్ధారించలేకపోయింది.
 
 journal.window.speakers.error.owner.confirm.review.required = బ్రౌజర్‌లో మాట్లాడిన వారి పేజీ తెరిచి ఈ గొంతును నిర్ధారించండి.
-
-journal.window.speakers.error.sentence.not.found = ఆ వాక్యం దొరకలేదు.
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = సెటప్ చేసిన మీ గుర్తింపును పరిశీలించాలి. అందుకే గొంతు గుర్తింపు నాణ్యత లోడ్ కాలేదు.
 

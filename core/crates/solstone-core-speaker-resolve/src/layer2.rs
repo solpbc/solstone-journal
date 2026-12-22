@@ -100,6 +100,10 @@ pub fn apply_structural_heuristics(
     // What was said never names the owner. Their voice is checked in layer 1,
     // and every line left here failed it; a voiceprint exists for no one else
     // to confirm the name against, so it would stay on lines in other voices.
+    //
+    // This guess is not dead code. Layer 3 turns it into a voice match on the
+    // lines that sound like the person named, and each is then judged like any
+    // other match. `attribution_policy::classify` erases the rest.
     if inputs.speakers.len() == 1 {
         if let Some(entity) = resolve_entity(
             &inputs,

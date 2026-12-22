@@ -2688,10 +2688,10 @@ journal.cli.think.plan.step.sense = { $presence ->
    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — obligatoire
 }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (existant) — s’il y a des plongements vectoriels audio (couche modèle seulement si { $recommend_speaker_attribution })
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (nouveau) — s’il y a des plongements vectoriels audio (couche modèle seulement si { $recommend_speaker_attribution })
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — s’il y a des plongements vectoriels audio (couche modèle seulement si { $recommend_speaker_attribution })
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (existant) — s’il y a des plongements vectoriels audio
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (nouveau) — s’il y a des plongements vectoriels audio
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — s’il y a des plongements vectoriels audio
 }
 
 journal.cli.think.plan.table.facet = { $row ->

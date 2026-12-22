@@ -1984,14 +1984,6 @@ journal.window.speakers.copy.anchor.has.voice = อยู่ใน journal ข�
 
 journal.window.speakers.copy.check.name.error = ตรวจสอบชื่อนี้ไม่ได้ ลองอีกครั้ง
 
-journal.window.speakers.copy.correct.propagate.apply = แก้ไขข้อความที่ตรงกัน
-
-journal.window.speakers.copy.correct.propagate.dismiss = เฉพาะข้อความนี้
-
-journal.window.speakers.copy.correct.propagate.none = จะไม่มีส่วนอื่นเปลี่ยนแปลง
-
-journal.window.speakers.copy.correct.propagate.offer = ค้นหาทั้งสองคนในช่วงต่าง ๆ เพื่อดูว่าจะมีอะไรเปลี่ยนอีกได้
-
 journal.window.speakers.copy.correct.scope = แก้ไขข้อความนี้แล้ว
 
 journal.window.speakers.copy.discovery.error = ขณะนี้ค้นหาเสียงใหม่ไม่ได้
@@ -2282,28 +2274,6 @@ journal.window.speakers.copy.undo.done = เลิกทำแล้ว เส�
 
 journal.window.speakers.copy.view.voice.samples = ดูตัวอย่างเสียง
 
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-       *[other] แก้ไขอีก { $lines } ข้อความ
-    }
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-       *[other] แก้ไขเพิ่ม { $lines } ข้อความใน { $recordings_quantity ->
-           *[other] ไฟล์บันทึก { $recordings } ไฟล์
-        }
-    }
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-       *[other] แก้ไขข้อความนี้แล้ว อีก { $lines } ข้อความใน { $recordings_quantity ->
-           *[other] ไฟล์บันทึก { $recordings } ไฟล์
-        } ดูเหมือนจะระบุผู้พูดสลับกันแบบเดียวกัน
-    }
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-       *[other] แก้ไขข้อความนี้แล้ว อีก { $lines } ข้อความใน { $recordings_quantity ->
-           *[other] ไฟล์บันทึก { $recordings } ไฟล์
-        } ดูเหมือนจะระบุ { $old_speaker } กับ { $new_speaker } สลับกันแบบเดียวกัน
-    }
-
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
        *[other] รูปแบบเสียงที่พบซ้ำ { $count } รูปแบบไม่ตรงกับคนที่คุณตั้งชื่อไว้ ฟังตัวอย่างสักสองสามตัวอย่างแล้วตั้งชื่อ
     }
@@ -2352,8 +2322,6 @@ journal.window.speakers.discovery.voiceprint.busy = อัปเดตเสี�
 
 journal.window.speakers.error.attribution.owner.identity.invalid = เปลี่ยนการระบุผู้พูดไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
 
-journal.window.speakers.error.attribution.state.invalid = เปลี่ยนการระบุผู้พูดนั้นไม่ได้
-
 journal.window.speakers.error.change.conflict = ขณะนี้เปลี่ยนผู้พูดไม่ได้
 
 journal.window.speakers.error.change.not.found = ไม่พบการเปลี่ยนผู้พูดนั้น
@@ -2389,8 +2357,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = มีค�
 journal.window.speakers.error.owner.confirm.identity.invalid = ยืนยันเสียงของเจ้าของไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
 
 journal.window.speakers.error.owner.confirm.review.required = ยืนยันตัวเลือกนี้ในหน้า "ผู้พูด" ในเบราว์เซอร์
-
-journal.window.speakers.error.sentence.not.found = ไม่พบประโยคนั้น
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = โหลดข้อมูลคุณภาพผู้พูดไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
 

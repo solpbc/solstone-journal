@@ -2609,10 +2609,10 @@ journal.cli.think.plan.step.sense = { $presence ->
     *[plain] { $step }. { $name } ({ $kind }/{ $format }) — ज़रूरी
     }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (मौजूद) — अगर ऑडियो एम्बेडिंग हैं (मॉडल की परत सिर्फ़ तब, जब { $recommend_speaker_attribution } है)
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (नया) — अगर ऑडियो एम्बेडिंग हैं (मॉडल की परत सिर्फ़ तब, जब { $recommend_speaker_attribution } है)
-    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — अगर ऑडियो एम्बेडिंग हैं (मॉडल की परत सिर्फ़ तब, जब { $recommend_speaker_attribution } है)
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (मौजूद) — अगर ऑडियो एम्बेडिंग हैं
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (नया) — अगर ऑडियो एम्बेडिंग हैं
+    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — अगर ऑडियो एम्बेडिंग हैं
     }
 
 journal.cli.think.plan.table.facet = { $row ->

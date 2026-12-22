@@ -6599,8 +6599,7 @@ mod tests {
                 .count()
         };
         assert_eq!(attributions(), 1);
-        // Speakers are resolved even when Sense did not ask: the talent's own
-        // pre-step keeps the model layer for the segments Sense recommended.
+        // Speakers are resolved whatever Sense recommends.
         write_sense_output(
             &context,
             "090000_300",
@@ -6608,6 +6607,32 @@ mod tests {
         );
         run_segment(&context, journal.path(), "090000_300", true, false);
         assert_eq!(attributions(), 2);
+    }
+
+    #[test]
+    fn the_shipped_talents_match_voices_on_a_recording_that_has_them() {
+        let journal = tempdir().unwrap();
+        let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let (context, recorder) = recorder_context(journal.path(), "20260813", 9);
+        let context = context.with_talent_roots(payload.join("talent"), payload.join("apps"));
+        let dir = segment_dir(journal.path(), "20260813", "090000_300");
+        fs::write(dir.join("audio.jsonl"), "{\"raw\":\"audio.wav\"}\n{\"start\":\"09:00:00\",\"text\":\"The pump on the north field needs a new seal before the weekend.\"}\n").unwrap();
+        fs::write(dir.join("audio.npz"), []).unwrap();
+        write_sense_output(
+            &context,
+            "090000_300",
+            serde_json::json!({"density":"active","content_type":"work","recommend":{"screen_record":false,"speaker_attribution":false}}),
+        );
+        run_segment(&context, journal.path(), "090000_300", false, false);
+        let requests = recorder.requests.lock().unwrap();
+        assert_eq!(
+            requests
+                .iter()
+                .filter(|request| request.name == "speaker_attribution")
+                .count(),
+            1,
+            "the shipped speaker step was not run"
+        );
     }
 
     #[test]

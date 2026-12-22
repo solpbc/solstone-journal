@@ -80,13 +80,6 @@ const ARTIFACTS: &[(&str, &[&str])] = &[
 #[cfg(feature = "full-tests")]
 const LISTED: &[(&str, &str, &str, usize, &str)] = &[
     (
-        "core/crates/solstone-core-convey-shell/src/speakers_attribution.rs",
-        "correct",
-        "voiceprints.npz",
-        1,
-        "message: the correction report names the archive by the entity's id",
-    ),
-    (
         "core/crates/solstone-core-format/src/content/mod.rs",
         "INDEX_FAMILY_PATTERNS",
         "observations.jsonl",

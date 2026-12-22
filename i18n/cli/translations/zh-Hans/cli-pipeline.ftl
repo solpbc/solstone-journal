@@ -2542,10 +2542,10 @@ journal.cli.think.plan.step.sense = { $presence ->
     *[plain] { $step }. { $name }（{ $kind }/{ $format }）：必需
     }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：如果有音频嵌入向量
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：如果有音频嵌入向量
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：如果有音频嵌入向量
     }
 
 journal.cli.think.plan.table.facet = { $row ->

@@ -12204,8 +12204,6 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e737461747
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e756e697175652e737065616b657273 = Voix distinctes : { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e63616e2e6275696c642e66726f6d2e74616773 = Construction possible à partir des annotations : { $available }
-
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e67756964616e6365 = Indications : { $guidance }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6d616e75616c2e74616773 = Annotations manuelles : { $tags }
@@ -12226,35 +12224,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e7461677
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = erreur : les voix candidates du propriétaire doivent être confirmées dans le navigateur.{ "\u000a" }Vérifie et confirme à { $review_entry }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e616c72656164792e636f7272656374 = Déjà correct : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e636f72726563746564 = Correction de { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } : { $old } -> { $new_speaker }
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e707265766965772e776974682e736f6c73746f6e652e63616c6c2e737065616b657273 = Prévisualise avec : { "solstone call speakers propagate-correction" } { $old_speaker } { $new_speaker }
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e70726f7061676174696f6e2e617661696c61626c652e73746174656d656e74732e696e2e7365676d656e7473 = { $i18nCategory ->
-    [one] { $i18nCategory-segments_quantity ->
-        [one] Propagation possible : { $statements } propos à modifier dans { $segments } segment
-        [many] Propagation possible : { $statements } propos à modifier dans { $segments } de segments
-       *[other] Propagation possible : { $statements } propos à modifier dans { $segments } segments
-    }
-    [many] { $i18nCategory-segments_quantity ->
-        [one] Propagation possible : { $statements } de propos à modifier dans { $segments } segment
-        [many] Propagation possible : { $statements } de propos à modifier dans { $segments } de segments
-       *[other] Propagation possible : { $statements } de propos à modifier dans { $segments } segments
-    }
-   *[other] { $i18nCategory-segments_quantity ->
-        [one] Propagation possible : { $statements } propos à modifier dans { $segments } segment
-        [many] Propagation possible : { $statements } propos à modifier dans { $segments } de segments
-       *[other] Propagation possible : { $statements } propos à modifier dans { $segments } segments
-    }
-}
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e70726f7061676174696f6e2e6e6f7468696e672e656c73652e776f756c642e6368616e6765 = Propagation : rien d’autre ne changerait
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e756e61737369676e65642e756e61737369676e6564 = sans attribution
-
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e766f6963657072696e742e72656d6f76616c = Retrait de l’empreinte vocale : { $outcome }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e6c696e652e636f72726563746564 = Correction de { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } : { $new_speaker }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6461792e7365676d656e74732e73686f77696e672e6f662e7365676d656e74732e6c696d6974 = { $i18nCategory ->
     [one] Affichage de { $shown } sur { $total } segment (limite : { $limit })
@@ -12513,6 +12483,12 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e73656e74656e6365732e73656e746
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = Phrase déjà marquée comme dite par le propriétaire : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Phrase marquée comme dite par le propriétaire : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e7570646174696e67 = ta voix est enregistrée. ton journal réattribue les répliques des conversations passées sur tous les mois.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e77616974696e67 = ta voix est enregistrée. les conversations passées seront mises à jour d’ici un jour.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564 = ta voix n’est pas encore enregistrée. exécute { "solstone call speakers build-from-tags" } pour savoir pourquoi.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = impossible d’effacer maintenant. L’élément attend dans la corbeille
 
@@ -14184,11 +14160,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v6e6577 = { 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — obligatoire
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (existant) — s’il y a des plongements vectoriels audio (couche modèle seulement si { "recommend.speaker_attribution" })
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (existant) — s’il y a des plongements vectoriels audio
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (nouveau) — s’il y a des plongements vectoriels audio (couche modèle seulement si { "recommend.speaker_attribution" })
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (nouveau) — s’il y a des plongements vectoriels audio
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — s’il y a des plongements vectoriels audio (couche modèle seulement si { "recommend.speaker_attribution" })
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — s’il y a des plongements vectoriels audio
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e7461626c652e6661636574_v67656e657261746f725f6578697374696e67 = gén.  { $name }/{ $facet } (existant)
 

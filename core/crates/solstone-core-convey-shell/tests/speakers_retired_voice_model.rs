@@ -203,26 +203,41 @@ async fn get(root: &Path, path: &str) -> Value {
     serde_json::from_slice(&bytes).unwrap_or(Value::Null)
 }
 
-/// Marks one line as the owner, retrying while a background relabel holds the
-/// journal.
+/// Marks one line as the owner on the page, retrying while a background relabel
+/// holds the journal.
 async fn mark(root: &Path, day: &str, sentence_id: usize) -> Value {
+    mark_through(
+        root,
+        "/app/speakers/api/assign-attribution",
+        day,
+        sentence_id,
+    )
+    .await
+}
+
+/// The same mark, from the terminal's `tag-owner`.
+async fn tag(root: &Path, day: &str, sentence_id: usize) -> Value {
+    mark_through(root, "/app/speakers/api/owner/tag-cli", day, sentence_id).await
+}
+
+async fn mark_through(root: &Path, path: &str, day: &str, sentence_id: usize) -> Value {
+    let mut body = json!({"day":day,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,
+                          "source":SOURCE,"sentence_id":sentence_id});
+    if path.ends_with("assign-attribution") {
+        body["speaker"] = json!("owner");
+        body["teach_voice"] = json!(true);
+    }
     let mut last = Value::Null;
     for _ in 0..400 {
-        let (status, body) = post(
-            root,
-            "/app/speakers/api/assign-attribution",
-            json!({"day":day,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,
-                   "source":SOURCE,"sentence_id":sentence_id,"speaker":"owner","teach_voice":true}),
-        )
-        .await;
+        let (status, answer) = post(root, path, body.clone()).await;
         if status == 200 {
-            return body;
+            return answer;
         }
         assert!(
             status == 409 || status == 503,
-            "mark refused: {status} {body}"
+            "mark refused: {status} {answer}"
         );
-        last = body;
+        last = answer;
         std::thread::sleep(Duration::from_millis(25));
     }
     panic!("mark never landed: {last}");
@@ -282,4 +297,138 @@ async fn thirty_marks_build_the_voice_only_when_they_agree() {
             );
         }
     }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_mark_from_the_terminal_saves_the_voice_at_the_same_count_as_the_page() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    let day = "20261130";
+    write_recording(root, day, "owner", 30, Model::Current);
+    let voice = root.join("entities/owner/owner_centroid.npz");
+    for sentence_id in 1..=29 {
+        let answer = tag(root, day, sentence_id).await;
+        assert_eq!(answer["owner_bootstrap_outcome"], "too_few", "{answer}");
+        assert!(answer.get("owner_voice_relabel").is_none(), "{answer}");
+    }
+    assert!(!voice.exists(), "29 marks save no voice");
+
+    let thirtieth = tag(root, day, 30).await;
+    assert_eq!(thirtieth["status"], "assigned", "{thirtieth}");
+    assert_eq!(thirtieth["owner_bootstrap_outcome"], "built", "{thirtieth}");
+    assert!(
+        thirtieth["owner_voice_relabel"]["state"].is_string(),
+        "saving the voice starts updating past recordings: {thirtieth}"
+    );
+    assert!(voice.exists());
+
+    // The journal has a saved voice now: a further mark leaves it alone. The
+    // line is in a recording that arrived after the update of past ones.
+    let mut status = Value::Null;
+    for _ in 0..400 {
+        status = get(root, "/app/speakers/api/owner/status").await;
+        if status["relabel"]["state"] == "done" {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    assert_eq!(status["relabel"]["state"], "done", "{status}");
+    let saved = fs::read(&voice).unwrap();
+    let later = "20261201";
+    write_recording(root, later, "owner", 1, Model::Current);
+    let next = tag(root, later, 1).await;
+    assert_eq!(next["status"], "assigned", "{next}");
+    assert_eq!(next["owner_bootstrap_outcome"], "already_built", "{next}");
+    assert!(next.get("owner_voice_relabel").is_none(), "{next}");
+    assert_eq!(fs::read(&voice).unwrap(), saved);
+
+    // Each mark is in the recording's history and in the journal's action log,
+    // and a repeat adds nothing to either.
+    let history = |day: &str| {
+        let segment = root.join("chronicle").join(day).join(STREAM).join(SEGMENT);
+        solstone_core_speaker_id::corrections::read_corrections(&segment).unwrap()
+    };
+    let logged = |day: &str| {
+        let mut lines = fs::read_dir(root.join("config/actions"))
+            .unwrap()
+            .flat_map(|entry| {
+                let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+                text.lines()
+                    .map(|line| serde_json::from_str::<Value>(line).unwrap())
+                    .collect::<Vec<_>>()
+            })
+            .filter(|entry| {
+                entry["action"] == "attribution_assign" && entry["params"]["day"] == day
+            })
+            .map(|entry| entry["params"]["sentence_id"].as_i64().unwrap())
+            .collect::<Vec<_>>();
+        lines.sort_unstable();
+        lines
+    };
+    assert_eq!(history(day).len(), 30);
+    assert_eq!(logged(day), (1..=30).collect::<Vec<_>>());
+    assert_eq!(history(later).len(), 1);
+    assert_eq!(logged(later), [1]);
+    let again = tag(root, later, 1).await;
+    assert_eq!(again["status"], "already_assigned", "{again}");
+    assert_eq!(again["stream_layout"], "named", "{again}");
+    assert_eq!(history(later).len(), 1);
+    assert_eq!(logged(later), [1]);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_mark_from_the_terminal_stands_when_the_voice_is_refused() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    let mut last = Value::Null;
+    for index in 1..=30 {
+        let day = format!("202611{index:02}");
+        write_recording(root, &day, &format!("voice-{index}"), 2, Model::Current);
+        last = tag(root, &day, 1).await;
+    }
+    assert_eq!(last["status"], "assigned", "{last}");
+    assert_eq!(last["owner_bootstrap_outcome"], "refused", "{last}");
+    assert!(!root.join("entities/owner/owner_centroid.npz").exists());
+    let labels: Value = serde_json::from_slice(
+        &fs::read(
+            root.join("chronicle/20261130")
+                .join(STREAM)
+                .join(SEGMENT)
+                .join("talents/speaker_labels.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let marked = labels["labels"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["sentence_id"] == 1)
+        .expect("the marked line");
+    assert_eq!(marked["speaker"], "owner");
+    assert_eq!(marked["method"], "user_assigned");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_mark_from_the_terminal_waits_for_the_lock_and_writes_nothing_without_it() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    write_recording(root, "20261130", "owner", 1, Model::Current);
+    let segment = root.join("chronicle/20261130").join(STREAM).join(SEGMENT);
+    let before = crate::support::snapshot_files(&segment);
+    let held = solstone_core_entity::hold_entity_trust_lock_raw_for_test(root)
+        .expect("hold trust lock outside the route");
+    let (status, refused) = post(
+        root,
+        "/app/speakers/api/owner/tag-cli",
+        json!({"day":"20261130","stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,
+               "source":SOURCE,"sentence_id":1}),
+    )
+    .await;
+    assert_eq!(status, 503, "{refused}");
+    assert_eq!(refused["reason_code"], "speaker_labels_busy");
+    assert_eq!(crate::support::snapshot_files(&segment), before);
+    assert!(!root.join("entities/owner/voiceprints.npz").exists());
+    drop(held);
+    assert_eq!(tag(root, "20261130", 1).await["status"], "assigned");
 }

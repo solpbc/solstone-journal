@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Speaker-attribution hook, combining native Layers 1--3 with Layer 4 output.
+//! Speaker-attribution hook: matches each line's voice, writes the labels, and stops.
+//!
+//! No model is asked who spoke, so [`build`] always ends in a skip, never a prompt.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Map, Value};
+use serde_json::Value;
 use solstone_core_journal_io::SegmentLayout;
 #[cfg(test)]
 use solstone_core_speaker_resolve::admission::{
@@ -19,16 +21,8 @@ use solstone_core_speaker_resolve::voiceprint_accumulation::{
     AccumulationEmbedding, AccumulationLabel, AccumulationRequest,
 };
 
-use crate::contract::{CommitPlan, ParsedOutput, PrePostState};
-use crate::writers::WriteIntent;
-use crate::{
-    ExecutionContext, PreparedTalent, RuntimeOutcome, StageError, apply_template_vars, stage_error,
-};
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct SpeakerAttributionState {
-    resolved: Box<ResolveOutput>,
-}
+use crate::contract::PrePostState;
+use crate::{ExecutionContext, PreparedTalent, RuntimeOutcome};
 
 fn fields(prepared: &PreparedTalent) -> Option<(&str, SegmentLayout, &str, &str)> {
     let day = prepared.config.get("day")?.as_str()?;
@@ -318,7 +312,7 @@ fn try_accumulate(
         else {
             return Ok(());
         };
-        accumulate_with_embeddings_cancellable(
+        accumulate_with_embeddings(
             journal,
             day,
             layout,
@@ -342,30 +336,8 @@ fn try_accumulate(
     }
 }
 
-#[cfg(test)]
-fn accumulate_with_embeddings(
-    journal: &Path,
-    day: &str,
-    layout: SegmentLayout,
-    segment: &str,
-    stream: &str,
-    output: &ResolveOutput,
-    embeddings: Vec<AccumulationEmbedding>,
-) -> Result<(), String> {
-    accumulate_with_embeddings_cancellable(
-        journal,
-        day,
-        layout,
-        segment,
-        stream,
-        output,
-        embeddings,
-        &solstone_core_generate::Cancellation::never(),
-    )
-}
-
 #[allow(clippy::too_many_arguments)]
-fn accumulate_with_embeddings_cancellable(
+fn accumulate_with_embeddings(
     journal: &Path,
     day: &str,
     layout: SegmentLayout,
@@ -419,8 +391,6 @@ fn accumulate_with_embeddings_cancellable(
     .map_err(|error| error.to_string())
 }
 
-/// Whether Sense asked for this segment's speakers to be attributed, which is what
-/// admits the model-based fourth layer. Layers 1-3 need no model and run regardless.
 fn is_dry_run(prepared: &PreparedTalent) -> bool {
     // Only this stage honors DRY_RUN_KEY; it is not a general per-stage dry-run flag.
     prepared
@@ -554,163 +524,14 @@ pub(crate) fn build_cancellable(
             cancellation,
         );
     }
-    // A language model's contextual guess has no acoustic confirmation.
-    // Finish here even when Sense recommended attribution for this segment.
-    let reason = if resolved.unmatched.is_empty() {
-        "all_resolved"
-    } else {
-        "layer_four_not_recommended"
-    };
-    Err(skipped(prepared, reason))
-}
-
-pub fn apply_prompt_override(
-    prepared: &mut PreparedTalent,
-    state: &PrePostState,
-) -> Result<(), StageError> {
-    let PrePostState::SpeakerAttribution(state) = state else {
-        return Err(stage_error(
-            "prompt_override",
-            "speaker_attribution",
-            prepared,
-            "missing speaker attribution state",
-        ));
-    };
-    let mut lines = vec![
-        "## Speaker Attribution — Layer 4 Analysis Required".to_owned(),
-        String::new(),
-        "Layers 1-3 (owner detection, structural heuristics, acoustic matching)".to_owned(),
-        "resolved most sentences.  The following need contextual identification.".to_owned(),
-        String::new(),
-    ];
-    if !state.resolved.candidates.is_empty() {
-        lines.push(format!(
-            "**Known speakers in this segment:** {}",
-            state.resolved.candidates.join(", ")
-        ));
-        lines.push(String::new());
-    }
-    lines.extend(["**Unmatched sentences:**".to_owned(), String::new()]);
-    for sentence_id in &state.resolved.unmatched {
-        let text = state
-            .resolved
-            .unmatched_texts
-            .get(sentence_id)
-            .map(String::as_str)
-            .unwrap_or("[text unavailable]");
-        lines.push(format!("- Sentence {sentence_id}: \"{text}\""));
-    }
-    lines.push(String::new());
-    apply_template_vars(
-        &mut prepared.config,
-        &Map::from_iter([(
-            "unmatched_context".to_owned(),
-            Value::String(lines.join("\n")),
-        )]),
-    );
-    Ok(())
-}
-
-pub fn parse(
-    output: &str,
-    _: &PreparedTalent,
-    _: &PrePostState,
-) -> Result<ParsedOutput, StageError> {
-    Ok(ParsedOutput::Text(output.to_owned()))
-}
-
-pub fn commit(
-    parsed: ParsedOutput,
-    prepared: &PreparedTalent,
-    state: &PrePostState,
-) -> Result<CommitPlan, StageError> {
-    let ParsedOutput::Text(output) = parsed else {
-        return Err(stage_error(
-            "commit",
-            "speaker_attribution",
-            prepared,
-            "expected text output",
-        ));
-    };
-    let (Some((day, layout, segment, stream)), PrePostState::SpeakerAttribution(state)) =
-        (fields(prepared), state)
-    else {
-        return Ok(CommitPlan::NoOutput);
-    };
-    Ok(CommitPlan::Write(WriteIntent::SpeakerAttribution {
-        output,
-        day: day.to_owned(),
-        stream_layout: layout,
-        segment: segment.to_owned(),
-        stream: stream.to_owned(),
-        state: state.clone(),
-    }))
-}
-
-pub fn apply_result(
-    journal: &Path,
-    output: &str,
-    day: &str,
-    segment: &str,
-    stream: &str,
-    layout: SegmentLayout,
-    state: &SpeakerAttributionState,
-) -> Result<(), String> {
-    apply_result_cancellable(
-        journal,
-        output,
-        day,
-        segment,
-        stream,
-        layout,
-        state,
-        &solstone_core_generate::Cancellation::never(),
-    )
-}
-
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn apply_result_cancellable(
-    journal: &Path,
-    output: &str,
-    day: &str,
-    segment: &str,
-    stream: &str,
-    layout: SegmentLayout,
-    state: &SpeakerAttributionState,
-    cancellation: &solstone_core_generate::Cancellation,
-) -> Result<(), String> {
-    crate::writers::check_cancellation(cancellation)?;
-    // An in-flight generation from an earlier binary may finish after an
-    // upgrade. Preserve its acoustic decisions; its text cannot name a voice.
-    let resolved = &state.resolved;
-    crate::writers::check_cancellation(cancellation)?;
-    let segment_dir = segment_dir(journal, day, stream, segment, layout, true)?;
-    let mut metadata = solstone_core_speaker_resolve::backfill::metadata_json(resolved);
-    crate::partial_input::copy_marker(output, &mut metadata);
-    solstone_core_speaker_id::labels::write_full_labels_checked(
-        &segment_dir,
-        label_values(resolved),
-        &metadata,
-        &|| crate::writers::check_cancellation(cancellation),
-    )
-    .map_err(|error| error.to_string())?;
-    try_accumulate(
-        journal,
-        day,
-        layout,
-        segment,
-        stream,
-        resolved,
-        cancellation,
-    );
-    Ok(())
+    // A line no voice matched stays unnamed: a guess from the words has no
+    // voice behind it.
+    Err(skipped(prepared, "voices_matched"))
 }
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use serde_json::json;
-    use solstone_core_speaker_resolve::resolve::ResolveMetadata;
-    use std::collections::HashMap;
+    use serde_json::{Map, json};
     use std::io::{Cursor, Write};
 
     use solstone_core_npy::write_npy;
@@ -718,54 +539,6 @@ pub(crate) mod tests {
     use zip::{CompressionMethod, ZipWriter};
 
     use super::*;
-
-    fn output(unmatched: Vec<i64>) -> Box<ResolveOutput> {
-        Box::new(ResolveOutput {
-            labels: vec![solstone_core_speaker_resolve::layer1::Label {
-                sentence_id: 7,
-                candidate: None,
-                speaker: None,
-                confidence: None,
-                method: None,
-                owner_margin_declined: None,
-                acoustic_margin_declined: None,
-            }],
-            unmatched,
-            unmatched_texts: HashMap::from([(7, "Who said this?".to_owned())]),
-            source: None,
-            candidates: vec!["Ada".to_owned()],
-            metadata: ResolveMetadata {
-                source_sha256: Some("a".repeat(64)),
-                owner_centroid_last_refreshed_at: None,
-                voiceprint_versions: HashMap::new(),
-                tested_voiceprints: Vec::new(),
-                candidate_evidence: Vec::new(),
-                candidate_evidence_gaps: None,
-                voiceprint_gaps: None,
-            },
-        })
-    }
-
-    #[test]
-    fn layer_four_prompt_and_state_match_the_reference() {
-        // Derived from solstone/talent/speaker_attribution.py:65-66,87-108.
-        let state = PrePostState::SpeakerAttribution(SpeakerAttributionState {
-            resolved: output(vec![7]),
-        });
-        let mut prepared = PreparedTalent::new(
-            "speaker_attribution".to_owned(),
-            Map::from_iter([(
-                "prompt".to_owned(),
-                Value::String("$unmatched_context".to_owned()),
-            )]),
-        );
-        apply_prompt_override(&mut prepared, &state).unwrap();
-        assert_eq!(
-            prepared.config["prompt"],
-            "## Speaker Attribution — Layer 4 Analysis Required\n\nLayers 1-3 (owner detection, structural heuristics, acoustic matching)\nresolved most sentences.  The following need contextual identification.\n\n**Known speakers in this segment:** Ada\n\n**Unmatched sentences:**\n\n- Sentence 7: \"Who said this?\"\n"
-        );
-        assert!(matches!(state, PrePostState::SpeakerAttribution(_)));
-    }
 
     #[test]
     fn segment_path_preserves_create_and_read_only_polarities() {
@@ -947,321 +720,6 @@ pub(crate) mod tests {
         );
     }
 
-    #[test]
-    fn old_contextual_output_cannot_name_an_unknown_voice() {
-        // Derived from solstone/talent/speaker_attribution.py:129-130,157-210.
-        let root = tempfile::tempdir().unwrap();
-        let entity = root.path().join("entities/ada");
-        std::fs::create_dir_all(&entity).unwrap();
-        std::fs::write(
-            entity.join("entity.json"),
-            json!({"id":"ada","name":"Ada","type":"Person"}).to_string(),
-        )
-        .unwrap();
-        let state = SpeakerAttributionState {
-            resolved: output(vec![7]),
-        };
-        apply_result(
-            root.path(),
-            r#"{"attributions":[{"sentence_id":7,"speaker":"Ada"}]}"#,
-            "20260101",
-            "090000_300",
-            "main",
-            solstone_core_journal_io::SegmentLayout::Named,
-            &state,
-        )
-        .unwrap();
-        let labels: Value = serde_json::from_str(
-            &std::fs::read_to_string(
-                root.path()
-                    .join("chronicle/20260101/main/090000_300/talents/speaker_labels.json"),
-            )
-            .unwrap(),
-        )
-        .unwrap();
-        assert!(labels["labels"][0]["speaker"].is_null());
-        assert!(labels["labels"][0]["candidate"].is_null());
-    }
-
-    #[test]
-    fn known_speakers_prompt_omits_non_person_candidate_names() {
-        let root = tempfile::tempdir().unwrap();
-        write_layer4_entity(root.path(), "principal", "Principal", Some("Person"), false);
-        write_layer4_entity(root.path(), "alice", "Alice", Some("Person"), false);
-        write_layer4_entity(root.path(), "tool", "Terminal", Some("Tool"), false);
-        std::fs::write(
-            root.path().join("entities/principal/entity.json"),
-            json!({"id":"principal","name":"Principal","type":"Person","is_principal":true})
-                .to_string(),
-        )
-        .unwrap();
-        solstone_core_speaker_resolve::owner_centroid::write_owner_centroid(
-            root.path(),
-            "principal",
-            &solstone_core_speaker_resolve::owner_centroid::OwnerCentroidWriteInput {
-                centroid: vector(1.0, 0.0),
-                cluster_size: 10,
-                timestamp: "2026-08-08T12:00:00Z".to_owned(),
-                evidence_tier: "high".to_owned(),
-            },
-        )
-        .unwrap();
-        let segment = segment_dir(
-            root.path(),
-            "20260808",
-            "mic",
-            "120000_300",
-            solstone_core_journal_io::SegmentLayout::Named,
-            true,
-        )
-        .unwrap();
-        std::fs::create_dir_all(segment.join("talents")).unwrap();
-        write_statement_embeddings(
-            &segment.join("mic_audio.npz"),
-            &[1, 2],
-            &[vector(1.0, 0.0), vector(0.0, 1.0)],
-        );
-        std::fs::write(
-            segment.join("talents/speakers.json"),
-            r#"["Alice", "Terminal"]"#,
-        )
-        .unwrap();
-        let outcome = solstone_core_speaker_resolve::resolve::resolve(
-            root.path(),
-            "20260808",
-            "mic",
-            "120000_300",
-            solstone_core_journal_io::SegmentLayout::Named,
-            true,
-            1,
-        )
-        .expect("resolve");
-        let ResolveOutcome::Resolved(resolved) = outcome else {
-            panic!("expected resolved");
-        };
-        let state = PrePostState::SpeakerAttribution(SpeakerAttributionState { resolved });
-        let mut prepared = PreparedTalent::new(
-            "speaker_attribution".to_owned(),
-            Map::from_iter([(
-                "prompt".to_owned(),
-                Value::String("$unmatched_context".to_owned()),
-            )]),
-        );
-        apply_prompt_override(&mut prepared, &state).unwrap();
-        let prompt = prepared.config["prompt"].as_str().expect("prompt text");
-        assert!(
-            prompt.contains("**Known speakers in this segment:**"),
-            "prompt should list known speakers: {prompt}"
-        );
-        assert!(
-            prompt.contains("Alice"),
-            "prompt should include the Person name: {prompt}"
-        );
-        assert!(
-            !prompt.contains("Terminal"),
-            "prompt must not include the Tool name: {prompt}"
-        );
-    }
-
-    fn write_layer4_entity(
-        root: &Path,
-        id: &str,
-        name: &str,
-        entity_type: Option<&str>,
-        blocked: bool,
-    ) {
-        let entity = root.join("entities").join(id);
-        std::fs::create_dir_all(&entity).unwrap();
-        let mut value = json!({"id": id, "name": name});
-        let object = value.as_object_mut().expect("entity object");
-        if let Some(entity_type) = entity_type {
-            object.insert("type".to_owned(), Value::String(entity_type.to_owned()));
-        }
-        if blocked {
-            object.insert("blocked".to_owned(), Value::Bool(true));
-        }
-        std::fs::write(entity.join("entity.json"), value.to_string()).unwrap();
-    }
-
-    fn write_resolved_choice(root: &Path, query: &str, entity_id: &str) {
-        let normalized = solstone_core_entity_matching::normalize_resolution_query(query);
-        let row = json!({
-            "schema_version": 1,
-            "ambiguity_id": solstone_core_entity::ambiguity_id(&format!("journal|{normalized}")),
-            "scope": {"kind": "journal"},
-            "normalized_query": normalized,
-            "original_query": query,
-            "latest_query": query,
-            "first_seen": "2026-08-01T00:00:00Z",
-            "last_seen": "2026-08-01T00:00:00Z",
-            "observed_tier": 8,
-            "status": "resolved",
-            "resolved_entity_id": entity_id,
-            "resolved_at": "2026-08-01T00:00:00Z",
-            "ranked_candidates": [{
-                "id": entity_id,
-                "name": query,
-                "tier": 8,
-                "score": 90.0
-            }],
-            "origins": [{"lane": "test"}],
-            "origin_keys": ["test"],
-            "occurrence_count": 1,
-            "audit": {"prior_choices": []}
-        });
-        let path = root.join("entities/ambiguities.jsonl");
-        std::fs::create_dir_all(path.parent().expect("ambiguities parent")).unwrap();
-        std::fs::write(&path, format!("{row}\n")).unwrap();
-    }
-
-    fn layer4_labels(root: &Path, speaker: &str) -> Value {
-        let state = SpeakerAttributionState {
-            resolved: output(vec![7]),
-        };
-        apply_result(
-            root,
-            &format!(r#"{{"attributions":[{{"sentence_id":7,"speaker":"{speaker}"}}]}}"#),
-            "20260101",
-            "090000_300",
-            "main",
-            solstone_core_journal_io::SegmentLayout::Named,
-            &state,
-        )
-        .unwrap();
-        serde_json::from_str(
-            &std::fs::read_to_string(
-                root.join("chronicle/20260101/main/090000_300/talents/speaker_labels.json"),
-            )
-            .unwrap(),
-        )
-        .unwrap()
-    }
-
-    #[test]
-    fn apply_result_does_not_label_non_person_or_unresolved_speakers() {
-        for (id, name, entity_type, blocked, speaker) in [
-            ("tool", "Terminal", Some("Tool"), false, "Terminal"),
-            ("project", "Atlas", Some("Project"), false, "Atlas"),
-            ("company", "Acme", Some("Company"), false, "Acme"),
-            ("blocked", "Blocked", Some("Person"), true, "Blocked"),
-            ("untyped", "Untyped", None, false, "Untyped"),
-        ] {
-            let root = tempfile::tempdir().unwrap();
-            write_layer4_entity(root.path(), id, name, entity_type, blocked);
-            let labels = layer4_labels(root.path(), speaker);
-            assert!(
-                labels["labels"][0]["speaker"].is_null(),
-                "{speaker} must stay unlabeled"
-            );
-            assert!(
-                !root
-                    .path()
-                    .join("entities")
-                    .join(id)
-                    .join("voiceprints.npz")
-                    .exists(),
-                "{id} must not receive a voiceprint"
-            );
-        }
-
-        let ambiguous = tempfile::tempdir().unwrap();
-        write_layer4_entity(
-            ambiguous.path(),
-            "sam-one",
-            "Sam Person",
-            Some("Person"),
-            false,
-        );
-        write_layer4_entity(
-            ambiguous.path(),
-            "sam-two",
-            "Sam Person",
-            Some("Person"),
-            false,
-        );
-        let labels = layer4_labels(ambiguous.path(), "Sam Person");
-        assert!(labels["labels"][0]["speaker"].is_null());
-
-        let unmatched = tempfile::tempdir().unwrap();
-        write_layer4_entity(unmatched.path(), "ada", "Ada", Some("Person"), false);
-        let labels = layer4_labels(unmatched.path(), "Nobody");
-        assert!(labels["labels"][0]["speaker"].is_null());
-    }
-
-    #[test]
-    fn contextual_output_does_not_name_even_a_single_eligible_person() {
-        let root = tempfile::tempdir().unwrap();
-        write_layer4_entity(root.path(), "alex", "Alex", Some("Person"), false);
-        write_layer4_entity(root.path(), "tool", "Alex", Some("Tool"), false);
-        let labels = layer4_labels(root.path(), "Alex");
-        assert!(labels["labels"][0]["speaker"].is_null());
-        assert!(labels["labels"][0]["candidate"].is_null());
-    }
-
-    #[test]
-    fn apply_result_saved_choice_naming_a_tool_is_unmatched() {
-        let root = tempfile::tempdir().unwrap();
-        write_layer4_entity(root.path(), "tool", "Terminal", Some("Tool"), false);
-        write_resolved_choice(root.path(), "Terminal", "tool");
-        let labels = layer4_labels(root.path(), "Terminal");
-        assert!(labels["labels"][0]["speaker"].is_null());
-        assert!(!root.path().join("entities/tool/voiceprints.npz").exists());
-    }
-
-    #[test]
-    fn apply_result_saved_choice_naming_a_blocked_entity_is_unmatched() {
-        let root = tempfile::tempdir().unwrap();
-        write_layer4_entity(root.path(), "alice", "Alice", Some("Person"), true);
-        write_resolved_choice(root.path(), "Alice", "alice");
-        let labels = layer4_labels(root.path(), "Alice");
-        assert!(labels["labels"][0]["speaker"].is_null());
-        assert!(!root.path().join("entities/alice/voiceprints.npz").exists());
-    }
-
-    #[test]
-    fn apply_result_does_not_write_a_tool_voiceprint_when_accumulation_runs() {
-        let root = tempfile::tempdir().unwrap();
-        let (mut resolved, _) = accumulation_fixture(root.path());
-        write_layer4_entity(root.path(), "tool", "Terminal", Some("Tool"), false);
-        resolved.labels[0].speaker = None;
-        resolved.labels[0].confidence = None;
-        resolved.labels[0].method = None;
-        resolved.unmatched = vec![7];
-        let segment = segment_dir(
-            root.path(),
-            "20260101",
-            "main",
-            "090000_300",
-            solstone_core_journal_io::SegmentLayout::Named,
-            true,
-        )
-        .unwrap();
-        write_statement_embeddings(&segment.join("transcript.npz"), &[7], &[vector(0.0, 1.0)]);
-        apply_result(
-            root.path(),
-            r#"{"attributions":[{"sentence_id":7,"speaker":"Terminal"}]}"#,
-            "20260101",
-            "090000_300",
-            "main",
-            solstone_core_journal_io::SegmentLayout::Named,
-            &SpeakerAttributionState { resolved },
-        )
-        .unwrap();
-        let labels: Value = serde_json::from_str(
-            &std::fs::read_to_string(
-                root.path()
-                    .join("chronicle/20260101/main/090000_300/talents/speaker_labels.json"),
-            )
-            .unwrap(),
-        )
-        .unwrap();
-        assert!(labels["labels"][0]["speaker"].is_null());
-        assert!(
-            !root.path().join("entities/tool/voiceprints.npz").exists(),
-            "Tool must not receive a voiceprint when accumulation actually runs"
-        );
-    }
-
     pub(crate) fn write_statement_embeddings(path: &Path, ids: &[i32], values: &[Vec<f32>]) {
         let flat = values.iter().flatten().copied().collect::<Vec<_>>();
         let f32_bytes = flat
@@ -1304,13 +762,31 @@ pub(crate) mod tests {
         std::fs::write(path, writer.finish().expect("archive").into_inner()).expect("npz");
     }
 
-    fn accumulation_fixture(root: &Path) -> (Box<ResolveOutput>, PathBuf) {
-        for (id, principal) in [("owner", true), ("ada", false)] {
+    const DAY: &str = "20260102";
+    const KEY: &str = "090000_300";
+
+    fn vector(x: f32, y: f32, z: f32) -> Vec<f32> {
+        let mut values = vec![0.0; 256];
+        values[0] = x;
+        values[1] = y;
+        values[2] = z;
+        values
+    }
+
+    /// The owner, and Ada with one voice sample she was given by hand, in a
+    /// recording that lists Ada and Bo. Each line is one entry of `voices`.
+    fn spoken(root: &Path, voices: &[Vec<f32>]) -> PathBuf {
+        for (id, name, owner) in [
+            ("owner", "Owner", true),
+            ("ada", "Ada", false),
+            ("bo", "Bo", false),
+        ] {
             let entity = root.join("entities").join(id);
             std::fs::create_dir_all(&entity).unwrap();
             std::fs::write(
                 entity.join("entity.json"),
-                json!({"id":id,"name":id,"type":"Person","is_principal":principal}).to_string(),
+                json!({"id": id, "name": name, "type": "Person", "is_principal": owner})
+                    .to_string(),
             )
             .unwrap();
         }
@@ -1318,97 +794,156 @@ pub(crate) mod tests {
             root,
             "owner",
             &solstone_core_speaker_resolve::owner_centroid::OwnerCentroidWriteInput {
-                centroid: vector(1.0, 0.0),
-                cluster_size: 10,
-                timestamp: "2026-08-08T12:00:00Z".to_owned(),
+                centroid: vector(1.0, 0.0, 0.0),
+                cluster_size: 30,
+                timestamp: "2026-01-01T12:00:00Z".to_owned(),
                 evidence_tier: "high".to_owned(),
             },
         )
         .unwrap();
-        let segment = segment_dir(
+        let earlier = root.join("chronicle/20260101/main/080000_300/talents");
+        std::fs::create_dir_all(&earlier).unwrap();
+        std::fs::write(
+            earlier.join("speaker_labels.json"),
+            json!({"labels": [{"sentence_id": 1, "speaker": "ada", "method": "user_assigned"}],
+                   "candidate_evidence": [{"entity_id": "ada", "sources": ["speakers"]}]})
+            .to_string(),
+        )
+        .unwrap();
+        solstone_core_entity::save_voiceprints_batch(
             root,
-            "20260101",
-            "main",
-            "090000_300",
-            solstone_core_journal_io::SegmentLayout::Named,
-            true,
-        )
-        .unwrap();
-        let transcript = b"{}\n{\"sentence_id\":7,\"start\":0,\"text\":\"First line\"}\n{\"sentence_id\":8,\"start\":1,\"text\":\"Next line\"}\n";
-        std::fs::write(segment.join("transcript.jsonl"), transcript).unwrap();
-        let mut resolved = output(Vec::new());
-        resolved.metadata.source_sha256 = Some(
-            solstone_core_speaker_id::labels::compute_bytes_sha256(transcript),
-        );
-        resolved.labels[0].speaker = Some("ada".to_owned());
-        resolved.labels[0].confidence = Some("high".to_owned());
-        resolved.labels[0].method = Some("acoustic".to_owned());
-        resolved.source = Some("transcript".to_owned());
-        (resolved, segment)
-    }
-
-    fn vector(x: f32, y: f32) -> Vec<f32> {
-        let mut values = vec![0.0; 256];
-        values[0] = x;
-        values[1] = y;
-        values
-    }
-
-    #[test]
-    fn all_resolved_pre_path_accumulates_eligible_voiceprints() {
-        // Derived from solstone/talent/speaker_attribution.py:73-79.
-        let root = tempfile::tempdir().unwrap();
-        let (resolved, segment) = accumulation_fixture(root.path());
-        solstone_core_speaker_resolve::backfill::write_resolved_backfill_labels(
-            &segment, &resolved,
-        )
-        .unwrap();
-        accumulate_with_embeddings(
-            root.path(),
-            "20260101",
-            solstone_core_journal_io::SegmentLayout::Named,
-            "090000_300",
-            "main",
-            &resolved,
-            vec![AccumulationEmbedding {
-                sentence_id: 7,
-                values: vector(0.0, 1.0),
+            "ada",
+            &[solstone_core_entity::VoiceprintItem {
+                embedding: vector(0.0, 1.0, 0.0),
+                metadata: json!({"day": "20260101", "stream": "main", "stream_layout": "named",
+                                 "segment_key": "080000_300", "source": "audio",
+                                 "sentence_id": 1,
+                                 "added_at": jiff::Timestamp::now().as_millisecond()}),
             }],
+            &solstone_core_entity::EncoderIdentity {
+                id: "unresolved".to_owned(),
+                sha256: "0".repeat(64),
+                width: 256,
+            },
         )
         .unwrap();
-        assert!(solstone_core_entity::load_entity_voiceprints_file(root.path(), "ada").is_some());
+        let segment = root.join("chronicle").join(DAY).join("main").join(KEY);
+        std::fs::create_dir_all(segment.join("talents")).unwrap();
+        std::fs::write(segment.join("talents/speakers.json"), r#"["Ada", "Bo"]"#).unwrap();
+        let ids = (1..=voices.len() as i32).collect::<Vec<_>>();
+        write_statement_embeddings(&segment.join("audio.npz"), &ids, voices);
+        let mut lines = vec![json!({"raw": "audio.flac"}).to_string()];
+        lines.extend(ids.iter().map(|id| {
+            json!({"start": format!("09:00:{id:02}"), "sentence_id": id, "text": "The beds go in on Saturday."})
+                .to_string()
+        }));
+        std::fs::write(segment.join("audio.jsonl"), lines.join("\n") + "\n").unwrap();
+        segment
+    }
+
+    /// Runs the talent as the journal ships it, with a model that must not be asked.
+    fn run_shipped(root: &Path) -> RuntimeOutcome {
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            json!({"providers": {"active": {"provider": "test", "model": "test-model"}}})
+                .to_string(),
+        )
+        .unwrap();
+        let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let request =
+            json!({"name": "speaker_attribution", "day": DAY, "segment": KEY, "stream": "main"});
+        let model =
+            |_: &solstone_core_generate::GenerateRequest| panic!("a model was asked who spoke");
+        crate::execute_request(
+            request.as_object().unwrap().clone(),
+            &crate::prepare::RuntimePaths {
+                talent_root: payload.join("talent"),
+                templates_dir: payload.join("think/templates"),
+                apps_root: payload.join("apps"),
+            },
+            &ExecutionContext {
+                journal: root.to_owned(),
+            },
+            &model,
+            &mut Vec::new(),
+            &solstone_core_generate::Cancellation::never(),
+        )
+    }
+
+    /// `[line, name, suggestion, confidence, method]` for each saved label.
+    fn saved_lines(segment: &Path) -> Vec<Value> {
+        let saved: Value = serde_json::from_slice(
+            &std::fs::read(segment.join("talents/speaker_labels.json")).unwrap(),
+        )
+        .unwrap();
+        let rows = saved["labels"].as_array().unwrap();
+        rows.iter()
+            .map(|row| {
+                json!([
+                    row["sentence_id"],
+                    row["speaker"],
+                    row["candidate"],
+                    row["confidence"],
+                    row["method"]
+                ])
+            })
+            .collect()
     }
 
     #[test]
-    fn post_path_accumulates_eligible_voiceprints() {
-        // Derived from solstone/talent/speaker_attribution.py:204-210.
+    fn the_shipped_talent_labels_a_recording_and_asks_no_model() {
+        let owner = vector(1.0, 0.0, 0.0);
+        let ada = vector(0.0, 1.0, 0.0);
+        let near_ada = vector(0.0, 0.3, 0.954);
+        let stranger = vector(0.0, 0.0, 1.0);
+        for (voices, expected) in [
+            (
+                vec![owner.clone(), ada.clone()],
+                vec![
+                    json!([1, "owner", null, "high", "owner_centroid"]),
+                    json!([2, "ada", null, "high", "acoustic"]),
+                ],
+            ),
+            (
+                vec![owner, ada, near_ada, stranger],
+                vec![
+                    json!([1, "owner", null, "high", "owner_centroid"]),
+                    json!([2, "ada", null, "high", "acoustic"]),
+                    json!([3, null, "ada", "medium", "acoustic"]),
+                    json!([4, null, null, null, null]),
+                ],
+            ),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let segment = spoken(root.path(), &voices);
+            let outcome = run_shipped(root.path());
+            assert!(
+                matches!(&outcome, RuntimeOutcome::Skipped { reason, .. } if reason == "voices_matched"),
+                "{outcome:?}"
+            );
+            assert_eq!(saved_lines(&segment), expected);
+        }
+    }
+
+    #[test]
+    fn only_a_matched_line_trains_a_voice() {
         let root = tempfile::tempdir().unwrap();
-        let (mut resolved, segment) = accumulation_fixture(root.path());
-        let mut maybe = resolved.labels[0].clone();
-        maybe.sentence_id = 8;
-        maybe.candidate = maybe.speaker.take();
-        maybe.confidence = Some("medium".into());
-        resolved.labels.push(maybe);
-        write_statement_embeddings(
-            &segment.join("transcript.npz"),
-            &[7, 8],
-            &[vector(0., 1.), vector(0., 1.)],
-        );
-        apply_result(
+        spoken(
             root.path(),
-            r#"{"attributions":[]}"#,
-            "20260101",
-            "090000_300",
-            "main",
-            SegmentLayout::Named,
-            &SpeakerAttributionState { resolved },
-        )
-        .unwrap();
+            &[vector(0.0, 1.0, 0.0), vector(0.0, 0.3, 0.954)],
+        );
+        run_shipped(root.path());
         let archive =
             solstone_core_entity::load_entity_voiceprints_file(root.path(), "ada").unwrap();
-        assert_eq!(archive.rows, 1, "only the matched line may train the voice");
-        let saved: Value = serde_json::from_str(&archive.metadata[0]).unwrap();
-        assert_eq!(saved["sentence_id"], 7);
+        let trained = archive
+            .metadata
+            .iter()
+            .map(|row| serde_json::from_str::<Value>(row).unwrap())
+            .filter(|row| row["day"] == DAY)
+            .map(|row| row["sentence_id"].clone())
+            .collect::<Vec<_>>();
+        assert_eq!(trained, [json!(1)], "a suggestion must not train a voice");
     }
 
     #[test]

@@ -848,10 +848,10 @@ journal.cli.think.plan.step.sense = { $presence ->
    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — తప్పనిసరి
 }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ఉంది) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే (మోడల్ పొర { $recommend_speaker_attribution } ఉంటే మాత్రమే)
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (కొత్త) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే (మోడల్ పొర { $recommend_speaker_attribution } ఉంటే మాత్రమే)
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే (మోడల్ పొర { $recommend_speaker_attribution } ఉంటే మాత్రమే)
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ఉంది) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (కొత్త) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
 }
 
 journal.cli.think.plan.table.facet = { $row ->

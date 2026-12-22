@@ -867,10 +867,10 @@ journal.cli.think.plan.step.sense =
        *[plain] { $step }. { $name } ({ $kind }/{ $format }) — obligatorio
     }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-        [existing] { $step }. { $name } ({ $kind }/{ $format }) (ya existe) — si hay vectores de audio (la capa del modelo solo se ejecuta si { $recommend_speaker_attribution })
-        [new] { $step }. { $name } ({ $kind }/{ $format }) (nuevo) — si hay vectores de audio (la capa del modelo solo se ejecuta si { $recommend_speaker_attribution })
-       *[plain] { $step }. { $name } ({ $kind }/{ $format }) — si hay vectores de audio (la capa del modelo solo se ejecuta si { $recommend_speaker_attribution })
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+        [existing] { $step }. { $name } ({ $kind }/{ $format }) (ya existe) — si hay vectores de audio
+        [new] { $step }. { $name } ({ $kind }/{ $format }) (nuevo) — si hay vectores de audio
+       *[plain] { $step }. { $name } ({ $kind }/{ $format }) — si hay vectores de audio
     }
 
 journal.cli.think.plan.table.facet =

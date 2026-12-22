@@ -3283,10 +3283,10 @@ journal.cli.think.plan.step.sense = { $presence ->
     *[plain] { $step }. { $name } ({ $kind }/{ $format }) — mandatory
     }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (exists) — if audio embeddings (the model layer only if { $recommend_speaker_attribution })
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (new) — if audio embeddings (the model layer only if { $recommend_speaker_attribution })
-    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — if audio embeddings (the model layer only if { $recommend_speaker_attribution })
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (exists) — if audio embeddings
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (new) — if audio embeddings
+    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — if audio embeddings
     }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -9407,8 +9407,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = Top s
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = Unique speakers: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = Can build from tags: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = Guidance: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = Manual tags: { $tags }
@@ -9429,28 +9427,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = Threshold: { $threshold }
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = error: Owner voice candidates must be confirmed in the browser.{ $line_break }Review and confirm at { $review_entry }
 
-journal.cli.sol.speakers.correct.already.correct = Already correct: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = Corrected { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = Preview with: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    [one] { $segments_quantity ->
-        [one] Propagation available: { $statements } statement in { $segments } segment would change
-       *[other] Propagation available: { $statements } statement in { $segments } segments would change
-    }
-   *[other] { $segments_quantity ->
-        [one] Propagation available: { $statements } statements in { $segments } segment would change
-       *[other] Propagation available: { $statements } statements in { $segments } segments would change
-    }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = Propagation: nothing else would change
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = unassigned
-
-journal.cli.sol.speakers.correct.voiceprint.removal = Voiceprint removal: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = Corrected { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     [one] Showing { $shown } of { $total } segment (limit { $limit })
@@ -9653,6 +9630,12 @@ journal.cli.sol.speakers.sentences.sentences.for = Sentences for { $day }/{ $str
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Owner sentence already tagged: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Tagged owner sentence: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = your voice is saved. your journal is relabeling past conversations across all months now.
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = your voice is saved. past conversations will update within a day.
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = your voice isn't saved yet. run { $command } to see why.
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = couldn't erase now; it waits in the trash
 

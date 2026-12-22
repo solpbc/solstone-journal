@@ -217,7 +217,38 @@ async fn get(app: axum::Router, path: &str) -> (StatusCode, Value) {
 }
 
 fn request() -> Value {
-    json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1,"teach_voice":true})
+    json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1})
+}
+
+/// `body` naming the line as `speaker` and teaching that voice.
+fn teaching(mut body: Value, speaker: &str) -> Value {
+    body["speaker"] = json!(speaker);
+    body["teach_voice"] = json!(true);
+    body
+}
+
+/// `body` answering the suggestion in `row`, as the page sends it.
+fn reviewing(mut body: Value, row: &Value) -> Value {
+    use solstone_core_speaker_id::attribution::{candidate_speaker, review_revision};
+    let line = json!({"start":"00:00:01","text":"test"});
+    let fingerprint = solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(
+        line.as_object().expect("line"),
+    );
+    body["expected_candidate"] = json!(candidate_speaker(row).expect("a suggestion"));
+    body["expected_revision"] = json!(review_revision(
+        row.as_object().expect("row"),
+        SOURCE,
+        &fingerprint
+    ));
+    body
+}
+
+/// Who the first line of `segment` reads as, with the owner's answers applied.
+fn who_spoke(segment: &Path) -> Option<String> {
+    solstone_core_transcripts::load_who_spoke(segment, Some(SOURCE), None)
+        .owner_set
+        .get(&1)
+        .and_then(|answer| answer.speaker.clone())
 }
 
 /// Save a found voice the way owner detection does: the candidate lock, then the write.
@@ -322,19 +353,8 @@ async fn reviewing_a_candidate_changes_one_line_without_training_or_reprocessing
         .join(SEGMENT);
     let labels = dir.join("talents/speaker_labels.json");
     let before = fs::read(&labels).unwrap();
-    let fingerprint = solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(
-        json!({"start":"00:00:01","text":"test"})
-            .as_object()
-            .unwrap(),
-    );
-    let revision = solstone_core_speaker_id::attribution::review_revision(
-        row.as_object().unwrap(),
-        SOURCE,
-        &fingerprint,
-    );
-    let mut body = request();
-    body.as_object_mut().unwrap().remove("teach_voice");
-    body["expected_candidate"] = json!("ada");
+    let mut body = reviewing(request(), &row);
+    let revision = body["expected_revision"].take();
     body["expected_revision"] = json!("stale");
     let endpoint = "/app/speakers/api/confirm-attribution";
     let (status, stale) = call(router(journal.0.clone()), endpoint, body.clone()).await;
@@ -604,8 +624,7 @@ async fn first_owner_assignment_creates_labels_from_real_sentence() {
         .join(STREAM)
         .join(SEGMENT);
     fs::remove_dir_all(segment.join("talents")).expect("fresh transcript has no labels");
-    let mut assign = request();
-    assign["speaker"] = json!("owner");
+    let assign = teaching(request(), "owner");
     let (status, body) = call(
         router(journal.0.clone()),
         "/app/speakers/api/assign-attribution",
@@ -656,8 +675,7 @@ async fn first_assignment_refuses_damaged_labels_without_training() {
             .join("talents/speaker_labels.json");
         fs::write(&path, bytes).expect("damaged fixture");
         let before = content_snapshot(&journal.0);
-        let mut assign = request();
-        assign["speaker"] = json!("owner");
+        let assign = teaching(request(), "owner");
         let (status, body) = call(
             router(journal.0.clone()),
             "/app/speakers/api/assign-attribution",
@@ -684,8 +702,7 @@ async fn first_assignment_keeps_entity_sentence_embedding_and_contamination_gate
             .join(STREAM)
             .join(SEGMENT);
         fs::remove_dir_all(segment.join("talents")).unwrap();
-        let mut assign = request();
-        assign["speaker"] = json!("owner");
+        let mut assign = teaching(request(), "owner");
         let expected = match case {
             "entity" => {
                 assign["speaker"] = json!("missing");
@@ -743,8 +760,7 @@ async fn teaching_a_line_of_the_other_audio_source_changes_nothing() {
         .expect("second source");
     }
     let before = content_snapshot(&journal.0);
-    let mut other = request();
-    other["speaker"] = json!("owner");
+    let mut other = teaching(request(), "owner");
     other["source"] = json!("sys_audio");
     let (status, body) = call(
         router(journal.0.clone()),
@@ -765,8 +781,7 @@ async fn teaching_beside_labels_from_an_older_transcript_changes_nothing() {
         json!({"source":SOURCE,"source_sha256":"0".repeat(64),"labels":[{"sentence_id":1}]}),
     );
     let before = content_snapshot(&journal.0);
-    let mut line = request();
-    line["speaker"] = json!("owner");
+    let line = teaching(request(), "owner");
     let (status, body) = call(
         router(journal.0.clone()),
         "/app/speakers/api/assign-attribution",
@@ -785,8 +800,7 @@ async fn owner_target_successfully_exercises_all_four_routes() {
     journal.entity("other", false);
 
     journal.segment(json!({"labels":[{"sentence_id":1}]}));
-    let mut assign = request();
-    assign["speaker"] = json!("owner");
+    let assign = teaching(request(), "owner");
     let (status, body) = call(
         router(journal.0.clone()),
         "/app/speakers/api/assign-attribution",
@@ -797,18 +811,23 @@ async fn owner_target_successfully_exercises_all_four_routes() {
     assert_eq!(body["status"], "assigned");
     assert_eq!(body["owner_bootstrap_outcome"], "too_few");
 
-    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"owner","confidence":"medium","method":"acoustic"}]}));
+    let row = json!({"sentence_id":1,"speaker":"owner","confidence":"medium","method":"acoustic"});
+    journal.segment(json!({"labels":[row]}));
     let (status, body) = call(
         router(journal.0.clone()),
         "/app/speakers/api/confirm-attribution",
-        request(),
+        reviewing(request(), &row),
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["status"], "confirmed");
 
-    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"other","confidence":"medium","method":"acoustic"}]}));
-    let mut correct = request();
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("other", false);
+    let row = json!({"sentence_id":1,"speaker":"other","confidence":"medium","method":"acoustic"});
+    journal.segment(json!({"labels":[row]}));
+    let mut correct = reviewing(request(), &row);
     correct["new_speaker"] = json!("owner");
     let (status, body) = call(
         router(journal.0.clone()),
@@ -1254,123 +1273,93 @@ async fn owner_ready_and_detect_refuse_during_rejection_cooldown() {
 }
 
 #[tokio::test]
-async fn a_hand_label_on_a_line_in_the_owners_voice_saves_without_joining_the_persons_voice() {
+async fn a_line_in_the_owners_voice_is_named_without_joining_the_persons_voice() {
     let journal = Journal::new();
     journal.entity("owner", true);
     journal.entity("target", false);
     journal.owner_centroid();
-    let segment = journal
+    let labels = journal
         .0
         .join("chronicle")
         .join(DAY)
         .join(STREAM)
-        .join(SEGMENT);
+        .join(SEGMENT)
+        .join("talents/speaker_labels.json");
     let target_voice = journal.0.join("entities/target/voiceprints.npz");
-    let line = |labels: &Path| -> Value {
-        let value: Value = serde_json::from_slice(&fs::read(labels).expect("labels")).unwrap();
-        value["labels"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|row| row["sentence_id"] == 1)
-            .cloned()
-            .expect("sentence 1")
+    let unnamed = json!({"labels":[{"sentence_id":1}]});
+    let name_the_line = async || {
+        let (status, assigned) = call(
+            router(journal.0.clone()),
+            "/app/speakers/api/assign-attribution",
+            teaching(request(), "target"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{assigned}");
+        assert_eq!(assigned["status"], "assigned");
+        let saved: Value = serde_json::from_slice(&fs::read(&labels).expect("labels")).unwrap();
+        assert_eq!(saved["labels"][0]["speaker"], "target", "{saved}");
+        assigned["voiceprint"].clone()
     };
-    let labels_path = segment.join("talents/speaker_labels.json");
 
-    let (status, missing) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/assign-attribution",
-        json!({}),
-    )
-    .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(missing["reason_code"], "missing_required_field");
-
-    // Correcting a line the owner's voice claimed, the owner's own report.
-    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"owner","confidence":"high","method":"owner_centroid"}]}));
-    let mut correct = request();
-    correct["new_speaker"] = json!("target");
-    let (status, corrected) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/correct-attribution",
-        correct,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{corrected}");
-    assert_eq!(corrected["status"], "corrected");
-    assert_eq!(corrected["voiceprint"], "withheld_owner_voice");
-    assert_eq!(corrected["propagation_offer"]["available"], false);
-    assert_eq!(corrected["propagation_offer"]["reason"], "voice_not_taught");
-    let row = line(&labels_path);
-    assert_eq!(row["speaker"], "target", "{row}");
-    assert_eq!(row["method"], "user_corrected", "{row}");
-    assert!(segment.join("talents/speaker_corrections.json").exists());
+    journal.segment(unnamed.clone());
+    assert_eq!(name_the_line().await, "withheld_owner_voice");
     assert!(
         !target_voice.exists(),
         "the owner's line never joins another voice"
     );
 
-    // Naming an unnamed line in the owner's voice.
-    journal.segment(json!({"labels":[{"sentence_id":1}]}));
-    let mut assign = request();
-    assign["speaker"] = json!("target");
-    let (status, assigned) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/assign-attribution",
-        assign.clone(),
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{assigned}");
-    assert_eq!(assigned["status"], "assigned");
-    assert_eq!(assigned["voiceprint"], "withheld_owner_voice");
-    assert_eq!(line(&labels_path)["speaker"], "target");
-    assert!(!target_voice.exists());
-
-    // Confirming a guess in the owner's voice.
-    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"target","confidence":"medium","method":"acoustic"}]}));
-    let (status, confirmed) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/confirm-attribution",
-        request(),
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{confirmed}");
-    assert_eq!(confirmed["voiceprint"], "withheld_owner_voice");
-    assert_eq!(line(&labels_path)["method"], "user_confirmed");
-    assert!(!target_voice.exists());
-
     // The twin: a line clear of the owner's voice still teaches the person's.
-    journal.segment_at(
-        SEGMENT,
-        json!({"labels":[{"sentence_id":1}]}),
-        unit(0.0, 1.0),
-    );
-    let (status, assigned) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/assign-attribution",
-        assign,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{assigned}");
-    assert_eq!(assigned["voiceprint"], "added");
+    journal.segment_at(SEGMENT, unnamed.clone(), unit(0.0, 1.0));
+    assert_eq!(name_the_line().await, "added");
     assert!(target_voice.exists());
 
     // An earlier row of the same line leaves the person's voice when the line,
     // now in the owner's voice, is hand-labelled: the label would let it count.
-    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"target","confidence":"medium","method":"acoustic"}]}));
-    let (status, confirmed) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/confirm-attribution",
-        request(),
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{confirmed}");
-    assert_eq!(confirmed["voiceprint"], "withheld_owner_voice");
+    journal.segment(unnamed);
+    assert_eq!(name_the_line().await, "withheld_owner_voice");
     assert!(
         !target_voice.exists(),
         "an earlier row of an owner-voiced line stays out of another voice"
     );
+}
+
+#[tokio::test]
+async fn confirming_or_correcting_a_line_never_changes_a_voice() {
+    let row = json!({"sentence_id":1,"speaker":"old","confidence":"medium","method":"acoustic"});
+    for (path, new_speaker, spoke) in [
+        ("/app/speakers/api/confirm-attribution", None, "old"),
+        ("/app/speakers/api/correct-attribution", Some("new"), "new"),
+    ] {
+        let journal = Journal::new();
+        journal.entity("owner", true);
+        journal.entity("old", false);
+        journal.entity("new", false);
+        journal.owner_centroid();
+        journal.voiceprint("old", unit(0.0, 1.0));
+        journal.segment_at(SEGMENT, json!({"labels":[row]}), unit(0.0, 1.0));
+        let segment = journal
+            .0
+            .join("chronicle")
+            .join(DAY)
+            .join(STREAM)
+            .join(SEGMENT);
+        let voices = content_snapshot(&journal.0.join("entities"));
+        let mut body = reviewing(request(), &row);
+        if let Some(new_speaker) = new_speaker {
+            body["new_speaker"] = json!(new_speaker);
+        }
+        // Asking to teach changes nothing: only naming a line teaches.
+        body["teach_voice"] = json!(true);
+        let (status, response) = call(router(journal.0.clone()), path, body).await;
+        assert_eq!(status, StatusCode::OK, "{path}: {response}");
+        assert_eq!(response["speaker"], spoke, "{path}: {response}");
+        assert_eq!(who_spoke(&segment).as_deref(), Some(spoke), "{path}");
+        assert_eq!(
+            content_snapshot(&journal.0.join("entities")),
+            voices,
+            "{path}"
+        );
+    }
 }
 
 #[tokio::test]
@@ -1455,73 +1444,40 @@ async fn invalid_stream_is_refused_by_every_attribution_write_route() {
 }
 
 #[tokio::test]
-async fn correct_reports_no_old_speaker_in_its_propagation_offer() {
-    let journal = Journal::new();
-    journal.entity("owner", true);
-    journal.segment(json!({"labels":[{"sentence_id":1}]}));
-    let mut body = request();
-    body["new_speaker"] = json!("owner");
-    let (status, response) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/correct-attribution",
-        body,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{response}");
-    assert_eq!(
-        response["propagation_offer"],
-        json!({
-            "available":false,
-            "reason":"no_old_speaker",
-            "statement_count":0,
-            "segment_count":0,
-        })
-    );
-}
-
-#[tokio::test]
-async fn correct_reports_a_real_nonzero_propagation_preview() {
+async fn propagation_neither_counts_nor_changes_a_line_named_by_hand() {
     let journal = Journal::new();
     journal.entity("owner", true);
     journal.entity("old", false);
     journal.entity("new", false);
     journal.owner_centroid();
     journal.voiceprint("new", unit(0.0, 1.0));
-    journal.segment_at(
-        SEGMENT,
-        json!({"labels":[{"sentence_id":1,"speaker":"old","confidence":"high","method":"user_assigned"}]}),
-        unit(0.0, 1.0),
-    );
-    journal.segment_at(
-        "120100_1",
-        json!({"labels":[{"sentence_id":1,"speaker":"old","confidence":"high","method":"acoustic"}]}),
-        unit(0.0, 1.0),
-    );
-    // A line named by hand keeps its name when the change is written, so the
-    // preview does not count it.
-    journal.segment_at(
-        "120200_1",
-        json!({"labels":[{"sentence_id":1,"speaker":"old","confidence":"high","method":"user_assigned"}]}),
-        unit(0.0, 1.0),
-    );
-    let mut body = request();
-    body["new_speaker"] = json!("new");
-    let (status, response) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/correct-attribution",
-        body,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{response}");
-    let offer = &response["propagation_offer"];
-    assert_eq!(offer["available"], true, "{offer}");
-    assert_eq!(offer["statement_count"], 1, "{offer}");
-    assert_eq!(offer["segment_count"], 1, "{offer}");
-    assert_eq!(offer["route"], "/app/speakers/api/propagate-correction");
-    assert_eq!(
-        offer["request"],
-        json!({"old_speaker":"old","new_speaker":"new","commit":false})
-    );
+    for (segment_key, method) in [("120100_1", "acoustic"), ("120200_1", "user_assigned")] {
+        journal.segment_at(
+            segment_key,
+            json!({"labels":[{"sentence_id":1,"speaker":"old","confidence":"high","method":method}]}),
+            unit(0.0, 1.0),
+        );
+    }
+    let by_hand = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join("120200_1");
+    let before = content_snapshot(&by_hand);
+    for (commit, outcome) in [(false, "preview"), (true, "applied")] {
+        let (status, response) = call(
+            router(journal.0.clone()),
+            "/app/speakers/api/propagate-correction",
+            json!({"old_speaker":"old","new_speaker":"new","commit":commit}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{response}");
+        assert_eq!(response["status"], outcome, "{response}");
+        assert_eq!(response["statement_count"], 1, "{response}");
+        assert_eq!(response["segment_count"], 1, "{response}");
+        assert_eq!(content_snapshot(&by_hand), before, "commit {commit}");
+    }
 }
 
 #[tokio::test]
@@ -1841,8 +1797,7 @@ async fn attribution_trust_lock_timeout_is_the_python_compatible_labels_busy_ref
     journal.segment(json!({"labels":[{"sentence_id":1}]}));
     let _held = solstone_core_entity::hold_entity_trust_lock_raw_for_test(&journal.0)
         .expect("hold trust lock outside the route coordinator");
-    let mut body = request();
-    body["speaker"] = json!("target");
+    let body = teaching(request(), "target");
     let (status, refused) = call(
         router(journal.0.clone()),
         "/app/speakers/api/assign-attribution",
@@ -1854,47 +1809,22 @@ async fn attribution_trust_lock_timeout_is_the_python_compatible_labels_busy_ref
 }
 
 #[tokio::test]
-async fn indeterminate_owner_screen_refuses_assign_confirm_and_correct_without_writes() {
-    // No admitted owner deliberately produces the native identity-invalid indeterminate result.
-    // This is the AC3 falsification oracle: changing the route's Indeterminate arm to allow
-    // would make each of these three refusal assertions fail and create a voiceprint.
-    for (path, labels, body) in [
-        (
-            "/app/speakers/api/assign-attribution",
-            json!({"labels":[{"sentence_id":1}]}),
-            {
-                let mut body = request();
-                body["speaker"] = json!("target");
-                body
-            },
-        ),
-        (
-            "/app/speakers/api/confirm-attribution",
-            json!({"labels":[{"sentence_id":1,"speaker":"target","confidence":"medium","method":"acoustic"}]}),
-            request(),
-        ),
-        (
-            "/app/speakers/api/correct-attribution",
-            json!({"labels":[{"sentence_id":1,"speaker":"other","confidence":"medium","method":"acoustic"}]}),
-            {
-                let mut body = request();
-                body["new_speaker"] = json!("target");
-                body
-            },
-        ),
-    ] {
-        let journal = Journal::new();
-        journal.entity("target", false);
-        journal.entity("other", false);
-        journal.segment(labels);
-        let (status, refused) = call(router(journal.0.clone()), path, body).await;
-        assert_eq!(status, StatusCode::CONFLICT, "{path}: {refused}");
-        assert_eq!(
-            refused["reason_code"], "speaker_owner_identity_invalid",
-            "{path}: {refused}"
-        );
-        assert!(!journal.0.join("entities/target/voiceprints.npz").exists());
-    }
+async fn indeterminate_owner_screen_refuses_to_teach_without_writes() {
+    // With no admitted owner a line cannot be screened against the owner's
+    // voice, so it teaches no one.
+    let journal = Journal::new();
+    journal.entity("target", false);
+    journal.segment(json!({"labels":[{"sentence_id":1}]}));
+    let before = content_snapshot(&journal.0);
+    let (status, refused) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/assign-attribution",
+        teaching(request(), "target"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+    assert_eq!(refused["reason_code"], "speaker_owner_identity_invalid");
+    assert_eq!(content_snapshot(&journal.0), before);
 }
 
 fn direct_request() -> Value {
@@ -1936,50 +1866,51 @@ fn has_voiceprint_metadata(
 
 #[tokio::test]
 async fn assign_confirm_and_correct_mutate_direct_and_named_twins_independently() {
-    for (path, labels, direct_body, named_body, expected_status) in [
+    let suggested = |speaker: &str| json!({"sentence_id":1,"speaker":speaker,"confidence":"medium","method":"acoustic"});
+    for (path, row, expected_status) in [
         (
             "/app/speakers/api/assign-attribution",
-            json!({"labels":[{"sentence_id":1}]}),
-            {
-                let mut body = direct_request();
-                body["speaker"] = json!("owner");
-                body
-            },
-            {
-                let mut body = named_default_request();
-                body["speaker"] = json!("owner");
-                body
-            },
+            json!({"sentence_id":1}),
             "assigned",
         ),
         (
             "/app/speakers/api/confirm-attribution",
-            json!({"labels":[{"sentence_id":1,"speaker":"owner","confidence":"medium","method":"acoustic"}]}),
-            direct_request(),
-            named_default_request(),
+            suggested("owner"),
             "confirmed",
         ),
         (
             "/app/speakers/api/correct-attribution",
-            json!({"labels":[{"sentence_id":1,"speaker":"other","confidence":"medium","method":"acoustic"}]}),
-            {
-                let mut body = direct_request();
-                body["new_speaker"] = json!("owner");
-                body
-            },
-            {
-                let mut body = named_default_request();
-                body["new_speaker"] = json!("owner");
-                body
-            },
+            suggested("other"),
             "corrected",
         ),
     ] {
+        let labels = json!({"labels":[row]});
+        let teaches = expected_status == "assigned";
+        let ask = |body: Value| match expected_status {
+            "assigned" => teaching(body, "owner"),
+            "confirmed" => reviewing(body, &row),
+            _ => {
+                let mut body = reviewing(body, &row);
+                body["new_speaker"] = json!("owner");
+                body
+            }
+        };
+        let direct_body = ask(direct_request());
+        let named_body = ask(named_default_request());
         let journal = Journal::new();
         journal.entity("owner", true);
         journal.entity("other", false);
         journal.owner_centroid();
 
+        // The saved row where the line was named, the owner's answer where one
+        // was reviewed.
+        let spoke = |segment: &Path| {
+            who_spoke(segment).or_else(|| {
+                let saved = fs::read(segment.join("talents/speaker_labels.json")).ok()?;
+                let saved: Value = serde_json::from_slice(&saved).ok()?;
+                (teaches).then(|| saved["labels"][0]["speaker"].as_str().map(str::to_owned))?
+            })
+        };
         let direct_dir = journal.0.join("chronicle").join(DAY).join(SEGMENT);
         let named_dir = journal
             .0
@@ -2001,14 +1932,11 @@ async fn assign_confirm_and_correct_mutate_direct_and_named_twins_independently(
             named_snapshot,
             "{path}: named twin was modified by direct mutation"
         );
-        let direct_labels: Value = serde_json::from_str(
-            &fs::read_to_string(direct_dir.join("talents/speaker_labels.json")).unwrap(),
-        )
-        .unwrap();
-        assert_eq!(direct_labels["labels"][0]["speaker"], "owner", "{path}");
-        assert!(
+        assert_eq!(spoke(&direct_dir).as_deref(), Some("owner"), "{path}");
+        assert_eq!(
             has_voiceprint_metadata(&journal.0, "owner", DAY, "_default", SEGMENT, "direct"),
-            "{path}: direct voiceprint present after direct mutation"
+            teaches,
+            "{path}: direct voiceprint after direct mutation"
         );
         assert!(
             !has_voiceprint_metadata(&journal.0, "owner", DAY, "_default", SEGMENT, "named"),
@@ -2026,31 +1954,24 @@ async fn assign_confirm_and_correct_mutate_direct_and_named_twins_independently(
             direct_snapshot,
             "{path}: direct twin was modified by named mutation"
         );
-        let named_labels: Value = serde_json::from_str(
-            &fs::read_to_string(named_dir.join("talents/speaker_labels.json")).unwrap(),
-        )
-        .unwrap();
-        assert_eq!(named_labels["labels"][0]["speaker"], "owner", "{path}");
-        assert!(
+        assert_eq!(spoke(&named_dir).as_deref(), Some("owner"), "{path}");
+        assert_eq!(
             has_voiceprint_metadata(&journal.0, "owner", DAY, "_default", SEGMENT, "direct"),
-            "{path}: direct voiceprint still present after named mutation"
+            teaches,
+            "{path}: direct voiceprint still after named mutation"
         );
-        assert!(
+        assert_eq!(
             has_voiceprint_metadata(&journal.0, "owner", DAY, "_default", SEGMENT, "named"),
-            "{path}: named voiceprint present after named mutation"
+            teaches,
+            "{path}: named voiceprint after named mutation"
         );
 
         // 3. Collapse refusal in both directions
         let direct_only_key = "120000_direct_only";
         journal.direct_segment_at(DAY, direct_only_key, labels.clone());
         let before = crate::support::snapshot_files(&journal.0);
-        let mut collapse_named = named_default_request();
+        let mut collapse_named = ask(named_default_request());
         collapse_named["segment_key"] = json!(direct_only_key);
-        if path == "/app/speakers/api/assign-attribution" {
-            collapse_named["speaker"] = json!("owner");
-        } else if path == "/app/speakers/api/correct-attribution" {
-            collapse_named["new_speaker"] = json!("owner");
-        }
         let (status, refused) = call(router(journal.0.clone()), path, collapse_named).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{path}: {refused}");
         assert_eq!(
@@ -2062,13 +1983,8 @@ async fn assign_confirm_and_correct_mutate_direct_and_named_twins_independently(
         let named_only_key = "120000_named_only";
         journal.named_default_segment_at(DAY, named_only_key, labels.clone());
         let before = crate::support::snapshot_files(&journal.0);
-        let mut collapse_direct = direct_request();
+        let mut collapse_direct = ask(direct_request());
         collapse_direct["segment_key"] = json!(named_only_key);
-        if path == "/app/speakers/api/assign-attribution" {
-            collapse_direct["speaker"] = json!("owner");
-        } else if path == "/app/speakers/api/correct-attribution" {
-            collapse_direct["new_speaker"] = json!("owner");
-        }
         let (status, refused) = call(router(journal.0.clone()), path, collapse_direct).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{path}: {refused}");
         assert_eq!(
@@ -2170,8 +2086,7 @@ async fn attribution_direct_trust_lock_timeout_is_the_python_compatible_labels_b
     journal.direct_segment(json!({"labels":[{"sentence_id":1}]}));
     let _held = solstone_core_entity::hold_entity_trust_lock_raw_for_test(&journal.0)
         .expect("hold trust lock outside the route coordinator");
-    let mut body = direct_request();
-    body["speaker"] = json!("target");
+    let body = teaching(direct_request(), "target");
     let (status, refused) = call(
         router(journal.0.clone()),
         "/app/speakers/api/assign-attribution",
@@ -2296,8 +2211,7 @@ async fn person_admission_refusals_precede_idempotency_and_leave_the_journal_unc
         let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
         set_labels(journal.root(), labels);
         let before = content_snapshot(journal.root());
-        let mut body = request();
-        body["speaker"] = json!(speaker);
+        let body = teaching(request(), speaker);
         let (actual_status, response) = call(
             router(journal.root().to_path_buf()),
             "/app/speakers/api/assign-attribution",
@@ -2310,19 +2224,17 @@ async fn person_admission_refusals_precede_idempotency_and_leave_the_journal_unc
     }
 
     let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
-    set_labels(
-        journal.root(),
-        json!({"labels":[{"sentence_id":1,"speaker":"tool","confidence":"high","method":"user_confirmed"}]}),
-    );
+    let row = json!({"sentence_id":1,"speaker":"tool","confidence":"medium","method":"acoustic"});
+    set_labels(journal.root(), json!({"labels":[row]}));
     let before = content_snapshot(journal.root());
     let (status, response) = call(
         router(journal.root().to_path_buf()),
         "/app/speakers/api/confirm-attribution",
-        request(),
+        reviewing(request(), &row),
     )
     .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "{response}");
-    assert_eq!(response["reason_code"], "speaker_not_person");
+    assert_eq!(status, StatusCode::CONFLICT, "{response}");
+    assert_eq!(response["reason_code"], "owner_line_person_unavailable");
     assert_eq!(content_snapshot(journal.root()), before);
 
     let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
@@ -2335,13 +2247,12 @@ async fn person_admission_refusals_precede_idempotency_and_leave_the_journal_unc
         body,
     )
     .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "{response}");
-    assert_eq!(response["reason_code"], "speaker_not_person");
+    assert_eq!(status, StatusCode::CONFLICT, "{response}");
+    assert_eq!(response["reason_code"], "owner_line_person_unavailable");
     assert_eq!(content_snapshot(journal.root()), before);
 
     let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
-    let mut body = request();
-    body["speaker"] = json!("person");
+    let body = teaching(request(), "person");
     let (status, response) = call(
         router(journal.root().to_path_buf()),
         "/app/speakers/api/assign-attribution",
@@ -2356,27 +2267,9 @@ async fn person_admission_refusals_precede_idempotency_and_leave_the_journal_unc
 async fn correct_repairs_legacy_invalid_old_speakers_into_an_admitted_person() {
     for old_speaker in ["tool", "blocked_person", "malformed", "deleted"] {
         let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
-        if old_speaker == "tool" {
-            solstone_core_entity::save_voiceprints_batch(
-            journal.root(),
-            old_speaker,
-            &[solstone_core_entity::VoiceprintItem {
-                embedding: unit(0.0, 1.0),
-                metadata: json!({"day":DAY,"stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1}),
-            }],
-            &solstone_core_entity::EncoderIdentity {
-                    id: "unresolved".to_owned(),
-                    sha256: "0".repeat(64),
-                    width: 256,
-                },
-        )
-            .expect("legacy tool voiceprint writes");
-        }
-        set_labels(
-            journal.root(),
-            json!({"labels":[{"sentence_id":1,"speaker":old_speaker,"confidence":"medium","method":"acoustic"}]}),
-        );
-        let mut body = request();
+        let row = json!({"sentence_id":1,"speaker":old_speaker,"confidence":"medium","method":"acoustic"});
+        set_labels(journal.root(), json!({"labels":[row]}));
+        let mut body = reviewing(request(), &row);
         body["new_speaker"] = json!("person");
         let (status, response) = call(
             router(journal.root().to_path_buf()),
@@ -2386,28 +2279,8 @@ async fn correct_repairs_legacy_invalid_old_speakers_into_an_admitted_person() {
         .await;
         assert_eq!(status, StatusCode::OK, "{old_speaker}: {response}");
         assert_eq!(response["status"], "corrected");
-        assert_eq!(response["old_speaker"], old_speaker);
-        assert_eq!(response["new_speaker"], "person");
-
-        let corrections: Value = serde_json::from_slice(
-            &fs::read(journal.segment().join("talents/speaker_corrections.json"))
-                .expect("corrections read"),
-        )
-        .expect("corrections parse");
-        assert_eq!(
-            corrections["corrections"][0]["original_speaker"],
-            old_speaker
-        );
-        if old_speaker == "tool" {
-            assert!(
-                !journal
-                    .root()
-                    .join("entities/tool/voiceprints.npz")
-                    .exists()
-            );
-        } else {
-            assert_eq!(response["voiceprint_removal"]["outcome"], "not_found");
-        }
+        assert_eq!(response["speaker"], "person");
+        assert_eq!(who_spoke(&journal.segment()).as_deref(), Some("person"));
     }
 }
 

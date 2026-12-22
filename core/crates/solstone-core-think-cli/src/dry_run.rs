@@ -360,7 +360,7 @@ fn print_segment_orchestrator(
             ),
             "speaker_attribution" => solstone_core_cli_copy::render_for(
                 context.locale(),
-                "journal.cli.think.plan.step.speaker.attribution",
+                "journal.cli.think.plan.step.speaker.voices",
                 &[
                     ("presence", solstone_core_cli_copy::Value::String(status)),
                     (

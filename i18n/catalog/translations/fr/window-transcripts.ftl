@@ -2431,14 +2431,6 @@ journal.window.speakers.copy.anchor.has.voice = dans ton journal · sa voix y es
 
 journal.window.speakers.copy.check.name.error = impossible de vérifier ce nom. réessaie.
 
-journal.window.speakers.copy.correct.propagate.apply = corriger les lignes correspondantes
-
-journal.window.speakers.copy.correct.propagate.dismiss = cette ligne seulement
-
-journal.window.speakers.copy.correct.propagate.none = rien d’autre ne changerait.
-
-journal.window.speakers.copy.correct.propagate.offer = tu peux rechercher ces deux personnes dans les segments pour voir ce qui changerait aussi.
-
 journal.window.speakers.copy.correct.scope = cette ligne est corrigée.
 
 journal.window.speakers.copy.discovery.error = impossible de rechercher de nouvelles voix pour l’instant.
@@ -2729,66 +2721,6 @@ journal.window.speakers.copy.undo.done = annulé. cette voix est de nouveau dans
 
 journal.window.speakers.copy.view.voice.samples = voir les échantillons de voix
 
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-    [one] corriger { $lines } autre ligne
-    [many] corriger toutes les lignes ({ $lines })
-   *[other] corriger toutes les lignes ({ $lines })
-    }
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-    [one] { $lines } autre ligne corrigée dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    }.
-    [many] { $lines } d’autres lignes corrigées dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    }.
-   *[other] { $lines } autres lignes corrigées dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    }.
-    }
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-    [one] cette ligne est corrigée. { $lines } autre ligne dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semble présenter la même confusion.
-    [many] cette ligne est corrigée. { $lines } d’autres lignes dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion.
-   *[other] cette ligne est corrigée. { $lines } autres lignes dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion.
-    }
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-    [one] cette ligne est corrigée. { $lines } autre ligne dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semble présenter la même confusion entre { $old_speaker } et { $new_speaker }.
-    [many] cette ligne est corrigée. { $lines } d’autres lignes dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion entre { $old_speaker } et { $new_speaker }.
-   *[other] cette ligne est corrigée. { $lines } autres lignes dans { $recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion entre { $old_speaker } et { $new_speaker }.
-    }
-
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
     [one] { $count } motif vocal récurrent ne correspond à personne que tu as nommée. écoute quelques échantillons et donne-lui un nom.
     [many] { $count } de motifs vocaux récurrents ne correspondent à personne que tu as nommée. écoute quelques échantillons et donne-leur un nom.
@@ -2849,8 +2781,6 @@ journal.window.speakers.discovery.voiceprint.busy = impossible de mettre à jour
 
 journal.window.speakers.error.attribution.owner.identity.invalid = impossible de modifier cette attribution, car l’identité configurée du propriétaire est à vérifier.
 
-journal.window.speakers.error.attribution.state.invalid = impossible de modifier cette attribution.
-
 journal.window.speakers.error.change.conflict = impossible de modifier cette attribution pour l’instant.
 
 journal.window.speakers.error.change.not.found = modification de l’attribution introuvable.
@@ -2886,8 +2816,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = impossible 
 journal.window.speakers.error.owner.confirm.identity.invalid = impossible de confirmer ta voix, car l’identité configurée du propriétaire est à vérifier.
 
 journal.window.speakers.error.owner.confirm.review.required = Confirme cette voix sur la page des intervenants dans ton navigateur.
-
-journal.window.speakers.error.sentence.not.found = phrase introuvable.
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = impossible de charger la qualité des voix, car l’identité configurée du propriétaire est à vérifier.
 

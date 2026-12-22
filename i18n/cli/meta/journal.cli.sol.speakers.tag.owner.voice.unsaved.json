@@ -1,0 +1,23 @@
+{
+  "description": "Printed after a mark when there are enough marks but the owner's voice was not saved.",
+  "context": "Printed after a mark when there are enough marks but the owner's voice was not saved.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "73d89ce7399a8496229a9d23024490bdcffb030eef20fa077bdfff4414f59dc5",
+  "max_length": 303,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone call speakers build-from-tags"
+    }
+  ]
+}

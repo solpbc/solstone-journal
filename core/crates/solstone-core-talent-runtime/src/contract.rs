@@ -78,7 +78,6 @@ pub enum PrePostState {
     EntitiesReview(crate::entities::review::ReviewState),
     EntitySuggest(crate::entities::suggest::SuggestState),
     EntityObserver(crate::entities::observer::ObserverState),
-    SpeakerAttribution(crate::speaker_attribution::SpeakerAttributionState),
     WeeklyReflection(crate::weekly_reflection::WeeklyReflectionState),
     PossibleNames(Box<crate::possible_names::PossibleNamesState>),
     ExperiencesDetectFacet(Box<crate::experiences::Stage1APreState>),
@@ -344,14 +343,11 @@ pub static SPEAKER_ATTRIBUTION: StageSpec = StageSpec {
     build: Some(|prepared, context, cancellation| {
         crate::speaker_attribution::build_cancellable(prepared, context, cancellation)
     }),
-    prompt_override: Some(crate::speaker_attribution::apply_prompt_override),
-    commit: Some(CommitSpec {
-        parse: crate::speaker_attribution::parse,
-        commit: crate::speaker_attribution::commit,
-    }),
+    prompt_override: None,
+    commit: None,
     unavailable_commit: None,
     unavailable_before_generate: None,
-    writes_as_intent: Some(crate::writers::apply_prepared),
+    writes_as_intent: None,
     output_override: None,
 };
 pub static WEEKLY_REFLECTION: StageSpec = StageSpec {

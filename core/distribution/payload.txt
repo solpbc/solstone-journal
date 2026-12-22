@@ -53,7 +53,6 @@ solstone/talent/sense.schema.json
 solstone/talent/sense_static.schema.json
 solstone/talent/solstone/SKILL.md
 solstone/talent/speaker_attribution.md
-solstone/talent/speaker_attribution.schema.json
 solstone/talent/story.schema.json
 solstone/talent/transactions.md
 solstone/talent/transactions.schema.json

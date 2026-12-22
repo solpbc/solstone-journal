@@ -27,19 +27,12 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "e7fa1b4f8da87d1657c61e08e9c07a53edbb15f5d9a4e54f22709ce496a04bcb",
+  "source_revision": "c0cc1cad5f77e2c44421e9e9f50ec9dbf62b31c5fc04688a13e3e816345c826b",
   "max_length": 489,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [
     "journal-cli"
-  ],
-  "protected_slots": [
-    {
-      "name": "recommend_speaker_attribution",
-      "kind": "accepted-input",
-      "value": "recommend.speaker_attribution"
-    }
   ],
   "selector": {
     "name": "presence",

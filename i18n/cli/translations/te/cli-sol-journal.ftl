@@ -3518,8 +3518,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = ఎ�
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = విడి మాట్లాడిన వారు: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = ట్యాగ్‌ల నుంచి తయారు చేయవచ్చు: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = గైడ్: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = మాన్యువల్ ట్యాగ్‌లు: { $tags }
@@ -3540,28 +3538,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = థ్రెషోల్డ
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = లోపం: మీ గొంతుకు సరిపోవచ్చని గుర్తించిన నమూనాలను బ్రౌజర్‌లో నిర్ధారించాలి.{ $line_break }{ $review_entry } వద్ద సమీక్షించి నిర్ధారించండి.
 
-journal.cli.sol.speakers.correct.already.correct = ఇప్పటికే సరైనది: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = సరిచేయబడింది { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = ప్రివ్యూ చూడటానికి: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    [one] { $segments_quantity ->
-    [one] ప్రొపగేషన్ అందుబాటులో ఉంది: { $segments } సెగ్మెంట్‌లో { $statements } మాట మారుతుంది
-   *[other] ప్రొపగేషన్ అందుబాటులో ఉంది: { $segments } సెగ్మెంట్‌లలో { $statements } మాట మారుతుంది
-    }
-   *[other] { $segments_quantity ->
-    [one] ప్రొపగేషన్ అందుబాటులో ఉంది: { $segments } సెగ్మెంట్‌లో { $statements } మాటలు మారతాయి
-   *[other] ప్రొపగేషన్ అందుబాటులో ఉంది: { $segments } సెగ్మెంట్‌లలో { $statements } మాటలు మారతాయి
-    }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = ప్రొపగేషన్: మరేమీ మారదు
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = కేటాయించబడలేదు
-
-journal.cli.sol.speakers.correct.voiceprint.removal = వాయిస్‌ప్రింట్ తీసివేత: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = సరిచేయబడింది { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     [one] { $total } సెగ్మెంట్‌లో { $shown } చూపిస్తోంది (పరిమితి { $limit })
@@ -3764,6 +3741,12 @@ journal.cli.sol.speakers.sentences.sentences.for = { $day }/{ $stream }/{ $segme
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = మీ వాక్యం ఇప్పటికే ట్యాగ్ అయింది: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = ట్యాగ్ చేసిన మీ వాక్యం: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = మీ గొంతు సేవ్ అయింది. మీ జర్నల్ అన్ని నెలల్లోని గత సంభాషణల లేబుల్‌లను మారుస్తోంది.
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = మీ గొంతు సేవ్ అయింది. గత సంభాషణలు ఒక రోజులోపు అప్‌డేట్ అవుతాయి.
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = మీ గొంతు ఇంకా సేవ్ కాలేదు. కారణం చూడటానికి { $command } ను అమలు చేయండి.
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = ఇప్పుడు తుడిచివేయలేకపోయింది; అది ట్రాష్‌లో వేచి ఉంది
 

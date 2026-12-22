@@ -3518,8 +3518,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = Parla
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = Parlanti unici: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = Si può costruire dai tag: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = Guida: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = Tag manuali: { $tags }
@@ -3540,35 +3538,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = Soglia: { $threshold }
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = errore: I campioni che potrebbero corrispondere alla tua voce vanno confermati nel browser.{ $line_break }Rivedi e conferma a { $review_entry }
 
-journal.cli.sol.speakers.correct.already.correct = Già corretto: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = Corretto { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = Anteprima con: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    [one] { $segments_quantity ->
-        [one] La correzione si può estendere: { $statements } affermazione in { $segments } segmento cambierebbe
-        [many] La correzione si può estendere: { $statements } affermazione in { $segments } di segmenti cambierebbe
-       *[other] La correzione si può estendere: { $statements } affermazione in { $segments } segmenti cambierebbe
-    }
-    [many] { $segments_quantity ->
-        [one] La correzione si può estendere: { $statements } di affermazioni in { $segments } segmento cambierebbero
-        [many] La correzione si può estendere: { $statements } di affermazioni in { $segments } di segmenti cambierebbero
-       *[other] La correzione si può estendere: { $statements } di affermazioni in { $segments } segmenti cambierebbero
-    }
-   *[other] { $segments_quantity ->
-        [one] La correzione si può estendere: { $statements } affermazioni in { $segments } segmento cambierebbero
-        [many] La correzione si può estendere: { $statements } affermazioni in { $segments } di segmenti cambierebbero
-       *[other] La correzione si può estendere: { $statements } affermazioni in { $segments } segmenti cambierebbero
-    }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = Estensione della correzione: nient'altro cambierebbe
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = non assegnato
-
-journal.cli.sol.speakers.correct.voiceprint.removal = Rimozione dell'impronta vocale: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = Corretto { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     [one] Mostrati { $shown } di { $total } segmento (limite { $limit })
@@ -3827,6 +3797,12 @@ journal.cli.sol.speakers.sentences.sentences.for = Frasi per { $day }/{ $stream 
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = La tua frase già etichettata: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = La tua frase etichettata: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = la tua voce è stata salvata. il diario sta aggiornando le etichette delle conversazioni passate di tutti i mesi.
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = la tua voce è stata salvata. le conversazioni passate si aggiorneranno entro un giorno.
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = la tua voce non è ancora stata salvata. esegui { $command } per vedere il motivo.
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = non è stato possibile cancellare ora; è in attesa nel cestino
 

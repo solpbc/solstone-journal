@@ -54,6 +54,8 @@ pub(crate) fn enforce(prepared: &PreparedTalent, journal: &Path, response: &str)
     changed |= set_field(object, "facets", Value::Array(Vec::new()));
     changed |= set_field(object, "speakers", Value::Array(Vec::new()));
     changed |= set_field(object, "meeting_detected", Value::Bool(false));
+    // Nothing reads `speaker_attribution`, but Sense must still be asked for it:
+    // without the question, `screen_record` comes back true more often.
     changed |= set_field(
         object,
         "recommend",

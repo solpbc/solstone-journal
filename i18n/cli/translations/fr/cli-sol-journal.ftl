@@ -3518,8 +3518,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = Voix 
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = Voix distinctes : { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = Construction possible à partir des annotations : { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = Indications : { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = Annotations manuelles : { $tags }
@@ -3540,35 +3538,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = Seuil : { $threshold }
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = erreur : les voix candidates du propriétaire doivent être confirmées dans le navigateur.{ $line_break }Vérifie et confirme à { $review_entry }
 
-journal.cli.sol.speakers.correct.already.correct = Déjà correct : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = Correction de { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } : { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = Prévisualise avec : { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    [one] { $segments_quantity ->
-        [one] Propagation possible : { $statements } propos à modifier dans { $segments } segment
-        [many] Propagation possible : { $statements } propos à modifier dans { $segments } de segments
-       *[other] Propagation possible : { $statements } propos à modifier dans { $segments } segments
-    }
-    [many] { $segments_quantity ->
-        [one] Propagation possible : { $statements } de propos à modifier dans { $segments } segment
-        [many] Propagation possible : { $statements } de propos à modifier dans { $segments } de segments
-       *[other] Propagation possible : { $statements } de propos à modifier dans { $segments } segments
-    }
-   *[other] { $segments_quantity ->
-        [one] Propagation possible : { $statements } propos à modifier dans { $segments } segment
-        [many] Propagation possible : { $statements } propos à modifier dans { $segments } de segments
-       *[other] Propagation possible : { $statements } propos à modifier dans { $segments } segments
-    }
-}
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = Propagation : rien d’autre ne changerait
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = sans attribution
-
-journal.cli.sol.speakers.correct.voiceprint.removal = Retrait de l’empreinte vocale : { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = Correction de { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } : { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     [one] Affichage de { $shown } sur { $total } segment (limite : { $limit })
@@ -3827,6 +3797,12 @@ journal.cli.sol.speakers.sentences.sentences.for = Phrases pour { $day }/{ $stre
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Phrase déjà marquée comme dite par le propriétaire : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Phrase marquée comme dite par le propriétaire : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = ta voix est enregistrée. ton journal réattribue les répliques des conversations passées sur tous les mois.
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = ta voix est enregistrée. les conversations passées seront mises à jour d’ici un jour.
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = ta voix n’est pas encore enregistrée. exécute { $command } pour savoir pourquoi.
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = impossible d’effacer maintenant. L’élément attend dans la corbeille
 

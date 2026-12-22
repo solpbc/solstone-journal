@@ -1900,14 +1900,6 @@ journal.window.speakers.copy.anchor.has.voice = en tu diario · su voz ya está 
 
 journal.window.speakers.copy.check.name.error = no se pudo revisar este nombre. vuelve a intentarlo.
 
-journal.window.speakers.copy.correct.propagate.apply = corregir las líneas coincidentes
-
-journal.window.speakers.copy.correct.propagate.dismiss = solo esta línea
-
-journal.window.speakers.copy.correct.propagate.none = no cambiaría nada más.
-
-journal.window.speakers.copy.correct.propagate.offer = puedes buscar a estas dos personas en otros segmentos para ver qué más cambiaría.
-
 journal.window.speakers.copy.correct.scope = esta línea ya está corregida.
 
 journal.window.speakers.copy.discovery.error = no se pudo buscar voces nuevas ahora.
@@ -2197,66 +2189,6 @@ journal.window.speakers.copy.tr.not.in.new.voices = esta voz todavía no está e
 journal.window.speakers.copy.undo.done = deshecho. esta voz volvió a voces nuevas.
 
 journal.window.speakers.copy.view.voice.samples = ver muestras de voz
-
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-    [one] corregir 1 línea más
-    [many] corregir las { $lines } líneas
-   *[other] corregir las { $lines } líneas
-}
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-    [one] se corrigió { $lines } línea más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    }.
-    [many] se corrigieron { $lines } líneas más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    }.
-   *[other] se corrigieron { $lines } líneas más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    }.
-}
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-    [one] se corrigió esta línea. { $lines } línea más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    } parece tener la misma confusión.
-    [many] se corrigió esta línea. { $lines } líneas más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    } parecen tener la misma confusión.
-   *[other] se corrigió esta línea. { $lines } líneas más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    } parecen tener la misma confusión.
-}
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-    [one] se corrigió esta línea. { $lines } línea más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    } parece tener la misma confusión entre { $old_speaker } y { $new_speaker }.
-    [many] se corrigió esta línea. { $lines } líneas más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    } parecen tener la misma confusión entre { $old_speaker } y { $new_speaker }.
-   *[other] se corrigió esta línea. { $lines } líneas más en { $recordings_quantity ->
-        [one] { $recordings } grabación
-        [many] { $recordings } grabaciones
-       *[other] { $recordings } grabaciones
-    } parecen tener la misma confusión entre { $old_speaker } y { $new_speaker }.
-}
 
 journal.window.speakers.day.discovery.pattern.count =
     { $count_quantity ->
@@ -4595,10 +4527,6 @@ journal.window.speakers.error.task.not.found = no se encontró esa tarea de habl
 journal.window.speakers.error.files.busy = los archivos de hablante están ocupados. vuelve a intentarlo en un momento.
 
 journal.window.speakers.error.attribution.owner.identity.invalid = no se pudo cambiar esa atribución de hablante porque la identidad de propietario configurada necesita atención.
-
-journal.window.speakers.error.attribution.state.invalid = no se pudo cambiar esa atribución de hablante.
-
-journal.window.speakers.error.sentence.not.found = no se encontró esa oración.
 
 journal.window.speakers.error.owner.confirm.identity.invalid = no se pudo confirmar esa voz de propietario porque la identidad de propietario configurada necesita atención.
 

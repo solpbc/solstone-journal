@@ -3374,8 +3374,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = स�
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = अलग-अलग वक्ता: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = टैग से बनाया जा सकता है: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = मार्गदर्शन: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = हाथ से लगाए गए टैग: { $tags }
@@ -3396,30 +3394,8 @@ journal.cli.sol.speakers.build.from.tags.threshold = सीमा: { $threshold 
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = त्रुटि: जर्नल के मालिक की संभावित आवाज़ों की पुष्टि ब्राउज़र में करनी होगी।{ $line_break }{ $review_entry } पर समीक्षा और पुष्टि करें
 
-journal.cli.sol.speakers.correct.already.correct = पहले से सही: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected =
-    { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } ठीक किया: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = प्रीव्यू के लिए चलाएँ: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments =
-    { $quantity ->
-        [one] { $segments_quantity ->
-            [one] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बात बदलेगी
-           *[other] सुधार आगे लागू हो सकता है: { $segments } खंडों में { $statements } कही गई बात बदलेगी
-        }
-       *[other] { $segments_quantity ->
-            [one] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बातें बदलेंगी
-           *[other] सुधार आगे लागू हो सकता है: { $segments } खंडों में { $statements } कही गई बातें बदलेंगी
-        }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = सुधार आगे लागू करने पर और कुछ नहीं बदलेगा
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = किसी को नहीं सौंपा गया
-
-journal.cli.sol.speakers.correct.voiceprint.removal = आवाज़ की पहचान के नमूने हटाने का नतीजा: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected =
+    { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id } ठीक किया: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit =
     { $quantity ->
@@ -3630,6 +3606,12 @@ journal.cli.sol.speakers.sentences.sentences.for = { $day }/{ $stream }/{ $segme
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = जर्नल के मालिक की आवाज़ का टैग पहले से है: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = जर्नल के मालिक की आवाज़ का टैग लगा: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = आपकी आवाज़ सहेज ली गई है। आपका जर्नल अब सभी महीनों की पिछली बातचीतों में लेबल बदल रहा है।
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = आपकी आवाज़ सहेज ली गई है। पिछली बातचीतें एक दिन के भीतर अपडेट हो जाएँगी।
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = आपकी आवाज़ अभी सहेजी नहीं गई है। कारण देखने के लिए { $command } चलाएँ।
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = अभी पूरी तरह मिटाया नहीं जा सका। यह ट्रैश में प्रतीक्षा में है।
 

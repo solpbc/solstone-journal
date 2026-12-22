@@ -2546,10 +2546,10 @@ journal.cli.think.plan.step.sense = { $presence ->
    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — ต้องทำ
 }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (มีอยู่แล้ว) — เมื่อมีเวกเตอร์ฝังตัวของเสียง (ใช้ชั้นโมเดลเฉพาะเมื่อ { $recommend_speaker_attribution })
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (ใหม่) — เมื่อมีเวกเตอร์ฝังตัวของเสียง (ใช้ชั้นโมเดลเฉพาะเมื่อ { $recommend_speaker_attribution })
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — เมื่อมีเวกเตอร์ฝังตัวของเสียง (ใช้ชั้นโมเดลเฉพาะเมื่อ { $recommend_speaker_attribution })
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (มีอยู่แล้ว) — เมื่อมีเวกเตอร์ฝังตัวของเสียง
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (ใหม่) — เมื่อมีเวกเตอร์ฝังตัวของเสียง
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — เมื่อมีเวกเตอร์ฝังตัวของเสียง
 }
 
 journal.cli.think.plan.table.facet = { $row ->

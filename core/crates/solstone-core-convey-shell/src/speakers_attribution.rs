@@ -49,8 +49,8 @@ const OWNER_IDENTITY_INVALID: (&str, &str, StatusCode) = (
     StatusCode::CONFLICT,
 );
 
-/// An ordinary answer changes only this line. Enrollment and propagation
-/// remain opt-in operations.
+/// Changes only this line. Teaching a voice is [`teach_line`], and only when
+/// asked for.
 fn line_answer(
     locale: &str,
     root: &std::path::Path,
@@ -164,51 +164,77 @@ pub(crate) async fn assign(
         if body.get("teach_voice") != Some(&Value::Bool(true)) {
             return line_answer(locale, &root.0, segment, &fields, &body, "assigned");
         }
-        let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
-            Ok(lock) => lock,
-            Err(error) => return write_error(locale, error.to_string(), true),
-        };
-        if let Some(error) = wrong_source(&segment, &fields.source) {
-            return line_refused(locale, &error);
+        teach_line(locale, &root.0, &segment, &fields)
+    })
+    .await
+}
+
+/// The one way a named line teaches a voice: the page's "that's me" and the
+/// terminal's `tag-owner` both come here. When the line is the owner's, the
+/// owner's voice is saved once enough of their lines are marked, which starts
+/// updating past recordings.
+pub(crate) fn teach_line(
+    locale: &str,
+    root: &std::path::Path,
+    segment: &std::path::Path,
+    fields: &Fields,
+) -> Response {
+    let _trust = match solstone_core_entity::hold_entity_trust_lock(root) {
+        Ok(lock) => lock,
+        Err(error) => return write_error(locale, error.to_string(), true),
+    };
+    if let Some(error) = wrong_source(segment, &fields.source) {
+        return line_refused(locale, &error);
+    }
+    let labels = match solstone_core_speaker_id::labels::read_labels_for_patch(segment) {
+        Ok(value) => value,
+        Err(_) => return review_unavailable(locale),
+    };
+    if !labels_are_current(segment, &fields.source) {
+        return review_unavailable(locale);
+    }
+    let current = label(&labels, fields.sentence_id);
+    if let Err(response) = entity_allowed(locale, root, &fields.speaker) {
+        return response;
+    }
+    if current.is_some_and(|row| {
+        row.get("speaker").and_then(Value::as_str) == Some(fields.speaker.as_str())
+            && row.get("method").and_then(Value::as_str) == Some("user_assigned")
+    }) {
+        let principal = admitted_owner(root);
+        let mut response = json!({"success":true,"status":"already_assigned","stream_layout":layout_name(fields.layout)});
+        if principal.as_deref() == Some(fields.speaker.as_str()) {
+            response["owner_bootstrap_outcome"] = json!("not_attempted");
         }
-        let labels = match solstone_core_speaker_id::labels::read_labels_for_patch(&segment) {
-            Ok(value) => value,
-            Err(_) => return review_unavailable(locale),
-        };
-        if !labels_are_current(&segment, &fields.source) {
-            return review_unavailable(locale);
-        }
-        let current = label(&labels, fields.sentence_id);
-        if let Err(response) = entity_allowed(locale, &root.0, &fields.speaker) {
-            return response;
-        }
-        if current.is_some_and(|row| {
-            row.get("speaker").and_then(Value::as_str) == Some(fields.speaker.as_str())
-                && row.get("method").and_then(Value::as_str) == Some("user_assigned")
-        }) {
-            let principal = admitted_owner(&root.0);
-            let mut response = json!({"success":true,"status":"already_assigned"});
-            if principal.as_deref() == Some(fields.speaker.as_str()) {
-                response["owner_bootstrap_outcome"] = json!("not_attempted");
-            }
-            return Json(response).into_response();
-        }
-        if current
-            .and_then(|row| row.get("speaker").and_then(Value::as_str))
-            .is_some()
-        {
-            return err(
+        return Json(response).into_response();
+    }
+    if current
+        .and_then(|row| row.get("speaker").and_then(Value::as_str))
+        .is_some()
+    {
+        return err(
+            locale,
+            "speaker_attribution_state_invalid",
+            "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
+            &window_catalog::text(
                 locale,
-                "speaker_attribution_state_invalid",
-                "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
-                &window_catalog::text(
-                    locale,
-                    "journal.window.speakers.attribution.attribution.response.detail.pick.a.sentence.without.a.speaker",
-                ),
-                StatusCode::BAD_REQUEST,
-            );
-        }
-        if !sentence_exists(&segment, &fields.source, fields.sentence_id) {
+                "journal.window.speakers.attribution.attribution.response.detail.pick.a.sentence.without.a.speaker",
+            ),
+            StatusCode::BAD_REQUEST,
+        );
+    }
+    if !sentence_exists(segment, &fields.source, fields.sentence_id) {
+        return sentence_missing(
+            locale,
+            &window_catalog::text(
+                locale,
+                "journal.window.speakers.attribution.attribution.response.detail.pick.a.different.sentence.with.an",
+            ),
+        );
+    }
+    let embedding = match sentence_embedding(segment, &fields.source, fields.sentence_id) {
+        Some(value) => value,
+        None => {
             return sentence_missing(
                 locale,
                 &window_catalog::text(
@@ -217,66 +243,46 @@ pub(crate) async fn assign(
                 ),
             );
         }
-        let embedding = match sentence_embedding(&segment, &fields.source, fields.sentence_id) {
-            Some(value) => value,
-            None => {
-                return sentence_missing(
-                    locale,
-                    &window_catalog::text(
-                        locale,
-                        "journal.window.speakers.attribution.attribution.response.detail.pick.a.different.sentence.with.an",
-                    ),
-                );
-            }
-        };
-        let voice = match contamination_allowed(locale, &root.0, &fields, &embedding) {
-            Ok(voice) => voice,
-            Err(response) => return response,
-        };
-        let old_method = current
-            .and_then(|row| row.get("method").and_then(Value::as_str))
-            .map(str::to_owned);
-        if let Err(error) = keep_voice(&root.0, &fields, voice, embedding) {
-            return write_error(locale, error, false);
-        }
-        if let Err(error) = patch(
-            &segment,
-            fields.sentence_id,
-            &fields.speaker,
-            "user_assigned",
-            true,
-        ) {
-            return write_error(locale, error, true);
-        }
-        if let Err(error) = correction(
-            &segment,
-            fields.sentence_id,
-            None,
-            &fields.speaker,
-            old_method.as_deref(),
-        ) {
-            return write_error(locale, error, true);
-        }
-        if let Err(error) = action(
-            &root.0,
-            "attribution_assign",
-            json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id,"speaker":fields.speaker,"voiceprint":voice.wire()}),
-        ) {
-            return write_error(locale, error, true);
-        }
-        drop(_trust);
-        reresolve_segment(&root.0, &fields);
-        let principal = admitted_owner(&root.0);
-        let mut response = json!({"success":true,"status":"assigned","speaker":fields.speaker,"stream_layout":layout_name(fields.layout),"voiceprint":voice.wire()});
-        if principal.as_deref() == Some(fields.speaker.as_str()) {
-            owner_bootstrap_response(
-                &mut response,
-                crate::speakers_owner_write::bootstrap_owner_from_manual_tags(locale, &root.0),
-            );
-        }
-        Json(response).into_response()
-    })
-    .await
+    };
+    let voice = match contamination_allowed(locale, root, fields, &embedding) {
+        Ok(voice) => voice,
+        Err(response) => return response,
+    };
+    let old_method = current
+        .and_then(|row| row.get("method").and_then(Value::as_str))
+        .map(str::to_owned);
+    if let Err(error) = keep_voice(root, fields, voice, embedding) {
+        return write_error(locale, error, false);
+    }
+    if let Err(error) = patch(segment, fields.sentence_id, &fields.speaker) {
+        return write_error(locale, error, true);
+    }
+    if let Err(error) = correction(
+        segment,
+        fields.sentence_id,
+        &fields.speaker,
+        old_method.as_deref(),
+    ) {
+        return write_error(locale, error, true);
+    }
+    if let Err(error) = action(
+        root,
+        "attribution_assign",
+        json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id,"speaker":fields.speaker,"voiceprint":voice.wire()}),
+    ) {
+        return write_error(locale, error, true);
+    }
+    drop(_trust);
+    reresolve_segment(root, fields);
+    let principal = admitted_owner(root);
+    let mut response = json!({"success":true,"status":"assigned","speaker":fields.speaker,"stream_layout":layout_name(fields.layout),"voiceprint":voice.wire()});
+    if principal.as_deref() == Some(fields.speaker.as_str()) {
+        owner_bootstrap_response(
+            &mut response,
+            crate::speakers_owner_write::bootstrap_owner_from_manual_tags(locale, root),
+        );
+    }
+    Json(response).into_response()
 }
 
 pub(crate) async fn confirm(
@@ -298,110 +304,7 @@ pub(crate) async fn confirm(
             Ok(path) => path,
             Err(response) => return response,
         };
-        if body.get("teach_voice") != Some(&Value::Bool(true)) {
-            return line_answer(locale, &root.0, segment, &fields, &body, "confirmed");
-        }
-        let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
-            Ok(lock) => lock,
-            Err(error) => return write_error(locale, error.to_string(), true),
-        };
-        let labels = match labels(&segment, &fields.source) {
-            Some(value) => value,
-            None => return review_unavailable(locale),
-        };
-        let Some(current) = label(&labels, fields.sentence_id) else {
-            return sentence_missing(
-                locale,
-                &window_catalog::text(
-                    locale,
-                    "journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels",
-                ),
-            );
-        };
-        let Some(speaker) = current.get("speaker").and_then(Value::as_str) else {
-            return err(
-                locale,
-                "speaker_attribution_state_invalid",
-                "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
-                &window_catalog::text(
-                    locale,
-                    "journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet",
-                ),
-                StatusCode::BAD_REQUEST,
-            );
-        };
-        let speaker = speaker.to_owned();
-        if let Err(response) = entity_allowed(locale, &root.0, &speaker) {
-            return response;
-        }
-        if current.get("confidence").and_then(Value::as_str) == Some("high")
-            && current.get("method").and_then(Value::as_str) == Some("user_confirmed")
-        {
-            return Json(json!({"success":true,"status":"already_confirmed","stream_layout":layout_name(fields.layout)})).into_response();
-        }
-        if current.get("confidence").and_then(Value::as_str) != Some("medium") {
-            return err(
-                locale,
-                "speaker_attribution_state_invalid",
-                "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
-                &window_catalog::text(
-                    locale,
-                    "journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence",
-                ),
-                StatusCode::BAD_REQUEST,
-            );
-        }
-        let embedding = match sentence_embedding(&segment, &fields.source, fields.sentence_id) {
-            Some(value) => value,
-            None => {
-                return sentence_missing(
-                    locale,
-                    &window_catalog::text(
-                        locale,
-                        "journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found",
-                    ),
-                );
-            }
-        };
-        let target = Fields {
-            speaker,
-            ..fields.clone()
-        };
-        let voice = match contamination_allowed(locale, &root.0, &target, &embedding) {
-            Ok(voice) => voice,
-            Err(response) => return response,
-        };
-        if let Err(error) = keep_voice(&root.0, &target, voice, embedding) {
-            return write_error(locale, error, false);
-        }
-        let old_method = current.get("method").and_then(Value::as_str);
-        if let Err(error) = patch(
-            &segment,
-            target.sentence_id,
-            &target.speaker,
-            "user_confirmed",
-            false,
-        ) {
-            return write_error(locale, error, true);
-        }
-        if let Err(error) = correction(
-            &segment,
-            target.sentence_id,
-            Some(&target.speaker),
-            &target.speaker,
-            old_method,
-        ) {
-            return write_error(locale, error, true);
-        }
-        if let Err(error) = action(
-            &root.0,
-            "attribution_confirm",
-            json!({"day":target.day,"stream_layout":layout_name(target.layout),"stream":target.stream,"segment_key":target.segment_key,"source":target.source,"sentence_id":target.sentence_id,"speaker":target.speaker,"voiceprint":voice.wire()}),
-        ) {
-            return write_error(locale, error, true);
-        }
-        maybe_bootstrap_owner(locale, &root.0, &target.speaker);
-        Json(json!({"success":true,"status":"confirmed","speaker":target.speaker,"stream_layout":layout_name(target.layout),"voiceprint":voice.wire()})).into_response()
+        line_answer(locale, &root.0, segment, &fields, &body, "confirmed")
     })
     .await
 }
@@ -425,189 +328,9 @@ pub(crate) async fn correct(
             Ok(path) => path,
             Err(response) => return response,
         };
-        if body.get("teach_voice") != Some(&Value::Bool(true)) {
-            return line_answer(locale, &root.0, segment, &fields, &body, "corrected");
-        }
-        let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
-            Ok(lock) => lock,
-            Err(error) => return write_error(locale, error.to_string(), true),
-        };
-        if let Err(response) = entity_allowed(locale, &root.0, &fields.speaker) {
-            return response;
-        };
-        let labels = match labels(&segment, &fields.source) {
-            Some(value) => value,
-            None => return review_unavailable(locale),
-        };
-        let Some(current) = label(&labels, fields.sentence_id) else {
-            return sentence_missing(
-                locale,
-                &window_catalog::text(
-                    locale,
-                    "journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels",
-                ),
-            );
-        };
-        let old_speaker = current
-            .get("speaker")
-            .and_then(Value::as_str)
-            .map(str::to_owned);
-        let old_method = current
-            .get("method")
-            .and_then(Value::as_str)
-            .map(str::to_owned);
-        if old_speaker.as_deref() == Some(fields.speaker.as_str()) {
-            return Json(json!({"success":true,"status":"already_correct","stream_layout":layout_name(fields.layout)})).into_response();
-        }
-        let embedding = match sentence_embedding(&segment, &fields.source, fields.sentence_id) {
-            Some(value) => value,
-            None => {
-                return sentence_missing(
-                    locale,
-                    &window_catalog::text(
-                        locale,
-                        "journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found",
-                    ),
-                );
-            }
-        };
-        let voice = match contamination_allowed(locale, &root.0, &fields, &embedding) {
-            Ok(voice) => voice,
-            Err(response) => return response,
-        };
-        let removal = if let Some(old) = old_speaker.as_deref() {
-            let key = json!({
-                "day": fields.day,
-                "stream_layout": layout_name(fields.layout),
-                "stream": fields.stream,
-                "segment_key": fields.segment_key,
-                "source": fields.source,
-                "sentence_id": fields.sentence_id,
-            });
-            let rendered_key = format!(
-                "{}/{}/{}#{}",
-                fields.day, fields.segment_key, fields.source, fields.sentence_id
-            );
-            match solstone_core_speaker_resolve::direct_voiceprints::remove_voiceprint(
-                &root.0,
-                old,
-                key,
-                &encoder(),
-            ) {
-                Ok(report) => json!({
-                    "outcome": if report.removed_count == 0 { "not_found" } else if report.file_removed { "unlinked" } else { "removed" },
-                    "entity_id": old,
-                    "keys_removed": if report.removed_count == 0 { Vec::new() } else { vec![rendered_key] },
-                    "file_deleted": report.file_removed,
-                    "path": format!("entities/{old}/voiceprints.npz"),
-                }),
-                Err(error) => return write_error(locale, error.to_string(), false),
-            }
-        } else {
-            json!({"outcome":"not_found","entity_id":"","keys_removed":[],"file_deleted":false,"path":Value::Null})
-        };
-        if let Err(error) = keep_voice(&root.0, &fields, voice, embedding) {
-            return write_error(locale, error, false);
-        }
-        if let Err(error) = patch(
-            &segment,
-            fields.sentence_id,
-            &fields.speaker,
-            "user_corrected",
-            false,
-        ) {
-            return write_error(locale, error, true);
-        }
-        if let Err(error) = correction(
-            &segment,
-            fields.sentence_id,
-            old_speaker.as_deref(),
-            &fields.speaker,
-            old_method.as_deref(),
-        ) {
-            return write_error(locale, error, true);
-        }
-        if let Err(error) = action(
-            &root.0,
-            "attribution_correct",
-            json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id,"old_speaker":old_speaker,"new_speaker":fields.speaker,"voiceprint_removal":removal,"voiceprint":voice.wire()}),
-        ) {
-            return write_error(locale, error, true);
-        }
-        drop(_trust);
-        reresolve_segment(&root.0, &fields);
-        maybe_bootstrap_owner(locale, &root.0, &fields.speaker);
-        // A withheld line taught the new speaker's voice nothing, so there is
-        // nothing to carry to other lines; asking would re-resolve every segment.
-        let propagation_offer = match voice {
-            VoiceRow::Teach => propagation_offer(&root.0, old_speaker.as_deref(), &fields.speaker),
-            VoiceRow::WithheldOwnerVoice => json!({
-                "available":false,
-                "reason":"voice_not_taught",
-                "statement_count":0,
-                "segment_count":0,
-            }),
-        };
-        Json(json!({"success":true,"status":"corrected","old_speaker":old_speaker,"new_speaker":fields.speaker,"stream_layout":layout_name(fields.layout),"voiceprint_removal":removal,"voiceprint":voice.wire(),"propagation_offer":propagation_offer})).into_response()
+        line_answer(locale, &root.0, segment, &fields, &body, "corrected")
     })
     .await
-}
-
-fn propagation_offer(
-    root: &std::path::Path,
-    old_speaker: Option<&str>,
-    new_speaker: &str,
-) -> Value {
-    let Some(old_speaker) = old_speaker else {
-        return json!({
-            "available":false,
-            "reason":"no_old_speaker",
-            "statement_count":0,
-            "segment_count":0,
-        });
-    };
-    let result = match propagate_speaker_correction(root, old_speaker, new_speaker, false) {
-        Ok(result) => result,
-        Err(PropagationError::OwnerIdentityInvalid) => {
-            return json!({
-                "available":false,
-                "reason":OWNER_IDENTITY_INVALID_REASON,
-                "statement_count":0,
-                "segment_count":0,
-            });
-        }
-        Err(PropagationError::Failed(_)) => {
-            return json!({
-                "available":false,
-                "reason":"preview_failed",
-                "statement_count":0,
-                "segment_count":0,
-            });
-        }
-    };
-    let statement_count = result["statement_count"].as_u64().unwrap_or(0);
-    let segment_count = result["segment_count"].as_u64().unwrap_or(0);
-    if statement_count == 0 {
-        return json!({
-            "available":false,
-            "reason":"no_changes",
-            "statement_count":0,
-            "segment_count":0,
-        });
-    }
-    json!({
-        "available":true,
-        "statement_count":statement_count,
-        "segment_count":segment_count,
-        "route":"/app/speakers/api/propagate-correction",
-        "request":{"old_speaker":old_speaker,"new_speaker":new_speaker,"commit":false},
-    })
-}
-
-fn maybe_bootstrap_owner(locale: &str, root: &std::path::Path, speaker: &str) {
-    if admitted_owner(root).as_deref() == Some(speaker) {
-        let _ = crate::speakers_owner_write::bootstrap_owner_from_manual_tags(locale, root);
-    }
 }
 
 fn admitted_owner(root: &std::path::Path) -> Option<String> {
@@ -1109,19 +832,35 @@ fn reresolve_segment(root: &std::path::Path, fields: &Fields) {
     }
 }
 
-#[derive(Clone)]
-struct Fields {
+pub(crate) struct Fields {
     day: String,
     layout: SegmentLayout,
     stream: String,
     segment_key: String,
     source: String,
     sentence_id: i64,
-    speaker: String,
+    pub(crate) speaker: String,
 }
 
 #[allow(clippy::result_large_err)]
 fn assign_fields(locale: &str, value: &Value) -> Result<Fields, Response> {
+    let object = value.as_object().ok_or_else(|| missing_body(locale))?;
+    let speaker = object
+        .get("speaker")
+        .map(ToString::to_string)
+        .map(|value| value.trim_matches('"').to_owned())
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| required(locale, &window_catalog::text(locale, "journal.window.speakers.attribution.attribution.response.detail.missing.required.fields")))?;
+    line_fields(locale, value, speaker)
+}
+
+/// The line a request names, for `speaker`.
+#[allow(clippy::result_large_err)]
+pub(crate) fn line_fields(
+    locale: &str,
+    value: &Value,
+    speaker: String,
+) -> Result<Fields, Response> {
     let object = value.as_object().ok_or_else(|| missing_body(locale))?;
     let day = object
         .get("day")
@@ -1138,12 +877,6 @@ fn assign_fields(locale: &str, value: &Value) -> Result<Fields, Response> {
     let sentence_id = object
         .get("sentence_id")
         .and_then(Value::as_i64)
-        .ok_or_else(|| required(locale, &window_catalog::text(locale, "journal.window.speakers.attribution.attribution.response.detail.missing.required.fields")))?;
-    let speaker = object
-        .get("speaker")
-        .map(ToString::to_string)
-        .map(|value| value.trim_matches('"').to_owned())
-        .filter(|value| !value.is_empty())
         .ok_or_else(|| required(locale, &window_catalog::text(locale, "journal.window.speakers.attribution.attribution.response.detail.missing.required.fields")))?;
     let Some(day) = day.as_str() else {
         return Err(invalid_day(
@@ -1445,28 +1178,21 @@ fn write_voiceprint(
 ) -> Result<(), String> {
     solstone_core_speaker_resolve::direct_voiceprints::write_voiceprint(root, &fields.speaker, embedding, json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id}), &encoder()).map_err(|error| error.to_string())
 }
-fn patch(
-    segment: &std::path::Path,
-    sentence_id: i64,
-    speaker: &str,
-    method: &str,
-    allow_insert: bool,
-) -> Result<(), String> {
+fn patch(segment: &std::path::Path, sentence_id: i64, speaker: &str) -> Result<(), String> {
     let mut patch = Map::new();
     patch.insert("speaker".to_owned(), json!(speaker));
     patch.insert("confidence".to_owned(), json!("high"));
-    patch.insert("method".to_owned(), json!(method));
-    solstone_core_speaker_id::labels::patch_labels(segment, &[(sentence_id, patch)], allow_insert)
+    patch.insert("method".to_owned(), json!("user_assigned"));
+    solstone_core_speaker_id::labels::patch_labels(segment, &[(sentence_id, patch)], true)
         .map_err(|error| error.to_string())
 }
 fn correction(
     segment: &std::path::Path,
     sentence_id: i64,
-    original_speaker: Option<&str>,
     corrected_speaker: &str,
     original_method: Option<&str>,
 ) -> Result<(), String> {
-    solstone_core_speaker_id::corrections::append_correction(segment, json!({"sentence_id":sentence_id,"original_speaker":original_speaker,"corrected_speaker":corrected_speaker,"original_method":original_method,"timestamp":Timestamp::now().as_millisecond()}).as_object().expect("correction is object").clone()).map_err(|error| error.to_string())
+    solstone_core_speaker_id::corrections::append_correction(segment, json!({"sentence_id":sentence_id,"original_speaker":null,"corrected_speaker":corrected_speaker,"original_method":original_method,"timestamp":Timestamp::now().as_millisecond()}).as_object().expect("correction is object").clone()).map_err(|error| error.to_string())
 }
 #[allow(clippy::result_large_err)]
 pub(crate) fn entity_allowed(
@@ -1516,20 +1242,6 @@ pub(crate) fn entity_allowed(
         )),
     }
 }
-fn labels(segment: &std::path::Path, source: &str) -> Option<Vec<Value>> {
-    fs::read(segment.join("talents/speaker_labels.json"))
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        .filter(|value| {
-            solstone_core_transcripts::speaker_label_source(segment)
-                .0
-                .as_deref()
-                == Some(source)
-                && !solstone_core_transcripts::retired_machine_source(segment, Some(source))
-                && solstone_core_transcripts::label_source_matches(value, Some(source), segment)
-        })
-        .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
-}
 /// Whether the segment's labels, if it has any, were made from the transcript
 /// on disk now. A name written beside outdated labels would never show.
 fn labels_are_current(segment: &std::path::Path, source: &str) -> bool {
@@ -1570,7 +1282,7 @@ fn sentence_embedding(
     .filter(|embedding| normalize_embedding(embedding).is_some())
 }
 #[allow(clippy::result_large_err)]
-fn lookup_mutation_segment(
+pub(crate) fn lookup_mutation_segment(
     locale: &str,
     root: &std::path::Path,
     fields: &Fields,
@@ -1758,7 +1470,7 @@ fn err(locale: &str, code: &str, message: &str, detail: &str, status: StatusCode
 mod tests {
     use super::{
         Fields, OWNER_DAMAGED, OWNER_IDENTITY_INVALID, OWNER_NOT_ENOUGH, classify_indeterminate,
-        classify_owner_tier, contamination_allowed, propagation_offer,
+        classify_owner_tier, contamination_allowed,
     };
     use axum::body::to_bytes;
     use serde_json::{Value, json};
@@ -1877,16 +1589,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn propagation_offer_preserves_an_owner_identity_refusal() {
-        // `correct` refuses at contamination_allowed before it asks for this offer, so the
-        // helper is the only reachable level that can prove this distinct offer reason.
+    async fn teaching_is_refused_when_the_owner_identity_is_invalid() {
         let journal = TestJournal::owner_identity_invalid();
         let before = snapshot_files(&journal.0);
-
-        let offer = propagation_offer(&journal.0, Some("old"), "new");
-        assert_eq!(offer["available"], false, "{offer}");
-        assert_eq!(offer["reason"], OWNER_IDENTITY_INVALID_REASON, "{offer}");
-        assert_eq!(snapshot_files(&journal.0), before);
 
         let fields = Fields {
             day: "20260808".to_owned(),
@@ -1899,7 +1604,7 @@ mod tests {
         };
         let response =
             contamination_allowed(window_catalog::ENGLISH, &journal.0, &fields, &[1.0; 256])
-                .expect_err("the direct correction gate remains independently refused");
+                .expect_err("an invalid owner identity refuses");
         // A journal with no admitted owner is a state the command conflicts
         // with, not a malformed request, like its other owner-voice refusals.
         assert_eq!(response.status(), axum::http::StatusCode::CONFLICT);

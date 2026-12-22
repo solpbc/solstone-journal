@@ -25,6 +25,9 @@
 ### orchestrator row is added below each speaker_attribution row; its status
 ### names the possible-names sidecar, not a talent output file.
 ###
+### The speaker_attribution row named a model layer that was removed after this
+### capture. Its rows no longer name one.
+###
 ### The coverage boundary of this capture is stated at the foot of the file.
 
 ### journal think --day 20260101
@@ -56,7 +59,7 @@ Day 2026-01-01 segment 010203_60
 Sense orchestrator (linear):
   1. sense (gen/json) (new) — mandatory
   2. screen (gen/json) (new) — if recommend.screen_record
-  3. speaker_attribution (gen/json) (new) — if audio embeddings (the model layer only if recommend.speaker_attribution)
+  3. speaker_attribution (gen/json) (new) — if audio embeddings
   4. entities:possible_names (gen/json) (new) — if a speech transcript (never gates the segment)
 
   idle segments: write stubs only (unless --refresh)
@@ -69,7 +72,7 @@ Day 2026-01-01 segment 010203_60 (refresh)
 Sense orchestrator (linear):
   1. sense (gen/json) (new) — mandatory
   2. screen (gen/json) (new) — if recommend.screen_record
-  3. speaker_attribution (gen/json) (new) — if audio embeddings (the model layer only if recommend.speaker_attribution)
+  3. speaker_attribution (gen/json) (new) — if audio embeddings
   4. entities:possible_names (gen/json) (new) — if a speech transcript (never gates the segment)
 
   idle segments: write stubs only (unless --refresh)
@@ -149,7 +152,7 @@ Day 2026-01-01 segment 010203_60
 Sense orchestrator (linear):
   1. sense (gen/json) (new) — mandatory
   2. screen (gen/json) (new) — if recommend.screen_record
-  3. speaker_attribution (gen/json) (new) — if audio embeddings (the model layer only if recommend.speaker_attribution)
+  3. speaker_attribution (gen/json) (new) — if audio embeddings
   4. entities:possible_names (gen/json) (new) — if a speech transcript (never gates the segment)
 
   idle segments: write stubs only (unless --refresh)
@@ -204,7 +207,7 @@ Day 2026-01-01 — re-process 2 segments
 Sense orchestrator (linear):
   1. sense (gen/json) — mandatory
   2. screen (gen/json) — if recommend.screen_record
-  3. speaker_attribution (gen/json) — if audio embeddings (the model layer only if recommend.speaker_attribution)
+  3. speaker_attribution (gen/json) — if audio embeddings
   4. entities:possible_names (gen/json) — if a speech transcript (never gates the segment)
 
   idle segments: write stubs only (unless --refresh)

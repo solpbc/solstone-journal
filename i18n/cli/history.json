@@ -114516,7 +114516,7 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e63616e2e6275696c642e66726f6d2e74616773",
       "namespace": "journal.cli.sol.speakers.build.from.tags.can.build.from",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
@@ -114733,7 +114733,7 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e616c72656164792e636f7272656374",
       "namespace": "journal.cli.sol.speakers.correct.already",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
@@ -114781,8 +114781,8 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e636f72726563746564",
       "namespace": "journal.cli.sol.speakers.correct",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.sol.speakers.correct.line.corrected",
       "format_intent": "text",
       "arguments": [
         {
@@ -114839,11 +114839,66 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.speakers.correct.line.corrected",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e6c696e652e636f72726563746564",
+      "namespace": "journal.cli.sol.speakers.correct.line",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "stream_layout",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "stream",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "segment",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "sentence_id",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "new_speaker",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e707265766965772e776974682e736f6c73746f6e652e63616c6c2e737065616b657273",
       "namespace": "journal.cli.sol.speakers.correct.preview.with.solstone.call",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
@@ -114876,7 +114931,7 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e70726f7061676174696f6e2e617661696c61626c652e73746174656d656e74732e696e2e7365676d656e7473",
       "namespace": "journal.cli.sol.speakers.correct.propagation.available.statements.in",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "cardinal",
       "arguments": [
@@ -114922,7 +114977,7 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e70726f7061676174696f6e2e6e6f7468696e672e656c73652e776f756c642e6368616e6765",
       "namespace": "journal.cli.sol.speakers.correct.propagation.nothing.else.would",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -114934,7 +114989,7 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e756e61737369676e65642e756e61737369676e6564",
       "namespace": "journal.cli.sol.speakers.correct.unassigned",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -114946,7 +115001,7 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e766f6963657072696e742e72656d6f76616c",
       "namespace": "journal.cli.sol.speakers.correct.voiceprint",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
@@ -117002,6 +117057,48 @@
         }
       ],
       "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.speakers.tag.owner.voice.saved.updating",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e7570646174696e67",
+      "namespace": "journal.cli.sol.speakers.tag.owner.voice.saved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.speakers.tag.owner.voice.saved.waiting",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e77616974696e67",
+      "namespace": "journal.cli.sol.speakers.tag.owner.voice.saved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.speakers.tag.owner.voice.unsaved",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564",
+      "namespace": "journal.cli.sol.speakers.tag.owner.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command",
+          "kind": "command",
+          "value": "solstone call speakers build-from-tags"
+        }
+      ],
       "selector": null
     },
     {
@@ -130748,8 +130845,8 @@
       "resource": "m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e6174747269627574696f6e",
       "namespace": "journal.cli.think.plan.step.speaker",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.think.plan.step.speaker.voices",
       "format_intent": "enum",
       "arguments": [
         {
@@ -130795,6 +130892,63 @@
           "value": "recommend.speaker_attribution"
         }
       ],
+      "selector": {
+        "name": "presence",
+        "type": "string",
+        "enum_values": [
+          "existing",
+          "new",
+          "plain"
+        ],
+        "enum_default": "plain"
+      }
+    },
+    {
+      "id": "journal.cli.think.plan.step.speaker.voices",
+      "resource": "m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573",
+      "namespace": "journal.cli.think.plan.step.speaker",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "presence",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "step",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
       "selector": {
         "name": "presence",
         "type": "string",

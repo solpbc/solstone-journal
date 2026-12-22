@@ -3166,8 +3166,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = ผ�
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = ผู้พูดที่ไม่ซ้ำกัน: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = สร้างจากแท็กได้: { $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = คำแนะนำ: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = แท็กที่ติดด้วยตนเอง: { $tags }
@@ -3188,23 +3186,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = ค่าเกณฑ์: {
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = ข้อผิดพลาด: ต้องยืนยันเสียงที่เสนอว่าเป็นของเจ้าของในเบราว์เซอร์{ $line_break }ตรวจทานและยืนยันที่ { $review_entry }
 
-journal.cli.sol.speakers.correct.already.correct = ถูกต้องอยู่แล้ว: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = แก้ไขแล้ว { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = ดูตัวอย่างด้วย: { $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    *[other] { $segments_quantity ->
-            *[other] กระจายการแก้ไขได้: ข้อความ { $statements } รายการใน { $segments } ช่วงจะเปลี่ยน
-        }
-    }
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = การกระจายการแก้ไข: ไม่มีอย่างอื่นที่จะเปลี่ยน
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = ยังไม่ได้ระบุ
-
-journal.cli.sol.speakers.correct.voiceprint.removal = การนำลายพิมพ์เสียงออก: { $outcome }
+journal.cli.sol.speakers.correct.line.corrected = แก้ไขแล้ว { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     *[other] แสดง { $shown } จาก { $total } ช่วง (ขีดจำกัด { $limit })
@@ -3373,6 +3355,12 @@ journal.cli.sol.speakers.sentences.sentences.for = ประโยคใน { $d
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = ติดแท็กประโยคเสียงเจ้าของแล้ว: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = ติดแท็กว่าเป็นประโยคเสียงเจ้าของแล้ว: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = บันทึกเสียงของคุณแล้ว journal ของคุณกำลังระบุผู้พูดใหม่ในบทสนทนาเก่าทุกเดือน
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = บันทึกเสียงของคุณแล้ว บทสนทนาเก่าจะอัปเดตภายในหนึ่งวัน
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = ยังไม่ได้บันทึกเสียงของคุณ เรียกใช้ { $command } เพื่อดูสาเหตุ
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = ลบถาวรตอนนี้ไม่ได้ รายการยังรออยู่ในถังขยะ
 

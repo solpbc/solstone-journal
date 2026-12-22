@@ -2613,10 +2613,10 @@ journal.cli.think.plan.step.sense = { $presence ->
     *[plain] { $step }. { $name } ({ $kind }/{ $format }) — verpflichtend
     }
 
-journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (vorhanden) — bei Audio-Einbettungen (die Modellebene nur, wenn { $recommend_speaker_attribution })
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (neu) — bei Audio-Einbettungen (die Modellebene nur, wenn { $recommend_speaker_attribution })
-    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — bei Audio-Einbettungen (die Modellebene nur, wenn { $recommend_speaker_attribution })
+journal.cli.think.plan.step.speaker.voices = { $presence ->
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (vorhanden) — bei Audio-Einbettungen
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (neu) — bei Audio-Einbettungen
+    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — bei Audio-Einbettungen
     }
 
 journal.cli.think.plan.table.facet = { $row ->

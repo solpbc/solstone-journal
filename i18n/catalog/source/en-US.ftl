@@ -13653,14 +13653,6 @@ journal.window.speakers.copy.anchor.has.voice = in your journal · their voice i
 
 journal.window.speakers.copy.check.name.error = couldn't check this name. try again.
 
-journal.window.speakers.copy.correct.propagate.apply = fix matching lines
-
-journal.window.speakers.copy.correct.propagate.dismiss = just this line
-
-journal.window.speakers.copy.correct.propagate.none = nothing else would change.
-
-journal.window.speakers.copy.correct.propagate.offer = these two can be looked up across segments to show you what else would change.
-
 journal.window.speakers.copy.correct.scope = this line is fixed.
 
 journal.window.speakers.copy.discovery.error = couldn't look for new voices right now.
@@ -13950,44 +13942,6 @@ journal.window.speakers.copy.tr.not.in.new.voices = this voice isn't in new voic
 journal.window.speakers.copy.undo.done = undone. this voice is back in new voices.
 
 journal.window.speakers.copy.view.voice.samples = view voice samples
-
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-        [one] fix 1 more line
-       *[other] fix all { $lines } lines
-    }
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-        [one] fixed { $lines } more line across { $recordings_quantity ->
-        [one] { $recordings } recording.
-       *[other] { $recordings } recordings.
-    }
-       *[other] fixed { $lines } more lines across { $recordings_quantity ->
-        [one] { $recordings } recording.
-       *[other] { $recordings } recordings.
-    }
-    }
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-        [one] this line is fixed. { $lines } more line across { $recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } looks like the same mix-up.
-       *[other] this line is fixed. { $lines } more lines across { $recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } look like the same mix-up.
-    }
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-        [one] this line is fixed. { $lines } more line across { $recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } looks like the same mix-up between { $old_speaker } and { $new_speaker }.
-       *[other] this line is fixed. { $lines } more lines across { $recordings_quantity ->
-        [one] { $recordings } recording
-       *[other] { $recordings } recordings
-    } look like the same mix-up between { $old_speaker } and { $new_speaker }.
-    }
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
         [one] { $count } recurring voice pattern doesn't match anyone you've named. listen to a few samples and name them.
@@ -22829,10 +22783,6 @@ journal.window.speakers.error.task.not.found = that speaker task couldn't be fou
 journal.window.speakers.error.files.busy = speaker files are busy. try again in a moment.
 
 journal.window.speakers.error.attribution.owner.identity.invalid = that speaker attribution couldn't be changed because your configured owner identity needs attention.
-
-journal.window.speakers.error.attribution.state.invalid = that speaker attribution couldn't be changed.
-
-journal.window.speakers.error.sentence.not.found = that sentence couldn't be found.
 
 journal.window.speakers.error.owner.confirm.identity.invalid = that owner voice couldn't be confirmed because your configured owner identity needs attention.
 

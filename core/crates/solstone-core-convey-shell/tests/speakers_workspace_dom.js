@@ -449,49 +449,41 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
   check(redoCtx.ownerTeachState.redoRefusal?.kind === 'quality',
     'cohesion_regression routes to the sample-quality refusal branch');
 
-  // 5. showPropagationOffer renders exact counts and a dismiss button.
+  // 5. Correcting a line says what it fixed, and offers nothing more.
   const statusEl = new Element(null, 'status-7', 'div');
-  const propCtx = {
+  const sent = [];
+  const correctCtx = {
     SPK_COPY: copy,
     statusTimers: {},
-    reviewEntities: [{ entity_id: 'e1', name: 'Sam' }, { entity_id: 'e2', name: 'Maya' }],
+    day: '20260102',
+    selectedSegment: { key: '090000_300', stream: 'mic', stream_layout: 'named' },
+    selectedSource: 'audio',
+    currentSentences: [{ id: 7, candidate: { entity_id: 'e1' }, review_revision: 'r1' }],
     document: { getElementById: (id) => (id === 'status-7' ? statusEl : null) },
     escapeHtml: (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
-    propagateCorrection: () => {},
+    segmentLayout: (segment) => segment.stream_layout,
+    loadReview: async () => {},
+    loadSegments: () => {},
+    triggerOwnerStatusIfPrincipal: () => {},
     clearTimeout: () => {},
     setTimeout: () => 1,
     window: {},
+    apiJson: async (url, init) => {
+      sent.push([url, JSON.parse(init.body)]);
+      return { success: true, status: 'corrected', speaker: 'e2', stream_layout: 'named' };
+    },
   };
-  journalContext(propCtx);
-  vm.runInContext(functionSource(workspace, 'showPropagationOffer'), propCtx);
-  vm.runInContext(`showPropagationOffer(7, ${JSON.stringify({
-    available: true,
-    statement_count: 14,
-    segment_count: 6,
-    request: { old_speaker: 'e1', new_speaker: 'e2' },
-  })}, { oldName: 'Sam', newName: 'Maya' })`, propCtx);
-  check(statusEl.innerHTML.includes('14') && statusEl.innerHTML.includes('6'),
-    'propagation offer shows exact statement and recording counts');
-  check(statusEl.innerHTML.includes('Sam') && statusEl.innerHTML.includes('Maya'),
-    'propagation offer shows both speaker names when available');
-  const dismissBtn = statusEl.querySelector('.spk-status-secondary');
-  check(Boolean(dismissBtn), 'propagation offer includes a secondary dismiss control');
-  dismissBtn.emit('click');
-  check(statusEl.innerHTML === '', 'dismissing the propagation offer clears the inline banner');
-
-  // A correction nothing was looked up for says only that the line is fixed.
-  const scope = copy.SPK_CORRECT_SCOPE;
-  const none = copy.SPK_CORRECT_PROPAGATE_NONE;
-  vm.runInContext(`showPropagationOffer(7, ${JSON.stringify({
-    available: false, reason: 'voice_not_taught', statement_count: 0, segment_count: 0,
-  })})`, propCtx);
-  check(statusEl.innerHTML.includes(scope) && !statusEl.innerHTML.includes(none),
-    'a correction no lookup ran for does not say nothing else would change');
-  vm.runInContext(`showPropagationOffer(7, ${JSON.stringify({
-    available: false, reason: 'no_changes', statement_count: 0, segment_count: 0,
-  })})`, propCtx);
-  check(statusEl.innerHTML.includes(scope) && statusEl.innerHTML.includes(none),
-    'a lookup that found nothing says nothing else would change');
+  journalContext(correctCtx);
+  vm.runInContext(functionSource(workspace, 'showStatusBySentence'), correctCtx);
+  vm.runInContext(functionSource(workspace, 'correctAttribution'), correctCtx);
+  await vm.runInContext("correctAttribution(7, 'e2')", correctCtx);
+  check(statusEl.innerHTML === `<div class="spk-status spk-status-success">${copy.SPK_CORRECT_SCOPE}</div>`,
+    'a correction says it fixed this one statement and offers nothing');
+  check(sent.length === 1 && sent[0][0] === '/app/speakers/api/correct-attribution',
+    'a correction sends one request');
+  check(sent[0][1].new_speaker === 'e2' && sent[0][1].expected_candidate === 'e1'
+    && sent[0][1].expected_revision === 'r1' && !('teach_voice' in sent[0][1]),
+    'a correction names the line it reviewed and does not ask to teach a voice');
 }
 
 // A suggested name still waits for a yes, so it isn't a named line.

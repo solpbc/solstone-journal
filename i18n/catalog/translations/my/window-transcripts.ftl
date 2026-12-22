@@ -1990,14 +1990,6 @@ journal.window.speakers.copy.anchor.has.voice = ဂျာနယ်ထဲတွ�
 
 journal.window.speakers.copy.check.name.error = ဤအမည်ကို စစ်၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.speakers.copy.correct.propagate.apply = ကိုက်ညီသည့် စာကြောင်းများ ပြင်
-
-journal.window.speakers.copy.correct.propagate.dismiss = ဤစာကြောင်းသာ
-
-journal.window.speakers.copy.correct.propagate.none = အခြား မည်သည့်အရာမျှ ပြောင်းလဲမည် မဟုတ်ပါ။
-
-journal.window.speakers.copy.correct.propagate.offer = အခြား မည်သည့်အရာများ ပြောင်းမည်ကို သိရန် ဤနှစ်ခုကို အပိုင်းများထဲတွင် ရှာနိုင်သည်။
-
 journal.window.speakers.copy.correct.scope = ဤစာကြောင်းကို ပြင်ပြီးပါပြီ။
 
 journal.window.speakers.copy.discovery.error = ယခု အသံအသစ်များ ရှာ၍မရပါ။
@@ -2288,28 +2280,6 @@ journal.window.speakers.copy.undo.done = နောက်ပြန်လုပ်
 
 journal.window.speakers.copy.view.voice.samples = အသံနမူနာများ ကြည့်
 
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-       *[other] စာကြောင်း { $lines } ကြောင်းလုံး ပြင်
-    }
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-       *[other] { $recordings_quantity ->
-           *[other] အသံဖိုင် { $recordings } ဖိုင်တွင်
-        } နောက်ထပ် စာကြောင်း { $lines } ကြောင်း ပြင်ပြီးပါပြီ။
-    }
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-       *[other] ဤစာကြောင်းကို ပြင်ပြီးပါပြီ။ { $recordings_quantity ->
-           *[other] အသံဖိုင် { $recordings } ဖိုင်မှ
-        } နောက်ထပ် စာကြောင်း { $lines } ကြောင်းတွင်လည်း အလားတူ ရောထွေးထားပုံရသည်။
-    }
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-       *[other] ဤစာကြောင်းကို ပြင်ပြီးပါပြီ။ { $recordings_quantity ->
-           *[other] အသံဖိုင် { $recordings } ဖိုင်မှ
-        } နောက်ထပ် စာကြောင်း { $lines } ကြောင်းတွင်လည်း { $old_speaker } နှင့် { $new_speaker } ကို ရောထွေးထားပုံရသည်။
-    }
-
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
        *[other] ထပ်တလဲလဲ တွေ့သည့် အသံပုံစံ { $count } ခုသည် အမည်တပ်ထားသူ တစ်ဦးနှင့်မျှ မကိုက်ညီပါ။ နမူနာအချို့ ဖွင့်ကြည့်ပြီး အမည်တပ်ပါ။
     }
@@ -2358,8 +2328,6 @@ journal.window.speakers.discovery.voiceprint.busy = အခြားအပ်ဒ�
 
 journal.window.speakers.error.attribution.owner.identity.invalid = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် ထိုပြောသူ သတ်မှတ်ချက်ကို ပြောင်း၍မရပါ။
 
-journal.window.speakers.error.attribution.state.invalid = ထိုပြောသူ သတ်မှတ်ချက်ကို ပြောင်း၍မရပါ။
-
 journal.window.speakers.error.change.conflict = ထိုပြောသူ ပြောင်းလဲမှုကို ယခု လုပ်ဆောင်၍မရပါ။
 
 journal.window.speakers.error.change.not.found = ထိုပြောသူ ပြောင်းလဲမှုကို မတွေ့ပါ။
@@ -2395,8 +2363,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = ထို�
 journal.window.speakers.error.owner.confirm.identity.invalid = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် ထိုအသံကို အတည်ပြု၍မရပါ။
 
 journal.window.speakers.error.owner.confirm.review.required = ဘရောက်ဇာရှိ ပြောသူများ စာမျက်နှာတွင် ဤအသံကို အတည်ပြုပါ။
-
-journal.window.speakers.error.sentence.not.found = ထိုစာကြောင်းကို မတွေ့ပါ။
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် ပြောသူ အရည်အသွေးကို ဖွင့်၍မရပါ။
 

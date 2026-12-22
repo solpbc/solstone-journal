@@ -1856,12 +1856,6 @@ journal.window.speakers.copy.anchor.has.voice = nel tuo diario · la sua voce c'
 
 journal.window.speakers.copy.check.name.error = non è stato possibile controllare questo nome. riprova.
 
-journal.window.speakers.copy.correct.propagate.apply = correggi le righe corrispondenti
-
-journal.window.speakers.copy.correct.propagate.none = nient'altro cambierebbe.
-
-journal.window.speakers.copy.correct.propagate.offer = puoi cercare queste due persone negli altri segmenti per vedere cos'altro cambierebbe.
-
 journal.window.speakers.copy.correct.scope = questa riga è stata corretta.
 
 journal.window.speakers.copy.discovery.error = non è stato possibile cercare voci nuove in questo momento.
@@ -2176,8 +2170,6 @@ journal.window.speakers.discovery.voiceprint.busy = non è stato possibile aggio
 
 journal.window.speakers.error.attribution.owner.identity.invalid = non è stato possibile cambiare quell'attribuzione del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
 
-journal.window.speakers.error.attribution.state.invalid = non è stato possibile cambiare quell'attribuzione del parlante.
-
 journal.window.speakers.error.change.conflict = al momento non puoi applicare quella modifica al parlante.
 
 journal.window.speakers.error.change.not.found = non è stato possibile trovare quel cambiamento del parlante.
@@ -2213,8 +2205,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = non è stat
 journal.window.speakers.error.owner.confirm.identity.invalid = non è stato possibile confermare quella voce del titolare perché la tua identità configurata di titolare ha bisogno di attenzione.
 
 journal.window.speakers.error.owner.confirm.review.required = Conferma la voce proposta nella pagina dei parlanti del browser.
-
-journal.window.speakers.error.sentence.not.found = non è stato possibile trovare quella frase.
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = impossibile caricare la qualità del riconoscimento perché l'identità configurata va controllata.
 
@@ -4323,8 +4313,6 @@ journal.window.health.work.allow.confirm.cancel = continua ad aspettare
 
 journal.window.health.work.allow.confirm.title = vuoi consentire al modello scelto di elaborare il lavoro meno recente?
 
-journal.window.speakers.copy.correct.propagate.dismiss = solo questa riga
-
 journal.window.speakers.copy.owner.choose.heading = c'è qualcosa che non va nella voce salvata?
 
 journal.window.speakers.copy.owner.confirmed.summary = il diario usa la voce salvata per assegnare un'etichetta alle tue battute nelle conversazioni passate e nuove.
@@ -4360,66 +4348,6 @@ journal.window.speakers.copy.owner.undo.hold.note = "insegna la mia voce" sarà 
 journal.window.speakers.copy.owner.undo.running.heading = cancellazione delle etichette automatiche dei parlanti
 
 journal.window.speakers.copy.this.is.me.jump = vai alla tua voce
-
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-    [one] correggi 1 altra riga
-    [many] correggi tutte le righe ({ $lines })
-   *[other] correggi tutte le { $lines } righe
-    }
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-    [one] corretta { $lines } altra riga in { $recordings_quantity ->
-        [one] { $recordings } registrazione.
-        [many] { $recordings } di registrazioni.
-       *[other] { $recordings } registrazioni.
-        }
-    [many] corrette { $lines } di altre righe in { $recordings_quantity ->
-        [one] { $recordings } registrazione.
-        [many] { $recordings } di registrazioni.
-       *[other] { $recordings } registrazioni.
-        }
-   *[other] corrette { $lines } altre righe in { $recordings_quantity ->
-        [one] { $recordings } registrazione.
-        [many] { $recordings } di registrazioni.
-       *[other] { $recordings } registrazioni.
-        }
-    }
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-    [one] questa riga è stata corretta. { $lines } altra riga in { $recordings_quantity ->
-        [one] { $recordings } registrazione
-        [many] { $recordings } di registrazioni
-       *[other] { $recordings } registrazioni
-        } sembra avere lo stesso scambio di voci.
-    [many] questa riga è stata corretta. { $lines } di altre righe in { $recordings_quantity ->
-        [one] { $recordings } registrazione
-        [many] { $recordings } di registrazioni
-       *[other] { $recordings } registrazioni
-        } sembrano avere lo stesso scambio di voci.
-   *[other] questa riga è stata corretta. { $lines } altre righe in { $recordings_quantity ->
-        [one] { $recordings } registrazione
-        [many] { $recordings } di registrazioni
-       *[other] { $recordings } registrazioni
-        } sembrano avere lo stesso scambio di voci.
-    }
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-    [one] questa riga è stata corretta. { $lines } altra riga in { $recordings_quantity ->
-        [one] { $recordings } registrazione
-        [many] { $recordings } di registrazioni
-       *[other] { $recordings } registrazioni
-        } sembra avere lo stesso scambio di voci tra { $old_speaker } e { $new_speaker }.
-    [many] questa riga è stata corretta. { $lines } di altre righe in { $recordings_quantity ->
-        [one] { $recordings } registrazione
-        [many] { $recordings } di registrazioni
-       *[other] { $recordings } registrazioni
-        } sembrano avere lo stesso scambio di voci tra { $old_speaker } e { $new_speaker }.
-   *[other] questa riga è stata corretta. { $lines } altre righe in { $recordings_quantity ->
-        [one] { $recordings } registrazione
-        [many] { $recordings } di registrazioni
-       *[other] { $recordings } registrazioni
-        } sembrano avere lo stesso scambio di voci tra { $old_speaker } e { $new_speaker }.
-    }
 
 journal.window.speakers.owner.redo.progress.note = { $required_quantity ->
     [one] dopo { $required } frase più lunga, scegli "aggiorna la mia voce". la voce salvata cambia solo se le nuove righe sono abbastanza simili e superano il controllo di qualità.

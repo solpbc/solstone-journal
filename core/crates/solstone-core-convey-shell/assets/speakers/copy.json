@@ -106,9 +106,6 @@
   "SPK_ACTION_SET_ASIDE": "journal.window.speakers.copy.action.set.aside",
   "SPK_ACTION_RETRY": "journal.window.speakers.copy.action.retry",
   "SPK_CORRECT_SCOPE": "journal.window.speakers.copy.correct.scope",
-  "SPK_CORRECT_PROPAGATE_OFFER": "journal.window.speakers.copy.correct.propagate.offer",
-  "SPK_CORRECT_PROPAGATE_NONE": "journal.window.speakers.copy.correct.propagate.none",
-  "SPK_CORRECT_PROPAGATE_APPLY": "journal.window.speakers.copy.correct.propagate.apply",
   "TR_NOT_IN_NEW_VOICES": "journal.window.speakers.copy.tr.not.in.new.voices",
   "SPK_OWNER_CANDIDATE_TITLE": "journal.window.speakers.copy.owner.candidate.title",
   "SPK_OWNER_CONFIRM_LABEL": "journal.window.speakers.copy.owner.confirm.label",
@@ -157,6 +154,5 @@
   "SPK_OWNER_REDO_TITLE": "journal.window.speakers.copy.owner.redo.title",
   "SPK_OWNER_REDO_REFUSED_TITLE": "journal.window.speakers.copy.owner.redo.refused.title",
   "SPK_OWNER_REDO_REFUSED_QUALITY": "journal.window.speakers.copy.owner.redo.refused.quality",
-  "SPK_CORRECT_PROPAGATE_DISMISS": "journal.window.speakers.copy.correct.propagate.dismiss",
   "SPK_THIS_IS_ME_JUMP": "journal.window.speakers.copy.this.is.me.jump"
 }

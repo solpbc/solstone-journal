@@ -72,14 +72,6 @@ pub enum WriteIntent {
         served_ids: std::collections::BTreeSet<String>,
         shown_observation_ids: std::collections::BTreeMap<String, std::collections::BTreeSet<u64>>,
     },
-    SpeakerAttribution {
-        output: String,
-        day: String,
-        stream_layout: solstone_core_journal_io::SegmentLayout,
-        segment: String,
-        stream: String,
-        state: crate::speaker_attribution::SpeakerAttributionState,
-    },
     WeeklyReflection {
         start: String,
         markdown: solstone_core_format::stored_markdown::Document,
@@ -545,34 +537,6 @@ fn apply_with_sources(
                     "write-intent",
                     "entities:entity_observer",
                     "entities:entity_observer",
-                    detail,
-                )
-            })?;
-            Ok(CommitDisposition::CommittedNoOutput)
-        }
-        CommitPlan::Write(WriteIntent::SpeakerAttribution {
-            output,
-            day,
-            stream_layout,
-            segment,
-            stream,
-            state,
-        }) => {
-            crate::speaker_attribution::apply_result_cancellable(
-                &context.journal,
-                &output,
-                &day,
-                &segment,
-                &stream,
-                stream_layout,
-                &state,
-                cancellation,
-            )
-            .map_err(|detail| {
-                StageError::new(
-                    "write-intent",
-                    "speaker_attribution",
-                    "speaker_attribution",
                     detail,
                 )
             })?;

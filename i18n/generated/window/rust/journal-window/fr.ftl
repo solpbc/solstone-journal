@@ -29426,14 +29426,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e616e63686f722e6861732
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636865636b2e6e616d652e6572726f72 = impossible de vérifier ce nom. réessaie.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6170706c79 = corriger les lignes correspondantes
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6469736d697373 = cette ligne seulement
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6e6f6e65 = rien d’autre ne changerait.
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e70726f7061676174652e6f66666572 = tu peux rechercher ces deux personnes dans les segments pour voir ce qui changerait aussi.
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e636f72726563742e73636f7065 = cette ligne est corrigée.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e646973636f766572792e6572726f72 = impossible de rechercher de nouvelles voix pour l’instant.
@@ -29724,66 +29716,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e756e646f2e646f6e65 = 
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e766965772e766f6963652e73616d706c6573 = voir les échantillons de voix
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6170706c792e636f756e74 = { $i18nCategory ->
-    [one] corriger { $lines } autre ligne
-    [many] corriger toutes les lignes ({ $lines })
-   *[other] corriger toutes les lignes ({ $lines })
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e646f6e65 = { $i18nCategory ->
-    [one] { $lines } autre ligne corrigée dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    }.
-    [many] { $lines } d’autres lignes corrigées dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    }.
-   *[other] { $lines } autres lignes corrigées dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    }.
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e636f756e74 = { $i18nCategory ->
-    [one] cette ligne est corrigée. { $lines } autre ligne dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semble présenter la même confusion.
-    [many] cette ligne est corrigée. { $lines } d’autres lignes dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion.
-   *[other] cette ligne est corrigée. { $lines } autres lignes dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion.
-}
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f72726563742e70726f7061676174652e6f666665722e6e616d6564 = { $i18nCategory ->
-    [one] cette ligne est corrigée. { $lines } autre ligne dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semble présenter la même confusion entre { $old_speaker } et { $new_speaker }.
-    [many] cette ligne est corrigée. { $lines } d’autres lignes dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion entre { $old_speaker } et { $new_speaker }.
-   *[other] cette ligne est corrigée. { $lines } autres lignes dans { $i18nCategory-recordings_quantity ->
-        [one] { $recordings } enregistrement
-        [many] { $recordings } d’enregistrements
-       *[other] { $recordings } enregistrements
-    } semblent présenter la même confusion entre { $old_speaker } et { $new_speaker }.
-}
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6461792e646973636f766572792e6d6f7265 = { $i18nCategory ->
     [one] show { $count } more
    *[other] show { $count } more
@@ -29849,8 +29781,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e766f6963657
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6174747269627574696f6e2e6f776e65722e6964656e746974792e696e76616c6964 = impossible de modifier cette attribution, car l’identité configurée du propriétaire est à vérifier.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6174747269627574696f6e2e73746174652e696e76616c6964 = impossible de modifier cette attribution.
-
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6368616e67652e636f6e666c696374 = impossible de modifier cette attribution pour l’instant.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6368616e67652e6e6f742e666f756e64 = modification de l’attribution introuvable.
@@ -29886,8 +29816,6 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f6e652e6f662e74686
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f776e65722e636f6e6669726d2e6964656e746974792e696e76616c6964 = impossible de confirmer ta voix, car l’identité configurée du propriétaire est à vérifier.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e6f776e65722e636f6e6669726d2e7265766965772e7265717569726564 = Confirme cette voix sur la page des intervenants dans ton navigateur.
-
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e73656e74656e63652e6e6f742e666f756e64 = phrase introuvable.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e737065616b65722e7175616c6974792e636f756c646e2e742e62652e6c6f616465642e626563617573652e796f75722e636f6e666967757265642e6f776e65722e6964656e74697479 = impossible de charger la qualité des voix, car l’identité configurée du propriétaire est à vérifier.
 

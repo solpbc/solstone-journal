@@ -3167,8 +3167,6 @@ journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = 嵌�
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = 不同的说话人数：{ $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = 可从标签建立：{ $available }
-
 journal.cli.sol.speakers.build.from.tags.guidance = 指导：{ $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = 手动标签：{ $tags }
@@ -3189,23 +3187,7 @@ journal.cli.sol.speakers.build.from.tags.threshold = 阈值：{ $threshold }
 
 journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = 错误：拥有者声音候选必须在浏览器中确认。{ $line_break }在 { $review_entry } 查看并确认
 
-journal.cli.sol.speakers.correct.already.correct = 已经正确：{ $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
-
-journal.cli.sol.speakers.correct.corrected = 已更正 { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }：{ $old } -> { $new_speaker }
-
-journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = 预览：{ $command } { $old_speaker } { $new_speaker }
-
-journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
-    *[other] { $segments_quantity ->
-        *[other] 可将更正应用到 { $segments } 段中的 { $statements } 条发言
-}
-}
-
-journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = 传播：没有其他内容会改变
-
-journal.cli.sol.speakers.correct.unassigned.unassigned = 未分配
-
-journal.cli.sol.speakers.correct.voiceprint.removal = 声纹移除：{ $outcome }
+journal.cli.sol.speakers.correct.line.corrected = 已更正 { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }：{ $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     *[other] 显示 { $shown } 段，共 { $total } 段（上限 { $limit }）
@@ -3374,6 +3356,12 @@ journal.cli.sol.speakers.sentences.sentences.for = { $day }/{ $stream }/{ $segme
 journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = 拥有者句子已打标签：{ $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = 已打标签的拥有者句子：{ $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = 你的声音已保存。你的 journal 正在重新标记所有月份里的过去对话。
+
+journal.cli.sol.speakers.tag.owner.voice.saved.waiting = 你的声音已保存。过去的对话会在一天内更新。
+
+journal.cli.sol.speakers.tag.owner.voice.unsaved = 你的声音还没有保存。运行 { $command } 查看原因。
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = 现在无法抹掉；仍保留在回收站中
 

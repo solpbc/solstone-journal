@@ -104,8 +104,7 @@ pub(crate) fn decorate(mut plan: CommitPlan, prepared: &PreparedTalent) -> Commi
             | WriteIntent::EntityDetection { output, .. }
             | WriteIntent::EntitiesReview { output, .. }
             | WriteIntent::EntitySuggest { output, .. }
-            | WriteIntent::EntityObserver { output, .. }
-            | WriteIntent::SpeakerAttribution { output, .. } => {
+            | WriteIntent::EntityObserver { output, .. } => {
                 *output = json_text(output, partial.as_ref());
             }
             WriteIntent::WeeklyReflection {

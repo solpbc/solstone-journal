@@ -351,7 +351,7 @@ fn manual_guidance(stats: &ManualOwnerTagStats) -> ManualGuidance {
     ManualGuidance {
         next_step: "seed_manual_tags",
         guidance: format!(
-            "Use solstone call speakers tag-owner <day> <stream> <segment> <source> <sentence-id> on owner sentences in raw media until you have {OWNER_BOOTSTRAP_MIN_STATEMENTS} validated owner tags; {} more needed. Then run solstone call speakers build-from-tags.",
+            "Use solstone call speakers tag-owner <day> <stream> <segment> <source> <sentence-id> on owner sentences in raw media until you have {OWNER_BOOTSTRAP_MIN_STATEMENTS} validated owner tags; {} more needed. The last one saves your voice; if it doesn't, run solstone call speakers build-from-tags to see why.",
             OWNER_BOOTSTRAP_MIN_STATEMENTS - stats.manual_tags_count,
         ),
     }

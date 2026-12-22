@@ -1431,8 +1431,7 @@ fn select_agents<'a>(
         }
     }
     // Every segment with voice embeddings gets its speakers resolved: the owner's voice
-    // and known voiceprints need no model. Sense's recommendation decides only whether
-    // the model then reads what they left unmatched (the talent's own pre-step).
+    // and known voiceprints need no model.
     if has_audio_embeddings(segment_dir) {
         if let Some(config) = by_name.get("speaker_attribution") {
             selected.push(config);

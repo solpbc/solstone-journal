@@ -1984,14 +1984,6 @@ journal.window.speakers.copy.anchor.has.voice = 在你的 journal 里 · 已有�
 
 journal.window.speakers.copy.check.name.error = 无法检查这个名称。重试。
 
-journal.window.speakers.copy.correct.propagate.apply = 修正匹配的行
-
-journal.window.speakers.copy.correct.propagate.dismiss = 仅这一行
-
-journal.window.speakers.copy.correct.propagate.none = 没有其他内容会改变。
-
-journal.window.speakers.copy.correct.propagate.offer = 可以跨段查找这两位，为你展示还有哪些内容会改变。
-
 journal.window.speakers.copy.correct.scope = 这一行已修正。
 
 journal.window.speakers.copy.discovery.error = 现在无法查找新声音。
@@ -2282,28 +2274,6 @@ journal.window.speakers.copy.undo.done = 已撤销。这个声音已回到新声
 
 journal.window.speakers.copy.view.voice.samples = 查看声音样本
 
-journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-    *[other] 修正全部 { $lines } 行
-}
-
-journal.window.speakers.correct.propagate.done = { $lines_quantity ->
-    *[other] 已在 { $recordings_quantity ->
-        *[other] { $recordings } 份录音文件
-    }中再修正 { $lines } 行。
-}
-
-journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
-    *[other] 这一行已修正。在 { $recordings_quantity ->
-        *[other] { $recordings } 份录音文件
-    }中还有 { $lines } 行看起来是同样的混淆。
-}
-
-journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
-    *[other] 这一行已修正。在 { $recordings_quantity ->
-        *[other] { $recordings } 份录音文件
-    }中，还有 { $lines } 行看起来也混淆了 { $old_speaker } 和 { $new_speaker }。
-}
-
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
     *[other] 有 { $count } 种反复出现的声音模式与你命名过的任何人都不匹配。听几个样本并给它们命名。
 }
@@ -2352,8 +2322,6 @@ journal.window.speakers.discovery.voiceprint.busy = 另一项更新正在运行�
 
 journal.window.speakers.error.attribution.owner.identity.invalid = 无法更改该说话人归属，因为你配置的拥有者身份需要处理。
 
-journal.window.speakers.error.attribution.state.invalid = 无法更改该说话人归属。
-
 journal.window.speakers.error.change.conflict = 目前无法执行这次说话人更改。
 
 journal.window.speakers.error.change.not.found = 找不到该说话人更改。
@@ -2389,8 +2357,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = 其中一�
 journal.window.speakers.error.owner.confirm.identity.invalid = 无法确认该拥有者声音，因为你配置的拥有者身份需要处理。
 
 journal.window.speakers.error.owner.confirm.review.required = 在浏览器的“说话人”页面确认这个候选声音。
-
-journal.window.speakers.error.sentence.not.found = 找不到那个句子。
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = 配置的拥有者身份需要处理，无法加载声音质量。
 

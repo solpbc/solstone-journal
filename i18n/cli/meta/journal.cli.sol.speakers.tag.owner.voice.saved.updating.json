@@ -1,0 +1,16 @@
+{
+  "description": "Printed after a mark when that mark saved the owner's voice and past recordings are being updated.",
+  "context": "Printed after a mark when that mark saved the owner's voice and past recordings are being updated.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1195fdc4377f292529b101eec73d1590b7c22285d98e472f1e9fea0df91608ed",
+  "max_length": 303,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

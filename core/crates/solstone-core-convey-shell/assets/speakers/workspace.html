@@ -1643,24 +1643,6 @@ summary.spk-discovery-title {
   font-size: 14px;
 }
 
-.spk-status-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-left: 8px;
-}
-
-.spk-status-secondary {
-  background: transparent;
-  border: 1px solid var(--hairline-2);
-  color: var(--ink);
-  border-radius: 4px;
-  padding: 3px 8px;
-  font: inherit;
-  cursor: pointer;
-}
-
 .spk-owner-refusal {
   padding: 12px 14px;
   border: 1px solid var(--hairline-2);
@@ -4874,9 +4856,7 @@ function runDay(ctx, page) {
   async function correctAttribution(sentenceId, newSpeaker) {
     try {
       const priorSentence = currentSentences.find(s => s.id === sentenceId);
-      const oldSpeakerName = priorSentence?.speaker_name || '';
-      const newSpeakerName = reviewEntities.find(e => e.entity_id === newSpeaker)?.name || '';
-      const result = await apiJson('/app/speakers/api/correct-attribution', {
+      await apiJson('/app/speakers/api/correct-attribution', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -4893,39 +4873,8 @@ function runDay(ctx, page) {
       });
       await loadReview(selectedSegment, selectedSource);
       loadSegments();
-      showPropagationOffer(sentenceId, result.propagation_offer, {
-        oldName: oldSpeakerName,
-        newName: newSpeakerName,
-      });
+      showStatusBySentence(sentenceId, SPK_COPY.SPK_CORRECT_SCOPE, 'success');
       triggerOwnerStatusIfPrincipal(newSpeaker);
-    } catch (err) {
-      showStatusBySentence(
-        sentenceId,
-        err.serverMessage || window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again'),
-        'error'
-      );
-    }
-  }
-
-  async function propagateCorrection(request, sentenceId) {
-    try {
-      const body = {...request, commit: true};
-      const result = await apiJson('/app/speakers/api/propagate-correction', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      await loadReview(selectedSegment, selectedSource);
-      loadSegments();
-      const lines = Number(result.statement_count || 0);
-      const recordings = Number(result.segment_count || 0);
-      const receipt = window.JournalI18n.render('journal.window.speakers.correct.propagate.done', [
-        ['lines_quantity', window.JournalI18n.cardinalQuantity(lines)],
-        ['lines', lines.toLocaleString()],
-        ['recordings_quantity', window.JournalI18n.cardinalQuantity(recordings)],
-        ['recordings', recordings.toLocaleString()],
-      ]);
-      showStatusBySentence(sentenceId, receipt, 'success');
     } catch (err) {
       showStatusBySentence(
         sentenceId,
@@ -4992,80 +4941,6 @@ function runDay(ctx, page) {
         delete statusTimers[sentenceId];
       }, 3000);
     }
-  }
-
-  function showPropagationOffer(sentenceId, offer, names) {
-    const pairNames = names || {};
-    const container = document.getElementById(`status-${sentenceId}`);
-    if (!container) return;
-    if (statusTimers[sentenceId]) {
-      clearTimeout(statusTimers[sentenceId]);
-      delete statusTimers[sentenceId];
-    }
-
-    container.setAttribute('aria-live', 'polite');
-    if (!offer || offer.available !== true) {
-      // Only a lookup that ran and found nothing says nothing else would
-      // change; a line in your voice teaches no one, so none is run for it.
-      const none = offer?.reason === 'no_changes' ? ` ${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_NONE || '')}` : '';
-      container.innerHTML = `<div class="spk-status spk-status-success">${escapeHtml(SPK_COPY.SPK_CORRECT_SCOPE || '')}${none}</div>`;
-      statusTimers[sentenceId] = setTimeout(() => {
-        const current = document.getElementById(`status-${sentenceId}`);
-        if (current) current.innerHTML = '';
-        delete statusTimers[sentenceId];
-      }, 3000);
-      return;
-    }
-
-    const lines = Number(offer.statement_count || 0);
-    const recordings = Number(offer.segment_count || 0);
-    const oldName = pairNames.oldName
-      || reviewEntities.find(e => e.entity_id === offer.request?.old_speaker)?.name
-      || '';
-    const newName = pairNames.newName
-      || reviewEntities.find(e => e.entity_id === offer.request?.new_speaker)?.name
-      || '';
-
-    let offerText = `${SPK_COPY.SPK_CORRECT_SCOPE || ''} ${SPK_COPY.SPK_CORRECT_PROPAGATE_OFFER || ''}`.trim();
-    if (lines > 0 && recordings > 0) {
-      const countArgs = [
-        ['lines_quantity', window.JournalI18n.cardinalQuantity(lines)],
-        ['lines', lines.toLocaleString()],
-        ['recordings_quantity', window.JournalI18n.cardinalQuantity(recordings)],
-        ['recordings', recordings.toLocaleString()],
-      ];
-      if (oldName && newName) {
-        offerText = window.JournalI18n.render('journal.window.speakers.correct.propagate.offer.named', [
-          ...countArgs,
-          ['old_speaker', oldName],
-          ['new_speaker', newName],
-        ]);
-      } else {
-        offerText = window.JournalI18n.render('journal.window.speakers.correct.propagate.offer.count', countArgs);
-      }
-    }
-    const applyLabel = lines > 0
-      ? window.JournalI18n.render('journal.window.speakers.correct.propagate.apply.count', [
-          ['lines_quantity', window.JournalI18n.cardinalQuantity(lines)],
-          ['lines', lines.toLocaleString()],
-        ])
-      : (SPK_COPY.SPK_CORRECT_PROPAGATE_APPLY || '');
-
-    container.innerHTML = `
-      <div class="spk-status spk-status-success">
-        <span>${escapeHtml(offerText)}</span>
-        <span class="spk-status-actions">
-          <button class="spk-status-action" type="button">${escapeHtml(applyLabel)}</button>
-          <button class="spk-status-secondary" type="button">${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_DISMISS || '')}</button>
-        </span>
-      </div>
-    `;
-    container.querySelector('.spk-status-action')?.addEventListener('click', () => {
-      propagateCorrection(offer.request || {}, sentenceId);
-    });
-    container.querySelector('.spk-status-secondary')?.addEventListener('click', () => {
-      container.innerHTML = '';
-    });
   }
 
   function setupAudioListeners() {

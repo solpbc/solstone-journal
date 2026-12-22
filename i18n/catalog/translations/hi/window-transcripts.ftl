@@ -2252,14 +2252,6 @@ journal.window.speakers.copy.anchor.has.voice = आपके जर्नल म
 
 journal.window.speakers.copy.check.name.error = यह नाम जाँचा नहीं जा सका। फिर कोशिश करें।
 
-journal.window.speakers.copy.correct.propagate.apply = मेल खाती पंक्तियाँ सुधारें
-
-journal.window.speakers.copy.correct.propagate.dismiss = सिर्फ़ यह पंक्ति
-
-journal.window.speakers.copy.correct.propagate.none = और कुछ नहीं बदलेगा।
-
-journal.window.speakers.copy.correct.propagate.offer = जर्नल के खंडों में इन दोनों को ढूँढकर देखा जा सकता है कि और क्या बदलेगा।
-
 journal.window.speakers.copy.correct.scope = यह पंक्ति सुधार दी गई है।
 
 journal.window.speakers.copy.discovery.error = अभी नई आवाज़ें ढूँढी नहीं जा सकीं।
@@ -2550,48 +2542,6 @@ journal.window.speakers.copy.undo.done = पहले जैसा कर दि
 
 journal.window.speakers.copy.view.voice.samples = आवाज़ के नमूने देखें
 
-journal.window.speakers.correct.propagate.apply.count =
-    { $lines_quantity ->
-        [one] 1 और पंक्ति सुधारें
-       *[other] सभी { $lines } पंक्तियाँ सुधारें
-    }
-
-journal.window.speakers.correct.propagate.done =
-    { $lines_quantity ->
-        [one] { $recordings_quantity ->
-            [one] { $recordings } रिकॉर्डिंग
-           *[other] { $recordings } रिकॉर्डिंगों
-        } में { $lines } और पंक्ति सुधार दी गई।
-       *[other] { $recordings_quantity ->
-            [one] { $recordings } रिकॉर्डिंग
-           *[other] { $recordings } रिकॉर्डिंगों
-        } में { $lines } और पंक्तियाँ सुधार दी गईं।
-    }
-
-journal.window.speakers.correct.propagate.offer.count =
-    { $lines_quantity ->
-        [one] यह पंक्ति सुधार दी गई है। { $recordings_quantity ->
-            [one] { $recordings } रिकॉर्डिंग
-           *[other] { $recordings } रिकॉर्डिंगों
-        } में { $lines } और पंक्ति में ऐसी ही गड़बड़ी लगती है।
-       *[other] यह पंक्ति सुधार दी गई है। { $recordings_quantity ->
-            [one] { $recordings } रिकॉर्डिंग
-           *[other] { $recordings } रिकॉर्डिंगों
-        } में { $lines } और पंक्तियों में ऐसी ही गड़बड़ी लगती है।
-    }
-
-journal.window.speakers.correct.propagate.offer.named =
-    { $lines_quantity ->
-        [one] यह पंक्ति सुधार दी गई है। { $recordings_quantity ->
-            [one] { $recordings } रिकॉर्डिंग
-           *[other] { $recordings } रिकॉर्डिंगों
-        } में { $lines } और पंक्ति में { $old_speaker } और { $new_speaker } के बीच ऐसी ही गड़बड़ी लगती है।
-       *[other] यह पंक्ति सुधार दी गई है। { $recordings_quantity ->
-            [one] { $recordings } रिकॉर्डिंग
-           *[other] { $recordings } रिकॉर्डिंगों
-        } में { $lines } और पंक्तियों में { $old_speaker } और { $new_speaker } के बीच ऐसी ही गड़बड़ी लगती है।
-    }
-
 journal.window.speakers.day.discovery.pattern.count =
     { $count_quantity ->
         [one] बार-बार मिलने वाली { $count } आवाज़ किसी ऐसे व्यक्ति से मेल नहीं खाती जिसे आपने नाम दिया हो। कुछ नमूने सुनें और उसे नाम दें।
@@ -2652,8 +2602,6 @@ journal.window.speakers.discovery.voiceprint.busy = एक और अपडे�
 
 journal.window.speakers.error.attribution.owner.identity.invalid = वक्ता की वह पहचान बदली नहीं जा सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
 
-journal.window.speakers.error.attribution.state.invalid = वक्ता की वह पहचान बदली नहीं जा सकी।
-
 journal.window.speakers.error.change.conflict = वक्ता का वह बदलाव अभी नहीं चल सकता।
 
 journal.window.speakers.error.change.not.found = वक्ता का वह बदलाव नहीं मिला।
@@ -2689,8 +2637,6 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = उन म�
 journal.window.speakers.error.owner.confirm.identity.invalid = आपकी आवाज़ की पुष्टि नहीं हो सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
 
 journal.window.speakers.error.owner.confirm.review.required = ब्राउज़र के "वक्ता" पेज पर इस सुझाव की पुष्टि करें।
-
-journal.window.speakers.error.sentence.not.found = वह वाक्य नहीं मिला।
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = वक्ता की पहचान की गुणवत्ता लोड नहीं हो सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
 

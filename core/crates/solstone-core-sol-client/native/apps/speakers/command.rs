@@ -385,115 +385,18 @@ pub fn correct(ctx: CommandContext<'_>) -> CommandOutput {
     if parsed.flag("--json") {
         return stdout_json(&result);
     }
-    let mut out = String::new();
-    if string_field(&result, "status").as_deref() == Some("already_correct") {
-        emit(
-            &mut out,
-            display_for(
-                locale,
-                "journal.cli.sol.speakers.correct.already.correct",
-                [
-                    ("day", &(day)),
-                    ("stream_layout", &(stream_layout)),
-                    ("stream", &(stream)),
-                    ("segment", &(segment)),
-                    ("sentence_id", &(sentence_id)),
-                ],
-            ),
-        );
-        return CommandOutput::success(out);
-    }
-    let old = string_field(&result, "old_speaker").unwrap_or_else(|| {
-        render_for(
-            locale,
-            "journal.cli.sol.speakers.correct.unassigned.unassigned",
-            &[],
-        )
-    });
-    emit(
-        &mut out,
-        display_for(
-            locale,
-            "journal.cli.sol.speakers.correct.corrected",
-            [
-                ("day", &(day)),
-                ("stream_layout", &(stream_layout)),
-                ("stream", &(stream)),
-                ("segment", &(segment)),
-                ("sentence_id", &(sentence_id)),
-                ("old", &(old)),
-                ("new_speaker", &(value_to_string(result.get("new_speaker")))),
-            ],
-        ),
-    );
-    let removal = result.get("voiceprint_removal").and_then(Value::as_object);
-    emit(
-        &mut out,
-        display_for(
-            locale,
-            "journal.cli.sol.speakers.correct.voiceprint.removal",
-            [(
-                "outcome",
-                &(value_to_string(removal.and_then(|item| item.get("outcome")))),
-            )],
-        ),
-    );
-    let offer = result.get("propagation_offer").and_then(Value::as_object);
-    if offer
-        .and_then(|item| item.get("available"))
-        .and_then(Value::as_bool)
-        == Some(true)
-    {
-        emit(&mut out, {
-            let display_statements =
-                (value_or_zero(offer.and_then(|item| item.get("statement_count")))).to_string();
-            let display_segments =
-                (value_or_zero(offer.and_then(|item| item.get("segment_count")))).to_string();
-            render_for(
-                locale,
-                "journal.cli.sol.speakers.correct.propagation.available.statements.in.segments",
-                &[
-                    ("statements", CopyValue::String(&display_statements)),
-                    ("segments", CopyValue::String(&display_segments)),
-                    (
-                        "quantity",
-                        crate::command::count_selector(display_statements.parse().unwrap_or(0)),
-                    ),
-                    (
-                        "segments_quantity",
-                        crate::command::count_selector(display_segments.parse().unwrap_or(0)),
-                    ),
-                ],
-            )
-        });
-        emit(
-            &mut out,
-            display_for(
-                locale,
-                "journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers",
-                [
-                    ("old_speaker", &(value_to_string(result.get("old_speaker")))),
-                    ("new_speaker", &(value_to_string(result.get("new_speaker")))),
-                ],
-            ),
-        );
-    } else if offer
-        .and_then(|item| item.get("reason"))
-        .and_then(Value::as_str)
-        == Some("no_changes")
-    {
-        // Only a preview that ran and found nothing can say so; a line in the
-        // owner's voice teaches no one, and nothing is looked up for it.
-        emit(
-            &mut out,
-            render_for(
-                locale,
-                "journal.cli.sol.speakers.correct.propagation.nothing.else.would.change",
-                &[],
-            ),
-        );
-    }
-    CommandOutput::success(out)
+    stdout_line(display_for(
+        locale,
+        "journal.cli.sol.speakers.correct.line.corrected",
+        [
+            ("day", &(day)),
+            ("stream_layout", &(stream_layout)),
+            ("stream", &(stream)),
+            ("segment", &(segment)),
+            ("sentence_id", &(sentence_id)),
+            ("new_speaker", &(value_to_string(result.get("speaker")))),
+        ],
+    ))
 }
 
 #[must_use]
@@ -2048,6 +1951,7 @@ pub fn tag_owner(ctx: CommandContext<'_>) -> CommandOutput {
                     "entity_blocked"
                         | "invalid_day"
                         | "invalid_segment_or_stream"
+                        | "owner_line_wrong_source"
                         | "speaker_owner_identity_required"
                         | "speaker_sentence_missing"
                 )
@@ -2061,7 +1965,7 @@ pub fn tag_owner(ctx: CommandContext<'_>) -> CommandOutput {
         return stdout_json(&result);
     }
     if string_field(&result, "status").as_deref() == Some("already_assigned") {
-        stdout_line(display_for(
+        return stdout_line(display_for(
             locale,
             "journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged",
             [
@@ -2071,9 +1975,12 @@ pub fn tag_owner(ctx: CommandContext<'_>) -> CommandOutput {
                 ("segment", &(segment)),
                 ("sentence_id", &(sentence_id)),
             ],
-        ))
-    } else {
-        stdout_line(display_for(
+        ));
+    }
+    let mut out = String::new();
+    emit(
+        &mut out,
+        display_for(
             locale,
             "journal.cli.sol.speakers.tag.owner.tagged.owner.sentence",
             [
@@ -2083,8 +1990,29 @@ pub fn tag_owner(ctx: CommandContext<'_>) -> CommandOutput {
                 ("segment", &(segment)),
                 ("sentence_id", &(sentence_id)),
             ],
-        ))
+        ),
+    );
+    // The mark stands whatever became of the voice.
+    let voice = match string_field(&result, "owner_bootstrap_outcome").as_deref() {
+        Some("built")
+            if result
+                .get("owner_voice_relabel")
+                .and_then(|relabel| relabel.get("state"))
+                .and_then(Value::as_str)
+                == Some("waiting") =>
+        {
+            Some("journal.cli.sol.speakers.tag.owner.voice.saved.waiting")
+        }
+        Some("built") => Some("journal.cli.sol.speakers.tag.owner.voice.saved.updating"),
+        Some("refused" | "busy" | "failed" | "identity_invalid") => {
+            Some("journal.cli.sol.speakers.tag.owner.voice.unsaved")
+        }
+        _ => None,
+    };
+    if let Some(id) = voice {
+        emit(&mut out, render_for(locale, id, &[]));
     }
+    CommandOutput::success(out)
 }
 
 #[must_use]
@@ -3654,10 +3582,7 @@ fn render_build_from_tags(locale: &str, out: &mut String, result: &Value) {
                 display_for(
                     locale,
                     "journal.cli.sol.speakers.build.from.tags.reason",
-                    [(
-                        "reason",
-                        &(value_to_string(result.get("low_quality_reason"))),
-                    )],
+                    [("reason", &(value_to_string(result.get("reason"))))],
                 ),
             );
             emit(
@@ -3684,18 +3609,7 @@ fn render_build_from_tags(locale: &str, out: &mut String, result: &Value) {
                 display_for(
                     locale,
                     "journal.cli.sol.speakers.build.from.tags.manual.tags",
-                    [("tags", &(value_to_string(result.get("manual_tags_count"))))],
-                ),
-            );
-            emit(
-                out,
-                display_for(
-                    locale,
-                    "journal.cli.sol.speakers.build.from.tags.can.build.from.tags",
-                    [(
-                        "available",
-                        &(value_to_string(result.get("can_build_from_tags"))),
-                    )],
+                    [("tags", &(value_to_string(result.get("embeddings_count"))))],
                 ),
             );
             emit(
@@ -4178,6 +4092,146 @@ mod tests {
         assert!(output.stderr.contains("--version is required"));
         assert!(transport.recorded().is_empty());
         transport.assert_done();
+    }
+
+    /// What `command` prints when the journal answers `answer`.
+    fn printed(
+        command: fn(CommandContext<'_>) -> CommandOutput,
+        args: &[&str],
+        path: &str,
+        sent: Value,
+        answer: Value,
+    ) -> CommandOutput {
+        answered(command, args, path, sent, 200, answer)
+    }
+
+    fn answered(
+        command: fn(CommandContext<'_>) -> CommandOutput,
+        args: &[&str],
+        path: &str,
+        sent: Value,
+        status: u16,
+        answer: Value,
+    ) -> CommandOutput {
+        let args = string_args(args);
+        let env = BTreeMap::new();
+        let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: path.to_string(),
+                params: vec![],
+                json: Some(sent),
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(HttpResponse {
+                status,
+                ..json_response(answer, TimeoutPolicy::Api)
+            }),
+        }]);
+        let output = command(CommandContext {
+            args: &args,
+            env: &env,
+            stdin: "".into(),
+            transport: &transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        });
+        transport.assert_done();
+        output
+    }
+
+    #[test]
+    fn correct_prints_who_the_line_now_reads_as_and_nothing_else() {
+        let output = printed(
+            correct,
+            &["20260101", "mic", "090000_300", "audio", "7", "sam"],
+            "/app/speakers/api/correct-attribution",
+            json!({"day":"20260101","stream_layout":"named","stream":"mic","segment_key":"090000_300","source":"audio","sentence_id":7,"new_speaker":"sam","expected_candidate":null,"expected_revision":null}),
+            json!({"success":true,"status":"corrected","speaker":"sam_reyes","stream_layout":"named"}),
+        );
+        assert_eq!(output.exit, 0, "{}", output.stderr);
+        assert_eq!(
+            output.stdout,
+            "Corrected 20260101/named/mic/090000_300 #7: sam_reyes\n"
+        );
+    }
+
+    #[test]
+    fn build_from_tags_says_why_the_voice_was_not_saved() {
+        let mut out = String::new();
+        render_build_from_tags(
+            "en-US",
+            &mut out,
+            &json!({"status":"low_quality","reason":"cluster_too_diffuse","observed_value":0.25,"threshold_value":0.5,"embeddings_count":30,"next_step":"seed_manual_tags","guidance":"Add more validated owner tags and try again."}),
+        );
+        assert_eq!(
+            out,
+            "Owner manual tags are not ready.\nReason: cluster_too_diffuse\nObserved: 0.25\nThreshold: 0.5\nManual tags: 30\nNext step: seed_manual_tags\nGuidance: Add more validated owner tags and try again.\n"
+        );
+    }
+
+    #[test]
+    fn tag_owner_says_what_became_of_the_voice() {
+        const TAGGED: &str = "Tagged owner sentence: 20260101/named/mic/090000_300 #7\n";
+        const UPDATING: &str = "your voice is saved. your journal is relabeling past conversations across all months now.\n";
+        const WAITING: &str = "your voice is saved. past conversations will update within a day.\n";
+        const UNSAVED: &str =
+            "your voice isn't saved yet. run solstone call speakers build-from-tags to see why.\n";
+        for (outcome, relabel, line) in [
+            (Some("too_few"), None, ""),
+            (Some("already_built"), None, ""),
+            (None, None, ""),
+            (Some("built"), Some("running"), UPDATING),
+            (Some("built"), Some("waiting"), WAITING),
+            (Some("refused"), None, UNSAVED),
+            (Some("busy"), None, UNSAVED),
+            (Some("failed"), None, UNSAVED),
+            (Some("identity_invalid"), None, UNSAVED),
+        ] {
+            let mut answer = json!({"success":true,"status":"assigned","speaker":"owner"});
+            if let Some(outcome) = outcome {
+                answer["owner_bootstrap_outcome"] = json!(outcome);
+            }
+            if let Some(state) = relabel {
+                answer["owner_voice_relabel"] = json!({"state":state});
+            }
+            let args = ["20260101", "mic", "090000_300", "audio", "7"];
+            let output = printed(
+                tag_owner,
+                &args,
+                "/app/speakers/api/owner/tag-cli",
+                json!({"day":"20260101","stream_layout":"named","stream":"mic","segment_key":"090000_300","source":"audio","sentence_id":7}),
+                answer,
+            );
+            assert_eq!(output.exit, 0, "{outcome:?}: {}", output.stderr);
+            assert_eq!(output.stdout, format!("{TAGGED}{line}"), "{outcome:?}");
+            assert_eq!(output.stderr, "", "{outcome:?}");
+        }
+    }
+
+    #[test]
+    fn tag_owner_names_the_source_a_recording_is_labeled_from() {
+        let output = answered(
+            tag_owner,
+            &["20260101", "mic", "090000_300", "other", "7"],
+            "/app/speakers/api/owner/tag-cli",
+            json!({"day":"20260101","stream_layout":"named","stream":"mic","segment_key":"090000_300","source":"other","sentence_id":7}),
+            409,
+            json!({"error":"that change couldn't be applied.","reason_code":"owner_line_wrong_source","detail":"this recording is labeled from audio, not other"}),
+        );
+        assert_eq!(output.exit, 1);
+        assert_eq!(output.stdout, "");
+        assert_eq!(
+            output.stderr,
+            "this recording is labeled from audio, not other\n"
+        );
     }
 
     fn string_args(args: &[&str]) -> Vec<String> {
