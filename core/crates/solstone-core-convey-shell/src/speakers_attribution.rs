@@ -98,7 +98,37 @@ fn line_answer(
     match result {
         Ok(_) => Json(json!({"success":true,"status":status,"speaker":requested,"stream_layout":layout_name(fields.layout)})).into_response(),
         Err(solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError::ReviewChanged) => stale_line_response(locale),
-        Err(error) => err(locale,error.reason_code(),"journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",&error.render_in(locale), StatusCode::CONFLICT),
+        Err(error) => line_refused(locale, &error),
+    }
+}
+
+fn line_refused(
+    locale: &str,
+    error: &solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError,
+) -> Response {
+    err(
+        locale,
+        error.reason_code(),
+        "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
+        &error.render_in(locale),
+        StatusCode::CONFLICT,
+    )
+}
+
+/// The labels number the lines of one audio source, so a line of another
+/// source has no row there to name.
+fn wrong_source(
+    segment: &std::path::Path,
+    requested: &str,
+) -> Option<solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError> {
+    use solstone_core_speaker_resolve::owner_line_labels::{OwnerLineLabelError, agreed_source};
+    match agreed_source(segment) {
+        Ok(labelled) if labelled == requested => None,
+        Ok(labelled) => Some(OwnerLineLabelError::WrongSource {
+            requested: requested.to_owned(),
+            labelled,
+        }),
+        Err(error) => Some(error),
     }
 }
 
@@ -138,10 +168,16 @@ pub(crate) async fn assign(
             Ok(lock) => lock,
             Err(error) => return write_error(locale, error.to_string(), true),
         };
+        if let Some(error) = wrong_source(&segment, &fields.source) {
+            return line_refused(locale, &error);
+        }
         let labels = match solstone_core_speaker_id::labels::read_labels_for_patch(&segment) {
             Ok(value) => value,
             Err(_) => return review_unavailable(locale),
         };
+        if !labels_are_current(&segment, &fields.source) {
+            return review_unavailable(locale);
+        }
         let current = label(&labels, fields.sentence_id);
         if let Err(response) = entity_allowed(locale, &root.0, &fields.speaker) {
             return response;
@@ -592,6 +628,9 @@ fn owner_bootstrap_response(response: &mut Value, result: Result<Value, String>)
         }
         Ok(value) if value["status"] == "confirmed" && value["next_step"] == "rebuild_owner" => {
             json!({"owner_bootstrap_outcome":"already_built"})
+        }
+        Ok(value) if value["reason"] == "too_few_stmts" => {
+            json!({"owner_bootstrap_outcome":"too_few"})
         }
         Ok(value) if value["status"] == "low_quality" => {
             let mut fields = json!({"owner_bootstrap_outcome":"refused"});
@@ -1490,6 +1529,16 @@ fn labels(segment: &std::path::Path, source: &str) -> Option<Vec<Value>> {
                 && solstone_core_transcripts::label_source_matches(value, Some(source), segment)
         })
         .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
+}
+/// Whether the segment's labels, if it has any, were made from the transcript
+/// on disk now. A name written beside outdated labels would never show.
+fn labels_are_current(segment: &std::path::Path, source: &str) -> bool {
+    match fs::read(segment.join("talents/speaker_labels.json")) {
+        Ok(bytes) => serde_json::from_slice::<Value>(&bytes).is_ok_and(|payload| {
+            solstone_core_transcripts::label_source_matches(&payload, Some(source), segment)
+        }),
+        Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+    }
 }
 fn label(rows: &[Value], sentence_id: i64) -> Option<&Value> {
     rows.iter()

@@ -3687,6 +3687,7 @@ function runDay(ctx, page) {
           source: current.source,
           sentence_id: current.id,
           speaker: principalId,
+          teach_voice: true,
         }),
       });
       let classification = classifyOwnerTeachResult(null, result.owner_bootstrap_outcome);

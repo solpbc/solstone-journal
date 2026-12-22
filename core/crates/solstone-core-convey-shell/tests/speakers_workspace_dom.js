@@ -240,6 +240,42 @@ async function teachingReachesPastDays(workspace) {
   check(JSON.stringify(context.asked) === JSON.stringify(['20261011', '20261010', '20261009', '20261008']), 'teaching stops once it has enough');
 }
 
+// Without `teach_voice` the server only names the line, and the owner's voice never builds.
+async function teachingAsksTheJournalToLearnTheVoice(workspace) {
+  const posted = [];
+  const context = {
+    SPK_COPY: {},
+    ownerBanner: new Element(null, 'spkOwnerBanner', 'div'),
+    ownerTeachPrincipalId: 'owner',
+    ownerTeachState: {
+      active: true,
+      items: [7, 8].map(id => ({ day: '20261011', stream_layout: 'named', stream: 'mic', segment_key: '090000_300', source: 'audio', id })),
+      index: 0,
+    },
+    principalEntityId: () => 'owner',
+    apiJson: async (url, options) => {
+      posted.push([url, JSON.parse(options.body)]);
+      return posted.length === 1
+        ? { status: 'assigned', owner_bootstrap_outcome: 'too_few' }
+        : { status: 'assigned', owner_bootstrap_outcome: 'refused', owner_bootstrap_guidance: 'add more' };
+    },
+    checkOwnerStatus: async () => {},
+    renderOwnerTeachSession: () => {},
+    window: { logError() {} },
+  };
+  journalContext(context);
+  for (const name of ['decodeSegmentLayout', 'ownerTeachCurrentItem', 'classifyOwnerTeachResult', 'ownerTeachApplyResult', 'submitOwnerTeachMine']) {
+    vm.runInContext(functionSource(workspace, name), context);
+  }
+  await vm.runInContext('submitOwnerTeachMine()', context);
+  check(posted.length === 1 && posted[0][0] === '/app/speakers/api/assign-attribution', 'teaching posts the statement');
+  check(posted[0][1].teach_voice === true, 'teaching asks the journal to learn the voice');
+  check(context.ownerTeachState.items.length === 1 && context.ownerTeachState.items[0].id === 8 && !context.ownerTeachState.refusalGuidance,
+    'a mark that counts moves on to the next statement');
+  await vm.runInContext('submitOwnerTeachMine()', context);
+  check(context.ownerTeachState.items.length === 1 && context.ownerTeachState.refusalGuidance === 'add more', 'a refused voice shows why');
+}
+
 async function overviewFailuresStayUnavailable(workspace) {
   const calls = [];
   const failed = new Error('read failed');
@@ -850,6 +886,7 @@ async function main() {
   new vm.Script(dayScript, { filename: 'speakers-day.js' });
   check(true, 'the Speakers day script parses without syntax error');
   await teachingReachesPastDays(workspace);
+  await teachingAsksTheJournalToLearnTheVoice(workspace);
   await overviewFailuresStayUnavailable(workspace);
   await voiceStreamsReadAsLabels(workspace);
   await ownerVoiceAndPropagationBehaviors(workspace, manifestDir);

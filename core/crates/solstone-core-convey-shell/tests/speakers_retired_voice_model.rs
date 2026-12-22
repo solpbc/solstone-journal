@@ -205,7 +205,7 @@ async fn get(root: &Path, path: &str) -> Value {
 
 /// Marks one line as the owner, retrying while a background relabel holds the
 /// journal.
-async fn mark(root: &Path, day: &str, sentence_id: usize) {
+async fn mark(root: &Path, day: &str, sentence_id: usize) -> Value {
     let mut last = Value::Null;
     for _ in 0..400 {
         let (status, body) = post(
@@ -216,7 +216,7 @@ async fn mark(root: &Path, day: &str, sentence_id: usize) {
         )
         .await;
         if status == 200 {
-            return;
+            return body;
         }
         assert!(
             status == 409 || status == 503,
@@ -257,4 +257,29 @@ async fn marks_on_retired_model_recordings_neither_count_nor_block_the_owner_voi
     assert_eq!(status["status"], "confirmed", "{status}");
     assert_eq!(status["manual_tags_count"], 30, "{status}");
     assert_eq!(status["centroid_metadata"]["cluster_size"], 30, "{status}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn thirty_marks_build_the_voice_only_when_they_agree() {
+    for (same_voice, last) in [(true, "built"), (false, "refused")] {
+        let journal = Journal::new();
+        let root = journal.0.as_path();
+        for index in 1..=30 {
+            let day = format!("202611{index:02}");
+            let voice = if same_voice { 1 } else { index };
+            // The second line gives the marked one a length.
+            write_recording(root, &day, &format!("voice-{voice}"), 2, Model::Current);
+            let answer = mark(root, &day, 1).await;
+            let expected = if index < 30 { "too_few" } else { last };
+            assert_eq!(
+                answer["owner_bootstrap_outcome"], expected,
+                "{index}: {answer}"
+            );
+            assert_eq!(
+                answer["owner_bootstrap_guidance"].is_string(),
+                expected == "refused",
+                "{index}: {answer}"
+            );
+        }
+    }
 }

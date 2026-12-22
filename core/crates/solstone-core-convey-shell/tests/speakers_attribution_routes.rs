@@ -712,6 +712,60 @@ async fn first_assignment_keeps_entity_sentence_embedding_and_contamination_gate
 }
 
 #[tokio::test]
+async fn teaching_a_line_of_the_other_audio_source_changes_nothing() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.segment(json!({"source":SOURCE,"labels":[{"sentence_id":1}]}));
+    let directory = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join(SEGMENT);
+    for extension in ["jsonl", "npz"] {
+        fs::copy(
+            directory.join(format!("{SOURCE}.{extension}")),
+            directory.join(format!("sys_audio.{extension}")),
+        )
+        .expect("second source");
+    }
+    let before = content_snapshot(&journal.0);
+    let mut other = request();
+    other["speaker"] = json!("owner");
+    other["source"] = json!("sys_audio");
+    let (status, body) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/assign-attribution",
+        other,
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body["reason_code"], "owner_line_wrong_source", "{body}");
+    assert_eq!(content_snapshot(&journal.0), before);
+}
+
+#[tokio::test]
+async fn teaching_beside_labels_from_an_older_transcript_changes_nothing() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.segment(
+        json!({"source":SOURCE,"source_sha256":"0".repeat(64),"labels":[{"sentence_id":1}]}),
+    );
+    let before = content_snapshot(&journal.0);
+    let mut line = request();
+    line["speaker"] = json!("owner");
+    let (status, body) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/assign-attribution",
+        line,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+    assert_eq!(body["reason_code"], "speaker_review_unavailable", "{body}");
+    assert_eq!(content_snapshot(&journal.0), before);
+}
+
+#[tokio::test]
 async fn owner_target_successfully_exercises_all_four_routes() {
     let journal = Journal::new();
     journal.entity("owner", true);
@@ -728,7 +782,7 @@ async fn owner_target_successfully_exercises_all_four_routes() {
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["status"], "assigned");
-    assert_eq!(body["owner_bootstrap_outcome"], "refused");
+    assert_eq!(body["owner_bootstrap_outcome"], "too_few");
 
     journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"owner","confidence":"medium","method":"acoustic"}]}));
     let (status, body) = call(

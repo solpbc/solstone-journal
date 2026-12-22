@@ -25,6 +25,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on windows, starting, stopping or restarting your journal twice at the same time could still show an "access is denied" error. that's fixed.
 - on the status view, checking remaining work now finishes faster on larger journals.
 - on the map view, the month now counts photos that have a location. before, they showed on the day and week but not the month.
+- on the speakers view, "teach my voice" works again. since 2.0.102, the lines you marked there with "that's me" were named but didn't count toward your saved voice, and those earlier marks still don't count.
+- on the speakers view, undoing a name you gave a recurring voice now also removes the voice samples your journal saved to that person from other recordings when you named it. this doesn't clear samples left by names you already undid.
 
 ## [2.0.118] - 2026-12-22
 

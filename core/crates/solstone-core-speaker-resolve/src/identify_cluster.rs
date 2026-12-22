@@ -2788,6 +2788,52 @@ mod tests {
     }
 
     #[test]
+    fn undoing_a_name_removes_the_samples_it_took_from_other_recordings() {
+        let temporary = Temp::new();
+        let root = temporary.path();
+        entity(root, "target", "Target");
+        write_cache(root);
+        write_embeddings(root);
+        let mut owner = vec![0.0; 256];
+        owner[1] = 1.0;
+        write_owner_centroid_for_test(root, "owner", owner);
+        let named = member();
+        let recording = |key: &str, create: bool| {
+            segment_path(root, &named.day, key, &named.stream, create).unwrap()
+        };
+        let other = recording("130000_300", true);
+        fs::create_dir_all(&other).unwrap();
+        fs::copy(
+            recording(&named.segment_key, false).join("audio.npz"),
+            other.join("audio.npz"),
+        )
+        .unwrap();
+        CandidateTracker::new(root)
+            .process_segment(&[ClusterInput {
+                source_segment: json!({"day":named.day,"stream":named.stream,"segment_key":"130000_300","source":"audio","cluster_label":1,"sentence_ids":[7]}),
+                embeddings: vec![vector()],
+                durations_s: vec![1.0],
+            }])
+            .unwrap();
+
+        let result = identify_cluster(&request(root, "undo-pool", "target"), &encoder()).unwrap();
+        assert_eq!(result["status"], "identified", "{result}");
+        assert_eq!(result["retro_voiceprints_saved"], 1, "{result}");
+        let saved = solstone_core_entity::load_entity_voiceprints_file(root, "target").unwrap();
+        assert_eq!(saved.rows, 2);
+
+        let operation_id = result["operation_id"].as_str().unwrap();
+        let undo =
+            crate::identify_undo::undo_identify_operation(root, operation_id, &encoder()).unwrap();
+        assert_eq!(undo["status"], "undone", "{undo}");
+        assert_eq!(
+            undo["undo_report"]["voiceprints"]["removed_count"], 2,
+            "{undo}"
+        );
+        assert!(solstone_core_entity::load_entity_voiceprints_file(root, "target").is_none());
+    }
+
+    #[test]
     fn resumed_identity_repair_refuses_a_validly_reconfigured_plan_owner_without_mutation() {
         let temporary = Temp::new();
         entity(temporary.path(), "owner_b", "Owner B");

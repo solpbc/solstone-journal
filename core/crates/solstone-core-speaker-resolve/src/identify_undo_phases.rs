@@ -189,7 +189,8 @@ pub fn undo_voiceprints(
 ) -> Result<Value, UndoPhaseError> {
     let mut report =
         category(json!({"removed_count":0,"missing_count":0,"metadata_mismatch_count":0}));
-    let removals = voiceprint_removals_for_checkpoint(state);
+    let (removals, unplanned) = voiceprint_removals_for_checkpoint(state);
+    skip(&mut report, "missing_plan", unplanned);
     if removals.is_empty() {
         return Ok(json!({"voiceprints":report}));
     }
@@ -353,9 +354,12 @@ pub fn undo_entity(journal_root: &Path, state: &OperationState) -> Result<Value,
     Ok(json!({"entity":report}))
 }
 
-/// Build exact expected-metadata removals from direct and retro checkpoints.
+/// Build exact expected-metadata removals from direct and retro checkpoints, and count
+/// the saved keys no plan describes.
 #[must_use]
-pub fn voiceprint_removals_for_checkpoint(state: &OperationState) -> Vec<VoiceprintRemoval> {
+pub fn voiceprint_removals_for_checkpoint(
+    state: &OperationState,
+) -> (Vec<VoiceprintRemoval>, usize) {
     let mut metadata = BTreeMap::<ValueKey, Value>::new();
     for entry in state.prepared_plan["direct_voiceprints"]["entries_to_add"]
         .as_array()
@@ -371,17 +375,17 @@ pub fn voiceprint_removals_for_checkpoint(state: &OperationState) -> Vec<Voicepr
         .into_iter()
         .flatten()
     {
-        let key = if entry["key"].is_object() {
-            &entry["key"]
-        } else {
-            &entry["metadata"]
-        };
-        if let Some(key) = value_key(key) {
-            metadata.insert(key, entry["metadata"].clone());
+        // The checkpoint's key comes from the row's metadata, with its stream. A plan's
+        // own key has no stream, as checkpoints saved before streams were part of it.
+        for key in [&entry["key"], &entry["metadata"]] {
+            if let Some(key) = value_key(key) {
+                metadata.insert(key, entry["metadata"].clone());
+            }
         }
     }
     let mut seen = BTreeSet::new();
     let mut removals = Vec::new();
+    let mut unplanned = 0;
     for phase in [ForwardPhase::DirectVoiceprints, ForwardPhase::RetroTracker] {
         let Some(checkpoint) = state.phase_checkpoints.get(&phase) else {
             continue;
@@ -394,15 +398,17 @@ pub fn voiceprint_removals_for_checkpoint(state: &OperationState) -> Vec<Voicepr
                 continue;
             }
             let Some(expected_metadata) = metadata.get(&tuple) else {
+                unplanned += 1;
                 continue;
             };
+            // The row's own metadata carries the stream an older saved key lacks.
             removals.push(VoiceprintRemoval {
-                key: key.clone(),
+                key: expected_metadata.clone(),
                 expected_metadata: Some(expected_metadata.clone()),
             });
         }
     }
-    removals
+    (removals, unplanned)
 }
 
 fn label_plan_map(plan: &Value) -> BTreeMap<PlanKey, (Value, Value)> {
@@ -798,6 +804,41 @@ mod tests {
         let archive = load_entity_voiceprints_file(temporary.path(), "target").unwrap();
         assert_eq!(archive.rows, 1);
         assert_eq!(archive.metadata, vec![named_meta.to_string()]);
+    }
+
+    #[test]
+    fn undo_removes_retro_rows_checkpointed_with_and_without_their_stream() {
+        let short = json!({"day":DAY,"segment_key":SEGMENT,"source":"audio","sentence_id":8});
+        let full = json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":"audio","sentence_id":8});
+        let old_row = json!({"day":DAY,"segment_key":SEGMENT,"source":"audio","stream":STREAM,"sentence_id":8,"added_at":1,"last_seen_ts":1});
+        let mut row = old_row.clone();
+        row["stream_layout"] = json!("named");
+        let unplanned = json!({"day":DAY,"segment_key":SEGMENT,"source":"audio","sentence_id":9});
+        for (saved, row) in [(short.clone(), old_row), (full, row)] {
+            let temporary = Temp::new();
+            entity(temporary.path(), "target");
+            save_voiceprints_batch(
+                temporary.path(),
+                "target",
+                &[VoiceprintItem {
+                    embedding: embedding(),
+                    metadata: row.clone(),
+                }],
+                &encoder(),
+            )
+            .unwrap();
+            let mut state = state(temporary.path());
+            state.prepared_plan["retro_confirm"] =
+                json!({"voiceprints_to_add":[{"key":short.clone(),"metadata":row}]});
+            state.phase_checkpoints.insert(
+                ForwardPhase::RetroTracker,
+                json!({"saved_keys":[saved.clone(),unplanned.clone()]}),
+            );
+            let report = undo_voiceprints(temporary.path(), &state, &encoder()).unwrap();
+            assert_eq!(report["voiceprints"]["removed_count"], 1, "{saved}");
+            assert_eq!(report["voiceprints"]["skipped_reasons"]["missing_plan"], 1);
+            assert!(load_entity_voiceprints_file(temporary.path(), "target").is_none());
+        }
     }
 
     #[test]
