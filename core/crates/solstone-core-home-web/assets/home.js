@@ -323,14 +323,17 @@
     // page last confirmed stays as it was meanwhile. Two clocks end that. Health
     // is only as good as its age, so it runs out on time whatever the link or
     // the reader is doing. A story or a count is still what the journal said, so
-    // it waits out a lost link in silence, and runs out only when the journal
-    // can be reached, someone is looking, and it still brings no answer. A source
-    // that ran out says so until it is confirmed.
+    // it waits out a lost link in silence. Its clock runs only while the journal
+    // can be reached and someone is looking, and it adds up: coming back never
+    // starts it again, or a failure that lasts would never be said to a reader
+    // who only looks in. A source that ran out says so until it is confirmed.
     const KEEP_MS = 30000;
     const ASK_AGAIN_MS = 3000;
-    const kept = new Map(); // source -> when it runs out
+    const kept = new Map(); // source -> when it runs out, on its own clock
     const overdue = new Set(); // sources whose failure is showing
     let streamUp = false;
+    let reached = 0; // time spent in reach and in view, before `reachedSince`
+    let reachedSince = null; // null while out of reach or out of view
     let keptTimer = null;
     let askTimer = null;
 
@@ -349,6 +352,15 @@
       notices: { read() { refreshNoticeUnread(); }, overdue() { markNoticeUnreadStale(); } },
     };
 
+    function reachedMs() {
+      return reached + (reachedSince === null ? 0 : Date.now() - reachedSince);
+    }
+
+    function clockOf(source) {
+      return KEPT[source].health ? Date.now() : reachedMs();
+    }
+
+    // `asked` is when the read that brought nothing was asked, on that clock.
     function keep(source, asked) {
       if (overdue.has(source)) return;
       if (!kept.has(source)) kept.set(source, asked + KEEP_MS);
@@ -371,16 +383,15 @@
     function checkKept() {
       if (keptTimer !== null) ctx.clearTimeout(keptTimer);
       keptTimer = null;
-      const now = Date.now();
-      const reachable = streamUp && !document.hidden;
       let next = Infinity;
       Array.from(kept).forEach(function ([source, until]) {
-        if (!reachable && !KEPT[source].health) return;
-        if (until > now) { next = Math.min(next, until); return; }
+        if (reachedSince === null && !KEPT[source].health) return;
+        const left = until - clockOf(source);
+        if (left > 0) { next = Math.min(next, left); return; }
         failed(source);
         KEPT[source].overdue();
       });
-      if (next < Infinity) keptTimer = ctx.setTimeout(checkKept, next - now);
+      if (next < Infinity) keptTimer = ctx.setTimeout(checkKept, next);
     }
 
     // The stream coming back reads for itself, so this asks only while it is up.
@@ -393,13 +404,10 @@
       }, ASK_AGAIN_MS);
     }
 
-    // The stream is back, or the reader is: what waited in silence starts its
-    // time now. Health's never stopped.
-    function resumeKept() {
-      const now = Date.now();
-      kept.forEach(function (_, source) {
-        if (!KEPT[source].health) kept.set(source, now + KEEP_MS);
-      });
+    // The stream or the reader came or went.
+    function reachChanged() {
+      reached = reachedMs();
+      reachedSince = streamUp && !document.hidden ? Date.now() : null;
       checkKept();
       askAgain();
     }
@@ -1425,7 +1433,7 @@
         return noticeUnreadRequest;
       }
       noticeUnreadFollow = false;
-      const asked = Date.now();
+      const asked = reachedMs();
       noticeUnreadRequest = apiJson('/api/notifications?limit=1').then(function (body) {
         noticeUnreadRequest = null;
         const follow = noticeUnreadFollow;
@@ -1948,7 +1956,7 @@
     function readFirstMinutes() {
       if (firstMinutesClosed) return Promise.resolve(null);
       if (!firstMinutesRequest) {
-        const asked = Date.now();
+        const asked = reachedMs();
         firstMinutesRequest = apiJson(FIRST_MINUTES_URL)
           .then(function (data) {
             confirmed('firstMinutes');
@@ -2009,7 +2017,7 @@
         return Promise.resolve(null);
       }
       if (!agentsRequest) {
-        const asked = Date.now();
+        const asked = reachedMs();
         agentsRequest = ctx.read(AGENTS_STATE_URL, { noAuthRedirect: true })
           .then(function (data) {
             agentsSettled = true;
@@ -3099,7 +3107,7 @@
     // newer read's to settle.
     async function refreshBriefing() {
       const read = ++briefingReadVersion;
-      const asked = Date.now();
+      const asked = reachedMs();
       try {
         // A refresh follows a change, so it asks for the briefing as it is now.
         const request = earlyBriefing || apiJson(BRIEFING_URL);
@@ -3381,6 +3389,7 @@
           // stand while they are fresh, the supervisor's report for its own 30
           // seconds; an answer asked for before the loss can't renew them.
           streamUp = false;
+          reachChanged();
           if (lastPulse) {
             if (pulseRequest) needsRead.add('pulse');
             pulseAppliedVersion = ++pulseReadVersion;
@@ -3393,7 +3402,7 @@
           }
         } else if (!streamUp) {
           streamUp = true;
-          resumeKept();
+          reachChanged();
         }
         recover(state);
       });
@@ -3716,7 +3725,7 @@
     });
 
     ctx.on(document, 'visibilitychange', function () {
-      if (!document.hidden && kept.size) resumeKept();
+      reachChanged();
       if (isFirstPage && !firstMinutesClosed) {
         readAgents();
       }

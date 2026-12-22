@@ -240,7 +240,7 @@ const cases = {
     assert.strictEqual(page.state().briefing, 'confirmed');
     await page.stream(true);
     await page.passAnswering(20000, BRIEFING, (call) => call.status(503));
-    assert.deepStrictEqual(page.warnings, [], 'its time starts at the return');
+    assert.deepStrictEqual(page.warnings, [], 'the drop itself used none of its time');
     await page.passAnswering(12000, BRIEFING, (call) => call.status(503));
     assert.strictEqual(page.warnings.length, 1, 'a journal that is there and still has no answer is said');
     assert.strictEqual(page.state().briefing, 'confirmed');
@@ -278,6 +278,61 @@ const cases = {
     await brief.pass(10000);
     await brief.show(true);
     quiet(brief, 'a short absence says nothing');
+  },
+  async 'an answer that never comes is said after 30 s in all, however the time is broken up'() {
+    const sources = {
+      briefing: { url: BRIEFING, read: (page) => page.home.refreshBriefing(), good: briefing('confirmed') },
+      firstMinutes: { url: '/app/home/api/first-minutes', read: (page) => page.home.readFirstMinutes(), good: { window_open: true, setup: {} } },
+      agents: { url: '/app/agents/api/state', read: (page) => page.home.readAgents(), good: { connections: [] } },
+      notices: { url: '/api/notifications', read: (page) => page.home.refreshNoticeUnread(), good: { protocol_version: 1, unread_total: 4 } },
+    };
+    const breaks = {
+      'the page is put away': async (page) => { await page.show(false); await page.pass(60000); await page.show(true); },
+      'the page is put away for a moment': async (page) => { await page.show(false); await page.show(true); },
+      'the stream drops': async (page) => { await page.stream(false); await page.pass(60000); await page.stream(true); },
+      'the stream drops for a moment': async (page) => { await page.stream(false); await page.stream(true); },
+    };
+    const wrong = [];
+    for (const [name, { url, read, good }] of Object.entries(sources)) {
+      for (const [how, away] of Object.entries(breaks)) {
+        const page = await settled();
+        // Only this source: the others are left unanswered and run out by themselves.
+        const now = () => JSON.stringify([page.state()[name], name === 'notices' && page.state().noticesStale, name === 'briefing' && page.warnings.length]);
+        page.of(url).filter((call) => call.open).forEach((call) => call.ok(good));
+        await flush();
+        read(page);
+        await flush();
+        if (page.last(url).open) page.last(url).ok(good);
+        await flush();
+        const confirmed = now();
+        read(page);
+        await flush();
+        await page.lose(url);
+        for (const seconds of [15, 25]) {
+          await away(page);
+          await page.passAnswering(10000, url, (call) => call.status(503));
+          if (now() !== confirmed) wrong.push(`${name}, ${how}: said at ${seconds} s`);
+        }
+        await away(page);
+        await page.passAnswering(10000, url, (call) => call.status(503));
+        if (now() === confirmed) wrong.push(`${name}, ${how}: not said at 35 s`);
+      }
+    }
+    assert.deepStrictEqual(wrong, []);
+  },
+  async 'a read asked before the page was put away is not late for the time away'() {
+    const page = await settled();
+    page.home.refreshBriefing();
+    await flush();
+    await page.show(false);
+    await page.pass(28000);
+    await page.show(true);
+    await page.lose(BRIEFING, (call) => call.drop());
+    assert.deepStrictEqual(page.warnings, [], 'the page had 5 s to get it, not 33');
+    await page.passAnswering(20000, BRIEFING, (call) => call.status(503));
+    assert.deepStrictEqual(page.warnings, [], 'nor 53');
+    await page.passAnswering(10000, BRIEFING, (call) => call.status(503));
+    assert.strictEqual(page.warnings.length, 1, 'its own 30 s are up');
   },
   async 'one lost pulse read is asked again without a word'() {
     for (const lose of [(call) => call.status(503), (call) => call.drop()]) {
