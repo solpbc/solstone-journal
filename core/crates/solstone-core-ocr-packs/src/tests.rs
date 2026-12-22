@@ -1207,6 +1207,9 @@ mod full_suite {
             while !stop_srv.load(Ordering::Acquire) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
+                        // On Windows an accepted socket inherits the listener's nonblocking mode,
+                        // and an early read would answer 404 before the request arrives.
+                        stream.set_nonblocking(false).unwrap();
                         let mut buf = [0_u8; 4096];
                         let n = stream.read(&mut buf).unwrap_or(0);
                         let req = String::from_utf8_lossy(&buf[..n]);
