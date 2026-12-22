@@ -1,0 +1,34 @@
+{
+  "description": "Status view. Set-aside files on one day with no audio in them.",
+  "context": "Journal window. Status view. Set-aside files on one day with no audio in them.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "7cd94ee3748496350ed9295dfb6ac2459e7b177f4b15e6352081545f8c05dda5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

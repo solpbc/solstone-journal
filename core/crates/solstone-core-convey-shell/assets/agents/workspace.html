@@ -37,12 +37,14 @@
   .agents .toolbar-dates{display:flex;gap:10px;flex-wrap:wrap;flex:1 1 380px;min-width:0}
   .agents .toolbar-dates .field{flex:1 1 185px;min-width:185px}
   .agents .toolbar .field input[type="date"]{min-width:0;max-width:100%}
+  .agents .toolbar .btn,.agents .toolbar .field select,.agents .toolbar .field input{min-height:44px}
   .agents .summary-note{margin:10px 0 0;font-size:.84rem;color:var(--muted)}
   .agents .check small{display:block}
   .agents .ag-sugg{display:flex;align-items:center;gap:.5em;padding:0 16px 12px;margin-top:-6px;color:var(--orange-text-aa);font-weight:600;font-size:.88rem;text-decoration:underline;text-underline-offset:2px;min-height:32px}.agents .ag-sugg::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--orange);flex:none}.agents [data-suggestions-card] .onoff:last-child{border-bottom:0}.agents .waiting{margin:10px 0 0}.agents .waiting .link{text-decoration:underline;text-underline-offset:2px}
   @media(max-width:640px){.agents .ag-sugg{min-height:44px;margin-top:-10px}}
   .agents .chip.paused{background:var(--warn-wash);border-color:transparent;color:var(--ink)}.agents .paused-card{border-left:4px solid var(--amber)}.agents .paused-card p{margin:8px 0 0}.agents .paused-card + .card{margin-top:26px}
-  .agents .outcome.empty{padding:4px 8px;text-align:left}.agents .activity-row .outcome{flex:none;align-self:flex-start}
+  .agents .outcome.empty{padding:4px 8px;text-align:left}.agents .activity-row .outcome{flex:none;align-self:flex-start}.agents .activity-row time{flex:0 0 9.5rem}.agents .activity-row small{overflow-wrap:anywhere}
+  .agents .released{margin:6px 0 0;padding:0;list-style:none}.agents .released a{display:inline-flex;align-items:center;min-height:44px;color:var(--orange-text-aa);text-decoration:underline;text-underline-offset:2px}.agents .released-more summary,.agents .tech summary{cursor:pointer;padding:12px 0;color:var(--muted);font-size:.9rem}.agents .tech{margin-top:14px;border-top:1px solid var(--hairline)}.agents .tech pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem}
   .agents .door-lan{margin-top:16px;border-top:1px solid var(--hairline)}.agents .fp{font-size:.8rem;line-height:1.55;word-spacing:.12em;overflow-wrap:anywhere}.agents .addr-preview code{color:var(--muted)}
   .agents .seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.agents .ways{display:grid;grid-template-columns:1fr;gap:10px}.agents .byo-setup{overflow-wrap:anywhere}.agents .byo-setup .onlab{margin-top:14px}.agents .cmd-block{max-height:16rem;overflow:auto;white-space:pre;font-size:.74rem;line-height:1.35;padding:10px;border:1px solid var(--border, #e5dccb);border-radius:8px;margin:8px 0}.agents .records{width:100%;border-collapse:collapse;margin:8px 0}.agents .cmd-block code{background:none;padding:0;border:0}.agents .records td:first-child,.agents .records th:first-child{white-space:nowrap;width:3.5em}.agents .records td:last-child{white-space:nowrap;width:1%}.agents .records td,.agents .records th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border, #e5dccb);vertical-align:top;font-size:.85rem}
   .agents .picks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.agents .pick{appearance:none;border:1.5px solid var(--hairline-2);border-radius:999px;background:var(--cream-bright);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;padding:5px 12px;cursor:pointer}.agents .pick.is{border-color:var(--orange);background:var(--paper)}.agents .pick:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.agents .hint{margin:8px 0 0}.agents .hint .cmd{white-space:nowrap}
@@ -1767,34 +1769,127 @@
     function activityPage() {
       const entries = activity?.entries || [];
       const counts = activity?.counts || {};
+      const shownCounts = Object.entries(outcomeLabel).filter(([key]) => counts[key] > 0);
       const partialNote = activity && !activity.examination_complete
         ? `<p class="summary-note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.only.the.first.matching.requests.are')}</p>`
         : '';
       const back = `<a class="back" href="#" data-route="home">${window.JournalI18n.renderHtml('journal.window.agents.link.label.agents')}</a>`;
-      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${Object.entries(outcomeLabel).map(([key,label]) => `<span><strong>${esc(counts[key] || 0)}</strong>${label}</span>`).join('')}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span><small>${esc(entry.reason || window.JournalI18n.render('journal.window.agents.status.text.open.for.request.and.result.details'))}</small></span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
+      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key,label]) => `<span><strong>${esc(counts[key])}</strong>${label}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
+    }
+
+    function askedDay(value) {
+      const key = String(value || '').replaceAll('-', '');
+      return /^\d{8}$/.test(key) ? (window.JournalFormat?.dayFull || window.JournalFormat?.day)?.(key) || key : String(value || '');
+    }
+    // What the agent asked for, in the owner's words. A reference is kept only
+    // as a fingerprint, so it says nothing here; the released items name it.
+    function askedParts(entry) {
+      const asked = entry.request?.arguments || {};
+      const parts = [];
+      if (asked.query) parts.push(window.JournalI18n.render('journal.window.agents.activity.asked.query', [['query', String(asked.query)]]));
+      for (const name of ['person', 'speaker', 'place', 'facet', 'activity']) {
+        const value = String(asked[name] || '');
+        if (value && !/^[0-9a-f]{16}$/.test(value)) parts.push(value);
+      }
+      const day = asked.day || asked.week;
+      if (day) parts.push(askedDay(day));
+      else if (asked.day_from && asked.day_to) parts.push(window.JournalI18n.render('journal.window.agents.activity.asked.range', [['day_from', askedDay(asked.day_from)], ['day_to', askedDay(asked.day_to)]]));
+      else if (asked.day_from) parts.push(window.JournalI18n.render('journal.window.agents.activity.asked.since', [['day_from', askedDay(asked.day_from)]]));
+      else if (asked.day_to) parts.push(window.JournalI18n.render('journal.window.agents.activity.asked.through', [['day_to', askedDay(asked.day_to)]]));
+      return parts;
+    }
+    // One activity row: what was asked, or the item it opened when the request
+    // named nothing readable, then why it was refused.
+    function rowLine(entry) {
+      const parts = askedParts(entry);
+      if (!parts.length) {
+        const first = releasedItems(entry)[0];
+        if (first) parts.push(first.label);
+      }
+      if (entry.reason) parts.push(entry.reason);
+      return parts.length ? `<small data-activity-asked>${esc(parts.join(' · '))}</small>` : '';
     }
 
     function activityDetail(entry) {
-      return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.one.request')}"><button class="btn" style="float:right" data-close-modal>${window.JournalI18n.renderHtml('journal.window.agents.button.label.close')}</button><h2>${entryLine(entry)}</h2><p class="meta"><span data-request-time>${esc(formatAgentTimestamp(entry.timestamp))}</span></p><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.how.it.ended')}</h3><p><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></p><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.it.asked')}</h3><pre style="white-space:pre-wrap">${esc(JSON.stringify(entry.request?.arguments || {}, null, 2))}</pre><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.happened')}</h3><p>${esc(entry.reason || (entry.outcome === 'uncertain' ? (entry.tool === 'save_memory' ? window.JournalI18n.render('journal.window.agents.status.text.the.request.was.recorded.but.its.variant2') : window.JournalI18n.render('journal.window.agents.status.text.the.request.was.recorded.but.its')) : entry.outcome === 'empty' ? window.JournalI18n.render('journal.window.agents.status.text.nothing.was.released.the.request.was') : window.JournalI18n.render('journal.window.agents.status.text.the.result.details.are.below')))}</p>${entry.result ? `<pre style="white-space:pre-wrap">${esc(JSON.stringify(entry.result, null, 2))}</pre>` : ''}</article></div>`;
+      const asked = askedParts(entry);
+      return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.one.request')}"><button class="btn" style="float:right" data-close-modal>${window.JournalI18n.renderHtml('journal.window.agents.button.label.close')}</button><h2>${entryLine(entry)}</h2><p class="meta"><span data-request-time>${esc(formatAgentTimestamp(entry.timestamp))}</span></p><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.it.asked')}</h3><p data-activity-asked>${asked.length ? esc(asked.join(' · ')) : window.JournalI18n.renderHtml('journal.window.agents.activity.asked.nothing')}</p><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.happened')}</h3><p><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></p><p>${esc(entry.reason || (entry.outcome === 'uncertain' ? (entry.tool === 'save_memory' ? window.JournalI18n.render('journal.window.agents.status.text.the.request.was.recorded.but.its.variant2') : window.JournalI18n.render('journal.window.agents.status.text.the.request.was.recorded.but.its')) : entry.outcome === 'empty' ? window.JournalI18n.render('journal.window.agents.status.text.nothing.was.released.the.request.was') : entry.outcome === 'served' ? releasedCount(entry) : ''))}</p>${releasedHtml(entry)}<details class="tech"><summary>${window.JournalI18n.renderHtml('journal.window.shell.technical.details')}</summary><p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.activity.technical.note')}</p><pre>${esc(JSON.stringify(entry.request?.arguments || {}, null, 2))}</pre>${entry.result ? `<pre>${esc(JSON.stringify(entry.result, null, 2))}</pre>` : ''}</details></article></div>`;
     }
 
-    function targetLinks(entry) {
-      const targets = entry?.result?.targets || [];
-      if (!targets.length) return '';
-      const link = target => {
-        const coordinate = String(target);
-        const entity = coordinate.match(/\/entity:([^/]+)$/);
-        if (entity) return `/app/entities/?entity=${encodeURIComponent(entity[1])}`;
-        if (coordinate.startsWith('entity:')) return `/app/entities/?entity=${encodeURIComponent(coordinate.slice(7))}`;
-        if (coordinate.startsWith('facet:')) return `/app/settings/?facet=${encodeURIComponent(coordinate.slice(6))}`;
-        if (coordinate.startsWith('week:')) return `/app/home/week/${encodeURIComponent(coordinate.slice(5))}`;
-        const memory = coordinate.match(/^(?:chronicle\/)?(\d{8})\/agent-memory-([0-9a-f]{64})\/([^/]+)\/note\.txt$/);
-        if (memory) return `/app/agents/#memories/${memory[2]}/${memory[1]}/${encodeURIComponent(memory[3])}`;
-        const day = coordinate.match(/^(\d{8})\//)?.[1];
-        if (day) return `/app/transcripts/${encodeURIComponent(day)}`;
-        return '/app/search/';
-      };
-      return `<h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.was.released')}</h3><ul>${targets.map(target => `<li><a href="${esc(link(target))}">${esc(target)}</a></li>`).join('')}</ul><p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.these.links.open.the.corresponding.journal')}</p>`;
+    function releasedCount(entry) {
+      // The recorded count is the owner's record of what left the journal; the
+      // list below joins items that read the same.
+      const count = Number(entry.result?.count ?? (entry.result?.targets || []).length);
+      return window.JournalI18n.render('journal.window.agents.activity.released.count', [['count', String(count)], ['quantity', window.JournalI18n.cardinalQuantity(count)]]);
+    }
+
+    const RELEASED_KINDS = {
+      transcript: 'journal.window.agents.activity.item.transcript',
+      screen: 'journal.window.agents.activity.item.screen',
+      photo: 'journal.window.agents.activity.item.photo',
+      page: 'journal.window.agents.activity.item.page',
+      summary: 'journal.window.agents.activity.item.summary',
+      record: 'journal.window.agents.activity.item.record',
+    };
+    function releasedKind(leaf, tool) {
+      if (/screen/.test(leaf)) return 'screen';
+      if (/audio|transcript/.test(leaf)) return 'transcript';
+      if (/photo|image/.test(leaf)) return 'photo';
+      if (/browser/.test(leaf)) return 'page';
+      if (/^talents\//.test(leaf)) return 'summary';
+      return !leaf && /transcript/.test(String(tool)) ? 'transcript' : 'record';
+    }
+    // A released record's place in the journal, and a name the owner can read.
+    // The coordinate itself stays under technical details.
+    function releasedItem(target, tool) {
+      const coordinate = String(target).replace(/^chronicle\//, '').replace(/#\d+$/, '');
+      const text = (name, args) => window.JournalI18n.render(`journal.window.agents.activity.item.${name}`, args);
+      const readable = value => String(value).replace(/_/g, ' ');
+      const entity = coordinate.match(/(?:^|\/)entity:([^/]+)$/);
+      if (entity) return { href: `/app/entities/?entity=${encodeURIComponent(entity[1])}`, label: text('entity', [['name', readable(entity[1])]]) };
+      const facet = coordinate.match(/^facet:([^/]+)/);
+      if (facet) return { href: `/app/settings/?facet=${encodeURIComponent(facet[1])}`, label: text('facet', [['name', readable(facet[1])]]) };
+      if (coordinate.startsWith('week:')) return { href: `/app/home/week/${encodeURIComponent(coordinate.slice(5))}`, label: text('week', [['day', askedDay(coordinate.slice(5))]]) };
+      const memory = coordinate.match(/^(\d{8})\/agent-memory-([0-9a-f]{64})\/([^/]+)\/note\.txt$/);
+      if (memory) return { href: `/app/agents/#memories/${memory[2]}/${memory[1]}/${encodeURIComponent(memory[3])}`, order: memory[1] + memory[3], label: `${askedDay(memory[1])} · ${text('memory')}` };
+      const moment = coordinate.match(/^(\d{8})\/([^/]+)\/(\d{6}_\d+)(?:\/(.+))?$/);
+      if (moment) {
+        const [, day, stream, segment, leaf = ''] = moment;
+        const time = window.JournalFormat?.segmentTimeOfDay?.(segment, { omitMissing: true });
+        const when = [askedDay(day), time].filter(Boolean).join(', ');
+        return {
+          href: `/app/transcripts/${day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(segment)}`,
+          order: day + segment,
+          label: `${when} · ${window.JournalI18n.render(RELEASED_KINDS[releasedKind(leaf, tool)])}`,
+        };
+      }
+      const day = coordinate.match(/(?:^|\/)(\d{8})(?=[/.]|$)/)?.[1];
+      if (day) return { href: `/app/transcripts/${day}`, order: day, label: `${askedDay(day)} · ${window.JournalI18n.render(RELEASED_KINDS[releasedKind(coordinate.split(`${day}/`)[1] || '', tool)])}` };
+      return { href: '/app/search/', label: text('other') };
+    }
+    // Each item once, in time order; several parts of one recording that read
+    // the same are one line.
+    function releasedItems(entry) {
+      const items = new Map();
+      for (const target of entry?.result?.targets || []) {
+        const item = releasedItem(target, entry.tool);
+        items.set(`${item.href} ${item.label}`, item);
+      }
+      return [...items.values()].sort((a, b) => (a.order || '~') < (b.order || '~') ? -1 : (a.order || '~') > (b.order || '~') ? 1 : 0);
+    }
+
+    function releasedHtml(entry) {
+      const items = releasedItems(entry);
+      if (!items.length) return '';
+      const SHOWN = 12;
+      const row = item => `<li><a href="${esc(item.href)}">${esc(item.label)}</a></li>`;
+      const rest = items.slice(SHOWN);
+      const more = rest.length
+        ? `<details class="released-more"><summary>${window.JournalI18n.renderHtml('journal.window.agents.activity.released.more', [['count', String(rest.length)], ['quantity', window.JournalI18n.cardinalQuantity(rest.length)]])}</summary><ul class="released">${rest.map(row).join('')}</ul></details>`
+        : '';
+      const partial = entry.result?.targets_truncated ? `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.activity.released.partial')}</p>` : '';
+      // A saved or deleted memory went into the journal, not out of it.
+      const heading = entry.outcome === 'served' ? `<h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.was.released')}</h3>` : '';
+      return `${heading}<ul class="released">${items.slice(0, SHOWN).map(row).join('')}</ul>${more}${partial}`;
     }
 
 
@@ -2319,7 +2414,6 @@
       if (target.dataset.activityIndex) {
         const entry = activity.entries[Number(target.dataset.activityIndex)];
         view.insertAdjacentHTML('beforeend', activityDetail(entry));
-        view.querySelector('.modal-card:last-of-type')?.insertAdjacentHTML('beforeend', targetLinks(entry));
         const reqTime = view.querySelector('.modal:last-of-type [data-request-time]');
         if (reqTime && window.JournalClock?.placeNote) {
           window.JournalClock.placeNote(reqTime, { inside: false });

@@ -1,0 +1,21 @@
+{
+  "description": "Agent activity. The words an agent searched for, in quotation marks.",
+  "context": "Journal window. Agent activity. The words an agent searched for, in quotation marks.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "query",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "127aaa9c76fc8724693c7d4880c3191b1c7f39940e0d336cdff15a694ae03fc7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

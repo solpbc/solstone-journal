@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Kind of a released item when nothing more exact is known.",
+  "context": "Journal window. Agent activity. Kind of a released item when nothing more exact is known.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bdffdb1c8910cc821f9020ef5013d3e7f99919c87caac320117462a6f3ac72e5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

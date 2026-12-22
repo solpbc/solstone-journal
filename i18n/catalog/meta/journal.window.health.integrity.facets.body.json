@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Said once above the list of facets that settings do not list.",
+  "context": "Journal window. Status view. Said once above the list of facets that settings do not list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a6475c9ae5d8425c5282b7645cd6e1ad6abaa8b4b2401d3796981d7509074cd6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

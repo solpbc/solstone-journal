@@ -1,0 +1,25 @@
+{
+  "description": "Agent activity. The first and last day an agent asked about.",
+  "context": "Journal window. Agent activity. The first and last day an agent asked about.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day_from",
+      "type": "string"
+    },
+    {
+      "name": "day_to",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d0bfb7ffcfdf272d227317f5167978181101f2a5b6bded6cdfe5c93e5c8df374",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

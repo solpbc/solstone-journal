@@ -1,6 +1,6 @@
 {
-  "description": "Number of history tasks set aside.",
-  "context": "Journal window. Number of history tasks set aside.",
+  "description": "Agent activity. Opens the rest of the released items.",
+  "context": "Journal window. Agent activity. Opens the rest of the released items.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "a4f7931b421bb303744883acc48f9e02d3b97928c73405cfe2044ef217462e26",
+  "source_revision": "595bac2d61b237755de354c3a5978dca0dd193c82102d6a40b8d7ce1064c538e",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -1,0 +1,34 @@
+{
+  "description": "Status view. Set-aside files on one day that no retry can fix.",
+  "context": "Journal window. Status view. Set-aside files on one day that no retry can fix.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "4f05c3b1a60bd7eba9ac8a1be57cb6f751424d9fc54d8d2050f86bc9ff1a233b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

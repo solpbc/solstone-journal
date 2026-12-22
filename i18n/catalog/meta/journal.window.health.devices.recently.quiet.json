@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Heading over devices that sent nothing in the last two hours or less, which is normal.",
+  "context": "Journal window. Status view. Heading over devices that sent nothing in the last two hours or less, which is normal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "913f8d588b060d9215d2cbe6b01c261fecfc0536cb5268e9b7102e601745000c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

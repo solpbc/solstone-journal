@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Everything is finished from this day to now, apart from items listed lower on the page.",
+  "context": "Journal window. Status view. Everything is finished from this day to now, apart from items listed lower on the page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0a56b8cbebdcaf07ea0451410d606adb26d072461a6b647073223ae1da890968",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

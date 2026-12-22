@@ -4939,6 +4939,37 @@
       }
     }
 
+    // What was open on the computer, in one line. Every recorded field stays
+    // under technical details.
+    function desktopActivityParts(activity) {
+      const text = value => String(value || '').trim();
+      if (activity.kind === 'foreground') return [text(activity.app), text(activity.title)];
+      if (activity.kind === 'terminal') {
+        const folder = text(activity.cwd).replace(/[\\/]+$/, '').split(/[\\/]/).pop() || text(activity.cwd);
+        return [text(activity.exe) || window.JournalI18n.render('journal.window.transcripts.desktop.terminal'), folder, text(activity.pane_title)];
+      }
+      if (activity.kind === 'activity') {
+        const states = {
+          active: 'journal.window.transcripts.desktop.active',
+          idle: 'journal.window.transcripts.desktop.idle',
+          locked: 'journal.window.transcripts.desktop.locked',
+        };
+        return Object.hasOwn(states, activity.state) ? [window.JournalI18n.render(states[activity.state])] : [];
+      }
+      return [window.JournalI18n.render('journal.window.transcripts.desktop.unavailable')];
+    }
+
+    function renderDesktopActivityEntry(item, idx) {
+      const [name, ...rest] = desktopActivityParts(item.desktop_activity).filter((part, at, all) => part && all.indexOf(part) === at);
+      const line = [name ? `<strong>${escapeHtml(name)}</strong>` : '', ...rest.map(escapeHtml)].filter(Boolean).join(' · ');
+      return `<div class="tr-entry tr-entry-transcript tr-entry-desktop" data-idx="${idx}" data-type="desktop_activity" data-timestamp="${item.timestamp ?? ''}" role="listitem" tabindex="0">`
+        + `<div class="tr-entry-time">${escapeHtml(item.time || '')}</div>`
+        + '<div class="tr-entry-content">'
+        + `<div class="tr-entry-text">${line}</div>`
+        + `<details class="tr-desktop-details"><summary>${window.JournalI18n.renderHtml('journal.window.transcripts.damaged.details.trigger')}</summary>${window.AppServices.renderMarkdown(item.markdown) || ''}</details>`
+        + '</div></div>';
+    }
+
     function buildGlowFrameChunks(data) {
       const items = Array.isArray(data?.glow?.items) ? data.glow.items : [];
       const frames = [];
@@ -8571,6 +8602,8 @@
           html += '</div></div>';
         } else if (item.type === 'transcript' && item.message) {
           html += renderMessageEntry(item, idx, groupAudience, passage);
+        } else if (item.type === 'markdown' && item.desktop_activity) {
+          html += renderDesktopActivityEntry(item, idx);
         } else if (item.type === 'markdown' || item.type === 'transcript') {
           // A caption cue's clock arrives with milliseconds; the line shows seconds.
           const timeStr = escapeHtml(String(item.time || '').replace(/^(\d{2}:\d{2}:\d{2})\.\d+$/, '$1'));
@@ -9692,7 +9725,8 @@
         kindOf(addSegmentIndicator('desktop_activity', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], 'analyzed', seg.think, seg), 'other');
       });
       imageOnlySegments(segments).forEach(seg => {
-        kindOf(addSegmentIndicator('image', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], 'analyzed', seg.think, seg), 'other');
+        const state = seg.data_state?.image || 'analyzed';
+        kindOf(addSegmentIndicator('image', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], state, seg.think, seg, modalityReasonCode(seg, 'image')), 'other');
       });
       segments.filter(seg => seg.transaction_timing).forEach(seg => {
         const el = addSegmentIndicator('markdown', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], seg.data_state.transaction, seg.think, seg);

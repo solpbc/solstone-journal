@@ -415,19 +415,11 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 
-journal.window.health.history.held.count = { $quantity ->
-       *[other] ယခင် အရာ { $count } ခု သီးသန့်ထားသည်
-    }
-
 journal.window.health.history.rate.hourly = တစ်နာရီလျှင် { $rate } ခန့်
 
 journal.window.health.history.summary.current = { $metrics }။ { $through_day } အထိ ဖြစ်သည်။ ယနေ့နှင့် မနေ့ကကို သီးခြားပြထားသည်။
 
 journal.window.health.history.summary.stale = နောက်ဆုံး စစ်ဆေးချက်: { $metrics }။ { $through_day } အထိ ဖြစ်သည်။ ယနေ့နှင့် မနေ့ကကို သီးခြားပြထားသည်။
-
-journal.window.health.history.unreadable.count = { $quantity ->
-       *[other] ရက် { $count } ရက်ကို စစ်၍မရပါ
-    }
 
 journal.window.health.importer.open.import = ထည့်သွင်းထားသည့်အရာ ဖွင့်
 
@@ -609,13 +601,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = အမ�
 
 journal.window.health.integrity.finding.undeclared.facet.added = ဆက်တင်များတွင် "{ $facet }" ကို ထည့်ပြီးပါပြီ။
 
-journal.window.health.integrity.finding.undeclared.facet.body = သင့်ဂျာနယ်ထဲတွင် "{ $facet }" ရှိသော်လည်း ကဏ္ဍဆက်တင်များတွင် စာရင်းမဝင်ပါ။ ၎င်းကို ထည့်လိုက်လျှင် သင့်မြင်ကွင်းများသို့ ပြန်ရောက်လာမည်။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲတွင် သိမ်းထားသမျှကို အမှိုက်ပုံးထဲသို့ ထည့်မည်ဖြစ်ပြီး အပြီးဖျက်မည့်ရက် မရောက်မီ ပြန်ယူနိုင်သည်။
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = "{ $facet }" ကဏ္ဍနှင့် ၎င်းထဲတွင် သိမ်းထားသမျှကို အမှိုက်ပုံးသို့ ရွှေ့မည်။ နေ့စဉ် အသံမှ ကူးထားသည့်စာများနှင့် မူရင်းဖိုင်များ မပြောင်းလဲပါ။ အပြီးဖျက်မည့်ရက် မရောက်မီ ၎င်းကို အမှိုက်ပုံးမှ ပြန်ယူနိုင်သည်။
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
-
-journal.window.health.integrity.finding.undeclared.facet.title = သင့်ဂျာနယ်ထဲတွင် စာရင်းမဝင်သည့် ကဏ္ဍ တွေ့ရှိသည်
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ကို အမှိုက်ပုံးသို့ ရွှေ့ပြီးပါပြီ။
 
@@ -1570,8 +1558,6 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     }
 
 journal.window.health.work.hold.unavailable = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေ မရနိုင်ပါ။ နောက်ဆုံး သိရသည့် အခြေအနေကို { $checked_at } တွင် စစ်ဆေးခဲ့သည်။
-
-journal.window.health.work.hold.unretryable.note = ဤဖိုင်ကို သုံးနိုင်သည့် မီဒီယာအဖြစ် ဖတ်၍မရသောကြောင့် ထပ်စမ်းလည်း ပြေလည်မည် မဟုတ်ပါ။
 
 journal.window.health.work.inspection.complete = { $quantity ->
        *[other] ရက် { $total } ရက်အနက် { $checked_quantity ->
@@ -2666,12 +2652,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = နမူနာ { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = ပြန်စစ်နိုင်ပြီ
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-       *[other] { $attributed }/{ $total_quantity ->
-           *[other] { $total }
-        } ပြောသူ သတ်မှတ်ပြီး
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
        *[other] ဤအစည်းအဝေးတွင် အမည်တပ်ထားသည့် ပြောသူ { $count } ဦး ရှိသော်လည်း သူတို့၏ အသံများကို မတိုက်ဆိုင်နိုင်သေးပါ။ စာကြောင်း အနည်းငယ်ကိုပင် ပြောသူ သတ်မှတ်ပေးလျှင် နောက်အစည်းအဝေးများတွင် အသံ ပိုမိုကိုက်ညီလာမည်။

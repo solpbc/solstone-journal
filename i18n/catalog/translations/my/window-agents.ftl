@@ -800,8 +800,6 @@ journal.window.agents.section.heading.connect.it.again = ပြန်ချိ�
 
 journal.window.agents.section.heading.earlier.agents = ယခင်အေးဂျင့်များ
 
-journal.window.agents.section.heading.how.it.ended = မည်သို့ ပြီးဆုံးခဲ့သနည်း
-
 journal.window.agents.section.heading.its.activity = ၎င်း၏ လုပ်ဆောင်ချက်များ
 
 journal.window.agents.section.heading.its.memories = ၎င်း၏ အမှတ်တရများ
@@ -946,8 +944,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = ဖွင့်�
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = ဖွင့်ထားသည်၊ ဂျာနယ်၏ လိပ်စာများကို ပြန်ဖွင့်နေသည်
 
-journal.window.agents.status.text.open.for.request.and.result.details = တောင်းဆိုချက်နှင့် ရလဒ် အသေးစိတ်ကို ဖွင့်ကြည့်
-
 journal.window.agents.status.text.setting.up = စီစဉ်သတ်မှတ်နေသည်
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me မဖွင့်ရသေးပါ။ ဝန်ဆောင်မှုစာမျက်နှာတွင် ဖွင့်သည့်အဆင့်များကို အပြီးလုပ်ပြီး ဤနေရာတွင် ပြန်ဖွင့်ပါ။
@@ -965,8 +961,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = ဂျာန�
 journal.window.agents.status.text.the.request.was.recorded.but.its = တောင်းဆိုချက်ကို မှတ်ထားပြီး ရလဒ်ကို အတည်မပြုနိုင်ခဲ့ပါ။
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = တောင်းဆိုချက်ကို မှတ်ထားပြီး ရလဒ်ကို အတည်မပြုနိုင်ခဲ့ပါ။ အမှတ်တရကို သိမ်းထားပြီးဖြစ်နိုင်သည်။
-
-journal.window.agents.status.text.the.result.details.are.below = ရလဒ် အသေးစိတ်ကို အောက်တွင် ကြည့်ပါ။
 
 journal.window.agents.status.text.turning.on = ဖွင့်နေသည်
 
@@ -1173,8 +1167,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } လ�
 journal.window.agents.visible.text.the.server.s.openssh.must.let = ဆာဗာပေါ်ရှိ OpenSSH က ဤလွှဲပို့မှုကို အများသုံး ပေါ့တ် 443 တွင် လက်ခံခွင့်ပြုရမည်။ GatewayPorts ကို yes သတ်မှတ်ပြီး ထိုပေါ့တ်တွင် လက်ခံခွင့်ရှိသည့် အကောင့်ကို သုံးပါ။
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = ဤစက် ကွန်ရက်ကို ပြန်ဝင်လျှင် ဤလိပ်စာများ ပြောင်းနိုင်သည်။ တစ်ခုပြောင်းလျှင် အေးဂျင့်ကို လိပ်စာအသစ် ပေးပါ။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ရန် လိုနိုင်သည်။
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = ဤလင့်ခ်များက သက်ဆိုင်သည့် ဂျာနယ် အချက်အလက်ကို ဖွင့်သည်။ လုပ်ဆောင်ချက်အတွက် ထည့်သွင်းချက်တွင် အကြောင်းအရာကို ထပ်မကူးဘဲ ၎င်း၏ ကိုဩဒိနိတ်များနှင့် လက်ဗွေကို သိမ်းထားသည်။
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = ဤလိပ်စာကို အများကြည့်နိုင်သည့် လက်မှတ်မှတ်တမ်းတွင် အမြဲတမ်း ထည့်ထားမည်။
 

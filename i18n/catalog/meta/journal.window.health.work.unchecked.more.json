@@ -1,0 +1,34 @@
+{
+  "description": "Status view. Names three days the last check could not read and counts the rest.",
+  "context": "Journal window. Status view. Names three days the last check could not read and counts the rest.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a5884560dacc60aa5a1ee0178cb3e42fa08c0a34175d62183c018beb8f00a939",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

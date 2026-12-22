@@ -950,8 +950,6 @@ journal.window.settings.facet.color.dark = गहरा
 
 journal.window.settings.facet.color.forest = जंगल जैसा हरा
 
-journal.window.settings.facet.color.gold.swatch = सुनहरा नमूना
-
 journal.window.settings.facet.color.gold.warning = सुनहरी चेतावनी
 
 journal.window.settings.facet.color.olive.swatch = ज़ैतूनी नमूना
@@ -959,10 +957,6 @@ journal.window.settings.facet.color.olive.swatch = ज़ैतूनी नम�
 journal.window.settings.facet.color.orange.gold = सुनहरा नारंगी
 
 journal.window.settings.facet.color.orange.green = नारंगी और हरा
-
-journal.window.settings.facet.color.orange.swatch = नारंगी नमूना
-
-journal.window.settings.facet.color.success = सफलता
 
 journal.window.settings.facet.color.warning = चेतावनी
 

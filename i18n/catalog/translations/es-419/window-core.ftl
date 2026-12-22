@@ -48,11 +48,7 @@ journal.window.body.date.clock.range = { $first_clock } – { $last_clock }
 
 journal.window.body.day.nearby.with.data = días cercanos con datos: { $nearby_days }
 
-journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }vista de importaciones{ $import_link_end }.
-
 journal.window.body.empty.workouts.import.resources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la vista de importaciones o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre importaciones del cuerpo{ $docs_link_end }.
-
-journal.window.body.empty.workouts.sources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la vista de importaciones, o conectar { $oura_link_start }Oura{ $oura_link_end } o { $garmin_link_start }Garmin{ $garmin_link_end } en la vista de fuentes.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] El intervalo de la ventana debe ser de { $maximum_days } día o menos.

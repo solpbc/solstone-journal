@@ -916,8 +916,6 @@ journal.window.settings.facet.color.dark = เข้ม
 
 journal.window.settings.facet.color.forest = สีเขียวป่า
 
-journal.window.settings.facet.color.gold.swatch = ตัวอย่างสีทอง
-
 journal.window.settings.facet.color.gold.warning = สีทองสำหรับคำเตือน
 
 journal.window.settings.facet.color.olive.swatch = ตัวอย่างสีเขียวมะกอก
@@ -925,10 +923,6 @@ journal.window.settings.facet.color.olive.swatch = ตัวอย่างส�
 journal.window.settings.facet.color.orange.gold = สีส้มทอง
 
 journal.window.settings.facet.color.orange.green = สีส้มเขียว
-
-journal.window.settings.facet.color.orange.swatch = ตัวอย่างสีส้ม
-
-journal.window.settings.facet.color.success = สำเร็จ
 
 journal.window.settings.facet.color.warning = คำเตือน
 

@@ -696,11 +696,7 @@ journal.window.body.document.words.owner = in deinen Worten: { $words }
 
 journal.window.body.document.words.source = in den Worten der Quelle: { $words }
 
-journal.window.body.empty.workouts.import = hier ist noch nichts. hole deine Trainings aus einem Strava-Download in der { $import_link_start }Ansicht Import{ $import_link_end } herein.
-
 journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über Körper-Importe lesen{ $docs_link_end }.
-
-journal.window.body.empty.workouts.sources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import hereinholen oder in der Ansicht Quellen { $oura_link_start }Oura{ $oura_link_end } oder { $garmin_link_start }Garmin{ $garmin_link_end } verbinden.
 
 journal.window.body.error.day.detail = Ungültiger Tag
 

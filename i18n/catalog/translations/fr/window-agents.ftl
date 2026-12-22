@@ -845,8 +845,6 @@ journal.window.agents.section.heading.connect.it.again = reconnecter l’agent
 
 journal.window.agents.section.heading.earlier.agents = anciens agents
 
-journal.window.agents.section.heading.how.it.ended = résultat
-
 journal.window.agents.section.heading.its.activity = son activité
 
 journal.window.agents.section.heading.its.memories = ses souvenirs
@@ -991,8 +989,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = activé, joignabl
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = activé, réouverture des adresses de ton journal
 
-journal.window.agents.status.text.open.for.request.and.result.details = ouvrir les détails de la requête et du résultat
-
 journal.window.agents.status.text.setting.up = configuration en cours
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me n’est pas encore activé. termine l’activation dans le portail des services, puis réactive-le ici.
@@ -1010,8 +1006,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = le journal n�
 journal.window.agents.status.text.the.request.was.recorded.but.its = la requête a été enregistrée, mais son résultat n’a pas été confirmé.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = la requête a été enregistrée, mais son résultat n’a pas été confirmé. un souvenir est peut-être déjà enregistré.
-
-journal.window.agents.status.text.the.result.details.are.below = les détails du résultat sont ci-dessous.
 
 journal.window.agents.status.text.turning.on = activation en cours
 
@@ -1220,8 +1214,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = le relais qu’
 journal.window.agents.visible.text.the.server.s.openssh.must.let = OpenSSH sur le serveur doit autoriser l’écoute publique de cette redirection sur le port 443 : règle GatewayPorts sur yes et utilise un compte qui peut écouter sur ce port.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = ces adresses peuvent changer quand cet appareil rejoint de nouveau un réseau. si l’une change, donne la nouvelle à ton agent. tu devras peut-être le reconnecter avec un nouveau code d’association.
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = ces liens ouvrent l’élément correspondant dans le journal. l’entrée d’activité conserve ses coordonnées et une empreinte, sans copier le contenu.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = cette adresse figure définitivement dans les logs publics de certificats.
 

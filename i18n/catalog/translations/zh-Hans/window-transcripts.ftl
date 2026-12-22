@@ -415,19 +415,11 @@ journal.window.health.history.counts = { $recording_quantity ->
 }
 
 
-journal.window.health.history.held.count = { $quantity ->
-    *[other] 较早的 { $count } 项已暂放
-}
-
 journal.window.health.history.rate.hourly = 大约每小时 { $rate }
 
 journal.window.health.history.summary.current = { $metrics }。截至 { $through_day }。今天和昨天分开算。
 
 journal.window.health.history.summary.stale = 上次检查：{ $metrics }。截至 { $through_day }。今天和昨天分开算。
-
-journal.window.health.history.unreadable.count = { $quantity ->
-    *[other] { $count } 天无法检查
-}
 
 journal.window.health.importer.open.import = 打开导入
 
@@ -609,13 +601,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = 移到�
 
 journal.window.health.integrity.finding.undeclared.facet.added = 已将“{ $facet }”添加到设置。
 
-journal.window.health.integrity.finding.undeclared.facet.body = “{ $facet }”在你的 journal 里，但未在你的分面设置里列出。添加后，它会回到你的视图里；移到回收站则会把这个分面和保存在其中的所有内容放进回收站，你可以在抹掉日期前从回收站恢复。
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = 这会把“{ $facet }”分面和保存在其中的所有内容移到回收站。你的每日转写和原始文件保持完好，你可以在抹掉日期前从回收站恢复。
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = 把“{ $facet }”移到回收站？
-
-journal.window.health.integrity.finding.undeclared.facet.title = 在你的 journal 里发现未列出的分面
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = 已把“{ $facet }”移到回收站。
 
@@ -1563,8 +1551,6 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
 }
 
 journal.window.health.work.hold.unavailable = 排队工作的状态不可用。上次已知状态，检查于 { $checked_at }。
-
-journal.window.health.work.hold.unretryable.note = 此文件无法作为媒体读取，重试也无法解决。
 
 journal.window.health.work.inspection.complete = { $quantity ->
     *[other] 已检查 { $checked_quantity ->
@@ -2660,12 +2646,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = 样本 { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = 可以检查了
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-    *[other] 已归属 { $attributed } / { $total_quantity ->
-        *[other] { $total }
-    }
-}
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
     *[other] 这场会议有 { $count } 位已命名的说话人，但还无法匹配他们的声音。即使只给几句发言指定说话人，也能改善今后会议的声音匹配。

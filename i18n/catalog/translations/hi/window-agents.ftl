@@ -822,8 +822,6 @@ journal.window.agents.section.heading.connect.it.again = फिर कनेक�
 
 journal.window.agents.section.heading.earlier.agents = पहले के एजेंट
 
-journal.window.agents.section.heading.how.it.ended = कैसे खत्म हुआ
-
 journal.window.agents.section.heading.its.activity = इसकी गतिविधि
 
 journal.window.agents.section.heading.its.memories = इसकी यादें
@@ -968,8 +966,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = चालू ह�
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = चालू है, आपके जर्नल के पते फिर खोले जा रहे हैं
 
-journal.window.agents.status.text.open.for.request.and.result.details = अनुरोध और नतीजे का विवरण देखने के लिए खोलें
-
 journal.window.agents.status.text.setting.up = सेटअप जारी है
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me अभी चालू नहीं है। पहले सेवा पोर्टल में इसे चालू करना पूरा करें, फिर यहाँ फिर से चालू करें।
@@ -987,8 +983,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = जर्न�
 journal.window.agents.status.text.the.request.was.recorded.but.its = अनुरोध दर्ज हुआ, पर उसके नतीजे की पुष्टि नहीं हुई।
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = अनुरोध दर्ज हुआ, पर उसके नतीजे की पुष्टि नहीं हुई। हो सकता है याद पहले ही सहेजी जा चुकी हो।
-
-journal.window.agents.status.text.the.result.details.are.below = नतीजे का विवरण नीचे है।
 
 journal.window.agents.status.text.turning.on = चालू हो रहा है
 
@@ -1196,8 +1190,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } क�
 journal.window.agents.visible.text.the.server.s.openssh.must.let = सर्वर के OpenSSH को इस फ़ॉरवर्डिंग के लिए सार्वजनिक पोर्ट 443 पर कनेक्शन स्वीकार करने देने होंगे। GatewayPorts को yes पर सेट करें और ऐसे साइन-इन का इस्तेमाल करें जो उस पोर्ट पर कनेक्शन स्वीकार कर सके।
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = यह डिवाइस किसी नेटवर्क से फिर जुड़ता है तो ये पते बदल सकते हैं। कोई पता बदले तो अपने एजेंट को नया पता दें। हो सकता है नए जोड़ी कोड से फिर कनेक्ट करना पड़े।
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = ये लिंक जर्नल में संबंधित रिकॉर्ड खोलते हैं। गतिविधि की प्रविष्टि में निर्देशांक और फ़िंगरप्रिंट सहेजे जाते हैं, सामग्री की दूसरी कॉपी नहीं।
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = यह पता सार्वजनिक प्रमाणपत्र लॉग में हमेशा के लिए दर्ज होता है।
 

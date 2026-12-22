@@ -5058,19 +5058,22 @@ let logNextCursor = null;
 let keyValidationData = {};
 let transcribeResource = null;
 let settingsInitialized = false;
+// Twelve hues chosen to tell facets apart, each visible on a light and a dark
+// card. colorName still names the colors offered before, since a facet keeps
+// the one it was given.
 const FACET_COLORS = [
   'var(--orange)',
   'var(--gold)',
+  '#858f1a',
   'var(--success)',
-  'var(--warn)',
-  'var(--surface-dark)',
-  'color-mix(in srgb, var(--orange) 75%, var(--gold))',
-  'color-mix(in srgb, var(--orange) 65%, var(--surface-dark))',
-  'color-mix(in srgb, var(--gold) 75%, var(--surface-dark))',
-  'color-mix(in srgb, var(--success) 75%, var(--surface-dark))',
-  'color-mix(in srgb, var(--warn) 75%, var(--surface-dark))',
-  'color-mix(in srgb, var(--orange) 50%, var(--success))',
-  'color-mix(in srgb, var(--gold) 50%, var(--warn))'
+  '#0f9299',
+  '#2389d7',
+  '#6667db',
+  '#a45ad4',
+  '#e0609a',
+  '#d2453d',
+  '#9a6a45',
+  '#7b8490'
 ];
 const iconSvgCache = new Map();
 const emojiLabelCache = new Map();
@@ -7179,9 +7182,18 @@ setupIconPicker();
 
 function colorName(color) {
   const names = {
-    'var(--orange)': window.JournalI18n.render('journal.window.settings.facet.color.orange.swatch'),
-    'var(--gold)': window.JournalI18n.render('journal.window.settings.facet.color.gold.swatch'),
-    'var(--success)': window.JournalI18n.render('journal.window.settings.facet.color.success'),
+    'var(--orange)': window.JournalI18n.render('journal.window.settings.facet.color.name.orange'),
+    'var(--gold)': window.JournalI18n.render('journal.window.settings.facet.color.name.gold'),
+    '#858f1a': window.JournalI18n.render('journal.window.settings.facet.color.name.olive'),
+    'var(--success)': window.JournalI18n.render('journal.window.settings.facet.color.name.green'),
+    '#0f9299': window.JournalI18n.render('journal.window.settings.facet.color.name.teal'),
+    '#2389d7': window.JournalI18n.render('journal.window.settings.facet.color.name.blue'),
+    '#6667db': window.JournalI18n.render('journal.window.settings.facet.color.name.indigo'),
+    '#a45ad4': window.JournalI18n.render('journal.window.settings.facet.color.name.purple'),
+    '#e0609a': window.JournalI18n.render('journal.window.settings.facet.color.name.rose'),
+    '#d2453d': window.JournalI18n.render('journal.window.settings.facet.color.name.red'),
+    '#9a6a45': window.JournalI18n.render('journal.window.settings.facet.color.name.brown'),
+    '#7b8490': window.JournalI18n.render('journal.window.settings.facet.color.name.gray'),
     'var(--warn)': window.JournalI18n.render('journal.window.settings.facet.color.warning'),
     'var(--surface-dark)': window.JournalI18n.render('journal.window.settings.facet.color.dark'),
     'color-mix(in srgb, var(--orange) 75%, var(--gold))': window.JournalI18n.render('journal.window.settings.facet.color.orange.gold'),

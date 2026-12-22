@@ -200,8 +200,9 @@
 
 .spk-detail-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
   margin-bottom: 16px;
 }
 
@@ -920,45 +921,35 @@ summary.spk-discovery-title {
 .spk-discovery-cluster-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--success-ink);
+  color: var(--ink);
   margin-bottom: 10px;
 }
 
 .spk-discovery-sample {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 8px;
 }
 
 .spk-discovery-sample-text {
   font-size: 12px;
   color: var(--ink-soft-paper);
-  margin-bottom: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-style: italic;
 }
 
-.spk-discovery-sample audio {
-  width: 100%;
+.spk-discovery-sample-error {
+  margin: 2px 0 0;
+  font-style: normal;
+  color: var(--danger);
 }
 
-.spk-discovery-btn {
-  padding: 6px 14px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  background: var(--success);
-  color: var(--ink-on-brand);
-  transition: background 0.15s;
+.spk-discovery-more {
+  justify-self: start;
+  margin-top: 14px;
 }
-
-.spk-discovery-btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.spk-discovery-btn:not(:disabled):hover { background: color-mix(in srgb, var(--success) 82%, var(--surface-dark)); }
-
-.spk-discovery-btn:not(:disabled):active { background: color-mix(in srgb, var(--success) 70%, var(--surface-dark)); }
 
 .spk-who-backdrop {
   position: fixed;
@@ -1110,7 +1101,6 @@ summary.spk-discovery-title {
 
 /* Banner buttons need darker ring for contrast on colored backgrounds */
 .spk-owner-btn:focus-visible,
-.spk-discovery-btn:focus-visible,
 .spk-owner-diagnostics-summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -1130,7 +1120,6 @@ summary.spk-discovery-title {
 }
 
 .spk-detail-summary {
-  padding: 8px 16px;
   font-size: 13px;
   color: var(--ink-faint-paper);
   display: flex;
@@ -1321,7 +1310,6 @@ summary.spk-discovery-title {
   .spk-speaker-card,
   .spk-owner-btn,
   .spk-discovery-cluster-title,
-  .spk-discovery-btn,
   .spk-who-search-input,
   .spk-detail-summary,
   .spk-expand-btn,
@@ -1366,10 +1354,6 @@ summary.spk-discovery-title {
     padding: 10px 16px;
   }
   .spk-owner-btn {
-    min-height: 44px;
-    padding: 10px 14px;
-  }
-  .spk-discovery-btn {
     min-height: 44px;
     padding: 10px 14px;
   }
@@ -1453,17 +1437,12 @@ summary.spk-discovery-title {
 }
 
 /* Reserve the newest year while loading. Older years scroll inside the
-   same calendar, so their arrival cannot push the voice controls away. */
+   same calendar, so their arrival cannot push the voice controls away. The
+   last 28px is where the next year fades out, so this year shows whole. */
 .spk-day-grid-host .daygrid-scroller {
   box-sizing: border-box;
-  block-size: calc(var(--space-5) + 18px + var(--space-1) + 7 * var(--daygrid-cell) + 6 * var(--daygrid-gap) + var(--space-4) + 18px);
+  block-size: calc(var(--space-5) + 18px + var(--space-1) + 7 * var(--daygrid-cell) + 6 * var(--daygrid-gap) + var(--space-2) + 28px);
   overflow-y: auto;
-  /* The local covers hide the fixed shadows at either scroll boundary. */
-  background:
-    linear-gradient(var(--paper) 50%, transparent) top / 100% 28px no-repeat local,
-    linear-gradient(transparent, var(--paper) 50%) bottom / 100% 28px no-repeat local,
-    linear-gradient(color-mix(in srgb, var(--ink) 18%, transparent), transparent) top / 100% 14px no-repeat scroll,
-    linear-gradient(transparent, color-mix(in srgb, var(--ink) 18%, transparent)) bottom / 100% 14px no-repeat scroll;
 }
 
 .spk-day-grid-host [role="status"] {
@@ -3893,6 +3872,54 @@ function runDay(ctx, page) {
   }
 
   let dayDiscoveryOpen = false;
+  // The cache lists the voices heard on the most days first, so the first few
+  // are the ones worth naming.
+  const DAY_DISCOVERY_STEP = 8;
+  let dayDiscoveryShown = DAY_DISCOVERY_STEP;
+  let dayDiscoveryPlayback = null;
+
+  function stopDayDiscoveryPlayback() {
+    const current = dayDiscoveryPlayback;
+    dayDiscoveryPlayback = null;
+    if (!current) return;
+    current.audio.pause();
+    current.audio.src = '';
+    setDayDiscoveryButton(current.button, false);
+  }
+
+  function setDayDiscoveryButton(button, playing) {
+    button.classList.toggle('is-playing', playing);
+    button.setAttribute('aria-label', window.JournalI18n.render(playing ? 'journal.window.entities.voice.stop' : 'journal.window.entities.voice.play'));
+    button.innerHTML = playing
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
+  }
+
+  // Plays one quote where it was said, one at a time.
+  function playDayDiscoverySample(sample, button) {
+    const again = dayDiscoveryPlayback?.button === button;
+    stopDayDiscoveryPlayback();
+    if (again) return;
+    const note = button.closest('.spk-discovery-sample').querySelector('.spk-discovery-sample-error');
+    note.hidden = true;
+    const audio = new Audio(sample.audio_url);
+    const playback = { audio, button };
+    dayDiscoveryPlayback = playback;
+    setDayDiscoveryButton(button, true);
+    const live = () => dayDiscoveryPlayback === playback;
+    const failed = () => {
+      if (!live()) return;
+      stopDayDiscoveryPlayback();
+      note.hidden = false;
+    };
+    const start = Number.isFinite(sample.offset_s) ? sample.offset_s : 0;
+    const end = Number.isFinite(sample.end_s) && sample.end_s > start ? sample.end_s + 0.25 : null;
+    audio.onerror = failed;
+    audio.onended = () => { if (live()) stopDayDiscoveryPlayback(); };
+    audio.ontimeupdate = () => { if (live() && end !== null && audio.currentTime >= end) stopDayDiscoveryPlayback(); };
+    if (start > 0) audio.onloadedmetadata = () => { if (live()) audio.currentTime = start; };
+    audio.play()?.catch?.(failed);
+  }
 
   // The overview is where a look is started, so every state of this banner
   // carries the link to it -- including the two quiet ones. Hiding the banner
@@ -3920,6 +3947,9 @@ function runDay(ctx, page) {
 
   function renderDayDiscoveryBanner() {
     const clusters = dayDiscoveryClusters;
+    const shown = clusters.slice(0, dayDiscoveryShown);
+    const rest = clusters.length - shown.length;
+    stopDayDiscoveryPlayback();
     discoveryBanner.style.display = 'block';
     discoveryBanner.innerHTML = `
       <div class="spk-discovery-panel">
@@ -3932,36 +3962,47 @@ function runDay(ctx, page) {
           </div>
           ${dayDiscoveryOverviewLinkHtml()}
           <div class="spk-discovery-clusters">
-            ${clusters.map(cluster => `
+            ${shown.map(cluster => `
               <div class="spk-discovery-cluster" data-cluster-id="${escapeHtml(cluster.cluster_id)}">
                 <div class="spk-discovery-cluster-title">
                   ${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.unknown.speaker')} <span style="font-weight: 400">&middot; ${window.JournalI18n.renderHtml('journal.window.speakers.discovery.sample.count', [...speakerCountArgs('count', cluster.size)])} &middot; ${window.JournalI18n.renderHtml('journal.window.speakers.discovery.segment.count', [...speakerCountArgs('count', cluster.segment_count)])}</span>
                 </div>
-                ${(cluster.samples || []).map(sample => `
+                ${(cluster.samples || []).map((sample, index) => `
                   <div class="spk-discovery-sample">
-                    <div class="spk-discovery-sample-text">${escapeHtml(sample.text || window.JournalI18n.render('journal.window.speakers.status.text.no.transcript'))}</div>
-                    ${sample.audio_url ? `<audio controls preload="none" src="${escapeHtml(sample.audio_url)}"></audio>` : ''}
+                    ${sample.audio_url ? `<button type="button" class="spk-play-btn" data-day-sample="${index}"></button>` : ''}
+                    <div class="spk-discovery-sample-text">${escapeHtml(sample.text || window.JournalI18n.render('journal.window.speakers.status.text.no.transcript'))}
+                      <p class="spk-discovery-sample-error" role="status" hidden>${window.JournalI18n.renderHtml('journal.window.entities.voice.audio.unavailable')}</p>
+                    </div>
                   </div>
                 `).join('')}
-                <button type="button" class="spk-discovery-btn spk-who-trigger" aria-haspopup="dialog" aria-expanded="false">
+                <button type="button" class="spk-overview-btn spk-who-trigger" aria-haspopup="dialog" aria-expanded="false">
                   ${escapeHtml(SPK_COPY.SPK_ACTION_WHO_IS_THIS || '')}
                 </button>
               </div>
             `).join('')}
           </div>
+          ${rest > 0 ? `<button type="button" class="spk-overview-btn spk-discovery-more" data-day-discovery-more>${window.JournalI18n.renderHtml('journal.window.speakers.day.discovery.more', [...speakerCountArgs('count', Math.min(rest, DAY_DISCOVERY_STEP))])}</button>` : ''}
           </details>
         ` : dayDiscoveryQuietHtml()}
       </div>
     `;
 
     discoveryBanner.querySelector('.spk-day-discovery')?.addEventListener('toggle', event => { dayDiscoveryOpen = event.currentTarget.open; });
-    attachAudioErrorListeners(discoveryBanner);
     discoveryBanner.querySelectorAll('.spk-who-trigger').forEach((trigger) => {
       const card = trigger.closest('.spk-discovery-cluster');
       const cluster = clusters.find(item => String(item.cluster_id) === card?.dataset.clusterId);
-      if (cluster) {
-        trigger.addEventListener('click', () => openWhoIsThis(cluster, trigger));
-      }
+      if (!cluster) return;
+      trigger.addEventListener('click', () => openWhoIsThis(cluster, trigger));
+      card.querySelectorAll('[data-day-sample]').forEach((button) => {
+        setDayDiscoveryButton(button, false);
+        button.addEventListener('click', () => playDayDiscoverySample(cluster.samples[Number(button.dataset.daySample)], button));
+      });
+    });
+    discoveryBanner.querySelector('[data-day-discovery-more]')?.addEventListener('click', () => {
+      const first = shown.length;
+      dayDiscoveryShown += DAY_DISCOVERY_STEP;
+      renderDayDiscoveryBanner();
+      discoveryBanner.querySelectorAll('.spk-who-trigger')[first]?.focus({ preventScroll: true });
     });
     document.getElementById('spkDayDiscoveryRetry')?.addEventListener('click', () => {
       checkDiscovery({ throwOnError: false });
@@ -3973,6 +4014,7 @@ function runDay(ctx, page) {
   }
 
   function hideDiscovery() {
+    stopDayDiscoveryPlayback();
     dayDiscoveryClusters = [];
     dayDiscoveryNotice = null;
     dayDiscoveryStatus = '';
@@ -4289,7 +4331,8 @@ function runDay(ctx, page) {
     selectedSegment = seg;
     selectedSource = seg.sources[0] || null;
     currentFilter = 'all';
-    if (switchingSegment) detailExpanded = false;
+    // Lines waiting for review are what the owner came for.
+    if (switchingSegment) detailExpanded = seg.attribution_needs_review > 0;
     renderSegmentList();
     renderDetail(seg);
   }
@@ -4300,8 +4343,9 @@ function runDay(ctx, page) {
       summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.speaker.count', [...speakerCountArgs('count', seg.speaker_count)])}</span>`);
     }
     if (seg.attribution_total > 0) {
-      const reviewed = seg.attribution_total - seg.attribution_needs_review;
-      summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.attributed.total', [...speakerCountArgs('attributed', reviewed), ...speakerCountArgs('total', seg.attribution_total)])}</span>`);
+      // A suggested name isn't a name yet, so "maybe" lines don't count.
+      const named = seg.attribution_matched ?? 0;
+      summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.lines.named', [['named', String(named)], ...speakerCountArgs('total', seg.attribution_total)])}</span>`);
     }
     return summaryParts.join('');
   }
@@ -4332,8 +4376,8 @@ function runDay(ctx, page) {
     let html = `
       <div class="spk-detail-header">
         <h2 class="spk-detail-title">${seg.start} - ${seg.end}</h2>
+        <div class="spk-detail-summary" id="spkDetailSummary"${summary ? '' : ' hidden'}>${summary}</div>
       </div>
-      <div class="spk-detail-summary" id="spkDetailSummary"${summary ? '' : ' hidden'}>${summary}</div>
     `;
 
     html += `<div class="spk-speakers" id="spkSpeakers"><div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading.speakers')}</div></div>`;
@@ -5143,6 +5187,7 @@ function runDay(ctx, page) {
   }
 
   ctx.onDispose(() => {
+    stopDayDiscoveryPlayback();
     if (whoIsThisSheet) {
       closeWhoIsThisForMove();
       whoIsThisSheet.destroy();

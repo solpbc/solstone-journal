@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Names the one to three days the last check could not read.",
+  "context": "Journal window. Status view. Names the one to three days the last check could not read.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9a03ebb98cd5445574896df6312007566db003449c73c50666658b12a36f8693",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -683,6 +683,8 @@
               {
                 "audio_url": "/app/speakers/api/serve_audio/20260731/field/090000_300/mic_audio.flac",
                 "day": "20260731",
+                "end_s": null,
+                "offset_s": 0.0,
                 "segment_key": "090000_300",
                 "sentence_id": 1,
                 "source": "mic_audio",
@@ -693,6 +695,8 @@
               {
                 "audio_url": "/app/speakers/api/serve_audio/20260731/field/090000_300/mic_audio.flac",
                 "day": "20260731",
+                "end_s": null,
+                "offset_s": 0.0,
                 "segment_key": "090000_300",
                 "sentence_id": 3,
                 "source": "mic_audio",
@@ -710,6 +714,8 @@
               {
                 "audio_url": "/app/speakers/api/serve_audio/20260731/desk/140000_600/sys_audio.flac",
                 "day": "20260731",
+                "end_s": null,
+                "offset_s": 0.0,
                 "segment_key": "140000_600",
                 "sentence_id": 1,
                 "source": "sys_audio",
@@ -773,6 +779,8 @@
             {
               "audio_url": "/app/speakers/api/serve_audio/20260731/field/090000_300/mic_audio.flac",
               "day": "20260731",
+              "end_s": null,
+              "offset_s": 0.0,
               "segment_key": "090000_300",
               "sentence_id": 1,
               "setting": null,

@@ -3279,8 +3279,6 @@ journal.window.settings.facet.color.dark = oscuro
 
 journal.window.settings.facet.color.forest = bosque
 
-journal.window.settings.facet.color.gold.swatch = muestra dorada
-
 journal.window.settings.facet.color.gold.warning = aviso dorado
 
 journal.window.settings.facet.color.olive.swatch = muestra oliva
@@ -3288,10 +3286,6 @@ journal.window.settings.facet.color.olive.swatch = muestra oliva
 journal.window.settings.facet.color.orange.gold = naranja dorado
 
 journal.window.settings.facet.color.orange.green = naranja verde
-
-journal.window.settings.facet.color.orange.swatch = muestra naranja
-
-journal.window.settings.facet.color.success = éxito
 
 journal.window.settings.facet.color.warning = aviso
 

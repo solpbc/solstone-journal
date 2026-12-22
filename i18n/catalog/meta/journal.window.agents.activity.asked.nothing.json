@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Shown when a request named nothing readable. It is the agent.",
+  "context": "Journal window. Agent activity. Shown when a request named nothing readable. It is the agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93fcef266f67a68995e895a6fddae0e9b8fcb88543d3e8ceac634987be238b72",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

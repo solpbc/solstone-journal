@@ -456,21 +456,11 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 
-journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } పాత అంశం పక్కన పెట్టబడింది
-       *[other] { $count } పాత అంశాలు పక్కన పెట్టబడ్డాయి
-    }
-
 journal.window.health.history.rate.hourly = గంటకు దాదాపు { $rate }
 
 journal.window.health.history.summary.current = { $metrics }. { $through_day } వరకు; ఈ రోజు, నిన్న వేరుగా ఉన్నాయి.
 
 journal.window.health.history.summary.stale = చివరి సరిచూపు: { $metrics }. { $through_day } వరకు; ఈ రోజు, నిన్న వేరుగా ఉన్నాయి.
-
-journal.window.health.history.unreadable.count = { $quantity ->
-        [one] { $count } రోజును సరిచూడలేకపోయింది
-       *[other] { $count } రోజులను సరిచూడలేకపోయింది
-    }
 
 journal.window.health.importer.open.import = దిగుమతి తెరవండి
 
@@ -666,13 +656,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ట్�
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" సెట్టింగ్‌లకు చేర్చబడింది.
 
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" మీ జర్నల్‌లో ఉంది, కానీ మీ ఫాసెట్ సెట్టింగ్‌ల జాబితాలో లేదు. దాన్ని చేరిస్తే అది మీ వ్యూలలోకి తిరిగి వస్తుంది. దాన్ని ట్రాష్‌కు తరలిస్తే, ఆ ఫాసెట్, దానిలో సేవ్ చేసినవన్నీ ట్రాష్‌లోకి వెళ్తాయి. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = ఇది "{ $facet }" ఫాసెట్‌ను, దానిలో సేవ్ చేసిన అన్నింటినీ ట్రాష్‌కు తరలిస్తుంది. మీ రోజువారీ ట్రాన్స్క్రిప్ట్‌లు, అసలు ఫైళ్లు చెక్కుచెదరవు. తుడిచివేసే తేదీ వరకు దాన్ని ట్రాష్ నుండి రీస్టోర్ చేయవచ్చు.
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ఫాసెట్‌ను ట్రాష్‌కు తరలించాలా?
-
-journal.window.health.integrity.finding.undeclared.facet.title = జాబితాలో లేని ఫాసెట్ మీ జర్నల్‌లో కనిపించింది
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ట్రాష్‌కు తరలించబడింది.
 
@@ -1770,8 +1756,6 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     }
 
 journal.window.health.work.hold.unavailable = వరుసలో ఉన్న పని స్థితి అందుబాటులో లేదు. చివరిసారి తెలిసిన స్థితి, { $checked_at } సరిచూసింది.
-
-journal.window.health.work.hold.unretryable.note = ఈ ఫైల్‌ను వాడగల మీడియాగా చదవలేకపోయింది. మళ్ళీ ప్రయత్నించినా సమస్య తీరదు.
 
 journal.window.health.work.inspection.complete = { $quantity ->
         [one] { $checked_quantity ->
@@ -2954,17 +2938,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = నమూనా { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = సమీక్షించడానికి సిద్ధంగా ఉంది
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-        [one] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       *[other] { $total }
-    } ఆపాదించబడింది
-       *[other] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       *[other] { $total }
-    } ఆపాదించబడింది
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
         [one] ఈ సమావేశంలో పేరు ఉన్న { $count } మాట్లాడిన వారు ఉన్నారు, కానీ వారి గొంతు ఇంకా సరిపోలదు. కొన్ని వాక్యాలు కేటాయించినా భవిష్యత్ సమావేశాల్లో గొంతు సరిపోవడం మెరుగవుతుంది.

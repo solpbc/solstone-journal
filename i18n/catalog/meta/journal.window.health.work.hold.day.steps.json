@@ -1,0 +1,38 @@
+{
+  "description": "Status view. Processing steps that failed on one day. steps is a comma-separated list of their names.",
+  "context": "Journal window. Status view. Processing steps that failed on one day. steps is a comma-separated list of their names.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "steps",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2ce0746f9436965d10e981d9ea9017379f8ba0e1229eca84f809aa6f8fb8ba6f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

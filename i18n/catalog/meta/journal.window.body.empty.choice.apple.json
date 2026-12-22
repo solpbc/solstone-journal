@@ -1,0 +1,16 @@
+{
+  "description": "Body view with no records. Link to the Apple Health steps on the import view.",
+  "context": "Journal window. Body view with no records. Link to the Apple Health steps on the import view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f23f69efb1b0911297774faab03691644dce55273e656e4273a0f5048b6a9f15",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

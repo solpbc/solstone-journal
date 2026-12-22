@@ -1126,8 +1126,6 @@ journal.window.settings.facet.color.dark = foncé
 
 journal.window.settings.facet.color.forest = vert forêt
 
-journal.window.settings.facet.color.gold.swatch = échantillon doré
-
 journal.window.settings.facet.color.gold.warning = avertissement doré
 
 journal.window.settings.facet.color.olive.swatch = échantillon vert olive
@@ -1135,10 +1133,6 @@ journal.window.settings.facet.color.olive.swatch = échantillon vert olive
 journal.window.settings.facet.color.orange.gold = orange doré
 
 journal.window.settings.facet.color.orange.green = orange verdâtre
-
-journal.window.settings.facet.color.orange.swatch = échantillon orange
-
-journal.window.settings.facet.color.success = succès
 
 journal.window.settings.facet.color.warning = avertissement
 

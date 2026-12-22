@@ -1,0 +1,21 @@
+{
+  "description": "Status view. Everything in the journal is finished, from this day to now.",
+  "context": "Journal window. Status view. Everything in the journal is finished, from this day to now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4c60b17eecc081640a0719f11ab48aa416832cf528313dd5cb046a05e3aa753d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

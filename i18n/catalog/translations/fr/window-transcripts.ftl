@@ -501,23 +501,11 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 
-journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } élément ancien mis de côté
-        [many] { $count } d’éléments anciens mis de côté
-       *[other] { $count } éléments anciens mis de côté
-    }
-
 journal.window.health.history.rate.hourly = environ { $rate } par heure
 
 journal.window.health.history.summary.current = { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
 
 journal.window.health.history.summary.stale = dernière vérification : { $metrics }. jusqu’au { $through_day } inclus ; aujourd’hui et hier sont comptés à part.
-
-journal.window.health.history.unreadable.count = { $quantity ->
-    [one] impossible de vérifier { $count } jour
-    [many] impossible de vérifier { $count } de jours
-   *[other] impossible de vérifier { $count } jours
-    }
 
 journal.window.health.importer.open.import = ouvrir l’importation
 
@@ -713,13 +701,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = déplace
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" a été ajouté aux paramètres.
 
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" se trouve dans ton journal, mais ne figure pas dans tes paramètres de facettes. l’ajouter la remet dans tes vues ; la déplacer dans la corbeille place cette facette et tout ce qui y est enregistré dans la corbeille, où tu peux la récupérer jusqu’à sa date d’effacement.
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = cela déplace la facette "{ $facet }" et tout ce qui y est enregistré dans la corbeille. tes transcriptions quotidiennes et tes fichiers d’origine restent intacts, et tu peux la récupérer depuis la corbeille jusqu’à sa date d’effacement.
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = déplacer "{ $facet }" dans la corbeille ?
-
-journal.window.health.integrity.finding.undeclared.facet.title = facette non répertoriée trouvée dans ton journal
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" a été déplacé dans la corbeille.
 
@@ -1963,8 +1947,6 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     }
 
 journal.window.health.work.hold.unavailable = l’état des tâches en file d’attente est indisponible. dernier état vérifié { $checked_at }.
-
-journal.window.health.work.hold.unretryable.note = ce fichier n’a pas pu être lu comme un média utilisable. une nouvelle tentative n’y changera rien.
 
 journal.window.health.work.inspection.complete = { $quantity ->
     [one] vérification de { $checked_quantity ->
@@ -3239,24 +3221,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = échantillon { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = à examiner
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-    [one] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } attribuée
-    [many] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } attribuées
-   *[other] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } attribuées
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
     [one] dans cette réunion, { $count } personne nommée prend la parole, mais sa voix n’est pas encore reconnue. attribuer ne serait-ce que quelques phrases améliorera la reconnaissance pour les prochaines réunions.

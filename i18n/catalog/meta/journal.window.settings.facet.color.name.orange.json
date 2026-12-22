@@ -1,0 +1,16 @@
+{
+  "description": "Name of a color the owner can pick for a facet: orange.",
+  "context": "Journal window. Name of a color the owner can pick for a facet: orange.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9abacb04537e0a37af9aac61be7dea08fe77a424baa85a246e0798db03082de0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

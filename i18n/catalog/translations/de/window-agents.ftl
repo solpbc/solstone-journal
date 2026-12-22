@@ -822,8 +822,6 @@ journal.window.agents.section.heading.connect.it.again = es erneut verbinden
 
 journal.window.agents.section.heading.earlier.agents = frühere Agenten
 
-journal.window.agents.section.heading.how.it.ended = wie es geendet hat
-
 journal.window.agents.section.heading.its.activity = seine Aktivität
 
 journal.window.agents.section.heading.its.memories = seine Erinnerungen
@@ -968,8 +966,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = an, von überall 
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = an, Adressen deines Journals werden wieder geöffnet
 
-journal.window.agents.status.text.open.for.request.and.result.details = für Details zu Anfrage und Ergebnis öffnen
-
 journal.window.agents.status.text.setting.up = wird eingerichtet
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me ist noch nicht an. schließ das Einschalten im Diensteportal ab, dann schalte es hier erneut ein.
@@ -987,8 +983,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = das Journal h
 journal.window.agents.status.text.the.request.was.recorded.but.its = die Anfrage wurde protokolliert, aber ihr Ergebnis wurde nicht bestätigt.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = die Anfrage wurde protokolliert, ihr Ergebnis aber nicht bestätigt. die Erinnerung wurde möglicherweise schon gespeichert.
-
-journal.window.agents.status.text.the.result.details.are.below = die Ergebnisdetails sind unten.
 
 journal.window.agents.status.text.turning.on = wird eingeschaltet
 
@@ -1196,8 +1190,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = das Relay von {
 journal.window.agents.visible.text.the.server.s.openssh.must.let = OpenSSH muss die Weiterleitung auf Port 443 öffentlich zulassen. setz GatewayPorts auf yes und nutze eine Anmeldung, die auf diesem Port Verbindungen annehmen darf.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = diese Adressen können sich ändern, wenn dieses Gerät wieder einem Netzwerk beitritt. ändert sich eine, gib sie deinem Agenten. vielleicht verbindest du ihn erneut mit einem neuen Kopplungscode.
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = diese Links öffnen den zugehörigen Datensatz im Journal. der Aktivitätseintrag speichert Koordinaten und einen Fingerabdruck, nicht eine zweite Kopie des Inhalts.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = diese Adresse bleibt dauerhaft in öffentlichen Zertifikatsprotokollen.
 

@@ -1306,8 +1306,6 @@ journal.window.settings.facet.color.dark = scuro
 
 journal.window.settings.facet.color.forest = foresta
 
-journal.window.settings.facet.color.gold.swatch = campione oro
-
 journal.window.settings.facet.color.gold.warning = avviso oro
 
 journal.window.settings.facet.color.olive.swatch = campione oliva
@@ -1315,10 +1313,6 @@ journal.window.settings.facet.color.olive.swatch = campione oliva
 journal.window.settings.facet.color.orange.gold = oro arancione
 
 journal.window.settings.facet.color.orange.green = arancione verde
-
-journal.window.settings.facet.color.orange.swatch = campione arancione
-
-journal.window.settings.facet.color.success = successo
 
 journal.window.settings.facet.color.warning = avviso
 

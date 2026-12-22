@@ -1712,10 +1712,17 @@ h2.card-title {
 #brainHealthStatus summary {cursor:pointer;min-height:46px;padding:10px 0}
 #processingHolds summary {cursor:pointer;min-height:46px;padding:10px 0}
 #processingHolds pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:0.8rem}
+#processingHolds .held-work-row {display:flex;flex-wrap:wrap;align-items:center;gap:0 0.9rem;padding:0.2rem 0}
+#processingHolds .held-work-row > p {margin:0}
+#processingHolds .held-work-row > p:empty {display:none}
+#processingHolds .held-work-row > details {margin:0 0 0 auto;font-size:0.86rem;color:var(--ink-soft-paper)}
+#processingHolds .held-work-row > details[open] {flex-basis:100%;margin-left:0}
+#processingHolds .held-work-row > details > summary {line-height:26px}
 #processingHolds .held-work-row + .held-work-row {border-top:1px solid var(--hairline)}
-#processingHolds .held-work-guidance {margin:0.35rem 0;font-size:0.86rem;color:var(--ink-soft-paper);display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.75rem}
-#processingHolds .held-work-guidance a {color:var(--orange-text-aa);font-weight:500;text-decoration:none}
-#processingHolds .held-work-guidance a:hover {text-decoration:underline}
+#processingHolds .held-work-guidance {font-size:0.86rem;color:var(--ink-soft-paper);display:flex;flex-wrap:wrap;align-items:center;gap:0 0.75rem}
+#processingHolds .held-work-guidance[hidden] {display:none}
+#processingHolds .held-work-guidance a {display:inline-flex;align-items:center;min-height:44px;color:var(--orange-text-aa);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+#processingHolds .held-work-guidance a:hover {text-decoration-thickness:2px}
 
 .backlog-search-note {
   margin: 0.35rem 0 0;
@@ -1918,6 +1925,47 @@ h2.card-title {
   align-items: center;
   gap: 0.6rem 1.25rem;
   margin-top: 0.6rem;
+}
+.integrity-facet-list {
+  margin-top: 0.6rem;
+}
+.integrity-facet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--hairline);
+}
+.integrity-facet-row .integrity-btn {
+  min-height: 44px;
+}
+.integrity-facet-row:not(:has(.integrity-btn)) {
+  min-height: 44px;
+}
+.integrity-facet-name {
+  flex: 0 1 14rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.integrity-facet-holds {
+  flex: 1 1 11rem;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+.integrity-facet-row .integrity-finding-actions {
+  margin-top: 0;
+}
+.integrity-facet-row .integrity-finding-actions .integrity-btn--danger {
+  margin-left: 0;
+}
+.integrity-facet-row .integrity-action-status {
+  margin: 0;
+}
+.integrity-facet-row .integrity-finding-actions + .integrity-action-status {
+  flex-basis: 100%;
 }
 .integrity-link-sep {
   color: var(--ink-faint);
@@ -2290,7 +2338,6 @@ h2.card-title {
       <button type="button" class="action-btn" data-work-backfill-toggle></button>
       <p data-work-backfill-result role="status" hidden></p>
     </div>
-    <ol data-work-bands></ol>
     <div data-work-confirm hidden>
       <p data-work-cost>{{journal.window.health.visible.text.finishing.older.recordings.and.day.updates}}</p>
       <button type="button" class="action-btn" data-work-allow>{{journal.window.health.button.label.allow.older.work}}</button>
@@ -2304,7 +2351,7 @@ h2.card-title {
       </div>
     </div>
     <p data-work-action-result role="status" hidden></p>
-    <details data-work-details hidden><summary>{{journal.window.health.disclosure.label.inspection.details}}</summary><pre></pre></details>
+    <details data-work-details hidden><summary>{{journal.window.health.disclosure.label.inspection.details}}</summary><ol data-work-bands></ol><pre></pre></details>
   </section>
 
   <section class="dashboard-card" id="processingHolds" aria-labelledby="processingHoldsTitle" hidden>

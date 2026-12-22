@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Shown when the record of released items was too long to keep whole.",
+  "context": "Journal window. Agent activity. Shown when the record of released items was too long to keep whole.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "efa4c92214aca51ab0ae917eaa005e18322e1bf7b63ca283a6a0a6db408a9ba8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

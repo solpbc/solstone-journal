@@ -405,6 +405,9 @@ function gridOf(cells) {
 const cases = [
   ['a first-run journal says nothing is here and names no privacy setup', async () => {
     const page = await load({ responses: { '/app/body/api/status': EMPTY_STATUS } });
+    const choices = /<ul[^>]*data-body-empty-choices[^>]*>(.*?)<\/ul>/s.exec(page);
+    assert.deepStrictEqual([...choices[1].matchAll(/<li>\s*<a[^>]*href="([^"]+)"/g)].map((link) => link[1]),
+      ['/app/import/#guide/strava', '/app/import/#guide/apple_health', '/app/sources/oura', '/app/sources/garmin'], page);
     assert.ok(page.includes('nothing here yet'), page);
     assert.ok(!page.includes('privacy setup'), page);
   }],

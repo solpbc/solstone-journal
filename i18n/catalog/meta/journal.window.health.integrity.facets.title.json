@@ -1,0 +1,30 @@
+{
+  "description": "Status view. Heading over facets the journal holds that the facet settings do not list.",
+  "context": "Journal window. Status view. Heading over facets the journal holds that the facet settings do not list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "46dd20c5360adc4c9010e0c9c386a2b66c35fbdfa3ef44e5ae5bf2577ed20869",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

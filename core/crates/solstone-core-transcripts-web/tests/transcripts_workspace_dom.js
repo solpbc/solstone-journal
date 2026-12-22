@@ -1457,6 +1457,31 @@ test('filed entries leave the timed rail and stay reachable by picker and histor
   assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes('this is the note body'));
 });
 
+test('computer activity reads as one line, and an unreadable image is marked in the day strip', async () => {
+  const work = {
+    key: '115000_300', stream: 'desk', start: '11:50', end: '11:55',
+    types: ['desktop_activity', 'image'], data_state: { desktop_activity: 'analyzed', image: 'failed_final' },
+  };
+  const env = await createEnvironment(undefined, 'analyzed', false, [work], {
+    postResponse: () => ({ status: 200, body: { imports: [] } }),
+    journalFormat: seededJournalFormat({ desk: 'desk' }),
+  });
+  assert.ok(env.doc.querySelector('#trSegments .tr-seg-image.tr-seg-failed'));
+  const picker = env.doc.getElementById('trSegmentPicker');
+  picker.value = picker.querySelectorAll('option').find(option => option.value.includes(work.key)).value;
+  picker.dispatchEvent({ type: 'change' });
+  const terminal = { kind: 'terminal', exe: 'vim', cwd: '/srv/work/garden <b>', pane_title: 'notes.md' };
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: work.data_state,
+    chunks: [{ type: 'markdown', time: '11:50:10', markdown: 'raw fields', desktop_activity: terminal }],
+  });
+  const html = env.doc.querySelector('#tr-tabpanel-transcript').innerHTML;
+  const line = html.slice(html.indexOf('tr-entry-text'), html.indexOf('<details'));
+  assert.ok(line.includes('vim') && line.includes('garden &lt;b&gt;') && line.includes('notes.md'), html);
+  assert.ok(!line.includes('/srv/work') && !line.includes('raw fields'), line);
+  assert.ok(html.indexOf('raw fields') > html.indexOf('<details'), 'the rest stays under technical details');
+});
+
 test('every registered DashboardImportItem renders cleanly in transcripts and unknown sources fall back without blank labels', async () => {
   assert.ok(
     Array.isArray(registeredImportItems) && registeredImportItems.length > 0,

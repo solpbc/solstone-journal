@@ -36,6 +36,7 @@
     HEALTH_GLANCE_DEVICES_UNAVAILABLE: 'journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable',
     HEALTH_GLANCE_DEVICES_UNKNOWN: 'journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices',
     HEALTH_GLANCE_WORK_HELD: 'journal.window.health.glance.glance.work.some.queued.work.is.on.hold',
+    HEALTH_GLANCE_WORK_RETRY: 'journal.window.health.glance.work.retry',
     HEALTH_GLANCE_WORK_UNAVAILABLE: 'journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right',
     HEALTH_GLANCE_OK: 'journal.window.health.glance.glance.ok.the.journal.s.live.services.and',
     HEALTH_GLANCE_CHECKIN_STALE: 'journal.window.health.glance.checkin.stale',
@@ -1705,6 +1706,7 @@
     const inventory = work?.inventory;
     const reach = section.querySelector('[data-work-reach]');
     const rows = section.querySelector('[data-work-bands]');
+    let caughtUp = false;
     rows.replaceChildren();
     // The import band's own row says it once; the list doesn't repeat it.
     // A finished pass stays current until its next one is due, as on the journal.
@@ -1741,7 +1743,17 @@
           : new Date(inventory.as_of_ms).toLocaleString();
         args.push(['checked_at', checkedAt]);
       }
-      reach.textContent = window.JournalI18n.render(`journal.window.health.work.inspection.${freshness}`, args);
+      const unchecked = allInspectedWithUnreadable ? uncheckedDays(uniqueUnreadable, fmtDay) : '';
+      caughtUp = fresh && Boolean(inventory.complete || unchecked) && Boolean(inventory.history?.caught_up_since)
+        && nothingLeft(inventory) && !olderWorkPending(work?.backfill);
+      reach.textContent = caughtUp
+        ? [window.JournalI18n.render(setAsideHolds().length ? 'journal.window.health.work.done.aside' : 'journal.window.health.work.done',
+          [['day', String(fmtDay(inventory.history.caught_up_since))]]), unchecked].filter(Boolean).join(' ')
+        : unchecked
+          ? [window.JournalI18n.render('journal.window.health.work.inspection.incomplete.days', [
+            ['checked', fmtInt(inventory.days_inspected - uncheckedDayKeys(uniqueUnreadable).length)], ['total', fmtInt(inventory.days_total)],
+            ['range', range], ['quantity', window.JournalI18n.cardinalQuantity(inventory.days_total)]]), unchecked].join(' ')
+          : window.JournalI18n.render(`journal.window.health.work.inspection.${freshness}`, args);
       const names = [window.JournalI18n.render('journal.window.health.status.today'), window.JournalI18n.render('journal.window.health.window.explanation.your.requests.and.yesterday'), window.JournalI18n.render('journal.window.health.status.recent.days'), window.JournalI18n.render('journal.window.health.status.imports'), window.JournalI18n.render('journal.window.health.status.finishing.older.days'), window.JournalI18n.render('journal.window.health.status.updating.older.days')];
       inventory.bands.forEach((band, i) => {
         if (backfillShown && i === 3) return;
@@ -1770,9 +1782,10 @@
     }
     const history = section.querySelector('[data-work-history]');
     const progress = inventory?.history;
-    history.hidden = !progress;
+    // Caught up is said once, above.
+    history.hidden = !progress || caughtUp;
     history.textContent = '';
-    if (progress) {
+    if (progress && !caughtUp) {
       const count = value => Number(value).toLocaleString();
       const day = key => (typeof key === 'string' && /^\d{8}$/.test(key) && typeof window.JournalFormat?.day === 'function')
         ? window.JournalFormat.day(key).toLowerCase()
@@ -1789,8 +1802,6 @@
       ]);
       const parts = [range, counts];
       if (fresh && progress.net_per_hour > 0) parts.push(window.JournalI18n.render('journal.window.health.history.rate.hourly', [['rate', String(progress.net_per_hour.toLocaleString(undefined, { maximumSignificantDigits: 3 }))]]));
-      if (progress.set_aside_units) parts.push(renderCount('journal.window.health.history.held.count', progress.set_aside_units, count(progress.set_aside_units)));
-      if (progress.unreadable_days) parts.push(renderCount('journal.window.health.history.unreadable.count', progress.unreadable_days, count(progress.unreadable_days)));
       history.textContent = window.JournalI18n.render(fresh ? 'journal.window.health.history.summary.current'
         : 'journal.window.health.history.summary.stale', [['metrics', parts.join(' · ')], ['through_day', day(progress.through_day)]]);
     }
@@ -1803,8 +1814,10 @@
     section.querySelector('[data-work-confirm]').hidden = !work?.confirmation_available || work.history_confirmed;
     const details = section.querySelector('[data-work-details]');
     const errors = [...new Set([...(work?.error ? [work.error] : inventory?.unreadable || []), ...(work?.retry_errors || [])])];
-    details.hidden = errors.length === 0;
-    details.querySelector('pre').textContent = errors.join('\n');
+    details.hidden = errors.length === 0 && rows.children.length === 0;
+    const errorText = details.querySelector('pre');
+    errorText.textContent = errors.join('\n');
+    errorText.hidden = errors.length === 0;
     const button = section.querySelector('[data-work-allow]');
     const confirmBox = section.querySelector('[data-work-allow-confirm]');
     const confirmBody = section.querySelector('[data-work-allow-confirm-body]');
@@ -1940,6 +1953,37 @@
       }
     };
     return true;
+  }
+
+  // Every band finished, and nothing waiting on the owner's permission.
+  function nothingLeft(inventory) {
+    return (inventory.bands || []).every(band => ['segments_owed', 'daily_units_owed', 'activities_owed', 'owner_requests', 'permission_held', 'prerequisite_held']
+      .every(key => !band[key]));
+  }
+
+  // Imported history still being read, or email still being summarized.
+  function olderWorkPending(backfill) {
+    if (!backfill) return false;
+    return ['owed_segments', 'activities_owed', 'daily_units_owed'].some(key => backfill[key] > 0)
+      || (Number(backfill.email_exchanges_done) || 0) < (Number(backfill.email_exchanges_total) || 0);
+  }
+
+  // The days the last pass couldn't check, by date. Each error starts with its
+  // day, and one day can have several; the errors stay under inspection details.
+  function uncheckedDayKeys(errors) {
+    const days = [...new Set(errors.map(error => /^(\d{8})\b/.exec(String(error))?.[1]))];
+    return days.includes(undefined) ? [] : days.sort();
+  }
+
+  function uncheckedDays(errors, formatDay) {
+    const days = uncheckedDayKeys(errors);
+    if (!days.length) return '';
+    const NAMED = 3;
+    const named = days.slice(0, NAMED).map(formatDay).join(', ');
+    const more = days.length - NAMED;
+    return more > 0
+      ? window.JournalI18n.render('journal.window.health.work.unchecked.more', [['days', named], ['count', String(more)], ['quantity', window.JournalI18n.cardinalQuantity(more)]])
+      : window.JournalI18n.render('journal.window.health.work.unchecked.days', [['days', named]]);
   }
 
   let healthStateRequest = null;
@@ -2171,6 +2215,29 @@
     el.hidden = false;
   }
 
+  // The status line of the row or card a button sits on, made on first use.
+  function integrityHostStatus(host, message = '', isError = false) {
+    let el = host.querySelector('[data-integrity-result]');
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'integrity-action-status';
+      el.dataset.integrityResult = '';
+      el.setAttribute('role', 'status');
+      host.appendChild(el);
+    }
+    el.textContent = message;
+    el.dataset.tone = isError ? 'error' : 'info';
+    el.hidden = !message;
+    return el;
+  }
+
+  // A result shows where the button was pressed. When the fix took that row
+  // off the page, it shows at the top of the section instead.
+  function showIntegrityResult(host, message, isError = false) {
+    if (host && host.isConnected) integrityHostStatus(host, message, isError);
+    else setIntegrityStatus(message, isError);
+  }
+
   async function askIntegrityConfirm({ title, body, action, opener }) {
     if (!window.SolQuestion || typeof window.SolQuestion.ask !== 'function') {
       return false;
@@ -2183,9 +2250,10 @@
     return Boolean(approved);
   }
 
-  async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, errorKey) {
+  async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, errorKey, onDone) {
     if (state.integrityBusy) return;
     state.integrityBusy = true;
+    const host = triggerBtn?.closest?.('[data-integrity-host]') || null;
     const idleLabel = triggerBtn ? triggerBtn.textContent : '';
     if (triggerBtn) {
       triggerBtn.disabled = true;
@@ -2193,6 +2261,7 @@
       if (busyLabel) triggerBtn.textContent = busyLabel;
     }
     setIntegrityStatus('');
+    if (host) integrityHostStatus(host);
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -2203,6 +2272,7 @@
       if (!response.ok) {
         throw new Error(payload?.error?.message || payload?.message || `HTTP ${response.status}`);
       }
+      onDone?.record(doneMessage, payload?.integrity);
       if (payload && payload.integrity && typeof payload.integrity === 'object') {
         state.integrity = payload.integrity;
         if (payload.integrity.journal_disk) {
@@ -2211,10 +2281,11 @@
         renderIntegrityCard(state.integrity, state.journalDisk);
         if (typeof updateStatusSummary === 'function') updateStatusSummary();
       }
-      if (doneMessage) setIntegrityStatus(doneMessage, false);
+      if (onDone) onDone.show();
+      else if (doneMessage) showIntegrityResult(host, doneMessage);
     } catch (error) {
       if (typeof logHealthError === 'function') logHealthError(error, `integrity action ${url}`);
-      setIntegrityStatus(window.JournalI18n.render(errorKey || 'journal.window.health.integrity.action.failed'), true);
+      showIntegrityResult(host, window.JournalI18n.render(errorKey || 'journal.window.health.integrity.action.failed'), true);
       if (triggerBtn && triggerBtn.isConnected) {
         triggerBtn.disabled = false;
         triggerBtn.removeAttribute('aria-busy');
@@ -2228,6 +2299,7 @@
   async function postIntegritySearchAction(url, triggerBtn) {
     if (state.integrityBusy) return;
     state.integrityBusy = true;
+    const host = triggerBtn?.closest?.('[data-integrity-host]') || null;
     const idleLabel = triggerBtn ? triggerBtn.textContent : '';
     if (triggerBtn) {
       triggerBtn.disabled = true;
@@ -2242,16 +2314,16 @@
         body: '{}',
       });
       if (response.status === 409) {
-        setIntegrityStatus(window.JournalI18n.render('journal.window.health.integrity.finding.search.running'), false);
+        showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.running'));
         return;
       }
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      setIntegrityStatus(window.JournalI18n.render('journal.window.health.integrity.finding.search.queued'), false);
+      showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.queued'));
     } catch (error) {
       if (typeof logHealthError === 'function') logHealthError(error, `integrity search action ${url}`);
-      setIntegrityStatus(window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
+      showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
     } finally {
       state.integrityBusy = false;
       if (triggerBtn && triggerBtn.isConnected) {
@@ -2307,6 +2379,7 @@
   function renderIntegrityFindingRow(finding) {
     const row = document.createElement('article');
     row.className = 'integrity-finding';
+    row.dataset.integrityHost = '';
     row.dataset.findingKind = String(finding.kind || 'unknown');
     if (finding.tier === 2) {
       row.classList.add('integrity-finding--maintenance');
@@ -2668,51 +2741,6 @@
         break;
       }
 
-      case 'undeclared_facet': {
-        const facet = String(finding.facet || '');
-        titleEl.textContent = window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.title');
-        bodyEl.textContent = window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.body', [
-          ['facet', facet],
-        ]);
-        if (facet) {
-          actionsEl.appendChild(makeIntegrityButton(
-            window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
-            'primary',
-            'facet-add',
-            (btn) => postIntegrityJson(
-              '/app/health/api/integrity/facets/add',
-              { facet },
-              btn,
-              window.JournalI18n.render('journal.window.health.integrity.action.working'),
-              window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.added', [['facet', facet]]),
-            ),
-          ));
-          actionsEl.appendChild(makeIntegrityButton(
-            window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.trash'),
-            'danger',
-            'facet-discard',
-            async (btn) => {
-              const ok = await askIntegrityConfirm({
-                title: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.title', [['facet', facet]]),
-                body: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
-                action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
-                opener: btn,
-              });
-              if (!ok) return;
-              await postIntegrityJson(
-                '/app/health/api/integrity/facets/discard',
-                { facet },
-                btn,
-                window.JournalI18n.render('journal.window.health.integrity.action.working'),
-                window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.trashed', [['facet', facet]]),
-              );
-            },
-          ));
-        }
-        if (finding.path) detailLines.push(finding.path);
-        break;
-      }
-
       default: {
         titleEl.textContent = String(finding.kind || '');
         bodyEl.textContent = '';
@@ -2725,6 +2753,114 @@
     if (bodyEl.textContent) row.appendChild(bodyEl);
     if (actionsEl.children.length > 0) row.appendChild(actionsEl);
     appendIntegrityDetails(row, detailLines);
+    return row;
+  }
+
+  // Facet folders that settings doesn't list. The explanation is the same for
+  // every one, so it's said once, and each row says what its folder holds.
+  function renderUndeclaredFacets(findings, moreOpen) {
+    const card = document.createElement('article');
+    card.className = 'integrity-finding integrity-finding--maintenance';
+    card.dataset.findingKind = 'undeclared_facet';
+    const waiting = findings.filter(finding => !state.integrityFacetResults?.has(String(finding.facet || ''))).length;
+    if (waiting > 0) {
+      const head = document.createElement('div');
+      head.className = 'integrity-finding-head';
+      const title = document.createElement('span');
+      title.textContent = renderCount('journal.window.health.integrity.facets.title', waiting);
+      head.appendChild(title);
+      const body = document.createElement('p');
+      body.className = 'integrity-finding-body';
+      body.textContent = window.JournalI18n.render('journal.window.health.integrity.facets.body');
+      card.append(head, body);
+    }
+    const list = document.createElement('div');
+    list.className = 'integrity-facet-list';
+    const SHOWN = 5;
+    for (const finding of findings.slice(0, SHOWN)) list.appendChild(renderUndeclaredFacetRow(finding));
+    card.appendChild(list);
+    const rest = findings.slice(SHOWN);
+    if (rest.length) {
+      const more = document.createElement('details');
+      more.className = 'integrity-maintenance-more';
+      more.open = moreOpen;
+      const summary = document.createElement('summary');
+      summary.textContent = renderCount('journal.window.health.integrity.facets.more', rest.length);
+      const restList = document.createElement('div');
+      restList.className = 'integrity-facet-list';
+      for (const finding of rest) restList.appendChild(renderUndeclaredFacetRow(finding));
+      more.append(summary, restList);
+      card.appendChild(more);
+    }
+    return card;
+  }
+
+  function renderUndeclaredFacetRow(finding) {
+    const facet = String(finding.facet || '');
+    const row = document.createElement('div');
+    row.className = 'integrity-facet-row';
+    row.dataset.facet = facet;
+    row.dataset.integrityHost = '';
+    const name = document.createElement('span');
+    name.className = 'integrity-facet-name';
+    name.textContent = facet;
+    const holds = document.createElement('span');
+    holds.className = 'integrity-facet-holds';
+    const parts = [];
+    if (Number.isFinite(finding.file_count)) parts.push(renderCount('journal.window.health.integrity.facets.files', finding.file_count));
+    const newest = formatIntegrityDay(finding.newest_day);
+    if (newest) parts.push(window.JournalI18n.render('journal.window.health.integrity.facets.newest', [['day', newest]]));
+    holds.textContent = parts.join(' · ');
+    row.append(name, holds);
+    const done = state.integrityFacetResults?.get(facet);
+    if (done) {
+      row.tabIndex = -1;
+      integrityHostStatus(row, done.message);
+      return row;
+    }
+    const actions = document.createElement('div');
+    actions.className = 'integrity-finding-actions';
+    const act = (url, key, btn) => postIntegrityJson(
+      url,
+      { facet },
+      btn,
+      window.JournalI18n.render('journal.window.health.integrity.action.working'),
+      window.JournalI18n.render(key, [['facet', facet]]),
+      null,
+      {
+        record: (message, receipt) => {
+          state.integrityFacetResults ??= new Map();
+          state.integrityFacetResults.set(facet, { message, finding, checked: Number(receipt?.checked_at_ms) || 0 });
+        },
+        // The button is gone, so the row takes focus and its result is read out.
+        show: () => {
+          const row = Array.from(document.querySelectorAll('.integrity-facet-row')).find(item => item.dataset.facet === facet);
+          row?.focus?.({ preventScroll: true });
+        },
+      },
+    );
+    actions.appendChild(makeIntegrityButton(
+      window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
+      '',
+      'facet-add',
+      (btn) => act('/app/health/api/integrity/facets/add', 'journal.window.health.integrity.finding.undeclared.facet.added', btn),
+    ));
+    actions.appendChild(makeIntegrityButton(
+      window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.trash'),
+      'danger',
+      'facet-discard',
+      async (btn) => {
+        const ok = await askIntegrityConfirm({
+          title: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.title', [['facet', facet]]),
+          body: window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
+          action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
+          opener: btn,
+        });
+        if (!ok) return;
+        await act('/app/health/api/integrity/facets/discard', 'journal.window.health.integrity.finding.undeclared.facet.trashed', btn);
+      },
+    ));
+    row.appendChild(actions);
     return row;
   }
 
@@ -2782,6 +2918,7 @@
     for (const entry of olderList) {
       const li = document.createElement('li');
       li.className = 'integrity-older-row';
+      li.dataset.integrityHost = '';
       const dayLabel = formatIntegrityDay(entry.day) || String(entry.day || '');
       const files = Array.isArray(entry.files) && entry.files.length ? entry.files.join(', ') : '';
       const meta = document.createElement('span');
@@ -3112,17 +3249,27 @@
       findingsHost.replaceChildren();
       const urgentFindings = [];
       const maintenanceFindings = [];
+      // A facet just added or moved keeps its row, with what happened to it,
+      // until the owner leaves.
+      const facets = new Map([...(state.integrityFacetResults || [])].map(([facet, done]) => [facet, done.finding]));
       for (const finding of norm.findings) {
-        if (finding.tier === 2) maintenanceFindings.push(finding);
+        if (finding.kind === 'undeclared_facet') {
+          const facet = String(finding.facet || '');
+          // A later check that finds the folder again outranks the old result.
+          if (Number(norm.checkedAtMs) > (state.integrityFacetResults?.get(facet)?.checked ?? Infinity)) state.integrityFacetResults.delete(facet);
+          facets.set(facet, finding);
+        }
+        else if (finding.tier === 2) maintenanceFindings.push(finding);
         else urgentFindings.push(finding);
       }
+      const undeclared = [...facets.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, finding]) => finding);
       for (const finding of urgentFindings) {
         findingsHost.appendChild(renderIntegrityFindingRow(finding));
       }
       const MAINTENANCE_VISIBLE = 3;
       const shownMaintenance = maintenanceFindings.slice(0, MAINTENANCE_VISIBLE);
       const hiddenMaintenance = maintenanceFindings.slice(MAINTENANCE_VISIBLE);
-      if (urgentFindings.length > 0 && shownMaintenance.length > 0) {
+      if (urgentFindings.length > 0 && (shownMaintenance.length > 0 || undeclared.length > 0)) {
         const maintHead = document.createElement('h3');
         maintHead.className = 'integrity-maintenance-heading';
         maintHead.textContent = window.JournalI18n.render('journal.window.health.integrity.maintenance.heading');
@@ -3148,7 +3295,8 @@
         more.append(summary, list);
         findingsHost.appendChild(more);
       }
-      findingsHost.hidden = norm.findings.length === 0;
+      if (undeclared.length > 0) findingsHost.appendChild(renderUndeclaredFacets(undeclared, prevMoreOpen));
+      findingsHost.hidden = findingsHost.children.length === 0;
     }
 
     renderIntegrityOlderMissing(norm.olderMissing);
@@ -3605,11 +3753,21 @@
       key: hold.retry_unit ? 'unit:' + hold.retry_unit : 'work:' + [hold.day, hold.stream, hold.segment, hold.reason].join(':'),
       unit: hold.retry_unit, day: hold.day, reason: hold.reason, count: hold.count || 1,
       label: formatHoldItemLabel(hold.day, hold.segment, talentName(records.get(hold.retry_unit)?.unit?.talent)),
+      step: talentName(records.get(hold.retry_unit)?.unit?.talent), first: hold.first || hold,
       evidence: records.get(hold.retry_unit) || hold,
     }));
-    const days = new Set(holds.map(hold => hold.day));
+    const listed = [...holds];
     for (const row of state.legacyHolds || []) {
-      if (!days.has(row.day)) holds.push({ key: 'day:' + row.day, day: row.day,
+      const sameDay = listed.filter(hold => hold.day === row.day);
+      if (sameDay.length) {
+        // The day keeps failing while other work waits on it, so the waiting
+        // row stands for both. A day waiting on the owner can't be retried.
+        const waiting = sameDay.some(hold => hold.unit) ? null
+          : sameDay.find(hold => !unretryableHold(hold) && hold.reason !== 'awaits_owner');
+        if (waiting) Object.assign(waiting, { failed: true, displayReason: row.reason });
+        continue;
+      }
+      holds.push({ key: 'day:' + row.day, day: row.day, failed: true,
         displayReason: row.reason, talent: typeof row.talent === 'string' ? row.talent : '',
         label: formatHoldItemLabel(row.day, '', row.talent && talentName(row.talent)), evidence: row });
     }
@@ -3631,12 +3789,102 @@
     // Work an owner can act on comes first; work no retry can help sits apart
     // at the end, so the two never read as one list.
     const rows = [...new Map(holds.map(hold => [hold.key, hold])).values()];
-    return [...rows.filter(hold => !unretryableHold(hold)), ...rows.filter(unretryableHold)];
+    const inTime = (a, b) => {
+      const [left, right] = [a.day || '~', b.day || '~'];
+      return left < right ? -1 : left > right ? 1 : 0;
+    };
+    return [...rows.filter(hold => !unretryableHold(hold)).sort(inTime), ...rows.filter(unretryableHold).sort(inTime)];
+  }
+
+  // The list's rows: the steps that failed on one day share a row and one
+  // "try again".
+  function heldRows(holds) {
+    const rows = [];
+    const days = new Map();
+    for (const hold of holds) {
+      if (!hold.unit || !hold.day || unretryableHold(hold)) {
+        rows.push(hold);
+        continue;
+      }
+      const group = days.get(hold.day);
+      if (group) {
+        group.items.push(hold);
+      } else {
+        const first = { ...hold, items: [hold] };
+        days.set(hold.day, first);
+        rows.push(first);
+      }
+    }
+    for (const row of days.values()) {
+      if (row.items.length < 2) continue;
+      row.key = 'units:' + row.day;
+      row.label = formatHoldItemLabel(row.day, '', '');
+      row.evidence = row.items.map(hold => hold.evidence);
+    }
+    return rows;
+  }
+
+  function heldRowLine(hold, reason) {
+    const quantity = ['quantity', window.JournalI18n.cardinalQuantity(hold.items?.length || hold.count)];
+    if (hold.items?.length > 1) {
+      const steps = [...new Set(hold.items.map(item => item.step).filter(Boolean))];
+      const args = [['day', hold.label], ['count', String(hold.items.length)], quantity];
+      return steps.length
+        ? window.JournalI18n.render('journal.window.health.work.hold.day.steps', [...args, ['steps', steps.join(', ')]])
+        : window.JournalI18n.render('journal.window.health.work.hold.day.count', args);
+    }
+    const files = { corrupt_input: 'journal.window.health.work.hold.unreadable.files', no_audio_stream: 'journal.window.health.work.hold.silent.files' }[hold.reason];
+    if (files) return window.JournalI18n.render(files, [['day', hold.label], ['count', Number(hold.count).toLocaleString(window.JournalI18n.formatLocale)], quantity]);
+    return hold.count > 1 ? window.JournalI18n.render('journal.window.health.work.hold.reason.count', [['item', hold.label], ['reason', reason], ['count', String(hold.count)], quantity])
+      : window.JournalI18n.render('journal.window.health.work.hold.reason', [['item', hold.label], ['reason', reason]]);
+  }
+
+  async function postRetryWork(body, endpoint = '/app/health/api/retry-work') {
+    const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const result = await response.json();
+    return {
+      saved: result.status === 'saved',
+      message: result.message || (response.ok ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved') : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried')),
+    };
+  }
+
+  // Leaving for an item keeps the open list and its row on this history entry,
+  // so back lands on them. A later entry copies the state but not the entry's
+  // id, so it opens as usual.
+  function rememberHeldPlace(key) {
+    const kept = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+    window.history.replaceState({ ...kept, healthHeld: { entry: kept.solRoute?.id || '', key } }, '');
+  }
+
+  let heldPlace = (() => {
+    const kept = window.history?.state;
+    const place = kept?.healthHeld;
+    return place && place.entry === (kept.solRoute?.id || '') ? place : null;
+  })();
+
+  function restoreHeldPlace(section) {
+    if (!heldPlace) return;
+    const row = Array.from(section.querySelector('[data-held-work-rows]').children).find(item => item.dataset.key === heldPlace.key);
+    if (!row) return;
+    heldPlace = null;
+    heldWorkDeepLinkScrolled = true;
+    section.querySelector('[data-held-work-list]').open = true;
+    requestAnimationFrame(() => {
+      row.scrollIntoView({ block: 'center' });
+      row.querySelector('a')?.focus?.({ preventScroll: true });
+    });
   }
 
   function unretryableHold(hold) {
     return hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream'
       || hold.reason === 'backfill_consolidation_failed';
+  }
+
+  // Set-aside work that failed and a retry could finish. The headline and the
+  // list's own total both count this: files no retry can help would leave a
+  // warning that never clears, and work that only waits hasn't failed.
+  function failedHold(hold) {
+    return !unretryableHold(hold) && Boolean(hold.unit || hold.failed);
   }
 
   function heldReason(reason) {
@@ -3668,8 +3916,13 @@
       const grace = state.queuedWorkAuthoritySeen !== true && typeof state.loadedAt === 'number' && Date.now() - state.loadedAt < 15000;
       return grace ? null : { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {}, action };
     }
-    return (queuedWorkHolds(state.heldWorkSnapshot).length + setAsideHolds().length)
-      ? { key: 'HEALTH_GLANCE_WORK_HELD', vars: {}, action } : null;
+    if (queuedWorkHolds(state.heldWorkSnapshot).length) return { key: 'HEALTH_GLANCE_WORK_HELD', vars: {}, action };
+    const retryable = setAsideHolds().filter(failedHold).length;
+    return retryable ? {
+      key: 'HEALTH_GLANCE_WORK_RETRY',
+      vars: { count: retryable },
+      action: { href: '#processingHolds', label: window.JournalI18n.render('journal.window.health.label.view.set.aside') },
+    } : null;
   }
 
   let heldWorkDeepLinkScrolled = false;
@@ -3681,7 +3934,7 @@
     if (!section) return;
     const setAside = setAsideHolds();
     const queuedHolds = queuedWorkHolds(state.heldWorkSnapshot);
-    const holds = [...queuedHolds, ...setAside];
+    const holds = [...queuedHolds, ...heldRows(setAside)];
     const inventory = state.work?.inventory;
     const workStale = inventory && !(Date.now() >= inventory.as_of_ms
         && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000);
@@ -3693,8 +3946,8 @@
       const queueAggregate = queuedHolds.find(hold => hold.key === 'queue');
       const countedHolds = [...(queueAggregate ? [queueAggregate] : queuedHolds), ...setAside];
       const totalItems = countedHolds.reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
-      const retryableItems = countedHolds
-        .filter(hold => !unretryableHold(hold))
+      const retryableItems = setAside.filter(failedHold).length + countedHolds
+        .filter(hold => queuedHolds.includes(hold))
         .reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
       const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
       if (totalItems > 0) {
@@ -3721,6 +3974,7 @@
       : window.JournalI18n.render('journal.window.health.visible.text.queued.work.status.is.unavailable');
     notice.hidden = current;
     const rows = section.querySelector('[data-held-work-rows]');
+    if (heldPlace && holds.some(hold => hold.key === heldPlace.key)) heldWorkPage = Math.floor(holds.findIndex(hold => hold.key === heldPlace.key) / HELD_WORK_PAGE_SIZE);
     heldWorkPage = Math.min(heldWorkPage, Math.max(0, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE) - 1));
     const visible = holds.slice(heldWorkPage * HELD_WORK_PAGE_SIZE, (heldWorkPage + 1) * HELD_WORK_PAGE_SIZE);
     const pager = section.querySelector('[data-held-work-pages]');
@@ -3773,14 +4027,14 @@
       const reason = hold.displayReason || heldReason(hold.reason);
       let line;
       if (hold.label) {
-        line = hold.count > 1 ? window.JournalI18n.render('journal.window.health.work.hold.reason.count', [['item', hold.label], ['reason', reason], ['count', String(hold.count)], ['quantity', window.JournalI18n.cardinalQuantity(hold.count)]])
-          : window.JournalI18n.render('journal.window.health.work.hold.reason', [['item', hold.label], ['reason', reason]]);
+        line = heldRowLine(hold, reason);
       } else {
         const id = state.heldWorkCurrent ? 'journal.window.health.work.hold.tasks.current'
           : 'journal.window.health.work.hold.tasks.last.check';
         line = window.JournalI18n.render(id, [['scope', scope], ['count', String(hold.count)],
           ['quantity', window.JournalI18n.cardinalQuantity(hold.count)]]);
       }
+      row.heldUnits = (hold.items || [hold]).map(item => item.unit).filter(Boolean);
       row.querySelector('p').textContent = line;
       row.querySelector('pre').textContent = JSON.stringify(hold.evidence, null, 2);
       const retry = row.querySelector('button');
@@ -3791,17 +4045,17 @@
         retry.hidden = true;
         retry.onclick = null;
         if (guidance) {
-          guidance.replaceChildren();
-          guidance.appendChild(document.createTextNode(
-            window.JournalI18n.render('journal.window.health.work.hold.unretryable.note'),
-          ));
-          if (typeof hold.day === 'string' && /^\d{8}$/.test(hold.day)) {
+          const href = integritySegmentHref(hold.day, hold.first?.stream, hold.first?.segment);
+          // A refresh leaves the same link in place, and focus on it.
+          if ((guidance.querySelector('a')?.getAttribute('href') || '') !== (href || '')) guidance.replaceChildren();
+          if (href && !guidance.querySelector('a')) {
             const link = document.createElement('a');
-            link.href = `/app/transcripts/${encodeURIComponent(hold.day)}`;
-            link.textContent = `${window.JournalI18n.render('journal.window.health.work.hold.open.transcripts')} →`;
+            link.href = href;
+            link.textContent = window.JournalI18n.render('journal.window.health.work.hold.open.transcripts');
+            link.addEventListener('click', () => rememberHeldPlace(hold.key));
             guidance.appendChild(link);
           }
-          guidance.hidden = false;
+          guidance.hidden = !href;
         }
       } else if (noManualRetry) {
         retry.hidden = true;
@@ -3845,10 +4099,24 @@
           feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.checking.this.work');
           try {
             const endpoint = hold.unit || !hold.day ? '/app/health/api/retry-work' : '/app/health/api/reprocess';
-            const body = hold.unit ? { unit: hold.unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };
-            const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-            const result = await response.json();
-            feedback.textContent = result.message || (response.ok ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved') : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried'));
+            const bodies = hold.items ? hold.items.map(item => ({ unit: item.unit }))
+              : [hold.unit ? { unit: hold.unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true }];
+            const answers = [];
+            for (const body of bodies) {
+              try {
+                answers.push(await postRetryWork(body, endpoint));
+              } catch (error) {
+                if (bodies.length === 1) throw error;
+                answers.push({ saved: false, message: window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried') });
+              }
+            }
+            const saved = answers.filter(answer => answer.saved).length;
+            const refused = answers.find(answer => !answer.saved);
+            feedback.textContent = answers.length === 1 ? answers[0].message
+              : [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
+                ['saved', String(saved)], ['total', String(answers.length)],
+                ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(answers.length)]]),
+              refused?.message].filter(Boolean).join(' ');
             await loadHealthState();
           } catch {
             feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.retry.could.not.be.saved');
@@ -3858,6 +4126,7 @@
     }
     renderRetryAll(section, holds);
     section.querySelector('[data-held-work-support]').hidden = holds.length === 0;
+    restoreHeldPlace(section);
     if (!section.hidden && !heldWorkDeepLinkScrolled && window.location.hash === '#processingHolds') {
       openHeldWork();
     }
@@ -3939,7 +4208,7 @@
         }
         if (message !== null) {
           // A unit not saved says why on its own row, when that row is shown.
-          const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.dataset.key === 'unit:' + unit);
+          const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.heldUnits?.includes(unit));
           const feedback = row?.querySelector('[data-retry-feedback]');
           if (feedback) feedback.textContent = message;
         }
@@ -4126,6 +4395,7 @@
     'HEALTH_GLANCE_DEVICES_SECURITY',
     'HEALTH_GLANCE_DEVICES_UNAVAILABLE',
     'HEALTH_GLANCE_WORK_HELD',
+    'HEALTH_GLANCE_WORK_RETRY',
     'HEALTH_GLANCE_WORK_UNAVAILABLE',
     'HEALTH_GLANCE_INTEGRITY_ATTENTION',
     'HEALTH_GLANCE_INTEGRITY_INCOMPLETE',
@@ -5554,6 +5824,14 @@
     }
   }
 
+  function appendDeviceSubhead(id, group) {
+    const subhead = document.createElement('p');
+    subhead.className = 'registered-clients-subhead';
+    subhead.dataset.deviceGroup = group;
+    subhead.textContent = window.JournalI18n.render(id);
+    elements.registeredClientsStrip.appendChild(subhead);
+  }
+
   function renderRegisteredClients(clients) {
     elements.registeredClientsCard.classList.remove('hidden');
     if (!devicesDeepLinkScrolled && window.location.hash === '#registeredClientsCard') {
@@ -5577,10 +5855,15 @@
         || Boolean(client.clock_skew);
     };
 
+    // Quiet for a short while is normal, so those devices sit apart from the
+    // ones that need something.
+    const isOnlyQuiet = client => isBrieflyQuietClient(client) && !registeredClientNeedsAttention(client)
+      && !registeredClientHasSecurityAdvisory(client) && !client.clock_skew;
     const attentionClients = list
       .filter(isAttention)
       .slice()
       .sort((a, b) => {
+        if (isOnlyQuiet(a) !== isOnlyQuiet(b)) return isOnlyQuiet(a) ? 1 : -1;
         const aFail = registeredClientNeedsAttention(a) ? 0 : 1;
         const bFail = registeredClientNeedsAttention(b) ? 0 : 1;
         if (aFail !== bFail) return aFail - bFail;
@@ -5628,11 +5911,8 @@
         countP.textContent = renderCount('journal.window.health.glance.devices.count.many', activeCount);
         elements.registeredClientsStrip.appendChild(countP);
       }
-      if (activeCount > 0 && attentionClients.length > 0) {
-        const subhead = document.createElement('p');
-        subhead.className = 'registered-clients-subhead';
-        subhead.textContent = window.JournalI18n.render('journal.window.health.glance.devices.not.adding.recently');
-        elements.registeredClientsStrip.appendChild(subhead);
+      if (activeCount > 0 && attentionClients.some(client => !isOnlyQuiet(client))) {
+        appendDeviceSubhead('journal.window.health.glance.devices.not.adding.recently', 'attention');
       }
     }
 
@@ -5644,7 +5924,12 @@
       nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
     }
 
+    let quietHeaded = state.registeredClientsFailed;
     for (const client of attentionClients) {
+      if (!quietHeaded && isOnlyQuiet(client)) {
+        quietHeaded = true;
+        appendDeviceSubhead('journal.window.health.devices.recently.quiet', 'quiet');
+      }
       const needsAttention = registeredClientNeedsAttention(client);
       const hasSec = registeredClientHasSecurityAdvisory(client);
       let stateClass = ['connected', 'stale', 'disconnected'].includes(client.state)

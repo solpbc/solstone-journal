@@ -467,23 +467,11 @@ journal.window.health.history.counts = { $recording_quantity ->
 }
 
 
-journal.window.health.history.held.count = { $quantity ->
-    [one] { $count } elemento meno recente messo da parte
-    [many] { $count } di elementi meno recenti messi da parte
-   *[other] { $count } elementi meno recenti messi da parte
-    }
-
 journal.window.health.history.rate.hourly = circa { $rate } all'ora
 
 journal.window.health.history.summary.current = { $metrics }. fino a { $through_day }; oggi e ieri sono separati.
 
 journal.window.health.history.summary.stale = ultimo controllo: { $metrics }. fino a { $through_day }; oggi e ieri sono separati.
-
-journal.window.health.history.unreadable.count = { $quantity ->
-    [one] non è stato possibile controllare { $count } giorno
-    [many] non è stato possibile controllare { $count } di giorni
-   *[other] non è stato possibile controllare { $count } giorni
-}
 
 journal.window.health.integrity.maintenance.heading = manutenzione
 
@@ -2548,24 +2536,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = campione { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = da rivedere
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-        [one] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       [many] { $total }
-       *[other] { $total }
-    } attribuito
-       [many] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       [many] { $total }
-       *[other] { $total }
-    } attribuiti
-       *[other] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       [many] { $total }
-       *[other] { $total }
-    } attribuiti
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
         [one] questa riunione ha { $count } parlante nominato, ma la sua voce non è ancora riconoscibile. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
@@ -4729,8 +4699,6 @@ journal.window.health.backlog.media.error = al momento non è stato possibile co
 
 journal.window.health.importer.open.import = apri importa
 
-journal.window.health.work.hold.unretryable.note = non è stato possibile leggere questo file come contenuto multimediale utilizzabile. riprovare non risolverà il problema.
-
 journal.window.health.work.hold.open.transcripts = apri in trascrizioni
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
@@ -5154,10 +5122,6 @@ journal.window.health.integrity.finding.search.action.rebuild = ricostruisci la 
 journal.window.health.integrity.finding.search.queued = aggiornamento della ricerca in coda in secondo piano. puoi lasciare questa vista.
 
 journal.window.health.integrity.finding.search.running = un aggiornamento della ricerca è già in corso.
-
-journal.window.health.integrity.finding.undeclared.facet.title = faccetta non elencata trovata nel tuo diario
-
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" si trova nel tuo diario, ma non è elencata nelle impostazioni delle faccette. aggiungerla la riporta nelle tue viste; spostarla nel cestino mette quella faccetta e tutto ciò che è salvato al suo interno nel cestino, da dove puoi recuperarla fino alla data di cancellazione.
 
 journal.window.health.integrity.finding.undeclared.facet.action.add = aggiungi alle impostazioni
 

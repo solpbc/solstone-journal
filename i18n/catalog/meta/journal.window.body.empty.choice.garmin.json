@@ -1,0 +1,16 @@
+{
+  "description": "Body view with no records. Link to the Garmin source page.",
+  "context": "Journal window. Body view with no records. Link to the Garmin source page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be36a1047493bb90e6cb7be292114d0da50600987e8f534bec967890d9f089d0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

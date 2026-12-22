@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Link beside the headline that some set-aside work can be tried again.",
+  "context": "Journal window. Status view. Link beside the headline that some set-aside work can be tried again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "acdd8fa0a9dacb696a4208cf3288f037de1b33ea9e1d17cfa4095a45abde3682",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

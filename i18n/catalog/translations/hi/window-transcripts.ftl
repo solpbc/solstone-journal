@@ -468,22 +468,11 @@ journal.window.health.history.counts = { $recording_quantity ->
 }
 
 
-journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } पुराना आइटम अलग रखा गया
-       *[other] { $count } पुराने आइटम अलग रखे गए
-    }
-
 journal.window.health.history.rate.hourly = घंटे में लगभग { $rate }
 
 journal.window.health.history.summary.current = { $metrics }। { $through_day } तक। आज और बीता कल अलग हैं।
 
 journal.window.health.history.summary.stale = आखिरी जाँच: { $metrics }। { $through_day } तक। आज और बीता कल अलग हैं।
-
-journal.window.health.history.unreadable.count =
-    { $quantity ->
-        [one] { $count } दिन की जाँच नहीं हो सकी
-       *[other] { $count } दिनों की जाँच नहीं हो सकी
-    }
 
 journal.window.health.importer.open.import = इंपोर्ट खोलें
 
@@ -679,13 +668,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ट्�
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" को सेटिंग्स में जोड़ दिया गया।
 
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" आपके जर्नल में मौजूद है, लेकिन आपकी पहलू सेटिंग्स की सूची में नहीं है। इसे जोड़ने पर यह आपके व्यू में वापस आ जाएगा। इसे ट्रैश में भेजने पर यह पहलू और इसके अंदर सहेजा गया सब कुछ ट्रैश में चला जाएगा। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं।
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = इससे "{ $facet }" पहलू और इसके अंदर सहेजा गया सब कुछ ट्रैश में जाएगा। आपकी दैनिक बातचीत के टेक्स्ट और मूल फ़ाइलें जस की तस रहेंगी, और इसे पूरी तरह मिटाए जाने की तारीख तक ट्रैश से वापस ला सकते हैं।
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = क्या "{ $facet }" को ट्रैश में भेजें?
-
-journal.window.health.integrity.finding.undeclared.facet.title = आपके जर्नल में ऐसा पहलू मिला जो सूची में नहीं है
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" को ट्रैश में भेज दिया गया।
 
@@ -1803,8 +1788,6 @@ journal.window.health.work.hold.tasks.last.check =
     }
 
 journal.window.health.work.hold.unavailable = कतार में लगे काम की स्थिति उपलब्ध नहीं है। पिछली ज्ञात स्थिति की जाँच: { $checked_at }।
-
-journal.window.health.work.hold.unretryable.note = यह फ़ाइल इस्तेमाल करने लायक मीडिया के रूप में पढ़ी नहीं जा सकी। फिर कोशिश करने से यह ठीक नहीं होगी।
 
 journal.window.health.work.inspection.complete =
     { $quantity ->
@@ -3017,18 +3000,6 @@ journal.window.speakers.quality.window.days =
 journal.window.speakers.sample.ordinal = नमूना { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = समीक्षा के लिए तैयार
-
-journal.window.speakers.segment.attributed.total =
-    { $attributed_quantity ->
-        [one] { $total_quantity ->
-            [one] { $total }
-           *[other] { $total }
-        } में से { $attributed } के वक्ता तय हैं
-       *[other] { $total_quantity ->
-            [one] { $total }
-           *[other] { $total }
-        } में से { $attributed } के वक्ता तय हैं
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt =
     { $count_quantity ->

@@ -799,8 +799,6 @@ journal.window.agents.section.heading.connect.it.again = เชื่อมต�
 
 journal.window.agents.section.heading.earlier.agents = เอเจนต์ก่อนหน้า
 
-journal.window.agents.section.heading.how.it.ended = ผลที่ได้
-
 journal.window.agents.section.heading.its.activity = กิจกรรมของเอเจนต์
 
 journal.window.agents.section.heading.its.memories = ความทรงจำของเอเจนต์
@@ -945,8 +943,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = เปิดอ�
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = เปิดอยู่ กำลังเปิดที่อยู่ของ journal ใหม่
 
-journal.window.agents.status.text.open.for.request.and.result.details = เปิดดูรายละเอียดคำขอและผลลัพธ์
-
 journal.window.agents.status.text.setting.up = กำลังตั้งค่า
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me ยังไม่เปิดใช้ เปิดใช้งานให้เสร็จในหน้าบริการ แล้วกลับมาเปิดใช้ที่นี่อีกครั้ง
@@ -964,8 +960,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = journal ไ�
 journal.window.agents.status.text.the.request.was.recorded.but.its = บันทึกคำขอแล้ว แต่ยังยืนยันผลไม่ได้
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = บันทึกคำขอแล้ว แต่ยังยืนยันผลไม่ได้ ความทรงจำอาจถูกบันทึกไว้แล้ว
-
-journal.window.agents.status.text.the.result.details.are.below = รายละเอียดผลลัพธ์อยู่ด้านล่าง
 
 journal.window.agents.status.text.turning.on = กำลังเปิดใช้
 
@@ -1172,8 +1166,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = รีเลย
 journal.window.agents.visible.text.the.server.s.openssh.must.let = OpenSSH บนเซิร์ฟเวอร์ต้องให้การส่งต่อนี้รับการเชื่อมต่อแบบสาธารณะที่พอร์ต 443 ได้ ตั้ง GatewayPorts เป็น yes และใช้บัญชีที่รับการเชื่อมต่อที่พอร์ตนี้ได้
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = ที่อยู่เหล่านี้อาจเปลี่ยนเมื่ออุปกรณ์กลับเข้าร่วมเครือข่าย หากที่อยู่เปลี่ยน ให้แจ้งที่อยู่ใหม่แก่เอเจนต์ คุณอาจต้องเชื่อมต่ออีกครั้งด้วยรหัสจับคู่ใหม่
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = ลิงก์เหล่านี้เปิดรายการที่ตรงกันใน journal รายการกิจกรรมเก็บพิกัดและลายนิ้วมือของเนื้อหา โดยไม่ได้ทำสำเนาเนื้อหาอีกชุด
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = ที่อยู่นี้จะอยู่ในบันทึกใบรับรองสาธารณะอย่างถาวร
 

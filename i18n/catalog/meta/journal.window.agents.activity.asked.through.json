@@ -1,0 +1,21 @@
+{
+  "description": "Agent activity. An agent asked about everything up to and including this day.",
+  "context": "Journal window. Agent activity. An agent asked about everything up to and including this day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day_to",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "601ca6ee8ccee34cb7f29f69da5b7c60e292500acfc794712a7fcd1b2c7ca2b0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

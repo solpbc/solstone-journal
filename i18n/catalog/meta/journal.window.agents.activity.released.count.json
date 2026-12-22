@@ -1,0 +1,30 @@
+{
+  "description": "Agent activity. How many journal items a request returned to the agent.",
+  "context": "Journal window. Agent activity. How many journal items a request returned to the agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a850113c13f6407ff9d5bfa7b93c0b0b713f0f7a5024c6615a6396de7db4d6fa",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

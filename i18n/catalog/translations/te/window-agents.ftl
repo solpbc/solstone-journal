@@ -822,8 +822,6 @@ journal.window.agents.section.heading.connect.it.again = దాన్ని మ�
 
 journal.window.agents.section.heading.earlier.agents = మునుపటి ఏజెంట్‌లు
 
-journal.window.agents.section.heading.how.it.ended = అది ఎలా ముగిసింది
-
 journal.window.agents.section.heading.its.activity = దాని కార్యకలాపం
 
 journal.window.agents.section.heading.its.memories = దాని జ్ఞాపకాలు
@@ -968,8 +966,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = ఆన్, ఎక
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = ఆన్, మీ జర్నల్ చిరునామాలు మళ్ళీ తెరుచుకుంటున్నాయి
 
-journal.window.agents.status.text.open.for.request.and.result.details = అభ్యర్థన, ఫలితం వివరాలు చూడటానికి తెరవండి
-
 journal.window.agents.status.text.setting.up = సెటప్ చేస్తోంది
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me ఇంకా ఆన్‌లో లేదు. సేవల పోర్టల్‌లో దీన్ని ఆన్ చేయడం పూర్తి చేయండి, తర్వాత ఇక్కడ మళ్ళీ ఆన్ చేయండి.
@@ -987,8 +983,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = జర్న�
 journal.window.agents.status.text.the.request.was.recorded.but.its = అభ్యర్థన నమోదు అయింది, కానీ దాని ఫలితం నిర్ధారించబడలేదు.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = అభ్యర్థన నమోదైంది, కానీ దాని ఫలితం నిర్ధారణ కాలేదు. ఆ జ్ఞాపకం ఇప్పటికే సేవ్ అయి ఉండవచ్చు.
-
-journal.window.agents.status.text.the.result.details.are.below = ఫలిత వివరాలు కింద ఉన్నాయి.
 
 journal.window.agents.status.text.turning.on = ఆన్ అవుతోంది
 
@@ -1196,8 +1190,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } న�
 journal.window.agents.visible.text.the.server.s.openssh.must.let = పోర్ట్ 443లో ఈ ఫార్వార్డింగ్‌కు సర్వర్ OpenSSH పబ్లిక్ యాక్సెస్ ఇవ్వాలి. GatewayPorts విలువను yesగా పెట్టండి. ఆ పోర్ట్‌లో కనెక్షన్‌లు స్వీకరించగల లాగిన్ వాడండి.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = ఈ పరికరం మళ్ళీ ఒక నెట్‌వర్క్‌లో చేరినప్పుడు ఈ చిరునామాలు మారవచ్చు. ఒకటి మారితే, మీ ఏజెంట్‌కు కొత్తది ఇవ్వండి. కొత్త పెయిరింగ్ కోడ్‌తో దాన్ని మళ్ళీ కనెక్ట్ చేయాల్సి రావచ్చు.
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = ఈ లింక్‌లు సంబంధిత జర్నల్ నమోదును తెరుస్తాయి. కార్యకలాప ఎంట్రీ నిర్దేశాంకాలను, ఒక ఫింగర్‌ప్రింట్‌ను నిల్వ చేస్తుంది, కంటెంట్ యొక్క రెండో కాపీని కాదు.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = ఈ చిరునామా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో శాశ్వతంగా చేరుతుంది.
 

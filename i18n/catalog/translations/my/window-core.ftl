@@ -624,11 +624,7 @@ journal.window.body.document.words.owner = ပိုင်ရှင်၏ မူ
 
 journal.window.body.document.words.source = ရင်းမြစ်၏ မူရင်းစကား — { $words }
 
-journal.window.body.empty.workouts.import = ဘာမှမရှိသေးပါ။ Strava မှ ဒေါင်းလုဒ်လုပ်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို { $import_link_start }ထည့်သွင်းမှု စာမျက်နှာ{ $import_link_end }တွင် ထည့်သွင်းပါ။
-
 journal.window.body.empty.workouts.import.resources = သင့်ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်နေပါက ထည့်သွင်းမှု စာမျက်နှာတွင် Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်သွင်းနိုင်သလို ထိုကွန်ပျူတာ၏ ကွန်မန်းလိုင်းမှ Oura ဒေတာကိုလည်း ထည့်သွင်းနိုင်သည်။ { $docs_link_start }ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းမှုအကြောင်း ဖတ်ပါ{ $docs_link_end }။
-
-journal.window.body.empty.workouts.sources = သင့်ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်နေပါက ထည့်သွင်းမှု စာမျက်နှာတွင် Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်သွင်းနိုင်သည်၊ သို့မဟုတ် ရင်းမြစ်များ စာမျက်နှာတွင် { $oura_link_start }Oura{ $oura_link_end } သို့မဟုတ် { $garmin_link_start }Garmin{ $garmin_link_end } ကို ချိတ်ဆက်နိုင်သည်။
 
 journal.window.body.error.day.detail = ရက် မမှန်ပါ
 

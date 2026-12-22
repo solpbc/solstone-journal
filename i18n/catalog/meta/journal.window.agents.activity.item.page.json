@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Kind of a released item: a web page.",
+  "context": "Journal window. Agent activity. Kind of a released item: a web page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82236cd1a1f6c4e8fbb064da5cfe59829e0c07fc0209018b81dc0711024bb0fc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

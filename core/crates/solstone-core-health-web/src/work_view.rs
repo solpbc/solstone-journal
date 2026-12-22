@@ -21,7 +21,10 @@ pub(crate) fn needs_retry_record(hold: &WorkHold) -> bool {
 /// day/reason instead of repeating that action for every recording. Explicit
 /// retryable units stay separate, with their exact identities and evidence.
 pub(crate) fn summarize(mut inventory: WorkInventory) -> Value {
-    let mut groups: BTreeMap<(String, String), usize> = BTreeMap::new();
+    // Each group also names its earliest recording, so its link can open on
+    // something the owner can see.
+    type First = Option<(String, String)>;
+    let mut groups: BTreeMap<(String, String), (usize, First)> = BTreeMap::new();
     let mut holds = Vec::new();
     for hold in std::mem::take(&mut inventory.holds) {
         if hold.reason == "backfill_paused" {
@@ -30,13 +33,25 @@ pub(crate) fn summarize(mut inventory: WorkInventory) -> Value {
         if needs_retry_record(&hold) {
             holds.push(serde_json::to_value(hold).expect("serializable work hold"));
         } else {
-            *groups.entry((hold.day, hold.reason)).or_default() += 1;
+            let (count, first) = groups.entry((hold.day, hold.reason)).or_default();
+            *count += 1;
+            if let (Some(segment), Some(stream)) = (hold.segment, hold.stream)
+                && first
+                    .as_ref()
+                    .is_none_or(|kept| (&segment, &stream) < (&kept.0, &kept.1))
+            {
+                *first = Some((segment, stream));
+            }
         }
     }
-    holds.extend(groups.into_iter().map(|((day, reason), count)| {
-        json!({
+    holds.extend(groups.into_iter().map(|((day, reason), (count, first))| {
+        let mut row = json!({
             "day": day, "reason": reason, "count": count,
-        })
+        });
+        if let Some((segment, stream)) = first {
+            row["first"] = json!({"segment": segment, "stream": stream});
+        }
+        row
     }));
     let mut view = serde_json::to_value(inventory).expect("serializable inventory");
     view["holds"] = Value::Array(holds);
@@ -153,6 +168,10 @@ mod tests {
         corrupt.retry_unit = Some("u-1".into());
         let mut corrupt2 = corrupt.clone();
         corrupt2.retry_unit = Some("u-2".into());
+        corrupt.stream = Some("desk".into());
+        corrupt.segment = Some("110000_60".into());
+        corrupt2.stream = Some("room".into());
+        corrupt2.segment = Some("090000_60".into());
         let paused: WorkHold = serde_json::from_value(json!({
             "day":"20261001", "band":"import", "reason":"backfill_paused"
         }))
@@ -175,5 +194,9 @@ mod tests {
         assert_eq!(holds[0]["retry_unit"], "u-retry");
         assert_eq!(holds[1]["reason"], "corrupt_input");
         assert_eq!(holds[1]["count"], 2);
+        assert_eq!(
+            holds[1]["first"],
+            json!({"segment": "090000_60", "stream": "room"})
+        );
     }
 }

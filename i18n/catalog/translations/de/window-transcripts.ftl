@@ -456,21 +456,11 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 
-journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } älteres Element zurückgestellt
-       *[other] { $count } ältere Elemente zurückgestellt
-    }
-
 journal.window.health.history.rate.hourly = etwa { $rate } pro Stunde
 
 journal.window.health.history.summary.current = { $metrics }. bis { $through_day }; heute und gestern sind getrennt.
 
 journal.window.health.history.summary.stale = zuletzt geprüft: { $metrics }. bis { $through_day }; heute und gestern sind getrennt.
-
-journal.window.health.history.unreadable.count = { $quantity ->
-        [one] { $count } Tag konnte nicht geprüft werden
-       *[other] { $count } Tage konnten nicht geprüft werden
-    }
 
 journal.window.health.importer.open.import = Import öffnen
 
@@ -666,13 +656,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = in den P
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" wurde zu den Einstellungen hinzugefügt.
 
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" ist in deinem Journal vorhanden, aber nicht in deinen Facetteneinstellungen aufgeführt. wenn du die Facette hinzufügst, erscheint sie wieder in deinen Ansichten; wenn du sie in den Papierkorb verschiebst, landen diese Facette und alles, was darin gespeichert ist, im Papierkorb, aus dem du sie bis zum Löschdatum wiederherstellen kannst.
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = dadurch werden die Facette "{ $facet }" und alles, was darin gespeichert ist, in den Papierkorb verschoben. deine täglichen Transkripte und Originaldateien bleiben erhalten, und du kannst die Facette bis zum Löschdatum aus dem Papierkorb wiederherstellen.
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" in den Papierkorb verschieben?
-
-journal.window.health.integrity.finding.undeclared.facet.title = nicht aufgeführte Facette in deinem Journal gefunden
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" wurde in den Papierkorb verschoben.
 
@@ -1772,8 +1758,6 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     }
 
 journal.window.health.work.hold.unavailable = Status der Arbeit in der Warteschlange ist nicht verfügbar. letzter bekannter Status, geprüft { $checked_at }.
-
-journal.window.health.work.hold.unretryable.note = diese Datei konnte nicht als verwendbares Medium gelesen werden. Ein weiterer Versuch behebt das nicht.
 
 journal.window.health.work.inspection.complete = { $quantity ->
         [one] { $checked_quantity ->
@@ -2956,17 +2940,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = Probe { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = bereit zum Prüfen
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-        [one] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       *[other] { $total }
-    } zugeordnet
-       *[other] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       *[other] { $total }
-    } zugeordnet
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
         [one] diese Besprechung hat { $count } benannten Sprecher, aber die Stimme kann noch nicht zugeordnet werden. schon ein paar Sätze zuzuweisen verbessert die Stimmenzuordnung für künftige Besprechungen.

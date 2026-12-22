@@ -916,8 +916,6 @@ journal.window.settings.facet.color.dark = အရောင်ရင့်
 
 journal.window.settings.facet.color.forest = တောစိမ်းရောင်
 
-journal.window.settings.facet.color.gold.swatch = ရွှေရောင် နမူနာ
-
 journal.window.settings.facet.color.gold.warning = ရွှေရောင် သတိပေးချက်
 
 journal.window.settings.facet.color.olive.swatch = သံလွင်စိမ်းရောင် နမူနာ
@@ -925,10 +923,6 @@ journal.window.settings.facet.color.olive.swatch = သံလွင်စိမ�
 journal.window.settings.facet.color.orange.gold = လိမ္မော်ရွှေရောင်
 
 journal.window.settings.facet.color.orange.green = လိမ္မော်စိမ်းရောင်
-
-journal.window.settings.facet.color.orange.swatch = လိမ္မော်ရောင် နမူနာ
-
-journal.window.settings.facet.color.success = အောင်မြင်မှု
 
 journal.window.settings.facet.color.warning = သတိပေးချက်
 

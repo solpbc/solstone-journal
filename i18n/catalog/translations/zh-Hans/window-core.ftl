@@ -675,11 +675,7 @@ journal.window.body.document.words.owner = 拥有者原话：{ $words }
 
 journal.window.body.document.words.source = 来源原话：{ $words }
 
-journal.window.body.empty.workouts.import = 这里还没有内容。在{ $import_link_start }导入视图{ $import_link_end }从 Strava 下载文件导入你的体能训练。
-
 journal.window.body.empty.workouts.import.resources = 如果你的 journal 运行在电脑上，你也可以在导入视图导入 Apple Health 导出文件，或从那台电脑的命令行导入 Oura 数据。{ $docs_link_start }了解身体数据导入{ $docs_link_end }。
-
-journal.window.body.empty.workouts.sources = 如果你的 journal 运行在电脑上，你也可以在导入视图导入 Apple Health 导出文件，或在来源视图连接 { $oura_link_start }Oura{ $oura_link_end } 或 { $garmin_link_start }Garmin{ $garmin_link_end }。
 
 journal.window.body.error.day.detail = 无效的日期
 

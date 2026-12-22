@@ -1,0 +1,16 @@
+{
+  "description": "Transcript. Something about what was open on the computer, such as a window title, could not be read for this moment.",
+  "context": "Journal window. Transcript. Something about what was open on the computer, such as a window title, could not be read for this moment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "242c555ad605430a350f973446e0aa925df4008d662bb6d3e331b319802f51fc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -870,6 +870,19 @@ test('paired device quiet under two hours stays calm without triggering a top-of
   assert.ok(env.doc.querySelector('.registered-client-label.disconnected'));
 });
 
+test('briefly quiet devices sit under their own heading, apart from the ones that need something', async () => {
+  const env = createDeviceEnvironment();
+  const quiet = { ...device('quiet'), capture_state: 'stale', capture_elapsed_ms: 11 * 60 * 1000, state: 'disconnected' };
+  const silent = { ...device('silent'), capture_state: 'offline', capture_elapsed_ms: 3 * 60 * 60 * 1000, state: 'disconnected' };
+  const active = { ...device('active'), capture_state: 'active' };
+  const order = () => env.elements.registeredClientsStrip.children
+    .map(node => node.dataset.deviceGroup || node.dataset.cid).filter(Boolean);
+  await env.load([active, quiet, silent]);
+  assert.deepStrictEqual(order(), ['attention', 'silent', 'quiet', 'quiet']);
+  await env.load([active, quiet]);
+  assert.deepStrictEqual(order(), ['quiet', 'quiet'], 'nothing is said to need attention');
+});
+
 test('unknown device knowledge cannot mute a diagnosed fault or fabricate a failure', async () => {
   const env = createDeviceEnvironment();
   await env.load([{ ...device('phone'), capture_state: 'unknown' }]);
@@ -971,7 +984,7 @@ function createHeldWorkEnvironment() {
   state.heldWorkCurrent = false;
   const section = doc.createElement('section');
   section.id = 'processingHolds';
-  for (const attr of ['notice', 'rows', 'support']) {
+  for (const attr of ['summary', 'notice', 'rows', 'support']) {
     const child = doc.createElement('div');
     child.setAttribute('data-held-work-' + attr, '');
     section.appendChild(child);
@@ -987,6 +1000,7 @@ function createHeldWorkEnvironment() {
   state.schedules = [];
   const source = loadHealthSource();
   vm.runInContext(sourceBlock(source, 'const TALENT_NAMES =', 'const SCHEDULE_NAMES ='), context);
+  vm.runInContext(sourceBlock(source, 'function integritySegmentHref(', 'function setIntegrityStatus('), context);
   vm.runInContext(sourceBlock(source, 'function handleSupervisorEvent(', 'function handleCortexEvent(')
     + sourceBlock(source, 'function invalidateRealtime(', 'function initHealthRealtime(')
     + sourceBlock(source, 'function updateConnectionHealth(', '// Sweep stale agents')
@@ -999,8 +1013,7 @@ function createHeldWorkEnvironment() {
   return env;
 }
 
-test('large hold lists stay bounded and every page is reachable', async () => {
-  const env = createHeldWorkEnvironment();
+function addHeldPager(env) {
   const pager = env.doc.createElement('nav');
   pager.setAttribute('data-held-work-pages', '');
   for (const attr of ['data-held-previous', null, 'data-held-next']) {
@@ -1009,6 +1022,12 @@ test('large hold lists stay bounded and every page is reachable', async () => {
     pager.appendChild(element);
   }
   env.section.appendChild(pager);
+  return pager;
+}
+
+test('large hold lists stay bounded and every page is reachable', async () => {
+  const env = createHeldWorkEnvironment();
+  const pager = addHeldPager(env);
   env.state.work = { inventory: { as_of_ms: env.clock.now, holds: Array.from({length: 75}, (_, i) => ({
     day: String(i), reason: 'spending_confirmation', count: 1000,
   })) } };
@@ -1224,7 +1243,7 @@ test('held entities:detection is retryable and backfill consolidation failure su
     },
   };
   env.receive({ held: [], queues: {} });
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_HELD');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY');
   const rows = env.doc.querySelectorAll('.held-work-row');
   assert.strictEqual(rows.length, 2);
 
@@ -1294,6 +1313,7 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   doc.body.appendChild(section);
   const now = 1800000000000;
   context.Date = class extends Date { static now() { return now; } };
+  context.setAsideHolds = () => [];
   let refreshed = 0;
   context.loadHealthState = async () => { refreshed += 1; };
   vm.runInContext(sourceBlock(loadHealthSource(), 'function renderWorkProgress(', 'let healthStateRequest = null;'), context);
@@ -1381,6 +1401,42 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   vm.runInContext('renderWorkProgress(work)', context);
   assert(history.textContent.startsWith('last checked: '));
   assert(!history.textContent.includes((0.25).toLocaleString()));
+  // Nothing left: one sentence says how far back, and names the day that
+  // couldn't be checked without showing the raw error.
+  context.window.JournalFormat.day = (key) => `day-${key}`;
+  const reach = section.querySelector('[data-work-reach]');
+  const busy = context.work.inventory;
+  const done = () => ({ segments_complete: 1, segments_owed: 0, daily_units_complete: 3, daily_units_owed: 0 });
+  context.work.inventory = { ...busy, as_of_ms: now, next_pass_ms: undefined, complete: false, days_inspected: 2, days_total: 2,
+    unreadable: ['20250711: No such file or directory (os error 2)'], bands: Array.from({ length: 6 }, done) };
+  vm.runInContext('renderWorkProgress(work)', context);
+  assert.ok(reach.textContent.includes('day-20260918'), reach.textContent);
+  assert.ok(reach.textContent.includes('day-20250711'), reach.textContent);
+  assert.ok(!reach.textContent.includes('os error'));
+  assert.strictEqual(history.hidden, true);
+  assert.ok(section.querySelector('pre').textContent.includes('os error 2'), 'the error stays under inspection details');
+  assert.strictEqual(section.querySelector('[data-work-details]').hidden, false);
+  // Several errors on one day are one day.
+  const finished = context.work.inventory;
+  const claim = reach.textContent;
+  context.work.inventory = { ...finished, days_inspected: 5, days_total: 5, history: null,
+    unreadable: ['20250711: one', '20250711: two', '20250711: three'] };
+  vm.runInContext('renderWorkProgress(work)', context);
+  assert.ok(reach.textContent.startsWith('4 '), reach.textContent);
+  // Work the bands don't count still means it isn't finished.
+  for (const [inventory, backfill] of [
+    [{ history: null }, null],
+    [{ history: { ...finished.history, caught_up_since: null } }, null],
+    [{}, { owed_segments: 2 }],
+    [{}, { email_exchanges_done: 1, email_exchanges_total: 4 }],
+  ]) {
+    context.work.inventory = { ...finished, ...inventory };
+    context.work.backfill = backfill;
+    vm.runInContext('renderWorkProgress(work)', context);
+    assert.notStrictEqual(reach.textContent, claim, JSON.stringify([inventory, backfill]));
+  }
+  delete context.work.backfill;
+  context.work.inventory = busy;
   delete context.work.inventory.next_pass_ms;
   context.work.inventory.history = null;
   vm.runInContext('renderWorkProgress(work)', context);
@@ -2747,11 +2803,11 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
   render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: [{ tier: 2, kind: 'undeclared_facet', facet: 'garden', path: 'facets/garden' }], older_missing_originals: [] });
   assert.strictEqual(env.section.dataset.verdict, 'maintenance');
   assert.strictEqual(env.badge.dataset.tone, 'warn');
-  assert.strictEqual(env.findings.querySelector('.integrity-finding-context')?.textContent, 'facets/garden');
+  assert.strictEqual(env.findings.querySelector('[data-facet="garden"] .integrity-facet-name')?.textContent, 'garden');
   assert.strictEqual(env.findings.querySelector('.integrity-maintenance-more'), null);
 
-  // 8. >3 Tier 2 maintenance items collapse extras behind details and preserve open state across refreshes
-  const manyMaintenance = Array.from({ length: 5 }, (_, i) => ({
+  // 8. a long list of unlisted facets shares one card, folds past five, and stays open across refreshes
+  const manyMaintenance = Array.from({ length: 7 }, (_, i) => ({
     tier: 2,
     kind: 'undeclared_facet',
     facet: `folder${i + 1}`,
@@ -2761,8 +2817,9 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
   const more = env.findings.querySelector('.integrity-maintenance-more');
   assert.ok(more, 'extra maintenance findings collapse into details');
   assert.strictEqual(more.open, false);
-  assert.strictEqual(more.querySelectorAll('.integrity-finding').length, 2);
-  assert.strictEqual(env.findings.querySelectorAll('.integrity-finding').length, 5);
+  assert.strictEqual(more.querySelectorAll('.integrity-facet-row').length, 2);
+  assert.strictEqual(env.findings.querySelectorAll('.integrity-facet-row').length, 7);
+  assert.strictEqual(env.findings.querySelectorAll('.integrity-finding').length, 1);
   more.open = true;
   render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: manyMaintenance, older_missing_originals: [] });
   assert.strictEqual(env.findings.querySelector('.integrity-maintenance-more')?.open, true);
@@ -2895,6 +2952,43 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
   assert.strictEqual(vm.runInContext('selectGlanceSentence(s, 1000).key', context), 'HEALTH_GLANCE_INTEGRITY_ATTENTION');
 });
 
+test('an unlisted facet says what it holds, and add or trash answers on its own row', async () => {
+  const env = createIntegrityEnvironment();
+  const facet = (name, extra = {}) => ({ tier: 2, kind: 'undeclared_facet', facet: name, path: `facets/${name}`, ...extra });
+  const snapshot = (...findings) => ({ state: findings.length ? 'maintenance' : 'ok', checked_at_ms: 1778760000000, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false, findings, older_missing_originals: [] });
+  const garden = facet('garden', { file_count: 12, newest_day: '20261120' });
+  env.context.r = snapshot(garden, facet('attic'));
+  vm.runInContext('renderIntegrityCard(r, null);', env.context);
+  const row = (name) => env.findings.querySelector(`[data-facet="${name}"]`);
+  const result = (name) => row(name).querySelector('[data-integrity-result]');
+  const press = async (name, action) => {
+    row(name).querySelector(`[data-integrity-action="${action}"]`).dispatchEvent(domEvent('click'));
+    await new Promise(resolve => setTimeout(resolve, 10));
+  };
+  const top = env.section.querySelector('#integrityActionStatus') || env.doc.getElementById('integrityActionStatus');
+  const holds = row('garden').querySelector('.integrity-facet-holds').textContent;
+  assert.ok(holds.includes('12') && holds.includes('day-20261120'), holds);
+  assert.strictEqual(row('garden').querySelector('details'), null);
+
+  env.setNextResponse({ status: 500, ok: false, body: { error: { message: 'no' } } });
+  await press('garden', 'facet-discard');
+  assert.strictEqual(result('garden').dataset.tone, 'error');
+  assert.strictEqual(result('garden').hidden, false);
+  assert.ok(!top.textContent, 'the far-away status line stays empty');
+  assert.strictEqual(row('garden').querySelector('[data-integrity-action="facet-discard"]').disabled, false);
+
+  env.setNextResponse({ status: 200, ok: true, body: { status: 'ok', integrity: snapshot(facet('attic')) } });
+  await press('garden', 'facet-add');
+  assert.strictEqual(result('garden').dataset.tone, 'info', 'the row stays to say what happened');
+  assert.strictEqual(row('garden').querySelector('button'), null);
+  assert.ok(row('attic').querySelector('button'), 'the others still offer both actions');
+  assert.ok(!top.textContent);
+  // A later check that finds the folder again offers both actions again.
+  env.context.r = { ...snapshot(garden, facet('attic')), checked_at_ms: 1778760000001 };
+  vm.runInContext('renderIntegrityCard(r, null);', env.context);
+  assert.ok(row('garden').querySelector('[data-integrity-action="facet-add"]'));
+});
+
 test('media backlog error renders honest message instead of silent 0', async () => {
   const doc = new Document();
   const brain = doc.createElement('section');
@@ -2970,7 +3064,8 @@ test('processing holds hide try again for unretryable corrupt_input and no_audio
     encodeURIComponent,
   });
   loadHealthCatalog(context);
-  vm.runInContext(sourceBlock(source, 'function queuedWorkHolds(', 'function selectIntegrityGlance('), context);
+  vm.runInContext(sourceBlock(source, 'function integritySegmentHref(', 'function setIntegrityStatus(')
+    + sourceBlock(source, 'function queuedWorkHolds(', 'function selectIntegrityGlance('), context);
   vm.runInContext('renderHeldWork();', context);
 
   const rowEls = rows.children;
@@ -2980,10 +3075,11 @@ test('processing holds hide try again for unretryable corrupt_input and no_audio
   const retryableRow = rowEls.find(r => r.dataset.key === 'unit:u3');
   assert.strictEqual(corruptRow.querySelector('button').hidden, true, 'try again hidden for corrupt_input');
   assert.strictEqual(corruptRow.querySelector('[data-hold-guidance]').hidden, false);
-  assert.ok(corruptRow.querySelector('[data-hold-guidance] a[href="/app/transcripts/20261120"]'), 'links to transcripts day');
+  assert.ok(corruptRow.querySelector('[data-hold-guidance] a[href="/app/transcripts/20261120?stream=default#100000_60"]'), 'links to the item itself');
   assert.strictEqual(noAudioRow.querySelector('button').hidden, true, 'try again hidden for no_audio_stream');
-  assert.strictEqual(noAudioRow.querySelector('[data-hold-guidance]').hidden, false);
-  assert.strictEqual(noAudioRow.querySelector('[data-hold-guidance] a'), null, 'no dead link when day absent');
+  assert.strictEqual(noAudioRow.querySelector('[data-hold-guidance]').hidden, true, 'no dead link when day absent');
+  assert.strictEqual(noAudioRow.querySelector('[data-hold-guidance] a'), null);
+  assert.ok(!/undefined|null|^:/.test(noAudioRow.querySelector('p').textContent), noAudioRow.querySelector('p').textContent);
   assert.strictEqual(retryableRow.querySelector('button').hidden, false, 'try again visible for retryable hold');
   assert.strictEqual(retryableRow.querySelector('[data-hold-guidance]').hidden, true);
 });
@@ -3015,7 +3111,7 @@ test('importer card renders open-import link instead of dead retry-import POST',
 
 // The set-aside list with the real holds code, plus the verdict and the
 // allow-older-work confirm it leads to.
-function createSetAsideEnvironment(work = {}) {
+function createSetAsideEnvironment(work = {}, history = undefined) {
   const source = loadHealthSource();
   const doc = new Document();
   const section = doc.createElement('section'); section.id = 'processingHolds';
@@ -3049,7 +3145,7 @@ function createSetAsideEnvironment(work = {}) {
   let respond = null;
   const context = vm.createContext({
     document: doc,
-    window: { location: { hash: '' } },
+    window: { location: { hash: '' }, history },
     state: { work: { inventory: { as_of_ms: Date.now(), holds: [] }, retry_records: [], ...work },
       legacyHolds: [], heldWorkSnapshot: null, heldWorkCurrent: true },
     talentName: (name) => name,
@@ -3068,6 +3164,7 @@ function createSetAsideEnvironment(work = {}) {
   vm.runInContext([
     sourceBlock(source, 'function renderBacklogVerdict(', 'function renderBacklogState('),
     sourceBlock(source, 'function openAllowConfirm(', 'function renderWorkBackfill('),
+    sourceBlock(source, 'function integritySegmentHref(', 'function setIntegrityStatus('),
     sourceBlock(source, 'function queuedWorkHolds(', 'function selectIntegrityGlance('),
   ].join('\n'), context);
   const render = () => vm.runInContext('renderHeldWork();', context);
@@ -3187,6 +3284,107 @@ test('work no retry can help is listed after the work an owner can act on', asyn
   const keys = env.doc.querySelectorAll('.held-work-row').map((row) => row.dataset.key);
   assert.strictEqual(keys[0], 'partition:daily', keys.join());
   assert.deepStrictEqual(keys.slice(-4), ['unit:u3', 'day:20261123', 'unit:u1', 'unit:u2']);
+});
+
+test('steps that failed on one day share a row, and one press retries each of them', async () => {
+  const env = createSetAsideEnvironment();
+  env.context.state.work.inventory.holds = [
+    { retry_unit: 'u3', day: '20261122', reason: 'talent_stage_failed' },
+    { retry_unit: 'u1', day: '20261120', reason: 'talent_stage_failed' },
+    { retry_unit: 'u2', day: '20261120', reason: 'analysis_failed' },
+  ];
+  env.context.state.work.retry_records = [
+    { id: 'u1', unit: { talent: 'flow' }, reason: 'talent_stage_failed' },
+    { id: 'u2', unit: { talent: 'documents' }, reason: 'analysis_failed' },
+  ];
+  env.render();
+  const rows = env.doc.querySelectorAll('.held-work-row');
+  assert.deepStrictEqual(rows.map(row => row.dataset.key), ['units:20261120', 'unit:u3']);
+  const line = rows[0].querySelector('p').textContent;
+  assert.ok(line.includes('2') && line.includes('flow') && line.includes('documents'), line);
+  env.setRespond(async (route, body) => ({ ok: true, json: async () => (body.unit === 'u1' ? { status: 'saved' } : { status: 'held', message: 'still held' }) }));
+  await rows[0].querySelector('button').onclick();
+  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
+  assert.deepStrictEqual(env.reloads, [2], 'one reload, after both');
+  const feedback = rows[0].querySelector('[data-retry-feedback]').textContent;
+  assert.ok(feedback.includes('1') && feedback.includes('2') && feedback.endsWith('still held'), feedback);
+  // A dropped request is that unit's answer; the others are still sent.
+  env.fetches.length = 0;
+  env.setRespond(async (route, body) => {
+    if (body.unit === 'u1') throw new Error('offline');
+    return { ok: true, json: async () => ({ status: 'saved' }) };
+  });
+  await rows[0].querySelector('button').onclick();
+  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
+  assert.strictEqual(env.reloads.length, 2, 'the list still reloads');
+});
+
+test('an unreadable day opens at its first recording, and back returns to its row', async () => {
+  const holds = Array.from({ length: 40 }, (_, i) => ({
+    day: String(20260101 + i), reason: 'corrupt_input', count: 3, first: { stream: 'desk', segment: '101500_60' },
+  }));
+  const env = createSetAsideEnvironment();
+  const pager = addHeldPager(env);
+  env.context.state.work.inventory.holds = holds;
+  let saved = null;
+  env.context.window.history = { state: { solRoute: { id: 'entry-1' } }, replaceState(next) { saved = next; } };
+  env.render();
+  pager.querySelector('[data-held-next]').onclick();
+  const row = env.doc.querySelectorAll('.held-work-row')[2];
+  const link = row.querySelector('[data-hold-guidance] a');
+  assert.strictEqual(link.getAttribute('href'), `/app/transcripts/${holds[32].day}?stream=desk#101500_60`);
+  env.click(link);
+  assert.strictEqual(saved.solRoute.id, 'entry-1', 'the entry keeps what the router put there');
+
+  const back = createSetAsideEnvironment({}, { state: saved });
+  addHeldPager(back);
+  back.context.state.work.inventory.holds = holds;
+  back.render();
+  assert.strictEqual(back.list.open, true);
+  const landed = back.doc.querySelectorAll('.held-work-row').find(item => item.dataset.key === row.dataset.key);
+  assert.strictEqual(landed?.scrolledIntoView, true);
+  const landedLink = landed.querySelector('[data-hold-guidance] a');
+  back.render();
+  assert.strictEqual(landed.querySelector('[data-hold-guidance] a'), landedLink, 'a refresh keeps the link, and focus on it');
+
+  // A later visit copies the state but is another entry, so it opens as usual.
+  const later = createSetAsideEnvironment({}, { state: { ...saved, solRoute: { id: 'entry-2' } } });
+  addHeldPager(later);
+  later.context.state.work.inventory.holds = holds;
+  later.render();
+  assert.notStrictEqual(later.list.open, true);
+});
+
+test('the headline counts only set-aside work a retry can help', () => {
+  const env = createHeldWorkEnvironment();
+  const unreadable = { day: '20260101', reason: 'corrupt_input', count: 1500 };
+  env.state.work = { inventory: { as_of_ms: env.clock.now, holds: [unreadable] } };
+  env.receive({ held: [], queues: {} });
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  // Waiting work clears itself, and older work waits on a choice shown elsewhere.
+  const waiting = { day: '20260104', reason: 'segment_prerequisites', count: 1 };
+  const unapproved = { day: '20260105', reason: 'spending_confirmation', count: 4000 };
+  env.state.work.inventory.holds = [unreadable, waiting, unapproved];
+  env.receive({ held: [], queues: {} });
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  env.state.work.inventory.holds = [unreadable, waiting, unapproved,
+    { retry_unit: 'u1', day: '20260102', reason: 'analysis_failed' },
+    { retry_unit: 'u2', day: '20260103', reason: 'analysis_failed' }];
+  env.receive({ held: [], queues: {} });
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY');
+  assert.strictEqual(env.verdict().vars.count, 2);
+  const summary = env.doc.querySelector('[data-held-work-summary]').textContent;
+  assert.ok(/\b2 can be tried again/.test(summary), `the list counts the same work as the headline: ${summary}`);
+
+  // A day that keeps failing still counts when other work waits on it, unless
+  // the day itself waits on the owner.
+  for (const [reason, count] of [['segment_prerequisites', 1], ['spending_confirmation', 1], ['awaits_owner', 0], ['corrupt_input', 0]]) {
+    env.state.legacyHolds = [{ day: '20260106', reason: 'processing failed three times' }];
+    env.state.work.inventory.holds = [{ day: '20260106', reason, count: 3 }];
+    env.receive({ held: [], queues: {} });
+    assert.strictEqual(env.verdict().vars?.count || 0, count, reason);
+    assert.strictEqual(env.doc.querySelectorAll('.held-work-row').length, 1, reason);
+  }
 });
 
 async function runAsyncCases() {

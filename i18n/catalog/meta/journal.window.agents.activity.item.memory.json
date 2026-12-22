@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Kind of a released item: something an agent saved to the journal.",
+  "context": "Journal window. Agent activity. Kind of a released item: something an agent saved to the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db3ae00794a5a2ead9a0e9174d042865557541f1452a9e559f954b7f5967358b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

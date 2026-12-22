@@ -1,0 +1,30 @@
+{
+  "description": "Status view. Opens the rest of the facets that settings do not list.",
+  "context": "Journal window. Status view. Opens the rest of the facets that settings do not list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "595bac2d61b237755de354c3a5978dca0dd193c82102d6a40b8d7ce1064c538e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Transcript. The computer was locked at this time.",
+  "context": "Journal window. Transcript. The computer was locked at this time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc51d87a2476664f97e7a481b765a94d9fff0af02346efa4a21af0e5a68e1b63",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

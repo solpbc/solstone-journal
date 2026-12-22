@@ -51,7 +51,6 @@
   grid-template-rows: 18px auto;
   gap: var(--space-1);
   padding-right: var(--space-4);
-  background: var(--daygrid-bg, var(--paper));
   color: var(--ink-faint-paper);
   font-size: var(--text-min);
   line-height: 1;
@@ -332,28 +331,13 @@ button.daygrid-cell {
   white-space: nowrap;
 }
 
-/* A 53-week year is about 795px wide and does not fit a phone. The scroller
-   above carries that overflow; these two cues say so, so the columns are not
-   just clipped at the edges. Both are driven from day-grid.js. */
-.daygrid--scrolled .daygrid-gutter {
-  box-shadow: 8px 0 12px -6px color-mix(in srgb, var(--surface-dark) 38%, transparent);
-}
-
-.daygrid-gutter::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 100%;
-  bottom: 0;
-  width: 32px;
-  background: linear-gradient(to right, var(--daygrid-bg, var(--paper)), transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-.daygrid--scrolled .daygrid-gutter::after {
-  opacity: 1;
+/* A 53-week year is about 795px wide and does not fit a phone, and a host may
+   cap the height at a year. These cues say there is more on a side. They fade
+   the content itself rather than paint over it, so they match whatever panel
+   the grid sits on. All are driven from day-grid.js. */
+.daygrid--scrolled .daygrid-year-grid {
+  -webkit-mask-image: linear-gradient(to right, transparent var(--daygrid-scroll-left), #000 calc(var(--daygrid-scroll-left) + 28px));
+  mask-image: linear-gradient(to right, transparent var(--daygrid-scroll-left), #000 calc(var(--daygrid-scroll-left) + 28px));
 }
 
 .daygrid-scroll-earlier {
@@ -381,29 +365,29 @@ button.daygrid-cell {
   outline-offset: 2px;
 }
 
-.daygrid::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 28px;
-  background: linear-gradient(to left, var(--daygrid-bg, var(--paper)), transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
+.daygrid--more-right .daygrid-scroller {
+  --daygrid-fade-right: transparent;
 }
 
-.daygrid--more-right::after {
-  opacity: 1;
+.daygrid--more-above .daygrid-scroller {
+  --daygrid-fade-above: transparent;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .daygrid::after,
-  .daygrid-gutter::after {
-    transition: none;
-  }
+.daygrid--more-below .daygrid-scroller {
+  --daygrid-fade-below: transparent;
+}
+
+.daygrid--more-right .daygrid-scroller,
+.daygrid--more-above .daygrid-scroller,
+.daygrid--more-below .daygrid-scroller {
+  -webkit-mask-image:
+    linear-gradient(var(--daygrid-fade-above, #000), #000 28px calc(100% - 28px), var(--daygrid-fade-below, #000)),
+    linear-gradient(to left, var(--daygrid-fade-right, #000), #000 28px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(var(--daygrid-fade-above, #000), #000 28px calc(100% - 28px), var(--daygrid-fade-below, #000)),
+    linear-gradient(to left, var(--daygrid-fade-right, #000), #000 28px);
+  mask-composite: intersect;
 }
 
 /* The cells used to shrink to 12x12 below 768 and only grow back to 24x24

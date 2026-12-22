@@ -624,11 +624,7 @@ journal.window.body.document.words.owner = คำพูดของเจ้า�
 
 journal.window.body.document.words.source = คำจากแหล่งข้อมูล: { $words }
 
-journal.window.body.empty.workouts.import = ยังไม่มีรายการ นำเข้าการออกกำลังกายจากไฟล์ที่ดาวน์โหลดจาก Strava ใน{ $import_link_start }หน้านำเข้า{ $import_link_end }
-
 journal.window.body.empty.workouts.import.resources = ถ้า journal ของคุณทำงานบนคอมพิวเตอร์ คุณยังนำเข้าไฟล์ที่ส่งออกจาก Apple Health ในหน้านำเข้า หรือนำเข้าข้อมูล Oura จากบรรทัดคำสั่งบนคอมพิวเตอร์เครื่องนั้นได้ { $docs_link_start }อ่านเรื่องการนำเข้าข้อมูลร่างกาย{ $docs_link_end }
-
-journal.window.body.empty.workouts.sources = ถ้า journal ของคุณทำงานบนคอมพิวเตอร์ คุณยังนำเข้าไฟล์ที่ส่งออกจาก Apple Health ในหน้านำเข้า หรือเชื่อมต่อ { $oura_link_start }Oura{ $oura_link_end } หรือ { $garmin_link_start }Garmin{ $garmin_link_end } ในหน้าแหล่งข้อมูลได้
 
 journal.window.body.error.day.detail = วันที่ไม่ถูกต้อง
 

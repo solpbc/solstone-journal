@@ -1,0 +1,21 @@
+{
+  "description": "Agent activity. A released week, named by its day.",
+  "context": "Journal window. Agent activity. A released week, named by its day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "57497956007a5c7f13d487352d78aa465b0491290585d87c70a5f494a6bf0010",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

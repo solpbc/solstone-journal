@@ -978,9 +978,39 @@ async function test(name, body) {
     lacks(view, '>get_transcript<');
     lacks(view, 'used get_transcript');
     await click({activityIndex: '0'});
-    has(view, 'href="/app/transcripts/20260308"');
+    has(view, 'href="/app/transcripts/20260308?stream=room#120000_1"');
     await click({activityIndex: '1'});
     has(view, 'href="/app/home/week/20260308"');
+  });
+
+  await test('activity says what was asked, lists released items once, and keeps the raw record under technical details', async () => {
+    const targets = ['chronicle/20260309/desk/091500_60/screen.jsonl#4', '20260308/room/120000_1/audio.jsonl', '20260308/room/120000_1/audio.jsonl#2'];
+    const activity = {entries: [
+      {agent_identity: 'test-agent', timestamp: '2026-09-24T12:01:30Z', tool: 'search', outcome: 'served', request: {arguments: {query: 'garden <plans>', day_from: '20260301'}}, result: {count: 4, targets: [...targets, '20260307/talents/flow.md']}},
+      {agent_identity: 'test-agent', timestamp: '2026-09-24T12:02:30Z', tool: 'get_entity', outcome: 'served', request: {arguments: {person: '0123456789abcdef'}}, result: {targets: []}},
+    ], counts: {served: 2, refused: 0}, examination_complete: true};
+    const {view, click} = await boot(baseState({...door({listening: true})}), {activity});
+    await click({route: 'activity'});
+    has(view, 'garden &lt;plans&gt;');
+    lacks(view, '0123456789abcdef', 'a fingerprint names nothing');
+    await click({activityIndex: '0'});
+    const page = view.innerHTML;
+    const render = (id, args) => journalContext({}).JournalI18n.renderEnglish(id, args);
+    has(view, render('journal.window.agents.activity.released.count', [['count', '4'], ['quantity', 4]]), 'the count is the recorded one, though two parts of one recording share a line');
+    has(view, render('journal.window.agents.activity.item.summary'));
+    const first = page.indexOf('href="/app/transcripts/20260308?stream=room#120000_1"');
+    const second = page.indexOf('href="/app/transcripts/20260309?stream=desk#091500_60"');
+    assert(first > 0 && second > first, 'released items read in time order');
+    assert.strictEqual(page.split('stream=room#120000_1"').length, 2, 'one recording is one line');
+    assert(page.indexOf('chronicle/20260309') > page.lastIndexOf('<details'), 'coordinates stay under technical details');
+    const released = view.innerHTML.match(/<h3>/g).length;
+    activity.entries = [{agent_identity: 'test-agent', timestamp: '2026-09-24T12:03:30Z', tool: 'save_memory', outcome: 'stored', request: {arguments: {}},
+      result: {count: 1, targets: ['20260924/agent-memory-' + 'a'.repeat(64) + '/120330_1/note.txt']}}];
+    const saved = await boot(baseState({...door({listening: true})}), {activity});
+    await saved.click({route: 'activity'});
+    await saved.click({activityIndex: '0'});
+    has(saved.view, 'href="/app/agents/#memories/');
+    assert.strictEqual(saved.view.innerHTML.match(/<h3>/g).length, released - 1, 'a saved memory is not listed as released');
   });
 
   await test('partial activity shows plain counts with a single summary note instead of at-least prefixes', async () => {

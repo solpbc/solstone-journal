@@ -1626,8 +1626,6 @@ journal.window.settings.facet.color.dark = Dunkel
 
 journal.window.settings.facet.color.forest = Wald
 
-journal.window.settings.facet.color.gold.swatch = Gold-Farbfeld
-
 journal.window.settings.facet.color.gold.warning = Gold-Warnung
 
 journal.window.settings.facet.color.olive.swatch = Oliv-Farbfeld
@@ -1635,10 +1633,6 @@ journal.window.settings.facet.color.olive.swatch = Oliv-Farbfeld
 journal.window.settings.facet.color.orange.gold = Orange-Gold
 
 journal.window.settings.facet.color.orange.green = Orange-Grün
-
-journal.window.settings.facet.color.orange.swatch = Orange-Farbfeld
-
-journal.window.settings.facet.color.success = Erfolg
 
 journal.window.settings.facet.color.warning = Warnung
 

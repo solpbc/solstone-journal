@@ -1,0 +1,16 @@
+{
+  "description": "Transcript. The computer was in use at this time.",
+  "context": "Journal window. Transcript. The computer was in use at this time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "421986128c0bed251f5247d515d8e76c852f62a58c5954c8204f08f9a40a78a0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Body view with no records. Link to the Strava steps on the import view.",
+  "context": "Journal window. Body view with no records. Link to the Strava steps on the import view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "923e4b3a90f84cd6d5935d8787211ed977a9f6dfd34094965369c0a00ff50f06",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

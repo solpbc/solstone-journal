@@ -933,8 +933,6 @@ journal.window.settings.facet.color.dark = dark
 
 journal.window.settings.facet.color.forest = forest
 
-journal.window.settings.facet.color.gold.swatch = gold swatch
-
 journal.window.settings.facet.color.gold.warning = gold warning
 
 journal.window.settings.facet.color.olive.swatch = olive swatch
@@ -942,10 +940,6 @@ journal.window.settings.facet.color.olive.swatch = olive swatch
 journal.window.settings.facet.color.orange.gold = orange gold
 
 journal.window.settings.facet.color.orange.green = orange green
-
-journal.window.settings.facet.color.orange.swatch = orange swatch
-
-journal.window.settings.facet.color.success = success
 
 journal.window.settings.facet.color.warning = warning
 

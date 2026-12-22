@@ -554,6 +554,15 @@ fn hydrate_one_voice_sample_playback(
     }
 }
 
+/// Where one transcript row starts and ends in its recording, in seconds.
+#[must_use]
+pub fn row_playback_range(row: &Value, segment_key: &str) -> (Option<f64>, Option<f64>) {
+    (
+        compute_row_field_offset(row, "start", segment_key),
+        compute_row_field_offset(row, "end", segment_key),
+    )
+}
+
 fn compute_row_field_offset(value: &Value, field: &str, segment_key: &str) -> Option<f64> {
     let timing_limit = parse_segment_key_timing(segment_key).and_then(|(_, dur)| dur);
     if let Some(num) = value

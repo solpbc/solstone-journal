@@ -1,0 +1,30 @@
+{
+  "description": "Voices view. Shows the next few unnamed voices.",
+  "context": "Journal window. Voices view. Shows the next few unnamed voices.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "595bac2d61b237755de354c3a5978dca0dd193c82102d6a40b8d7ce1064c538e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "description": "Status view headline when some set-aside work can be retried.",
+  "context": "Journal window. Status view headline when some set-aside work can be retried.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f57fef5ef81f0eba24906fce6e733d6d595769c4f3f67aa11a773271e0007508",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

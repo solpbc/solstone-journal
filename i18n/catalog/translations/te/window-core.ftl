@@ -698,11 +698,7 @@ journal.window.body.document.words.owner = మీ మాటల్లో: { $word
 
 journal.window.body.document.words.source = మూలం మాటల్లో: { $words }
 
-journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలను { $import_link_start }దిగుమతుల వ్యూలో{ $import_link_end } తీసుకురండి.
-
 journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతుల వ్యూలో Apple Health ఎగుమతిని లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం దిగుమతుల గురించి చదవండి{ $docs_link_end }.
-
-journal.window.body.empty.workouts.sources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతుల వ్యూలో Apple Health ఎగుమతిని కూడా తీసుకురావచ్చు, లేదా మూలాల వ్యూలో { $oura_link_start }Oura{ $oura_link_end } లేదా { $garmin_link_start }Garmin{ $garmin_link_end } కనెక్ట్ చేయవచ్చు.
 
 journal.window.body.error.day.detail = చెల్లని రోజు
 

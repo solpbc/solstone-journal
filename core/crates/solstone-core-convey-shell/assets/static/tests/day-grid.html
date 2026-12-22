@@ -357,7 +357,7 @@
       true
     );
     equal('at the end nothing is left to the right', root.classList.contains('daygrid--more-right'), false);
-    equal('at the end the gutter still carries the shadow', root.classList.contains('daygrid--scrolled'), true);
+    equal('at the end content still fades under the gutter', root.classList.contains('daygrid--scrolled'), true);
 
     wideScroller.scrollLeft = 0;
     wideScroller.dispatchEvent(new Event('scroll'));

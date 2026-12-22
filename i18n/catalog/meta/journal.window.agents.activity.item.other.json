@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. A released item with no day and no name.",
+  "context": "Journal window. Agent activity. A released item with no day and no name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7d9025b5d4b3abb0e6697de2350b1610f48016418dbb206b62da8f941bcc7272",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

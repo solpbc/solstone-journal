@@ -678,11 +678,7 @@ journal.window.body.document.words.owner = जर्नल के मालि�
 
 journal.window.body.document.words.source = डेटा स्रोत के शब्दों में: { $words }
 
-journal.window.body.empty.workouts.import = यहाँ अभी कुछ नहीं है। { $import_link_start }इंपोर्ट व्यू{ $import_link_end } पर Strava डाउनलोड से अपनी कसरतें यहाँ लाएँ।
-
 journal.window.body.empty.workouts.import.resources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट व्यू पर Apple Health का एक्सपोर्ट या उस कंप्यूटर की कमांड लाइन से Oura डेटा भी यहाँ लाया जा सकता है। { $docs_link_start }शरीर का डेटा इंपोर्ट करने के बारे में पढ़ें{ $docs_link_end }।
-
-journal.window.body.empty.workouts.sources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट व्यू पर Apple Health का एक्सपोर्ट भी यहाँ लाया जा सकता है, या डेटा स्रोत व्यू में { $oura_link_start }Oura{ $oura_link_end } या { $garmin_link_start }Garmin{ $garmin_link_end } कनेक्ट किया जा सकता है।
 
 journal.window.body.error.day.detail = अमान्य दिन
 

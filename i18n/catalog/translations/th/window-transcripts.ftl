@@ -415,19 +415,11 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 
-journal.window.health.history.held.count = { $quantity ->
-       *[other] พักรายการเก่าไว้ { $count } รายการ
-    }
-
 journal.window.health.history.rate.hourly = ประมาณ { $rate } ต่อชั่วโมง
 
 journal.window.health.history.summary.current = { $metrics } ถึงวันที่ { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
 
 journal.window.health.history.summary.stale = ตรวจสอบล่าสุด: { $metrics } ถึงวันที่ { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
-
-journal.window.health.history.unreadable.count = { $quantity ->
-       *[other] ตรวจสอบไม่ได้ { $count } วัน
-    }
 
 journal.window.health.importer.open.import = เปิดรายการนำเข้า
 
@@ -609,13 +601,9 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ย้�
 
 journal.window.health.integrity.finding.undeclared.facet.added = เพิ่ม "{ $facet }" ในการตั้งค่าแล้ว
 
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" อยู่ใน journal ของคุณ แต่ไม่มีในรายการการตั้งค่า facet การเพิ่มจะนำ facet นี้กลับมาในมุมมองของคุณ ส่วนการย้ายไปถังขยะจะนำ facet นั้นและทุกอย่างที่บันทึกไว้ข้างในไปไว้ในถังขยะ ซึ่งคุณกู้คืนจากที่นั่นได้จนถึงวันที่ลบถาวร
-
 journal.window.health.integrity.finding.undeclared.facet.confirm.body = การทำเช่นนี้จะย้าย facet "{ $facet }" และทุกอย่างที่บันทึกไว้ข้างในไปถังขยะ ข้อความถอดเสียงรายวันและไฟล์ต้นฉบับของคุณจะยังอยู่ครบ และคุณกู้คืนจากถังขยะได้จนถึงวันที่ลบถาวร
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = ย้าย "{ $facet }" ไปถังขยะไหม?
-
-journal.window.health.integrity.finding.undeclared.facet.title = พบ facet ที่ไม่มีในรายการอยู่ใน journal ของคุณ
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = ย้าย "{ $facet }" ไปถังขยะแล้ว
 
@@ -1563,8 +1551,6 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     }
 
 journal.window.health.work.hold.unavailable = ไม่มีข้อมูลสถานะงานในคิว สถานะล่าสุดที่ทราบมาจากการตรวจสอบ { $checked_at }
-
-journal.window.health.work.hold.unretryable.note = อ่านไฟล์นี้เป็นสื่อที่ใช้งานได้ไม่ได้ การลองอีกครั้งจึงแก้ปัญหาไม่ได้
 
 journal.window.health.work.inspection.complete = { $quantity ->
        *[other] ตรวจสอบแล้ว { $checked_quantity ->
@@ -2660,12 +2646,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = ตัวอย่างที่ { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = พร้อมให้ตรวจทาน
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-       *[other] ระบุผู้พูดแล้ว { $attributed }/{ $total_quantity ->
-           *[other] { $total }
-        }
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
        *[other] การประชุมนี้มีผู้พูดที่ตั้งชื่อแล้ว { $count } คน แต่ยังจับคู่เสียงไม่ได้ การระบุผู้พูดแม้เพียงไม่กี่ประโยคจะช่วยให้จับคู่เสียงในการประชุมครั้งต่อ ๆ ไปได้ดีขึ้น

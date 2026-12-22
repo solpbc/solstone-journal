@@ -15,6 +15,54 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
        *[other] at least { $count }
     }
 
+journal.window.agents.activity.asked.query = "{ $query }"
+
+journal.window.agents.activity.asked.range = { $day_from } to { $day_to }
+
+journal.window.agents.activity.asked.since = from { $day_from }
+
+journal.window.agents.activity.asked.through = through { $day_to }
+
+journal.window.agents.activity.asked.nothing = it gave no search words or dates.
+
+journal.window.agents.activity.counts.none = no requests in this list.
+
+journal.window.agents.activity.technical.note = the request and result as your journal recorded them.
+
+journal.window.agents.activity.released.count = { $quantity ->
+        [one] { $count } item released
+       *[other] { $count } items released
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+        [one] show { $count } more
+       *[other] show { $count } more
+    }
+
+journal.window.agents.activity.released.partial = this list was cut short, so more was released than it shows.
+
+journal.window.agents.activity.item.transcript = transcript
+
+journal.window.agents.activity.item.screen = screen text
+
+journal.window.agents.activity.item.photo = photo
+
+journal.window.agents.activity.item.page = web page
+
+journal.window.agents.activity.item.summary = summary
+
+journal.window.agents.activity.item.record = journal record
+
+journal.window.agents.activity.item.memory = saved memory
+
+journal.window.agents.activity.item.other = an item in your journal
+
+journal.window.agents.activity.item.entity = entity: { $name }
+
+journal.window.agents.activity.item.facet = facet: { $name }
+
+journal.window.agents.activity.item.week = week of { $day }
+
 journal.window.agents.byo.dns.address.mismatch.detail = this name points at{ $slot1 }{ $resolved_addresses }. it should have one A record, for your server at{ $slot2 }{ $relay_address }, and no other A or AAAA records. if your DNS host offers a proxy or CDN for this name, turn it off.
 
 journal.window.agents.byo.dns.address.nonpublic.also = this name also points at { $addresses }, which isn't on the internet. remove that record. Claude won't connect to a name that has one.
@@ -1189,9 +1237,19 @@ journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
 journal.window.body.day.nearby.with.data = nearby days with data: { $nearby_days }
 
-journal.window.body.empty.workouts.import = nothing here yet. bring in your workouts from a Strava download on the { $import_link_start }imports view{ $import_link_end }.
-
 journal.window.body.empty.workouts.import.resources = if your journal runs on a computer, you can also bring in an Apple Health export on the imports view or Oura data from that computer's command line. { $docs_link_start }read about body imports{ $docs_link_end }.
+
+journal.window.body.empty.lead = nothing here yet. bring in your workouts and other body data:
+
+journal.window.body.empty.choice.strava = import a Strava download
+
+journal.window.body.empty.choice.apple = import an Apple Health export
+
+journal.window.body.empty.choice.oura = connect Oura
+
+journal.window.body.empty.choice.garmin = connect Garmin
+
+journal.window.body.empty.computer = Apple Health, Oura and Garmin need a journal that runs on a computer.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] Window span must be { $maximum_days } day or less.
@@ -2787,21 +2845,11 @@ journal.window.health.history.counts = { $recording_quantity ->
         }
     }
 
-journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } older item set aside
-       *[other] { $count } older items set aside
-    }
-
 journal.window.health.history.rate.hourly = about { $rate } an hour
 
 journal.window.health.history.summary.current = { $metrics }. through { $through_day }; today and yesterday are separate.
 
 journal.window.health.history.summary.stale = last checked: { $metrics }. through { $through_day }; today and yesterday are separate.
-
-journal.window.health.history.unreadable.count = { $quantity ->
-        [one] { $count } day could not be checked
-       *[other] { $count } days could not be checked
-    }
 
 journal.window.health.local.program.requests = { $quantity ->
         [one] { $program } · { $count } request · { $last_seen }
@@ -3094,7 +3142,38 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
        *[other] { $scope }: { $count } tasks on hold at the last check.
     }
 
+journal.window.health.work.hold.unreadable.files = { $quantity ->
+        [one] { $day }: { $count } file couldn't be read, and trying again won't help.
+       *[other] { $day }: { $count } files couldn't be read, and trying again won't help.
+    }
+
+journal.window.health.work.hold.silent.files = { $quantity ->
+        [one] { $day }: { $count } file has no audio track, so trying again won't help.
+       *[other] { $day }: { $count } files have no audio track, so trying again won't help.
+    }
+
+journal.window.health.work.hold.day.steps = { $quantity ->
+        [one] { $day }: { $count } step didn't finish ({ $steps }).
+       *[other] { $day }: { $count } steps didn't finish ({ $steps }).
+    }
+
+journal.window.health.work.hold.day.count = { $quantity ->
+        [one] { $day }: { $count } step didn't finish.
+       *[other] { $day }: { $count } steps didn't finish.
+    }
+
 journal.window.health.work.hold.unavailable = queued work status is unavailable. last known status, checked { $checked_at }.
+
+journal.window.health.work.done = your journal is caught up, back to { $day }.
+
+journal.window.health.work.done.aside = your journal is caught up, back to { $day }, except for the set-aside items below.
+
+journal.window.health.work.unchecked.days = couldn't check { $days }.
+
+journal.window.health.work.unchecked.more = { $quantity ->
+        [one] couldn't check { $days } and { $count } more day.
+       *[other] couldn't check { $days } and { $count } more days.
+    }
 
 journal.window.health.work.inspection.complete = { $quantity ->
         [one] { $checked_quantity ->
@@ -3116,6 +3195,11 @@ journal.window.health.work.inspection.incomplete = { $quantity ->
             [one] { $checked }
            *[other] { $checked }
         } of { $total } days checked ({ $range }). the inspection is incomplete.
+    }
+
+journal.window.health.work.inspection.incomplete.days = { $quantity ->
+        [one] { $checked } of { $total } day checked ({ $range }).
+       *[other] { $checked } of { $total } days checked ({ $range }).
     }
 
 journal.window.health.work.inspection.unreadable = { $quantity ->
@@ -7399,8 +7483,6 @@ journal.window.agents.section.heading.connect.it.again = connect it again
 
 journal.window.agents.section.heading.earlier.agents = earlier agents
 
-journal.window.agents.section.heading.how.it.ended = how it ended
-
 journal.window.agents.section.heading.its.activity = its activity
 
 journal.window.agents.section.heading.its.memories = its memories
@@ -7517,8 +7599,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = on, reachable fro
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = on, reopening your journal's addresses
 
-journal.window.agents.status.text.open.for.request.and.result.details = open for request and result details
-
 journal.window.agents.status.text.setting.up = setting up
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me isn't on yet. finish turning it on in the services portal, then turn it on here again.
@@ -7536,8 +7616,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = the journal d
 journal.window.agents.status.text.the.request.was.recorded.but.its = the request was recorded, but its outcome was not confirmed.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = the request was recorded, but its outcome was not confirmed. a memory save may already be stored.
-
-journal.window.agents.status.text.the.result.details.are.below = the result details are below.
 
 journal.window.agents.status.text.turning.on = turning on
 
@@ -7736,8 +7814,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = the relay { $sl
 journal.window.agents.visible.text.the.server.s.openssh.must.let = the server's OpenSSH must let this forward listen publicly on port 443: set GatewayPorts to yes, and use a login that may listen on that port.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = these addresses can change when this device joins a network again. if one does, give your agent the new one. you may need to connect it again with a new pairing code.
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = these links open the corresponding journal record. the activity entry stores coordinates and a fingerprint, not a second copy of the content.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = this address goes into public certificate logs for good.
 
@@ -10965,6 +11041,11 @@ journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = some queued work is on hold for a safety check.
 
+journal.window.health.glance.work.retry = { $quantity ->
+        [one] { $count } set-aside item can be tried again.
+       *[other] { $count } set-aside items can be tried again.
+    }
+
 journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = your journal's computer isn't reporting yet.
 
 journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = can't identify your journal's computer yet.
@@ -10986,6 +11067,8 @@ journal.window.health.label.view.backup.details = view backup details
 journal.window.health.label.view.devices = view devices
 
 journal.window.health.label.view.queued.work = view queued work
+
+journal.window.health.label.view.set.aside = view set-aside items
 
 journal.window.health.link.label.get.help = get help →
 
@@ -13911,9 +13994,19 @@ journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
        *[other] { $count } recurring voice patterns don't match anyone you've named. listen to a few samples and name them.
     }
 
+journal.window.speakers.day.discovery.more = { $count_quantity ->
+        [one] show { $count } more
+       *[other] show { $count } more
+    }
+
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
         [one] unnamed voices across your journal ({ $count })
        *[other] unnamed voices across your journal ({ $count })
+    }
+
+journal.window.speakers.segment.lines.named = { $total_quantity ->
+        [one] { $named } of { $total } line named
+       *[other] { $named } of { $total } lines named
     }
 
 journal.window.speakers.disclosure.label.why.not.yet = why not yet?
@@ -14202,17 +14295,6 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 journal.window.speakers.sample.ordinal = sample { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = ready to review
-
-journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
-        [one] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       *[other] { $total }
-    } attributed
-       *[other] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-       *[other] { $total }
-    } attributed
-    }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
         [one] this meeting has { $count } named speaker, but their voice can't be matched yet. assigning even a few sentences will improve voice matching for future meetings.
@@ -17838,19 +17920,37 @@ journal.window.settings.facet.color.dark = dark
 
 journal.window.settings.facet.color.forest = forest
 
-journal.window.settings.facet.color.gold.swatch = gold swatch
-
 journal.window.settings.facet.color.gold.warning = gold warning
+
+journal.window.settings.facet.color.name.orange = orange
+
+journal.window.settings.facet.color.name.gold = gold
+
+journal.window.settings.facet.color.name.olive = olive
+
+journal.window.settings.facet.color.name.green = green
+
+journal.window.settings.facet.color.name.teal = teal
+
+journal.window.settings.facet.color.name.blue = blue
+
+journal.window.settings.facet.color.name.indigo = indigo
+
+journal.window.settings.facet.color.name.purple = purple
+
+journal.window.settings.facet.color.name.rose = rose
+
+journal.window.settings.facet.color.name.red = red
+
+journal.window.settings.facet.color.name.brown = brown
+
+journal.window.settings.facet.color.name.gray = gray
 
 journal.window.settings.facet.color.olive.swatch = olive swatch
 
 journal.window.settings.facet.color.orange.gold = orange gold
 
 journal.window.settings.facet.color.orange.green = orange green
-
-journal.window.settings.facet.color.orange.swatch = orange swatch
-
-journal.window.settings.facet.color.success = success
 
 journal.window.settings.facet.color.warning = warning
 
@@ -24418,6 +24518,16 @@ journal.window.transcripts.damaged.set.aside.failed = couldn't set that aside. t
 
 journal.window.transcripts.damaged.details.trigger = technical details
 
+journal.window.transcripts.desktop.terminal = terminal
+
+journal.window.transcripts.desktop.active = computer in use
+
+journal.window.transcripts.desktop.idle = computer idle
+
+journal.window.transcripts.desktop.locked = computer locked
+
+journal.window.transcripts.desktop.unavailable = some desktop activity couldn't be read
+
 journal.window.transcripts.damaged.details.row = { $damaged_quantity ->
         [one] { $file } · 1 damaged · { $valid_quantity ->
         [one] 1 valid kept
@@ -24636,8 +24746,6 @@ journal.window.health.backlog.media.error = couldn't check waiting media right n
 
 journal.window.health.importer.open.import = open import
 
-journal.window.health.work.hold.unretryable.note = this file couldn't be read as usable media, so retrying won't fix it.
-
 journal.window.health.work.hold.open.transcripts = open in transcripts
 
 journal.window.health.work.hold.see.what.went.wrong = see what went wrong →
@@ -24796,6 +24904,25 @@ journal.window.health.integrity.headline.maintenance = { $quantity ->
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
         [one] show 1 more maintenance item
        *[other] show { $count } more maintenance items
+    }
+
+journal.window.health.integrity.facets.title = { $quantity ->
+        [one] { $count } facet in your journal isn't in your settings
+       *[other] { $count } facets in your journal aren't in your settings
+    }
+
+journal.window.health.integrity.facets.body = adding a facet brings it back to your views. moving one to the trash takes everything saved inside it too, and you can recover it there until its erase date.
+
+journal.window.health.integrity.facets.files = { $quantity ->
+        [one] { $count } file
+       *[other] { $count } files
+    }
+
+journal.window.health.integrity.facets.newest = newest { $day }
+
+journal.window.health.integrity.facets.more = { $quantity ->
+        [one] show { $count } more
+       *[other] show { $count } more
     }
 
 journal.window.health.integrity.meta.checked.days = { $quantity ->
@@ -25056,10 +25183,6 @@ journal.window.health.integrity.finding.search.action.rebuild = rebuild search
 journal.window.health.integrity.finding.search.queued = search update queued in the background. you can leave this view.
 
 journal.window.health.integrity.finding.search.running = a search update is already running.
-
-journal.window.health.integrity.finding.undeclared.facet.title = unlisted facet found in your journal
-
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" is in your journal, but isn't listed in your facet settings. adding it brings it back to your views; moving it to the trash puts that facet and everything saved inside it in the trash, where you can recover it until its erase date.
 
 journal.window.health.integrity.finding.undeclared.facet.action.add = add to settings
 
@@ -31854,8 +31977,6 @@ journal.window.sources.devices.unused.summary = { $quantity ->
        *[other] { $count } devices with nothing added yet
     }
 
-journal.window.body.empty.workouts.sources = if your journal runs on a computer, you can also bring in an Apple Health export on the imports view, or connect { $oura_link_start }Oura{ $oura_link_end } or { $garmin_link_start }Garmin{ $garmin_link_end } in the sources view.
-
 journal.window.facets.curation.facet.dismissed.receipt = dismissed "{ $facet_name }". it won't be suggested again.
 
 journal.window.facets.curation.pair.listen = listen
@@ -32308,6 +32429,8 @@ journal.window.notifications.device.windows.offline.resolved.named.body = your j
 journal.window.notifications.device.windows.offline.resolved.unnamed.body = your journal was out of reach from that PC, and it came back in reach later. open the solstone app there if you want to check its connection.
 
 journal.window.health.glance.devices.not.adding.recently = needs attention
+
+journal.window.health.devices.recently.quiet = recently quiet
 
 journal.window.entities.merge.preview.failed = couldn't load the merge preview. nothing was changed.
 

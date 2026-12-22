@@ -943,15 +943,19 @@
     applyTabStop(active, false);
 
     // The grid is wider than a phone and scrolls inside its own container. Say
-    // so: a shadow on the sticky gutter once content has slid under it, and an
-    // edge fade while there is more to the right.
+    // so: content fades out as it slides under the sticky gutter, and at an edge
+    // with more beyond it.
     function updateOverflowCues() {
       // scrollWidth counts the reserved scrollbar gutter, so it overstates the
       // reachable end by the gutter width. The body's own width does not.
       const overflow = Math.max(0, body.offsetWidth - scroller.clientWidth);
       const hasLeft = scroller.scrollLeft > 1;
       root.classList.toggle('daygrid--scrolled', hasLeft);
+      root.style.setProperty('--daygrid-scroll-left', `${scroller.scrollLeft}px`);
       root.classList.toggle('daygrid--more-right', scroller.scrollLeft < overflow - 1);
+      // Only a host that caps the height scrolls this way.
+      root.classList.toggle('daygrid--more-above', scroller.scrollTop > 1);
+      root.classList.toggle('daygrid--more-below', scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1);
       earlierCue.hidden = !hasLeft;
     }
     // Keep a date anchor as layout changes. A fully visible year has no

@@ -494,6 +494,19 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
     'a lookup that found nothing says nothing else would change');
 }
 
+// A suggested name still waits for a yes, so it isn't a named line.
+function onlyNamedLinesCountAsNamed(workspace) {
+  const ctx = { window: {} };
+  journalContext(ctx);
+  const ids = [];
+  ctx.window.JournalI18n = { ...ctx.window.JournalI18n, renderHtml: (id, args) => { ids.push([id, Object.fromEntries(args)]); return ''; } };
+  vm.runInContext(functionSource(workspace, 'speakerCountArgs'), ctx);
+  vm.runInContext(functionSource(workspace, 'detailSummaryHtml'), ctx);
+  ctx.seg = { speaker_count: 0, attribution_total: 30, attribution_matched: 4, attribution_maybe: 6, attribution_null: 20 };
+  vm.runInContext('detailSummaryHtml(seg)', ctx);
+  check(ids.length === 1 && ids[0][1].named === '4', 'only lines with a name count as named');
+}
+
 // Refreshing the list after a change on the open recording keeps its panel,
 // so a notice shown on one of its lines stays up.
 async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
@@ -540,6 +553,97 @@ async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
   const first = await run(null);
   check(first.selections.length === 1 && first.refreshed.length === 0,
     'a list load with a recording in the address opens it');
+}
+
+// A recording with lines to review opens on them; one with none stays folded,
+// and a line named while it's open doesn't fold it.
+function linesToReviewOpenAtOnce(workspace) {
+  const ctx = {
+    day: '20261201', selectedSegment: null, selectedSource: null, currentFilter: 'all', detailExpanded: false,
+    renderSegmentList() {}, renderDetail() {},
+  };
+  journalContext(ctx);
+  for (const name of ['decodeSegmentLayout', 'segmentLayout', 'segmentIdentity', 'sameSegment', 'selectSegment']) {
+    vm.runInContext(functionSource(workspace, name), ctx);
+  }
+  const seg = (key, waiting) => ({ key, stream: 'mic', stream_layout: 'named', sources: ['audio'], attribution_total: 4, attribution_needs_review: waiting });
+  const open = (value) => { ctx.next = value; vm.runInContext('selectSegment(next)', ctx); return ctx.detailExpanded; };
+  check(open(seg('120000_300', 2)) === true, 'lines to review show at once');
+  check(open(seg('120000_300', 0)) === true, 'the open recording stays open as its last line is named');
+  check(open(seg('130000_300', 0)) === false, 'a recording with nothing to review stays folded');
+}
+
+// Unnamed voices come a few at a time, and "show more" keeps the ones shown.
+function unnamedVoicesShowAFewAtATime(workspace) {
+  const buttons = {};
+  const ctx = {
+    DAY_DISCOVERY_STEP: 8, dayDiscoveryShown: 8, dayDiscoveryOpen: true, dayDiscoveryNotice: null, dayDiscoveryPlayback: null,
+    dayDiscoveryClusters: Array.from({ length: 19 }, (_, id) => ({ cluster_id: id, size: 4, segment_count: 2, samples: [] })),
+    SPK_COPY: {}, escapeHtml: String, dayDiscoveryOverviewLinkHtml: () => '', renderDayDiscoveryNotice: () => '',
+    document: { getElementById: () => null },
+    discoveryBanner: {
+      style: {}, innerHTML: '',
+      querySelectorAll: () => [],
+      querySelector(selector) {
+        if (selector !== '[data-day-discovery-more]' || !this.innerHTML.includes('data-day-discovery-more')) return null;
+        return { addEventListener: (_, run) => { buttons.more = run; } };
+      },
+    },
+    window: {},
+  };
+  journalContext(ctx);
+  for (const name of ['speakerCountArgs', 'stopDayDiscoveryPlayback', 'renderDayDiscoveryBanner']) {
+    vm.runInContext(functionSource(workspace, name), ctx);
+  }
+  vm.runInContext('renderDayDiscoveryBanner()', ctx);
+  const shown = () => (ctx.discoveryBanner.innerHTML.match(/data-cluster-id=/g) || []).length;
+  const counts = [shown()];
+  buttons.more();
+  counts.push(shown());
+  buttons.more();
+  counts.push(shown());
+  check(counts.join() === '8,16,19', `voices show eight at a time: ${counts}`);
+  check(!ctx.discoveryBanner.innerHTML.includes('data-day-discovery-more'), 'nothing more to show, so no button');
+}
+
+// One quote plays at a time, from its own start to its own end, and leaving
+// or pressing again stops it.
+function dayDiscoveryPlaysOneQuoteAtATime(workspace) {
+  const made = [];
+  const ctx = {
+    dayDiscoveryPlayback: null,
+    Audio: class {
+      constructor(url) { this.url = url; this.currentTime = 0; this.playing = false; made.push(this); }
+      play() { this.playing = true; return Promise.resolve(); }
+      pause() { this.playing = false; }
+    },
+    window: {},
+  };
+  journalContext(ctx);
+  for (const name of ['setDayDiscoveryButton', 'stopDayDiscoveryPlayback', 'playDayDiscoverySample']) {
+    vm.runInContext(functionSource(workspace, name), ctx);
+  }
+  const button = () => {
+    const note = { hidden: true };
+    return { note, on: false, classList: { toggle(_, on) { this.owner.on = on; } }, setAttribute() {}, closest: () => ({ querySelector: () => note }) };
+  };
+  const [first, second] = [button(), button()];
+  for (const item of [first, second]) item.classList.owner = item;
+  const press = (sample, target) => { ctx.sample = sample; ctx.target = target; vm.runInContext('playDayDiscoverySample(sample, target)', ctx); };
+  press({ audio_url: 'a.flac', offset_s: 12, end_s: 15 }, first);
+  made[0].onloadedmetadata();
+  check(made[0].playing && made[0].currentTime === 12 && first.on, 'a quote plays from its own start');
+  made[0].currentTime = 15.3;
+  made[0].ontimeupdate();
+  check(!made[0].playing && !first.on, 'and stops at its own end');
+  press({ audio_url: 'a.flac', offset_s: 12, end_s: 15 }, first);
+  press({ audio_url: 'b.flac', offset_s: 0, end_s: null }, second);
+  check(!made[1].playing && !first.on && made[2].playing && second.on, 'a second quote stops the first');
+  press({ audio_url: 'b.flac', offset_s: 0, end_s: null }, second);
+  check(!made[2].playing && !second.on && made.length === 3, 'pressing again stops it');
+  press({ audio_url: 'c.flac' }, first);
+  made[3].onerror();
+  check(!first.on && first.note.hidden === false, 'audio that can\'t play says so beside its quote');
 }
 
 // A voice sample with no setting is named by its stream's label, not its id.
@@ -891,6 +995,10 @@ async function main() {
   await voiceStreamsReadAsLabels(workspace);
   await ownerVoiceAndPropagationBehaviors(workspace, manifestDir);
   await aListRefreshKeepsTheOpenRecordingsPanel(workspace);
+  linesToReviewOpenAtOnce(workspace);
+  dayDiscoveryPlaysOneQuoteAtATime(workspace);
+  onlyNamedLinesCountAsNamed(workspace);
+  unnamedVoicesShowAFewAtATime(workspace);
   await statementHandoffResolvesFromThePageContext(workspace);
   sampleFallsBackToTheLabel();
   await selectLandingCases(manifestDir);

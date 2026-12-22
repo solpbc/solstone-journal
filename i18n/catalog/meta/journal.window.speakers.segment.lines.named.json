@@ -1,17 +1,12 @@
 {
-  "description": "Journal view. speakers segment attributed total.",
-  "context": "Journal window. Journal view. speakers segment attributed total.",
+  "description": "Voices view. How many of a segment's transcript lines have a name.",
+  "context": "Journal window. Voices view. How many of a segment's transcript lines have a name.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [
     {
-      "name": "attributed_quantity",
-      "type": "cardinal",
-      "numeric_style": "ungrouped"
-    },
-    {
-      "name": "attributed",
+      "name": "named",
       "type": "string"
     },
     {
@@ -25,7 +20,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "26753ac90ce87780f3e6a062b25e9e483e58e50c0408d9ff68c0816b6b8ea176",
+  "source_revision": "731441a247c39fd62f0b4fb1cacec9e97d50ce053b0661ef8ddb961f276c7f63",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
@@ -33,7 +28,7 @@
     "journal-window"
   ],
   "selector": {
-    "name": "attributed_quantity",
+    "name": "total_quantity",
     "type": "cardinal"
   }
 }

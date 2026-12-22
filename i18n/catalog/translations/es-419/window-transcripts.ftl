@@ -261,24 +261,11 @@ journal.window.health.history.counts = { $recording_quantity ->
 }
 
 
-journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } elemento anterior apartado
-        [many] { $count } de elementos anteriores apartados
-       *[other] { $count } elementos anteriores apartados
-    }
-
 journal.window.health.history.rate.hourly = aproximadamente { $rate } por hora
 
 journal.window.health.history.summary.current = { $metrics }. hasta { $through_day }; hoy y ayer van por separado.
 
 journal.window.health.history.summary.stale = última revisión: { $metrics }. hasta { $through_day }; hoy y ayer van por separado.
-
-journal.window.health.history.unreadable.count =
-    { $quantity ->
-        [one] no se pudo revisar { $count } día
-        [many] no se pudieron revisar { $count } días
-       *[other] no se pudieron revisar { $count } días
-    }
 
 journal.window.health.integrity.maintenance.heading = mantenimiento
 
@@ -2641,25 +2628,6 @@ journal.window.speakers.sample.ordinal = muestra { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = listo para revisar
 
-journal.window.speakers.segment.attributed.total =
-    { $attributed_quantity ->
-        [one] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } atribuido
-        [many] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } atribuidos
-       *[other] { $attributed }/{ $total_quantity ->
-        [one] { $total }
-        [many] { $total }
-       *[other] { $total }
-    } atribuidos
-    }
-
 journal.window.speakers.segment.meeting.matching.prompt =
     { $count_quantity ->
         [one] esta reunión tiene { $count } hablante con nombre, pero su voz todavía no se puede emparejar. asignar aunque sea unas pocas oraciones mejorará el emparejamiento de voces para reuniones futuras.
@@ -4862,8 +4830,6 @@ journal.window.health.backlog.media.error = no se pudo revisar el contenido mult
 
 journal.window.health.importer.open.import = abrir importaciones
 
-journal.window.health.work.hold.unretryable.note = no se pudo leer este archivo como contenido multimedia utilizable. volver a intentarlo no lo solucionará.
-
 journal.window.health.work.hold.open.transcripts = abrir en transcripciones
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
@@ -5287,10 +5253,6 @@ journal.window.health.integrity.finding.search.action.rebuild = reconstruir la b
 journal.window.health.integrity.finding.search.queued = actualización de búsqueda en cola en segundo plano. puedes salir de esta vista.
 
 journal.window.health.integrity.finding.search.running = ya hay una actualización de búsqueda en curso.
-
-journal.window.health.integrity.finding.undeclared.facet.title = se encontró en tu diario una faceta no listada
-
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" está en tu diario, pero no aparece en tu configuración de facetas. al agregarla, vuelve a tus vistas; al moverla a la papelera, esa faceta y todo lo guardado dentro de ella pasan a la papelera, donde puedes recuperarla hasta la fecha en que se borre.
 
 journal.window.health.integrity.finding.undeclared.facet.action.add = agregar a la configuración
 

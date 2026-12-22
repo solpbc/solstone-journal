@@ -1,0 +1,21 @@
+{
+  "description": "Agent activity. A released facet and its name.",
+  "context": "Journal window. Agent activity. A released facet and its name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1c1c4ce598d7530840334fcc016da482898e68986f5f511a421d143ea17afc49",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

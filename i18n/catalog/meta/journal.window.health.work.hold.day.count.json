@@ -1,10 +1,14 @@
 {
-  "description": "Number of journal days that could not be inspected.",
-  "context": "Journal window. Number of journal days that could not be inspected.",
+  "description": "Status view. Processing steps that failed on one day, when their names are not known.",
+  "context": "Journal window. Status view. Processing steps that failed on one day, when their names are not known.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    },
     {
       "name": "count",
       "type": "string"
@@ -16,7 +20,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "4d141f1ae2f1b64cca6677739d141a7fcf78cb1af4ca40dec59022597e372cf5",
+  "source_revision": "40a7625ad27a7ceb07cd01e802c42402b6f12afdb1993a172ca660b0585b55ef",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

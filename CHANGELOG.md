@@ -19,6 +19,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the thinking view, opening setup or runs no longer slows down other open views.
 - on the experiences view, loading your experiences now finishes faster on larger journals and no longer slows down other open views.
 - your journal now recognizes home screens, app launchers, empty desktops and your device's own settings on your screens as "system". before, it had to call them something else, like media or browsing. they start as "low priority", so few of those screen frames are read in detail. to change that, raise or lower "system" under settings → vision. what's already in your journal stays as it is.
+- on the settings view, a facet can now be any of 12 clearly different colors, including blue, teal, purple and rose. your facets keep the colors they have.
+- on the agents view, each request now says what the agent asked for. opening one lists what your journal released, with the day, time and kind where it has them, and each link opens the item or the view it's in. the raw record is under technical details.
+- on the transcripts view, activity from your computer now reads as one line with the app and window title, and the folder for a terminal. the rest is under technical details.
+- on the speakers view, a segment with lines to review now opens with those lines showing. unnamed voices show eight at a time, starting with the ones heard on the most days, with a small play button beside each quote.
 
 ### Fixed
 
@@ -28,6 +32,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map view, the month now counts photos that have a location. before, they showed on the day and week but not the month.
 - on the speakers view, "teach my voice" works again. since 2.0.102, the lines you marked there with "that's me" were named but didn't count toward your saved voice, and those earlier marks still don't count.
 - on the speakers view, undoing a name you gave a recurring voice now also removes the voice samples your journal saved to that person from other recordings when you named it. this doesn't clear samples left by names you already undid.
+- on the status view, the line at the top no longer says work is on hold for a safety check when none is running. it now counts set-aside items only when they can be tried again.
+- on the status view, when your journal is caught up, it now says so once, with how far back and any days that couldn't be checked. set-aside items are listed by day, steps that failed on the same day share one "try again", and "open in transcripts" goes to the first file that couldn't be read. going back returns you to the same place in the list.
+- on the status view, facets missing from your settings now share one explanation, and each shows how many files it holds and its newest date. what happened after "add to settings" or "move to the trash" now shows on that facet's row.
+- on the status view, devices quiet for less than two hours are now listed as recently quiet instead of needing attention, and your journal's version shows even when its update status is unknown.
+- on the transcripts view, images that couldn't be read are now marked in the day strip, as audio already was.
+- when the body view is empty, it now lists each way to bring in workouts and other body data on its own line, so a tap no longer opens the wrong one.
 
 ## [2.0.118] - 2026-12-22
 

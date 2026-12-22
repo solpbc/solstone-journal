@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Shown in place of the totals when every total is zero.",
+  "context": "Journal window. Agent activity. Shown in place of the totals when every total is zero.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5d46a49718b0a96f7a05ab4aaf8e0bade6137d270d8ea8e7ad615e8ecdccc894",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

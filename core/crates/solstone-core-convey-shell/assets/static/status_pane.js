@@ -608,7 +608,8 @@ window.whenShellReady(() => {
       text.textContent = how ? `${status} · ${how}` : status;
       text.style.color = '';
     } else {
-      text.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.update.status.unknown');
+      const unknown = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.update.status.unknown');
+      text.textContent = version?.current ? `v${version.current} · ${unknown}` : unknown;
       text.style.color = '';
     }
   }
@@ -944,6 +945,8 @@ window.whenShellReady(() => {
 
     if (bothEmpty) {
       quietList.textContent = '';
+      // The count above already says there are some to read.
+      if (noticeUnread > 0) return;
       const line = document.createElement('span');
       line.style.color = 'var(--ink-faint-paper)';
       line.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new');
@@ -987,6 +990,7 @@ window.whenShellReady(() => {
   }
 
   let noticeDoorTicket = 0;
+  let noticeUnread = 0;
 
   function renderNoticeDoorText(id, args, fallback) {
     if (window.JournalI18n && typeof window.JournalI18n.render === 'function') {
@@ -1013,6 +1017,8 @@ window.whenShellReady(() => {
         slot.textContent = renderNoticeDoorText('journal.window.notifications.door.unknown', [], 'recent notifications');
         return;
       }
+      noticeUnread = body.unread_total;
+      syncNotificationBlocks();
       if (body.unread_total === 0) {
         slot.textContent = renderNoticeDoorText('journal.window.notifications.door.zero', [], 'all caught up');
         return;

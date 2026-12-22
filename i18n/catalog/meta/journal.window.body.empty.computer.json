@@ -1,0 +1,16 @@
+{
+  "description": "Body view with no records. Note under the four links.",
+  "context": "Journal window. Body view with no records. Note under the four links.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b4f7b09afff814e7b8a03db4524683ac99f7a913d7b87e47e79cf2b58b8d2411",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

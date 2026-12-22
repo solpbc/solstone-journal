@@ -468,6 +468,7 @@ fn prepare_segment_localized_with(
                         let timestamp = chunk.occurrence_time_ms.map(|value| value.0).unwrap_or(0);
                         chunks.push(json!({
                             "type": "markdown",
+                            "desktop_activity": chunk.source,
                             "time": local_time(&zone, timestamp),
                             "timestamp": timestamp,
                             "markdown": chunk.content,
@@ -4918,6 +4919,9 @@ mod tests {
         assert_eq!(chunks[1]["type"], "markdown");
         assert!(chunks[0]["markdown"].as_str().unwrap().contains("Finder"));
         assert!(chunks[1]["markdown"].as_str().unwrap().contains("bash"));
+        assert_eq!(chunks[0]["desktop_activity"]["kind"], "foreground");
+        assert_eq!(chunks[0]["desktop_activity"]["app"], "Finder");
+        assert_eq!(chunks[1]["desktop_activity"]["exe"], "bash");
 
         assert!(value["warnings"].as_u64().unwrap_or(0) >= 1);
         let warning_details = value["warning_details"]

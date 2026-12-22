@@ -1135,7 +1135,7 @@ async function testCase(name, fn) {
     };
 
     const colors = document.querySelectorAll('#colorSwatches .color-swatch');
-    for (const prefix of ['var(', 'color-mix(']) {
+    for (const prefix of ['var(', '#']) {
       await click(trigger);
       const swatch = colors.find((el) => el.dataset.color.startsWith(prefix));
       swatch.dispatchEvent(event('keydown', { key: 'Enter', bubbles: true }));
@@ -1148,7 +1148,7 @@ async function testCase(name, fn) {
 
       await click(trigger);
       assert.ok(swatch.classList.contains('selected'));
-      assert.strictEqual(custom.value, '#c87828');
+      assert.strictEqual(custom.value, prefix === '#' ? swatch.dataset.color : '#c87828');
       modal.dispatchEvent(event('keydown', { key: 'Escape', bubbles: true }));
     }
 

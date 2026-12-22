@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. Leads the raw record inside a technical details disclosure.",
+  "context": "Journal window. Agent activity. Leads the raw record inside a technical details disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "874eb662ea852498543f56de476818c27836c064c523cff75a83dc69d138fdfc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

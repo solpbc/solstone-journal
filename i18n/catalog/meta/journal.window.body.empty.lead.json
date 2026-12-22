@@ -1,0 +1,16 @@
+{
+  "description": "Body view with no records. Leads into a list of four actions, each a way to bring records in.",
+  "context": "Journal window. Body view with no records. Leads into a list of four actions, each a way to bring records in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eff72336550d1ad2affb5a6918ba3cb7fa858fe3fd4e24428ade2cc756f75c8b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

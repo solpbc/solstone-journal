@@ -1626,8 +1626,6 @@ journal.window.settings.facet.color.dark = ముదురు
 
 journal.window.settings.facet.color.forest = అడవి ఆకుపచ్చ
 
-journal.window.settings.facet.color.gold.swatch = బంగారు స్వాచ్
-
 journal.window.settings.facet.color.gold.warning = బంగారు హెచ్చరిక
 
 journal.window.settings.facet.color.olive.swatch = ఆలివ్ స్వాచ్
@@ -1635,10 +1633,6 @@ journal.window.settings.facet.color.olive.swatch = ఆలివ్ స్వా�
 journal.window.settings.facet.color.orange.gold = నారింజ బంగారు
 
 journal.window.settings.facet.color.orange.green = నారింజ ఆకుపచ్చ
-
-journal.window.settings.facet.color.orange.swatch = నారింజ స్వాచ్
-
-journal.window.settings.facet.color.success = విజయం
 
 journal.window.settings.facet.color.warning = హెచ్చరిక
 

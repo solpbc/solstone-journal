@@ -691,6 +691,13 @@ fn cluster_sample(root: &Path, member: &Member, setting: Option<Option<String>>)
         &member.source,
         member.layout.layout(),
     );
+    let row = sentence_row(&segment_dir, &member.source, member.sentence_id);
+    let (offset_s, end_s) = row.as_ref().map_or((None, None), |row| {
+        solstone_core_speaker_resolve::owner_candidate_hydrate::row_playback_range(
+            row,
+            &member.segment_key,
+        )
+    });
     let mut sample = json!({
         "day": member.day,
         "stream_layout": member.layout.flag(),
@@ -699,7 +706,13 @@ fn cluster_sample(root: &Path, member: &Member, setting: Option<Option<String>>)
         "source": member.source,
         "sentence_id": member.sentence_id,
         "audio_url": audio_url,
-        "text": sentence_text(&segment_dir, &member.source, member.sentence_id).unwrap_or_default(),
+        "offset_s": offset_s,
+        "end_s": end_s,
+        "text": row
+            .as_ref()
+            .and_then(|row| row.get("text"))
+            .and_then(Value::as_str)
+            .unwrap_or_default(),
     });
     if let Some(setting) = setting
         && let Some(object) = sample.as_object_mut()
@@ -709,17 +722,13 @@ fn cluster_sample(root: &Path, member: &Member, setting: Option<Option<String>>)
     Some(sample)
 }
 
-fn sentence_text(segment_dir: &Path, source: &str, sentence_id: i64) -> Option<String> {
+fn sentence_row(segment_dir: &Path, source: &str, sentence_id: i64) -> Option<Value> {
     let contents = fs::read_to_string(segment_dir.join(format!("{source}.jsonl"))).ok()?;
     let lines = contents.lines().collect::<Vec<_>>();
     if sentence_id < 1 || usize::try_from(sentence_id).ok()? >= lines.len() {
         return None;
     }
-    serde_json::from_str::<Value>(lines[usize::try_from(sentence_id).ok()?])
-        .ok()?
-        .get("text")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
+    serde_json::from_str(lines[usize::try_from(sentence_id).ok()?]).ok()
 }
 
 fn setting_field(segment_dir: &Path) -> Option<String> {

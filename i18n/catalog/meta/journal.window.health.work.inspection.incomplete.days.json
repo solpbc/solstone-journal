@@ -1,0 +1,38 @@
+{
+  "description": "Status view. How many days the last check covered. A sentence naming the days it could not read follows.",
+  "context": "Journal window. Status view. How many days the last check covered. A sentence naming the days it could not read follows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "checked",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "range",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "739a11c9d7720bb968ac4e7224007e2a3ac4e2a45d77cf4a9fb445da31ab2eb4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

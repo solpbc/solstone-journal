@@ -624,11 +624,7 @@ journal.window.body.document.words.owner = nelle tue parole: { $words }
 
 journal.window.body.document.words.source = nelle parole della fonte: { $words }
 
-journal.window.body.empty.workouts.import = qui non c'è ancora niente. importa i tuoi allenamenti da un download di Strava nella { $import_link_start }vista delle importazioni{ $import_link_end }.
-
 journal.window.body.empty.workouts.import.resources = se il tuo diario funziona su un computer, puoi anche importare un'esportazione di Apple Health dalla vista delle importazioni o dati Oura dalla riga di comando di quel computer. { $docs_link_start }leggi come importare i dati del corpo{ $docs_link_end }.
-
-journal.window.body.empty.workouts.sources = se il tuo diario funziona su un computer, puoi anche importare un'esportazione di Apple Health dalla vista delle importazioni oppure connettere { $oura_link_start }Oura{ $oura_link_end } o { $garmin_link_start }Garmin{ $garmin_link_end } nella vista delle fonti.
 
 journal.window.body.error.day.detail = Giorno non valido
 

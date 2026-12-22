@@ -799,8 +799,6 @@ journal.window.agents.section.heading.connect.it.again = 再次连接
 
 journal.window.agents.section.heading.earlier.agents = 先前的智能体
 
-journal.window.agents.section.heading.how.it.ended = 结束方式
-
 journal.window.agents.section.heading.its.activity = 它的活动
 
 journal.window.agents.section.heading.its.memories = 它的记忆
@@ -945,8 +943,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = 已开启，可�
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = 已开启，正在重新打开你的 journal 的地址
 
-journal.window.agents.status.text.open.for.request.and.result.details = 展开以查看请求和结果的详细信息
-
 journal.window.agents.status.text.setting.up = 正在设置
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me 尚未开启。先在服务门户完成开启，再在这里打开。
@@ -964,8 +960,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = journal 没�
 journal.window.agents.status.text.the.request.was.recorded.but.its = 请求已记下，但其结果并未确认。
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = 请求已记下，但结果尚未确认。记忆可能已经保存。
-
-journal.window.agents.status.text.the.result.details.are.below = 结果的详细信息在下方。
 
 journal.window.agents.status.text.turning.on = 正在打开
 
@@ -1172,8 +1166,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } 运�
 journal.window.agents.visible.text.the.server.s.openssh.must.let = 服务器的 OpenSSH 必须让这次转发在端口 443 上公开侦听：把 GatewayPorts 设为 yes，并使用可以在该端口侦听的登录账户。
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = 这台设备再次加入网络时，这些地址可能会变。如果有地址变了，把新的给你的智能体。你可能需要用新的配对码重新连接它。
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = 这些链接会打开对应的 journal 记录。活动条目只保留定位记录所需的坐标和指纹，不另存一份内容。
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = 这个地址会永久写入公开证书日志。
 

@@ -771,8 +771,6 @@ journal.window.agents.section.heading.connect.it.again = connettilo di nuovo
 
 journal.window.agents.section.heading.earlier.agents = agenti precedenti
 
-journal.window.agents.section.heading.how.it.ended = com'è andata
-
 journal.window.agents.section.heading.its.activity = la sua attività
 
 journal.window.agents.section.heading.its.memories = i suoi ricordi
@@ -917,8 +915,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = attivo, raggiungi
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = attivo, riapertura degli indirizzi del tuo diario
 
-journal.window.agents.status.text.open.for.request.and.result.details = apri per vedere i dettagli della richiesta e del risultato
-
 journal.window.agents.status.text.setting.up = configurazione in corso
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me non è ancora attivo. finisci di attivarlo nel portale dei servizi, poi attivalo di nuovo qui.
@@ -936,8 +932,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = il diario non
 journal.window.agents.status.text.the.request.was.recorded.but.its = la richiesta è stata registrata, ma il suo esito non è stato confermato.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = la richiesta è stata registrata, ma il suo esito non è stato confermato. il ricordo potrebbe essere già stato salvato.
-
-journal.window.agents.status.text.the.result.details.are.below = i dettagli del risultato sono sotto.
 
 journal.window.agents.status.text.turning.on = attivazione in corso
 
@@ -1146,8 +1140,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = il relay che { 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = l'OpenSSH del server deve mettere questo inoltro in ascolto pubblico sulla porta 443: imposta GatewayPorts su yes e usa un login che possa farlo su quella porta.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = questi indirizzi possono cambiare quando questo dispositivo rientra in una rete. se uno cambia, dai al tuo agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = questi link aprono il registro corrispondente del diario. l'elemento di attività conserva le coordinate e un'impronta, non una seconda copia del contenuto.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = questo indirizzo rimane per sempre nei registri pubblici dei certificati.
 

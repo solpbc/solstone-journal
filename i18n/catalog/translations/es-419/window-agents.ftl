@@ -697,8 +697,6 @@ journal.window.agents.section.heading.connect.it.again = conectarlo de nuevo
 
 journal.window.agents.section.heading.earlier.agents = agentes anteriores
 
-journal.window.agents.section.heading.how.it.ended = cómo terminó
-
 journal.window.agents.section.heading.its.activity = su actividad
 
 journal.window.agents.section.heading.its.memories = sus recuerdos
@@ -815,8 +813,6 @@ journal.window.agents.status.text.on.reachable.from.anywhere = activado, se pued
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = activado, reabriendo las direcciones de tu diario
 
-journal.window.agents.status.text.open.for.request.and.result.details = abre para ver los detalles de la solicitud y el resultado
-
 journal.window.agents.status.text.setting.up = configurando
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me todavía no está activado. termina de activarlo en el portal de servicios y luego actívalo aquí de nuevo.
@@ -834,8 +830,6 @@ journal.window.agents.status.text.the.journal.did.not.return.its = el diario no 
 journal.window.agents.status.text.the.request.was.recorded.but.its = la solicitud se registró, pero su resultado no se confirmó.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = la solicitud se registró, pero su resultado no se confirmó. es posible que el recuerdo ya se haya guardado.
-
-journal.window.agents.status.text.the.result.details.are.below = los detalles del resultado están abajo.
 
 journal.window.agents.status.text.turning.on = activando
 
@@ -1034,8 +1028,6 @@ journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = el servidor de 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = el OpenSSH del servidor debe dejar que este reenvío escuche en público en el puerto 443: pon GatewayPorts en yes y usa un inicio de sesión que pueda escuchar en ese puerto.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = estas direcciones pueden cambiar cuando el dispositivo se vuelve a conectar a una red. si una cambia, dale la nueva a tu agente. quizá debas reconectarlo con otro código de vinculación.
-
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = estos enlaces abren el registro correspondiente del diario. la entrada de actividad guarda coordenadas y una huella, no una segunda copia del contenido.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = esta dirección queda en los registros públicos de certificados para siempre.
 

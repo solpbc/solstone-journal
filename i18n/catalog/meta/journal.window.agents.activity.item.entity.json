@@ -1,0 +1,21 @@
+{
+  "description": "Agent activity. A released entity (a person, project or topic) and its name.",
+  "context": "Journal window. Agent activity. A released entity (a person, project or topic) and its name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1f3e2d70c06aa1e4d261290a47acc201c1f43410c309e9dc72d79a9aa826a8ff",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

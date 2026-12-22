@@ -1,0 +1,16 @@
+{
+  "description": "Body view with no records. Link to the Oura source page.",
+  "context": "Journal window. Body view with no records. Link to the Oura source page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ff08feb6bb035879c05d5fb4cd5ffc5a0360aa90a27c314319c0e06a78f4423c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

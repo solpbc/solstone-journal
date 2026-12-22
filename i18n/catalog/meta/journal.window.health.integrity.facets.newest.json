@@ -1,0 +1,21 @@
+{
+  "description": "Status view. The most recent day a facet holds anything for.",
+  "context": "Journal window. Status view. The most recent day a facet holds anything for.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b370d04e7405f4ed2ba8ca45e0f013c7b93515eb3d19c48f64563211e72e83b6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

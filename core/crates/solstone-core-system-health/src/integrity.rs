@@ -191,6 +191,12 @@ pub struct IntegrityFinding {
     pub actual_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facet: Option<String>,
+    /// What an unlisted facet folder holds: its files, and the newest day any
+    /// of them is named for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_count: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub newest_day: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heal_count: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -229,6 +235,8 @@ impl IntegrityFinding {
             expected_sha256: None,
             actual_sha256: None,
             facet: None,
+            file_count: None,
+            newest_day: None,
             heal_count: None,
             logs: None,
             free_bytes: None,
@@ -897,6 +905,44 @@ fn check_search_index_health(journal: &Path, now: Timestamp, findings: &mut Vec<
     }
 }
 
+/// The files under a facet folder, and the newest day one is named for. The
+/// count is `None` when part of the folder can't be read. Links are not
+/// followed.
+fn facet_folder_holds(folder: &Path) -> (Option<usize>, Option<String>) {
+    let mut files = Some(0);
+    let mut newest: Option<String> = None;
+    let mut pending = vec![folder.to_path_buf()];
+    while let Some(dir) = pending.pop() {
+        let Ok(entries) = fs::read_dir(&dir) else {
+            files = None;
+            continue;
+        };
+        for entry in entries {
+            let Some((entry, kind)) = entry
+                .ok()
+                .and_then(|entry| entry.file_type().ok().map(|kind| (entry, kind)))
+            else {
+                files = None;
+                continue;
+            };
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            let day = name.split('.').next().unwrap_or_default();
+            if solstone_core_time::parse_day(day).is_some()
+                && newest.as_deref().is_none_or(|kept| kept < day)
+            {
+                newest = Some(day.to_owned());
+            }
+            if kind.is_dir() {
+                pending.push(entry.path());
+            } else if kind.is_file() {
+                files = files.map(|count| count + 1);
+            }
+        }
+    }
+    (files, newest)
+}
+
 fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
     let Ok(dirs) = list_facet_directories(journal) else {
         return;
@@ -915,6 +961,9 @@ fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
             Ok(None) => {
                 // Real folder under facets/<name>/ with no declaration -> Tier 2 choice.
                 let mut finding = IntegrityFinding::base(2, "undeclared_facet");
+                let (files, newest_day) = facet_folder_holds(&journal.join("facets").join(&name));
+                finding.file_count = files;
+                finding.newest_day = newest_day;
                 finding.path = Some(format!("facets/{name}"));
                 finding.facet = Some(name);
                 findings.push(finding);
@@ -1698,6 +1747,33 @@ mod tests {
         .unwrap();
     }
 
+    /// A count that missed a folder would understate what moving the facet to
+    /// the trash takes with it.
+    #[cfg(unix)]
+    #[test]
+    fn a_facet_folder_that_cannot_be_read_in_full_has_no_file_count() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let closed = dir.path().join("closed");
+        fs::create_dir(&closed).unwrap();
+        fs::write(dir.path().join("20261118.jsonl"), "{}\n").unwrap();
+        fs::write(closed.join("20261119.jsonl"), "{}\n").unwrap();
+        let newest = |day: &str| Some(day.to_owned());
+        assert_eq!(
+            facet_folder_holds(dir.path()),
+            (Some(2), newest("20261119"))
+        );
+
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o000)).unwrap();
+        // Permissions don't stop root.
+        let readable = fs::read_dir(&closed).is_ok();
+        let holds = facet_folder_holds(dir.path());
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o755)).unwrap();
+        if !readable {
+            assert_eq!(holds, (None, newest("20261118")));
+        }
+    }
+
     #[test]
     fn absent_and_corrupt_receipts_report_not_checked_yet_and_unavailable() {
         let dir = tempfile::tempdir().unwrap();
@@ -1819,7 +1895,10 @@ mod tests {
         fs::write(failed_dir.join("audio.ogg"), b"stranded-bytes").unwrap();
 
         // Tier 2: undeclared facet folder
-        fs::create_dir_all(dir.path().join("facets/hobby")).unwrap();
+        fs::create_dir_all(dir.path().join("facets/hobby/news")).unwrap();
+        fs::write(dir.path().join("facets/hobby/news/20261118.md"), b"a").unwrap();
+        fs::write(dir.path().join("facets/hobby/news/20261002.md"), b"b").unwrap();
+        fs::write(dir.path().join("facets/hobby/87654321.jpg"), b"c").unwrap();
 
         // Active resumable upload under imports/.uploads/ must NEVER trigger findings
         let uploads = dir.path().join("imports/.uploads/up_active");
@@ -1870,7 +1949,9 @@ mod tests {
         );
         assert!(receipt.findings.iter().any(|f| f.kind == "undeclared_facet"
             && f.tier == 2
-            && f.facet.as_deref() == Some("hobby")));
+            && f.facet.as_deref() == Some("hobby")
+            && f.file_count == Some(3)
+            && f.newest_day.as_deref() == Some("20261118")));
 
         // No finding path may ever contain the host temporary directory path.
         let host = dir.path().display().to_string();
