@@ -484,7 +484,7 @@ fn place(
             "first_sent_at": window.start.to_string(), "last_sent_at": last.to_string(),
             "title": bound.title, "people": bound.people, "others": bound.others});
         let mut contents = format!("{header}\n");
-        let (mut chars, mut rows, mut taken) = (0, 0, 0);
+        let (mut chars, mut worded, mut rows, mut taken) = (0, 0, 0, 0);
         for (at, message) in &window.items {
             let words = if message.subject.is_empty() {
                 message.words.clone()
@@ -530,7 +530,11 @@ fn place(
                 _ => words,
             };
             rows += 1;
-            chars += words.chars().count();
+            // A picture with no words is nothing anyone wrote.
+            if !wordless {
+                worded += 1;
+                chars += words.chars().count();
+            }
             let mut row = exchange_row(
                 &clock_offset(*at - window.start),
                 speaker,
@@ -562,7 +566,7 @@ fn place(
             }
         }
         plan.entries += rows;
-        runs.push((window.start, rows, chars));
+        runs.push((window.start, worded, chars));
         segments.push(json!({"day": window.day, "key": segment, "stream": stream}));
         plan.files.push(SegmentFile {
             day: window.day,

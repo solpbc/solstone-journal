@@ -238,6 +238,10 @@ fn historical_backfill_merits_synthesis(
                 if let Ok(text) = std::fs::read_to_string(entry.path()) {
                     for line in text.lines().filter(|l| !l.trim().is_empty()) {
                         if let Ok(val) = serde_json::from_str::<Value>(line) {
+                            // Nobody wrote anything with a picture sent on its own.
+                            if val["wordless"] == true {
+                                continue;
+                            }
                             // The file's first line describes it and is no turn.
                             if let Some(body) = val
                                 .get("content")

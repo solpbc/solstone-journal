@@ -81,7 +81,7 @@ macro_rules! chat_closing {
 
 const MESSENGER_RULE: &str = concat!(
     chat_closing!("Facebook Messenger"),
-    " A line that says only \"sent with an image\" is a picture with no words. An entry headed [Picture Noor Haddad sent in this chat] says what that picture shows: tell it as something its sender sent, \"Noor Haddad sent a picture of a red kite over a beach\", or \"Sent Noor Haddad a picture of...\" when the owner sent it. Call the people in a picture people, never by a name, and never say that the owner or the sender is in it."
+    " A line that says only \"sent with an image\" or \"sent with images\" is a picture or several with no words. An entry headed [Picture Noor Haddad sent in this chat] says what that picture shows: tell it as something its sender sent, \"Noor Haddad sent a picture of a red kite over a beach\", or \"Sent Noor Haddad a picture of...\" when the owner sent it. Call the people in a picture people, never by a name, and never say that the owner or the sender is in it."
 );
 
 const LINKEDIN_CHAT_RULE: &str = chat_closing!("LinkedIn");

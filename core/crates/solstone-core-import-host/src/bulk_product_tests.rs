@@ -540,6 +540,105 @@ fn a_retry_finishes_its_own_interrupted_import_and_reads_as_finished() {
     finishes_an_interrupted_import(true);
 }
 
+/// The words are held already, so nothing but the moment of each picture says
+/// that the stopped import had it.
+#[test]
+fn an_interrupted_import_of_pictures_alone_is_not_repeated_by_a_fresh_upload() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+    let file = tmp.path().join("facebook.zip");
+    let at: i64 = 1_500_000_000_000;
+    let folder = "your_facebook_activity/messages/inbox/sam_1";
+    let chat = json!({"participants": [{"name": "Sam Reyes"}, {"name": "Robin Vale"}],
+        "title": "Sam Reyes", "messages": [
+            {"sender_name": "Sam Reyes", "timestamp_ms": at + 1_200_000,
+                "photos": [{"uri": format!("{folder}/photos/b.jpg")}]},
+            {"sender_name": "Sam Reyes", "timestamp_ms": at + 600_000,
+                "photos": [{"uri": format!("{folder}/photos/a.jpg")}]},
+            {"sender_name": "Sam Reyes", "timestamp_ms": at + 60_000, "content": "yes"},
+            {"sender_name": "Robin Vale", "timestamp_ms": at, "content": "Friday?"}]});
+    let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
+    let stored = zip::write::SimpleFileOptions::default();
+    for (name, bytes) in [
+        (
+            "your_facebook_activity/personal_information/profile_information/profile_information.json".to_owned(),
+            json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}})
+                .to_string()
+                .into_bytes(),
+        ),
+        (format!("{folder}/message_1.json"), chat.to_string().into_bytes()),
+        (format!("{folder}/photos/a.jpg"), b"\xff\xd8\xff\xe0 a".to_vec()),
+        (format!("{folder}/photos/b.jpg"), b"\xff\xd8\xff\xe0 b".to_vec()),
+    ] {
+        zip.start_file(name, stored).unwrap();
+        zip.write_all(&bytes).unwrap();
+    }
+    zip.finish().unwrap();
+    const LATER: &str = "20270103_000000";
+    let words = [("chats", "all"), ("pictures", "none")];
+    let both = [("chats", "all"), ("pictures", "chats")];
+    let zone = solstone_core_journal_config::owner_zone(&journal);
+    let none = |_: &PlannedAsset| Err(std::io::Error::from(std::io::ErrorKind::NotFound));
+    let ready = |id: &str, choices: &[(&str, &str)]| {
+        let mut d = dispatch(&file, id, choices, false);
+        d.source = RegistrySource::Facebook;
+        let plans = solstone_core_import_sources::facebook::plan(
+            &file,
+            &journal,
+            &d.bulk_selection,
+            &zone,
+            jiff::civil::date(2026, 12, 1),
+            id,
+        )
+        .unwrap();
+        let reviewed = review(&d, &journal, &plans, none).unwrap();
+        confirm(&journal, &file, id, &reviewed.size);
+        (d, plans, reviewed)
+    };
+    let (d, _, _) = ready(LATER, &words);
+    let run = super::super::run_bound(d, &journal).0;
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+
+    let (d, plans, reviewed) = ready(ID, &both);
+    assert_eq!(reviewed.size["entries"], 2, "{}", reviewed.size);
+    let facts =
+        solstone_core_import::admit_running_attempt(&journal, ID, 1, Some("facebook")).unwrap();
+    let reindex = IndexScan {
+        journal: journal.clone(),
+    };
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &reindex,
+    };
+    let intent = prepare(&d, &journal, &seams, &plans, &reviewed, facts.generation).unwrap();
+    let stage = payload(&journal, &intent).unwrap();
+    let first = coordinate(&intent.outputs[0]).unwrap();
+    fs::create_dir_all(journal.join(&first).parent().unwrap()).unwrap();
+    fs::rename(stage.join(&first), journal.join(&first)).unwrap();
+    solstone_core_import::release_attempt(&journal, ID);
+
+    let (d, _, _) = ready(NEXT, &both);
+    assert_ne!(super::super::run_bound(d, &journal).0.exit_code, 0);
+    fn raws(dir: &Path, found: &mut Vec<Vec<u8>>) {
+        for entry in fs::read_dir(dir).unwrap().flatten() {
+            if entry.path().is_dir() {
+                raws(&entry.path(), found);
+            } else if entry.file_name().to_string_lossy().starts_with("att_") {
+                found.push(fs::read(entry.path()).unwrap());
+            }
+        }
+    }
+    let mut found = Vec::new();
+    raws(&journal.join("chronicle"), &mut found);
+    found.sort();
+    assert_eq!(found, [b"\xff\xd8\xff\xe0 a", b"\xff\xd8\xff\xe0 b"]);
+    let (_, plans, _) = ready(NEXT, &both);
+    assert!(plans.iter().all(|plan| plan.pictures.is_empty()));
+}
+
 fn finishes_an_interrupted_import(retry: bool) {
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path().join("journal");

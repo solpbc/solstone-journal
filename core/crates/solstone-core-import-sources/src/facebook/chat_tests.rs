@@ -1420,6 +1420,13 @@ mod with_pictures {
 
     const ALL: [&str; 4] = ["before", "between", "with", "after"];
 
+    /// Every picture named is either brought in or counted as left out.
+    fn all_counted(review: &Review, named: usize) {
+        let p = &review.pictures;
+        let left_out = p.already + p.left + p.found.over + p.found.missing + p.found.unusable;
+        assert_eq!(p.found.added + left_out, named);
+    }
+
     fn added(review: &Review) -> usize {
         let planned: usize = review.plans.iter().map(|plan| plan.pictures.len()).sum();
         assert_eq!(planned, review.pictures.found.added);
@@ -1449,7 +1456,17 @@ mod with_pictures {
         assert_eq!(shown[2].0.get("wordless"), None);
         assert_eq!(shown[2].1["sender"], "You");
         assert_eq!(review.plans[1].items[0]["preview"], "yes, look at this");
-        assert!(review.plans[1].thoughts >= 4);
+        // One more for each picture, and nothing for the rows they add.
+        let bare = held.review("20260101_000000", &export("1", &trip(), &ALL), &[]);
+        assert_eq!(review.plans[1].thoughts, bare.plans[1].thoughts + 4);
+        all_counted(&review, 4);
+        let receipt = review.plans[0].records.as_array().unwrap();
+        let alone: Vec<_> = receipt
+            .iter()
+            .filter(|row| row["row"] == "pictures")
+            .collect();
+        assert_eq!(alone.len(), 4, "{receipt:?}");
+        assert!(alone.iter().all(|row| row["identity"].is_string()));
         // Nothing in the receipt but the moment.
         let receipt = review.plans[0].records.to_string();
         assert!(!receipt.contains("between") && !receipt.contains("jpg"));
@@ -1465,6 +1482,7 @@ mod with_pictures {
         // The message that has words is held, so its picture stays out.
         assert_eq!((added(&later), later.lines().len()), (3, 3));
         assert_eq!(later.pictures.already, 1);
+        all_counted(&later, 4);
         assert_eq!(later.streams(), first.streams());
         for number in ["1", "2"] {
             let mut renamed = trip();
@@ -1506,6 +1524,7 @@ mod with_pictures {
             &[CHATS],
         );
         assert_eq!((added(&part), part.pictures.found.missing), (2, 1));
+        all_counted(&part, 3);
         // The other download can hold it as three messages.
         let apart: Vec<Sent> = vec![
             album[0],
@@ -1573,6 +1592,100 @@ mod with_pictures {
         let review = held.review("20260101_000000", &files, &[CHATS]);
         assert_eq!(added(&review), 5);
         assert_eq!(review.streams().len(), 1);
+        all_counted(&review, 9);
+    }
+
+    /// The same chat in the folder it moved to once it was encrypted.
+    fn moved(said: &[Sent]) -> File {
+        let (path, bytes) = sent("1", said);
+        (path.replace("/inbox/", "/e2ee_cutover/"), bytes)
+    }
+
+    #[test]
+    fn a_chat_in_two_folders_takes_an_album_from_the_fuller_copy() {
+        let half: Vec<Sent> = vec![
+            (T, ME, "send me the harbour ones", &[]),
+            (T + MINUTE, "Sam Reyes", "", &["a", "gone"]),
+        ];
+        let full: Vec<Sent> = vec![
+            (T, ME, "send me the harbour ones", &[]),
+            (T + MINUTE, "Sam Reyes", "", &["a"]),
+            (T + MINUTE, "Sam Reyes", "", &["b"]),
+        ];
+        for (inbox, cutover) in [(&half, &full), (&full, &half)] {
+            let mut files = export("1", inbox, &["a", "b"]);
+            files.push(moved(cutover));
+            let review = Held::default().review("20260101_000000", &files, &[CHATS]);
+            assert_eq!(review.streams().len(), 1);
+            assert_eq!((added(&review), review.pictures.found.missing), (2, 0));
+        }
+        // One copy has words at the moment of the other's picture.
+        let plain: Vec<Sent> = vec![
+            (T, ME, "send me the harbour one", &[]),
+            (T + MINUTE, "Sam Reyes", "", &["a"]),
+        ];
+        let mut said = plain.clone();
+        said[1].2 = "Sam sent a photo.";
+        for (inbox, cutover) in [(&plain, &said), (&said, &plain)] {
+            let mut files = export("1", inbox, &["a"]);
+            files.push(moved(cutover));
+            let review = Held::default().review("20260101_000000", &files, &[CHATS]);
+            assert_eq!((added(&review), review.lines().len()), (1, 2));
+            all_counted(&review, 2);
+        }
+    }
+
+    #[test]
+    fn a_chat_in_two_pieces_waits_for_an_answer_and_repeats_no_picture() {
+        let code = crate::chats::short(&[ME]);
+        let mine = ("you", code.as_str());
+        let early = trip();
+        let late: Vec<Sent> = vec![
+            (T + YEAR, "Sam Reyes", "did you keep the map?", &[]),
+            (T + YEAR + MINUTE, "Sam Reyes", "", &["map"]),
+            (T + YEAR + 2 * MINUTE, ME, "it is in the blue bag", &[]),
+            (
+                T + YEAR + 3 * MINUTE,
+                "Sam Reyes",
+                "found it, thank you",
+                &[],
+            ),
+        ];
+        let mut whole = [early.clone(), late.clone()].concat();
+        whole.push((T + 2 * YEAR, ME, "still here", &[]));
+        whole.push((T + 2 * YEAR + MINUTE, ME, "", &["new"]));
+        for row in &mut whole {
+            if row.1 != ME {
+                row.1 = "Facebook user";
+            }
+        }
+        let names = ["before", "between", "with", "after", "map", "new"];
+        let mut files = encrypted("", &whole, &names);
+        let chat = String::from_utf8(files.remove(0).1).unwrap();
+        files.push((
+            "messages/Facebook user_1.json".to_owned(),
+            chat.replace("Sam Reyes", "Facebook user").into_bytes(),
+        ));
+        for pick in 0..2 {
+            let mut held = Held::default();
+            let one = held.bring("1", &encrypted("", &early, &ALL), &[mine, CHATS]);
+            assert_eq!(added(&one), 4);
+            let two = held.bring("2", &encrypted("", &late, &["map"]), &[mine, CHATS]);
+            assert_eq!(added(&two), 1);
+            let review = held.review("3", &files, &[mine, CHATS]);
+            // Until it is known whose chat this is, nothing of it lands.
+            assert_eq!((added(&review), review.lines().len()), (0, 0));
+            all_counted(&review, 6);
+            let question = review.questions().remove(0);
+            let offers = review.offers(&question);
+            assert_eq!(offers.len(), 2);
+            let answer = (question.as_str(), offers[pick].0.as_str());
+            let review = held.bring("3", &files, &[mine, CHATS, answer]);
+            assert_eq!((added(&review), review.lines().len()), (1, 2));
+            all_counted(&review, 6);
+            let again = held.review("4", &files, &[mine, CHATS]);
+            assert_eq!((added(&again), again.lines().len()), (0, 0));
+        }
     }
 
     #[test]
@@ -1648,6 +1761,7 @@ mod with_pictures {
         let files = export("1", &said, &names);
         let first = held.bring("20260101_000000", &files, &[CHATS]);
         assert_eq!((added(&first), first.pictures.found.over), (20, 5));
+        all_counted(&first, 25);
         assert_eq!(first.lines().len(), 21);
         let ids: std::collections::BTreeSet<_> =
             first.plans[1].pictures.iter().map(|p| &p.id).collect();

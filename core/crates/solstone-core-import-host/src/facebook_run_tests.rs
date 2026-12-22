@@ -121,7 +121,7 @@ fn bring_in_export(
         "digest": snapshot.digest, "token": "reviewed"});
     write(&meta);
     let saved = run(journal, &media, id, choices, false);
-    assert_eq!(saved.exit_code, 0, "{}", saved.stderr);
+    assert_eq!(saved.exit_code, 0, "{}\n{size}", saved.stderr);
     assert!(!file.exists(), "the uploaded export is still on disk");
     assert!(!media.exists(), "the reviewed copy is still on disk");
     size
@@ -616,6 +616,13 @@ fn chat_pictures_land_with_their_messages_once_and_go_with_the_import() {
             let id = picture["attachment_id"].as_str().unwrap();
             assert!(dirs[0].join(format!("att_{id}.jpg")).is_file());
             assert_eq!(picture["sender"], "Sam Reyes");
+            let last = if row["text"] == "the harbour today" {
+                1
+            } else {
+                2
+            };
+            let bytes = fs::read(dirs[0].join(format!("att_{id}.jpg"))).unwrap();
+            assert_eq!(bytes, [PIXEL, &[last]].concat());
             pictured += 1;
         }
     }
@@ -644,6 +651,119 @@ fn chat_pictures_land_with_their_messages_once_and_go_with_the_import() {
     assert_eq!(left.len(), 1, "{left:?}");
     assert_eq!(left[0].file_name(), "tombstone.json");
     assert_eq!(review(journal, &again, SECOND, &both)["entries"], 3);
+}
+
+/// Two friends' pictures at the same place in the same five minutes, and two
+/// downloads that each call theirs `./media/photo.jpg`.
+#[test]
+fn each_chat_picture_lands_in_the_chat_that_named_it() {
+    let friends = ["Sam Reyes", "Dana Fox"];
+    let bytes_of = |friend: &str| [PIXEL, friend.as_bytes()].concat();
+    let write = |path: &Path, files: Vec<(String, Vec<u8>)>| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        for (name, bytes) in files {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(&bytes).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    let main = |path: &Path| {
+        let mut files = vec![(
+            "your_facebook_activity/personal_information/profile_information/profile_information.json".to_owned(),
+            json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}})
+                .to_string()
+                .into_bytes(),
+        )];
+        for (n, friend) in friends.iter().enumerate() {
+            let folder = format!("your_facebook_activity/messages/inbox/friend_{n}");
+            let chat = json!({"participants": [{"name": friend}, {"name": "Robin Vale"}],
+            "title": friend, "messages": [
+                {"sender_name": "Robin Vale", "timestamp_ms": (T + 60) * 1000 + n as i64,
+                    "content": format!("thanks {friend}")},
+                {"sender_name": friend, "timestamp_ms": T * 1000 + n as i64,
+                    "content": format!("from {friend}"),
+                    "photos": [{"uri": format!("{folder}/photos/photo.jpg")}]},
+            ]});
+            files.push((
+                format!("{folder}/message_1.json"),
+                chat.to_string().into_bytes(),
+            ));
+            files.push((format!("{folder}/photos/photo.jpg"), bytes_of(friend)));
+        }
+        write(path, files);
+    };
+    let encrypted = |path: &Path, friend: &str| {
+        // The same moments in two chats would make it ask if they are one.
+        let at = T * 1000 + friend.len() as i64;
+        let chat = json!({"participants": [friend, "Robin Vale"], "threadName": friend,
+        "messages": [
+            {"senderName": friend, "timestamp": at, "text": format!("from {friend}"),
+                "media": [{"uri": "./media/photo.jpg"}], "type": "media", "isUnsent": false},
+            {"senderName": "Robin Vale", "timestamp": at + 60_000,
+                "text": format!("thanks {friend}"), "type": "Generic", "isUnsent": false},
+        ]});
+        write(
+            path,
+            vec![
+                (
+                    format!("messages/{friend}_1.json"),
+                    chat.to_string().into_bytes(),
+                ),
+                ("messages/media/photo.jpg".to_owned(), bytes_of(friend)),
+            ],
+        );
+    };
+    let check = |journal: &Path| {
+        let mut seen = Vec::new();
+        for stream in chat_streams(journal).keys() {
+            for dir in segments(journal, stream) {
+                let text = fs::read_to_string(dir.join("conversation_transcript.jsonl")).unwrap();
+                for row in text.lines().skip(1) {
+                    let row: Value = serde_json::from_str(row).unwrap();
+                    let Some(picture) = row["attachments"].get(0) else {
+                        continue;
+                    };
+                    let friend = row["text"].as_str().unwrap().strip_prefix("from ").unwrap();
+                    let id = picture["attachment_id"].as_str().unwrap();
+                    let bytes = fs::read(dir.join(format!("att_{id}.jpg"))).unwrap();
+                    assert_eq!(bytes, bytes_of(friend), "{friend}");
+                    seen.push(friend.to_owned());
+                }
+            }
+        }
+        seen.sort();
+        assert_eq!(seen, ["Dana Fox", "Sam Reyes"]);
+    };
+    let both = [("chats", "all"), ("pictures", "chats")];
+    let one = tempfile::tempdir().unwrap();
+    bring_in_export(one.path(), FIRST, &both, main);
+    check(one.path());
+
+    let two = tempfile::tempdir().unwrap();
+    for (id, friend) in [(FIRST, friends[0]), (SECOND, friends[1])] {
+        let probe = two.path().join("probe.zip");
+        encrypted(&probe, friend);
+        let asked = review(two.path(), &probe, id, &both);
+        let you = asked["bulk_choices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|choice| choice["key"] == "you")
+            .and_then(|choice| {
+                choice["options"].as_array()?.iter().find(|option| {
+                    option["label"]
+                        .as_str()
+                        .is_some_and(|l| l.contains("Robin"))
+                })
+            })
+            .and_then(|option| option["value"].as_str())
+            .unwrap_or_else(|| panic!("asks who the owner is: {asked}"))
+            .to_owned();
+        let choices = [both[0], both[1], ("you", you.as_str())];
+        bring_in_export(two.path(), id, &choices, |path| encrypted(path, friend));
+    }
+    check(two.path());
 }
 
 #[test]
