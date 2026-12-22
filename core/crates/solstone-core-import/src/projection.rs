@@ -676,17 +676,27 @@ fn project(
             return project(journal_root, import_id, now_sec, ask_holder, false);
         }
     }
-    let (status, error, error_stage) = derive_status_and_errors(
-        metadata.as_ref(),
-        publication.as_ref(),
-        raw_publication.as_ref(),
-        attempt_and_holder,
-        is_corrupted,
-        now_sec,
-        created_at,
-    );
+    let derive = |bound_ms| {
+        derive_status_and_errors(
+            metadata.as_ref(),
+            publication.as_ref(),
+            raw_publication.as_ref(),
+            attempt_and_holder,
+            is_corrupted,
+            now_sec,
+            created_at,
+            bound_ms,
+        )
+    };
+    // The records as written are read once the importer has exited, so their age says nothing.
+    let bound_ms = if ask_holder {
+        crate::metadata::RUNNING_ATTEMPT_BOUND_MS
+    } else {
+        u64::MAX
+    };
+    let (status, error, error_stage) = derive(bound_ms);
     // Asked as the owner asks: a start still queued past the bound is waiting, not lost,
-    // while another import runs. Once none does, the bound decides again.
+    // until the bound has also passed since another import ran.
     let queued = metadata
         .as_ref()
         .and_then(queued_task_ms)
@@ -694,9 +704,11 @@ fn project(
     let (status, error, error_stage) = if ask_holder
         && queued
         && error_stage.as_deref() == Some("timeout")
-        && crate::metadata::any_attempt_held(journal_root)
-    {
-        (ProjectionStatus::Running, None, None)
+        && crate::metadata::an_attempt_ran_since(
+            journal_root,
+            ((now_sec * 1000.0) as u64).saturating_sub(bound_ms),
+        ) {
+        derive(u64::MAX)
     } else {
         (status, error, error_stage)
     };
@@ -1101,6 +1113,7 @@ fn imported_audio_raw(directory: &Path) -> Option<(String, u64)> {
         })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn derive_status_and_errors(
     metadata: Option<&Map<String, Value>>,
     publication: Option<&PublicationRecord>,
@@ -1109,6 +1122,7 @@ fn derive_status_and_errors(
     is_corrupted: bool,
     now_sec: f64,
     created_at: f64,
+    bound_ms: u64,
 ) -> (ProjectionStatus, Option<String>, Option<String>) {
     if is_corrupted {
         return (
@@ -1134,7 +1148,7 @@ fn derive_status_and_errors(
             .and_then(queued_task_ms)
             .filter(|queued_ms| *queued_ms > att.started_at_ms)
         {
-            return if now_ms.saturating_sub(queued_ms) > crate::metadata::RUNNING_ATTEMPT_BOUND_MS {
+            return if now_ms.saturating_sub(queued_ms) > bound_ms {
                 (
                     ProjectionStatus::Unconfirmed,
                     Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
@@ -1182,9 +1196,7 @@ fn derive_status_and_errors(
                     AttemptHolder::Unknown => {}
                 }
                 // Nothing says whether the producer is alive: the wall-clock bound decides.
-                if now_ms.saturating_sub(att.started_at_ms)
-                    > crate::metadata::RUNNING_ATTEMPT_BOUND_MS
-                {
+                if now_ms.saturating_sub(att.started_at_ms) > bound_ms {
                     (
                         ProjectionStatus::Unconfirmed,
                         Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
@@ -1350,8 +1362,7 @@ fn derive_status_and_errors(
                 .is_some_and(|v| !v.is_null() && !v.as_str().is_some_and(|s| s.is_empty()))
             {
                 if let Some(queued_ms) = crate::metadata::queued_task_ms(meta) {
-                    if now_ms.saturating_sub(queued_ms) > crate::metadata::RUNNING_ATTEMPT_BOUND_MS
-                    {
+                    if now_ms.saturating_sub(queued_ms) > bound_ms {
                         (
                             ProjectionStatus::Failed,
                             Some("Import never completed".to_owned()),
@@ -1373,7 +1384,7 @@ fn derive_status_and_errors(
                         .map(|ms| ms / 1000.0)
                         .unwrap_or(created_at);
                     #[allow(clippy::cast_precision_loss)]
-                    let bound_secs = crate::metadata::RUNNING_ATTEMPT_BOUND_MS as f64 / 1000.0;
+                    let bound_secs = bound_ms as f64 / 1000.0;
                     if now_sec - imported_at > bound_secs {
                         (
                             ProjectionStatus::Failed,
@@ -1966,9 +1977,41 @@ mod tests {
         crate::admit_running_attempt(journal, running, queued_ms, None).unwrap();
         assert_eq!(status(first), ProjectionStatus::Running);
         assert_eq!(status(retry), ProjectionStatus::Running);
+        // The next one still has to be read before it is admitted, so the bound starts over
+        // when the import ahead of it ends.
+        let ended_ms = queued_ms + 3_601_000;
+        crate::record_completed_attempt(journal, running, 1, ended_ms, None, None).unwrap();
         crate::metadata::release_attempt(journal, running);
+        assert_eq!(status(first), ProjectionStatus::Running);
+        assert_eq!(status(retry), ProjectionStatus::Running);
+        let later = ended_ms as f64 / 1000.0 + 3_601.0;
+        let status = |id| project_import_result_with_clock(journal, id, later).status;
         assert_eq!(status(first), ProjectionStatus::Failed);
         assert_eq!(status(retry), ProjectionStatus::Unconfirmed);
+    }
+
+    #[test]
+    fn an_exit_settles_a_long_queued_start_even_while_another_import_runs() {
+        let dir = tempdir().unwrap();
+        let journal = dir.path();
+        let (id, running) = ("20260101_120001", "20260101_120002");
+        let now_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64;
+        crate::write_import_metadata(journal, id, &Map::new()).unwrap();
+        crate::record_queued_task(journal, id, &(now_ms - 7_200_000).to_string()).unwrap();
+        crate::admit_running_attempt(journal, running, now_ms, None).unwrap();
+        assert_eq!(
+            project_import_result(journal, id).status,
+            ProjectionStatus::Running
+        );
+        assert!(crate::settle_exited_import(journal, id, 1, now_ms).unwrap());
+        assert_eq!(
+            project_import_result(journal, id).status,
+            ProjectionStatus::Failed
+        );
+        crate::metadata::release_attempt(journal, running);
     }
 
     #[test]

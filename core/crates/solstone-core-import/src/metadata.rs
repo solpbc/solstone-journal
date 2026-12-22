@@ -299,15 +299,21 @@ pub fn attempt_holder(journal_root: &Path, import_id: &str) -> AttemptHolder {
     }
 }
 
-/// Whether any import's producer is running now. Imports run one at a time, so one queued
-/// behind it is still waiting its turn, however long that takes.
-pub(crate) fn any_attempt_held(journal_root: &Path) -> bool {
+/// Whether any import's producer is running now or ended after `since_ms`. Imports run one at
+/// a time, so one queued behind it is still waiting its turn, however long that takes.
+pub(crate) fn an_attempt_ran_since(journal_root: &Path, since_ms: u64) -> bool {
     std::fs::read_dir(journal_root.join("imports")).is_ok_and(|entries| {
         entries.filter_map(Result::ok).any(|entry| {
-            entry
-                .file_name()
-                .to_str()
-                .is_some_and(|id| attempt_holder(journal_root, id) == AttemptHolder::Held)
+            entry.file_name().to_str().is_some_and(|id| {
+                attempt_holder(journal_root, id) == AttemptHolder::Held
+                    || read_provenance(journal_root, id)
+                        .ok()
+                        .flatten()
+                        .as_ref()
+                        .and_then(get_attempt_facts)
+                        .and_then(|facts| facts.finished_at_ms)
+                        .is_some_and(|ended| ended > since_ms)
+            })
         })
     })
 }
