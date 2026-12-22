@@ -123,8 +123,9 @@ fn live(journal: &Path) -> io::Result<BTreeMap<(String, usize), Record>> {
     Ok(out)
 }
 
-fn placement(
+pub(crate) fn placement(
     journal: &Path,
+    stream: &str,
     day: &str,
     proposed: &str,
     reserved: &mut BTreeSet<(String, String)>,
@@ -135,7 +136,7 @@ fn placement(
     let mut duration: u32 = duration
         .parse()
         .map_err(|_| invalid("invalid segment duration"))?;
-    let parent = journal.join("chronicle").join(day).join(STREAM);
+    let parent = journal.join("chronicle").join(day).join(stream);
     loop {
         let key = format!("{start}_{duration}");
         if !reserved.contains(&(day.to_owned(), key.clone())) && !parent.join(&key).try_exists()? {
@@ -391,7 +392,13 @@ pub fn plan(
     }
     let mut reserved = BTreeSet::new();
     for window in shared::window(writes, zone) {
-        let segment = placement(journal, &window.day, &window.segment_key, &mut reserved)?;
+        let segment = placement(
+            journal,
+            STREAM,
+            &window.day,
+            &window.segment_key,
+            &mut reserved,
+        )?;
         let mut notes = Vec::new();
         for (at, (note, mut record)) in window.items {
             let title = if record.title.is_empty() {

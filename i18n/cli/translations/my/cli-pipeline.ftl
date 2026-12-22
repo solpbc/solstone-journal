@@ -3584,6 +3584,36 @@ journal.cli.importer.linkedin.upcoming = မကျင်းပသေး၍ ခ�
 
 journal.cli.importer.linkedin.vote = LinkedIn စစ်တမ်းမဲ
 
+journal.cli.importer.mem.description = Mem ထုတ်ယူဖိုင်မှ သင့်မှတ်စုများနှင့် ပုံများကို ထည့်သွင်းပါ
+
+journal.cli.importer.mem.nothing = ဤဖိုင်သည် ကွန်ပျူတာသို့ ထုတ်ယူရာတွင် Mem ဖန်တီးပေးသည့် ZIP နှင့် မတူပါ။ Mem တွင် ထုတ်ယူမှုအသစ် စတင်ပြီး "My Computer" ကို ရွေးကာ ထို ZIP ကို မပြောင်းလဲဘဲ ထည့်သွင်းပါ။
+
+journal.cli.importer.mem.added = ထည့်သွင်းပြီးသည့် မှတ်စုများ: { $value }
+
+journal.cli.importer.mem.span = ဤမှတ်စုများ၏ ရက်စွဲများ: { $value }
+
+journal.cli.importer.mem.incomplete = Mem သည် ဤထုတ်ယူဖိုင်ထဲသို့ အားလုံးကို မထည့်နိုင်ခဲ့ပါ။ ZIP ထဲတွင် export-report.md ပါလျှင် ဘာကျန်နေသည်ကို ၎င်းတွင် ဖော်ပြထားပါသည်။
+
+journal.cli.importer.mem.already = ဂျာနယ်ထဲ ရှိပြီးသား မှတ်စုများ: { $value }
+
+journal.cli.importer.mem.undated = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် မှတ်စုများ: { $value }
+
+journal.cli.importer.mem.unread = ဖတ်၍မရ၍ ချန်လှပ်ထားသည့် မှတ်စုများ: { $value }
+
+journal.cli.importer.mem.recordings = ချန်လှပ်ထားသည့် အသံနှင့် ဗီဒီယို မှတ်တမ်းများ: { $value }
+
+journal.cli.importer.mem.files = ချန်လှပ်ထားသည့် အခြားဖိုင်များ: { $value }
+
+journal.cli.importer.mem.absent = သင့်မှတ်စုများတွင် လင့်ခ်ချိတ်ထားသော်လည်း ZIP ထဲတွင် မပါသည့် ဖိုင်များ: { $value }
+
+journal.cli.importer.mem.untitled = ခေါင်းစဉ်မဲ့ မှတ်စု
+
+journal.cli.importer.mem.linked = လင့်ခ်ချိတ်ထားသည့် ဖိုင် { $value } မှ:
+
+journal.cli.importer.mem.collections = စုစည်းမှုများ: { $value }
+
+journal.cli.importer.mem.texts = မည်သည့်မှတ်စုကမျှ လင့်ခ်မချိတ်ထား၍ ချန်လှပ်ထားသည့် စာသားဖိုင်များ: { $value }
+
 journal.cli.importer.list.desc.apple.journal = Apple Journal ထုတ်ယူဖိုင်မှ မှတ်တမ်းများ
 
 journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ထုတ်ယူဖိုင်မှ မှတ်တမ်းများနှင့် ပူးတွဲဖိုင်များ

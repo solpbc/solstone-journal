@@ -13785,6 +13785,18 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e6f706
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e77616974 = { "LinkedIn" } schickt vielleicht eine E-Mail innerhalb von Minuten und eine weitere bis zu zwei Tage später. warte auf die zweite, die alles enthält.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6d656d2e616c736f = jede Notiz kommt auf den Tag, an dem du sie in { "Mem" } erstellt hast, mit den Namen ihrer Sammlungen. ihre Bilder kommen auf denselben Tag. ein Meeting-Transkript wird übernommen, wenn es in der Notiz steht oder in einer Textdatei, auf die sie verlinkt.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6d656d2e63686f6f7365 = wähle „{ "My Computer" }“ und starte den Export.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6d656d2e64697363617264 = dein Journal löscht seine Kopie des { "ZIP" } nach dem Import. behalte das heruntergeladene. { "Mem" } schließt am 15. Januar 2027, danach kannst du nicht mehr exportieren.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6d656d2e646f776e6c6f6164 = wenn er fertig ist, lade das { "ZIP" } herunter und importiere es unverändert. entpacke es nicht.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6d656d2e6c656674 = Aufnahmen, PDFs und andere Dateien werden noch nicht übernommen. um deine Aufnahmen zu behalten, mach einen zweiten Export mit ausgewählten Audioaufnahmen und bewahre dieses { "ZIP" } auf.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6d656d2e6f70656e = öffne in { "Mem" } an einem Computer die Einstellungen, wähle „{ "Exports" }“ und dann „{ "Start new export" }“.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e737465702e6e756d626572 = Schritt { $step_number }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e7374726176612e6c696e6531 = hol dir deinen { "Strava" }-Download
@@ -14853,6 +14865,12 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6c696e6b6564696e2e646
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6c696e6b6564696e2e6e616d65 = { "LinkedIn" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6c696e6b6564696e2e75706c6f61642e70726f6d7074 = { "ZIP" } aus deinem { "LinkedIn" }-Export wählen
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6d656d2e6465736372697074696f6e = Notizen und Bilder aus einem { "Mem" }-Export
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6d656d2e6e616d65 = { "Mem" }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6d656d2e75706c6f61642e70726f6d7074 = { "ZIP" } aus deinem { "Mem" }-Export wählen
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e717569636b2e6465736372697074696f6e = füge Text ein oder leg eine beliebige Datei für den Schnellimport ab
 
@@ -24263,6 +24281,8 @@ m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f7572636
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e696d706f72746564 = importiert
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6c696e6b6564696e = LinkedIn
+
+m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6d656d = Mem
 
 m6a6f75726e616c2e77696e646f772e7368617265642e696d706f72742e6974656d2e736f757263652e6f6273696469616e = Obsidian
 

@@ -866,7 +866,7 @@ fn read_item_content(
             ));
         }
         let individual = match stream_name.as_str() {
-            "import.google_keep" => item.get("body"),
+            "import.google_keep" | "import.mem" => item.get("body"),
             "import.old_blogs" => item.get("blog_text"),
             "import.facebook" | "import.linkedin" => item.get("social_text"),
             _ => None,

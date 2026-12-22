@@ -1652,6 +1652,36 @@ journal.cli.importer.linkedin.upcoming = évènements à venir, laissés de côt
 
 journal.cli.importer.linkedin.vote = vote à un sondage LinkedIn
 
+journal.cli.importer.mem.description = importer tes notes et images depuis un export Mem
+
+journal.cli.importer.mem.nothing = ça ne ressemble pas au ZIP que Mem crée quand tu exportes vers ton ordinateur. dans Mem, lance un nouvel export, choisis « My Computer » et importe ce ZIP tel quel.
+
+journal.cli.importer.mem.added = notes ajoutées : { $value }
+
+journal.cli.importer.mem.span = dates de ces notes : { $value }
+
+journal.cli.importer.mem.incomplete = Mem n’a pas pu tout mettre dans cet export. si le ZIP contient un fichier export-report.md, il indique ce qui manque.
+
+journal.cli.importer.mem.already = notes déjà dans ton journal : { $value }
+
+journal.cli.importer.mem.undated = notes laissées de côté, faute de date exploitable : { $value }
+
+journal.cli.importer.mem.unread = notes laissées de côté, car impossibles à lire : { $value }
+
+journal.cli.importer.mem.recordings = enregistrements audio et vidéo laissés de côté : { $value }
+
+journal.cli.importer.mem.files = autres fichiers laissés de côté : { $value }
+
+journal.cli.importer.mem.absent = fichiers liés dans tes notes mais absents du ZIP : { $value }
+
+journal.cli.importer.mem.untitled = note sans titre
+
+journal.cli.importer.mem.linked = depuis le fichier lié { $value } :
+
+journal.cli.importer.mem.collections = collections : { $value }
+
+journal.cli.importer.mem.texts = fichiers texte laissés de côté, car aucune note n’y renvoie : { $value }
+
 journal.cli.importer.list.desc.apple.health = Prévisualiser les données du fichier export.xml d’Apple Health sans écrire dans le journal
 
 journal.cli.importer.list.desc.apple.journal = entrées d’un export Apple Journal

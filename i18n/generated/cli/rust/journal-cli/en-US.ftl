@@ -6063,6 +6063,36 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e737472617661 = Wo
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e686561646572 = File importers:
 
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616273656e74 = files your notes link to that aren't in the ZIP: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6164646564 = notes added: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616c7265616479 = notes already in your journal: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e636f6c6c656374696f6e73 = collections: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6465736372697074696f6e = bring in your notes and pictures from a Mem export
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e66696c6573 = other files left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e696e636f6d706c657465 = Mem couldn't include everything in this export. if the ZIP has an export-report.md, it lists what's missing.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6c696e6b6564 = from the linked file { $value }:
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6e6f7468696e67 = this doesn't look like the ZIP Mem makes when you export to your computer. in Mem, start a new export, choose "My Computer", and bring in that ZIP as it is.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7265636f7264696e6773 = audio and video recordings left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7370616e = dates of these notes: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7465787473 = text files no note links to, left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e6461746564 = notes left out because they have no usable date: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e72656164 = notes left out because they couldn't be read: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e7469746c6564 = untitled note
+
 m6a6f75726e616c2e636c692e696d706f727465722e6e6f7465732e666f6c6465722e72657469726564 = importing a folder of notes is gone; an Obsidian vault comes into your journal when you turn it on in the solstone app on the computer where the vault lives
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e6e6565646564 = this journal isn't connected to an app you've registered with Oura yet. register one, then run `solstone journal importer --connect oura` at a terminal and paste in its client ID and client secret. how: { $how }

@@ -2417,6 +2417,18 @@ journal.window.import.guide.linkedin.open = 在电脑上打开 { $slot1 } 的数
 
 journal.window.import.guide.linkedin.wait = { $slot1 } 可能会在几分钟内发送一封电子邮件，并在最晚两天后再发送一封。等待第二封，其中包含全部内容。
 
+journal.window.import.guide.mem.open = 在电脑上的 { $slot1 } 中打开设置，选择“{ $slot2 }”，然后选择“{ $slot3 }”。
+
+journal.window.import.guide.mem.choose = 选择“{ $slot1 }”并开始导出。
+
+journal.window.import.guide.mem.download = 准备好后，下载 { $slot1 } 并原样导入。不要解压。
+
+journal.window.import.guide.mem.also = 每条笔记都会放在你在 { $slot1 } 中创建它的那一天，并带上所属合集的名称。它的图片也放在同一天。会议转录在笔记正文中，或在笔记链接的文本文件中时，会一并导入。
+
+journal.window.import.guide.mem.left = 录音、PDF 和其他文件暂时还不能导入。要保留你的录音，请再导出一次并选中录音，然后保存好那个 { $slot1 }。
+
+journal.window.import.guide.mem.discard = 导入后，你的 journal 会删除它的 { $slot1 } 副本。请保留你下载的那份。{ $slot2 } 将于 2027 年 1 月 15 日关闭，之后你无法再导出。
+
 journal.window.import.guide.step.number = 步骤 { $step_number }
 
 journal.window.import.guide.strava.line1 = 获取你的 { $slot1 } 下载
@@ -3378,6 +3390,12 @@ journal.window.import.source.linkedin.description = 来自 { $slot1 } 导出的�
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = 从你的 { $slot2 } 导出中选择 { $slot1 } 文件
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = 来自 { $slot1 } 导出的笔记和图片
+
+journal.window.import.source.mem.upload.prompt = 从你的 { $slot2 } 导出中选择 { $slot1 } 文件
 
 journal.window.import.source.quick.description = 粘贴文本或拖放任意文件以快速导入
 

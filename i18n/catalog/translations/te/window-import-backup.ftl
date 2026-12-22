@@ -2576,6 +2576,18 @@ journal.window.import.guide.linkedin.open = కంప్యూటర్‌లో
 
 journal.window.import.guide.linkedin.wait = { $slot1 } కొన్ని నిమిషాల్లో ఒక ఈమెయిల్‌ను, రెండు రోజుల తర్వాత వరకు మరొకదాన్ని పంపవచ్చు. రెండో దాని కోసం వేచి ఉండండి, అందులో అన్నీ ఉంటాయి.
 
+journal.window.import.guide.mem.open = కంప్యూటర్‌లో { $slot1 } లో సెట్టింగ్‌లు తెరిచి, "{ $slot2 }" ఎంచుకుని, తర్వాత "{ $slot3 }" ఎంచుకోండి.
+
+journal.window.import.guide.mem.choose = "{ $slot1 }" ఎంచుకుని ఎగుమతిని ప్రారంభించండి.
+
+journal.window.import.guide.mem.download = సిద్ధమయ్యాక { $slot1 } ను డౌన్‌లోడ్ చేసి, ఉన్నది ఉన్నట్లుగా తీసుకురండి. దాన్ని అన్‌జిప్ చేయవద్దు.
+
+journal.window.import.guide.mem.also = ప్రతి నోట్ మీరు దాన్ని { $slot1 } లో సృష్టించిన రోజుకు, దాని సేకరణల పేర్లతో పాటు చేరుతుంది. దాని చిత్రాలు కూడా అదే రోజుకు చేరతాయి. మీటింగ్ ట్రాన్స్‌క్రిప్ట్ నోట్‌లో ఉన్నప్పుడు లేదా నోట్ లింక్ చేసిన టెక్స్ట్ ఫైల్‌లో ఉన్నప్పుడు వస్తుంది.
+
+journal.window.import.guide.mem.left = రికార్డింగ్‌లు, PDFలు, ఇతర ఫైల్‌లు ఇంకా రావు. మీ రికార్డింగ్‌లను ఉంచుకోవడానికి, ఆడియో రికార్డింగ్‌లను ఎంచుకుని రెండో ఎగుమతి చేసి, ఆ { $slot1 } ను దాచుకోండి.
+
+journal.window.import.guide.mem.discard = దిగుమతి తర్వాత మీ జర్నల్ తన { $slot1 } కాపీని తొలగిస్తుంది. మీరు డౌన్‌లోడ్ చేసినదాన్ని ఉంచుకోండి. { $slot2 } 2027 జనవరి 15న మూసివేయబడుతుంది, ఆ తర్వాత మీరు మళ్లీ ఎగుమతి చేయలేరు.
+
 journal.window.import.guide.step.number = దశ { $step_number }
 
 journal.window.import.guide.strava.line1 = మీ { $slot1 } డౌన్‌లోడ్ తీసుకోండి
@@ -3709,6 +3721,12 @@ journal.window.import.source.linkedin.description = { $slot1 } ఎగుమత�
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = మీ { $slot2 } ఎగుమతి నుండి { $slot1 } ను ఎంచుకోండి
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = { $slot1 } ఎగుమతి నుండి నోట్‌లు, చిత్రాలు
+
+journal.window.import.source.mem.upload.prompt = మీ { $slot2 } ఎగుమతి నుండి { $slot1 } ను ఎంచుకోండి
 
 journal.window.import.source.quick.description = త్వరిత దిగుమతి కోసం టెక్స్ట్ పేస్ట్ చేయండి లేదా ఏ ఫైల్ అయినా వదలండి
 

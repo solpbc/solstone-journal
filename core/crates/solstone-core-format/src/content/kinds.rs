@@ -607,6 +607,7 @@ impl DashboardImportItem {
             ("import.apple_notes", Kind::Notes, _) => "apple_notes",
             ("import.day_one", Kind::Notes, _) => "day_one",
             ("import.google_keep", Kind::Notes, _) => "google_keep",
+            ("import.mem", Kind::Notes, _) => "mem",
             ("import.daylio", Kind::Notes, _) => "daylio",
             ("import.apple_journal", Kind::Notes, _) => "apple_journal",
             ("import.facebook", Kind::Social, _) => "facebook",
@@ -725,7 +726,7 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
     Some(match manifest["source_type"].as_str()? {
         "apple_health" | "oura" | "garmin" | "strava" => C::Body,
         "obsidian" | "evernote" | "old_blogs" | "apple_notes" | "apple_journal" | "day_one"
-        | "daylio" | "kindle" => C::Notes,
+        | "daylio" | "kindle" | "mem" => C::Notes,
         // One kind cannot cover an import that also brought in chats, so its
         // summary is shown to no agent.
         source @ ("facebook" | "linkedin")
@@ -984,6 +985,12 @@ mod tests {
                 "note_transcript.md",
                 AdmittedCategory::Notes,
                 "google_keep",
+            ),
+            (
+                "import.mem",
+                "note_transcript.md",
+                AdmittedCategory::Notes,
+                "mem",
             ),
             (
                 "import.obsidian",

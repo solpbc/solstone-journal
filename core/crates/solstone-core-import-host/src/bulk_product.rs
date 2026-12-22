@@ -795,21 +795,35 @@ fn prepare(
             match asset.media {
                 keep::Media::Image => {
                     let at = stamp.strftime("%Y%m%d_%H%M%S").to_string();
-                    let prepared = image::prepare_image(path, seams.image, &zone, Some(&at), None)
-                        .map_err(|e| format!("{} {e}", keep_plan::detail("media_failed", &name)))?;
-                    if matches!(
+                    let prepared = if plan.photos {
+                        image::prepare_undescribed_image(path, &zone, &at)
+                    } else {
+                        image::prepare_image(path, seams.image, &zone, Some(&at), None)
+                    }
+                    .map_err(|e| format!("{} {e}", keep_plan::detail("media_failed", &name)))?;
+                    let publication = &solstone_core_import::publish::NativePublicationOperations;
+                    let image = if plan.photos {
+                        image::stage_image_at(
+                            &prepared,
+                            stage,
+                            stamp.datetime(),
+                            publication,
+                            &d.timestamp,
+                        )
+                    } else if matches!(
                         prepared.description,
                         image::DescriptionOutcome::Unavailable { .. }
                     ) {
                         return Err(keep_plan::detail("media_failed", &name));
+                    } else {
+                        image::install_image_at(
+                            &prepared,
+                            stage,
+                            stamp.datetime(),
+                            publication,
+                            Some((&d.timestamp, &name)),
+                        )
                     }
-                    let image = image::install_image_at(
-                        &prepared,
-                        stage,
-                        stamp.datetime(),
-                        &solstone_core_import::publish::NativePublicationOperations,
-                        Some((&d.timestamp, &name)),
-                    )
                     .map_err(message)?;
                     let proof = image
                         .files_created
@@ -892,7 +906,7 @@ fn prepare(
         lines.insert(
             0,
             match source {
-                "facebook" | "linkedin" => solstone_core_cli_copy::strings(
+                "facebook" | "linkedin" | "mem" => solstone_core_cli_copy::strings(
                     &format!("journal.cli.importer.{source}.{key}"),
                     [("value", count.as_str())],
                 ),

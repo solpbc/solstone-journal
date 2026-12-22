@@ -3092,6 +3092,7 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
             | "import.evernote"
             | "import.apple_notes"
             | "import.google_keep"
+            | "import.mem"
             | "import.old_blogs"
             | "import.apple_journal"
             | "import.day_one"
@@ -3911,6 +3912,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
         "import.old_blogs" => "old blogs".to_owned(),
         "import.facebook" => "Facebook".to_owned(),
         "import.linkedin" => "LinkedIn".to_owned(),
+        "import.mem" => "Mem".to_owned(),
         "import.apple_journal" => "Apple Journal".to_owned(),
         "import.day_one" => "Day One".to_owned(),
         "import.daylio" => "Daylio".to_owned(),

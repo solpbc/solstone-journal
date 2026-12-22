@@ -1576,6 +1576,36 @@ journal.cli.importer.linkedin.upcoming = 尚未发生、未包含的活动：{ $
 
 journal.cli.importer.linkedin.vote = LinkedIn 投票
 
+journal.cli.importer.mem.description = 从 Mem 导出导入你的笔记和图片
+
+journal.cli.importer.mem.nothing = 这看起来不是 Mem 导出到电脑时生成的 ZIP。在 Mem 中开始新的导出，选择“My Computer”，然后原样导入那个 ZIP。
+
+journal.cli.importer.mem.added = 已添加的笔记：{ $value }
+
+journal.cli.importer.mem.span = 这些笔记的日期：{ $value }
+
+journal.cli.importer.mem.incomplete = Mem 没能把所有内容放进这份导出。如果 ZIP 里有 export-report.md，其中会列出缺少的内容。
+
+journal.cli.importer.mem.already = 你的 journal 里已有的笔记：{ $value }
+
+journal.cli.importer.mem.undated = 因没有可用日期而未包含的笔记：{ $value }
+
+journal.cli.importer.mem.unread = 因无法读取而未包含的笔记：{ $value }
+
+journal.cli.importer.mem.recordings = 未包含的音频和视频录制文件：{ $value }
+
+journal.cli.importer.mem.files = 未包含的其他文件：{ $value }
+
+journal.cli.importer.mem.absent = 笔记中链接了但 ZIP 里没有的文件：{ $value }
+
+journal.cli.importer.mem.untitled = 无标题笔记
+
+journal.cli.importer.mem.linked = 来自链接的文件 { $value }：
+
+journal.cli.importer.mem.collections = 合集：{ $value }
+
+journal.cli.importer.mem.texts = 因没有笔记链接而未包含的文本文件：{ $value }
+
 journal.cli.importer.list.desc.apple.health = 预览 Apple Health 的 export.xml 数据，不写入 journal
 
 journal.cli.importer.list.desc.apple.journal = 来自 Apple Journal 导出的条目

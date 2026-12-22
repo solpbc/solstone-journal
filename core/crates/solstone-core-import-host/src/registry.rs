@@ -109,6 +109,16 @@ pub(crate) fn run_with_seams(
             ))
         });
     }
+    if dispatch.source == RegistrySource::Mem {
+        return bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
+            let zone = solstone_core_journal_config::owner_zone(journal);
+            let today = jiff::Timestamp::now()
+                .to_zoned_datetime(zone.clone())
+                .date();
+            solstone_core_import_sources::mem::plan(&dispatch.media, journal, &zone, today)
+                .map_err(|error| error.to_string())
+        });
+    }
     if dispatch.source == RegistrySource::OldBlogs {
         return bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
             let zone = solstone_core_journal_config::owner_zone(journal);
@@ -329,6 +339,7 @@ pub(crate) fn run_with_seams(
         }
         RegistrySource::GoogleTakeout => unreachable!("handled by reviewed dispatch"),
         RegistrySource::OldBlogs => unreachable!("handled by reviewed blog dispatch"),
+        RegistrySource::Mem => unreachable!("handled by reviewed Mem dispatch"),
         RegistrySource::Facebook | RegistrySource::Linkedin => {
             unreachable!("handled by reviewed social dispatch")
         }
@@ -4168,6 +4179,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
         | RegistrySource::GoogleTakeout
         | RegistrySource::Facebook
         | RegistrySource::Linkedin
+        | RegistrySource::Mem
         | RegistrySource::OldBlogs => {
             let pdf = solstone_core_import_sources::NullPdfWorker;
             let model = solstone_core_import_sources::NullDocumentModelClient;
@@ -4214,6 +4226,10 @@ mod facebook_run_tests;
 #[cfg(test)]
 #[path = "linkedin_run_tests.rs"]
 mod linkedin_run_tests;
+
+#[cfg(test)]
+#[path = "mem_run_tests.rs"]
+mod mem_run_tests;
 
 #[cfg(test)]
 #[path = "old_blogs_run_tests.rs"]

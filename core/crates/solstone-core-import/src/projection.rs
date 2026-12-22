@@ -951,6 +951,7 @@ fn derive_source_display(source_type: &str) -> String {
         "old_blogs" => "old blogs".to_owned(),
         "facebook" => "Facebook".to_owned(),
         "linkedin" => "LinkedIn".to_owned(),
+        "mem" => "Mem".to_owned(),
         "apple_journal" => "Apple Journal".to_owned(),
         "oura" => "Oura".to_owned(),
         "garmin" => "Garmin".to_owned(),

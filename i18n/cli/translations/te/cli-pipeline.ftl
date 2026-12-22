@@ -3613,6 +3613,36 @@ journal.cli.importer.linkedin.upcoming = ఇంకా జరగనందున �
 
 journal.cli.importer.linkedin.vote = LinkedIn పోల్ ఓటు
 
+journal.cli.importer.mem.description = Mem ఎగుమతి నుండి మీ నోట్‌లు, చిత్రాలను తీసుకురండి
+
+journal.cli.importer.mem.nothing = ఇది మీ కంప్యూటర్‌కు ఎగుమతి చేసినప్పుడు Mem తయారుచేసే ZIP లా కనిపించడం లేదు. Mem లో కొత్త ఎగుమతిని ప్రారంభించి, "My Computer" ఎంచుకుని, ఆ ZIP ను ఉన్నది ఉన్నట్లుగా తీసుకురండి.
+
+journal.cli.importer.mem.added = చేర్చిన నోట్‌లు: { $value }
+
+journal.cli.importer.mem.span = ఈ నోట్‌ల తేదీలు: { $value }
+
+journal.cli.importer.mem.incomplete = Mem ఈ ఎగుమతిలో అన్నింటినీ చేర్చలేకపోయింది. ZIP లో export-report.md ఉంటే, ఏమి లేదో అందులో ఉంటుంది.
+
+journal.cli.importer.mem.already = మీ జర్నల్‌లో ఇప్పటికే ఉన్న నోట్‌లు: { $value }
+
+journal.cli.importer.mem.undated = వాడగల తేదీ లేనందున చేర్చని నోట్‌లు: { $value }
+
+journal.cli.importer.mem.unread = చదవలేకపోయినందున చేర్చని నోట్‌లు: { $value }
+
+journal.cli.importer.mem.recordings = చేర్చని ఆడియో, వీడియో రికార్డింగ్‌లు: { $value }
+
+journal.cli.importer.mem.files = చేర్చని ఇతర ఫైల్‌లు: { $value }
+
+journal.cli.importer.mem.absent = మీ నోట్‌లలో లింక్ ఉన్నా ZIP లో లేని ఫైల్‌లు: { $value }
+
+journal.cli.importer.mem.untitled = శీర్షిక లేని నోట్
+
+journal.cli.importer.mem.linked = లింక్ చేసిన ఫైల్ { $value } నుండి:
+
+journal.cli.importer.mem.collections = సేకరణలు: { $value }
+
+journal.cli.importer.mem.texts = ఏ నోట్‌లోనూ లింక్ లేనందున చేర్చని టెక్స్ట్ ఫైల్‌లు: { $value }
+
 journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ఎగుమతి నుండి మూడ్‌లు, కార్యకలాపాలు, నోట్‌లు
 
 journal.cli.client.network.pair.mark = మార్క్: { $mark }

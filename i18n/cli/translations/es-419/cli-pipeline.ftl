@@ -3815,6 +3815,36 @@ journal.cli.importer.linkedin.upcoming = eventos que todavía no ocurren y queda
 
 journal.cli.importer.linkedin.vote = voto en una encuesta de LinkedIn
 
+journal.cli.importer.mem.description = traer tus notas y fotos desde una exportación de Mem
+
+journal.cli.importer.mem.nothing = esto no parece ser el ZIP que Mem crea al exportar a tu computadora. en Mem, inicia una nueva exportación, elige "My Computer" y trae ese ZIP tal como está.
+
+journal.cli.importer.mem.added = notas agregadas: { $value }
+
+journal.cli.importer.mem.span = fechas de estas notas: { $value }
+
+journal.cli.importer.mem.incomplete = Mem no pudo incluir todo en esta exportación. si el ZIP tiene un export-report.md, ahí se indica qué falta.
+
+journal.cli.importer.mem.already = notas que ya están en tu diario: { $value }
+
+journal.cli.importer.mem.undated = notas que quedaron fuera porque no tienen una fecha utilizable: { $value }
+
+journal.cli.importer.mem.unread = notas que quedaron fuera porque no se pudieron leer: { $value }
+
+journal.cli.importer.mem.recordings = grabaciones de audio y video que quedaron fuera: { $value }
+
+journal.cli.importer.mem.files = otros archivos que quedaron fuera: { $value }
+
+journal.cli.importer.mem.absent = archivos enlazados en tus notas que no están en el ZIP: { $value }
+
+journal.cli.importer.mem.untitled = nota sin título
+
+journal.cli.importer.mem.linked = del archivo enlazado { $value }:
+
+journal.cli.importer.mem.collections = colecciones: { $value }
+
+journal.cli.importer.mem.texts = archivos de texto que ninguna nota enlaza y que quedaron fuera: { $value }
+
 journal.cli.importer.list.desc.apple.journal = entradas de una exportación de Apple Journal
 
 journal.cli.importer.list.desc.day.one = entradas y archivos adjuntos de una exportación { $slot2 } de { $slot1 }

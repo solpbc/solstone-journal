@@ -121,6 +121,8 @@ pub const fn photo_observation_retry_delay_secs(
 ) -> i64 {
     match state {
         PhotoObservationState::ThinkingOff => THINKING_OFF_RETRY_DELAY_SECS,
+        // Never tried, so there is nothing to wait out.
+        PhotoObservationState::Pending if retry_count == 0 => 0,
         PhotoObservationState::Ready
         | PhotoObservationState::Pending
         | PhotoObservationState::TransientFailure

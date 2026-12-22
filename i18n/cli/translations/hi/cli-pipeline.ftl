@@ -1614,6 +1614,36 @@ journal.cli.importer.linkedin.upcoming = बाहर रखे गए इवे
 
 journal.cli.importer.linkedin.vote = LinkedIn पोल में वोट
 
+journal.cli.importer.mem.description = Mem एक्सपोर्ट से अपने नोट और तस्वीरें लाएँ
+
+journal.cli.importer.mem.nothing = यह वह ZIP नहीं लगती जो Mem आपके कंप्यूटर पर एक्सपोर्ट करते समय बनाता है। Mem में नया एक्सपोर्ट शुरू करें, "My Computer" चुनें और उस ZIP को जैसी है वैसी ही लाएँ।
+
+journal.cli.importer.mem.added = जोड़े गए नोट: { $value }
+
+journal.cli.importer.mem.span = इन नोट की तारीखें: { $value }
+
+journal.cli.importer.mem.incomplete = Mem इस एक्सपोर्ट में सब कुछ नहीं डाल सका। अगर ZIP में export-report.md है, तो उसमें लिखा है कि क्या छूटा है।
+
+journal.cli.importer.mem.already = आपके जर्नल में पहले से मौजूद नोट: { $value }
+
+journal.cli.importer.mem.undated = उपयोगी तारीख न होने से बाहर रखे गए नोट: { $value }
+
+journal.cli.importer.mem.unread = पढ़े न जा सकने से बाहर रखे गए नोट: { $value }
+
+journal.cli.importer.mem.recordings = बाहर रखी गई ऑडियो और वीडियो रिकॉर्डिंग: { $value }
+
+journal.cli.importer.mem.files = बाहर रखी गई दूसरी फ़ाइलें: { $value }
+
+journal.cli.importer.mem.absent = आपके नोट में लिंक की गई फ़ाइलें, जो ZIP में नहीं हैं: { $value }
+
+journal.cli.importer.mem.untitled = बिना शीर्षक वाला नोट
+
+journal.cli.importer.mem.linked = लिंक की गई फ़ाइल { $value } से:
+
+journal.cli.importer.mem.collections = कलेक्शन: { $value }
+
+journal.cli.importer.mem.texts = बाहर रखी गई टेक्स्ट फ़ाइलें, जिनका लिंक किसी नोट में नहीं है: { $value }
+
 journal.cli.importer.list.desc.apple.health = जर्नल में लिखे बिना Apple Health की export.xml का प्रीव्यू देखें
 
 journal.cli.importer.list.desc.apple.journal = Apple Journal एक्सपोर्ट से प्रविष्टियाँ

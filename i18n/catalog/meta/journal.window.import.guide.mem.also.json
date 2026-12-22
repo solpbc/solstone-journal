@@ -1,0 +1,23 @@
+{
+  "description": "Mem export import text.",
+  "context": "Mem is a notes app that closes in January 2027. A brand, format or Mem button name fills each slot. Shown on the import card or in its guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89eb6821d0ee9386db28796fcfa266587cc9e37bdf37fc3a70f43ab169d907cb",
+  "max_length": 349,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Mem"
+    }
+  ]
+}

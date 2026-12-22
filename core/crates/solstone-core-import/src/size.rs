@@ -31,6 +31,7 @@ pub const BULK_REVIEW_SOURCES: &[&str] = &[
     "facebook",
     "google_takeout",
     "linkedin",
+    "mem",
     "old_blogs",
 ];
 

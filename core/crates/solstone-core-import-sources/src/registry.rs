@@ -28,6 +28,7 @@ pub fn claims(source: RegistrySource, path: &Path) -> Result<bool, SourceError> 
         RegistrySource::GoogleTakeout => Ok(crate::takeout::claims_path(path)),
         RegistrySource::Facebook => Ok(crate::facebook::claims_path(path)),
         RegistrySource::Linkedin => Ok(crate::linkedin::claims_path(path)),
+        RegistrySource::Mem => Ok(crate::mem::claims_path(path)),
         RegistrySource::Ics => Ok(crate::ics::detect(path)),
         RegistrySource::Claude => crate::claude::detect(path),
         RegistrySource::Chatgpt => crate::chatgpt::detect(path),

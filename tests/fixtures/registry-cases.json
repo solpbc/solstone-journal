@@ -760,6 +760,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.mem/120000_60/note_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.mem/*/note_transcript.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.old_blogs/120000_60/note_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.old_blogs/*/note_transcript.md",
     "condition": "Path"

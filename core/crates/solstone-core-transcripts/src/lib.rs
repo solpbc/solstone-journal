@@ -3293,6 +3293,7 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         | Some("import.apple_notes")
         | Some("import.apple_journal")
         | Some("import.day_one")
+        | Some("import.mem")
         | Some("import.old_blogs")
         | Some("import.daylio") => "Note",
         Some("import.kindle") => "Highlights",

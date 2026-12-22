@@ -1,0 +1,21 @@
+{
+  "description": "Mem export import and review.",
+  "context": "Shown when reviewing an export from the Mem notes app, or written beside a note it brought into the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5a4a47590d9529ce761051b9bd624ca33c4bdeaf2e7bd27172d53646abbdc6d1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

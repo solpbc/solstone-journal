@@ -2507,6 +2507,18 @@ journal.window.import.guide.linkedin.open = कंप्यूटर पर { $s
 
 journal.window.import.guide.linkedin.wait = { $slot1 } एक ईमेल कुछ ही मिनटों में और दूसरा दो दिन बाद तक भेज सकता है। दूसरे ईमेल की प्रतीक्षा करें, उसमें सब कुछ होता है।
 
+journal.window.import.guide.mem.open = कंप्यूटर पर { $slot1 } की सेटिंग्स खोलें, "{ $slot2 }" चुनें, फिर "{ $slot3 }" चुनें।
+
+journal.window.import.guide.mem.choose = "{ $slot1 }" चुनें और एक्सपोर्ट शुरू करें।
+
+journal.window.import.guide.mem.download = तैयार होने पर { $slot1 } डाउनलोड करें और उसे जैसी है वैसी ही लाएँ। उसे अनज़िप न करें।
+
+journal.window.import.guide.mem.also = हर नोट उस दिन पर जाता है जब आपने उसे { $slot1 } में बनाया था, अपने कलेक्शन के नामों के साथ। उसकी तस्वीरें भी उसी दिन पर जाती हैं। मीटिंग ट्रांसक्रिप्ट तब लाई जाती है जब वह नोट में हो या उस टेक्स्ट फ़ाइल में हो जिसका लिंक नोट में है।
+
+journal.window.import.guide.mem.left = रिकॉर्डिंग, PDF और दूसरी फ़ाइलें अभी नहीं लाई जातीं। अपनी रिकॉर्डिंग रखने के लिए, ऑडियो रिकॉर्डिंग चुनकर दूसरा एक्सपोर्ट करें और वह { $slot1 } संभालकर रखें।
+
+journal.window.import.guide.mem.discard = इंपोर्ट के बाद आपका जर्नल { $slot1 } की अपनी कॉपी मिटा देता है। अपनी डाउनलोड की हुई फ़ाइल रखें। { $slot2 } 15 जनवरी 2027 को बंद हो रहा है, और उसके बाद आप फिर से एक्सपोर्ट नहीं कर सकेंगे।
+
 journal.window.import.guide.step.number = चरण { $step_number }
 
 journal.window.import.guide.strava.line1 = अपना { $slot1 } डाउनलोड लें
@@ -3576,6 +3588,12 @@ journal.window.import.source.linkedin.description = { $slot1 } एक्सप�
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = अपने { $slot2 } एक्सपोर्ट की { $slot1 } फ़ाइल चुनें
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = { $slot1 } एक्सपोर्ट से नोट और तस्वीरें
+
+journal.window.import.source.mem.upload.prompt = अपने { $slot2 } एक्सपोर्ट की { $slot1 } फ़ाइल चुनें
 
 journal.window.import.source.quick.description = त्वरित इंपोर्ट के लिए टेक्स्ट पेस्ट करें या कोई फ़ाइल छोड़ें
 

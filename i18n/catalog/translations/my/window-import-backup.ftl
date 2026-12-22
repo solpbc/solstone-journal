@@ -2426,6 +2426,18 @@ journal.window.import.guide.linkedin.open = ကွန်ပျူတာတွင
 
 journal.window.import.guide.linkedin.wait = { $slot1 } သည် အီးမေးလ်တစ်စောင်ကို မိနစ်ပိုင်းအတွင်း ပို့နိုင်ပြီး နောက်တစ်စောင်ကို အများဆုံး နှစ်ရက်အကြာတွင် ပို့နိုင်သည်။ အားလုံးပါဝင်သည့် ဒုတိယအီးမေးလ်ကို စောင့်ပါ။
 
+journal.window.import.guide.mem.open = ကွန်ပျူတာပေါ်ရှိ { $slot1 } တွင် ဆက်တင်များကို ဖွင့်ပြီး "{ $slot2 }" ကို ရွေးကာ "{ $slot3 }" ကို ရွေးပါ။
+
+journal.window.import.guide.mem.choose = "{ $slot1 }" ကို ရွေးပြီး ထုတ်ယူမှုကို စတင်ပါ။
+
+journal.window.import.guide.mem.download = အဆင်သင့်ဖြစ်လျှင် { $slot1 } ကို ဒေါင်းလုဒ်လုပ်ပြီး မပြောင်းလဲဘဲ ထည့်သွင်းပါ။ ဖြည်မထားပါနှင့်။
+
+journal.window.import.guide.mem.also = မှတ်စုတစ်ခုစီသည် { $slot1 } တွင် သင်ဖန်တီးခဲ့သည့်နေ့သို့ ၎င်း၏ စုစည်းမှုအမည်များနှင့်အတူ ရောက်ပါသည်။ ၎င်း၏ပုံများလည်း ထိုနေ့သို့ပင် ရောက်ပါသည်။ အစည်းအဝေး စာသားမှတ်တမ်းကို မှတ်စုထဲတွင် ပါလျှင် သို့မဟုတ် မှတ်စုက လင့်ခ်ချိတ်ထားသည့် စာသားဖိုင်ထဲတွင် ပါလျှင် ထည့်သွင်းပါသည်။
+
+journal.window.import.guide.mem.left = အသံဖမ်းမှတ်တမ်းများ၊ PDF များနှင့် အခြားဖိုင်များကို မထည့်သွင်းနိုင်သေးပါ။ သင့်အသံဖမ်းမှတ်တမ်းများကို သိမ်းထားရန် အသံဖမ်းမှတ်တမ်းများကို ရွေးပြီး ဒုတိယအကြိမ် ထုတ်ယူကာ ထို { $slot1 } ကို သိမ်းထားပါ။
+
+journal.window.import.guide.mem.discard = ထည့်သွင်းပြီးနောက် ဂျာနယ်သည် ၎င်း၏ { $slot1 } မိတ္တူကို ဖျက်ပါသည်။ ဒေါင်းလုဒ်လုပ်ထားသည့်ဖိုင်ကို သိမ်းထားပါ။ { $slot2 } သည် 2027 ခုနှစ် ဇန်နဝါရီ 15 ရက်တွင် ပိတ်မည်ဖြစ်ပြီး ထို့နောက် ထပ်မံ ထုတ်ယူ၍ မရတော့ပါ။
+
 journal.window.import.guide.step.number = အဆင့် { $step_number }
 
 journal.window.import.guide.strava.line1 = { $slot1 } မှ ဖိုင်ဒေါင်းလုဒ်လုပ်ပါ
@@ -3392,6 +3404,12 @@ journal.window.import.source.linkedin.description = { $slot1 } ထုတ်ယ�
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = { $slot2 } ထုတ်ယူဖိုင်မှ { $slot1 } ကို ရွေးပါ
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = { $slot1 } ထုတ်ယူဖိုင်မှ မှတ်စုများနှင့် ပုံများ
+
+journal.window.import.source.mem.upload.prompt = { $slot2 } ထုတ်ယူဖိုင်မှ { $slot1 } ကို ရွေးပါ
 
 journal.window.import.source.quick.description = အမြန်ထည့်သွင်းရန် စာသားကူးထည့်ပါ၊ သို့မဟုတ် ဖိုင်တစ်ခုခု ဆွဲချပါ
 

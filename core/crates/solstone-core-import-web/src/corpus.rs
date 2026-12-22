@@ -375,6 +375,7 @@ pub(crate) mod tests {
             "day_one",
             "facebook",
             "linkedin",
+            "mem",
             "old_blogs",
             "quick",
         ];

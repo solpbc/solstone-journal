@@ -50,6 +50,9 @@ pub struct ProductPlan {
     pub asides: Vec<String>,
     /// Thoughts beyond one for each segment.
     pub thoughts: usize,
+    /// Pictures come in as photos of their own: each keeps its file, and one no
+    /// model could describe yet is described later instead of stopping the import.
+    pub photos: bool,
     /// The owner answered something worth keeping, even if nothing is added.
     pub settles: bool,
     pub ready: bool,
@@ -72,6 +75,7 @@ impl ProductPlan {
             lines: Vec::new(),
             asides: Vec::new(),
             thoughts: 0,
+            photos: false,
             settles: false,
             ready: true,
         }

@@ -542,6 +542,7 @@ fn stream_content_description(
             "import.old_blogs" => return "imported blog writing".to_owned(),
             "import.facebook" => return "imported Facebook posts and activity".to_owned(),
             "import.linkedin" => return "imported LinkedIn posts and activity".to_owned(),
+            "import.mem" => return "an imported note from Mem".to_owned(),
             "import.daylio" => return "an imported entry from Daylio".to_owned(),
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
@@ -574,6 +575,7 @@ const UNSPOKEN_IMPORTS: &[&str] = &[
     "evernote",
     "facebook",
     "linkedin",
+    "mem",
     "apple_notes",
     "apple_journal",
     "document",
@@ -644,6 +646,16 @@ fn stream_import_guidance(
                     "## Content Guidance\n\n",
                     "This is a calendar event. Describe the event: its purpose, participants, and any ",
                     "context from the description about why it was scheduled."
+                )
+                .to_owned();
+            }
+            "import.mem" => {
+                return concat!(
+                    "## Content Guidance\n\n",
+                    "This is a note. Summarize the key ideas, references, and connections. What was the ",
+                    "author thinking about and working through? A note can hold a meeting transcript. ",
+                    "Its words belong to whoever said them: name the speaker the transcript names, ",
+                    "write \"a speaker\" where it names no one, and never credit those words to the author."
                 )
                 .to_owned();
             }

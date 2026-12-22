@@ -1,0 +1,16 @@
+{
+  "description": "The source of notes imported from the Mem notes app.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d0162143a6755e67578780f2f61414daf04abb08f3adf95c8e01c9d2ef5899d1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

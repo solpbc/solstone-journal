@@ -6236,6 +6236,36 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e737472617661 = Al
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e686561646572 = Importatori di file:
 
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616273656e74 = file collegati nelle tue note che non sono nello ZIP: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6164646564 = note aggiunte: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616c7265616479 = note già presenti nel tuo diario: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e636f6c6c656374696f6e73 = raccolte: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6465736372697074696f6e = importa le tue note e immagini da un'esportazione di Mem
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e66696c6573 = altri file lasciati fuori: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e696e636f6d706c657465 = Mem non è riuscito a includere tutto in questa esportazione. se lo ZIP contiene un file export-report.md, lì c'è scritto cosa manca.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6c696e6b6564 = dal file collegato { $value }:
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6e6f7468696e67 = questo non sembra lo ZIP che Mem crea quando esporti sul computer. in Mem, avvia una nuova esportazione, scegli "My Computer" e importa quello ZIP così com'è.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7265636f7264696e6773 = registrazioni audio e video lasciate fuori: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7370616e = date di queste note: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7465787473 = file di testo lasciati fuori perché nessuna nota li collega: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e6461746564 = note lasciate fuori perché senza una data utilizzabile: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e72656164 = note lasciate fuori perché non è stato possibile leggerle: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e7469746c6564 = nota senza titolo
+
 m6a6f75726e616c2e636c692e696d706f727465722e6e6f7465732e666f6c6465722e72657469726564 = l'importazione di cartelle di note non è più disponibile. per far arrivare un vault di Obsidian nel tuo diario, attivalo nell'app di solstone sul computer in cui si trova
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e6e6565646564 = questo diario non è ancora connesso a un'app che hai registrato con Oura. registrane una, poi esegui `solstone journal importer --connect oura` in un terminale e incolla il suo ID client e il suo segreto client. come: { $how }

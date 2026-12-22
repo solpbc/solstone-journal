@@ -2573,6 +2573,18 @@ journal.window.import.guide.linkedin.open = sur un ordinateur, ouvre les paramè
 
 journal.window.import.guide.linkedin.wait = { $slot1 } peut envoyer un e-mail en quelques minutes et un autre jusqu’à deux jours plus tard. attends le second, qui contient tout.
 
+journal.window.import.guide.mem.open = dans { $slot1 }, sur un ordinateur, ouvre les paramètres, choisis « { $slot2 } », puis « { $slot3 } ».
+
+journal.window.import.guide.mem.choose = choisis « { $slot1 } » et lance l’export.
+
+journal.window.import.guide.mem.download = quand il est prêt, télécharge le { $slot1 } et importe-le tel quel. ne le décompresse pas.
+
+journal.window.import.guide.mem.also = chaque note va au jour où tu l’as créée dans { $slot1 }, avec les noms de ses collections. ses images vont au même jour. une transcription de réunion est importée quand elle se trouve dans la note ou dans un fichier texte lié à la note.
+
+journal.window.import.guide.mem.left = les enregistrements, les PDF et les autres fichiers ne sont pas encore importés. pour garder tes enregistrements, fais un second export avec les enregistrements audio sélectionnés, et conserve ce { $slot1 }.
+
+journal.window.import.guide.mem.discard = ton journal supprime sa copie du { $slot1 } après l’importation. garde celui que tu as téléchargé. { $slot2 } ferme le 15 janvier 2027, et tu ne pourras plus exporter ensuite.
+
 journal.window.import.guide.step.number = étape { $step_number }
 
 journal.window.import.guide.strava.line1 = récupère ton téléchargement { $slot1 }
@@ -3750,6 +3762,12 @@ journal.window.import.source.linkedin.description = publications, commentaires, 
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = choisis le { $slot1 } de ton export { $slot2 }
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = notes et images d’un export { $slot1 }
+
+journal.window.import.source.mem.upload.prompt = choisis le { $slot1 } de ton export { $slot2 }
 
 journal.window.import.source.quick.description = colle du texte ou dépose un fichier quelconque pour une importation rapide
 

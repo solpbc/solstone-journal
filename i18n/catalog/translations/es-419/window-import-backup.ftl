@@ -4946,6 +4946,12 @@ journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = elige el { $slot1 } de tu exportación de { $slot2 }
 
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = notas y fotos de una exportación de { $slot1 }
+
+journal.window.import.source.mem.upload.prompt = elige el { $slot1 } de tu exportación de { $slot2 }
+
 journal.window.import.guide.daylio.title = obtén tu exportación de { $slot1 }
 
 journal.window.import.guide.daylio.export = en { $slot1 }, abre { $slot2 }, luego { $slot3 }, y elige { $slot4 }.
@@ -4967,6 +4973,18 @@ journal.window.import.guide.linkedin.left = no trae fotos ni videos, ni archivos
 journal.window.import.guide.linkedin.open = en una computadora, abre la configuración de privacidad de datos en { $slot1 } y busca la opción para obtener una copia de tus datos.
 
 journal.window.import.guide.linkedin.wait = es posible que { $slot1 } envíe un correo en cuestión de minutos y otro hasta dos días después. espera el segundo, que incluye todo.
+
+journal.window.import.guide.mem.open = en { $slot1 }, en una computadora, abre la configuración, elige "{ $slot2 }" y luego "{ $slot3 }".
+
+journal.window.import.guide.mem.choose = elige "{ $slot1 }" e inicia la exportación.
+
+journal.window.import.guide.mem.download = cuando esté lista, descarga el { $slot1 } y tráelo tal como está. no lo descomprimas.
+
+journal.window.import.guide.mem.also = cada nota va en el día en que la creaste en { $slot1 }, con los nombres de sus colecciones. sus fotos van en el mismo día. la transcripción de una reunión se trae cuando está en la nota o en un archivo de texto que la nota enlaza.
+
+journal.window.import.guide.mem.left = las grabaciones, los PDF y otros archivos todavía no se traen. para conservar tus grabaciones, haz una segunda exportación con las grabaciones de audio seleccionadas y guarda ese { $slot1 }.
+
+journal.window.import.guide.mem.discard = tu diario elimina su copia del { $slot1 } después de importar. conserva el que descargaste. { $slot2 } cierra el 15 de enero de 2027 y después ya no podrás exportar.
 
 journal.window.import.daylio.stale = esta vista previa ya no coincide con tu diario. revisa la importación de nuevo.
 

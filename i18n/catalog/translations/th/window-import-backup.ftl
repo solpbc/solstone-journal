@@ -2417,6 +2417,18 @@ journal.window.import.guide.linkedin.open = บนคอมพิวเตอร
 
 journal.window.import.guide.linkedin.wait = { $slot1 } อาจส่งอีเมลฉบับหนึ่งภายในไม่กี่นาที และอีกฉบับภายในไม่เกิน 2 วันหลังจากนั้น รอฉบับที่สอง ซึ่งมีข้อมูลครบทั้งหมด
 
+journal.window.import.guide.mem.open = ใน { $slot1 } บนคอมพิวเตอร์ เปิดการตั้งค่า เลือก "{ $slot2 }" แล้วเลือก "{ $slot3 }"
+
+journal.window.import.guide.mem.choose = เลือก "{ $slot1 }" แล้วเริ่มการส่งออก
+
+journal.window.import.guide.mem.download = เมื่อพร้อมแล้ว ดาวน์โหลด { $slot1 } แล้วนำเข้าตามเดิม ไม่ต้องแตกไฟล์
+
+journal.window.import.guide.mem.also = โน้ตแต่ละรายการจะอยู่ในวันที่คุณสร้างใน { $slot1 } พร้อมชื่อคอลเลกชันของโน้ตนั้น รูปภาพของโน้ตจะอยู่ในวันเดียวกัน บทถอดเสียงการประชุมจะนำเข้าเมื่ออยู่ในโน้ต หรืออยู่ในไฟล์ข้อความที่โน้ตลิงก์ถึง
+
+journal.window.import.guide.mem.left = ยังนำเข้าไฟล์บันทึกเสียง PDF และไฟล์อื่นไม่ได้ หากต้องการเก็บไฟล์บันทึกเสียงไว้ ให้ส่งออกอีกครั้งโดยเลือกไฟล์บันทึกเสียงด้วย แล้วเก็บ { $slot1 } นั้นไว้
+
+journal.window.import.guide.mem.discard = journal ของคุณจะลบสำเนา { $slot1 } หลังนำเข้า เก็บไฟล์ที่คุณดาวน์โหลดไว้ { $slot2 } จะปิดตัวในวันที่ 15 มกราคม 2027 และหลังจากนั้นคุณจะส่งออกอีกไม่ได้
+
 journal.window.import.guide.step.number = ขั้นตอนที่ { $step_number }
 
 journal.window.import.guide.strava.line1 = รับไฟล์ดาวน์โหลดจาก { $slot1 }
@@ -3378,6 +3390,12 @@ journal.window.import.source.linkedin.description = โพสต์ ความ
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = เลือก { $slot1 } จากไฟล์ส่งออก { $slot2 } ของคุณ
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = โน้ตและรูปภาพจากไฟล์ส่งออกของ { $slot1 }
+
+journal.window.import.source.mem.upload.prompt = เลือก { $slot1 } จากไฟล์ส่งออก { $slot2 } ของคุณ
 
 journal.window.import.source.quick.description = วางข้อความหรือวางไฟล์ใดก็ได้เพื่อนำเข้าด่วน
 

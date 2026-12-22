@@ -4829,6 +4829,18 @@ journal.window.import.guide.linkedin.open = su un computer, apri le impostazioni
 
 journal.window.import.guide.linkedin.wait = { $slot1 } può inviare un'email entro pochi minuti e un'altra fino a due giorni dopo. aspetta la seconda, che contiene tutto.
 
+journal.window.import.guide.mem.open = in { $slot1 }, su un computer, apri le impostazioni, scegli "{ $slot2 }", poi "{ $slot3 }".
+
+journal.window.import.guide.mem.choose = scegli "{ $slot1 }" e avvia l'esportazione.
+
+journal.window.import.guide.mem.download = quando è pronta, scarica il file { $slot1 } e importalo così com'è. non decomprimerlo.
+
+journal.window.import.guide.mem.also = ogni nota va nel giorno in cui l'hai creata in { $slot1 }, con i nomi delle sue raccolte. le sue immagini vanno nello stesso giorno. la trascrizione di una riunione viene importata quando è nella nota o in un file di testo collegato nella nota.
+
+journal.window.import.guide.mem.left = registrazioni, PDF e altri file non vengono ancora importati. per conservare le tue registrazioni, fai una seconda esportazione con le registrazioni audio selezionate e conserva quel file { $slot1 }.
+
+journal.window.import.guide.mem.discard = il tuo diario elimina la sua copia del file { $slot1 } dopo l'importazione. conserva quello che hai scaricato. { $slot2 } chiude il 15 gennaio 2027 e dopo non potrai più esportare.
+
 journal.window.import.keep.description = importa note, elenchi di controllo, allegati di Google Keep e blog di Blogger da un'esportazione di Google Takeout
 
 journal.window.import.keep.guide = in Google Takeout, seleziona Keep ed esportalo come ZIP. scegli lo ZIP qui. puoi rivedere quali note verranno importate e scegliere se conservare copie dei relativi allegati.
@@ -4902,6 +4914,12 @@ journal.window.import.source.linkedin.description = post, commenti, collegamenti
 journal.window.import.source.linkedin.name = { $slot1 }
 
 journal.window.import.source.linkedin.upload.prompt = scegli il file { $slot1 } dalla tua esportazione di { $slot2 }
+
+journal.window.import.source.mem.name = { $slot1 }
+
+journal.window.import.source.mem.description = note e immagini da un'esportazione di { $slot1 }
+
+journal.window.import.source.mem.upload.prompt = scegli il file { $slot1 } della tua esportazione di { $slot2 }
 
 journal.window.import.waiting.heading = in attesa della tua revisione
 

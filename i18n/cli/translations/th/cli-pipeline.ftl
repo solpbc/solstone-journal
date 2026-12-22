@@ -1576,6 +1576,36 @@ journal.cli.importer.linkedin.upcoming = งานกิจกรรมที่
 
 journal.cli.importer.linkedin.vote = การโหวตในโพลบน LinkedIn
 
+journal.cli.importer.mem.description = นำเข้าโน้ตและรูปภาพของคุณจากไฟล์ส่งออกของ Mem
+
+journal.cli.importer.mem.nothing = ไฟล์นี้ดูไม่ใช่ ZIP ที่ Mem สร้างเมื่อส่งออกไปยังคอมพิวเตอร์ของคุณ ใน Mem ให้เริ่มการส่งออกใหม่ เลือก "My Computer" แล้วนำเข้า ZIP นั้นตามเดิม
+
+journal.cli.importer.mem.added = โน้ตที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.mem.span = วันที่ของโน้ตเหล่านี้: { $value }
+
+journal.cli.importer.mem.incomplete = Mem ใส่ทุกอย่างลงในไฟล์ส่งออกนี้ไม่ได้ หาก ZIP มี export-report.md ไฟล์นั้นจะบอกว่าขาดอะไรไป
+
+journal.cli.importer.mem.already = โน้ตที่มีอยู่ใน journal ของคุณแล้ว: { $value }
+
+journal.cli.importer.mem.undated = โน้ตที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
+
+journal.cli.importer.mem.unread = โน้ตที่เว้นไว้เพราะอ่านไม่ได้: { $value }
+
+journal.cli.importer.mem.recordings = ไฟล์บันทึกเสียงและวิดีโอที่เว้นไว้: { $value }
+
+journal.cli.importer.mem.files = ไฟล์อื่นที่เว้นไว้: { $value }
+
+journal.cli.importer.mem.absent = ไฟล์ที่โน้ตของคุณลิงก์ถึงแต่ไม่มีใน ZIP: { $value }
+
+journal.cli.importer.mem.untitled = โน้ตไม่มีชื่อ
+
+journal.cli.importer.mem.linked = จากไฟล์ที่ลิงก์ไว้ { $value }:
+
+journal.cli.importer.mem.collections = คอลเลกชัน: { $value }
+
+journal.cli.importer.mem.texts = ไฟล์ข้อความที่เว้นไว้เพราะไม่มีโน้ตใดลิงก์ถึง: { $value }
+
 journal.cli.importer.list.desc.apple.health = ดูตัวอย่างข้อมูล export.xml ของ Apple Health โดยไม่เขียนลง journal
 
 journal.cli.importer.list.desc.apple.journal = รายการจากไฟล์ส่งออกของ Apple Journal

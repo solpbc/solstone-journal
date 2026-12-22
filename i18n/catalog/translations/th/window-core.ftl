@@ -3621,6 +3621,8 @@ journal.window.shared.import.item.source.imported = นำเข้าแล้�
 
 journal.window.shared.import.item.source.linkedin = LinkedIn
 
+journal.window.shared.import.item.source.mem = Mem
+
 journal.window.shared.import.item.source.obsidian = Obsidian
 
 journal.window.shared.import.item.source.pdf = PDF

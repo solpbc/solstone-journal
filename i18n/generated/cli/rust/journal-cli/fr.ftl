@@ -6236,6 +6236,36 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e737472617661 = En
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e686561646572 = Importateurs de fichiers :
 
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616273656e74 = fichiers liés dans tes notes mais absents du ZIP : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6164646564 = notes ajoutées : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616c7265616479 = notes déjà dans ton journal : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e636f6c6c656374696f6e73 = collections : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6465736372697074696f6e = importer tes notes et images depuis un export Mem
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e66696c6573 = autres fichiers laissés de côté : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e696e636f6d706c657465 = Mem n’a pas pu tout mettre dans cet export. si le ZIP contient un fichier export-report.md, il indique ce qui manque.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6c696e6b6564 = depuis le fichier lié { $value } :
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6e6f7468696e67 = ça ne ressemble pas au ZIP que Mem crée quand tu exportes vers ton ordinateur. dans Mem, lance un nouvel export, choisis « My Computer » et importe ce ZIP tel quel.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7265636f7264696e6773 = enregistrements audio et vidéo laissés de côté : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7370616e = dates de ces notes : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7465787473 = fichiers texte laissés de côté, car aucune note n’y renvoie : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e6461746564 = notes laissées de côté, faute de date exploitable : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e72656164 = notes laissées de côté, car impossibles à lire : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e7469746c6564 = note sans titre
+
 m6a6f75726e616c2e636c692e696d706f727465722e6e6f7465732e666f6c6465722e72657469726564 = l’importation d’un dossier de notes a été retirée ; un coffre Obsidian rejoint ton journal quand tu l’actives dans l’app solstone sur l’ordinateur où se trouve le coffre
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e6e6565646564 = ce journal n’est pas encore connecté à une app que tu as enregistrée auprès d’Oura. enregistre-en une, lance `solstone journal importer --connect oura` dans un terminal, puis colle son identifiant client et son secret client. marche à suivre : { $how }

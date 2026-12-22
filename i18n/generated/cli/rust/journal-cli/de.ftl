@@ -6063,6 +6063,36 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e737472617661 = Tr
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e686561646572 = Datei-Importer:
 
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616273656e74 = in deinen Notizen verlinkte Dateien, die im ZIP fehlen: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6164646564 = hinzugefügte Notizen: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e616c7265616479 = Notizen bereits in deinem Journal: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e636f6c6c656374696f6e73 = Sammlungen: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6465736372697074696f6e = Notizen und Bilder aus einem Mem-Export übernehmen
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e66696c6573 = andere ausgelassene Dateien: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e696e636f6d706c657465 = Mem konnte nicht alles in diesen Export aufnehmen. wenn das ZIP eine export-report.md enthält, steht dort, was fehlt.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6c696e6b6564 = aus der verlinkten Datei { $value }:
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e6e6f7468696e67 = das sieht nicht nach dem ZIP aus, das Mem beim Export auf deinen Computer erstellt. starte in Mem einen neuen Export, wähle „My Computer“ und importiere dieses ZIP unverändert.
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7265636f7264696e6773 = ausgelassene Audio- und Videoaufnahmen: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7370616e = Daten dieser Notizen: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e7465787473 = ausgelassene Textdateien, auf die keine Notiz verlinkt: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e6461746564 = ausgelassene Notizen ohne nutzbares Datum: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e72656164 = ausgelassene Notizen, die nicht gelesen werden konnten: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6d656d2e756e7469746c6564 = Notiz ohne Titel
+
 m6a6f75726e616c2e636c692e696d706f727465722e6e6f7465732e666f6c6465722e72657469726564 = das Importieren eines Ordners mit Notizen gibt es nicht mehr; ein Obsidian-Vault kommt in dein Journal, wenn du ihn in der solstone-App auf dem Computer einschaltest, auf dem der Vault liegt
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e6e6565646564 = dieses Journal ist noch nicht mit einer App verbunden, die du bei Oura registriert hast. registriere eine, führe dann `solstone journal importer --connect oura` in einem Terminal aus und füge ihre Client-ID und ihr Client-Geheimnis ein. so: { $how }

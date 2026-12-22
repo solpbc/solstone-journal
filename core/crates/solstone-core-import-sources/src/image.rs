@@ -125,9 +125,17 @@ pub struct PhotoVisionReading {
 #[derive(Debug, Clone, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum PhotoVisionOutcome {
     Ready(PhotoVisionReading),
-    ThinkingOff { reason: String },
-    TransientFailure { reason: String },
-    AnalysisUnavailable { reason: String },
+    ThinkingOff {
+        reason: String,
+    },
+    TransientFailure {
+        reason: String,
+    },
+    AnalysisUnavailable {
+        reason: String,
+    },
+    /// No model has been asked yet.
+    Pending,
 }
 
 impl PhotoVisionOutcome {
@@ -140,6 +148,9 @@ impl PhotoVisionOutcome {
             | Self::AnalysisUnavailable { reason } => DescriptionOutcome::Unavailable {
                 reason: reason.clone(),
             },
+            Self::Pending => DescriptionOutcome::Unavailable {
+                reason: "not described yet".to_owned(),
+            },
         }
     }
 
@@ -150,13 +161,14 @@ impl PhotoVisionOutcome {
             Self::ThinkingOff { .. } => PhotoObservationState::ThinkingOff,
             Self::TransientFailure { .. } => PhotoObservationState::TransientFailure,
             Self::AnalysisUnavailable { .. } => PhotoObservationState::AnalysisUnavailable,
+            Self::Pending => PhotoObservationState::Pending,
         }
     }
 
     #[must_use]
     pub fn reason(&self) -> Option<&str> {
         match self {
-            Self::Ready(_) => None,
+            Self::Ready(_) | Self::Pending => None,
             Self::ThinkingOff { reason }
             | Self::TransientFailure { reason }
             | Self::AnalysisUnavailable { reason } => Some(reason.as_str()),
@@ -1236,6 +1248,72 @@ pub fn install_image_at(
         attachment,
         None,
         &crate::photo_faces::SystemPhotoFaceDetector,
+    )
+}
+
+/// Decode an image in memory, leaving its description for the segment's own
+/// first pass, so a bulk import never waits on a model.
+pub fn prepare_undescribed_image(
+    path: &Path,
+    zone: &TimeZone,
+    owner_timestamp: &str,
+) -> Result<PreparedImage, ImageImportError> {
+    prepare_with_reading(
+        path,
+        &crate::NullWireClient,
+        zone,
+        Some(owner_timestamp),
+        None,
+        false,
+        false,
+        ImageImportOptions::default(),
+        Some(PhotoVisionOutcome::Pending),
+    )
+}
+
+/// Whether these bytes are a whole picture the journal can keep.
+#[must_use]
+pub fn is_readable_image(bytes: &[u8]) -> bool {
+    image::guess_format(bytes).is_ok_and(|format| {
+        format_details(format).is_some()
+            && ImageReader::with_format(Cursor::new(bytes), format)
+                .into_decoder()
+                .and_then(DynamicImage::from_decoder)
+                .is_ok()
+    })
+}
+
+/// Install one prepared photo with its original in a private staged journal.
+/// Who is in it can only be checked against the live journal, so that waits.
+pub fn stage_image_at(
+    prepared: &PreparedImage,
+    stage: &Path,
+    start: DateTime,
+    publication: &dyn PublicationOperations,
+    import_id: &str,
+) -> Result<ImageImportResult, ImageImportError> {
+    if !solstone_core_import::work_continues() {
+        return Err(ImageImportError::Stopped);
+    }
+    let claimed = claim_image_segment(
+        stage,
+        IMPORT_STREAM,
+        start,
+        &prepared.path,
+        &prepared.extension,
+        prepared.triage.as_deref(),
+    )?;
+    finish_claimed_photo(
+        prepared,
+        stage,
+        IMPORT_STREAM,
+        claimed,
+        publication,
+        None,
+        Some(import_id),
+        &crate::photo_faces::SystemPhotoFaceDetector,
+        &|| true,
+        false,
     )
 }
 

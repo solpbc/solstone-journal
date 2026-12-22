@@ -17,6 +17,7 @@
       "google_takeout",
       "facebook",
       "linkedin",
+      "mem",
       "ics",
       "claude",
       "chatgpt",
@@ -76,6 +77,10 @@
     ],
     [
       "linkedin",
+      "native"
+    ],
+    [
+      "mem",
       "native"
     ],
     [
@@ -167,6 +172,14 @@
         "*.zip"
       ],
       "description": "bring in your posts, comments, connections, events and messages from a LinkedIn export"
+    },
+    {
+      "name": "mem",
+      "display_name": "Mem",
+      "file_patterns": [
+        "*.zip"
+      ],
+      "description": "bring in your notes and pictures from a Mem export"
     },
     {
       "name": "ics",

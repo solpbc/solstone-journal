@@ -1614,6 +1614,36 @@ journal.cli.importer.linkedin.upcoming = noch bevorstehende Veranstaltungen, aus
 
 journal.cli.importer.linkedin.vote = Stimme in einer LinkedIn-Umfrage
 
+journal.cli.importer.mem.description = Notizen und Bilder aus einem Mem-Export übernehmen
+
+journal.cli.importer.mem.nothing = das sieht nicht nach dem ZIP aus, das Mem beim Export auf deinen Computer erstellt. starte in Mem einen neuen Export, wähle „My Computer“ und importiere dieses ZIP unverändert.
+
+journal.cli.importer.mem.added = hinzugefügte Notizen: { $value }
+
+journal.cli.importer.mem.span = Daten dieser Notizen: { $value }
+
+journal.cli.importer.mem.incomplete = Mem konnte nicht alles in diesen Export aufnehmen. wenn das ZIP eine export-report.md enthält, steht dort, was fehlt.
+
+journal.cli.importer.mem.already = Notizen bereits in deinem Journal: { $value }
+
+journal.cli.importer.mem.undated = ausgelassene Notizen ohne nutzbares Datum: { $value }
+
+journal.cli.importer.mem.unread = ausgelassene Notizen, die nicht gelesen werden konnten: { $value }
+
+journal.cli.importer.mem.recordings = ausgelassene Audio- und Videoaufnahmen: { $value }
+
+journal.cli.importer.mem.files = andere ausgelassene Dateien: { $value }
+
+journal.cli.importer.mem.absent = in deinen Notizen verlinkte Dateien, die im ZIP fehlen: { $value }
+
+journal.cli.importer.mem.untitled = Notiz ohne Titel
+
+journal.cli.importer.mem.linked = aus der verlinkten Datei { $value }:
+
+journal.cli.importer.mem.collections = Sammlungen: { $value }
+
+journal.cli.importer.mem.texts = ausgelassene Textdateien, auf die keine Notiz verlinkt: { $value }
+
 journal.cli.importer.list.desc.apple.health = Daten aus export.xml von Apple Health als Vorschau anzeigen, ohne ins Journal zu schreiben
 
 journal.cli.importer.list.desc.apple.journal = Einträge aus einem Apple Journal-Export
