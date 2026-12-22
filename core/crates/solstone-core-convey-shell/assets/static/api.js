@@ -816,8 +816,10 @@
     delete fetchOptions.signal;
     // A caller that aborted knows why it has no answer, and the reason it gets
     // back can be one object shared by many requests, so nothing is noted on it.
+    // Nor on a bare value, which a map can't hold: the caller still gets it.
     const noted = (error, outcome) => {
-      if (method === 'GET' && !callerSignal?.aborted) outcomes.set(error, outcome);
+      const holds = error !== null && typeof error === 'object';
+      if (holds && method === 'GET' && !callerSignal?.aborted) outcomes.set(error, outcome);
       return error;
     };
     // Writes take no deadline: abandoning one would leave its outcome unknown.

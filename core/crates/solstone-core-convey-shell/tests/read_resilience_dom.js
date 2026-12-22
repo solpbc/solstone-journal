@@ -654,6 +654,23 @@ asyncCase('outcomes: a caller\'s own abort has none, whatever had arrived', asyn
   assert.strictEqual(read.error, 'no longer needed', 'the caller gets its own reason back');
 });
 
+// A host can put its own fetch in place, and one that rejects with a bare value
+// must still reach the caller as that value.
+asyncCase('outcomes: a rejection that is not an object reaches the caller as it was', async () => {
+  for (const reason of ['offline', null, undefined, 0]) {
+    for (const through of ['apiJson', 'store']) {
+      const page = makePage({ scripts: ['api.js', 'store.js'] });
+      page.context.fetch = () => Promise.reject(reason);
+      const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
+      const read = settledState((through === 'store' ? reads.read : page.window.apiJson)('/app/home/api/pulse'));
+      await page.clock.advance(20000);
+      assert.strictEqual(read.done, true, `${reason} through ${through}`);
+      assert.strictEqual(read.error, reason, `${reason} through ${through}`);
+      assert.strictEqual(page.window.readOutcome(read.error), 'failed');
+    }
+  }
+});
+
 asyncCase('outcomes: a view\'s read through the store says the same', async () => {
   const page = makePage({ scripts: ['api.js', 'store.js'] });
   const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
