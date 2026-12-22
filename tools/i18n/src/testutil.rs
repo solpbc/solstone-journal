@@ -2495,6 +2495,19 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
+    let pt = reg
+        .locales
+        .iter()
+        .find(|l| l.tag == "pt-BR")
+        .expect("pt-BR registered");
+    assert_eq!(pt.tier, crate::vocab::LocaleTier::Draft);
+    assert_eq!(pt.development, crate::vocab::ReleaseState::Released);
+    assert_eq!(pt.production, crate::vocab::ReleaseState::Withheld);
+    assert_eq!(pt.cardinal.as_deref(), Some("one-zero-many"));
+    assert_eq!(pt.android_qualifier.as_deref(), Some("pt-rBR"));
+    assert_eq!(pt.webextension_folder.as_deref(), Some("pt_BR"));
+    assert!(crate::locale::is_standard_formatting_locale("pt-BR"));
+
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2527,13 +2540,17 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
         for tag in [
-            "es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans", "fr",
+            "es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans", "fr", "pt-BR",
         ] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
+        assert!(
+            !prod.iter().any(|l| l == "pt-BR"),
+            "prod bundle {bundle_id} admitted pt-BR: {prod:?}"
+        );
     }
     for bundle_id in [
         "synth-app",
@@ -2549,6 +2566,10 @@ fn test_draft_registry_and_formatting_locales() {
         assert!(
             !dev.iter().any(|l| l == "zh-Hans"),
             "test bundle {bundle_id} must not admit zh-Hans: {dev:?}"
+        );
+        assert!(
+            !dev.iter().any(|l| l == "pt-BR"),
+            "test bundle {bundle_id} must not admit pt-BR: {dev:?}"
         );
     }
 }
