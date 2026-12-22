@@ -2149,6 +2149,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyState = tidyState; this.renderD
   // Photos of people: the person-page panel, list thumbnails and merge reasons.
   cases += await require('./entities_faces_dom.js')(manifestDir);
   cases += await require('./entities_voice_dom.js')(manifestDir);
+  cases += await require('./entities_linkedin_dom.js')(manifestDir);
 
   console.log(`DOM CASES: ${cases} passed`);
 }

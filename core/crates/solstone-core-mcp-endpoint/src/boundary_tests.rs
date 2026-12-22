@@ -272,6 +272,131 @@ fn facebook_follows_the_social_grant_and_its_events_follow_calendar() {
 }
 
 #[test]
+fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
+    const NOON: &str = "120000_299";
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    for dir in ["entities/theo", "facets/alpha/entities/theo"] {
+        fs::create_dir_all(root.join(dir)).unwrap();
+        fs::write(
+            root.join(dir).join("entity.json"),
+            json!({"id": "theo", "entity_id": "theo", "name": "Theo Park", "type": "Person",
+                "description": "Runs the harbour"})
+            .to_string(),
+        )
+        .unwrap();
+    }
+    let everything = [
+        "social",
+        "entities",
+        "notes",
+        "transcripts",
+        "documents",
+        "calendar",
+    ];
+    let without: Vec<&str> = everything[1..].to_vec();
+    let grant = |kinds: &[&str], scope: ReadScope| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope,
+                },
+            )
+            .unwrap();
+    };
+    let facet_only = || ReadScope::Facets {
+        ids: vec![FACET_A.to_owned()],
+    };
+    // References differ from one grant to the next; what they lead to is compared.
+    let answers = || {
+        let mut all = Vec::new();
+        for day_to in [None, Some("20261231")] {
+            let with_day = |mut value: Value| {
+                if let Some(day) = day_to {
+                    value["day_to"] = json!(day);
+                }
+                value
+            };
+            let mut listed = probe(&journal, "list_entities", with_day(json!({}))).unwrap();
+            let reference = listed["entities"][0]["reference"].take();
+            assert!(reference.is_string(), "{listed}");
+            all.push(listed);
+            all.push(
+                probe(
+                    &journal,
+                    "get_entity",
+                    with_day(json!({"reference": reference})),
+                )
+                .unwrap(),
+            );
+        }
+        for query in ["Theo Park", "Ines Vale"] {
+            all.push(probe(&journal, "search", json!({"query": query})).unwrap());
+        }
+        json!(all).to_string()
+    };
+    let scan = || solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    scan();
+    let mut before = Vec::new();
+    for (kinds, scope) in [
+        (&without[..], ReadScope::WholeJournal),
+        (&everything[..], facet_only()),
+    ] {
+        grant(kinds, scope);
+        before.push(answers());
+    }
+
+    let dir = root.join("chronicle/20230105/import.linkedin").join(NOON);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("connections.jsonl"),
+        json!({"first": "Theo", "last": "Park", "link": "https://www.linkedin.com/in/theo-park",
+            "day": "20230105", "company": "Fen & Co", "exported": "20261203"})
+        .to_string()
+            + "\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("connections_transcript.md"),
+        "connected on LinkedIn with Theo Park\n\nconnected on LinkedIn with Ines Vale",
+    )
+    .unwrap();
+    scan();
+    let mut after = Vec::new();
+    for (kinds, scope) in [
+        (&without[..], ReadScope::WholeJournal),
+        (&everything[..], facet_only()),
+    ] {
+        grant(kinds, scope);
+        after.push(answers());
+    }
+    assert_eq!(before, after);
+
+    grant(&everything, ReadScope::WholeJournal);
+    let hits = probe(&journal, "search", json!({"query": "Ines Vale"})).unwrap();
+    assert_eq!(hits["results"].as_array().unwrap().len(), 1, "{hits}");
+    let reference =
+        probe(&journal, "list_entities", json!({})).unwrap()["entities"][0]["reference"].clone();
+    let seen = |day_to: Option<&str>| {
+        let mut request = json!({"reference": reference});
+        if let Some(day) = day_to {
+            request["day_to"] = json!(day);
+        }
+        probe(&journal, "get_entity", request).unwrap()["linkedin"].clone()
+    };
+    let whole = json!({"connected_day": "20230105", "listed_company": "Fen & Co",
+        "listed_as_of": "20261203"});
+    assert_eq!(seen(None), whole);
+    assert_eq!(seen(Some("20240101")), json!({"connected_day": "20230105"}));
+    assert_eq!(seen(Some("20230104")), json!(null));
+    fs::write(dir.join("tombstone.json"), "{}").unwrap();
+    assert_eq!(seen(None), json!(null));
+}
+
+#[test]
 fn topic_provenance_gates_search_and_fetch_of_existing_index_rows() {
     use solstone_core_format::content::AdmittedCategory as Kind;
     use solstone_core_format::content::kinds::permission_words;

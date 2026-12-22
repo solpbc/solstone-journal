@@ -7222,6 +7222,16 @@ fn read_entity_with_reference(
         value["last_seen"] = json!(last_seen);
     }
 
+    if let Some((connection, segment_path)) = linkedin_connection(
+        journal_root,
+        snapshot,
+        entity_id,
+        effective_day_to.as_deref(),
+    ) {
+        value["linkedin"] = connection;
+        targets.push(segment_path);
+    }
+
     if options.all_facets {
         match options.notes_order {
             EntityNotesOrder::Oldest => {
@@ -7355,6 +7365,80 @@ fn read_entity_with_reference(
     prepared.images.extend(image);
     prepared.resource_links.extend(resource_link);
     Ok(prepared)
+}
+
+/// What a LinkedIn import says about a person, for a connection that sees the
+/// whole journal and its social media. Each part counts from the day it was true.
+fn linkedin_connection(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    entity_id: &str,
+    day_to: Option<&str>,
+) -> Option<(Value, String)> {
+    use solstone_core_entity::linkedin;
+    if snapshot.scope != solstone_core_indexer_query::ConnectionScope::WholeJournal
+        || !snapshot.categories.contains(&AdmittedCategory::Social)
+    {
+        return None;
+    }
+    let shown = |fact: &linkedin::Fact| {
+        let segment = solstone_core_segment::SegmentDir::resolve(
+            journal_root,
+            &fact.day,
+            &fact.segment,
+            linkedin::STREAM,
+        )
+        .ok()?;
+        let listed =
+            iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&fact.day))
+                .ok()?
+                .into_iter()
+                .find(|listed| listed.path() == segment.path())?;
+        crate::may_see::segment_shown_within(
+            journal_root,
+            &segment_boundary(snapshot, None)?,
+            &FacetDeclarationSet::from_journal(journal_root).ok()?,
+            &crate::body_source::BodyHides::read(journal_root),
+            &fact.day,
+            linkedin::STREAM,
+            &fact.segment,
+            &listed,
+        )?;
+        crate::source_release::check_segment_transcript_release(
+            journal_root,
+            &fact.day,
+            linkedin::STREAM,
+            &fact.segment,
+        )
+        .then_some(())
+    };
+    // A record that can't be read says nothing about anyone.
+    let fact = linkedin::fact(journal_root, entity_id).ok()??;
+    shown(&fact)?;
+    let by = |day: &str| !day.is_empty() && day_to.is_none_or(|cutoff| day <= cutoff);
+    if !by(&fact.connection.day) {
+        return None;
+    }
+    let mut value = json!({"connected_day": fact.connection.day});
+    let exported = &fact.connection.exported;
+    if by(exported) {
+        for (name, text) in [
+            ("listed_title", &fact.connection.title),
+            ("listed_company", &fact.connection.company),
+        ] {
+            if !text.is_empty() {
+                value[name] = json!(text);
+                value["listed_as_of"] = json!(exported);
+            }
+        }
+    }
+    let path = crate::source_release::segment_rel_dir(&fact.day, linkedin::STREAM, &fact.segment)
+        .join(linkedin::CONNECTIONS_PASSAGE)
+        .to_string_lossy()
+        .replace('\\', "/");
+    // It may have been deleted while it was being read.
+    shown(&fact)?;
+    Some((value, path))
 }
 
 fn is_after_cursor(

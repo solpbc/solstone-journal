@@ -10813,3 +10813,34 @@ async fn journal_entity_route_surfaces_looks_like_id_voice_count_and_hydrated_vo
     assert_eq!(hydrated["items"][0]["end_s"], 5.5);
     assert_eq!(hydrated["items"][0]["duration_s"], 3.5);
 }
+
+#[tokio::test]
+async fn a_linkedin_connection_is_shown_apart_and_can_be_someone_else() {
+    let j = Journal::new();
+    seed_entity(j.path(), "a", "Alice Orr");
+    let page = "/app/entities/api/journal/entity/a";
+    let route = "/app/entities/api/journal/entity/a/linkedin";
+    let (_, before) = call(j.path(), page).await;
+    assert_eq!(call(j.path(), route).await.1["connection"], json!(null));
+    let segment = "chronicle/20230105/import.linkedin/120000_299/connections.jsonl";
+    write(
+        j.path(),
+        segment,
+        json!({"first":"Alice","last":"Orr","link":"https://www.linkedin.com/in/alice-orr",
+            "day":"20230105","company":"Fen & Co","title":"Editor","exported":"20261203"}),
+    );
+    let (status, shown) = call(j.path(), route).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        shown["connection"],
+        json!({"connected":"20230105","title":"Editor","company":"Fen & Co","exported":"20261203",
+            "day":"20230105","stream":"import.linkedin","segment":"120000_299"})
+    );
+    // It is nobody's note: the person's own page and record are as they were.
+    assert_eq!(call(j.path(), page).await.1, before);
+
+    let (_, gone) = post(j.path(), route, json!({"not_them": true})).await;
+    assert_eq!(gone["connection"], json!(null));
+    let (_, back) = post(j.path(), route, json!({"not_them": false})).await;
+    assert_eq!(back, shown);
+}

@@ -355,6 +355,18 @@
   border-bottom: 1px solid var(--hairline-2);
 }
 
+.entity-linkedin h5 {
+  margin: 0 0 0.25em;
+}
+
+.entity-linkedin p {
+  margin: 0 0 0.25em;
+}
+
+#journal-detail-linkedin {
+  margin-bottom: 1.25em;
+}
+
 .entity-detail-section:last-child {
   border-bottom: none;
 }
@@ -3470,6 +3482,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
           </div>
           <div id="journal-notes-composer" class="notes-composer" hidden></div>
           <div id="journal-notes-filters" class="notes-filter-pills" hidden></div>
+          <div class="entity-linkedin" id="journal-detail-linkedin" role="group" aria-live="polite" hidden></div>
           <div id="journal-detail-moments"></div>
           <div id="journal-hidden-notes"></div>
         </div>
@@ -3684,6 +3697,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       <h4>{{journal.window.entities.visible.text.connections}}</h4>
       <div id="detail-connections"></div>
     </div>
+
+    <div class="entity-detail-section entity-linkedin" id="detail-linkedin" role="group" aria-live="polite" hidden></div>
 
     <div class="entity-detail-section">
       <h4 id="detail-observations-heading"></h4>
@@ -4521,6 +4536,92 @@ function transcriptsHref(day, recording = null) {
   const segment = String(recording?.segment || '');
   if (!stream || stream.includes('/') || !RECORDING_KEY.test(segment)) return base;
   return `${base}?stream=${encodeURIComponent(stream)}#${segment}`;
+}
+
+// What a LinkedIn import says about this person, apart from the journal's own
+// notes. It comes from the import each time, so it goes when the import goes.
+const LINKEDIN_COPY = 'journal.window.entities.linkedin.';
+let linkedinRequest = 0;
+
+async function loadLinkedinConnection(entity, boxId, notThem = null) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  linkedinRequest += 1;
+  const request = linkedinRequest;
+  if (notThem === null) {
+    box.hidden = true;
+    box.replaceChildren();
+    if (!entity?.id || entity.type !== 'Person' || entity.is_principal === true || entity.blocked === true) return;
+  }
+  const url = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/linkedin`;
+  try {
+    const response = await fetch(url, notThem === null ? { cache: 'no-store' } : {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ not_them: notThem }),
+    });
+    if (!response.ok) throw new Error('linkedin connection failed');
+    const { connection } = await response.json();
+    if (request !== linkedinRequest) return;
+    renderLinkedinConnection(entity, box, connection, notThem === true);
+  } catch (error) {
+    if (request !== linkedinRequest) return;
+    console.error('Error loading the LinkedIn connection:', error);
+    // Without one there is nothing to miss; a press that failed has to say so.
+    if (notThem === null) return;
+    let failed = box.querySelector('.error-message');
+    if (!failed) {
+      failed = document.createElement('p');
+      failed.className = 'error-message';
+      box.appendChild(failed);
+    }
+    failed.textContent = window.JournalI18n.render(LINKEDIN_COPY + 'failed');
+  }
+}
+
+function renderLinkedinConnection(entity, box, connection, removed) {
+  box.replaceChildren();
+  box.hidden = !connection && !removed;
+  if (box.hidden) return;
+  const line = (key, args = []) => {
+    const p = document.createElement('p');
+    p.textContent = window.JournalI18n.render(LINKEDIN_COPY + key, args);
+    box.appendChild(p);
+    return p;
+  };
+  const press = (key, notThem) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary btn-sm';
+    button.textContent = window.JournalI18n.render(LINKEDIN_COPY + key);
+    button.onclick = () => {
+      button.disabled = true;
+      loadLinkedinConnection(entity, box.id, notThem).finally(() => {
+        button.disabled = false;
+        box.querySelector('button')?.focus();
+      });
+    };
+    return button;
+  };
+  if (!connection) {
+    line('removed');
+    box.appendChild(press('undo', false));
+    return;
+  }
+  const heading = document.createElement('h5');
+  heading.textContent = window.JournalI18n.render(LINKEDIN_COPY + 'heading');
+  box.appendChild(heading);
+  const day = (value) => formatDateShort(value) || value;
+  line('connected', [['day', day(connection.connected)]]);
+  const { title, company } = connection;
+  if (title && company) line('listed.both', [['title', title], ['company', company], ['day', day(connection.exported)]]);
+  else if (title || company) line('listed.one', [['value', title || company], ['day', day(connection.exported)]]);
+  const actions = document.createElement('p');
+  const open = document.createElement('a');
+  open.href = transcriptsHref(connection.day, connection);
+  open.textContent = window.JournalI18n.render(LINKEDIN_COPY + 'open');
+  actions.append(open, ' ', press('not.them', true));
+  box.appendChild(actions);
 }
 
 function activeObservationGridDays(data) {
@@ -6892,6 +6993,7 @@ function showFacetDetailView(entityId) {
   const openToken = beginDetailObservationOpen();
   // Show loading state
   currentDetailEntity = null;
+  loadLinkedinConnection(null, 'detail-linkedin');
   document.getElementById('detail-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-allfacets-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-type').textContent = '';
@@ -7219,6 +7321,7 @@ function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
   const initialFilterFacet = preserveFilterFacet || 'all';
   // Show calm loading skeleton while the single-entity read lands
   currentDetailEntity = null;
+  loadLinkedinConnection(null, 'journal-detail-linkedin');
   journalDetailTabState = {
     entityId: null,
     active: 'moments',
@@ -7276,6 +7379,7 @@ function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
       currentDetailEntity = entity;
       setJournalDetailLoadingState(false);
       renderJournalDetailView(entity, { initialFilterFacet });
+      loadLinkedinConnection(entity, 'journal-detail-linkedin');
       reportEntitiesReady('content');
     })
     .catch(error => {
@@ -10072,6 +10176,7 @@ function renderDetailView(entity, observations, detailData) {
   renderDescriptionSection(entity);
 
   renderConnectionsSection(entity.id, 'detail-connections', isPrincipal);
+  loadLinkedinConnection(entity, 'detail-linkedin');
 
   // Observations
   detailObservationState.entity = entity;

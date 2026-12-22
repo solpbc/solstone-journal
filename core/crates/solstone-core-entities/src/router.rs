@@ -219,6 +219,10 @@ fn api_router_from_state(state: Arc<RouterState>) -> Router {
             get(history_route),
         )
         .route(
+            "/app/entities/api/journal/entity/{entity_id}/linkedin",
+            get(linkedin_route).post(linkedin_not_them_route),
+        )
+        .route(
             "/app/entities/api/journal/entity/{entity_id}/observations",
             get(journal_observations_route),
         )
@@ -3671,6 +3675,72 @@ async fn journal_entity_route(
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.read.failed"),
         ),
     }
+}
+
+fn linkedin_answer<E>(
+    read: Result<std::io::Result<Option<solstone_core_entity::linkedin::Fact>>, E>,
+) -> Response {
+    match read {
+        Ok(Ok(fact)) => Json(json!({"connection": fact.map(|fact| json!({
+            "connected": fact.connection.day,
+            "title": fact.connection.title,
+            "company": fact.connection.company,
+            "exported": fact.connection.exported,
+            "day": fact.day,
+            "stream": solstone_core_entity::linkedin::STREAM,
+            "segment": fact.segment,
+        }))}))
+        .into_response(),
+        _ => refusal(
+            ReasonCode::EntityOperationFailed,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.read.failed"),
+        ),
+    }
+}
+
+/// What a LinkedIn import says about this person, read from the import now.
+async fn linkedin_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Some(r) = admitted(&b) {
+        return r;
+    }
+    linkedin_answer(
+        solstone_core_serving::seam::run_blocking(move || {
+            solstone_core_entity::linkedin::fact(&root, &id)
+        })
+        .await,
+    )
+}
+
+#[derive(serde::Deserialize)]
+struct NotThemBody {
+    not_them: bool,
+}
+
+/// The owner says the connection shown is someone else, or takes that back.
+async fn linkedin_not_them_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RoutePath(id): RoutePath<String>,
+    Json(body): Json<NotThemBody>,
+) -> Response {
+    if let Some(r) = admitted(&b) {
+        return r;
+    }
+    linkedin_answer(
+        solstone_core_serving::seam::run_blocking(move || {
+            if body.not_them {
+                solstone_core_entity::linkedin::not_them(&root, &id)?;
+            } else {
+                solstone_core_entity::linkedin::forget_person(&root, &id)?;
+            }
+            solstone_core_entity::linkedin::fact(&root, &id)
+        })
+        .await,
+    )
 }
 
 /// A page of journal-wide moments: at most this many unless asked for fewer.
