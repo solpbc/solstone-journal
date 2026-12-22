@@ -146,6 +146,7 @@
     evernote: 'Evernote',
     apple_notes: 'Apple Notes',
     old_blogs: 'old blogs',
+    facebook: 'Facebook',
     apple_journal: 'Apple Journal',
     day_one: 'Day One',
     google_keep: 'Google Keep',
@@ -500,6 +501,7 @@
     transcripts: 'transcript',
     screen_text: 'screenshot',
     photos: 'photo',
+    social: 'social',
   };
   const IMPORT_ITEM_SOURCES = {
     imported: 'imported',
@@ -507,6 +509,7 @@
     evernote: 'evernote',
     pdf: 'pdf',
     old_blogs: 'old.blogs',
+    facebook: 'facebook',
     apple_notes: 'apple.notes',
     day_one: 'day.one',
     google_keep: 'google.keep',

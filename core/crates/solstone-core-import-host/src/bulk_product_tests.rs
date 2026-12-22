@@ -529,3 +529,75 @@ fn one_usable_keep_date_is_enough_and_two_unusable_dates_need_review() {
         true
     );
 }
+
+#[test]
+fn an_interrupted_import_into_two_streams_finishes_without_repeats() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("facebook.zip");
+    let at = 1_500_000_000;
+    let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
+    for (name, value) in [
+        (
+            "your_facebook_activity/posts/your_posts_1.json",
+            json!([{"timestamp": at, "data": [{"post": "We took the ferry."}]}]),
+        ),
+        (
+            "your_facebook_activity/events/your_event_responses.json",
+            json!({"event_responses_v2": {"events_joined": [
+                {"name": "Harbour walk", "start_timestamp": at + 86_400}]}}),
+        ),
+    ] {
+        zip.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(value.to_string().as_bytes()).unwrap();
+    }
+    zip.finish().unwrap();
+    let mut d = dispatch(&file, ID, &[], false);
+    d.source = RegistrySource::Facebook;
+    let zone = solstone_core_journal_config::owner_zone(&journal);
+    let today = jiff::civil::date(2026, 12, 1);
+    let make = || {
+        solstone_core_import_sources::facebook::plan(
+            &file,
+            &journal,
+            &d.bulk_selection,
+            &zone,
+            today,
+        )
+        .unwrap()
+    };
+    let none = |_: &PlannedAsset| Err(std::io::Error::from(std::io::ErrorKind::NotFound));
+    let plans = make();
+    let reviewed = review(&d, &journal, &plans, none).unwrap();
+    confirm(&journal, &file, ID, &reviewed.size);
+    let facts =
+        solstone_core_import::admit_running_attempt(&journal, ID, 1, Some("facebook")).unwrap();
+    let reindex = IndexScan {
+        journal: journal.clone(),
+    };
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &reindex,
+    };
+    let intent = prepare(&d, &journal, &seams, &plans, &reviewed, facts.generation).unwrap();
+    assert_eq!(intent.outputs.len(), 2);
+    let stage = payload(&journal, &intent).unwrap();
+    let first = coordinate(&intent.outputs[0]).unwrap();
+    let second = coordinate(&intent.outputs[1]).unwrap();
+    fs::create_dir_all(journal.join(&first).parent().unwrap()).unwrap();
+    fs::rename(stage.join(&first), journal.join(&first)).unwrap();
+    solstone_core_import::release_attempt(&journal, ID);
+
+    let again = || {
+        let mut d = dispatch(&file, ID, &[], false);
+        d.source = RegistrySource::Facebook;
+        super::super::run_bound(d, &journal).0
+    };
+    let run = again();
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
+    assert!(make().iter().all(|plan| plan.items.is_empty()));
+}

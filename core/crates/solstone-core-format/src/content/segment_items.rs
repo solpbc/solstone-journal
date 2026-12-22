@@ -112,6 +112,13 @@ pub fn social_stream(stream: &str) -> bool {
     stream.strip_prefix("import.bluesky.").is_some_and(valid_id)
 }
 
+/// Whether everything on a stream is social media, whichever service it came
+/// from. Permissions, topics and prompts ask this; [`social_stream`] only names
+/// Bluesky's records.
+pub fn social_source(stream: &str) -> bool {
+    stream == "import.facebook" || social_stream(stream)
+}
+
 pub fn attachment_stream(stream: &str) -> bool {
     stream == "import.email" || social_stream(stream)
 }
@@ -121,7 +128,7 @@ pub fn social_path(relative: &str) -> bool {
         .strip_prefix("chronicle/")
         .unwrap_or(relative)
         .split('/');
-    parts.next().is_some_and(crate::segment::is_date_key) && parts.next().is_some_and(social_stream)
+    parts.next().is_some_and(crate::segment::is_date_key) && parts.next().is_some_and(social_source)
 }
 
 /// Parse a reserved raw attachment filename (`att_<64-lowercase-hex>.<1..=10-lowercase-alnum>`).

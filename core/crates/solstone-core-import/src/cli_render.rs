@@ -34,6 +34,12 @@ pub const IMPORTERS: &[ImporterRow] = &[
         description: "Notes from a Google Keep export",
     },
     ImporterRow {
+        name: "facebook",
+        display_name: "Facebook",
+        file_patterns: &["*.zip"],
+        description: "bring in your posts, comments and events from a Facebook export",
+    },
+    ImporterRow {
         name: "ics",
         display_name: "Google Calendar (ICS)",
         file_patterns: &["*.ics", "*.zip"],
@@ -347,6 +353,7 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "day_one" => Some("journal.cli.importer.list.desc.day.one"),
         "google_takeout" => Some("journal.cli.importer.keep.description"),
         "old_blogs" => Some("journal.cli.importer.blog.description"),
+        "facebook" => Some("journal.cli.importer.facebook.description"),
         "daylio" => Some("journal.cli.importer.list.desc.daylio"),
         "apple_journal" => Some("journal.cli.importer.list.desc.apple.journal"),
         _ => None,

@@ -28,6 +28,7 @@ const NON_MEDIA_IMPORT_STREAMS: &[&str] = &[
     "import.claude",
     "import.document",
     "import.evernote",
+    "import.facebook",
     "import.garmin",
     "import.gemini",
     "import.granola",

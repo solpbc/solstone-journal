@@ -951,6 +951,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
     },
     FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook/*/social_transcript.md",
+        format: FileFormat::Content(Family::Markdown),
+        classification: ContentResolution::Indexed(Family::Markdown),
+        kind: KindAssignment::Settled(Kind::Social),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
+    },
+    FilePattern {
         pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_rows.jsonl",
         format: FileFormat::Content(Family::TransactionRows),
         classification: ContentResolution::Indexed(Family::TransactionRows),

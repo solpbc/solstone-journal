@@ -1115,6 +1115,7 @@ fn compatible_importers_for(
             let mut zip_sources = vec![
                 "day_one",
                 "google_takeout",
+                "facebook",
                 "chatgpt",
                 "claude",
                 "gemini",
@@ -1125,7 +1126,7 @@ fn compatible_importers_for(
                 "ics",
             ];
             if !on_phone {
-                zip_sources.insert(7, APPLE_SOURCE);
+                zip_sources.insert(8, APPLE_SOURCE);
             }
             zip_sources
         }
@@ -2543,7 +2544,8 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
     }
     if let Some(choice) = data.get("bulk_keep_original") {
         if !crate::bulk::requires_review(&metadata)
-            || source_hint(&metadata).as_deref() == Some("google_takeout")
+            || source_hint(&metadata)
+                .is_some_and(|source| solstone_core_import::originals::always_discards(&source))
             || !choice.is_boolean()
         {
             return invalid_state("invalid originals choice", None);

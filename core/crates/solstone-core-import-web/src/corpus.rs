@@ -373,6 +373,7 @@ pub(crate) mod tests {
             "apple_journal",
             "daylio",
             "day_one",
+            "facebook",
             "old_blogs",
             "quick",
         ];

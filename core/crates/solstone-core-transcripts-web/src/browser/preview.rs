@@ -745,8 +745,10 @@ pub(crate) fn extract_segment_preview(
         }
     }
 
-    // 6. Bluesky / Social (`import.bluesky.*`).
-    if seg.stream.starts_with("import.bluesky.") && lines.len() < max_lines {
+    // 6. Social media (`import.bluesky.*`, `import.facebook`).
+    if solstone_core_format::content::segment_items::social_source(&seg.stream)
+        && lines.len() < max_lines
+    {
         extract_social_preview(seg, &dir, max_lines, &mut lines);
     }
 

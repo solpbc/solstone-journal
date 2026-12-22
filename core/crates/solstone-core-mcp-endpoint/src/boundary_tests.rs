@@ -198,6 +198,80 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
 }
 
 #[test]
+fn facebook_follows_the_social_grant_and_its_events_follow_calendar() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    setup_facets(journal.path());
+    for (stream, file, phrase) in [
+        ("import.facebook", "social_transcript.md", "heldpost"),
+        ("import.ics", "event_transcript.md", "heldevent"),
+    ] {
+        write_segment_file(journal.path(), DAY, stream, SEGMENT, "alpha", file, phrase);
+    }
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    write_activity_line(
+        journal.path(),
+        "alpha",
+        DAY,
+        "post-action",
+        "Wrote about the ferry",
+        100,
+        Some("social"),
+        Some(&[SEGMENT]),
+        None,
+        None,
+        Some("import.facebook"),
+        None,
+        None,
+    );
+    let grant = |kinds: &[&str]| {
+        PermissionStore::open(journal.path())
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+    let hits =
+        |phrase| probe(&journal, "search", json!({"query":phrase})).unwrap()["results"].clone();
+    grant(&["social"]);
+    let held = hits("heldpost");
+    assert_eq!(held.as_array().unwrap().len(), 1, "{held}");
+    assert_eq!(hits("heldevent"), json!([]));
+    let reference = &held[0]["reference"];
+    assert!(probe(&journal, "fetch", json!({"reference":reference})).is_ok());
+    grant(&["calendar"]);
+    assert_eq!(hits("heldpost"), json!([]));
+    assert_eq!(hits("heldevent").as_array().unwrap().len(), 1);
+    assert!(probe(&journal, "fetch", json!({"reference":reference})).is_err());
+
+    for social in [false, true] {
+        let mut permission = ReadPermission::default_whole_journal();
+        permission.categories.retain(|kind| kind != "social");
+        if social {
+            permission.categories.push("social".into());
+        }
+        PermissionStore::open(journal.path())
+            .set_permission(CONNECTION, permission)
+            .unwrap();
+        let listed = probe(&journal, "list_activities", json!({"day": DAY})).unwrap();
+        let sources = probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference":listed["activities"][0]["reference"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            sources["units"].to_string().contains("heldpost"),
+            social,
+            "{sources}"
+        );
+    }
+}
+
+#[test]
 fn topic_provenance_gates_search_and_fetch_of_existing_index_rows() {
     use solstone_core_format::content::AdmittedCategory as Kind;
     use solstone_core_format::content::kinds::permission_words;

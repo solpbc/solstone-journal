@@ -1126,7 +1126,7 @@ fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
         &i.id,
         &i.media,
         generation,
-        i.source == "google_takeout",
+        solstone_core_import::originals::always_discards(&i.source),
     )?;
     fs::remove_file(journal.join("imports").join(&i.id).join(INTENT)).map_err(message)?;
     fs::remove_dir_all(stage).map_err(message)?;

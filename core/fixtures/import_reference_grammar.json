@@ -15,6 +15,7 @@
     "rule": "detect_file_importer iterates the registry in insertion order and returns the FIRST importer whose detect() matches",
     "detection_order": [
       "google_takeout",
+      "facebook",
       "ics",
       "claude",
       "chatgpt",
@@ -66,6 +67,10 @@
   "file_importer_registry_ordered": [
     [
       "google_takeout",
+      "native"
+    ],
+    [
+      "facebook",
       "native"
     ],
     [
@@ -141,6 +146,14 @@
         "*.zip"
       ],
       "description": "Notes from a Google Keep export"
+    },
+    {
+      "name": "facebook",
+      "display_name": "Facebook",
+      "file_patterns": [
+        "*.zip"
+      ],
+      "description": "bring in your posts, comments and events from a Facebook export"
     },
     {
       "name": "ics",

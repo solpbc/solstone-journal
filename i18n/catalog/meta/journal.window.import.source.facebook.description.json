@@ -1,0 +1,23 @@
+{
+  "description": "Facebook export import text.",
+  "context": "A brand or format name fills each slot. Shown on the import card, in its guide, or as a one-line activity summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "164a4365b568fe92bb93da1e0ca3cfb806c4c19525f951d244a7dd99d27160be",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Facebook"
+    }
+  ]
+}

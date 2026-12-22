@@ -69,7 +69,7 @@ pub(crate) fn project_activity_media(
     let mut projected = Vec::new();
 
     for link in links {
-        if solstone_core_format::content::segment_items::social_stream(&link.r#ref.stream)
+        if solstone_core_format::content::segment_items::social_source(&link.r#ref.stream)
             && !snapshot.categories.contains(&AdmittedCategory::Social)
         {
             continue;

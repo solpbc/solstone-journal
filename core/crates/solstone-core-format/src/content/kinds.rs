@@ -609,6 +609,7 @@ impl DashboardImportItem {
             ("import.google_keep", Kind::Notes, _) => "google_keep",
             ("import.daylio", Kind::Notes, _) => "daylio",
             ("import.apple_journal", Kind::Notes, _) => "apple_journal",
+            ("import.facebook", Kind::Social, _) => "facebook",
             // The document importer writes this row for PDF imports.
             ("import.document", Kind::Documents, _) => "pdf",
             _ => return None,
@@ -724,6 +725,7 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
         "apple_health" | "oura" | "garmin" | "strava" => C::Body,
         "obsidian" | "evernote" | "old_blogs" | "apple_notes" | "apple_journal" | "day_one"
         | "daylio" | "kindle" => C::Notes,
+        "facebook" => C::Social,
         "document" => C::Documents,
         "ics" => C::Calendar,
         "image" => C::Photos,

@@ -25,6 +25,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.facebook/120000_300/social_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook/*/social_transcript.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.document/120000_60/document_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.document/*/document_transcript.md",
     "condition": "Path"

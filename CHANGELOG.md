@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- you can now bring a Facebook export into your journal. on the import view, choose Facebook and upload the ZIP you downloaded in JSON format. your posts, comments, group posts, stories and check-ins go on the days you made them, and the events you joined or hosted go on the days they happened. you review what was found before anything is added, and a later export adds only what's new. reactions, friend dates and group joins are off unless you turn them on. pictures, videos and Messenger chats don't come in yet. your journal deletes the uploaded ZIP once the import finishes, because a Facebook export can contain a working sign-in.
+
 ### Changed
 
 - the center of the sun in the solstone icon is now see-through instead of cream, in your journal's browser tab and in agents that show the icon.

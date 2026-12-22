@@ -1,0 +1,16 @@
+{
+  "description": "The source of posts and activity imported from Facebook.",
+  "context": "Journal window. Transcripts and search display the kind and provenance of a filed import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f640903284bccc44b08e77a3e535e534b4324ef7de223e69b4f20af82910e32f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

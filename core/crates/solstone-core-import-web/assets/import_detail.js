@@ -1343,7 +1343,7 @@
         }
       }
 
-      if (flow.data.import_json?.confirmation_required && hint !== 'google_takeout') {
+      if (flow.data.import_json?.confirmation_required && !['google_takeout', 'facebook'].includes(hint)) {
         const checked = flow.data.import_json.bulk_keep_original ? ' checked' : '';
         if (hint === 'day_one' && (flow.data.import_json.bulk_selection?.from || flow.data.import_json.bulk_selection?.through)) pieces.push(`<p class="import-field-hint">${escapeHtml(window.JournalI18n.render('journal.window.import.guide.day.one.copy', []))}</p>`);
         pieces.push(`<label class="import-option-group import-option-check"><input type="checkbox" data-bulk-original${checked}><span>`

@@ -539,6 +539,7 @@ fn stream_content_description(
             "import.apple_notes" => return "an imported note from Apple Notes".to_owned(),
             "import.day_one" => return "an imported entry from Day One".to_owned(),
             "import.old_blogs" => return "imported blog writing".to_owned(),
+            "import.facebook" => return "imported Facebook posts and activity".to_owned(),
             "import.daylio" => return "an imported entry from Daylio".to_owned(),
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
@@ -563,6 +564,7 @@ const UNSPOKEN_IMPORTS: &[&str] = &[
     "ics",
     "obsidian",
     "evernote",
+    "facebook",
     "apple_notes",
     "apple_journal",
     "document",
@@ -642,6 +644,17 @@ fn stream_import_guidance(
                     "## Content Guidance\n\n",
                     "This is a note. Summarize the key ideas, references, and connections. What was the ",
                     "author thinking about and working through?"
+                )
+                .to_owned();
+            }
+            "import.facebook" => {
+                return concat!(
+                    "## Content Guidance\n\n",
+                    "This is what the owner posted or did on Facebook, as written words. Nobody is ",
+                    "speaking. The people named are only mentioned: that is not a conversation or a ",
+                    "meeting. A comment appears without the post it answers, so say what the comment ",
+                    "says and do not guess at the rest. A named place is what the post says, and a ",
+                    "reaction is only a reaction."
                 )
                 .to_owned();
             }

@@ -28,9 +28,17 @@ pub const SOURCES: &[&str] = &[
     "old_blogs",
     "document",
     "evernote",
+    "facebook",
     "gemini",
     "plaud",
 ];
+
+/// Exports whose upload always goes once it is imported. They hold more than
+/// the import brings in, and can include a working sign-in.
+#[must_use]
+pub fn always_discards(source: &str) -> bool {
+    matches!(source, "google_takeout" | "facebook")
+}
 
 pub fn preferences(journal: &Path) -> Result<Map<String, Value>, String> {
     let config = read_journal_config(journal).map_err(|error| error.to_string())?;
@@ -98,7 +106,7 @@ pub fn capture_choice(journal: &Path, id: &str, source: &str) -> Result<(), Stri
     let mut metadata =
         crate::read_import_metadata(journal, id).map_err(|error| error.to_string())?;
     if is_new_import(&metadata) && metadata.get(CHOICE).is_none() {
-        let keep = if source == "google_takeout" {
+        let keep = if always_discards(source) {
             false
         } else if metadata.get("confirmation_required") == Some(&Value::Bool(true)) {
             metadata

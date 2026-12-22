@@ -89,7 +89,7 @@ pub(crate) fn observed_social_action(
     segment: &str,
     stream: &str,
 ) -> Option<(Value, String)> {
-    if !solstone_core_format::content::segment_items::social_stream(stream) {
+    if !solstone_core_format::content::segment_items::social_source(stream) {
         return None;
     }
     let dir = solstone_core_segment::SegmentDir::resolve(journal, day, segment, stream).ok()?;
@@ -101,11 +101,39 @@ pub(crate) fn observed_social_action(
     let raw =
         solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 2 * 1024 * 1024)
             .ok()??;
-    let record = serde_json::from_slice(&raw.bytes).ok()?;
+    let record: Value = serde_json::from_slice(&raw.bytes).ok()?;
     let locale = solstone_core_journal_config::read_output_language(journal)
         .unwrap_or(solstone_core_window_catalog::ENGLISH);
+    if stream == "import.facebook" {
+        // Grounded as a like is: the action alone, with nothing read into it.
+        return facebook_reactions(&record, locale)
+            .map(|summary| (serde_json::json!({"kind": "like"}), summary));
+    }
     let summary = social_action_text(&record, locale)?;
     Some((record, summary))
+}
+
+/// A window holding only reactions has nothing to interpret. Facebook's own
+/// sentence says who reacted to what; without one, only that it happened.
+fn facebook_reactions(window: &Value, locale: &str) -> Option<String> {
+    let records = window["records"].as_array().filter(|r| !r.is_empty())?;
+    if !records.iter().all(|r| r["surface"] == "reaction") {
+        return None;
+    }
+    let mut said: Vec<&str> = records
+        .iter()
+        .filter_map(|r| r["sentence"].as_str())
+        .filter(|sentence| !sentence.is_empty())
+        .collect();
+    said.dedup();
+    Some(if said.is_empty() {
+        solstone_core_window_catalog::text(
+            locale,
+            "journal.window.sources.facebook.activity.reaction",
+        )
+    } else {
+        said.join(" ")
+    })
 }
 
 fn social_action_text(record: &Value, locale: &str) -> Option<String> {
@@ -1741,6 +1769,37 @@ mod tests {
         std::fs::write(dir.join("social.json"), record.to_string()).unwrap();
         let (_, summary) = observed_social_action(&link, "20261208", "111000_1", &stream).unwrap();
         assert!(summary.contains("publisher.example") && summary.contains("Orbits"));
+    }
+
+    #[test]
+    fn only_a_window_of_reactions_gets_the_fixed_facebook_summary() {
+        let j = journal();
+        let dir = j
+            .path()
+            .join("chronicle/20170714/import.facebook/024000_300");
+        std::fs::create_dir_all(&dir).unwrap();
+        let summary = |records: Value| {
+            std::fs::write(
+                dir.join("social.json"),
+                json!({"source": "facebook", "records": records}).to_string(),
+            )
+            .unwrap();
+            observed_social_action(j.path(), "20170714", "024000_300", "import.facebook")
+                .map(|(_, summary)| summary)
+        };
+        let said = json!({"surface": "reaction", "sentence": "Ada Example liked a post."});
+        let unsaid = json!({"surface": "reaction", "sentence": ""});
+        let post = json!({"surface": "post", "sentence": "", "words": "We took the ferry."});
+        assert_eq!(
+            summary(json!([said, said])).as_deref(),
+            Some("Ada Example liked a post.")
+        );
+        assert_eq!(
+            summary(json!([unsaid])).as_deref(),
+            Some("reacted to something on Facebook.")
+        );
+        assert_eq!(summary(json!([said, post])), None);
+        assert_eq!(summary(json!([])), None);
     }
 
     #[test]

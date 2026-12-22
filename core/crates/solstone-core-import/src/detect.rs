@@ -15,6 +15,8 @@ use crate::timestamp::{
 
 pub const ORDERED_FILE_IMPORTER_NAMES: &[&str] = &[
     "google_takeout",
+    // Before calendars: an export can hold an .ics file among its attachments.
+    "facebook",
     "ics",
     "claude",
     "chatgpt",
@@ -63,6 +65,7 @@ pub fn is_admitted_structured_export(path: &Path) -> bool {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RegistrySource {
     GoogleTakeout,
+    Facebook,
     Ics,
     Claude,
     Chatgpt,
@@ -86,6 +89,7 @@ impl RegistrySource {
     pub fn from_name(name: &str) -> Option<Self> {
         Some(match name {
             "google_takeout" => Self::GoogleTakeout,
+            "facebook" => Self::Facebook,
             "ics" => Self::Ics,
             "claude" => Self::Claude,
             "chatgpt" => Self::Chatgpt,
@@ -110,6 +114,7 @@ impl RegistrySource {
     pub const fn name(self) -> &'static str {
         match self {
             Self::GoogleTakeout => "google_takeout",
+            Self::Facebook => "facebook",
             Self::Ics => "ics",
             Self::Claude => "claude",
             Self::Chatgpt => "chatgpt",

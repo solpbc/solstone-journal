@@ -25,7 +25,13 @@ impl BulkReviewWork {
 }
 
 /// Sources whose saved imports require an owner-reviewed plan.
-pub const BULK_REVIEW_SOURCES: &[&str] = &["day_one", "daylio", "google_takeout", "old_blogs"];
+pub const BULK_REVIEW_SOURCES: &[&str] = &[
+    "day_one",
+    "daylio",
+    "facebook",
+    "google_takeout",
+    "old_blogs",
+];
 
 pub fn is_bulk_review_source(source: Option<&str>) -> bool {
     source.is_some_and(|s| BULK_REVIEW_SOURCES.contains(&s))

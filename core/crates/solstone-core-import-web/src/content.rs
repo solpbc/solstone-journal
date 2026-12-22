@@ -868,10 +868,16 @@ fn read_item_content(
         let individual = match stream_name.as_str() {
             "import.google_keep" => item.get("body"),
             "import.old_blogs" => item.get("blog_text"),
+            "import.facebook" => item.get("social_text"),
             _ => None,
         };
         if let Some(body) = individual.and_then(Value::as_str) {
-            let transcript = contained_file(root, &directory.join("note_transcript.md"))?;
+            let name = if stream_name == "import.facebook" {
+                solstone_core_import_sources::facebook::PASSAGE
+            } else {
+                "note_transcript.md"
+            };
+            let transcript = contained_file(root, &directory.join(name))?;
             if transcript.is_file() {
                 content.push(json!({"type":"markdown","content":body}));
             }

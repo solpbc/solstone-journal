@@ -429,7 +429,7 @@ pub(crate) fn segment_shown_within(
     {
         return None;
     }
-    if solstone_core_format::content::segment_items::social_stream(stream)
+    if solstone_core_format::content::segment_items::social_source(stream)
         && !boundary
             .categories()
             .contains(&solstone_core_indexer_query::AdmittedCategory::Social)

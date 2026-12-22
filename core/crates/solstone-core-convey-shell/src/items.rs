@@ -3813,6 +3813,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
         "import.evernote" => "Evernote".to_owned(),
         "import.apple_notes" => "Apple Notes".to_owned(),
         "import.old_blogs" => "old blogs".to_owned(),
+        "import.facebook" => "Facebook".to_owned(),
         "import.apple_journal" => "Apple Journal".to_owned(),
         "import.day_one" => "Day One".to_owned(),
         "import.daylio" => "Daylio".to_owned(),
