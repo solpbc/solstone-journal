@@ -91,9 +91,11 @@
   }
 
   // The last answer and failure per key, for diagnostics and tests. Bounded:
-  // the oldest key goes first.
+  // the oldest key goes first. Reads are numbered in the order they were asked,
+  // across every view, so one that settles late never replaces a newer one's.
   const LAST_LIMIT = 64;
   const last = new Map();
+  let asked = 0;
 
   // What a failure was, as plain fields. An error object can hold what was
   // on the stack when it was made, a view that has since gone included, so
@@ -108,9 +110,10 @@
     };
   }
 
-  function remember(key, fields) {
+  function remember(key, number, fields) {
+    if (last.get(key)?.number > number) return;
     last.delete(key);
-    last.set(key, Object.assign({ at: Date.now() }, fields));
+    last.set(key, { number, entry: Object.assign({ at: Date.now() }, fields) });
     while (last.size > LAST_LIMIT) last.delete(last.keys().next().value);
   }
 
@@ -147,18 +150,20 @@
       opts = withoutFresh(opts);
       const share = shareable(opts);
       if (share && !fresh && inflight.has(key)) return inflight.get(key);
+      const number = ++asked;
       const request = window.apiJson(url, Object.assign({}, opts, {
         signal: eitherSignal(opts?.signal || null, signal)
       }));
       const settled = request.then(
         (value) => {
           if (inflight.get(key) === settled) inflight.delete(key);
-          remember(key, { result: value, error: null });
-          return ended() ? never() : value;
+          if (ended()) return never();
+          remember(key, number, { result: value, error: null });
+          return value;
         },
         (error) => {
           if (inflight.get(key) === settled) inflight.delete(key);
-          remember(key, { result: null, error: describe(error) });
+          remember(key, number, { result: null, error: describe(error) });
           return ended() ? never() : Promise.reject(error);
         }
       );
@@ -175,16 +180,18 @@
       }
       if (ended()) return never();
       const key = keyFor(input);
+      const number = ++asked;
       const request = target(input, Object.assign({}, init, {
         signal: eitherSignal(init?.signal || null, signal)
       }));
       return request.then(
         (response) => {
-          remember(key, { result: { status: response?.status }, error: null });
-          return ended() ? never() : response;
+          if (ended()) return never();
+          remember(key, number, { result: { status: response?.status }, error: null });
+          return response;
         },
         (error) => {
-          remember(key, { result: null, error: describe(error) });
+          remember(key, number, { result: null, error: describe(error) });
           return ended() ? never() : Promise.reject(error);
         }
       );
@@ -206,8 +213,8 @@
     eitherSignal,
     keyFor,
     last(url) {
-      const entry = last.get(keyFor(url));
-      return entry ? Object.assign({}, entry) : null;
+      const kept = last.get(keyFor(url));
+      return kept ? Object.assign({}, kept.entry) : null;
     },
     size: () => last.size
   };

@@ -3277,6 +3277,46 @@ asyncCase('store: the last failure per key is plain fields, never an error objec
   assert.strictEqual(page.window.SolStore.last('/app/home/api/never').error.name, 'AbortError');
 });
 
+asyncCase('store: an older read that settles last leaves the newer one on record', async () => {
+  for (const older of ['answers', 'fails']) {
+    const page = makePage({ pathname: '/app/entities/' });
+    const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
+    const url = '/app/x/api/state';
+    const type = { 'content-type': 'application/json' };
+    let own = null;
+    reads.read(url, { fresh: true }).then((value) => { own = value; }, (error) => { own = error.status; });
+    const second = reads.read(url, { fresh: true });
+    await flush();
+    const [first, newer] = page.server.of(url);
+    newer.respond(200, '{"n":2}', type);
+    await second;
+    first.respond(older === 'answers' ? 200 : 500, '{"n":1}', type);
+    await flush();
+    assert.deepStrictEqual(own, older === 'answers' ? { n: 1 } : 500, 'the older caller still gets its own answer');
+    const entry = page.window.SolStore.last(url);
+    assert.deepStrictEqual(entry.result, { n: 2 }, `the newer answer stays when the older ${older}`);
+    assert.strictEqual(entry.error, null);
+  }
+});
+
+asyncCase('store: an answer that lands after its view has gone is not kept', async () => {
+  const page = makePage({ pathname: '/app/entities/' });
+  // A host whose fetch doesn't stop on an abort, so the answer still lands.
+  const answers = [];
+  page.window.apiJson = () => new Promise((resolve) => answers.push(resolve));
+  page.window.fetch = () => new Promise((resolve) => answers.push(resolve));
+  const abort = page.window.SolStore.createAbort();
+  const scope = page.window.SolStore.scope(abort.signal);
+  scope.read('/app/x/api/read');
+  scope.fetch('/app/x/api/fetch');
+  abort.abort();
+  answers.forEach((answer) => answer({ status: 200 }));
+  await flush();
+  assert.strictEqual(answers.length, 2);
+  assert.strictEqual(page.window.SolStore.last('/app/x/api/read'), null);
+  assert.strictEqual(page.window.SolStore.last('/app/x/api/fetch'), null);
+});
+
 asyncCase('scripts: a view script that has loaded keeps no listener, so it keeps nothing it was read from', async () => {
   const page = makePage();
   page.answerAll();
