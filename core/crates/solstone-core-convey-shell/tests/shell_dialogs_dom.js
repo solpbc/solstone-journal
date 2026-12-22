@@ -225,10 +225,12 @@ class Element extends Target {
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   // As a browser: an element that isn't shown, is turned off or is inert
-  // refuses focus, and a move of focus fires focusin.
-  focus() {
+  // refuses focus, and a move of focus fires focusin. Focus also brings the
+  // element into view, unless it is told not to.
+  focus(options) {
     if (!this.shown() || this.disabled || this.inInert()) return;
     const doc = this.ownerDocument;
+    if (!options?.preventScroll) doc.broughtIntoView = this;
     if (doc.focused === this) return;
     const was = doc.focused;
     doc.focused = this;
@@ -528,6 +530,43 @@ async function test(name, fn) {
 function focusIs(page, id, what) {
   const at = page.focusId();
   assert.ok(at === id, `${what}: focus on ${at}, expected ${id}`);
+}
+
+// The real live stream (websocket.js) on a page, with its connections and probes
+// answered by hand.
+function liveStream(p) {
+  const sources = [];
+  const probeResolvers = [];
+  class FakeEventSource {
+    constructor(url) {
+      this.url = url;
+      this.readyState = 0;
+      this.closed = false;
+      this.listeners = {};
+      sources.push(this);
+    }
+    addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+    close() { this.closed = true; this.readyState = 2; }
+    open() { this.readyState = 1; this.onopen?.({}); }
+    send(type, data) {
+      const ev = { type, data: JSON.stringify(data) };
+      (this.listeners[type] || []).forEach((fn) => fn(ev));
+    }
+    error(closed) { this.readyState = closed ? 2 : 0; this.onerror?.({ type: 'error' }); }
+  }
+  const baseFetch = p.win.fetch;
+  p.win.fetch = (url, opts) => {
+    if (String(url) === '/api/system/about') {
+      return new Promise((resolve, reject) => {
+        probeResolvers.push({ resolve, reject });
+      });
+    }
+    return baseFetch(url, opts);
+  };
+  p.win.EventSource = FakeEventSource;
+  p.run('Object.assign(window, { EventSource: window.EventSource, fetch: window.fetch, setTimeout, clearTimeout, setInterval, clearInterval }); globalThis.EventSource = window.EventSource; globalThis.fetch = window.fetch;');
+  p.run(fs.readFileSync(path.join(staticDir, 'websocket.js'), 'utf8'));
+  return { sources, probeResolvers };
 }
 
 async function main() {
@@ -1203,37 +1242,7 @@ async function main() {
 
   await test('real websocket reconnect modal takes top focus over error box and report dialog, blocks Escape, keeps focus on try now, and restores on reconnect', async () => {
     const p = makePage({ notices: true });
-    const sources = [];
-    const probeResolvers = [];
-    class FakeEventSource {
-      constructor(url) {
-        this.url = url;
-        this.readyState = 0;
-        this.closed = false;
-        this.listeners = {};
-        sources.push(this);
-      }
-      addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
-      close() { this.closed = true; this.readyState = 2; }
-      open() { this.readyState = 1; this.onopen?.({}); }
-      send(type, data) {
-        const ev = { type, data: JSON.stringify(data) };
-        (this.listeners[type] || []).forEach((fn) => fn(ev));
-      }
-      error(closed) { this.readyState = closed ? 2 : 0; this.onerror?.({ type: 'error' }); }
-    }
-    const baseFetch = p.win.fetch;
-    p.win.fetch = (url, opts) => {
-      if (String(url) === '/api/system/about') {
-        return new Promise((resolve, reject) => {
-          probeResolvers.push({ resolve, reject });
-        });
-      }
-      return baseFetch(url, opts);
-    };
-    p.win.EventSource = FakeEventSource;
-    p.run('Object.assign(window, { EventSource: window.EventSource, fetch: window.fetch, setTimeout, clearTimeout, setInterval, clearInterval }); globalThis.EventSource = window.EventSource; globalThis.fetch = window.fetch;');
-    p.run(fs.readFileSync(path.join(staticDir, 'websocket.js'), 'utf8'));
+    const { sources, probeResolvers } = liveStream(p);
 
     // Connect initially, then open both the error box and the report-error dialog underneath.
     sources[0].open();
@@ -1289,6 +1298,57 @@ async function main() {
     assert.strictEqual(p.el('reconnect-modal'), null, 'reconnect modal removed on reconnect');
     assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog regains top dialog');
     assert.strictEqual(reportModal.inert, false, 'report dialog is interactive again');
+  });
+
+  // Loses the stream until the reconnect layer is up, and brings it back.
+  async function loseStream(p, { sources, probeResolvers }) {
+    sources.at(-1).error(true);
+    for (const ms of [2000, 3100]) {
+      while (probeResolvers.length) probeResolvers.shift().reject(new TypeError('offline'));
+      await settle();
+      p.tick(ms);
+    }
+    p.frame();
+    assert.ok(p.el('reconnect-modal').hasAttribute('data-convey-active-dialog'), 'control: the reconnect layer is up');
+  }
+  async function returnStream(p, { sources, probeResolvers }) {
+    p.el('reconnect-modal').querySelector('.reconnect-modal-try-now').click();
+    probeResolvers.shift().resolve({ ok: true, status: 200 });
+    await settle();
+    sources.at(-1).open();
+    sources.at(-1).send('continuity', { state: 'connected' });
+    p.frame();
+    assert.strictEqual(p.el('reconnect-modal'), null, 'control: the reconnect layer is gone');
+  }
+
+  await test('the reconnect layer gives focus back without moving the page to it', async () => {
+    const p = makePage({ notices: true });
+    const stream = liveStream(p);
+    stream.sources[0].open();
+    stream.sources[0].send('continuity', { state: 'connected' });
+    p.el('unpair').focus();
+    p.doc.broughtIntoView = null; // the reader has scrolled away from it since
+    await loseStream(p, stream);
+    await returnStream(p, stream);
+    focusIs(p, 'unpair', 'after the reconnect');
+    assert.ok(p.doc.broughtIntoView !== p.el('unpair'), 'the page stays where the reader left it');
+  });
+
+  await test('any other dialog still brings its opener into view, one the reconnect layer covered included', async () => {
+    const p = makePage({ notices: true });
+    const stream = liveStream(p);
+    stream.sources[0].open();
+    stream.sources[0].send('continuity', { state: 'connected' });
+    p.el('unpair').focus();
+    p.win.showError('x');
+    p.frame();
+    p.doc.broughtIntoView = null;
+    await loseStream(p, stream);
+    await returnStream(p, stream);
+    assert.ok(p.doc.activeElement.classList.contains('close'), 'focus is back in the error box');
+    p.key('Escape');
+    focusIs(p, 'unpair', 'after the error box');
+    assert.ok(p.doc.broughtIntoView === p.el('unpair'), 'and it is in view');
   });
 
   await test('Escape with a question stacked above report-error closes only the question, not the report dialog', async () => {

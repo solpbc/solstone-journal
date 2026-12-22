@@ -264,7 +264,7 @@
     return focused === (reverse ? candidates[0] : candidates[candidates.length - 1]);
   }
 
-  function restoreOpener() {
+  function restoreOpener(focusOptions) {
     const opener = lastOutsideFocus;
     if (
       opener
@@ -274,7 +274,7 @@
       && !hasInertAncestor(opener)
       && isRenderedOpen(opener)
     ) {
-      opener.focus();
+      opener.focus(focusOptions);
     }
   }
 
@@ -304,7 +304,10 @@
       applyInert(null);
       restoreDialogTabIndex(null);
       if (previousDialog && restore) {
-        restoreOpener();
+        // The reconnect layer comes and goes by itself, over whatever was being
+        // read, and what last had focus can be a long way from there. Focus goes
+        // back to it and the page stays put.
+        restoreOpener(previousDialog.id === 'reconnect-modal' ? { preventScroll: true } : undefined);
       }
       return;
     }
