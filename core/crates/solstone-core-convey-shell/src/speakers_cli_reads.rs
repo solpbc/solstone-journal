@@ -31,6 +31,7 @@ use crate::speakers_quality::{
 use crate::speakers_review::is_admissible_speaker_entity;
 use crate::speakers_source::is_safe_source_component;
 use crate::window_catalog;
+use solstone_core_speaker_resolve::candidate_tracker::CONSOLIDATE_MIN_INTERVALS;
 use solstone_core_speaker_resolve::segment_catalog::{
     CatalogedSegment, SegmentLookup, catalog_days, catalog_journal, catalog_journal_for_days,
     decode_stream_layout, lookup_segment,
@@ -845,7 +846,7 @@ fn pool_section(root: &Path) -> Value {
                 .get("n_intervals")
                 .and_then(Value::as_u64)
                 .unwrap_or(0)
-                >= 3
+                >= CONSOLIDATE_MIN_INTERVALS as u64
         })
         .count();
     for candidate in candidates {
@@ -1487,7 +1488,7 @@ mod tests {
         fs::create_dir_all(root.join("awareness")).unwrap();
         fs::write(
             root.join("awareness/speaker_candidates.json"),
-            r#"{"candidates":[{"status":"open","n_intervals":4}],"consolidation_summary":{"merged":1}}"#,
+            r#"{"candidates":[{"status":"open","n_intervals":29},{"status":"open","n_intervals":30}],"consolidation_summary":{"merged":1}}"#,
         )
         .unwrap();
 
@@ -1604,7 +1605,7 @@ mod tests {
         assert_eq!(status["imports"]["screen_files"], 30);
         assert_eq!(status["attribution"]["files"], 60);
         assert_eq!(status["attribution"]["labels"], 90);
-        assert_eq!(status["pool"]["candidate_count"], 1);
+        assert_eq!(status["pool"]["candidate_count"], 2);
         assert_eq!(status["pool"]["dense_count"], 1);
         assert_eq!(status["pool"]["consolidation_summary"]["merged"], 1);
     }

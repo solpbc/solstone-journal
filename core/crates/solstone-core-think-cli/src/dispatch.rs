@@ -589,7 +589,9 @@ fn collect_segment_keys(directory: &std::path::Path, keys: &mut Vec<String>) {
                 .file_name()
                 .and_then(|stream| stream.to_str())
                 .unwrap_or_default();
-            if !solstone_core_segment::is_body_only_dir(stream, &path) {
+            // A recording the owner deleted keeps its folder, with only a marker in it.
+            let deleted = solstone_core_segment::owner_deleted(&path).unwrap_or(false);
+            if !deleted && !solstone_core_segment::is_body_only_dir(stream, &path) {
                 keys.push(name.to_owned());
             }
         } else {
@@ -801,6 +803,20 @@ mod tests {
             fs::create_dir_all(&window).expect("window directory");
             fs::write(window.join("body.jsonl"), "{}\n").expect("body file");
         }
+        assert_eq!(
+            day_input_summary(day.path()),
+            "Light activity: 1 segment, ~5 minutes"
+        );
+    }
+
+    #[test]
+    fn day_input_summary_leaves_out_recordings_the_owner_deleted() {
+        let day = tempfile::tempdir().expect("day directory");
+        for key in ["090000_300", "100000_600", "110000_1200"] {
+            fs::create_dir_all(day.path().join("default").join(key)).expect("segment directory");
+        }
+        fs::write(day.path().join("default/100000_600/tombstone.json"), "{}").expect("tombstone");
+        fs::create_dir(day.path().join("default/.removing_110000_1200")).expect("staged removal");
         assert_eq!(
             day_input_summary(day.path()),
             "Light activity: 1 segment, ~5 minutes"

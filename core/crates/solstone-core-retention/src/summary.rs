@@ -306,7 +306,11 @@ fn summarize_day(
     let segments =
         iter_segments(journal_root, PathOrDay::Directory(day_path)).map_err(io::Error::other)?;
     for segment in segments {
-        summary.total_segments = summary.total_segments.saturating_add(1);
+        // A recording the owner deleted keeps its folder. What is still in it
+        // takes up space, so only the number of recordings leaves it out.
+        if !solstone_core_segment::owner_deleted(segment.path()).map_err(io::Error::other)? {
+            summary.total_segments = summary.total_segments.saturating_add(1);
+        }
         let facts = segment_facts(segment.path(), true)?;
         summary.raw_media_bytes = summary.raw_media_bytes.saturating_add(facts.raw_bytes);
         summary.derived_bytes = summary.derived_bytes.saturating_add(facts.derived_bytes);
@@ -528,6 +532,23 @@ mod tests {
         let summary = compute_storage_summary(temporary.path())?;
         assert_eq!(summary.derived_bytes, 3);
         assert_eq!(summary.total_segments, 1);
+        Ok(())
+    }
+
+    #[test]
+    fn a_deleted_recording_is_not_counted_but_what_it_left_still_takes_space() -> std::io::Result<()>
+    {
+        let temporary = TempDir::new()?;
+        let stream = temporary.path().join("chronicle/20260810/tmux");
+        for key in ["090000_300", "100000_300", "110000_300"] {
+            fs::create_dir_all(stream.join(key))?;
+            fs::write(stream.join(key).join("notes.md"), "abc")?;
+        }
+        fs::write(stream.join("100000_300/tombstone.json"), "{}")?;
+        fs::create_dir(stream.join(".removing_110000_300"))?;
+        let summary = compute_storage_summary(temporary.path())?;
+        assert_eq!(summary.total_segments, 1);
+        assert_eq!(summary.derived_bytes, 11);
         Ok(())
     }
 
