@@ -220,15 +220,6 @@ pub fn query_repair_status(journal_root: &Path, operation_id: &str) -> Result<Va
     }))
 }
 
-/// Resume an existing repair operation ID.
-pub fn resume_repair(
-    journal_root: &Path,
-    operation_id: &str,
-    now_ms: i64,
-) -> Result<Value, String> {
-    execute_repair_commit(journal_root, operation_id, true, now_ms, &mut |_| {})
-}
-
 /// Run one repair attempt. `on_accepted` is told once an attempt has started, before the
 /// first write; a request that ends earlier (refused, nothing to do) never calls it.
 fn execute_repair_commit(
@@ -1213,7 +1204,7 @@ mod tests {
         let corr_before_resume = fs::read(&corr_p).unwrap();
 
         // Resume must fail with resumable conflict
-        let resume_res = resume_repair(root, op_id, 1000);
+        let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {});
         assert!(resume_res.is_err());
 
         // Labels and corrections bytes must be preserved
@@ -1305,7 +1296,7 @@ mod tests {
 
         let twin_a_bytes_before = fs::read(twin_a.join("speaker_labels.json")).unwrap();
 
-        let res = resume_repair(root, op_id, 1000).unwrap();
+        let res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
         assert_eq!(res["status"], "completed");
 
         // Twin A labels must be untouched
@@ -1487,7 +1478,7 @@ mod tests {
             .unwrap();
 
             let bytes_before = fs::read(&label_p).unwrap();
-            let resume_res = resume_repair(root, op_id, 1000).unwrap();
+            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
             assert_eq!(resume_res["status"], "completed");
 
             let bytes_after = fs::read(&label_p).unwrap();
@@ -1555,7 +1546,7 @@ mod tests {
             )
             .unwrap();
 
-            let resume_res = resume_repair(root, op_id, 1000).unwrap();
+            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
             assert_eq!(resume_res["status"], "completed");
 
             let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
@@ -1621,7 +1612,7 @@ mod tests {
             )
             .unwrap();
 
-            let resume_res = resume_repair(root, op_id, 1000).unwrap();
+            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {}).unwrap();
             assert_eq!(resume_res["status"], "completed");
 
             let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
@@ -1684,7 +1675,7 @@ mod tests {
             )
             .unwrap();
 
-            let resume_res = resume_repair(root, op_id, 1000);
+            let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {});
             assert!(resume_res.is_err());
 
             let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();
@@ -1725,7 +1716,7 @@ mod tests {
         // Corrupt coffee_shop directory so inventory survey under trust detects gap
         fs::write(root.join("entities/coffee_shop/entity.json"), b"corrupt {").unwrap();
 
-        let resume_res = resume_repair(root, op_id, 1000);
+        let resume_res = execute_repair_commit(root, op_id, true, 1000, &mut |_| {});
         assert!(resume_res.is_err());
 
         let ledger = crate::repair_operations::load_repair_ledger(root).unwrap();

@@ -5344,53 +5344,6 @@ mod tests {
         assert!(!deleted.get());
     }
 
-    /// The old copier has no cancellation parameter, so a stop that is already
-    /// true still publishes both public files.
-    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
-    #[test]
-    fn unpolled_staged_copy_publishes_both_files_while_stop_is_set() {
-        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
-        let staged = root.path().join("staged");
-        std::fs::create_dir(&staged).unwrap();
-        let embeddings = staged.join("embeddings.f32le");
-        std::fs::write(&embeddings, vec![0_u8; 256 * 4]).unwrap();
-        let ids = staged.join("ids.i32le");
-        std::fs::write(&ids, 1_i32.to_le_bytes()).unwrap();
-        let durations = staged.join("durations.f32le");
-        std::fs::write(&durations, 0.2_f32.to_le_bytes()).unwrap();
-        let npz = staged.join("statements.npz");
-        solstone_core_speaker_id::writer::stage_npz_from_files(
-            &npz,
-            &embeddings,
-            1,
-            &ids,
-            &durations,
-            "wespeaker",
-            &|| false,
-        )
-        .unwrap();
-        let jsonl = staged.join("transcript.jsonl");
-        std::fs::write(&jsonl, b"{}\n").unwrap();
-        let destination = root.path().join("segment");
-        std::fs::create_dir(&destination).unwrap();
-        let jsonl_path = destination.join("audio.jsonl");
-        let npz_path = destination.join("audio.npz");
-        let stop = true;
-        solstone_core_speaker_id::writer::publish_staged_pair(
-            &jsonl,
-            Some(&npz),
-            &jsonl_path,
-            &npz_path,
-            false,
-            1,
-            1,
-        )
-        .unwrap();
-        assert!(stop);
-        assert!(jsonl_path.is_file());
-        assert!(npz_path.is_file());
-    }
-
     #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
     #[test]
     fn stop_during_final_preparation_leaves_the_original() {

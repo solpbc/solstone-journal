@@ -104,41 +104,16 @@ pub fn classify_speaker_labels_payload(payload: &Value) -> SpeakerLabelsClass {
     }
 }
 
-/// Classify a durable label string according to the 4-way classifier rules.
-#[must_use]
-pub fn classify_speaker_labels_text(payload: &str) -> SpeakerLabelsClass {
-    serde_json::from_str(payload)
-        .map(|value| classify_speaker_labels_payload(&value))
-        .unwrap_or(SpeakerLabelsClass::Gap)
-}
-
-/// Classify a durable label file on disk.
-#[must_use]
-pub fn classify_speaker_labels_file(path: &Path) -> SpeakerLabelsClass {
-    if !path.exists() {
-        return SpeakerLabelsClass::Absent;
-    }
-    match std::fs::read_to_string(path) {
-        Ok(text) => classify_speaker_labels_text(&text),
-        Err(_) => SpeakerLabelsClass::Gap,
-    }
-}
-
 /// Enumerate audio-bearing segments and apply the 4-way classifier.
 ///
 /// One unreadable labels file never stops the rest: that segment is skipped
 /// and counted. A placeholder is walked again only once the owner has a saved
 /// voice, since without one the walk can only write the same placeholder.
-pub fn plan_backfill_segments(
-    journal_root: &Path,
-    reattribute: bool,
-) -> Result<BackfillPlan, BackfillError> {
-    plan_backfill_with_legacy_limit(journal_root, reattribute, None)
-}
-
-// Limit requalification of existing labels to eight segments per ordinary
-// non-training maintenance pass. Rotate the start by day so repeatedly
-// unreadable embeddings cannot starve the rest of the journal.
+///
+/// An ordinary non-training maintenance pass gives its `maintenance_day` and
+/// also requalifies up to eight segments with existing labels. The start
+/// rotates by day so repeatedly unreadable embeddings cannot starve the rest
+/// of the journal.
 pub(crate) fn plan_backfill_with_legacy_limit(
     journal_root: &Path,
     reattribute: bool,
@@ -796,54 +771,44 @@ mod tests {
         }
     }
 
+    fn classify(payload: &str) -> SpeakerLabelsClass {
+        classify_speaker_labels_payload(&serde_json::from_str(payload).unwrap())
+    }
+
     #[test]
     fn four_way_classifier_exact_matches() {
         // Stub
         let stub = r#"{"labels": [], "skipped": true, "reason": "no_owner_centroid"}"#;
-        assert_eq!(classify_speaker_labels_text(stub), SpeakerLabelsClass::Stub);
+        assert_eq!(classify(stub), SpeakerLabelsClass::Stub);
         let minimal_stub = r#"{"labels": [], "skipped": true}"#;
-        assert_eq!(
-            classify_speaker_labels_text(minimal_stub),
-            SpeakerLabelsClass::Stub
-        );
+        assert_eq!(classify(minimal_stub), SpeakerLabelsClass::Stub);
 
         // Protected
         let protected_nonempty = r#"{"labels": [{"sentence_id": 1, "speaker": "person"}]}"#;
-        assert_eq!(
-            classify_speaker_labels_text(protected_nonempty),
-            SpeakerLabelsClass::Protected
-        );
+        assert_eq!(classify(protected_nonempty), SpeakerLabelsClass::Protected);
         let protected_skipped_false = r#"{"labels": [], "skipped": false}"#;
         assert_eq!(
-            classify_speaker_labels_text(protected_skipped_false),
+            classify(protected_skipped_false),
             SpeakerLabelsClass::Protected
         );
         let protected_no_skipped = r#"{"labels": []}"#;
         assert_eq!(
-            classify_speaker_labels_text(protected_no_skipped),
+            classify(protected_no_skipped),
             SpeakerLabelsClass::Protected
         );
         let protected_extra_fields =
             r#"{"labels": [{"sentence_id": 1}], "skipped": true, "custom": 123}"#;
         assert_eq!(
-            classify_speaker_labels_text(protected_extra_fields),
+            classify(protected_extra_fields),
             SpeakerLabelsClass::Protected
         );
 
         // Gap
-        assert_eq!(classify_speaker_labels_text(""), SpeakerLabelsClass::Gap);
-        assert_eq!(classify_speaker_labels_text("{}"), SpeakerLabelsClass::Gap);
-        assert_eq!(classify_speaker_labels_text("[]"), SpeakerLabelsClass::Gap);
+        assert_eq!(classify("{}"), SpeakerLabelsClass::Gap);
+        assert_eq!(classify("[]"), SpeakerLabelsClass::Gap);
+        assert_eq!(classify(r#"{"labels": null}"#), SpeakerLabelsClass::Gap);
         assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": null}"#),
-            SpeakerLabelsClass::Gap
-        );
-        assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": "not an array"}"#),
-            SpeakerLabelsClass::Gap
-        );
-        assert_eq!(
-            classify_speaker_labels_text("{invalid json}"),
+            classify(r#"{"labels": "not an array"}"#),
             SpeakerLabelsClass::Gap
         );
     }
@@ -853,23 +818,30 @@ mod tests {
         let temp = Temp::new();
         let segment_dir = temp.path().join("chronicle/20260808/mic/120000_300");
         fs::create_dir_all(segment_dir.join("talents")).unwrap();
+        fs::write(segment_dir.join("audio.npz"), b"fake npz").unwrap();
+
+        // No labels file yet
+        let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
+        assert_eq!((plan.selected, plan.gap_skipped), (1, 0));
+
         fs::write(
             segment_dir.join("talents/speaker_labels.json"),
             r#"{"labels": [], "skipped": true}"#,
         )
         .unwrap();
-        fs::write(segment_dir.join("audio.npz"), b"fake npz").unwrap();
 
-        let plan = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         assert_eq!(plan.total_scanned, 1);
         assert_eq!(plan.selected, 1);
         assert_eq!(plan.protected_skipped, 0);
         assert_eq!(plan.to_process.len(), 1);
 
         // Turn labels into a Gap -> that segment is skipped and counted
-        fs::write(segment_dir.join("talents/speaker_labels.json"), b"{}").unwrap();
-        let plan = plan_backfill_segments(temp.path(), false).unwrap();
-        assert_eq!((plan.selected, plan.gap_skipped), (0, 1));
+        for unreadable in ["{}", "", "{invalid json}"] {
+            fs::write(segment_dir.join("talents/speaker_labels.json"), unreadable).unwrap();
+            let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
+            assert_eq!((plan.selected, plan.gap_skipped), (0, 1), "{unreadable:?}");
+        }
     }
 
     #[test]
@@ -989,72 +961,42 @@ mod tests {
     fn full_4_way_classifier_truth_table() {
         // 1. Stub: empty labels array AND skipped == true (bool)
         assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": [], "skipped": true}"#),
+            classify(r#"{"labels": [], "skipped": true}"#),
             SpeakerLabelsClass::Stub
         );
 
         // 2. Protected: any other object with labels array
         assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": [{"speaker": "p1"}], "skipped": true}"#),
+            classify(r#"{"labels": [{"speaker": "p1"}], "skipped": true}"#),
             SpeakerLabelsClass::Protected
         );
         assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": [], "skipped": false}"#),
+            classify(r#"{"labels": [], "skipped": false}"#),
+            SpeakerLabelsClass::Protected
+        );
+        assert_eq!(classify(r#"{"labels": []}"#), SpeakerLabelsClass::Protected);
+        assert_eq!(
+            classify(r#"{"labels": [], "skipped": "true"}"#),
             SpeakerLabelsClass::Protected
         );
         assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": []}"#),
+            classify(r#"{"labels": [], "skipped": null}"#),
             SpeakerLabelsClass::Protected
         );
         assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": [], "skipped": "true"}"#),
-            SpeakerLabelsClass::Protected
-        );
-        assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": [], "skipped": null}"#),
-            SpeakerLabelsClass::Protected
-        );
-        assert_eq!(
-            classify_speaker_labels_text(
-                r#"{"labels": [{"speaker": "p1"}], "extra_custom_field": 123}"#
-            ),
+            classify(r#"{"labels": [{"speaker": "p1"}], "extra_custom_field": 123}"#),
             SpeakerLabelsClass::Protected
         );
 
-        // 3. Gap: invalid JSON, {}, [], missing/non-array labels
+        // 3. Gap: {}, [], missing/non-array labels
+        assert_eq!(classify("{}"), SpeakerLabelsClass::Gap);
+        assert_eq!(classify("[]"), SpeakerLabelsClass::Gap);
         assert_eq!(
-            classify_speaker_labels_text("invalid json"),
+            classify(r#"{"labels": "not an array"}"#),
             SpeakerLabelsClass::Gap
         );
-        assert_eq!(classify_speaker_labels_text("{}"), SpeakerLabelsClass::Gap);
-        assert_eq!(classify_speaker_labels_text("[]"), SpeakerLabelsClass::Gap);
-        assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": "not an array"}"#),
-            SpeakerLabelsClass::Gap
-        );
-        assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": 123}"#),
-            SpeakerLabelsClass::Gap
-        );
-        assert_eq!(
-            classify_speaker_labels_text(r#"{"labels": null}"#),
-            SpeakerLabelsClass::Gap
-        );
-
-        // 4. File classification: absent vs unreadable vs valid
-        let temp = Temp::new();
-        let absent_path = temp.path().join("does_not_exist.json");
-        assert_eq!(
-            classify_speaker_labels_file(&absent_path),
-            SpeakerLabelsClass::Absent
-        );
-
-        let stub_path = temp.path().join("stub.json");
-        fs::write(&stub_path, r#"{"labels": [], "skipped": true}"#).unwrap();
-        assert_eq!(
-            classify_speaker_labels_file(&stub_path),
-            SpeakerLabelsClass::Stub
-        );
+        assert_eq!(classify(r#"{"labels": 123}"#), SpeakerLabelsClass::Gap);
+        assert_eq!(classify(r#"{"labels": null}"#), SpeakerLabelsClass::Gap);
     }
 
     #[test]
@@ -1132,7 +1074,9 @@ mod tests {
         assert_eq!(all.len(), 11);
         assert!(!all.contains("121100_300") && !all.contains("121200_300"));
         assert_eq!(
-            plan_backfill_segments(temp.path(), false).unwrap().selected,
+            plan_backfill_with_legacy_limit(temp.path(), false, None)
+                .unwrap()
+                .selected,
             0
         );
     }
@@ -1148,14 +1092,14 @@ mod tests {
         fs::write(segment_dir.join("audio.npz"), b"fake npz").unwrap();
 
         // reattribute: false -> skips protected, leaving bytes identical
-        let plan_false = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan_false = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         assert_eq!(plan_false.total_scanned, 1);
         assert_eq!(plan_false.selected, 0);
         assert_eq!(plan_false.protected_skipped, 1);
         assert_eq!(fs::read(&label_path).unwrap(), protected_bytes);
 
         // reattribute: true -> selects protected
-        let plan_true = plan_backfill_segments(temp.path(), true).unwrap();
+        let plan_true = plan_backfill_with_legacy_limit(temp.path(), true, None).unwrap();
         assert_eq!(plan_true.total_scanned, 1);
         assert_eq!(plan_true.selected, 1);
         assert_eq!(plan_true.protected_skipped, 0);
@@ -1189,7 +1133,7 @@ mod tests {
 
         // No saved voice: the broken file is skipped, the unlabelled segment is
         // still planned, and the placeholder is not walked again.
-        let plan = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         let planned: Vec<_> = plan
             .to_process
             .iter()
@@ -1200,7 +1144,7 @@ mod tests {
 
         // Re-attribution walks the placeholder regardless.
         assert_eq!(
-            plan_backfill_segments(temp.path(), true)
+            plan_backfill_with_legacy_limit(temp.path(), true, None)
                 .unwrap()
                 .stub_skipped,
             0
@@ -1210,7 +1154,7 @@ mod tests {
         let centroid = owner_centroid_file(temp.path(), "owner").unwrap();
         fs::create_dir_all(centroid.parent().unwrap()).unwrap();
         fs::write(&centroid, b"saved").unwrap();
-        let plan = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         let planned: Vec<_> = plan
             .to_process
             .iter()
@@ -1218,6 +1162,59 @@ mod tests {
             .collect();
         assert_eq!(planned, ["120500_300", "121000_300"]);
         assert_eq!((plan.gap_skipped, plan.stub_skipped), (1, 0));
+    }
+
+    #[test]
+    fn a_retired_model_recording_with_unreadable_labels_is_counted_as_unreadable() {
+        use std::io::{Cursor, Write};
+
+        let temp = Temp::new();
+        let segment = temp.path().join("chronicle/20260410/mic/120000_300");
+        fs::create_dir_all(segment.join("talents")).unwrap();
+        // No encoder member: the retired model wrote this file.
+        let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        archive.start_file("embeddings.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<f4",
+                "(1, 256)",
+                &[0_u8; 1024],
+            ))
+            .unwrap();
+        archive.start_file("statement_ids.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<i4",
+                "(1,)",
+                &1_i32.to_le_bytes(),
+            ))
+            .unwrap();
+        fs::write(
+            segment.join("audio.npz"),
+            archive.finish().unwrap().into_inner(),
+        )
+        .unwrap();
+        assert!(crate::retired_model::recording_from_retired_model(&segment));
+
+        let labels = segment.join("talents/speaker_labels.json");
+        for (stored, unreadable, nothing_to_clear) in [
+            (r#"{"labels":[{"sentence_id":1,"#, 1, 0),
+            (
+                r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_assigned"}]}"#,
+                0,
+                1,
+            ),
+        ] {
+            fs::write(&labels, stored).unwrap();
+            let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
+            assert_eq!(plan.selected, 0, "{plan:?}");
+            assert_eq!(
+                (plan.gap_skipped, plan.retired_skipped),
+                (unreadable, nothing_to_clear),
+                "{plan:?}"
+            );
+        }
     }
 
     #[test]
@@ -1230,12 +1227,12 @@ mod tests {
         fs::write(segment_dir.join("audio.npz"), b"fake npz").unwrap();
 
         // Gap is skipped, never selected
-        let plan_gap = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan_gap = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         assert_eq!((plan_gap.selected, plan_gap.gap_skipped), (0, 1));
 
         // Repair to stub -> selects
         fs::write(&label_path, r#"{"labels": [], "skipped": true}"#).unwrap();
-        let plan_stub = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan_stub = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         assert_eq!(plan_stub.selected, 1);
 
         // Repair to protected + reattribute:false -> skips
@@ -1244,7 +1241,7 @@ mod tests {
             r#"{"labels": [{"speaker": "p1"}], "skipped": false}"#,
         )
         .unwrap();
-        let plan_prot = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan_prot = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         assert_eq!(plan_prot.selected, 0);
         assert_eq!(plan_prot.protected_skipped, 1);
     }
@@ -1260,7 +1257,7 @@ mod tests {
         )
         .unwrap();
 
-        let plan = plan_backfill_segments(temp.path(), false).unwrap();
+        let plan = plan_backfill_with_legacy_limit(temp.path(), false, None).unwrap();
         assert_eq!(plan.total_scanned, 1);
         assert_eq!(plan.skipped_no_embeddings, 1);
         assert_eq!(plan.selected, 0);

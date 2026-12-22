@@ -74,15 +74,6 @@ pub fn labels_as_i64(labels: &[Option<usize>]) -> Vec<i64> {
 ///
 /// [`refresh_discovery_cache`] keeps the desktop helper. A hosted app passes
 /// the in-process kernel and [`labels_as_i64`].
-pub fn refresh_discovery_with_cluster(
-    root: &Path,
-    cluster: impl FnOnce(
-        Vec<Vec<f32>>,
-    ) -> Result<Vec<i64>, crate::discovery_helper::DiscoveryHelperError>,
-) -> Result<DiscoveryRefresh, DiscoveryRefreshError> {
-    refresh_discovery_with_cluster_checked(root, cluster, &|| Ok(()))
-}
-
 pub fn refresh_discovery_with_cluster_checked(
     root: &Path,
     cluster: impl FnOnce(
@@ -515,9 +506,11 @@ mod tests {
     #[test]
     fn empty_journal_returns_before_clustering() {
         let root = tempfile::tempdir().expect("temp journal");
-        let outcome = refresh_discovery_with_cluster(root.path(), |_| {
-            panic!("cluster must not run before owner admission");
-        });
+        let outcome = refresh_discovery_with_cluster_checked(
+            root.path(),
+            |_| panic!("cluster must not run before owner admission"),
+            &|| Ok(()),
+        );
         assert!(matches!(
             outcome,
             Ok(DiscoveryRefresh::IdentityInvalid | DiscoveryRefresh::NoConfirmedOwner)

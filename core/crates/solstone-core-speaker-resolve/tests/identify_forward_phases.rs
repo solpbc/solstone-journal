@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::json;
 use solstone_core_entity::{EncoderIdentity, VoiceprintItem};
-use solstone_core_journal_io::{SegmentLayout, segment_path};
+use solstone_core_journal_io::{LockOptions, SegmentLayout, segment_path};
 use solstone_core_speaker_resolve::candidate_tracker::{CandidateTracker, ClusterInput};
 use solstone_core_speaker_resolve::identify_forward_phases::RetroTrackerPhasePlan;
 use solstone_core_speaker_resolve::identify_forward_phases::{
@@ -272,11 +272,11 @@ fn phase_retro_tracker_confirms_a_matching_candidate_and_repairs_a_missing_one()
     .unwrap();
     let mut tracker = CandidateTracker::new(temporary.path());
     tracker
-        .process_segment(&[ClusterInput {
+        .add_transcribed_clusters_with_lock_options(&[ClusterInput {
             source_segment: json!({"day":"20260808","stream":"mic","segment_key":"120000_300","source":"audio","cluster_label":1}),
             embeddings: vec![vector()],
             durations_s: vec![1.0],
-        }])
+        }], LockOptions::default(), LockOptions::default(), &|| Ok(()))
         .unwrap();
     let before = tracker.snapshot_candidates_locked().unwrap().remove(0);
     let mut after = before.clone();
@@ -359,11 +359,11 @@ fn phase_retro_tracker_rescreens_frozen_embeddings_before_any_write() {
     .unwrap();
     let mut tracker = CandidateTracker::new(temporary.path());
     tracker
-        .process_segment(&[ClusterInput {
+        .add_transcribed_clusters_with_lock_options(&[ClusterInput {
             source_segment: json!({"day":"20260808","stream":"mic","segment_key":"120000_300","source":"audio","cluster_label":1}),
             embeddings: vec![vector()],
             durations_s: vec![1.0],
-        }])
+        }], LockOptions::default(), LockOptions::default(), &|| Ok(()))
         .unwrap();
     let before = tracker.snapshot_candidates_locked().unwrap().remove(0);
     let mut after = before.clone();

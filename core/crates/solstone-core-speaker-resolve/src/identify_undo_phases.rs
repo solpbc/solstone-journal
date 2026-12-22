@@ -595,6 +595,7 @@ mod tests {
     use solstone_core_entity::{
         VoiceprintItem, load_entity_voiceprints_file, save_voiceprints_batch,
     };
+    use solstone_core_journal_io::LockOptions;
 
     use super::*;
 
@@ -673,7 +674,6 @@ mod tests {
             result: None,
             undo_report: None,
             undo_started_at: None,
-            undo_committed_count: 0,
             phase_checkpoints: BTreeMap::new(),
             prepared_plan: json!({"segments":[{"day":DAY,"stream":STREAM,"segment_key":SEGMENT,"labels":[{"sentence_id":7,"prior_state":"absent","prior_label":null,"intended_label":{"sentence_id":7,"speaker":"target","confidence":"high","method":"user_identified"}}],"corrections":{"rows_to_append":[{"sentence_id":7}]}}],"direct_voiceprints":{"entries_to_add":[{"key":key(),"metadata":metadata(1)}]},"retro_confirm":{"voiceprints_to_add":[]},"sentinel":{"cluster_key":"1","prior_entry":null,"intended_entry":{"entity_id":"target"}},"entity_identity":{"intended_identity":{"id":"target","name":"Target","type":"Person"}}}),
             repair_required: None,
@@ -845,7 +845,7 @@ mod tests {
     fn undo_tracker_restores_confirmed_snapshot_then_skips_already_restored() {
         let temporary = Temp::new();
         let mut tracker = CandidateTracker::new(temporary.path());
-        tracker.process_segment(&[crate::candidate_tracker::ClusterInput{source_segment:json!({"day":DAY,"stream":STREAM,"segment_key":SEGMENT,"source":"audio","cluster_label":1}),embeddings:vec![embedding()],durations_s:vec![1.0]}]).unwrap();
+        tracker.add_transcribed_clusters_with_lock_options(&[crate::candidate_tracker::ClusterInput{source_segment:json!({"day":DAY,"stream":STREAM,"segment_key":SEGMENT,"source":"audio","cluster_label":1}),embeddings:vec![embedding()],durations_s:vec![1.0]}], LockOptions::default(), LockOptions::default(), &|| Ok(())).unwrap();
         let before = tracker.snapshot_candidates_locked().unwrap().remove(0);
         tracker.mark_confirmed(before.cand_id, "target").unwrap();
         let after = tracker.snapshot_candidates_locked().unwrap().remove(0);

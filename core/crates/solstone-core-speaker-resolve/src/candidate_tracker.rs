@@ -23,14 +23,10 @@ use crate::voiceprint_metadata::VoiceprintMetadata;
 // Preserved from the retired Python speaker encoder configuration.
 pub const SOLO_CLUSTER_MIN_COSINE: f32 = 0.43;
 pub const MERGE_THRESHOLD: f32 = 0.72;
-pub const SPLIT_THRESHOLD: f32 = 0.55;
 pub const STABILITY_THRESHOLD: f32 = 0.25;
 pub const CONSOLIDATE_MIN_INTERVALS: usize = 30;
 pub const CONSOLIDATE_MERGE_THRESHOLD: f32 = 0.65;
 pub const CONSOLIDATE_SUGGEST_MIN: f32 = 0.45;
-pub const CONFIRM_MIN_SEGMENTS: usize = 2;
-pub const CONFIRM_MIN_INTERVALS: usize = 5;
-pub const CONFIRM_MIN_DURATION_S: f64 = 25.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CandidateProfile {
@@ -85,13 +81,6 @@ impl CandidateProfile {
                 .cloned()
                 .unwrap_or_default(),
         })
-    }
-    #[must_use]
-    pub fn ready_for_confirmation(&self) -> bool {
-        self.status == "pending"
-            && self.n_segments >= CONFIRM_MIN_SEGMENTS
-            && self.n_intervals >= CONFIRM_MIN_INTERVALS
-            && self.total_duration_s >= CONFIRM_MIN_DURATION_S
     }
 }
 
@@ -346,70 +335,7 @@ impl CandidateTracker {
         tracker.load_strict()?;
         Ok(tracker.candidates.into_values().collect())
     }
-    /// Process the embedding-derived clusters for one source segment.
-    pub fn process_segment(
-        &mut self,
-        inputs: &[ClusterInput],
-    ) -> Result<(), CandidateTrackerError> {
-        self.process_segment_with_lock_options(inputs, LockOptions::default())
-    }
 
-    fn process_segment_with_lock_options(
-        &mut self,
-        inputs: &[ClusterInput],
-        options: LockOptions,
-    ) -> Result<(), CandidateTrackerError> {
-        // The guard deliberately precedes the reload: this is a locked RMW.
-        let _lock = hold_lock(&self.store_path, options)?;
-        self.load_strict()?;
-        let mut changed = false;
-        let mut known = self.source_keys();
-        for input in inputs {
-            let key = source_key(&input.source_segment);
-            if known.contains(&key) {
-                continue;
-            }
-            let Some(center) = centroid(&input.embeddings) else {
-                continue;
-            };
-            let spread = input
-                .embeddings
-                .iter()
-                .map(|e| 1.0 - dot(e, &center))
-                .sum::<f32>()
-                / input.embeddings.len() as f32;
-            if spread >= STABILITY_THRESHOLD {
-                continue;
-            }
-            let intervals = input.embeddings.len();
-            let duration = input.durations_s.iter().sum();
-            let best = self.best_match(&center);
-            if let Some((id, _score)) = best.filter(|(_, score)| *score >= MERGE_THRESHOLD) {
-                self.merge_into(
-                    id,
-                    center,
-                    intervals,
-                    duration,
-                    input.source_segment.clone(),
-                );
-            } else {
-                // SPLIT_THRESHOLD is an inert Python parity calibration; both branches create.
-                self.create(center, intervals, duration, input.source_segment.clone());
-            }
-            known.insert(key);
-            changed = true;
-        }
-        if changed {
-            self.write()?
-        }
-        Ok(())
-    }
-    fn source_keys(&self) -> HashSet<String> {
-        self.candidates
-            .values()
-            .flat_map(|c| c.source_segments.iter().map(source_key))
-            .collect()
-    }
     fn best_match(&self, center: &[f32]) -> Option<(i64, f32)> {
         best_matching_candidate(&self.candidates(), center)
             .map(|(candidate, score)| (candidate.cand_id, score))
@@ -590,19 +516,6 @@ impl CandidateTracker {
             self.write()?;
         }
         Ok(json!({"status":"ok","merged":merges.len(),"merges":merges}))
-    }
-
-    /// Add clusters from transcribed audio to the candidate pool.
-    pub fn add_transcribed_clusters(
-        &mut self,
-        inputs: &[ClusterInput],
-    ) -> Result<Option<Value>, CandidateTrackerError> {
-        self.add_transcribed_clusters_with_lock_options(
-            inputs,
-            LockOptions::default(),
-            LockOptions::default(),
-            &|| Ok(()),
-        )
     }
 
     pub fn add_transcribed_clusters_with_lock_options(
@@ -1019,9 +932,6 @@ pub fn eligible_for_pair_suggestion(
     let rc = is_confirmed_candidate(right);
     (CONSOLIDATE_SUGGEST_MIN..CONSOLIDATE_MERGE_THRESHOLD).contains(&score)
         || (score >= CONSOLIDATE_MERGE_THRESHOLD && lc != rc)
-}
-pub fn pool_section(candidates: &[CandidateProfile]) -> Value {
-    json!({"total":candidates.len(),"dense_count":candidates.iter().filter(|c|c.n_intervals>=CONSOLIDATE_MIN_INTERVALS).count()})
 }
 #[allow(clippy::too_many_arguments)]
 pub fn retroactive_voiceprint_metadata(
@@ -3372,6 +3282,19 @@ mod tests {
         cluster_input("seg-a", vec![vec![1.0, 0.0], vec![1.0, 0.0]])
     }
 
+    /// Feed heard voices to the pool the way transcription does.
+    fn feed(
+        tracker: &mut CandidateTracker,
+        inputs: &[ClusterInput],
+    ) -> Result<Option<Value>, CandidateTrackerError> {
+        tracker.add_transcribed_clusters_with_lock_options(
+            inputs,
+            LockOptions::default(),
+            LockOptions::default(),
+            &|| Ok(()),
+        )
+    }
+
     fn cluster_input(segment_key: &str, embeddings: Vec<Vec<f32>>) -> ClusterInput {
         ClusterInput {
             source_segment: json!({"day":"20260101","segment_key":segment_key,"stream":"mic","source":"audio","cluster_label":1}),
@@ -3546,8 +3469,7 @@ mod tests {
                     .is_err()
             );
             assert!(
-                tracker
-                    .process_segment(&[cluster_input("new", vec![vec![1.0, 0.0]])])
+                feed(&mut tracker, &[cluster_input("new", vec![vec![1.0, 0.0]])])
                     .is_err()
             );
             assert_eq!(fs::read_to_string(&tracker.store_path).unwrap(), raw);
@@ -3565,20 +3487,8 @@ mod tests {
     }
 
     #[test]
-    fn ac14_confirmation_and_pair_gates_match_boundaries() {
-        let candidate = CandidateProfile {
-            cand_id: 1,
-            centroid: vec![1.0, 0.0],
-            n_segments: CONFIRM_MIN_SEGMENTS,
-            n_intervals: CONFIRM_MIN_INTERVALS,
-            total_duration_s: CONFIRM_MIN_DURATION_S,
-            source_segments: vec![],
-            confirmed_entity: None,
-            status: "pending".into(),
-            merge_events: vec![],
-        };
-        assert!(candidate.ready_for_confirmation());
-        let mut dense = candidate.clone();
+    fn ac14_pair_gate_matches_its_boundary() {
+        let mut dense = candidate(1, "dense", vec![1.0, 0.0]);
         dense.n_intervals = CONSOLIDATE_MIN_INTERVALS;
         assert!(eligible_for_pair_suggestion(
             &dense,
@@ -3593,7 +3503,7 @@ mod tests {
     }
 
     #[test]
-    fn ac11_process_segment_merges_at_threshold_and_creates_below_it() {
+    fn ac11_a_heard_voice_merges_at_threshold_and_creates_below_it() {
         let at_threshold = vec![MERGE_THRESHOLD, (1.0 - MERGE_THRESHOLD.powi(2)).sqrt()];
         let below_threshold = vec![
             MERGE_THRESHOLD - f32::EPSILON,
@@ -3602,12 +3512,12 @@ mod tests {
 
         let journal = temporary_journal("ac11-at-threshold");
         let mut tracker = CandidateTracker::new(&journal);
-        tracker
-            .process_segment(&[cluster_input("seed", vec![vec![1.0, 0.0]])])
-            .unwrap();
-        tracker
-            .process_segment(&[cluster_input("at-threshold", vec![at_threshold])])
-            .unwrap();
+        feed(&mut tracker, &[cluster_input("seed", vec![vec![1.0, 0.0]])]).unwrap();
+        feed(
+            &mut tracker,
+            &[cluster_input("at-threshold", vec![at_threshold])],
+        )
+        .unwrap();
         let merged = tracker.snapshot_candidates_locked().unwrap();
         assert_eq!(merged.len(), 1);
         assert_eq!(merged[0].n_intervals, 2);
@@ -3615,12 +3525,12 @@ mod tests {
 
         let journal = temporary_journal("ac11-below-threshold");
         let mut tracker = CandidateTracker::new(&journal);
-        tracker
-            .process_segment(&[cluster_input("seed", vec![vec![1.0, 0.0]])])
-            .unwrap();
-        tracker
-            .process_segment(&[cluster_input("below-threshold", vec![below_threshold])])
-            .unwrap();
+        feed(&mut tracker, &[cluster_input("seed", vec![vec![1.0, 0.0]])]).unwrap();
+        feed(
+            &mut tracker,
+            &[cluster_input("below-threshold", vec![below_threshold])],
+        )
+        .unwrap();
         let created = tracker.snapshot_candidates_locked().unwrap();
         assert_eq!(created.len(), 2);
         assert_eq!(created[0].n_intervals, 1);
@@ -3628,7 +3538,7 @@ mod tests {
     }
 
     #[test]
-    fn ac12_process_segment_drops_at_stability_threshold_and_keeps_below_it() {
+    fn ac12_a_heard_voice_is_dropped_at_the_stability_threshold_and_kept_below_it() {
         let cluster_rows = |spread: f32| {
             let cosine = 1.0 - spread;
             let offset = (1.0 - cosine.powi(2)).sqrt();
@@ -3637,41 +3547,43 @@ mod tests {
 
         let journal = temporary_journal("ac12-at-threshold");
         let mut tracker = CandidateTracker::new(&journal);
-        tracker
-            .process_segment(&[cluster_input(
+        feed(
+            &mut tracker,
+            &[cluster_input(
                 "at-threshold",
                 cluster_rows(STABILITY_THRESHOLD),
-            )])
-            .unwrap();
+            )],
+        )
+        .unwrap();
         assert!(tracker.snapshot_candidates_locked().unwrap().is_empty());
         let _ = fs::remove_dir_all(&journal);
 
         let journal = temporary_journal("ac12-below-threshold");
         let mut tracker = CandidateTracker::new(&journal);
-        tracker
-            .process_segment(&[cluster_input(
+        feed(
+            &mut tracker,
+            &[cluster_input(
                 "below-threshold",
                 cluster_rows(STABILITY_THRESHOLD - f32::EPSILON),
-            )])
-            .unwrap();
+            )],
+        )
+        .unwrap();
         assert_eq!(tracker.snapshot_candidates_locked().unwrap().len(), 1);
         let _ = fs::remove_dir_all(journal);
     }
 
     #[test]
-    fn ac15_process_segment_creates_once_and_deduplicates_the_source_key() {
+    fn ac15_a_heard_voice_is_created_once_and_a_repeat_changes_nothing() {
         let journal = temporary_journal("ac15");
         let mut tracker = CandidateTracker::new(&journal);
         let input = source_segment();
-        tracker
-            .process_segment(std::slice::from_ref(&input))
-            .unwrap();
+        feed(&mut tracker, std::slice::from_ref(&input)).unwrap();
         let first = tracker.snapshot_candidates_locked().unwrap();
         assert_eq!(first.len(), 1);
         assert_eq!(first[0].cand_id, 1);
         assert_eq!(first[0].n_intervals, 2);
 
-        tracker.process_segment(&[input]).unwrap();
+        feed(&mut tracker, &[input]).unwrap();
         let second = tracker.snapshot_candidates_locked().unwrap();
         assert_eq!(second.len(), 1);
         assert_eq!(second[0].cand_id, 1);
@@ -3680,7 +3592,7 @@ mod tests {
     }
 
     #[test]
-    fn ac16_process_segment_times_out_before_reload_or_write_when_pool_is_locked() {
+    fn ac16_a_locked_pool_times_out_before_reload_or_write() {
         let journal = temporary_journal("ac16");
         let mut tracker = CandidateTracker::new(&journal);
         let path = tracker.store_path.clone();
@@ -3689,12 +3601,14 @@ mod tests {
         let before = fs::read(&path).unwrap();
         let _holder = hold_lock(&path, LockOptions::default()).unwrap();
         let error = tracker
-            .process_segment_with_lock_options(
+            .add_transcribed_clusters_with_lock_options(
                 &[source_segment()],
                 LockOptions {
                     timeout: Duration::ZERO,
                     ..LockOptions::default()
                 },
+                LockOptions::default(),
+                &|| Ok(()),
             )
             .unwrap_err();
         assert!(matches!(
@@ -3857,7 +3771,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![0.0, 1.0]],
         };
-        tracker.process_segment(&[new_input]).unwrap();
+        feed(&mut tracker, &[new_input]).unwrap();
 
         let loaded = CandidateTracker::new(&journal_path).candidates();
         assert_eq!(loaded.len(), 2);
@@ -3916,9 +3830,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0]],
         };
-        let res = tracker
-            .add_transcribed_clusters(std::slice::from_ref(&input1))
-            .unwrap();
+        let res = feed(&mut tracker, std::slice::from_ref(&input1)).unwrap();
         assert!(res.is_none());
 
         let store_path = journal.join("awareness/speaker_candidates.json");
@@ -3940,7 +3852,7 @@ mod tests {
             embeddings: vec![vec![1.0, 0.0]],
         };
         assert!(source_key(&input1.source_segment) != source_key(&input2.source_segment));
-        let res2 = tracker.add_transcribed_clusters(&[input2]).unwrap();
+        let res2 = feed(&mut tracker, &[input2]).unwrap();
         assert!(res2.is_none());
 
         let bytes_after = fs::read(&store_path).unwrap();
@@ -4010,9 +3922,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0]],
         };
-        let res = tracker_mic
-            .add_transcribed_clusters(&[feed_mic_input])
-            .unwrap();
+        let res = feed(&mut tracker_mic, &[feed_mic_input]).unwrap();
         assert!(res.is_none());
         assert_eq!(fs::read(&store_mic).unwrap(), bytes_mic_before);
         assert_eq!(
@@ -4058,9 +3968,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0]],
         };
-        let res2 = tracker_default
-            .add_transcribed_clusters(&[feed_default_input])
-            .unwrap();
+        let res2 = feed(&mut tracker_default, &[feed_default_input]).unwrap();
         assert!(res2.is_none());
         assert_eq!(fs::read(&store_default).unwrap(), bytes_default_before);
         assert_eq!(
@@ -4095,7 +4003,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0]],
         };
-        tracker.add_transcribed_clusters(&[input_c1]).unwrap();
+        feed(&mut tracker, &[input_c1]).unwrap();
         assert_eq!(tracker.candidates().len(), 1);
 
         // Different cluster_label on same segment
@@ -4111,7 +4019,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![0.0, 1.0]],
         };
-        tracker.add_transcribed_clusters(&[input_c2]).unwrap();
+        feed(&mut tracker, &[input_c2]).unwrap();
         assert_eq!(tracker.candidates().len(), 2);
 
         // Different source audio stem
@@ -4127,7 +4035,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![-1.0, 0.0]],
         };
-        tracker.add_transcribed_clusters(&[input_c3]).unwrap();
+        feed(&mut tracker, &[input_c3]).unwrap();
         assert_eq!(tracker.candidates().len(), 3);
 
         let _ = fs::remove_dir_all(journal);
@@ -4177,7 +4085,7 @@ mod tests {
                 durations_s: vec![1.0],
                 embeddings: vec![vec![1.0, 0.0]],
             };
-            let res = tracker.add_transcribed_clusters(&[input]);
+            let res = feed(&mut tracker, &[input]);
             assert!(res.is_err(), "payload should be rejected: {bad}");
             assert_eq!(&fs::read_to_string(&store_path).unwrap(), bad);
         }
@@ -4221,7 +4129,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0, 0.0]],
         };
-        let err = tracker.add_transcribed_clusters(&[bad_input]).unwrap_err();
+        let err = feed(&mut tracker, &[bad_input]).unwrap_err();
         assert!(matches!(err, CandidateTrackerError::CentroidWidth));
         assert_eq!(tracker.candidates().len(), 1);
         assert_eq!(tracker.candidates()[0].centroid.len(), 2);
@@ -4250,7 +4158,7 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0]],
         };
-        tracker.add_transcribed_clusters(&[input]).unwrap();
+        feed(&mut tracker, &[input]).unwrap();
 
         let mut strict_tracker = CandidateTracker::new(&journal);
         assert!(strict_tracker.load_strict().unwrap());
@@ -4280,7 +4188,7 @@ mod tests {
             durations_s: vec![1.0, 1.0],
             embeddings: vec![vec![1.0, 0.0], vec![0.0, 1.0]],
         };
-        let res = tracker.add_transcribed_clusters(&[input]).unwrap();
+        let res = feed(&mut tracker, &[input]).unwrap();
         assert!(res.is_none());
         assert!(!store_path.exists());
 
@@ -4332,14 +4240,12 @@ mod tests {
             durations_s: vec![1.0],
             embeddings: vec![vec![1.0, 0.0]],
         };
-        let res = tracker
-            .add_transcribed_clusters(std::slice::from_ref(&input))
-            .unwrap();
+        let res = feed(&mut tracker, std::slice::from_ref(&input)).unwrap();
         assert!(res.is_some());
         assert_eq!(hook_runs.load(std::sync::atomic::Ordering::SeqCst), 1);
 
         // Second feed of same identity does not enter hook
-        let res2 = tracker.add_transcribed_clusters(&[input]).unwrap();
+        let res2 = feed(&mut tracker, &[input]).unwrap();
         assert!(res2.is_none());
         assert_eq!(hook_runs.load(std::sync::atomic::Ordering::SeqCst), 1);
 
@@ -4381,7 +4287,7 @@ mod tests {
             durations_s: vec![1.0; 9],
             embeddings: vec![vec![1.0, 0.0]; 9],
         };
-        let res = tracker.add_transcribed_clusters(&[input]).unwrap();
+        let res = feed(&mut tracker, &[input]).unwrap();
         assert!(res.is_none());
         assert_eq!(hook_runs.load(std::sync::atomic::Ordering::SeqCst), 0);
 
@@ -4435,7 +4341,7 @@ mod tests {
             durations_s: vec![1.0; 30],
             embeddings: vec![c2_vec; 30],
         };
-        let res = tracker.add_transcribed_clusters(&[input]).unwrap();
+        let res = feed(&mut tracker, &[input]).unwrap();
         assert!(res.is_some());
         let report = res.unwrap();
         assert_eq!(report["merged"].as_u64().unwrap(), 1);

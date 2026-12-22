@@ -76,6 +76,19 @@ fn person(id: &str) -> LineSpeaker {
     LineSpeaker::Person(id.to_owned())
 }
 
+fn take_back(line: OwnerLine, token: &str, restore: Option<OwnerLineEntry>) -> LineRevert {
+    LineRevert {
+        line,
+        tokens: BTreeSet::from([token.to_owned()]),
+        restore,
+    }
+}
+
+fn revert(root: &Path, reverts: &[LineRevert]) -> Result<Vec<RevertOutcome>, OwnerLineLabelError> {
+    revert_owner_line_labels_then(root, reverts, |outcomes| Ok::<_, ()>(outcomes.to_vec()))
+        .map(|saved| saved.unwrap())
+}
+
 fn entries(segment: &Path) -> Vec<OwnerLineEntry> {
     match read_owner_line_labels(segment) {
         OwnerLineLabels::Present(entries) => entries,
@@ -437,7 +450,7 @@ fn a_pending_merge_recovery_refuses_every_change() {
     );
     let set_at = entries(&segment)[0].set_at.clone();
     assert_eq!(
-        remove_owner_line_label_if_set_at(root.path(), &line(&segment, 1), &set_at),
+        revert(root.path(), &[take_back(line(&segment, 1), &set_at, None)]),
         Err(OwnerLineLabelError::MergeRecoveryPending)
     );
     assert_eq!(changed_paths(&before, &tree(root.path())), BTreeSet::new());
@@ -617,7 +630,7 @@ fn a_set_that_fails_partway_puts_earlier_segments_back() {
 }
 
 #[test]
-fn a_conditional_remove_removes_only_the_answer_it_names() {
+fn a_revert_takes_back_only_the_answer_it_names() {
     let root = journal();
     let segment = segment(root.path(), "120000_300", 1);
     let first = set_owner_line_labels(root.path(), &[line(&segment, 1)], &person("ada")).unwrap();
@@ -626,28 +639,27 @@ fn a_conditional_remove_removes_only_the_answer_it_names() {
 
     let path = owner_line_labels_path(&segment);
     let before = fs::read(&path).unwrap();
-    let outcome =
-        remove_owner_line_label_if_set_at(root.path(), &line(&segment, 1), &first[0].set_at)
-            .unwrap();
+    let take_back_first = [take_back(line(&segment, 1), &first[0].set_at, None)];
+    let take_back_second = [take_back(line(&segment, 1), &second[0].set_at, None)];
     assert_eq!(
-        outcome,
-        ConditionalRemoval::Changed(entries(&segment)[0].clone())
+        revert(root.path(), &take_back_first),
+        Ok(vec![RevertOutcome::Left])
     );
     assert_eq!(fs::read(&path).unwrap(), before);
 
     assert_eq!(
-        remove_owner_line_label_if_set_at(root.path(), &line(&segment, 1), &second[0].set_at),
-        Ok(ConditionalRemoval::Removed)
+        revert(root.path(), &take_back_second),
+        Ok(vec![RevertOutcome::Reverted])
     );
     assert_eq!(entries(&segment), Vec::new());
     assert_eq!(
-        remove_owner_line_label_if_set_at(root.path(), &line(&segment, 1), &second[0].set_at),
-        Ok(ConditionalRemoval::Absent)
+        revert(root.path(), &take_back_second),
+        Ok(vec![RevertOutcome::Left])
     );
 }
 
 #[test]
-fn a_restore_puts_the_prior_answer_back_verbatim_under_its_surviving_id() {
+fn a_revert_puts_the_prior_answer_back_verbatim_under_its_surviving_id() {
     let root = journal();
     entity(root.path(), "cy", json!({}));
     let segment = segment(root.path(), "120000_300", 1);
@@ -659,15 +671,15 @@ fn a_restore_puts_the_prior_answer_back_verbatim_under_its_surviving_id() {
     merge(root.path(), "bo", "cy");
     entity(root.path(), "cy", json!({"blocked": true}));
 
-    let outcomes = restore_owner_line_labels(
+    let outcomes = revert(
         root.path(),
-        &[LineRestore {
-            segment_dir: segment.clone(),
-            entry: prior.clone(),
-        }],
-    )
-    .unwrap();
-    assert_eq!(outcomes, vec![RestoreOutcome::Restored]);
+        &[take_back(
+            line(&segment, 1),
+            &replaced.set_at,
+            Some(prior.clone()),
+        )],
+    );
+    assert_eq!(outcomes, Ok(vec![RevertOutcome::Reverted]));
     assert_eq!(
         entries(&segment),
         vec![OwnerLineEntry {
@@ -678,15 +690,11 @@ fn a_restore_puts_the_prior_answer_back_verbatim_under_its_surviving_id() {
 
     let gone = segment_with(root.path(), "121000_300", &[("tombstone.json", "{}")]);
     let before = tree(root.path());
-    let outcomes = restore_owner_line_labels(
+    let outcomes = revert(
         root.path(),
-        &[LineRestore {
-            segment_dir: gone,
-            entry: prior,
-        }],
-    )
-    .unwrap();
-    assert_eq!(outcomes, vec![RestoreOutcome::SegmentGone]);
+        &[take_back(line(&gone, 1), &replaced.set_at, Some(prior))],
+    );
+    assert_eq!(outcomes, Ok(vec![RevertOutcome::SegmentGone]));
     assert_eq!(changed_paths(&before, &tree(root.path())), BTreeSet::new());
 }
 
@@ -954,10 +962,11 @@ fn a_failed_change_after_a_set_puts_every_file_back_exactly() {
     set_owner_line_labels(root.path(), &[line(&answered, 1)], &person("bo")).unwrap();
     let before = [file_bytes(&answered), file_bytes(&fresh)];
     assert!(before[1].is_none());
-    let result = set_owner_line_labels_then(
+    let result = set_owner_line_labels_checked_then(
         root.path(),
         &[line(&answered, 1), line(&fresh, 2)],
         &person("ada"),
+        &|| Ok(()),
         |set| {
             assert_eq!(set.len(), 2);
             assert_eq!(entries(&fresh).len(), 1);
@@ -986,18 +995,13 @@ fn a_revert_puts_back_only_lines_still_carrying_a_token() {
     set_owner_line_labels(root.path(), &[line(&segment, 2)], &LineSpeaker::Unknown).unwrap();
     merge(root.path(), "bo", "ada");
     fs::remove_dir_all(&gone).unwrap();
-    let revert = |sentence_id, restore: Option<OwnerLineEntry>, dir: &Path| LineRevert {
-        line: line(dir, sentence_id),
-        tokens: BTreeSet::from([token.clone()]),
-        restore,
-    };
-    let outcomes = revert_owner_line_labels(
+    let outcomes = revert(
         root.path(),
         &[
-            revert(1, None, &segment),
-            revert(2, None, &segment),
-            revert(3, first[2].prior.clone(), &segment),
-            revert(1, None, &gone),
+            take_back(line(&segment, 1), &token, None),
+            take_back(line(&segment, 2), &token, None),
+            take_back(line(&segment, 3), &token, first[2].prior.clone()),
+            take_back(line(&gone, 1), &token, None),
         ],
     )
     .unwrap();

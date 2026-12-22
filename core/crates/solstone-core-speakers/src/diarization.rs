@@ -285,31 +285,6 @@ pub fn cluster_embeddings_cancellable(
     finish_cluster(&mut stored, rows, n_speakers, cancel)
 }
 
-/// Cluster embeddings already stored as little-endian `f32` rows.
-///
-/// One row is normalized at a time. The quadratic matrices use the same tiled
-/// store as [`cluster_embeddings_cancellable`].
-pub fn cluster_embeddings_f32le(
-    path: &std::path::Path,
-    rows: usize,
-    cols: usize,
-    n_speakers: Option<usize>,
-    scratch: &std::path::Path,
-    cancel: &dyn Fn() -> bool,
-) -> Result<ClusterEmbeddingResult, DiarizationError> {
-    if rows == 0 {
-        return Ok(ClusterEmbeddingResult {
-            labels: Vec::new(),
-            silhouette_k: None,
-            effective_k: None,
-        });
-    }
-    stop_if_cancelled(cancel)?;
-    let _scope = crate::cluster_bound::ClusterScope::enter(scratch);
-    let mut stored = crate::cluster_bound::BoundRows::from_f32le(path, rows, cols, cancel)?;
-    finish_cluster(&mut stored, rows, n_speakers, cancel)
-}
-
 /// Cluster file-backed rows and write `u32le` labels without a resident label vector.
 ///
 /// The first cancellation poll is this function's first check, before any row

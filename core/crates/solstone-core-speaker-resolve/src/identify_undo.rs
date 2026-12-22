@@ -339,9 +339,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::identify_operations::{
-        EventPayload, ForwardPhase, is_fully_restored_identify_operation,
-    };
+    use crate::identify_operations::{EventPayload, ForwardPhase};
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -501,7 +499,29 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(state.terminal_status, TerminalStatus::Undone);
-        assert!(is_fully_restored_identify_operation(&state));
+        assert!(state.repair_required.is_none() && state.undo_repair_required.is_none());
+        let report = state.undo_report.unwrap();
+        assert_eq!(report["status"], "undone");
+        assert_eq!(report["operation_id"], operation_id);
+        assert_eq!(state.undo_phase_checkpoints.len(), UNDO_PHASE_ORDER.len());
+        for phase in UNDO_PHASE_ORDER {
+            let name = phase.as_str();
+            let category = &report["undo_report"][name];
+            assert_eq!(category["restored_count"], 0, "{name}: {report}");
+            assert_eq!(category["skipped_count"], 0, "{name}: {report}");
+            assert_eq!(category["skipped_reasons"], json!({}), "{name}: {report}");
+            assert_eq!(state.undo_phase_checkpoints[&phase][name], *category);
+        }
+        assert_eq!(
+            report["undo_report"]["entity"]["blocked_categories"],
+            json!([])
+        );
+        let commits = load_operations(&identify_ledger_path(&temporary.0))
+            .unwrap()
+            .iter()
+            .filter(|row| matches!(row.event.payload, EventPayload::UndoCommitted { .. }))
+            .count();
+        assert_eq!(commits, 1);
     }
 
     #[test]

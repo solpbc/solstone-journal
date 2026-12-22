@@ -573,7 +573,12 @@ mod tests {
             panic!("segment yields clusters");
         };
         CandidateTracker::new(root)
-            .add_transcribed_clusters(&inputs)
+            .add_transcribed_clusters_with_lock_options(
+                &inputs,
+                LockOptions::default(),
+                LockOptions::default(),
+                &|| Ok(()),
+            )
             .unwrap();
     }
 

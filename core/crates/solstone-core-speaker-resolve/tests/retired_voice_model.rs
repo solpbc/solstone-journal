@@ -14,10 +14,10 @@ use serde_json::{Value, json};
 use solstone_core_entity::{EncoderIdentity, VoiceprintItem, save_voiceprints_batch};
 use solstone_core_journal_io::SegmentLayout;
 use solstone_core_npy::write_npy;
-use solstone_core_speaker_resolve::backfill::{execute_backfill_member, plan_backfill_segments};
-use solstone_core_speaker_resolve::backfill_operations::{
-    BackfillCheckpointOutcome, BackfillSegmentKey,
+use solstone_core_speaker_resolve::backfill_coordinator::{
+    StartBackfillRequest, run_backfill_blocking,
 };
+use solstone_core_speaker_resolve::backfill_operations::BackfillOperationStatus;
 use solstone_core_speaker_resolve::owner_centroid::{
     OwnerCentroidWriteInput, write_owner_centroid,
 };
@@ -156,13 +156,21 @@ fn encoder() -> EncoderIdentity {
     }
 }
 
-fn key(day: &str) -> BackfillSegmentKey {
-    BackfillSegmentKey {
-        day: day.into(),
-        stream_layout: SegmentLayout::Named,
-        stream: "mic".into(),
-        segment_key: "100000_300".into(),
-    }
+/// One pass over the journal's unnamed recordings, as daily maintenance runs it.
+fn daily_pass(root: &Path) -> BackfillOperationStatus {
+    let status = run_backfill_blocking(
+        root,
+        &StartBackfillRequest {
+            operation_id: None,
+            commit: true,
+            reattribute: false,
+            accumulation: false,
+            now_ms: NOW_MS,
+        },
+    )
+    .unwrap();
+    assert!(status.done && status.error_count == 0, "{status:?}");
+    status
 }
 
 fn mtime(path: &Path) -> std::time::SystemTime {
@@ -242,7 +250,7 @@ fn the_daily_catch_up_clears_names_on_retired_model_recordings_and_keeps_hand_na
     );
     labels(
         &current,
-        &json!({"labels":[{"sentence_id":1,"speaker":"alice","method":"acoustic"}]}),
+        &json!({"labels":[{"sentence_id":1,"speaker":"alice","method":"acoustic"}],"attribution_policy":2}),
     );
     let current_labels = current.join("talents/speaker_labels.json");
     let current_bytes = fs::read(&current_labels).unwrap();
@@ -265,16 +273,6 @@ fn the_daily_catch_up_clears_names_on_retired_model_recordings_and_keeps_hand_na
         &json!({"labels":[],"skipped":true,"reason":"no_owner_centroid"}),
     );
 
-    let plan = plan_backfill_segments(root, false).unwrap();
-    let days = plan
-        .to_process
-        .iter()
-        .map(|key| key.day.as_str())
-        .collect::<Vec<_>>();
-    assert_eq!(days, ["20260410", "20260412", "20261021"], "{plan:?}");
-    assert_eq!(plan.retired_skipped, 1);
-    assert_eq!(plan.protected_skipped, 1);
-
     match resolve(
         root,
         "20260412",
@@ -290,18 +288,10 @@ fn the_daily_catch_up_clears_names_on_retired_model_recordings_and_keeps_hand_na
         other => panic!("plan and resolve read the same file: {other:?}"),
     }
 
-    for (day, dir) in [
-        ("20260410", &old),
-        ("20260412", &multi),
-        ("20261021", &placeholder),
-    ] {
-        let (outcome, detail) = execute_backfill_member(root, &key(day), dir, true, false, NOW_MS);
-        assert_eq!(
-            outcome,
-            BackfillCheckpointOutcome::Processed,
-            "{day} {detail:?}"
-        );
-    }
+    let first = daily_pass(root);
+    assert_eq!(first.total_scanned, 5, "{first:?}");
+    assert_eq!(first.selected_count, 3, "{first:?}");
+    assert_eq!(first.protected_skipped, 1, "{first:?}");
 
     let cleared = read_labels(&old);
     assert_eq!(cleared["labels"], hand, "only the hand names stay");
@@ -325,8 +315,8 @@ fn the_daily_catch_up_clears_names_on_retired_model_recordings_and_keeps_hand_na
     // A second daily run has nothing left to clear.
     let old_labels = old.join("talents/speaker_labels.json");
     let old_mtime = mtime(&old_labels);
-    let again = plan_backfill_segments(root, false).unwrap();
-    assert!(again.to_process.is_empty(), "{again:?}");
+    let again = daily_pass(root);
+    assert_eq!(again.selected_count, 0, "{again:?}");
     assert_eq!(mtime(&old_labels), old_mtime);
 }
 
@@ -345,9 +335,13 @@ fn an_unreadable_labels_file_on_a_retired_model_recording_is_left_alone() {
     fs::write(&path, b"{\"labels\":[{\"sentence_id\":1,").unwrap();
     let before = fs::read(&path).unwrap();
 
-    let plan = plan_backfill_segments(root, false).unwrap();
-    assert!(plan.to_process.is_empty());
-    assert_eq!(plan.gap_skipped, 1);
+    let pass = daily_pass(root);
+    assert_eq!(
+        (pass.total_scanned, pass.selected_count),
+        (1, 0),
+        "{pass:?}"
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
 
     let result = solstone_core_speaker_id::labels::write_stub_labels_strict_checked(
         &old,

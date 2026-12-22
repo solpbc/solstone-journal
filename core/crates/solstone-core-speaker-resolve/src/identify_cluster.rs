@@ -1614,7 +1614,7 @@ mod tests {
     use crate::candidate_tracker::ClusterInput;
     use crate::owner_centroid::{OwnerCentroidWriteInput, write_owner_centroid};
     use crate::segment_path;
-    use solstone_core_journal_io::SegmentLayout;
+    use solstone_core_journal_io::{LockOptions, SegmentLayout};
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -2385,11 +2385,16 @@ mod tests {
         .unwrap();
         let mut tracker = CandidateTracker::new(root);
         tracker
-            .add_transcribed_clusters(&[ClusterInput {
-                source_segment: voice_source("101000_300", "audio", &[1]),
-                embeddings: vec![unit(1)],
-                durations_s: vec![1.0],
-            }])
+            .add_transcribed_clusters_with_lock_options(
+                &[ClusterInput {
+                    source_segment: voice_source("101000_300", "audio", &[1]),
+                    embeddings: vec![unit(1)],
+                    durations_s: vec![1.0],
+                }],
+                LockOptions::default(),
+                LockOptions::default(),
+                &|| Ok(()),
+            )
             .unwrap();
         let result = identify_voice(&request, 5, None, &encoder()).unwrap();
         assert_eq!(result["status"], "identified", "{result}");
@@ -2736,11 +2741,11 @@ mod tests {
         write_owner_centroid_for_test(temporary.path(), "owner", owner);
         let mut tracker = CandidateTracker::new(temporary.path());
         tracker
-            .process_segment(&[ClusterInput {
+            .add_transcribed_clusters_with_lock_options(&[ClusterInput {
                 source_segment: json!({"day":"20260808","stream":"mic","segment_key":"120000_300","source":"audio","cluster_label":1}),
                 embeddings: vec![vector()],
                 durations_s: vec![1.0],
-            }])
+            }], LockOptions::default(), LockOptions::default(), &|| Ok(()))
             .unwrap();
 
         let request = request(temporary.path(), "request-retro-owner-repair", "target");
@@ -2814,11 +2819,11 @@ mod tests {
         )
         .unwrap();
         CandidateTracker::new(root)
-            .process_segment(&[ClusterInput {
+            .add_transcribed_clusters_with_lock_options(&[ClusterInput {
                 source_segment: json!({"day":named.day,"stream":named.stream,"segment_key":"130000_300","source":"audio","cluster_label":1,"sentence_ids":[7]}),
                 embeddings: vec![vector()],
                 durations_s: vec![1.0],
-            }])
+            }], LockOptions::default(), LockOptions::default(), &|| Ok(()))
             .unwrap();
 
         let result = identify_cluster(&request(root, "undo-pool", "target"), &encoder()).unwrap();
@@ -2855,11 +2860,11 @@ mod tests {
         set_principal(temporary.path(), "owner", true);
         let mut tracker = CandidateTracker::new(temporary.path());
         tracker
-            .process_segment(&[ClusterInput {
+            .add_transcribed_clusters_with_lock_options(&[ClusterInput {
                 source_segment: json!({"day":"20260808","stream":"mic","segment_key":"120000_300","source":"audio","cluster_label":1}),
                 embeddings: vec![vector()],
                 durations_s: vec![1.0],
-            }])
+            }], LockOptions::default(), LockOptions::default(), &|| Ok(()))
             .unwrap();
 
         let request = request(temporary.path(), "request-retro-owner-changed", "target");

@@ -860,6 +860,7 @@ mod tests {
     use super::*;
     use crate::owner_centroid::{OwnerCentroidWriteInput, write_owner_centroid};
     use crate::owner_voice::update_voiceprint_state;
+    use solstone_core_journal_io::LockOptions;
     use std::path::PathBuf;
 
     fn pool_voice(cand_id: i64, n_intervals: usize, day: &str) -> CandidateProfile {
@@ -1081,7 +1082,14 @@ mod tests {
         assert!(!inputs.is_empty());
 
         let mut tracker = crate::candidate_tracker::CandidateTracker::new(&dir_path);
-        tracker.add_transcribed_clusters(&inputs).unwrap();
+        tracker
+            .add_transcribed_clusters_with_lock_options(
+                &inputs,
+                LockOptions::default(),
+                LockOptions::default(),
+                &|| Ok(()),
+            )
+            .unwrap();
         dir_path
     }
 

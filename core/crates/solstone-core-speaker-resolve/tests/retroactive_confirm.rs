@@ -10,6 +10,7 @@ use serde_json::json;
 use solstone_core_entity::{
     EncoderIdentity, VoiceprintItem, load_entity_voiceprints_file, save_voiceprints_batch,
 };
+use solstone_core_journal_io::LockOptions;
 use solstone_core_npy::write_npy;
 use solstone_core_speaker_id::calibration::VP_OUTLIER_MIN_SAMPLES;
 use solstone_core_speaker_resolve::candidate_tracker::retroactive_voiceprint_metadata;
@@ -142,7 +143,7 @@ fn ac4_retroactive_apply_refuses_non_person_and_persists_person_confirmation() {
     let p = t.path().join("entities/tool/voiceprints.npz");
     let before = fs::read(&p).unwrap();
     let mut tracker = CandidateTracker::new(t.path());
-    tracker.process_segment(&[ClusterInput{source_segment:json!({"day":"d","stream_layout":"named","segment_key":"s","stream":"m","source":"a","cluster_label":1}),embeddings:vec![vector(0.,1.)],durations_s:vec![1.]}]).unwrap();
+    tracker.add_transcribed_clusters_with_lock_options(&[ClusterInput{source_segment:json!({"day":"d","stream_layout":"named","segment_key":"s","stream":"m","source":"a","cluster_label":1}),embeddings:vec![vector(0.,1.)],durations_s:vec![1.]}], LockOptions::default(), LockOptions::default(), &|| Ok(())).unwrap();
     let bad = RetroactiveConfirmPlan {
         matched: true,
         candidate_id: Some(1),

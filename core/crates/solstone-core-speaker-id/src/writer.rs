@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::{Map, Value};
 use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, atomic_replace, install_file, install_retained_file,
-    write_bytes_exclusive, write_reader_exclusive,
+    write_bytes_exclusive,
 };
 use solstone_core_speakers::{SPEAKER_TURN_EVIDENCE_VERSION, SpeakerTurnEvidence};
 
@@ -1021,132 +1021,6 @@ pub fn stage_statement_line(
 const COPY_CHUNK: usize = 64 * 1024;
 
 static STAGED_COPY_SEQ: AtomicU64 = AtomicU64::new(0);
-
-/// Copy staged JSONL and optional NPZ into their destinations.
-///
-/// This copy does not observe cancellation. A stop that is already true still
-/// publishes both files. Embedded publication uses [`prepare_private_pair`]
-/// and [`admit_private_pair`] so the recording-sized copy finishes, and can
-/// still be cancelled, before the destination names exist. `redo` replaces;
-/// otherwise the destination names must be absent. Bytes are copied in 64 KiB
-/// chunks.
-pub fn publish_staged_pair(
-    staged_jsonl: &Path,
-    staged_npz: Option<&Path>,
-    jsonl_path: &Path,
-    npz_path: &Path,
-    redo: bool,
-    statement_count: usize,
-    embedding_row_count: usize,
-) -> Result<WriteResponse, SpeakerTranscriptWriteError> {
-    validate_output_paths(jsonl_path, npz_path)?;
-    if !redo {
-        ensure_absent(jsonl_path)?;
-        if staged_npz.is_some() {
-            ensure_absent(npz_path)?;
-        }
-    }
-    if let Some(staged_npz) = staged_npz {
-        copy_published(staged_npz, npz_path, redo)?;
-        crate::npz::verify_npz_file(npz_path).map_err(|detail| {
-            SpeakerTranscriptWriteError::NpzVerificationFailed {
-                path: npz_path.display().to_string(),
-                detail,
-            }
-        })?;
-    }
-    copy_published(staged_jsonl, jsonl_path, redo)?;
-    Ok(WriteResponse {
-        jsonl_path: jsonl_path.display().to_string(),
-        npz_path: npz_path.display().to_string(),
-        statement_count,
-        embedding_row_count,
-    })
-}
-
-fn copy_published(
-    source: &Path,
-    destination: &Path,
-    redo: bool,
-) -> Result<(), SpeakerTranscriptWriteError> {
-    if redo {
-        let parent =
-            destination
-                .parent()
-                .ok_or_else(|| SpeakerTranscriptWriteError::InvalidOutputPath {
-                    detail: MessageDetail::message(
-                        "journal.cli.transcribe.error.writer.output.path.has.no.parent",
-                        [],
-                    ),
-                })?;
-        fs::create_dir_all(parent).map_err(|error| {
-            SpeakerTranscriptWriteError::OutputUnwritable {
-                path: destination.display().to_string(),
-                detail: error.to_string().into(),
-            }
-        })?;
-        let temporary = parent.join(format!(
-            ".solstone-stage-{}-{}",
-            std::process::id(),
-            STAGED_COPY_SEQ.fetch_add(1, Ordering::Relaxed)
-        ));
-        let copy = (|| -> Result<(), SpeakerTranscriptWriteError> {
-            stream_copy(source, &temporary)?;
-            install_file(&temporary, destination, AtomicWriteOptions::default())
-                .map_err(|error| atomic_error(destination, error))
-        })();
-        if copy.is_err() {
-            let _ = fs::remove_file(&temporary);
-        }
-        return copy;
-    }
-    let mut reader =
-        File::open(source).map_err(|error| SpeakerTranscriptWriteError::OutputUnwritable {
-            path: source.display().to_string(),
-            detail: error.to_string().into(),
-        })?;
-    write_reader_exclusive(destination, &mut reader, AtomicWriteOptions::default())
-        .map(|_| ())
-        .map_err(|error| atomic_error(destination, error))
-}
-
-fn stream_copy(source: &Path, destination: &Path) -> Result<(), SpeakerTranscriptWriteError> {
-    let mut input =
-        File::open(source).map_err(|error| SpeakerTranscriptWriteError::OutputUnwritable {
-            path: source.display().to_string(),
-            detail: error.to_string().into(),
-        })?;
-    let mut output = File::create(destination).map_err(|error| {
-        SpeakerTranscriptWriteError::OutputUnwritable {
-            path: destination.display().to_string(),
-            detail: error.to_string().into(),
-        }
-    })?;
-    let mut buffer = [0_u8; COPY_CHUNK];
-    loop {
-        let read = input.read(&mut buffer).map_err(|error| {
-            SpeakerTranscriptWriteError::OutputUnwritable {
-                path: source.display().to_string(),
-                detail: error.to_string().into(),
-            }
-        })?;
-        if read == 0 {
-            break;
-        }
-        output.write_all(&buffer[..read]).map_err(|error| {
-            SpeakerTranscriptWriteError::OutputUnwritable {
-                path: destination.display().to_string(),
-                detail: error.to_string().into(),
-            }
-        })?;
-    }
-    output
-        .sync_all()
-        .map_err(|error| SpeakerTranscriptWriteError::OutputUnwritable {
-            path: destination.display().to_string(),
-            detail: error.to_string().into(),
-        })
-}
 
 fn format_start(
     base_time_us_of_day: u64,

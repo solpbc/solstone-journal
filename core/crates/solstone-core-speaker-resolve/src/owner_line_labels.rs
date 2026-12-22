@@ -96,33 +96,6 @@ pub struct SetLine {
     pub prior: Option<OwnerLineEntry>,
 }
 
-/// What a conditional remove found.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ConditionalRemoval {
-    /// The entry carried the given token and was removed.
-    Removed,
-    /// There was no entry for the line; nothing changed.
-    Absent,
-    /// The entry carries a different token, so it was left in place.
-    Changed(OwnerLineEntry),
-}
-
-/// One prior entry to put back exactly as it was.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LineRestore {
-    pub segment_dir: PathBuf,
-    pub entry: OwnerLineEntry,
-}
-
-/// What a restore did for one entry.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RestoreOutcome {
-    /// The entry is back, with a merged-away speaker named by its survivor.
-    Restored,
-    /// The segment was deleted, so there is nothing to restore into.
-    SegmentGone,
-}
-
 /// One line to put back once the owner withdraws an answer: only while the
 /// line's entry still carries one of `tokens`, it becomes `restore`, or has
 /// no entry when `restore` is `None`.
@@ -398,21 +371,11 @@ pub fn set_owner_line_labels_checked(
     set_locked(journal, lines, speaker, checkpoint, None).map(|(results, _, _)| results)
 }
 
-/// [`set_owner_line_labels`], then `then` while the answers are still locked.
-/// When `then` fails, every owner file is put back to its exact prior bytes
-/// and its error is returned inside `Ok`; the outer error is a refused set,
-/// or a put-back that failed.
-pub fn set_owner_line_labels_then<T, E>(
-    journal: &Path,
-    lines: &[OwnerLine],
-    speaker: &LineSpeaker,
-    then: impl FnOnce(&[SetLine]) -> Result<T, E>,
-) -> Result<Result<T, E>, OwnerLineLabelError> {
-    set_owner_line_labels_checked_then(journal, lines, speaker, &|| Ok(()), then)
-}
-
-/// Check the caller's precondition under the answer authority's locks before
-/// writing, then retain those locks through the companion history write.
+/// [`set_owner_line_labels`], with `checkpoint` tested under the answer locks
+/// before each write, then `then` while the answers are still locked. When
+/// `then` fails, every owner file is put back to its exact prior bytes and its
+/// error is returned inside `Ok`; the outer error is a refused set, or a
+/// put-back that failed.
 pub fn set_owner_line_labels_checked_then<T, E>(
     journal: &Path,
     lines: &[OwnerLine],
@@ -628,97 +591,13 @@ pub fn remove_owner_line_labels_checked(
     Ok(removed)
 }
 
-/// Remove the owner's answer for `line` only while it still carries the
-/// `set_at` token a set returned for it.
-pub fn remove_owner_line_label_if_set_at(
-    journal: &Path,
-    line: &OwnerLine,
-    set_at: &str,
-) -> Result<ConditionalRemoval, OwnerLineLabelError> {
-    let _trust = hold_trust(journal)?;
-    let checkpoint: Checkpoint<'_> = &|| Ok(());
-    let prepared = prepare(live_segment(&line.segment_dir, checkpoint)?, checkpoint)?;
-    let key = (line.source.as_str(), line.sentence_id);
-    match find(&prepared.entries, key) {
-        None => Ok(ConditionalRemoval::Absent),
-        Some(entry) if entry.set_at != set_at => Ok(ConditionalRemoval::Changed(entry.clone())),
-        Some(_) => {
-            let next = prepared
-                .entries
-                .iter()
-                .filter(|entry| entry.key() != key)
-                .cloned()
-                .collect();
-            commit(vec![Change { prepared, next }], checkpoint)?;
-            Ok(ConditionalRemoval::Removed)
-        }
-    }
-}
-
-/// Put prior entries back exactly as they were, without checking the person
-/// again. A speaker merged away since is written as the entity it was merged
-/// into. An entry whose segment was deleted counts as restored. Returns one
-/// outcome per entry, in the order given.
-pub fn restore_owner_line_labels(
-    journal: &Path,
-    restores: &[LineRestore],
-) -> Result<Vec<RestoreOutcome>, OwnerLineLabelError> {
-    let _trust = hold_trust(journal)?;
-    let checkpoint: Checkpoint<'_> = &|| Ok(());
-    let mut outcomes = vec![RestoreOutcome::Restored; restores.len()];
-    let mut groups = BTreeMap::<&Path, Vec<usize>>::new();
-    for (index, restore) in restores.iter().enumerate() {
-        groups
-            .entry(restore.segment_dir.as_path())
-            .or_default()
-            .push(index);
-    }
-    let mut changes = Vec::new();
-    for (segment_dir, indices) in groups {
-        let Some(segment) = Segment::capture(segment_dir)? else {
-            for index in indices {
-                outcomes[index] = RestoreOutcome::SegmentGone;
-            }
-            continue;
-        };
-        segment
-            .admitted(checkpoint)
-            .map_err(OwnerLineLabelError::SegmentUnavailable)?;
-        let prepared = prepare(segment, checkpoint)?;
-        let mut next = prepared.entries.clone();
-        for index in indices {
-            let mut entry = restores[index].entry.clone();
-            if let Some(id) = &entry.speaker {
-                entry.speaker = Some(surviving_id(journal, id)?);
-            }
-            upsert(&mut next, entry);
-        }
-        changes.push(Change { prepared, next });
-    }
-    commit(changes, checkpoint)?;
-    Ok(outcomes)
-}
-
 /// Put lines back once the owner withdraws an answer, each only while its
 /// entry still carries one of its tokens. A restored entry is written exactly
 /// as recorded, with a merged-away speaker named by its survivor, and the
 /// person is not checked again. Every segment is checked before any is
-/// written. Returns one outcome per revert, in the order given.
-pub fn revert_owner_line_labels(
-    journal: &Path,
-    reverts: &[LineRevert],
-) -> Result<Vec<RevertOutcome>, OwnerLineLabelError> {
-    revert_owner_line_labels_then(journal, reverts, |outcomes| {
-        Ok::<_, std::convert::Infallible>(outcomes.to_vec())
-    })
-    .map(|result| match result {
-        Ok(outcomes) => outcomes,
-        Err(never) => match never {},
-    })
-}
-
-/// [`revert_owner_line_labels`], then `then` while the answers are still
-/// locked, with the same put-back as [`set_owner_line_labels_then`].
+/// written. `then` gets one outcome per revert, in the order given, while the
+/// answers are still locked, with the same put-back as
+/// [`set_owner_line_labels_checked_then`].
 pub fn revert_owner_line_labels_then<T, E>(
     journal: &Path,
     reverts: &[LineRevert],
