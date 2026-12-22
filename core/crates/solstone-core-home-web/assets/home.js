@@ -3170,10 +3170,9 @@
       const container = document.getElementById(containerId);
       const siblingError = container?.nextElementSibling;
       if (siblingError && siblingError.classList.contains('surface-state-refresh-error')) {
-        const retry = siblingError.querySelector?.('.surface-state-retry');
-        const pressed = Boolean(retry) && retry === document.activeElement;
+        const hadFocus = containerId === 'pulse-briefing' && siblingError.contains?.(document.activeElement);
         siblingError.remove();
-        if (pressed) document.getElementById('pulse-account-tab-' + selectedSide)?.focus({ preventScroll: true });
+        if (hadFocus) document.getElementById('pulse-account-tab-' + selectedSide)?.focus({ preventScroll: true });
       }
     }
 

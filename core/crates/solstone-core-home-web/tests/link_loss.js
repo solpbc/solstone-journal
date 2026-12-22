@@ -57,7 +57,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     set innerHTML(html) { drawn = html; warnings.length = 0; },
     contains: () => false, querySelector: () => null, querySelectorAll: () => [],
   };
-  const tab = { focus() { document.activeElement = tab; } };
+  const tab = { focus(how) { document.activeElement = tab; tab.how = how; } };
   const details = {}; // the notice's other control
   const elsewhere = {};
   let button = null;
@@ -72,12 +72,23 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
         remove() { warnings.pop(); tryAgain = null; if (document.activeElement === button || document.activeElement === details) document.activeElement = null; } };
     },
   };
+  // The status card, for a test that asks for it, and the notice it can have.
+  let statusCard = null;
+  let statusNotice = false;
+  const status = {
+    contains: () => false, querySelector: () => null,
+    insertAdjacentHTML() { statusNotice = true; },
+    get nextElementSibling() {
+      return statusNotice ? { classList: { contains: () => true }, querySelector: () => null, contains: (el) => !!el && el === details,
+        remove() { statusNotice = false; if (document.activeElement === details) document.activeElement = null; } } : null;
+    },
+  };
   const document = {
     readyState: 'complete', hidden: false, title: '',
     addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn); },
     removeEventListener() {},
     querySelector: () => null, querySelectorAll: () => [],
-    getElementById: (id) => (id === 'pulse-briefing' && drawn.includes('id="pulse-briefing"') ? account : id.startsWith('pulse-account-tab-') ? tab : null),
+    getElementById: (id) => (id === 'pulse-briefing' && drawn.includes('id="pulse-briefing"') ? account : id === 'pulse-vitals' ? statusCard : id.startsWith('pulse-account-tab-') ? tab : null),
   };
   const window = {
     document, console: { ...console, warn() {}, error() {}, debug() {} }, Date: Clock,
@@ -129,6 +140,9 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     tryAgain: () => tryAgain(),
     focusOn: (what) => { document.activeElement = { 'try again': button, details, elsewhere }[what]; },
     focused: () => (document.activeElement === tab ? 'tab' : document.activeElement === elsewhere ? 'elsewhere' : document.activeElement ? 'in the notice' : null),
+    focusedHow: () => tab.how,
+    showStatusCard() { statusCard = status; },
+    statusNotice: () => statusNotice,
     problem: () => (warnings.length ? 'notice' : drawn.includes('data-phase="error"') ? 'error' : null),
     of: (url) => calls.filter((call) => call.url === url),
     last: (url) => page.of(url).at(-1),
@@ -517,23 +531,39 @@ const cases = {
     page.tryAgain(); await flush();
     page.last(BRIEFING).status(500); await flush();
     assert.strictEqual(page.focused(), 'tab', 'when it fails again');
+    assert.strictEqual(page.focusedHow()?.preventScroll, true, 'and the page is not moved to it');
     page.focusOn('try again');
     page.tryAgain(); await flush();
     page.last(BRIEFING).ok(briefing('confirmed')); await flush();
     assert.strictEqual(page.problem(), null);
     assert.strictEqual(page.focused(), 'tab', 'and when it is gone');
   },
-  async 'a notice that goes moves no other focus'() {
-    for (const [on, after] of [['elsewhere', 'elsewhere'], ['details', null]]) {
-      const page = await settled();
-      page.home.refreshBriefing(); await flush();
-      page.last(BRIEFING).status(500); await flush();
-      page.focusOn(on);
-      page.home.refreshBriefing(); await flush();
-      page.last(BRIEFING).ok(briefing('confirmed')); await flush();
-      assert.strictEqual(page.problem(), null, on);
-      assert.strictEqual(page.focused(), after, on);
+  async 'focus anywhere in the notice for yesterday goes to the day, and no other focus moves'() {
+    for (const [on, after] of [['details', 'tab'], ['elsewhere', 'elsewhere']]) {
+      for (const again of ['fails', 'answers']) {
+        const page = await settled();
+        page.home.refreshBriefing(); await flush();
+        page.last(BRIEFING).status(500); await flush();
+        page.focusOn(on);
+        page.home.refreshBriefing(); await flush();
+        if (again === 'fails') page.last(BRIEFING).status(500); else page.last(BRIEFING).ok(briefing('confirmed'));
+        await flush();
+        assert.strictEqual(page.problem(), again === 'fails' ? 'notice' : null);
+        assert.strictEqual(page.focused(), after, `${on}, ${again}`);
+      }
     }
+  },
+  async 'focus in the status notice does not go to a day'() {
+    const page = await settled();
+    page.showStatusCard();
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).status(500); await flush();
+    assert.strictEqual(page.statusNotice(), true, 'control: it is said');
+    page.focusOn('details');
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).ok(pulse()); await flush();
+    assert.strictEqual(page.statusNotice(), false, 'control: and gone');
+    assert.strictEqual(page.focused(), null);
   },
   async 'a failure from before the page was painted does not hide one that lasts'() {
     const page = makeHome();
