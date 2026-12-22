@@ -733,6 +733,7 @@
       syncHomeLiveBadge(data);
       placeAccountZoneNote();
       if (selectedSide === 'yesterday') syncYesterdayActivities();
+      overdue.delete('briefing'); // a page painted afresh shows no failure of it
       refreshBriefing();
       reportHomeReady('content');
     }
@@ -3165,7 +3166,9 @@
       const container = document.getElementById(containerId);
       const siblingError = container?.nextElementSibling;
       if (siblingError && siblingError.classList.contains('surface-state-refresh-error')) {
+        const hadFocus = siblingError.contains?.(document.activeElement); // its "try again"
         siblingError.remove();
+        if (hadFocus) document.getElementById('pulse-account-tab-' + selectedSide)?.focus({ preventScroll: true });
       }
     }
 

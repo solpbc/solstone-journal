@@ -57,12 +57,17 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     set innerHTML(html) { drawn = html; warnings.length = 0; },
     contains: () => false, querySelector: () => null, querySelectorAll: () => [],
   };
+  const tab = { focus() { document.activeElement = tab; } };
+  let button = null;
   const account = {
-    insertAdjacentHTML(_, html) { warnings.push(html); },
+    insertAdjacentHTML(_, html) {
+      warnings.push(html);
+      button = html.includes('[try again]') ? { addEventListener(_, fn) { tryAgain = fn; }, focus() { document.activeElement = button; } } : null;
+    },
     get nextElementSibling() {
       if (!warnings.length) return null;
-      const retry = warnings.at(-1).includes('[try again]') ? { addEventListener(_, fn) { tryAgain = fn; } } : null;
-      return { classList: { contains: () => true }, querySelector: () => retry, remove() { warnings.pop(); tryAgain = null; } };
+      return { classList: { contains: () => true }, querySelector: () => button, contains: (el) => !!el && el === button,
+        remove() { warnings.pop(); tryAgain = null; if (document.activeElement === button) document.activeElement = null; } };
     },
   };
   const document = {
@@ -70,7 +75,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn); },
     removeEventListener() {},
     querySelector: () => null, querySelectorAll: () => [],
-    getElementById: (id) => (id === 'pulse-briefing' && drawn.includes('id="pulse-briefing"') ? account : null),
+    getElementById: (id) => (id === 'pulse-briefing' && drawn.includes('id="pulse-briefing"') ? account : id.startsWith('pulse-account-tab-') ? tab : null),
   };
   const window = {
     document, console: { ...console, warn() {}, error() {}, debug() {} }, Date: Clock,
@@ -113,12 +118,15 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   if (!outcomes) vm.runInContext('delete window.readOutcome;', window);
   assert.strictEqual(vm.runInContext('typeof window.readOutcome', window), outcomes ? 'function' : 'undefined');
   vm.runInContext(withViewRuntime(source), window, { filename: 'home.js' });
-  window.__home.setSurface({ querySelector: (selector) => (selector === '#pulse-account-panel-yesterday' ? panel : null), querySelectorAll: () => [] });
+  window.__home.setSurface({ querySelector: (selector) => (selector === '#pulse-account-panel-yesterday' ? panel : null), querySelectorAll: () => [],
+    get innerHTML() { return drawn; }, set innerHTML(html) { drawn = html; warnings.length = 0; } }); // the page painted afresh
   window.__home.wireRealtime();
 
   const page = {
     window, home: window.__home, calls, warnings, panel, timers, winListeners,
     tryAgain: () => tryAgain(),
+    focusTryAgain: () => button.focus(),
+    focused: () => (document.activeElement === tab ? 'tab' : document.activeElement && document.activeElement === button ? 'try again' : null),
     problem: () => (warnings.length ? 'notice' : drawn.includes('data-phase="error"') ? 'error' : null),
     of: (url) => calls.filter((call) => call.url === url),
     last: (url) => page.of(url).at(-1),
@@ -497,6 +505,36 @@ const cases = {
     page.last(BRIEFING).ok(briefing('newer')); await flush();
     assert.strictEqual(page.problem(), null);
     assert.strictEqual(page.state().briefing, 'newer');
+  },
+  async 'try again pressed from the keyboard leaves focus on the day'() {
+    const page = await settled();
+    page.home.refreshBriefing(); await flush();
+    page.last(BRIEFING).status(500); await flush();
+    assert.strictEqual(page.focused(), null, 'control: a failure takes no focus');
+    page.focusTryAgain();
+    page.tryAgain(); await flush();
+    page.last(BRIEFING).status(500); await flush();
+    assert.strictEqual(page.focused(), 'tab', 'when it fails again');
+    page.focusTryAgain();
+    page.tryAgain(); await flush();
+    page.last(BRIEFING).ok(briefing('confirmed')); await flush();
+    assert.strictEqual(page.problem(), null);
+    assert.strictEqual(page.focused(), 'tab', 'and when it is gone');
+  },
+  async 'a failure from before the page was painted does not hide one that lasts'() {
+    const page = makeHome();
+    await page.stream(true);
+    await page.send('supervisor', status());
+    page.home.refreshBriefing(); await flush();
+    page.last(BRIEFING).status(500); await flush();
+    page.last(PULSE).ok(pulse({ briefing_exists: true, briefing_phase: 'ready', briefing_meta: {}, briefing_analysis_day: '20261221',
+      briefing_sections: { yesterday: 'as pulse has it' } })); await flush();
+    assert.strictEqual(page.state().briefing, 'as pulse has it', 'control: the page is painted');
+    assert.strictEqual(page.problem(), null, 'control: and says nothing yet');
+    let spent = 0;
+    for (; spent < 40000 && !page.problem(); spent += 5000) { await page.send('supervisor', status()); await page.passAnswering(5000, BRIEFING, (call) => call.status(503)); }
+    assert.strictEqual(page.problem(), 'notice', 'it lasted');
+    assert(spent >= 25000, `said after ${spent} ms`);
   },
   async 'two presses in a row still leave a failure that lasts to be said'() {
     for (const first of ['the older answers', 'the newer is lost']) {
