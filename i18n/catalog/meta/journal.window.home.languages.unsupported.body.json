@@ -1,6 +1,6 @@
 {
   "description": "Body of the one-time language note on the today view.",
-  "context": "Journal window, today view. Says we care about this language and are working on full support (no date), that buttons and menus do not change with the journal's language setting (they follow the computer's language when opened from the journal app or with solstone journal open; keep the command `solstone journal open` verbatim), and, honestly, that speech in this language isn't transcribed readably yet. language is the language's own name in its own script. Keep the warmth, and keep \"won't be readable\" as plain as the English: don't soften it to \"may not be accurate\", and don't turn it into an apology or an error.",
+  "context": "Journal window, today view. Says we care about this language and are working on full support (no date), that buttons and menus do not change with the journal's language setting (they follow the computer's language when opened from the journal app or, on linux only, with solstone journal open; keep the command `solstone journal open` verbatim), and, honestly, that speech in this language isn't transcribed readably yet. language is the language's own name in its own script. Keep the warmth, and keep \"won't be readable\" as plain as the English: don't soften it to \"may not be accurate\", and don't turn it into an apology or an error.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "ae488d448a3250a079d79557053beb9f53033e12fab23ddc3a748895d0042b23",
+  "source_revision": "7c70841d99d217a8d4b1b0fb6b197887d96f210d191ff1bf942e36887fa92a56",
   "max_length": 450,
   "risk": "routine",
   "auto_merge": true,

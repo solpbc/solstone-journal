@@ -12766,7 +12766,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = queremos saber qué te funciona y qué no. cuéntanos cuando quieras con "hacer un reporte" en soporte.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con el idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o al ejecutar "solstone journal open". convertir el habla en { $language } a texto todavía no está listo, así que sus transcripciones no se van a poder leer.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or, on linux, by running "solstone journal open". turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e68656164696e67 = solstone ahora está en { $language }
 
