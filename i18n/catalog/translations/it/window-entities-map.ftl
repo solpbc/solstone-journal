@@ -3163,6 +3163,8 @@ journal.window.facets.experiences.people.empty.detail = quando ti colleghi con q
 
 journal.window.location.day.area.unnamed = nessuna località identificata nelle vicinanze ({ $area })
 
+journal.window.location.day.checkin = un check-in { $location }, pubblicato: { $time }.
+
 journal.window.location.day.empty = la posizione è stata conservata, ma non è stato possibile dare un nome a nessuna lettura.
 
 journal.window.location.day.heading = posizione del { $date }
@@ -3392,6 +3394,12 @@ journal.window.map.device.from.android.tablet = dal tuo tablet android
 
 journal.window.map.device.from.android.tablet.named = dal tuo tablet android ({ $device_name })
 
+journal.window.map.device.from.checkin = { $quantity ->
+        [one] dal tuo check-in
+        [many] dai tuoi check-in
+       *[other] dai tuoi check-in
+    }
+
 journal.window.map.device.from.ipad = dal tuo ipad
 
 journal.window.map.device.from.ipad.named = dal tuo ipad ({ $device_name })
@@ -3581,6 +3589,16 @@ journal.window.map.disclosure.label.licences = licenze
 journal.window.map.disclosure.label.why.these.words = perché queste parole
 
 journal.window.map.entry.area.town.reason = { $town } è la località che meglio rappresenta quest'area, a { $distance_km } km di distanza.
+
+journal.window.map.entry.checkin.margin.inside.place = la posizione del check-in rientra in un raggio di { $margin_meters } m, tutto all'interno di { $place }.
+
+journal.window.map.entry.checkin.margin.near.place = { $place } è a { $distance_meters } m di distanza; la posizione del check-in rientra in un raggio di { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) è a { $distance_meters } m di distanza; la posizione del check-in rientra in un raggio di { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.too.wide = il luogo di questo check-in può essere un'intera città o zona, troppo ampio per indicare un edificio o i luoghi nelle vicinanze.
+
+journal.window.map.entry.checkin.within = la posizione del check-in, con il suo margine di errore, è all'interno di { $area }.
 
 journal.window.map.entry.lines.unreadable =
     { $quantity ->
@@ -4246,6 +4264,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = scegli un g
 journal.window.map.window.explanation.choose.an.area.on.the.map = scegli un'area sulla mappa o nell'elenco, oppure un giorno nel calendario.
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = ogni barra è una visita segnalata dal tuo telefono.
+
+journal.window.map.window.explanation.from.a.checkin = da un check-in
 
 journal.window.map.window.explanation.from.a.photo = da una foto
 journal.window.map.window.explanation.hidden.from.the.map = nascosto dalla mappa

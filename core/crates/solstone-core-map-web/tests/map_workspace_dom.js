@@ -1061,6 +1061,27 @@ test('arrival-only plus completed visit merge', async () => {
   assert.strictEqual(m3.stops[0].openEnded, true);
 });
 
+test('a photo and a check-in are stops of their day, at midnight and at the month edges', async () => {
+  const { workspace } = await run({ pathname: '/app/map/month/202610', responses: {} });
+  const moment = (day, clock, device) => {
+    const at = { utc: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T${clock}:00Z`, clock, day };
+    return { kind: 'visit', device, arrival: at, departure: at, point: [39.75, -105.0, 100] };
+  };
+  const devices = [
+    { key: 'photos', word: 'photo', word_key: 'photo', phrase: 'your photo', platform: 'photo', readings: 0 },
+    { key: 'posts', word: 'check-in', word_key: 'check-in', phrase: 'your check-in', platform: 'check_in', readings: 0 },
+  ];
+  const m = workspace.monthModel(makeMonth({
+    '20261001': { devices, items: [moment('20261001', '00:00', 0)] },
+    '20261015': { devices, items: [moment('20261015', '08:30', 1)] },
+    '20261031': { devices, items: [moment('20261031', '23:59', 0)] },
+  }, {
+    before: { devices, items: [moment('20260930', '23:59', 0)] },
+    after: { devices, items: [moment('20261101', '00:00', 1)] },
+  }));
+  assert.deepStrictEqual(Array.from(m.stops, (s) => Array.from(s.days)), [['20261001'], ['20261015'], ['20261031']]);
+});
+
 test('watch arrival-only and iPhone completed, 1 minute apart -> two stops', async () => {
   const { workspace } = await run({ pathname: '/app/map/month/202610', responses: {} });
   const p = makeMonth({
@@ -1576,6 +1597,25 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   const openTime = photoRes.workspace.moment(photoDay.entries[1].arrival, '20261002');
   assert.ok(photoMarkup.includes(`from a photo · ${photoTime}`), 'photo visit renders single timestamp attribution');
   assert.ok(photoMarkup.includes('the photo&#39;s location is within 12 m'), 'photo explanation uses photo wording');
+  const checkInDay = {
+    ...photoDay,
+    devices: [{ ...photoDay.devices[0], phrase: 'your check-in', word: 'check-in', word_key: 'check-in', platform: 'check_in' }],
+    entries: [photoDay.entries[0]],
+  };
+  const checkInRes = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': checkInDay } });
+  const checkInMarkup = checkInRes.elements['map-view-root'].innerHTML;
+  assert.ok(checkInMarkup.includes('from your check-in<'), 'a check-in heads its own card');
+  assert.ok(checkInMarkup.includes(`from a check-in · ${photoTime}`), 'a check-in is one moment, not a visit with an end');
+  assert.ok(checkInMarkup.includes('the check-in&#39;s location is within 12 m'), 'a check-in explains its own margin');
+  assert.ok(!/photo|your device|reported|1 visit/.test(checkInMarkup), 'a check-in is never a photo, a visit or a device report');
+  const townDay = {
+    ...checkInDay,
+    accuracy: { installed: true },
+    entries: [{ ...photoDay.entries[0], place: null, point: [39.75, -105.0, 5000], area: { label: 'near Denver, Colorado' } }],
+  };
+  const townRes = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': townDay } });
+  const townMarkup = townRes.elements['map-view-root'].innerHTML;
+  assert.ok(townMarkup.includes('may be a whole town or area') && !townMarkup.includes('5000'), 'a town is not given a made-up margin');
   assert.ok(photoMarkup.includes(`from ${openTime}`), 'open-ended visit uses plain wording instead of trailing ellipsis');
   assert.ok(!photoMarkup.includes(`${openTime}–…`), 'no trailing ellipsis on open-ended visit');
 
@@ -1601,7 +1641,7 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
     day: `202610${String((i % 28) + 1).padStart(2, '0')}`,
     start: '09:00',
     end: i === 54 ? '09:00' : null,
-    kind: i === 54 ? 'photo' : 'reported',
+    kind: i === 54 ? 'photo' : i === 53 ? 'check_in' : 'reported',
   }));
   const busyPlace = {
     id: '0123456789ab',
@@ -1622,6 +1662,7 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
   const nineClock = placeRes.workspace.moment({ day: '20261001', clock: '09:00' }, '20261001');
   assert.ok(placeMarkup.includes(`${nineClock} · from a photo`), 'photo stay on place page shows single time and photo label');
+  assert.ok(placeMarkup.includes('from a check-in'), 'check-in on place page has its own label');
   assert.ok(placeMarkup.includes(`from ${nineClock} · a visit your device reported`), 'open stay uses plain wording and device label');
   assert.ok(placeMarkup.includes('show more (15 left)'), 'place page paginates stays at 40');
 });

@@ -3686,6 +3686,8 @@ journal.window.facets.experiences.where.title = ခေါင်းစဉ်
 
 journal.window.location.day.area.unnamed = အနီးတွင် အမည်သိ မြို့ မရှိပါ ({ $area })
 
+journal.window.location.day.checkin = check-in၊ { $location }။ ပို့စ်တင်ချိန် { $time }။
+
 journal.window.location.day.empty = တည်နေရာ သိမ်းထားသော်လည်း တိုင်းတာချက်တစ်ခုကိုမျှ အမည်မဖော်ပြနိုင်ပါ။
 
 journal.window.location.day.heading = { $date } ၏ တည်နေရာ
@@ -3895,6 +3897,10 @@ journal.window.map.device.from.android.tablet = android တက်ဘလက်မ
 
 journal.window.map.device.from.android.tablet.named = android တက်ဘလက် ({ $device_name }) မှ
 
+journal.window.map.device.from.checkin = { $quantity ->
+       *[other] သင့် check-in မှ
+    }
+
 journal.window.map.device.from.ipad = ipad မှ
 
 journal.window.map.device.from.ipad.named = ipad ({ $device_name }) မှ
@@ -4058,6 +4064,16 @@ journal.window.map.disclosure.label.licences = လိုင်စင်မျာ
 journal.window.map.disclosure.label.why.these.words = ဤစကားလုံးများကို မည်သည့်အကြောင်းကြောင့် သုံးသနည်း
 
 journal.window.map.entry.area.town.reason = ဤဒေသကို အကောင်းဆုံး ကိုယ်စားပြုသည့်မြို့တွင် { $distance_km } ကီလိုမီတာ ကွာဝေးသော { $town } ဖြစ်သည်။
+
+journal.window.map.entry.checkin.margin.inside.place = check-in ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိပြီး ယင်းအပိုင်းအခြားတစ်ခုလုံးသည် { $place } အတွင်း၌ ရှိသည်။
+
+journal.window.map.entry.checkin.margin.near.place = { $place } သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး check-in ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး check-in ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+
+journal.window.map.entry.checkin.margin.too.wide = ဤ check-in ၏ နေရာသည် မြို့တစ်မြို့လုံး သို့မဟုတ် ဒေသတစ်ခုလုံး ဖြစ်နိုင်ပြီး အဆောက်အအုံတစ်ခု သို့မဟုတ် အနီးအနားရှိ နေရာများကို အမည်ဖော်ပြရန် ကျယ်လွန်းသည်။
+
+journal.window.map.entry.checkin.within = check-in ၏ တည်နေရာသည် လွဲချော်နိုင်သည့် အပိုင်းအခြား အပါအဝင် { $area } အတွင်း၌ ရှိသည်။
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     *[other] ဂျာနယ်က ဖတ်မရသည့် စာကြောင်း { $count } ကြောင်း
@@ -4611,6 +4627,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = ပြက�
 journal.window.map.window.explanation.choose.an.area.on.the.map = မြေပုံ သို့မဟုတ် စာရင်းမှ ဒေသတစ်ခု ရွေးပါ။ ပြက္ခဒိန်မှ ရက်တစ်ရက်ကိုလည်း ရွေးနိုင်သည်။
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = ဘားတစ်ခုစီက ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုတစ်ခုကို ပြသည်။
+
+journal.window.map.window.explanation.from.a.checkin = check-in မှ
 
 journal.window.map.window.explanation.from.a.photo = ဓာတ်ပုံမှ
 journal.window.map.window.explanation.hidden.from.the.map = မြေပုံမှ ဖျောက်ထားသည်

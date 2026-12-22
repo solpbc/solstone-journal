@@ -1,0 +1,16 @@
+{
+  "description": "Why a check-in names no building: its place may be a whole town or area.",
+  "context": "Journal window, map view. Why-these-words note for a check-in whose place has no street number. A check-in is a place the owner tagged on their own social media post; use the word the social network uses in this language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c2726c08910d36772bcb61e22ca5f195d24f2f2825713f3a8b4258911e6d4be0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

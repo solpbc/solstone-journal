@@ -3683,6 +3683,8 @@ journal.window.facets.experiences.where.title = 标题
 
 journal.window.location.day.area.unnamed = 附近没有已命名的城镇（{ $area }）
 
+journal.window.location.day.checkin = 一次签到 { $location }，发布时间：{ $time }。
+
 journal.window.location.day.empty = 已保留位置数据，但无法为任何读数匹配地名。
 
 journal.window.location.day.heading = { $date } 的位置
@@ -3892,6 +3894,10 @@ journal.window.map.device.from.android.tablet = 来自你的 android 平板电�
 
 journal.window.map.device.from.android.tablet.named = 来自你的 android 平板电脑（{ $device_name }）
 
+journal.window.map.device.from.checkin = { $quantity ->
+       *[other] 来自你的签到
+    }
+
 journal.window.map.device.from.ipad = 来自你的 ipad
 
 journal.window.map.device.from.ipad.named = 来自你的 ipad（{ $device_name }）
@@ -4055,6 +4061,16 @@ journal.window.map.disclosure.label.licences = 许可
 journal.window.map.disclosure.label.why.these.words = 为什么用这些词
 
 journal.window.map.entry.area.town.reason = { $town } 是最能代表这个区域的城镇，距离 { $distance_km } km。
+
+journal.window.map.entry.checkin.margin.inside.place = 签到位置的误差范围在 { $margin_meters } m 以内，而且整个范围都在 { $place } 内。
+
+journal.window.map.entry.checkin.margin.near.place = { $place } 相距 { $distance_meters } m；签到位置的误差范围在 { $margin_meters } m 以内。
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place }（{ $category }）相距 { $distance_meters } m；签到位置的误差范围在 { $margin_meters } m 以内。
+
+journal.window.map.entry.checkin.margin.too.wide = 这次签到的地点可能是整个城镇或地区，范围太大，无法指明具体建筑或附近的地点。
+
+journal.window.map.entry.checkin.within = 签到的位置及其误差范围都在 { $area } 内。
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     *[other] { $count } 行，你的 journal 无法读取
@@ -4608,6 +4624,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = 在日历�
 journal.window.map.window.explanation.choose.an.area.on.the.map = 在地图上或列表里选择一个区域，或在日历里选择一天。
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = 每个条形是你的手机报告的一次经过。
+
+journal.window.map.window.explanation.from.a.checkin = 来自签到
 
 journal.window.map.window.explanation.from.a.photo = 来自照片
 journal.window.map.window.explanation.hidden.from.the.map = 已从地图上隐藏

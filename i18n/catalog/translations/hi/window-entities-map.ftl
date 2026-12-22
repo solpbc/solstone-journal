@@ -3970,6 +3970,8 @@ journal.window.facets.experiences.where.title = शीर्षक
 
 journal.window.location.day.area.unnamed = पास कोई नाम वाला कस्बा नहीं ({ $area })
 
+journal.window.location.day.checkin = चेक-इन { $location }, पोस्ट का समय: { $time }।
+
 journal.window.location.day.empty = स्थान का डेटा रखा गया, लेकिन किसी रीडिंग की जगह का नाम तय नहीं हो सका।
 
 journal.window.location.day.heading = { $date } का स्थान
@@ -4189,6 +4191,11 @@ journal.window.map.device.from.android.tablet = आपके android टैब�
 
 journal.window.map.device.from.android.tablet.named = आपके android टैबलेट से ({ $device_name })
 
+journal.window.map.device.from.checkin = { $quantity ->
+        [one] आपके चेक-इन से
+       *[other] आपके चेक-इन से
+    }
+
 journal.window.map.device.from.ipad = आपके ipad से
 
 journal.window.map.device.from.ipad.named = आपके ipad से ({ $device_name })
@@ -4361,6 +4368,16 @@ journal.window.map.disclosure.label.licences = लाइसेंस
 journal.window.map.disclosure.label.why.these.words = ये शब्द क्यों
 
 journal.window.map.entry.area.town.reason = इस इलाके के लिए सबसे सही प्रतिनिधि कस्बा { $town } है, जो { $distance_km } km दूर है।
+
+journal.window.map.entry.checkin.margin.inside.place = चेक-इन का स्थान { $margin_meters } m के दायरे में है, और यह पूरा दायरा { $place } के अंदर है।
+
+journal.window.map.entry.checkin.margin.near.place = { $place } { $distance_meters } m दूर है; चेक-इन का स्थान { $margin_meters } m के दायरे में है।
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है; चेक-इन का स्थान { $margin_meters } m के दायरे में है।
+
+journal.window.map.entry.checkin.margin.too.wide = इस चेक-इन की जगह कोई पूरा शहर या इलाका हो सकती है, जो इतना बड़ा है कि किसी इमारत या आस-पास की जगहों का नाम नहीं बताया जा सकता।
+
+journal.window.map.entry.checkin.within = चेक-इन का स्थान, अपनी त्रुटि की सीमा सहित, { $area } के अंदर है।
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     [one] { $count } पंक्ति आपका जर्नल नहीं पढ़ सका
@@ -4961,6 +4978,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = कैल�
 journal.window.map.window.explanation.choose.an.area.on.the.map = नक्शे या सूची में कोई इलाका चुनें, या कैलेंडर में कोई दिन चुनें।
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = हर पट्टी किसी जगह जाने की वह रिपोर्ट है जो आपके फ़ोन ने दी।
+
+journal.window.map.window.explanation.from.a.checkin = चेक-इन से
 
 journal.window.map.window.explanation.from.a.photo = फ़ोटो से
 journal.window.map.window.explanation.hidden.from.the.map = नक्शे से छिपा

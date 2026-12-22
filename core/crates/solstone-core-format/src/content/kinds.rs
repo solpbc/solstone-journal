@@ -781,6 +781,10 @@ pub fn additional_indexed_permission(path: &str) -> Option<AdmittedCategory> {
 /// The segment reader calls this only for a file already eligible on that
 /// route. A producer-marked speech file can have an arbitrary basename.
 pub fn segment_file_permission(path: &str) -> AdmittedCategory {
+    // Before the social test: a check-in's coordinates are places.
+    if path.ends_with("/location.jsonl") {
+        return AdmittedCategory::Places;
+    }
     if super::segment_items::social_path(path) {
         return AdmittedCategory::Social;
     }
@@ -828,6 +832,11 @@ mod tests {
             );
             assert_eq!(segment_file_permission(&path), AdmittedCategory::Social);
         }
+        assert_eq!(
+            segment_file_permission(&format!("{coordinate}/location.jsonl")),
+            AdmittedCategory::Places,
+            "a check-in's coordinates are places, not posts"
+        );
         assert!(!default_permission_words().any(|word| word == "social"));
         assert_eq!(
             agent_indexed_permission(None, &format!("{coordinate}/social.json")),

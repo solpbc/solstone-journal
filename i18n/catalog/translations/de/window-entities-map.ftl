@@ -3998,6 +3998,8 @@ journal.window.facets.experiences.where.title = dem Titel
 
 journal.window.location.day.area.unnamed = kein Ort mit Namen in der Nähe ({ $area })
 
+journal.window.location.day.checkin = ein Check-in, { $location }, gepostet: { $time }.
+
 journal.window.location.day.empty = Ortsdaten wurden gespeichert, aber keinem Messwert ließ sich ein Name zuordnen.
 
 journal.window.location.day.heading = Ortsdaten vom { $date }
@@ -4219,6 +4221,11 @@ journal.window.map.device.from.android.tablet = von deinem Android-Tablet
 
 journal.window.map.device.from.android.tablet.named = von deinem Android-Tablet ({ $device_name })
 
+journal.window.map.device.from.checkin = { $quantity ->
+        [one] aus deinem Check-in
+       *[other] aus deinen Check-ins
+    }
+
 journal.window.map.device.from.ipad = von deinem iPad
 
 journal.window.map.device.from.ipad.named = von deinem iPad ({ $device_name })
@@ -4399,6 +4406,16 @@ journal.window.map.disclosure.label.licences = Lizenzen
 journal.window.map.disclosure.label.why.these.words = warum diese Wörter
 
 journal.window.map.entry.area.town.reason = { $town } ist die Stadt, die am besten für diesen Bereich steht, { $distance_km } km entfernt.
+
+journal.window.map.entry.checkin.margin.inside.place = der Ort des Check-ins ist auf einen Umkreis von { $margin_meters } m eingegrenzt, und dieser liegt vollständig innerhalb von { $place }.
+
+journal.window.map.entry.checkin.margin.near.place = { $place } ist { $distance_meters } m entfernt; der Ort des Check-ins ist auf einen Umkreis von { $margin_meters } m eingegrenzt.
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) ist { $distance_meters } m entfernt; der Ort des Check-ins ist auf einen Umkreis von { $margin_meters } m eingegrenzt.
+
+journal.window.map.entry.checkin.margin.too.wide = der Ort dieses Check-ins kann eine ganze Stadt oder Gegend sein, zu groß, um ein Gebäude oder die Orte in der Nähe zu benennen.
+
+journal.window.map.entry.checkin.within = der Ort des Check-ins liegt einschließlich seiner Fehlerspanne innerhalb von { $area }.
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     [one] { $count } Zeile konnte von deinem Journal nicht gelesen werden
@@ -5014,6 +5031,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = wähle eine
 journal.window.map.window.explanation.choose.an.area.on.the.map = wähle einen Bereich auf der Karte oder in der Liste, oder einen Tag im Kalender.
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = jeder Balken ist ein Besuch, den dein Telefon gemeldet hat.
+
+journal.window.map.window.explanation.from.a.checkin = aus einem Check-in
 
 journal.window.map.window.explanation.from.a.photo = aus einem Foto
 journal.window.map.window.explanation.hidden.from.the.map = von der Karte ausgeblendet

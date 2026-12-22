@@ -147,7 +147,11 @@ pub(crate) fn build_entry_item(
                 return None;
             }
             let mut obj = Map::new();
-            obj.insert("kind".to_owned(), json!("visit"));
+            let kind = match day.devices[*device].platform {
+                solstone_core_location::record::Platform::CheckIn => "check_in",
+                _ => "visit",
+            };
+            obj.insert("kind".to_owned(), json!(kind));
             if let Some(name) = place_label {
                 obj.insert("place".to_owned(), json!(name));
             }

@@ -3996,6 +3996,8 @@ journal.window.facets.experiences.where.title = శీర్షిక
 
 journal.window.location.day.area.unnamed = దగ్గర పేరున్న పట్టణం లేదు ({ $area })
 
+journal.window.location.day.checkin = చెక్-ఇన్ { $location }, పోస్ట్ చేసిన సమయం: { $time }.
+
 journal.window.location.day.empty = లొకేషన్ ఉంచబడింది, కాని ఏ కొలతకు పేరు పెట్టలేకపోయింది.
 
 journal.window.location.day.heading = { $date } నాటి లొకేషన్
@@ -4220,6 +4222,11 @@ journal.window.map.device.from.android.tablet = మీ android టాబ్ల�
 
 journal.window.map.device.from.android.tablet.named = మీ android టాబ్లెట్ ({ $device_name }) నుండి
 
+journal.window.map.device.from.checkin = { $quantity ->
+        [one] మీ చెక్-ఇన్ నుండి
+       *[other] మీ చెక్-ఇన్‌ల నుండి
+    }
+
 journal.window.map.device.from.ipad = మీ ipad నుండి
 
 journal.window.map.device.from.ipad.named = మీ ipad ({ $device_name }) నుండి
@@ -4400,6 +4407,16 @@ journal.window.map.disclosure.label.licences = లైసెన్స్‌లు
 journal.window.map.disclosure.label.why.these.words = ఈ మాటలు ఎందుకు
 
 journal.window.map.entry.area.town.reason = ఈ ప్రాంతాన్ని సూచించడానికి { $town } అన్నింటికంటే సరైన పట్టణం. అది { $distance_km } km దూరంలో ఉంది.
+
+journal.window.map.entry.checkin.margin.inside.place = చెక్-ఇన్ లొకేషన్ { $margin_meters } m పరిధిలో ఉంది, ఆ పరిధి అంతా { $place } లోపలే ఉంది.
+
+journal.window.map.entry.checkin.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; చెక్-ఇన్ లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; చెక్-ఇన్ లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+
+journal.window.map.entry.checkin.margin.too.wide = ఈ చెక్-ఇన్ స్థలం మొత్తం పట్టణం లేదా ప్రాంతం కావచ్చు, భవనాన్ని లేదా దగ్గరలోని ప్రదేశాలను పేర్కొనడానికి ఇది చాలా పెద్దది.
+
+journal.window.map.entry.checkin.within = చెక్-ఇన్ లొకేషన్, దాని లోప పరిధితో సహా, { $area } లోపల ఉంది.
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     [one] మీ జర్నల్ చదవలేకపోయిన { $count } లైన్
@@ -5017,6 +5034,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = క్య�
 journal.window.map.window.explanation.choose.an.area.on.the.map = మ్యాప్‌పై లేదా జాబితాలో ఒక ప్రాంతం ఎంచుకోండి, లేదా క్యాలెండర్‌లో ఒక రోజు.
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = ప్రతి బార్ మీ ఫోన్ నివేదించిన సందర్శన.
+
+journal.window.map.window.explanation.from.a.checkin = చెక్-ఇన్ నుండి
 
 journal.window.map.window.explanation.from.a.photo = ఫోటో నుండి
 journal.window.map.window.explanation.hidden.from.the.map = మ్యాప్ నుండి దాచబడింది

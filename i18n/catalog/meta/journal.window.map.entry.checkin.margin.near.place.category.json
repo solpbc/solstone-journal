@@ -1,0 +1,33 @@
+{
+  "description": "Explanation note when a check-in location's margin of error reaches a nearby named place with a category.",
+  "context": "Journal window, map view. Why-these-words note for a check-in visit near a categorized place. A check-in is a place the owner tagged on their own social media post; use the word the social network uses in this language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    },
+    {
+      "name": "distance_meters",
+      "type": "string"
+    },
+    {
+      "name": "margin_meters",
+      "type": "string"
+    },
+    {
+      "name": "category",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "84254ac07859cc6eda420d427f387e7eac9a59122f46a85ac4998e847fc33109",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

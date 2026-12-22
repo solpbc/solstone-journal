@@ -1,0 +1,26 @@
+{
+  "description": "Device card heading for check-in location entries in Map.",
+  "context": "Journal window, map view. Heading for the check-in location source card. A check-in is a place the owner tagged on their own social media post; use the word the social network uses in this language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "79c55a78de659c126f94345583d9e7f72bd557a6bede5acf316fc3c6f619d302",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

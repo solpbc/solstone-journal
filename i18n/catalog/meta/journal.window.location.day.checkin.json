@@ -1,0 +1,25 @@
+{
+  "description": "A check-in with its place and the time of the post.",
+  "context": "Saved daily location Markdown. $location reads like \"near Denver\"; $time is when the post was made, not when the owner arrived. A check-in is a place the owner tagged on their own social media post; use the word the social network uses in this language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "location",
+      "type": "string"
+    },
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "35eb521da1ed154e675b159be630c5683c59fb8eb644f0f4f0c3121e985a252d",
+  "max_length": 219,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

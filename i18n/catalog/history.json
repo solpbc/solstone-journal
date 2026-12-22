@@ -130185,6 +130185,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.location.day.checkin",
+      "resource": "m6a6f75726e616c2e77696e646f772e6c6f636174696f6e2e6461792e636865636b696e",
+      "namespace": "journal.window.location.day",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "location",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.location.day.empty",
       "resource": "m6a6f75726e616c2e77696e646f772e6c6f636174696f6e2e6461792e656d707479",
       "namespace": "journal.window.location.day",
@@ -133152,6 +133179,31 @@
       "selector": null
     },
     {
+      "id": "journal.window.map.device.from.checkin",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e6465766963652e66726f6d2e636865636b696e",
+      "namespace": "journal.window.map.device.from",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.map.device.from.ipad",
       "resource": "m6a6f75726e616c2e77696e646f772e6d61702e6465766963652e66726f6d2e69706164",
       "namespace": "journal.window.map.device.from",
@@ -134481,6 +134533,140 @@
         },
         {
           "name": "distance_km",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.entry.checkin.margin.inside.place",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e696e736964652e706c616365",
+      "namespace": "journal.window.map.entry.checkin.margin.inside",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "margin_meters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.entry.checkin.margin.near.place",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e6e6561722e706c616365",
+      "namespace": "journal.window.map.entry.checkin.margin.near",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "place",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "distance_meters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "margin_meters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.entry.checkin.margin.near.place.category",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e6e6561722e706c6163652e63617465676f7279",
+      "namespace": "journal.window.map.entry.checkin.margin.near.place",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "place",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "distance_meters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "margin_meters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.entry.checkin.margin.too.wide",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e746f6f2e77696465",
+      "namespace": "journal.window.map.entry.checkin.margin.too",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.entry.checkin.within",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e",
+      "namespace": "journal.window.map.entry.checkin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "area",
           "type": "string",
           "numeric_style": null,
           "min": null,
@@ -140003,6 +140189,18 @@
           "value": " "
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.window.explanation.from.a.checkin",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e66726f6d2e612e636865636b696e",
+      "namespace": "journal.window.map.window.explanation.from.a",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {

@@ -704,6 +704,88 @@ mod planning {
     }
 
     #[test]
+    fn a_check_in_is_kept_with_places_and_only_when_it_says_where_the_owner_was() {
+        let day = T;
+        let placed = |at: i64, latitude: f64, longitude: f64| {
+            json!({"timestamp": at, "data": [{"post": format!("post {at}")}],
+                "attachments": [{"data": [{"place": {"name": "Pier 9",
+                    "address": if at == day { "9 Pier Road" } else { "" }, "coordinate": {"latitude": latitude, "longitude": longitude}}}]}]})
+        };
+        let mut backdated = placed(day + 400_000, 40.0, -105.0);
+        backdated["data"][0]["backdated_timestamp"] = json!(1_400_000_000);
+        let life = json!({"timestamp": day + 500_000, "data": [],
+            "attachments": [{"data": [{"life_event": {"title": "Moved"}},
+                {"place": {"name": "Oslo", "coordinate": {"latitude": 59.9, "longitude": 10.7}}}]}]});
+        let journal = tempfile::tempdir().unwrap();
+        let export = file(&[
+            (
+                "your_facebook_activity/posts/your_posts_1.json",
+                json!([
+                    placed(day, 37.8, -122.4),
+                    placed(day + 60, 37.9, -122.5),
+                    placed(day + 100_000, 0.0, 0.0),
+                    placed(day + 200_000, 91.0, 10.0),
+                    post(day + 300_000, "nowhere"),
+                    backdated,
+                    life
+                ]),
+            ),
+            (
+                "your_facebook_activity/posts/check-ins.json",
+                json!([{"timestamp": day + 600_000, "media": [], "fbid": "1", "label_values": [
+                    {"label": "Message", "value": "Lunch"},
+                    {"label": "Location", "value": "Cafe"},
+                    {"title": "Place tags", "dict": [{"dict": [
+                        {"label": "Coordinates", "value": "(48.85, 2.35)"},
+                        {"label": "Address", "value": "12 Rue Neuve"},
+                        {"label": "Name", "value": "Cafe"}]}]}]},
+                    {"timestamp": day + 700_000, "media": [], "fbid": "2", "label_values": [
+                        {"label": "Message", "value": "(3, 4)"}]}]),
+            ),
+        ]);
+        let plan = &planned(journal.path(), export.path(), &[]).unwrap()[0];
+        let kept: Vec<_> = plan
+            .files
+            .iter()
+            .filter(|file| file.name == "location.jsonl")
+            .collect();
+        assert_eq!(
+            kept.len(),
+            2,
+            "one for each segment that has a check-in, and none made from the owner's words"
+        );
+        let rows = |file: &crate::save::SegmentFile| -> Vec<Value> {
+            file.contents
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect()
+        };
+        let first = rows(kept[0]);
+        assert_eq!(first[0]["platform"], "check_in");
+        assert_eq!(first.len(), 3, "both posts of the window");
+        assert_eq!(first[1]["t"], "2017-07-14T02:40:00+00:00");
+        assert_eq!(
+            (&first[1]["lat"], &first[1]["lon"], &first[1]["h_acc"]),
+            (&json!(37.8), &json!(-122.4), &json!(100.0))
+        );
+        assert_eq!(
+            first[2]["h_acc"], 5000.0,
+            "no street number, so maybe a town"
+        );
+        let second = rows(kept[1]);
+        assert_eq!(second[1]["h_acc"], 100.0);
+        assert_eq!(
+            (&second[1]["lat"], &second[1]["lon"]),
+            (&json!(48.85), &json!(2.35))
+        );
+        for file in plan.files.iter().filter(|f| f.name != "location.jsonl") {
+            for figure in ["37.8", "122.4", "48.85", "2.35"] {
+                assert!(!file.contents.contains(figure), "{figure} in {}", file.name);
+            }
+        }
+    }
+
+    #[test]
     fn an_unreadable_file_needs_the_owners_yes() {
         let journal = tempfile::tempdir().unwrap();
         let good = json!([post(T, "one")]).to_string();

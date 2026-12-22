@@ -1,0 +1,21 @@
+{
+  "description": "Explanation note when a check-in location and its margin of error fall inside a broader area.",
+  "context": "Journal window, map view. Why-these-words note for a check-in visit within an area. A check-in is a place the owner tagged on their own social media post; use the word the social network uses in this language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "area",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d7f7e172849f2d6437e6829bb0b628b7251f4b96eb04d4e0c2f248f9a93236a2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

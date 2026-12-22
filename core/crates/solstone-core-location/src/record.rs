@@ -32,6 +32,8 @@ pub enum Platform {
     Wearos,
     Android,
     Photo,
+    /// A post the owner tagged with a place, from another service's export.
+    CheckIn,
     Unknown,
 }
 
@@ -43,6 +45,7 @@ impl Platform {
             "wearos" => Self::Wearos,
             "android" => Self::Android,
             "photo" => Self::Photo,
+            "check_in" => Self::CheckIn,
             _ => Self::Unknown,
         }
     }
@@ -54,6 +57,7 @@ impl Platform {
             Self::Wearos => "wearos",
             Self::Android => "android",
             Self::Photo => "photo",
+            Self::CheckIn => "check_in",
             Self::Unknown => "unknown",
         }
     }

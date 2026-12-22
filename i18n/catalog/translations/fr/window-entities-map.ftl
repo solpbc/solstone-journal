@@ -4313,6 +4313,8 @@ journal.window.facets.experiences.where.title = le titre
 
 journal.window.location.day.area.unnamed = sans ville nommée à proximité ({ $area })
 
+journal.window.location.day.checkin = un check-in { $location }, publié : { $time }.
+
 journal.window.location.day.empty = données de localisation conservées, mais aucun relevé n’a pu recevoir un nom.
 
 journal.window.location.day.heading = localisation le { $date }
@@ -4542,6 +4544,12 @@ journal.window.map.device.from.android.tablet = de ta tablette android
 
 journal.window.map.device.from.android.tablet.named = de ta tablette android ({ $device_name })
 
+journal.window.map.device.from.checkin = { $quantity ->
+        [one] de ton check-in
+        [many] de tes check-ins
+       *[other] de tes check-ins
+    }
+
 journal.window.map.device.from.ipad = de ton ipad
 
 journal.window.map.device.from.ipad.named = de ton ipad ({ $device_name })
@@ -4723,6 +4731,16 @@ journal.window.map.disclosure.label.licences = licences
 journal.window.map.disclosure.label.why.these.words = pourquoi ces mots
 
 journal.window.map.entry.area.town.reason = { $town }, à { $distance_km } km, est la ville qui représente le mieux cette zone.
+
+journal.window.map.entry.checkin.margin.inside.place = la position du check-in se situe dans un rayon de { $margin_meters } m, et tout ce périmètre se trouve dans { $place }.
+
+journal.window.map.entry.checkin.margin.near.place = { $place } est à { $distance_meters } m ; la position du check-in se situe dans un rayon de { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) est à { $distance_meters } m ; la position du check-in se situe dans un rayon de { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.too.wide = le lieu de ce check-in peut être toute une ville ou une zone entière, trop large pour nommer un bâtiment ou les lieux à proximité.
+
+journal.window.map.entry.checkin.within = la position du check-in, avec sa marge d’erreur, se trouve dans { $area }.
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
         [one] { $count } ligne que ton journal n’a pas pu lire
@@ -5376,6 +5394,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = choisis un 
 journal.window.map.window.explanation.choose.an.area.on.the.map = choisis une zone sur la carte ou dans la liste, ou un jour dans le calendrier.
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = chaque barre est une visite signalée par ton téléphone.
+
+journal.window.map.window.explanation.from.a.checkin = d’après un check-in
 
 journal.window.map.window.explanation.from.a.photo = d’après une photo
 journal.window.map.window.explanation.hidden.from.the.map = masqué sur la carte

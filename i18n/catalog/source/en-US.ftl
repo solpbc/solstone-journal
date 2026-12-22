@@ -22367,6 +22367,8 @@ journal.window.location.day.stay = a stay your journal worked out from { $count 
 
 journal.window.location.day.visit = a visit { $device } reported { $location }: { $arrival }, { $departure }.
 
+journal.window.location.day.checkin = a check-in { $location }, posted { $time }.
+
 journal.window.entities.merge.evidence.meeting.photos = meeting photos suggest these may be the same person.
 
 journal.setup.installer.cleanup.failed = installer admission cleanup failed: { $error }
@@ -31626,7 +31628,14 @@ journal.window.map.device.from.photo = { $quantity ->
    *[other] from your photos
 }
 
+journal.window.map.device.from.checkin = { $quantity ->
+    [one] from your check-in
+   *[other] from your check-ins
+}
+
 journal.window.map.window.explanation.from.a.photo = from a photo
+
+journal.window.map.window.explanation.from.a.checkin = from a check-in
 
 journal.window.agents.permission.kind.glows.label = glows
 
@@ -31860,13 +31869,23 @@ journal.window.facets.experiences.people.empty.detail = once you link with someo
 
 journal.window.map.entry.photo.margin.inside.place = the photo's location is within { $margin_meters } m, and all of that is inside { $place }.
 
+journal.window.map.entry.checkin.margin.inside.place = the check-in's location is within { $margin_meters } m, and all of that is inside { $place }.
+
 journal.window.map.entry.photo.margin.near.place = { $place } is { $distance_meters } m away; the photo's location is within { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.near.place = { $place } is { $distance_meters } m away; the check-in's location is within { $margin_meters } m.
 
 journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) is { $distance_meters } m away; the photo's location is within { $margin_meters } m.
 
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) is { $distance_meters } m away; the check-in's location is within { $margin_meters } m.
+
 journal.window.map.entry.photo.margin.too.wide = the photo's location is within { $margin_meters } m, too wide to name a building or the places nearby.
 
+journal.window.map.entry.checkin.margin.too.wide = this check-in's place may be a whole town or area, too wide to name a building or the places nearby.
+
 journal.window.map.entry.photo.within = the photo's location, with its margin of error, is inside { $area }.
+
+journal.window.map.entry.checkin.within = the check-in's location, with its margin of error, is inside { $area }.
 
 journal.window.map.window.explanation.a.visit.your.device.reported = a visit your device reported
 

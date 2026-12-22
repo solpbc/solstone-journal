@@ -264,6 +264,10 @@ pub enum Copy<T = String> {
         departure: Option<Moment<T>>,
         device: Device<T>,
     },
+    CheckIn {
+        location: Location<T>,
+        time: Moment<T>,
+    },
     Stay {
         location: Location<T>,
         count: usize,
@@ -347,6 +351,14 @@ impl Copy<String> {
                 }
                 render(locale, id, &args)
             }
+            Self::CheckIn { location, time } => strings(
+                locale,
+                "journal.window.location.day.checkin",
+                [
+                    ("location", &location.render(locale)),
+                    ("time", &time.render(locale)),
+                ],
+            ),
             Self::Visit {
                 arrival,
                 departure,
@@ -494,6 +506,10 @@ impl<T> Copy<T> {
                 approximate: *approximate,
                 device: device.map_text(&mut f)?,
             },
+            Self::CheckIn { location, time } => Copy::CheckIn {
+                location: location.map_text(&mut f)?,
+                time: time.map_text(&mut f)?,
+            },
             Self::Visit {
                 location,
                 arrival,
@@ -543,7 +559,10 @@ pub fn name_origins_current(
         let super::Message::LocationDay { copy } = &span.copy else {
             return true;
         };
-        let (Copy::Stay { location, .. } | Copy::Visit { location, .. }) = copy.as_ref() else {
+        let (Copy::Stay { location, .. }
+        | Copy::Visit { location, .. }
+        | Copy::CheckIn { location, .. }) = copy.as_ref()
+        else {
             return true;
         };
         let Some(key) = &location.place_key else {

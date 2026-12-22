@@ -58,7 +58,16 @@ impl Surface {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// Where a place is, and how far its position can be trusted.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Spot {
+    pub latitude: f64,
+    pub longitude: f64,
+    /// Metres.
+    pub accuracy: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
     pub surface: Surface,
     /// Seconds. An event's start; otherwise when the owner did it.
@@ -92,6 +101,10 @@ pub struct Record {
     /// Pictures and videos this record had. Not part of what it says.
     #[serde(default)]
     pub pictures: usize,
+    /// The coordinates of the place a post names. Kept with the journal's
+    /// places, not with the post.
+    #[serde(skip)]
+    pub at_place: Option<Spot>,
     /// Where the export keeps them. Never written to the journal.
     #[serde(skip)]
     pub media: Vec<String>,
@@ -101,6 +114,14 @@ pub struct Record {
 }
 
 impl Record {
+    /// Where the owner said they were when they posted. A post given another
+    /// date, or a life event, says nothing about that moment.
+    pub fn check_in(&self) -> Option<Spot> {
+        (self.surface == Surface::Post && self.dated.is_empty() && self.name.is_empty())
+            .then_some(self.at_place)
+            .flatten()
+    }
+
     fn new(surface: Surface, at: i64) -> Self {
         Self {
             surface,
@@ -117,6 +138,7 @@ impl Record {
             until: None,
             hosted: false,
             pictures: 0,
+            at_place: None,
             media: Vec::new(),
             unnamed: 0,
         }
@@ -211,6 +233,29 @@ fn push_new(items: &mut Vec<String>, item: String) {
     }
 }
 
+/// A building or a park, not a point.
+const VENUE_ACCURACY_M: f64 = 100.0;
+/// A town, which is written as one point. Wide enough that nothing standing at
+/// that point is named as where the owner was.
+const TOWN_ACCURACY_M: f64 = 5_000.0;
+
+/// A place's position, when it is one: an unset place is written as `0,0`.
+/// The export doesn't say which places are towns; a street number says one isn't.
+fn place_spot(latitude: Option<f64>, longitude: Option<f64>, address: &str) -> Option<Spot> {
+    let (latitude, longitude) = (latitude?, longitude?);
+    let accuracy = if address.contains(char::is_numeric) {
+        VENUE_ACCURACY_M
+    } else {
+        TOWN_ACCURACY_M
+    };
+    (latitude.abs() <= 90.0 && longitude.abs() <= 180.0 && (latitude != 0.0 || longitude != 0.0))
+        .then_some(Spot {
+            latitude,
+            longitude,
+            accuracy,
+        })
+}
+
 fn push_media(record: &mut Record, media: &Value) {
     let uri = repair(media["uri"].as_str().unwrap_or_default())
         .trim()
@@ -253,6 +298,14 @@ fn posted(surface: Surface, row: &Value) -> Option<Record> {
         if record.place.is_empty() {
             record.place = text(&data["place"]["name"]);
         }
+        let spot = &data["place"]["coordinate"];
+        if record.at_place.is_none() {
+            record.at_place = place_spot(
+                spot["latitude"].as_f64(),
+                spot["longitude"].as_f64(),
+                &text(&data["place"]["address"]),
+            );
+        }
         let link = &data["external_context"];
         push_new(&mut record.links, text(&link["url"]));
         let life = &data["life_event"];
@@ -292,33 +345,40 @@ fn pairs<'a>(value: &'a Value, out: &mut Vec<(String, &'a Value)>) {
     }
 }
 
-/// The strings listed beside a `(latitude, longitude)` pair: a place's name and
-/// address, whatever language their labels are in.
-fn beside_coordinates(value: &Value) -> Vec<String> {
-    for row in list(value) {
+/// A `(latitude, longitude)` value.
+fn coordinate_pair(value: &str) -> Option<(f64, f64)> {
+    let (latitude, longitude) = value
+        .strip_prefix('(')?
+        .strip_suffix(')')?
+        .split_once(',')?;
+    Some((
+        latitude.trim().parse().ok()?,
+        longitude.trim().parse().ok()?,
+    ))
+}
+
+/// A place written inside a record: its `(latitude, longitude)` pair, and the
+/// strings beside it, which are its name and address whatever language their
+/// labels are in. A row's own value is never looked at: it may be the owner's
+/// words.
+fn nested_place(value: &Value) -> Option<((f64, f64), Vec<String>)> {
+    list(value).iter().find_map(|row| {
         let values: Vec<String> = list(&row["dict"])
             .iter()
             .map(|item| text(&item["value"]))
             .filter(|value| !value.is_empty())
             .collect();
-        let pair = |value: &String| {
-            value
-                .strip_prefix('(')
-                .and_then(|value| value.strip_suffix(')'))
-                .and_then(|value| value.split_once(','))
-                .is_some_and(|(a, b)| {
-                    a.trim().parse::<f64>().is_ok() && b.trim().parse::<f64>().is_ok()
-                })
-        };
-        if values.iter().any(pair) {
-            return values.into_iter().filter(|value| !pair(value)).collect();
+        match values.iter().find_map(|value| coordinate_pair(value)) {
+            Some(pair) => Some((
+                pair,
+                values
+                    .into_iter()
+                    .filter(|value| coordinate_pair(value).is_none())
+                    .collect(),
+            )),
+            None => nested_place(&row["dict"]),
         }
-        let within = beside_coordinates(&row["dict"]);
-        if !within.is_empty() {
-            return within;
-        }
-    }
-    Vec::new()
+    })
 }
 
 /// Labels only an English export uses. `URL`, `Name`, `Message`, `Description`
@@ -391,13 +451,22 @@ fn labelled(surface: Surface, row: &Value) -> Option<Record> {
             let message = (!has("Message") && values.len() > 1).then(|| values.remove(0));
             record.words = field("Message", message);
             let place = values.into_iter().next();
+            let tagged = nested_place(&row["label_values"]);
             record.place = field(
                 "Location",
-                place.or_else(|| beside_coordinates(&row["label_values"]).pop()),
+                place.or_else(|| {
+                    tagged
+                        .as_ref()
+                        .and_then(|(_, beside)| beside.last().cloned())
+                }),
             );
             if record.place.is_empty() {
                 record.place = named("Name");
             }
+            record.at_place = tagged.and_then(|((latitude, longitude), mut beside)| {
+                beside.retain(|value| *value != record.place);
+                place_spot(Some(latitude), Some(longitude), &beside.join(" "))
+            });
         }
         // What the owner wrote comes first; the rest is Facebook's detail.
         _ => record.words = field("Message", top.first().and_then(plain)),
@@ -491,6 +560,7 @@ fn fill(into: &mut Record, from: Record) {
     into.until = into.until.or(from.until);
     into.hosted |= from.hosted;
     into.pictures = into.pictures.max(from.pictures);
+    into.at_place = into.at_place.or(from.at_place);
     into.unnamed = into.unnamed.max(from.unnamed);
     for uri in from.media {
         push_new(&mut into.media, uri);

@@ -1171,17 +1171,21 @@ button.map-month-row:hover { background: var(--cream); }
   function renderDevice(device, day) {
     const counts = [];
     if (device.readings) counts.push(plural(device.readings, "reading"));
-    if (device.visits) counts.push(plural(device.visits, "visit"));
+    // The heading already counts check-ins, which are not visits.
+    if (device.visits && device.platform !== "check_in") counts.push(plural(device.visits, "visit"));
     if (device.first && device.last && device.readings > 1) {
       const displayDay = rangeDay(device.first, device.last, day);
       counts.push(window.JournalI18n.render('journal.window.map.date.time.range', [['first', String(moment(device.first, displayDay))], ['last', String(moment(device.last, displayDay))]]));
     }
     const notes = deviceNotes(device).map((note) => `<p class="map-muted">${note}</p>`).join("");
     const isPhoto = device.platform === "photo" || device.word_key === "photo";
+    const isCheckIn = device.platform === "check_in";
     const photoCount = Math.max(1, Number(device.visits || 0) + Number(device.readings || 0));
     const heading = escapeHtml(
       isPhoto
         ? window.JournalI18n.render('journal.window.map.device.from.photo', [['quantity', window.JournalI18n.cardinalQuantity(photoCount)]])
+        : isCheckIn
+        ? window.JournalI18n.render('journal.window.map.device.from.checkin', [['quantity', window.JournalI18n.cardinalQuantity(photoCount)]])
         : deviceDescription('from', device, 'journal.window.map.device.from', String(device.phrase ?? ''))
     );
     return `<section class="map-card" aria-label="${heading}">
@@ -1231,10 +1235,11 @@ button.map-month-row:hover { background: var(--cream); }
       reasons.push(window.JournalI18n.render('journal.window.map.entry.stay.precise.reason', [...quantityArgs(entry.count)]));
     }
     // A stay's margin is the journal's circle around its readings, not one
-    // reported by a device or photo.
+    // reported by a device, photo or check-in.
     const entryDevice = asArray(data.devices)[entry.device] || {};
     const isPhotoVisit = entry.kind === "visit" && (entryDevice.platform === "photo" || entryDevice.word_key === "photo");
-    const kind = entry.kind === 'stay' ? 'stay' : (isPhotoVisit ? 'photo' : 'visit');
+    const isCheckIn = entry.kind === "visit" && entryDevice.platform === "check_in";
+    const kind = entry.kind === 'stay' ? 'stay' : (isPhotoVisit ? 'photo' : (isCheckIn ? 'checkin' : 'visit'));
     if (place?.at) {
       reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.margin.inside.place`, [
         ['margin_meters', String(margin)], ['place', String(place.at.name)],
@@ -1256,6 +1261,8 @@ button.map-month-row:hover { background: var(--cream); }
             ? window.JournalI18n.render('journal.window.map.entry.stay.within', [['area', String(within)]])
             : isPhotoVisit
               ? window.JournalI18n.render('journal.window.map.entry.photo.within', [['area', String(within)]])
+              : isCheckIn
+              ? window.JournalI18n.render('journal.window.map.entry.checkin.within', [['area', String(within)]])
               : window.JournalI18n.render('journal.window.map.entry.visit.within', [['area', String(within)]]));
     } else if (entry.area?.town && entry.kind !== "unreadable") {
       reasons.push(window.JournalI18n.render('journal.window.map.entry.area.town.reason', [['town', String(entry.area.town)], ['distance_km', String(entry.area.town_km)]]));
@@ -1263,8 +1270,12 @@ button.map-month-row:hover { background: var(--cream); }
     const accuracy = entry.kind === "visit" ? entry.point?.[2] : null;
     if (entry.kind === "visit" && !place && data.accuracy?.installed && Number.isFinite(accuracy) && accuracy > 100) {
       reasons.push(window.JournalI18n.render(
-        isPhotoVisit ? 'journal.window.map.entry.photo.margin.too.wide' : 'journal.window.map.entry.visit.margin.too.wide',
-        [['margin_meters', String(accuracy)]]
+        isPhotoVisit
+          ? 'journal.window.map.entry.photo.margin.too.wide'
+          : isCheckIn
+          ? 'journal.window.map.entry.checkin.margin.too.wide'
+          : 'journal.window.map.entry.visit.margin.too.wide',
+        isCheckIn ? [] : [['margin_meters', String(accuracy)]]
       ));
     }
     return reasons;
@@ -1300,8 +1311,10 @@ button.map-month-row:hover { background: var(--cream); }
       parts.push(deviceDescription('stay', device, 'journal.window.map.entry.stay.recorded.device'));
       parts.push(plural(entry.count, "reading"));
     } else if (entry.kind === "visit") {
-      if (device.platform === "photo" || device.word_key === "photo") {
-        parts.push(window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo'));
+      if (device.platform === "photo" || device.word_key === "photo" || device.platform === "check_in") {
+        parts.push(window.JournalI18n.render(device.platform === "check_in"
+          ? 'journal.window.map.window.explanation.from.a.checkin'
+          : 'journal.window.map.window.explanation.from.a.photo'));
         if (entry.arrival) parts.push(moment(entry.arrival, data.day));
       } else {
         const displayDay = rangeDay(entry.arrival, entry.departure, data.day);
@@ -1885,6 +1898,8 @@ button.map-month-row:hover { background: var(--cream); }
         ? window.JournalI18n.render('journal.window.map.window.explanation.a.stay.your.journal.worked.out')
         : stay.kind === "photo"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
+          : stay.kind === "check_in"
+          ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
           : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported');
       const date = dayDate(stay.day);
       const dayText = String(stay.day || "").slice(0, 4) !== currentYear ? shortDayWithYear(stay.day) : shortDay(stay.day);
@@ -2010,6 +2025,8 @@ button.map-month-row:hover { background: var(--cream); }
         const rawDev = Number.isInteger(item.device) ? dayDevices[item.device] : null;
         const devLabel = rawDev === "photo"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
+          : rawDev === "check-in"
+          ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
           : (manyDevices && rawDev ? rawDev : null);
         const metaParts = [];
         if (devLabel) metaParts.push(`<span class="map-muted">${escapeHtml(devLabel)}</span>`);
@@ -2372,7 +2389,8 @@ button.map-month-row:hover { background: var(--cream); }
       const touched = [];
       if (sMin != null && eMin != null) {
         const a = Math.max(sMin, 0);
-        const b = Math.min(eMin, monthMinutes) - 1;
+        // A photo or check-in is one moment: it still touches its day.
+        const b = Math.min(sMin === eMin ? eMin + 1 : eMin, monthMinutes) - 1;
         if (b >= a) {
           const d1 = Math.floor(a / 1440) + 1;
           const d2 = Math.floor(b / 1440) + 1;
@@ -3281,6 +3299,8 @@ button.map-month-row:hover { background: var(--cream); }
                 ? window.JournalI18n.render('journal.window.map.month.day.stay.readings', quantityArgs(s.item.count))
                 : s.isPhoto
                   ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
+                  : s.deviceObj?.platform === "check_in"
+                  ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
                   : s.deviceObj
                     ? deviceDescription('visit', s.deviceObj, 'journal.window.map.entry.reported.visit', String(s.deviceObj.phrase ?? ''))
                     : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported'),

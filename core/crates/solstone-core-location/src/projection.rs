@@ -36,6 +36,7 @@ use crate::area::{AreaName, AreaTier};
 use crate::asset::AREA_TIER_SHA256;
 use crate::day::{DayLocation, DeviceDirectory, Entry, LOCATION_FILE, LocalTime, Point, read_day};
 use crate::places::{Place, PlaceStore, StayRecord};
+use crate::record::Platform;
 
 /// The day's search document, under `chronicle/<day>/`.
 pub const DAY_DOCUMENT: &str = "location.md";
@@ -91,10 +92,10 @@ pub fn stay_records(view: &DayLocation) -> Vec<StayRecord> {
                 arrival.map(|time| time.utc.as_second()),
                 departure.map(|time| time.utc.as_second()),
                 point,
-                if view.devices[*device].platform == crate::record::Platform::Photo {
-                    "photo"
-                } else {
-                    "reported"
+                match view.devices[*device].platform {
+                    Platform::Photo => "photo",
+                    Platform::CheckIn => "check_in",
+                    _ => "reported",
                 },
             ),
             Entry::Stay {
@@ -540,11 +541,19 @@ pub(crate) fn render_day_display_document(day: &DayLocation, store: &PlaceStore)
                 let Some(location) = naming(area, place.as_ref(), store, point) else {
                     continue;
                 };
-                DayCopy::Visit {
-                    location,
-                    device: day.display_device(*device),
-                    arrival: arrival.as_ref().map(|t| moment(t, &day.day)),
-                    departure: departure.as_ref().map(|t| moment(t, &day.day)),
+                // The post's time, which says nothing of arriving or leaving.
+                if let (Platform::CheckIn, Some(time)) = (day.devices[*device].platform, arrival) {
+                    DayCopy::CheckIn {
+                        location,
+                        time: moment(time, &day.day),
+                    }
+                } else {
+                    DayCopy::Visit {
+                        location,
+                        device: day.display_device(*device),
+                        arrival: arrival.as_ref().map(|t| moment(t, &day.day)),
+                        departure: departure.as_ref().map(|t| moment(t, &day.day)),
+                    }
                 }
             }
             Entry::Stay {
@@ -1035,6 +1044,43 @@ mod tests {
         assert_eq!(count, 0);
         let check = solstone_core_indexer_store::scan::scan_journal(root.path(), false).unwrap();
         assert_eq!((check.indexed, check.removed), (0, 0));
+    }
+
+    #[test]
+    fn a_check_in_is_told_as_one_and_never_as_a_device_or_a_photo() {
+        let root = tempfile::tempdir().unwrap();
+        crate::day::tests::write(
+            root.path(),
+            DAY,
+            "import.facebook",
+            "150000_300",
+            concat!(
+                r#"{"schema":"solstone.location.segment/1","kind":"location","source":"facebook","platform":"check_in","accuracy":"full","fix_count":0,"gap":false}"#,
+                "\n",
+                r#"{"schema":"solstone.location.sighting/1","t":"2026-10-01T21:02:00Z","lat":39.7527,"lon":-105.0001,"h_acc":100.0}"#,
+                "\n"
+            ),
+        );
+        assert_eq!(rebuild(root.path()), Rebuilt::Written);
+        let text = fs::read_to_string(document_path(root.path(), DAY)).unwrap();
+        assert!(
+            text.contains("- a check-in near Denver, Colorado, United States, posted 15:02."),
+            "{text}"
+        );
+        for word in ["visit", "phone", "photo", "arrived", "left"] {
+            assert!(!text.contains(word), "{word} in {text}");
+        }
+        let day = crate::read_day(
+            root.path(),
+            DAY,
+            tier(),
+            None,
+            &directory(),
+            &solstone_core_time::zone("America/Denver").unwrap(),
+        );
+        assert_eq!(day.devices[0].word, "check-in");
+        let stays = stay_records(&day);
+        assert_eq!((stays.len(), stays[0].kind.as_str()), (1, "check_in"));
     }
 
     #[test]

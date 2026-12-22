@@ -1708,6 +1708,8 @@ journal.window.facets.experiences.hold.release.receipt.title = la reescritura de
 
 journal.window.facets.experiences.people.empty.detail = una vez que te vincules con alguien o inicies un grupo, lo que compartas con esa persona o ese grupo aparecerá aquí.
 
+journal.window.location.day.checkin = un check-in { $location }, publicado: { $time }.
+
 journal.window.map.accuracy.download.button = descargar { $size }
 
 journal.window.map.accuracy.offered.names = con precisión de ubicación, los nombres de una visita reportada por tu teléfono se basan en los lugares dentro del margen de error de tu teléfono: "cerca de { $slot1 }".
@@ -1806,6 +1808,12 @@ journal.window.map.device.from.android.phone.named = de tu teléfono android ({ 
 journal.window.map.device.from.android.tablet = de tu tableta android
 
 journal.window.map.device.from.android.tablet.named = de tu tableta android ({ $device_name })
+
+journal.window.map.device.from.checkin = { $quantity ->
+        [one] de tu check-in
+        [many] de tus check-ins
+       *[other] de tus check-ins
+    }
 
 journal.window.map.device.from.ipad = de tu ipad
 
@@ -1978,6 +1986,16 @@ journal.window.map.device.visit.watch = una visita que reportó tu reloj
 journal.window.map.device.visit.watch.named = una visita que reportó tu reloj ({ $device_name })
 
 journal.window.map.entry.area.town.reason = { $town } es la localidad que mejor representa esta área, a { $distance_km } km de distancia.
+
+journal.window.map.entry.checkin.margin.inside.place = la ubicación del check-in tiene un margen de { $margin_meters } m, y todo ese margen está dentro de { $place }.
+
+journal.window.map.entry.checkin.margin.near.place = { $place } está a { $distance_meters } m de distancia; la ubicación del check-in tiene un margen de { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m de distancia; la ubicación del check-in tiene un margen de { $margin_meters } m.
+
+journal.window.map.entry.checkin.margin.too.wide = el lugar de este check-in puede ser toda una ciudad o zona, demasiado amplio para nombrar un edificio o los lugares cercanos.
+
+journal.window.map.entry.checkin.within = la ubicación del check-in, con su margen de error, está dentro de { $area }.
 
 journal.window.map.entry.lines.unreadable =
     { $quantity ->
@@ -4483,6 +4501,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = elige un d�
 journal.window.map.window.explanation.choose.an.area.on.the.map = elige un área en el mapa o en la lista, o un día en el calendario.
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = cada barra es una visita que reportó tu teléfono.
+
+journal.window.map.window.explanation.from.a.checkin = de un check-in
 
 journal.window.map.window.explanation.from.a.photo = de una foto
 journal.window.map.window.explanation.hidden.from.the.map = oculto del mapa

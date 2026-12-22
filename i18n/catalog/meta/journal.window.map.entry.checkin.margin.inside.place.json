@@ -1,0 +1,25 @@
+{
+  "description": "Explanation note when a check-in location's margin of error falls entirely inside a named place.",
+  "context": "Journal window, map view. Why-these-words note for a check-in visit inside a place. A check-in is a place the owner tagged on their own social media post; use the word the social network uses in this language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "margin_meters",
+      "type": "string"
+    },
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c1799b95322dd115778cbbbf4c36ffa90eec8d1186afa065cd01929bae63f475",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

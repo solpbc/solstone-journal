@@ -3683,6 +3683,8 @@ journal.window.facets.experiences.where.title = ชื่อเรื่อง
 
 journal.window.location.day.area.unnamed = ไม่มีเมืองที่มีชื่ออยู่ใกล้เคียง ({ $area })
 
+journal.window.location.day.checkin = เช็คอิน { $location } โพสต์เมื่อ { $time }
+
 journal.window.location.day.empty = เก็บข้อมูลตำแหน่งไว้แล้ว แต่ระบุชื่อสถานที่จากค่าที่วัดได้ไม่ได้
 
 journal.window.location.day.heading = ตำแหน่งวันที่ { $date }
@@ -3892,6 +3894,10 @@ journal.window.map.device.from.android.tablet = จากแท็บเล็�
 
 journal.window.map.device.from.android.tablet.named = จากแท็บเล็ต android ของคุณ ({ $device_name })
 
+journal.window.map.device.from.checkin = { $quantity ->
+       *[other] จากเช็คอินของคุณ
+    }
+
 journal.window.map.device.from.ipad = จาก ipad ของคุณ
 
 journal.window.map.device.from.ipad.named = จาก ipad ของคุณ ({ $device_name })
@@ -4055,6 +4061,16 @@ journal.window.map.disclosure.label.licences = สัญญาอนุญาต
 journal.window.map.disclosure.label.why.these.words = เหตุผลที่ใช้คำเหล่านี้
 
 journal.window.map.entry.area.town.reason = { $town } คือเมืองที่เป็นตัวแทนของพื้นที่นี้ได้ดีที่สุด อยู่ห่างออกไป { $distance_km } km
+
+journal.window.map.entry.checkin.margin.inside.place = ตำแหน่งของเช็คอินอยู่ในระยะ { $margin_meters } m และระยะทั้งหมดนั้นอยู่ภายใน { $place }
+
+journal.window.map.entry.checkin.margin.near.place = { $place } อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของเช็คอินอยู่ในระยะ { $margin_meters } m
+
+journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของเช็คอินอยู่ในระยะ { $margin_meters } m
+
+journal.window.map.entry.checkin.margin.too.wide = สถานที่ของเช็คอินนี้อาจเป็นทั้งเมืองหรือทั้งย่าน ซึ่งกว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียงได้
+
+journal.window.map.entry.checkin.within = ตำแหน่งของเช็คอิน รวมถึงระยะคลาดเคลื่อน อยู่ภายใน { $area }
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     *[other] มี { $count } บรรทัดที่ journal ของคุณอ่านไม่ได้
@@ -4608,6 +4624,8 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = เลื�
 journal.window.map.window.explanation.choose.an.area.on.the.map = เลือกพื้นที่บนแผนที่หรือในรายการ หรือเลือกวันในปฏิทิน
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = แต่ละแถบคือการแวะที่โทรศัพท์ของคุณรายงาน
+
+journal.window.map.window.explanation.from.a.checkin = จากเช็คอิน
 
 journal.window.map.window.explanation.from.a.photo = จากรูปภาพ
 journal.window.map.window.explanation.hidden.from.the.map = ซ่อนจากแผนที่

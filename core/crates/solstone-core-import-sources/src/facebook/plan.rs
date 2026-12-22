@@ -27,6 +27,7 @@ const EVENTS: &str = "ics";
 pub const SNAPSHOT: &str = "social.json";
 pub const PASSAGE: &str = "social_transcript.md";
 const EVENT_PASSAGE: &str = "event_transcript.md";
+const LOCATION: &str = "location.jsonl";
 
 pub(super) fn copy(key: &str) -> String {
     solstone_core_cli_copy::text(&format!("journal.cli.importer.facebook.{key}"))
@@ -168,6 +169,40 @@ fn local(at: i64, zone: &TimeZone) -> io::Result<jiff::ZonedDateTime> {
     Ok(Timestamp::from_second(at)
         .map_err(invalid)?
         .to_zoned_datetime(zone.clone()))
+}
+
+/// The places these posts name, as the journal keeps any other sighting.
+fn check_ins(records: &[Record]) -> io::Result<Option<String>> {
+    let mut lines = Vec::new();
+    for record in records {
+        let Some(spot) = record.check_in() else {
+            continue;
+        };
+        let at = Timestamp::from_second(record.at).map_err(invalid)?;
+        lines.push(json!({
+            "schema": "solstone.location.sighting/1",
+            "t": solstone_core_time::utc_rfc3339(at),
+            "lat": spot.latitude,
+            "lon": spot.longitude,
+            "h_acc": spot.accuracy,
+        }));
+    }
+    if lines.is_empty() {
+        return Ok(None);
+    }
+    lines.insert(
+        0,
+        json!({
+            "schema": "solstone.location.segment/1",
+            "kind": "location",
+            "source": SOURCE,
+            "platform": "check_in",
+            "accuracy": "full",
+            "fix_count": 0,
+            "gap": false,
+        }),
+    );
+    Ok(Some(lines.iter().map(|line| format!("{line}\n")).collect()))
 }
 
 /// What a reader sees for one record. Nothing here names a speaker: these are
@@ -472,6 +507,17 @@ pub fn plan(
             records.push(record);
         }
         let units = records.len() as u64;
+        if let Some(contents) = check_ins(&records)? {
+            posts.files.push(SegmentFile {
+                day: window.day.clone(),
+                segment: segment.clone(),
+                name: LOCATION.to_owned(),
+                contents,
+                units: 0,
+                calendar: false,
+                display_receipt: None,
+            });
+        }
         let snapshot = json!({"schema": "solstone.social.records.v1", "source": SOURCE,
             "records": records});
         for (name, contents, units) in [

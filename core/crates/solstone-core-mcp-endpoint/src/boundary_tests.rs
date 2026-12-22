@@ -387,6 +387,87 @@ fn a_post_and_its_pictures_open_together_and_only_with_social_media() {
 }
 
 #[test]
+fn a_check_in_gives_its_place_only_to_an_agent_that_may_read_places() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    for (name, body) in [
+        ("social_transcript.md", "**12:00 · post**\n\nferryneedle"),
+        ("social.json", r#"{"records":[{}]}"#),
+        (
+            "location.jsonl",
+            concat!(
+                r#"{"schema":"solstone.location.segment/1","kind":"location","source":"facebook","platform":"check_in","accuracy":"full","fix_count":0,"gap":false}"#,
+                "\n",
+                r#"{"schema":"solstone.location.sighting/1","t":"2026-09-14T15:01:00Z","lat":39.7527,"lon":-105.0001,"h_acc":100.0}"#,
+                "\n"
+            ),
+        ),
+    ] {
+        write_segment_file(root, DAY, "import.facebook", SEGMENT, "alpha", name, body);
+    }
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let grant = |kinds: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+    let read = |tool: &str, args: Value| probe(&journal, tool, args);
+    let post = || {
+        let found = read("search", json!({"query": "ferryneedle"})).unwrap();
+        let reference = &found["results"][0]["reference"];
+        let opened = dispatch_output(&journal, "fetch", json!({"reference": reference}));
+        format!("{found}{}", opened.value)
+    };
+    let places = || read("search", json!({"kind": ["places"]}));
+    let week = || read("get_week", json!({"week": DAY, "include": ["places"]}));
+
+    grant(&["social"]);
+    let seen = post();
+    assert!(seen.contains("ferryneedle"), "{seen}");
+    for figure in ["39.7", "105.0", "Denver", "check_in"] {
+        assert!(!seen.contains(figure), "{figure} in {seen}");
+    }
+    assert!(places().is_err(), "a refusal, not an empty answer");
+    // Everything a week needs except places.
+    grant(&["social", "transcripts", "facets"]);
+    assert!(read("get_week", json!({"week": DAY})).is_ok());
+    let seen = week().map_or_else(|error| format!("{error:?}"), |value| value.to_string());
+    for figure in ["39.7", "105.0", "Denver", "check_in"] {
+        assert!(!seen.contains(figure), "{figure} in {seen}");
+    }
+
+    grant(&["social", "places"]);
+    assert!(!post().contains("39.7"), "the post itself never holds them");
+    let found = places().unwrap();
+    assert!(found.to_string().contains("Denver"), "{found}");
+    let opened = dispatch_output(
+        &journal,
+        "fetch",
+        json!({"reference": found["results"][0]["reference"]}),
+    );
+    assert!(
+        opened.value.to_string().contains(r#""kind":"check_in""#),
+        "{}",
+        opened.value
+    );
+    grant(&["social", "transcripts", "facets", "places"]);
+    let seen = week().unwrap().to_string();
+    assert!(seen.contains(r#""kind":"check_in""#), "{seen}");
+}
+
+#[test]
 fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
     const NOON: &str = "120000_299";
     let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
