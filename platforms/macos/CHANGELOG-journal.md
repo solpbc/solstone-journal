@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.118 (build 171)] - 2026-12-22
+
+### Changed
+
+- updated the bundled journal to [2.0.118](https://solstone.app/releases#v2.0.118) →
+
 ### Fixed
 
 - some setup errors in the journal app now tell you what to try next, instead of naming a command or saying "journal runtime couldn't be prepared".
+- in other languages, the network names in the devices list and the messages when devices can't load or Terminal can't open are now translated. the new wording for those setup errors is in english only in this release.
 
 ## [2.0.117 (build 170)] - 2026-12-21
 
