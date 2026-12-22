@@ -980,6 +980,28 @@ const places = {
     p.resize();
     assert.strictEqual(p.window.scrollY, 530, 'and then its lines are held');
   },
+  'with the cards side by side, whichever is read is held, the row or a line above it'() {
+    for (const reading of ['line', 'row']) {
+      const p = placed();
+      const line = p.make('a line of the story', reading === 'line' ? 230 : 40);
+      const names = p.make('a name', reading === 'line' ? 420 : 240);
+      p.set(line, names); p.row(reading === 'line' ? 400 : 100, false, names); p.fire('wheel'); p.rest();
+      names.at += 90; // text arrives between the two
+      p.row(p.top(names) - (reading === 'line' ? 20 : 140), false, names);
+      p.resize();
+      assert.strictEqual(p.window.scrollY, reading === 'line' ? 500 : 590, reading);
+    }
+  },
+  'a row that goes leaves an unchanged line above it to stand in'() {
+    const p = placed();
+    const line = p.make('a line of the story', 40);
+    const names = p.make('a name', 240);
+    p.set(line, names); p.row(100, false, names); p.fire('wheel'); p.rest();
+    line.at += 120; // text arrives above as the row goes
+    p.set(line); p.row(null);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 620);
+  },
   'words that grow or shrink leave the page where it is, with only others below'() {
     for (const by of [180, -30]) {
       const p = placed();
