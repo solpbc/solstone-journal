@@ -121,7 +121,7 @@ fn inspect(journal: &Path, id: &str) -> Result<Option<ImportThinking>, String> {
         if !matches!(segment.outcome, SegmentBindingOutcome::Bound { .. }) || segment.body_only {
             continue;
         }
-        solstone_core_journal_io::segment_path(
+        let path = solstone_core_journal_io::segment_path(
             journal,
             &segment.day,
             &segment.segment,
@@ -133,6 +133,12 @@ fn inspect(journal: &Path, id: &str) -> Result<Option<ImportThinking>, String> {
         // as publication decides. One published before that rule was saved as
         // owing thinking; it owes none.
         if segment.stream == STRAVA_STREAM {
+            continue;
+        }
+        // Nor does a list of connections, as publication decides.
+        if segment.stream == solstone_core_entity::linkedin::STREAM
+            && solstone_core_segment::is_connections_dir(&path)
+        {
             continue;
         }
         if segment.day.len() != 8 || solstone_core_time::parse_day(&segment.day).is_none() {

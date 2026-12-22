@@ -329,6 +329,15 @@ fn connections_are_never_thought_about_and_leave_a_finished_day_finished() {
     }
     assert_eq!(marker(quiet), quiet_before);
     assert_ne!(marker(busy), busy_before);
+    // Nor is any of it left owing, which would read as unfinished for good.
+    let owed = solstone_core_import::thinking::read(journal).unwrap();
+    assert!(owed.unreadable.is_empty());
+    let [owed] = &owed.imports[..] else {
+        panic!("{:?}", owed.imports)
+    };
+    assert_eq!(owed.segments.len(), 3, "{owed:?}");
+    assert!(owed.segments.iter().all(|at| at.segment != "120000_299"));
+    assert!(!owed.days.contains(quiet) && owed.days.contains(busy));
 
     let item = delete_import(journal, FIRST);
     for dir in segments(journal, STREAM) {

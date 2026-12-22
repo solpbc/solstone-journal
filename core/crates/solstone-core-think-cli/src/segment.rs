@@ -109,6 +109,19 @@ pub(crate) fn run_with(
     skip_talents: &[String],
     current: CurrentSegment,
 ) -> Result<ModeResult, String> {
+    // Whoever asks, a segment that is only a list of connections, transactions
+    // or home records has nothing to think about.
+    if resolve_segment_dir(
+        context.locale(),
+        &context.journal,
+        &context.day,
+        segment,
+        stream,
+    )?
+    .is_some_and(|dir| solstone_core_segment::is_deterministic_dir(&dir))
+    {
+        return Ok(ModeResult::default());
+    }
     let mut result = think(
         context,
         log,

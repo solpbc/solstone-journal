@@ -6361,6 +6361,34 @@ mod tests {
     }
 
     #[test]
+    fn a_list_of_connections_is_never_thought_about_even_when_asked() {
+        let journal = tempdir().unwrap();
+        let roots = tempdir().unwrap();
+        let (talent_root, apps_root) = talent_roots(
+            roots.path(),
+            &[(
+                "sense",
+                "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":1,\"output\":\"json\"\n}",
+            )],
+        );
+        let (context, recorder) = recorder_context(journal.path(), "20230105", 9);
+        let context = context.with_talent_roots(talent_root, apps_root);
+        let list = segment_dir(journal.path(), "20230105", "120000_299");
+        for name in ["connections.jsonl", "connections_transcript.md"] {
+            fs::write(list.join(name), "Theo Park").unwrap();
+        }
+        let result = run_segment(&context, journal.path(), "120000_299", true, false);
+        assert_eq!((result.success, result.failed), (0, 0));
+        assert!(recorder.requests.lock().unwrap().is_empty());
+        assert!(!list.join("talents").exists());
+        // The same request does reach what the owner said that day.
+        let post = segment_dir(journal.path(), "20230105", "151000_300");
+        fs::write(post.join("social_transcript.md"), "Shipping day!").unwrap();
+        run_segment(&context, journal.path(), "151000_300", true, false);
+        assert_eq!(recorder.requests.lock().unwrap().len(), 1);
+    }
+
+    #[test]
     fn segment_selects_direct_output_talents_and_observes_sense_change() {
         // Source-derived, not measured: thinking.py:1818-1882 selects the
         // floor, summary, and detection talents after a non-terminal Sense result.
