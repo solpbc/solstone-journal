@@ -84,7 +84,11 @@
       // end of a page can be part of a pixel past what its whole height says.
       if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
       const here = finder();
-      const passage = seen.find(here); // the nearest one left
+      // The passage being read. While that one changes, the nearest above it: one
+      // below would move the page by however much the new words are longer.
+      const passage = seen.find(function (other) {
+        return (other === seen[0] || other.top < seen[0].top) && here(other);
+      });
       if (!passage) { look(); return; }
       const moved = passage.el.getBoundingClientRect().top - passage.top;
       if (Math.abs(moved) >= 1) {
