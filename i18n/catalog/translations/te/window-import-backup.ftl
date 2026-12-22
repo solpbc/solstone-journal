@@ -4261,11 +4261,11 @@ journal.window.stored.body.summary.activities.no.facet = { $quantity ->
 
 journal.window.stored.body.summary.activities.refreshed =
     { $quantity ->
-        [one] 1 వ్యాయామం, నిద్ర రాత్రి లేదా మైండ్‌ఫుల్ సెషన్ ఈ దిగుమతులో మారిన సమయాలు లేదా రకంతో ఇప్పుడు కనిపిస్తోంది.
-       *[other] వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } ఈ దిగుమతులో మారిన సమయాలు లేదా రకాలతో ఇప్పుడు కనిపిస్తున్నాయి.
+        [one] 1 వ్యాయామం, నిద్ర రాత్రి లేదా మైండ్‌ఫుల్ సెషన్ ఈ దిగుమతిలో మారిన సమయాలు లేదా రకంతో ఇప్పుడు కనిపిస్తోంది.
+       *[other] వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } ఈ దిగుమతిలో మారిన సమయాలు లేదా రకాలతో ఇప్పుడు కనిపిస్తున్నాయి.
     }
 
-journal.window.stored.body.summary.activities.refused = కొన్ని వ్యాయామాలు, నిద్ర రాత్రులు, లేదా మైండ్‌ఫుల్‌నెస్ సెషన్‌లు { $facets } కింద చూపలేకపోయాయి. తర్వాతి దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.activities.refused = కొన్ని వ్యాయామాలు, నిద్ర రాత్రులు, లేదా మైండ్‌ఫుల్‌నెస్ సెషన్‌లు { $facets } కింద చూపడం సాధ్యం కాలేదు. తర్వాతి దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.activities.shown =
     { $quantity ->
@@ -4297,7 +4297,7 @@ journal.window.stored.body.summary.entries.stayed.deleted =
 
 journal.window.stored.body.summary.facet.chosen = కొత్త నమోదులు { $facet } ఫాసెట్‌లో ఉంచబడ్డాయి.
 
-journal.window.stored.body.summary.facet.none = ఈ దిగుమతికి ఫాసెట్ ఎంచుకోలేదు. మీ జర్నల్ మొత్తాన్ని చదవగల ఏజెంట్ మాత్రమే ఫాసెట్ లేని నమోదులను చదవగలదు. ఎంచుకున్న ఫాసెట్‌లకే పరిమితమైన ఏజెంట్ వాటిని చదవలేడు.
+journal.window.stored.body.summary.facet.none = ఈ దిగుమతికి ఫాసెట్ ఎంచుకోలేదు. మీ జర్నల్ మొత్తాన్ని చదవగల ఏజెంట్ మాత్రమే ఫాసెట్ లేని నమోదులను చదవగలదు. ఎంచుకున్న ఫాసెట్‌లకే పరిమితమైన ఏజెంట్‌కు వాటిని చదవడం సాధ్యం కాదు.
 
 journal.window.stored.body.summary.facets.another = మరో ఫాసెట్
 
@@ -4313,8 +4313,8 @@ journal.window.stored.body.summary.heading = # { $source } దిగుమతి
 
 journal.window.stored.body.summary.held.back.reading =
     { $quantity ->
-        [one] 1 కొలత చేర్చబడలేదు, ఎందుకంటే అది చెందిన జర్నల్ భాగం చదవలేకపోయింది.
-       *[other] { $count } కొలతలు చేర్చబడలేదు, ఎందుకంటే అవి చెందిన జర్నల్ భాగం చదవలేకపోయింది.
+        [one] 1 కొలత చేర్చబడలేదు, ఎందుకంటే అది చెందిన జర్నల్ భాగాన్ని చదవడం సాధ్యం కాలేదు.
+       *[other] { $count } కొలతలు చేర్చబడలేదు, ఎందుకంటే అవి చెందిన జర్నల్ భాగాన్ని చదవడం సాధ్యం కాలేదు.
     }
 
 journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: ఆ తర్వాత Oura లో మారింది, జర్నల్ దాన్ని కొత్త సమయానికి తరలించడం పూర్తి కాలేదు; ఈ రోజు మళ్ళీ అడిగే దిగుమతి దాన్ని పూర్తి చేస్తుంది
@@ -4327,7 +4327,7 @@ journal.window.stored.body.summary.hole.moved.far = - { $endpoint }, { $place }:
 
 journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: దాని రోజున చూపలేకపోయింది; ఈ రోజు మళ్ళీ అడిగే దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: ఇది చెందే జర్నల్ భాగం చదవలేకపోయింది; ఈ రోజు మళ్ళీ అడిగే దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: ఇది చెందే జర్నల్ భాగాన్ని చదవడం సాధ్యం కాలేదు; ఈ రోజు మళ్ళీ అడిగే దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది
 
 journal.window.stored.body.summary.joined.hidden =
     { $quantity ->
@@ -4344,8 +4344,8 @@ journal.window.stored.body.summary.kept.facet =
 journal.window.stored.body.summary.kept.unfiled = కొన్ని ముందటి నమోదులు ఫాసెట్ లేకుండా ఉండిపోయాయి. మీ జర్నల్ అంతా చదవగల ఏజెంట్ మాత్రమే వాటిని చదవగలదు.
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు { $facets } ఫాసెట్‌ల నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలింది.
-   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదులు { $facets } ఫాసెట్‌ల నుండి ఈ దిగుమతి ఫాసెట్‌కు తరలాయి.
+    [one] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు ఈ దిగుమతి ఫాసెట్‌కు తరలింది. ఇంతకుముందు ఉన్న చోటు: { $facets }.
+   *[other] కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదులు ఈ దిగుమతి ఫాసెట్‌కు తరలాయి. ఇంతకుముందు ఉన్న చోటు: { $facets }.
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown =
@@ -4450,22 +4450,22 @@ journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: స�
 
 journal.window.stored.body.summary.oura.through.day = Oura రోజు { $day }
 
-journal.window.stored.body.summary.overlapping.nights = ఈ దిగుమతులో Oura రాత్రుల్లో { $count } మరొకదానితో కలుస్తున్నాయి. ప్రతిదీ Oura ఇచ్చినట్టే ఉంచబడుతుంది, కాబట్టి Oura మారిన రాత్రిని కొత్తదిగా పెట్టి ఉంటే రెండూ కనిపిస్తాయి.
+journal.window.stored.body.summary.overlapping.nights = ఈ దిగుమతిలో Oura రాత్రుల్లో { $count } మరొకదానితో కలుస్తున్నాయి. ప్రతిదీ Oura ఇచ్చినట్టే ఉంచబడుతుంది, కాబట్టి Oura మారిన రాత్రిని కొత్తదిగా పెట్టి ఉంటే రెండూ కనిపిస్తాయి.
 
 journal.window.stored.body.summary.placed.zone = రోజులు, సమయాలు { $zone } ప్రకారం కేటాయించబడ్డాయి.
 
 journal.window.stored.body.summary.refiled =
     { $quantity ->
-        [one] మీ జర్నల్‌లో 1 భాగం ఇప్పటికే నమోదులు ఉంచుకుంది, అవి ఇప్పుడు తమకు ముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద దాఖలు అయ్యాయి.
-       *[other] మీ జర్నల్‌లో { $count } భాగాలు ఇప్పటికే నమోదులు ఉంచుకున్నాయి, అవి ఇప్పుడు తమకు ముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద దాఖలు అయ్యాయి.
+        [one] మీ జర్నల్‌లో 1 భాగం ఇప్పటికే నమోదులు ఉంచుకుంది, అవి ఇప్పుడు తమకు ముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద ఉంచబడ్డాయి.
+       *[other] మీ జర్నల్‌లో { $count } భాగాలు ఇప్పటికే నమోదులు ఉంచుకున్నాయి, అవి ఇప్పుడు తమకు ముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద ఉంచబడ్డాయి.
     }
 
 journal.window.stored.body.summary.replaced = ఈ దిగుమతి పూర్తి కాకముందే తర్వాతది దీన్ని భర్తీ చేసింది.
 
 journal.window.stored.body.summary.retained.revisions =
     { $quantity ->
-        [one] అప్‌డేట్ అయిన 1 ఎంట్రీ { $facets } కిందే ఉంది, అక్కడ అది ఇప్పటికే దాఖలు అయి ఉంది.
-       *[other] అప్‌డేట్ అయిన { $count } ఎంట్రీలు { $facets } కిందే ఉన్నాయి, అక్కడ అవి ఇప్పటికే దాఖలు అయి ఉన్నాయి.
+        [one] అప్‌డేట్ అయిన 1 ఎంట్రీ { $facets } కిందే ఉంది, అక్కడ అది ఇప్పటికే ఉంచబడి ఉంది.
+       *[other] అప్‌డేట్ అయిన { $count } ఎంట్రీలు { $facets } కిందే ఉన్నాయి, అక్కడ అవి ఇప్పటికే ఉంచబడి ఉన్నాయి.
     }
 
 journal.window.stored.body.summary.section.couldnt.be.read = ## చదవలేకపోయింది
@@ -4546,22 +4546,22 @@ journal.window.stored.body.summary.strava.facet.unset = కొత్త వ్�
 
 journal.window.stored.body.summary.strava.filed =
     { $quantity ->
-        [one] 1 వ్యాయామం ఇప్పుడు { $facet } కింద దాఖలు అయింది.
-       *[other] { $count } వ్యాయామాలు ఇప్పుడు { $facet } కింద దాఖలు అయ్యాయి.
+        [one] 1 వ్యాయామం ఇప్పుడు { $facet } కింద ఉంది.
+       *[other] { $count } వ్యాయామాలు ఇప్పుడు { $facet } కింద ఉన్నాయి.
     }
 
 journal.window.stored.body.summary.strava.filed.one.moved = 1 వ్యాయామం ఇప్పుడు { $facet } కింద ఉంది. అది మరో ఫాసెట్ నుండి తరలింది.
 
 journal.window.stored.body.summary.strava.filed.some.moved =
     { $quantity ->
-        [one] 1 వ్యాయామం ఇప్పుడు { $facet } కింద దాఖలు అయింది. వాటిలో { $moved } మరో ఫాసెట్ నుండి తరలింది.
-       *[other] { $count } వ్యాయామాలు ఇప్పుడు { $facet } కింద దాఖలు అయ్యాయి. వాటిలో { $moved } మరో ఫాసెట్ నుండి తరలాయి.
+        [one] 1 వ్యాయామం ఇప్పుడు { $facet } కింద ఉంది. వాటిలో { $moved } మరో ఫాసెట్ నుండి తరలింది.
+       *[other] { $count } వ్యాయామాలు ఇప్పుడు { $facet } కింద ఉన్నాయి. వాటిలో { $moved } మరో ఫాసెట్ నుండి తరలాయి.
     }
 
 journal.window.stored.body.summary.strava.kept.filed =
     { $quantity ->
-        [one] 1 వ్యాయామం { $facet } కిందే ఉంది, అక్కడ అది ఇప్పటికే దాఖలు అయి ఉంది.
-       *[other] { $count } వ్యాయామాలు { $facet } కిందే ఉన్నాయి, అక్కడ అవి ఇప్పటికే దాఖలు అయి ఉన్నాయి.
+        [one] 1 వ్యాయామం { $facet } కిందే ఉంది, అక్కడ అది ఇప్పటికే ఉంచబడి ఉంది.
+       *[other] { $count } వ్యాయామాలు { $facet } కిందే ఉన్నాయి, అక్కడ అవి ఇప్పటికే ఉంచబడి ఉన్నాయి.
     }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
@@ -4582,20 +4582,20 @@ journal.window.stored.body.summary.strava.listed.moved =
 
 journal.window.stored.body.summary.strava.listed.over.none.shown =
     { $quantity ->
-        [one] ఇప్పటికే దాఖలు అయినది ఏదీ తరలలేదు: 1 వ్యాయామం తరలి ఉండేది, మీకు ఏదీ చూపలేదు.
-       *[other] ఇప్పటికే దాఖలు అయినది ఏదీ తరలలేదు: { $count } వ్యాయామాలు తరలి ఉండేవి, మీకు ఏదీ చూపలేదు.
+        [one] ఇప్పటికే ఫాసెట్ కింద ఉన్నది ఏదీ తరలలేదు: 1 వ్యాయామం తరలి ఉండేది, మీకు ఏదీ చూపలేదు.
+       *[other] ఇప్పటికే ఫాసెట్ కింద ఉన్నది ఏదీ తరలలేదు: { $count } వ్యాయామాలు తరలి ఉండేవి, మీకు ఏదీ చూపలేదు.
     }
 
 journal.window.stored.body.summary.strava.listed.over.shown =
     { $quantity ->
-        [one] ఇప్పటికే దాఖలు అయినది ఏదీ తరలలేదు: 1 వ్యాయామం తరలి ఉండేది, మీకు { $shown } చెప్పబడింది.
-       *[other] ఇప్పటికే దాఖలు అయినది ఏదీ తరలలేదు: { $count } వ్యాయామాలు తరలి ఉండేవి, మీకు { $shown } చెప్పబడింది.
+        [one] ఇప్పటికే ఫాసెట్ కింద ఉన్నది ఏదీ తరలలేదు: 1 వ్యాయామం తరలి ఉండేది, మీకు { $shown } చెప్పబడింది.
+       *[other] ఇప్పటికే ఫాసెట్ కింద ఉన్నది ఏదీ తరలలేదు: { $count } వ్యాయామాలు తరలి ఉండేవి, మీకు { $shown } చెప్పబడింది.
     }
 
 journal.window.stored.body.summary.strava.names.cached =
     { $quantity ->
-        [one] ముందటి దిగుమతులో 1 వ్యాయామానికి సంబంధించిన పదాలు చదవబడ్డాయి.
-       *[other] ముందటి దిగుమతులో { $count } వ్యాయామాలకు సంబంధించిన పదాలు చదవబడ్డాయి.
+        [one] ముందటి దిగుమతిలో 1 వ్యాయామానికి సంబంధించిన పదాలు చదవబడ్డాయి.
+       *[other] ముందటి దిగుమతిలో { $count } వ్యాయామాలకు సంబంధించిన పదాలు చదవబడ్డాయి.
     }
 
 journal.window.stored.body.summary.strava.names.created =
@@ -4612,27 +4612,27 @@ journal.window.stored.body.summary.strava.names.elsewhere =
 
 journal.window.stored.body.summary.strava.names.failed =
     { $quantity ->
-        [one] 1 వ్యాయామం చదవలేకపోయింది. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
-       *[other] { $count } వ్యాయామాలు చదవలేకపోయాయి. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+        [one] 1 వ్యాయామాన్ని చదవడం సాధ్యం కాలేదు. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+       *[other] { $count } వ్యాయామాలను చదవడం సాధ్యం కాలేదు. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
     }
 
 journal.window.stored.body.summary.strava.names.none.created = ఈసారి వ్యక్తులూ, వస్తువులూ చేర్చబడలేదు.
 
-journal.window.stored.body.summary.strava.names.promotion.unavailable = ఈసారి వ్యక్తులూ, వస్తువులూ చేర్చలేకపోయాయి, ఎందుకంటే మీ జర్నల్ మీ ఫాసెట్‌లు చదవలేకపోయింది. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.strava.names.promotion.unavailable = ఈసారి వ్యక్తులను, వస్తువులను చేర్చడం సాధ్యం కాలేదు, ఎందుకంటే మీ జర్నల్ మీ ఫాసెట్‌లను చదవలేకపోయింది. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.strava.names.read =
     { $quantity ->
-        [one] పేర్కొన్న వ్యక్తులు, గేర్‌ను గుర్తించడానికి 1 వ్యాయామం టెక్స్ట్‌ను చదివింది.
-       *[other] పేర్కొన్న వ్యక్తులు, గేర్‌ను గుర్తించడానికి { $count } వ్యాయామాల టెక్స్ట్‌ను చదివింది.
+        [one] పేర్కొన్న వ్యక్తులు, గేర్‌ను గుర్తించడానికి జర్నల్ 1 వ్యాయామం టెక్స్ట్‌ను చదివింది.
+       *[other] పేర్కొన్న వ్యక్తులు, గేర్‌ను గుర్తించడానికి జర్నల్ { $count } వ్యాయామాల టెక్స్ట్‌ను చదివింది.
     }
 
 journal.window.stored.body.summary.strava.names.set.aside =
     { $quantity ->
-        [one] 1 వ్యాయామం పదాలు చదవబడలేదు, ఎందుకంటే అది మ్యూట్ అయి ఉన్న లేదా పోయిన ఫాసెట్ కింద దాఖలు అయి ఉంది. ఆ ఫాసెట్ తిరిగి ఆన్ అయిన తర్వాత, లేదా దిగుమతి వాటిని మరో ఫాసెట్ కింద దాఖలు చేస్తే, అవి చదవబడతాయి.
-       *[other] { $count } వ్యాయామాల పదాలు చదవబడలేదు, ఎందుకంటే అవి మ్యూట్ అయి ఉన్న లేదా పోయిన ఫాసెట్ కింద దాఖలు అయి ఉన్నాయి. ఆ ఫాసెట్ తిరిగి ఆన్ అయిన తర్వాత, లేదా దిగుమతి వాటిని మరో ఫాసెట్ కింద దాఖలు చేస్తే, అవి చదవబడతాయి.
+        [one] 1 వ్యాయామం పదాలు చదవబడలేదు, ఎందుకంటే అది మ్యూట్ అయి ఉన్న లేదా పోయిన ఫాసెట్ కింద ఉంది. ఆ ఫాసెట్ తిరిగి ఆన్ అయిన తర్వాత, లేదా దిగుమతి వాటిని మరో ఫాసెట్ కింద ఉంచితే, అవి చదవబడతాయి.
+       *[other] { $count } వ్యాయామాల పదాలు చదవబడలేదు, ఎందుకంటే అవి మ్యూట్ అయి ఉన్న లేదా పోయిన ఫాసెట్ కింద ఉన్నాయి. ఆ ఫాసెట్ తిరిగి ఆన్ అయిన తర్వాత, లేదా దిగుమతి వాటిని మరో ఫాసెట్ కింద ఉంచితే, అవి చదవబడతాయి.
     }
 
-journal.window.stored.body.summary.strava.names.store.unavailable = మీ వ్యాయామాల నుండి గమనించినది మీ జర్నల్ తెరవలేకపోయింది, లేదా సేవ్ చేయలేకపోయింది, కాబట్టి వాటిలోని కొంతమంది వ్యక్తులు, కొంత గేర్ ఈసారి చదవబడలేదు, లేదా చేర్చబడలేదు. మళ్ళీ దిగుమతి చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.strava.names.store.unavailable = మీ వ్యాయామాల నుండి గమనించినది మీ జర్నల్ తెరవలేకపోయింది, లేదా సేవ్ చేయలేకపోయింది, కాబట్టి వాటిలోని కొంతమంది వ్యక్తులు, కొంత గేర్ ఈసారి చదవబడలేదు, లేదా చేర్చబడలేదు. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.strava.names.waiting.lane =
     { $quantity ->
@@ -4648,8 +4648,8 @@ journal.window.stored.body.summary.strava.names.waiting.no.condition =
 
 journal.window.stored.body.summary.strava.names.waiting.settings =
     { $quantity ->
-        [one] ఈసారి 1 వ్యాయామం పదాలు చదవబడలేదు: మీ జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి, కాబట్టి మీరు మళ్ళీ దిగుమతి చేసినప్పుడు ఆ పదాలు చదవబడతాయి.
-       *[other] ఈసారి { $count } వ్యాయామాల పదాలు చదవబడలేదు: మీ జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి, కాబట్టి మీరు మళ్ళీ దిగుమతి చేసినప్పుడు ఆ పదాలు చదవబడతాయి.
+        [one] ఈసారి 1 వ్యాయామం పదాలు చదవబడలేదు: మీ జర్నల్ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు, కాబట్టి మీరు మళ్ళీ దిగుమతి చేసినప్పుడు ఆ పదాలు చదవబడతాయి.
+       *[other] ఈసారి { $count } వ్యాయామాల పదాలు చదవబడలేదు: మీ జర్నల్ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు, కాబట్టి మీరు మళ్ళీ దిగుమతి చేసినప్పుడు ఆ పదాలు చదవబడతాయి.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.stopped =
@@ -4696,8 +4696,8 @@ journal.window.stored.body.summary.strava.updated.only =
 
 journal.window.stored.body.summary.took.facet =
     { $quantity ->
-        [one] మీ జర్నల్‌లో 1 భాగం, Oura దానిలోకి తరలించిన ఎంట్రీ ఫాసెట్‌ను తీసుకుంది, కాబట్టి దానిలో ఉన్నది ఆ ఫాసెట్ కింద చదవగలిగేది.
-       *[other] మీ జర్నల్‌లో { $count } భాగాలు ఒక్కోటీ, Oura దానిలోకి తరలించిన ఎంట్రీ ఫాసెట్‌ను తీసుకున్నాయి, కాబట్టి వాటిలో ఉన్నది ఆ ఫాసెట్ కింద చదవగలిగేది.
+        [one] మీ జర్నల్‌లో 1 భాగం, Oura దానిలోకి తరలించిన ఎంట్రీ ఫాసెట్‌ను తీసుకుంది, కాబట్టి దానిలో ఉన్నది ఆ ఫాసెట్ కింద చదవవచ్చు.
+       *[other] మీ జర్నల్‌లో { $count } భాగాలు ఒక్కోటీ, Oura దానిలోకి తరలించిన ఎంట్రీ ఫాసెట్‌ను తీసుకున్నాయి, కాబట్టి వాటిలో ఉన్నది ఆ ఫాసెట్ కింద చదవవచ్చు.
     }
 
 journal.window.stored.body.summary.unsure.bullet =
@@ -4730,7 +4730,7 @@ journal.window.stored.document.engine.unknown = తెలియదు
 
 journal.window.stored.document.extraction = **వెలికితీత:** { $engine } ({ $pages }): టెక్స్ట్ లేయర్ నుండి { $text_layer }, మోడల్ వెలికితీసినవి { $model_extracted }, అందుబాటులో లేనివి { $unavailable }, చిత్రం వివరించినవి { $image_described }. { $model_calls }.
 
-journal.window.stored.document.extraction.recognized = **వెలికితీత:** { $engine } — మొత్తం { $pages }లో { $text_layer } వచన లేయర్ ఉన్నవి, { $recognized } వచనం గుర్తించినవి, { $model_extracted } మోడల్‌తో వెలికితీసినవి, { $unavailable } అందుబాటులో లేనివి. చిత్ర వివరణ ఉన్నవి { $image_described }. { $model_calls }
+journal.window.stored.document.extraction.recognized = **వెలికితీత:** { $engine } — { $pages }: { $text_layer } వచన లేయర్ ఉన్నవి, { $recognized } వచనం గుర్తించినవి, { $model_extracted } మోడల్‌తో వెలికితీసినవి, { $unavailable } అందుబాటులో లేనివి. చిత్ర వివరణ ఉన్నవి { $image_described }. { $model_calls }
 
 journal.window.stored.document.marker.image.description = > [చిత్రం వివరణ — మోడల్ తయారు చేసింది]
 
@@ -4858,7 +4858,7 @@ journal.window.stored.event.where = ఎక్కడ: { $location }
 
 journal.window.stored.event.with = ఎవరితో: { $names }
 
-journal.window.stored.evernote.attachment.missing = ఈ ఎగుమతులో ఒక జోడింపు లేదు.
+journal.window.stored.evernote.attachment.missing = ఈ ఎగుమతిలో ఒక జోడింపు లేదు.
 
 journal.window.stored.evernote.attachment.oversized = ఒక జోడింపు 25 MB కంటే పెద్దది, అందుకే మినహాయించబడింది.
 

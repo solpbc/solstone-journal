@@ -137,7 +137,7 @@ journal.window.tiles.heading = టైల్‌లు
 
 journal.window.tiles.lede = మీ జర్నల్ నుండి ఒక టైల్ తెరవండి, లేదా దాన్ని solstone యాప్ హోమ్‌లో పిన్ చేయండి.
 
-journal.window.tiles.load.error.fallback = మీ జర్నల్‌ను ఇప్పుడు చేరలేకపోయాం. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.tiles.load.error.fallback = మీ జర్నల్‌తో ఇప్పుడు కనెక్ట్ కాలేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.tiles.load.error.heading = మీ టైల్‌లను లోడ్ చేయలేకపోయాం
 
@@ -197,7 +197,7 @@ journal.window.tiles.remove.keep = టైల్ ఉంచండి
 
 journal.window.tiles.remove.receipt = { $name } అనే టైల్‌ను తీసేశాం. మీ జ్ఞాపకాలు మారలేదు.
 
-journal.window.tiles.standard.note = టైల్‌లు Web Tiles అనే బహిరంగ ప్రమాణం మీద ఆధారపడి ఉంటాయి.
+journal.window.tiles.standard.note = టైల్‌లు Web Tiles అనే ఓపెన్ స్టాండర్డ్ మీద ఆధారపడి ఉంటాయి.
 
 journal.window.tiles.starter.heading = టైల్ కోసం మీ ఏజెంట్‌ను అడగండి
 
@@ -256,7 +256,7 @@ journal.window.view.tiles.description = మీ జర్నల్‌లోని
 
 journal.window.view.tiles.label = టైల్‌లు
 
-journal.window.view.tiles.source = Web Tiles అనే బహిరంగ ప్రమాణం మీద ఆధారపడి ఉంది
+journal.window.view.tiles.source = Web Tiles అనే ఓపెన్ స్టాండర్డ్ మీద ఆధారపడి ఉంది
 journal.window.tiles.offers.dismissed = సూచన వదిలివేయబడింది.
 journal.window.tiles.offers.heading = ప్రయత్నించదగిన టైల్‌లు
 journal.window.tiles.offers.note = మీ జర్నల్‌కు చేర్చడానికి ఒక టైల్ ఎంచుకోండి. మీరు దాన్ని తెరిచినప్పుడే ఇది నడుస్తుంది.

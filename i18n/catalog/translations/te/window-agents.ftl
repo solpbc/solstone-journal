@@ -1850,7 +1850,7 @@ journal.window.stats.tokens.model.single = ఈ రోజు ఒక మోడల�
 
 journal.window.stats.tokens.model.single.unnamed = ఈ రోజు ఒక మోడల్, పేరు ఇవ్వలేదు.
 
-journal.window.stats.tokens.model.single.with.provider = ఈ రోజు ఒక మోడల్:{ $slot1 }{ $model }, ద్వారా{ $slot2 }{ $provider }.
+journal.window.stats.tokens.model.single.with.provider = ఈ రోజు ఒక మోడల్:{ $slot1 }{ $model },{ $slot2 }{ $provider } ద్వారా.
 
 journal.window.stats.tokens.models.empty = ఈ రోజు మోడల్‌లు లేవు.
 
@@ -1945,9 +1945,9 @@ journal.window.talent.pulse.gap.sense.read = సెగ్మెంట్ { $segm
 
 journal.window.talent.pulse.title.unavailable = సారాంశం అందుబాటులో లేదు
 
-journal.window.talent.story.line.message.owner = { $date } తేదీన సందేశంలో చెప్పింది: "{ $quote }"
+journal.window.talent.story.line.message.owner = { $date } తేదీన సందేశంలో చెప్పారు: "{ $quote }"
 
-journal.window.talent.story.line.owner = చెప్పింది: "{ $quote }"
+journal.window.talent.story.line.owner = చెప్పారు: "{ $quote }"
 
 journal.window.talent.story.message.agent = మీ ఏజెంట్ { $date } తేదీన సందేశంలో చెప్పింది: "{ $quote }"
 
@@ -1995,7 +1995,7 @@ journal.window.thinking.brain.age.s = { $age } సె
 
 journal.window.thinking.brain.cant.run.local = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన పనిచేయదు
 
-journal.window.thinking.brain.register.mismatch = సేవ కొలత{ $slot1 }{ $register }{ $slot2 } ప్రచురించిన విలువతో సరిపోలేదు
+journal.window.thinking.brain.register.mismatch = సేవ కొలత{ $slot1 }{ $register }{ $slot2 }ప్రచురించిన విలువతో సరిపోలేదు
 
 journal.window.thinking.brain.unsupported = windows‌లో కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా లేదు
 
@@ -2057,13 +2057,13 @@ journal.window.thinking.button.label.try.starting.local.again = లోకల్ 
 
 journal.window.thinking.button.label.turn.on.local = లోకల్ ఆన్ చేయండి
 
-journal.window.thinking.byo.clear.key.confirm.action = కీని ఖాళీ చేయండి
+journal.window.thinking.byo.clear.key.confirm.action = కీ క్లియర్ చేయండి
 
 journal.window.thinking.byo.clear.key.confirm.body = మీ జర్నల్ నుండి సేవ్ చేసిన { $provider } కీని తుడిచివేస్తుంది. మీరు కీ చేర్చే వరకు లేదా మరో సెటప్‌ను ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. దీనితో { $provider } వద్ద కీ రివోక్ కాదు.
 
 journal.window.thinking.byo.clear.key.confirm.cancel = కీని ఉంచండి
 
-journal.window.thinking.byo.clear.key.confirm.title = మీ { $provider } కీని ఖాళీ చేయాలా?
+journal.window.thinking.byo.clear.key.confirm.title = మీ { $provider } కీని క్లియర్ చేయాలా?
 
 journal.window.thinking.chatgpt.account.signed.in = ChatGPT‌లో { $account_email } గా సైన్ ఇన్ అయి ఉంది
 
@@ -2399,7 +2399,7 @@ journal.window.thinking.copy.processing.runs.at.the.endpoint.you = మీరు 
 
 journal.window.thinking.copy.processing.with = దీనితో ప్రాసెసింగ్
 
-journal.window.thinking.copy.recovering = రీస్టోర్ అవుతోంది
+journal.window.thinking.copy.recovering = కోలుకుంటోంది
 
 journal.window.thinking.copy.refresh = రిఫ్రెష్ చేయండి
 
@@ -2437,7 +2437,7 @@ journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = ChatGPT నుం�
 
 journal.window.thinking.copy.signed.out.on.this.journal.to = ఈ జర్నల్‌లో సైన్ అవుట్ అయింది. పూర్తి చేయడానికి, మీ ChatGPT సెట్టింగ్‌లలో solstone ను డిస్‌కనెక్ట్ చేయండి.
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azureలోని కాన్ఫిడెన్షియల్ GPUలపై మోడల్‌ను తానే నడుపుతుంది. హార్డ్‌వేర్ ప్రాసెస్ అయ్యే డేటాను క్లౌడ్ హోస్ట్‌కు దూరంగా ఉంచుతుంది. ఇందులో మూడో పక్షం AI ప్రొవైడర్ లేరు.
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azureలోని కాన్ఫిడెన్షియల్ GPUలపై మోడల్‌ను తానే నడుపుతుంది. హార్డ్‌వేర్ ప్రాసెస్ అయ్యే డేటాను క్లౌడ్ హోస్ట్‌కు దూరంగా ఉంచుతుంది. ఇందులో మూడో పక్షం AI ప్రొవైడర్ లేదు.
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = లోకల్ ఆలోచనకు కావాల్సిన కొన్ని ఫైల్‌లు లేవు. జర్నల్‌ను అప్‌డేట్ చేసి, సెటప్ మళ్ళీ ప్రయత్నించండి.
 
@@ -2451,7 +2451,7 @@ journal.window.thinking.copy.start.over.with.chatgpt = ChatGPTతో మొద�
 
 journal.window.thinking.copy.starting = స్టార్ట్ అవుతోంది
 
-journal.window.thinking.copy.starting.a.new.recovery.attempt = రీస్టోర్ కోసం మరో ప్రయత్నం మొదలవుతోంది.
+journal.window.thinking.copy.starting.a.new.recovery.attempt = కోలుకోవడానికి కొత్త ప్రయత్నం మొదలవుతోంది.
 
 journal.window.thinking.copy.starting.it.again.shortly = కొద్దిసేపట్లో మళ్ళీ మొదలవుతుంది.
 
@@ -2611,13 +2611,13 @@ journal.window.thinking.disclosure.label.processing.details = ప్రాసె
 
 journal.window.thinking.disclosure.label.show.the.numbers = సంఖ్యలు చూపండి
 
-journal.window.thinking.endpoint.clear.confirm.action = endpointను ఖాళీ చేయండి
+journal.window.thinking.endpoint.clear.confirm.action = endpoint క్లియర్ చేయండి
 
 journal.window.thinking.endpoint.clear.confirm.body = మీ endpoint సెట్టింగ్‌లను తీసివేస్తుంది. ఆలోచనను మళ్ళీ మీ లోకల్ మోడల్‌కు మారుస్తుంది. లోకల్ సెటప్ కాకపోతే ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
 
 journal.window.thinking.endpoint.clear.confirm.cancel = endpointను ఉంచండి
 
-journal.window.thinking.endpoint.clear.confirm.title = మీ కస్టమ్ endpointను ఖాళీ చేయాలా?
+journal.window.thinking.endpoint.clear.confirm.title = మీ కస్టమ్ endpointను క్లియర్ చేయాలా?
 
 journal.window.thinking.endpoint.model.image.checking = { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూస్తోంది…
 
@@ -2729,7 +2729,7 @@ journal.window.thinking.keys.provider.processing.terms = మీ ప్రశ్�
 
 journal.window.thinking.keys.provider.processing.terms.legacy = మీ ప్రశ్నలు { $provider_name } చేత ప్రాసెస్ అవుతాయి, ప్రాసెసింగ్ కోసం కొద్ది సేపు మాత్రమే నిల్వ ఉంచబడతాయి, శిక్షణకు ఎప్పుడూ వాడబడవు.
 
-journal.window.thinking.keys.reason.network = { $provider_name } ను చేరలేకపోయింది. మీ కనెక్షన్‌ను సరిచూడండి
+journal.window.thinking.keys.reason.network = { $provider_name }తో కనెక్ట్ కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి
 
 journal.window.thinking.keys.reason.quota = { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది
 
@@ -2793,7 +2793,7 @@ journal.window.thinking.lane.languages.confidential = కాన్ఫిడె�
 
 journal.window.thinking.lane.languages.local = లోకల్ మోడల్ ఇంగ్లీష్, స్పానిష్, ఫ్రెంచ్, ఇటాలియన్, చైనీస్‌లో అత్యుత్తమంగా రాస్తుంది. ఇతర భాషల్లో ఎక్కువ తప్పులు చేస్తుంది, థాయ్, బర్మీస్‌లో తరచుగా తప్పుగా రాస్తుంది. మీ సొంత మోడల్‌కు దాని సొంత బలాలు ఉంటాయి.
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azureలోని కాన్ఫిడెన్షియల్ GPUలపై మోడల్‌ను తానే నడుపుతుంది. హార్డ్‌వేర్ ప్రాసెస్ అయ్యే డేటాను క్లౌడ్ హోస్ట్‌కు దూరంగా ఉంచుతుంది. ఇందులో మూడో పక్షం AI ప్రొవైడర్ లేరు.
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azureలోని కాన్ఫిడెన్షియల్ GPUలపై మోడల్‌ను తానే నడుపుతుంది. హార్డ్‌వేర్ ప్రాసెస్ అయ్యే డేటాను క్లౌడ్ హోస్ట్‌కు దూరంగా ఉంచుతుంది. ఇందులో మూడో పక్షం AI ప్రొవైడర్ లేదు.
 
 journal.window.thinking.lane.retry.or.use.active = మళ్ళీ ప్రయత్నించండి, లేదా { $active_lane } వాడండి.
 
@@ -2887,20 +2887,20 @@ journal.window.thinking.pace.counted.through.with.thoughts = { $thoughts_quantit
     }
 
 journal.window.thinking.pace.day.summary = { $day_quantity ->
-        [one] { $period }: సాధారణ గంటలో { $day_count } ఆలోచన, { $thoughts_quantity ->
+        [one] { $period }: సాధారణ గంటలో { $day_count } ఆలోచన, { $hours_quantity ->
+        [one] { $hours_count } గంట
+       *[other] { $hours_count } గంటల
+    } ఆలోచనలో { $thoughts_quantity ->
         [one] { $thoughts_count } ఆలోచన
        *[other] { $thoughts_count } ఆలోచనలు
-    } లో { $hours_quantity ->
+    }, పాత రోజుల గురించి { $older_share }
+       *[other] { $period }: సాధారణ గంటలో { $day_count } ఆలోచనలు, { $hours_quantity ->
         [one] { $hours_count } గంట
-       *[other] { $hours_count } గంటలు
-    } ఆలోచన, పాత రోజుల గురించి { $older_share }
-       *[other] { $period }: సాధారణ గంటలో { $day_count } ఆలోచనలు, { $thoughts_quantity ->
+       *[other] { $hours_count } గంటల
+    } ఆలోచనలో { $thoughts_quantity ->
         [one] { $thoughts_count } ఆలోచన
        *[other] { $thoughts_count } ఆలోచనలు
-    } లో { $hours_quantity ->
-        [one] { $hours_count } గంట
-       *[other] { $hours_count } గంటలు
-    } ఆలోచన, పాత రోజుల గురించి { $older_share }
+    }, పాత రోజుల గురించి { $older_share }
     }
 
 journal.window.thinking.pace.first.hour.thoughts = { $thoughts_quantity ->
@@ -2914,14 +2914,14 @@ journal.window.thinking.pace.glance.typical.thoughts = { $thoughts_quantity ->
     }
 
 journal.window.thinking.pace.hour.summary = { $thoughts_quantity ->
-        [one] { $period }: { $thoughts_count } ఆలోచన, { $older_quantity ->
+        [one] { $period }: { $thoughts_count } ఆలోచన, పాత రోజుల గురించి { $older_quantity ->
         [one] { $older_count }
        *[other] { $older_count }
-    } పాత రోజుల గురించి
-       *[other] { $period }: { $thoughts_count } ఆలోచనలు, { $older_quantity ->
+    }
+       *[other] { $period }: { $thoughts_count } ఆలోచనలు, పాత రోజుల గురించి { $older_quantity ->
         [one] { $older_count }
        *[other] { $older_count }
-    } పాత రోజుల గురించి
+    }
     }
 
 journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
@@ -3334,7 +3334,7 @@ journal.window.thinking.thinking.brain.reason.the.check.was.cut.short = సర�
 
 journal.window.thinking.thinking.brain.reason.the.key.was.refused = కీ నిరాకరించబడింది
 
-journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be = చివరి సరిచూపు చదవలేకపోతోంది
+journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be = చివరి సరిచూపును చదవడం సాధ్యం కాదు
 
 journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish = చివరి సరిచూపు పూర్తి కాలేదు
 
@@ -3348,7 +3348,7 @@ journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.installed = 
 
 journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.running = లోకల్ మోడల్ నడవడం లేదు
 
-journal.window.thinking.thinking.brain.reason.the.local.model.s.status.can = లోకల్ మోడల్ స్థితి చదవలేకపోతోంది
+journal.window.thinking.thinking.brain.reason.the.local.model.s.status.can = లోకల్ మోడల్ స్థితిని చదవడం సాధ్యం కాదు
 
 journal.window.thinking.thinking.brain.reason.the.local.model.s.status.is = లోకల్ మోడల్ స్థితి పాతబడింది
 
@@ -3432,7 +3432,7 @@ journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.c
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = మీ సెట్టింగ్‌లు బిజీగా ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.thinking.tooltip.this.run.left.no.log = ఈ రన్ లాగ్ వదిలలేదు
+journal.window.thinking.tooltip.this.run.left.no.log = ఈ రన్ లాగ్ వదలలేదు
 
 journal.window.thinking.visible.text.active = యాక్టివ్
 
@@ -3671,7 +3671,7 @@ journal.window.thinking.confidential.off.speech.clause.will.download.model.only 
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం అది సుమారు { $total_size } { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది.
 
-journal.window.thinking.confidential.off.speech.clause.metered = మీ జర్నల్ కంప్యూటర్ పరిమిత డేటా కనెక్షన్‌లో ఉన్నంత సేపు { $language } ట్రాన్స్క్రిప్షన్ వేచి ఉంటుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
+journal.window.thinking.confidential.off.speech.clause.metered = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉన్నంత సేపు { $language } ట్రాన్స్క్రిప్షన్ వేచి ఉంటుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
 
 journal.window.thinking.confidential.off.speech.clause.manual = మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } మాటల ఫైళ్లను ఇన్‌స్టాల్ చేసే వరకు { $language } ట్రాన్స్క్రిప్షన్ వేచి ఉంటుంది.
 
@@ -3685,9 +3685,9 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.language = { 
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
-journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి అది సరిచూసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
+journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని సరిచూసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
 
-journal.window.thinking.confidential.off.speech.clause.unknown.generic = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి అది సరిచూసే వరకు రికార్డింగ్‌లు వేచి ఉండవచ్చు.
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని సరిచూసే వరకు రికార్డింగ్‌లు వేచి ఉండవచ్చు.
 
 journal.window.thinking.confidential.off.body.dynamic.key = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 

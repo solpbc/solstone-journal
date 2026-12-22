@@ -3320,7 +3320,7 @@ journal.window.transcripts.body.hour.without.data = { $hour } · శరీర �
 
 journal.window.transcripts.body.hours.remaining = { $hours_quantity ->
         [one] మరియు మరో { $hours } గంట
-       *[other] మరియు మరిన్ని { $hours } గంటలు
+       *[other] మరియు మరో { $hours } గంటలు
     }
 
 journal.window.transcripts.body.panel.more.count = { $quantity ->
@@ -3378,13 +3378,13 @@ journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.th
 
 journal.window.transcripts.consent.stretch.copy.location.location = లొకేషన్
 
-journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and = మీరు చూసుకుంటున్న ఎంటిటీలు, మరియు వాటి గురించి మీ జర్నల్ రాసినది, అది ఇంకా ప్రస్తావించవచ్చు
+journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and = మీరు చూసుకుంటున్న ఎంటిటీలు, మరియు వాటి గురించి మీ జర్నల్ రాసినది, అది ఆ సమయాన్ని ఇంకా ప్రస్తావించవచ్చు
 
-journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = మీరు చూసుకుంటున్న ఎంటిటీలు, మరియు వాటి గురించి మీ జర్నల్ రాసినది, అవి తుడిచివేయబడవు, ఇంకా ప్రస్తావించవచ్చు
+journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = మీరు చూసుకుంటున్న ఎంటిటీలు, మరియు వాటి గురించి మీ జర్నల్ రాసినది, అవి తుడిచివేయబడవు, ఆ సమయాన్ని ఇంకా ప్రస్తావించవచ్చు
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = దాని నుండి చేసిన కార్యకలాపాలు, సారాంశాలు మరియు ఎంటిటీలు, అవి ఇంకా ప్రస్తావించవచ్చు
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = దాని నుండి చేసిన కార్యకలాపాలు, సారాంశాలు మరియు ఎంటిటీలు, అవి దాన్ని ఇంకా ప్రస్తావించవచ్చు
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = దాని నుండి చేసిన కార్యకలాపాలు, సారాంశాలు మరియు ఎంటిటీలు, అవి తుడిచివేయబడవు, ఇంకా ప్రస్తావించవచ్చు
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = దాని నుండి చేసిన కార్యకలాపాలు, సారాంశాలు మరియు ఎంటిటీలు, అవి తుడిచివేయబడవు, దాన్ని ఇంకా ప్రస్తావించవచ్చు
 
 journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ఆ కాలం ఆధారంగా చేసిన కార్యకలాపాలు ఇప్పుడే ఆ సూచనను తొలగిస్తాయి. ఆ రోజుల, వారాల నివేదికలు సెర్చ్‌లో కనిపించవు. మిగిలిన దానితో, మీరు ఎంచుకున్న ఆలోచనతో, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. గుర్తించిన ఎంటిటీలు కూడా ఆ సూచనను తొలగిస్తాయి. తెలిసిన గొంతుల నుంచి ఆ కాలపు నమూనాలు పోతాయి.
 
@@ -3406,7 +3406,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = ఈ కాలాన్ని ఇప్పుడు తుడిచివేయాలా?
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = రోజంతా శరీర డేటా, ఒక రోజు నిద్ర స్కోర్ లేదా సిద్ధత స్కోర్ లాగా, ఇది పూర్తిగా కప్పని రోజుకు
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = రోజంతా శరీర డేటా, ఒక రోజు నిద్ర స్కోర్ లేదా సిద్ధత స్కోర్ లాగా, ఇందులో పూర్తిగా చేరని రోజుకు
 
 journal.window.transcripts.consent.stretch.erase.range = ఇది { $start_time } నుండి { $end_time } వరకు మీ జర్నల్‌లోని ప్రతిదీ తుడిచివేస్తుంది.
 
@@ -3592,8 +3592,8 @@ journal.window.transcripts.consent.trash.selection.erase.title = { $segments_qua
     }
 
 journal.window.transcripts.consent.trash.selection.more = { $segments_quantity ->
-        [one] మరియు { $segments } మరిన్ని
-       *[other] మరియు { $segments } మరిన్ని
+        [one] మరో { $segments }
+       *[other] మరో { $segments }
     }
 
 journal.window.transcripts.consent.trash.selection.move.title = { $segments_quantity ->
@@ -3745,8 +3745,8 @@ journal.window.transcripts.entries.quantity = { $items_quantity ->
     }
 
 journal.window.transcripts.entries.show.remaining = { $remaining_quantity ->
-        [one] ఈ బ్లాక్ మిగతా భాగం చూపండి ({ $remaining } మరిన్ని) →
-       *[other] ఈ బ్లాక్ మిగతా భాగం చూపండి ({ $remaining } మరిన్ని) →
+        [one] ఈ బ్లాక్ మిగతా భాగం చూపండి (మరో { $remaining }) →
+       *[other] ఈ బ్లాక్ మిగతా భాగం చూపండి (మరో { $remaining }) →
     }
 
 journal.window.transcripts.entries.shown = { $shown_quantity ->
@@ -3934,7 +3934,7 @@ journal.window.transcripts.media.removal.missing.unrecorded.screen = ఈ సె�
 
 journal.window.transcripts.media.removal.offload = మీ బ్యాకప్{ $slot1 }{ $what }{ $slot2 }కాపీ చేసిన తర్వాత మీరు దాన్ని తొలగించారు
 
-journal.window.transcripts.media.removal.owner = మీరు తొలగించారు{ $slot1 }{ $what }
+journal.window.transcripts.media.removal.owner = { $what }{ $slot1 }మీరు తొలగించారు
 
 journal.window.transcripts.media.removal.owner.voice = మీ మాటలను సేవ్ చేసిన తర్వాత మీ జర్నల్{ $slot1 }{ $what }{ $slot2 }తొలగించింది
 
@@ -3964,7 +3964,7 @@ journal.window.transcripts.message.attached = జోడించింది: { 
 
 journal.window.transcripts.message.cc.only = cc { $cc }
 
-journal.window.transcripts.message.forwarded.from = పంపిన మూలం: { $author }
+journal.window.transcripts.message.forwarded.from = { $author } నుండి ఫార్వర్డ్ చేసినది
 
 journal.window.transcripts.message.forwarded.heading = ఫార్వర్డ్ చేసిన సందేశం
 
@@ -4039,7 +4039,7 @@ journal.window.transcripts.owner.desc.try.again.in.a.moment = ఒక క్ష�
 
 journal.window.transcripts.owner.heading.couldn.t.load.body.context = శరీర సందర్భం లోడ్ చేయలేకపోయింది
 
-journal.window.transcripts.owner.heading.couldn.t.load.screen.entries = స్క్రీన్ ఎంట్రీలు లోడ్ చేయలేకపోయాయి
+journal.window.transcripts.owner.heading.couldn.t.load.screen.entries = స్క్రీన్ ఎంట్రీలను లోడ్ చేయడం సాధ్యం కాలేదు
 
 journal.window.transcripts.owner.heading.couldn.t.load.this.segment = ఈ సెగ్మెంట్‌ను లోడ్ చేయలేకపోయాం
 
@@ -4057,7 +4057,7 @@ journal.window.transcripts.owner.heading.no.transcript.entries = ట్రాన
 
 journal.window.transcripts.owner.heading.nothing.here = ఇక్కడ ఏమీ లేదు
 
-journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded = ట్రాన్స్క్రిప్ట్‌లు లోడ్ చేయలేకపోయాయి.
+journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded = ట్రాన్స్క్రిప్ట్‌లను లోడ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.transcripts.owner.heading.your.day.at.a.glance = మీ రోజు ఒక చూపులో
 
@@ -4163,11 +4163,11 @@ journal.window.transcripts.response.error.that.file.isn.t.available = ఆ ఫై
 
 journal.window.transcripts.response.error.that.month.couldn.t.be.used =ఆ నెలను ఉపయోగించలేకపోయింది.
 
-journal.window.transcripts.response.error.that.path.couldn.t.be.used = ఆ పాత్ ఉపయోగించలేకపోయింది.
+journal.window.transcripts.response.error.that.path.couldn.t.be.used = ఆ పాత్‌ను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.transcripts.response.error.that.request.didn.t.finish = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
-journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహం ఉపయోగించలేకపోయింది.
+journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = అభ్యర్థనలో ఇచ్చిన కాలాన్ని చదవలేకపోయాం. ఏదీ తొలగించలేదు.
 
@@ -4203,7 +4203,7 @@ journal.window.transcripts.screenshot.copy.j6.action.set.up.thinking = ఆలో
 
 journal.window.transcripts.screenshot.copy.j6.thinking.isn.t.set.up.yet = ఆలోచన ఇంకా సెటప్ కాలేదు, కాబట్టి ఈ స్క్రీన్‌షాట్‌లోని వచనం వెతకదగినదిగా చేయలేం.
 
-journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn = ఈ స్క్రీన్‌షాట్‌లోని వచనం వెతకదగినదిగా చేయలేకపోయింది. స్క్రీన్‌షాట్ మీ జర్నల్‌లో ఉంటుంది.
+journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn = ఈ స్క్రీన్‌షాట్‌లోని వచనాన్ని వెతకదగినదిగా చేయడం సాధ్యం కాలేదు. స్క్రీన్‌షాట్ మీ జర్నల్‌లో ఉంటుంది.
 
 journal.window.transcripts.section.heading.body.context = శరీర సందర్భం
 
@@ -4221,8 +4221,8 @@ journal.window.transcripts.show.everything = అన్నీ
 journal.window.transcripts.show.label = చూపండి
 
 journal.window.transcripts.show.left.out = { $conversations_quantity ->
-        [one] { $conversations } సంభాషణ { $everything_start }అన్నీ{ $everything_end } చూపులో మాత్రమే కనిపిస్తుంది: మీ జర్నల్‌కు అది మాట్లాడిందా రాసిందా తెలియదు.
-       *[other] { $conversations } సంభాషణలు { $everything_start }అన్నీ{ $everything_end } చూపులో మాత్రమే కనిపిస్తాయి: మీ జర్నల్‌కు అవి మాట్లాడాయా రాశాయా తెలియదు.
+        [one] { $conversations } సంభాషణ { $everything_start }అన్నీ{ $everything_end } చూపులో మాత్రమే కనిపిస్తుంది: మీ జర్నల్‌కు అది మాట్లాడినదో రాసినదో తెలియదు.
+       *[other] { $conversations } సంభాషణలు { $everything_start }అన్నీ{ $everything_end } చూపులో మాత్రమే కనిపిస్తాయి: మీ జర్నల్‌కు అవి మాట్లాడినవో రాసినవో తెలియదు.
     }
 
 journal.window.transcripts.show.messages = సందేశాలు
@@ -4231,7 +4231,7 @@ journal.window.transcripts.show.transcripts = ట్రాన్స్క్ర�
 
 journal.window.transcripts.signals.calendar.hidden.count = { $quantity ->
         [one] ఈ కుదించిన చూపులో మరో { $count } నకలు తీసివేసిన క్యాలెండర్ ఈవెంట్ దాచబడింది
-       *[other] ఈ కుదించిన చూపులో మరిన్ని { $count } నకలు తీసివేసిన క్యాలెండర్ ఈవెంట్‌లు దాచబడ్డాయి
+       *[other] ఈ కుదించిన చూపులో మరో { $count } నకలు తీసివేసిన క్యాలెండర్ ఈవెంట్‌లు దాచబడ్డాయి
     }
 
 journal.window.transcripts.signals.calendar.repeated = { $visits_quantity ->
@@ -4329,7 +4329,7 @@ journal.window.transcripts.speaker.copy.line.refused = ఆ సమాధానం
 
 journal.window.transcripts.speaker.copy.line.source = ఈ లైన్ ఎవరు చెప్పారో అనే సమాధానం తీసుకోదు
 
-journal.window.transcripts.speaker.copy.line.unreadable = ఇక్కడ ఎవరు మాట్లాడారో అనే మీ మునుపటి సమాధానాలు చదవలేకపోయాయి, కాబట్టి ఇది సేవ్ కాలేదు
+journal.window.transcripts.speaker.copy.line.unreadable = ఇక్కడ ఎవరు మాట్లాడారో అనే మీ మునుపటి సమాధానాలను చదవడం సాధ్యం కాలేదు, కాబట్టి ఇది సేవ్ కాలేదు
 
 journal.window.transcripts.speaker.copy.margin.acoustic = చాలా పోలిక ఉన్న గొంతు
 
@@ -4343,7 +4343,7 @@ journal.window.transcripts.speaker.copy.owner.name = మీరు
 
 journal.window.transcripts.speaker.copy.owner.set = మీ సమాధానం
 
-journal.window.transcripts.speaker.copy.owner.too.close = ఆ గొంతు మీ గొంతులా మరీ దగ్గరగా ఉంది. అందుకే అక్కడ సేవ్ చేయలేం
+journal.window.transcripts.speaker.copy.owner.too.close = ఆ గొంతు మీ గొంతుకు మరీ దగ్గరగా ఉంది. అందుకే అక్కడ సేవ్ చేయలేం
 
 journal.window.transcripts.speaker.copy.owner.unknown.chip = మీకు తెలియని వారు
 
@@ -4396,13 +4396,13 @@ journal.window.transcripts.speaker.offer.action.uncounted = సరిపోల�
 
 journal.window.transcripts.speaker.offer.body.many.lines =
     { $recordings_quantity ->
-        [one] ఈ రికార్డింగ్‌లో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
-       *[other] { $recordings_count } రికార్డింగ్‌లలో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+        [one] ఈ రికార్డింగ్‌లో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+       *[other] { $recordings_count } రికార్డింగ్‌లలో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
     }
 
 journal.window.transcripts.speaker.offer.body.one.line = పేరు లేని మరో 1 లైన్ ఈ గొంతులా వినిపిస్తోంది. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
 
-journal.window.transcripts.speaker.offer.body.uncounted = మీ జర్నల్‌లో పేరు లేని మరికొన్ని లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+journal.window.transcripts.speaker.offer.body.uncounted = మీ జర్నల్‌లో పేరు లేని మరికొన్ని లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
 
 journal.window.transcripts.speaker.offer.dismiss = ఈ లైన్ మాత్రమే
 
@@ -4446,11 +4446,11 @@ journal.window.transcripts.speaker.voice.only.title.counted =
 
 journal.window.transcripts.speaker.voice.only.title.uncounted = సరిపోలే లైన్‌లకు "{ $person_name }" అని పేరు పెట్టాలా?
 
-journal.window.transcripts.speaker.warning.ambiguous = ఈ సెగ్మెంట్‌కు మాట్లాడిన వారి లేబుల్ మూలం అయోమయంగా ఉంది
+journal.window.transcripts.speaker.warning.ambiguous = ఈ సెగ్మెంట్‌కు మాట్లాడిన వారి లేబుల్ మూలం అస్పష్టంగా ఉంది
 
 journal.window.transcripts.speaker.warning.unavailable = ఈ సెగ్మెంట్‌కు మాట్లాడిన వారి లేబుల్‌లు అందుబాటులో లేవు
 
-journal.window.transcripts.speaker.warning.unreadable = ఎవరు మాట్లాడారో అనే మీ సమాధానాలు చదవలేకపోయాయి, కాబట్టి ఈ సెగ్మెంట్‌లో ఎవరికీ పేరు లేదు
+journal.window.transcripts.speaker.warning.unreadable = ఎవరు మాట్లాడారో అనే మీ సమాధానాలను చదవడం సాధ్యం కాదు, కాబట్టి ఈ సెగ్మెంట్‌లో ఎవరికీ పేరు లేదు
 
 journal.window.transcripts.state.action.move.to.trash = సెగ్మెంట్‌ను ట్రాష్‌కు తరలించండి
 
@@ -4763,7 +4763,7 @@ journal.window.transcripts.visible.text.loading.screen.entries = స్క్ర
 
 journal.window.transcripts.visible.text.loading.this.day = ఈ రోజు లోడ్ అవుతోంది…
 
-journal.window.transcripts.visible.text.location.for.this.day.couldn.t = ఈ రోజు లొకేషన్ లోడ్ చేయలేకపోయింది.
+journal.window.transcripts.visible.text.location.for.this.day.couldn.t = ఈ రోజు లొకేషన్‌ను లోడ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.transcripts.visible.text.no.body.context.in.this.window = ఈ విండోలో శరీర సందర్భం లేదు.
 
@@ -4853,9 +4853,9 @@ journal.window.transcripts.speech.wait.offline.body = మీ జర్నల్ 
 
 journal.window.transcripts.speech.wait.offline.body.zero.saved = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.transcripts.speech.wait.metered.heading = పరిమితి లేని కనెక్షన్ కోసం వేచి ఉంది
+journal.window.transcripts.speech.wait.metered.heading = డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
 
-journal.window.transcripts.speech.wait.metered.body = మీ జర్నల్ కంప్యూటర్ పరిమిత డేటా కనెక్షన్‌లో ఉంది, కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది. పరిమితి లేని నెట్‌వర్క్‌లో ఉన్నప్పుడు అది స్టార్ట్ అవుతుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో దాన్ని స్టార్ట్ చేయవచ్చు.
+journal.window.transcripts.speech.wait.metered.body = మీ జర్నల్ కంప్యూటర్ డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో ఉంది, కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది. డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌లో ఉన్నప్పుడు అది స్టార్ట్ అవుతుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో దాన్ని స్టార్ట్ చేయవచ్చు.
 
 journal.window.transcripts.speech.wait.manual.heading = { $language } మాటల ఫైళ్ల కోసం వేచి ఉంది
 
@@ -4877,13 +4877,13 @@ journal.window.transcripts.speech.wait.hosted.unavailable.heading = కాన్
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయలేదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌తో { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయడం సాధ్యం కాదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు.
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = మాటల ట్రాన్స్క్రిప్షన్ యాక్టివ్‌లో లేదు
 
 journal.window.transcripts.speech.wait.lane.disabled.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. ఆడియో ఎలా ట్రాన్స్క్రిప్ట్ కావాలో ఎంచుకోవడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు లేదా ఆలోచన చూడండి.
 
-journal.window.transcripts.speech.wait.target.unsupported.heading = మీ జర్నల్ కంప్యూటర్ { $language } మాటలను లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయలేదు
+journal.window.transcripts.speech.wait.target.unsupported.heading = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటలను లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయడం సాధ్యం కాదు
 
 journal.window.transcripts.speech.wait.target.unsupported.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోవచ్చు లేదా మీ జర్నల్‌ను మద్దతు ఉన్న కంప్యూటర్‌కు తరలించవచ్చు.
 
