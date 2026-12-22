@@ -1077,10 +1077,19 @@ pub(crate) fn retry_talent(
     let talent = talent.as_str();
     let is_tracked_nongating = SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&talent);
     let is_automatic_transient = context.retry.is_none() && is_tracked_nongating;
-    // A Strava tile is body data that no talent reads. Work held on one from
-    // before ends as the retry of finished work does: accepted, its hold
-    // released, with no model call.
-    if stream == STRAVA_STREAM {
+    // A Strava tile is body data that no talent reads, and a segment that is
+    // only a list or other deterministic record is never thought about. Work
+    // held on one from before ends as the retry of finished work does:
+    // accepted, its hold released, with no model call.
+    let deterministic = resolve_segment_dir(
+        context.locale(),
+        &context.journal,
+        &context.day,
+        segment,
+        Some(stream),
+    )?
+    .is_some_and(|dir| solstone_core_segment::is_deterministic_dir(&dir));
+    if stream == STRAVA_STREAM || deterministic {
         if let Some((selected, _)) = &context.retry {
             solstone_core_system::work_retry::reconcile_accepted_checked(
                 &context.journal,
@@ -1095,7 +1104,12 @@ pub(crate) fn retry_talent(
             )?;
             return Ok(ModeResult::deferred_empty());
         }
-        log_skip(log, context, talent, segment, "body_data", Some(stream));
+        let why = if deterministic {
+            "deterministic"
+        } else {
+            "body_data"
+        };
+        log_skip(log, context, talent, segment, why, Some(stream));
         return Ok(ModeResult::default());
     }
     if !SEGMENT_FLOOR_TALENTS.contains(&talent) && !is_tracked_nongating {
@@ -8541,6 +8555,36 @@ fn possible_names_follow_sense_for_a_published_glow_with_one_voice_clip() {
         select(&[(0, &pcm), (5000, &pcm)]),
         (vec![], Some("glow_voice_clips"))
     );
+}
+
+#[cfg(test)]
+#[test]
+fn retrying_work_held_on_a_list_of_connections_lets_it_go() {
+    use solstone_core_system::work_retry;
+    let root = tempfile::tempdir().unwrap();
+    let day = "20230105";
+    let (segment, stream) = ("120000_299", Some("import.linkedin"));
+    let day_dir = root.path().join("chronicle").join(day);
+    let directory = day_dir.join("import.linkedin").join(segment);
+    std::fs::create_dir_all(&directory).unwrap();
+    std::fs::write(directory.join("connections_transcript.md"), "Theo Park").unwrap();
+    let mut context = ThinkContext::new(root.path(), day.into(), day_dir, 1).unwrap();
+    let unit = segment_talent_unit(&context, &directory, segment, stream, "sense");
+    let id = unit.id().unwrap();
+    let input = work_retry::input::current(root.path(), &unit).unwrap();
+    work_retry::observe_held(root.path(), &unit, "send_failed", &input).unwrap();
+    work_retry::request(root.path(), &unit).unwrap();
+    let attempt = work_retry::read(root.path(), &id)
+        .unwrap()
+        .unwrap()
+        .permission(&input, work_retry::DECLARED_FIXES)
+        .unwrap();
+    context.retry = Some((unit.clone(), attempt));
+    let mut log = RunLogWriter::open(&context.journal, &context.day, "test");
+    let result = retry_talent(&context, &mut log, &unit).unwrap();
+    assert_eq!((result.success, result.failed), (0, 0));
+    let left = work_retry::read(root.path(), &id).unwrap();
+    assert!(left.is_none_or(|record| !record.held));
 }
 
 #[cfg(test)]

@@ -748,7 +748,9 @@ fn segment_backlog_units(
         match segment_fully_thought(segment_progress) {
             crate::ThoughtVerdict::Complete => continue,
             crate::ThoughtVerdict::NoSenseComplete => {
+                // A list or a record nothing thinks about owes no Sense.
                 if !repair_attempted
+                    && segment_requires_processing(&segment.clone().into())
                     && stream_updated_ms.is_some_and(|updated| {
                         now_ms.saturating_sub(updated) >= NO_SENSE_COMPLETE_AGED_MS
                     })
@@ -1092,6 +1094,37 @@ mod tests {
         assert_eq!(why.len(), 1);
         assert_eq!(why[0].why, WHY_CORRUPT_RAW);
         assert!(why[0].stuck);
+    }
+
+    #[test]
+    fn a_segment_nothing_thinks_about_never_owes_sense() {
+        let journal = tempfile::tempdir().unwrap();
+        let owed = |modality: &str| {
+            segment_backlog_units(
+                journal.path(),
+                "20230105",
+                &[DaySegment {
+                    key: "120000_299".to_owned(),
+                    stream: "import.linkedin".to_owned(),
+                    stream_layout: SegmentLayout::Named,
+                    start: "12:00".to_owned(),
+                    end: "12:04".to_owned(),
+                    types: vec![modality.to_owned()],
+                    data_state: DataStateMap(BTreeMap::from([(
+                        modality.to_owned(),
+                        "analyzed".to_owned(),
+                    )])),
+                    modality_input_mtime_ms: BTreeMap::new(),
+                }],
+                &BTreeMap::<_, SegmentProgress>::new(),
+                &BTreeMap::new(),
+                Some(0),
+                false,
+                1_800_000_000_000,
+            )
+            .len()
+        };
+        assert_eq!((owed("markdown"), owed("audio")), (0, 1));
     }
 
     #[test]
