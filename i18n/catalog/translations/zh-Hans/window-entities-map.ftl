@@ -43,7 +43,7 @@ journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
 }
 
 journal.window.entities.connections.row.attendance = { $total_quantity ->
-    *[other] 一起的日程 { $total } 场 · { $day }
+    *[other] 在 { $total } 个场合共同出现 · { $day }
 }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
@@ -53,13 +53,13 @@ journal.window.entities.connections.row.direct = { $total_quantity ->
 journal.window.entities.connections.summary = { $direct_quantity ->
     *[other] { $direct } 项有直接证据 · { $shared_quantity ->
         *[other] { $shared }
-    } 项仅来自一起的日程
+    } 项仅来自共同出现的场合
 }
 
 journal.window.entities.connections.summary.with.calendar = { $direct_quantity ->
     *[other] { $direct } 项有直接证据 · { $shared_quantity ->
         *[other] { $shared }
-    } 项仅来自一起的日程 · { $calendar_quantity ->
+    } 项仅来自共同出现的场合 · { $calendar_quantity ->
         *[other] { $calendar }
     } 项仅来自你的日历
 }
@@ -766,11 +766,11 @@ journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.f
 
 journal.window.entities.entity.delete.copy.back.back = 返回
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。一分钟后再重试。
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。一分钟后重试。
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = 现在有别的操作正在更改这项，所以它没有被移动。一分钟后再重试。
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = 现在有别的操作正在更改这项，所以它没有被移动。一分钟后重试。
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = 现在有别的操作正在更改这项，所以它没有被抹掉。一分钟后再重试。
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = 现在有别的操作正在更改这项，所以它没有被抹掉。一分钟后重试。
 
 journal.window.entities.entity.delete.copy.button.delete = 删除
 
@@ -800,7 +800,7 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = 移到�
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = 打开回收站
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 这项内容未能抹掉。重试。
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 这项内容未能移到回收站。重试。
 
@@ -1508,7 +1508,7 @@ journal.window.entities.response.merge.repair = 联系操作员以修复此次�
 
 journal.window.entities.response.operation.already.undone = 操作 { $operation_id } 已撤销
 
-journal.window.entities.response.operation.id.invalid = 无效的操作 id：{ $operation_id }
+journal.window.entities.response.operation.id.invalid = 无效的操作 ID：{ $operation_id }
 
 journal.window.entities.response.operation.limit.invalid = limit 无效：{ $limit }
 
@@ -1582,13 +1582,13 @@ journal.window.entities.tidy.id.count = { $entities_quantity ->
     *[other] { $entities } 个看起来像 ID
 }
 
-journal.window.entities.title.couldn.t.erase.those = 无法抹掉那些
+journal.window.entities.title.couldn.t.erase.those = 无法抹掉那些实体
 
 journal.window.entities.title.couldn.t.move.that.to.the = 无法把它移到回收站
 
 journal.window.entities.title.couldn.t.move.those.to.the = 无法把它们移到回收站
 
-journal.window.entities.title.couldn.t.recover.those = 无法恢复那些
+journal.window.entities.title.couldn.t.recover.those = 无法恢复那些实体
 
 journal.window.entities.title.delete.this.entity = 删除此实体？
 
@@ -1822,7 +1822,7 @@ journal.window.entities.voice.remove.body.unnamed = 从此人已保存的声音�
 
 journal.window.entities.voice.remove.last.body = 永久移除 { $name } 的最后一个声音样本。对 { $name } 的自动声音匹配会停止，直到你再次将某段声音标为此人。过去的说话人标签保持原样。
 
-journal.window.entities.voice.remove.last.body.unnamed = 永久移除这个人的最后一个声音样本。对这个人的自动声音匹配会停止，直到你再次把说话人标为此人。过去的说话人标签保持原样。
+journal.window.entities.voice.remove.last.body.unnamed = 永久移除这个人的最后一个声音样本。对这个人的自动声音匹配会停止，直到你再次将某段声音标为此人。过去的说话人标签保持原样。
 
 journal.window.entities.voice.remove.last.title = 移除 { $name } 的最后一个声音样本？
 
@@ -3623,7 +3623,7 @@ journal.window.facets.experiences.signin.where.help = 可选。留空则在 { $d
 
 journal.window.facets.experiences.signin.where.label = 你的用户名或服务器
 
-journal.window.facets.experiences.social.error = 无法连上你的 Atmosphere 账户。过一会儿再重试。
+journal.window.facets.experiences.social.error = 无法连上你的 Atmosphere 账户。过一会儿重试。
 
 journal.window.facets.experiences.source.unknown = 未知来源
 
@@ -4689,7 +4689,7 @@ journal.window.entities.connections.direct.heading = 直接证据（{ $count }�
 journal.window.entities.connections.calendar.heading = 仅来自你的日历（{ $count }）
 
 journal.window.entities.connections.events.disclosure = { $events_quantity ->
-   *[other] { $events } 项仅来自一起的日程
+   *[other] { $events } 项仅来自共同出现的场合
 }
 
 journal.window.entities.voice.subtitle = 音频仅在你播放样本时加载。如果某个样本不是 { $name }，可以将其移除。

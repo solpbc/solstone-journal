@@ -1756,7 +1756,7 @@ journal.cli.reprocess.source.symlink = la fonte giornaliera è un collegamento s
 
 journal.cli.reprocess.source.utf8 = percorso della fonte giornaliera non-{ $encoding }
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = rielaborazione (from-scratch) inviata per { $day }
 
 journal.cli.reprocess.submitted.mark.updated = rielaborazione (mark-updated) inviata per { $day }
 

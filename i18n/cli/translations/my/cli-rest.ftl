@@ -3060,7 +3060,7 @@ journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     }
 }
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = { $day } အတွက် reprocess (from-scratch) တောင်းဆိုချက် ပို့ပြီး
 
 journal.cli.reprocess.submitted.process.now = { $day } အတွက် reprocess (process-now) တောင်းဆိုချက် ပို့ပြီး
 

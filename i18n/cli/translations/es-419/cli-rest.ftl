@@ -3290,7 +3290,7 @@ journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     }
 }
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = reproceso (from-scratch) enviado para { $day }
 
 journal.cli.reprocess.submitted.mark.updated = reproceso (mark-updated) enviado para { $day }
 

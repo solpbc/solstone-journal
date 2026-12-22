@@ -254,7 +254,7 @@ journal.cli.doctor.sense.dispatch.clear = చివరి విజయవంత�
 
 journal.cli.doctor.sense.dispatch.count.out.of.range = Sense స్థితి అసంపూర్ణం: డిస్పాచ్ లోపం లెక్క మద్దతు ఉన్న పరిధి బయట ఉంది
 
-journal.cli.doctor.sense.dispatch.count.invalid = Sense స్థితి అసంపూర్ణం: సరైన ఋణాత్మకం కాని డిస్పాచ్ లోపం లెక్క లేదు
+journal.cli.doctor.sense.dispatch.count.invalid = Sense స్థితి అసంపూర్ణం: సరైన ఋణాత్మకం కాని డిస్పాచ్ లోపాల సంఖ్య లేదు
 
 journal.cli.doctor.service.absent = లోకల్ జర్నల్ సర్వీస్ లేదు
 
@@ -397,8 +397,8 @@ journal.cli.doctor.facet.fix = { $unrouted_quantity ->
 journal.cli.doctor.facet.no.active = ఇటీవలి రోజుల్లో యాక్టివ్ సెగ్మెంట్‌లు లేవు
 
 journal.cli.doctor.facet.routed = { $active_quantity ->
-    [one] { $since } నుండి { $active } యాక్టివ్ సెగ్మెంట్‌లో { $routed } ఒక ఫాసెట్ కింద దాఖలు అయింది
-   *[other] { $since } నుండి { $active } యాక్టివ్ సెగ్మెంట్‌లలో { $routed } ఒక ఫాసెట్ కింద దాఖలు అయ్యాయి
+    [one] { $since } నుండి { $active } యాక్టివ్ సెగ్మెంట్‌లో ఒక ఫాసెట్ కింద ఉంచినవి: { $routed }
+   *[other] { $since } నుండి { $active } యాక్టివ్ సెగ్మెంట్‌లలో ఒక ఫాసెట్ కింద ఉంచినవి: { $routed }
 }
 
 journal.cli.doctor.facet.unrouted = { $active_quantity ->
@@ -413,8 +413,8 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
 }
 
 journal.cli.doctor.orphan.pdf.found = { $quantity ->
-    [one] చదవగల డాక్యుమెంట్ ట్రాన్స్‌క్రిప్ట్ లేని { $count } ముడి PDF అసలు ప్రతి: { $paths }
-   *[other] చదవగల డాక్యుమెంట్ ట్రాన్స్‌క్రిప్ట్ లేని { $count } ముడి PDF అసలు ప్రతులు: { $paths }
+    [one] చదవగల డాక్యుమెంట్ ట్రాన్స్క్రిప్ట్ లేని { $count } ముడి PDF అసలు ప్రతి: { $paths }
+   *[other] చదవగల డాక్యుమెంట్ ట్రాన్స్క్రిప్ట్ లేని { $count } ముడి PDF అసలు ప్రతులు: { $paths }
 }
 
 journal.cli.doctor.service.crash.list = క్రాష్-లూప్: { $services }
@@ -660,24 +660,24 @@ journal.cli.doctor.backlog.inventory.whole.last.clear = { $quantity ->
 
 journal.cli.doctor.backlog.pending.counts = { $pending_count ->
     [one] { $pending } రోజు వేచి ఉంది, { $stuck } { $stuck_count ->
-        [one] రోజు
-       *[other] రోజులు
-    } ఇరుక్కుంది
+        [one] రోజు ఇరుక్కుంది
+       *[other] రోజులు ఇరుక్కున్నాయి
+    }
    *[other] { $pending } రోజులు వేచి ఉన్నాయి, { $stuck } { $stuck_count ->
-        [one] రోజు
-       *[other] రోజులు
-    } ఇరుక్కున్నాయి
+        [one] రోజు ఇరుక్కుంది
+       *[other] రోజులు ఇరుక్కున్నాయి
+    }
 }
 
 journal.cli.doctor.backlog.pending.oldest = { $pending_count ->
     [one] { $pending } రోజు వేచి ఉంది, { $stuck } { $stuck_count ->
-        [one] రోజు
-       *[other] రోజులు
-    } ఇరుక్కుంది; మిగిలి ఉన్నవాటిలో పాతది { $day }
+        [one] రోజు ఇరుక్కుంది
+       *[other] రోజులు ఇరుక్కున్నాయి
+    }; మిగిలి ఉన్నవాటిలో పాతది { $day }
    *[other] { $pending } రోజులు వేచి ఉన్నాయి, { $stuck } { $stuck_count ->
-        [one] రోజు
-       *[other] రోజులు
-    } ఇరుక్కున్నాయి; మిగిలి ఉన్నవాటిలో పాతది { $day }
+        [one] రోజు ఇరుక్కుంది
+       *[other] రోజులు ఇరుక్కున్నాయి
+    }; మిగిలి ఉన్నవాటిలో పాతది { $day }
 }
 
 journal.cli.doctor.backlog.resolve = { $name } { $location } మీద ఆగింది; గత రోజును మళ్ళీ ప్రాసెస్ చేసే ముందు సంఘర్షణను పరిష్కరించండి
@@ -921,7 +921,7 @@ journal.cli.doctor.holds.scope.unreadable = స్కోప్ డైరెక�
 
 journal.cli.doctor.holds.stray = పని వరుస ఇన్-ఫ్లైట్ పాత్‌లో అనవసరమైన, డైరెక్టరీ కానిది
 
-journal.cli.doctor.holds.unreadable = ఇన్-ఫ్లైట్ నిలిచి ఉన్నవి డైరెక్టరీ జాబితా చేయలేకపోయింది: { $error }
+journal.cli.doctor.holds.unreadable = ఇన్-ఫ్లైట్ నిలిచి ఉన్నవాటి డైరెక్టరీ జాబితా చేయలేకపోయింది: { $error }
 
 journal.cli.doctor.parakeet.coreml.configured = parakeet సరిచూపు విఫలమైంది: ఇన్‌స్టాల్ అయిన కాష్ { $installed } కాన్ఫిగర్ చేసిన { $configured } తో సరిపోలడం లేదు
 
@@ -1493,7 +1493,7 @@ journal.cli.host.config.plan.switch = స్విచ్
 
 journal.cli.host.config.plan.target.path.state = టార్గెట్:  { $path } ({ $state })
 
-journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = సేవ్ అయిన జర్నల్ లొకేషన్ గుర్తించబడలేదు లేదా దాన్ని చదవడం సాధ్యం కాలేదు; సెట్టింగ్‌లు మారలేదు
+journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = సేవ్ అయిన జర్నల్ స్థానం గుర్తించబడలేదు లేదా దాన్ని చదవడం సాధ్యం కాలేదు; సెట్టింగ్‌లు మారలేదు
 
 journal.cli.host.config.preflight.coordinates.settings.could.not.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయాం. వాటిలో ఏ మార్పూ చేయలేదు: { $error }
 
@@ -1820,7 +1820,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = ద�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet assets: { $model } { $literal_4 } మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term } యొక్క బండిల్ { $argument } మోడల్‌లను ఇన్‌స్టాల్ చేసి సరిచూడండి (లోకల్ { $argument_8 } తో పాటు బండిల్{ $line_break }{ $term_9 }{ $path } assets). డిఫాల్ట్ చర్య లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను సరిచూసి{ $line_break }లేకపోతే తెస్తుంది; { $flag } మళ్ళీ తెస్తుంది; { $flag_12 } సరిచూపు మాత్రమే చేసి నిష్క్రమిస్తుంది{ $line_break }సమస్య ఉంటే నిష్క్రమణ కోడ్ సున్నా కాదు.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }బండిల్ assets మరియు లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను తెచ్చుకోకుండా{ $line_break }{ $spaces_24 }సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }సిద్ధతను పట్టించుకోకుండా లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను{ $line_break }{ $spaces_24 }మళ్ళీ తెచ్చుకోండి{ $path_20 }.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }జర్నల్ సిద్ధతకు కావాల్సిన బండిల్ మోడల్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి లేదా సరిచూడండి{ $line_break }{ $spaces_24 }ఐచ్ఛిక ప్రొవైడర్‌ల ఫైల్‌లను డౌన్‌లోడ్ చేయవద్దు.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }ఇన్‌స్టాల్ చేయాల్సిన లేదా సరిచూడాల్సిన జర్నల్ వేరియంట్. { $literal } అనేది { $literal_27 }{ $path_28 } పై{ $line_break }{ $spaces_24 }{ $argument_26 } ను పాటిస్తుంది, తర్వాత { $literal }గుర్తిస్తుంది.{ $line_break }
+journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term } యొక్క బండిల్ { $argument } మోడల్‌లను ఇన్‌స్టాల్ చేసి సరిచూడండి (లోకల్ { $argument_8 } తో పాటు బండిల్{ $line_break }{ $term_9 }{ $path } assets). డిఫాల్ట్ చర్య లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను సరిచూసి{ $line_break }లేకపోతే తెస్తుంది; { $flag } మళ్ళీ తెస్తుంది; { $flag_12 } సరిచూపు మాత్రమే చేసి,{ $line_break }సమస్య ఉంటే సున్నా కాని కోడ్‌తో నిష్క్రమిస్తుంది.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }బండిల్ assets మరియు లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను తెచ్చుకోకుండా{ $line_break }{ $spaces_24 }సరిచూడండి.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }సిద్ధతను పట్టించుకోకుండా లోకల్ { $argument_8 } ఆర్టిఫ్యాక్ట్‌లను{ $line_break }{ $spaces_24 }మళ్ళీ తెచ్చుకోండి{ $path_20 }.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }జర్నల్ సిద్ధతకు కావాల్సిన బండిల్ మోడల్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి లేదా సరిచూడండి;{ $line_break }{ $spaces_24 }ఐచ్ఛిక ప్రొవైడర్‌ల ఫైల్‌లను డౌన్‌లోడ్ చేయవద్దు.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }ఇన్‌స్టాల్ చేయాల్సిన లేదా సరిచూడాల్సిన జర్నల్ వేరియంట్. { $literal } అనేది { $literal_27 }{ $path_28 } పై{ $line_break }{ $spaces_24 }{ $argument_26 } ను పాటిస్తుంది, తర్వాత { $literal } గుర్తింపు చేస్తుంది.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } ఇన్‌స్టాల్: మద్దతు లేని ప్లాట్‌ఫామ్ { $os }/{ $arch }; { $literal_1 } ఆబ్జెక్ట్-గుర్తించే Asset ఫైల్‌లను ఇన్‌స్టాల్ చేయడం లేదు
 
@@ -1886,7 +1886,7 @@ journal.cli.host.install.models.usage = usage: { $syntax }{ $line_break }{ $spac
 
 journal.cli.host.install.provider.dispatch.message.provider.install.failed = { $provider } ఇన్‌స్టాల్ విఫలమైంది
 
-journal.cli.host.install.provider.global.local.model.assets.downloading.llama = లోకల్ మోడల్ assets: { $literal_4 } రన్‌టైమ్ ({ $literal_7 }; { $literal_6 } బిల్డ్‌లో { $literal_5 }-లైసెన్స్ ఉన్న రన్‌టైమ్ కాంపోనెంట్‌లు కూడా ఉన్నాయి) మరియు మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
+journal.cli.host.install.provider.global.local.model.assets.downloading.llama = లోకల్ మోడల్ assets: { $literal_4 } రన్‌టైమ్ ({ $literal_7 }; { $literal_6 } బిల్డ్‌లో { $literal_5 }-లైసెన్స్ ఉన్న రన్‌టైమ్ కాంపోనెంట్‌లు కూడా ఉన్నాయి) మరియు మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతున్నాయి. { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.and = లోకల్ thinking అవసరమైనప్పుడు మోడల్ మరియు విజన్ ప్రొజెక్టర్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ చేస్తుంది. రన్‌టైమ్ జర్నల్‌తో పాటు ఉంటుంది. { $literal_1 } చూడండి.
 
@@ -1894,7 +1894,7 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } మరియు దాని మాట మోడల్ windowsలో జర్నల్‌తో పాటు వస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $literal_1 } చూడండి.
 
-journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. mac బదులుగా తన { $literal_2 } మోడల్‌తో ట్రాన్స్క్రిప్ట్ రూపొందిస్తుంది.
+journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. దానికి బదులుగా, mac తన { $literal_2 } మోడల్‌తో ట్రాన్స్క్రిప్ట్ రూపొందిస్తుంది.
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } జర్నల్‌తోనే వస్తుంది. అది నడవడానికి ముందు, మీ జర్నల్ { $literal_2 } నుండి మాట మోడల్‌ను ({ $literal_4 }) ఈ జర్నల్ ప్రొవైడర్ క్యాష్‌లోకి తెస్తుంది. { $literal_1 } చూడండి.
 
@@ -2153,9 +2153,9 @@ journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.status.capability.compiled.in.true = సామర్థ్యం కంపైల్ అయి ఉంది: true
 
-journal.cli.host.mcp.status.capability.disabled = సామర్థ్యం: ఆఫ్
+journal.cli.host.mcp.status.capability.disabled = సామర్థ్యం: డిసేబుల్ అయి ఉంది
 
-journal.cli.host.mcp.status.capability.enabled = సామర్థ్యం: ఆన్
+journal.cli.host.mcp.status.capability.enabled = సామర్థ్యం: ఎనేబుల్ అయి ఉంది
 
 journal.cli.host.mcp.status.capability.error = సామర్థ్యం: లోపం
 
@@ -3061,7 +3061,7 @@ journal.cli.host.warm.repair.development = { $space_2 }బాగుచేయడ�
 
 journal.cli.host.warm.repair.execution = { $space_2 }బాగుచేయడం: నివేదించిన హోస్ట్ అమలు వైఫల్యాన్ని బాగుచేసి, అవసరమైతే సంబంధిత హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.host.warm.repair.missing = { $space_2 }బాగుచేయడం: ఈ వాతావరణాన్ని తయారు చేసిన ఇన్‌స్టాలర్ కుటుంబంతో సంబంధిత హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి లేదా అప్‌గ్రేడ్ చేయండి.
+journal.cli.host.warm.repair.missing = { $space_2 }బాగుచేయడం: ఈ ఎన్విరాన్‌మెంట్‌ను తయారు చేసిన ఇన్‌స్టాలర్ రకంతో సంబంధిత హోస్ట్ టూల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి లేదా అప్‌గ్రేడ్ చేయండి.
 
 journal.cli.host.warm.repair.platform = { $space_2 }బాగుచేయడం: ఈ ప్లాట్‌ఫామ్‌లో బాగుచేయడం అవసరం లేదు.
 
@@ -3098,7 +3098,7 @@ journal.cli.host.windows.service.background.service.stopped = బ్యాక్
 
 journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతును మార్చడం సాధ్యం కాలేదు.{ $break_line }`{ $command_solstone_journal_service_status }` నడిపి సరిచూడండి.{ $break_line }వివరాలు: { $reason }
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతును సరిచూడడం సాధ్యం కాలేదు.{ $break_line }కాసేపు తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే విఫలమవుతూ ఉంటే, కింది వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి.{ $break_line }వివరాలు: { $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ మద్దతును సరిచూడడం సాధ్యం కాలేదు.{ $break_line }కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి. ఇలాగే విఫలమవుతూ ఉంటే, కింది వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి.{ $break_line }వివరాలు: { $reason }
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = అన్‌ఇన్‌స్టాల్‌కు ముందు గడువు పరిధి దాటింది
 
@@ -3130,7 +3130,7 @@ journal.cli.host.windows.service.could.not.resolve.root.token = రూట్ ట
 
 journal.cli.host.windows.service.could.not.resolve.uninstall.root = అన్‌ఇన్‌స్టాల్ చేయాల్సిన రూట్ డైరెక్టరీని గుర్తించలేకపోయాం
 
-journal.cli.host.windows.service.could.not.retrieve.user.sid = వాడుకరి { $literal_sid } విలువను తీసుకురాలేకపోయింది: { $error }
+journal.cli.host.windows.service.could.not.retrieve.user.sid = యూజర్ { $literal_sid } విలువను తీసుకురాలేకపోయింది: { $error }
 
 journal.cli.host.windows.service.could.not.write.update.intent.record = అప్‌డేట్ ఉద్దేశ నమోదును రాయలేకపోయింది: { $error }
 
@@ -3296,7 +3296,7 @@ journal.cli.check.gpu.low.windows = GPU { $gpu } వద్ద { $gb } GB ఉం�
 
 journal.cli.check.gpu.nvidia = { $gb } GB ఉన్న NVIDIA GPU
 
-journal.cli.check.gpu.nvidia.cpu = { $gb } GB ఉన్న NVIDIA GPU; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
+journal.cli.check.gpu.nvidia.cpu = { $gb } GB ఉన్న NVIDIA GPU; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్క్రిప్ట్ చేయడం ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
 
 journal.cli.check.gpu.nvidia.low = NVIDIA GPU వద్ద { $gb } GB ఉంది — బండిల్ చేసిన లోకల్ మోడల్‌లకు కనీసం 6 GB కావాలి
 
@@ -3308,13 +3308,13 @@ journal.cli.check.gpu.render.permission = { $path } కింద GPU render న�
 
 journal.cli.check.gpu.unified = { $gb } GB ఉన్న NVIDIA GPU (యూనిఫైడ్ మెమరీ)
 
-journal.cli.check.gpu.unified.cpu = { $gb } GB ఉన్న NVIDIA GPU (యూనిఫైడ్ మెమరీ); మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
+journal.cli.check.gpu.unified.cpu = { $gb } GB ఉన్న NVIDIA GPU (యూనిఫైడ్ మెమరీ); మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్క్రిప్ట్ చేయడం ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
 
 journal.cli.check.gpu.unknown = GPU మెమరీ చదవలేకపోయింది. లోకల్ ఆలోచనకు కనీసం 6 GB కావాలి
 
 journal.cli.check.gpu.vulkan = { $gb } GB ఉన్న Vulkan GPU { $gpu }
 
-journal.cli.check.gpu.vulkan.cpu = { $gb } GB ఉన్న Vulkan GPU { $gpu }; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్‌క్రిప్ట్ ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
+journal.cli.check.gpu.vulkan.cpu = { $gb } GB ఉన్న Vulkan GPU { $gpu }; మోడల్ మీ GPU మీద నడుస్తుంది; ట్రాన్స్క్రిప్ట్ చేయడం ఈ కంప్యూటర్‌లో మీ CPU మీద నడుస్తుంది
 
 journal.cli.check.gpu.vulkan.incomplete = NVIDIA GPU కనబడలేదు మరియు Vulkan ప్రోబ్ పూర్తి కాలేదు — GPU సిద్ధత తెలియదు
 
@@ -3415,7 +3415,7 @@ journal.cli.install.windows.payload.unexpected.member = ప్యాకేజీ
 
 journal.cli.install.pdfium.windows.executable.read = నడుస్తున్న జర్నల్ ఎగ్జిక్యూటబుల్‌ను గుర్తించలేకపోయాం: { $error }
 
-journal.cli.install.pdfium.windows.executable.parent = నడుస్తున్న జర్నల్ ఎగ్జిక్యూటబుల్ ఉన్న డైరెక్టరీ లేదు: { $path }
+journal.cli.install.pdfium.windows.executable.parent = నడుస్తున్న జర్నల్ ఎగ్జిక్యూటబుల్‌కు దాన్ని కలిగి ఉన్న డైరెక్టరీ లేదు: { $path }
 
 journal.cli.install.pdfium.windows.executable.location = నడుస్తున్న జర్నల్ ఎగ్జిక్యూటబుల్ ప్యాకేజీ bin డైరెక్టరీలో లేదు: { $path }
 

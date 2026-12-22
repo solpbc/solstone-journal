@@ -98,7 +98,7 @@ journal.setup.identity.mark.jid.invalid = చెల్లని జర్నల�
 
 journal.setup.identity.no.candidate = స్టేజ్ చేయబడిన లింక్ గుర్తింపు అభ్యర్థి లేదు
 
-journal.setup.identity.program.folder = మళ్ళీ ఇన్‌స్టాల్ చేయడం లేదా అన్‌ఇన్‌స్టాల్ చేయడం ఈ ప్రోగ్రామ్ ఫోల్డర్‌ను తీసివేస్తుంది. దాని బయట జర్నల్ స్థానం ఎంచుకోండి. మీ జర్నల్ ఇప్పటికే అక్కడ ఉంటే, జర్నల్ యాప్‌ను మూసివేయండి. సెటప్ పూర్తయితే, `solstone journal service stop` నడపండి, తర్వాత `solstone journal service uninstall` నడపండి, అది విజయవంతమయ్యే వరకు వేచి ఉండండి. మళ్ళీ ఇన్‌స్టాల్ చేయడానికి లేదా అన్‌ఇన్‌స్టాల్ చేయడానికి ముందు జర్నల్ ఫోల్డర్ మొత్తాన్ని ప్రోగ్రామ్ ఫోల్డర్ బయటకు తరలించండి, తర్వాత `solstone journal setup --accept-existing-journal --journal "D:\journal"` కమాండ్‌తో కొత్త స్థానాన్ని ఎంచుకోండి, D:\journal స్థానంలో కొత్త స్థానాన్ని పెట్టండి.
+journal.setup.identity.program.folder = మళ్ళీ ఇన్‌స్టాల్ చేయడం లేదా అన్‌ఇన్‌స్టాల్ చేయడం ఈ ప్రోగ్రామ్ ఫోల్డర్‌ను తీసివేస్తుంది. దాని బయట జర్నల్ స్థానం ఎంచుకోండి. మీ జర్నల్ ఇప్పటికే అక్కడ ఉంటే, జర్నల్ యాప్‌ను మూసివేయండి. సెటప్ పూర్తయి ఉంటే, `solstone journal service stop` నడపండి, తర్వాత `solstone journal service uninstall` నడపండి, అది విజయవంతమయ్యే వరకు వేచి ఉండండి. మళ్ళీ ఇన్‌స్టాల్ చేయడానికి లేదా అన్‌ఇన్‌స్టాల్ చేయడానికి ముందు జర్నల్ ఫోల్డర్ మొత్తాన్ని ప్రోగ్రామ్ ఫోల్డర్ బయటకు తరలించండి, తర్వాత `solstone journal setup --accept-existing-journal --journal "D:\journal"` కమాండ్‌తో కొత్త స్థానాన్ని ఎంచుకోండి, D:\journal స్థానంలో కొత్త స్థానాన్ని పెట్టండి.
 
 journal.setup.identity.recover = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }రీస్టోర్ చేయడానికి, సేవను ఆపండి, ఈ ఇన్‌స్టాలేషన్ సెటప్ ఆర్టిఫ్యాక్ట్‌లను తీసివేయండి, మళ్ళీ `{ $setup }` నడపండి:{ $stop_service }{ $steps }{ $paragraph }మీ జర్నల్‌కు ఏ మార్పూ జరగదు. వీటిలో దేనిలోనూ మీ జ్ఞాపకాలు లేవు.
 
@@ -170,9 +170,9 @@ journal.setup.installer.tree.not.reaped = ప్రాసెస్ ట్రీ 
 
 journal.setup.journal.aborted = సెటప్ ఆగింది
 
-journal.setup.journal.existing = { $setup }: ఇంటరాక్టివ్ కాని మోడ్‌లో కొనసాగలేం - { $path } పాత్‌లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ఇంటరాక్టివ్ మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
+journal.setup.journal.existing = { $setup }: ఇంటరాక్టివ్ కాని మోడ్‌లో కొనసాగలేం - { $path } పాత్‌లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }ఇప్పటికే ఉన్న జర్నల్‌ను సెటప్ స్వయంగా క్లెయిమ్ చేయదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ఇంటరాక్టివ్ మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
-journal.setup.journal.existing.installer = { $setup }: ఇంటరాక్టివ్ కాని మోడ్‌లో కొనసాగలేం - { $path } పాత్‌లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ఇంటరాక్టివ్ మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }వీటిలో దేని తర్వాతైనా, ఇన్‌స్టాల్ పూర్తి చేయడానికి అదే { $installer } కమాండ్‌ను మళ్ళీ నడపండి.{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
+journal.setup.journal.existing.installer = { $setup }: ఇంటరాక్టివ్ కాని మోడ్‌లో కొనసాగలేం - { $path } పాత్‌లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }ఇప్పటికే ఉన్న జర్నల్‌ను సెటప్ స్వయంగా క్లెయిమ్ చేయదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }ఇంటరాక్టివ్ మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }వీటిలో దేని తర్వాతైనా, ఇన్‌స్టాల్ పూర్తి చేయడానికి అదే { $installer } కమాండ్‌ను మళ్ళీ నడపండి.{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
 journal.setup.journal.path.file = { $path } వద్ద డైరెక్టరీ ఉంటుందని అనుకున్నాం; సాధారణ ఫైల్ వచ్చింది. { $option } ఆప్షన్‌తో మళ్ళీ నడపండి.
 
@@ -811,11 +811,11 @@ journal.window.body.import.again.dexcom = Dexcom Clarity కు ఇప్పు�
 
 journal.window.body.import.again.oura = తీసుకురావడానికి మీ Oura ఖాతా నుండి మళ్ళీ దిగుమతి చేయండి.
 
-journal.window.body.import.old.day = ఈ రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతిలో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
+journal.window.body.import.old.day = ఎంచుకున్న రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతిలో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }నుండి{ $slot2 }{$span}, ఉంచబడింది కానీ ఇక్కడ చదవడం లేదు.{ $slot3 }{$action}
 
-journal.window.body.import.old.month = ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతి{ $slot3 }{$month} శరీర డేటాను ఉంచుకుంది, ఉంచబడింది కానీ ఇక్కడ చదవడం లేదు, కాబట్టి ఈ పేజీలో కనబడదు.{ $slot4 }{$action}
+journal.window.body.import.old.month = ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతి{ $slot3 }{$month} శరీర డేటాను ఉంచుకుంది, కానీ ఇక్కడ చదవడం లేదు, కాబట్టి ఈ పేజీలో కనబడదు.{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
@@ -971,7 +971,7 @@ journal.window.body.title.your.journal.didn.t.answer = మీ జర్నల్
 
 journal.window.body.visible.text.nothing.for.this.day = ఈ రోజుకు ఏమీ లేదు.
 
-journal.window.body.visible.text.part.of.this.day.couldn.t = ఈ రోజులో కొంత చదవలేకపోయింది.
+journal.window.body.visible.text.part.of.this.day.couldn.t = ఎంచుకున్న రోజులో కొంత భాగాన్ని చదవడం సాధ్యం కాలేదు.
 
 journal.window.body.visible.text.strava = · Strava
 
@@ -2359,9 +2359,9 @@ journal.window.home.section.heading.your.week = మీ వారం
 
 journal.window.home.security.device = { $device } పరికరంలోని{ $slot1 }solstone యాప్‌లో{ $slot2 }భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot3 }{ $version }{ $slot4 }లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
-journal.window.home.security.journal = మీ జర్నల్‌కు భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot1 }{ $version }{ $slot2 }లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
+journal.window.home.security.journal = మీ జర్నల్‌లో భద్రతా పరిష్కారం లేదు. దాన్ని{ $slot1 }{ $version }{ $slot2 }లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
-journal.window.home.security.unnamed.device = మీ పరికరాల్లో ఒకదానిపైని solstone యాప్‌కు భద్రతా పరిష్కారం లేదు. దాన్ని { $version } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
+journal.window.home.security.unnamed.device = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు. దాన్ని { $version } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
 journal.window.home.setup.action.choose = ఎంచుకోండి →
 
@@ -3447,7 +3447,7 @@ journal.window.search.response.index.read.detail = సెర్చ్ ఇండ�
 
 journal.window.search.response.invalid.day = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.search.response.invalid.path = ఆ పాత్ ఉపయోగించలేకపోయింది.
+journal.window.search.response.invalid.path = ఆ పాత్‌ను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.search.response.invalid.value = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
@@ -3509,7 +3509,7 @@ journal.window.search.status.none = సరిపోలికలు లేవు.
 
 journal.window.search.status.progress = ఇంకా వెతుకుతోంది…{ $slot1 }{ $seconds } సె.{ $slot2 }
 
-journal.window.search.status.progress.all.days = ఇంకా వెతుకుతోంది…{ $slot1 }{ $seconds } సె. ఒక రోజు సాధారణంగా చాలా వేగంగా ఉంటుంది.{ $slot2 }
+journal.window.search.status.progress.all.days = ఇంకా వెతుకుతోంది…{ $slot1 }{ $seconds }{ $slot2 }సె. ఒక్క రోజులో వెతకడం సాధారణంగా ఇంతకంటే చాలా త్వరగా పూర్తవుతుంది.
 
 journal.window.search.status.relaxed = మీ శోధనకు కచ్చితంగా సరిపోయేవి దొరకలేదు. ఇవి విస్తృత శోధన ఫలితాలు.
 

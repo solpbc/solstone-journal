@@ -1878,7 +1878,7 @@ journal.cli.journal.indexer.progress.stalled = వర్గీకరణ: { $path
 
 journal.cli.journal.indexer.progress.unknown = వర్గీకరణ: తెలియని పాత్ వద్ద ఇరుక్కుంది
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = జర్నల్ ఇండెక్స్ లేదు: { $path }
 
 journal.cli.journal.indexer.query.column.agent = ఏజెంట్
 
@@ -1910,8 +1910,8 @@ journal.cli.journal.indexer.query.showing = { $total ->
     }
 
 journal.cli.journal.indexer.query.total = { $total ->
-    [one] Total: { $total } chunk
-   *[other] Total: { $total } chunks
+    [one] మొత్తం: { $total } చంక్
+   *[other] మొత్తం: { $total } చంక్‌లు
     }
 
 journal.cli.journal.indexer.query.unreadable = జర్నల్ ఇండెక్స్ చదవలేనిది ({ $path }): { $detail }
@@ -3528,7 +3528,7 @@ journal.cli.sol.speakers.build.from.tags.observed = కనబడింది: { 
 
 journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = మీ సెంట్రాయిడ్ ఇప్పటికే నిర్ధారించబడింది.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = మాన్యువల్ ట్యాగ్‌ల నుండి మీ సెంట్రాయిడ్ నిర్ధారించబడింది (ప్రధానం: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = మాన్యువల్ ట్యాగ్‌ల నుండి మీ సెంట్రాయిడ్ నిర్ధారించబడింది (principal: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = మీ మాన్యువల్ ట్యాగ్‌లు సిద్ధంగా లేవు.
 
@@ -3673,7 +3673,7 @@ journal.cli.sol.speakers.rebuild.owner.override.applied.true = ఓవర్‌�
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = మళ్ళీ తయారు చేసినప్పుడు మీ సెంట్రాయిడ్‌ను సేవ్ చేయలేదు.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = మీ సెంట్రాయిడ్ మళ్ళీ బిల్డ్ అయింది (ప్రధానం: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = మీ సెంట్రాయిడ్ మళ్ళీ బిల్డ్ అయింది (principal: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = మీ సెంట్రాయిడ్ మారలేదు; ఆధారం ఇప్పటికే సరిపోతుంది.
 

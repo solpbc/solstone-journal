@@ -1344,7 +1344,7 @@ journal.cli.journal.indexer.progress.stalled = classificazione: in stallo a { $p
 
 journal.cli.journal.indexer.progress.unknown = classificazione: in stallo a un percorso sconosciuto
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = l'indice del diario è assente: { $path }
 
 journal.cli.journal.indexer.query.column.agent = Agente
 
@@ -1377,9 +1377,9 @@ journal.cli.journal.indexer.query.showing = { $total ->
     }
 
 journal.cli.journal.indexer.query.total = { $total ->
-    [one] Total: { $total } chunk
-    [many] Total: { $total } chunks
-   *[other] Total: { $total } chunks
+    [one] Totale: { $total } chunk
+    [many] Totale: { $total } di chunk
+   *[other] Totale: { $total } chunk
 }
 
 journal.cli.journal.indexer.query.unreadable = l'indice del diario non è leggibile ({ $path }): { $detail }

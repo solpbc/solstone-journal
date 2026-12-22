@@ -1602,7 +1602,7 @@ journal.cli.reprocess.source.symlink = ต้นทางของข้อม�
 
 journal.cli.reprocess.source.utf8 = พาธต้นทางรายวันไม่อยู่ในรูปแบบ { $encoding }
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = ส่งคำขอ reprocess (from-scratch) สำหรับวันที่ { $day } แล้ว
 
 journal.cli.reprocess.submitted.mark.updated = ส่งคำขอ reprocess (mark-updated) สำหรับวันที่ { $day } แล้ว
 

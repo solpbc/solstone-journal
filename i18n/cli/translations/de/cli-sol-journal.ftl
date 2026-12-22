@@ -1311,7 +1311,7 @@ journal.cli.journal.indexer.progress.stalled = Klassifikation: ins Stocken gerat
 
 journal.cli.journal.indexer.progress.unknown = Klassifikation: ins Stocken geraten bei unbekanntem Pfad
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = Journal-Index ist nicht vorhanden: { $path }
 
 journal.cli.journal.indexer.query.column.agent = Agent
 
@@ -1343,8 +1343,8 @@ journal.cli.journal.indexer.query.showing = { $total ->
 }
 
 journal.cli.journal.indexer.query.total = { $total ->
-    [one] Total: { $total } chunk
-   *[other] Total: { $total } chunks
+    [one] Gesamt: { $total } Block
+   *[other] Gesamt: { $total } Blöcke
     }
 
 journal.cli.journal.indexer.query.unreadable = Journal-Index ist nicht lesbar ({ $path }): { $detail }

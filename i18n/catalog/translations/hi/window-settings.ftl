@@ -3249,9 +3249,9 @@ journal.window.settings.timezone.scope.generic = सहेजने पर आ�
 
 journal.window.settings.timezone.scope.named = सहेजने पर आपके जर्नल में पहले से मौजूद कैलेंडर इवेंट की तारीखें और खोज के समय { $tz } के अनुसार बदलते हैं। रोज़ के रखरखाव का समय भी बदलता है। कुछ भी हटाया नहीं जाता।
 
-journal.window.settings.tooltip.double.click.to.edit = बदलने के लिए डबल-क्लिक करें
+journal.window.settings.tooltip.double.click.to.edit = बदलने के लिए चुनें
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = निर्देश बदलने के लिए डबल-क्लिक करें
+journal.window.settings.tooltip.double.click.to.edit.instructions = निर्देश बदलने के लिए चुनें
 
 journal.window.settings.tooltip.remove = हटाएँ
 
@@ -3941,7 +3941,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = अब �
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = पूरी तरह मिटने से पहले चीज़ें कितने समय तक ट्रैश में रहें। ट्रैश में पहले से मौजूद चीज़ों की तारीख वही रहती है।
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = हर तरह की स्क्रीन कितनी अहम है और उसे पढ़ते समय मॉडल किन निर्देशों का पालन करता है। किसी निर्देश को बदलने के लिए उस पर डबल-क्लिक करें।
+journal.window.settings.visible.text.how.much.each.kind.of.screen = हर तरह की स्क्रीन कितनी अहम है और उसे पढ़ते समय मॉडल किन निर्देशों का पालन करता है। किसी निर्देश को बदलने के लिए उसे चुनें।
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } समय क्षेत्र की पहचान
 
@@ -3949,7 +3949,7 @@ journal.window.settings.visible.text.identity = पहचान
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इंस्टॉल { $slot1 } मॉडल का वर्शन
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = आपकी स्क्रीन का विवरण देते समय मॉडल इन निर्देशों का पालन करता है। ये नियम स्क्रीन के टेक्स्ट पर लागू नहीं होते। स्क्रीन टेक्स्ट कुछ पासवर्ड और अन्य गोपनीय बातें छिपाता है, पर चूक भी सकता है। नियम बदलने के लिए उस पर डबल-क्लिक करें।
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = आपकी स्क्रीन का विवरण देते समय मॉडल इन निर्देशों का पालन करता है। ये नियम स्क्रीन के टेक्स्ट पर लागू नहीं होते। स्क्रीन टेक्स्ट कुछ पासवर्ड और अन्य गोपनीय बातें छिपाता है, पर चूक भी सकता है। नियम बदलने के लिए उसे चुनें।
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = यह किसी चेहरे को किसी व्यक्ति से तभी मिलाता है जब चेहरा उसके नाम के पास या उसकी वीडियो टाइल में अकेला हो। फ़ोटो किसी व्यक्ति की तभी मानी जाती है जब आप उसे चुनें।
 
@@ -7461,7 +7461,7 @@ journal.window.sources.email.microsoft.consent.manage.link = Microsoft ऐप �
 
 journal.window.sources.email.microsoft.disconnected.note =
     { $quantity ->
-        [one] Outlook का कनेक्शन हट गया। आपके जर्नल में पहले से मौजूद 1 संदेश बना रहता है।
+        [one] Outlook का कनेक्शन हट गया। आपके जर्नल में पहले से मौजूद { $count } संदेश बना रहता है।
        *[other] Outlook का कनेक्शन हट गया। आपके जर्नल में पहले से मौजूद { $count } संदेश बने रहते हैं।
     }
 

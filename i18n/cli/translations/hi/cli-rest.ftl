@@ -1661,7 +1661,7 @@ journal.cli.reprocess.source.symlink = दैनिक स्रोत एक �
 
 journal.cli.reprocess.source.utf8 = दैनिक स्रोत पाथ { $encoding } में नहीं है।
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = रीप्रोसेस (from-scratch) { $day } के लिए भेजा गया
 
 journal.cli.reprocess.submitted.mark.updated = दिन { $day } के लिए reprocess (mark-updated) भेजा गया
 

@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the year view, a day's color now shows how it compares with the rest of your year, so quiet and busy days look different even when one day has far more than the others.
 - on the today view, "ready to shape" now only lists things you can open.
 - on the activities view, a long title stops at three lines when there's a summary under it. tap "show full title" to read the rest.
+- the wording in Telugu and Simplified Chinese now reads more clearly on your journal's views and in the terminal, and, for Telugu, in the journal apps on windows and mac too.
 
 ### Fixed
 

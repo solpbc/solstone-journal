@@ -1728,7 +1728,7 @@ journal.window.home.download.thinking.progress = 正在下载本机模型 · { $
 
 journal.window.home.first.segment.arrived = 你的第一段来自{ $slot1 }{ $time }，已经到了。
 
-journal.window.home.first.segment.pending = 你的第一段来自{ $slot1 }{ $time }，已经到了。思考还没有跟上它。
+journal.window.home.first.segment.pending = 你的第一段来自{ $slot1 }{ $time }，已经到了。思考还没处理到这一段。
 
 journal.window.home.first.segment.read = 你的第一段来自{ $slot1 }{ $time }，已经到了，而且思考已经读过它。
 
@@ -2074,20 +2074,17 @@ journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
 journal.window.home.originals.confirm.mixed.summary = 这会删除这些原始文件中的 { $deleted_count } 个，并把 { $trashed_count } 个移到回收站。其他内容不会一并删除或移入回收站。
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-   *[other] 将移到回收站的那些会在那里等待，然后回收站会抹掉它们，空间也会随之释放。
-
+   *[other] 移到回收站的部分会在那里等待，之后由回收站抹掉，空间也会随之释放。
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
-   *[other] 将移到回收站的那些会在 { $days_quantity ->
+   *[other] 将移到回收站的部分会在 { $days_quantity ->
       *[other] { $retention_days } 天
    }后被抹掉，空间也会在那时释放。
-
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-   *[other] 它们会在回收站里等待，然后回收站会抹掉它们，空间也会随之释放。
-
+   *[other] 移到回收站的原始文件会在那里等待，之后由回收站抹掉，空间也会随之释放。
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
@@ -2101,15 +2098,13 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
-   *[other] 在那之前你可以恢复它们。
-
+   *[other] 在那之前你可以恢复原始文件。
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
    *[other] 回收站会在 { $days_quantity ->
       *[other] { $retention_days } 天
-   }后抹掉它们，空间也会在那时释放。
-
+   }后抹掉移入的原始文件，空间也会在那时释放。
 }
 
 journal.window.home.originals.copy.bulk.clear = 清除选择
@@ -2246,13 +2241,11 @@ journal.window.home.originals.receipt.refused.named = { $original_name }：{ $re
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-   *[other] 它们会在 { $erase_day } 被抹掉，空间也会在那时释放。你可以在回收站里更早抹掉它们。
-
+   *[other] 将在 { $erase_day } 抹掉，空间也会在那时释放。你也可以在回收站里提前抹掉。
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
-   *[other] 它们从回收站被抹掉时，空间会释放。
-
+   *[other] 从回收站抹掉时，空间会释放。
 }
 
 journal.window.home.originals.review.unfinished = 检查原始文件 · 未完成的删除需要检查
@@ -2504,11 +2497,11 @@ journal.window.home.visible.text.no.speech.was.found.in.the = 没有发现语音
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没有可写成文稿的内容。
 
-journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨天的内容还没写成摘要。
+journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨天的内容还没写成文稿。
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = 还没有带声音的内容送到你的 journal。在 solstone 应用里打开麦克风来试这项。
 
-journal.window.home.visible.text.often.around.events.only = 经常一起出现，仅限日程
+journal.window.home.visible.text.often.around.events.only = 常在一起，仅来自共同场合
 
 journal.window.home.visible.text.on.your.calendar.only = 仅在你的日历上
 
@@ -3603,8 +3596,7 @@ journal.window.shared.date.nav.days.counting = 仍在统计天数…
 journal.window.shared.date.nav.days.loading = 正在加载日期…
 
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
-    *[other] 无法统计 { $count } 天。仍在尝试。
-
+    *[other] 有 { $count } 天未能统计。仍在尝试。
 }
 
 journal.window.shared.date.nav.months.label.april = 4月
@@ -3986,7 +3978,7 @@ journal.window.shared.status.pane.updated.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.version.current.up.to.date = v{ $current_version } · 已是最新
 
-journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件仓库：{ $repository_link }
+journal.window.shared.status.pane.version.package.repository.link = 已通过软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件仓库：{ $repository_link }
 
 journal.window.shared.status.pane.version.unknown.up.to.date = 版本未知 · 已是最新
 
@@ -4038,7 +4030,7 @@ journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = 
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = 有一台设备需要处理
 
-journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = 从软件包安装。更新通过你的系统的更新程序获取。
+journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = 已通过软件包安装。更新通过你的系统的更新程序获取。
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = 在不按流量计费的连接上安装
 
@@ -4697,7 +4689,7 @@ journal.window.health.speech.packs.explanation.metered = 自动下载会在按�
 
 journal.window.health.speech.packs.explanation.manual = 此 journal 已关闭自动下载语音包。在转写设置中安装{ $language }。
 
-journal.window.health.speech.packs.explanation.suppressed = 此 journal 已移除或取消{ $language }。在转写设置中安装它，或在转写页更改等待中录音的语言。
+journal.window.health.speech.packs.explanation.suppressed = 此 journal 的语音包（{ $language }）已移除或取消。在转写设置中安装它，或在转写页更改等待中录音的语言。
 
 journal.window.health.speech.packs.explanation.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间（当前可用 { $free }）。在那里腾出空间，然后在转写设置中重试。
 
@@ -4808,7 +4800,7 @@ journal.setup.restore.none = 该位置没有 journal 备份。
 journal.setup.restore.older = 显示更早的备份
 journal.setup.restore.reason.integrity.failed = 这份备份未通过完整性检查，可能已损坏，所以你的 journal 还没准备好使用。改为新建 journal，或访问 { $support } 获取帮助。
 journal.setup.restore.reason.integrity.unverified = 备份正忙或已超时，完整性检查未能运行，所以你的 journal 还没准备好使用。重试。
-journal.setup.restore.reason.space = 可用空间不足，无法进行这次恢复，因此未做任何更改。腾出一些空间后再重试。
+journal.setup.restore.reason.space = 可用空间不足，无法进行这次恢复，因此未做任何更改。腾出一些空间后重试。
 journal.setup.restore.reason.stopped = 恢复在中途停止，所以你的 journal 还没准备好使用。重试，或改为新建 journal。
 journal.setup.restore.start = 恢复你的 journal
 journal.setup.restore.starting = 正在启动恢复…

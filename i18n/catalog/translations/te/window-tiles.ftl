@@ -149,7 +149,7 @@ journal.window.tiles.origin.atproto.handle = @{ $handle } నుండి
 
 journal.window.tiles.origin.atproto.nohandle = పబ్లిక్ టైల్
 
-journal.window.tiles.origin.file = ఫైల్ నుండి చేర్చాం
+journal.window.tiles.origin.file = ఫైల్ నుండి చేర్చినది
 
 journal.window.tiles.origin.file.named = { $filename } నుండి చేర్చాం
 
@@ -163,7 +163,7 @@ journal.window.tiles.placeholder.browser.why.body = సాధారణ వెబ
 
 journal.window.tiles.placeholder.browser.why.summary = ఇది ఇక్కడ ఎందుకు నడవదు?
 
-journal.window.tiles.placeholder.offline.body = మీ జర్నల్ ఇప్పుడు అందుబాటులో లేదు. ఈ టైల్ తెరవడానికి మళ్ళీ కనెక్ట్ చేయండి.
+journal.window.tiles.placeholder.offline.body = మీ జర్నల్‌తో ప్రస్తుతం కనెక్ట్ కాలేదు. ఈ టైల్ తెరవడానికి మళ్ళీ కనెక్ట్ చేయండి.
 
 journal.window.tiles.placeholder.remove = టైల్ తీసివేయండి
 

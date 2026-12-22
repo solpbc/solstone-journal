@@ -378,7 +378,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = నెట్‌వర్క్‌లో నిర్వహించండి →
 
-journal.window.health.glance.devices.not.adding.recently = శ్రద్ధ అవసరం
+journal.window.health.glance.devices.not.adding.recently = శ్రద్ధ కావాలి
 
 journal.window.health.glance.devices.pair.pair.a.device = పరికరాన్ని పెయిరింగ్ చేయండి →
 
@@ -486,7 +486,7 @@ journal.window.health.integrity.badge.incomplete = అసంపూర్తి
 
 journal.window.health.integrity.badge.maintenance = మెయింటెనెన్స్
 
-journal.window.health.integrity.badge.needs.attention = సరిచూడాలి
+journal.window.health.integrity.badge.needs.attention = శ్రద్ధ కావాలి
 
 journal.window.health.integrity.badge.not.checked = ఇంకా సరిచూడలేదు
 
@@ -912,7 +912,7 @@ journal.window.health.logs.that.file.couldn.t.be.read = ఆ ఫైల్‌న�
 
 journal.window.health.logs.that.file.isn.t.available = ఆ ఫైల్ అందుబాటులో లేదు.
 
-journal.window.health.logs.that.path.couldn.t.be.used = ఆ పాత్ ఉపయోగించలేకపోయింది.
+journal.window.health.logs.that.path.couldn.t.be.used = ఆ పాత్‌ను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.health.observe.local.reporting = మీ జర్నల్ కంప్యూటర్ ఇంకా నివేదించడం లేదు. { $stream } చూపిస్తోంది.
 
@@ -2132,7 +2132,7 @@ journal.window.speakers.attribution.attribution.response.that.request.didn.t.fin
 
 journal.window.speakers.attribution.attribution.response.that.request.had.no.data.in = ఆ అభ్యర్థనలో డేటా లేదు.
 
-journal.window.speakers.attribution.attribution.response.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహం ఉపయోగించలేకపోయింది.
+journal.window.speakers.attribution.attribution.response.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.be.found = ఆ వాక్యం దొరకలేదు. పేజీని మళ్లీ లోడ్ చేయండి.
 
@@ -2708,7 +2708,7 @@ journal.window.speakers.owner.line.labels.error.source.unsupported = సెగ�
 
 journal.window.speakers.owner.line.labels.error.write = పంక్తులకు మీరు పెట్టిన లేబుల్‌లను రాయడం సాధ్యం కాలేదు: { $detail }
 
-journal.window.speakers.owner.line.labels.error.wrong.source = { $requested } లైన్‌లకు లేబుల్ పెట్టడం సాధ్యం కాదు. సెగ్మెంట్ లేబుల్ మూలం { $labelled }
+journal.window.speakers.owner.line.labels.error.wrong.source = { $requested } లైన్‌లకు లేబుల్ పెట్టడం సాధ్యం కాదు. సెగ్మెంట్‌లో లేబుల్ చేసిన మూలం { $labelled }
 
 journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
         [one] ఇప్పటి వరకు ఆడియో ఉన్న { $recordings } రికార్డింగ్
@@ -2775,14 +2775,14 @@ journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quanti
     }
 
 journal.window.speakers.owner.teaching.progress = { $statements_quantity ->
-        [one] { $statements }, మొత్తం { $required_quantity ->
-        [one] { $required } పొడవైన మాట
-       *[other] { $required } పొడవైన మాటలు
-    }
-       *[other] { $statements }, మొత్తం { $required_quantity ->
-        [one] { $required } పొడవైన మాట
-       *[other] { $required } పొడవైన మాటలు
-    }
+        [one] మొత్తం { $required_quantity ->
+        [one] { $required } పొడవైన మాటలో
+       *[other] { $required } పొడవైన మాటలలో
+    } { $statements }
+       *[other] మొత్తం { $required_quantity ->
+        [one] { $required } పొడవైన మాటలో
+       *[other] { $required } పొడవైన మాటలలో
+    } { $statements }
     }
 
 journal.window.speakers.owner.teaching.statements = { $statements_quantity ->
@@ -3354,7 +3354,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = ఈ కాలాన్ని ఇప్పుడు తుడిచివేయాలా?
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = రోజంతా శరీర డేటా, ఒక రోజు నిద్ర స్కోర్ లేదా సిద్ధత స్కోర్ లాగా, ఇందులో పూర్తిగా చేరని రోజుకు
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = ఇందులో పూర్తిగా చేరని రోజుకు చెందిన, ఒక రోజు నిద్ర స్కోర్ లేదా సిద్ధత స్కోర్ వంటి రోజంతటి శరీర డేటా
 
 journal.window.transcripts.consent.stretch.erase.range = ఇది { $start_time } నుండి { $end_time } వరకు మీ జర్నల్‌లోని ప్రతిదీ తుడిచివేస్తుంది.
 
@@ -4344,13 +4344,13 @@ journal.window.transcripts.speaker.offer.action.uncounted = సరిపోల�
 
 journal.window.transcripts.speaker.offer.body.many.lines =
     { $recordings_quantity ->
-        [one] ఈ రికార్డింగ్‌లో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
-       *[other] { $recordings_count } రికార్డింగ్‌లలో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+        [one] ఈ రికార్డింగ్‌లో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు, ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ కూడా అవుతుంది.
+       *[other] { $recordings_count } రికార్డింగ్‌లలో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు, ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ కూడా అవుతుంది.
     }
 
 journal.window.transcripts.speaker.offer.body.one.line = పేరు లేని మరో 1 లైన్ ఈ గొంతులా వినిపిస్తోంది. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
 
-journal.window.transcripts.speaker.offer.body.uncounted = మీ జర్నల్‌లో పేరు లేని మరికొన్ని లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+journal.window.transcripts.speaker.offer.body.uncounted = మీ జర్నల్‌లో పేరు లేని మరికొన్ని లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెడితే అన్‌డూ చేయలేరు, ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ కూడా అవుతుంది.
 
 journal.window.transcripts.speaker.offer.dismiss = ఈ లైన్ మాత్రమే
 

@@ -224,7 +224,7 @@ journal.mac.location.cancel = రద్దు చేయండి
 
 journal.mac.location.leave.setup.confirm = సెటప్ ఆగుతుంది.
 
-journal.mac.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ ఆ బ్యాకప్‌ను చూసుకుంటుంది. మీరు బ్యాకప్‌ను మళ్ళీ ఆన్ చేసే వరకు ఈ జర్నల్ బ్యాకప్ చేయడం ఆపుతుంది.
+journal.mac.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ ఆ బ్యాకప్‌ను తన ఆధీనంలోకి తీసుకుంటుంది. మీరు బ్యాకప్‌ను మళ్ళీ ఆన్ చేసే వరకు ఈ జర్నల్ బ్యాకప్ చేయడం ఆపుతుంది.
 
 journal.mac.location.other.journals = ఈ mac లోని ఇతర జర్నల్‌లు
 
@@ -238,7 +238,7 @@ journal.mac.location.start.new.journal.confirm.template = { $path } లోని
 
 journal.mac.location.start.new.journal.confirm.title = కొత్త జర్నల్ స్టార్ట్ చేయాలా?
 
-journal.mac.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్ లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ జర్నల్‌కు ఇక్కడ తిరిగి రావచ్చు.
+journal.mac.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్‌లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ జర్నల్‌కు ఇక్కడ తిరిగి రావచ్చు.
 
 journal.mac.location.switch.button = మార్చండి
 
@@ -308,7 +308,7 @@ journal.mac.settings.health = స్థితి
 
 journal.mac.settings.launch.the.journal.when.you.log.in = మీరు లాగిన్ అయినప్పుడు జర్నల్‌ను స్టార్ట్ చేయండి
 
-journal.mac.settings.location = లొకేషన్
+journal.mac.settings.location = స్థానం
 
 journal.mac.settings.open.backup = బ్యాకప్ తెరవండి
 
@@ -378,7 +378,7 @@ journal.mac.setup.handoff.pending = { $product } యాప్‌లో సెట
 
 journal.mac.setup.journal.folder = జర్నల్ ఫోల్డర్
 
-journal.mac.setup.location.field = లొకేషన్
+journal.mac.setup.location.field = స్థానం
 
 journal.mac.setup.login.item.change.failed = లాగిన్ అయినప్పుడు స్టార్ట్ అయ్యే సెట్టింగ్‌ను మార్చడం సాధ్యం కాలేదు.
 
@@ -452,7 +452,7 @@ journal.mac.window.model.home = హోమ్
 
 journal.mac.window.model.journal = journal
 
-journal.mac.window.model.location = లొకేషన్
+journal.mac.window.model.location = స్థానం
 
 journal.mac.window.model.not.set = సెట్ కాలేదు
 

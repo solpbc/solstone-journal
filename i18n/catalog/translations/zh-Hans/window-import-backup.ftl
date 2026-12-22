@@ -490,7 +490,7 @@ journal.window.backup.copy.offload.restore.reason.labels.failed = 媒体恢复�
 
 journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = 这台电脑在恢复媒体之前需要更多可用空间。
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = 备份内容的记录有一部分未能读取，因此不能确信恢复是完整的。等下一次备份运行后再重试。
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = 备份内容的记录有一部分未能读取，因此不能确信恢复是完整的。等下一次备份运行后重试。
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = 你的 journal 较早版本所移出本机的媒体，其备份副本未能读取，因此没有恢复。
 
@@ -560,7 +560,7 @@ journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = 媒
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = 媒体移出本机正在等待备份维护完成。
 
-journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = 媒体移出本机意外停止。等备份维护运行后再重试。
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = 媒体移出本机意外停止。等备份维护运行后重试。
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = 备份验证失败。媒体移出本机会等待一次通过的验证。
 
@@ -1257,7 +1257,7 @@ journal.window.export.browser.started.body = 你的浏览器或应用会处理�
 
 journal.window.export.browser.started.title = 下载已开始
 
-journal.window.export.busy.other = 另一台设备正在准备或下载一份你的 journal 的副本。等它完成后再重试。
+journal.window.export.busy.other = 另一台设备正在准备或下载一份你的 journal 的副本。等它完成后重试。
 
 journal.window.export.cancelled.body = 已移除不完整的副本，并在 { $drive } 上释放了空间。
 
@@ -1581,7 +1581,7 @@ journal.window.handoff.sme.outcome.guidance.needs.subscription = 在服务门户
 
 journal.window.handoff.sme.outcome.guidance.network.error = 连不上 services.solstone.app。检查这台电脑的连接，然后重试。
 
-journal.window.handoff.sme.outcome.guidance.revoked = 准备好后再重试。
+journal.window.handoff.sme.outcome.guidance.revoked = 准备好后重试。
 
 journal.window.handoff.spl.outcome.guidance.expired = 此启用链接已不再有效。重新开始一次启用流程。
 
@@ -2241,7 +2241,7 @@ journal.window.import.guide.apple.health.line4 = 轻点 { $slot1 }，然后轻�
 
 journal.window.import.guide.apple.health.line5 = 轻点 { $slot1 }，然后轻点 { $slot2 }。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
 
-journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你正在上传的设备。用 { $slot2 } 发到 mac，或保存到“文件”再复制过来，两种都可以
+journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到你要用来上传的设备。用 { $slot2 } 发到 mac，或保存到“文件”再复制过来，两种都可以
 
 journal.window.import.guide.apple.health.line7 = 在这里上传
 

@@ -7081,7 +7081,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e686964646
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e746172676574 = ce journal ne peut pas lire quels jours de données du corps tu as masqués. Cette archive ne peut pas être importée.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e7761726e696e67 = { $i18nCategory ->
-    [one] 1 jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher à nouveau sur la page corps.
+    [one] { NUMBER($days, useGrouping: 0) } jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher à nouveau sur la page corps.
     [many] { NUMBER($days, useGrouping: 0) } de jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher à nouveau sur la page corps.
    *[other] { NUMBER($days, useGrouping: 0) } jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher à nouveau sur la page corps.
 }
@@ -8288,7 +8288,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e70726f67726573732e73746
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e70726f67726573732e756e6b6e6f776e = classification : bloquée à un chemin inconnu
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e616273656e74 = journal index is absent: { $path }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e616273656e74 = l’index du journal est absent : { $path }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e636f6c756d6e2e6167656e74 = Agent
 
@@ -8321,9 +8321,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e73686f77696
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e746f74616c = { $i18nCategory ->
-    [one] Total: { NUMBER($total, useGrouping: 0) } chunk
-    [many] Total: { NUMBER($total, useGrouping: 0) } chunks
-   *[other] Total: { NUMBER($total, useGrouping: 0) } chunks
+    [one] Total : { NUMBER($total, useGrouping: 0) } bloc
+    [many] Total : { NUMBER($total, useGrouping: 0) } de blocs
+   *[other] Total : { NUMBER($total, useGrouping: 0) } blocs
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e756e7265616461626c65 = l’index du journal est illisible ({ $path }) : { $detail }
@@ -9320,7 +9320,7 @@ m6a6f75726e616c2e636c692e726570726f636573732e736f757263652e73796d6c696e6b = la s
 
 m6a6f75726e616c2e636c692e726570726f636573732e736f757263652e75746638 = chemin de la source quotidienne hors { "UTF8" }
 
-m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e66726f6d2e73637261746368 = reprocess (from-scratch) submitted for { $day }
+m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e66726f6d2e73637261746368 = retraitement (from-scratch) soumis pour { $day }
 
 m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e6d61726b2e75706461746564 = retraitement (mark-updated) soumis pour { $day }
 

@@ -3067,9 +3067,9 @@ journal.window.settings.timezone.scope.generic = เมื่อบันทึ�
 
 journal.window.settings.timezone.scope.named = เมื่อบันทึก ระบบจะปรับวันที่ของกิจกรรมในปฏิทินที่อยู่ใน journal ของคุณแล้วและเวลาที่ใช้ค้นหาให้ตรงกับ { $tz } รวมทั้งเลื่อนเวลาบำรุงรักษาประจำวัน โดยไม่นำอะไรออก
 
-journal.window.settings.tooltip.double.click.to.edit = ดับเบิลคลิกเพื่อแก้ไข
+journal.window.settings.tooltip.double.click.to.edit = เลือกเพื่อแก้ไข
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = ดับเบิลคลิกเพื่อแก้ไขคำแนะนำ
+journal.window.settings.tooltip.double.click.to.edit.instructions = เลือกเพื่อแก้ไขคำแนะนำ
 
 journal.window.settings.tooltip.remove = นำออก
 
@@ -3625,7 +3625,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = จา�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = ระยะเวลาที่สิ่งต่าง ๆ อยู่ในถังขยะก่อนถูกลบถาวร รายการที่อยู่ในถังขยะแล้วจะใช้วันที่เดิม
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = หน้าจอแต่ละประเภทมีความสำคัญเพียงใด และโมเดลใช้คำแนะนำใดเมื่ออ่านหน้าจอ ดับเบิลคลิกคำแนะนำเพื่อแก้ไข
+journal.window.settings.visible.text.how.much.each.kind.of.screen = หน้าจอแต่ละประเภทมีความสำคัญเพียงใด และโมเดลใช้คำแนะนำใดเมื่ออ่านหน้าจอ เลือกคำแนะนำเพื่อแก้ไข
 
 journal.window.settings.visible.text.iana.timezone.identifier = รหัสเขตเวลา { $slot1 }
 
@@ -3633,7 +3633,7 @@ journal.window.settings.visible.text.identity = ตัวตน
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = รุ่นโมเดล { $slot1 } ที่ติดตั้งสำหรับถอดเสียงบนเครื่อง
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = คำแนะนำที่โมเดลใช้เมื่ออธิบายหน้าจอของคุณ กฎเหล่านี้ไม่ใช้กับข้อความบนหน้าจอ ระบบปิดบังรหัสผ่านและข้อมูลลับบางส่วนในข้อความบนหน้าจอ แต่อาจปิดบังได้ไม่ครบ ดับเบิลคลิกกฎเพื่อแก้ไข
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = คำแนะนำที่โมเดลใช้เมื่ออธิบายหน้าจอของคุณ กฎเหล่านี้ไม่ใช้กับข้อความบนหน้าจอ ระบบปิดบังรหัสผ่านและข้อมูลลับบางส่วนในข้อความบนหน้าจอ แต่อาจปิดบังได้ไม่ครบ เลือกกฎเพื่อแก้ไข
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = ระบบจับคู่ใบหน้ากับบุคคลเฉพาะเมื่อใบหน้าอยู่ข้างชื่อหรืออยู่คนเดียวในไทล์วิดีโอของคนคนนั้น รูปจะเป็นของบุคคลนั้นเมื่อคุณเลือกเท่านั้น
 

@@ -1276,7 +1276,7 @@ journal.cli.journal.indexer.progress.stalled = การจัดหมวดห
 
 journal.cli.journal.indexer.progress.unknown = การจัดหมวดหมู่: ค้างที่พาธที่ไม่ทราบ
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = ไม่มีดัชนีของ journal: { $path }
 
 journal.cli.journal.indexer.query.column.agent = เอเจนต์
 
@@ -1307,7 +1307,7 @@ journal.cli.journal.indexer.query.showing = { $total ->
     }
 
 journal.cli.journal.indexer.query.total = { $total ->
-   *[other] Total: { $total } chunks
+   *[other] รวม: ส่วนข้อมูล { $total } รายการ
 }
 
 journal.cli.journal.indexer.query.unreadable = อ่านดัชนีของ journal ไม่ได้ ({ $path }): { $detail }

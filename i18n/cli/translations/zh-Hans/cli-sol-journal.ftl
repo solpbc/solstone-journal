@@ -238,7 +238,7 @@ journal.cli.journal.archive.metadata.reason.second.must.be.in.seconds = 秒必�
 
 journal.cli.journal.archive.metadata.reason.year.must.be.in.years = 年必须在 1980..=2107 内
 
-journal.cli.journal.archive.negative.identity = 来源标识为负
+journal.cli.journal.archive.negative.identity = 源标识为负
 
 journal.cli.journal.archive.negative.size = 普通文件大小为负
 
@@ -258,7 +258,7 @@ journal.cli.journal.archive.output.parent = 归档输出路径没有父目录
 
 journal.cli.journal.archive.output.tree = 输出在已导出的 { $family } 树内
 
-journal.cli.journal.archive.preview = 归档合并（天：{ $days }）：0 已提交，{ $skipped } 已跳过，0 失败。
+journal.cli.journal.archive.preview = 归档合并（日期：{ $days }）：0 项已提交，{ $skipped } 项已跳过，0 项失败。
 
 journal.cli.journal.archive.publish.cleanup = 清理归档临时文件：{ $detail }
 
@@ -448,7 +448,7 @@ journal.cli.journal.archive.space.overflow = 可用磁盘空间数值溢出
 
 journal.cli.journal.archive.space.platform = 此平台不支持磁盘空间检查
 
-journal.cli.journal.archive.summary = 归档合并：{ $committed } 已提交，{ $skipped } 已跳过，{ $failed } 失败。
+journal.cli.journal.archive.summary = 归档合并：{ $committed } 项已提交，{ $skipped } 项已跳过，{ $failed } 项失败。
 
 journal.cli.journal.archive.target.changed = 导出期间归档输出路径已更改：{ $path }
 
@@ -896,7 +896,7 @@ journal.cli.journal.help.desc.status = 显示你的 journal 是否存在，以�
 
 journal.cli.journal.help.desc.up = 启动你的 journal 并等待就绪
 
-journal.cli.journal.help.overview = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } 已移到 '{ $invocation }'；本机 journal 操作使用该命令。{ $line_break }{ $line_break }本机命令：{ $line_break }{ $commands }{ $line_break }{ $line_break }进程命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }journal 内命令：{ $line_break }{ $local }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }用法：{ $syntax }{ $line_break }{ $line_break }{ $old_command } 已移到 '{ $invocation }'；本机 journal 操作使用该命令。{ $line_break }{ $line_break }本机命令：{ $line_break }{ $commands }{ $line_break }{ $line_break }进程命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }journal 内命令：{ $line_break }{ $local }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.overview.v2 = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }常用命令：{ $line_break }{ $common }{ $line_break }{ $line_break }本机与维护命令：{ $line_break }{ $local }{ $line_break }{ $line_break }服务与流水线命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
@@ -1096,7 +1096,7 @@ journal.cli.journal.indexer.classification.unready = 分类：游标 '{ $cursor 
 
 journal.cli.journal.indexer.database.absent = 索引：不存在
 
-journal.cli.journal.indexer.database.files = 文件：磁盘上 { $discovered }、已索引 { $indexed }、最新 { $current }、已过时 { $stale }、缺少 { $missing }、失败 { $failed }、无主 { $orphaned }、保留到完整重新扫描 { $retained }、已不可索引但仍在搜索中 { $ineligible_rows }、无法读取 { $unreadable }、不可索引 { $ineligible }
+journal.cli.journal.indexer.database.files = 文件：磁盘上 { $discovered }、已索引 { $indexed }、最新 { $current }、已过时 { $stale }、缺少 { $missing }、失败 { $failed }、无主 { $orphaned }、保留到完整重新扫描 { $retained }、已不可索引但仍可搜到 { $ineligible_rows }、无法读取 { $unreadable }、不可索引 { $ineligible }
 
 journal.cli.journal.indexer.database.present = 索引：存在
 
@@ -1507,7 +1507,7 @@ journal.cli.journal.lock.argument = 意外的参数
 
 journal.cli.journal.lock.failed = 无法清除仪表盘 PIN。重试。
 
-journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }清除这个 journal 的仪表盘 PIN。
+journal.cli.journal.lock.help = 用法：{ $syntax }{ $line_break }{ $line_break }清除这个 journal 的仪表盘 PIN。
 
 journal.cli.journal.lock.off = 仪表盘 PIN 已关闭。
 
@@ -3077,7 +3077,7 @@ journal.cli.sol.skills.tree.directory = skill 树需要一个普通目录
 
 journal.cli.sol.skills.tree.linked = 用户 skill 树中不允许链接项
 
-journal.cli.sol.skills.tree.reference = 随附的 skill 引用需要一个目录，且其中的 { $skill_file } 须为普通文件
+journal.cli.sol.skills.tree.reference = 随附的 skill 参照副本须为目录，且其中的 { $skill_file } 须为普通文件
 
 journal.cli.sol.skills.tree.special = 用户 skill 树中不允许特殊项
 
@@ -3229,7 +3229,7 @@ journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = �
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = 用同一个 { $option_request_id } { $request_id } 重试。
 
-journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }试试 '{ $help_command }' 查看帮助。{ $line_break }{ $box_left } 错误 { $box_top }{ $line_break }{ $box_edge } 无效值：必须提供 name 或 { $entity_option }{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
+journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }试试 '{ $help_command }' 查看帮助。{ $line_break }{ $box_left } 错误 ─{ $box_top }{ $line_break }{ $box_edge } 无效值：必须提供 name 或 { $entity_option }          { $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = 错误：{ $option_stream_layout } 的值无效
 

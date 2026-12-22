@@ -137,7 +137,7 @@ journal.cli.journal.archive.import.hidden.details = { $detail } ; { $warning }
 journal.cli.journal.archive.import.hidden.target = ce journal ne peut pas lire quels jours de données du corps tu as masqués. Cette archive ne peut pas être importée.
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-    [one] 1 jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher à nouveau sur la page corps.
+    [one] { $days } jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher à nouveau sur la page corps.
     [many] { $days } de jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher à nouveau sur la page corps.
    *[other] { $days } jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher à nouveau sur la page corps.
 }
@@ -1348,7 +1348,7 @@ journal.cli.journal.indexer.query.column.agent = Agent
 
 journal.cli.journal.indexer.query.column.day = Jour
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = l’index du journal est absent : { $path }
 
 journal.cli.journal.indexer.query.column.facet = Facette
 
@@ -1377,9 +1377,9 @@ journal.cli.journal.indexer.query.showing = { $total ->
 }
 
 journal.cli.journal.indexer.query.total = { $total ->
-    [one] Total: { $total } chunk
-    [many] Total: { $total } chunks
-   *[other] Total: { $total } chunks
+    [one] Total : { $total } bloc
+    [many] Total : { $total } de blocs
+   *[other] Total : { $total } blocs
 }
 
 journal.cli.journal.indexer.query.unreadable = l’index du journal est illisible ({ $path }) : { $detail }

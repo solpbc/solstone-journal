@@ -138,7 +138,7 @@ journal.cli.journal.archive.import.hidden.target = यह जर्नल नह
 
 journal.cli.journal.archive.import.hidden.warning =
     { $days ->
-        [one] आर्काइव में 1 दिन का शरीर का डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
+        [one] आर्काइव में { $days } दिन का शरीर का डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
        *[other] आर्काइव में { $days } दिनों का शरीर का डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
     }
 
@@ -1328,7 +1328,7 @@ journal.cli.journal.indexer.progress.stalled = वर्गीकरण: { $path
 
 journal.cli.journal.indexer.progress.unknown = वर्गीकरण: अज्ञात पाथ पर रुका
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = जर्नल का इंडेक्स मौजूद नहीं है: { $path }
 
 journal.cli.journal.indexer.query.column.agent = एजेंट
 
@@ -1361,8 +1361,8 @@ journal.cli.journal.indexer.query.showing =
     }
 
 journal.cli.journal.indexer.query.total = { $total ->
-    [one] Total: { $total } chunk
-   *[other] Total: { $total } chunks
+    [one] कुल हिस्से: { $total }
+   *[other] कुल हिस्से: { $total }
     }
 
 journal.cli.journal.indexer.query.unreadable = जर्नल का इंडेक्स पढ़ा नहीं जा सका ({ $path }): { $detail }

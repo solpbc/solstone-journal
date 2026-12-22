@@ -827,7 +827,7 @@ journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kep
 
 journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 它到不了这些地方：你的备份以前所在的位置、你的 journal 在另一个文件夹里时做的备份、你的 journal 在记下每个文件位置之前归档的媒体、你的其他设备做的副本，以及你的 journal 还没法这样做之前就被抹掉的内容。
 
-journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 你的 journal 把它写进你所留内容里的文字，例如一个人的详细信息，可能会留在抹掉之前的备份里。
+journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 你的 journal 把与它有关的文字写进了你留下的内容（例如一个人的详细信息）里，这些文字可能会留在抹掉之前的备份里。
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = 这涵盖你的备份现在所在位置的备份，包括你恢复这个 journal 之前保留下来的备份，以及媒体归档。媒体归档会留着你仍然拥有的媒体。
 
@@ -1134,7 +1134,7 @@ journal.window.settings.garmin.disconnected.days = { $quantity ->
 
 journal.window.settings.garmin.expires.label = 到期日
 
-journal.window.settings.garmin.expires.note = 如果你填入在 { $garmin_connect } 上选择的日期，你的 journal 会在这里和来源里提前一周显示提醒。否则，它仍会在最后 24 小时内显示一条提醒。
+journal.window.settings.garmin.expires.note = 如果你填入在 { $garmin_connect } 上选择的日期，你的 journal 会在这里和“来源”视图中提前一周显示提醒。否则，它仍会在最后 24 小时内显示一条提醒。
 
 journal.window.settings.garmin.expiring.on = 你的 { $garmin } 个人 API 密钥将于 { $date } 到期。在同步暂停前，到 { $link } 新建密钥，并在下方选择“使用新密钥”。
 
@@ -3091,17 +3091,15 @@ journal.window.settings.storage.mark.total = 待移除项：{ $slot1 }{ $count }
 journal.window.settings.storage.mark.unchanged.total = 没有新内容可加入列表。待移除的原始文件：{ $listed_originals }。
 
 journal.window.settings.storage.media.summary = { $quantity ->
-   *[other] { $raw_segments } 含有原始媒体 · { $purged_quantity ->
-      *[other] { $purged_segments } 已清除
+   *[other] { $raw_segments } 段含有原始媒体 · { $purged_quantity ->
+      *[other] { $purged_segments } 段已清除
    }
-
 }
 
 journal.window.settings.storage.originals.summary = { $quantity ->
-   *[other] { $raw } 含有原始文件 · { $purged_quantity ->
-      *[other] { $purged } 已移除原始文件
+   *[other] { $raw } 段含有原始文件 · { $purged_quantity ->
+      *[other] { $purged } 段已移除原始文件
    }
-
 }
 
 journal.window.settings.storage.originals.zero.byte.link = 打开“状态”
@@ -3634,7 +3632,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = 选�
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = 清理早于指定天数的运行日志。这不会影响你的原始媒体或你的 journal。
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = 永久抹掉较早的运行日志和历史，不经过回收站。你的录下的文件、转写、活动、摘要和移除历史保持不变。
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = 永久抹掉较早的运行日志和历史，不经过回收站。你录下的文件、转写、活动、摘要和移除历史保持不变。
 
 journal.window.settings.visible.text.click.to.change.emoji = 点按以更改表情符号
 
@@ -4486,7 +4484,7 @@ journal.window.sources.email.error.app.password.required = 该提供商要求 IM
 
 journal.window.sources.email.error.auth = Gmail 未接受此电子邮件地址和应用专用密码。检查你使用的是 16 位应用专用密码而非常规 Google 密码，然后重试。
 
-journal.window.sources.email.error.busy = 邮件扫描或同步已在运行。稍候片刻再重试。
+journal.window.sources.email.error.busy = 邮件扫描或同步已在运行。稍候片刻后重试。
 
 journal.window.sources.email.error.imap = 无法通过 IMAP 读取“所有邮件”。在 Gmail 设置的“标签”中为“所有邮件”开启 IMAP 显示。如果 IMAP 已关闭，先联系你的 Google Workspace 管理员，再重试。
 
@@ -5382,7 +5380,7 @@ journal.window.sources.photos.bringing.status.active.link = 在状态中查看�
 
 journal.window.sources.photos.bringing.status.paused = 较早的历史内容已在“状态”中暂停处理。来自 { $device } 的照片中，今天拍摄的仍会生成描述，较早的要等这项处理继续。
 
-journal.window.sources.photos.bringing.status.paused.link = 打开状态
+journal.window.sources.photos.bringing.status.paused.link = 打开“状态”
 
 journal.window.sources.photos.bringing.status.paused.nodevice = 较早的历史内容已在“状态”中暂停处理。今天拍摄的照片仍会生成描述，较早的照片要等这项处理继续。
 
@@ -6581,7 +6579,7 @@ journal.window.sources.folders.photos.bringing.status.link = 在状态中查看�
 
 journal.window.sources.folders.photos.bringing.status.paused = 较早的历史内容已在“状态”中暂停处理。今天的照片到达后仍会生成描述；较早的照片会等待描述。
 
-journal.window.sources.folders.photos.bringing.status.paused.link = 打开状态
+journal.window.sources.folders.photos.bringing.status.paused.link = 打开“状态”
 
 journal.window.sources.folders.photos.paused.heading = 文件夹照片已暂停
 
@@ -6935,7 +6933,7 @@ journal.window.sources.bluesky.confirm.zero.note = 已勾选但目前为 0 项�
 
 journal.window.sources.bluesky.confirm.kinds.err = 至少选择一种要导入的内容。
 
-journal.window.sources.bluesky.confirm.unsupported.summary = 未纳入的其他集合（{ $count }）
+journal.window.sources.bluesky.confirm.unsupported.summary = 未导入的其他集合（{ $count }）
 
 journal.window.sources.bluesky.confirm.unsupported.body = 你的 journal 会忽略以下集合，不会保存它们：
 
@@ -6973,7 +6971,7 @@ journal.window.sources.bluesky.confirm.action.cancel = 取消，不添加
 
 journal.window.sources.bluesky.acct.details.summary = 账户详细信息
 
-journal.window.sources.bluesky.acct.details.with.unsupported = 账户详细信息 · 未纳入的集合（{ $count }）
+journal.window.sources.bluesky.acct.details.with.unsupported = 账户详细信息 · 未导入的集合（{ $count }）
 
 journal.window.sources.bluesky.acct.did.note = 即使你更改用户名或更换托管服务器，也会继续对应这个永久 ID。
 

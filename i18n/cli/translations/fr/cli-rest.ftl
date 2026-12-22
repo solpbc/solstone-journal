@@ -1756,7 +1756,7 @@ journal.cli.reprocess.source.symlink = la source quotidienne est un lien symboli
 
 journal.cli.reprocess.source.utf8 = chemin de la source quotidienne hors { $encoding }
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = retraitement (from-scratch) soumis pour { $day }
 
 journal.cli.reprocess.submitted.mark.updated = retraitement (mark-updated) soumis pour { $day }
 

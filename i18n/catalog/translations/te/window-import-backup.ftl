@@ -684,7 +684,7 @@ journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = అ�
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = ఆ గమ్యంలో బ్యాకప్ రిపోజిటరీ దొరకలేదు.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = రిపోజిటరీ { $slot1 } లేదా { $slot2 } తో మొదలుకావాలి, మీరు ఎంచుకున్న backendకు సరిపోయేలా (ఉదాహరణకు { $slot3 } లేదా { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = మీరు ఎంచుకున్న backendకు సరిపోయేలా రిపోజిటరీ { $slot1 } లేదా { $slot2 } తో మొదలుకావాలి (ఉదాహరణకు { $slot3 } లేదా { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = ఆమోదం ఎక్కువ సేపు పట్టింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -1480,15 +1480,15 @@ journal.window.export.offload.healthy.body = { $size } బయటికి తర
 
 journal.window.export.offload.healthy.link = ముందు బ్యాకప్ నుండి రోజులను రీస్టోర్ చేయండి
 
-journal.window.export.offload.healthy.title = { $days } పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
+journal.window.export.offload.healthy.title = పాత రికార్డింగ్‌లు ({ $days }) మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
 
 journal.window.export.offload.paused.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. ప్రస్తుతం మీ బ్యాకప్ పాజ్ అయింది. ఈ జర్నల్ వాడటం ఆపే ముందు బ్యాకప్ కొనసాగించండి లేదా సరిచూడండి.
 
-journal.window.export.offload.paused.title = { $days } పాత రికార్డింగ్‌లు మీ పాజ్ అయిన బ్యాకప్‌లో మాత్రమే ఉన్నాయి
+journal.window.export.offload.paused.title = పాత రికార్డింగ్‌లు ({ $days }) మీ పాజ్ అయిన బ్యాకప్‌లో మాత్రమే ఉన్నాయి
 
 journal.window.export.offload.unreachable.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. ప్రస్తుతం మీ బ్యాకప్‌తో కనెక్ట్ కాలేదు. ఈ జర్నల్ వాడటం ఆపే ముందు బ్యాకప్‌ను సరిచూడండి.
 
-journal.window.export.offload.unreachable.title = { $days } పాత రికార్డింగ్‌లు ప్రస్తుతం కనెక్ట్ కాని మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
+journal.window.export.offload.unreachable.title = పాత రికార్డింగ్‌లు ({ $days }) ప్రస్తుతం కనెక్ట్ కాని మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
 
 journal.window.export.open.backup = బ్యాకప్ తెరవండి
 
@@ -1556,7 +1556,7 @@ journal.window.export.space.both.title = { $drive }లో సరిపడా ఖ
 
 journal.window.export.space.choose.another = మరో స్థానాన్ని ఎంచుకోండి
 
-journal.window.export.space.cli.macos = మీ జర్నల్ నడిచే macలో journal యాప్ journal మెనూలో "అడ్మిన్ టర్మినల్ తెరవండి" ఎంచుకుని, దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
+journal.window.export.space.cli.macos = మీ జర్నల్ నడిచే macలో జర్నల్ యాప్ journal మెనూలో "అడ్మిన్ టర్మినల్ తెరవండి" ఎంచుకుని, దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
 
 journal.window.export.space.cli.other = మీ జర్నల్ నడిచే కంప్యూటర్‌లో టర్మినల్ నుండి దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
 
@@ -1774,11 +1774,11 @@ journal.window.import.body.history.followed.done = పూర్తి కాక�
 
 journal.window.import.body.history.followed.running = పూర్తి కాకముందే ఆగింది. మీ { $time }{ $slot1 }దిగుమతి{ $slot2 }ఇప్పుడు నడుస్తోంది.
 
-journal.window.import.body.history.partly.saved.many = మీ జర్నల్‌లో { $count }{ $slot1 }భాగాలు సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot2 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం వాటిని ప్రయత్నిస్తుంది.
+journal.window.import.body.history.partly.saved.many = మీ జర్నల్‌లో { $count }{ $slot1 }భాగాలు సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot2 } ఎగుమతినైనా మళ్ళీ దిగుమతి చేస్తే, వాటిని సేవ్ చేయడానికి మళ్ళీ ప్రయత్నం జరుగుతుంది.
 
-journal.window.import.body.history.partly.saved.one = మీ జర్నల్‌లో 1 భాగం సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం దాన్ని ప్రయత్నిస్తుంది.
+journal.window.import.body.history.partly.saved.one = మీ జర్నల్‌లో 1 భాగం సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతినైనా మళ్ళీ దిగుమతి చేస్తే, దాన్ని సేవ్ చేయడానికి మళ్ళీ ప్రయత్నం జరుగుతుంది.
 
-journal.window.import.body.history.partly.saved.unknown = మీ జర్నల్‌లో కొన్ని భాగాలు సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతి అయినా మళ్ళీ దిగుమతి చేయడం వాటిని ప్రయత్నిస్తుంది.
+journal.window.import.body.history.partly.saved.unknown = మీ జర్నల్‌లో కొన్ని భాగాలు సేవ్ కావడం పూర్తి కాలేదు. ఏ { $slot1 } ఎగుమతినైనా మళ్ళీ దిగుమతి చేస్తే, వాటిని సేవ్ చేయడానికి మళ్ళీ ప్రయత్నం జరుగుతుంది.
 
 journal.window.import.body.history.stopped.default = అది పూర్తి కాకముందే ఆగింది. పూర్తి చేయడానికి ఎగుమతిని మళ్ళీ దిగుమతి చేయండి.
 
@@ -2390,7 +2390,7 @@ journal.window.import.guide.apple.health.line1 = మీ { $slot1 } ఎగుమ�
 
 journal.window.import.guide.apple.health.line11 = దిగుమతి చేయడానికి ముందు
 
-journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎగుమతిలో మిగతావి దిగుమతి కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. దిగుమతి అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
+journal.window.import.guide.apple.health.line13 = ఈ దిగుమతి వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి ఎంట్రీలను చదువుతుంది. ఎగుమతిలో మిగతావి దిగుమతి కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. దిగుమతి అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను మీరు వాడితే అందులోనూ ఉంటుంది. దిగుమతి తర్వాత ఎగుమతి ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.apple.health.line15 = అదే ఎగుమతిని మళ్ళీ దిగుమతి చేస్తే మీరు తొలగించినది మాత్రమే తిరిగి వస్తుంది; కొత్త ఎగుమతి కొత్తవాటిని కూడా చేరుస్తుంది. శరీరం వ్యూలో మీరు దాచిన రోజు దాగి ఉంటుంది.
 
@@ -2596,7 +2596,7 @@ journal.window.import.guide.strava.line10 = డౌన్‌లోడ్ పె�
 
 journal.window.import.guide.strava.line12 = దిగుమతి చేయడానికి ముందు
 
-journal.window.import.guide.strava.line14 = ఈ వ్యాయామాలు మీ జర్నల్ ఫోల్డర్‌లో ఉంటాయి. ఫోల్డర్‌తో పాటు అవీ కాపీ అవుతాయి. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటాయి. దిగుమతి తర్వాత { $slot1 } నుంచి డౌన్‌లోడ్ చేసిన ఫైల్‌ను ఉంచదు.
+journal.window.import.guide.strava.line14 = ఈ వ్యాయామాలు మీ జర్నల్ ఫోల్డర్‌లో ఉంటాయి. ఫోల్డర్‌తో పాటు అవీ కాపీ అవుతాయి. ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను మీరు వాడితే అందులోనూ ఉంటాయి. దిగుమతి తర్వాత { $slot1 } నుంచి డౌన్‌లోడ్ చేసిన ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.strava.line3 = కంప్యూటర్‌లో strava.com లో సైన్ ఇన్ చేయండి. { $slot1 } డౌన్‌లోడ్‌ను తన వెబ్‌సైట్‌లో మాత్రమే ఇస్తుంది, యాప్‌లో కాదు
 
@@ -4265,7 +4265,7 @@ journal.window.stored.body.summary.activities.refreshed =
        *[other] వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } ఈ దిగుమతిలో మారిన సమయాలు లేదా రకాలతో ఇప్పుడు కనిపిస్తున్నాయి.
     }
 
-journal.window.stored.body.summary.activities.refused = కొన్ని వ్యాయామాలు, నిద్ర రాత్రులు, లేదా మైండ్‌ఫుల్‌నెస్ సెషన్‌లు { $facets } కింద చూపడం సాధ్యం కాలేదు. తర్వాతి దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.activities.refused = కొన్ని వ్యాయామాలు, నిద్ర రాత్రులు, లేదా మైండ్‌ఫుల్‌నెస్ సెషన్‌లను చూపడం సాధ్యం కాలేదు. అవి కనిపించాల్సిన చోటు: { $facets }. తర్వాతి దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.activities.shown =
     { $quantity ->
@@ -4327,7 +4327,7 @@ journal.window.stored.body.summary.hole.moved.far = - { $endpoint }, { $place }:
 
 journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: దాని రోజున చూపలేకపోయింది; ఈ రోజు మళ్ళీ అడిగే దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: ఇది చెందే జర్నల్ భాగాన్ని చదవడం సాధ్యం కాలేదు; ఈ రోజు మళ్ళీ అడిగే దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: ఇది చెందే జర్నల్ భాగాన్ని చదవడం సాధ్యం కాలేదు; ఈ రోజును మళ్ళీ అడిగే దిగుమతి మళ్ళీ ప్రయత్నిస్తుంది
 
 journal.window.stored.body.summary.joined.hidden =
     { $quantity ->
@@ -4450,22 +4450,22 @@ journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: స�
 
 journal.window.stored.body.summary.oura.through.day = Oura రోజు { $day }
 
-journal.window.stored.body.summary.overlapping.nights = ఈ దిగుమతిలో Oura రాత్రుల్లో { $count } మరొకదానితో కలుస్తున్నాయి. ప్రతిదీ Oura ఇచ్చినట్టే ఉంచబడుతుంది, కాబట్టి Oura మారిన రాత్రిని కొత్తదిగా పెట్టి ఉంటే రెండూ కనిపిస్తాయి.
+journal.window.stored.body.summary.overlapping.nights = ఈ దిగుమతిలో Oura రాత్రుల్లో { $count } మరొకదాని సమయంతో కలుస్తున్నాయి. ప్రతిదీ Oura ఇచ్చినట్టే ఉంచబడుతుంది, కాబట్టి Oura మారిన రాత్రిని కొత్తదిగా పెట్టి ఉంటే రెండూ కనిపిస్తాయి.
 
 journal.window.stored.body.summary.placed.zone = రోజులు, సమయాలు { $zone } ప్రకారం కేటాయించబడ్డాయి.
 
 journal.window.stored.body.summary.refiled =
     { $quantity ->
-        [one] మీ జర్నల్‌లో 1 భాగం ఇప్పటికే నమోదులు ఉంచుకుంది, అవి ఇప్పుడు తమకు ముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద ఉంచబడ్డాయి.
-       *[other] మీ జర్నల్‌లో { $count } భాగాలు ఇప్పటికే నమోదులు ఉంచుకున్నాయి, అవి ఇప్పుడు తమకు ముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద ఉంచబడ్డాయి.
+        [one] మీ జర్నల్‌లో 1 భాగం ఇప్పటికే నమోదులు ఉంచుకుంది, అవి ఇప్పుడు వాటికి ఇంతకుముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద ఉంచబడ్డాయి.
+       *[other] మీ జర్నల్‌లో { $count } భాగాలు ఇప్పటికే నమోదులు ఉంచుకున్నాయి, అవి ఇప్పుడు వాటికి ఇంతకుముందు ఉన్న ఫాసెట్ బదులు ఈ ఫాసెట్ కింద ఉంచబడ్డాయి.
     }
 
 journal.window.stored.body.summary.replaced = ఈ దిగుమతి పూర్తి కాకముందే తర్వాతది దీన్ని భర్తీ చేసింది.
 
 journal.window.stored.body.summary.retained.revisions =
     { $quantity ->
-        [one] అప్‌డేట్ అయిన 1 ఎంట్రీ { $facets } కిందే ఉంది, అక్కడ అది ఇప్పటికే ఉంచబడి ఉంది.
-       *[other] అప్‌డేట్ అయిన { $count } ఎంట్రీలు { $facets } కిందే ఉన్నాయి, అక్కడ అవి ఇప్పటికే ఉంచబడి ఉన్నాయి.
+        [one] అప్‌డేట్ అయిన 1 ఎంట్రీ ఇంతకుముందు ఉంచబడిన చోటే ఉంది: { $facets }.
+       *[other] అప్‌డేట్ అయిన { $count } ఎంట్రీలు ఇంతకుముందు ఉంచబడిన చోటే ఉన్నాయి: { $facets }.
     }
 
 journal.window.stored.body.summary.section.couldnt.be.read = ## చదవలేకపోయింది
@@ -4555,7 +4555,7 @@ journal.window.stored.body.summary.strava.filed.one.moved = 1 వ్యాయా
 journal.window.stored.body.summary.strava.filed.some.moved =
     { $quantity ->
         [one] 1 వ్యాయామం ఇప్పుడు { $facet } కింద ఉంది. వాటిలో { $moved } మరో ఫాసెట్ నుండి తరలింది.
-       *[other] { $count } వ్యాయామాలు ఇప్పుడు { $facet } కింద ఉన్నాయి. వాటిలో { $moved } మరో ఫాసెట్ నుండి తరలాయి.
+       *[other] { $count } వ్యాయామాలు ఇప్పుడు { $facet } కింద ఉన్నాయి. వాటిలో మరో ఫాసెట్ నుండి తరలినవి: { $moved }.
     }
 
 journal.window.stored.body.summary.strava.kept.filed =
@@ -4576,8 +4576,8 @@ journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
 
 journal.window.stored.body.summary.strava.listed.moved =
     { $quantity ->
-        [one] 1 వ్యాయామం ఈ దిగుమతి ఫాసెట్‌కు తరలింది, { $facets } నుండి.
-       *[other] { $count } వ్యాయామాలు ఈ దిగుమతి ఫాసెట్‌కు తరలాయి, { $facets } నుండి.
+        [one] 1 వ్యాయామం ఈ దిగుమతి ఫాసెట్‌కు తరలింది. ఇంతకుముందు ఉన్న చోటు: { $facets }.
+       *[other] { $count } వ్యాయామాలు ఈ దిగుమతి ఫాసెట్‌కు తరలాయి. ఇంతకుముందు ఉన్న చోటు: { $facets }.
     }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown =
@@ -4632,7 +4632,7 @@ journal.window.stored.body.summary.strava.names.set.aside =
        *[other] { $count } వ్యాయామాల పదాలు చదవబడలేదు, ఎందుకంటే అవి మ్యూట్ అయి ఉన్న లేదా పోయిన ఫాసెట్ కింద ఉన్నాయి. ఆ ఫాసెట్ తిరిగి ఆన్ అయిన తర్వాత, లేదా దిగుమతి వాటిని మరో ఫాసెట్ కింద ఉంచితే, అవి చదవబడతాయి.
     }
 
-journal.window.stored.body.summary.strava.names.store.unavailable = మీ వ్యాయామాల నుండి గమనించినది మీ జర్నల్ తెరవలేకపోయింది, లేదా సేవ్ చేయలేకపోయింది, కాబట్టి వాటిలోని కొంతమంది వ్యక్తులు, కొంత గేర్ ఈసారి చదవబడలేదు, లేదా చేర్చబడలేదు. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.strava.names.store.unavailable = మీ వ్యాయామాల నుండి నోట్ చేసినది మీ జర్నల్ తెరవలేకపోయింది, లేదా సేవ్ చేయలేకపోయింది, కాబట్టి వాటిలోని కొంతమంది వ్యక్తులు, కొంత గేర్ ఈసారి చదవబడలేదు, లేదా చేర్చబడలేదు. మీరు మళ్ళీ దిగుమతి చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.strava.names.waiting.lane =
     { $quantity ->

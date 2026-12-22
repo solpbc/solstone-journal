@@ -186,7 +186,7 @@ journal.windows.link.expired.body = ఒక పరికరాన్ని పె
 
 journal.windows.link.expired.title = పెయిరింగ్ లింక్ గడువు అయింది
 
-journal.windows.location = లొకేషన్
+journal.windows.location = స్థానం
 
 journal.windows.location.title = ఈ PC లో మీ జర్నల్‌ను సృష్టిద్దాం
 
@@ -210,9 +210,9 @@ journal.windows.network.close.cta = మీ నెట్‌వర్క్‌ల�
 
 journal.windows.network.closed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది
 
-journal.windows.network.closed.help = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి.
+journal.windows.network.closed.help = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను ఆ నెట్‌వర్క్‌కు తెరవండి.
 
-journal.windows.network.closed.help.windows = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి. అప్పుడు windows, journal నెట్‌వర్క్ వాడవచ్చా అని అడగవచ్చు, స్టాండర్డ్ ఖాతాలో అడ్మినిస్ట్రేటర్ దాన్ని అనుమతించాలి.
+journal.windows.network.closed.help.windows = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను ఆ నెట్‌వర్క్‌కు తెరవండి. అప్పుడు journal నెట్‌వర్క్ వాడవచ్చా అని windows అడగవచ్చు, స్టాండర్డ్ ఖాతాలో అడ్మినిస్ట్రేటర్ దాన్ని అనుమతించాలి.
 
 journal.windows.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -246,7 +246,7 @@ journal.windows.open.fresh.link = కొత్త పెయిరింగ్ �
 
 journal.windows.open.journal = మీ జర్నల్‌ను తెరవండి
 
-journal.windows.other.account.body = ఒక కంప్యూటర్‌పై ఒకసారి ఒక జర్నల్ నడుస్తుంది, ఇక్కడ మరో ఖాతా తనది నడుపుతోంది. ఆ ఖాతా తన జర్నల్ ఆపాక, లేదా లాగ్ ఆఫ్ అయ్యాక, మీది స్టార్ట్ కాగలదు.
+journal.windows.other.account.body = ఒక కంప్యూటర్‌పై ఒకేసారి ఒక జర్నల్ నడుస్తుంది, ఇక్కడ మరో ఖాతా తనది నడుపుతోంది. ఆ ఖాతా తన జర్నల్ ఆపాక, లేదా లాగ్ ఆఫ్ అయ్యాక, మీది స్టార్ట్ కాగలదు.
 
 journal.windows.other.account.title = ఈ కంప్యూటర్‌పై మరో ఖాతా జర్నల్ నడుస్తోంది
 
@@ -290,7 +290,7 @@ journal.windows.panes.devices = పరికరాలు
 
 journal.windows.panes.home = హోమ్
 
-journal.windows.panes.journal = లొకేషన్
+journal.windows.panes.journal = స్థానం
 
 journal.windows.panes.run = రన్ స్థితి
 
@@ -522,7 +522,7 @@ journal.windows.location.shared.hosted = { $path } లోనిది sol pbc �
 journal.windows.location.start.new.journal = కొత్త జర్నల్ స్టార్ట్ చేయండి
 journal.windows.location.start.new.journal.confirm = { $path } లోని మీ జర్నల్ ఆగి, అక్కడ మారకుండా ఉంటుంది. తర్వాత సెటప్ మొదలవుతుంది, అక్కడ బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు.
 journal.windows.location.start.new.journal.confirm.title = కొత్త జర్నల్ స్టార్ట్ చేయాలా?
-journal.windows.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్ లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ దానికి ఇక్కడ తిరిగి రావచ్చు.
+journal.windows.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్‌లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ జర్నల్‌కు ఇక్కడ తిరిగి రావచ్చు.
 journal.windows.location.switch.button = మార్చండి
 journal.windows.location.switch.confirm = { $path } లోని మీ జర్నల్ ఆగి, అక్కడ మారకుండా ఉంటుంది. దానికి ఇక్కడ తిరిగి రావచ్చు.
 journal.windows.location.switch.confirm.title = { $path } లోని జర్నల్‌కు మార్చాలా?

@@ -232,7 +232,7 @@ journal.windows.network.not.reachable = 设备现在连不上你的 journal。
 
 journal.windows.network.open = 对你的网络上的设备开放
 
-journal.windows.network.open.agents = 在“你网络上的智能体”开启期间，你的 journal 对你网络上的设备保持开放。
+journal.windows.network.open.agents = 在“你的网络上的智能体”开启期间，你的 journal 对你网络上的设备保持开放。
 
 journal.windows.network.open.agents.windows = 在“你网络上的智能体”开启期间，你的 journal 对你网络上的设备保持开放。如果 windows 没有询问，而设备仍然连不上你的 journal，windows 里先前的选择可能正在阻止 journal。管理员可以在 Windows 安全中心的“防火墙和网络保护” › “允许应用通过防火墙”中允许它。
 

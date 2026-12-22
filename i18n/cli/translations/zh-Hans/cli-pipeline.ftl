@@ -1083,7 +1083,7 @@ journal.cli.importer.count.source.byte = { $quantity ->
     }
 
 journal.cli.importer.count.tile = { $quantity ->
-   *[other] { $count } 张卡片
+   *[other] { $count } 段
     }
 
 journal.cli.importer.count.total.page = { $quantity ->
@@ -1302,7 +1302,7 @@ journal.cli.importer.generic.text.complete = 通用文本导入完成：segments
 
 journal.cli.importer.generic.text.untimed.line1 = 此文件里没有找到发言时间，所以按原样逐行导入为一段，时间记为导入的开始时间。
 
-journal.cli.importer.generic.text.untimed.line2 = 如果你的转写用 journal 还不能读的方式标出时间，让我们加上：{ $url }
+journal.cli.importer.generic.text.untimed.line2 = 如果你的转写用 journal 还不能读的方式标出时间，联系我们添加支持：{ $url }
 
 journal.cli.importer.help.opt.archive.members = { $indent }列出一次音频存档运行的成员（与 --offset 和 --limit 一起使用）
 
@@ -1714,7 +1714,7 @@ journal.cli.importer.plaud.failure.token.refused = 登录已过期或已被撤�
 
 journal.cli.importer.plaud.preview.complete = Plaud 同步预览完成：files={ $files }
 
-journal.cli.importer.plaud.sync.busy = 你的 journal 已在检查 { $provider }。等它结束后再重试。
+journal.cli.importer.plaud.sync.busy = 你的 journal 已在检查 { $provider }。等它结束后重试。
 
 journal.cli.importer.plaud.sync.missing.credential = 未配置 Plaud 凭据
 

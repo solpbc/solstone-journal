@@ -3371,29 +3371,29 @@ journal.window.import.response.evernote.ended.empty = यह एक्सपो�
 journal.window.import.response.evernote.finish.already.in.journal = ये नोट आपके जर्नल में पहले से हैं।
 
 journal.window.import.response.evernote.finish.attachments = { $quantity ->
-    [one] उनके साथ 1 अटैचमेंट आया।
+    [one] उनके साथ { $count } अटैचमेंट आया।
    *[other] उनके साथ { $count } अटैचमेंट आए।
     }
 
 journal.window.import.response.evernote.finish.attachments.single.note = { $quantity ->
-    [one] उसके साथ 1 अटैचमेंट आया।
+    [one] उसके साथ { $count } अटैचमेंट आया।
    *[other] उसके साथ { $count } अटैचमेंट आए।
     }
 
 journal.window.import.response.evernote.finish.brought.in = { $quantity ->
-    [one] 1 नोट यहाँ लाया गया।
+    [one] { $count } नोट यहाँ लाया गया।
    *[other] { $count } नोट यहाँ लाए गए।
     }
 
 journal.window.import.response.evernote.finish.brought.in.both = { $new_part } { $changed_part }
 
 journal.window.import.response.evernote.finish.brought.in.changed = { $quantity ->
-    [one] यहाँ पहले से मौजूद 1 नोट के बदलाव आए।
+    [one] यहाँ पहले से मौजूद { $count } नोट के बदलाव आए।
    *[other] यहाँ पहले से मौजूद { $count } नोट के बदलाव आए।
     }
 
 journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
-    [one] 1 नोट की तारीख आज के बाद की है। उसे शामिल नहीं किया गया।
+    [one] { $count } नोट की तारीख आज के बाद की है। उसे शामिल नहीं किया गया।
    *[other] { $count } नोट की तारीख आज के बाद की है। उन्हें शामिल नहीं किया गया।
     }
 
@@ -3404,7 +3404,7 @@ journal.window.import.response.evernote.finish.ended.early =
     }
 
 journal.window.import.response.evernote.finish.no.date = { $quantity ->
-    [one] 1 नोट की तारीख नहीं है। उसे शामिल नहीं किया गया।
+    [one] { $count } नोट की तारीख नहीं है। उसे शामिल नहीं किया गया।
    *[other] { $count } नोट की तारीख नहीं है। उन्हें शामिल नहीं किया गया।
     }
 
@@ -3413,7 +3413,7 @@ journal.window.import.response.evernote.notebook = एक ही नाम व�
 journal.window.import.response.evernote.preview.dated = { $notes }, { $first } से { $last } तक। { $attachments }।
 
 journal.window.import.response.evernote.preview.encrypted = { $quantity ->
-    [one] 1 नोट में एक एन्क्रिप्टेड हिस्सा है जिसे शामिल नहीं किया जाएगा।
+    [one] { $count } नोट में एक एन्क्रिप्टेड हिस्सा है जिसे शामिल नहीं किया जाएगा।
    *[other] { $count } नोट में एन्क्रिप्टेड हिस्से हैं जिन्हें शामिल नहीं किया जाएगा।
     }
 
@@ -4155,7 +4155,7 @@ journal.window.stored.body.summary.earlier.waiting = { $quantity ->
     }
 
 journal.window.stored.body.summary.entries.stayed.deleted = { $quantity ->
-    [one] 1 प्रविष्टि नहीं जोड़ी गई, क्योंकि आपने जर्नल का वह हिस्सा मिटा दिया है जिसमें वह आती है।
+    [one] { $count } प्रविष्टि नहीं जोड़ी गई, क्योंकि आपने जर्नल का वह हिस्सा मिटा दिया है जिसमें वह आती है।
    *[other] { $count } प्रविष्टियाँ नहीं जोड़ी गईं, क्योंकि आपने जर्नल का वह हिस्सा मिटा दिया है जिसमें वे आती हैं।
     }
 
@@ -4176,7 +4176,7 @@ journal.window.stored.body.summary.facets.with.earlier = { $named } और प�
 journal.window.stored.body.summary.heading = # { $source } इंपोर्ट
 
 journal.window.stored.body.summary.held.back.reading = { $quantity ->
-    [one] 1 रीडिंग नहीं जोड़ी गई, क्योंकि जर्नल का उसका हिस्सा पढ़ा नहीं जा सका।
+    [one] { $count } रीडिंग नहीं जोड़ी गई, क्योंकि जर्नल का उसका हिस्सा पढ़ा नहीं जा सका।
    *[other] { $count } रीडिंग नहीं जोड़ी गईं, क्योंकि जर्नल का उनका हिस्सा पढ़ा नहीं जा सका।
     }
 
@@ -4193,12 +4193,12 @@ journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $pla
 journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: जर्नल का वह हिस्सा पढ़ा नहीं जा सका जिसमें यह आता है। इस दिन का फिर अनुरोध करने पर इंपोर्ट दोबारा कोशिश करेगा
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
-    [one] 1 रिकॉर्ड आपकी छिपाई हुई कसरत से जुड़ा, इसलिए वह भी छिपा है।
+    [one] { $count } रिकॉर्ड आपकी छिपाई हुई कसरत से जुड़ा, इसलिए वह भी छिपा है।
    *[other] { $count } रिकॉर्ड आपकी छिपाई हुई कसरत से जुड़े, इसलिए वे भी छिपे हैं।
     }
 
 journal.window.stored.body.summary.kept.facet = { $quantity ->
-    [one] जर्नल के 1 हिस्से में पहले के इंपोर्ट का पहलू है, इसलिए इस इंपोर्ट से जुड़ा डेटा उस पहलू में भी पढ़ा जा सकता है।
+    [one] जर्नल के { $count } हिस्से में पहले के इंपोर्ट का पहलू है, इसलिए इस इंपोर्ट से जुड़ा डेटा उस पहलू में भी पढ़ा जा सकता है।
    *[other] जर्नल के { $count } हिस्सों में पहले के इंपोर्ट का पहलू है, इसलिए इस इंपोर्ट से जुड़ा डेटा उस पहलू में भी पढ़ा जा सकता है।
     }
 
@@ -4210,22 +4210,22 @@ journal.window.stored.body.summary.listed.moved = { $quantity ->
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
-    [one] पहले से सूची में मौजूद कुछ भी नहीं बदला। 1 आइटम दूसरी जगह जाता, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
+    [one] पहले से सूची में मौजूद कुछ भी नहीं बदला। { $count } आइटम दूसरी जगह जाता, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
    *[other] पहले से सूची में मौजूद कुछ भी नहीं बदला। { $count } आइटम दूसरी जगह जाते, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
     }
 
 journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
-    [one] पहले से सूची में मौजूद कुछ भी नहीं बदला। 1 आइटम दूसरी जगह जाता, और आपको { $shown } बताया गया था।
+    [one] पहले से सूची में मौजूद कुछ भी नहीं बदला। { $count } आइटम दूसरी जगह जाता, और आपको { $shown } बताया गया था।
    *[other] पहले से सूची में मौजूद कुछ भी नहीं बदला। { $count } आइटम दूसरी जगह जाते, और आपको { $shown } बताया गया था।
     }
 
 journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
-    [one] सूची के बाकी आइटम वहीं रहे। कुल 1 आइटम दूसरी जगह जाता, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
+    [one] सूची के बाकी आइटम वहीं रहे। कुल { $count } आइटम दूसरी जगह जाता, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
    *[other] सूची के बाकी आइटम वहीं रहे। कुल { $count } आइटम दूसरी जगह जाते, लेकिन आपको कोई आइटम दिखाया नहीं गया था।
     }
 
 journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
-    [one] सूची के बाकी आइटम वहीं रहे। कुल 1 आइटम दूसरी जगह जाता, और आपको { $shown } बताया गया था।
+    [one] सूची के बाकी आइटम वहीं रहे। कुल { $count } आइटम दूसरी जगह जाता, और आपको { $shown } बताया गया था।
    *[other] सूची के बाकी आइटम वहीं रहे। कुल { $count } आइटम दूसरी जगह जाते, और आपको { $shown } बताया गया था।
     }
 
@@ -4260,12 +4260,12 @@ journal.window.stored.body.summary.metric.vo2.max = VO2 मैक्स
 journal.window.stored.body.summary.metric.workout = कसरतें
 
 journal.window.stored.body.summary.moved = { $quantity ->
-    [one] { $source } ने बाद में 1 प्रविष्टि का समय बदला। जर्नल अब उसे नए समय पर दिखाता है।
+    [one] { $source } ने बाद में { $count } प्रविष्टि का समय बदला। जर्नल अब उसे नए समय पर दिखाता है।
    *[other] { $source } ने बाद में { $count } प्रविष्टियों का समय बदला। जर्नल अब उन्हें नए समय पर दिखाता है।
     }
 
 journal.window.stored.body.summary.moved.far = { $quantity ->
-    [one] { $source } ने 1 प्रविष्टि का समय एक दिन से ज़्यादा बदला। जर्नल उसे वहीं रखता है जहाँ पहली बार सहेजा गया था।
+    [one] { $source } ने { $count } प्रविष्टि का समय एक दिन से ज़्यादा बदला। जर्नल उसे वहीं रखता है जहाँ पहली बार सहेजा गया था।
    *[other] { $source } ने { $count } प्रविष्टियों का समय एक दिन से ज़्यादा बदला। जर्नल उन्हें वहीं रखता है जहाँ पहली बार सहेजा गया था।
     }
 
@@ -4280,12 +4280,12 @@ journal.window.stored.body.summary.oura.failed = - { $endpoint }: विफल, 
 journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }: बीच में विफल रहा। { $through } तक पूरा पढ़ा, फिर { $error }
 
 journal.window.stored.body.summary.oura.read.entries = { $quantity ->
-    [one] - { $endpoint }: { $days } के लिए 1 प्रविष्टि पढ़ी
+    [one] - { $endpoint }: { $days } के लिए { $count } प्रविष्टि पढ़ी
    *[other] - { $endpoint }: { $days } के लिए { $count } प्रविष्टियाँ पढ़ीं
     }
 
 journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
-    [one] - { $endpoint }: { $days } के लिए 1 रीडिंग पढ़ी
+    [one] - { $endpoint }: { $days } के लिए { $count } रीडिंग पढ़ी
    *[other] - { $endpoint }: { $days } के लिए { $count } रीडिंग पढ़ीं
     }
 
@@ -4308,14 +4308,14 @@ journal.window.stored.body.summary.overlapping.nights = इस इंपोर�
 journal.window.stored.body.summary.placed.zone = दिन और समय { $zone } के हिसाब से रखे गए।
 
 journal.window.stored.body.summary.refiled = { $quantity ->
-    [one] आपके जर्नल के 1 हिस्से में पहले से रिकॉर्ड थे। अब वे पुराने पहलू की जगह इस पहलू में रखे गए हैं।
+    [one] आपके जर्नल के { $count } हिस्से में पहले से रिकॉर्ड थे। अब वे पुराने पहलू की जगह इस पहलू में रखे गए हैं।
    *[other] आपके जर्नल के { $count } हिस्सों में पहले से रिकॉर्ड थे। अब वे पुराने पहलू की जगह इस पहलू में रखे गए हैं।
     }
 
 journal.window.stored.body.summary.replaced = यह इंपोर्ट पूरा होने से पहले बाद के एक इंपोर्ट ने इसकी जगह ले ली।
 
 journal.window.stored.body.summary.retained.revisions = { $quantity ->
-    [one] 1 अपडेट की गई प्रविष्टि { $facets } में ही रही, जहाँ वह पहले से रखी थी।
+    [one] { $count } अपडेट की गई प्रविष्टि { $facets } में ही रही, जहाँ वह पहले से रखी थी।
    *[other] { $count } अपडेट की गई प्रविष्टियाँ { $facets } में ही रहीं, जहाँ वे पहले से रखी थीं।
     }
 
@@ -4338,7 +4338,7 @@ journal.window.stored.body.summary.section.not.written.in.full.intro = Oura न�
 journal.window.stored.body.summary.section.read = ## पढ़ा गया
 
 journal.window.stored.body.summary.split.rows = { $quantity ->
-    [one] उसी समयावधि की पुरानी प्रविष्टियों से 1 नई प्रविष्टि अलग सहेजी गई, ताकि हर प्रविष्टि का अपना पहलू बना रहे।
+    [one] उसी समयावधि की पुरानी प्रविष्टियों से { $count } नई प्रविष्टि अलग सहेजी गई, ताकि हर प्रविष्टि का अपना पहलू बना रहे।
    *[other] उसी समयावधि की पुरानी प्रविष्टियों से { $count } नई प्रविष्टियाँ अलग सहेजी गईं, ताकि हर प्रविष्टि का अपना पहलू बना रहे।
     }
 
@@ -4353,7 +4353,7 @@ journal.window.stored.body.summary.stage.time = ऐसा समय नहीं
 journal.window.stored.body.summary.stage.type = ऐसा प्रकार नहीं जिसे जर्नल पढ़ सके
 
 journal.window.stored.body.summary.strava.added.and.updated = { $quantity ->
-    [one] { $added }, और पिछले इंपोर्ट के बाद बदली 1 कसरत अपडेट हुई।
+    [one] { $added }, और पिछले इंपोर्ट के बाद बदली { $updated } कसरत अपडेट हुई।
    *[other] { $added }, और पिछले इंपोर्ट के बाद बदली { $updated } कसरतें अपडेट हुईं।
     }
 
@@ -4365,17 +4365,17 @@ journal.window.stored.body.summary.strava.added.count = { $quantity ->
 journal.window.stored.body.summary.strava.added.none = कोई नई कसरत नहीं।
 
 journal.window.stored.body.summary.strava.added.only = { $quantity ->
-    [one] 1 कसरत जोड़ी गई।
+    [one] { $count } कसरत जोड़ी गई।
    *[other] { $count } कसरतें जोड़ी गईं।
     }
 
 journal.window.stored.body.summary.strava.conversion.moves.open = { $quantity ->
-    [one] 1 रिकॉर्ड को दूसरी जगह ले जाने का काम अभी पूरा नहीं हुआ। अगली बार जर्नल शुरू होने पर फिर कोशिश होगी। उसके बाद रिकॉर्ड में बदलाव कर सकते हैं।
+    [one] { $count } रिकॉर्ड को दूसरी जगह ले जाने का काम अभी पूरा नहीं हुआ। अगली बार जर्नल शुरू होने पर फिर कोशिश होगी। उसके बाद रिकॉर्ड में बदलाव कर सकते हैं।
    *[other] { $count } रिकॉर्ड को दूसरी जगह ले जाने का काम अभी पूरा नहीं हुआ। अगली बार जर्नल शुरू होने पर फिर कोशिश होगी। उसके बाद रिकॉर्ड में बदलाव कर सकते हैं।
     }
 
 journal.window.stored.body.summary.strava.conversion.no.workout = { $quantity ->
-    [one] 1 पुराना रिकॉर्ड वैसे ही रहा, क्योंकि जर्नल पुष्टि नहीं कर सका कि वह किस कसरत से जुड़ा था।
+    [one] { $count } पुराना रिकॉर्ड वैसे ही रहा, क्योंकि जर्नल पुष्टि नहीं कर सका कि वह किस कसरत से जुड़ा था।
    *[other] { $count } पुराने रिकॉर्ड वैसे ही रहे, क्योंकि जर्नल पुष्टि नहीं कर सका कि वे किन कसरतों से जुड़े थे।
     }
 
@@ -4390,7 +4390,7 @@ journal.window.stored.body.summary.strava.facet.default = नई कसरते
 journal.window.stored.body.summary.strava.facet.unset = नई कसरतों का कोई पहलू नहीं है, क्योंकि इस इंपोर्ट के लिए कोई पहलू नहीं चुना गया और Strava इंपोर्ट के लिए कोई पहलू तय नहीं है, या जो तय है वह म्यूट है या मौजूद नहीं है: बिना पहलू की कसरत गतिविधियाँ व्यू पर नहीं दिखती, उससे किसी व्यक्ति या चीज़ की पहचान नहीं होती, और कुछ पहलुओं तक सीमित एजेंट उसे नहीं देख पाते। खोज और शरीर व्यू में वह फिर भी दिखती है।
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
-    [one] 1 कसरत अब { $facet } में रखी गई है।
+    [one] { $count } कसरत अब { $facet } में रखी गई है।
    *[other] { $count } कसरतें अब { $facet } में रखी गई हैं।
     }
 
@@ -4403,7 +4403,7 @@ journal.window.stored.body.summary.strava.filed.some.moved =
     }
 
 journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
-    [one] 1 कसरत { $facet } में ही रही, जहाँ पहले से रखी थी।
+    [one] { $count } कसरत { $facet } में ही रही, जहाँ पहले से रखी थी।
    *[other] { $count } कसरतें { $facet } में ही रहीं, जहाँ पहले से रखी थीं।
     }
 
@@ -4418,17 +4418,17 @@ journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
-    [one] 1 कसरत { $facets } से इस इंपोर्ट के पहलू में गई।
+    [one] { $count } कसरत { $facets } से इस इंपोर्ट के पहलू में गई।
    *[other] { $count } कसरतें { $facets } से इस इंपोर्ट के पहलू में गईं।
     }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
-    [one] पहले से रखी कोई कसरत दूसरी जगह नहीं गई। 1 कसरत जाती, लेकिन आपको कोई कसरत दिखाई नहीं गई थी।
+    [one] पहले से रखी कोई कसरत दूसरी जगह नहीं गई। { $count } कसरत जाती, लेकिन आपको कोई कसरत दिखाई नहीं गई थी।
    *[other] पहले से रखी कोई कसरत दूसरी जगह नहीं गई। { $count } कसरतें जातीं, लेकिन आपको कोई कसरत दिखाई नहीं गई थी।
     }
 
 journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
-    [one] पहले से रखी कोई कसरत दूसरी जगह नहीं गई। 1 कसरत जाती, और आपको { $shown } बताया गया था।
+    [one] पहले से रखी कोई कसरत दूसरी जगह नहीं गई। { $count } कसरत जाती, और आपको { $shown } बताया गया था।
    *[other] पहले से रखी कोई कसरत दूसरी जगह नहीं गई। { $count } कसरतें जातीं, और आपको { $shown } बताया गया था।
     }
 
@@ -4438,17 +4438,17 @@ journal.window.stored.body.summary.strava.names.cached = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.names.created = { $quantity ->
-    [one] आपकी कसरतों से 1 व्यक्ति या चीज़ जोड़ी गई।
+    [one] आपकी कसरतों से { $count } व्यक्ति या चीज़ जोड़ी गई।
    *[other] आपकी कसरतों से { $count } लोग और चीज़ें जोड़ी गईं।
     }
 
 journal.window.stored.body.summary.strava.names.elsewhere = { $quantity ->
-    [one] 1 कसरत के शब्द नहीं पढ़े गए, क्योंकि दूसरा इंपोर्ट अभी कसरतों के शब्द पढ़ रहा है। फिर इंपोर्ट करने पर इन्हें पढ़ा जाएगा।
+    [one] { $count } कसरत के शब्द नहीं पढ़े गए, क्योंकि दूसरा इंपोर्ट अभी कसरतों के शब्द पढ़ रहा है। फिर इंपोर्ट करने पर इन्हें पढ़ा जाएगा।
    *[other] { $count } कसरतों के शब्द नहीं पढ़े गए, क्योंकि दूसरा इंपोर्ट अभी कसरतों के शब्द पढ़ रहा है। फिर इंपोर्ट करने पर इन्हें पढ़ा जाएगा।
     }
 
 journal.window.stored.body.summary.strava.names.failed = { $quantity ->
-    [one] 1 कसरत पढ़ी नहीं जा सकी। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
+    [one] { $count } कसरत पढ़ी नहीं जा सकी। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
    *[other] { $count } कसरतें पढ़ी नहीं जा सकीं। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
     }
 
@@ -4457,39 +4457,39 @@ journal.window.stored.body.summary.strava.names.none.created = इस बार 
 journal.window.stored.body.summary.strava.names.promotion.unavailable = इस बार कोई व्यक्ति या चीज़ नहीं जोड़ी जा सकी, क्योंकि जर्नल आपके पहलू नहीं पढ़ सका। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
 
 journal.window.stored.body.summary.strava.names.read = { $quantity ->
-    [one] 1 कसरत के अपने शब्द पढ़े गए, ताकि उनमें बताए गए लोग और उपकरण पहचाने जा सकें।
+    [one] { $count } कसरत के अपने शब्द पढ़े गए, ताकि उनमें बताए गए लोग और उपकरण पहचाने जा सकें।
    *[other] { $count } कसरतों के अपने शब्द पढ़े गए, ताकि उनमें बताए गए लोग और उपकरण पहचाने जा सकें।
     }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
-    [one] 1 कसरत के शब्द नहीं पढ़े गए, क्योंकि वह म्यूट या हटाए गए पहलू में है। पहलू फिर चालू हो या कोई इंपोर्ट इसे दूसरे पहलू में रखे, तब शब्द पढ़े जाएँगे।
+    [one] { $count } कसरत के शब्द नहीं पढ़े गए, क्योंकि वह म्यूट या हटाए गए पहलू में है। पहलू फिर चालू हो या कोई इंपोर्ट इसे दूसरे पहलू में रखे, तब शब्द पढ़े जाएँगे।
    *[other] { $count } कसरतों के शब्द नहीं पढ़े गए, क्योंकि वे म्यूट या हटाए गए पहलू में हैं। पहलू फिर चालू हो या कोई इंपोर्ट उन्हें दूसरे पहलू में रखे, तब शब्द पढ़े जाएँगे।
     }
 
 journal.window.stored.body.summary.strava.names.store.unavailable = जर्नल आपकी कसरतों से निकाली जानकारी खोल या सहेज नहीं सका। इसलिए इस बार उनमें बताए गए सभी लोग या उपकरण पढ़े या जोड़े नहीं गए। फिर इंपोर्ट करने पर दोबारा कोशिश होगी।
 
 journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
-    [one] इस बार 1 कसरत के शब्द नहीं पढ़े गए। ऐसा कोई विश्लेषण सेट अप नहीं है जिसे उन्हें पढ़ने की अनुमति हो। वह सेट अप होने के बाद फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
+    [one] इस बार { $count } कसरत के शब्द नहीं पढ़े गए। ऐसा कोई विश्लेषण सेट अप नहीं है जिसे उन्हें पढ़ने की अनुमति हो। वह सेट अप होने के बाद फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
    *[other] इस बार { $count } कसरतों के शब्द नहीं पढ़े गए। ऐसा कोई विश्लेषण सेट अप नहीं है जिसे उन्हें पढ़ने की अनुमति हो। वह सेट अप होने के बाद फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
     }
 
 journal.window.stored.body.summary.strava.names.waiting.no.condition = { $quantity ->
-    [one] इस बार 1 कसरत के शब्द नहीं पढ़े गए। जर्नल प्रोसेसिंग के तय समय की प्रतीक्षा करता है और कोई समय तय नहीं है। समय तय करके फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
+    [one] इस बार { $count } कसरत के शब्द नहीं पढ़े गए। जर्नल प्रोसेसिंग के तय समय की प्रतीक्षा करता है और कोई समय तय नहीं है। समय तय करके फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
    *[other] इस बार { $count } कसरतों के शब्द नहीं पढ़े गए। जर्नल प्रोसेसिंग के तय समय की प्रतीक्षा करता है और कोई समय तय नहीं है। समय तय करके फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
     }
 
 journal.window.stored.body.summary.strava.names.waiting.settings = { $quantity ->
-    [one] इस बार 1 कसरत के शब्द नहीं पढ़े गए, क्योंकि जर्नल की सेटिंग्स पढ़ी नहीं जा सकीं। फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
+    [one] इस बार { $count } कसरत के शब्द नहीं पढ़े गए, क्योंकि जर्नल की सेटिंग्स पढ़ी नहीं जा सकीं। फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
    *[other] इस बार { $count } कसरतों के शब्द नहीं पढ़े गए, क्योंकि जर्नल की सेटिंग्स पढ़ी नहीं जा सकीं। फिर इंपोर्ट करने पर शब्द पढ़े जाएँगे।
     }
 
 journal.window.stored.body.summary.strava.names.waiting.stopped = { $quantity ->
-    [one] इस बार 1 कसरत के शब्द नहीं पढ़े गए। फिर इंपोर्ट करने पर पढ़े जाएँगे।
+    [one] इस बार { $count } कसरत के शब्द नहीं पढ़े गए। फिर इंपोर्ट करने पर पढ़े जाएँगे।
    *[other] इस बार { $count } कसरतों के शब्द नहीं पढ़े गए। फिर इंपोर्ट करने पर पढ़े जाएँगे।
     }
 
 journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
-    [one] इस बार 1 कसरत के शब्द नहीं पढ़े गए। प्रोसेसिंग के तय समय में इंपोर्ट करने पर शब्द पढ़े जाएँगे।
+    [one] इस बार { $count } कसरत के शब्द नहीं पढ़े गए। प्रोसेसिंग के तय समय में इंपोर्ट करने पर शब्द पढ़े जाएँगे।
    *[other] इस बार { $count } कसरतों के शब्द नहीं पढ़े गए। प्रोसेसिंग के तय समय में इंपोर्ट करने पर शब्द पढ़े जाएँगे।
     }
 
@@ -4506,7 +4506,7 @@ journal.window.stored.body.summary.strava.records.written = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->
-    [one] 1 कसरत फिर सही समय पर रखी गई। जर्नल के पुराने वर्शन ने उसे गलत समय पर रखा था।
+    [one] { $count } कसरत फिर सही समय पर रखी गई। जर्नल के पुराने वर्शन ने उसे गलत समय पर रखा था।
    *[other] { $count } कसरतें फिर सही समय पर रखी गईं। जर्नल के पुराने वर्शन ने उन्हें गलत समय पर रखा था।
     }
 
@@ -4522,12 +4522,12 @@ journal.window.stored.body.summary.strava.updated.only = { $quantity ->
     }
 
 journal.window.stored.body.summary.took.facet = { $quantity ->
-    [one] जर्नल के 1 हिस्से को उसमें आई Oura प्रविष्टि का पहलू मिला। अब उस हिस्से का डेटा उस पहलू में पढ़ा जा सकता है।
+    [one] जर्नल के { $count } हिस्से को उसमें आई Oura प्रविष्टि का पहलू मिला। अब उस हिस्से का डेटा उस पहलू में पढ़ा जा सकता है।
    *[other] जर्नल के { $count } हिस्सों में से हर एक को उसमें आई Oura प्रविष्टि का पहलू मिला। अब उन हिस्सों का डेटा उस पहलू में पढ़ा जा सकता है।
     }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-    [one] - { $endpoint }: 1 नहीं जोड़ा गया। जर्नल नहीं बता सकता कि वह { $days } से मिटाए गए डेटा में था या नहीं
+    [one] - { $endpoint }: { $count } नहीं जोड़ा गया। जर्नल नहीं बता सकता कि वह { $days } से मिटाए गए डेटा में था या नहीं
    *[other] - { $endpoint }: { $count } नहीं जोड़े गए। जर्नल नहीं बता सकता कि वे { $days } से मिटाए गए डेटा में थे या नहीं
     }
 

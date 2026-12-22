@@ -246,7 +246,7 @@ journal.window.tiles.update.wasm.hint = 这个更新版本似乎使用了 WebAss
 
 journal.window.tiles.wasm.hint = 似乎使用了 WebAssembly，solstone 应用的卡片视图不支持它。
 
-journal.window.view.tiles.description = 查看、添加和管理你 journal 中的卡片
+journal.window.view.tiles.description = 查看、添加和管理你的 journal 中的卡片
 
 journal.window.view.tiles.label = 卡片
 

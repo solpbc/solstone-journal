@@ -3873,9 +3873,9 @@ journal.window.settings.timezone.scope.generic = beim Speichern werden die Daten
 
 journal.window.settings.timezone.scope.named = beim Speichern werden die Daten von Kalenderereignissen in deinem Journal und die Suchzeiten an { $tz } angepasst. Auch die Uhrzeit der täglichen Wartung verschiebt sich. Es wird nichts entfernt.
 
-journal.window.settings.tooltip.double.click.to.edit = zum Bearbeiten doppelklicken
+journal.window.settings.tooltip.double.click.to.edit = zum Bearbeiten auswählen
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = zum Bearbeiten der Anweisungen doppelklicken
+journal.window.settings.tooltip.double.click.to.edit.instructions = zum Bearbeiten der Anweisungen auswählen
 
 journal.window.settings.tooltip.remove = entfernen
 
@@ -4507,7 +4507,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = von jetz
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = wie lange Einträge im Papierkorb bleiben, bevor sie endgültig gelöscht werden. vorhandene Einträge behalten ihr Datum.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = wie viel jede Art von Bildschirm zählt, und die Anweisungen, denen das Modell folgt, wenn es einen liest. doppelklicke eine Anweisung, um sie zu bearbeiten.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = wie viel jede Art von Bildschirm zählt, und die Anweisungen, denen das Modell folgt, wenn es einen liest. wähle eine Anweisung aus, um sie zu bearbeiten.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 }-Zeitzonenkennung
 
@@ -4515,7 +4515,7 @@ journal.window.settings.visible.text.identity = Identität
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = installierte { $slot1 }-Modellversion für lokale Transkription
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = Anweisungen, denen das Modell beim Beschreiben deiner Bildschirme folgt. sie gelten nicht für Bildschirmtext. er maskiert manche Passwörter und andere Geheimnisse, kann sie aber übersehen. doppelklicke eine Regel zum Bearbeiten.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = Anweisungen, denen das Modell beim Beschreiben deiner Bildschirme folgt. sie gelten nicht für Bildschirmtext. er maskiert manche Passwörter und andere Geheimnisse, kann sie aber übersehen. wähle eine Regel zum Bearbeiten aus.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = es ordnet ein Gesicht nur einer Person zu, wenn es neben ihrem Namen steht oder allein in ihrer Videokachel ist. ein Bild ist erst ihres, wenn du es wählst.
 

@@ -1518,7 +1518,7 @@ journal.cli.reprocess.native.arguments = 原生 { $binary } { $verb } 失败：�
 
 journal.cli.reprocess.no.data = 没有 { $day } 这一天的数据
 
-journal.cli.reprocess.no.engine = 还没有选择模型。在思考里选一个，然后重试
+journal.cli.reprocess.no.engine = 还没有选择模型。在思考页选一个，然后重试
 
 journal.cli.reprocess.owed.internal = { $flag } 只报告；使用 { $function }
 
@@ -1688,7 +1688,7 @@ journal.cli.schedule.cell.invalid = 无效
 
 journal.cli.schedule.cell.midnight = 午夜
 
-journal.cli.schedule.cell.never = 从不
+journal.cli.schedule.cell.never = 从未
 
 journal.cli.schedule.cell.now = 现在
 
@@ -2542,19 +2542,19 @@ journal.cli.talent.daily.review.aliases = 拟转为实体的检查项缺少别�
 
 journal.cli.talent.daily.review.eligibility = 缺少已冻结的可检查项列表
 
-journal.cli.talent.daily.review.hints = 缺少已冻结的审阅提示
+journal.cli.talent.daily.review.hints = 缺少已冻结的检查提示
 
-journal.cli.talent.daily.review.inputs = 缺少已冻结的审阅准入输入
+journal.cli.talent.daily.review.inputs = 缺少已冻结的检查准入输入
 
 journal.cli.talent.daily.review.merges = 检查输出缺少 merges 字段
 
 journal.cli.talent.daily.review.name = 已冻结的候选缺少名称
 
-journal.cli.talent.daily.review.owner = 缺少供检查使用的已冻结拥有者状态
+journal.cli.talent.daily.review.owner = 缺少已冻结的检查前记录状态
 
-journal.cli.talent.daily.review.promotion = 缺少已冻结的候选项转为实体操作的拥有者状态
+journal.cli.talent.daily.review.promotion = 缺少已冻结的候选项转为实体前的记录状态
 
-journal.cli.talent.daily.review.promotion.changed = 冲突：提示词准备之后，候选项转为实体操作的拥有者状态已更改
+journal.cli.talent.daily.review.promotion.changed = 冲突：提示词准备之后，候选项转为实体所依据的记录状态已更改
 
 journal.cli.talent.daily.review.promotions = 检查输出缺少 promotions 字段
 

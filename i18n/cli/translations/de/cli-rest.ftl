@@ -1658,7 +1658,7 @@ journal.cli.reprocess.source.symlink = Tagesquelle ist ein symbolischer Link: { 
 
 journal.cli.reprocess.source.utf8 = nicht-{ $encoding }-Pfad der Tagesquelle
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = Neuverarbeitung (from-scratch) für { $day } eingereicht
 
 journal.cli.reprocess.submitted.mark.updated = Neuverarbeitung (mark-updated) für { $day } eingereicht
 

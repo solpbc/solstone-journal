@@ -1262,7 +1262,7 @@ journal.window.settings.config.detail.owner.name.must.not.be.a = పేరు �
 
 journal.window.settings.config.detail.owner.name.placeholder = సాధారణ లేబుల్ కాకుండా, మిమ్మల్ని పిలిచే పేరును నమోదు చేయండి. మిమ్మల్ని ఇతరుల నుండి వేరుగా గుర్తించడానికి మీ జర్నల్ దాన్ని ఉపయోగిస్తుంది.
 
-journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ప్రొఫైల్ ఫోటో సూచనలు కంప్యూటర్‌లో ఉన్న జర్నల్‌లో మాత్రమే పనిచేస్తాయి
+journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ప్రొఫైల్ చిత్ర సూచనలు కంప్యూటర్‌లో ఉన్న జర్నల్‌లో మాత్రమే పనిచేస్తాయి
 
 journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled బూలియన్ అయి ఉండాలి
 
@@ -1759,7 +1759,7 @@ journal.window.settings.field.label.stream.filter.optional = ప్రవాహ�
 
 journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = సమావేశాలు, ఫోటోల నుండి ప్రొఫైల్ చిత్రాలు
 
-journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = మీ సమావేశాల నుంచి ప్రొఫైల్ ఫోటోలు
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = మీ సమావేశాల నుంచి ప్రొఫైల్ చిత్రాలు
 
 journal.window.settings.field.label.timeout.seconds = టైమ్‌అవుట్ (సెకన్లు)
 
@@ -2046,13 +2046,13 @@ journal.window.settings.granola.response.limited = { $slot1 } మీ జర్�
 
 journal.window.settings.granola.response.response = { $slot1 } పంపినదాన్ని మీ జర్నల్ చదవలేకపోయింది. తర్వాతి సరిచూపులో అది మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.stopped = తనిఖీ మధ్యలో ఆగింది. మీ జర్నల్ తదుపరి తనిఖీలో దాన్ని కొనసాగిస్తుంది.
+journal.window.settings.granola.response.stopped = సరిచూపు పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి సరిచూపులో దాన్ని కొనసాగిస్తుంది.
 
-journal.window.settings.granola.response.storage = { $slot1 } నుంచి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ ఉందో సరిచూడండి.
+journal.window.settings.granola.response.storage = { $slot1 } నుంచి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
 journal.window.settings.granola.response.transcript = { $slot1 } ఒక సమావేశం ట్రాన్స్క్రిప్ట్‌ను చేర్చలేదు. మీ జర్నల్ తర్వాతి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.unavailable = { $slot1 } తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ తదుపరి తనిఖీలో మళ్లీ ప్రయత్నిస్తుంది.
+journal.window.settings.granola.response.unavailable = { $slot1 } తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.granola.state.words.attention.needs.attention = శ్రద్ధ కావాలి
 
@@ -4523,7 +4523,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = ఇక�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = తుడిచివేయబడే ముందు వస్తువులు ట్రాష్‌లో ఎంతసేపు వేచి ఉంటాయి. ఇప్పటికే ట్రాష్‌లో ఉన్నవి తమ తేదీని ఉంచుకుంటాయి.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = ప్రతి రకం స్క్రీన్ ఎంత ముఖ్యం, ఒకదాన్ని చదివేటప్పుడు మోడల్ అనుసరించే సూచనలు. దాన్ని సవరించడానికి ఒక సూచనను ఎంచుకోండి.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = ప్రతి రకం స్క్రీన్ ఎంత ముఖ్యం, ఒకదాన్ని చదివేటప్పుడు మోడల్ అనుసరించే సూచనలు. సవరించడానికి ఒక సూచనను ఎంచుకోండి.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } టైమ్‌జోన్ ఐడెంటిఫయర్
 
@@ -4531,7 +4531,7 @@ journal.window.settings.visible.text.identity = గుర్తింపు
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఇన్‌స్టాల్ అయిన { $slot1 } మోడల్ వెర్షన్
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = స్క్రీన్‌లను వివరించడానికి మోడల్ ఈ నియమాలను వాడుతుంది. ఇవి స్క్రీన్ వచనానికి వర్తించవు. స్క్రీన్ వచనంలో కొన్ని పాస్‌వర్డ్‌లు, ఇతర రహస్యాలు కనిపించకుండా చేస్తుంది, కానీ కొన్ని తప్పిపోవచ్చు. సవరించడానికి నియమాన్ని ఎంచుకోండి.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = మీ స్క్రీన్‌లను వివరించడానికి మోడల్ ఈ నియమాలను వాడుతుంది. ఇవి స్క్రీన్ వచనానికి వర్తించవు. స్క్రీన్ వచనం కొన్ని పాస్‌వర్డ్‌లను, ఇతర రహస్యాలను కనిపించకుండా చేస్తుంది, కానీ కొన్ని తప్పిపోవచ్చు. సవరించడానికి నియమాన్ని ఎంచుకోండి.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒంటరిగా కనిపించిన ముఖాన్నే ఆ వ్యక్తితో జత చేస్తుంది. మీరు ఎంచుకున్నాకే ఆ చిత్రం వారి ప్రొఫైల్‌కు చేరుతుంది.
 
@@ -4877,7 +4877,7 @@ journal.window.sources.catalog.sync.plaud.desc = Plaud నుండి గొం
 
 journal.window.sources.catalog.sync.status.attention = మళ్ళీ కనెక్ట్ చేయాలి
 
-journal.window.sources.catalog.sync.status.attention.check = శ్రద్ధ అవసరం
+journal.window.sources.catalog.sync.status.attention.check = శ్రద్ధ కావాలి
 
 journal.window.sources.catalog.sync.status.attention.expiring = కీ త్వరలో గడువు ముగుస్తుంది
 
@@ -5523,7 +5523,7 @@ journal.window.sources.email.oauth.attention.signin = మళ్ళీ సైన�
 
 journal.window.sources.email.oauth.cancel = సైన్-ఇన్ రద్దు చేయండి
 
-journal.window.sources.email.oauth.disconnect.modal.body = దీనితో సేవ్ చేసిన సైన్-ఇన్ తొలగిపోతుంది, కొత్త ఇమెయిల్ సింక్ ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ దాని హెడర్ ఇండెక్స్‌ను, మీ సేవ్ చేసిన ఎంపికను కూడా తీసివేస్తుంది, కాబట్టి తర్వాత మళ్ళీ కనెక్ట్ చేస్తే మీ మెయిల్‌బాక్స్‌ను మళ్ళీ స్కాన్ చేసి, ఏవి స్వీకరించాలో మళ్ళీ ఎంచుకోవాలి.
+journal.window.sources.email.oauth.disconnect.modal.body = ఇది సేవ్ చేసిన మీ సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్‌ను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి. మీ జర్నల్ దాని హెడర్ ఇండెక్స్‌ను, మీ సేవ్ చేసిన ఎంపికను కూడా తీసివేస్తుంది, కాబట్టి తర్వాత మళ్ళీ కనెక్ట్ చేస్తే మీ మెయిల్‌బాక్స్‌ను మళ్ళీ స్కాన్ చేసి, ఏవి స్వీకరించాలో మళ్ళీ ఎంచుకోవాలి.
 
 journal.window.sources.email.oauth.error.callback = ఆ చిరునామా ఈ సైన్-ఇన్ ప్రయత్నంతో సరిపోలలేదు. మీ బ్రౌజర్ నుంచి పూర్తి చిరునామాను కాపీ చేసి మళ్ళీ ప్రయత్నించండి.
 
@@ -6123,13 +6123,13 @@ journal.window.sources.photos.bringing.pause.caption.nodevice = పాజ్ చ
 journal.window.sources.photos.bringing.progress =
     { $quantity ->
         [one] { $device } నుంచి మొత్తం 1 ఫోటోలో తనిఖీ అయినవి: { $done }.
-       *[other] { $device } నుంచి మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి.
+       *[other] { $device } నుంచి మొత్తం { $total } ఫోటోలలో తనిఖీ అయినవి: { $done }.
     }
 
 journal.window.sources.photos.bringing.progress.nodevice =
     { $quantity ->
         [one] మొత్తం 1 ఫోటోలో తనిఖీ అయినవి: { $done }.
-       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి.
+       *[other] మొత్తం { $total } ఫోటోలలో తనిఖీ అయినవి: { $done }.
     }
 
 journal.window.sources.photos.bringing.status.active = ఇటీవలి రోజుల తర్వాత పాత రోజుల ప్రాసెసింగ్ జరుగుతుంది.
@@ -6160,7 +6160,7 @@ journal.window.sources.photos.choose.range.helper = మీరు ప్రార
 
 journal.window.sources.photos.choose.range.none.count = 0 పాత ఫోటోలు
 
-journal.window.sources.photos.choose.rules = మీరు తీసిన ఫోటోలను, మీరు గుర్తు పెట్టిన ఫోటోలను (ఇష్టమైనవిగా పెట్టినవి, ఎడిట్ చేసినవి లేదా మీ సొంత ఆల్బమ్‌లలోనివి) మీ జర్నల్ ఎంచుకుంటుంది. ప్రొఫైల్ చిత్రం సూచనలు ఆన్‌లో ఉంటే, మీ క్షణాలకు దగ్గరగా ఇతరులు తీసిన ఫోటోలలో సమావేశాల నుంచి జర్నల్ గుర్తుపట్టినవారు కనిపించే ఫోటోలను కూడా ఎంచుకుంటుంది. అసలు ప్రతులు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. మీరు ఎంచుకున్న కాలపరిధిలోని చిన్న కాపీలను మాత్రమే మీ జర్నల్ అడుగుతుంది.
+journal.window.sources.photos.choose.rules = మీరు తీసిన ఫోటోలను, మీరు గుర్తు పెట్టిన ఫోటోలను (ఇష్టమైనవిగా పెట్టినవి, ఎడిట్ చేసినవి లేదా మీ సొంత ఆల్బమ్‌లలోనివి వంటివి) మీ జర్నల్ ఎంచుకుంటుంది. ప్రొఫైల్ చిత్రం సూచనలు ఆన్‌లో ఉంటే, మీ క్షణాలకు దగ్గరగా ఇతరులు తీసిన ఫోటోలలో సమావేశాల నుంచి జర్నల్ గుర్తుపట్టినవారు కనిపించే ఫోటోలను కూడా ఎంచుకుంటుంది. అసలు ప్రతులు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. మీరు ఎంచుకున్న కాలపరిధిలోని చిన్న కాపీలను మాత్రమే మీ జర్నల్ అడుగుతుంది.
 
 journal.window.sources.photos.choose.summary = { $device }లో { $earliest } వరకు వెనక్కి వెళ్ళి { $total } అంశాలను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
@@ -6339,7 +6339,7 @@ journal.window.sources.photos.row.attention.album = మీరు తీసిన
 journal.window.sources.photos.row.bringing.in =
     { $quantity ->
         [one] మొత్తం 1 ఫోటోలో తనిఖీ అయినవి: { $done }
-       *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాయి
+       *[other] మొత్తం { $total } ఫోటోలలో తనిఖీ అయినవి: { $done }
     }
 
 journal.window.sources.photos.row.choose = ఏవి తీసుకురావాలో ఎంచుకోండి
@@ -6398,7 +6398,7 @@ journal.window.sources.photos.row.scanning = యాప్ మీ లైబ్ర
 
 journal.window.sources.photos.row.scanning.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
 
-journal.window.sources.photos.row.scanning.rescan = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total } అంశాల్లో { $checked } తనిఖీ అయ్యాయి.
+journal.window.sources.photos.row.scanning.rescan = మీ లైబ్రరీని స్కాన్ చేస్తోంది. మొత్తం { $total } అంశాల్లో తనిఖీ అయినవి: { $checked }.
 
 journal.window.sources.photos.row.scanning.rescan.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది.
 
@@ -6416,13 +6416,13 @@ journal.window.sources.photos.scan.paused.empty.nodevice = స్కాన్ �
 
 journal.window.sources.photos.scan.paused.nodevice = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.scan.progress = { $device }లో మొత్తం { $total } అంశాల్లో { $checked } తనిఖీ అయ్యాయి
+journal.window.sources.photos.scan.progress = { $device }లో మొత్తం { $total } అంశాల్లో తనిఖీ అయినవి: { $checked }
 
 journal.window.sources.photos.scan.progress.empty = { $device }లో మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
 
 journal.window.sources.photos.scan.progress.empty.nodevice = మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
 
-journal.window.sources.photos.scan.progress.nodevice = మొత్తం { $total } అంశాల్లో { $checked } తనిఖీ అయ్యాయి
+journal.window.sources.photos.scan.progress.nodevice = మొత్తం { $total } అంశాల్లో తనిఖీ అయినవి: { $checked }
 
 journal.window.sources.photos.scan.stat.brought = ఇప్పటివరకు తీసుకొచ్చిన ఫోటోలు
 
@@ -6578,7 +6578,7 @@ journal.window.sources.selective.range.six.months = గత 6 నెలలు
 
 journal.window.sources.selective.range.thirty.days = గత 30 రోజులు
 
-journal.window.sources.selective.state.needs.attention = సరిచూడాలి
+journal.window.sources.selective.state.needs.attention = శ్రద్ధ కావాలి
 
 journal.window.sources.selective.state.off = ఆఫ్
 
@@ -6968,9 +6968,9 @@ journal.window.settings.spoken.readiness.hosted.unavailable.no.local = కాన
 
 journal.window.settings.spoken.readiness.target.unsupported = మీ జర్నల్ కంప్యూటర్ { $language } మాటలను లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయలేదు. మీరు సేవ్ చేసిన ఎంపిక అలాగే ఉంటుంది, { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
 
-journal.window.settings.spoken.readiness.unsupported.language = ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు. మీరు సేవ్ చేసిన ఎంపిక అలాగే ఉంటుంది, { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+journal.window.settings.spoken.readiness.unsupported.language = ఈ రిలీజ్‌లో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు. మీరు సేవ్ చేసిన ఎంపిక అలాగే ఉంటుంది, { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
 
-journal.window.settings.spoken.readiness.unsupported.language.follow.dark = ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = ఈ రిలీజ్‌లో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
 journal.window.settings.spoken.readiness.lane.disabled = మాటల ట్రాన్స్క్రిప్షన్ ప్రస్తుతం యాక్టివ్‌లో లేదు. మాటల ట్రాన్స్క్రిప్షన్ యాక్టివ్ అయ్యే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
 

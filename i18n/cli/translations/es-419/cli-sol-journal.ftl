@@ -4021,12 +4021,12 @@ journal.cli.journal.host.status.mark = Marca: { $mark }
 
 journal.cli.journal.host.status.mark.unavailable = no disponible ahora
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = el índice del diario está ausente: { $path }
 
 journal.cli.journal.indexer.query.total = { $total ->
-    [one] Total: { $total } chunk
-    [many] Total: { $total } chunks
-   *[other] Total: { $total } chunks
+    [one] Total: { $total } fragmento
+    [many] Total: { $total } fragmentos
+   *[other] Total: { $total } fragmentos
 }
 
 journal.cli.journal.init.already.done = tu diario ya está configurado. ejecuta { $cmd } para revisarlo.

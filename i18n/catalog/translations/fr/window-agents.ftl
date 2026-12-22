@@ -611,7 +611,7 @@ journal.window.agents.memory.disconnected.count.latest = { $quantity ->
     }
 
 journal.window.agents.memory.label.count = { $quantity ->
-    [one] 1 souvenir
+    [one] { $count } souvenir
     [many] { $count } de souvenirs
    *[other] { $count } souvenirs
     }
@@ -1020,7 +1020,7 @@ journal.window.agents.suggestions.agent.disabled = { $agent_name }{ $slot1 }reç
 journal.window.agents.suggestions.agent.enabled = { $agent_name }{ $slot1 }peut suggérer une correction si ton journal contient une erreur. rien ne change tant que tu ne l’as pas acceptée.
 
 journal.window.agents.suggestions.waiting.count = { $quantity ->
-    [one] 1 suggestion de { $agent_name } en attente
+    [one] { $count } suggestion de { $agent_name } en attente
     [many] { $count } de suggestions de { $agent_name } en attente
    *[other] { $count } suggestions de { $agent_name } en attente
     }

@@ -68,7 +68,7 @@ journal.window.agents.activity.reason.no.read = 这个连接没有读取权限�
 
 journal.window.agents.activity.reason.not.indexed = 所请求的内容没有编入索引。
 
-journal.window.agents.activity.reason.operation.conflict = 这个 id 的操作已经用不同的参数处理过。
+journal.window.agents.activity.reason.operation.conflict = 这个 ID 的操作已经用不同的参数处理过。
 
 journal.window.agents.activity.reason.original.encoding = 记忆原文不是有效的 UTF-8。
 
@@ -632,7 +632,7 @@ journal.window.agents.notice.connected.named.title = “{ $agent_name }”现在
 
 journal.window.agents.notice.connected.unnamed.title = 一个新的智能体现在可以访问你的 journal
 
-journal.window.agents.offered.busy = 已有开启 solstone.me 的请求正在进行。完成该请求或等它结束后，再重试。
+journal.window.agents.offered.busy = 已有开启 solstone.me 的请求正在进行。完成该请求或等它结束后重试。
 
 journal.window.agents.operation.busy = 操作已在运行
 
@@ -849,7 +849,7 @@ journal.window.agents.service.offline = 你的 journal 目前离线。恢复后�
 
 journal.window.agents.service.retrying = journal 会自行继续尝试。
 
-journal.window.agents.service.services.unavailable = 这台电脑无法访问 { $slot1 }；服务重启后会重试。
+journal.window.agents.service.services.unavailable = 这台电脑连不上 { $slot1 }；服务重启后会重试。
 
 journal.window.agents.service.subscription = { $slot1 } 尚未开启。你的 journal 会自行重试。前往服务门户完成开启。
 
@@ -947,7 +947,7 @@ journal.window.agents.status.text.setting.up = 正在设置
 
 journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me 尚未开启。先在服务门户完成开启，再在这里打开。
 
-journal.window.agents.status.text.solstone.me.isn.t.reachable.right = solstone.me 目前无法访问。你的 journal 会自行继续尝试。
+journal.window.agents.status.text.solstone.me.isn.t.reachable.right = solstone.me 目前连不上。你的 journal 会自行继续尝试。
 
 journal.window.agents.status.text.solstone.me.isn.t.working.on = solstone.me 在这个 journal 上不起作用。
 
@@ -1027,15 +1027,15 @@ journal.window.agents.visible.text.add.these.two.records.for = 为以下名称�
 
 journal.window.agents.visible.text.address = 地址
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = solstone.me 关闭时，通过它连接的智能体无法访问你的 journal。地址和已连接的智能体会保留。重新打开后仍使用同一地址，只要现有证书有效，就不会签发新证书。
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = solstone.me 关闭时，通过它连接的智能体连不上你的 journal。地址和已连接的智能体会保留。重新打开后仍使用同一地址，只要现有证书有效，就不会签发新证书。
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = 通过 solstone.me 连接的智能体将在下一次请求时失去对你的 journal 的访问权限。
+journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = 通过 solstone.me 连接的智能体，从下一次请求起将无法再连上你的 journal。
 
 journal.window.agents.visible.text.agents.on.other.devices.on.your = 其他设备上的智能体可以通过你的无线局域网或 VPN 使用这些地址。选择与该设备处于同一网络的地址。用配对码连接智能体并选定它能看到的内容之前，它什么也读不到。
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = 与你的 journal 在同一台设备上的智能体
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = 这台设备上的智能体无法访问你的 journal。已有连接及各自的访问权限都会保留，重新打开后可以继续使用。
+journal.window.agents.visible.text.agents.on.this.device.can.t = 这台设备上的智能体连不上你的 journal。已有连接及各自的访问权限都会保留，重新打开后可以继续使用。
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = 几秒内，这台设备上的智能体将无法再连上你的 journal。
 
@@ -1151,7 +1151,7 @@ journal.window.agents.visible.text.the.browser.on.that.device.opens = 那台设�
 
 journal.window.agents.visible.text.the.device.running.your.journal.on = 智能体连接时，你的 journal 要处于运行状态并在线
 
-journal.window.agents.visible.text.the.last.code.was.entered.wrong = 上一个码输错了太多次，所以已经失效。
+journal.window.agents.visible.text.the.last.code.was.entered.wrong = 上一个配对码输错了太多次，所以已经失效。
 
 journal.window.agents.visible.text.the.ones.you.connected.are.kept = 你连接过的智能体及各自的访问权限都会保留，重新打开后可以继续使用。它们的活动仍保存在你的 journal 中。
 
@@ -1251,7 +1251,7 @@ journal.window.agents.visible.text.your.whole.journal.includes.everything.now = 
 
 journal.window.agents.window.explanation.a.key.you.created.anyone.holding = 你创建的密钥。只要你没有暂停或撤销这把密钥，持有它的人都可以读取其权限范围内的内容。
 
-journal.window.agents.window.explanation.a.newer.code.was.made.so = 已经有了更新的码，所以这个不再有效。在这里生成一个新的，然后从你的智能体重新连接。
+journal.window.agents.window.explanation.a.newer.code.was.made.so = 已经有了更新的配对码，所以这个不再有效。在这里生成一个新的，然后从你的智能体重新连接。
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = 在智能体索取 MCP 服务器地址的地方加上这个地址，然后让它连接。如果它已经有这个地址，就让它再连接一次。
 
@@ -1279,7 +1279,7 @@ journal.window.agents.window.explanation.by.default.agents.on.this.device = 默�
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = 正在从外部检查你的地址
 
-journal.window.agents.window.explanation.choose.what.the.agent.may.see = 选择这个智能体可以查看的内容，在那个页面输入码，然后连接。
+journal.window.agents.window.explanation.choose.what.the.agent.may.see = 选择这个智能体可以查看的内容，在那个页面输入配对码，然后连接。
 
 journal.window.agents.window.explanation.clear.the.socket.problem = 清除套接字问题
 
@@ -1333,9 +1333,9 @@ journal.window.agents.window.explanation.the.device.running.your.journal = 运�
 
 journal.window.agents.window.explanation.the.local.address.is.in.use = 本地地址正在使用或已被保留。重试前先释放它。
 
-journal.window.agents.window.explanation.this.code.expired.before.an.agent = 这个码在智能体使用前就过期了。生成一个新的，然后从你的智能体重新连接。
+journal.window.agents.window.explanation.this.code.expired.before.an.agent = 这个配对码在智能体使用前就过期了。生成一个新的，然后从你的智能体重新连接。
 
-journal.window.agents.window.explanation.this.code.was.entered.wrong.too = 这个码输错了太多次，所以已经失效。生成一个新的，然后从你的智能体重新连接。
+journal.window.agents.window.explanation.this.code.was.entered.wrong.too = 这个配对码输错了太多次，所以已经失效。生成一个新的，然后从你的智能体重新连接。
 
 journal.window.agents.window.explanation.this.isn.t.available.in.this = 你的 journal 的这个版本还没有这项功能。
 
@@ -1429,7 +1429,7 @@ journal.window.briefing.gap.facets = 活跃分面
 
 journal.window.briefing.gap.file = 无法读取 { $facet } 的活动
 
-journal.window.briefing.gap.id = 来自 { $facet } 的活动包含一条没有活动 id 的记录
+journal.window.briefing.gap.id = 来自 { $facet } 的活动包含一条没有活动 ID 的记录
 
 journal.window.briefing.gap.line = 来自 { $facet } 的活动包含一行无法读取的内容
 
@@ -1463,7 +1463,7 @@ journal.window.describe.notification.blocked.title = 屏幕描述已暂停
 
 journal.window.mcp.owner.diagnostic.activity.path = 无法读取活动日志：{ $error }
 
-journal.window.mcp.owner.diagnostic.facet.id = 分面 { $name } 没有稳定的 id；运行 { $command_solstone_journal_backfill_facet_ids }
+journal.window.mcp.owner.diagnostic.facet.id = 分面 { $name } 没有稳定的 ID；运行 { $command_solstone_journal_backfill_facet_ids }
 
 journal.window.mcp.owner.diagnostic.facet.read = 无法读取分面 { $name }：{ $error }
 
@@ -1587,7 +1587,7 @@ journal.window.network.app.onoff.sub.byo = 已开启，可通过你自己的网�
 
 journal.window.network.app.onoff.sub.byo.closed = 已开启，对你网络上的设备关闭
 
-journal.window.network.app.onoff.sub.hosted = 已开启，可从任何地方访问
+journal.window.network.app.onoff.sub.hosted = 已开启，从任何地方都能连上
 
 journal.window.network.brandlock.line = 你的 journal 始终是私密的，而且只属于你。
 
@@ -2061,7 +2061,7 @@ journal.window.network.visible.text.delivery.detail = 送达详细信息
 
 journal.window.network.visible.text.device.details.haven.t.been.shared = 设备详细信息尚未分享。
 
-journal.window.network.visible.text.device.id = 设备 id
+journal.window.network.visible.text.device.id = 设备 ID
 
 journal.window.network.visible.text.journal = journal
 
@@ -4169,7 +4169,7 @@ journal.window.thinking.window.explanation.local.setup.didn.t.start.check = 本�
 
 journal.window.thinking.window.explanation.local.setup.is.already.running.check = 本机设置已在进行。稍后再检查一次。
 
-journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = 无法打开本机思考。稍后再重试。
+journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = 无法打开本机思考。稍后重试。
 
 journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = 本机思考正在准备。在它就绪之前，你的 journal 会保留一切。
 
@@ -4197,7 +4197,7 @@ journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant
 
 journal.window.thinking.window.explanation.your.model.is.ready.you.can = 你的模型已就绪。你可以在设置里更改。
 
-journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be = 无法清除你自己的端点。稍后再重试。
+journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be = 无法清除你自己的端点。稍后重试。
 
 journal.window.thinking.window.state.text.a.saved.key = 已保存的密钥
 

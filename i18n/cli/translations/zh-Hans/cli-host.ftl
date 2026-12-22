@@ -1318,7 +1318,7 @@ journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solsto
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = 接口约定：浏览器模式的字节内容与 { $literal_1 } 不一致
 
-journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = 接口约定：无法读取浏览器模式 { $path }：{ $error }
+journal.cli.host.contract.build.bundle.cannot.read.browser.schema.path = 接口约定：无法读取浏览器的模式定义 { $path }：{ $error }
 
 journal.cli.host.contract.build.bundle.invalid.json.schema.path = 接口约定：无效 { $literal_1 } 模式 { $path }：{ $error }
 
@@ -1334,7 +1334,7 @@ journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_
 
 journal.cli.host.contract.build.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }按各自的模式检查套件和 journal 文件。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }要额外验证的 journal 根目录（可重复）。{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }接口约定的源码检出，或已安装软件包的根目录。{ $line_break }
+journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }按各自的模式定义检查套件和 journal 文件。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }要额外验证的 journal 根目录（可重复）。{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }接口约定的源码检出，或已安装软件包的根目录。{ $line_break }
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
@@ -2671,13 +2671,13 @@ journal.cli.host.service.wrote = 已写入 { $path }
 
 journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }绑定地址：{ $space_14 }{ $address }
 
-journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: error: 参数 { $literal }: 无效的选择：'{ $value }'（从以下项中选择：{ $literal_3 }）
+journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: error: 参数 { $literal }：无效的选择：'{ $value }'（从以下项中选择：{ $literal_3 }）
 
 journal.cli.host.settings.convey.help = usage: { $syntax }{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }显示 convey 绑定地址和仪表盘 { $term } 状态{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }
 
 journal.cli.host.settings.convey.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: error: 参数 { $literal }: 无效的选择：'{ $value }'（从以下项中选择：{ $literal_3 }）
+journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: error: 参数 { $literal }：无效的选择：'{ $value }'（从以下项中选择：{ $literal_3 }）
 
 journal.cli.host.settings.error.unrecognized.arguments = { $command }: error: 无法识别的参数：{ $value }
 

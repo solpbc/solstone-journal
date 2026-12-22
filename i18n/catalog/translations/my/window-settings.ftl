@@ -3090,9 +3090,9 @@ journal.window.settings.timezone.scope.generic = သိမ်းလျှင် 
 
 journal.window.settings.timezone.scope.named = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို { $tz } အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
-journal.window.settings.tooltip.double.click.to.edit = တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ
+journal.window.settings.tooltip.double.click.to.edit = တည်းဖြတ်ရန် ရွေးပါ
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = ညွှန်ကြားချက်များကို တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ
+journal.window.settings.tooltip.double.click.to.edit.instructions = ညွှန်ကြားချက်များကို တည်းဖြတ်ရန် ရွေးပါ
 
 journal.window.settings.tooltip.remove = ဖယ်ရှား
 
@@ -3648,7 +3648,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = ယခ�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = အပြီးမဖျက်မီ အရာများကို အမှိုက်ပုံးထဲတွင် ထားမည့် ကြာချိန်။ အမှိုက်ပုံးထဲ ရှိပြီးသား အရာများ၏ ရက်စွဲ မပြောင်းပါ။
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = မျက်နှာပြင်အမျိုးအစားတစ်ခုစီ မည်မျှအရေးပါသည်နှင့် မျက်နှာပြင်တစ်ခု ဖတ်ရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ တည်းဖြတ်ရန် ညွှန်ကြားချက်ကို နှစ်ချက်နှိပ်ပါ။
+journal.window.settings.visible.text.how.much.each.kind.of.screen = မျက်နှာပြင်အမျိုးအစားတစ်ခုစီ မည်မျှအရေးပါသည်နှင့် မျက်နှာပြင်တစ်ခု ဖတ်ရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ တည်းဖြတ်ရန် ညွှန်ကြားချက်ကို ရွေးပါ။
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } စံတော်ချိန်ဇုန် သတ်မှတ်အမည်
 
@@ -3656,7 +3656,7 @@ journal.window.settings.visible.text.identity = အထောက်အထား
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = စက်တွင်း အသံကို စာသားပြောင်းရန် ထည့်သွင်းထားသည့် { $slot1 } မော်ဒယ် ဗားရှင်း
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = မျက်နှာပြင် ဖော်ပြရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ ဤစည်းမျဉ်းများသည် မျက်နှာပြင်ပေါ်ရှိ စာသားနှင့် မသက်ဆိုင်ပါ။ ၎င်းက စကားဝှက်အချို့နှင့် အခြားလျှို့ဝှက်ချက်များ ဖုံးသော်လည်း လွတ်ကျန်နိုင်သည်။ ပြင်ရန် နှစ်ချက်နှိပ်ပါ။
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = မျက်နှာပြင် ဖော်ပြရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ ဤစည်းမျဉ်းများသည် မျက်နှာပြင်ပေါ်ရှိ စာသားနှင့် မသက်ဆိုင်ပါ။ ၎င်းက စကားဝှက်အချို့နှင့် အခြားလျှို့ဝှက်ချက်များ ဖုံးသော်လည်း လွတ်ကျန်နိုင်သည်။ ပြင်ရန် ရွေးပါ။
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးတွင် ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
 

@@ -275,7 +275,7 @@ journal.window.agents.byo.off.receipt = మీ డొమైన్ ఆఫ్‌�
 
 journal.window.agents.byo.off.receipt.undo = మళ్ళీ ఆన్ చేయండి
 
-journal.window.agents.byo.off.scope.note = మీరు మళ్ళీ ఆన్ చేసే వరకు మీ డొమైన్‌లో ఏజెంట్లు ఆగుతాయి. వాటి పెయిరింగ్‌లు, మీ డొమైన్ సెట్టింగ్‌లు, సేవ్ చేసిన ఏజెంట్ జ్ఞాపకాలు ఉంచబడతాయి.
+journal.window.agents.byo.off.scope.note = ఆఫ్ చేస్తే, మీరు మళ్ళీ ఆన్ చేసే వరకు మీ డొమైన్‌లో ఏజెంట్లు ఆగుతాయి. వాటి పెయిరింగ్‌లు, మీ డొమైన్ సెట్టింగ్‌లు, సేవ్ చేసిన ఏజెంట్ జ్ఞాపకాలు ఉంచబడతాయి.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = మీ జర్నల్‌కు ఇంకా సర్టిఫికేట్ లేదు.
 
@@ -866,7 +866,7 @@ journal.window.agents.service.certificate.wait = సర్టిఫికేట�
 
 journal.window.agents.service.not.accepted = { $slot1 } ఈ జర్నల్ అభ్యర్థనను అంగీకరించలేదు. ఈ జర్నల్ కోసం { $slot1 } ఇంకా అనుమతించకపోతే, అలా చేయడానికి { $slot1 } ఆఫ్ చేసి మళ్ళీ ఆన్ చేయండి. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది.
 
-journal.window.agents.service.not.accepted.address.kept = { $slot1 } ఈ జర్నల్ అభ్యర్థనను అంగీకరించలేదు. ఈ జర్నల్ కోసం { $slot1 } ఇంకా అనుమతించకపోతే, అలా చేయడానికి { $slot1 } ఆఫ్ చేసి మళ్ళీ ఆన్ చేయండి. మీ చిరునామా ఉంచబడుతుంది, మరియు మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది.
+journal.window.agents.service.not.accepted.address.kept = { $slot1 } ఈ జర్నల్ అభ్యర్థనను అంగీకరించలేదు. ఈ జర్నల్ కోసం మీరు { $slot1 } ఇంకా అనుమతించకపోతే, అలా చేయడానికి { $slot1 } ఆఫ్ చేసి మళ్ళీ ఆన్ చేయండి. మీ చిరునామా ఉంచబడుతుంది, మరియు మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది.
 
 journal.window.agents.service.offline = మీ జర్నల్ ఇప్పుడు ఆఫ్‌లైన్‌లో ఉంది. అది తిరిగి వచ్చాక మీ ఏజెంట్‌లు చేరతాయి
 
@@ -1059,7 +1059,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = మీ వ�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = మీ జర్నల్ ఉన్న అదే పరికరంలోని ఏజెంట్‌లు
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అనే అనుమతులతో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు ఉపయోగించడానికి అలాగే ఉంటాయి.
+journal.window.agents.visible.text.agents.on.this.device.can.t = ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ కాలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అనే అనుమతులతో సహా, దీన్ని మళ్ళీ ఆన్ చేసినప్పుడు ఉపయోగించడానికి అలాగే ఉంటాయి.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = ఈ పరికరంలోని ఏజెంట్‌లు కొన్ని సెకన్లలో మీ జర్నల్‌కు చేరడం ఆపేస్తాయి.
 
@@ -1135,7 +1135,7 @@ journal.window.agents.visible.text.local.address = లోకల్ చిరు�
 
 journal.window.agents.visible.text.local.socket = లోకల్ సాకెట్
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = ముందు పెయిరింగ్ కోడ్ తయారు చేయండి. కోడ్ తెరిచి ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ఏజెంట్ కనెక్ట్ చేయడం మొదలుపెట్టనిస్తుంది.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = ముందు పెయిరింగ్ కోడ్ తయారు చేయండి. కోడ్ తెరిచి ఉన్నప్పుడు మాత్రమే ఏజెంట్ కనెక్ట్ కావడం మొదలుపెట్టేందుకు మీ జర్నల్ అనుమతిస్తుంది.
 
 journal.window.agents.visible.text.narrow.or.widen.at.any.time = ఎప్పుడైనా తగ్గించండి లేదా పెంచండి.
 
@@ -1165,7 +1165,7 @@ journal.window.agents.visible.text.something.else.is.using.this.address = వే
 
 journal.window.agents.visible.text.that.memory.isn.t.in.your = ఆ జ్ఞాపకం ఇక మీ జర్నల్‌లో లేదు.
 
-journal.window.agents.visible.text.the.address.and.your.agents.are = చిరునామా మరియు మీ ఏజెంట్‌లు ఉంచబడతాయి: మళ్ళీ ఆన్ చేస్తే అదే చిరునామా వాడబడుతుంది, మీ దగ్గర ఉన్న సర్టిఫికేట్ ఇంకా చెల్లుతున్నంత వరకు కొత్త సర్టిఫికేట్ లేదు. దాని పబ్లిక్ సర్టిఫికేట్ నమోదు ఏ విధంగానైనా ఉంటుంది.
+journal.window.agents.visible.text.the.address.and.your.agents.are = చిరునామా మరియు మీ ఏజెంట్‌లు ఉంచబడతాయి: మళ్ళీ ఆన్ చేస్తే అదే చిరునామా వాడబడుతుంది, మీ దగ్గర ఉన్న సర్టిఫికేట్ ఇంకా చెల్లుతున్నంత వరకు కొత్త సర్టిఫికేట్ లేదు. దాని పబ్లిక్ సర్టిఫికేట్ నమోదు రెండు సందర్భాల్లోనూ అలాగే ఉంటుంది.
 
 journal.window.agents.visible.text.the.address.is.eight.random.characters = చిరునామా మీది ఏమీ లేని ఎనిమిది యాదృచ్ఛిక అక్షరాలు. దానికి నిజమైన సర్టిఫికేట్ వస్తుంది కాబట్టి, అది పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో రాయబడుతుంది. ఆ నమోదు శాశ్వతం, మరియు ఒక చిరునామా ఉండేదని చూపుతుంది, ఎవరిదో కాదు.
 
@@ -1185,7 +1185,7 @@ journal.window.agents.visible.text.the.part.of.your.journal.that = ఏజెం�
 
 journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ఏజెంట్‌లకు సేవ చేసే మీ జర్నల్ భాగం నడవడం లేదు, కాబట్టి ఈ పరికరంలోని ఏజెంట్‌లు దాని వద్దకు చేరలేవు.
 
-journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } నడిపే రిలే రెండు చివరల నెట్‌వర్క్ చిరునామాలు, అవి ఎప్పుడు కనెక్ట్ అవుతాయో, ఎంత డేటా ప్రయాణిస్తుందో చూస్తుంది. మీ చిరునామాకు ప్రచురించిన నియమం మీ జర్నల్ మాత్రమే సర్టిఫికేట్ పొందేలా అనుమతిస్తుంది, రిలే కాదు. solstone.me పేరును నియంత్రించేవారు (ఈ రోజు, { $slot2 } మరియు Cloudflare) ఆ నియమం మార్చి, తమ సొంత సర్టిఫికేట్ తీసుకుని, మీ ఏజెంట్‌లు చదివినది చదవవచ్చు. { $slot3 } అలా చేయదు. కొత్త సర్టిఫికేట్ సాధారణంగా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో కనిపిస్తుంది. అలా చూసిన క్రెడెన్షియల్ ద్వారా ఎవరైనా, మీరు ఏజెంట్‌ను డిస్‌కనెక్ట్ చేసే వరకు మీ జర్నల్‌తో కనెక్ట్ అవ్వవచ్చు; మీరు సృష్టించిన కీ అయితే, దాన్ని రివోక్ చేసే వరకు.
+journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } నడిపే రిలే రెండు చివరల నెట్‌వర్క్ చిరునామాలు, అవి ఎప్పుడు కనెక్ట్ అవుతాయో, ఎంత డేటా ప్రయాణిస్తుందో చూస్తుంది. మీ చిరునామాకు ప్రచురించిన నియమం మీ జర్నల్ మాత్రమే సర్టిఫికేట్ పొందేలా అనుమతిస్తుంది, రిలే కాదు. solstone.me పేరును నియంత్రించేవారు (ఈ రోజు, { $slot2 } మరియు Cloudflare) ఆ నియమం మార్చి, తమ సొంత సర్టిఫికేట్ తీసుకుని, మీ ఏజెంట్‌లు చదివేదాన్ని చదవవచ్చు. { $slot3 } అలా చేయదు. కొత్త సర్టిఫికేట్ సాధారణంగా పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో కనిపిస్తుంది. అలా చూసిన క్రెడెన్షియల్ ద్వారా ఎవరైనా, మీరు ఏజెంట్‌ను డిస్‌కనెక్ట్ చేసే వరకు మీ జర్నల్‌తో కనెక్ట్ అవ్వవచ్చు; మీరు సృష్టించిన కీ అయితే, దాన్ని రివోక్ చేసే వరకు.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = పోర్ట్ 443లో ఈ ఫార్వార్డింగ్‌కు సర్వర్ OpenSSH పబ్లిక్ యాక్సెస్ ఇవ్వాలి. GatewayPorts విలువను yesగా పెట్టండి. ఆ పోర్ట్‌లో కనెక్షన్‌లు స్వీకరించగల లాగిన్ వాడండి.
 
@@ -2682,13 +2682,13 @@ journal.window.thinking.keys.checking.provider = { $provider_name } తో మ�
 journal.window.thinking.keys.failed.by.reason = { $reason ->
         [rejected] ఈ కీ పని చేయలేదు: { $provider_name } దాన్ని అంగీకరించలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [quota] ఈ కీ పని చేయలేదు: { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [network] ఈ కీ పని చేయలేదు: { $provider_name }ను సంప్రదించడం సాధ్యం కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
+        [network] ఈ కీ పని చేయలేదు: { $provider_name } తో కనెక్ట్ కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [chatgpt-signed-out] ఈ కీ పని చేయలేదు: ChatGPT నుండి సైన్ అవుట్ అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ChatGPT తో కొనసాగించండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [chatgpt-ineligible] ఈ కీ పని చేయలేదు: ఈ ChatGPT ఖాతాను ప్రాసెసింగ్‌కు వాడలేం. వేరే ఖాతా వాడడానికి ChatGPT తో మళ్ళీ మొదటి నుండి ప్రారంభించండి, లేదా వేరే ప్రొవైడర్ ఎంచుకోండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [chatgpt-no-model] ఈ కీ పని చేయలేదు: మీ ChatGPT ఖాతా మీరు ఎంచుకున్న మోడల్‌ను ఇక అందించదు. వేరేది ఎంచుకోండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [chatgpt-model-missing] ఈ కీ పని చేయలేదు: ముందు ఒక మోడల్ ఎంచుకోండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [chatgpt-refused] ఈ కీ పని చేయలేదు: ఆ ఎంపికను సేవ్ చేయలేకపోయింది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-       *[other] ఈ కీ పని చేయలేదు: { $provider_name } ను సరిచూడలేకపోయింది. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
+       *[other] ఈ కీ పని చేయలేదు: { $provider_name } తో సరిచూడడం సాధ్యం కాలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
     }
 
 journal.window.thinking.keys.failed.legacy = ఈ కీ పని చేయలేదు: { $failure_reason }. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
@@ -3683,7 +3683,7 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = మీ
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. ఈ రిలీజ్‌లో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
 journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని సరిచూసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
 
@@ -3808,7 +3808,7 @@ journal.window.oauth.receipt.can.save = సేవ్ చేయగలదు
 
 journal.window.oauth.receipt.extra.audio = ఆడియో క్లిప్‌లు
 
-journal.window.oauth.receipt.extra.cycle = చక్రం, గర్భధారణ
+journal.window.oauth.receipt.extra.cycle = ఋతుచక్రం, గర్భధారణ
 
 journal.window.oauth.receipt.extra.screenshots = స్క్రీన్‌షాట్‌లు
 
@@ -3891,7 +3891,7 @@ journal.window.thinking.keys.worked.date = మీ { $provider_name } కీ { $c
 journal.window.thinking.keys.worked.undated = చివరిసారి సరిచూసినప్పుడు మీ { $provider_name } కీ పని చేసింది. తేదీ తెలియదు.
 journal.window.thinking.runs.answer.truncated = జవాబు పూర్తయ్యేలోగా మోడల్ తన పరిమితికి చేరుకుంది.
 
-journal.window.agents.activity.outcome.refused = తిరస్కరణ
+journal.window.agents.activity.outcome.refused = నిరాకరించబడింది
 journal.window.agents.activity.outcome.served = అందించింది
 journal.window.agents.activity.outcome.stored = నిల్వ అయింది
 journal.window.stats.day.state.unknown = స్థితి అందుబాటులో లేదు

@@ -3459,14 +3459,14 @@ journal.cli.journal.indexer.help.path = အသုံးပြုပုံ: { $sy
 
 journal.cli.journal.indexer.help.status = အသုံးပြုပုံ: { $syntax }
 
-journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+journal.cli.journal.indexer.query.absent = ဂျာနယ်အညွှန်း မရှိပါ: { $path }
 
 journal.cli.journal.indexer.query.error = { $command }: { $detail }
 
 journal.cli.journal.indexer.query.prompt = ရှာဖွေရန်>
 
 journal.cli.journal.indexer.query.total = { $total ->
-   *[other] Total: { $total } chunks
+   *[other] စုစုပေါင်း: အပိုင်းငယ် { $total } ခု
 }
 
 journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }

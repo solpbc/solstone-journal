@@ -597,7 +597,7 @@ journal.window.entities.curation.lifecycle.delete.title = తొలగించ�
 
 journal.window.entities.curation.lifecycle.heading = దాచండి లేదా తొలగించండి
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } దాచబడింది. మీరు మళ్ళీ చూపే వరకు దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, ఆధారాల్లో, కనెక్ట్ అయిన ఏజెంట్లకు కనిపించవు.
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } దాచబడింది. మీరు మళ్ళీ చూపే వరకు దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, ఆధారాల్లో, కనెక్ట్ అయిన ఏజెంట్‌లకు కనిపించవు.
 
 journal.window.entities.curation.lifecycle.hide.button = దాచండి
 

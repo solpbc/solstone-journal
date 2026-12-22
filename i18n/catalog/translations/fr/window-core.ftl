@@ -1497,7 +1497,7 @@ journal.window.content.protected.video.heading = ## Vidéo protégée : { $serv
 
 journal.window.content.protected.video.minutes = {
     $quantity ->
-        [one] 1 minute
+        [one] { $quantity } minute
         [many] { $quantity } de minutes
        *[other] { $quantity } minutes
 }

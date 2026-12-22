@@ -1046,7 +1046,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
 journal.window.entities.hide.detail.action.help = { $action_start }छिपाएँ{ $action_end } { $description_start }इसे छिपी सूची में भेजता है, जहाँ से इसे फिर दिखा सकते हैं। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड खोज से हट जाते हैं। जुड़े एजेंट उन तक नहीं पहुँच सकते।{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
-    [one] 1 पहचानी गई इकाई छिपाई गई।
+    [one] { $hidden } पहचानी गई इकाई छिपाई गई।
     *[other] { $hidden } पहचानी गई इकाइयाँ छिपाई गईं।
     }
 
@@ -1102,7 +1102,7 @@ journal.window.entities.hide.selection.progress = { $done_quantity ->
     }
 
 journal.window.entities.hide.undo.done = { $restored_quantity ->
-    [one] 1 पहचानी गई इकाई वापस रखी गई।
+    [one] { $restored } पहचानी गई इकाई वापस रखी गई।
     *[other] { $restored } पहचानी गई इकाइयाँ वापस रखी गईं।
     }
 
@@ -1118,7 +1118,7 @@ journal.window.entities.hide.undo.partial = { $failed_quantity ->
         } में से { $restored_quantity ->
         [one] { $restored } वापस रखी गई
         *[other] { $restored } वापस रखी गईं
-        }। 1 वापस नहीं रखी जा सकी और अब भी छिपी सूची में है।
+        }। { $failed } वापस नहीं रखी जा सकी और अब भी छिपी सूची में है।
     *[other] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
@@ -1234,7 +1234,7 @@ journal.window.entities.merge.keep.partial = { $failed_quantity ->
         } में से { $processed_quantity ->
         [one] { $processed } अलग रखी गई
         *[other] { $processed } अलग रखी गईं
-        }। 1 अब भी सूची में है।
+        }। { $failed } अब भी सूची में है।
     *[other] { $total_quantity ->
         [one] { $total } जोड़ी
         *[other] { $total } जोड़ियों
@@ -1261,7 +1261,7 @@ journal.window.entities.merge.merge.partial = { $failed_quantity ->
         } में से { $processed_quantity ->
         [one] { $processed } मिलाई गई
         *[other] { $processed } मिलाई गईं
-        }। 1 मिलाई नहीं जा सकी।
+        }। { $failed } मिलाई नहीं जा सकी।
     *[other] { $total_quantity ->
         [one] { $total } जोड़ी
         *[other] { $total } जोड़ियों
@@ -2286,7 +2286,7 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
 journal.window.facets.activities.history.changed.unclassified = आपने बदला{ $slot1 }
 
 journal.window.facets.activities.history.corrected.lines = { $quantity ->
-    [one] आपने 1 पंक्ति में बोलने वाले का नाम ठीक किया
+    [one] आपने { $count } पंक्ति में बोलने वाले का नाम ठीक किया
     *[other] आपने { $count } पंक्तियों में बोलने वाले का नाम ठीक किया
     }
 
@@ -3650,7 +3650,7 @@ journal.window.facets.experiences.prov.parts.show = { $quantity ->
 journal.window.facets.experiences.provenance.helper = पूरा विवरण देखने के लिए गतिविधि खोलें या सीधे बातचीत के टेक्स्ट के किसी खंड पर जाएँ।
 
 journal.window.facets.experiences.provenance.summary = { $quantity ->
-    [one] 1 गतिविधि पर आधारित
+    [one] { $count } गतिविधि पर आधारित
     *[other] { $count } गतिविधियों पर आधारित
     }
 

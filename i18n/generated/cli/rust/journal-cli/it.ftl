@@ -8288,7 +8288,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e70726f67726573732e73746
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e70726f67726573732e756e6b6e6f776e = classificazione: in stallo a un percorso sconosciuto
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e616273656e74 = journal index is absent: { $path }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e616273656e74 = l'indice del diario è assente: { $path }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e636f6c756d6e2e6167656e74 = Agente
 
@@ -8321,9 +8321,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e73686f77696
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e746f74616c = { $i18nCategory ->
-    [one] Total: { NUMBER($total, useGrouping: 0) } chunk
-    [many] Total: { NUMBER($total, useGrouping: 0) } chunks
-   *[other] Total: { NUMBER($total, useGrouping: 0) } chunks
+    [one] Totale: { NUMBER($total, useGrouping: 0) } chunk
+    [many] Totale: { NUMBER($total, useGrouping: 0) } di chunk
+   *[other] Totale: { NUMBER($total, useGrouping: 0) } chunk
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e756e7265616461626c65 = l'indice del diario non è leggibile ({ $path }): { $detail }
@@ -9320,7 +9320,7 @@ m6a6f75726e616c2e636c692e726570726f636573732e736f757263652e73796d6c696e6b = la f
 
 m6a6f75726e616c2e636c692e726570726f636573732e736f757263652e75746638 = percorso della fonte giornaliera non-{ "UTF8" }
 
-m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e66726f6d2e73637261746368 = reprocess (from-scratch) submitted for { $day }
+m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e66726f6d2e73637261746368 = rielaborazione (from-scratch) inviata per { $day }
 
 m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e6d61726b2e75706461746564 = rielaborazione (mark-updated) inviata per { $day }
 

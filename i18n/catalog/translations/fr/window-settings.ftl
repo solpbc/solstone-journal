@@ -1488,7 +1488,7 @@ journal.window.settings.granola.attention.meeting.count = { $quantity ->
 journal.window.settings.granola.checking.now = vérification en cours…
 
 journal.window.settings.granola.clock.hours.ago = { $quantity ->
-        [one] il y a 1 heure
+        [one] il y a { $hours } heure
         [many] il y a { $hours } d’heures
        *[other] il y a { $hours } heures
     }
@@ -3445,9 +3445,9 @@ journal.window.settings.timezone.scope.generic = l’enregistrement adapte les d
 
 journal.window.settings.timezone.scope.named = l’enregistrement adapte les dates des évènements du calendrier déjà dans ton journal et les heures de recherche à { $tz }, et décale la maintenance quotidienne. rien n’est retiré.
 
-journal.window.settings.tooltip.double.click.to.edit = double-clique pour modifier
+journal.window.settings.tooltip.double.click.to.edit = sélectionne pour modifier
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = double-clique pour modifier les instructions
+journal.window.settings.tooltip.double.click.to.edit.instructions = sélectionne pour modifier les instructions
 
 journal.window.settings.tooltip.remove = retirer
 
@@ -4161,7 +4161,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = désorma
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = durée d’attente dans la corbeille avant effacement. ce qui s’y trouve déjà garde sa date.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = l’importance de chaque catégorie d’écran et les instructions que suit le modèle quand il en lit un. double-clique sur une instruction pour la modifier.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = l’importance de chaque catégorie d’écran et les instructions que suit le modèle quand il en lit un. sélectionne une instruction pour la modifier.
 
 journal.window.settings.visible.text.iana.timezone.identifier = identifiant de fuseau horaire { $slot1 }
 
@@ -4169,7 +4169,7 @@ journal.window.settings.visible.text.identity = identité
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = version installée du modèle { $slot1 } pour la transcription locale
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instructions du modèle pour décrire tes écrans. elles ne s’appliquent pas au texte à l’écran, qui masque certains mots de passe et autres secrets mais peut en manquer. double-clique sur une règle pour la modifier.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instructions du modèle pour décrire tes écrans. elles ne s’appliquent pas au texte à l’écran, qui masque certains mots de passe et autres secrets mais peut en manquer. sélectionne une règle pour la modifier.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = ton journal associe un visage à une personne seulement s’il est à côté de son nom ou seul dans sa tuile vidéo. la photo devient la sienne seulement quand tu la choisis.
 

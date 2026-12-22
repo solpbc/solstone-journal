@@ -14,7 +14,7 @@ journal.cli.streams.header.type = రకం
 
 journal.cli.streams.help = usage: { $syntax }{ $paragraph }ప్రవాహ గుర్తింపును పరిశీలించి నిర్వహించండి{ $paragraph }స్థాన ఆర్గ్యుమెంట్‌లు:{ $break }{ $indent }{ $name_input }{ $name_space }పరిశీలించాల్సిన ప్రవాహ పేరు (మినహాయిస్తే అన్ని ప్రవాహాలు జాబితా అవుతాయి){ $paragraph }ఆప్షన్‌లు:{ $break }{ $indent }{ $help_input }{ $help_space }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }ప్రతి సెగ్మెంట్ గుర్తుల నుండి ప్రవాహ స్థితిని మళ్ళీ బిల్డ్ చేయండి{ $break }{ $indent }{ $verbose_input }{ $verbose_space }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $break }{ $indent }{ $debug_input }{ $debug_space }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
-journal.cli.streams.inspect.malformed = ప్రవాహం { $path } చదవడం సాధ్యం కాలేదు: రికార్డు ఫార్మాట్ చెల్లదు
+journal.cli.streams.inspect.malformed = ప్రవాహం { $path } చదవడం సాధ్యం కాలేదు: నమోదు ఫార్మాట్ చెల్లదు
 
 journal.cli.streams.inspect.not.found = ప్రవాహం కనబడలేదు: { $name }
 
@@ -40,15 +40,15 @@ journal.cli.streams.rebuild.result = { $stream_quantity ->
     }
 }
 
-journal.cli.streams.record.malformed = ప్రవాహ రికార్డు { $path } చదవడం సాధ్యం కాలేదు: రికార్డు ఫార్మాట్ చెల్లదు
+journal.cli.streams.record.malformed = ప్రవాహ నమోదు { $path } చదవడం సాధ్యం కాలేదు: నమోదు ఫార్మాట్ చెల్లదు
 
 journal.cli.streams.repair.ahead = { $stream }: ప్రవాహ స్థితి క్రమం గుర్తుల కంటే ముందు ఉంది; మారలేదు
 
 journal.cli.streams.repair.locked = { $stream }: { $path } లాక్ చేయలేకపోయింది; మారలేదు
 
-journal.cli.streams.repair.malformed = { $stream }: { $path } వద్ద ప్రవాహ రికార్డు ఫార్మాట్ చెల్లదు; మారలేదు
+journal.cli.streams.repair.malformed = { $stream }: { $path } వద్ద ప్రవాహ నమోదు ఫార్మాట్ చెల్లదు; మారలేదు
 
-journal.cli.streams.repair.missing = { $stream }: { $path } వద్ద ప్రవాహ రికార్డు లేదు; మారలేదు
+journal.cli.streams.repair.missing = { $stream }: { $path } వద్ద ప్రవాహ నమోదు లేదు; మారలేదు
 
 journal.cli.streams.repair.write.failed = { $stream }: { $path } రాయలేకపోయింది: అటామిక్ ప్రచురణ విఫలమైంది
 
@@ -273,7 +273,7 @@ journal.cli.reprocess.range.saved = { $days_quantity ->
     }
 }
 
-journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+journal.cli.reprocess.submitted.from.scratch = { $day } కోసం మళ్ళీ ప్రాసెస్ (from-scratch) సమర్పించబడింది
 
 journal.cli.reprocess.submitted.mark.updated = { $day } కోసం మళ్ళీ ప్రాసెస్ (mark-updated) సమర్పించాము
 
@@ -879,9 +879,9 @@ journal.cli.brain.heading.blocked = ఆలోచన బ్లాక్ అయి
 
 journal.cli.brain.heading.blocked.component = ఆలోచన బ్లాక్ అయింది: { $reason } ({ $component })
 
-journal.cli.brain.heading.checking = ఆలోచనను సరిచూస్తున్నారు: { $reason }
+journal.cli.brain.heading.checking = ఆలోచనను సరిచూస్తోంది: { $reason }
 
-journal.cli.brain.heading.checking.component = ఆలోచనను సరిచూస్తున్నారు: { $reason } ({ $component })
+journal.cli.brain.heading.checking.component = ఆలోచనను సరిచూస్తోంది: { $reason } ({ $component })
 
 journal.cli.brain.heading.other = ఆలోచన { $state }: { $reason }
 
@@ -1109,7 +1109,7 @@ journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_contin
 
 journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $id }ఏజెంట్ ఐడి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }ముడి { $jsonl } అవుట్‌పుట్{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }ఈవెంట్ వివరాలను విస్తరించండి
 
-journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $agent }ఒక నిర్దిష్ట ఏజెంట్‌కు ఫిల్టర్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        చూపాల్సిన రన్‌ల సంఖ్య (డిఫాల్ట్: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ఆ రోజు రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }రోజువారీ షెడ్యూల్ రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }లోపం రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }గుంపు సారాంశం చూపండి
+journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $agent }ఒక నిర్దిష్ట ఏజెంట్‌కు ఫిల్టర్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        చూపాల్సిన రన్‌ల సంఖ్య (డిఫాల్ట్: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ఆ రోజు రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }రోజువారీ షెడ్యూల్ రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }లోపం ఉన్న రన్‌లను మాత్రమే చూపండి{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }సమూహాల వారీ సారాంశం చూపండి
 
 journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }కార్యకలాప టాలెంట్ చదివే మూలం నుండి పాసేజీలను యథాతథంగా కాపీ చేయండి.{ $line_break }చిన్న మూల యూనిట్ మోడల్ కాల్ లేకుండా మొత్తంగా ఉంచబడుతుంది; పొడవైనది{ $line_break }ఏమి కాపీ చేయాలో ఎంచుకోవడానికి ఒక కంప్లీషన్ తీసుకుంటుంది. జర్నల్‌కు పాసేజీలు ఏవీ{ $line_break }రాయబడవు; కంప్లీషన్ వినియోగం మిగతా వాటిలాగే లాగ్ అవుతుంది.{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $name }work లేదా conversation వంటి కార్యకలాప టాలెంట్ పేరు{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }పాసేజీ డాక్యుమెంట్‌ను { $json } గా అవుట్‌పుట్ చేయండి{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }కార్యకలాపం రోజు{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }కార్యకలాపం ఫాసెట్{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }కార్యకలాపం ఐడి
 
@@ -1304,7 +1304,7 @@ journal.cli.talent.prepare.request.field.field.is.retired = అభ్యర్�
 
 journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = టాలెంట్ '{ $name }' కోసం '{ $field }' అభ్యర్థన ఓవర్‌రైడ్‌లకు అనుమతి లేదు ({ $declared } != { $requested })
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = '{ $field }' కోసం అభ్యర్థన ఓవర్‌రైడ్‌లకు అనుమతి లేదు; ఆలోచన ప్రొవైడర్ మరియు మోడల్ ఆలోచనలో మాత్రమే కాన్ఫిగ్ అవుతాయి
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = '{ $field }' కోసం అభ్యర్థన ఓవర్‌రైడ్‌లకు అనుమతి లేదు; ఆలోచన ప్రొవైడర్ మరియు మోడల్ ఆలోచన పేజీలో మాత్రమే కాన్ఫిగ్ అవుతాయి
 
 journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = '{ $field }' కోసం అభ్యర్థన ఓవర్‌రైడ్‌లకు అనుమతి లేదు; టాలెంట్ బడ్జెట్‌లు దానివే
 
@@ -1316,7 +1316,7 @@ journal.cli.talent.prepare.talent.name.not.found = టాలెంట్ '{ $nam
 
 journal.cli.talent.prepare.talent.request.missing.name = టాలెంట్ అభ్యర్థనలో పేరు లేదు
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = పూర్తయిన మీ కార్యకలాపాన్ని ఎంచుకోండి. anticipated లేదా cogitate రికార్డును ఎంచుకోవద్దు.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = పూర్తయిన మీ కార్యకలాపాన్ని ఎంచుకోండి. anticipated లేదా cogitate నమోదును ఎంచుకోవద్దు.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = ఈ కార్యకలాప రకానికి కాన్ఫిగ్ అయిన టాలెంట్‌ను ఎంచుకోండి.
 

@@ -1693,7 +1693,7 @@ journal.window.home.connections.moments.count = { $quantity ->
     }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
-    [one] 1 पल · सबसे हाल में { $day }
+    [one] { $count } पल · सबसे हाल में { $day }
    *[other] { $count } पल · सबसे हाल में { $day }
 }
 

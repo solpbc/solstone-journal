@@ -3960,9 +3960,9 @@ journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enab
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaud debe ser un objeto
 
-journal.window.settings.tooltip.double.click.to.edit = haz doble clic para editar
+journal.window.settings.tooltip.double.click.to.edit = selecciona para editar
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = haz doble clic para editar las instrucciones
+journal.window.settings.tooltip.double.click.to.edit.instructions = selecciona para editar las instrucciones
 
 journal.window.settings.tooltip.remove = quitar
 
@@ -4178,7 +4178,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = de ahora
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = cuánto tiempo esperan las cosas en la papelera antes de borrarse. lo que ya está en la papelera conserva su fecha.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = cuánto importa cada tipo de pantalla, y las instrucciones que sigue el modelo cuando lee una. haz doble clic en una instrucción para editarla.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = cuánto importa cada tipo de pantalla, y las instrucciones que sigue el modelo cuando lee una. selecciona una instrucción para editarla.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } identificador de zona horaria
 
@@ -4186,7 +4186,7 @@ journal.window.settings.visible.text.identity = identidad
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = versión instalada del modelo { $slot1 } para la transcripción local
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instrucciones del modelo para describir tus pantallas. no se aplican al texto extraído de la pantalla. ahí se ocultan algunas contraseñas y otros secretos, pero podrían quedar visibles. haz doble clic en una regla para editarla.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instrucciones del modelo para describir tus pantallas. no se aplican al texto extraído de la pantalla. ahí se ocultan algunas contraseñas y otros secretos, pero podrían quedar visibles. selecciona una regla para editarla.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = asocia una cara con una persona solo cuando la cara está junto a su nombre o sola en su mosaico de video. una foto es suya solo una vez que tú la eliges.
 

@@ -128,7 +128,7 @@ journal.window.health.action.the.retry.could.not.be.checked = 无法检查这次
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = 安全暂留尚未解除。正在再次检查 journal 的运行状况。
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = 仍无法从这个来源读取可用媒体。替换后再重试。
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = 仍无法从这个来源读取可用媒体。替换后重试。
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = 检查来源之后，这项工作仍被暂留。
 
@@ -168,7 +168,7 @@ journal.window.health.backlog.queued.feedback = 请求已保存，今天的工�
 
 journal.window.health.backlog.scope = 最近几天
 
-journal.window.health.backlog.search.edges.failed = 多次尝试后，搜索的关联更新仍未完成。
+journal.window.health.backlog.search.edges.failed = 多次尝试后，用于搜索的关联更新仍未完成。
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
     *[other] 已索引的 { $indexed } 天中，有 { $gone } 天目前不在你的 journal 里，搜索仍留着这些天的条目。
@@ -281,11 +281,11 @@ journal.window.health.device.upload.count.since = { $quantity ->
 }
 
 journal.window.health.device.upload.count.source = { $quantity ->
-    *[other] { $source }：拒收了 { $count } 次上传
+    *[other] { $source }：{ $count } 次上传被拒收
 }
 
 journal.window.health.device.upload.count.source.since = { $quantity ->
-    *[other] { $source }：自 { $day } 起拒收了 { $count } 次上传
+    *[other] { $source }：自 { $day } 起有 { $count } 次上传被拒收
 }
 
 journal.window.health.device.upload.reason.code = 原因代码：{ $code }
@@ -322,10 +322,10 @@ journal.window.health.glance.catching.up = { $quantity ->
     *[other] 正在后台补处理 { $count } 项任务。上次更新 { $age }。
 }
 
-journal.window.health.glance.checkin.stale = { $run } 上的一次 journal 运行已停止向你的 journal 报到。
+journal.window.health.glance.checkin.stale = { $run } 上的一次 journal 运行已停止向你的 journal 上报状态。
 
 journal.window.health.glance.checkins.stale = { $quantity ->
-    *[other] { $count } 次 journal 运行已停止向你的 journal 报到：{ $runs }。
+    *[other] { $count } 次 journal 运行已停止向你的 journal 上报状态：{ $runs }。
 }
 
 journal.window.health.glance.device.failing = 你的 journal 无法接收来自 { $device } 的上传。
@@ -1388,7 +1388,7 @@ journal.window.health.window.explanation.reload.to.try.again = 重新加载后�
 
 journal.window.health.window.explanation.the.model.repeatedly.returned.an.unusable = 模型多次返回了无法使用的结果。
 
-journal.window.health.window.explanation.the.recording.could.not.be.read = 无法读取这份录音文件。替换其来源后再重试。
+journal.window.health.window.explanation.the.recording.could.not.be.read = 无法读取这份录音文件。替换其来源后重试。
 
 journal.window.health.window.explanation.the.recording.has.no.audio.stream = 这份录音文件没有音频流。
 
@@ -1984,7 +1984,7 @@ journal.window.speakers.copy.anchor.has.voice = 在你的 journal 里 · 已有�
 
 journal.window.speakers.copy.check.name.error = 无法检查这个名称。重试。
 
-journal.window.speakers.copy.correct.scope = 这一行已修正。
+journal.window.speakers.copy.correct.scope = 这句发言已修正。
 
 journal.window.speakers.copy.discovery.error = 现在无法查找新声音。
 
@@ -2524,7 +2524,7 @@ journal.window.speakers.owner.teaching.statements = { $statements_quantity ->
 }
 
 journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
-    *[other] 这个声音出现在你的 journal 里的 { $statements } 句发言中。决定前先听几个样本。
+    *[other] 这个声音出现在你的 journal 里的 { $statements } 句发言中。决定前先听一听样本。
 }
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 必须是非空的十六进制哈希值
@@ -3703,7 +3703,7 @@ journal.window.transcripts.response.error.nothing.from.that.time.could.go = 那�
 
 journal.window.transcripts.response.error.one.of.those.values.couldn.t = 其中一个值无法使用。
 
-journal.window.transcripts.response.error.only.you.can.say.who.said = 只有你能说明某一行是谁说的。
+journal.window.transcripts.response.error.only.you.can.say.who.said = 只有你能说明某句发言是谁说的。
 
 journal.window.transcripts.response.error.reason.nothing.was.deleted = { $reason }。没有删除任何内容。
 
@@ -3731,7 +3731,7 @@ journal.window.transcripts.response.error.that.workout.isn.t.in.your = 那次体
 
 journal.window.transcripts.response.error.the.end.has.to.be.after = 结束时间必须晚于开始时间。
 
-journal.window.transcripts.response.error.who.said.that.line.couldn.t = 无法保存那一行是谁说的。
+journal.window.transcripts.response.error.who.said.that.line.couldn.t = 无法保存那句发言的说话人。
 
 journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = 你的 journal 未能完成删除。重新加载以查看结果。
 
@@ -3867,7 +3867,7 @@ journal.window.transcripts.speaker.copy.hedge.probable = 很可能是 { $slot1 }
 
 journal.window.transcripts.speaker.copy.line.changed = 这句发言在显示后发生了变化。重新加载即可查看最新状态。
 
-journal.window.transcripts.speaker.copy.line.only = 仅这一行
+journal.window.transcripts.speaker.copy.line.only = 仅这句发言
 
 journal.window.transcripts.speaker.copy.line.only.body = 你的回答只会标记这句发言。要教 journal 识别某个声音，或整理已知声音，可以打开 { $slot1 }。
 
@@ -4133,7 +4133,7 @@ journal.window.transcripts.trash.copy.done.done = 完成
 
 journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it = 这项内容仍在导入，因此没有被抹掉。导入完成后重试。
 
-journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
+journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = 这项内容未能抹掉。重试。
 
 journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = 这项内容仍在导入，因此没有移到回收站。导入完成后重试。
 
@@ -4171,24 +4171,24 @@ journal.window.transcripts.trash.copy.select.select = 选择
 
 journal.window.transcripts.trash.copy.selectall.select.all = 全选
 
-journal.window.transcripts.trash.copy.title.couldn.t.erase.those = 无法抹掉那些
+journal.window.transcripts.trash.copy.title.couldn.t.erase.those = 无法抹掉那些内容段
 
 journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the = 无法把它移到回收站
 
 journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = 无法把它们移到回收站
 
-journal.window.transcripts.trash.copy.title.couldn.t.recover.those = 无法恢复那些
+journal.window.transcripts.trash.copy.title.couldn.t.recover.those = 无法恢复那些内容段
 
 journal.window.transcripts.trash.copy.title.moved.to.the.trash = 已移到回收站
 
 journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = 你的 journal 没有响应
 
 journal.window.transcripts.trash.receipt.erase.none.help = { $remaining_quantity ->
-    *[other] 在下面或回收站里查找它们。
+    *[other] 在下面或回收站里查找。
 }
 
 journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quantity ->
-    *[other] 其余的没有被抹掉。在下面或回收站里查找它们。
+    *[other] 其余的没有被抹掉。在下面或回收站里查找。
 }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
@@ -4374,11 +4374,11 @@ journal.window.transcripts.speech.wait.metered.body = 你的 journal 所在的�
 
 journal.window.transcripts.speech.wait.manual.heading = 正在等待{ $language }语音文件
 
-journal.window.transcripts.speech.wait.manual.body = 此 journal 已关闭自动下载语音包。在转写设置中安装{ $language }，以转写这段录音。
+journal.window.transcripts.speech.wait.manual.body = 此 journal 已关闭自动下载语音包。在转写设置中安装语音包（{ $language }），以转写这段录音。
 
 journal.window.transcripts.speech.wait.suppressed.heading = 已为此 journal 关闭{ $language }语音文件
 
-journal.window.transcripts.speech.wait.suppressed.body = 此 journal 已移除或取消{ $language }。在转写设置中安装它以转写这段录音，或在下方为这段录音选择其他语言。
+journal.window.transcripts.speech.wait.suppressed.body = 此 journal 的语音包（{ $language }）已移除或取消。在转写设置中安装它以转写这段录音，或在下方为这段录音选择其他语言。
 
 journal.window.transcripts.speech.wait.low.disk.heading = 你的 journal 所在的电脑空间不足
 

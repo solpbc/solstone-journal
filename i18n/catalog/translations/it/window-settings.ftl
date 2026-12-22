@@ -3199,9 +3199,9 @@ journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enab
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaud deve essere un oggetto
 
-journal.window.settings.tooltip.double.click.to.edit = fai doppio clic per modificare
+journal.window.settings.tooltip.double.click.to.edit = seleziona per modificare
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = fai doppio clic per modificare le istruzioni
+journal.window.settings.tooltip.double.click.to.edit.instructions = seleziona per modificare le istruzioni
 
 journal.window.settings.tooltip.remove = rimuovi
 
@@ -3881,7 +3881,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = da ora, 
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = per quanto tempo le cose restano nel cestino prima di essere cancellate. ciò che è già nel cestino mantiene la sua data.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = quanto conta ogni tipo di schermo, e le istruzioni che il modello segue quando ne legge uno. fai doppio clic su un'istruzione per modificarla.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = quanto conta ogni tipo di schermo, e le istruzioni che il modello segue quando ne legge uno. seleziona un'istruzione per modificarla.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } identificatore di fuso orario
 
@@ -3889,7 +3889,7 @@ journal.window.settings.visible.text.identity = identità
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = versione installata del modello { $slot1 } per la trascrizione in locale
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = istruzioni che il modello segue per descrivere gli schermi. non valgono per il testo sullo schermo, che oscura alcune password e altri segreti ma può lasciarsene sfuggire. fai doppio clic su una regola per modificarla.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = istruzioni che il modello segue per descrivere gli schermi. non valgono per il testo sullo schermo, che oscura alcune password e altri segreti ma può lasciarsene sfuggire. seleziona una regola per modificarla.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = associa un volto a una persona solo se compare accanto al suo nome o da solo nel suo riquadro video. la foto viene assegnata solo quando la scegli.
 

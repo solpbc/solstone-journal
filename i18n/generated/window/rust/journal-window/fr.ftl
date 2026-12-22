@@ -1105,7 +1105,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e646973636f6e6e6563746
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f72792e6c6162656c2e636f756e74 = { $i18nCategory ->
-    [one] 1 souvenir
+    [one] { $count } souvenir
     [many] { $count } de souvenirs
    *[other] { $count } souvenirs
 }
@@ -1593,7 +1593,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e6167656e742
 m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e6167656e742e656e61626c6564 = { $agent_name }{ " " }peut suggérer une correction si ton journal contient une erreur. rien ne change tant que tu ne l’as pas acceptée.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e77616974696e672e636f756e74 = { $i18nCategory ->
-    [one] 1 suggestion de { $agent_name } en attente
+    [one] { $count } suggestion de { $agent_name } en attente
     [many] { $count } de suggestions de { $agent_name } en attente
    *[other] { $count } suggestions de { $agent_name } en attente
 }
@@ -5057,7 +5057,7 @@ m6a6f75726e616c2e77696e646f772e636f6e74656e742e70726f7465637465642e766964656f2e6
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e70726f7465637465642e766964656f2e68656164696e67 = ## Vidéo protégée : { $service }
 
 m6a6f75726e616c2e77696e646f772e636f6e74656e742e70726f7465637465642e766964656f2e6d696e75746573 = { $i18nCategory ->
-    [one] 1 minute
+    [one] { NUMBER($quantity, useGrouping: 0) } minute
     [many] { NUMBER($quantity, useGrouping: 0) } de minutes
    *[other] { NUMBER($quantity, useGrouping: 0) } minutes
 }
@@ -21313,7 +21313,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e617474656e74696
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e636865636b696e672e6e6f77 = vérification en cours…
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6772616e6f6c612e636c6f636b2e686f7572732e61676f = { $i18nCategory ->
-    [one] il y a 1 heure
+    [one] il y a { $hours } heure
     [many] il y a { $hours } d’heures
    *[other] il y a { $hours } heures
 }
@@ -24385,9 +24385,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74696d657a6f6e652e73636f70652e6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74696d657a6f6e652e73636f70652e6e616d6564 = l’enregistrement adapte les dates des évènements du calendrier déjà dans ton journal et les heures de recherche à { $tz }, et décale la maintenance quotidienne. rien n’est retiré.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e646f75626c652e636c69636b2e746f2e65646974 = double-clique pour modifier
+m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e646f75626c652e636c69636b2e746f2e65646974 = sélectionne pour modifier
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e646f75626c652e636c69636b2e746f2e656469742e696e737472756374696f6e73 = double-clique pour modifier les instructions
+m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e646f75626c652e636c69636b2e746f2e656469742e696e737472756374696f6e73 = sélectionne pour modifier les instructions
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = retirer
 
@@ -25117,7 +25117,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e66726
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e686f772e6c6f6e672e7468696e67732e776169742e696e2e746865 = durée d’attente dans la corbeille avant effacement. ce qui s’y trouve déjà garde sa date.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e686f772e6d7563682e656163682e6b696e642e6f662e73637265656e = l’importance de chaque catégorie d’écran et les instructions que suit le modèle quand il en lit un. double-clique sur une instruction pour la modifier.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e686f772e6d7563682e656163682e6b696e642e6f662e73637265656e = l’importance de chaque catégorie d’écran et les instructions que suit le modèle quand il en lit un. sélectionne une instruction pour la modifier.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e69616e612e74696d657a6f6e652e6964656e746966696572 = identifiant de fuseau horaire { "IANA" }
 
@@ -25125,7 +25125,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e69646
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e696e7374616c6c65642e706172616b6565742e6d6f64656c2e76657273696f6e2e666f722e6c6f63616c = version installée du modèle { "Parakeet" } pour la transcription locale
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e696e737472756374696f6e732e7468652e6d6f64656c2e666f6c6c6f77732e7768656e2e64657363726962696e67 = instructions du modèle pour décrire tes écrans. elles ne s’appliquent pas au texte à l’écran, qui masque certains mots de passe et autres secrets mais peut en manquer. double-clique sur une règle pour la modifier.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e696e737472756374696f6e732e7468652e6d6f64656c2e666f6c6c6f77732e7768656e2e64657363726962696e67 = instructions du modèle pour décrire tes écrans. elles ne s’appliquent pas au texte à l’écran, qui masque certains mots de passe et autres secrets mais peut en manquer. sélectionne une règle pour la modifier.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e69742e6d6174636865732e612e666163652e746f2e61 = ton journal associe un visage à une personne seulement s’il est à côté de son nom ou seul dans sa tuile vidéo. la photo devient la sienne seulement quand tu la choisis.
 

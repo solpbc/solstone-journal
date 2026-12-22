@@ -536,7 +536,7 @@ journal.cli.importer.facebook.chatpicturesheld = వాటిని లేదా
 
 journal.cli.importer.facebook.chatpicturesleft = ఏ చాట్‌కు లేదా సందేశానికి చెందినవో మీ జర్నల్ ఖచ్చితంగా చెప్పలేనందున వదిలేసిన చాట్ చిత్రాలు: { $value }
 
-journal.cli.importer.facebook.chatpicturesover = ఒక చాట్‌లో ఏ ఐదు నిమిషాల వ్యవధిలోనైనా 20 చిత్రాలు మాత్రమే రాగలవు కాబట్టి వదిలేసిన చిత్రాలు: { $value }
+journal.cli.importer.facebook.chatpicturesover = ఒక చాట్‌లో ఏ ఐదు నిమిషాల వ్యవధిలోనైనా 20 చిత్రాలు మాత్రమే రాగలవు కాబట్టి మినహాయించిన చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.chats = తీసుకురాని Messenger చాట్‌లు: { $value }
 
@@ -1977,7 +1977,7 @@ journal.cli.transcribe.error.writer.zip.unreadable = zip ఆర్కైవ్ �
 
 journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = zipలో ఒకే పేరుతో రెండు అంశాలు ఉన్నాయి: { $name }
 
-journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }మార్చుకోగల { $stt }, స్థానిక గొంతు విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్‌లోని ఆడియో పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }సహాయం చూపి బయటకు రండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో మిగిలిన ఆడియో సెగ్మెంట్‌లను{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }మళ్ళీ ప్రాసెస్ చేసి పాత అవుట్‌పుట్‌లపై రాయండి{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend (కాన్ఫిగ్‌కు బదులు;{ $line_break }                        వనరులను బట్టి ఆటో ఎంపికకు బదులు){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
+journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }మార్చుకోగల { $stt }, స్థానిక గొంతు విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్‌లోని ఆడియో పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో మిగిలిన ఆడియో సెగ్మెంట్‌లను{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }మళ్ళీ ప్రాసెస్ చేసి పాత అవుట్‌పుట్‌లపై రాయండి{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend (కాన్ఫిగ్‌కు బదులు;{ $line_break }                        వనరులను బట్టి ఆటో ఎంపికకు బదులు){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
 journal.cli.transcribe.installation.capability.mismatch = జనరేషన్ సామర్థ్యం ప్రస్తుత ఇన్‌స్టాలేషన్‌తో సరిపోలేదు
 
@@ -2690,7 +2690,7 @@ journal.cli.setup.clean.reason.skill.preserved = మీ సొంత skill క�
 
 journal.cli.setup.clean.reason.skill.foreign = సింలింక్ టార్గెట్ పరాయిది
 
-journal.cli.setup.clean.reason.skipped.after.failure = ముందు విఫలం తర్వాత స్టెప్ రన్ కాలేదు
+journal.cli.setup.clean.reason.skipped.after.failure = ముందటి వైఫల్యం తర్వాత స్టెప్ రన్ కాలేదు
 
 journal.cli.setup.clean.reason.no.owned.path.known = సొంత పాత్ తెలియదు
 
@@ -3074,8 +3074,8 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
 }
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    [one] అవును అంటే { $from } ఫాసెట్ నుండి కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలవచ్చు.
-   *[other] అవును అంటే { $from } ఫాసెట్ నుండి కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలవచ్చు.
+    [one] అవును అంటే { $from } నుండి కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలవచ్చు.
+   *[other] అవును అంటే { $from } నుండి కార్యకలాపాల వ్యూలో ఇప్పటికే జాబితాలో ఉన్న { $count } నమోదుల వరకు తరలవచ్చు.
 }
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
@@ -3231,11 +3231,11 @@ journal.cli.importer.audio.archive.span.range = { $first } నుండి { $la
 
 journal.cli.importer.audio.archive.left.out.inline = మినహాయించినవి: { $counts }
 
-journal.cli.importer.audio.archive.progress.saved = { $saved } సేవ్ అయ్యాయి (మొత్తం: { $total }, { $tiles })
+journal.cli.importer.audio.archive.progress.saved = సేవ్ అయినవి: { $saved } (మొత్తం: { $total }, { $tiles })
 
 journal.cli.importer.audio.archive.complete.line1 = ఆడియో ఆర్కైవ్ { $operation }: { $run_id }
 
-journal.cli.importer.audio.archive.complete.line2 = { $parts } సేవ్ అయ్యాయి ({ $tiles }); { $pending } ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి, { $processed } ప్రాసెస్ అయ్యాయి, { $unavailable } అందుబాటులో లేవు, { $rejected } తిరస్కరించబడ్డాయి
+journal.cli.importer.audio.archive.complete.line2 = సేవ్ అయినవి: { $parts } ({ $tiles }); ప్రాసెసింగ్ కోసం వేచి ఉన్నవి: { $pending }, ప్రాసెస్ అయినవి: { $processed }, అందుబాటులో లేనివి: { $unavailable }, తిరస్కరించినవి: { $rejected }
 
 journal.cli.importer.audio.archive.status.failed = ఆడియో ఆర్కైవ్ స్థితిని చదవడం సాధ్యం కాలేదు: { $error }
 
@@ -3287,7 +3287,7 @@ journal.cli.importer.registry.strava.discard.failed = స్టేజ్ చే�
 
 journal.cli.importer.registry.strava.filing.failed = { $source } దిగుమతి విఫలమైంది: వ్యాయామాలను ఫాసెట్‌కు కేటాయించలేకపోయింది: { $error }
 
-journal.cli.importer.summary.conversations = { $messages } దిగుమతి అయ్యాయి ({ $conversations }, { $days })
+journal.cli.importer.summary.conversations = దిగుమతి పూర్తయింది: { $messages } ({ $conversations }, { $days })
 
 journal.cli.importer.preview.chatgpt = { $messages } ChatGPT ఎగుమతి నుండి
 
@@ -3301,7 +3301,7 @@ journal.cli.importer.preview.ics.no.events = ICS డేటాలో ఈవెం
 
 journal.cli.importer.preview.ics.counts = { $events }, { $attendees }
 
-journal.cli.importer.summary.ics.base = { $events } దిగుమతి అయ్యాయి ({ $days })
+journal.cli.importer.summary.ics.base = దిగుమతి పూర్తయింది: { $events } ({ $days })
 
 journal.cli.importer.summary.ics.reason.no.change = { $count } మార్పు టైమ్‌స్టాంప్ లేకుండా
 
@@ -3329,7 +3329,7 @@ journal.cli.importer.preview.document.counts = { $documents }, { $pages }
 
 journal.cli.importer.preview.document.unreadable = { $documents }, { $pages }; { $unreadable } చదవలేనవి ({ $failures })
 
-journal.cli.importer.summary.document = { $documents } దిగుమతి అయ్యాయి ({ $segments }, { $days })
+journal.cli.importer.summary.document = దిగుమతి పూర్తయింది: { $documents } ({ $segments }, { $days })
 
 journal.cli.importer.preview.image.one = 1 చిత్రం ({ $format }, { $width }×{ $height })
 
