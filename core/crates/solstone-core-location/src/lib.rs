@@ -151,16 +151,20 @@ pub fn reconcile_journal(
     journal: &Path,
     reconciler: &mut Reconciler,
 ) -> Result<projection::ReconcileReport, area::AreaTierError> {
+    let mut stream_tokens = projection::StreamTokenCache::default();
     // First, because it needs no area tier and a missing one mustn't pause it.
-    reconciler.body.reconcile(journal);
+    reconciler
+        .body
+        .reconcile_with_cache(journal, &mut stream_tokens);
     let tier = area_tier()?;
     let packs = accuracy::installed_packs(journal);
-    Ok(reconciler.reconcile(
+    Ok(reconciler.reconcile_with_cache(
         journal,
         tier,
         packs.as_deref(),
         &JournalDirectory::read(journal),
         &solstone_core_journal_config::owner_zone(journal),
+        &mut stream_tokens,
     ))
 }
 

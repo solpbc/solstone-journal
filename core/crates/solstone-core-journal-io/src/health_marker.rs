@@ -5,7 +5,7 @@
 
 use std::fmt;
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -557,8 +557,8 @@ pub fn day_marker_pair_status(
 }
 
 fn read_health_marker_path(path: &Path) -> Result<HealthMarkerState, HealthMarkerError> {
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
+    let mut file = match fs::File::open(path) {
+        Ok(file) => file,
         Err(source) if source.kind() == io::ErrorKind::NotFound => {
             return Ok(HealthMarkerState::Absent);
         }
@@ -569,12 +569,33 @@ fn read_health_marker_path(path: &Path) -> Result<HealthMarkerState, HealthMarke
             });
         }
     };
-    let modified = fs::metadata(path)
+    let modified = file
+        .metadata()
         .and_then(|metadata| metadata.modified())
         .map_err(|source| HealthMarkerError::Io {
             path: path.to_path_buf(),
             source,
         })?;
+    // Read through an explicit fixed-buffer loop rather than `File::read_to_end`,
+    // which issues a second metadata stat and `lseek` internally, and without
+    // short-circuiting on `len == 0` so non-regular/directory handles still fail
+    // as `Io` and without unchecked pre-allocation from `metadata.len()`.
+    let mut bytes = Vec::new();
+    let mut chunk = [0u8; 4096];
+    loop {
+        match file.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(read) => bytes.extend_from_slice(&chunk[..read]),
+            Err(source) if source.kind() == io::ErrorKind::Interrupted => continue,
+            Err(source) => {
+                return Err(HealthMarkerError::Io {
+                    path: path.to_path_buf(),
+                    source,
+                });
+            }
+        }
+    }
+    drop(file);
     if bytes.is_empty() {
         return Ok(HealthMarkerState::LegacyEmpty { modified });
     }
@@ -1240,6 +1261,96 @@ mod tests {
             day_marker_pair_status(temporary.path(), DAY).unwrap(),
             DayMarkerPairStatus::Complete
         );
+    }
+
+    fn wedged_entries(dir: &Path) -> Vec<PathBuf> {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return Vec::new();
+        };
+        entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.contains(".wedged-"))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn read_health_marker_covers_all_states_and_multi_chunk_payload() {
+        let temporary = TempDir::new();
+        let path = marker_path(temporary.path(), HealthMarkerKind::Stream);
+        let health_dir = path.parent().unwrap();
+
+        assert_eq!(
+            read_health_marker(temporary.path(), DAY, HealthMarkerKind::Stream).unwrap(),
+            HealthMarkerState::Absent
+        );
+
+        fs::create_dir_all(health_dir).unwrap();
+        fs::write(&path, b"").unwrap();
+        let expected_modified = fs::metadata(&path).unwrap().modified().unwrap();
+        assert_eq!(
+            read_health_marker(temporary.path(), DAY, HealthMarkerKind::Stream).unwrap(),
+            HealthMarkerState::LegacyEmpty {
+                modified: expected_modified,
+            }
+        );
+
+        let small = HealthMarker {
+            version: MARKER_VERSION,
+            generation: 7,
+            fingerprint: Some("fp-7".to_owned()),
+        };
+        write_marker(&path, &small).unwrap();
+        let expected_modified = fs::metadata(&path).unwrap().modified().unwrap();
+        assert_eq!(
+            read_health_marker(temporary.path(), DAY, HealthMarkerKind::Stream).unwrap(),
+            HealthMarkerState::Versioned {
+                marker: small,
+                modified: expected_modified,
+            }
+        );
+
+        // Multi-chunk (> 16 KiB) versioned marker with an ignored extra JSON field.
+        let padding = "x".repeat(20 * 1024);
+        let large_json = format!(
+            r#"{{"version":1,"generation":9,"fingerprint":"fp-large","extra":"{padding}"}}"#
+        );
+        assert!(large_json.len() > 16 * 1024);
+        fs::write(&path, large_json.as_bytes()).unwrap();
+        let expected_modified = fs::metadata(&path).unwrap().modified().unwrap();
+        assert_eq!(
+            read_health_marker(temporary.path(), DAY, HealthMarkerKind::Stream).unwrap(),
+            HealthMarkerState::Versioned {
+                marker: HealthMarker {
+                    version: MARKER_VERSION,
+                    generation: 9,
+                    fingerprint: Some("fp-large".to_owned()),
+                },
+                modified: expected_modified,
+            }
+        );
+        assert!(
+            wedged_entries(health_dir).is_empty(),
+            "valid multi-chunk marker must not create .wedged-* copy-aside"
+        );
+
+        let malformed_bytes = b"{not valid json";
+        fs::write(&path, malformed_bytes).unwrap();
+        let expected_modified = fs::metadata(&path).unwrap().modified().unwrap();
+        assert_eq!(
+            read_health_marker(temporary.path(), DAY, HealthMarkerKind::Stream).unwrap(),
+            HealthMarkerState::MalformedNonEmpty {
+                modified: expected_modified,
+            }
+        );
+        assert_eq!(fs::read(&path).unwrap(), malformed_bytes);
+        let wedged = wedged_entries(health_dir);
+        assert_eq!(wedged.len(), 1, "expected one .wedged-* copy-aside");
+        assert_eq!(fs::read(&wedged[0]).unwrap(), malformed_bytes);
     }
 }
 

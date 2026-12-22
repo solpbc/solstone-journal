@@ -177,6 +177,82 @@ pub fn record_path(journal: &Path, day: &str) -> PathBuf {
         .join(BUILD_RECORD)
 }
 
+/// Lazy single-tick cache of `chronicle/<day>/health/stream.updated` tokens.
+///
+/// Stack-local to one reconcile pass (`reconcile_journal` or `Reconciler::reconcile`)
+/// and never stored across ticks so an early error return or concurrent ingest cannot
+/// leave stale tokens behind. Rebuild paths bypass this cache and read fresh markers.
+#[derive(Debug, Default)]
+pub(crate) struct StreamTokenCache {
+    tokens: HashMap<String, String>,
+}
+
+impl StreamTokenCache {
+    pub(crate) fn stream_token(&mut self, journal: &Path, day: &str) -> &str {
+        if !self.tokens.contains_key(day) {
+            let token = source_token(journal, day);
+            self.tokens.insert(day.to_owned(), token);
+        }
+        self.tokens
+            .get(day)
+            .expect("stream token just inserted")
+            .as_str()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn insert_for_test(&mut self, day: impl Into<String>, token: impl Into<String>) {
+        self.tokens.insert(day.into(), token.into());
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    static MARKER_READ_COUNTS: std::cell::RefCell<Option<HashMap<(String, u8), usize>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn marker_kind_tag(kind: HealthMarkerKind) -> u8 {
+    match kind {
+        HealthMarkerKind::Stream => 0,
+        HealthMarkerKind::Daily => 1,
+        HealthMarkerKind::Body => 2,
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn with_marker_read_counts<R>(
+    run: impl FnOnce() -> R,
+) -> (R, HashMap<(String, u8), usize>) {
+    MARKER_READ_COUNTS.with(|slot| {
+        *slot.borrow_mut() = Some(HashMap::new());
+    });
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            MARKER_READ_COUNTS.with(|slot| {
+                *slot.borrow_mut() = None;
+            });
+        }
+    }
+    let _reset = Reset;
+    let output = run();
+    let counts = MARKER_READ_COUNTS.with(|slot| slot.borrow_mut().take().unwrap_or_default());
+    (output, counts)
+}
+
+#[cfg(test)]
+pub(crate) fn count_for(
+    counts: &HashMap<(String, u8), usize>,
+    day: &str,
+    kind: HealthMarkerKind,
+) -> usize {
+    counts
+        .get(&(day.to_owned(), marker_kind_tag(kind)))
+        .copied()
+        .unwrap_or(0)
+}
+
 /// The day's stream marker as a comparable token. Unreadable reads as its own
 /// token, so it is retried rather than mistaken for unchanged.
 pub fn source_token(journal: &Path, day: &str) -> String {
@@ -185,6 +261,13 @@ pub fn source_token(journal: &Path, day: &str) -> String {
 
 /// One of a day's markers as a value that changes when the marker moves.
 pub(crate) fn marker_token(journal: &Path, day: &str, kind: HealthMarkerKind) -> String {
+    #[cfg(test)]
+    MARKER_READ_COUNTS.with(|slot| {
+        if let Some(map) = slot.borrow_mut().as_mut() {
+            *map.entry((day.to_owned(), marker_kind_tag(kind)))
+                .or_insert(0) += 1;
+        }
+    });
     let nanos = |modified: std::time::SystemTime| {
         modified
             .duration_since(std::time::UNIX_EPOCH)
@@ -213,6 +296,22 @@ pub fn build_token(journal: &Path, day: &str) -> String {
         .map(|date| source_token(journal, &solstone_core_time::day_key(date)))
         .unwrap_or_default();
     format!("{}+{next}", source_token(journal, day))
+}
+
+pub(crate) fn build_token_cached(
+    journal: &Path,
+    day: &str,
+    cache: &mut StreamTokenCache,
+) -> String {
+    let current = cache.stream_token(journal, day).to_owned();
+    let next = solstone_core_time::parse_day(day)
+        .and_then(|date| date.tomorrow().ok())
+        .map(|date| {
+            let tomorrow = solstone_core_time::day_key(date);
+            cache.stream_token(journal, &tomorrow)
+        })
+        .unwrap_or("");
+    format!("{current}+{next}")
 }
 
 /// Read a day's build record, if it has a current one.
@@ -649,6 +748,19 @@ impl Reconciler {
         directory: &dyn DeviceDirectory,
         owner: &TimeZone,
     ) -> ReconcileReport {
+        let mut cache = StreamTokenCache::default();
+        self.reconcile_with_cache(journal, tier, packs, directory, owner, &mut cache)
+    }
+
+    pub(crate) fn reconcile_with_cache(
+        &mut self,
+        journal: &Path,
+        tier: &AreaTier,
+        packs: Option<&Packs>,
+        directory: &dyn DeviceDirectory,
+        owner: &TimeZone,
+        cache: &mut StreamTokenCache,
+    ) -> ReconcileReport {
         let mut report = ReconcileReport::default();
         let identity = packs
             .map(|packs| packs.identity().to_owned())
@@ -686,7 +798,7 @@ impl Reconciler {
         self.seen.retain(|day, _| days.binary_search(day).is_ok());
         for day in days {
             report.checked += 1;
-            let token = build_token(journal, &day);
+            let token = build_token_cached(journal, &day, cache);
             if self.seen.get(&day) == Some(&token) {
                 continue;
             }
@@ -1321,6 +1433,360 @@ mod tests {
             0,
             "a restart trusts a current record"
         );
+    }
+
+    fn wedged_files(dir: &Path) -> Vec<PathBuf> {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return Vec::new();
+        };
+        entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.contains(".wedged-"))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn lazy_cache_skips_marker_reads_on_early_bailout_and_reads_after_repair() {
+        let root = tempfile::tempdir().unwrap();
+        let health_dir = root.path().join("chronicle/20261001/health");
+        fs::create_dir_all(&health_dir).unwrap();
+        let malformed = b"{corrupt marker";
+        fs::write(health_dir.join("stream.updated"), malformed).unwrap();
+
+        let hidden_path = root.path().join("solstone/apps/body/hidden-days.json");
+        fs::create_dir_all(hidden_path.parent().unwrap()).unwrap();
+        fs::write(&hidden_path, b"{unreadable").unwrap();
+
+        let places_path = root.path().join("solstone/apps/map/places.json");
+        fs::create_dir_all(places_path.parent().unwrap()).unwrap();
+        fs::write(&places_path, b"{unreadable").unwrap();
+
+        // Standalone Reconciler::reconcile must bail before opening any marker.
+        let mut standalone = Reconciler::default();
+        let standalone_report = standalone.reconcile(
+            root.path(),
+            tier(),
+            None,
+            &directory(),
+            &solstone_core_time::zone("America/Denver").unwrap(),
+        );
+        assert!(!standalone_report.failures.is_empty());
+        assert!(
+            wedged_files(&health_dir).is_empty(),
+            "standalone reconcile must not open markers when places.json is unreadable"
+        );
+
+        // Full reconcile_journal with both stores unreadable must also write zero copy-asides.
+        let mut reconciler = Reconciler::default();
+        let report = crate::reconcile_journal(root.path(), &mut reconciler).unwrap();
+        assert!(!report.failures.is_empty());
+        assert!(
+            wedged_files(&health_dir).is_empty(),
+            "reconcile_journal must stay lazy before early bailouts"
+        );
+
+        // Negative twin: repairing hidden-days.json on the same fixture allows BodyDays
+        // to read the marker and triggers copy_aside of the exact malformed bytes.
+        fs::write(&hidden_path, br#"{"days":[]}"#).unwrap();
+        let _ = crate::reconcile_journal(root.path(), &mut reconciler).unwrap();
+        let wedged = wedged_files(&health_dir);
+        assert_eq!(
+            wedged.len(),
+            1,
+            "expected one .wedged-* copy-aside after repair"
+        );
+        assert_eq!(fs::read(&wedged[0]).unwrap(), malformed);
+    }
+
+    #[test]
+    fn build_token_cached_matches_uncached_across_all_marker_states_and_edges() {
+        let root = tempfile::tempdir().unwrap();
+        let write_raw = |day: &str, bytes: &[u8]| {
+            let p = root
+                .path()
+                .join("chronicle")
+                .join(day)
+                .join("health/stream.updated");
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, bytes).unwrap();
+        };
+
+        // 20260230 (non-calendar) and 99991231 (tomorrow overflows) with versioned g1 (no fp).
+        write_raw(
+            "20260230",
+            br#"{"version":1,"generation":1,"fingerprint":null}"#,
+        );
+        write_raw(
+            "99991231",
+            br#"{"version":1,"generation":1,"fingerprint":null}"#,
+        );
+
+        // 20261001: g1 without fp, tomorrow 20261002 absent -> "g1:+absent".
+        write_raw(
+            "20261001",
+            br#"{"version":1,"generation":1,"fingerprint":null}"#,
+        );
+
+        // 20261010: g1 without fp, tomorrow 20261011 g2 with fp "fp" -> "g1:+g2:fp".
+        write_raw(
+            "20261010",
+            br#"{"version":1,"generation":1,"fingerprint":null}"#,
+        );
+        write_raw(
+            "20261011",
+            br#"{"version":1,"generation":2,"fingerprint":"fp"}"#,
+        );
+
+        // 20261020: LegacyEmpty, tomorrow 20261021: MalformedNonEmpty.
+        write_raw("20261020", b"");
+        write_raw("20261021", b"{not-json");
+
+        // 20261030: Absent, tomorrow 20261031: Io (directory at marker path).
+        fs::create_dir_all(root.path().join("chronicle/20261031/health/stream.updated")).unwrap();
+
+        let mut cache = StreamTokenCache::default();
+
+        // Literal assertions on key edge cases (cold miss + warm hit).
+        for (day, expected) in [
+            ("20260230", "g1:+"),
+            ("99991231", "g1:+"),
+            ("20261001", "g1:+absent"),
+            ("20261010", "g1:+g2:fp"),
+        ] {
+            assert_eq!(build_token(root.path(), day), expected, "uncached {day}");
+            assert_eq!(
+                build_token_cached(root.path(), day, &mut cache),
+                expected,
+                "cached cold {day}"
+            );
+            assert_eq!(
+                build_token_cached(root.path(), day, &mut cache),
+                expected,
+                "cached warm {day}"
+            );
+        }
+
+        // LegacyEmpty + MalformedNonEmpty parity.
+        let uncached_legacy = build_token(root.path(), "20261020");
+        assert!(uncached_legacy.starts_with("legacy:"), "{uncached_legacy}");
+        assert!(uncached_legacy.contains("+malformed:"), "{uncached_legacy}");
+        assert_eq!(
+            build_token_cached(root.path(), "20261020", &mut cache),
+            uncached_legacy
+        );
+        assert_eq!(
+            build_token_cached(root.path(), "20261020", &mut cache),
+            uncached_legacy
+        );
+
+        // Absent + Io parity.
+        let uncached_io = build_token(root.path(), "20261030");
+        assert!(
+            uncached_io.starts_with("absent+unreadable:"),
+            "{uncached_io}"
+        );
+        assert_eq!(
+            build_token_cached(root.path(), "20261030", &mut cache),
+            uncached_io
+        );
+        assert_eq!(
+            build_token_cached(root.path(), "20261030", &mut cache),
+            uncached_io
+        );
+    }
+
+    #[test]
+    fn steady_state_reconcile_reads_each_stream_marker_once_per_tick() {
+        let root = tempfile::tempdir().unwrap();
+        let days = ["20261001", "20261002", "20261003", "20261004"];
+        let tomorrow_of_last = "20261005";
+        for day in days {
+            fs::create_dir_all(root.path().join("chronicle").join(day).join("health")).unwrap();
+            solstone_core_journal_io::bump_stream_marker(root.path(), day).unwrap();
+        }
+
+        // Warm pass so steady state only checks tokens.
+        let mut reconciler = Reconciler::default();
+        let first = crate::reconcile_journal(root.path(), &mut reconciler).unwrap();
+        assert_eq!(first.checked, days.len());
+        assert!(first.failures.is_empty(), "{:?}", first.failures);
+
+        // Steady-state reconcile_journal: 1 Stream read for each of D_1..=D_{N+1},
+        // 1 Body read for each of D_1..=D_N, 0 Body reads for D_{N+1}.
+        let (report, counts) = with_marker_read_counts(|| {
+            crate::reconcile_journal(root.path(), &mut reconciler).unwrap()
+        });
+        assert_eq!(report.checked, days.len());
+        assert!(report.failures.is_empty(), "{:?}", report.failures);
+        for day in days {
+            assert_eq!(
+                count_for(&counts, day, HealthMarkerKind::Stream),
+                1,
+                "reconcile_journal stream reads for {day}"
+            );
+            assert_eq!(
+                count_for(&counts, day, HealthMarkerKind::Body),
+                1,
+                "reconcile_journal body reads for {day}"
+            );
+        }
+        assert_eq!(
+            count_for(&counts, tomorrow_of_last, HealthMarkerKind::Stream),
+            1,
+            "reconcile_journal stream reads for D_{{N+1}}"
+        );
+        assert_eq!(
+            count_for(&counts, tomorrow_of_last, HealthMarkerKind::Body),
+            0,
+            "reconcile_journal must not read body marker for D_{{N+1}}"
+        );
+        let total_stream: usize = counts
+            .iter()
+            .filter(|((_, tag), _)| *tag == marker_kind_tag(HealthMarkerKind::Stream))
+            .map(|(_, c)| *c)
+            .sum();
+        let total_body: usize = counts
+            .iter()
+            .filter(|((_, tag), _)| *tag == marker_kind_tag(HealthMarkerKind::Body))
+            .map(|(_, c)| *c)
+            .sum();
+        assert_eq!(total_stream, days.len() + 1);
+        assert_eq!(total_body, days.len());
+
+        // Standalone Reconciler::reconcile steady state: 1 Stream read for each of D_1..=D_{N+1}.
+        let (standalone_report, standalone_counts) = with_marker_read_counts(|| {
+            reconciler.reconcile(
+                root.path(),
+                tier(),
+                None,
+                &directory(),
+                &solstone_core_time::zone("America/Denver").unwrap(),
+            )
+        });
+        assert_eq!(standalone_report.checked, days.len());
+        assert!(standalone_report.failures.is_empty());
+        for day in days
+            .iter()
+            .copied()
+            .chain(std::iter::once(tomorrow_of_last))
+        {
+            assert_eq!(
+                count_for(&standalone_counts, day, HealthMarkerKind::Stream),
+                1,
+                "standalone reconcile stream reads for {day}"
+            );
+        }
+        let standalone_stream_total: usize = standalone_counts
+            .iter()
+            .filter(|((_, tag), _)| *tag == marker_kind_tag(HealthMarkerKind::Stream))
+            .map(|(_, c)| *c)
+            .sum();
+        assert_eq!(standalone_stream_total, days.len() + 1);
+    }
+
+    #[test]
+    fn rebuild_paths_bypass_stream_token_cache_and_persist_fresh_marker() {
+        let root = tempfile::tempdir().unwrap();
+        let untouched = "20261001";
+        let target = "20261005"; // U != D + 1 and D != U + 1.
+
+        // Untouched day U: empty day directory with g1 marker.
+        fs::create_dir_all(root.path().join("chronicle").join(untouched)).unwrap();
+        solstone_core_journal_io::bump_stream_marker(root.path(), untouched).unwrap();
+
+        // Target day D: both location data and body data so both reconcilers rebuild,
+        // with on-disk stream marker at g2.
+        let header = iphone_header("full", "full");
+        write(
+            root.path(),
+            target,
+            "phone_mobile-segment",
+            "140000_300",
+            &format!(
+                "{header}\n{}\n{}\n",
+                fix("2026-10-05T20:00:10Z", 39.7555, -105.2211, 10.0),
+                fix("2026-10-05T20:04:10Z", 39.7556, -105.2212, 10.0)
+            ),
+        );
+        let body_dir = root
+            .path()
+            .join("chronicle")
+            .join(target)
+            .join("import.apple_health/060000_300");
+        fs::create_dir_all(&body_dir).unwrap();
+        let mut row = solstone_core_format::content::body_records::BodyRow::new(
+            solstone_core_format::content::body_records::RowKind::Reading,
+            "r1".into(),
+            "apple_health",
+            "HKQuantityTypeIdentifierHeartRate",
+            "heart rate".into(),
+        );
+        row.start = Some("2026-10-05T06:00:00-06:00".into());
+        row.value = Some("64".into());
+        row.unit = Some("count/min".into());
+        fs::write(
+            body_dir.join(solstone_core_format::content::body_records::BODY_RECORDS_FILE),
+            solstone_core_format::content::body_records::encode_rows(&[row]),
+        )
+        .unwrap();
+
+        solstone_core_journal_io::bump_stream_marker(root.path(), target).unwrap();
+        solstone_core_journal_io::bump_stream_marker(root.path(), target).unwrap();
+
+        // Pre-seed cache with stale g1: for target day D while disk holds g2:.
+        let mut cache = StreamTokenCache::default();
+        cache.insert_for_test(target, "g1:");
+
+        let mut reconciler = Reconciler::default();
+        let (report, counts) = with_marker_read_counts(|| {
+            reconciler
+                .body
+                .reconcile_with_cache(root.path(), &mut cache);
+            reconciler.reconcile_with_cache(
+                root.path(),
+                tier(),
+                None,
+                &directory(),
+                &solstone_core_time::zone("America/Denver").unwrap(),
+                &mut cache,
+            )
+        });
+        assert!(report.failures.is_empty(), "{:?}", report.failures);
+        assert_eq!(report.written, 1);
+
+        // Both build records must persist fresh on-disk g2:, never stale g1:.
+        let body_rec: serde_json::Value = serde_json::from_slice(
+            &fs::read(
+                root.path()
+                    .join("chronicle")
+                    .join(target)
+                    .join("health/body.json"),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let body_source = body_rec["source"].as_str().unwrap();
+        assert!(
+            body_source.starts_with("g2:+"),
+            "body.json must record fresh g2:, got {body_source}"
+        );
+        let loc_rec = read_build_record(root.path(), target).expect("location.json");
+        assert!(
+            loc_rec.source.starts_with("g2:+"),
+            "location.json must record fresh g2:, got {}",
+            loc_rec.source
+        );
+
+        // Target day D was cached at check time (0 reads) and read fresh twice during rebuilds
+        // (1 from BodyDays rebuild + 1 from Reconciler rebuild) = 2 total Stream reads.
+        // Untouched day U had 1 Stream read (cached across both reconcilers).
+        assert_eq!(count_for(&counts, target, HealthMarkerKind::Stream), 2);
+        assert_eq!(count_for(&counts, untouched, HealthMarkerKind::Stream), 1);
     }
 }
 

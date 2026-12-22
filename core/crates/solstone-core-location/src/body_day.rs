@@ -32,7 +32,7 @@ use solstone_core_format::stored_markdown::{
 };
 use solstone_core_journal_io::{HealthMarkerKind, day_dirs};
 
-use crate::projection::{ProjectionError, marker_token};
+use crate::projection::{ProjectionError, StreamTokenCache, marker_token};
 
 pub const BODY_DOCUMENT: &str = "body.md";
 const BUILD_RECORD: &str = "body.json";
@@ -62,6 +62,44 @@ struct BuildRecord {
 /// How far back an experience can start and still have pieces on a day.
 const REACH_DAYS: i64 = 14;
 
+/// Append any hidden days within `[day - REACH_DAYS, day]` to `markers`.
+///
+/// Precondition: `hidden` contains only valid `body_hidden_days::is_day` keys
+/// (`00000101..=99991231`, enforced by `read_hidden_days`), whose lexical order
+/// matches chronological order.
+fn append_hidden_suffix(mut markers: String, day: &str, hidden: &BTreeSet<String>) -> String {
+    if hidden.is_empty() {
+        return markers;
+    }
+    if let Some(date) = solstone_core_time::parse_day(day) {
+        // `jiff::civil::Date` supports years -9999..=9999, so even `00000105 - 14d`
+        // formats as `-00011222` (`'-' < '0'` in ASCII), keeping `start <= day`
+        // valid without panicking and matching only valid `is_day` entries in
+        // `[00000101, day]`.
+        let start = solstone_core_time::day_key(
+            date.checked_sub(jiff::Span::new().days(REACH_DAYS))
+                .expect("a day a few days back"),
+        );
+        let mut first = true;
+        for hit in hidden.range::<str, _>((
+            std::ops::Bound::Included(start.as_str()),
+            std::ops::Bound::Included(day),
+        )) {
+            if first {
+                markers.push_str("+hidden:");
+                first = false;
+            } else {
+                markers.push(',');
+            }
+            markers.push_str(hit);
+        }
+    } else if hidden.contains(day) {
+        markers.push_str("+hidden:");
+        markers.push_str(day);
+    }
+    markers
+}
+
 /// What a day's document depends on: what its segments did, either way, and
 /// which days within an experience's reach the owner hid. Nothing is added
 /// while none is, so a journal with no hidden day builds as it did.
@@ -71,32 +109,21 @@ fn build_token(journal: &Path, day: &str, hidden: &BTreeSet<String>) -> String {
         marker_token(journal, day, HealthMarkerKind::Stream),
         marker_token(journal, day, HealthMarkerKind::Body)
     );
-    let reach = days_reaching(day);
-    let within: Vec<&str> = hidden
-        .iter()
-        .filter(|hidden| reach.contains(*hidden))
-        .map(String::as_str)
-        .collect();
-    if within.is_empty() {
-        markers
-    } else {
-        format!("{markers}+hidden:{}", within.join(","))
-    }
+    append_hidden_suffix(markers, day, hidden)
 }
 
-/// `day` and the days before it an experience on it can have started on.
-fn days_reaching(day: &str) -> BTreeSet<String> {
-    let Some(date) = solstone_core_time::parse_day(day) else {
-        return BTreeSet::from([day.to_owned()]);
-    };
-    (0..=REACH_DAYS)
-        .map(|back| {
-            solstone_core_time::day_key(
-                date.checked_sub(jiff::Span::new().days(back))
-                    .expect("a day a few days back"),
-            )
-        })
-        .collect()
+fn build_token_cached(
+    journal: &Path,
+    day: &str,
+    hidden: &BTreeSet<String>,
+    cache: &mut StreamTokenCache,
+) -> String {
+    let markers = format!(
+        "{}+{}",
+        cache.stream_token(journal, day),
+        marker_token(journal, day, HealthMarkerKind::Body)
+    );
+    append_hidden_suffix(markers, day, hidden)
 }
 
 /// A day's rows the owner hasn't hidden: none on a hidden day, and on another
@@ -823,6 +850,11 @@ impl BodyDays {
     /// costs their read. Failures are logged here, since this pass runs whatever
     /// happens to location's.
     pub fn reconcile(&mut self, journal: &Path) {
+        let mut cache = StreamTokenCache::default();
+        self.reconcile_with_cache(journal, &mut cache);
+    }
+
+    pub(crate) fn reconcile_with_cache(&mut self, journal: &Path, cache: &mut StreamTokenCache) {
         // While the owner's hidden days can't be read no day is rendered: the
         // documents stay as they were until it reads again. From a store a
         // later version wrote, the days read are hidden here too; search and
@@ -840,7 +872,7 @@ impl BodyDays {
         days.sort_unstable();
         self.seen.retain(|day, _| days.binary_search(day).is_ok());
         for day in days {
-            let token = build_token(journal, &day, &hidden);
+            let token = build_token_cached(journal, &day, &hidden, cache);
             if self.seen.get(&day) == Some(&token) {
                 continue;
             }
@@ -1640,5 +1672,110 @@ mod tests {
             "{text}"
         );
         assert!(!text.contains("2.5"), "{text}");
+    }
+
+    #[test]
+    fn build_token_matches_days_reaching_reference_across_boundaries() {
+        let root = tempfile::tempdir().unwrap();
+        let reference = |day: &str, hidden: &BTreeSet<String>| {
+            let markers = format!(
+                "{}+{}",
+                marker_token(root.path(), day, HealthMarkerKind::Stream),
+                marker_token(root.path(), day, HealthMarkerKind::Body)
+            );
+            let reach: BTreeSet<String> = match solstone_core_time::parse_day(day) {
+                Some(date) => (0..=REACH_DAYS)
+                    .map(|back| {
+                        solstone_core_time::day_key(
+                            date.checked_sub(jiff::Span::new().days(back)).unwrap(),
+                        )
+                    })
+                    .collect(),
+                None => BTreeSet::from([day.to_owned()]),
+            };
+            let within: Vec<&str> = hidden
+                .iter()
+                .filter(|item| reach.contains(*item))
+                .map(String::as_str)
+                .collect();
+            if within.is_empty() {
+                markers
+            } else {
+                format!("{markers}+hidden:{}", within.join(","))
+            }
+        };
+
+        let set = |items: &[&str]| -> BTreeSet<String> {
+            items.iter().map(|s| (*s).to_owned()).collect()
+        };
+
+        // Exact reach boundary on 20261015: 20261001 (date-14) included,
+        // 20260930 (date-15) excluded, 20261016 (date+1) excluded.
+        let cases: &[(&str, BTreeSet<String>, Option<&str>)] = &[
+            ("20261015", set(&[]), Some("absent+absent")),
+            (
+                "20261015",
+                set(&["20260930", "20261016"]),
+                Some("absent+absent"),
+            ),
+            (
+                "20261015",
+                set(&["20260930", "20261005", "20261016"]),
+                Some("absent+absent+hidden:20261005"),
+            ),
+            (
+                "20261015",
+                set(&["20260930", "20261001", "20261010", "20261015", "20261016"]),
+                Some("absent+absent+hidden:20261001,20261010,20261015"),
+            ),
+            (
+                "20260105",
+                set(&["20251221", "20251222", "20260101", "20260106"]),
+                Some("absent+absent+hidden:20251222,20260101"),
+            ),
+            (
+                "20240310",
+                set(&["20240224", "20240225", "20240229", "20240311"]),
+                Some("absent+absent+hidden:20240225,20240229"),
+            ),
+            (
+                "00000105",
+                set(&["00000101", "00000105", "00000106"]),
+                Some("absent+absent+hidden:00000101,00000105"),
+            ),
+            (
+                "20260230",
+                set(&["20260228", "20260301"]),
+                Some("absent+absent"),
+            ),
+            (
+                "20260230",
+                set(&["20260228", "20260230", "20260301"]),
+                Some("absent+absent+hidden:20260230"),
+            ),
+        ];
+
+        let mut cache = StreamTokenCache::default();
+        for (day, hidden, literal) in cases {
+            let expected = reference(day, hidden);
+            if let Some(lit) = literal {
+                assert_eq!(expected, *lit, "reference literal for {day}");
+            }
+            assert_eq!(
+                build_token(root.path(), day, hidden),
+                expected,
+                "uncached build_token for {day}"
+            );
+            assert_eq!(
+                build_token_cached(root.path(), day, hidden, &mut cache),
+                expected,
+                "cached build_token cold for {day}"
+            );
+            assert_eq!(
+                build_token_cached(root.path(), day, hidden, &mut cache),
+                expected,
+                "cached build_token warm for {day}"
+            );
+        }
     }
 }
