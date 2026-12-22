@@ -403,9 +403,11 @@ fn an_export_in_another_language_gives_the_same_records() {
 #[test]
 fn a_place_never_reads_as_words_and_a_leading_link_is_kept() {
     let link = json!({"label": "URL", "value": "https://e.org/1", "href": "https://e.org/1"});
-    let export = |[message, location, _, address, coordinates, ..]: [&str; 11]| {
+    let export = |[message, location, _, address, coordinates, _, _, name, ..]: [&str; 11]| {
         let place = json!({"dict": [{"label": coordinates, "value": "(47.6, -122.3)"},
-            {"label": address, "value": "1 Pier Road"}]});
+            {"label": address, "value": "1 Pier Road"}, {"label": name, "value": "Pier"}]});
+        let mut supper = post(T + 360, "supper");
+        supper["attachments"] = json!([{"data": [{"place": {"name": "Pier"}}]}]);
         let row = |at: i64, words: Option<&str>, put: Option<&str>, tags: Option<&Value>| {
             let mut values = Vec::new();
             values.extend(words.map(|words| json!({"label": message, "value": words})));
@@ -418,11 +420,14 @@ fn a_place_never_reads_as_words_and_a_leading_link_is_kept() {
         contents(&[
             (
                 POSTS,
-                json!([{"timestamp": T, "attachments": [{"data": [{"place": {"name": "Ferry dock"}}]}]}]),
+                json!([{"timestamp": T, "attachments": [{"data": [{"place": {"name": "Ferry dock"}}]}]},
+                    post(T + 300, "lunch"), supper]),
             ),
             (
                 "your_facebook_activity/posts/check-ins.json",
                 json!([
+                    row(T + 300, Some("lunch"), None, None),
+                    row(T + 360, Some("supper"), None, Some(&place)),
                     row(T, None, Some("Ferry dock"), None),
                     row(T + 60, None, Some("The dock"), Some(&place)),
                     row(T + 120, Some("Ferry dock"), Some("Ferry dock"), Some(&place)),
@@ -450,6 +455,8 @@ fn a_place_never_reads_as_words_and_a_leading_link_is_kept() {
             (120, "Ferry dock", "Ferry dock"),
             (180, "https://e.org worth reading", ""),
             (240, "https://e.org worth reading", ""),
+            (300, "lunch", ""),
+            (360, "supper", "Pier"),
         ]
     );
     for labels in &LANGUAGES[1..] {

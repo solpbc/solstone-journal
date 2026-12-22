@@ -540,7 +540,17 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
     }
 
     // A check-in, an archived post and a reel are usually a post as well.
-    for copy in check_ins.into_iter().chain(reels) {
+    for mut copy in check_ins.into_iter().chain(reels) {
+        // One value alone was kept as the place. A post at the same second that
+        // says it in words settles which it was.
+        if copy.words.is_empty()
+            && !copy.place.is_empty()
+            && out.records.iter().any(|post| {
+                post.surface == Surface::Post && post.at == copy.at && post.words == copy.place
+            })
+        {
+            copy.words = std::mem::take(&mut copy.place);
+        }
         let twin = out.records.iter_mut().find(|post| {
             post.surface == Surface::Post
                 && post.at == copy.at
