@@ -409,7 +409,7 @@ pub(crate) enum ServiceCommandResult {
     Exited {
         code: i32,
     },
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     ExecutableMissing {
         error: io::Error,
     },
@@ -1107,7 +1107,7 @@ fn run_switch(c: &JournalChange, service: &dyn ServiceCommandRunner) -> u8 {
             );
             0
         }
-        #[cfg(test)]
+        #[cfg(all(test, unix))]
         ServiceCommandResult::ExecutableMissing { error } => {
             eprintln!(
                 "{}",
@@ -1263,7 +1263,7 @@ fn run_move(c: &JournalChange, service: &dyn ServiceCommandRunner) -> u8 {
     if c.service_running {
         match service.run(&c.sol_bin, &["journal", "service", "stop"]) {
             ServiceCommandResult::Exited { code: 0 } => {}
-            #[cfg(test)]
+            #[cfg(all(test, unix))]
             ServiceCommandResult::ExecutableMissing { error } => {
                 eprintln!(
                     "{}",
