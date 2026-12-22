@@ -210,9 +210,9 @@ journal.windows.network.close.cta = మీ నెట్‌వర్క్‌ల�
 
 journal.windows.network.closed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది
 
-journal.windows.network.closed.help = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి.
+journal.windows.network.closed.help = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి.
 
-journal.windows.network.closed.help.windows = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి. అప్పుడు windows, journal నెట్‌వర్క్ వాడవచ్చా అని అడగవచ్చు, స్టాండర్డ్ ఖాతాలో అడ్మినిస్ట్రేటర్ దాన్ని అనుమతించాలి.
+journal.windows.network.closed.help.windows = ఈ PC లోని solstone యాప్ ఇక్కడి నుండి ఇంకా పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి. అప్పుడు windows, journal నెట్‌వర్క్ వాడవచ్చా అని అడగవచ్చు, స్టాండర్డ్ ఖాతాలో అడ్మినిస్ట్రేటర్ దాన్ని అనుమతించాలి.
 
 journal.windows.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -236,7 +236,7 @@ journal.windows.network.open.until.windows = "మీ నెట్‌వర్క
 
 journal.windows.never.connected = ఎప్పుడూ కనెక్ట్ కాలేదు
 
-journal.windows.never.connected.paired = ఎప్పుడూ కనెక్ట్ కాలేదు · పెయిర్ అయింది { $date }
+journal.windows.never.connected.paired = ఎప్పుడూ కనెక్ట్ కాలేదు · పెయిరింగ్: { $date }
 
 journal.windows.open.backup = బ్యాకప్ తెరవండి
 
@@ -246,7 +246,7 @@ journal.windows.open.fresh.link = కొత్త పెయిరింగ్ �
 
 journal.windows.open.journal = మీ జర్నల్‌ను తెరవండి
 
-journal.windows.other.account.body = ఒక కంప్యూటర్‌పై ఒకసారి ఒక జర్నల్ నడుస్తుంది, ఇక్కడ మరో ఖాతా తనది నడుపుతోంది. ఆ ఖాతా తన జర్నల్ ఆపాక, లేదా లాగ్ ఆఫ్ అయాక, మీది స్టార్ట్ కాగలదు.
+journal.windows.other.account.body = ఒక కంప్యూటర్‌పై ఒకసారి ఒక జర్నల్ నడుస్తుంది, ఇక్కడ మరో ఖాతా తనది నడుపుతోంది. ఆ ఖాతా తన జర్నల్ ఆపాక, లేదా లాగ్ ఆఫ్ అయ్యాక, మీది స్టార్ట్ కాగలదు.
 
 journal.windows.other.account.title = ఈ కంప్యూటర్‌పై మరో ఖాతా జర్నల్ నడుస్తోంది
 
@@ -270,7 +270,7 @@ journal.windows.paired.removed = పెయిరింగ్ తీసివే�
 
 journal.windows.paired.unpair = ఈ పరికరం పెయిరింగ్ తీసివేయండి
 
-journal.windows.pairing.closed = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది, కాబట్టి మరో పరికరం దానికి ఇంకా నేరుగా చేరలేదు. మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను తెరవండి, లేదా ఎక్కడి నుండైనా పెయిరింగ్ చేయడానికి ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి. ఈ PC లోని solstone యాప్ ఇంకా పెయిరింగ్ చేయగలదు.
+journal.windows.pairing.closed = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది, కాబట్టి మరో పరికరం దానితో ఇంకా నేరుగా కనెక్ట్ కాలేదు. మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను తెరవండి, లేదా ఎక్కడి నుండైనా పెయిరింగ్ చేయడానికి ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి. ఈ PC లోని solstone యాప్ ఇంకా పెయిరింగ్ చేయగలదు.
 
 journal.windows.pairing.code = పెయిరింగ్ కోడ్
 
@@ -487,7 +487,7 @@ journal.windows.updates.retry.check = మళ్ళీ సరిచూడండ�
 
 journal.windows.updates.retry.download = మళ్ళీ డౌన్‌లోడ్ చేయండి
 
-journal.windows.updates.unavailable.subtitle = ఈ బిల్డ్ తనంతట తానే అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాదు.
+journal.windows.updates.unavailable.subtitle = ఈ బిల్డ్‌కు తనంతట తానే అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాదు.
 
 journal.windows.updates.unavailable.title = అప్‌డేట్‌లు అందుబాటులో లేవు
 
@@ -512,10 +512,10 @@ journal.windows.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌ల
 journal.windows.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.windows.error.operation.busy = మరో చర్య ఇప్పటికే నడుస్తోంది. అది పూర్తయ్యే వరకు వేచి ఉండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
-journal.windows.error.prefs.unreadable = మీ జర్నల్ జాబితాను సేవ్ చేయలేకపోయాం. యాప్ సెట్టింగ్‌ల ఫైల్‌ను సరిచూడండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.windows.error.prefs.unreadable = మీ జర్నల్ జాబితాను సేవ్ చేయలేకపోయింది. యాప్ సెట్టింగ్‌ల ఫైల్‌ను సరిచూడండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.setup.continuation = జర్నల్‌లు మార్చే ముందు solstone యాప్‌లో సెటప్ పూర్తి చేయండి.
 journal.windows.location.leave.setup.confirm = సెటప్ ఆగుతుంది.
-journal.windows.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ ఆ బ్యాకప్‌ను చూసుకుంటుంది. మీరు బ్యాకప్‌ను మళ్ళీ ఆన్ చేసే వరకు ఈ జర్నల్ బ్యాకప్ చేయడం ఆపుతుంది.
+journal.windows.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ ఆ బ్యాకప్‌ను తన ఆధీనంలోకి తీసుకుంటుంది. మీరు బ్యాకప్‌ను మళ్ళీ ఆన్ చేసే వరకు ఈ జర్నల్ బ్యాకప్ చేయడం ఆపుతుంది.
 journal.windows.location.other.journals = ఈ PC లోని ఇతర జర్నల్‌లు
 journal.windows.location.same.mark = రెండింటికీ ఒకే మార్క్ ఉంది. కాబట్టి ఏ జర్నల్ నడుస్తుంటే మీ పరికరాలు దానికే కనెక్ట్ అవుతాయి.
 journal.windows.location.shared.hosted = { $path } లోనిది sol pbc నడిపే ఈ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను పంచుకుంటుంది, ఒకటే దాన్ని వాడగలదు. ఈ జర్నల్ బ్యాకప్ ఆగితే, బ్యాకప్‌లో మళ్ళీ ఆన్ చేయండి.
@@ -527,7 +527,7 @@ journal.windows.location.switch.button = మార్చండి
 journal.windows.location.switch.confirm = { $path } లోని మీ జర్నల్ ఆగి, అక్కడ మారకుండా ఉంటుంది. దానికి ఇక్కడ తిరిగి రావచ్చు.
 journal.windows.location.switch.confirm.title = { $path } లోని జర్నల్‌కు మార్చాలా?
 journal.windows.location.switch.to.journal = ఈ జర్నల్‌కు మార్చండి
-journal.windows.setup.folder.overlaps = ఈ ఫోల్డర్ ఈ PC లోని మరో జర్నల్ ఉన్న చోటుతో అతివ్యాప్తి చెందుతోంది. వేరే ఫోల్డర్‌ను ఎంచుకోండి.
+journal.windows.setup.folder.overlaps = ఈ ఫోల్డర్‌కు ఈ PC లోని మరో జర్నల్ ఫోల్డర్‌తో ఉమ్మడి భాగం ఉంది. వేరే ఫోల్డర్‌ను ఎంచుకోండి.
 journal.windows.setup.go.back.to.journal = { $path } లోని జర్నల్‌కు వెనక్కి వెళ్ళండి
 journal.windows.setup.restore.from.backup = బ్యాకప్ నుండి రీస్టోర్ చేయండి
 journal.windows.error.handoff.claimed = solstone యాప్‌లో సెటప్ ఇప్పటికే స్టార్ట్ అయింది. పూర్తి చేయడానికి దాన్ని తెరవండి.
@@ -541,8 +541,8 @@ journal.windows.error.journal.unexpected = మీ జర్నల్ ఆశి�
 journal.windows.error.setup.continuation.unreadable = యాప్ సెటప్ స్థితిని సరిచూడలేకపోయింది, కాబట్టి ప్రస్తుతం మీరు జర్నల్‌లను మార్చలేరు. మళ్ళీ సరిచూడటానికి జర్నల్ యాప్‌ను మూసి మళ్ళీ తెరవండి. ఇది ఇంకా లాక్ అయి ఉంటే, సపోర్ట్‌ను సంప్రదించండి.
 journal.windows.error.setup.start.failed = సెటప్ స్టార్ట్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.shell.open.failed = ఆ ఫోల్డర్‌ను తెరవడం సాధ్యం కాలేదు.
-journal.windows.error.signin.open.failed = సైన్-ఇన్ జాబితాను తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
-journal.windows.error.signin.write.failed = సైన్-ఇన్ జాబితాను మార్చడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.windows.error.signin.open.failed = లాగిన్‌లో స్టార్ట్ అయ్యే యాప్‌ల జాబితాను తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.windows.error.signin.write.failed = లాగిన్‌లో స్టార్ట్ అయ్యే యాప్‌ల జాబితాను మార్చడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.terminal.open.failed = టర్మినల్ తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.window.open.generic = జర్నల్ యాప్ తన విండోను తెరవడం సాధ్యం కాలేదు. జర్నల్ యాప్‌ను రీస్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.
 journal.windows.network.load.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో సరిచూడలేకపోయింది.
