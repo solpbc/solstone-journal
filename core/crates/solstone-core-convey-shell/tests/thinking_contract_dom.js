@@ -2646,6 +2646,14 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.strictEqual(p.byId('byoModelFreeKeyNote').hidden, true);
   });
 
+  await test('the paste step shows the key hint once', async () => {
+    const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_cloud' });
+    await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+    assert.strictEqual(p.byId('byoPastePanel').hidden, false);
+    assert.notStrictEqual(p.byId('byoKeyHint').textContent, '');
+    assert.strictEqual(p.byId('byoKeyStatus').textContent, '');
+  });
+
   await test('leaving key settings dismisses the clear request for that provider', async () => {
     const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_cloud' });
     await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500);

@@ -4226,7 +4226,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         );
       }
     } else {
-      setMessage('byoKeyStatus', pasteMode ? byoText.key_hint || '' : '', '');
+      // The hint already sits under the field; this line is for check results.
+      setMessage('byoKeyStatus', '', '');
     }
     const modelStatus = modelMode ? state.byoModelStatus?.[provider] : null;
     const currentModel = String(state.byoSelectedModel || '').trim();
