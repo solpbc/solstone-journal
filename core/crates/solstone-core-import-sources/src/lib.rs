@@ -27,6 +27,7 @@ pub mod daylio;
 pub mod document;
 pub mod email_attachment;
 pub mod evernote;
+pub mod facebook;
 pub mod garmin;
 pub mod gemini;
 pub mod ics;
