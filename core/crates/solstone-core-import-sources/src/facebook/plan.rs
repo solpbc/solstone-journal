@@ -671,7 +671,7 @@ pub fn plan(
             "picturesunusable",
             counts.unusable + in_chats.found.unusable,
         ),
-        ("media", export.media.saturating_sub(told.len())),
+        ("media", export.media.difference(&told).count()),
     ] {
         if count > 0 {
             posts.lines.push(detail(key, &count.to_string()));

@@ -1000,6 +1000,31 @@ mod with_pictures {
     }
 
     #[test]
+    fn a_picture_with_no_extension_is_known_by_its_bytes() {
+        let (named, plain) = (
+            "your_facebook_activity/posts/media/1234567890",
+            "your_facebook_activity/posts/media/notes",
+        );
+        let left = "your_facebook_activity/posts/media/unnamed.jpg";
+        let jpeg = image(image::ImageFormat::Jpeg, 4);
+        let file = export(
+            &[pictured(T, "Two files.", &[named, plain])],
+            &[
+                (named, jpeg.clone()),
+                (plain, b"not a picture".to_vec()),
+                (left, jpeg),
+            ],
+        );
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!(mimes(&plan.pictures), ["image/jpeg"]);
+        let line = |key, count: &str| super::super::plan::detail(key, count);
+        assert!(plan.lines.contains(&line("picturesunusable", "1")));
+        // The one no post names is still counted, and nothing counts as missing.
+        assert!(plan.lines.contains(&line("media", "1")), "{:?}", plan.lines);
+        assert!(!plan.lines.contains(&line("picturesmissing", "1")));
+    }
+
+    #[test]
     fn turning_pictures_off_leaves_them_all_out() {
         let file = export(
             &[pictured(T, "One.", &["photos_and_videos/a.jpg"])],

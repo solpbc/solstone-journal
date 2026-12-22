@@ -136,8 +136,8 @@ pub struct Export {
     pub(super) limit: u64,
     pub(super) chats: Vec<ChatFile>,
     profile: Option<(usize, u64)>,
-    /// Pictures, videos and sound, counted for the review and not opened.
-    pub media: usize,
+    /// Pictures, videos and sound, by their place in the ZIP.
+    pub(super) media: BTreeSet<usize>,
     refusal: Option<Refusal>,
 }
 
@@ -317,7 +317,7 @@ impl Export {
         let several = folders.len() > 1;
         let mut found: BTreeMap<String, Found> = BTreeMap::new();
         let (mut chats, mut profile) = (Vec::new(), None);
-        let (mut media, mut html) = (0, false);
+        let (mut media, mut html) = (BTreeSet::new(), false);
         let mut members = BTreeMap::new();
         for (index, name) in names.iter().enumerate() {
             let entry = zip.by_index(index)?;
@@ -339,9 +339,13 @@ impl Export {
                 },
             };
             let Some((stem, extension, numbered)) = stem(relative) else {
+                // Some pictures have no extension, and their bytes say what they are.
+                members.insert(name.clone(), index);
                 continue;
             };
-            media += usize::from(is_media(extension));
+            if is_media(extension) {
+                media.insert(index);
+            }
             if !matches!(extension, "json" | "html") {
                 members.insert(name.clone(), index);
             }
@@ -389,7 +393,7 @@ impl Export {
             None
         } else if html {
             Some(Refusal::Html)
-        } else if media > 0 {
+        } else if !media.is_empty() {
             Some(Refusal::MediaOnly)
         } else {
             Some(Refusal::Nothing)
