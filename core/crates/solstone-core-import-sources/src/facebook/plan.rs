@@ -321,19 +321,55 @@ fn yes_no(
     Ok(chosen)
 }
 
-/// Whether to bring in the pictures on posts. On unless the owner turns it off.
-fn picture_choice(plan: &mut ProductPlan, selection: &Selection) -> io::Result<bool> {
-    let chosen = match selection.get("pictures").map(String::as_str) {
-        None | Some("posts") => true,
-        Some("none") => false,
+/// Whether to bring in the pictures on posts, and those in chats. The first is on
+/// and the second off until the owner says otherwise.
+fn picture_choice(
+    plan: &mut ProductPlan,
+    selection: &Selection,
+    on_posts: bool,
+    in_chats: bool,
+) -> io::Result<(bool, bool)> {
+    let (posts, chats) = match selection.get("pictures").map(String::as_str) {
+        None | Some("posts") => (on_posts, false),
+        Some("none") => (false, false),
+        Some("chats") => (on_posts, in_chats),
         Some(_) => return Err(invalid("unknown import choice")),
     };
+    if !on_posts && !in_chats {
+        return Ok((false, false));
+    }
+    let mut options = vec![("none", "picturesnone")];
+    if on_posts {
+        options.push((
+            "posts",
+            if in_chats {
+                "picturesonposts"
+            } else {
+                "picturesposts"
+            },
+        ));
+    }
+    if in_chats {
+        options.push(("chats", "picturesinchats"));
+    }
+    let label = if in_chats {
+        "picturechoicechats"
+    } else {
+        "picturechoice"
+    };
+    let options: Vec<_> = options
+        .into_iter()
+        .map(|(value, label)| json!({"value": value, "label": copy(label)}))
+        .collect();
+    let selected = match (posts, chats) {
+        (_, true) => "chats",
+        (true, _) => "posts",
+        _ => "none",
+    };
     plan.choices
-        .push(json!({"key": "pictures", "label": copy("picturechoice"),
-        "options": [{"value": "none", "label": copy("picturesnone")},
-                    {"value": "posts", "label": copy("picturesposts")}],
-        "selected": if chosen { "posts" } else { "none" }}));
-    Ok(chosen)
+        .push(json!({"key": "pictures", "label": copy(label),
+            "options": options, "selected": selected}));
+    Ok((posts, chats))
 }
 
 /// What the owner posted, the events they joined, and the chats they wrote in.
@@ -423,7 +459,12 @@ pub fn plan(
     }
     // Offered whenever a record names a picture, so the choice does not come and
     // go with the dates.
-    let chosen = pictured && picture_choice(&mut posts, selection)?;
+    let in_chats = chats
+        .chats
+        .iter()
+        .flat_map(|chat| chat.messages.iter().chain(&chat.pictured))
+        .any(|message| !message.media.is_empty());
+    let (chosen, chat_pictures) = picture_choice(&mut posts, selection, pictured, in_chats)?;
     let in_range: usize = wanted.iter().map(|r| pictures::named(&r.media)).sum();
     // Every one of these files is on a line of its own below, not among the
     // media that was not brought in.
@@ -478,6 +519,7 @@ pub fn plan(
                     .join(" · ");
                 let slot = pictures::Slot {
                     import_id,
+                    stream: &stream,
                     day: &window.day,
                     segment: &segment,
                     post,
@@ -580,6 +622,28 @@ pub fn plan(
     // Each picture is described once.
     posts.thoughts += counts.added;
 
+    // The chats have their own lines, which go after these.
+    let place = Place {
+        journal,
+        selection,
+        zone,
+        today,
+        from,
+        through,
+        import_id,
+    };
+    let chats = super::chat_plan::plan(
+        chats,
+        owner,
+        chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
+        &place,
+        &mut posts,
+        chat_pictures.then_some(&mut export),
+    )?;
+    let chat_lines = std::mem::take(&mut posts.lines);
+    told.extend(&chats.told);
+    let in_chats = chats.pictures;
+
     let held_pictures = if chosen { in_range - in_new } else { 0 };
     if let Some((first, last)) = span {
         posts
@@ -598,39 +662,31 @@ pub fn plan(
         ("picturesadded", counts.added),
         ("picturesheld", held_pictures),
         ("picturesover", counts.over),
-        ("picturesmissing", counts.missing),
-        ("picturesunusable", counts.unusable),
+        ("chatpicturesadded", in_chats.found.added),
+        ("chatpicturesheld", in_chats.already),
+        ("chatpicturesover", in_chats.found.over),
+        ("chatpicturesleft", in_chats.left),
+        ("picturesmissing", counts.missing + in_chats.found.missing),
+        (
+            "picturesunusable",
+            counts.unusable + in_chats.found.unusable,
+        ),
         ("media", export.media.saturating_sub(told.len())),
     ] {
         if count > 0 {
             posts.lines.push(detail(key, &count.to_string()));
         }
     }
-    let place = Place {
-        journal,
-        selection,
-        zone,
-        today,
-        from,
-        through,
-        import_id,
-    };
-    let (chats, whole) = super::chat_plan::plan(
-        chats,
-        owner,
-        chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
-        &place,
-        &mut posts,
-    )?;
+    posts.lines.extend(chat_lines);
     if !found.unreadable.is_empty() {
         posts
             .lines
             .push(detail("unreadable", &keep_plan::sample(&found.unreadable)));
     }
-    if !found.unreadable.is_empty() || !whole {
+    if !found.unreadable.is_empty() || !chats.whole {
         posts.ready &= yes_no(&mut posts, selection, "partial", copy("partial"))?;
     }
     let mut plans = vec![posts, events];
-    plans.extend(chats);
+    plans.extend(chats.plans);
     Ok(plans)
 }

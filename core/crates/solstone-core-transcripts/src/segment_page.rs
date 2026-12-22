@@ -1079,7 +1079,10 @@ fn read_window(
         && segment
             .parent()
             .and_then(Path::file_name)
-            .is_some_and(|stream| stream == "import.email" || stream == "import.facebook")
+            .and_then(|stream| stream.to_str())
+            .is_some_and(
+                solstone_core_format::content::segment_items::thinking_waits_for_attachments,
+            )
         && let Some(root) = segment.ancestors().nth(4)
         && let Some(parent) = path.parent().and_then(|dir| dir.strip_prefix(root).ok())
     {

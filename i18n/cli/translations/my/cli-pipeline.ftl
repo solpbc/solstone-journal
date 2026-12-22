@@ -1001,6 +1001,14 @@ journal.cli.importer.facebook.already = ယခင်က ထည့်သွင်
 
 journal.cli.importer.facebook.archived = သိမ်းဆည်းထားသည့် Facebook ပို့စ်
 
+journal.cli.importer.facebook.chatpicturesadded = သင့်ချတ်များနှင့်အတူ ပါဝင်သည့် ပုံများ: { $value }
+
+journal.cli.importer.facebook.chatpicturesheld = ပုံများ သို့မဟုတ် ၎င်းတို့၏ မက်ဆေ့ချ်များကို ယခင်က ထည့်သွင်းပြီးဖြစ်၍ မထည့်သည့် ချတ်ပုံများ: { $value }
+
+journal.cli.importer.facebook.chatpicturesleft = မည်သည့် ချတ် သို့မဟုတ် မက်ဆေ့ချ်၏ ပုံဖြစ်ကြောင်း သင့်ဂျာနယ်က သေချာမသိနိုင်၍ ချန်ထားသည့် ချတ်ပုံများ: { $value }
+
+journal.cli.importer.facebook.chatpicturesover = ချတ်တစ်ခု၏ ငါးမိနစ်စာမှ ပုံ 20 သာ ထည့်နိုင်၍ ချန်ထားသည့် ပုံများ: { $value }
+
 journal.cli.importer.facebook.chats = မထည့်သွင်းထားသည့် Messenger ချတ်များ: { $value }
 
 journal.cli.importer.facebook.comment = Facebook မှတ်ချက်
@@ -1069,17 +1077,23 @@ journal.cli.importer.facebook.partial = ဖတ်၍မရသည့် ဖို
 
 journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များရှိ ပုံများ
 
+journal.cli.importer.facebook.picturechoicechats = ဤထုတ်ယူမှုရှိ ပုံများ
+
 journal.cli.importer.facebook.pictures = မထည့်သွင်းထားသည့် ပုံများနှင့် ဗီဒီယိုများ: { $value }
 
 journal.cli.importer.facebook.picturesadded = သင့်ပို့စ်များနှင့်အတူ ပါဝင်သည့် ပုံများ: { $value }
 
 journal.cli.importer.facebook.picturesheld = ပို့စ်များကို ယခင်က ထည့်သွင်းပြီးဖြစ်၍ မထည့်သည့် ပုံများ: { $value }
 
+journal.cli.importer.facebook.picturesinchats = သင့်ပို့စ်များနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
+
 journal.cli.importer.facebook.picturesmissing = ဤ ZIP ထဲတွင် မပါ၍ ချန်ထားသည့် ပုံများ: { $value }
 
 journal.cli.importer.facebook.picturesnone = ချန်ထားပါ
 
 journal.cli.importer.facebook.picturesnoroom = သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာတွင် ဤပုံများအတွက် နေရာမလောက်ပါ။ နေရာလွတ်လုပ်ပါ သို့မဟုတ် ပုံများကို ချန်ထားပါ။
+
+journal.cli.importer.facebook.picturesonposts = သင့်ပို့စ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
 journal.cli.importer.facebook.picturesover = ငါးမိနစ်စာ ပို့စ်များမှ ပုံ 20 သာ ထည့်နိုင်၍ ချန်ထားသည့် ပုံများ: { $value }
 

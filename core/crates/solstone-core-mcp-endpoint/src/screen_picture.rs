@@ -87,9 +87,9 @@ pub(crate) fn imported(root: &Path, folder: &str, size: PictureSize) -> Reply {
     let Some(dir) = open(root, &Path::new("chronicle").join(folder)) else {
         return unreadable();
     };
-    if ["/import.email/", "/import.facebook/"]
-        .iter()
-        .any(|stream| folder.contains(stream))
+    if folder
+        .split('/')
+        .any(solstone_core_format::content::segment_items::thinking_waits_for_attachments)
     {
         return still(&dir, ["preview.jpg".to_owned()], size);
     }

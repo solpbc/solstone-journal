@@ -58,7 +58,8 @@ pub(crate) fn discover(
     let is_email = dir
         .parent()
         .and_then(Path::file_name)
-        .is_some_and(|name| name == "import.email" || name == "import.facebook");
+        .and_then(|name| name.to_str())
+        .is_some_and(solstone_core_format::content::segment_items::thinking_waits_for_attachments);
     for entry in entries.flatten() {
         let path = entry.path();
         if (private_still && !independent_recording(&path)) || !path.is_file() {

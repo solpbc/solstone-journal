@@ -9,6 +9,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::Export;
+use super::pictures::named;
 use super::records::text;
 use crate::chats::{Chat, Key, Message, key};
 
@@ -34,6 +35,8 @@ struct MessageJson {
     timestamp: Value,
     content: Value,
     text: Value,
+    photos: Vec<Value>,
+    media: Vec<Value>,
     is_unsent: Value,
     #[serde(rename = "isUnsent")]
     encrypted_unsent: Value,
@@ -63,48 +66,112 @@ fn first_text(values: [&Value; 2]) -> String {
         .unwrap_or_default()
 }
 
-fn messages(rows: Vec<MessageJson>, chat: &mut Chat, latest: i64) -> Vec<Message> {
+/// The pictures a message names, each once.
+fn pictures(row: &MessageJson, path: &dyn Fn(&str) -> String) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for file in row.photos.iter().chain(&row.media) {
+        let uri = text(&file["uri"]);
+        if uri.is_empty() {
+            continue;
+        }
+        let uri = path(&uri);
+        if named(std::slice::from_ref(&uri)) == 1 && !out.contains(&uri) {
+            out.push(uri);
+        }
+    }
+    out
+}
+
+/// Messages with words, and those with only pictures.
+fn messages(
+    rows: Vec<MessageJson>,
+    chat: &mut Chat,
+    latest: i64,
+    path: &dyn Fn(&str) -> String,
+) -> (Vec<Message>, Vec<Message>) {
     let mut out = Vec::with_capacity(rows.len());
+    let mut pictured = Vec::new();
     for row in rows {
         let sender = first_text([&row.sender_name, &row.encrypted_sender]);
         if !sender.is_empty() {
             chat.senders.insert(sender.clone());
         }
         let words = first_text([&row.content, &row.text]);
+        let media = pictures(&row, path);
+        let at = row
+            .timestamp_ms
+            .as_i64()
+            .or_else(|| row.timestamp.as_i64())
+            .filter(|at| (86_400_000..=latest).contains(at));
         if row.is_unsent == true || row.encrypted_unsent == true {
             chat.unsent += 1;
-        } else if words.is_empty() {
+        } else if words.is_empty() && (media.is_empty() || at.is_none()) {
             chat.wordless += 1;
+        } else if let Some(at) = at {
+            let to = if words.is_empty() {
+                &mut pictured
+            } else {
+                &mut out
+            };
+            to.push(Message {
+                at,
+                sender,
+                words,
+                media,
+                ..Message::default()
+            });
         } else {
-            match row.timestamp_ms.as_i64().or_else(|| row.timestamp.as_i64()) {
-                Some(at) if (86_400_000..=latest).contains(&at) => {
-                    out.push(Message {
-                        at,
-                        sender,
-                        words,
-                        ..Message::default()
-                    });
-                }
-                _ => chat.undated += 1,
-            }
+            chat.undated += 1;
         }
     }
-    out
+    (out, pictured)
+}
+
+/// How many of these messages' pictures are in the ZIP.
+fn present<'a>(export: &mut Export, messages: impl IntoIterator<Item = &'a Message>) -> usize {
+    messages
+        .into_iter()
+        .flat_map(|message| &message.media)
+        .filter(|uri| export.member(uri).is_some())
+        .count()
 }
 
 /// One folder can be written twice in an export, once before the chat was
-/// encrypted and once after. Keep each message as often as the fuller copy does.
-fn join(chat: &mut Chat, more: Vec<Message>) {
-    let mut held: HashMap<Key, usize> = HashMap::new();
-    for message in &chat.messages {
-        *held.entry(key(message)).or_default() += 1;
+/// encrypted and once after. Keep each message as often as the fuller copy does,
+/// with its pictures from the copy that has more of them.
+fn join(export: &mut Export, chat: &mut Chat, more: Vec<Message>, pictured: Vec<Message>) {
+    let mut held: HashMap<Key, Vec<usize>> = HashMap::new();
+    for (at, message) in chat.messages.iter().enumerate().rev() {
+        held.entry(key(message)).or_default().push(at);
     }
     for message in more {
-        match held.get_mut(&key(&message)) {
-            Some(count) if *count > 0 => *count -= 1,
-            _ => chat.messages.push(message),
+        match held.get_mut(&key(&message)).and_then(Vec::pop) {
+            Some(at) => {
+                let kept = &mut chat.messages[at];
+                if present(export, [&message]) > present(export, [&*kept]) {
+                    kept.media = message.media;
+                }
+            }
+            None => chat.messages.push(message),
         }
     }
+    // One copy can hold an album as one message and the other as several, so
+    // what was sent at one moment is taken whole from one of them.
+    let mut moments: BTreeMap<i64, Vec<Message>> = BTreeMap::new();
+    for message in std::mem::take(&mut chat.pictured) {
+        moments.entry(message.at).or_default().push(message);
+    }
+    let mut others: BTreeMap<i64, Vec<Message>> = BTreeMap::new();
+    for message in pictured {
+        others.entry(message.at).or_default().push(message);
+    }
+    for (at, other) in others {
+        let kept = moments.entry(at).or_default();
+        if kept.is_empty() || present(export, &other) > present(export, kept.iter()) {
+            *kept = other;
+        }
+    }
+    chat.pictured = moments.into_values().flatten().collect();
 }
 
 #[derive(Debug, Default)]
@@ -132,7 +199,7 @@ pub(super) fn read(export: &mut Export, latest: i64) -> Chats {
             encrypted: folder.is_none(),
             ..Chat::default()
         };
-        let mut found = Vec::new();
+        let (mut found, mut pictured) = (Vec::new(), Vec::new());
         for file in parts {
             let Ok(json) = export.chat(&file) else {
                 out.unreadable.push(file.path);
@@ -154,18 +221,31 @@ pub(super) fn read(export: &mut Export, latest: i64) -> Chats {
                     .map(|person| first_text([person, &person["name"]]))
                     .collect();
             }
-            found.extend(messages(rows, &mut chat, latest));
+            // The encrypted download names a picture from the chat file's folder.
+            let encrypted = chat.encrypted;
+            let path = |uri: &str| {
+                if encrypted {
+                    export.beside(&file, uri)
+                } else {
+                    uri.to_owned()
+                }
+            };
+            let (words, pictures) = messages(rows, &mut chat, latest, &path);
+            found.extend(words);
+            pictured.extend(pictures);
         }
         // Newest first in the export, so same-moment messages turn around too.
-        found.reverse();
-        found.sort_by_key(|message| message.at);
+        for list in [&mut found, &mut pictured] {
+            list.reverse();
+            list.sort_by_key(|message| message.at);
+        }
         if found.is_empty() && chat.senders.is_empty() {
             continue;
         }
         let place = chat.thread.clone().and_then(|id| threads.get(&id).copied());
         if let Some(place) = place {
             let whole: &mut Chat = &mut out.chats[place];
-            join(whole, found);
+            join(export, whole, found, pictured);
             whole.messages.sort_by_key(|message| message.at);
             whole.senders.append(&mut chat.senders);
             if whole.people.is_empty() {
@@ -177,6 +257,7 @@ pub(super) fn read(export: &mut Export, latest: i64) -> Chats {
             whole.undated = whole.undated.max(chat.undated);
         } else {
             chat.messages = found;
+            chat.pictured = pictured;
             if let Some(id) = &chat.thread {
                 threads.insert(id.clone(), out.chats.len());
             }

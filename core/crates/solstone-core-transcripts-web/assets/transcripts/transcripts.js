@@ -7210,7 +7210,8 @@
       html += '</div>';
       html += messageTruncatedHtml(message.truncated, message.cut_chars);
       html += messageForwardedHtml(message.forwarded);
-      html += messageAttachmentsHtml(message.attachments);
+      const chat = /^import\.facebook_messenger\./.test(selectedSegment?.stream || '');
+      html += messageAttachmentsHtml(message.attachments, chat ? selectedSegment.stream : undefined);
       html += messageReplyToHtml(message.reply_to);
       html += '</div>';
       return html;

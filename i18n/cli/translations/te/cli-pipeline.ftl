@@ -530,6 +530,14 @@ journal.cli.importer.facebook.already = ఇంతకు ముందే తీ�
 
 journal.cli.importer.facebook.archived = ఆర్కైవ్ చేసిన Facebook పోస్ట్
 
+journal.cli.importer.facebook.chatpicturesadded = మీ చాట్‌లతో చేర్చిన చిత్రాలు: { $value }
+
+journal.cli.importer.facebook.chatpicturesheld = చాట్‌లలోని చిత్రాలను లేదా వాటి సందేశాలను ముందే తీసుకువచ్చినందున చేర్చనివి: { $value }
+
+journal.cli.importer.facebook.chatpicturesleft = ఏ చాట్‌కు లేదా సందేశానికి చెందినవో మీ జర్నల్ ఖచ్చితంగా చెప్పలేనందున వదిలేసిన చాట్ చిత్రాలు: { $value }
+
+journal.cli.importer.facebook.chatpicturesover = ఒక చాట్‌లోని ఐదు నిమిషాల నుండి 20 మాత్రమే తేగలిగినందున వదిలేసిన చిత్రాలు: { $value }
+
 journal.cli.importer.facebook.chats = తీసుకురాని Messenger చాట్‌లు: { $value }
 
 journal.cli.importer.facebook.comment = Facebook వ్యాఖ్య
@@ -598,17 +606,23 @@ journal.cli.importer.facebook.partial = చదవలేకపోయిన ఫై
 
 journal.cli.importer.facebook.picturechoice = మీ పోస్ట్‌లలోని చిత్రాలు
 
+journal.cli.importer.facebook.picturechoicechats = ఈ ఎగుమతిలోని చిత్రాలు
+
 journal.cli.importer.facebook.pictures = తీసుకురాని చిత్రాలు, వీడియోలు: { $value }
 
 journal.cli.importer.facebook.picturesadded = మీ పోస్ట్‌లతో చేర్చిన చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.picturesheld = వాటి పోస్ట్‌లను ముందే తీసుకువచ్చినందున చేర్చని చిత్రాలు: { $value }
 
+journal.cli.importer.facebook.picturesinchats = మీ పోస్ట్‌లలో, మీరు తీసుకువచ్చే చాట్‌లలో ఉన్న చిత్రాల చిన్న కాపీలను తీసుకురండి
+
 journal.cli.importer.facebook.picturesmissing = ఈ ZIP లో లేనందున వదిలేసిన చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.picturesnone = వాటిని వదిలేయండి
 
 journal.cli.importer.facebook.picturesnoroom = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఈ చిత్రాలకు తగినంత ఖాళీ లేదు. ఖాళీ చేయండి లేదా చిత్రాలను వదిలేయండి.
+
+journal.cli.importer.facebook.picturesonposts = మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
 
 journal.cli.importer.facebook.picturesover = ఐదు నిమిషాల పోస్ట్‌ల నుండి 20 మాత్రమే తేగలిగినందున వదిలేసిన చిత్రాలు: { $value }
 

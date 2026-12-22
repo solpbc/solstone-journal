@@ -1210,6 +1210,14 @@ journal.cli.importer.facebook.already = già importati in precedenza: { $value }
 
 journal.cli.importer.facebook.archived = post di Facebook archiviato
 
+journal.cli.importer.facebook.chatpicturesadded = immagini incluse con le tue chat: { $value }
+
+journal.cli.importer.facebook.chatpicturesheld = immagini delle chat non aggiunte perché loro o i loro messaggi erano già stati importati: { $value }
+
+journal.cli.importer.facebook.chatpicturesleft = immagini delle chat lasciate fuori perché il tuo diario non sa con certezza a quale chat o messaggio appartengono: { $value }
+
+journal.cli.importer.facebook.chatpicturesover = immagini lasciate fuori perché da cinque minuti di una chat se ne possono importare solo 20: { $value }
+
 journal.cli.importer.facebook.chats = chat di Messenger, non importate: { $value }
 
 journal.cli.importer.facebook.comment = commento di Facebook
@@ -1278,17 +1286,23 @@ journal.cli.importer.facebook.partial = continua senza i file che non è stato p
 
 journal.cli.importer.facebook.picturechoice = foto dei tuoi post
 
+journal.cli.importer.facebook.picturechoicechats = immagini in questa esportazione
+
 journal.cli.importer.facebook.pictures = foto e video non importati: { $value }
 
 journal.cli.importer.facebook.picturesadded = foto incluse con i tuoi post: { $value }
 
 journal.cli.importer.facebook.picturesheld = foto non aggiunte perché i loro post erano già stati importati: { $value }
 
+journal.cli.importer.facebook.picturesinchats = importa piccole copie di quelle nei tuoi post e nelle chat che importi
+
 journal.cli.importer.facebook.picturesmissing = foto escluse perché non sono in questo ZIP: { $value }
 
 journal.cli.importer.facebook.picturesnone = non importarle
 
 journal.cli.importer.facebook.picturesnoroom = sul computer del tuo diario non c'è abbastanza spazio libero per queste foto. libera spazio o non importare le foto.
+
+journal.cli.importer.facebook.picturesonposts = importa piccole copie di quelle nei tuoi post
 
 journal.cli.importer.facebook.picturesover = foto escluse perché da cinque minuti di post se ne possono importare solo 20: { $value }
 

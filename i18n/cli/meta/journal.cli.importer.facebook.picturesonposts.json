@@ -1,0 +1,16 @@
+{
+  "description": "Facebook export import and review.",
+  "context": "Shown when reviewing a Facebook export that has pictures in Messenger chats. picturechoicechats labels the choice. picturesonposts and picturesinchats are two of its answers.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2c0a1b3a4ef92f1292a97e3fb951f86a17822ffcdc2d209e6b59239dca708846",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

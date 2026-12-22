@@ -187,7 +187,13 @@ pub fn attachment_stream(stream: &str) -> bool {
 /// Whether a segment is thought about only once its attachments have been read.
 /// Bluesky's posts are not held for theirs.
 pub fn thinking_waits_for_attachments(stream: &str) -> bool {
-    matches!(stream, "import.email" | "import.facebook")
+    matches!(stream, "import.email" | "import.facebook") || messenger_stream(stream)
+}
+
+/// The same, for a stream name that came in a path or an address, where a
+/// filesystem may not tell capitals apart.
+pub fn holds_private_items(stream: &str) -> bool {
+    thinking_waits_for_attachments(&stream.to_ascii_lowercase())
 }
 
 /// The file that shows a segment of this stream is complete.
@@ -789,7 +795,8 @@ pub fn derive_picture_state(
     attachment_state_in(root, stream, day, segment, &row, None)
 }
 
-fn attachment_state_in(
+/// [`derive_attachment_state`] for any stream whose messages have attachments.
+pub fn attachment_state_in(
     root: &Path,
     stream: &str,
     day: &str,
@@ -882,13 +889,14 @@ fn attachment_state_in(
 /// secondaries, and upgraded Phase 1 `items/index.json` rows.
 pub fn resolve_item_origin(
     root: &Path,
+    stream: &str,
     day: &str,
     segment: &str,
     attachment: &Value,
     fallback_id: Option<&str>,
 ) -> Option<(String, String, String)> {
-    let host = resolve_item_host(root, day, segment, attachment, fallback_id)?;
-    let host_dir = segment_dir(root, "import.email", &host.day, &host.segment)?;
+    let host = resolve_host_in(root, stream, day, segment, attachment, fallback_id)?;
+    let host_dir = segment_dir(root, stream, &host.day, &host.segment)?;
     (live_parent(&host_dir) && published_item(&host_dir, &host.id).is_some()).then_some((
         host.day,
         host.segment,
@@ -1359,7 +1367,7 @@ mod scope_e_tests {
             assert_eq!(d["partial"], false);
             assert_eq!(d["thoughts"], 1);
             assert_eq!(
-                resolve_item_origin(root, "20261206", "101600_0", &row, None),
+                resolve_item_origin(root, "import.email", "20261206", "101600_0", &row, None),
                 Some(("20261206".into(), "101600_0".into(), id))
             );
         }
@@ -1398,7 +1406,14 @@ mod scope_e_tests {
         assert_eq!(pd["item_day"], "20261206");
         assert_eq!(pd["item_segment"], "102000_0");
         assert_eq!(
-            resolve_item_origin(root, "20261206", "102000_0", &promoted_row, None),
+            resolve_item_origin(
+                root,
+                "import.email",
+                "20261206",
+                "102000_0",
+                &promoted_row,
+                None
+            ),
             Some(("20261206".into(), "102000_0".into(), promoted_id))
         );
 

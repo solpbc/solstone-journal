@@ -1172,6 +1172,14 @@ journal.cli.importer.facebook.already = पहले ही लाए जा च
 
 journal.cli.importer.facebook.archived = आर्काइव की गई Facebook पोस्ट
 
+journal.cli.importer.facebook.chatpicturesadded = आपकी चैट के साथ शामिल तस्वीरें: { $value }
+
+journal.cli.importer.facebook.chatpicturesheld = चैट की तस्वीरें जो नहीं जोड़ी गईं, क्योंकि वे या उनके संदेश पहले ही लाए जा चुके हैं: { $value }
+
+journal.cli.importer.facebook.chatpicturesleft = चैट की तस्वीरें जो छोड़ दी गईं, क्योंकि आपका जर्नल पक्का नहीं बता सकता कि वे किस चैट या संदेश की हैं: { $value }
+
+journal.cli.importer.facebook.chatpicturesover = छोड़ी गई तस्वीरें, क्योंकि किसी चैट के पाँच मिनट से केवल 20 ही लाई जा सकती हैं: { $value }
+
 journal.cli.importer.facebook.chats = Messenger चैट, जो नहीं लाई गईं: { $value }
 
 journal.cli.importer.facebook.comment = Facebook टिप्पणी
@@ -1240,17 +1248,23 @@ journal.cli.importer.facebook.partial = जो फ़ाइलें पढ़�
 
 journal.cli.importer.facebook.picturechoice = आपकी पोस्ट की तस्वीरें
 
+journal.cli.importer.facebook.picturechoicechats = इस एक्सपोर्ट की तस्वीरें
+
 journal.cli.importer.facebook.pictures = तस्वीरें और वीडियो, जो नहीं लाए गए: { $value }
 
 journal.cli.importer.facebook.picturesadded = आपकी पोस्ट के साथ शामिल तस्वीरें: { $value }
 
 journal.cli.importer.facebook.picturesheld = तस्वीरें, जो नहीं जोड़ी गईं क्योंकि उनकी पोस्ट पहले लाई जा चुकी थीं: { $value }
 
+journal.cli.importer.facebook.picturesinchats = अपनी पोस्ट और लाई जा रही चैट की तस्वीरों की छोटी कॉपी लाएँ
+
 journal.cli.importer.facebook.picturesmissing = छोड़ी गई तस्वीरें, क्योंकि वे इस ZIP में नहीं हैं: { $value }
 
 journal.cli.importer.facebook.picturesnone = इन्हें छोड़ दें
 
 journal.cli.importer.facebook.picturesnoroom = आपका जर्नल जिस कंप्यूटर पर चलता है, उसमें इन तस्वीरों के लिए जगह कम है। जगह खाली करें या तस्वीरें छोड़ दें।
+
+journal.cli.importer.facebook.picturesonposts = अपनी पोस्ट की तस्वीरों की छोटी कॉपी लाएँ
 
 journal.cli.importer.facebook.picturesover = छोड़ी गई तस्वीरें, क्योंकि पाँच मिनट की पोस्ट से सिर्फ़ 20 लाई जा सकती हैं: { $value }
 

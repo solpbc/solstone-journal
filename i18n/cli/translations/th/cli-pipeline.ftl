@@ -1134,6 +1134,14 @@ journal.cli.importer.facebook.already = นำเข้าไว้ก่อน�
 
 journal.cli.importer.facebook.archived = โพสต์บน Facebook ที่เก็บถาวร
 
+journal.cli.importer.facebook.chatpicturesadded = รูปภาพที่รวมไว้กับแชทของคุณ: { $value }
+
+journal.cli.importer.facebook.chatpicturesheld = รูปภาพในแชทที่ไม่ได้เพิ่มเพราะเคยนำเข้ารูปหรือข้อความนั้นแล้ว: { $value }
+
+journal.cli.importer.facebook.chatpicturesleft = รูปภาพในแชทที่ไม่ได้นำเข้าเพราะเจอร์นัลของคุณบอกไม่ได้แน่ชัดว่าเป็นของแชทหรือข้อความใด: { $value }
+
+journal.cli.importer.facebook.chatpicturesover = รูปภาพที่ไม่ได้นำเข้าเพราะแชทในช่วงห้านาทีนำเข้าได้เพียง 20 รูป: { $value }
+
 journal.cli.importer.facebook.chats = แชท Messenger ที่ไม่ได้นำเข้า: { $value }
 
 journal.cli.importer.facebook.comment = ความคิดเห็นบน Facebook
@@ -1202,17 +1210,23 @@ journal.cli.importer.facebook.partial = ดำเนินการต่อโ�
 
 journal.cli.importer.facebook.picturechoice = รูปภาพในโพสต์ของคุณ
 
+journal.cli.importer.facebook.picturechoicechats = รูปภาพในไฟล์ส่งออกนี้
+
 journal.cli.importer.facebook.pictures = รูปภาพและวิดีโอที่ไม่ได้นำเข้า: { $value }
 
 journal.cli.importer.facebook.picturesadded = รูปภาพที่รวมไว้กับโพสต์ของคุณ: { $value }
 
 journal.cli.importer.facebook.picturesheld = รูปภาพที่ไม่ได้เพิ่มเพราะเคยนำเข้าโพสต์แล้ว: { $value }
 
+journal.cli.importer.facebook.picturesinchats = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณและในแชทที่คุณนำเข้า
+
 journal.cli.importer.facebook.picturesmissing = รูปภาพที่ไม่ได้นำเข้าเพราะไม่อยู่ใน ZIP นี้: { $value }
 
 journal.cli.importer.facebook.picturesnone = ไม่ต้องนำเข้า
 
 journal.cli.importer.facebook.picturesnoroom = คอมพิวเตอร์ที่เก็บเจอร์นัลของคุณมีพื้นที่ว่างไม่พอสำหรับรูปภาพเหล่านี้ เพิ่มพื้นที่ว่างหรือเลือกไม่นำเข้ารูปภาพ
+
+journal.cli.importer.facebook.picturesonposts = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณ
 
 journal.cli.importer.facebook.picturesover = รูปภาพที่ไม่ได้นำเข้าเพราะโพสต์ในช่วงห้านาทีนำเข้าได้เพียง 20 รูป: { $value }
 

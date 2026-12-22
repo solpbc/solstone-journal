@@ -609,6 +609,14 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         Kind::Social,
     ),
     segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook_messenger.*/*/items/*/image_transcript.md",
+        Kind::Messages,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook_messenger.*/*/items/*/screenshot_transcript.md",
+        Kind::Messages,
+    ),
+    segment_items::spec(
         "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.email/*/items/*/document_transcript.md",
         Kind::Documents,
     ),
@@ -1909,6 +1917,18 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        pattern: "*/import.facebook_messenger.*/*/att_*",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    FilePattern {
         pattern: "*/import.facebook/*/pictures.json",
         root: PatternRoot::DayRooted,
         format: FileFormat::NotContent,
@@ -2930,9 +2950,13 @@ pub fn classify_file(path: &std::path::Path, rel: &str) -> ContentResolution {
 }
 
 fn valid_item_coordinate(rel: &str) -> bool {
-    !["/import.email/", "/import.facebook/"]
-        .iter()
-        .any(|stream| rel.contains(stream))
+    ![
+        "/import.email/",
+        "/import.facebook/",
+        "/import.facebook_messenger.",
+    ]
+    .iter()
+    .any(|stream| rel.contains(stream))
         || rel
             .strip_prefix("chronicle/")
             .unwrap_or(rel)

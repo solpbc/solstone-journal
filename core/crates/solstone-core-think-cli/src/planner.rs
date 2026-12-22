@@ -9520,9 +9520,14 @@ mod tests {
     }
 
     #[test]
-    fn a_post_waits_for_its_pictures_unless_nothing_can_read_them() {
+    fn a_post_or_a_chat_waits_for_its_pictures_unless_nothing_can_read_them() {
         use solstone_core_format::content::segment_items::{AttachmentStateRecord, STATE_FILE};
-        for engine in [true, false] {
+        let post = ("import.facebook", "social_transcript.md");
+        let chat = (
+            "import.facebook_messenger.0123456789ab",
+            "conversation_transcript.jsonl",
+        );
+        for ((stream, file), engine) in [(post, true), (post, false), (chat, true), (chat, false)] {
             let root = fixture("local");
             let journal = root.path();
             if !engine {
@@ -9532,13 +9537,20 @@ mod tests {
                 )
                 .unwrap();
             }
-            let dir = journal.join("chronicle/20200615/import.facebook/101600_300");
+            let dir = journal
+                .join("chronicle/20200615")
+                .join(stream)
+                .join("101600_300");
             let id = "1a".repeat(32);
             let item = dir.join("items").join(&id);
             std::fs::create_dir_all(&item).unwrap();
             std::fs::write(
-                dir.join("social_transcript.md"),
-                "**10:16 · post**\n\nWe took the early ferry and watched the kites all morning.",
+                dir.join(file),
+                if stream == "import.facebook" {
+                    "**10:16 · post**\n\nWe took the early ferry and watched the kites all morning."
+                } else {
+                    "{\"imported\":{\"id\":\"20261203_010000\"}}\n{\"start\":\"00:00:00\",\"speaker\":\"Sam\",\"is_owner\":false,\"text\":\"We took the early ferry and watched the kites all morning.\"}\n"
+                },
             )
             .unwrap();
             std::fs::write(dir.join(format!("att_{id}.jpg")), b"raw").unwrap();
@@ -9567,7 +9579,7 @@ mod tests {
                 .unwrap()
             };
             let notice = vec![(
-                "import.facebook".to_owned(),
+                stream.to_owned(),
                 "101600_300".to_owned(),
                 vec![format!("att_{id}.jpg")],
             )];

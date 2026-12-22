@@ -10,7 +10,7 @@ use super::chat_plan;
 use super::messages::read;
 use super::plan::chosen_day;
 use super::*;
-use crate::chats::{Kept, Place};
+use crate::chats::{ChatPictures, Kept, Place};
 use crate::takeout::plan::ProductPlan;
 use crate::zip_names::fixtures::{ascii, build_zip};
 
@@ -96,6 +96,7 @@ struct Review {
     lead: ProductPlan,
     plans: Vec<ProductPlan>,
     whole: bool,
+    pictures: ChatPictures,
 }
 
 impl Review {
@@ -172,9 +173,13 @@ impl Held {
         let found = read(&mut export, T + 20 * YEAR);
         let zone = TimeZone::UTC;
         let mut lead = ProductPlan::new(SOURCE);
-        let (plans, whole) = chat_plan::plan(
+        let owner = export.owner_name();
+        let pictures = selection
+            .get("pictures")
+            .is_some_and(|chosen| chosen == "chats");
+        let planned = chat_plan::plan(
             found,
-            export.owner_name(),
+            owner,
             self.imports.values().flatten().cloned().collect(),
             &Place {
                 journal: journal.path(),
@@ -186,8 +191,14 @@ impl Held {
                 import_id: id,
             },
             &mut lead,
+            pictures.then_some(&mut export),
         )?;
-        Ok(Review { lead, plans, whole })
+        Ok(Review {
+            lead,
+            plans: planned.plans,
+            whole: planned.whole,
+            pictures: planned.pictures,
+        })
     }
 
     /// Review and finish an import.
@@ -1339,4 +1350,330 @@ fn receipts_keep_the_shape_owners_already_have() {
     let rows = serde_json::from_value(second).unwrap();
     held.imports.insert("2".to_owned(), rows);
     assert_eq!(held.review("3", &two, &[]).added(), 0);
+}
+
+mod with_pictures {
+    use super::*;
+
+    const CHATS: (&str, &str) = ("pictures", "chats");
+
+    /// When, who, what they wrote and the pictures sent with it.
+    type Sent<'a> = (i64, &'a str, &'a str, &'a [&'a str]);
+
+    fn photo(name: &str) -> File {
+        let mut bytes = b"\xff\xd8\xff\xe0".to_vec();
+        bytes.extend(name.bytes());
+        (
+            format!("your_facebook_activity/messages/photos/{name}.jpg"),
+            bytes,
+        )
+    }
+
+    fn sent(number: &str, sent: &[Sent]) -> File {
+        let rows: Vec<Value> = sent
+            .iter()
+            .rev()
+            .map(|(at, who, words, pictures)| {
+                let photos: Vec<Value> = pictures
+                    .iter()
+                    .map(|name| {
+                        json!({"uri": format!("your_facebook_activity/messages/photos/{name}.jpg")})
+                    })
+                    .collect();
+                let mut row = json!({"sender_name": who, "timestamp_ms": at, "photos": photos});
+                if !words.is_empty() {
+                    row["content"] = json!(words);
+                }
+                row
+            })
+            .collect();
+        (
+            format!("your_facebook_activity/messages/inbox/sam_{number}/message_1.json"),
+            json!({"participants": [{"name": "Sam Reyes"}, {"name": ME}], "messages": rows,
+                "title": "Sam Reyes"})
+            .to_string()
+            .into_bytes(),
+        )
+    }
+
+    /// Words at 0, 10 and 20 minutes, with pictures before, between and after.
+    fn trip<'a>() -> Vec<Sent<'a>> {
+        vec![
+            (T - 10 * MINUTE, "Sam Reyes", "", &["before"]),
+            (T, "Sam Reyes", "are you coming on Friday?", &[]),
+            (T + 5 * MINUTE, "Sam Reyes", "", &["between"]),
+            (T + 10 * MINUTE, ME, "yes, look at this", &["with"]),
+            (T + 20 * MINUTE, "Sam Reyes", "great, seven then", &[]),
+            (T + 30 * MINUTE, ME, "", &["after"]),
+        ]
+    }
+
+    fn files(names: &[&str]) -> Vec<File> {
+        names.iter().map(|name| photo(name)).collect()
+    }
+
+    fn export(number: &str, said: &[Sent], names: &[&str]) -> Vec<File> {
+        let mut out = vec![sent(number, said), profile(ME)];
+        out.extend(files(names));
+        out
+    }
+
+    const ALL: [&str; 4] = ["before", "between", "with", "after"];
+
+    fn added(review: &Review) -> usize {
+        let planned: usize = review.plans.iter().map(|plan| plan.pictures.len()).sum();
+        assert_eq!(planned, review.pictures.found.added);
+        planned
+    }
+
+    #[test]
+    fn a_picture_lands_on_the_message_that_named_it() {
+        let held = Held::default();
+        let review = held.review("20260101_000000", &export("1", &trip(), &ALL), &[CHATS]);
+        assert_eq!(added(&review), 4);
+        let lines = review.lines();
+        assert_eq!(lines.len(), 6);
+        let ids: Vec<_> = review.plans[1].pictures.iter().map(|p| &p.id).collect();
+        let shown: Vec<_> = lines
+            .iter()
+            .filter_map(|(_, line)| line.get("attachments").map(|list| (line, &list[0])))
+            .collect();
+        assert_eq!(shown.len(), 4);
+        for ((_, picture), id) in shown.iter().zip(ids) {
+            assert_eq!(picture["attachment_id"], **id);
+        }
+        assert_eq!(shown[0].0["text"], "sent with an image");
+        assert_eq!(shown[0].0["wordless"], true);
+        assert_eq!(shown[0].1["sender"], "Sam Reyes");
+        assert_eq!(shown[2].0["text"], "yes, look at this");
+        assert_eq!(shown[2].0.get("wordless"), None);
+        assert_eq!(shown[2].1["sender"], "You");
+        assert_eq!(review.plans[1].items[0]["preview"], "yes, look at this");
+        assert!(review.plans[1].thoughts >= 4);
+        // Nothing in the receipt but the moment.
+        let receipt = review.plans[0].records.to_string();
+        assert!(!receipt.contains("between") && !receipt.contains("jpg"));
+    }
+
+    #[test]
+    fn pictures_stay_out_until_they_are_chosen_and_then_come_in_once() {
+        let mut held = Held::default();
+        let files = export("1", &trip(), &ALL);
+        let first = held.bring("20260101_000000", &files, &[]);
+        assert_eq!((added(&first), first.lines().len()), (0, 3));
+        let later = held.bring("20260102_000000", &files, &[CHATS]);
+        // The message that has words is held, so its picture stays out.
+        assert_eq!((added(&later), later.lines().len()), (3, 3));
+        assert_eq!(later.pictures.already, 1);
+        assert_eq!(later.streams(), first.streams());
+        for number in ["1", "2"] {
+            let mut renamed = trip();
+            for row in &mut renamed {
+                if row.1 != ME && row.2.is_empty() {
+                    row.1 = "Facebook user";
+                }
+            }
+            let again = held.review("20260103_000000", &export(number, &renamed, &ALL), &[CHATS]);
+            assert_eq!((added(&again), again.lines().len()), (0, 0), "{number}");
+        }
+        let again = held.review("20260103_000000", &files, &[CHATS]);
+        assert_eq!((added(&again), again.pictures.already), (0, 4));
+    }
+
+    #[test]
+    fn deleting_the_words_import_repeats_no_picture() {
+        let mut held = Held::default();
+        let files = export("1", &trip(), &ALL);
+        held.bring("20260101_000000", &files, &[]);
+        held.bring("20260102_000000", &files, &[CHATS]);
+        held.imports.remove("20260101_000000");
+        let again = held.review("20260103_000000", &files, &[CHATS]);
+        assert_eq!(again.lines().len(), 3);
+        // Only the one that was never brought in.
+        assert_eq!((added(&again), again.pictures.already), (1, 3));
+    }
+
+    #[test]
+    fn an_album_that_came_in_part_is_not_written_again() {
+        let mut held = Held::default();
+        let album: Vec<Sent> = vec![
+            (T, ME, "send me the harbour ones", &[]),
+            (T + MINUTE, "Sam Reyes", "", &["a", "b", "c"]),
+        ];
+        let part = held.bring(
+            "20260101_000000",
+            &export("1", &album, &["b", "c"]),
+            &[CHATS],
+        );
+        assert_eq!((added(&part), part.pictures.found.missing), (2, 1));
+        // The other download can hold it as three messages.
+        let apart: Vec<Sent> = vec![
+            album[0],
+            (T + MINUTE, "Sam Reyes", "", &["a"]),
+            (T + MINUTE, "Sam Reyes", "", &["b"]),
+            (T + MINUTE, "Sam Reyes", "", &["c"]),
+        ];
+        let whole = held.review(
+            "20260102_000000",
+            &export("1", &apart, &["a", "b", "c"]),
+            &[CHATS],
+        );
+        assert_eq!((added(&whole), whole.pictures.already), (0, 3));
+        // With none of them there, a later copy brings them in.
+        let mut held = Held::default();
+        let none = held.bring("20260101_000000", &export("1", &album, &[]), &[CHATS]);
+        assert_eq!((added(&none), none.pictures.found.missing), (0, 3));
+        assert_eq!(none.lines().len(), 1);
+        let whole = held.review(
+            "20260102_000000",
+            &export("1", &album, &["a", "b", "c"]),
+            &[CHATS],
+        );
+        assert_eq!(added(&whole), 3);
+    }
+
+    /// The separate download, whose pictures are beside the chat files.
+    fn encrypted(root: &str, said: &[Sent], names: &[&str]) -> Vec<File> {
+        let rows: Vec<Value> = said
+            .iter()
+            .map(|(at, who, words, pictures)| {
+                let media: Vec<Value> = pictures
+                    .iter()
+                    .map(|name| json!({"uri": format!("./media/{name}.jpg")}))
+                    .collect();
+                json!({"senderName": who, "timestamp": at, "text": words, "media": media,
+                    "type": "media", "isUnsent": false})
+            })
+            .collect();
+        let chat = json!({"participants": ["Sam Reyes", ME], "threadName": "Sam Reyes",
+            "messages": rows});
+        let mut out = vec![(
+            format!("{root}messages/Sam Reyes_1.json"),
+            chat.to_string().into_bytes(),
+        )];
+        out.extend(
+            names
+                .iter()
+                .map(|name| (format!("{root}messages/media/{name}.jpg"), photo(name).1)),
+        );
+        out
+    }
+
+    #[test]
+    fn both_downloads_in_one_zip_give_each_picture_once() {
+        let held = Held::default();
+        let mut files = export("1", &trip(), &ALL);
+        let mut more = trip();
+        more.insert(3, (T + 6 * MINUTE, "Sam Reyes", "", &["only"]));
+        files.extend(encrypted(
+            "your_activity_across_facebook/",
+            &more,
+            &["before", "between", "with", "after", "only"],
+        ));
+        let review = held.review("20260101_000000", &files, &[CHATS]);
+        assert_eq!(added(&review), 5);
+        assert_eq!(review.streams().len(), 1);
+    }
+
+    #[test]
+    fn a_copy_with_words_and_one_without_are_one_picture() {
+        let plain: Vec<Sent> = vec![
+            (T, "Sam Reyes", "are you coming on Friday?", &[]),
+            (T + MINUTE, "Sam Reyes", "", &["a"]),
+            (T + 2 * MINUTE, ME, "nice", &[]),
+        ];
+        let mut said = plain.clone();
+        said[1].2 = "Sam sent a photo.";
+        for (one, other) in [(&plain, &said), (&said, &plain)] {
+            let mut held = Held::default();
+            let first = held.bring("20260101_000000", &export("1", one, &["a"]), &[CHATS]);
+            assert_eq!(added(&first), 1);
+            let second = held.review("20260102_000000", &export("1", other, &["a"]), &[CHATS]);
+            assert_eq!(added(&second), 0);
+        }
+    }
+
+    #[test]
+    fn pictures_need_a_chat_that_is_known_by_its_words() {
+        let mut held = Held::default();
+        let bare: Vec<Sent> = vec![(T, "Sam Reyes", "", &["a"]), (T + MINUTE, ME, "", &["b"])];
+        for id in ["20260101_000000", "20260102_000000"] {
+            let review = held.bring(id, &export("1", &bare, &["a", "b"]), &[CHATS]);
+            assert_eq!((added(&review), review.lines().len()), (0, 0));
+            assert_eq!(review.pictures.left, 2);
+        }
+        // Its words are all before the chosen dates.
+        let old: Vec<Sent> = vec![
+            (T - YEAR, "Sam Reyes", "are you coming on Friday?", &[]),
+            (T - YEAR + MINUTE, ME, "yes", &[]),
+            (T, "Sam Reyes", "", &["a"]),
+        ];
+        let from = ("from", "2017-01-01");
+        let review = held.review(
+            "20260103_000000",
+            &export("2", &old, &["a"]),
+            &[CHATS, from],
+        );
+        assert_eq!((added(&review), review.pictures.left), (0, 1));
+        assert_eq!(review.lines().len(), 0);
+    }
+
+    #[test]
+    fn older_pictures_come_in_when_the_dates_widen() {
+        let mut held = Held::default();
+        let mut long = vec![
+            (T - YEAR, "Sam Reyes", "", &["old"][..]),
+            (T - YEAR + MINUTE, "Sam Reyes", "that was the old pier", &[]),
+        ];
+        long.extend(trip());
+        let names = ["old", "before", "between", "with", "after"];
+        let files = export("1", &long, &names);
+        let from = ("from", "2017-01-01");
+        let near = held.bring("20260101_000000", &files, &[CHATS, from]);
+        assert_eq!(added(&near), 4);
+        let all = held.review("20260102_000000", &files, &[CHATS]);
+        assert_eq!((added(&all), all.pictures.already), (1, 4));
+    }
+
+    #[test]
+    fn five_minutes_of_a_chat_take_twenty_pictures_and_never_the_rest() {
+        let mut held = Held::default();
+        let names: Vec<String> = (0..25).map(|n| format!("p{n}")).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let singles: Vec<[&str; 1]> = names.iter().map(|name| [*name]).collect();
+        let mut said: Vec<Sent> = vec![(T, ME, "how was the festival?", &[])];
+        for (n, name) in singles.iter().enumerate() {
+            said.push((T + 1000 * (n as i64 + 1), "Sam Reyes", "", name));
+        }
+        let files = export("1", &said, &names);
+        let first = held.bring("20260101_000000", &files, &[CHATS]);
+        assert_eq!((added(&first), first.pictures.found.over), (20, 5));
+        assert_eq!(first.lines().len(), 21);
+        let ids: std::collections::BTreeSet<_> =
+            first.plans[1].pictures.iter().map(|p| &p.id).collect();
+        assert_eq!(ids.len(), 20);
+        let again = held.review("20260102_000000", &files, &[CHATS]);
+        assert_eq!((added(&again), again.lines().len()), (0, 0));
+    }
+
+    #[test]
+    fn a_picture_sent_to_two_friends_has_two_ids() {
+        let held = Held::default();
+        let said = trip();
+        let mut files = export("1", &said, &ALL);
+        let (path, chat) = sent("2", &said);
+        let other = String::from_utf8(chat)
+            .unwrap()
+            .replace("Sam Reyes", "Ana Cruz");
+        files.push((path, other.replace("Friday", "Monday").into_bytes()));
+        let review = held.review("20260101_000000", &files, &[CHATS]);
+        assert_eq!((review.streams().len(), added(&review)), (2, 8));
+        let ids: std::collections::BTreeSet<_> = review
+            .plans
+            .iter()
+            .flat_map(|plan| &plan.pictures)
+            .map(|picture| &picture.id)
+            .collect();
+        assert_eq!(ids.len(), 8);
+    }
 }

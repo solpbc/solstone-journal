@@ -1172,6 +1172,14 @@ journal.cli.importer.facebook.already = bereits früher übernommen: { $value }
 
 journal.cli.importer.facebook.archived = archivierter Facebook-Beitrag
 
+journal.cli.importer.facebook.chatpicturesadded = mit deinen Chats übernommene Bilder: { $value }
+
+journal.cli.importer.facebook.chatpicturesheld = nicht hinzugefügte Bilder aus Chats, weil sie oder ihre Nachrichten schon früher übernommen wurden: { $value }
+
+journal.cli.importer.facebook.chatpicturesleft = ausgelassene Bilder aus Chats, weil dein Journal nicht sicher erkennt, zu welchem Chat oder welcher Nachricht sie gehören: { $value }
+
+journal.cli.importer.facebook.chatpicturesover = ausgelassene Bilder, weil aus fünf Minuten eines Chats nur 20 übernommen werden können: { $value }
+
 journal.cli.importer.facebook.chats = Messenger-Chats, nicht übernommen: { $value }
 
 journal.cli.importer.facebook.comment = Facebook-Kommentar
@@ -1240,17 +1248,23 @@ journal.cli.importer.facebook.partial = ohne die Dateien fortfahren, die nicht g
 
 journal.cli.importer.facebook.picturechoice = Bilder in deinen Beiträgen
 
+journal.cli.importer.facebook.picturechoicechats = Bilder in diesem Export
+
 journal.cli.importer.facebook.pictures = nicht übernommene Bilder und Videos: { $value }
 
 journal.cli.importer.facebook.picturesadded = mit deinen Beiträgen übernommene Bilder: { $value }
 
 journal.cli.importer.facebook.picturesheld = nicht hinzugefügte Bilder, weil ihre Beiträge schon früher übernommen wurden: { $value }
 
+journal.cli.importer.facebook.picturesinchats = kleine Kopien der Bilder in deinen Beiträgen und in den Chats übernehmen, die du importierst
+
 journal.cli.importer.facebook.picturesmissing = ausgelassene Bilder, weil sie nicht in dieser ZIP sind: { $value }
 
 journal.cli.importer.facebook.picturesnone = auslassen
 
 journal.cli.importer.facebook.picturesnoroom = auf dem Computer mit deinem Journal ist nicht genug Platz für diese Bilder. gib Speicherplatz frei oder lass die Bilder aus.
+
+journal.cli.importer.facebook.picturesonposts = kleine Kopien der Bilder in deinen Beiträgen übernehmen
 
 journal.cli.importer.facebook.picturesover = ausgelassene Bilder, weil aus fünf Minuten Beiträgen nur 20 übernommen werden können: { $value }
 

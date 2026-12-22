@@ -628,9 +628,7 @@ pub(crate) fn discover_visual(
     }
 
     let entries = read_regular_filenames(dir);
-    let is_email = ["import.email", "import.facebook"]
-        .iter()
-        .any(|name| stream.eq_ignore_ascii_case(name));
+    let is_email = solstone_core_format::content::segment_items::holds_private_items(stream);
     let is_photo_stream =
         stream == "import.image" || is_library_photos_stream(journal_root, stream);
 

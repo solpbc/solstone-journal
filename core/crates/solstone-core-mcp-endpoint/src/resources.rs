@@ -176,7 +176,8 @@ pub(crate) fn advertised_resource_templates(
         return json!({ "resourceTemplates": [] });
     };
     let has_photo_source = snapshot.categories.contains(&AdmittedCategory::Photos)
-        || snapshot.categories.contains(&AdmittedCategory::Social);
+        || snapshot.categories.contains(&AdmittedCategory::Social)
+        || snapshot.categories.contains(&AdmittedCategory::Messages);
     let has_screen_text = snapshot.categories.contains(&AdmittedCategory::ScreenText);
     let has_screenshots =
         has_screen_text && snapshot.categories.contains(&AdmittedCategory::Screenshots);
@@ -684,7 +685,8 @@ fn resource_scope_refusal(
     match target {
         ParsedResourceUri::Entry { reference, .. } => {
             let has_photo_source = snapshot.categories.contains(&AdmittedCategory::Photos)
-                || snapshot.categories.contains(&AdmittedCategory::Social);
+                || snapshot.categories.contains(&AdmittedCategory::Social)
+                || snapshot.categories.contains(&AdmittedCategory::Messages);
             let has_screen_text = snapshot.categories.contains(&AdmittedCategory::ScreenText);
             let has_screenshots =
                 has_screen_text && snapshot.categories.contains(&AdmittedCategory::Screenshots);
@@ -694,18 +696,24 @@ fn resource_scope_refusal(
                 snapshot.generation,
             ) {
                 if crate::photo_picture::is_photo_description(&entry.path) {
-                    let kind =
-                        if solstone_core_format::content::segment_items::social_path(&entry.path) {
-                            AdmittedCategory::Social
-                        } else {
-                            AdmittedCategory::Photos
-                        };
+                    let kind = solstone_core_format::content::kinds::picture_permission(
+                        &entry.path,
+                        AdmittedCategory::Photos,
+                    );
                     if !snapshot.categories.contains(&kind) {
                         return Some((kind_reason(kind), Some(kind)));
                     }
                     return None;
                 }
                 if crate::screen_picture::import_folder(&entry.path).is_some() {
+                    let kind = solstone_core_format::content::kinds::picture_permission(
+                        &entry.path,
+                        AdmittedCategory::Screenshots,
+                    );
+                    if kind != AdmittedCategory::Screenshots {
+                        return (!snapshot.categories.contains(&kind))
+                            .then(|| (kind_reason(kind), Some(kind)));
+                    }
                     if !has_screen_text {
                         return Some((
                             kind_reason(AdmittedCategory::ScreenText),

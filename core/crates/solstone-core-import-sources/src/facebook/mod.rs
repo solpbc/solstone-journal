@@ -7,7 +7,7 @@
 mod archive;
 mod chat_plan;
 mod messages;
-mod pictures;
+pub(crate) mod pictures;
 mod plan;
 mod records;
 

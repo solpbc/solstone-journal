@@ -73,9 +73,9 @@ pub(crate) async fn serve_file(
         let Some(stream) = components.next() else {
             return false;
         };
-        if !["import.email", "import.facebook"]
-            .iter()
-            .any(|name| stream.eq_ignore_ascii_case(std::ffi::OsStr::new(name)))
+        if !stream
+            .to_str()
+            .is_some_and(solstone_core_format::content::segment_items::holds_private_items)
         {
             return false;
         }

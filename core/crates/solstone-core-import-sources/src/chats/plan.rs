@@ -18,6 +18,7 @@ use super::model::{
 };
 use super::{Rules, invalid};
 use crate::conversations::{TRANSCRIPT_FILE, exchange_row};
+use crate::facebook::pictures::{self, Slot};
 use crate::save::SegmentFile;
 use crate::shared::{WINDOW_SECONDS, clock_offset, window_by_offset};
 use crate::takeout::plan::{ProductPlan, free_segment, live_records};
@@ -198,6 +199,16 @@ struct Counts {
     later: usize,
 }
 
+/// What became of the pictures in the chats that were looked at.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ChatPictures {
+    pub found: pictures::Counts,
+    /// Their message was brought in before, or they were.
+    pub already: usize,
+    /// Nothing says for certain which chat or message they belong to.
+    pub left: usize,
+}
+
 struct Writer<'a> {
     rules: &'a Rules,
     owner: &'a str,
@@ -208,6 +219,9 @@ struct Writer<'a> {
     bound: BTreeMap<String, Bound>,
     made: BTreeSet<String>,
     counts: Counts,
+    pictures: ChatPictures,
+    /// The moments this pass brings pictures in from, by stream.
+    landed: BTreeSet<(String, i64)>,
 }
 
 impl Writer<'_> {
@@ -223,6 +237,16 @@ impl Writer<'_> {
         });
         let title = title.unwrap_or_else(|| self.rules.copy("unnamed"));
         dated(&title, ends[0], ends[1], self.zone)
+    }
+
+    /// Leave out the pictures of a chat that is not written.
+    fn pass_over(&mut self, chat: &Chat) {
+        for message in chat.messages.iter().chain(&chat.pictured) {
+            if self.days.hold(message.at, self.zone) {
+                self.pictures.left += message.pictures.len();
+                self.pictures.found.add(message.lost);
+            }
+        }
     }
 
     /// The preview's streams are part of what the owner confirms, so a new
@@ -274,6 +298,19 @@ impl Writer<'_> {
         }
         let settled;
         let mut chat = chat;
+        let in_range = |message: &&Message| self.days.hold(message.at, self.zone);
+        let named: usize = chat
+            .messages
+            .iter()
+            .filter(in_range)
+            .map(Message::named)
+            .sum();
+        // A picture is told only by its moment: its sender may have a new name,
+        // and one download can hold an album as one message, another as several.
+        let taken =
+            |at: i64| journal.pictured.contains(&at) || self.landed.contains(&(stream.clone(), at));
+        let mut landed = BTreeSet::new();
+        let mut pictured = Vec::new();
         let mut sides = None;
         if self.rules.ids {
             sides = Some(sides_of(journal, same));
@@ -308,9 +345,18 @@ impl Writer<'_> {
         } else {
             listed.chain(gone).count().max(if several { 2 } else { 0 })
         });
-        for message in added.new {
+        let mut new_named = 0;
+        for mut message in added.new {
             if !self.days.hold(message.at, self.zone) {
                 continue;
+            }
+            new_named += message.named();
+            self.pictures.found.add(message.lost);
+            if taken(message.at) {
+                self.pictures.already += message.pictures.len();
+                message.pictures.clear();
+            } else if !message.pictures.is_empty() {
+                landed.insert(message.at);
             }
             let key = key(&message);
             *bound.counts.entry(key).or_default() += 1;
@@ -323,6 +369,38 @@ impl Writer<'_> {
                 mine: self.rules.ids && message.sender == self.owner,
             });
             bound.new.push(message);
+        }
+        self.pictures.already += named - new_named;
+        // Without a word in the journal, a later import could not tell which
+        // chat this is.
+        let stored = || same.iter().map(|at| &journal.chats[*at]);
+        let known = !bound.new.is_empty() || stored().any(|stored| !stored.times.is_empty());
+        let mut worded: BTreeSet<i64> = chat.messages.iter().map(|message| message.at).collect();
+        if !chat.pictured.is_empty() {
+            worded.extend(stored().flat_map(|stored| &stored.times));
+        }
+        for message in &chat.pictured {
+            if !self.days.hold(message.at, self.zone) {
+                continue;
+            }
+            self.pictures.found.add(message.lost);
+            if taken(message.at) {
+                self.pictures.already += message.pictures.len();
+            } else if !known || worded.contains(&message.at) {
+                self.pictures.left += message.pictures.len();
+            } else if !message.pictures.is_empty() {
+                landed.insert(message.at);
+                pictured.push(message.clone());
+            }
+        }
+        bound.new.extend(pictured);
+        for at in landed {
+            self.rows.push(Kept::Pictures {
+                identity: at.to_string(),
+                chat: stream.clone(),
+                at,
+            });
+            self.landed.insert((stream.clone(), at));
         }
         self.rows.push(Kept::Chat {
             chat: stream,
@@ -373,10 +451,10 @@ fn place(
     owner: &str,
     zone: &TimeZone,
     import_id: &str,
-) -> io::Result<ProductPlan> {
+) -> io::Result<(ProductPlan, pictures::Counts)> {
+    let mut found = pictures::Counts::default();
     let mut plan = ProductPlan::new(rules.product);
     stream.clone_into(&mut plan.stream);
-    plan.entries = bound.new.len();
     let timed = bound
         .new
         .into_iter()
@@ -406,20 +484,53 @@ fn place(
             "first_sent_at": window.start.to_string(), "last_sent_at": last.to_string(),
             "title": bound.title, "people": bound.people, "others": bound.others});
         let mut contents = format!("{header}\n");
-        let mut chars = 0;
+        let (mut chars, mut rows, mut taken) = (0, 0, 0);
         for (at, message) in &window.items {
             let words = if message.subject.is_empty() {
                 message.words.clone()
             } else {
                 format!("{}\n\n{}", message.subject, message.words)
             };
-            chars += words.chars().count();
             let mine = message.sender == owner;
             let speaker = match message.sender.as_str() {
                 _ if mine => "You",
                 "" => "Unknown",
                 name => name,
             };
+            let sent = at.to_zoned_datetime(zone.clone());
+            let name = [
+                message.sender.as_str(),
+                &sent.strftime("%Y-%m-%d %H:%M").to_string(),
+            ]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+            let (added, counts) = pictures::place(
+                &message.pictures,
+                &Slot {
+                    import_id,
+                    stream,
+                    day: &window.day,
+                    segment: &segment,
+                    post: rows,
+                    name: &name,
+                    sender: speaker,
+                    taken,
+                },
+            );
+            found.add(counts);
+            taken += added.len();
+            // Readers pass over a row with no text, so it says what email says.
+            let wordless = words.is_empty();
+            let words = match added.len() {
+                0 if wordless => continue,
+                1 if wordless => "sent with an image".to_owned(),
+                _ if wordless => "sent with images".to_owned(),
+                _ => words,
+            };
+            rows += 1;
+            chars += words.chars().count();
             let mut row = exchange_row(
                 &clock_offset(*at - window.start),
                 speaker,
@@ -432,24 +543,39 @@ fn place(
             if nobody(&message.sender) {
                 row["speaker_role"] = json!("unknown");
             }
+            if wordless {
+                row["wordless"] = json!(true);
+            }
+            if !added.is_empty() {
+                row["attachments"] = added
+                    .iter()
+                    .map(|picture| {
+                        json!({"attachment_id": picture.id, "name": picture.name,
+                            "mime": picture.mime, "sender": picture.sender})
+                    })
+                    .collect();
+            }
+            plan.pictures.extend(added);
             contents.push_str(&format!("{row}\n"));
-            if preview.is_none() && mine {
+            if preview.is_none() && mine && !wordless {
                 preview = Some(message.words.chars().take(200).collect::<String>());
             }
         }
-        runs.push((window.start, window.items.len(), chars));
+        plan.entries += rows;
+        runs.push((window.start, rows, chars));
         segments.push(json!({"day": window.day, "key": segment, "stream": stream}));
         plan.files.push(SegmentFile {
             day: window.day,
             segment,
             name: TRANSCRIPT_FILE.to_owned(),
             contents,
-            units: window.items.len() as u64,
+            units: rows as u64,
             calendar: false,
             display_receipt: None,
         });
     }
-    plan.thoughts = thoughts(&runs, zone);
+    // Each picture is described once.
+    plan.thoughts = thoughts(&runs, zone) + plan.pictures.len();
     plan.items.push(json!({
         "id": stream,
         "title": bound.title,
@@ -459,7 +585,7 @@ fn place(
         "meta": {"message_count": plan.entries},
         "segments": segments,
     }));
-    Ok(plan)
+    Ok((plan, found))
 }
 
 /// What earlier imports that are still in the journal say they hold.
@@ -477,7 +603,9 @@ pub(crate) fn history(rules: &Rules, journal: &Path) -> io::Result<Vec<Kept>> {
         } => std::iter::once(chat)
             .chain(with)
             .chain(answered.as_ref().map_or(&[][..], |answer| &answer.not)),
-        Kept::Message { chat, .. } => std::iter::once(chat).chain(&[]).chain(&[]),
+        Kept::Message { chat, .. } | Kept::Pictures { chat, .. } => {
+            std::iter::once(chat).chain(&[]).chain(&[])
+        }
     });
     for stream in streams {
         if !stream.starts_with(rules.prefix) || !chat_stream(stream) {
@@ -502,7 +630,7 @@ pub(crate) struct Days {
 }
 
 impl Days {
-    fn hold(self, at: i64, zone: &TimeZone) -> bool {
+    pub(crate) fn hold(self, at: i64, zone: &TimeZone) -> bool {
         day(at, zone).is_ok_and(|day| {
             self.from.is_none_or(|from| day >= from)
                 && self.through.is_none_or(|through| day <= through)
@@ -612,7 +740,7 @@ pub(crate) fn write_chats(
     days: Days,
     at: &Place<'_>,
     lead: &mut ProductPlan,
-) -> io::Result<Vec<ProductPlan>> {
+) -> io::Result<(Vec<ProductPlan>, ChatPictures)> {
     let mut writer = Writer {
         rules,
         owner,
@@ -623,11 +751,18 @@ pub(crate) fn write_chats(
         bound: BTreeMap::new(),
         made: BTreeSet::new(),
         counts: Counts::default(),
+        pictures: ChatPictures::default(),
+        landed: BTreeSet::new(),
     };
     let (mut asked, mut answers) = (0, false);
     for mut chats in passes {
         let journal = Journal::new(&rows);
-        chats.retain(|chat| !chat.messages.is_empty());
+        chats.retain(|chat| {
+            if chat.messages.is_empty() {
+                writer.pass_over(chat);
+            }
+            !chat.messages.is_empty()
+        });
         chats.sort_by(|a, b| {
             b.messages
                 .len()
@@ -643,8 +778,13 @@ pub(crate) fn write_chats(
                 Match::Same(stored) => writer.write(chat, &journal, &found, stored, None)?,
                 Match::New => writer.write(chat, &journal, &found, &[], None)?,
                 // Nothing in it is in range, so its answer would change nothing.
-                Match::Held(_) if !chat.messages.iter().any(|m| days.hold(m.at, at.zone)) => {}
-                Match::Held(_) if asked == MOST_QUESTIONS => writer.counts.later += 1,
+                Match::Held(_) if !chat.messages.iter().any(|m| days.hold(m.at, at.zone)) => {
+                    writer.pass_over(chat);
+                }
+                Match::Held(_) if asked == MOST_QUESTIONS => {
+                    writer.pass_over(chat);
+                    writer.counts.later += 1;
+                }
                 Match::Held(stored) => {
                     asked += 1;
                     let known = stored
@@ -664,6 +804,7 @@ pub(crate) fn write_chats(
                     )?;
                     let same = match ask(rules, lead, at.selection, chat, &named, &known) {
                         Answer::Waiting => {
+                            writer.pass_over(chat);
                             writer.counts.waiting += 1;
                             continue;
                         }
@@ -693,12 +834,14 @@ pub(crate) fn write_chats(
         for bound in writer.bound.values_mut() {
             bound.counts.clear();
         }
+        writer.landed.clear();
     }
 
     let Writer {
         rows,
         bound,
         counts,
+        mut pictures,
         ..
     } = writer;
     let mut head = ProductPlan::new(rules.product);
@@ -708,7 +851,7 @@ pub(crate) fn write_chats(
     let mut plans = vec![head];
     for (stream, bound) in bound {
         if !bound.new.is_empty() {
-            plans.push(place(
+            let (plan, placed) = place(
                 rules,
                 at.journal,
                 &stream,
@@ -716,7 +859,9 @@ pub(crate) fn write_chats(
                 owner,
                 at.zone,
                 at.import_id,
-            )?);
+            )?;
+            pictures.found.add(placed);
+            plans.push(plan);
         }
     }
     let messages: usize = plans.iter().map(|plan| plan.entries).sum();
@@ -735,5 +880,5 @@ pub(crate) fn write_chats(
             lead.lines.push(rules.detail(key, &count.to_string()));
         }
     }
-    Ok(plans)
+    Ok((plans, pictures))
 }

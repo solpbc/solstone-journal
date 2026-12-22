@@ -1682,7 +1682,9 @@ fn imported_conversation_turns<'a>(
                 message_blocks_for_row, message_fields,
             };
             let mut message = message_fields(context.stream, file, index, row, untimed)?;
-            if context.stream == "import.email" {
+            if context.stream == "import.email"
+                || solstone_core_format::content::segment_items::messenger_stream(context.stream)
+            {
                 enrich_owner_attachments(&mut message, row, context);
             }
             message["blocks"] = json!(message_blocks_for_row(text, row));
@@ -1744,8 +1746,9 @@ fn enrich_owner_attachments(
                 })
                 .flatten()
                 .map(String::as_str);
-            let derived = solstone_core_format::content::segment_items::derive_attachment_state(
+            let derived = solstone_core_format::content::segment_items::attachment_state_in(
                 context.root,
+                context.stream,
                 context.day,
                 context.key,
                 stored,
@@ -2989,6 +2992,44 @@ mod tests {
         // The group heading names its clock time: the segment's start plus 12 s.
         let screen_text = md_files["screen_text"].as_str().unwrap();
         assert!(screen_text.starts_with("## 10:00:12 · "), "{screen_text}");
+    }
+
+    #[test]
+    fn a_chat_message_carries_its_own_pictures_and_where_each_one_stands() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let stream = "import.facebook_messenger.0123456789ab";
+        let dir = root
+            .join("chronicle/20260101")
+            .join(stream)
+            .join("100000_300");
+        let ids: Vec<String> = ["a", "b"].iter().map(|c| c.repeat(64)).collect();
+        let mut rows = "{}\n".to_owned();
+        for (n, id) in ids.iter().enumerate() {
+            std::fs::create_dir_all(dir.join("items").join(id)).unwrap();
+            let row = json!({"start": format!("00:00:0{n}"), "speaker": "Sam", "is_owner": false,
+                "text": format!("line {n}"),
+                "source_ms": 1_767_261_600_000_i64 + n as i64,
+                "attachments": [{"attachment_id": id, "name": "Sam · 10:00",
+                    "mime": "image/jpeg", "sender": "Sam"}]});
+            rows.push_str(&format!("{row}\n"));
+        }
+        std::fs::write(dir.join("conversation_transcript.jsonl"), rows).unwrap();
+        std::fs::write(
+            dir.join("items").join(&ids[0]).join("image_transcript.md"),
+            "# a\n\nA red kite.",
+        )
+        .unwrap();
+        std::fs::write(dir.join(format!("att_{}.jpg", ids[1])), b"raw").unwrap();
+        let page =
+            prepare_segment(root, "20260101", stream, "100000_300", Timestamp::now()).unwrap();
+        let said = page["chunks"].as_array().unwrap();
+        assert_eq!(said.len(), 2, "{page}");
+        let picture = |n: usize| &said[n]["message"]["attachments"][0];
+        assert_eq!(picture(0)["state"], "ready", "{page}");
+        assert_eq!(picture(0)["item_ref"], json!(ids[0]));
+        assert_eq!(picture(1)["state"], "pending");
+        assert!(!page.to_string().contains("A red kite."));
     }
 
     #[test]

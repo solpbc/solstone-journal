@@ -272,6 +272,130 @@ fn facebook_follows_the_social_grant_and_its_events_follow_calendar() {
 }
 
 #[test]
+fn a_chat_and_its_pictures_open_together_and_only_with_messages() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let stream = "import.facebook_messenger.0123456789ab";
+    let ids = ["a".repeat(64), "b".repeat(64)];
+    let mut rows = format!(
+        "{}\n",
+        json!({"imported": {"id": "20261203_010000"},
+        "title": "Sam", "people": ["Sam"], "others": 1})
+    );
+    for (n, id) in ids.iter().enumerate() {
+        let row = json!({"start": format!("00:00:0{n}"), "speaker": "Sam", "is_owner": false,
+            "text": format!("chatneedle{n}"),
+            "source": "import", "source_ms": 1_796_552_160_000_i64 + n as i64,
+            "attachments": [{"attachment_id": id, "name": format!("picture {n}"),
+                "mime": "image/jpeg", "sender": "Sam"}]});
+        rows.push_str(&format!("{row}\n"));
+    }
+    write_segment_file(
+        root,
+        DAY,
+        stream,
+        SEGMENT,
+        "alpha",
+        "conversation_transcript.jsonl",
+        &rows,
+    );
+    let dir = root.join("chronicle").join(DAY).join(stream).join(SEGMENT);
+    for (id, name, words) in [
+        (&ids[0], "image_transcript.md", "kiteneedle"),
+        (&ids[1], "screenshot_transcript.md", "ticketneedle"),
+    ] {
+        let item = dir.join("items").join(id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(item.join(name), words).unwrap();
+        image::DynamicImage::new_rgb8(12, 8)
+            .save(item.join("preview.jpg"))
+            .unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let grant = |kinds: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+    let hits = |query: &str| {
+        probe(&journal, "search", json!({"query": query})).unwrap()["results"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    grant(&["messages"]);
+    let mut held = Vec::new();
+    for (place, picture) in [(0, "kiteneedle"), (1, "ticketneedle")] {
+        let found = hits(picture);
+        assert_eq!(found.len(), 1, "{found:?}");
+        let opened = dispatch_output(
+            &journal,
+            "fetch",
+            json!({"reference": found[0]["reference"]}),
+        );
+        assert_eq!(opened.value["picture"]["state"], "attached");
+        assert_eq!(opened.images.len(), 1);
+        let kept = crate::resources::dispatch_authenticated_resource_read(
+            root,
+            DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            opened.value["picture"]["resource_uri"].as_str().unwrap(),
+            jiff::Timestamp::now(),
+        )
+        .unwrap();
+        assert_eq!(kept.bytes, opened.images[0]);
+        let back = probe(
+            &journal,
+            "fetch",
+            json!({"reference": opened.value["message_reference"]}),
+        )
+        .unwrap();
+        assert!(
+            back["text"]
+                .as_str()
+                .unwrap()
+                .contains(&format!("chatneedle{place}")),
+            "{back}"
+        );
+        let links = back["attachment_references"].as_array().unwrap();
+        assert_eq!(links.len(), 1, "a message links only its own: {back}");
+        assert_eq!(links[0]["name"], format!("picture {place}"));
+        let there = probe(
+            &journal,
+            "fetch",
+            json!({"reference": links[0]["reference"]}),
+        )
+        .unwrap();
+        assert!(there["text"].as_str().unwrap().contains(picture));
+        held.push(found[0]["reference"].clone());
+        held.push(links[0]["reference"].clone());
+    }
+    grant(&[
+        "photos",
+        "documents",
+        "screen_text",
+        "screenshots",
+        "social",
+        "transcripts",
+    ]);
+    for words in ["kiteneedle", "ticketneedle", "chatneedle0"] {
+        assert!(hits(words).is_empty(), "{words}");
+    }
+    for reference in &held {
+        assert!(probe(&journal, "fetch", json!({"reference": reference})).is_err());
+    }
+}
+
+#[test]
 fn a_post_and_its_pictures_open_together_and_only_with_social_media() {
     let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
     let root = journal.path();
@@ -343,6 +467,17 @@ fn a_post_and_its_pictures_open_together_and_only_with_social_media() {
         );
         assert_eq!(opened.value["picture"]["state"], "attached");
         assert_eq!(opened.images.len(), 1);
+        let kept = crate::resources::dispatch_authenticated_resource_read(
+            root,
+            DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            opened.value["picture"]["resource_uri"].as_str().unwrap(),
+            jiff::Timestamp::now(),
+        )
+        .unwrap();
+        assert_eq!(kept.bytes, opened.images[0]);
         let back = probe(
             &journal,
             "fetch",

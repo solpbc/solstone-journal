@@ -562,6 +562,91 @@ fn chats_land_in_a_stream_each_and_only_new_messages_follow() {
 }
 
 #[test]
+fn chat_pictures_land_with_their_messages_once_and_go_with_the_import() {
+    let make = |path: &Path| {
+        let picture = |name: &str| json!([{"uri": format!("your_facebook_activity/messages/inbox/samreyes_77/photos/{name}")}]);
+        let chat = json!({"participants": [{"name": "Sam Reyes"}, {"name": "Robin Vale"}],
+        "title": "Sam Reyes", "messages": [
+            {"sender_name": "Robin Vale", "timestamp_ms": (T + 60) * 1000 + 7, "content": "lovely"},
+            {"sender_name": "Sam Reyes", "timestamp_ms": (T + 30) * 1000 + 7, "photos": picture("b.jpg")},
+            {"sender_name": "Sam Reyes", "timestamp_ms": T * 1000 + 7,
+                "content": "the harbour today", "photos": picture("a.jpg")},
+        ]});
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        let stored = zip::write::SimpleFileOptions::default();
+        for (name, value) in [
+            (
+                "your_facebook_activity/personal_information/profile_information/profile_information.json",
+                json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}}),
+            ),
+            (
+                "your_facebook_activity/messages/inbox/samreyes_77/message_1.json",
+                chat,
+            ),
+        ] {
+            zip.start_file(name, stored).unwrap();
+            zip.write_all(value.to_string().as_bytes()).unwrap();
+        }
+        for (name, last) in [("a.jpg", 1u8), ("b.jpg", 2)] {
+            zip.start_file(
+                format!("your_facebook_activity/messages/inbox/samreyes_77/photos/{name}"),
+                stored,
+            )
+            .unwrap();
+            zip.write_all(PIXEL).unwrap();
+            zip.write_all(&[last]).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let both = [("chats", "all"), ("pictures", "chats")];
+    let size = bring_in_export(journal, FIRST, &both, make);
+    assert_eq!(size["entries"], 3, "{size}");
+    let held = chat_streams(journal);
+    let (stream, text) = held.iter().next().unwrap();
+    let dirs = segments(journal, stream);
+    assert_eq!(dirs.len(), 1);
+    assert_eq!(raw_pictures(&dirs[0]).len(), 2);
+    assert!(!dirs[0].join("pictures.json").exists());
+    let mut pictured = 0;
+    for row in text.lines().skip(1) {
+        let row: Value = serde_json::from_str(row).unwrap();
+        for picture in row["attachments"].as_array().into_iter().flatten() {
+            let id = picture["attachment_id"].as_str().unwrap();
+            assert!(dirs[0].join(format!("att_{id}.jpg")).is_file());
+            assert_eq!(picture["sender"], "Sam Reyes");
+            pictured += 1;
+        }
+    }
+    assert_eq!(pictured, 2);
+    // No path from the export is kept.
+    assert_nothing_holds(journal, "samreyes_77");
+
+    let again = journal.join("again.zip");
+    make(&again);
+    let size = review(journal, &again, SECOND, &both);
+    assert_eq!(size["entries"], 0, "{size}");
+    assert_eq!(size["ready"], false, "{size}");
+
+    use solstone_core_import::import_trash::Imports;
+    use solstone_core_removals::{Action, Page, Surface};
+    use solstone_core_retention::{NoIndex, made_from::NothingMade};
+    Imports::new(&NoIndex, &NothingMade)
+        .trash(
+            journal,
+            FIRST,
+            Action::ImportDelete,
+            Surface::Web { page: Page::Import },
+        )
+        .unwrap();
+    let left: Vec<_> = fs::read_dir(&dirs[0]).unwrap().flatten().collect();
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert_eq!(left[0].file_name(), "tombstone.json");
+    assert_eq!(review(journal, &again, SECOND, &both)["entries"], 3);
+}
+
+#[test]
 fn chats_wait_for_how_far_back_and_never_start_without_it() {
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path().join("journal");

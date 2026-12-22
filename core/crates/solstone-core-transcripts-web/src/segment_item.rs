@@ -145,7 +145,13 @@ mod tests {
     fn a_post_picture_opens_and_no_other_stream_does() {
         let root = tempfile::tempdir().unwrap();
         let id = "c".repeat(64);
-        for stream in ["import.facebook", "import.linkedin"] {
+        let chat = "import.facebook_messenger.0123456789ab";
+        for stream in [
+            "import.facebook",
+            chat,
+            "import.linkedin",
+            "import.linkedin_messages.0123456789ab",
+        ] {
             let seg = root
                 .path()
                 .join("chronicle/20261118")
@@ -154,11 +160,13 @@ mod tests {
             let item = seg.join("items").join(&id);
             fs::create_dir_all(&item).unwrap();
             fs::write(seg.join("social_transcript.md"), "A post.").unwrap();
+            fs::write(seg.join("conversation_transcript.jsonl"), "{}\n").unwrap();
             fs::write(item.join("image_transcript.md"), "a red kite").unwrap();
             fs::write(item.join("preview.jpg"), b"pixels").unwrap();
             for part in ["text", "preview"] {
                 let opened = read(root.path(), "20261118", stream, "101600_300", &id, part);
-                assert_eq!(opened.is_some(), stream == "import.facebook", "{part}");
+                let opens = stream == "import.facebook" || stream == chat;
+                assert_eq!(opened.is_some(), opens, "{stream} {part}");
             }
         }
         let escaped = "../20261118/import.facebook";

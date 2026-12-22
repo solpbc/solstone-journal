@@ -4986,6 +4986,41 @@ test('a Facebook post lists its pictures, opens the read one, and offers no emai
   assert.strictEqual(pane.querySelector('.tr-msg-import'), null);
 });
 
+test('a chat message opens its own picture in the chat it came from, and offers no email retry', async () => {
+  const id = 'a'.repeat(64);
+  const stream = 'import.facebook_messenger.0123456789ab';
+  const seg = {
+    key: '101600_300', stream, start: '10:16', end: '10:21',
+    types: ['transcript'], data_state: { transcript: 'analyzed' },
+  };
+  const env = await conversationEnvironment(
+    `https://journal.example/app/transcripts/20200115?stream=${stream}&item=${id}#101600_300/transcript`,
+    [seg]
+  );
+  const said = (n, attachment) => ({
+    type: 'transcript', time: '10:16:00', timestamp: n, speaker: 'Sam', text: `line ${n}`,
+    message: {
+      file: 'conversation_transcript.jsonl', turn_id: `t${n}`, author: 'Sam', is_owner: false,
+      blocks: [{ type: 'text', text: `line ${n}` }],
+      attachments: [{ name: 'Sam · 10:16', mime: 'image/jpeg', sender: 'Sam', ...attachment }],
+    },
+  });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { transcript: 'analyzed' },
+    chunks: [
+      said(1, { state: 'ready', kind: 'photos', item_ref: id, attachment_id: id }),
+      said(2, { state: 'failed', attachment_id: 'c'.repeat(64) }),
+    ],
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+  assert.strictEqual(pane.querySelectorAll('.tr-msg-attachments li').length, 2, pane.innerHTML);
+  const open = pane.querySelector('.tr-msg-doc-link');
+  assert.strictEqual(open.dataset.itemUrl, `/app/transcripts/api/segment/20200115/${stream}/101600_300/items/${id}`);
+  assert.strictEqual(open.getAttribute('aria-expanded'), 'true', 'a search link opens its picture');
+  assert.strictEqual(pane.querySelector('.tr-msg-import'), null);
+});
+
 // Devices on the detail rail, the key above the rails, and today kept live.
 
 const DEVICE_LABELS = {

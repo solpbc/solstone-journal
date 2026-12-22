@@ -1629,7 +1629,9 @@ fn process_segment(
         // Include published nested email attachments in thinking with explicit in-memory
         // sender attribution (leaving `items/<id>/*_transcript.md` sender-free on disk so
         // single-kind agent grants keep message isolation intact).
-        if let Some(host @ ("import.email" | "import.facebook")) = stream.as_deref() {
+        if let Some(host) = stream.as_deref().filter(|stream| {
+            solstone_core_format::content::segment_items::thinking_waits_for_attachments(stream)
+        }) {
             let published_items = solstone_core_format::content::segment_items::list(&segment.path)
                 .unwrap_or_default();
             if !published_items.is_empty() {
@@ -1669,6 +1671,18 @@ fn process_segment(
                             .unwrap_or_else(|| info.is_some_and(|meta| meta.partial));
                             let header = if host == "import.facebook" {
                                 "[Picture on the owner's Facebook post]".to_owned()
+                            } else if solstone_core_format::content::segment_items::messenger_stream(
+                                host,
+                            ) {
+                                match info.and_then(|meta| meta.sender.as_deref()) {
+                                    Some("You") => {
+                                        "[Picture the owner sent in this chat]".to_owned()
+                                    }
+                                    Some(name) if name != "Unknown" => {
+                                        format!("[Picture {name} sent in this chat]")
+                                    }
+                                    _ => "[Picture sent in this chat, sender unknown]".to_owned(),
+                                }
                             } else {
                                 format_email_attachment_header(info, partial)
                             };
@@ -5179,6 +5193,54 @@ mod tests {
         assert_eq!(
             read.input_kinds.unwrap(),
             [AdmittedCategory::Social].into_iter().collect()
+        );
+    }
+
+    #[test]
+    fn a_chat_picture_is_told_by_who_sent_it_as_messages() {
+        let tmp = tempfile::tempdir().unwrap();
+        let seg = tmp
+            .path()
+            .join("chronicle/20261206/import.facebook_messenger.0123456789ab/101600_300");
+        let mut rows = "{}\n".to_owned();
+        for (n, (speaker, mine)) in [("Sam Reyes", false), ("You", true), ("Unknown", false)]
+            .into_iter()
+            .enumerate()
+        {
+            let id = format!("{n:02x}").repeat(32);
+            let item = seg.join("items").join(&id);
+            fs::create_dir_all(&item).unwrap();
+            fs::write(item.join("image_transcript.md"), format!("Kite {n}.")).unwrap();
+            let row = json!({"speaker": speaker, "is_owner": mine, "text": "sent with an image",
+                "wordless": true, "source_ms": 1_796_552_160_000_i64 + n as i64,
+                "attachments": [{"attachment_id": id, "name": "a picture",
+                    "mime": "image/jpeg", "sender": speaker}]});
+            rows.push_str(&format!("{row}\n"));
+        }
+        fs::write(seg.join("conversation_transcript.jsonl"), rows).unwrap();
+        let (read, _) = cluster_for_screen_talent(
+            tmp.path(),
+            "20261206",
+            &Sources {
+                transcripts: true,
+                percepts: false,
+                talents: TalentSource::Disabled,
+                voices: None,
+                candidate_labels: None,
+                heard_owner: None,
+                strava_tiles: false,
+            },
+        );
+        for part in [
+            "[Picture Sam Reyes sent in this chat]\nKite 0.",
+            "[Picture the owner sent in this chat]\nKite 1.",
+            "[Picture sent in this chat, sender unknown]\nKite 2.",
+        ] {
+            assert!(read.text.contains(part), "{}", read.text);
+        }
+        assert_eq!(
+            read.input_kinds.unwrap(),
+            [AdmittedCategory::Messages].into_iter().collect()
         );
     }
 

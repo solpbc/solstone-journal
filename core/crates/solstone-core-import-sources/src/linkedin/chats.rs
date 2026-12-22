@@ -528,6 +528,7 @@ fn talk<'a>(
                 words,
                 subject: new,
                 note: false,
+                ..Message::default()
             });
         }
     }
@@ -689,6 +690,7 @@ fn gather(mail: &Mail, me: &Me, key: &Key, journal: &Journal, latest: i64) -> Ga
             words: one.note.clone(),
             subject: String::new(),
             note: true,
+            ..Message::default()
         };
         let theirs = |talk: &Talk| talk.chat.person.as_ref() == Some(&person);
         // A note belongs with its copy, wherever that is.
@@ -820,7 +822,7 @@ pub(super) fn plan(
         through: at.through,
     };
     let chats = found.chats.iter().collect();
-    let plans = write_chats(&CHATS, OWNER, vec![chats], rows, days, at, lead)?;
+    let (plans, _) = write_chats(&CHATS, OWNER, vec![chats], rows, days, at, lead)?;
     let total = |count: fn(&Chat) -> usize| found.chats.iter().map(count).sum::<usize>();
     line(lead, "notyours", found.unwritten);
     line(lead, "wordless", total(|chat| chat.wordless));

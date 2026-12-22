@@ -390,8 +390,14 @@ fn resolve_input_metadata(segment: &Path, id: &str, fallback_name: &str) -> (Str
         return (picture.name, picture.mime, false);
     }
     if let Some((name, mime)) = find_metadata_in_transcript(segment, id) {
-        // Fail safe to keeping the original when input.json is absent.
-        return (name, mime, true);
+        // Fail safe to keeping an email's original when input.json is absent. A
+        // chat's picture is only ever kept as a reduced copy.
+        let chat = segment
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|stream| stream.to_str())
+            .is_some_and(segment_items::messenger_stream);
+        return (name, mime, !chat);
     }
     (
         fallback_name.to_owned(),
@@ -644,6 +650,47 @@ mod tests {
             assert!(item.join("image_transcript.md").is_file());
             assert!(segment_items::original_path(&seg, id).is_none());
         }
+    }
+
+    #[test]
+    fn a_chat_picture_keeps_no_original_even_when_its_input_is_lost() {
+        let tmp = tempfile::tempdir().unwrap();
+        let seg = tmp
+            .path()
+            .join("chronicle/20261206/import.facebook_messenger.0123456789ab/101600_300");
+        fs::create_dir_all(&seg).unwrap();
+        let id = "3c".repeat(32);
+        let row = serde_json::json!({"speaker": "Sam", "is_owner": false, "text": "look",
+            "attachments": [{"attachment_id": id, "name": "Sam · 10:16",
+                "mime": "image/jpeg", "sender": "Sam"}]});
+        fs::write(
+            seg.join("conversation_transcript.jsonl"),
+            format!("{{}}\n{row}\n"),
+        )
+        .unwrap();
+        let raw = stage_raw(&seg, &id, "jpg", "Sam · 10:16", "image/jpeg", false, b"raw");
+        fs::remove_file(seg.join(ITEMS_DIR).join(&id).join(INPUT_FILE)).unwrap();
+        let settled = process_raw_email_attachment_with(
+            tmp.path(),
+            &raw,
+            1_700_000_000,
+            &|name, mime, _| {
+                assert_eq!((name, mime), ("Sam · 10:16", "image/jpeg"));
+                Ok(PreparedAttachment {
+                    kind: "photos",
+                    text: "A red kite.".into(),
+                    preview_jpeg: Some(vec![0xff, 0xd8]),
+                    partial: false,
+                    thoughts: 1,
+                })
+            },
+            &|_, _| Ok(()),
+        )
+        .unwrap();
+        assert!(settled);
+        assert!(!raw.exists(), "the picture is kept only as a reduced copy");
+        assert!(segment_items::original_path(&seg, &id).is_none());
+        assert!(seg.join(ITEMS_DIR).join(&id).join("preview.jpg").is_file());
     }
 
     #[test]

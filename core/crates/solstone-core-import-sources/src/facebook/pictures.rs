@@ -14,7 +14,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::segment_items::{
     AttachmentInput, AttachmentStateRecord, INPUT_FILE, ITEMS_DIR, PICTURES_FILE, PicturesFile,
-    STATE_FILE, SegmentPicture, raw_attachment_filename,
+    STATE_FILE, SegmentPicture, chat_stream, raw_attachment_filename,
 };
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use zip::ZipArchive;
@@ -27,7 +27,7 @@ use crate::nofollow_open::open_regular_file;
 
 /// The most brought in with one five-minute segment, which is read and thought
 /// about as a whole.
-pub(super) const MAX_PER_SEGMENT: usize = 20;
+pub(crate) const MAX_PER_SEGMENT: usize = 20;
 
 /// One picture to copy when the import is confirmed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -38,7 +38,8 @@ pub struct PlannedPicture {
     pub name: String,
     pub mime: &'static str,
     pub sender: String,
-    /// The entry in the segment's text that it belongs to.
+    /// The entry in the segment's text, or the message in the chat, that it
+    /// belongs to.
     pub post: usize,
     pub size: u64,
     crc: u32,
@@ -47,11 +48,11 @@ pub struct PlannedPicture {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(super) struct Counts {
+pub(crate) struct Counts {
     pub added: usize,
     /// More than one segment takes.
     pub over: usize,
-    /// Named by a post, and not in this ZIP.
+    /// Named by a post or message, and not in this ZIP.
     pub missing: usize,
     /// Too large, moving, damaged or not a picture.
     pub unusable: usize,
@@ -67,8 +68,9 @@ impl Counts {
 }
 
 /// Where a segment's next picture goes.
-pub(super) struct Slot<'a> {
+pub(crate) struct Slot<'a> {
     pub import_id: &'a str,
+    pub stream: &'a str,
     pub day: &'a str,
     pub segment: &'a str,
     pub post: usize,
@@ -114,12 +116,19 @@ fn still(export: &mut Export, member: &Member) -> Option<&'static str> {
     None
 }
 
-/// Choose the pictures one record brings in.
-pub(super) fn choose(
-    export: &mut Export,
-    media: &[String],
-    slot: &Slot<'_>,
-) -> (Vec<PlannedPicture>, Counts) {
+/// A picture the reader takes, by its place in the ZIP.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Usable {
+    /// Its place among the files its post or message names.
+    place: usize,
+    mime: &'static str,
+    size: u64,
+    crc: u32,
+    index: usize,
+}
+
+/// Which of these files can be brought in, and how many pictures cannot.
+pub(crate) fn usable(export: &mut Export, media: &[String]) -> (Vec<Usable>, Counts) {
     let mut out = Vec::new();
     let mut counts = Counts::default();
     for (place, uri) in media.iter().enumerate() {
@@ -137,30 +146,61 @@ pub(super) fn choose(
             counts.unusable += 1;
             continue;
         };
-        if slot.taken + out.len() >= MAX_PER_SEGMENT {
-            counts.over += 1;
-            continue;
-        }
-        let mut hash = Sha256::new();
-        for part in [slot.import_id, slot.day, slot.segment] {
-            hash.update(part.as_bytes());
-            hash.update([0]);
-        }
-        hash.update(format!("{}\0{place}", slot.post));
-        out.push(PlannedPicture {
-            day: slot.day.to_owned(),
-            segment: slot.segment.to_owned(),
-            id: format!("{:x}", hash.finalize()),
-            name: slot.name.to_owned(),
+        out.push(Usable {
+            place,
             mime,
-            sender: slot.sender.to_owned(),
-            post: slot.post,
             size: member.size,
             crc: member.crc,
             index: member.index,
         });
-        counts.added += 1;
     }
+    (out, counts)
+}
+
+/// Put pictures in a segment, up to the most it takes.
+pub(crate) fn place(pictures: &[Usable], slot: &Slot<'_>) -> (Vec<PlannedPicture>, Counts) {
+    let room = MAX_PER_SEGMENT.saturating_sub(slot.taken);
+    let out: Vec<_> = pictures
+        .iter()
+        .take(room)
+        .map(|picture| {
+            let mut hash = Sha256::new();
+            for part in [slot.import_id, slot.stream, slot.day, slot.segment] {
+                hash.update(part.as_bytes());
+                hash.update([0]);
+            }
+            hash.update(format!("{}\0{}", slot.post, picture.place));
+            PlannedPicture {
+                day: slot.day.to_owned(),
+                segment: slot.segment.to_owned(),
+                id: format!("{:x}", hash.finalize()),
+                name: slot.name.to_owned(),
+                mime: picture.mime,
+                sender: slot.sender.to_owned(),
+                post: slot.post,
+                size: picture.size,
+                crc: picture.crc,
+                index: picture.index,
+            }
+        })
+        .collect();
+    let counts = Counts {
+        added: out.len(),
+        over: pictures.len() - out.len(),
+        ..Counts::default()
+    };
+    (out, counts)
+}
+
+/// Choose the pictures one record brings in.
+pub(super) fn choose(
+    export: &mut Export,
+    media: &[String],
+    slot: &Slot<'_>,
+) -> (Vec<PlannedPicture>, Counts) {
+    let (found, mut counts) = usable(export, media);
+    let (out, placed) = place(&found, slot);
+    counts.add(placed);
     (out, counts)
 }
 
@@ -313,6 +353,10 @@ pub fn stage(
                 sender: picture.sender.clone(),
                 post: picture.post,
             });
+    }
+    // A chat's rows already say which pictures are whose.
+    if chat_stream(stream) {
+        return Ok(());
     }
     for ((day, segment), pictures) in lists {
         put(

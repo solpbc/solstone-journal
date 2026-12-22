@@ -1134,6 +1134,14 @@ journal.cli.importer.facebook.already = 之前已导入：{ $value }
 
 journal.cli.importer.facebook.archived = 已归档的 Facebook 帖子
 
+journal.cli.importer.facebook.chatpicturesadded = 随聊天一起导入的照片：{ $value }
+
+journal.cli.importer.facebook.chatpicturesheld = 因照片或其消息以前已导入而未添加的聊天照片：{ $value }
+
+journal.cli.importer.facebook.chatpicturesleft = 因日志无法确定属于哪个聊天或哪条消息而略过的聊天照片：{ $value }
+
+journal.cli.importer.facebook.chatpicturesover = 因聊天中任意五分钟内最多只能导入 20 张而略过的照片：{ $value }
+
 journal.cli.importer.facebook.chats = 未导入的 Messenger 聊天：{ $value }
 
 journal.cli.importer.facebook.comment = Facebook 评论
@@ -1202,17 +1210,23 @@ journal.cli.importer.facebook.partial = 不包含无法读取的文件而继续
 
 journal.cli.importer.facebook.picturechoice = 你帖子中的照片
 
+journal.cli.importer.facebook.picturechoicechats = 此导出文件中的照片
+
 journal.cli.importer.facebook.pictures = 未导入的照片和视频：{ $value }
 
 journal.cli.importer.facebook.picturesadded = 随帖子一起导入的照片：{ $value }
 
 journal.cli.importer.facebook.picturesheld = 因帖子以前已导入而未添加的照片：{ $value }
 
+journal.cli.importer.facebook.picturesinchats = 导入你帖子中以及所导入聊天中照片的小尺寸副本
+
 journal.cli.importer.facebook.picturesmissing = 因不在此 ZIP 中而略过的照片：{ $value }
 
 journal.cli.importer.facebook.picturesnone = 不导入
 
 journal.cli.importer.facebook.picturesnoroom = 运行日志的电脑没有足够的可用空间来存放这些照片。请腾出一些空间，或不导入照片。
+
+journal.cli.importer.facebook.picturesonposts = 导入你帖子中照片的小尺寸副本
 
 journal.cli.importer.facebook.picturesover = 因任意五分钟内的帖子最多只能导入 20 张而略过的照片：{ $value }
 

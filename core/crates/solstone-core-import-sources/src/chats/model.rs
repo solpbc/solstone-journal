@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::Judge;
+use crate::facebook::pictures::{Counts, Usable};
 
 /// What exports call anyone whose account is gone.
 const GONE: [&str; 2] = ["Facebook user", "LinkedIn Member"];
@@ -33,6 +34,18 @@ pub(crate) struct Message {
     pub subject: String,
     /// It went with an invitation, and LinkedIn may show it again in the chat.
     pub note: bool,
+    /// The pictures sent with it, by their paths in the export.
+    pub media: Vec<String>,
+    /// Those that can be brought in, and how many cannot. Empty until the owner
+    /// has chosen pictures in chats.
+    pub pictures: Vec<Usable>,
+    pub lost: Counts,
+}
+
+impl Message {
+    pub fn named(&self) -> usize {
+        self.pictures.len() + self.lost.missing + self.lost.unusable
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -48,6 +61,9 @@ pub(crate) struct Chat {
     pub senders: BTreeSet<String>,
     /// Oldest first, and only those with words and a usable time.
     pub messages: Vec<Message>,
+    /// Those with only pictures, oldest first. They say nothing about which chat
+    /// this is.
+    pub pictured: Vec<Message>,
     pub encrypted: bool,
     pub unsent: usize,
     pub wordless: usize,
@@ -168,6 +184,12 @@ pub(crate) enum Kept {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         mine: bool,
     },
+    /// Pictures were brought in from this moment of the chat.
+    Pictures {
+        identity: String,
+        chat: String,
+        at: i64,
+    },
 }
 
 /// What a chat held when the owner said which one it is.
@@ -245,6 +267,8 @@ pub(crate) struct Journal {
     pub chats: Vec<Stored>,
     moments: HashMap<i64, Vec<(usize, Says)>>,
     runs: HashMap<[Says; 3], BTreeSet<usize>>,
+    /// The moments pictures were brought in from, whichever chat they were in.
+    pub pictured: HashSet<i64>,
 }
 
 fn root(parents: &mut HashMap<String, String>, stream: &str) -> String {
@@ -273,7 +297,7 @@ impl Journal {
         for row in rows {
             let (chat, with) = match row {
                 Kept::Chat { chat, with, .. } => (chat, with.as_slice()),
-                Kept::Message { chat, .. } => (chat, &[][..]),
+                Kept::Message { chat, .. } | Kept::Pictures { chat, .. } => (chat, &[][..]),
             };
             for stream in std::iter::once(chat).chain(with) {
                 if seen.insert(stream.as_str()) {
@@ -293,6 +317,7 @@ impl Journal {
             chats[at].streams.push(stream.to_owned());
         }
         let mut messages: Vec<Vec<Key>> = vec![Vec::new(); chats.len()];
+        let mut pictured = HashSet::new();
         for row in rows {
             match row {
                 Kept::Chat {
@@ -342,6 +367,9 @@ impl Journal {
                         stored.mine.entry(*says).or_default().push(*at);
                     }
                 }
+                Kept::Pictures { at, .. } => {
+                    pictured.insert(*at);
+                }
             }
         }
         let mut moments: HashMap<i64, Vec<(usize, Says)>> = HashMap::new();
@@ -366,6 +394,7 @@ impl Journal {
             chats,
             moments,
             runs,
+            pictured,
         }
     }
 }

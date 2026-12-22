@@ -788,6 +788,17 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
     if super::segment_items::social_path(path) {
         return AdmittedCategory::Social;
     }
+    // A picture sent in a chat is part of the chat.
+    if super::segment_items::coordinate(path).is_some()
+        && path
+            .strip_prefix("chronicle/")
+            .unwrap_or(path)
+            .split('/')
+            .nth(1)
+            .is_some_and(super::segment_items::messenger_stream)
+    {
+        return AdmittedCategory::Messages;
+    }
     if body_material::is_body_path(path)
         || path.ends_with("/body.jsonl")
         || path.ends_with("/workout.json")
@@ -816,6 +827,15 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
     }
 }
 
+/// The permission that opens the picture a description was made from: the one
+/// for the posts or the chat it was sent in, and otherwise the `ordinary` one.
+pub fn picture_permission(path: &str, ordinary: AdmittedCategory) -> AdmittedCategory {
+    match segment_file_permission(path) {
+        kind @ (AdmittedCategory::Social | AdmittedCategory::Messages) => kind,
+        _ => ordinary,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -840,6 +860,30 @@ mod tests {
         assert!(!default_permission_words().any(|word| word == "social"));
         assert_eq!(
             agent_indexed_permission(None, &format!("{coordinate}/social.json")),
+            None
+        );
+    }
+
+    #[test]
+    fn a_picture_sent_in_a_chat_needs_messages_and_nothing_else_opens_it() {
+        let segment = "20261206/import.facebook_messenger.0123456789ab/101600_300";
+        let id = "b".repeat(64);
+        for name in ["image_transcript.md", "screenshot_transcript.md"] {
+            let path = format!("{segment}/items/{id}/{name}");
+            assert_eq!(
+                agent_indexed_permission(None, &path),
+                Some(AdmittedCategory::Messages)
+            );
+            assert_eq!(segment_file_permission(&path), AdmittedCategory::Messages);
+            let whole = format!("chronicle/{path}");
+            assert_eq!(segment_file_permission(&whole), AdmittedCategory::Messages);
+        }
+        let raw = format!("{segment}/att_{id}.jpg");
+        assert_eq!(agent_indexed_permission(None, &raw), None);
+        // LinkedIn's messages bring no pictures in.
+        let other = format!("20261206/import.linkedin_messages.0123456789ab/101600_300/items/{id}");
+        assert_eq!(
+            agent_indexed_permission(None, &format!("{other}/image_transcript.md")),
             None
         );
     }

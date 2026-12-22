@@ -3186,6 +3186,26 @@ fn extract_segment_items(
         );
     }
 
+    // A chat is an item of its own, beside the pictures sent in it.
+    if segment_items::messenger_stream(stream) {
+        let mut facets = facets;
+        let mut rows = extract_import_segment_items(
+            root,
+            ctx,
+            facets.as_deref_mut(),
+            day,
+            stream,
+            seg_key,
+            seg_dir,
+            locale,
+            detail,
+        );
+        rows.extend(extract_email_segment_items(
+            root, ctx, facets, day, stream, seg_key, seg_dir, locale, detail,
+        ));
+        return rows;
+    }
+
     if segment_items::thinking_waits_for_attachments(stream) {
         return extract_email_segment_items(
             root, ctx, facets, day, stream, seg_key, seg_dir, locale, detail,
@@ -5167,7 +5187,21 @@ mod tests {
         .unwrap();
         fs::write(email_item_dir.join("preview.jpg"), b"\xff\xd8\xff\xe0prev").unwrap();
 
-        // Check transcripts include both _default audio and Granola meeting.
+        // 5. A chat with a picture sent in it.
+        let chat = root
+            .join("chronicle/20261201/import.facebook_messenger.0123456789ab")
+            .join("130000_300");
+        let chat_item = chat.join("items").join(&email_item_id);
+        fs::create_dir_all(&chat_item).unwrap();
+        fs::write(
+            chat.join("conversation_transcript.jsonl"),
+            "{\"title\":\"Sam\"}\n{\"speaker\":\"Sam\",\"text\":\"Look at this.\"}\n",
+        )
+        .unwrap();
+        fs::write(chat_item.join("image_transcript.md"), "# Sam\n\nA kite.\n").unwrap();
+        fs::write(chat_item.join("preview.jpg"), b"\xff\xd8\xff\xe0prev").unwrap();
+
+        // Check transcripts include _default audio, the Granola meeting and the chat.
         let (st, tr_body) = get_json(
             root,
             "/app/items/api/list?kind=transcripts",
@@ -5177,7 +5211,8 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::OK);
         let trs = tr_body["items"].as_array().unwrap();
-        assert_eq!(trs.len(), 2);
+        assert_eq!(trs.len(), 3);
+        assert!(trs.iter().any(|r| r["source_label"] == "Messenger"));
         let direct_row = trs.iter().find(|r| r["stream"] == DEFAULT_STREAM).unwrap();
         assert_eq!(
             direct_row["audio_url"],
@@ -5207,6 +5242,14 @@ mod tests {
         let (st, photos_body) =
             get_json(root, "/app/items/api/list?kind=photos", None, Some(now)).await;
         assert_eq!(st, StatusCode::OK);
+        assert!(
+            photos_body["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["source_label"] == "Messenger"),
+            "{photos_body}"
+        );
         let email_photo = photos_body["items"]
             .as_array()
             .unwrap()

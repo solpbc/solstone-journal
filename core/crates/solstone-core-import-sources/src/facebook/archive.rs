@@ -445,6 +445,18 @@ impl Export {
         })
     }
 
+    /// The path of a file that an encrypted chat names from its own folder.
+    pub(super) fn beside(&self, chat: &ChatFile, uri: &str) -> String {
+        let folder = chat.entry.rsplit_once('/').map_or("", |(folder, _)| folder);
+        let folder = folder.strip_prefix(self.folder.as_str()).unwrap_or(folder);
+        let name = uri.strip_prefix("./").unwrap_or(uri);
+        if folder.is_empty() {
+            name.to_owned()
+        } else {
+            format!("{folder}/{name}")
+        }
+    }
+
     /// The first bytes of a file, no more than `limit` of them.
     pub(super) fn start(&mut self, member: &Member, limit: u64) -> io::Result<Vec<u8>> {
         let mut bytes = Vec::new();

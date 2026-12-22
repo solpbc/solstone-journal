@@ -4700,7 +4700,7 @@ fn post_picture_links(
     }
 }
 
-/// An email item's relationship is itself visible only where both ends are readable.
+/// An attachment's relationship to its message is itself visible only where both ends are readable.
 fn email_item_links(
     root: &Path,
     principal: DispatchPrincipal<'_>,
@@ -4711,16 +4711,20 @@ fn email_item_links(
 ) {
     use solstone_core_format::content::{conversation::indexed_message, segment_items};
     let parts: Vec<_> = entry.path.split('/').collect();
-    let [day, "import.email", key, ..] = parts.as_slice() else {
+    let [day, stream, key, ..] = parts.as_slice() else {
         return;
     };
-    let message = format!("{day}/import.email/{key}/conversation_transcript.jsonl");
+    let stream = *stream;
+    if stream != "import.email" && !segment_items::messenger_stream(stream) {
+        return;
+    }
+    let message = format!("{day}/{stream}/{key}/conversation_transcript.jsonl");
     let incoming = segment_items::coordinate(&entry.path);
     if entry.path != message && incoming.is_none() {
         return;
     }
     let access = boundary(snapshot, None, None);
-    if !live_allows(root, &access, &message, Some("import.email")) {
+    if !live_allows(root, &access, &message, Some(stream)) {
         return;
     }
     let Some(bytes) =
@@ -4737,7 +4741,7 @@ fn email_item_links(
             principal,
             snapshot,
             &access,
-            "import.email",
+            stream,
             (path, idx),
             expected,
         )
@@ -4747,11 +4751,7 @@ fn email_item_links(
         .lines()
         .filter_map(|line| serde_json::from_str::<serde_json::Map<String, Value>>(line).ok())
         .filter_map(|row| Some((indexed_message(&row)?, row)));
-    let seg_dir = root
-        .join("chronicle")
-        .join(day)
-        .join("import.email")
-        .join(key);
+    let seg_dir = root.join("chronicle").join(day).join(stream).join(key);
     let phase1_index = segment_items::read_phase1_index(&seg_dir);
     for (idx, (text, row)) in rows.enumerate() {
         if incoming.is_none() && (entry.idx != idx as i64 || content != text) {
@@ -4793,7 +4793,7 @@ fn email_item_links(
                 .flatten()
                 .map(String::as_str);
             let Some((target_day, target_segment, id)) =
-                segment_items::resolve_item_origin(root, day, key, attachment, fallback_id)
+                segment_items::resolve_item_origin(root, stream, day, key, attachment, fallback_id)
             else {
                 continue;
             };
@@ -4806,7 +4806,7 @@ fn email_item_links(
                     return;
                 }
             } else {
-                let parent = format!("{target_day}/import.email/{target_segment}");
+                let parent = format!("{target_day}/{stream}/{target_segment}");
                 let Some(file) =
                     segment_items::published_item(&root.join("chronicle").join(&parent), &id)
                 else {
@@ -5410,12 +5410,10 @@ fn fetch_with_links(
                 value["picture"] = state;
             }
             if let Some(folder) = crate::screen_picture::import_folder(&entry.path) {
-                let kind = if solstone_core_format::content::segment_items::social_path(&entry.path)
-                {
-                    AdmittedCategory::Social
-                } else {
-                    AdmittedCategory::Screenshots
-                };
+                let kind = solstone_core_format::content::kinds::picture_permission(
+                    &entry.path,
+                    AdmittedCategory::Screenshots,
+                );
                 let (mut info, image) = if snapshot.categories.contains(&kind) {
                     crate::screen_picture::imported(journal_root, folder, picture_size)
                 } else {

@@ -79,12 +79,22 @@ macro_rules! chat_closing {
     };
 }
 
-const MESSENGER_RULE: &str = chat_closing!("Facebook Messenger");
+const MESSENGER_RULE: &str = concat!(
+    chat_closing!("Facebook Messenger"),
+    " A line that says only \"sent with an image\" is a picture with no words. An entry headed [Picture Noor Haddad sent in this chat] says what that picture shows: tell it as something its sender sent, \"Noor Haddad sent a picture of a red kite over a beach\", or \"Sent Noor Haddad a picture of...\" when the owner sent it. Call the people in a picture people, never by a name, and never say that the owner or the sender is in it."
+);
 
 const LINKEDIN_CHAT_RULE: &str = chat_closing!("LinkedIn");
 
-/// An imported chat segment's header, and for each line whether the owner wrote it.
-fn chat_lines(journal: &Path, composed: &Map<String, Value>) -> Option<(Value, Vec<bool>)> {
+/// One line of an imported chat.
+struct ChatLine {
+    mine: bool,
+    /// It has words, and is not only a picture.
+    worded: bool,
+}
+
+/// An imported chat segment's header, and its lines.
+fn chat_lines(journal: &Path, composed: &Map<String, Value>) -> Option<(Value, Vec<ChatLine>)> {
     let part = |key: &str| composed.get(key).and_then(Value::as_str);
     let (day, stream, segment) = (part("day")?, part("stream")?, part("segment")?);
     if !solstone_core_format::content::segment_items::chat_stream(stream) {
@@ -103,14 +113,21 @@ fn chat_lines(journal: &Path, composed: &Map<String, Value>) -> Option<(Value, V
     // The segment is five minutes of the chat, so who wrote in it does not say
     // who a question was put to. The header counts everyone in the chat.
     let header = rows.next().unwrap_or_default();
-    Some((header, rows.map(|row| row["is_owner"] == true).collect()))
+    let lines = rows.map(|row| ChatLine {
+        mine: row["is_owner"] == true,
+        worded: row["wordless"] != true,
+    });
+    Some((header, lines.collect()))
 }
 
 /// The one person the owner wrote to, when only the owner wrote in the segment.
 /// A closed account is counted in the chat but has no name here.
 fn chat_written_to(journal: &Path, composed: &Map<String, Value>) -> Option<String> {
-    let (header, mine) = chat_lines(journal, composed)?;
-    if mine.contains(&false) || header["others"].as_u64() != Some(1) {
+    let (header, lines) = chat_lines(journal, composed)?;
+    if lines.iter().any(|line| !line.mine) || !lines.iter().any(|line| line.worded) {
+        return None;
+    }
+    if header["others"].as_u64() != Some(1) {
         return None;
     }
     let [Value::String(name)] = header["people"].as_array()?.as_slice() else {
@@ -129,19 +146,25 @@ fn chat_written_to(journal: &Path, composed: &Map<String, Value>) -> Option<Stri
 /// owner with a friend's question unless it is told exactly this, and one rule
 /// for every chat trades that mistake for others in groups.
 fn chat_rule(journal: &Path, composed: &Map<String, Value>) -> String {
-    let Some((header, mine)) = chat_lines(journal, composed) else {
+    let Some((header, lines)) = chat_lines(journal, composed) else {
         return String::new();
     };
     let one_other = header["others"].as_u64() == Some(1);
-    let replied = mine.windows(2).any(|pair| pair == [false, true]);
-    let rule = if !mine.contains(&false) {
+    // A picture answers nothing that anyone could tell.
+    let worded: Vec<bool> = lines
+        .iter()
+        .filter(|line| line.worded)
+        .map(|line| line.mine)
+        .collect();
+    let replied = worded.windows(2).any(|pair| pair == [false, true]);
+    let rule = if lines.iter().all(|line| line.mine) {
         let Some(name) = chat_written_to(journal, composed) else {
             return String::new();
         };
         return format!(
             "- Only the owner wrote in this segment, and wrote to {name}. Whoever is congratulated, asked, praised or offered something here is {name}, so name {name} there (`\"Told {name} that...\"`). Never write `the owner` in a summary.\n"
         );
-    } else if !mine.contains(&true) {
+    } else if !lines.iter().any(|line| line.mine) {
         "The owner wrote nothing in this segment. Say what the others wrote and name them (`\"Received Noor Haddad's request to bring chairs.\"`). Never write that the owner asked, sent, answered or agreed to anything."
     } else if one_other && !replied {
         // Measured: with nothing to answer, a small model does better untold.
@@ -1134,7 +1157,11 @@ mod tests {
         assert!(chat.contains("nobody is speaking") && chat.contains("never the owner's"));
         assert_eq!(social_rule("import.facebook_messenger.sam"), None);
         let linkedin = social_rule("import.linkedin_messages.0123456789ab").unwrap();
-        assert_eq!(linkedin, chat.replace("Facebook Messenger", "LinkedIn"));
+        assert!(
+            chat.starts_with(&linkedin.replace("LinkedIn", "Facebook Messenger")),
+            "{chat}"
+        );
+        assert!(!linkedin.contains("picture"), "{linkedin}");
     }
 
     #[test]
@@ -1172,6 +1199,35 @@ mod tests {
             assert_eq!(rule(stream, "102000_300", 2, &["You"]), "");
         }
         assert_eq!(rule("import.chatgpt", "100000_300", 1, &["Sam", "You"]), "");
+        // A picture says who is here, and answers nothing.
+        let pictured = |segment: &str, lines: &[(&str, bool)]| {
+            let dir = journal
+                .path()
+                .join("chronicle/20250803/import.facebook_messenger.0123456789ab")
+                .join(segment);
+            fs::create_dir_all(&dir).unwrap();
+            let mut rows = format!("{}\n", json!({"people": ["Sam"], "others": 1}));
+            for (name, worded) in lines {
+                let mut row = json!({"speaker": name, "is_owner": *name == "You", "text": "hi"});
+                if !worded {
+                    row["wordless"] = json!(true);
+                }
+                rows.push_str(&format!("{row}\n"));
+            }
+            fs::write(dir.join("conversation_transcript.jsonl"), rows).unwrap();
+            let composed = json!({"day": "20250803", "segment": segment,
+                "stream": "import.facebook_messenger.0123456789ab"});
+            chat_rule(journal.path(), composed.as_object().unwrap())
+        };
+        assert_eq!(
+            pictured("130000_300", &[("Sam", true), ("You", false)]),
+            "",
+            "a picture is no answer"
+        );
+        assert!(pictured("130500_300", &[("Sam", false), ("You", true)]).is_empty());
+        assert!(pictured("131000_300", &[("Sam", false)]).contains("wrote nothing"));
+        assert!(pictured("131500_300", &[("You", true), ("You", false)]).contains("wrote to Sam."));
+        assert_eq!(pictured("132000_300", &[("You", false)]), "");
         // The closing line names the other person only when just the owner wrote.
         let to = |stream: &str, segment: &str| {
             let composed = json!({"day": "20250803", "stream": stream, "segment": segment});
