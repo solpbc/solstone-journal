@@ -29,8 +29,17 @@ pub(crate) fn deterministic_file(name: &OsStr) -> bool {
     matches!(
         name.to_str(),
         Some("transaction_transcript.md" | "home_transcript.md")
-    )
+    ) || connections_file(name)
 }
+/// A list of people an import says the owner connected with. Many people on many
+/// days, and none of it is something to think about.
+fn connections_file(name: &OsStr) -> bool {
+    name.to_str()
+        .is_some_and(solstone_core_format::content::segment_items::is_connections_list)
+}
+/// The mark a reviewed import leaves in each segment it writes, which recovery
+/// after an interruption reads. It says whose the segment is, not what it holds.
+pub(crate) const IMPORT_OWNER_FILE: &str = ".takeout-owner";
 pub(crate) const IMPORT_KIND_FILE: &str = "import_kind.json";
 pub(crate) const EVENTS_FILE: &str = "events.jsonl";
 
@@ -243,7 +252,7 @@ pub fn is_body_only_segment(segment: &Segment) -> bool {
         .is_some_and(|stream| is_body_only_dir(stream, segment.path()))
 }
 
-fn is_deterministic_tombstone(bytes: &[u8]) -> bool {
+fn is_deterministic_tombstone(bytes: &[u8], record: fn(&OsStr) -> bool) -> bool {
     let Ok(body) = serde_json::from_slice::<serde_json::Value>(bytes) else {
         return false;
     };
@@ -258,12 +267,13 @@ fn is_deterministic_tombstone(bytes: &[u8]) -> bool {
         else {
             return false;
         };
-        if deterministic_file(name) {
+        if record(name) {
             holds_record = true;
         } else if name != OsStr::new(STREAM_MARKER)
             && name != OsStr::new(TALENTS)
             && name != OsStr::new(IMPORT_KIND_FILE)
             && name != OsStr::new(EVENTS_FILE)
+            && name != OsStr::new(IMPORT_OWNER_FILE)
             && !is_incidental_file_name(name)
         {
             return false;
@@ -278,6 +288,18 @@ fn is_deterministic_tombstone(bytes: &[u8]) -> bool {
 /// never enter Sense, activities, entities, or places.
 #[must_use]
 pub fn is_deterministic_dir(dir: &Path) -> bool {
+    holds_only(dir, deterministic_file)
+}
+
+/// Whether `dir` holds only a list of the owner's connections, live or deleted.
+/// Adding, deleting or restoring one is not a change to its day: it has nothing
+/// for the day's thinking to read.
+#[must_use]
+pub fn is_connections_dir(dir: &Path) -> bool {
+    holds_only(dir, connections_file)
+}
+
+fn holds_only(dir: &Path, record: fn(&OsStr) -> bool) -> bool {
     let Ok(entries) = fs::read_dir(dir) else {
         return false;
     };
@@ -294,15 +316,16 @@ pub fn is_deterministic_dir(dir: &Path) -> bool {
             let Ok(bytes) = fs::read(dir.join(TOMBSTONE)) else {
                 return false;
             };
-            if !is_deterministic_tombstone(&bytes) {
+            if !is_deterministic_tombstone(&bytes, record) {
                 return false;
             }
             holds_record = true;
-        } else if deterministic_file(name) {
+        } else if record(name) {
             holds_record = true;
         } else if name != OsStr::new(STREAM_MARKER)
             && name != OsStr::new(IMPORT_KIND_FILE)
             && name != OsStr::new(EVENTS_FILE)
+            && name != OsStr::new(IMPORT_OWNER_FILE)
             && !is_incidental_file_name(name)
         {
             return false;

@@ -425,7 +425,10 @@ fn project_sources_inner(
     let mut sources = Vec::new();
     let mut shape_cache: HashMap<PathBuf, Option<Map<String, Value>>> = HashMap::new();
     for (rel, path) in files {
-        if output_path(&rel) || in_strava_tile(&rel) || content::transactions::is_transaction(&rel)
+        if output_path(&rel)
+            || in_strava_tile(&rel)
+            || content::transactions::is_transaction(&rel)
+            || content::segment_items::is_connections_list(&rel)
         {
             continue;
         }

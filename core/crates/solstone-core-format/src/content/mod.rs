@@ -966,6 +966,38 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
     },
     FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.linkedin/*/social_transcript.md",
+        format: FileFormat::Content(Family::Markdown),
+        classification: ContentResolution::Indexed(Family::Markdown),
+        kind: KindAssignment::Settled(Kind::Social),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
+    },
+    // People the owner connected with: many names on days long past. Found by search
+    // and by agents allowed social media, never offered to talents.
+    FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.linkedin/*/connections_transcript.md",
+        format: FileFormat::Content(Family::Markdown),
+        classification: ContentResolution::Indexed(Family::Markdown),
+        kind: KindAssignment::Settled(Kind::Social),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::DASHBOARD_AGENT)),
+    },
+    FilePattern {
         pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/transaction_rows.jsonl",
         format: FileFormat::Content(Family::TransactionRows),
         classification: ContentResolution::Indexed(Family::TransactionRows),

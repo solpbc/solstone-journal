@@ -404,11 +404,31 @@ pub fn publish_with_operations(
         }
     }
 
+    // A list of connections asks for no thinking and leaves its day as it was:
+    // years of them arrive at once, on days finished long ago.
+    let connections: HashSet<[String; 3]> = segments
+        .iter()
+        .map(|s| [s.day.clone(), s.stream.clone(), s.segment.clone()])
+        .filter(|[day, stream, segment]| {
+            solstone_core_segment::is_connections_dir(
+                &input
+                    .journal
+                    .join("chronicle")
+                    .join(day)
+                    .join(stream)
+                    .join(segment),
+            )
+        })
+        .collect();
+    let lists_connections = |s: &SegmentPublicationOutcome| {
+        connections.contains(&[s.day.clone(), s.stream.clone(), s.segment.clone()])
+    };
     // A Strava tile never asks for thinking, whatever its directory holds, so
     // one the body-only test rejects is never read by a model either.
     let thinks = |s_out: &SegmentPublicationOutcome| {
         matches!(s_out.outcome, SegmentBindingOutcome::Bound { .. })
             && !s_out.body_only
+            && !lists_connections(s_out)
             && !s_out.stream.starts_with(crate::home_assistant::PREFIX)
             && s_out.stream != STRAVA_STREAM
     };
@@ -420,6 +440,7 @@ pub fn publish_with_operations(
             .filter(|(_, s_out)| {
                 matches!(s_out.outcome, SegmentBindingOutcome::Bound { .. })
                     && s_out.body_only == body_only
+                    && !lists_connections(s_out)
             })
             .map(|(s_in, _)| s_in.day.clone())
             .collect::<BTreeSet<_>>()

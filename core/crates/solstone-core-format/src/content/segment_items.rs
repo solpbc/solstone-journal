@@ -116,7 +116,19 @@ pub fn social_stream(stream: &str) -> bool {
 /// from. Permissions, topics and prompts ask this; [`social_stream`] only names
 /// Bluesky's records.
 pub fn social_source(stream: &str) -> bool {
-    stream == "import.facebook" || social_stream(stream)
+    matches!(stream, "import.facebook" | "import.linkedin") || social_stream(stream)
+}
+
+/// The people an import says the owner connected with, as text and as rows.
+pub const CONNECTIONS_PASSAGE: &str = "connections_transcript.md";
+pub const CONNECTIONS_ROWS: &str = "connections.jsonl";
+
+/// Whether a file is such a list. It is found by search and never thought about.
+pub fn is_connections_list(path: &str) -> bool {
+    matches!(
+        path.rsplit('/').next(),
+        Some(CONNECTIONS_PASSAGE | CONNECTIONS_ROWS)
+    )
 }
 
 pub fn attachment_stream(stream: &str) -> bool {

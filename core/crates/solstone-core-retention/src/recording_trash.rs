@@ -214,9 +214,16 @@ impl Kind for Recordings<'_> {
             Change::Attached => self.index.paths_returned(files),
         }
         .map_err(|error| format!("search was not updated: {}", error.reason))?;
-        solstone_core_journal_io::bump_stream_marker(journal, &target.day)
-            .map(|_| ())
-            .map_err(|error| format!("the day was not queued for follow-up: {error}"))?;
+        // A list of connections comes and goes without changing what its day
+        // holds to think about, so it leaves a finished day finished.
+        if !solstone_core_segment::is_connections_dir(&journal.join(crate::layout::segment_rel(
+            &target.day,
+            &target.stream,
+            &target.dir,
+        ))) {
+            solstone_core_journal_io::bump_stream_marker(journal, &target.day)
+                .map_err(|error| format!("the day was not queued for follow-up: {error}"))?;
+        }
         self.made
             .recordings_changed(journal, item, change, std::slice::from_ref(&target))
     }
