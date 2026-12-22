@@ -511,6 +511,109 @@ asyncCase('retries: a write and a 4xx are never retried, nor a refusal from the 
   assert.strictEqual(refused.done, true);
 });
 
+// ---- what a failed read says about the journal
+
+// One read through the page's own apiJson, ended the way `end` ends it.
+async function failedRead(end, { opts, wait = 20000, page = makePage({ scripts: ['api.js', 'store.js'] }) } = {}) {
+  const read = settledState(page.window.apiJson('/app/home/api/pulse', opts));
+  await flush();
+  for (let sent = 0; sent < page.server.calls.length; sent += 1) {
+    end(page.server.calls[sent], page);
+    await page.clock.advance(wait);
+  }
+  assert.strictEqual(read.done, true, 'the read ended');
+  assert.ok(read.error, 'in an error');
+  return { page, error: read.error, outcome: page.window.readOutcome?.(read.error) };
+}
+const quiet = { noAuthRedirect: true };
+const cutBody = (status) => (call) => {
+  const body = call.respondStreaming(status, JSON_TYPE);
+  body.push('{"reason_code":');
+  body.fail(new TypeError('network error'));
+};
+const answering = (response) => {
+  const page = makePage({ scripts: ['api.js', 'store.js'] });
+  page.context.fetch = async () => response;
+  return { page };
+};
+
+asyncCase('outcomes: no usable answer is transient', async () => {
+  const ends = {
+    'dropped connection': [(call) => call.failTransport()],
+    'no first byte': [() => {}, { wait: 31000 }],
+    'body stalls': [(call) => call.respondStreaming(200, JSON_TYPE).push('{'), { wait: 21000 }],
+    'body cut': [cutBody(200)],
+    'the proxy is busy, three times': [(call) => call.respond(503, '')],
+    'no status': [() => {}, answering(Response.error())],
+  };
+  for (const [name, [end, options]] of Object.entries(ends)) {
+    assert.strictEqual((await failedRead(end, options)).outcome, 'transient', name);
+  }
+  // The caller's own abort, whose reason can be any value at all.
+  const page = makePage();
+  page.context.fetch = (_url, init) => new Promise((_resolve, reject) => {
+    init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
+  });
+  for (const [reason, outcome] of [[abortError(), 'transient'], ['no longer needed', 'failed']]) {
+    const controller = new AbortController();
+    const read = settledState(page.window.apiJson('/app/home/api/pulse', { signal: controller.signal }));
+    await flush();
+    controller.abort(reason);
+    await flush();
+    assert.strictEqual(read.error, reason, 'the caller gets its own reason back');
+    assert.strictEqual(page.window.readOutcome(read.error), outcome);
+  }
+});
+
+asyncCase('outcomes: a refusal is denied, even when its body is lost', async () => {
+  const setup = new Response('<html></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+  Object.defineProperties(setup, { redirected: { value: true }, url: { value: ORIGIN + '/init/' } });
+  const ends = {
+    '401': [(call) => call.respond(401, '')],
+    '401, no redirect': [(call) => call.respond(401, '{}', JSON_TYPE), { opts: quiet }],
+    'pairing removed': [(call) => call.respond(403, '{"reason_code":"pl_revoked"}', JSON_TYPE), { opts: quiet }],
+    'the phone\'s proxy': [(call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': 'x' })],
+    'setup not finished': [() => {}, answering(setup)],
+    '403 with its body cut': [cutBody(403), { opts: quiet }],
+  };
+  for (const [name, [end, options]] of Object.entries(ends)) {
+    assert.strictEqual((await failedRead(end, options)).outcome, 'denied', name);
+  }
+});
+
+asyncCase('outcomes: an answer that is no use is failed, even when its body is lost', async () => {
+  const ends = {
+    '500': [(call) => call.respond(500, '{"error":"no"}', JSON_TYPE)],
+    '404': [(call) => call.respond(404, '')],
+    '200 that is not json': [(call) => call.respond(200, '<html>', JSON_TYPE)],
+    '500 with its body cut': [cutBody(500)],
+  };
+  for (const [name, [end, options]] of Object.entries(ends)) {
+    assert.strictEqual((await failedRead(end, options)).outcome, 'failed', name);
+  }
+});
+
+asyncCase('outcomes: only a read\'s own failure is ever transient', async () => {
+  const page = makePage({ scripts: ['api.js', 'store.js'] });
+  const inView = vm.runInContext('(() => { try { null.x; } catch (error) { return error; } })()', page.context);
+  const looksLikeOne = Object.assign(new page.window.ApiError({ status: 503, serverMessage: 'x' }));
+  for (const error of [inView, new TypeError('Failed to fetch'), looksLikeOne, null, undefined, 'gone']) {
+    assert.strictEqual(page.window.readOutcome(error), 'failed');
+  }
+});
+
+asyncCase('outcomes: a view\'s read through the store says the same', async () => {
+  const page = makePage({ scripts: ['api.js', 'store.js'] });
+  const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
+  const read = settledState(reads.read('/app/home/api/pulse', { fresh: true }));
+  await flush();
+  for (let sent = 0; sent < page.server.calls.length; sent += 1) {
+    page.server.calls[sent].failTransport();
+    await page.clock.advance(5000);
+  }
+  assert.strictEqual(page.window.readOutcome(read.error), 'transient');
+});
+
 // ---- generations: a view's reads end with its mount; the shell's don't
 
 asyncCase('generations: a view read from an older mount is aborted and never answers', async () => {

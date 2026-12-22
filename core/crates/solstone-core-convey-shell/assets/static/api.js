@@ -788,6 +788,28 @@
   // caller waiting on it for the life of the page.
   function never() { return new Promise(() => {}); }
 
+  // What a failed read says about the journal, noted where `apiJson` rejects,
+  // because only here is it known. `transient`: no usable answer came, so what
+  // a view already shows still stands. `denied`: the page was refused, which
+  // outranks anything it shows. `failed`: the journal answered, and not with
+  // what was asked. Any other error, a view's own included, is `failed`: a
+  // mistake in a view must never pass for a dropped connection.
+  const outcomes = new WeakMap();
+
+  function noted(error, outcome) {
+    if (error !== null && typeof error === 'object') outcomes.set(error, outcome);
+    return error;
+  }
+
+  function readOutcome(error) {
+    return outcomes.get(error) || 'failed';
+  }
+
+  function statusOutcome(status) {
+    if (status === 401 || status === 403) return 'denied';
+    return status === 0 || GATEWAY_STATUSES.has(status) ? 'transient' : 'failed';
+  }
+
   async function apiJson(url, opts) {
     const { fetchOptions, noAuthRedirect, scope, bounds, retry } = normalizeRequestOptions(opts);
     const method = String(fetchOptions.method || 'GET').toUpperCase();
@@ -815,7 +837,7 @@
           timestamp: Date.now()
         }), url, fetchOptions);
       }
-      throw error;
+      throw noted(error, 'transient');
     }
     if (generation?.aborted && !callerSignal?.aborted) {
       request.discard();
@@ -837,7 +859,7 @@
       if (!noAuthRedirect) {
         recoverFromLoopbackRefusal();
       }
-      throw apiError;
+      throw noted(apiError, 'denied');
     }
 
     if ((response.status === 401 || response.status === 403) && !noAuthRedirect) {
@@ -854,7 +876,7 @@
         timestamp
       });
       pushApiErrorToConsole(apiError, url, fetchOptions);
-      throw apiError;
+      throw noted(apiError, 'denied');
     }
 
     // The session gate answers every app route with a redirect to /init until
@@ -872,7 +894,7 @@
       });
       pushApiErrorToConsole(apiError, url, fetchOptions);
       window.location.href = response.url;
-      throw apiError;
+      throw noted(apiError, 'denied');
     }
 
     let text;
@@ -890,7 +912,8 @@
           timestamp: Date.now()
         }), url, fetchOptions);
       }
-      throw error;
+      // The status had arrived; losing the body behind it doesn't undo it.
+      throw noted(error, response.ok ? 'transient' : statusOutcome(response.status));
     }
     if (generation?.aborted && !callerSignal?.aborted) return never();
 
@@ -921,7 +944,7 @@
         payload
       });
       pushApiErrorToConsole(apiError, url, fetchOptions);
-      throw apiError;
+      throw noted(apiError, statusOutcome(response.status));
     }
 
     const parsed = parseJsonPayload(text);
@@ -1002,6 +1025,7 @@
   window.settleEarly = settleEarly;
   window.READ_BOUNDS = { read: READ_BOUNDS, coalesced: COALESCED_READ_BOUNDS };
   window.apiJson = apiJson;
+  window.readOutcome = readOutcome;
   window.isLoopbackRefusal = isLoopbackRefusal;
   window.recoverFromLoopbackRefusal = recoverFromLoopbackRefusal;
   window.recoverFromStaleAsset = recoverFromStaleAsset;
