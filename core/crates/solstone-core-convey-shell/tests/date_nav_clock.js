@@ -764,6 +764,26 @@ async function run() {
     assert.ok(locationObj.href.startsWith('/app/memories/20260930'));
     windowObj.apiJson = recordingCounts;
 
+    // A record dated after today reaches past it, and the arrows and calendar
+    // still end today (20260930 here).
+    windowObj.apiJson = async (url) => {
+      if (url.includes('api/index')) {
+        return { coverage: { start: '20260801', end: '20271219' }, months: { 202608: 1, 202609: 2, 202712: 1 } };
+      }
+      return url.includes('api/stats/202609') ? { 20260929: 1, 20260930: 1 } : {};
+    };
+    const ahead = await mountControl('transcripts', '20260929');
+    assert.strictEqual(ahead.next.disabled, false, 'yesterday can step to today');
+    context.window.DateNav.setDay('20260930');
+    assert.strictEqual(ahead.next.disabled, true, 'today is the last day');
+    ahead.trigger.click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const todayCell = documentObj.querySelectorAll('[data-date-nav-cell="day"]').find((c) => c.dataset.value === '20260930');
+    assert.strictEqual(todayCell.disabled, false);
+    assert.strictEqual(documentObj.querySelector('[data-date-nav-panel-next]').disabled, true, 'the calendar ends this month');
+    documentObj.querySelector('[data-date-nav-trigger]').click();
+    windowObj.apiJson = recordingCounts;
+
     // The calendar's month arrows: a move onto the first month hands focus to
     // the title between them.
     await mountControl('transcripts', '20260928');
@@ -803,6 +823,28 @@ async function run() {
     '20261001',
     'daygrid today cell is 20261001'
   );
+
+  // One very busy day: a rank scale still tells ordinary days apart, gives
+  // equal counts one shade, and uses the legend's own steps.
+  const heatOf = (scale) => {
+    context.window.DayGrid.mount(gridHost, {
+      data: {
+        coverage: { start: '20260901', end: '20260930' },
+        days: { 20260901: 40, 20260902: 60, 20260903: 60, 20260904: 90, 20260905: 95, 20260906: 100, 20260907: 110, 20260908: 1800 },
+      },
+      appPath: '/app/records',
+      scale,
+    });
+    return ['01', '02', '03', '04', '08'].map((day) => {
+      const cell = gridHost.querySelectorAll('.daygrid-cell--data').find((c) => c.getAttribute('data-daygrid-date') === `202609${day}`);
+      return Number(cell.style.getPropertyValue('--daygrid-heat'));
+    });
+  };
+  const ranked = heatOf('rank');
+  assert.strictEqual(ranked[1], ranked[2], 'equal counts share a shade');
+  assert.ok(ranked[0] < ranked[1] && ranked[1] <= ranked[3] && ranked[3] < ranked[4], `ranked shades step up: ${ranked}`);
+  const counted = heatOf(undefined);
+  assert.ok(counted[3] - counted[0] < 0.15, 'the count scale is unchanged for every other grid');
 
   // 7. Date nav keep-search, generation-tracked refresh, and defaultPrevented keydown guard
   windowObj.solShellData.apps.push({

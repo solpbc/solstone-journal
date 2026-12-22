@@ -21,9 +21,9 @@ use crate::readers::{
     briefing_freshness, briefing_lateness_state, collect_activities,
     collect_top_activities_yesterday, compute_briefing_phase, count_journal_age_days,
     get_capture_health, last_observe_relative_seconds, load_awareness, load_backlog_source,
-    load_briefing, load_connections_network, load_flow_md, load_pulse_narrative,
-    load_pulse_narrative_at, overnight_window_passed, read_attention, read_home_day,
-    render_briefing_sections, resolve_owner_voice_tier, summarize_pipeline_day,
+    load_briefing, load_connections_network, load_flow_md, load_pulse_narrative_at,
+    overnight_window_passed, read_attention, read_home_day, render_briefing_sections,
+    resolve_owner_voice_tier, summarize_pipeline_day,
 };
 
 const FIRST_WEEK_FRAMING_ID: &str = "journal.window.home.welcome.first.week.framing";
@@ -164,21 +164,7 @@ fn build_pulse_context(
         };
         needs_keys.insert(key);
     }
-    let mut deduped_pulse_needs = Vec::new();
-    let live_pulse_needs = account.as_ref().map(|_| {
-        load_pulse_narrative(context, &context.today())
-            .needs
-            .into_iter()
-            .map(Value::String)
-            .collect()
-    });
-    for need in live_pulse_needs.as_ref().unwrap_or(&pulse_needs) {
-        let key = needs_dedup_key(need);
-        if needs_keys.insert(key) {
-            deduped_pulse_needs.push(need.clone());
-        }
-    }
-    let mut needs_you_items = classify_needs_you(&attention, &deduped_pulse_needs);
+    let mut needs_you_items = classify_needs_you(&attention);
     let owner_voice_outcome = resolve_owner_voice_tier(context);
     let mut owner_voice_candidate_ready = false;
     if let Some(outcome) = owner_voice_outcome.clone()
@@ -1575,7 +1561,6 @@ mod tests {
         assert_eq!(payload["facet_data"], stats["facet_data"]);
         for pointer in [
             "/activities",
-            "/needs_you_items",
             "/briefing_sections",
             "/pulse_needs",
             "/narrative_content",

@@ -358,7 +358,7 @@ pub fn apply_permanent_settings_copy_and_units_divergence(expected: &mut Value) 
         Value::String("6.0 KiB".to_owned()),
         "frozen populated GET api/storage captured KiB label"
     );
-    *raw_media_human = Value::String("6.0 KB".to_owned());
+    *raw_media_human = Value::String("6.1 KB".to_owned());
 
     let vision_extractions = [
         (

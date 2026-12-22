@@ -294,10 +294,12 @@ window.SurfaceState = (() => {
       headingLevel = 'h2'
     } = {}) {
       const tag = normalizeHeadingLevel(headingLevel);
+      const reloadHint = window.CONVEY_COPY?.RELOAD_HINT || window.JournalI18n.render('journal.window.shared.app.window.explanation.reload.to.try.again');
+      const line = retry && desc === reloadHint ? '' : desc;
       return `<div class="surface-state surface-state--error" role="alert">`
         + `<div class="surface-state-icon" aria-hidden="true">${ERROR_ICON}</div>`
         + `<${tag} class="surface-state-heading">${escapeHtml(heading)}</${tag}>`
-        + `<p class="surface-state-desc">${escapeHtml(desc)}</p>`
+        + `${line ? `<p class="surface-state-desc">${escapeHtml(line)}</p>` : ''}`
         + `${serverMessage ? `<p class="surface-state-server-message">${escapeHtml(serverMessage)}</p>` : ''}`
         + renderErrorActions({ retry, retryLabel, secondary, reportable, heading, apiError: detail })
         + renderErrorDetail(detail, serverMessage)

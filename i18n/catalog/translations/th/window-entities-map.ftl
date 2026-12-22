@@ -2048,10 +2048,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = แสดงไว�
 
 journal.window.facets.activities.hide.group.confirm.title = ซ่อนบันทึกการออกกำลังกายทั้ง { $count } รายการ?
 
-journal.window.facets.activities.hide.single.receipt = ซ่อนจากมุมมอง การค้นหา และคำขอใหม่ของเอเจนต์แล้ว
-
-journal.window.facets.activities.hide.single.show.hidden = แสดงรายการที่ซ่อน
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
     *[title] คุณเปลี่ยนชื่อเรื่อง
      [description] คุณเปลี่ยนคำอธิบาย

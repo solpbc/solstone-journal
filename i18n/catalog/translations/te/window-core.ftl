@@ -3896,7 +3896,6 @@ journal.window.shared.mount.workspace.button.label.try.again = మళ్ళీ �
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ఈ విభాగాన్ని లోడ్ చేయలేకపోయింది
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.shared.question.visible.text.cancel = రద్దు చేయండి
 

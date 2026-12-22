@@ -1,0 +1,16 @@
+{
+  "description": "Shown under the unhide button when bringing one activity back didn't go through.",
+  "context": "Journal window, /app/activities/, the open activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "85213526ccdd050ca62eaf1d804ae73b4b352fb7d87b5ea367872819858da3a3",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

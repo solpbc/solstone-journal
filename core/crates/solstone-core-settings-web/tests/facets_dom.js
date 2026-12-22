@@ -1963,7 +1963,7 @@ async function testCase(name, fn) {
     assert.ok(detail.textContent.includes('6') && detail.textContent.includes('12'));
     assert.strictEqual(zeroNote.hidden, true);
 
-    // 2. missing > 0 and zero_byte > 0 -> 3-bucket link + quiet zero-byte note linking /app/health/#integrity
+    // 2. missing > 0 and zero_byte > 0 -> a line for each + quiet zero-byte note linking /app/health/#integrity
     h.window.apiJson = async () => ({
       summary: {
         raw_media_human: '6 GiB',
@@ -1977,10 +1977,9 @@ async function testCase(name, fn) {
       warnings: [],
     });
     await run(h, 'measureStorage()');
-    const missingLink = detail.querySelector('a[data-role="storage-missing-link"]');
-    assert.ok(missingLink, 'renders clickable missing-without-record link');
-    assert.strictEqual(missingLink.getAttribute('href'), '/app/health/#integrity');
-    assert.ok(missingLink.textContent.includes('4'));
+    const missing = detail.querySelector('[data-role="storage-missing-note"]');
+    assert.ok(missing && missing.textContent.includes('4'), 'says how many have no original and no record');
+    assert.strictEqual(detail.querySelector('a'), null, 'status shows nothing about them, so nothing links there');
     assert.strictEqual(zeroNote.hidden, false);
     const zeroLink = zeroNote.querySelector('a[data-role="storage-zero-byte-link"]');
     assert.ok(zeroLink && zeroLink.getAttribute('href') === '/app/health/#integrity');

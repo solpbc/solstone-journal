@@ -84,13 +84,13 @@
   }
 
   // Format byte counts with TB/GB/MB/KB suffixes, matching Settings and Backup's
-  // 1024-based units for the same on-disk figure.
+  // decimal units for the same on-disk figure.
   function fmtBytes(num) {
     const value = Number(num);
-    if (value >= 1099511627776) return (value / 1099511627776).toFixed(1) + ' TB';
-    if (value >= 1073741824) return (value / 1073741824).toFixed(1) + ' GB';
-    if (value >= 1048576) return (value / 1048576).toFixed(1) + ' MB';
-    if (value >= 1024) return (value / 1024).toFixed(1) + ' KB';
+    if (value >= 1e12) return (value / 1e12).toFixed(1) + ' TB';
+    if (value >= 1e9) return (value / 1e9).toFixed(1) + ' GB';
+    if (value >= 1e6) return (value / 1e6).toFixed(1) + ' MB';
+    if (value >= 1000) return (value / 1000).toFixed(1) + ' KB';
     return String(Math.round(value)) + ' B';
   }
 

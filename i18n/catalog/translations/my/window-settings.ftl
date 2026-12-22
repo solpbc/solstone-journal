@@ -3036,10 +3036,6 @@ journal.window.settings.storage.media.summary = { $quantity ->
         }
     }
 
-journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
-       *[other] ဖျက်ထားသည့် မှတ်တမ်းမရှိဘဲ ပျောက်နေသည်မှာ { $missing } ခု
-    }
-
 journal.window.settings.storage.originals.summary = { $quantity ->
        *[other] မူရင်းရှိသည်မှာ { $raw } ခု · { $purged_quantity ->
            *[other] မူရင်း ဖယ်ရှားထားသည်မှာ { $purged } ခု

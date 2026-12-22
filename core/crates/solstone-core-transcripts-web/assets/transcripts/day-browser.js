@@ -528,8 +528,8 @@
       function paint() {
         const cue = cueFor(r);
         const data = preview.get(r.id);
-        const time = element('time', 'clock', cue?.clock
-          ? cue.clock.slice(0, 2) + ':' + cue.clock.slice(2, 4) : segmentClock(r));
+        // Rows are ordered by when each one starts, so that is the time shown.
+        const time = element('time', 'clock', segmentClock(r));
         const icon = glyph(r.kind);
         const label = element('span', 'source', r.label);
         const words = element('span', 'words');

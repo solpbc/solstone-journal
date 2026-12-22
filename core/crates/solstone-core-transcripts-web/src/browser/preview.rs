@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_convey_http::{
     coalesce::ResponseLocale,
-    window_catalog::{ENGLISH, response_locale},
+    window_catalog::{ENGLISH, response_locale, strings, text},
 };
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
@@ -166,7 +166,7 @@ pub(crate) async fn window(
     let journal_root = state.journal_root.clone();
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsBrowserWindow,
-        move || match build_window_response(&journal_root, &day, now, parsed) {
+        move || match build_window_response(locale, &journal_root, &day, now, parsed) {
             Ok(resp) => Json(resp).into_response(),
             Err(error) => error.response(locale),
         },
@@ -278,6 +278,7 @@ fn parse_window_query(raw: &WindowQuery) -> Result<ParsedWindowQuery, String> {
 }
 
 fn build_window_response(
+    locale: &str,
     journal_root: &Path,
     day: &str,
     now: Timestamp,
@@ -305,6 +306,7 @@ fn build_window_response(
                     continue;
                 }
                 items.push(build_window_item(
+                    locale,
                     journal_root,
                     day,
                     day_date,
@@ -362,6 +364,7 @@ fn build_window_response(
                 .iter()
                 .map(|seg| {
                     build_window_item(
+                        locale,
                         journal_root,
                         day,
                         day_date,
@@ -409,6 +412,7 @@ fn build_window_response(
                 .iter()
                 .map(|seg| {
                     build_window_item(
+                        locale,
                         journal_root,
                         day,
                         day_date,
@@ -480,6 +484,7 @@ fn build_window_response(
                 let mut chosen: Option<WindowItem> = None;
                 for seg in candidates.iter().take(8) {
                     let mut item = build_window_item(
+                        locale,
                         journal_root,
                         day,
                         day_date,
@@ -522,6 +527,7 @@ fn build_window_response(
 
 #[allow(clippy::too_many_arguments)]
 fn build_window_item(
+    locale: &str,
     journal_root: &Path,
     day: &str,
     day_date: Date,
@@ -532,6 +538,7 @@ fn build_window_item(
     lazy_beside: &mut Option<DayBeside>,
 ) -> WindowItem {
     let extracted = extract_segment_preview(
+        locale,
         journal_root,
         day,
         day_date,
@@ -559,6 +566,7 @@ fn build_window_item(
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn extract_segment_preview(
+    locale: &str,
     journal_root: &Path,
     day: &str,
     day_date: Date,
@@ -749,7 +757,13 @@ pub(crate) fn extract_segment_preview(
     if solstone_core_format::content::segment_items::social_source(&seg.stream)
         && lines.len() < max_lines
     {
-        extract_social_preview(seg, &dir, max_lines, &mut lines);
+        extract_social_preview(
+            locale,
+            seg.social_item.as_ref(),
+            &dir,
+            max_lines,
+            &mut lines,
+        );
     }
 
     // 7. Folder activity (`talents/folder_activity.json`).
@@ -1514,7 +1528,12 @@ fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
                 .and_then(|p| p.get("content"))
                 .and_then(Value::as_str)
                 .map(sanitize_terminal_plain)
-                .and_then(|sanitized| sanitized.lines().map(clean_line).find(|l| !l.is_empty()))
+                .and_then(|sanitized| {
+                    sanitized
+                        .lines()
+                        .map(clean_line)
+                        .find(|line| line.chars().any(char::is_alphanumeric))
+                })
             {
                 return Some(match win_name {
                     Some(w) if !pane_text.contains(&w) => clean_line(&format!("{w}: {pane_text}")),
@@ -1612,7 +1631,7 @@ fn extract_screen_analysis_line(row: &Map<String, Value>) -> Option<String> {
     }
 }
 
-fn extract_screen_text_md(
+pub(super) fn extract_screen_text_md(
     path: &Path,
     seg_key: &str,
     max_lines: usize,
@@ -1621,6 +1640,13 @@ fn extract_screen_text_md(
     let Some(prefix) = read_bounded_prefix(path) else {
         return;
     };
+    // The record opens with a notice about the text, ahead of its first timed
+    // heading. The notice describes every record alike, so it is never the
+    // preview of one. A record without timed headings has only its own lines.
+    let timed = prefix
+        .text
+        .lines()
+        .any(|line| parse_heading_offset(line.trim()).is_some());
     let mut current_offset_ms: Option<i64> = None;
     for raw_line in prefix.text.lines() {
         if lines.len() >= max_lines {
@@ -1628,6 +1654,12 @@ fn extract_screen_text_md(
         }
         let trimmed = raw_line.trim();
         if trimmed.is_empty() || trimmed.starts_with('>') {
+            continue;
+        }
+        if timed && current_offset_ms.is_none() && !trimmed.starts_with('#') {
+            continue;
+        }
+        if !trimmed.chars().any(char::is_alphanumeric) {
             continue;
         }
         if trimmed.starts_with('#') {
@@ -2586,21 +2618,53 @@ fn extract_folder_preview(
     }
 }
 
-fn extract_social_preview(
-    seg: &BrowserSegment,
+fn is_social_code(text: &str) -> bool {
+    (text.starts_with("did:") || text.starts_with("at://")) && !text.contains(char::is_whitespace)
+}
+
+/// A stored post carries lines written for search that name its account and
+/// record by code: a header, a bare address, and `role: address` references.
+/// They say nothing to the owner reading a list. The owner's own words can
+/// hold the same letters, so only a line with one of those shapes counts.
+fn is_social_record_line(line: &str) -> bool {
+    let line = line.trim();
+    if is_social_code(line) {
+        return true;
+    }
+    if let [_, account, _] = line.split(" \u{b7} ").collect::<Vec<_>>()[..]
+        && is_social_code(account)
+    {
+        return true;
+    }
+    line.split_once(": ").is_some_and(|(role, value)| {
+        let named = matches!(role, "publishing account" | "acting account")
+            || !role.contains(char::is_whitespace);
+        // A reference ends with its version, and a contributor with their
+        // account, each in parentheses.
+        named
+            && (value.split_whitespace().next().is_some_and(is_social_code)
+                || value
+                    .strip_suffix(')')
+                    .and_then(|value| value.rsplit_once(" ("))
+                    .is_some_and(|(_, account)| is_social_code(account)))
+    })
+}
+
+pub(super) fn extract_social_preview(
+    locale: &str,
+    social: Option<&Value>,
     dir: &Path,
     max_lines: usize,
     lines: &mut Vec<PreviewLine>,
 ) {
-    if let Some(social) = &seg.social_item
-        && let Some(text) = social
-            .get("text")
-            .or_else(|| social.get("summary"))
-            .or_else(|| social.get("title"))
+    let field = |name: &str| {
+        social
+            .and_then(|social| social.get(name))
             .and_then(Value::as_str)
             .map(clean_line)
-            .filter(|s| !s.is_empty())
-    {
+            .filter(|text| !text.is_empty())
+    };
+    let push = |text: String, lines: &mut Vec<PreviewLine>| {
         push_unique_line(
             lines,
             max_lines,
@@ -2613,11 +2677,51 @@ fn extract_social_preview(
                 tab: Some("transcript"),
             },
         );
+    };
+    // A like or a repost holds a pointer to someone else's post, not its text.
+    if let Some(reaction) =
+        field("item_kind").filter(|kind| matches!(kind.as_str(), "like" | "repost"))
+    {
+        let author = field("author_label").filter(|author| !is_social_code(author));
+        let (plain, with_author) = if reaction == "like" {
+            (
+                "journal.window.transcripts.social.row.like",
+                "journal.window.transcripts.social.row.like.author",
+            )
+        } else {
+            (
+                "journal.window.transcripts.social.row.repost",
+                "journal.window.transcripts.social.row.repost.author",
+            )
+        };
+        let text = match author {
+            Some(author) => {
+                let author = if author.contains('.') && !author.starts_with('@') {
+                    format!("@{author}")
+                } else {
+                    author
+                };
+                strings(locale, with_author, [("author", &author)])
+            }
+            None => text(locale, plain),
+        };
+        push(text, lines);
+        return;
+    }
+    if let Some(text) = ["text", "summary", "title"].into_iter().find_map(field) {
+        push(text, lines);
     }
     if lines.len() < max_lines
         && let Some(prefix) = read_bounded_prefix(&dir.join("social_transcript.md"))
     {
-        extract_markdown_lines(&prefix.text, "markdown", max_lines, lines);
+        let handle = field("account_handle").map(|handle| format!("@{handle}"));
+        let words = prefix
+            .text
+            .lines()
+            .filter(|line| !is_social_record_line(line) && Some(line.trim()) != handle.as_deref())
+            .collect::<Vec<_>>()
+            .join("\n");
+        extract_markdown_lines(&words, "markdown", max_lines, lines);
     }
 }
 

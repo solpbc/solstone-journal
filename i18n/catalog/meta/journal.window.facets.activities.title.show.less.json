@@ -1,0 +1,16 @@
+{
+  "description": "Button that shortens an opened activity title to three lines again.",
+  "context": "Journal window, /app/activities/, the open activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0594edd8c5fe8bd41b5c4479c49ec80bc98a7fa7792a3d185e7a02faba78b325",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

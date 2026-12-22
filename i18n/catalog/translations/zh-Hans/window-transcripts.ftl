@@ -4533,8 +4533,6 @@ journal.window.transcripts.social.liked.by = 由 { $account } 点赞
 
 journal.window.transcripts.social.originally.by = 原作者：{ $author }
 
-journal.window.transcripts.social.author.unavailable = 原作者信息不可用
-
 journal.window.transcripts.social.published.by = 由 { $account } 发布
 
 journal.window.transcripts.social.written.by = 作者：{ $byline }

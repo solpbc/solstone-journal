@@ -3783,7 +3783,6 @@ journal.window.shared.mount.workspace.button.label.try.again = 重试
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = 无法加载这个部分
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = 重新加载后重试。
 
 journal.window.shared.question.visible.text.cancel = 取消
 

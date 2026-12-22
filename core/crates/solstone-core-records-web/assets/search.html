@@ -64,7 +64,9 @@
  function socialHandle(raw){
   const s=typeof raw==='string'?raw.trim():'';
   if(!s)return '';
-  if(s.startsWith('@')||s.startsWith('did:'))return s;
+  // An account code names nobody to the owner.
+  if(s.startsWith('did:'))return '';
+  if(s.startsWith('@'))return s;
   return s.includes('.')&&!s.includes(' ')?'@'+s:s;
  }
  function socialKindKey(kind){

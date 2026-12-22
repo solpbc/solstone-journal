@@ -1312,10 +1312,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = mantener visible
 
 journal.window.facets.activities.hide.group.confirm.title = ¿ocultar los { $count } registros de entrenamiento?
 
-journal.window.facets.activities.hide.single.receipt = ya no aparece en las vistas, la búsqueda ni las nuevas solicitudes de agentes.
-
-journal.window.facets.activities.hide.single.show.hidden = mostrar lo oculto
-
 journal.window.facets.activities.history.changed.fields =
     { $field_group ->
        *[title] cambiaste el título

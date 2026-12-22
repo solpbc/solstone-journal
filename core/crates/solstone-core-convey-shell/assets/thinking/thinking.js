@@ -1850,8 +1850,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       ['provider', runProviderLabel(run)],
       ['runtime', runRuntimeLabel(run)],
       ['status', run.failed ? 'failed' : (run.status || window.JournalI18n.render('journal.window.thinking.runs.status.unknown')).replaceAll('_', ' ')],
-      [window.JournalI18n.render('journal.window.thinking.window.state.text.thinking.events'), run.thinking_count],
-      [window.JournalI18n.render('journal.window.thinking.window.state.text.tool.calls'), run.tool_count],
+      [window.JournalI18n.render('journal.window.thinking.window.state.text.thinking.events'), run.thinking_count || ''],
+      [window.JournalI18n.render('journal.window.thinking.window.state.text.tool.calls'), run.tool_count || ''],
       ['facet', runFacetLabel(run)],
     ].filter(([, value]) => value !== null && value !== undefined && value !== '');
   }
@@ -1933,8 +1933,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     {key: 'model', label: window.JournalI18n.render('journal.window.thinking.runs.column.model'), hideable: true, value: runModelLabel},
     {key: 'provider', label: window.JournalI18n.render('journal.window.thinking.runs.column.provider'), hideable: true, value: runProviderLabel},
     {key: 'runtime', label: window.JournalI18n.render('journal.window.thinking.runs.column.runtime'), hideable: false, value: runRuntimeLabel},
-    {key: 'thinking_count', label: window.JournalI18n.render('journal.window.thinking.label.thinking.events'), hideable: false, value: (run) => run.thinking_count},
-    {key: 'tool_count', label: window.JournalI18n.render('journal.window.thinking.label.tool.calls'), hideable: false, value: (run) => run.tool_count},
+    {key: 'thinking_count', label: window.JournalI18n.render('journal.window.thinking.label.thinking.events'), hideable: true, value: (run) => run.thinking_count},
+    {key: 'tool_count', label: window.JournalI18n.render('journal.window.thinking.label.tool.calls'), hideable: true, value: (run) => run.tool_count},
     {key: 'facet', label: window.JournalI18n.render('journal.window.thinking.runs.column.facet'), hideable: true, value: runFacetLabel},
     {key: 'output', label: window.JournalI18n.render('journal.window.thinking.runs.column.output'), hideable: true, value: (run) => (run.output_file ? window.JournalI18n.render('journal.window.thinking.runs.column.output') : '')},
   ];
@@ -2255,12 +2255,20 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       details.open = state.runsGroupOpen.has(name) ? state.runsGroupOpen.get(name) : expandEveryGroup;
       const summary = document.createElement('summary');
       const failedInGroup = group.filter((run) => run.failed).length;
-      summary.textContent = failedInGroup
+      const label = talentLabel(name);
+      // Computed from the whole group, not just the shown page, so the
+      // note and the set of hidden columns don't change shape as more rows
+      // page in (G2-46).
+      const groupNote = thinkingRunGroupNote(label, group);
+      // The note opens with the run count, so it stands in for the bare count
+      // here rather than repeating it underneath. A group where only some runs
+      // failed keeps the failed count, and the model gets a line of its own.
+      const noteLeads = groupNote && (!failedInGroup || groupNote.spokenFor.has('status'));
+      summary.textContent = noteLeads ? groupNote.text : failedInGroup
         ? window.JournalI18n.render('journal.window.thinking.runs.group.total.and.failed', [...countArgs('runs', group.length), ...countArgs('failed', failedInGroup)])
         : window.JournalI18n.render('journal.window.thinking.runs.total', [...countArgs('runs', group.length)]);
       details.appendChild(summary);
       details.addEventListener('toggle', () => state.runsGroupOpen.set(name, details.open));
-      const label = talentLabel(name);
       if (String(name).trim().toLowerCase() !== label.trim().toLowerCase()) {
         const exact = document.createElement('p');
         exact.className = 'thinking-runs-group-id';
@@ -2272,14 +2280,10 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         ids.append(trigger, exact);
         details.appendChild(ids);
       }
-      // Computed from the whole group, not just the shown page, so the
-      // note and the set of hidden columns don't change shape as more rows
-      // page in (G2-46).
-      const groupNote = thinkingRunGroupNote(label, group);
-      if (groupNote) {
+      if (groupNote && !noteLeads) {
         const note = document.createElement('p');
         note.className = 'thinking-runs-group-note';
-        note.textContent = groupNote.text;
+        note.textContent = window.JournalI18n.render('journal.window.thinking.runs.group.model.line', [['model_name', runModelLabel(group[0])]]);
         details.appendChild(note);
       }
       const hiddenColumns = thinkingRunHiddenColumns(group, groupNote ? groupNote.spokenFor : new Set());
@@ -2332,6 +2336,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const host = $('thinkingRunsUpdated');
     if (!host) return;
     const prevOpen = Boolean(typeof host.querySelector === 'function' && host.querySelector('.thinking-runs-updated-fold')?.open);
+    const openYears = new Set(typeof host.querySelectorAll === 'function'
+      ? [...host.querySelectorAll('.thinking-runs-updated-year')].filter((year) => year.open).map((year) => year.dataset.year)
+      : []);
     host.replaceChildren();
     // These are past days whose newest material the day's thinking hasn't
     // covered. The read can't tell a day waiting its turn from one that is held
@@ -2349,15 +2356,40 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       ['count', list.length.toLocaleString(window.JournalI18n.formatLocale)],
     ]);
     fold.appendChild(summary);
-    const links = document.createElement('div');
-    links.className = 'thinking-runs-updated-list';
-    list.forEach((day) => {
-      const link = document.createElement('a');
-      link.href = thinkingRunsHash(currentThinkingRunsRoute({kind: 'runs', day, talent: '', useId: ''}));
-      link.textContent = window.JournalFormat.day(day);
-      links.appendChild(link);
+    const reason = document.createElement('p');
+    reason.className = 'thinking-runs-updated-reason';
+    reason.textContent = window.JournalI18n.render('journal.window.thinking.runs.updated.days.reason');
+    fold.appendChild(reason);
+    // An import can reach back years, so the days open a year at a time,
+    // newest first.
+    const years = new Map();
+    [...list].sort().reverse().forEach((day) => {
+      const year = String(day).slice(0, 4);
+      years.set(year, [...(years.get(year) || []), day]);
     });
-    fold.appendChild(links);
+    years.forEach((yearDays, year) => {
+      const section = document.createElement('details');
+      section.className = 'thinking-runs-updated-year';
+      section.dataset.year = year;
+      section.open = years.size === 1 || openYears.has(year);
+      const heading = document.createElement('summary');
+      heading.textContent = window.JournalI18n.render('journal.window.thinking.runs.updated.days.year', [
+        ['year', year],
+        ['quantity', window.JournalI18n.cardinalQuantity(yearDays.length)],
+        ['count', yearDays.length.toLocaleString(window.JournalI18n.formatLocale)],
+      ]);
+      section.appendChild(heading);
+      const links = document.createElement('div');
+      links.className = 'thinking-runs-updated-list';
+      yearDays.forEach((day) => {
+        const link = document.createElement('a');
+        link.href = thinkingRunsHash(currentThinkingRunsRoute({kind: 'runs', day, talent: '', useId: ''}));
+        link.textContent = window.JournalFormat.day(day);
+        links.appendChild(link);
+      });
+      section.appendChild(links);
+      fold.appendChild(section);
+    });
     host.appendChild(fold);
   }
 

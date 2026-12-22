@@ -2050,10 +2050,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = ဆက်ပြထ�
 
 journal.window.facets.activities.hide.group.confirm.title = ကိုယ်လက်လေ့ကျင့်ခန်းဆိုင်ရာ သိမ်းထားသည့် အချက်အလက် { $count } ခုလုံး ဖျောက်မည်လား။
 
-journal.window.facets.activities.hide.single.receipt = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များတွင် မတွေ့ရအောင် ဖျောက်ထားသည်။
-
-journal.window.facets.activities.hide.single.show.hidden = ဖျောက်ထားသည်များ ပြ
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
     *[title] ခေါင်းစဉ်ကို ပြောင်းခဲ့သည်
      [description] ဖော်ပြချက်ကို ပြောင်းခဲ့သည်

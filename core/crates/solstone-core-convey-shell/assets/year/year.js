@@ -316,7 +316,7 @@
       // The grid needs its host in the page to size and scroll itself.
       root.appendChild(section);
       if (opts.dayGrid) {
-        opts.dayGrid.mount(host, { data, mode: 'navigate', appPath: layer.path, unit: layer.unit, today: payload.today });
+        opts.dayGrid.mount(host, { data, mode: 'navigate', appPath: layer.path, unit: layer.unit, today: payload.today, scale: 'rank' });
         opts.dayGrid.legend(legend, { unit: layer.unit, data });
       }
       return;

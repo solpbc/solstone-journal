@@ -3865,7 +3865,6 @@ journal.window.shared.mount.workspace.button.label.try.again = फिर को�
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = यह हिस्सा लोड नहीं हो सका
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = फिर कोशिश करने के लिए दोबारा लोड करें।
 
 journal.window.shared.question.visible.text.cancel = रद्द करें
 

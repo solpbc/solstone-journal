@@ -500,14 +500,14 @@ fn render_prune(
 fn human_bytes(bytes: u64) -> String {
     let mut value = bytes as f64;
     for unit in ["B", "KB", "MB", "GB", "TB"] {
-        if value.abs() < 1024.0 {
+        if value.abs() < 1000.0 {
             return if unit == "B" {
                 format!("{} B", value as u64)
             } else {
                 format!("{value:.1} {unit}")
             };
         }
-        value /= 1024.0;
+        value /= 1000.0;
     }
     format!("{value:.1} PB")
 }

@@ -4533,8 +4533,6 @@ journal.window.transcripts.social.liked.by = ถูกใจโดย { $account
 
 journal.window.transcripts.social.originally.by = ต้นฉบับโดย { $author }
 
-journal.window.transcripts.social.author.unavailable = ไม่มีข้อมูลผู้เขียนต้นฉบับ
-
 journal.window.transcripts.social.published.by = เผยแพร่โดย { $account }
 
 journal.window.transcripts.social.written.by = เขียนโดย { $byline }

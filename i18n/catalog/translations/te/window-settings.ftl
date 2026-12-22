@@ -3827,12 +3827,6 @@ journal.window.settings.storage.media.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.missing.link =
-    { $missing_quantity ->
-        [one] తొలగించిన నమోదు లేకుండా { $missing } లేదు
-       *[other] తొలగించిన నమోదు లేకుండా { $missing } లేవు
-    }
-
 journal.window.settings.storage.originals.summary =
     { $quantity ->
         [one] అసలు ప్రతులు ఉన్నవి { $raw } · { $purged_quantity ->

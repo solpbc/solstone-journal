@@ -3187,12 +3187,6 @@ journal.window.settings.storage.media.summary =
         }
     }
 
-journal.window.settings.storage.originals.missing.link =
-    { $missing_quantity ->
-        [one] { $missing } गायब है, मिटाने का कोई रिकॉर्ड नहीं
-       *[other] { $missing } गायब हैं, मिटाने का कोई रिकॉर्ड नहीं
-    }
-
 journal.window.settings.storage.originals.summary =
     { $quantity ->
         [one] { $raw } में मूल प्रतियाँ हैं · { $purged_quantity ->

@@ -3811,12 +3811,6 @@ journal.window.settings.storage.media.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.missing.link =
-    { $missing_quantity ->
-        [one] { $missing } fehlt ohne Löschvermerk
-       *[other] { $missing } fehlen ohne Löschvermerk
-    }
-
 journal.window.settings.storage.originals.summary =
     { $quantity ->
         [one] { $raw } mit Originalen · { $purged_quantity ->

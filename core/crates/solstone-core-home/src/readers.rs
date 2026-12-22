@@ -361,17 +361,14 @@ fn merge_faceted_activity(kept: &mut Map<String, Value>, other: &Map<String, Val
     }
 }
 
-/// Collect activity records created within four hours of the injected instant.
+/// Collect the whole day's activity records.
 ///
 /// Each row carries `display_time`: when the activity happened, not when its
 /// record was written, and the list is ordered by the same value.
 pub fn collect_activities(context: &HomeContext, day: &str, latest: Option<i64>) -> Vec<Value> {
-    let cutoff = context.now_ms() - 4 * 60 * 60 * 1000;
     let zone = context.zone();
     let mut collected: Vec<Map<String, Value>> = Vec::new();
     let mut positions: BTreeMap<String, usize> = BTreeMap::new();
-    // The whole day's records, not only the recent window: a row's concurrent
-    // partner may have been written before the window opened.
     let day_records = all_facet_names(context)
         .into_iter()
         .flat_map(|facet| {
@@ -394,9 +391,6 @@ pub fn collect_activities(context: &HomeContext, day: &str, latest: Option<i64>)
             .get("created_at")
             .and_then(Value::as_i64)
             .unwrap_or(0);
-        if created < cutoff {
-            continue;
-        }
         if let Some(label) = source_label {
             record.insert("source_label".to_owned(), label.into());
         }
@@ -1828,7 +1822,7 @@ mod tests {
     }
 
     #[test]
-    fn activity_reader_repairs_invalid_created_timestamp_and_honors_cutoff() {
+    fn activity_reader_repairs_an_invalid_created_timestamp_and_keeps_the_whole_day() {
         let root = TempDir::new().unwrap();
         let context = context(root.path());
         write(root.path(), "facets/work/facet.json", "{}");
@@ -1840,10 +1834,11 @@ mod tests {
 {"source":"user","created_at":1780387199999,"title":"old"}"#,
         );
         let rows = collect_activities(&context, "20260602", None);
-        assert_eq!(rows.len(), 2);
+        assert_eq!(rows.len(), 3);
         assert_eq!(rows[0]["title"], "invalid");
         assert_eq!(rows[0]["display_time"], "");
         assert_eq!(rows[1]["title"], "recent");
+        assert_eq!(rows[2]["title"], "old");
         let demo_rows = collect_activities(&context, "20260602", Some(context.now_ms()));
         assert_eq!(demo_rows, rows[1..]);
     }

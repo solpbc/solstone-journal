@@ -3629,7 +3629,6 @@ journal.window.shared.mount.workspace.button.label.try.again = ลองอี�
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = โหลดส่วนนี้ไม่ได้
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = โหลดใหม่เพื่อลองอีกครั้ง
 
 journal.window.shared.question.visible.text.cancel = ยกเลิก
 

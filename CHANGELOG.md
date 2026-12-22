@@ -24,6 +24,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the transcripts view, activity from your computer now reads as one line with the app and window title, and the folder for a terminal. the rest is under technical details.
 - on the speakers view, a segment with lines to review now opens with those lines showing. unnamed voices show eight at a time, starting with the ones heard on the most days, with a small play button beside each quote.
 - in the terminal, `solstone call speakers tag-owner` now does the same as "that's me" on the speakers view. once enough tags pass the quality check, it saves your voice, starts relabeling your past conversations and tells you so. you no longer need to run `build-from-tags` yourself.
+- every view now counts sizes the same way, so the same recordings show the same size. most look a little bigger than before; nothing was added. storage also shows how big your journal is, not counting the trash, which is about what a full export takes.
+- on the thinking view, days that thinking hasn't caught up with are now grouped by year, with a line that says why they're listed. the table of runs leaves out columns that have nothing in them.
+- on the year view, a day's color now shows how it compares with the rest of your year, so quiet and busy days look different even when one day has far more than the others.
+- on the today view, "ready to shape" now only lists things you can open.
+- on the activities view, a long title stops at three lines when there's a summary under it. tap "show full title" to read the rest.
 
 ### Fixed
 
@@ -51,6 +56,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, losing the connection to your journal for a few seconds no longer shows "service status is unavailable" warnings that clear moments later, or replaces yesterday's write-up with an error. a problem that lasts still shows.
 - once you've scrolled down the today view, the passage you're reading usually stays put when something above it changes. before, it could jump. it can still move if the passage itself is rewritten.
 - merging two people now keeps all their voice samples when two of your devices added to your journal over the same minutes. before, the merge could drop some of those samples. samples dropped by past merges don't come back.
+- on the settings view, storage no longer counts what you did in a terminal as missing its original. it's saved as text, so there never was one.
+- on the memories view, previews now start with the words that were on your screen instead of the same notice every time, and each entry keeps the time it started.
+- a post you liked or reposted now says so in words. before, it showed account codes.
+- on the today view, the number of activities now covers the whole day. before, it only covered the last four hours.
+- the next-day arrow and the calendar no longer open days that haven't happened yet.
+- on the activities view, if hiding an activity doesn't work and your journal gives no reason, the view now says it's still showing and to try again. "request failed" is now a plain sentence in most views too.
+- on the experiences view, starting one from an activity now opens on the form, with that activity in view.
 
 ## [2.0.118] - 2026-12-22
 

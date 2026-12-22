@@ -4541,8 +4541,6 @@ journal.window.transcripts.social.liked.by = { $account } က နှစ်သက
 
 journal.window.transcripts.social.originally.by = မူရင်းရေးသူ { $author }
 
-journal.window.transcripts.social.author.unavailable = မူရင်းရေးသူ အချက်အလက် မရနိုင်ပါ
-
 journal.window.transcripts.social.published.by = { $account } က ထုတ်ဝေသည်
 
 journal.window.transcripts.social.written.by = { $byline } ရေးသားသည်

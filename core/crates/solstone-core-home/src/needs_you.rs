@@ -20,21 +20,20 @@ const COPY_OWNER_VOICE_DECLINED_TEMPLATE_ID: &str =
     "journal.window.home.needs.voice.declined.template";
 const COPY_OWNER_VOICE_DAMAGED_ID: &str = "journal.window.home.needs.voice.damaged";
 const COPY_OWNER_VOICE_UNUSABLE_ID: &str = "journal.window.home.needs.voice.unusable";
+const SOURCE_ID_RECENT_IMPORT: &str = "import:recent";
+const IMPORT_APP_HREF: &str = "/app/import/";
 const SPEAKERS_APP_HREF: &str = "/app/speakers/";
 const SPEAKERS_YOUR_VOICE_HREF: &str = "/app/speakers/#your-voice";
 
-pub fn classify_needs_you(attention: &Value, pulse_needs: &[Value]) -> Vec<Value> {
+/// What waits for the owner: only things they can open and act on. A sentence
+/// the day's thinking picked out as a need stays in its own record.
+pub fn classify_needs_you(attention: &Value) -> Vec<Value> {
     let mut items = Vec::new();
     if !attention.is_null()
         && !attention.as_bool().is_some_and(|value| !value)
         && let Some(item) = classify_attention(attention)
     {
         items.push(item);
-    }
-    for item in pulse_needs {
-        if let Some(item) = classify_pulse(item) {
-            items.push(item);
-        }
     }
     items
 }
@@ -213,29 +212,9 @@ fn classify_attention(value: &Value) -> Option<Value> {
         .get("placeholder_text")
         .and_then(Value::as_str)?
         .trim();
-    (!text.is_empty()).then(|| note(text))
-}
-fn classify_pulse(value: &Value) -> Option<Value> {
-    if let Some(object) = value.as_object() {
-        let text = object.get("text").and_then(Value::as_str)?.trim();
-        if text.is_empty() {
-            return None;
-        }
-        match object.get("kind").and_then(Value::as_str) {
-            Some("chat") | Some("confirm") => Some(note(text)),
-            Some("route") => object.get("payload").and_then(|value| value.get("href")).and_then(Value::as_str).filter(|href| href.starts_with('/') && !href.starts_with("//")).map(|href| json!({"text":text,"kind":"route","payload":{"href":href},"disabled":false,"reason":""})).or_else(|| Some(disabled(text, "route", "this link isn't available from here."))),
-            _ => None,
-        }
-    } else {
-        let text = value.as_str()?.trim();
-        (!text.is_empty()).then(|| note(text))
-    }
-}
-fn note(text: &str) -> Value {
-    json!({"text":text,"kind":"note","disabled":false,"reason":""})
-}
-fn disabled(text: &str, kind: &str, reason: &str) -> Value {
-    json!({"text":text,"kind":kind,"payload":{},"disabled":true,"reason":reason})
+    // The one thing the journal calls to attention is an import that just
+    // finished, so its row opens the imports.
+    (!text.is_empty()).then(|| route_item(text, IMPORT_APP_HREF, SOURCE_ID_RECENT_IMPORT))
 }
 fn display_text(item: &Value) -> String {
     item.get("text")
@@ -364,16 +343,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn injected_needs_cover_note_and_disabled_route() {
-        let items = classify_needs_you(
-            &json!({"placeholder_text":"the invoice"}),
-            &[json!({"text":"unsafe","kind":"route","payload":{"href":"//elsewhere"}})],
-        );
-        assert_eq!(items[0]["kind"], "note");
+    fn attention_opens_the_imports() {
+        let items = classify_needs_you(&json!({"placeholder_text":"the invoice"}));
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["kind"], "route");
         assert_eq!(items[0]["disabled"], false);
-        assert!(items[0].get("payload").is_none());
-        assert_eq!(items[1]["disabled"], true);
-        assert_eq!(items[1]["reason"], "this link isn't available from here.");
+        assert_eq!(items[0]["payload"]["href"], "/app/import/");
         assert_eq!(
             needs_dedup_key(&json!({"text":"  A   Need "})),
             "text:a need"

@@ -607,13 +607,13 @@
   function formatBytes(bytes) {
     const n = Number(bytes);
     if (!Number.isFinite(n) || n <= 0) return '0 B';
-    if (n < 1024) return Math.round(n) + ' B';
-    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + ' KB';
-    if (n < 1024 * 1024 * 1024) {
-      const mb = n / (1024 * 1024);
+    if (n < 1000) return Math.round(n) + ' B';
+    if (n < 1e6) return (n / 1000).toFixed(n < 1e4 ? 1 : 0) + ' KB';
+    if (n < 1e9) {
+      const mb = n / 1e6;
       return mb.toFixed(mb < 10 ? 1 : 0) + ' MB';
     }
-    const gb = n / (1024 * 1024 * 1024);
+    const gb = n / 1e9;
     return gb.toFixed(gb < 10 ? 2 : 1) + ' GB';
   }
 

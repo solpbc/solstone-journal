@@ -365,8 +365,8 @@
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let val = bytes;
     let idx = 0;
-    while (val >= 1024 && idx < units.length - 1) {
-      val /= 1024;
+    while (val >= 1000 && idx < units.length - 1) {
+      val /= 1000;
       idx += 1;
     }
     return idx === 0 ? `${val} B` : `${val.toFixed(1)} ${units[idx]}`;

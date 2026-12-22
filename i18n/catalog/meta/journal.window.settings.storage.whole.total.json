@@ -1,0 +1,25 @@
+{
+  "description": "Total size of the journal. Both values are sizes with units, such as 756.6 GB.",
+  "context": "Journal window, settings, storage, under the sizes of original media and derived content.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "rest",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9c1e56bad47891810349cdee0bfbabb0137a85a8082718fedbe1aba3e83195b4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

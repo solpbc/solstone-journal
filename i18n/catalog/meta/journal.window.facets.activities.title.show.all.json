@@ -1,0 +1,16 @@
+{
+  "description": "Button under an activity title that was cut to three lines.",
+  "context": "Journal window, /app/activities/, the open activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dbacb683ac896db23551cb16850cab7e110b061f7f5859ea144c86f5c41d3b4e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

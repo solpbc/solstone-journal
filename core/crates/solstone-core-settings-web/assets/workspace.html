@@ -4093,6 +4093,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
             <div class="storage-stat-label">{{journal.window.settings.visible.text.segments}}</div>
           </div>
         </div>
+        <div class="storage-summary-detail" id="storageSummaryWhole" hidden></div>
         <div class="storage-summary-detail" id="storageSummaryDetail"></div>
         <div class="storage-summary-note" id="storageSummaryZeroByteNote" hidden></div>
       </div>
@@ -13512,6 +13513,8 @@ async function measureStorage() {
         storageMeasurementFailed = true;
         for (const id of ['storageSummaryRaw', 'storageSummaryDerived', 'storageSummarySegments']) document.getElementById(id).textContent = '—';
         document.getElementById('storageSummaryDetail').replaceChildren();
+        const whole = document.getElementById('storageSummaryWhole');
+        if (whole) { wholeJournalRead += 1; whole.hidden = true; }
         const zeroNote = document.getElementById('storageSummaryZeroByteNote');
         if (zeroNote) { zeroNote.replaceChildren(); zeroNote.hidden = true; }
         document.getElementById('storageWarnings').innerHTML = '';
@@ -13534,6 +13537,61 @@ async function measureStorage() {
     } while (storageMeasurementRefresh);
   })();
   try { await storageMeasurement; } finally { storageMeasurement = null; }
+}
+
+// The whole journal's size comes from the count a full copy uses, so the two
+// always agree. Counting reads every file's size and can take a while: this
+// asks for a finished count of any age, and otherwise fills in when it's done.
+let wholeJournalRead = 0;
+
+async function showWholeJournal(summary) {
+  const line = document.getElementById('storageSummaryWhole');
+  if (!line) return;
+  const read = ++wholeJournalRead;
+  const current = () => read === wholeJournalRead && document.getElementById('storageSummaryWhole') === line;
+  for (;;) {
+    let estimate = null;
+    try {
+      estimate = await settingsApi('/app/export/api/estimate?max_age_secs=86400');
+    } catch (err) {
+      window.logError(err, { context: 'settings: whole journal size failed' });
+    }
+    if (!current()) return;
+    // The figures beside this one are fresh and the count can be a day old, so
+    // it never reads smaller than they do.
+    const beside = (Number(summary.raw_media_bytes) || 0) + (Number(summary.derived_bytes) || 0);
+    const counted = Number(estimate?.breakdown?.full_bytes) || 0;
+    if (counted > 0) {
+      const total = Math.max(counted, beside);
+      const rest = total - beside;
+      line.textContent = rest > 0
+        ? window.JournalI18n.render('journal.window.settings.storage.whole.total', [['rest', storageSize(rest)], ['total', storageSize(total)]])
+        : window.JournalI18n.render('journal.window.settings.storage.whole.only', [['total', storageSize(total)]]);
+      line.hidden = false;
+    }
+    if (estimate?.status !== 'measuring') {
+      if (counted <= 0) line.hidden = true;
+      return;
+    }
+    if (counted <= 0) {
+      line.textContent = window.JournalI18n.render('journal.window.settings.storage.whole.counting');
+      line.hidden = false;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10000));
+    if (!current()) return;
+  }
+}
+
+// Written the way the figures beside it are.
+function storageSize(bytes) {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  let value = Number(bytes) || 0;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit += 1;
+  }
+  return unit === 0 ? `${value} B` : `${value.toFixed(1)} ${units[unit]}`;
 }
 
 function populateStorageMeasurement(data) {
@@ -13564,18 +13622,18 @@ function populateStorageMeasurement(data) {
     ['purged_quantity', window.JournalI18n.cardinalQuantity(purgedCount)],
     ['purged', purgedCount.toLocaleString()]
   ]);
+  detailEl.replaceChildren(summaryText);
   if (missingCount > 0) {
-    const link = document.createElement('a');
-    link.href = '/app/health/#integrity';
-    link.setAttribute('data-role', 'storage-missing-link');
-    link.textContent = window.JournalI18n.render('journal.window.settings.storage.originals.missing.link', [
-      ['missing_quantity', window.JournalI18n.cardinalQuantity(missingCount)],
-      ['missing', missingCount.toLocaleString()]
+    const missing = document.createElement('p');
+    missing.className = 'storage-summary-missing';
+    missing.setAttribute('data-role', 'storage-missing-note');
+    missing.textContent = window.JournalI18n.render('journal.window.settings.storage.originals.missing.note', [
+      ['quantity', window.JournalI18n.cardinalQuantity(missingCount)],
+      ['count', missingCount.toLocaleString()]
     ]);
-    detailEl.replaceChildren(summaryText, ' · ', link);
-  } else {
-    detailEl.replaceChildren(summaryText);
+    detailEl.append(missing);
   }
+  void showWholeJournal(s);
   const zeroNoteEl = document.getElementById('storageSummaryZeroByteNote');
   if (zeroNoteEl) {
     if (zeroByteCount > 0) {
@@ -15288,10 +15346,10 @@ function trashKindMessage(action, items, count) {
 
 function trashSize(bytes) {
   if (!bytes) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (bytes < 1e3) return `${bytes} B`;
+  if (bytes < 1e6) return `${(bytes / 1e3).toFixed(0)} KB`;
+  if (bytes < 1e9) return `${(bytes / 1e6).toFixed(1)} MB`;
+  return `${(bytes / 1e9).toFixed(2)} GB`;
 }
 
 // When an item erases, on the journal's clock. Never a date in the past.

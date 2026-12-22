@@ -331,8 +331,9 @@
   function openingMonth(indexPayload, now) {
     const activeNow = now !== undefined ? now : currentNow();
     const end = indexPayload?.coverage?.end;
-    if (parseDayString(end)) return end.slice(0, 6);
-    return nowMonthKey(activeNow);
+    const thisMonth = nowMonthKey(activeNow);
+    if (parseDayString(end) && end.slice(0, 6) < thisMonth) return end.slice(0, 6);
+    return thisMonth;
   }
 
   function logDateNavError(error, context) {
@@ -785,6 +786,14 @@
     return left.localeCompare(right);
   }
 
+  // A record can carry a date that hasn't come yet, so coverage alone would
+  // open a tomorrow with nothing in it. Unless a view plans ahead, it ends today.
+  function lastDay() {
+    const today = nowDayKey(currentNow());
+    if (allowFutureDates()) return state.coverage?.end || today;
+    return state.coverage && state.coverage.end < today ? state.coverage.end : today;
+  }
+
   function canNavigateDay(delta) {
     if (!state.day) return false;
     // Recording coverage is a hint. Photos and locations can exist outside it.
@@ -796,7 +805,7 @@
     if (delta > 0) {
       if (allowFutureDates()) return true;
       if (!state.coverage) return false;
-      return compareDay(state.day, state.coverage.end) < 0;
+      return compareDay(stepDay(state.day, delta, state.config), lastDay()) <= 0;
     }
     return false;
   }
@@ -810,7 +819,7 @@
       if (delta > 0 && allowFutureDates()) return true;
       if (!state.coverage) return false;
       const startMonth = state.coverage.start.slice(0, 6);
-      const endMonth = state.coverage.end.slice(0, 6);
+      const endMonth = lastDay().slice(0, 6);
       if (delta < 0) return compareMonth(state.month, startMonth) > 0;
       if (delta > 0) return compareMonth(state.month, endMonth) < 0;
     }
@@ -818,7 +827,7 @@
       if (delta > 0 && allowFutureDates()) return true;
       if (!state.coverage) return false;
       const startYear = Number(state.coverage.start.slice(0, 4));
-      const endYear = Number(state.coverage.end.slice(0, 4));
+      const endYear = Number(lastDay().slice(0, 4));
       if (delta < 0) return state.year > startYear;
       if (delta > 0) return state.year < endYear;
     }
@@ -1000,9 +1009,12 @@
     ]));
     button.textContent = label;
     button.style.setProperty('--intensity', String(heatIntensity(normalized, state.currentMax || 0)));
+    const ahead = String(value) > nowDayKey(currentNow()).slice(0, String(value).length);
     if (state.appName === 'memories' && !normalized) {
-      disabled = String(value) > nowDayKey(currentNow()).slice(0, String(value).length);
+      disabled = ahead;
       button.setAttribute('aria-label', label);
+    } else if (ahead && !allowFutureDates()) {
+      disabled = true;
     }
     button.disabled = disabled;
     button.tabIndex = disabled ? -1 : -1;

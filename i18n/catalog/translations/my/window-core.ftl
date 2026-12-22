@@ -3632,7 +3632,6 @@ journal.window.shared.mount.workspace.button.label.try.again = ထပ်စမ�
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ဤအပိုင်းကို ဖွင့်မရပါ
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.shared.question.visible.text.cancel = ပယ်ဖျက်
 

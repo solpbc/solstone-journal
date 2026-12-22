@@ -1,0 +1,16 @@
+{
+  "description": "Heading when today has activities and no experiences.",
+  "context": "Journal window, /app/experiences/ on today.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e6524d73133cf3b6113030ca5a1c068087c2a08d5cad16430ae7d3690454ffea",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

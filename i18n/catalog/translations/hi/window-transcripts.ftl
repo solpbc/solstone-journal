@@ -5094,8 +5094,6 @@ journal.window.transcripts.social.liked.by = { $account } द्वारा ल
 
 journal.window.transcripts.social.originally.by = मूल रूप से { $author } द्वारा
 
-journal.window.transcripts.social.author.unavailable = मूल लेखक उपलब्ध नहीं
-
 journal.window.transcripts.social.published.by = { $account } द्वारा प्रकाशित
 
 journal.window.transcripts.social.written.by = { $byline } द्वारा लिखित

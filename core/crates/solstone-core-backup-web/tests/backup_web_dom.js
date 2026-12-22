@@ -695,12 +695,12 @@ testCase('backup DOM selectors stay outside the translation catalog', () => {
   assert.strictEqual(translatedSelector, undefined);
 });
 
-testCase('offload byte units are binary, matching settings’ unit family (g3-108)', () => {
+testCase('offload byte units are decimal, matching every other view', () => {
   const source = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   const units = source.match(/^  const BYTES_PER_(?:GB|MB) = .+$/gm).join('\n');
   const formatter = source.slice(source.indexOf('  function formatBytes('), source.indexOf('  function gbToBytes('));
   const rendered = vm.runInContext(
-    units + formatter + '[formatBytes(0), formatBytes(1024**3 * 1.5), formatBytes(1024**2 * 2), formatBytes(512)]',
+    units + formatter + '[formatBytes(0), formatBytes(1000**3 * 1.5), formatBytes(1000**2 * 2), formatBytes(512)]',
     journalContext({}),
   );
   assert.deepStrictEqual(Array.from(rendered), ['0 GB', '1.5 GB', '2 MB', 'under 1 MB']);
@@ -715,9 +715,9 @@ asyncCase('offload history stays distinct from current operation effects through
     last_verification: { status: 'error', time: current, reason: 'timeout', last_ok_time: earlier },
   };
   const currentOperation = offloadRestoreOperation({
-    status: 'partial', files_restored: 1, bytes_restored: 2 * 1024 * 1024,
+    status: 'partial', files_restored: 1, bytes_restored: 2 * 1000 * 1000,
     files: [{ day: '20261010', stream: 'stream', segment: 'segment', name: 'audio.flac',
-      disposition: 'published', files_restored: 1, bytes_restored: 2 * 1024 * 1024,
+      disposition: 'published', files_restored: 1, bytes_restored: 2 * 1000 * 1000,
       evidence: { completed: false, hold: { detail_available: false } } }],
   });
   const harness = createHarness({ respond(call) {
@@ -828,7 +828,7 @@ asyncCase('offload history stays distinct from current operation effects through
 });
 
 asyncCase('checked accounting forwards distinct totals and clears incomplete observations', async () => {
-  const MiB = 1048576;
+  const MiB = 1000000;
   let payload = {
     success: true, offload: { enabled: true },
     days: [{ day: '20260101', raw_media_bytes: 23 * MiB, raw_media_complete: true, backup_only_bytes: 3 * MiB, backup_only_segments: 1, backup_only_complete: true }],
@@ -1028,13 +1028,13 @@ asyncCase('restore reports preserve ordered dispositions, effects and literal lo
   const files = dispositions.map((disposition, index) => ({
     day: '20261010', stream: 'stream-' + index, segment: 'segment', name: 'same.wav',
     disposition, files_restored: index === 0 || index === 3 ? 1 : 0,
-    bytes_restored: index === 0 || index === 3 ? 2 * 1024 * 1024 : 0,
+    bytes_restored: index === 0 || index === 3 ? 2 * 1000 * 1000 : 0,
     evidence: index === 3 ? { completed: false, register: { status: 'refused' }, hold: { detail_available: false } } : {},
   }));
   files[4].name = '<img src=x onerror=alert(1)>.wav';
   files[4].stream = '<script>private</script>';
   const harness = createHarness({ statusQueue: [status(offloadRestoreOperation({
-    status: 'partial', files_restored: 7, bytes_restored: 9 * 1024 * 1024, files,
+    status: 'partial', files_restored: 7, bytes_restored: 9 * 1000 * 1000, files,
     reason_detail: 'PRIVATE DIAGNOSTIC',
   }))] });
   await ready(harness);
@@ -1060,10 +1060,10 @@ asyncCase('restore reports preserve ordered dispositions, effects and literal lo
 
 asyncCase('restore attention comes only from an explicit hold, independently of effects', async () => {
   const files = [undefined, null, { detail_available: false }].map((hold, index) => ({
-    name: 'same.wav', disposition: 'unverified', files_restored: 1, bytes_restored: 2 * 1024 * 1024,
+    name: 'same.wav', disposition: 'unverified', files_restored: 1, bytes_restored: 2 * 1000 * 1000,
     evidence: { completed: false, register: { status: 'refused' }, ...(index === 0 ? {} : { hold }) },
   }));
-  const harness = createHarness({ statusQueue: [status(offloadRestoreOperation({ files_restored: 3, bytes_restored: 6 * 1024 * 1024, files }))] });
+  const harness = createHarness({ statusQueue: [status(offloadRestoreOperation({ files_restored: 3, bytes_restored: 6 * 1000 * 1000, files }))] });
   await ready(harness);
   const { rows } = restoreReportNodes(harness);
   assert.strictEqual(rows.children[0].textContent, rows.children[1].textContent);
@@ -1093,8 +1093,8 @@ asyncCase('unavailable restore counts and malformed rows never become zero or su
 });
 
 asyncCase('current restore snapshots replace populated rows and clear missing reports', async () => {
-  const report = (name, count) => ({ files_restored: count, bytes_restored: count * 1024 * 1024,
-    files: [{ day: '20261010', name, disposition: 'published', files_restored: count, bytes_restored: count * 1024 * 1024 }] });
+  const report = (name, count) => ({ files_restored: count, bytes_restored: count * 1000 * 1000,
+    files: [{ day: '20261010', name, disposition: 'published', files_restored: count, bytes_restored: count * 1000 * 1000 }] });
   const first = offloadRestoreOperation(report('first.wav', 1), 'restoring');
   const updated = { ...first, report: report('updated.wav', 2) };
   const next = offloadRestoreOperation(report('next.wav', 3), 'restoring');
@@ -1755,7 +1755,7 @@ asyncCase('refresh advances attempt history without presenting retained evidence
   const history = harness.root.querySelector('[data-last-successful-backup]');
   const setup = harness.root.querySelector('[data-last-successful-backup-setup]');
   const schedule = harness.root.querySelector('[data-backup-schedule-note]');
-  assert.ok(!setup.hidden && setup.textContent);
+  assert.ok(setup.hidden && !setup.textContent, 'a copy that used the current setup needs no note');
   assert.ok(!schedule.hidden && schedule.textContent);
   const attempt = harness.root.querySelector('[data-backup-attempt]');
   assert.ok(attempt.hidden, 'the latest attempt is the same successful copy');
@@ -2088,7 +2088,7 @@ asyncCase('teardown confirmation gate requires exact phrase and POSTs with no bo
 });
 
 asyncCase('teardown gate blocks delete confirm while backup-only originals exist and manages focus', async () => {
-  const MiB = 1048576;
+  const MiB = 1000000;
   const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
   const stakesByMode = {};
@@ -2216,7 +2216,7 @@ asyncCase('teardown gate stays phrase-gated when offload status is unavailable, 
 });
 
 asyncCase('teardown gate updates live across blocked and zero transitions and disarms typed confirm on reverse transition', async () => {
-  const MiB = 1048576;
+  const MiB = 1000000;
   const backupJsSource = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(backupJsSource)[1];
 

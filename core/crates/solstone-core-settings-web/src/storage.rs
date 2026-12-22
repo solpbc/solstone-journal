@@ -19,14 +19,14 @@ use solstone_core_system::schedule;
 fn human_gb(bytes: u64) -> String {
     let mut value = bytes as f64;
     for unit in ["B", "KB", "MB", "GB", "TB"] {
-        if value < 1024.0 {
+        if value < 1000.0 {
             return if unit == "B" {
                 format!("{} B", bytes)
             } else {
                 format!("{value:.1} {unit}")
             };
         }
-        value /= 1024.0;
+        value /= 1000.0;
     }
     format!("{value:.1} PB")
 }
@@ -251,7 +251,7 @@ fn storage_warnings(
         .get("storage_warning_raw_media_gb")
         .and_then(Value::as_f64)
     {
-        let current = round(summary.raw_media_bytes as f64 / 1024_f64.powi(3), 2);
+        let current = round(summary.raw_media_bytes as f64 / 1000_f64.powi(3), 2);
         if current >= threshold {
             let mut message = strings(
                 locale,
@@ -439,7 +439,7 @@ mod tests {
     #[test]
     fn storage_warnings_cover_current_disk_and_media_without_replaying_offload_history() {
         let summary = solstone_core_retention::StorageSummary {
-            raw_media_bytes: 1024_u64.pow(3),
+            raw_media_bytes: 1000_u64.pow(3),
             ..Default::default()
         };
         let config: Map<String, Value> = serde_json::from_value(json!({
@@ -495,7 +495,7 @@ mod tests {
     #[test]
     fn storage_warnings_nudge_depends_on_would_release() {
         let summary = solstone_core_retention::StorageSummary {
-            raw_media_bytes: 2 * 1024_u64.pow(3),
+            raw_media_bytes: 2 * 1000_u64.pow(3),
             ..Default::default()
         };
         let nudge = "your journal is set to always retain original media";

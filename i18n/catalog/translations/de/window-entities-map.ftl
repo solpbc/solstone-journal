@@ -2279,10 +2279,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = sichtbar lassen
 
 journal.window.facets.activities.hide.group.confirm.title = alle { $count } Trainingseinträge ausblenden?
 
-journal.window.facets.activities.hide.single.receipt = in Ansichten, der Suche und neuen Agentenanfragen ausgeblendet.
-
-journal.window.facets.activities.hide.single.show.hidden = ausgeblendete anzeigen
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
    *[title] du hast den Titel geändert
     [description] du hast die Beschreibung geändert

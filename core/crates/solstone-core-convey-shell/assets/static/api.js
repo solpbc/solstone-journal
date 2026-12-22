@@ -53,13 +53,17 @@
       timestamp = null,
       reasonCode = null,
       rawDetail = null,
-      payload = null
+      payload = null,
+      explained = true
     }) {
       super(serverMessage);
       this.name = 'ApiError';
       this.status = status;
       this.statusText = statusText;
       this.serverMessage = serverMessage;
+      // False when the journal gave no reason and serverMessage is only the
+      // stand-in sentence.
+      this.explained = explained;
       this.url = url;
       this.correlationId = correlationId || '';
       this.timestamp = timestamp ?? null;
@@ -931,9 +935,8 @@
       }
       const payloadError = typeof payload?.error === 'string' && payload.error.trim() ? payload.error.trim() : '';
       const payloadMessage = typeof payload?.message === 'string' && payload.message.trim() ? payload.message.trim() : '';
-      const serverMessage = payloadError
-        || payloadMessage
-        || window.JournalI18n.render('journal.window.shared.api.request.failed.http', [['http_status', String(response.status)]]);
+      const explained = payloadError || payloadMessage;
+      const serverMessage = explained || window.JournalI18n.render('journal.window.shared.api.request.failed');
       const correlationId = response.headers.get('X-Solstone-Request-Id') || '';
       const timestamp = Date.now();
       const reasonCode = payload?.reason_code ?? null;
@@ -942,6 +945,7 @@
         status: response.status,
         statusText: response.statusText,
         serverMessage,
+        explained: Boolean(explained),
         url: url,
         correlationId,
         timestamp,
@@ -981,7 +985,8 @@
     onError,
     errorHost,
     readValue,
-    writeValue
+    writeValue,
+    failureText = ''
   }) {
     if (!el) {
       throw new Error('saveControl requires an element');
@@ -1009,9 +1014,11 @@
         if (revertOnError !== false) {
           writer(el, previousValue);
         }
-        const serverMessage = error instanceof ApiError
-          ? error.serverMessage
-          : window.JournalI18n.render('journal.window.shared.api.request.failed');
+        // A caller that knows what didn't happen says so, unless the journal
+        // gave its own reason.
+        const reason = error instanceof ApiError && error.explained ? error.serverMessage : '';
+        const serverMessage = reason || failureText
+          || window.JournalI18n.render('journal.window.shared.api.request.failed');
         renderControlError(el, errorHost, serverMessage);
         if (typeof onError === 'function') {
           onError(error);

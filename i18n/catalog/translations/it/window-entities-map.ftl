@@ -4390,10 +4390,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = mantieni visibili
 
 journal.window.facets.activities.hide.group.confirm.title = vuoi nascondere tutte e { $count } le voci di allenamento?
 
-journal.window.facets.activities.hide.single.receipt = nascosta dalle viste, dalla ricerca e dalle nuove richieste degli agenti.
-
-journal.window.facets.activities.hide.single.show.hidden = mostra nascosti
-
 journal.window.facets.activities.history.undo.receipt = modifica annullata. aggiornamento del riepilogo del giorno in corso.
 
 journal.window.facets.activities.history.undo.receipt.body = modifica annullata.

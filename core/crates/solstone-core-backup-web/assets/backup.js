@@ -396,8 +396,9 @@
   function backupCount(name, value, display = String(value)) {
     return [[name + '_quantity', window.JournalI18n.cardinalQuantity(value)], [name, display]];
   }
-  const BYTES_PER_GB = 1073741824;
-  const BYTES_PER_MB = 1048576;
+  // Sizes count in thousands, the way drives are sold and exports are measured.
+  const BYTES_PER_GB = 1000000000;
+  const BYTES_PER_MB = 1000000;
   const MAX_OFFLOAD_DAY_ROWS = 21;
   let state = {};
   let backupStatusCurrent = false;
@@ -1332,8 +1333,22 @@
     if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) {
       return '';
     }
-    // Keep configured bytes exact when an unchanged field is saved or enabled.
-    return String(bytes / BYTES_PER_GB);
+    const value = bytes / BYTES_PER_GB;
+    return String(Math.round(value * 10) / 10 || value);
+  }
+
+  // A saved limit can fall between round numbers. The field shows it rounded,
+  // and saving an unchanged field sends the saved bytes back exactly.
+  const savedGbFields = new WeakMap();
+
+  function setGbField(field, bytes) {
+    field.value = formatGbInput(bytes);
+    savedGbFields.set(field, { shown: field.value, bytes });
+  }
+
+  function gbFieldBytes(field) {
+    const saved = savedGbFields.get(field);
+    return saved && saved.shown && saved.shown === field.value ? saved.bytes : gbToBytes(field.value);
   }
 
   function applyOffloadSuggestion(field, hintSelector, suggestedBytes) {
@@ -1637,16 +1652,16 @@
     const budgetField = root.querySelector('[data-offload-budget-input]') || {};
     const floorField = root.querySelector('[data-offload-floor-input]') || {};
     return {
-      budget_bytes: gbToBytes(budgetField.value),
-      floor_bytes: gbToBytes(floorField.value),
+      budget_bytes: gbFieldBytes(budgetField),
+      floor_bytes: gbFieldBytes(floorField),
     };
   }
 
   function offloadLimitState() {
     const budgetField = root.querySelector('[data-offload-budget-input]') || {};
     const floorField = root.querySelector('[data-offload-floor-input]') || {};
-    const budgetBytes = gbToBytes(budgetField.value);
-    const floorBytes = gbToBytes(floorField.value);
+    const budgetBytes = gbFieldBytes(budgetField);
+    const floorBytes = gbFieldBytes(floorField);
     const budgetPositive = budgetBytes > 0;
     const floorPositive = floorBytes > 0;
     return {
@@ -1782,11 +1797,11 @@
     const budgetField = root.querySelector('[data-offload-budget-input]');
     const floorField = root.querySelector('[data-offload-floor-input]');
     if (budgetField && offloadState.status === 'ready') {
-      budgetField.value = formatGbInput(budget);
+      setGbField(budgetField, budget);
       applyOffloadSuggestion(budgetField, '[data-offload-budget-hint]', suggestedDefaults.budget_bytes);
     }
     if (floorField && offloadState.status === 'ready') {
-      floorField.value = formatGbInput(floor);
+      setGbField(floorField, floor);
       applyOffloadSuggestion(floorField, '[data-offload-floor-hint]', suggestedDefaults.floor_bytes);
     }
     for (const field of [budgetField, floorField]) {

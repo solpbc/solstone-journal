@@ -2149,10 +2149,10 @@
     // Format bytes as human-readable size (KB, MB, GB)
     function formatSize(bytes) {
       if (!bytes) return '';
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
-      if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-      return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+      if (bytes < 1000) return bytes + ' B';
+      if (bytes < 1e6) return (bytes / 1000).toFixed(0) + ' KB';
+      if (bytes < 1e9) return (bytes / 1e6).toFixed(1) + ' MB';
+      return (bytes / 1e9).toFixed(2) + ' GB';
     }
 
     // seg.stream is a raw internal identifier (e.g. "device_watch-audio",
@@ -4388,16 +4388,16 @@
       if (typeof obj === 'string') {
         const s = obj.trim();
         if (!s) return '';
-        if (s.startsWith('@') || s.startsWith('did:')) return s;
+        // An account code names nobody to the owner.
+        if (s.startsWith('did:')) return '';
+        if (s.startsWith('@')) return s;
         return s.includes('.') && !s.includes(' ') ? '@' + s : s;
       }
       if (typeof obj === 'object') {
         const name = typeof obj.name === 'string' ? obj.name.trim() : '';
-        if (name) return name;
+        if (name && !name.startsWith('did:')) return name;
         const handle = typeof obj.handle === 'string' ? obj.handle.trim() : '';
         if (handle) return handle.startsWith('@') ? handle : '@' + handle;
-        const did = typeof obj.did === 'string' ? obj.did.trim() : '';
-        if (did) return did;
       }
       return '';
     }
@@ -4542,12 +4542,12 @@
             s.textContent = i18n.render('journal.window.transcripts.social.reposted.by', [['account', acctLabel]]);
             headL.appendChild(s);
           }
-          const orig = document.createElement('span');
-          orig.className = 'tr-social-meta';
-          orig.textContent = authorLabel
-            ? i18n.render('journal.window.transcripts.social.originally.by', [['author', authorLabel]])
-            : i18n.render('journal.window.transcripts.social.author.unavailable');
-          headL.appendChild(orig);
+          if (authorLabel) {
+            const orig = document.createElement('span');
+            orig.className = 'tr-social-meta';
+            orig.textContent = i18n.render('journal.window.transcripts.social.originally.by', [['author', authorLabel]]);
+            headL.appendChild(orig);
+          }
         } else if (kind === 'like') {
           if (acctLabel) {
             const s = document.createElement('span');
@@ -4555,12 +4555,12 @@
             s.textContent = i18n.render('journal.window.transcripts.social.liked.by', [['account', acctLabel]]);
             headL.appendChild(s);
           }
-          const orig = document.createElement('span');
-          orig.className = 'tr-social-meta';
-          orig.textContent = authorLabel
-            ? i18n.render('journal.window.transcripts.social.originally.by', [['author', authorLabel]])
-            : i18n.render('journal.window.transcripts.social.author.unavailable');
-          headL.appendChild(orig);
+          if (authorLabel) {
+            const orig = document.createElement('span');
+            orig.className = 'tr-social-meta';
+            orig.textContent = i18n.render('journal.window.transcripts.social.originally.by', [['author', authorLabel]]);
+            headL.appendChild(orig);
+          }
         } else if (kind === 'article') {
           const pubName = typeof item.publication_name === 'string' ? item.publication_name.trim() : '';
           const pubText = pubName && acctLabel ? `${pubName} (${acctLabel})` : (pubName || acctLabel);

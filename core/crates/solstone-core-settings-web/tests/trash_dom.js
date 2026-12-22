@@ -103,7 +103,7 @@ api.setupTrash();
 const LATER = '2099-11-15T00:00:00.000Z';
 const seg = (id, extra = {}) => ({ id, kind: 'segment', day: '20261101', stream: 'field', segment: '070000_300', erase_at: LATER, bytes: 2048, replaces: false, ...extra });
 const mem = (id) => ({ id, kind: 'memory', day: '20261101', stream: 'agent-memory-x', segment: '080000_1', erase_at: LATER, bytes: 10, replaces: false });
-const imp = (id, extra = {}) => ({ id, kind: 'import', source: 'chatgpt', import_id: '20261102_161200', label: 'conversations.zip', imported_day: '20261102', segments: 12, days: ['20261005', '20261009'], erase_at: LATER, bytes: 3 * 1024 * 1024, replaces: false, ...extra });
+const imp = (id, extra = {}) => ({ id, kind: 'import', source: 'chatgpt', import_id: '20261102_161200', label: 'conversations.zip', imported_day: '20261102', segments: 12, days: ['20261005', '20261009'], erase_at: LATER, bytes: 3 * 1000 * 1000, replaces: false, ...extra });
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 (async () => {
@@ -299,7 +299,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
   // itself apart from its own record, and says what recovering does.
   const ent = (id, extra = {}) => ({ id, kind: 'entity', label: 'Dana Ruiz', entity_type: 'Person', facets: 3, same_name: false, trashed_at: '2026-11-09T10:00:00Z', erase_at: LATER, bytes: 10, ...extra });
   const fac = (id, extra = {}) => ({ id, kind: 'facet', label: 'work 2024', name: 'work-2024', replaces: false, trashed_at: '2026-11-09T10:00:00Z', erase_at: LATER, bytes: 10, ...extra });
-  const wipe = (id) => ({ id, kind: 'speakers', files: 12, trashed_at: '2026-11-05T10:00:00Z', erase_at: LATER, bytes: 5 * 1024 * 1024 });
+  const wipe = (id) => ({ id, kind: 'speakers', files: 12, trashed_at: '2026-11-05T10:00:00Z', erase_at: LATER, bytes: 5 * 1000 * 1000 });
   const merge = (id, state, title) => ({ id, kind: 'facet_file', dest: 'work', dest_state: state, dest_title: title, files: 4, trashed_at: '2026-11-05T10:00:00Z', erase_at: LATER, bytes: 99 });
   const rowOf = (item) => { answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [item] }; return api.loadTrash().then(() => byId.trashList.children[0]); };
   const lines = (row, cls) => row.all(cls).map((node) => node.textContent);
@@ -427,7 +427,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
   // Originals released from a segment: named by what was released, read as
   // their segment's row, and say what recovering does by where it stands.
   {
-    const orig = (id, extra = {}) => ({ id, kind: 'originals', day: '20261110', stream: 'desk', segment: '070000_300', modalities: ['audio', 'screen'], segment_state: 'live', trashed_at: '2026-11-10T10:00:00Z', erase_at: LATER, bytes: 5 * 1024 * 1024, surface: 'home', ...extra });
+    const orig = (id, extra = {}) => ({ id, kind: 'originals', day: '20261110', stream: 'desk', segment: '070000_300', modalities: ['audio', 'screen'], segment_state: 'live', trashed_at: '2026-11-10T10:00:00Z', erase_at: LATER, bytes: 5 * 1000 * 1000, surface: 'home', ...extra });
     const L = api.TRASH_KIND_LABEL;
     const both = await rowOf(orig('o1'));
     assert.strictEqual(both.all('removal-what')[0].textContent, L.originals);

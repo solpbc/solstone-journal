@@ -1,0 +1,16 @@
+{
+  "description": "Says why a day is listed as waiting.",
+  "context": "Journal window, /app/thinking/ runs, above the list of waiting days.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33a03012fcb9b8f5411e3aad4372d4ffcc37c2a934b7c54dbe489c4be3d54917",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

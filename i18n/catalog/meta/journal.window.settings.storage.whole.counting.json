@@ -1,0 +1,16 @@
+{
+  "description": "Shown while the total size is still being counted.",
+  "context": "Journal window, settings, storage, under the sizes of original media and derived content.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e30fbbe96ca52e5f3b77d98f6da51d9982d3926a461e494a16ab1adac784419e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

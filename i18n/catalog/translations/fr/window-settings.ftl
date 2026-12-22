@@ -3377,12 +3377,6 @@ journal.window.settings.storage.media.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
-        [one] { $missing } manque sans trace de suppression
-        [many] { $missing } manquent sans trace de suppression
-       *[other] { $missing } manquent sans trace de suppression
-    }
-
 journal.window.settings.storage.originals.summary = { $quantity ->
         [one] { $raw } avec des fichiers d’origine · { $purged_quantity ->
         [one] { $purged } dont les fichiers d’origine ont été retirés

@@ -2550,10 +2550,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = garder visible
 
 journal.window.facets.activities.hide.group.confirm.title = masquer les { $count } éléments d’entraînement ?
 
-journal.window.facets.activities.hide.single.receipt = activité masquée dans les vues, la recherche et les nouvelles requêtes des agents.
-
-journal.window.facets.activities.hide.single.show.hidden = afficher les activités masquées
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
        *[title] tu as modifié le titre
         [description] tu as modifié la description

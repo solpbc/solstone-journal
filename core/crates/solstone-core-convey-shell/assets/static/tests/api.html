@@ -95,7 +95,7 @@
     await expectApiError('400 fallback message', () => withFetch(
       async () => response({ status: 400, statusText: 'Bad', body: '' }),
       () => window.apiJson('/bad')
-    ), error => error.serverMessage === 'Request failed (HTTP 400)');
+    ), error => error.status === 400 && error.explained === false);
 
     await expectApiError('401 no redirect', () => withFetch(
       async () => response({ status: 401, statusText: 'Unauthorized', body: '{"error":"unauthorized"}' }),

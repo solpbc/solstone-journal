@@ -4297,3 +4297,85 @@ async fn compare_deduplicates_identical_cue_text_across_streams() {
     );
     assert_eq!(cues[0]["text"], "Shared Morning Note");
 }
+
+/// Screen text opens with a notice about the record, and terminal text is full
+/// of box borders. A preview shows the first words that were on the screen.
+#[test]
+fn a_screen_text_preview_starts_at_the_first_words() {
+    let temporary = TempDir::new().unwrap();
+    let path = temporary.path().join("screen_text.md");
+    let preview = |content: &str| {
+        write_file(&path, content);
+        let mut lines = Vec::new();
+        super::preview::extract_screen_text_md(&path, "090000_300", 3, &mut lines);
+        lines.into_iter().map(|line| line.text).collect::<Vec<_>>()
+    };
+    let lines = preview(concat!(
+        "# screen text\n\nThis says what was visible, not what was done.\n\n",
+        "## 00:05 \u{b7} terminal\n\u{256d}\u{2500}\u{2500}\u{2500}\u{256e}\ncargo test --lib\n"
+    ));
+    assert!(
+        lines.iter().any(|line| line.contains("cargo test")),
+        "{lines:?}"
+    );
+    assert!(
+        !lines
+            .iter()
+            .any(|line| line.contains("what was visible") || line.contains('\u{2500}')),
+        "{lines:?}"
+    );
+    // A record without times has no notice to step over.
+    assert_eq!(preview("plain words\n"), ["plain words"]);
+}
+
+#[test]
+fn a_like_reads_in_words_and_never_as_a_code() {
+    let temporary = TempDir::new().unwrap();
+    let dir = temporary.path();
+    let preview = |social: Value, transcript: &str| {
+        write_file(&dir.join("social_transcript.md"), transcript);
+        let mut lines = Vec::new();
+        super::preview::extract_social_preview(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            Some(&social),
+            dir,
+            3,
+            &mut lines,
+        );
+        lines.into_iter().map(|line| line.text).collect::<Vec<_>>()
+    };
+    let like = "like · did:plc:me · 2026-12-10T15:00:00Z\nat://did:plc:me/app.bsky.feed.like/1\n@me.example\n";
+    let unknown = preview(
+        json!({"item_kind": "like", "account_handle": "me.example", "author_label": "did:plc:them"}),
+        like,
+    );
+    let known = preview(
+        json!({"item_kind": "like", "account_handle": "me.example", "author_label": "them.example"}),
+        like,
+    );
+    assert_eq!(unknown.len(), 1);
+    assert_ne!(unknown, known);
+    assert!(known[0].contains("@them.example"));
+    let post = preview(
+        json!({"item_kind": "post", "account_handle": "me.example", "author_label": "me.example"}),
+        "post · did:plc:me · 2026-12-10T15:00:00Z\nat://did:plc:me/app.bsky.feed.post/1\n@me.example\nfirst snow\n",
+    );
+    assert_eq!(post, ["first snow"]);
+    // The owner's own words can hold the same letters as a code.
+    let words = preview(
+        json!({"item_kind": "post"}),
+        concat!(
+            "reply \u{b7} did:plc:me \u{b7} 2026-12-10T15:00:00Z\n\nat://did:plc:me/app.bsky.feed.post/1\n\n",
+            "what we did: shipped it\n\ntoday: did:web is neat, and at:// links too\n\n",
+            "parent: at://did:plc:them/app.bsky.feed.post/2 (bafyabc)"
+        ),
+    );
+    assert_eq!(words[0], "what we did: shipped it");
+    assert!(!words.iter().any(|line| line.contains("plc:")), "{words:?}");
+    assert!(
+        unknown
+            .iter()
+            .chain(&known)
+            .all(|line| !line.contains("did:"))
+    );
+}

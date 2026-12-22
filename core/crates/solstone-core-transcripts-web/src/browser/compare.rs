@@ -107,7 +107,7 @@ pub(crate) async fn compare(
     let journal_root = state.journal_root.clone();
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsBrowserCompare,
-        move || match build_compare_response(&journal_root, &day, now, parsed) {
+        move || match build_compare_response(locale, &journal_root, &day, now, parsed) {
             Ok(resp) => Json(resp).into_response(),
             Err(error) => error.response(locale),
         },
@@ -194,6 +194,7 @@ fn default_week_days(anchor_day: &str, owner_today: &str) -> Vec<String> {
 }
 
 fn build_compare_response(
+    locale: &str,
     journal_root: &Path,
     anchor_day: &str,
     now: Timestamp,
@@ -210,6 +211,7 @@ fn build_compare_response(
     let mut days = Vec::with_capacity(target_days.len());
     for target_day in target_days {
         let day_result = build_compare_day(
+            locale,
             journal_root,
             &target_day,
             from_sec,
@@ -267,6 +269,7 @@ fn may_hold_timed_conversation(dir: &Path, stream: &str) -> bool {
 
 #[allow(clippy::too_many_arguments)]
 fn build_compare_day(
+    locale: &str,
     journal_root: &Path,
     day: &str,
     from_sec: u32,
@@ -308,6 +311,7 @@ fn build_compare_day(
             })
             .collect();
         return Ok(summarize_compare_day(
+            locale,
             journal_root,
             day,
             day_date,
@@ -520,6 +524,7 @@ fn build_compare_day(
 
     let refs: Vec<&BrowserSegment> = browser_segments.iter().collect();
     Ok(summarize_compare_day(
+        locale,
         journal_root,
         day,
         day_date,
@@ -530,6 +535,7 @@ fn build_compare_day(
 }
 
 fn summarize_compare_day(
+    locale: &str,
     journal_root: &Path,
     day: &str,
     day_date: Date,
@@ -575,6 +581,7 @@ fn summarize_compare_day(
             continue;
         }
         let extracted = extract_segment_preview(
+            locale,
             journal_root,
             day,
             day_date,

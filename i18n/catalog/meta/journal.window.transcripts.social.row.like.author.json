@@ -1,0 +1,21 @@
+{
+  "description": "The owner's own like of someone else's Bluesky post.",
+  "context": "Journal window, /app/transcripts/, one row in the list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "author",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a497f7d9e2b5ff5bde907cf7c07f45c4ca8919eb44ef3d5d6315c576eca86e0e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

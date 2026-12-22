@@ -8088,8 +8088,8 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
   assert.ok(!getZoomPills(env.doc)[0].getAttribute('aria-label').includes('import'), 'synced writing has the same source name in the accessible rail');
 
   assert.strictEqual(panel.textContent.includes('DUPLICATE_RAW_MARKDOWN_SHOULD_NOT_SHOW'), false, 'raw social_transcript.md suppressed');
-  // DID fallback never prints @null
-  assert.ok(card.textContent.includes('did:plc:alice'));
+  // An account with no name shows neither its code nor @null
+  assert.strictEqual(card.textContent.includes('did:'), false);
   assert.strictEqual(card.textContent.includes('@null'), false);
   // Content warning starts hidden and toggles open
   const body = card.querySelector('.tr-social-body');

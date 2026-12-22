@@ -183,8 +183,8 @@
     if (size === null) return null;
     const units = strings.file_size_units;
     if (size === 0) return `0 ${units[0]}`;
-    const index = Math.min(units.length - 1, Math.floor(Math.log(size) / Math.log(1024)));
-    return `${Number((size / Math.pow(1024, index)).toFixed(1))} ${units[index]}`;
+    const index = Math.min(units.length - 1, Math.floor(Math.log10(size) / 3));
+    return `${Number((size / Math.pow(1000, index)).toFixed(1))} ${units[index]}`;
   }
 
   function formatTimestamp(timestamp) {

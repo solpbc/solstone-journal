@@ -1,0 +1,21 @@
+{
+  "description": "Names the model every run in the group used.",
+  "context": "Journal window, /app/thinking/ runs, above a group where some runs failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "model_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "017b0febfbbe1955e50075656a677f0659f57283eccecf9557497b759feffacb",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

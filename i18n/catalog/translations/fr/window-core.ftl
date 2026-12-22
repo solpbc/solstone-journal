@@ -3924,7 +3924,6 @@ journal.window.shared.mount.workspace.button.label.try.again = réessayer
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = impossible de charger cette section
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = recharge pour réessayer.
 
 journal.window.shared.question.visible.text.cancel = annuler
 

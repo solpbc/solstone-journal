@@ -404,6 +404,10 @@ impl ExportService {
     }
 
     fn trigger_estimate_if_needed(&self, force: bool) {
+        self.trigger_estimate_older_than(force, ESTIMATE_CACHE_TTL_SECS);
+    }
+
+    fn trigger_estimate_older_than(&self, force: bool, max_age_secs: i64) {
         let now = self.inner.clock.now_epoch_secs();
         let should_spawn = {
             let mut state = self.inner.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -416,7 +420,7 @@ impl ExportService {
                     || state
                         .estimate
                         .measured_at_epoch_secs
-                        .is_none_or(|t| now.saturating_sub(t) >= ESTIMATE_CACHE_TTL_SECS);
+                        .is_none_or(|t| now.saturating_sub(t) >= max_age_secs);
                 if stale {
                     state.estimate.running = true;
                     state.estimate.status = EstimateStatus::Measuring;
@@ -1931,14 +1935,27 @@ async fn static_file(AxumPath(rest): AxumPath<String>) -> Response {
     asset_response(&format!("/app/export/static/{rest}"))
 }
 
+#[derive(Default, serde::Deserialize)]
+#[serde(default)]
+struct EstimateQuery {
+    /// How old a finished count may be. Counting visits every file in the
+    /// journal, so a view that only shows the size asks for a day's.
+    max_age_secs: Option<i64>,
+}
+
 async fn get_estimate(
     State(service): State<ExportService>,
+    Query(query): Query<EstimateQuery>,
     basis: Option<Extension<AccessBasis>>,
 ) -> Response {
     if requester_from_basis(basis).is_none() {
         return unauthorized_export_response();
     }
-    service.trigger_estimate_if_needed(false);
+    let max_age_secs = query
+        .max_age_secs
+        .unwrap_or_default()
+        .max(ESTIMATE_CACHE_TTL_SECS);
+    service.trigger_estimate_older_than(false, max_age_secs);
     (StatusCode::OK, Json(service.estimate_payload())).into_response()
 }
 

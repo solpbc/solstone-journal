@@ -369,10 +369,13 @@ fn summarize_day(
     Ok(summary)
 }
 
+/// Whether the segment's text came from a file that should still be there.
+/// Terminal captures (`tmux_<session>_screen.jsonl`) are recorded as text, so
+/// they never had an original to keep.
 fn has_media_sidecar_in(segment_path: &Path, jsonl_candidates: &[String]) -> bool {
     for name_str in jsonl_candidates {
         if name_str == "screen.jsonl"
-            || name_str.ends_with("_screen.jsonl")
+            || (name_str.ends_with("_screen.jsonl") && !name_str.starts_with("tmux_"))
             || is_audio_archive_transcript_name(name_str)
         {
             return true;
@@ -449,24 +452,16 @@ fn segment_facts(path: &Path, immediate: bool) -> io::Result<SegmentFacts> {
 }
 
 pub fn human_bytes(bytes: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
-    if bytes < 1024 {
-        return format!("{bytes} B");
-    }
     let mut value = bytes as f64;
-    let mut unit = "KiB";
-    for candidate in UNITS.iter().skip(1) {
-        if value < 1024.0 {
+    let mut shown = format!("{bytes} B");
+    for unit in ["KB", "MB", "GB", "TB", "PB"] {
+        if value < 1000.0 {
             break;
         }
-        value /= 1024.0;
-        unit = candidate;
+        value /= 1000.0;
+        shown = format!("{value:.1} {unit}");
     }
-    if value >= 1024.0 && unit == "TiB" {
-        format!("{:.1} PiB", value / 1024.0)
-    } else {
-        format!("{value:.1} {unit}")
-    }
+    shown
 }
 
 #[cfg(test)]
@@ -611,9 +606,10 @@ mod tests {
         assert_eq!(summary.segments_missing_unrecorded, 3);
         assert_eq!(summary.segments_damaged_zero_byte, 1);
         assert_eq!(summary.raw_media_bytes, 6144);
-        assert_eq!(summary.raw_media_human(), "6.0 KiB");
+        assert_eq!(summary.raw_media_human(), "6.1 KB");
         assert_eq!(human_bytes(0), "0 B");
-        assert_eq!(human_bytes(1024_u64.pow(5)), "1.0 PiB");
+        assert_eq!(human_bytes(999), "999 B");
+        assert_eq!(human_bytes(1000_u64.pow(5)), "1.0 PB");
         Ok(())
     }
 
@@ -663,6 +659,25 @@ mod tests {
         assert_eq!(summary.total_segments, 2);
         assert_eq!(summary.segments_purged, 2);
         assert_eq!(summary.segments_missing_unrecorded, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn a_terminal_capture_has_no_original_to_miss() -> Result<(), Box<dyn std::error::Error>> {
+        let temporary = TempDir::new()?;
+        let root = temporary.path();
+        let row = b"{\"text\":\"cargo test\"}\n";
+        for (stream, file) in [
+            ("laptop.tmux", "tmux_main_screen.jsonl"),
+            ("laptop.screen", "center_DP-1_screen.jsonl"),
+        ] {
+            let segment = root.join(format!("chronicle/20261011/{stream}/090000_300"));
+            fs::create_dir_all(&segment)?;
+            fs::write(segment.join(file), row)?;
+        }
+        let summary = compute_storage_summary(root)?;
+        assert_eq!(summary.total_segments, 2);
+        assert_eq!(summary.segments_missing_unrecorded, 1);
         Ok(())
     }
 }

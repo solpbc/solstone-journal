@@ -3892,7 +3892,6 @@ journal.window.shared.mount.workspace.button.label.try.again = erneut versuchen
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = dieser Abschnitt konnte nicht geladen werden
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = neu laden, um es erneut zu versuchen.
 
 journal.window.shared.question.visible.text.cancel = abbrechen
 

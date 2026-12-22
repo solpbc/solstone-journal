@@ -2279,10 +2279,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = కనిపిం�
 
 journal.window.facets.activities.hide.group.confirm.title = మొత్తం { $count } వ్యాయామ నమోదులను దాచాలా?
 
-journal.window.facets.activities.hide.single.receipt = వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడింది.
-
-journal.window.facets.activities.hide.single.show.hidden = దాచినవి చూపండి
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
    *[title] మీరు శీర్షికను మార్చారు
     [description] మీరు వివరణను మార్చారు

@@ -2048,10 +2048,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = 保持可见
 
 journal.window.facets.activities.hide.group.confirm.title = 隐藏全部 { $count } 条体能训练记录？
 
-journal.window.facets.activities.hide.single.receipt = 已隐藏。视图、搜索结果和新的智能体请求结果都不会显示这条记录。
-
-journal.window.facets.activities.hide.single.show.hidden = 显示已隐藏
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
     *[title] 你更改了标题
     [description] 你更改了描述

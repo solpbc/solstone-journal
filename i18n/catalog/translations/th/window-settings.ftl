@@ -3013,10 +3013,6 @@ journal.window.settings.storage.media.summary = { $quantity ->
         }
     }
 
-journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
-       *[other] หายไป { $missing } รายการโดยไม่มีบันทึกการลบ
-    }
-
 journal.window.settings.storage.originals.summary = { $quantity ->
        *[other] มีต้นฉบับ { $raw } ช่วง · { $purged_quantity ->
            *[other] นำต้นฉบับออกแล้ว { $purged } ช่วง

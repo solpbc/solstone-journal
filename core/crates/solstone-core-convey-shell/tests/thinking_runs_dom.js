@@ -770,8 +770,13 @@ async function main() {
   assert(updatedFold && updatedFold.tag === 'details', 'pending days fold into a disclosure');
   assert.strictEqual(updatedFold.open, false, 'pending days disclosure starts collapsed');
   assert.strictEqual(byClass(updatedFold, 'thinking-runs-updated-label').length, 1, 'the fold summary names what its days are');
-  const updatedList = oneByClass(updatedFold, 'thinking-runs-updated-list');
-  assert.deepStrictEqual(byTag(updatedList, 'a').map((link) => link.href), ['#runs/20250101', '#runs/20250102'], 'each day links to its runs');
+  const updatedYears = () => byClass(oneByClass(updated, 'thinking-runs-updated-fold'), 'thinking-runs-updated-year');
+  const yearLinks = (year) => byTag(oneByClass(year, 'thinking-runs-updated-list'), 'a').map((link) => link.href);
+  assert.deepStrictEqual(updatedYears().map(yearLinks), [['#runs/20250102', '#runs/20250101']], 'each day links to its runs');
+  assert.strictEqual(updatedYears()[0].open, true, 'one year needs no second fold to open');
+  thinking.renderThinkingUpdatedDays(['20240301', '20260105', '20250102', '20260104']);
+  assert.deepStrictEqual(updatedYears().map(yearLinks), [['#runs/20260105', '#runs/20260104'], ['#runs/20250102'], ['#runs/20240301']], 'days group by year, newest first');
+  assert.deepStrictEqual(updatedYears().map((year) => year.open), [false, false, false], 'several years start folded');
   thinking.renderThinkingUpdatedDays([]);
   const savedProviders = thinking.state.providers;
   thinking.state.providers = {
@@ -1287,13 +1292,13 @@ async function main() {
   await settle();
   const blankModelGroup = runGroups(nodes.get('thinkingRunsContent'))[0];
   assert.strictEqual(
-    groupNoteText(blankModelGroup),
+    groupSummary(blankModelGroup),
     '2 blank runs completed.',
     'a model id that is only whitespace is not named in the note',
   );
   assert.deepStrictEqual(
     tableColumns(groupTable(blankModelGroup)),
-    ['ran', 'model', 'provider', 'runtime', 'thinking events', 'tool calls', 'run log'],
+    ['ran', 'model', 'provider', 'runtime', 'run log'],
     'a column the note did not speak for is never lifted out of the table',
   );
   const bulkRuns = [];
@@ -1326,7 +1331,7 @@ async function main() {
   const busyTable = groupTable(busyGroup);
   assert.deepStrictEqual(
     tableColumns(busyTable),
-    ['ran', 'status', 'runtime', 'thinking events', 'tool calls', 'run log'],
+    ['ran', 'status', 'runtime', 'run log'],
     'the run time column says when the run executed and the last column is headed for the control it holds',
   );
   assert.strictEqual(tableRows(busyTable).length, 50, 'a group pages its runs 50 at a time');
@@ -1339,13 +1344,13 @@ async function main() {
   const smallGroup = runGroups(nodes.get('thinkingRunsContent'))[1];
   assert.strictEqual(groupExactId(smallGroup), 'exact id: speaker_attribution', 'the small group keeps its exact id');
   assert.strictEqual(
-    groupNoteText(smallGroup),
+    groupSummary(smallGroup),
     '1 speaker attribution run completed.',
     'the group note never names a model the run did not record',
   );
   assert.deepStrictEqual(
     tableColumns(groupTable(smallGroup)),
-    ['ran', 'runtime', 'thinking events', 'tool calls', 'run log'],
+    ['ran', 'runtime', 'run log'],
     'the note lifts out the status column, and the blank model and provider columns are dropped',
   );
   assert.strictEqual(tableRows(groupTable(smallGroup)).length, 1, 'a small group still renders in full');
@@ -1369,13 +1374,13 @@ async function main() {
   const dayGroups = runGroups(nodes.get('thinkingRunsContent'));
   const uniformGroup = dayGroups[0];
   assert.strictEqual(
-    groupNoteText(uniformGroup),
+    groupSummary(uniformGroup),
     '2 pulse runs completed on Qwen 3.5 4B (local), 20 sec each.',
     'a uniform group states its status, model and typical runtime in one sentence',
   );
   assert.deepStrictEqual(
     tableColumns(groupTable(uniformGroup)),
-    ['ran', 'provider', 'runtime', 'thinking events', 'tool calls', 'run log'],
+    ['ran', 'provider', 'runtime', 'run log'],
     'the note lifts out only what it says, so the provider column it never names stays',
   );
 
@@ -1386,13 +1391,13 @@ async function main() {
   // provider column out of the table.
   const nullRuntimeGroup = dayGroups[1];
   assert.strictEqual(
-    groupNoteText(nullRuntimeGroup),
+    groupSummary(nullRuntimeGroup),
     '2 briefing runs completed.',
     'an unknown runtime is left out of the note instead of averaging in as zero',
   );
   assert.deepStrictEqual(
     tableColumns(groupTable(nullRuntimeGroup)),
-    ['ran', 'provider', 'runtime', 'thinking events', 'tool calls', 'run log'],
+    ['ran', 'provider', 'runtime', 'run log'],
     'with no model to name, the note says nothing about the lane and the provider column stays',
   );
   assert.deepStrictEqual(
@@ -1406,7 +1411,7 @@ async function main() {
   // the whole group recorded one.
   const partialRuntimeGroup = dayGroups[2];
   assert.strictEqual(
-    groupNoteText(partialRuntimeGroup),
+    groupSummary(partialRuntimeGroup),
     '2 partial runs completed on Qwen 3.5 4B (local).',
     'a runtime known for only part of the group is not reported as the time each run took',
   );
@@ -1415,7 +1420,7 @@ async function main() {
   // neither — "each" only holds when every run reads the same.
   const spreadRuntimeGroup = dayGroups[3];
   assert.strictEqual(
-    groupNoteText(spreadRuntimeGroup),
+    groupSummary(spreadRuntimeGroup),
     '2 spread runs completed on Qwen 3.5 4B (local).',
     'runtimes that disagree are not averaged into a time each run took',
   );
@@ -1442,7 +1447,7 @@ async function main() {
   await settle();
   await settle();
   assert.strictEqual(
-    groupNoteText(runGroups(nodes.get('thinkingRunsContent'))[0]),
+    groupSummary(runGroups(nodes.get('thinkingRunsContent'))[0]),
     '2 mixed runs failed on Qwen 3.5 4B (local).',
     'the note counts the runs it stands in front of, never calling a filtered view the whole of a talent',
   );
@@ -1481,7 +1486,7 @@ async function main() {
   dayResponses.push(Promise.resolve({
     uses: [
       {id: 'flight-1', name: 'pulse', start: 1788662697014, status: 'completed', provider: 'local', model: 'local/qwen3.5-4b', runtime_seconds: 20},
-      {id: 'flight-2', name: 'pulse', start: 1788662697014, status: 'completed', provider: 'local', model: 'local/qwen3.5-4b', runtime_seconds: 20},
+      {id: 'flight-2', name: 'pulse', start: 1788662697014, status: 'completed', provider: 'local', model: 'local/qwen3.5-4b', runtime_seconds: 20, thinking_count: 0, tool_count: 3},
       {id: 'flight-3', name: 'pulse', start: 1788662697014, status: 'running', provider: 'local', model: 'local/qwen3.5-4b'},
       {id: 'reflection-1', name: 'weekly_reflection', start: 1788662697014, status: 'completed'},
       {id: 'observer-1', name: 'entities:entity_observer', start: 1788662697014, status: 'completed'},
@@ -1501,13 +1506,13 @@ async function main() {
   await settle();
   const titledGroups = runGroups(nodes.get('thinkingRunsContent'));
   assert.strictEqual(
-    groupNoteText(titledGroups[0]),
+    groupSummary(titledGroups[0]),
     '3 pulse runs on Qwen 3.5 4B (local).',
     'a group whose statuses differ still says the model every run in it shares',
   );
   assert.deepStrictEqual(
     tableColumns(groupTable(titledGroups[0])),
-    ['ran', 'status', 'provider', 'runtime', 'thinking events', 'tool calls', 'run log'],
+    ['ran', 'status', 'provider', 'runtime', 'tool calls', 'run log'],
     'the model column leaves because the note says it, and status stays because the note cannot',
   );
   assert.deepStrictEqual(

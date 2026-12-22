@@ -108,8 +108,11 @@
     return saved?.status === 'ok' && date(saved.time) ? saved : null;
   }
 
+  // A copy that used today's destination and credentials is the ordinary case,
+  // so only the other two are worth a sentence.
   function copySetupNote(matches) {
-    const state = matches === true ? 'current' : matches === false ? 'earlier' : 'unknown';
+    if (matches === true) return '';
+    const state = matches === false ? 'earlier' : 'unknown';
     return window.JournalI18n.render('journal.window.backup.status.copy.setup', [['state', state]]);
   }
 

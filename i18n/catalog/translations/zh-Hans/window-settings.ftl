@@ -3097,11 +3097,6 @@ journal.window.settings.storage.media.summary = { $quantity ->
 
 }
 
-journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
-   *[other] { $missing } 项缺失，且没有删除记录
-
-}
-
 journal.window.settings.storage.originals.summary = { $quantity ->
    *[other] { $raw } 含有原始文件 · { $purged_quantity ->
       *[other] { $purged } 已移除原始文件

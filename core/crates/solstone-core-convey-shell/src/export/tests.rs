@@ -1156,6 +1156,39 @@ async fn burst_download_throttles_ready_json_writes_to_thirty_second_interval() 
 }
 
 #[tokio::test]
+async fn an_older_count_is_kept_until_it_passes_the_age_asked_for() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    let staging = StagingArea::resolve_with_volume_check(&journal, |_, _| true).unwrap();
+    let clock = Arc::new(MockClock::new(1_764_150_000));
+    let disk: Arc<dyn DiskSpaceProbe> = Arc::new(MockDiskSpace::new(99_586_048, 96 * 1024 * 1024));
+    let export_clock: Arc<dyn ExportClock> = clock.clone();
+    let service = ExportService::with_deps(journal, staging, export_clock, disk);
+    let day = 24 * 60 * 60;
+    let counted = async || {
+        for _ in 0..500 {
+            let estimate = service.estimate_payload();
+            if estimate["status"] == "ready" {
+                return estimate["measured_at"].clone();
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        panic!("the count never finished");
+    };
+    service.trigger_estimate_older_than(false, day);
+    let first = counted().await;
+
+    clock.advance(day - 1);
+    service.trigger_estimate_older_than(false, day);
+    assert_eq!(counted().await, first);
+
+    clock.advance(1);
+    service.trigger_estimate_older_than(false, day);
+    assert_ne!(counted().await, first);
+}
+
+#[tokio::test]
 async fn estimate_reports_staging_volume_identity_for_same_and_distinct_sibling_mounts() {
     let work = TempDir::new().unwrap();
     let journal = work.path().join("journal");

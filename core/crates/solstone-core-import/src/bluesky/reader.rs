@@ -180,19 +180,29 @@ fn thread(root: &Path, db: &Connection, local: &Local) -> Vec<Value> {
         .collect()
 }
 fn summary(local: &Local, db: &Connection) -> Value {
+    // The journal knows a name for an account it holds, and only a code for
+    // anyone else's.
+    let known_handle = |did: &str| {
+        db.query_row("SELECT handle FROM accounts WHERE did=?", [did], |r| {
+            r.get::<_, Option<String>>(0)
+        })
+        .ok()
+        .flatten()
+    };
     let author = match local.record.kind {
         Kind::Article => local.record.value["contributors"]
             .as_array()
             .into_iter()
             .flatten()
             .find(|c| matches!(c["role"].as_str(), Some("writer" | "author")))
-            .and_then(|c| c["displayName"].as_str().or_else(|| c["did"].as_str())),
-        Kind::Post => local.handle.as_deref().or(Some(&local.record.did)),
+            .and_then(|c| c["displayName"].as_str().or_else(|| c["did"].as_str()))
+            .map(str::to_owned),
+        Kind::Post => local.handle.clone().or(Some(local.record.did.clone())),
         Kind::Repost | Kind::Like => local.record.value["subject"]["uri"]
             .as_str()
             .and_then(|s| s.strip_prefix("at://"))
             .and_then(|s| s.split_once('/'))
-            .map(|(did, _)| did),
+            .map(|(did, _)| known_handle(did).unwrap_or_else(|| did.to_owned())),
     };
     json!({"item_kind":local.display_kind(),"account_handle":local.handle,"author_label":author,"title":local.record.value["title"],"source_url":local.source_url(db),"published_at":local.record.time,"uri":local.record.uri})
 }

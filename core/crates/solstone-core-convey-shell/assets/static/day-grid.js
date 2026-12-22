@@ -142,6 +142,29 @@
     }, 0);
   }
 
+  // The same four steps the legend shows.
+  const HEAT_STEPS = [0.15, 0.45, 0.72, 1];
+
+  // One very busy day squeezes every ordinary day into a single shade on a
+  // count scale. A rank scale puts a quarter of the days on each step; days
+  // with the same count share a step.
+  function rankHeat(data) {
+    const nav = dateNav();
+    const counts = Object.values(data?.days || {})
+      .map((value) => nav.coerceCount(value))
+      .filter((count) => count > 0)
+      .sort((left, right) => left - right);
+    const steps = new Map();
+    for (let first = 0; first < counts.length;) {
+      let next = first;
+      while (next < counts.length && counts[next] === counts[first]) next += 1;
+      const middle = (first + next) / 2 / counts.length;
+      steps.set(counts[first], HEAT_STEPS[Math.min(HEAT_STEPS.length - 1, Math.floor(middle * HEAT_STEPS.length))]);
+      first = next;
+    }
+    return (count) => steps.get(nav.coerceCount(count)) || 0;
+  }
+
   function todayString(now) {
     if (now) {
       return dayString(now instanceof Date ? now : new Date(now));
@@ -302,7 +325,7 @@
     const empty = document.createElement('span');
     empty.className = 'daygrid-legend-swatch daygrid-legend-swatch--empty';
     scale.appendChild(empty);
-    [0.15, 0.45, 0.72, 1].forEach((heat) => {
+    HEAT_STEPS.forEach((heat) => {
       const swatch = document.createElement('span');
       swatch.className = 'daygrid-legend-swatch';
       swatch.style.setProperty('--daygrid-heat', String(heat));
@@ -352,6 +375,9 @@
 
     const nav = dateNav();
     const maxCount = maxRolledCount(data);
+    const heatOf = config.scale === 'rank'
+      ? rankHeat(data)
+      : (count) => nav.heatIntensity(count, maxCount);
     const blocks = [];
     const focusable = [];
 
@@ -400,7 +426,7 @@
               cell.classList.add('daygrid-cell--presence');
             } else {
               cell.classList.add('daygrid-cell--data');
-              cell.style.setProperty('--daygrid-heat', String(nav.heatIntensity(count, maxCount)));
+              cell.style.setProperty('--daygrid-heat', String(heatOf(count)));
             }
           } else {
             cell.classList.add('daygrid-cell--pending');
@@ -472,6 +498,7 @@
       today: validDay(options?.today) ? options.today : todayString(),
       granularity: options?.granularity === 'week' ? 'week' : 'day',
       encode: options?.encode === 'presence' ? 'presence' : 'heat',
+      scale: options?.scale === 'rank' ? 'rank' : 'count',
     };
     config.todayCell = config.granularity === 'week'
       ? sundayOf(config.today) || config.today

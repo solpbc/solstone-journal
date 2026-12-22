@@ -1,0 +1,16 @@
+{
+  "description": "Says when today's experiences appear. A button to start one follows.",
+  "context": "Journal window, /app/experiences/ on today.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "99e983b616b9357da66524b81a34ed8218abf13f819d7eef8a13de5019c04d8f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

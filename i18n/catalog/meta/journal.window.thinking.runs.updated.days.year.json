@@ -1,0 +1,34 @@
+{
+  "description": "A year in the list of waiting days, with how many it holds. Opens to show them.",
+  "context": "Journal window, /app/thinking/ runs, the list of waiting days.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "year",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "562e10393160a7e1afae61a37417fc6d1c3ec9ce08d57202f5e3b6deb78b4261",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

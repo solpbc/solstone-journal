@@ -483,7 +483,7 @@ test('Bluesky and Atmosphere social hits show attribution, open transcripts dire
   }, '/app/transcripts/20261210');
   const repostMeta = repostCard.querySelector('.search-meta').textContent;
   assert.ok(repostMeta.includes(i18n.render('journal.window.transcripts.social.reposted.by', [['account', '@alice.bsky.social']])));
-  assert.ok(repostMeta.includes(i18n.render('journal.window.transcripts.social.originally.by', [['author', 'did:plc:orig']])));
+  assert.ok(!repostMeta.includes('did:'), 'an account code never shows');
   assert.strictEqual(repostCard.querySelectorAll('.search-social-external').length, 0, 'javascript: URL must not render as external link');
 });
 

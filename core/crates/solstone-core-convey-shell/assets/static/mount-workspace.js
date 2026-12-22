@@ -87,7 +87,6 @@
       target.innerHTML =
         '<div class="surface-state surface-state--error" role="alert">' +
         `<h2 class="surface-state-heading">${window.JournalI18n.renderHtml('journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section')}</h2>` +
-        `<p class="surface-state-desc">${window.JournalI18n.renderHtml('journal.window.shared.mount.workspace.visible.text.reload.to.try.again')}</p>` +
         `<button type="button" class="surface-state-retry">${window.JournalI18n.renderHtml('journal.window.shared.mount.workspace.button.label.try.again')}</button>` +
         '</div>';
     }

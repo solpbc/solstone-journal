@@ -1,0 +1,16 @@
+{
+  "description": "The owner's own repost of someone else's Bluesky post, when the author isn't known.",
+  "context": "Journal window, /app/transcripts/, one row in the list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "861077bffcfeda78c8d6c9f3f2a51e06b0f9b491aa52a460270707533c801f2a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

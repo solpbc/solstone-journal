@@ -33,6 +33,12 @@
   box-sizing: border-box;
 }
 
+/* While the new-experience form is open it is the one thing to do here. */
+.exp-shell--creating [data-experiences-tip],
+.exp-shell--creating [data-exp-create-for-day] {
+  display: none;
+}
+
 .exp-shell [hidden] {
   display: none !important;
 }
@@ -1689,6 +1695,7 @@
     if (!root) return;
     const open = state.mode === 'create' || Boolean(state.selectedId);
     root.classList.toggle('exp-shell--detail-open', open);
+    root.classList.toggle('exp-shell--creating', state.mode === 'create');
   }
 
   function formatCount(n) {
@@ -1788,9 +1795,10 @@
       if (state.day) {
         const dayActs = Array.isArray(state.quietDayActivities) ? state.quietDayActivities : null;
         if (dayActs && dayActs.length > 0) {
+          const isToday = state.day === todayKey();
           html += `<section class="exp-empty-card" data-quiet-day="with-activities">`
-            + `<h2 class="exp-empty-heading">${esc(t('empty.day.heading'))}</h2>`
-            + `<p class="exp-empty-body">${esc(t('empty.day.with.activities', countArgs(dayActs.length)))}</p>`
+            + `<h2 class="exp-empty-heading">${esc(isToday ? t('empty.day.today.heading') : t('empty.day.heading'))}</h2>`
+            + `<p class="exp-empty-body">${esc(isToday ? t('empty.day.today') : t('empty.day.with.activities', countArgs(dayActs.length)))}</p>`
             + `<div class="exp-empty-actions">`
             + `<button type="button" class="exp-btn exp-btn--primary" data-exp-create-for-day="${esc(state.day)}">${esc(t('empty.day.create'))}</button>`
             + `<a class="exp-btn" href="/app/activities/${esc(state.day)}">${esc(t('empty.day.view.activities'))}</a>`
@@ -2439,8 +2447,8 @@
   }
 
   function renderDetail() {
-    fitDetailPane();
     syncShellDetailClass();
+    fitDetailPane();
     const pane = document.querySelector('[data-exp-detail]');
     if (!pane) return;
 
@@ -2719,6 +2727,10 @@
       state.createActivitiesLoading = false;
       renderHeader();
       renderDetail();
+      if (preselectFacetId) {
+        document.querySelector('[data-exp-create-form] .exp-check-row input:checked')
+          ?.closest('.exp-check-row')?.scrollIntoView({ block: 'center' });
+      }
     } catch (_) {
       if (!live() || state.mode !== 'create') return;
       state.createActivities = [];

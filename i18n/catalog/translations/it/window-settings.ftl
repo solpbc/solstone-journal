@@ -4904,12 +4904,6 @@ journal.window.settings.storage.originals.summary = { $quantity ->
         }
     }
 
-journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
-    [one] { $missing } mancante senza traccia di eliminazione
-    [many] { $missing } mancanti senza traccia di eliminazione
-   *[other] { $missing } mancanti senza traccia di eliminazione
-    }
-
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
     [one] 1 segmento ha un originale da 0 byte sul disco.
     [many] { $count } di segmenti hanno originali da 0 byte sul disco.

@@ -2273,10 +2273,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = दिखाते 
 
 journal.window.facets.activities.hide.group.confirm.title = कसरत के सभी { $count } रिकॉर्ड छिपाएँ?
 
-journal.window.facets.activities.hide.single.receipt = व्यू, खोज और एजेंट के नए अनुरोधों से छिपा दिया गया।
-
-journal.window.facets.activities.hide.single.show.hidden = छिपी गतिविधियाँ दिखाएँ
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
     *[title] आपने शीर्षक बदला
     [description] आपने विवरण बदला

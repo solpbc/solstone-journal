@@ -4970,8 +4970,6 @@ journal.window.transcripts.social.liked.by = { $account } లైక్ చేశ
 
 journal.window.transcripts.social.originally.by = అసలు రచయిత: { $author }
 
-journal.window.transcripts.social.author.unavailable = అసలు రచయిత అందుబాటులో లేరు
-
 journal.window.transcripts.social.published.by = { $account } ప్రచురించారు
 
 journal.window.transcripts.social.written.by = రాసినవారు: { $byline }

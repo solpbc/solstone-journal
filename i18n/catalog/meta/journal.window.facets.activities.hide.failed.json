@@ -1,0 +1,16 @@
+{
+  "description": "Shown under the hide button when hiding one activity didn't go through.",
+  "context": "Journal window, /app/activities/, the open activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5bdba804de3c7050d240781ea02d3212cdc7c28d76adf41c4356192d97ad0f38",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

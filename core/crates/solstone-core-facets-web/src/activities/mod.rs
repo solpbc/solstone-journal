@@ -2072,6 +2072,49 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn an_activity_filed_under_two_facets_counts_once_in_the_day() {
+        let root = tempfile::Builder::new().tempdir_in("/var/tmp").unwrap();
+        write(
+            &root.path().join("config/journal.json"),
+            r#"{"setup":{"completed_at":1767225600}}"#,
+        );
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None).unwrap();
+        let shared =
+            r#"{"id":"both","activity":"meeting","title":"Both","hidden":false,"source":"user"}"#;
+        let own =
+            r#"{"id":"own","activity":"meeting","title":"Own","hidden":false,"source":"user"}"#;
+        write(
+            &root.path().join("facets/work/activities/20260715.jsonl"),
+            &format!("{shared}\n{own}"),
+        );
+        write(
+            &root.path().join("facets/home/activities/20260715.jsonl"),
+            shared,
+        );
+        let (status, view) = request(
+            gated(root.path(), fixed_clock()),
+            "GET",
+            "/app/activities/api/day/20260715/view",
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(view["day_count"], 2);
+        let count = |name: &str| {
+            view["facets"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|facet| facet["name"] == name)
+                .unwrap()["count"]
+                .clone()
+        };
+        assert_eq!(count("work"), 2);
+        assert_eq!(count("home"), 1);
+    }
+
+    #[tokio::test]
     async fn activities_view_contract_and_spot_check() {
         let root = tempfile::Builder::new().tempdir_in("/var/tmp").unwrap();
         write(
@@ -2235,6 +2278,11 @@ mod tests {
             facets_w.iter().find(|f| f["name"] == "m").unwrap()["count"],
             2
         );
+
+        // The day's own total is the same whichever facet is asked for: two in
+        // work and one at home, with the muted facet left out.
+        assert_eq!(res["day_count"], 3);
+        assert_eq!(res_w["day_count"], 3);
 
         // Spot-check fixture assertions:
         // Visible s1 item: stream is "s1", concurrent is true, segment stream is "s1" (not null)

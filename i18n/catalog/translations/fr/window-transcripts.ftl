@@ -5398,8 +5398,6 @@ journal.window.transcripts.social.liked.by = aimé par { $account }
 
 journal.window.transcripts.social.originally.by = à l’origine par { $author }
 
-journal.window.transcripts.social.author.unavailable = auteur d’origine indisponible
-
 journal.window.transcripts.social.published.by = publié par { $account }
 
 journal.window.transcripts.social.written.by = écrit par { $byline }

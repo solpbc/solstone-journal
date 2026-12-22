@@ -120,6 +120,12 @@
   color: var(--ink);
 }
 
+.act-heading-day {
+  margin-left: 0.35rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
 .act-day-note {
   font-size: 0.875rem;
   color: var(--ink-faint);
@@ -509,6 +515,29 @@
   font-weight: 600;
   color: var(--ink);
   line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.act-panel-title--capped:not(.act-panel-title--open) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.act-panel-title-more {
+  align-self: flex-start;
+  min-height: var(--touch-min, 44px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .act-panel-meta {
@@ -1647,7 +1676,7 @@
       </div>
       <div data-date-nav data-date-nav-keep-search></div>
     </div>
-    <h1 class="act-heading" data-date-nav-heading></h1>
+    <h1 class="act-heading">{{journal.window.view.activities.label}} <span class="act-heading-day" data-date-nav-heading></span></h1>
     <div class="act-day-note" data-day-note></div>
   </div>
   <section class="act-tip" data-activities-tip hidden aria-label="{{journal.window.facets.activities.tip.heading}}">
@@ -1858,8 +1887,10 @@
     'history-undo-subline': window.JournalI18n.render('journal.window.facets.activities.history.undo.subline'),
     'history-undo-receipt': window.JournalI18n.render('journal.window.facets.activities.history.undo.receipt'),
     'history-undo-receipt-body': window.JournalI18n.render('journal.window.facets.activities.history.undo.receipt.body'),
-    'hide-single-receipt': window.JournalI18n.render('journal.window.facets.activities.hide.single.receipt'),
-    'hide-single-show-hidden': window.JournalI18n.render('journal.window.facets.activities.hide.single.show.hidden'),
+    'hide-failed': window.JournalI18n.render('journal.window.facets.activities.hide.failed'),
+    'unhide-failed': window.JournalI18n.render('journal.window.facets.activities.unhide.failed'),
+    'title-show-all': window.JournalI18n.render('journal.window.facets.activities.title.show.all'),
+    'title-show-less': window.JournalI18n.render('journal.window.facets.activities.title.show.less'),
     'remove-stale': window.JournalI18n.render('journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown'),
     'remove-failure': window.JournalI18n.render('journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again'),
     'home-today-link': window.JournalI18n.render('journal.window.facets.activities.copy.home.today.link'),
@@ -1908,6 +1939,7 @@
     editing: false,
     isDirty: false,
     expandedEvidence: false,
+    titleOpenKey: null,
     expandedMedia: false,
     movingMediaKey: null,
     mediaMoveQuery: '',
@@ -2179,7 +2211,7 @@
     const btnEl = document.querySelector('[data-scope-btn]');
     const facets = state.view.facets || [];
 
-    const nonMutedTotal = facets.filter(f => !f.muted).reduce((sum, f) => sum + (f.count || 0), 0);
+    const dayTotal = state.view.day_count ?? facets.filter(f => !f.muted).reduce((sum, f) => sum + (f.count || 0), 0);
     const selectedObj = state.facet ? facets.find(f => f.name === state.facet) : null;
     if (labelEl) {
       labelEl.textContent = selectedObj ? activityText('scope.selected.facet', [['facet_name', String((selectedObj.title || selectedObj.name) ?? '{facet}')]]) : STRINGS['scope-all'];
@@ -2198,7 +2230,7 @@
     }
 
     if (listboxEl) {
-      let opts = `<li class="act-scope-option" role="option" aria-selected="${state.facet === null}" data-facet="" tabindex="-1"><span data-copy-key="scope-all-option">${esc(STRINGS['scope-all-option'])}</span><span class="act-scope-count">${nonMutedTotal}</span></li>`;
+      let opts = `<li class="act-scope-option" role="option" aria-selected="${state.facet === null}" data-facet="" tabindex="-1"><span data-copy-key="scope-all-option">${esc(STRINGS['scope-all-option'])}</span><span class="act-scope-count">${dayTotal}</span></li>`;
       facets.filter(f => !f.muted).forEach(f => {
         const mark = scopeMarkHtml(f);
         opts += `<li class="act-scope-option" role="option" aria-selected="${state.facet === f.name}" data-facet="${esc(f.name)}" tabindex="-1"><span>${mark}${esc(f.title || f.name)}</span><span class="act-scope-count">${f.count || 0}</span></li>`;
@@ -2649,8 +2681,10 @@
     }
     phtml += `<div class="act-panel-scroll">`;
 
-    // Title
-    phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title">${renderInlineBackticks(item.title)}</h2></div>`;
+    // Title. With a summary under it, a long title stops at three lines and
+    // opens in full on a tap.
+    const titleCapped = item.summary != null;
+    phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title${titleCapped ? ' act-panel-title--capped' : ''}" id="act-panel-title">${renderInlineBackticks(item.title)}</h2></div>${titleCapped ? `<button type="button" class="act-panel-title-more" data-title-more aria-controls="act-panel-title" aria-expanded="false" hidden>${esc(STRINGS['title-show-all'])}</button>` : ''}`;
 
     // Meta
     const timeRange = formatClockRange(item.start, item.end, item.end_min != null);
@@ -2676,7 +2710,8 @@
       if (justHidden) {
         phtml += `<div class="act-panel-status" role="status" data-copy-key="hidden-status">${esc(STRINGS['hidden-status'])}</div>`;
       }
-      for (const reasonKey of hiddenReasons(item)) {
+      // Right after a hide, the line above already says so.
+      for (const reasonKey of justHidden ? [] : hiddenReasons(item)) {
         phtml += `<div class="act-panel-hidden-reason" data-copy-key="${reasonKey}">${STRINGS[reasonKey] || STRINGS['reason-other']}</div>`;
       }
     }
@@ -2943,6 +2978,7 @@
     panelArea.innerHTML = phtml;
 
     // Bind panel events
+    bindTitleCap(panelArea, itemKey(item));
     panelArea.querySelector('[data-close-sheet]')?.addEventListener('click', () => {
       closePanel();
     });
@@ -4230,11 +4266,31 @@
     }
   }
 
-  function postRecord(item, action, control) {
+  function bindTitleCap(panelArea, key) {
+    const title = panelArea.querySelector('.act-panel-title--capped');
+    const more = panelArea.querySelector('[data-title-more]');
+    if (!title || !more) return;
+    const draw = () => {
+      const open = state.titleOpenKey === key;
+      title.classList.toggle('act-panel-title--open', open);
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = STRINGS[open ? 'title-show-less' : 'title-show-all'];
+      more.hidden = !open && title.scrollHeight <= title.clientHeight + 1;
+    };
+    more.addEventListener('click', () => {
+      state.titleOpenKey = state.titleOpenKey === key ? null : key;
+      draw();
+    });
+    draw();
+    // Turning the tablet or resizing the window changes how many lines it takes.
+    if (typeof ResizeObserver === 'function') new ResizeObserver(draw).observe(title);
+  }
+
+  function postRecord(item, action, control, failureText) {
     const url = `/app/activities/api/day/${state.day}/record/${encodeURIComponent(item.id)}/${action}?facet=${encodeURIComponent(item.facet)}`;
     const opts = { method: 'POST', headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' }, body: '{}' };
     if (control && window.saveControl) {
-      return window.saveControl({ el: control, fetchArgs: [url, opts], revertOnError: false });
+      return window.saveControl({ el: control, fetchArgs: [url, opts], revertOnError: false, failureText });
     }
     return window.apiJson(url, opts);
   }
@@ -4242,31 +4298,11 @@
   async function mutateHide(item, control) {
     const token = captured();
     try {
-      await postRecord(item, 'mute', control);
+      await postRecord(item, 'mute', control, STRINGS['hide-failed']);
       if (!still(token)) return;
 
       state.outlineBlock = true;
       state.justHidden = state.includeHidden ? null : { item };
-      if (!isGroupedWorkout(item)) {
-        if (state.hideNotifId != null) {
-          window.AppServices?.notifications?.dismiss?.(state.hideNotifId);
-          state.hideNotifId = null;
-        }
-        state.hideNotifId = window.AppServices?.notifications?.show?.({
-          app: 'activities',
-          title: STRINGS['hide-single-receipt'],
-          dismissible: true,
-          autoDismiss: 8000,
-          buttons: state.includeHidden ? [] : [{
-            label: STRINGS['hide-single-show-hidden'],
-            onClick: () => {
-              if (!live()) return;
-              state.includeHidden = true;
-              fetchView();
-            },
-          }],
-        }) ?? null;
-      }
       await fetchView();
       if (!still(token)) return;
       refreshDateNav();
@@ -4279,13 +4315,8 @@
   async function mutateUnhide(item, control) {
     const token = captured();
     try {
-      await postRecord(item, 'unmute', control);
+      await postRecord(item, 'unmute', control, STRINGS['unhide-failed']);
       if (!still(token)) return;
-      if (state.hideNotifId != null) {
-        window.AppServices?.notifications?.dismiss?.(state.hideNotifId);
-        state.hideNotifId = null;
-      }
-      window.AppServices?.notifications?.dismissApp?.('activities');
       state.outlineBlock = null;
       state.justHidden = null;
       await fetchView();

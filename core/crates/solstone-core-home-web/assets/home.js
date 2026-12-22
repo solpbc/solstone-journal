@@ -2349,7 +2349,7 @@
       if (facetChips.length) {
         // Both halves of "N of M" have to count the same population. The
         // facet_data counts are whole-day and cover every facet, while
-        // `activities` is the rolling window this card shows, so summing the
+        // `activities` holds one row per activity, so summing the
         // counts against it printed a numerator larger than its denominator.
         // Count the shown activities that land in a measured facet instead.
         // G1-101.

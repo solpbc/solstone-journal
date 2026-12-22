@@ -156,10 +156,7 @@ fn replay_convey_home_corpus() {
     }
     for case in groups["needs_you"].as_array().unwrap() {
         eq(
-            &json!(needs_you::classify_needs_you(
-                &case["input"]["attention"],
-                case["input"]["pulse_needs"].as_array().unwrap()
-            )),
+            &json!(needs_you::classify_needs_you(&case["input"]["attention"])),
             &case["output"],
             "needs_you",
         );
@@ -307,7 +304,7 @@ fn replay_convey_home_corpus() {
         );
         asserted += 1;
     }
-    assert_eq!(asserted, 1261);
+    assert_eq!(asserted, 1234);
 }
 
 fn rewrite_sol_urls_in_value(value: &mut Value) {

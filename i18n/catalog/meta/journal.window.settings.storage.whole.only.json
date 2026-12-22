@@ -1,0 +1,21 @@
+{
+  "description": "Total size of the journal when nothing else adds to it. The value is a size with units.",
+  "context": "Journal window, settings, storage, under the sizes of original media and derived content.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9c41073a0c4be36e488ffe6f3ce217d850b1b86eec77280c6ff5e45c34ebe150",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

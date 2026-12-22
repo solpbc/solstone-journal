@@ -2326,10 +2326,6 @@ journal.window.facets.activities.hide.group.confirm.cancel = keep visible
 
 journal.window.facets.activities.hide.group.confirm.title = hide all { $count } workout records?
 
-journal.window.facets.activities.hide.single.receipt = hidden from views, search, and new agent requests.
-
-journal.window.facets.activities.hide.single.show.hidden = show hidden
-
 journal.window.facets.activities.history.changed.fields = { $field_group ->
         *[title] you changed the title
          [description] you changed the description
@@ -8349,7 +8345,7 @@ journal.window.backup.copy.offload.labels.projected = on your journal's computer
 
 journal.window.backup.copy.offload.labels.proposed = proposed to leave your journal's computer
 
-journal.window.backup.copy.offload.labels.raw.media = on your journal's computer
+journal.window.backup.copy.offload.labels.raw.media = original media on your journal's computer
 
 journal.window.backup.copy.offload.labels.under.one.mib = under 1 { $slot1 }
 
@@ -10417,7 +10413,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = grew as more of it came in
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = hidden. it's still in your journal.
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = hidden from views, search, and new agent requests. it's still in your journal.
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = hidden with the solstone command
 
@@ -13004,7 +13000,7 @@ journal.window.shared.api.authentication.required = Authentication required
 
 journal.window.shared.api.malformed.response = Malformed server response
 
-journal.window.shared.api.request.failed = Request failed
+journal.window.shared.api.request.failed = that didn't work. try again in a moment.
 
 journal.window.shared.api.window.explanation.couldn.t.finish.that.request = couldn't finish that request.
 
@@ -13014,7 +13010,7 @@ journal.window.shared.app.label.try.now = Try now
 
 journal.window.shared.app.notification.title = Notification
 
-journal.window.shared.app.request.failed = Request failed
+journal.window.shared.app.request.failed = that didn't work. try again in a moment.
 
 journal.window.shared.app.visible.text.click.to.copy = (click to copy)
 
@@ -13214,7 +13210,6 @@ journal.window.shared.mount.workspace.button.label.try.again = try again
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = couldn't load this section
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = reload to try again.
 
 journal.window.shared.question.visible.text.cancel = cancel
 
@@ -24602,11 +24597,6 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
-        [one] { $missing } missing with no deletion record
-       *[other] { $missing } missing with no deletion record
-    }
-
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
         [one] 1 segment has a 0-byte original on disk.
        *[other] { $count } segments have 0-byte originals on disk.
@@ -31531,7 +31521,6 @@ journal.window.transcripts.social.kind.article = Standard.site article
 journal.window.transcripts.social.reposted.by = reposted by { $account }
 journal.window.transcripts.social.liked.by = liked by { $account }
 journal.window.transcripts.social.originally.by = originally by { $author }
-journal.window.transcripts.social.author.unavailable = original author unavailable
 journal.window.transcripts.social.published.by = published by { $account }
 journal.window.transcripts.social.written.by = written by { $byline }
 journal.window.transcripts.social.open.bluesky = open on Bluesky
@@ -32998,3 +32987,43 @@ journal.window.sources.source.or.date.unit.label.other = other sources
 journal.window.stats.reprocess.saved = request saved.
 
 journal.window.items.error.more = couldn't load more items. try again.
+
+journal.window.facets.activities.hide.failed = couldn't hide this. it's still showing. try again.
+
+journal.window.facets.activities.unhide.failed = couldn't unhide this. it's still hidden. try again.
+
+journal.window.facets.activities.title.show.all = show full title
+
+journal.window.facets.activities.title.show.less = show less
+
+journal.window.facets.experiences.empty.day.today.heading = no experiences from today yet
+
+journal.window.facets.experiences.empty.day.today = any notable episodes from today appear after the day wraps up, or you can start one yourself.
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+        [one] { $count } segment has its text but no original file, and there's no record of one being removed.
+       *[other] { $count } segments have their text but no original file, and there's no record of one being removed.
+    }
+
+journal.window.settings.storage.whole.total = plus { $rest } for the rest of your journal, not counting the trash. together that's { $total }, about the size of a full export.
+
+journal.window.settings.storage.whole.only = { $total } in all, not counting the trash. that's about the size of a full export.
+
+journal.window.settings.storage.whole.counting = counting the rest of your journal…
+
+journal.window.thinking.runs.group.model.line = ran on { $model_name }.
+
+journal.window.thinking.runs.updated.days.reason = something was added or changed on these days after their last daily thinking, or it hasn't finished yet.
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+        [one] { $year } · { $count } day
+       *[other] { $year } · { $count } days
+    }
+
+journal.window.transcripts.social.row.like = you liked a post
+
+journal.window.transcripts.social.row.like.author = you liked a post by { $author }
+
+journal.window.transcripts.social.row.repost = you reposted a post
+
+journal.window.transcripts.social.row.repost.author = you reposted a post by { $author }
