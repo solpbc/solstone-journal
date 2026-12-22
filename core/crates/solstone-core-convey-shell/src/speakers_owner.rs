@@ -17,10 +17,11 @@ use crate::speakers_calendar::audio_embedding_sources;
 use crate::speakers_npz::{
     OwnerCentroidSummary, load_voiceprints, npz_row_count, owner_centroid_summary,
 };
-use crate::speakers_quality::{ManualOwnerTagStats, manual_owner_tag_stats, principal_folder};
+use crate::speakers_quality::{manual_owner_marks_of, principal_folder};
 use solstone_core_speaker_resolve::owner_detection::{
     CANDIDATE_EXPANSION_MAX_EMBEDDINGS, intra_cosine_p25, segment_overlap_fraction,
 };
+use solstone_core_speaker_resolve::owner_provisional::ManualOwnerMarks;
 use solstone_core_speaker_resolve::owner_voice::{
     cooldown_days_remaining, next_look_after, relabel_progress, voiceprint_state,
 };
@@ -134,12 +135,12 @@ fn owner_setup_status(root: &Path) -> Result<Value, OwnerStatusError> {
         None
     };
     drop(lock);
-    let manual_stats = manual_owner_tag_stats(root, &principal_id)
+    let marks = manual_owner_marks_of(root, &principal_id)
         .map_err(|error| OwnerStatusError::Failed(error.to_string()))?;
     if status == "confirmed" {
-        return confirmed_status(root, &principal_id, &manual_stats, centroid);
+        return confirmed_status(root, &principal_id, marks.lines.len(), centroid);
     }
-    let diagnostics = diagnostics(root, &manual_stats)?;
+    let diagnostics = diagnostics(root, &marks)?;
 
     Ok(match status {
         "candidate" => {
@@ -188,7 +189,7 @@ fn owner_setup_status(root: &Path) -> Result<Value, OwnerStatusError> {
             }
         }
         "low_quality" => {
-            let guidance = manual_guidance(&manual_stats);
+            let guidance = manual_guidance(diagnostics.manual_tags_count);
             json!({
                 "status": "low_quality",
                 "source": voiceprint.get("source").cloned().unwrap_or_else(|| json!("candidate_pool")),
@@ -208,7 +209,7 @@ fn owner_setup_status(root: &Path) -> Result<Value, OwnerStatusError> {
             })
         }
         "no_cluster" => {
-            let guidance = manual_guidance(&manual_stats);
+            let guidance = manual_guidance(diagnostics.manual_tags_count);
             json!({
                 "status": "no_cluster",
                 "manual_tags_count": diagnostics.manual_tags_count,
@@ -251,16 +252,16 @@ fn owner_setup_status(root: &Path) -> Result<Value, OwnerStatusError> {
                     "guidance": OWNER_DETECT_CANDIDATE_GUIDANCE,
                 }));
             }
-            manual_fallback(&diagnostics, &manual_stats)
+            manual_fallback(&diagnostics)
         }
-        _ => manual_fallback(&diagnostics, &manual_stats),
+        _ => manual_fallback(&diagnostics),
     })
 }
 
 fn confirmed_status(
     root: &Path,
     principal_id: &str,
-    manual_stats: &ManualOwnerTagStats,
+    manual_tags_count: usize,
     centroid: Option<OwnerCentroidSummary>,
 ) -> Result<Value, OwnerStatusError> {
     let folder = principal_folder(root, principal_id);
@@ -305,7 +306,7 @@ fn confirmed_status(
             "evidence_intra_cosine_p25": centroid.as_ref().and_then(|centroid| centroid.evidence_intra_cosine_p25),
             "evidence_tier": centroid.as_ref().map(|centroid| centroid.evidence_tier.clone()),
         },
-        "manual_tags_count": manual_stats.manual_tags_count,
+        "manual_tags_count": manual_tags_count,
     }))
 }
 
@@ -318,17 +319,14 @@ struct Diagnostics {
     segments_with_embeddings: usize,
 }
 
-fn diagnostics(
-    root: &Path,
-    manual_stats: &ManualOwnerTagStats,
-) -> Result<Diagnostics, OwnerStatusError> {
+fn diagnostics(root: &Path, marks: &ManualOwnerMarks) -> Result<Diagnostics, OwnerStatusError> {
     let (segments_available, embeddings_available) = owner_embedding_inventory(root)?;
     Ok(Diagnostics {
-        manual_tags_count: manual_stats.manual_tags_count,
+        manual_tags_count: marks.lines.len(),
         segments_available,
         embeddings_available,
-        streams_represented: manual_stats.streams_represented,
-        can_build_from_tags: manual_stats.manual_tags_count >= OWNER_BOOTSTRAP_MIN_STATEMENTS,
+        streams_represented: marks.streams_represented(),
+        can_build_from_tags: marks.lines.len() >= OWNER_BOOTSTRAP_MIN_STATEMENTS,
         segments_with_embeddings: segments_available,
     })
 }
@@ -338,13 +336,13 @@ struct ManualGuidance {
     guidance: String,
 }
 
-fn manual_guidance(stats: &ManualOwnerTagStats) -> ManualGuidance {
-    if stats.manual_tags_count >= OWNER_BOOTSTRAP_MIN_STATEMENTS {
+fn manual_guidance(manual_tags_count: usize) -> ManualGuidance {
+    if manual_tags_count >= OWNER_BOOTSTRAP_MIN_STATEMENTS {
         return ManualGuidance {
             next_step: "build_from_tags",
             guidance: format!(
                 "You have {} validated owner tags (minimum {}). Run solstone call speakers build-from-tags to save your owner voice; add more with solstone call speakers tag-owner <day> <stream> <segment> <source> <sentence-id> if needed.",
-                stats.manual_tags_count, OWNER_BOOTSTRAP_MIN_STATEMENTS,
+                manual_tags_count, OWNER_BOOTSTRAP_MIN_STATEMENTS,
             ),
         };
     }
@@ -352,13 +350,13 @@ fn manual_guidance(stats: &ManualOwnerTagStats) -> ManualGuidance {
         next_step: "seed_manual_tags",
         guidance: format!(
             "Use solstone call speakers tag-owner <day> <stream> <segment> <source> <sentence-id> on owner sentences in raw media until you have {OWNER_BOOTSTRAP_MIN_STATEMENTS} validated owner tags; {} more needed. The last one saves your voice; if it doesn't, run solstone call speakers build-from-tags to see why.",
-            OWNER_BOOTSTRAP_MIN_STATEMENTS - stats.manual_tags_count,
+            OWNER_BOOTSTRAP_MIN_STATEMENTS - manual_tags_count,
         ),
     }
 }
 
-fn manual_fallback(diagnostics: &Diagnostics, manual_stats: &ManualOwnerTagStats) -> Value {
-    let guidance = manual_guidance(manual_stats);
+fn manual_fallback(diagnostics: &Diagnostics) -> Value {
+    let guidance = manual_guidance(diagnostics.manual_tags_count);
     json!({
         "status": "none",
         "manual_tags_count": diagnostics.manual_tags_count,
@@ -460,15 +458,9 @@ mod tests {
         let root = temp.path();
         let principal_id = "owner_person";
 
-        let manual_stats = ManualOwnerTagStats {
-            manual_tags_count: 5,
-            streams_represented: 1,
-            lookup_error_count: 0,
-        };
-
         // 1. centroid: None -> intra_cosine_p25 is null and streams is empty
-        let res_no_centroid = confirmed_status(root, principal_id, &manual_stats, None)
-            .expect("readable voiceprints");
+        let res_no_centroid =
+            confirmed_status(root, principal_id, 5, None).expect("readable voiceprints");
         assert_eq!(res_no_centroid["status"], "confirmed");
         assert!(res_no_centroid["centroid_metadata"]["intra_cosine_p25"].is_null());
         assert_eq!(res_no_centroid["centroid_metadata"]["streams"], json!([]));
@@ -517,9 +509,8 @@ mod tests {
         };
 
         // 2. centroid: Some(...) with real voiceprint -> number and streams from file
-        let res_with_centroid =
-            confirmed_status(root, principal_id, &manual_stats, Some(centroid_summary))
-                .expect("readable voiceprints");
+        let res_with_centroid = confirmed_status(root, principal_id, 5, Some(centroid_summary))
+            .expect("readable voiceprints");
         assert_eq!(res_with_centroid["status"], "confirmed");
         assert!(res_with_centroid["centroid_metadata"]["intra_cosine_p25"].is_number());
         assert_eq!(
@@ -539,9 +530,8 @@ mod tests {
             evidence_hash: Some("abc".to_owned()),
             evidence_intra_cosine_p25: Some(0.4),
         };
-        let res_corrupted =
-            confirmed_status(root, principal_id, &manual_stats, Some(centroid_summary2))
-                .expect("readable voiceprints");
+        let res_corrupted = confirmed_status(root, principal_id, 5, Some(centroid_summary2))
+            .expect("readable voiceprints");
         assert!(res_corrupted["centroid_metadata"]["intra_cosine_p25"].is_null());
         assert_eq!(res_corrupted["centroid_metadata"]["streams"], json!([]));
 
@@ -557,9 +547,8 @@ mod tests {
             evidence_hash: Some("abc".to_owned()),
             evidence_intra_cosine_p25: Some(0.4),
         };
-        let res_deleted =
-            confirmed_status(root, principal_id, &manual_stats, Some(centroid_summary3))
-                .expect("readable voiceprints");
+        let res_deleted = confirmed_status(root, principal_id, 5, Some(centroid_summary3))
+            .expect("readable voiceprints");
         assert!(res_deleted["centroid_metadata"]["intra_cosine_p25"].is_null());
         assert_eq!(res_deleted["centroid_metadata"]["streams"], json!([]));
     }

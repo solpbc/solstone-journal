@@ -118,7 +118,19 @@ fn line(model: Model, speaker: &str, salt: &str) -> Vec<f32> {
 }
 
 fn write_recording(root: &Path, day: &str, speaker: &str, count: usize, model: Model) {
-    let dir = root.join("chronicle").join(day).join(STREAM).join(SEGMENT);
+    write_recording_on(root, day, STREAM, SEGMENT, speaker, count, model);
+}
+
+fn write_recording_on(
+    root: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    speaker: &str,
+    count: usize,
+    model: Model,
+) {
+    let dir = root.join("chronicle").join(day).join(stream).join(segment);
     fs::create_dir_all(dir.join("talents")).unwrap();
     let mut jsonl = String::from("{\"raw\":\"audio.flac\"}\n");
     let mut floats = Vec::new();
@@ -131,7 +143,7 @@ fn write_recording(root: &Path, day: &str, speaker: &str, count: usize, model: M
         );
         jsonl.push('\n');
         floats.extend(
-            line(model, speaker, &format!("{day}-{sid}"))
+            line(model, speaker, &format!("{day}-{stream}-{segment}-{sid}"))
                 .into_iter()
                 .flat_map(f32::to_le_bytes),
         );
@@ -206,27 +218,31 @@ async fn get(root: &Path, path: &str) -> Value {
 /// Marks one line as the owner on the page, retrying while a background relabel
 /// holds the journal.
 async fn mark(root: &Path, day: &str, sentence_id: usize) -> Value {
+    mark_on(root, day, STREAM, SEGMENT, sentence_id).await
+}
+
+async fn mark_on(root: &Path, day: &str, stream: &str, segment: &str, sentence_id: usize) -> Value {
     mark_through(
         root,
         "/app/speakers/api/assign-attribution",
-        day,
-        sentence_id,
+        json!({"day":day,"stream_layout":"named","stream":stream,"segment_key":segment,
+               "source":SOURCE,"sentence_id":sentence_id,"speaker":"owner","teach_voice":true}),
     )
     .await
 }
 
 /// The same mark, from the terminal's `tag-owner`.
 async fn tag(root: &Path, day: &str, sentence_id: usize) -> Value {
-    mark_through(root, "/app/speakers/api/owner/tag-cli", day, sentence_id).await
+    mark_through(
+        root,
+        "/app/speakers/api/owner/tag-cli",
+        json!({"day":day,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,
+               "source":SOURCE,"sentence_id":sentence_id}),
+    )
+    .await
 }
 
-async fn mark_through(root: &Path, path: &str, day: &str, sentence_id: usize) -> Value {
-    let mut body = json!({"day":day,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,
-                          "source":SOURCE,"sentence_id":sentence_id});
-    if path.ends_with("assign-attribution") {
-        body["speaker"] = json!("owner");
-        body["teach_voice"] = json!(true);
-    }
+async fn mark_through(root: &Path, path: &str, body: Value) -> Value {
     let mut last = Value::Null;
     for _ in 0..400 {
         let (status, answer) = post(root, path, body.clone()).await;
@@ -431,4 +447,138 @@ async fn a_mark_from_the_terminal_waits_for_the_lock_and_writes_nothing_without_
     assert!(!root.join("entities/owner/voiceprints.npz").exists());
     drop(held);
     assert_eq!(tag(root, "20261130", 1).await["status"], "assigned");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn marks_at_the_same_minute_on_two_devices_all_build_the_owner_voice() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    for stream in ["mic", "phone"] {
+        write_recording_on(
+            root,
+            "20261130",
+            stream,
+            SEGMENT,
+            "owner",
+            15,
+            Model::Current,
+        );
+        for sentence_id in 1..=15 {
+            mark_on(root, "20261130", stream, SEGMENT, sentence_id).await;
+        }
+    }
+    let mut status = Value::Null;
+    for _ in 0..400 {
+        status = get(root, "/app/speakers/api/owner/status").await;
+        if status["status"] == "confirmed" {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    assert_eq!(status["status"], "confirmed", "{status}");
+    assert_eq!(status["manual_tags_count"], 30, "{status}");
+    assert_eq!(status["centroid_metadata"]["cluster_size"], 30, "{status}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn marks_on_lines_with_no_voice_data_are_not_counted() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    for (day, count) in [("20261129", 3), ("20261130", 4)] {
+        write_recording(root, day, "owner", count, Model::Current);
+        for sentence_id in 1..=count {
+            mark(root, day, sentence_id).await;
+        }
+    }
+    let status = get(root, "/app/speakers/api/owner/status").await;
+    assert_eq!(status["manual_tags_count"], 7, "{status}");
+    fs::remove_file(
+        root.join("chronicle/20261129")
+            .join(STREAM)
+            .join(SEGMENT)
+            .join(format!("{SOURCE}.npz")),
+    )
+    .unwrap();
+    let status = get(root, "/app/speakers/api/owner/status").await;
+    assert_eq!(status["manual_tags_count"], 4, "{status}");
+}
+
+#[tokio::test]
+async fn a_voice_file_that_cannot_be_read_counts_no_marks() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    write_recording(root, "20261130", "owner", 4, Model::Current);
+    for sentence_id in 1..=4 {
+        mark(root, "20261130", sentence_id).await;
+    }
+    let voice = root.join("entities/owner/voiceprints.npz");
+    let sound = fs::read(&voice).unwrap();
+    let count =
+        async || get(root, "/app/speakers/api/owner/status").await["manual_tags_count"].clone();
+
+    // Every member holds something else.
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    for member in ["embeddings.npy", "metadata.npy"] {
+        writer
+            .start_file(member, SimpleFileOptions::default())
+            .unwrap();
+        writer.write_all(b"damaged").unwrap();
+    }
+    fs::write(&voice, writer.finish().unwrap().into_inner()).unwrap();
+    assert_eq!(count().await, 0);
+
+    // A member's bytes no longer match their checksum.
+    let mut archive = zip::ZipArchive::new(Cursor::new(sound.clone())).unwrap();
+    let start = archive
+        .by_name("embeddings.npy")
+        .unwrap()
+        .data_start()
+        .unwrap();
+    let mut damaged = sound.clone();
+    damaged[usize::try_from(start).unwrap() + 200] ^= 0xff;
+    fs::write(&voice, damaged).unwrap();
+    assert_eq!(count().await, 0);
+
+    fs::write(&voice, sound).unwrap();
+    assert_eq!(count().await, 4);
+}
+
+/// The saved voice remembers which lines it was built from, so a redo over the
+/// same lines changes nothing. A new order would read as new lines.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn redoing_the_voice_from_the_same_lines_changes_nothing() {
+    let journal = Journal::new();
+    let root = journal.0.as_path();
+    for (day, stream, segment) in [
+        ("20261130", "phone", "100000_300"),
+        ("20261130", "mic", "110000_300"),
+        ("20261129", "phone", "120000_300"),
+    ] {
+        write_recording_on(root, day, stream, segment, "owner", 10, Model::Current);
+        for sentence_id in 1..=10 {
+            mark_on(root, day, stream, segment, sentence_id).await;
+        }
+    }
+    let mut built = Value::Null;
+    for _ in 0..400 {
+        built = post(root, "/app/speakers/api/owner/rebuild", json!({}))
+            .await
+            .1;
+        if built["status"] == "rebuilt" {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    assert_eq!(built["status"], "rebuilt", "{built}");
+    assert_eq!(built["cluster_size"], 30, "{built}");
+    let status = get(root, "/app/speakers/api/owner/status").await;
+    assert_eq!(
+        status["centroid_metadata"]["evidence_hash"],
+        "c8d68716b8bb37c4028166203aa0884d19809e8aa9dab506669dfb93875e835e",
+        "{status}"
+    );
+    let again = post(root, "/app/speakers/api/owner/rebuild", json!({}))
+        .await
+        .1;
+    assert_eq!(again["status"], "unchanged", "{again}");
 }

@@ -5,7 +5,7 @@ use crate::window_catalog;
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
 use axum::http::StatusCode;
@@ -14,17 +14,15 @@ use axum::{Extension, Json};
 use serde::Serialize;
 use serde_json::Value;
 use solstone_core_convey_http::envelope::error_envelope;
-use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout};
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
     admitted_speaker_ids, day_dirs, has_audio_embedding_source, iter_segments,
     label_has_admitted_speaker, live_entities,
 };
-use crate::speakers_npz::{load_voiceprints, owner_centroid_summary};
-use solstone_core_speaker_resolve::segment_catalog::{
-    CatalogBuildError, SegmentLookup, decode_stream_layout_value, lookup_segment,
-};
+use crate::speakers_npz::{entity_folder_voiceprints_for_read, owner_centroid_summary};
+use solstone_core_speaker_resolve::owner_provisional::{ManualOwnerMarks, manual_owner_marks};
+use solstone_core_speaker_resolve::segment_catalog::CatalogBuildError;
 
 pub(crate) const QUALITY_WINDOW_DAYS: usize = 30;
 
@@ -512,7 +510,7 @@ fn owner_voice_state_in(
         .and_then(Value::as_str)
         .map(str::to_owned)
         .unwrap_or_else(|| "none".to_owned());
-    let manual_stats = manual_owner_tag_stats_in(root, principal_id, owner_folder)?;
+    let manual_marks = manual_owner_marks_in(root, principal_id, owner_folder)?;
     if let Ok(path) =
         solstone_core_speaker_resolve::owner_centroid::owner_centroid_file_in(root, owner_folder)
         && let Some(centroid) = owner_centroid_summary(&path)?
@@ -523,7 +521,7 @@ fn owner_voice_state_in(
             centroid_saved: true,
             evidence_tier: Some(centroid.evidence_tier),
             evidence_count: centroid.cluster_size,
-            manual_tag_lookup_error_count: manual_stats.lookup_error_count,
+            manual_tag_lookup_error_count: manual_marks.lookup_errors,
             built_at: centroid.created_at,
             refreshed_at: Some(centroid.last_refreshed_at),
         });
@@ -536,228 +534,30 @@ fn owner_voice_state_in(
             .get("evidence_tier")
             .and_then(Value::as_str)
             .map(str::to_owned),
-        evidence_count: i32::try_from(manual_stats.manual_tags_count).unwrap_or(i32::MAX),
-        manual_tag_lookup_error_count: manual_stats.lookup_error_count,
+        evidence_count: i32::try_from(manual_marks.lines.len()).unwrap_or(i32::MAX),
+        manual_tag_lookup_error_count: manual_marks.lookup_errors,
         built_at: None,
         refreshed_at: None,
     })
 }
 
-#[derive(Default)]
-pub(crate) struct ManualOwnerTagStats {
-    pub(crate) manual_tags_count: usize,
-    pub(crate) streams_represented: usize,
-    pub(crate) lookup_error_count: usize,
-}
-
-pub(crate) fn count_manual_owner_tags(
+/// The owner's marks as their voice would be built from them, so the number a
+/// page shows is the number the build uses.
+pub(crate) fn manual_owner_marks_of(
     root: &Path,
     principal_id: &str,
-) -> Result<usize, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    Ok(manual_owner_tag_stats(root, principal_id)?.manual_tags_count)
+) -> Result<ManualOwnerMarks, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
+    manual_owner_marks_in(root, principal_id, &principal_folder(root, principal_id))
 }
 
-pub(crate) fn manual_owner_tag_stats(
-    root: &Path,
-    principal_id: &str,
-) -> Result<ManualOwnerTagStats, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    let folder = principal_folder(root, principal_id);
-    manual_owner_tag_stats_in(root, principal_id, &folder)
-}
-
-pub(crate) fn manual_owner_tag_stats_in(
+fn manual_owner_marks_in(
     root: &Path,
     principal_id: &str,
     owner_folder: &str,
-) -> Result<ManualOwnerTagStats, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    let Some(path) = solstone_core_entity::entity_voiceprints_path(root, owner_folder).ok() else {
-        return Ok(ManualOwnerTagStats {
-            manual_tags_count: 0,
-            streams_represented: 0,
-            lookup_error_count: 0,
-        });
-    };
-    let Some(voiceprints) = load_voiceprints(&path)? else {
-        return Ok(ManualOwnerTagStats {
-            manual_tags_count: 0,
-            streams_represented: 0,
-            lookup_error_count: 0,
-        });
-    };
-    let mut latest =
-        BTreeMap::<(String, String, String, String, String, i64), (i64, usize, Value)>::new();
-    let mut invalid_layout_count = 0;
-    for (index, row) in voiceprints.metadata.into_iter().enumerate() {
-        let Some(day) = row.get("day").and_then(Value::as_str) else {
-            continue;
-        };
-        let Some(segment_key) = row.get("segment_key").and_then(Value::as_str) else {
-            continue;
-        };
-        let Some(source) = row.get("source").and_then(Value::as_str) else {
-            continue;
-        };
-        let Some(sentence_id) = value_as_i64(row.get("sentence_id")) else {
-            continue;
-        };
-        let layout = match decode_stream_layout_value(row.get("stream_layout")) {
-            Ok(SegmentLayout::Direct) => "direct",
-            Ok(SegmentLayout::Named) => "named",
-            Err(_) => {
-                invalid_layout_count += 1;
-                continue;
-            }
-        };
-        let added_at = value_as_i64(row.get("added_at")).unwrap_or(-1);
-        let key = (
-            day.to_owned(),
-            layout.to_owned(),
-            row.get("stream")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned(),
-            segment_key.to_owned(),
-            source.to_owned(),
-            sentence_id,
-        );
-        if latest
-            .get(&key)
-            .is_none_or(|current| (added_at, index) > (current.0, current.1))
-        {
-            latest.insert(key, (added_at, index, row));
-        }
-    }
-    let mut manual_tags_count = 0;
-    let mut lookup_error_count = invalid_layout_count;
-    let mut streams = std::collections::BTreeSet::new();
-    let mut reads = ManualOwnerTagReads::default();
-    for (_, _, row) in latest.into_values() {
-        match manual_owner_tag_stream(root, principal_id, &row, &mut reads) {
-            ManualOwnerTagResolution::Tagged(stream) => {
-                manual_tags_count += 1;
-                if !stream.is_empty() {
-                    streams.insert(stream);
-                }
-            }
-            ManualOwnerTagResolution::LookupError => lookup_error_count += 1,
-            ManualOwnerTagResolution::NotTagged => {}
-        }
-    }
-    Ok(ManualOwnerTagStats {
-        manual_tags_count,
-        streams_represented: streams.len(),
-        lookup_error_count,
-    })
-}
-
-fn value_as_i64(value: Option<&Value>) -> Option<i64> {
-    value
-        .and_then(Value::as_i64)
-        .or_else(|| value.and_then(Value::as_str)?.parse().ok())
-}
-
-enum ManualOwnerTagResolution {
-    Tagged(String),
-    NotTagged,
-    LookupError,
-}
-
-// A request validates many statements from the same recordings. Read each
-// label file and source overlap once, without retaining data across requests.
-#[derive(Default)]
-struct ManualOwnerTagReads {
-    labels: BTreeMap<PathBuf, Option<Value>>,
-    overlap: BTreeMap<PathBuf, f64>,
-}
-
-fn manual_owner_tag_stream(
-    root: &Path,
-    principal_id: &str,
-    row: &Value,
-    reads: &mut ManualOwnerTagReads,
-) -> ManualOwnerTagResolution {
-    let Some(day) = row.get("day").and_then(Value::as_str) else {
-        return ManualOwnerTagResolution::NotTagged;
-    };
-    let Some(segment_key) = row.get("segment_key").and_then(Value::as_str) else {
-        return ManualOwnerTagResolution::NotTagged;
-    };
-    let Some(source) = row.get("source").and_then(Value::as_str) else {
-        return ManualOwnerTagResolution::NotTagged;
-    };
-    let Some(sentence_id) = value_as_i64(row.get("sentence_id")) else {
-        return ManualOwnerTagResolution::NotTagged;
-    };
-    let Ok(layout) = decode_stream_layout_value(row.get("stream_layout")) else {
-        return ManualOwnerTagResolution::LookupError;
-    };
-    let stream = match (
-        layout,
-        row.get("stream")
-            .and_then(Value::as_str)
-            .filter(|stream| !stream.is_empty()),
-    ) {
-        (SegmentLayout::Direct, _) => DEFAULT_STREAM,
-        (SegmentLayout::Named, Some(stream)) => stream,
-        (SegmentLayout::Named, None) => return ManualOwnerTagResolution::LookupError,
-    };
-    let segment = match lookup_segment(root, day, stream, segment_key, Ok(layout)) {
-        SegmentLookup::Present(path) => path,
-        SegmentLookup::Absent | SegmentLookup::MalformedLayout | SegmentLookup::Failed(_) => {
-            return ManualOwnerTagResolution::LookupError;
-        }
-    };
-    // Marks on recordings from the retired speaker model don't build the
-    // voice, so they don't count toward it either.
-    if solstone_core_speaker_resolve::retired_model::source_from_retired_model(&segment, source) {
-        return ManualOwnerTagResolution::NotTagged;
-    }
-    let labels = reads
-        .labels
-        .entry(segment.join("talents/speaker_labels.json"))
-        .or_insert_with_key(|path| read_json_object(path));
-    let Some(labels) = labels
-        .as_ref()
-        .filter(|payload| {
-            solstone_core_transcripts::speaker_label_source(&segment)
-                .0
-                .as_deref()
-                == Some(source)
-                && solstone_core_transcripts::label_source_matches(payload, Some(source), &segment)
-        })
-        .and_then(|payload| payload.get("labels").and_then(Value::as_array))
-    else {
-        return ManualOwnerTagResolution::NotTagged;
-    };
-    let mut matching = labels
-        .iter()
-        .filter(|row| value_as_i64(row.get("sentence_id")) == Some(sentence_id));
-    let Some(label) = matching.next() else {
-        return ManualOwnerTagResolution::NotTagged;
-    };
-    if matching.next().is_some() {
-        return ManualOwnerTagResolution::NotTagged;
-    }
-    if label.get("speaker").and_then(Value::as_str) != Some(principal_id) {
-        return ManualOwnerTagResolution::NotTagged;
-    }
-    if !matches!(
-        label.get("method").and_then(Value::as_str),
-        Some("user_assigned" | "user_corrected" | "user_confirmed")
-    ) {
-        return ManualOwnerTagResolution::NotTagged;
-    }
-    let overlap = reads
-        .overlap
-        .entry(segment.join(format!("{source}.jsonl")))
-        .or_insert_with_key(|path| {
-            solstone_core_speaker_resolve::owner_detection::segment_overlap_fraction(path)
-        });
-    if *overlap <= 0.10 {
-        ManualOwnerTagResolution::Tagged(stream.to_owned())
-    } else {
-        ManualOwnerTagResolution::NotTagged
-    }
+) -> Result<ManualOwnerMarks, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
+    Ok(entity_folder_voiceprints_for_read(root, owner_folder)?
+        .map(|archive| manual_owner_marks(root, principal_id, &archive))
+        .unwrap_or_default())
 }
 
 #[cfg(test)]
@@ -781,7 +581,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            super::count_manual_owner_tags(root.path(), "person").unwrap(),
+            super::manual_owner_marks_of(root.path(), "person")
+                .unwrap()
+                .lines
+                .len(),
             0
         );
         std::fs::write(
@@ -789,8 +592,7 @@ mod tests {
             crate::speakers_npz::tests::colliding("embeddings.npy", b"x"),
         )
         .unwrap();
-        assert!(super::manual_owner_tag_stats(root.path(), "person").is_err());
-        assert!(super::count_manual_owner_tags(root.path(), "person").is_err());
+        assert!(super::manual_owner_marks_of(root.path(), "person").is_err());
         assert!(super::owner_voice_state(root.path(), "person").is_err());
     }
 
@@ -850,53 +652,6 @@ mod tests {
                 .expect("missing file is a proved absence")
                 .is_none()
         );
-    }
-
-    #[test]
-    fn manual_owner_tag_stream_reads_direct_layout() {
-        let root = tempfile::TempDir::new_in("/var/tmp").expect("journal");
-        let segment = root.path().join("chronicle/20260731/080000_300");
-        std::fs::create_dir_all(segment.join("talents")).expect("direct");
-        std::fs::write(
-            segment.join("talents/speaker_labels.json"),
-            r#"{"labels":[{"sentence_id":1,"speaker":"ada_lovelace","method":"user_assigned"}]}"#,
-        )
-        .expect("labels");
-        std::fs::write(
-            segment.join("mic_audio.jsonl"),
-            "{\"overlap_fraction\":0}\n",
-        )
-        .expect("jsonl");
-        let row = serde_json::json!({
-            "day": "20260731", "segment_key": "080000_300", "source": "mic_audio",
-            "sentence_id": 1, "stream_layout": "direct"
-        });
-        let stream = super::manual_owner_tag_stream(
-            root.path(),
-            "ada_lovelace",
-            &row,
-            &mut super::ManualOwnerTagReads::default(),
-        );
-        assert!(matches!(
-            stream,
-            super::ManualOwnerTagResolution::Tagged(ref value) if value == "_default"
-        ));
-        // A later request must see an owner's correction, not an earlier read.
-        std::fs::write(
-            segment.join("talents/speaker_labels.json"),
-            r#"{"labels":[{"sentence_id":1,"speaker":"someone_else","method":"user_corrected"}]}"#,
-        )
-        .unwrap();
-        let corrected = super::manual_owner_tag_stream(
-            root.path(),
-            "ada_lovelace",
-            &row,
-            &mut super::ManualOwnerTagReads::default(),
-        );
-        assert!(matches!(
-            corrected,
-            super::ManualOwnerTagResolution::NotTagged
-        ));
     }
 
     #[test]

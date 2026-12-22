@@ -162,6 +162,11 @@ fn write_embeddings(root: &Path, rows: &[(i32, Vec<f32>)]) {
                 "statement_ids.npy",
                 write_npy("<i4", &format!("({},)", ids.len()), &i32_bytes(&ids)),
             ),
+            // A recording from the current voice model names it.
+            (
+                "encoder.npy",
+                write_npy("<U1", "()", &u32::from('e').to_le_bytes()),
+            ),
         ]),
     )
     .expect("write probe embeddings");

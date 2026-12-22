@@ -7,10 +7,12 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_npy::write_npy;
 use solstone_core_speaker_id::calibration::OWNER_THRESHOLD;
 use solstone_core_speaker_resolve::owner_provisional::{
-    OwnerTierOutcome, OwnerTierReason, resolve_owner_tier,
+    ManualOwnerMarks, OwnerTierOutcome, OwnerTierReason, collect_manual_owner_embeddings,
+    manual_owner_marks, resolve_owner_tier,
 };
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -123,13 +125,23 @@ fn write_voiceprints(root: &Path, metadata: &[Value]) {
 }
 
 fn write_embeddings(root: &Path, stream: &str, ids: &[i32], direction: (f32, f32)) {
+    write_embeddings_from(root, stream, ids, direction, Some(encoder_npy()));
+}
+
+fn write_embeddings_from(
+    root: &Path,
+    stream: &str,
+    ids: &[i32],
+    direction: (f32, f32),
+    encoder: Option<Vec<u8>>,
+) {
     let directory = root.join("chronicle").join(DAY).join(stream).join(SEGMENT);
     fs::create_dir_all(&directory).expect("create segment");
     let values = ids
         .iter()
         .flat_map(|_| vector(direction.0, direction.1))
         .collect::<Vec<_>>();
-    let bytes = archive(vec![
+    let mut members = vec![
         (
             "embeddings.npy",
             write_npy("<f4", &format!("({}, 256)", ids.len()), &f32_bytes(&values)),
@@ -138,8 +150,19 @@ fn write_embeddings(root: &Path, stream: &str, ids: &[i32], direction: (f32, f32
             "statement_ids.npy",
             write_npy("<i4", &format!("({},)", ids.len()), &i32_bytes(ids)),
         ),
-    ]);
-    fs::write(directory.join("audio.npz"), bytes).expect("write embeddings");
+    ];
+    members.extend(encoder.map(|encoder| ("encoder.npy", encoder)));
+    fs::write(directory.join("audio.npz"), archive(members)).expect("write embeddings");
+}
+
+/// A recording from the current voice model names it.
+fn encoder_npy() -> Vec<u8> {
+    let name = "wespeaker-resnet34-256";
+    let utf32 = name
+        .chars()
+        .flat_map(|character| u32::from(character).to_le_bytes())
+        .collect::<Vec<_>>();
+    write_npy(&format!("<U{}", name.len()), "()", &utf32)
 }
 
 fn write_labels(root: &Path, stream: &str, labels: Value) {
@@ -194,6 +217,22 @@ fn seed_provisional_store(temporary: &TempDir, stream: &str) {
         labels("user_assigned", "principal"),
     );
     write_overlap(temporary.path(), stream, "{}\n");
+}
+
+/// A recording whose five lines the owner has marked. `""` lays it directly
+/// under the day.
+fn write_marked_recording(root: &Path, stream: &str) {
+    write_embeddings(root, stream, &[1, 2, 3, 4, 5], (1.0, 0.0));
+    write_labels(root, stream, labels("user_assigned", "principal"));
+    write_overlap(root, stream, "{}\n");
+}
+
+fn marks(temporary: &TempDir) -> ManualOwnerMarks {
+    let archive =
+        solstone_core_entity::try_load_entity_voiceprints_file(temporary.path(), "principal")
+            .unwrap()
+            .unwrap();
+    manual_owner_marks(temporary.path(), "principal", &archive)
 }
 
 fn owner_archive(centroid: &[f32], threshold: f32, include_threshold: bool) -> Vec<u8> {
@@ -300,7 +339,7 @@ fn r12_applies_row_and_embedding_floors_at_five() {
 }
 
 #[test]
-fn r7_uses_first_chronicle_label_not_voiceprint_method() {
+fn r7_uses_the_chronicle_label_not_the_voiceprint_method() {
     let temporary = TempDir::new();
     seed_provisional_store(&temporary, "stream");
     let mut metadata = rows(Value::String("stream".to_owned()));
@@ -308,14 +347,7 @@ fn r7_uses_first_chronicle_label_not_voiceprint_method() {
         row["method"] = json!("user_assigned");
     }
     write_voiceprints(temporary.path(), &metadata);
-    write_labels(
-        temporary.path(),
-        "stream",
-        json!({"labels":(1..=5).flat_map(|sentence_id| [
-            json!({"sentence_id":sentence_id,"speaker":"principal","method":"acoustic"}),
-            json!({"sentence_id":sentence_id,"speaker":"principal","method":"user_assigned"}),
-        ]).collect::<Vec<_>>() }),
-    );
+    write_labels(temporary.path(), "stream", labels("acoustic", "principal"));
     assert_eq!(
         resolve_owner_tier(temporary.path()).unwrap(),
         OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
@@ -402,48 +434,142 @@ fn r11_overlap_is_strict_and_fail_open() {
     ));
 }
 
+/// A mark's address is read as the voice store keys it: a missing stream is
+/// the default one, and a missing layout follows from the stream.
 #[test]
-fn r6_stream_resolution_requires_one_glob_match_and_never_falls_back() {
+fn r6_a_mark_is_found_only_where_its_address_says() {
+    // Each recording holds the owner's marks, under its own folder.
+    let direct = "";
+    let folders = ["mic", "_default", direct];
+    for (stream, layout, found) in [
+        (Value::Null, Value::Null, Some(direct)),
+        (json!(""), Value::Null, Some(direct)),
+        (json!(7), Value::Null, Some(direct)),
+        (json!("_default"), Value::Null, Some(direct)),
+        (json!("mic"), Value::Null, Some("mic")),
+        (json!("mic"), json!("named"), Some("mic")),
+        (json!("_default"), json!("named"), Some("_default")),
+        (Value::Null, json!("named"), Some("_default")),
+        (Value::Null, json!("direct"), Some(direct)),
+        (json!("missing"), Value::Null, None),
+        (json!("mic"), json!("sideways"), None),
+        (json!("mic"), json!(1), None),
+    ] {
+        let mut metadata = rows(stream.clone());
+        for row in &mut metadata {
+            row["stream_layout"] = layout.clone();
+        }
+        for present in folders {
+            let temporary = TempDir::new();
+            seed_principal(&temporary);
+            write_voiceprints(temporary.path(), &metadata);
+            write_marked_recording(temporary.path(), present);
+            let marks = marks(&temporary);
+            let expected = if found == Some(present) {
+                (5, 0)
+            } else {
+                (0, 5)
+            };
+            assert_eq!(
+                (marks.lines.len(), marks.lookup_errors),
+                expected,
+                "stream {stream} layout {layout} with only {present:?} there"
+            );
+        }
+    }
+}
+
+#[test]
+fn r5_marks_at_the_same_minute_on_two_devices_both_count() {
     let temporary = TempDir::new();
-    seed_provisional_store(&temporary, "stream");
-    write_voiceprints(temporary.path(), &rows(Value::Null));
+    seed_principal(&temporary);
+    write_marked_recording(temporary.path(), "mic");
+    write_marked_recording(temporary.path(), "phone");
+    let mut metadata = rows(json!("mic"));
+    metadata.extend(rows(json!("phone")));
+    // The same sample again, saved later, is still one mark.
+    metadata.extend(rows(json!("mic")).into_iter().map(|mut row| {
+        row["added_at"] = json!(2);
+        row
+    }));
+    write_voiceprints(temporary.path(), &metadata);
+    let counted = marks(&temporary);
+    assert_eq!(counted.lines.len(), 10);
+    assert_eq!(counted.streams_represented(), 2);
+    assert_eq!(counted.lookup_errors, 0);
+
+    // A mark whose recording is gone doesn't take one that is there with it.
+    fs::remove_dir_all(temporary.path().join("chronicle").join(DAY).join("phone")).unwrap();
+    let counted = marks(&temporary);
+    assert_eq!(counted.lines.len(), 5);
+    assert_eq!(counted.streams_represented(), 1);
+    assert_eq!(counted.lookup_errors, 5);
     assert!(matches!(
         resolve_owner_tier(temporary.path()).unwrap(),
         OwnerTierOutcome::Provisional(_)
     ));
-    for stream in [Value::String(String::new()), json!(7)] {
-        write_voiceprints(temporary.path(), &rows(stream));
-        assert!(matches!(
-            resolve_owner_tier(temporary.path()).unwrap(),
-            OwnerTierOutcome::Provisional(_)
-        ));
-    }
+}
 
-    let mut metadata = rows(Value::Null);
-    for row in &mut metadata {
-        row["segment_key"] = json!("missing_segment");
+#[test]
+fn a_mark_counts_only_on_labels_made_from_the_transcript_that_is_there() {
+    let temporary = TempDir::new();
+    seed_provisional_store(&temporary, "stream");
+    let transcript = temporary
+        .path()
+        .join(format!("chronicle/{DAY}/stream/{SEGMENT}/audio.jsonl"));
+    let sha = format!("{:x}", Sha256::digest(fs::read(&transcript).unwrap()));
+    for (source, sha, lines) in [
+        (json!(SOURCE), json!(sha), 5),
+        (json!(SOURCE), json!("0".repeat(64)), 0),
+        (json!("other_audio"), json!(sha), 0),
+    ] {
+        let mut value = labels("user_assigned", "principal");
+        value["source"] = source.clone();
+        value["source_sha256"] = sha;
+        write_labels(temporary.path(), "stream", value);
+        assert_eq!(marks(&temporary).lines.len(), lines, "{source}");
     }
-    write_voiceprints(temporary.path(), &metadata);
+}
+
+#[test]
+fn a_line_with_two_label_rows_or_no_voice_data_does_not_count() {
+    let temporary = TempDir::new();
+    seed_provisional_store(&temporary, "stream");
+    let mut value = labels("user_assigned", "principal");
+    let again = value["labels"][0].clone();
+    value["labels"].as_array_mut().unwrap().push(again);
+    write_labels(temporary.path(), "stream", value);
+    let counted = marks(&temporary);
+    assert_eq!((counted.lines.len(), counted.without_voice_data), (4, 0));
+
+    write_embeddings(temporary.path(), "stream", &[1, 2, 3], (1.0, 0.0));
+    let counted = marks(&temporary);
+    assert_eq!((counted.lines.len(), counted.without_voice_data), (2, 2));
     assert_eq!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
+        counted
+            .lines
+            .iter()
+            .map(|line| line.sentence_id)
+            .collect::<Vec<_>>(),
+        [2, 3]
     );
+}
 
-    write_embeddings(temporary.path(), "second", &[1, 2, 3, 4, 5], (1.0, 0.0));
-    write_labels(
+#[test]
+fn marks_on_a_retired_model_recording_build_no_voice() {
+    let temporary = TempDir::new();
+    seed_provisional_store(&temporary, "stream");
+    assert_eq!(marks(&temporary).lines.len(), 5);
+    // Files from the retired model don't name their encoder.
+    write_embeddings_from(
         temporary.path(),
-        "second",
-        labels("user_assigned", "principal"),
+        "stream",
+        &[1, 2, 3, 4, 5],
+        (1.0, 0.0),
+        None,
     );
-    write_overlap(temporary.path(), "second", "{}\n");
-    assert_eq!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
-    );
-
-    fs::remove_dir_all(temporary.path().join("chronicle").join(DAY).join("second"))
-        .expect("remove second stream");
-    write_voiceprints(temporary.path(), &rows(Value::String("missing".to_owned())));
+    let counted = marks(&temporary);
+    assert_eq!((counted.lines.len(), counted.without_voice_data), (0, 0));
     assert_eq!(
         resolve_owner_tier(temporary.path()).unwrap(),
         OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
@@ -451,46 +577,19 @@ fn r6_stream_resolution_requires_one_glob_match_and_never_falls_back() {
 }
 
 #[test]
-fn r5_dedupes_without_stream_and_uses_added_at_then_index() {
+fn the_build_uses_the_lines_that_are_counted() {
     let temporary = TempDir::new();
-    seed_principal(&temporary);
-    write_embeddings(temporary.path(), "present", &[1, 2, 3, 4, 5], (1.0, 0.0));
-    write_labels(
-        temporary.path(),
-        "present",
-        labels("user_assigned", "principal"),
-    );
-    write_overlap(temporary.path(), "present", "{}\n");
-    let mut metadata = rows(Value::String("present".to_owned()));
-    metadata.extend(
-        rows(Value::String("missing".to_owned()))
-            .into_iter()
-            .map(|mut row| {
-                row["added_at"] = json!(2);
-                row
-            }),
-    );
-    write_voiceprints(temporary.path(), &metadata);
+    seed_provisional_store(&temporary, "stream");
+    write_embeddings(temporary.path(), "stream", &[1, 2, 4], (1.0, 0.0));
+    let built = collect_manual_owner_embeddings(temporary.path(), "principal").unwrap();
     assert_eq!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
+        built
+            .iter()
+            .map(|line| line.sentence_id)
+            .collect::<Vec<_>>(),
+        [1, 2, 4]
     );
-
-    let mut metadata = rows(Value::String("present".to_owned()));
-    metadata.extend(rows(Value::String("missing".to_owned())));
-    write_voiceprints(temporary.path(), &metadata);
-    assert_eq!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
-    );
-
-    let mut metadata = rows(Value::String("missing".to_owned()));
-    metadata.extend(rows(Value::String("present".to_owned())));
-    write_voiceprints(temporary.path(), &metadata);
-    assert!(matches!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::Provisional(_)
-    ));
+    assert_eq!(marks(&temporary).lines.len(), 3);
 }
 
 #[test]
@@ -581,6 +680,12 @@ fn r2_distinguishes_absent_and_unreadable_voiceprints() {
         resolve_owner_tier(temporary.path()).unwrap(),
         OwnerTierOutcome::None(OwnerTierReason::VoiceprintsUnreadable)
     );
+    // The build reads a damaged voice file as no marks.
+    assert!(
+        collect_manual_owner_embeddings(temporary.path(), "principal")
+            .unwrap()
+            .is_empty()
+    );
     fs::remove_file(temporary.path().join("entities/principal/voiceprints.npz"))
         .expect("remove corrupt voiceprints");
     assert_eq!(
@@ -620,99 +725,6 @@ fn reasons_are_complete_and_identity_invalid_is_terminal() {
     assert_eq!(
         resolve_owner_tier(temporary.path()).unwrap(),
         OwnerTierOutcome::IdentityInvalid
-    );
-}
-
-#[test]
-fn legacy_missing_stream_direct_only_is_gap_and_named_with_direct_decoy_resolves_named() {
-    let temporary = TempDir::new();
-    seed_principal(&temporary);
-    // Direct-only basename -> legacy missing-stream returns None (gap)
-    let direct_dir = temporary.path().join("chronicle").join(DAY).join(SEGMENT);
-    fs::create_dir_all(&direct_dir).unwrap();
-    let row = json!({
-        "schema_version": 1,
-        "day": DAY,
-        "segment_key": SEGMENT,
-        "source": SOURCE,
-        "sentence_id": 1,
-        "added_at": 1,
-    });
-    write_voiceprints(temporary.path(), &[row]);
-    assert_eq!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
-    );
-
-    // Named match + same-basename Direct decoy -> resolves Named source
-    let named_dir = temporary
-        .path()
-        .join("chronicle")
-        .join(DAY)
-        .join("mic")
-        .join(SEGMENT);
-    fs::create_dir_all(&named_dir).unwrap();
-    write_embeddings(temporary.path(), "mic", &[1, 2, 3, 4, 5], (1.0, 0.0));
-    write_labels(
-        temporary.path(),
-        "mic",
-        labels("user_assigned", "principal"),
-    );
-    write_overlap(temporary.path(), "mic", "{}\n");
-    let mut rows = Vec::new();
-    for id in 1..=5 {
-        rows.push(json!({
-            "schema_version": 1,
-            "day": DAY,
-            "segment_key": SEGMENT,
-            "source": SOURCE,
-            "sentence_id": id,
-            "added_at": 1,
-        }));
-    }
-    write_voiceprints(temporary.path(), &rows);
-    assert!(matches!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::Provisional(_)
-    ));
-}
-
-#[test]
-fn current_version_layout_present_missing_stream_does_not_probe() {
-    let temporary = TempDir::new();
-    seed_principal(&temporary);
-    let named_dir = temporary
-        .path()
-        .join("chronicle")
-        .join(DAY)
-        .join("mic")
-        .join(SEGMENT);
-    fs::create_dir_all(&named_dir).unwrap();
-    write_embeddings(temporary.path(), "mic", &[1, 2, 3, 4, 5], (1.0, 0.0));
-    write_labels(
-        temporary.path(),
-        "mic",
-        labels("user_assigned", "principal"),
-    );
-    write_overlap(temporary.path(), "mic", "{}\n");
-    let mut rows = Vec::new();
-    for id in 1..=5 {
-        rows.push(json!({
-            "schema_version": 1,
-            "stream_layout": "named",
-            // missing stream field
-            "day": DAY,
-            "segment_key": SEGMENT,
-            "source": SOURCE,
-            "sentence_id": id,
-            "added_at": 1,
-        }));
-    }
-    write_voiceprints(temporary.path(), &rows);
-    // Because stream is missing when stream_layout is Some, resolve_segment immediately returns None (no probe)
-    assert_eq!(
-        resolve_owner_tier(temporary.path()).unwrap(),
-        OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
     );
 }
 

@@ -859,9 +859,9 @@ fn manual_count(
     principal: Option<&str>,
 ) -> Result<usize, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
     principal
-        .map(|id| crate::speakers_quality::count_manual_owner_tags(root, id))
+        .map(|id| crate::speakers_quality::manual_owner_marks_of(root, id))
         .transpose()
-        .map(|count| count.unwrap_or_default())
+        .map(|marks| marks.unwrap_or_default().lines.len())
 }
 async fn optional_json(request: Request) -> Value {
     let bytes = to_bytes(request.into_body(), usize::MAX)

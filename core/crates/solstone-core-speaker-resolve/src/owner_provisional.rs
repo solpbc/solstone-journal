@@ -3,19 +3,20 @@
 
 //! Stateless provisional owner-centroid resolution from manual speaker labels.
 
-use std::collections::HashMap;
+use std::cell::OnceCell;
+use std::collections::{BTreeSet, HashMap};
 use std::error::Error;
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::segment_path;
 use serde_json::Value;
 use solstone_core_entity::{
-    EntityLifecycleError, VoiceprintArchive, entity_memory_path, normalize_embedding,
-    try_load_entity_voiceprints_file,
+    CanonicalKeyField, EntityLifecycleError, VoiceprintArchive, VoiceprintOperationError,
+    entity_memory_path, normalize_embedding, try_load_entity_voiceprints_file,
+    voiceprint_key_from_metadata,
 };
-use solstone_core_journal_io::{SegmentLayout, day_path};
+use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_id::calibration::{
     NOISY_FLYWHEEL_OVERLAP_MAX, OWNER_BOOTSTRAP_PROVISIONAL_GUARD_MIN_TAGS,
 };
@@ -25,6 +26,9 @@ use crate::owner_admission::{OwnerAdmission, admitted_owner_among};
 use crate::owner_centroid::{
     OwnerCentroid, OwnerCentroidError, load_centroid_of_admitted_owner_in,
 };
+use crate::owner_detection::segment_overlap_fraction;
+use crate::retired_model::source_from_retired_model;
+use crate::segment_catalog::resolve_exact_dir;
 
 const MANUAL_OWNER_METHODS: [&str; 3] = ["user_assigned", "user_corrected", "user_confirmed"];
 
@@ -81,38 +85,15 @@ impl fmt::Display for OwnerProvisionalError {
 
 impl Error for OwnerProvisionalError {}
 
-#[derive(Debug)]
-struct ManualTagCandidate {
+/// Where a mark says its line is, as the voice store keys it.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct MarkAddress {
     day: String,
-    stream_layout: Option<SegmentLayout>,
-    stream: Option<String>,
     segment_key: String,
     source: String,
     sentence_id: i64,
-    added_at: i64,
-    index: usize,
-}
-
-#[derive(Debug)]
-struct ResolvedManualTag {
-    day: String,
     stream: String,
-    segment_key: String,
-    source: String,
-    sentence_id: i64,
-    segment_dir: PathBuf,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct ManualTagRow {
-    day: String,
-    stream: String,
-    segment_key: String,
-    source: String,
-    sentence_id: i64,
-    method: String,
-    segment_dir: PathBuf,
-    jsonl_path: PathBuf,
+    layout: SegmentLayout,
 }
 
 /// One validated manual owner tag together with its source embedding.
@@ -131,10 +112,27 @@ pub struct ManualOwnerEmbedding {
     pub jsonl_path: PathBuf,
 }
 
-#[derive(Debug)]
-struct LabelMatch {
-    speaker: Option<String>,
-    method: Option<String>,
+/// The owner's marks: the lines a voice is built from, and why others aren't.
+#[derive(Debug, Clone, Default)]
+pub struct ManualOwnerMarks {
+    /// One entry for each line the voice is built from.
+    pub lines: Vec<ManualOwnerEmbedding>,
+    /// Marks whose recording can't be found.
+    pub lookup_errors: usize,
+    /// Marks that hold in every other way, on a line with no voice data.
+    pub without_voice_data: usize,
+}
+
+impl ManualOwnerMarks {
+    /// How many streams the lines come from.
+    #[must_use]
+    pub fn streams_represented(&self) -> usize {
+        self.lines
+            .iter()
+            .map(|line| line.stream.as_str())
+            .collect::<BTreeSet<_>>()
+            .len()
+    }
 }
 
 enum ConfirmedGate {
@@ -177,16 +175,14 @@ pub fn resolve_owner_tier(journal_root: &Path) -> Result<OwnerTierOutcome, Owner
             ));
         }
     };
-    let rows = collect_manual_tag_rows(journal_root, &principal_id, &archive);
-    if rows.len() < OWNER_BOOTSTRAP_PROVISIONAL_GUARD_MIN_TAGS {
+    let marks = manual_owner_marks(journal_root, &principal_id, &archive);
+    if marks.lines.len() + marks.without_voice_data < OWNER_BOOTSTRAP_PROVISIONAL_GUARD_MIN_TAGS {
         return Ok(OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor));
     }
-
-    let embeddings = resolve_embeddings(&rows);
-    if embeddings.len() < OWNER_BOOTSTRAP_PROVISIONAL_GUARD_MIN_TAGS {
+    if marks.lines.len() < OWNER_BOOTSTRAP_PROVISIONAL_GUARD_MIN_TAGS {
         return Ok(OwnerTierOutcome::None(OwnerTierReason::BelowEmbeddingFloor));
     }
-    let centroid = mean_embedding(&embeddings);
+    let centroid = mean_embedding(&marks.lines);
     let Some(centroid) = normalize_embedding(&centroid) else {
         return Ok(OwnerTierOutcome::None(OwnerTierReason::ProvisionalZeroNorm));
     };
@@ -205,38 +201,69 @@ pub fn collect_manual_owner_embeddings(
     let Ok(Some(archive)) = try_load_entity_voiceprints_file(journal_root, principal_id) else {
         return Ok(Vec::new());
     };
-    let mut cache = HashMap::<PathBuf, Option<EmbeddingsFile>>::new();
-    Ok(
-        collect_manual_tag_rows(journal_root, principal_id, &archive)
-            .into_iter()
-            .filter_map(|row| {
-                // A line marked on a recording from the retired speaker model
-                // can't be compared with current lines, so it doesn't build the voice.
-                if crate::retired_model::source_from_retired_model(&row.segment_dir, &row.source) {
-                    return None;
-                }
-                let path = row.segment_dir.join(format!("{}.npz", row.source));
-                let embeddings = cache
-                    .entry(path.clone())
-                    .or_insert_with(|| load_embeddings_file(&path).ok().flatten())
-                    .as_ref()?;
-                let embedding = embeddings
-                    .statements
-                    .iter()
-                    .find(|(statement_id, _)| *statement_id == row.sentence_id)
-                    .map(|(_, embedding)| embedding.clone())?;
-                Some(ManualOwnerEmbedding {
-                    embedding,
-                    day: row.day,
-                    stream: row.stream,
-                    segment_key: row.segment_key,
-                    source: row.source,
-                    sentence_id: row.sentence_id,
-                    jsonl_path: row.jsonl_path,
-                })
-            })
-            .collect(),
-    )
+    Ok(manual_owner_marks(journal_root, principal_id, &archive).lines)
+}
+
+/// Count the owner's marks among the samples saved in their voice file.
+///
+/// This is the one answer to how many lines the owner has marked: the build,
+/// the rebuild and the provisional voice use these lines, and the page shows
+/// how many there are. A mark holds while its recording's saved labels were
+/// made from the transcript that is there now and name the owner once for that
+/// line, by a method only the owner's own marking writes. An answer the owner
+/// gave without teaching a voice is kept apart from those labels and isn't
+/// read here.
+pub fn manual_owner_marks(
+    journal_root: &Path,
+    principal_id: &str,
+    archive: &VoiceprintArchive,
+) -> ManualOwnerMarks {
+    let mut marks = ManualOwnerMarks::default();
+    let mut addresses = BTreeSet::new();
+    for metadata in &archive.metadata {
+        match mark_address(metadata) {
+            Some(Ok(address)) => {
+                addresses.insert(address);
+            }
+            Some(Err(_)) => marks.lookup_errors += 1,
+            None => {}
+        }
+    }
+    let mut recordings = HashMap::<(PathBuf, String), MarkedRecording>::new();
+    for address in addresses {
+        let Ok(segment_dir) = resolve_exact_dir(
+            journal_root,
+            &address.day,
+            &address.stream,
+            &address.segment_key,
+            address.layout,
+        ) else {
+            marks.lookup_errors += 1;
+            continue;
+        };
+        let recording = recordings
+            .entry((segment_dir, address.source.clone()))
+            .or_insert_with_key(|(dir, source)| MarkedRecording::read(dir, source));
+        if !recording.marked_as_owner(principal_id, address.sentence_id)
+            || !recording.counts_toward_a_voice()
+        {
+            continue;
+        }
+        let Some(embedding) = recording.embedding(address.sentence_id) else {
+            marks.without_voice_data += 1;
+            continue;
+        };
+        marks.lines.push(ManualOwnerEmbedding {
+            embedding,
+            jsonl_path: recording.jsonl_path(),
+            day: address.day,
+            stream: address.stream,
+            segment_key: address.segment_key,
+            source: address.source,
+            sentence_id: address.sentence_id,
+        });
+    }
+    marks
 }
 
 fn evaluate_confirmed_tier(
@@ -293,292 +320,147 @@ fn parse_python_int(value: &Value) -> Option<i64> {
     }
 }
 
-fn parse_voiceprint_candidates(metadata: &[String]) -> Vec<ManualTagCandidate> {
-    metadata
-        .iter()
-        .enumerate()
-        .filter_map(|(index, raw)| {
-            let row = serde_json::from_str::<Value>(raw).ok()?;
-            let row = row.as_object()?;
-            let day = row.get("day")?.as_str()?.to_owned();
-            let segment_key = row.get("segment_key")?.as_str()?.to_owned();
-            let source = row.get("source")?.as_str()?.to_owned();
-            let sentence_id = parse_python_int(row.get("sentence_id")?)?;
-            let added_at = row.get("added_at").and_then(parse_python_int).unwrap_or(-1);
-            let stream = row
-                .get("stream")
-                .and_then(Value::as_str)
-                .filter(|stream| !stream.is_empty())
-                .map(ToOwned::to_owned);
-            let stream_layout = row
-                .get("stream_layout")
-                .and_then(Value::as_str)
-                .and_then(|s| match s {
-                    "direct" => Some(SegmentLayout::Direct),
-                    "named" => Some(SegmentLayout::Named),
-                    _ => None,
-                });
-            Some(ManualTagCandidate {
-                day,
-                stream_layout,
-                stream,
-                segment_key,
-                source,
-                sentence_id,
-                added_at,
-                index,
-            })
-        })
-        .collect()
-}
-
-fn dedupe_candidates(candidates: Vec<ManualTagCandidate>) -> Vec<ManualTagCandidate> {
-    let mut latest = HashMap::new();
-    for candidate in candidates {
-        let key = (
-            candidate.day.clone(),
-            candidate.segment_key.clone(),
-            candidate.source.clone(),
-            candidate.sentence_id,
-        );
-        let replace = latest.get(&key).is_none_or(|current: &ManualTagCandidate| {
-            (candidate.added_at, candidate.index) > (current.added_at, current.index)
-        });
-        if replace {
-            latest.insert(key, candidate);
-        }
-    }
-    let mut candidates = latest.into_values().collect::<Vec<_>>();
-    candidates.sort_by(|left, right| {
-        (&left.day, &left.segment_key, &left.source, left.sentence_id).cmp(&(
-            &right.day,
-            &right.segment_key,
-            &right.source,
-            right.sentence_id,
-        ))
-    });
-    candidates
-}
-
-fn resolve_segment(
-    journal_root: &Path,
-    candidate: ManualTagCandidate,
-) -> Option<ResolvedManualTag> {
-    let (stream, segment_dir) = match (candidate.stream_layout, candidate.stream) {
-        (Some(layout), Some(stream)) => {
-            let segment_dir = crate::segment_catalog::resolve_exact(
-                journal_root,
-                &candidate.day,
-                &stream,
-                &candidate.segment_key,
-                layout,
-            )
-            .ok()??;
-            if !segment_dir.is_dir() {
-                return None;
-            }
-            (stream, segment_dir)
-        }
-        (Some(_), None) => return None,
-        (None, Some(stream)) => {
-            let segment_dir = segment_path(
-                journal_root,
-                &candidate.day,
-                &candidate.segment_key,
-                &stream,
-                false,
-            )
-            .ok()?;
-            segment_dir.is_dir().then_some((stream, segment_dir))?
-        }
-        (None, None) => {
-            let day_dir = day_path(journal_root, &candidate.day, false).ok()?;
-            let matches = fs::read_dir(day_dir)
-                .ok()?
-                .filter_map(Result::ok)
-                .filter_map(|entry| {
-                    let stream = entry.file_name().to_str()?.to_owned();
-                    let segment_dir = entry.path().join(&candidate.segment_key);
-                    // A body window sharing the key holds no speech to tag.
-                    (segment_dir.is_dir()
-                        && !solstone_core_segment::is_body_only_dir(&stream, &segment_dir))
-                    .then_some((stream, segment_dir))
-                })
-                .collect::<Vec<_>>();
-            (matches.len() == 1).then(|| matches.into_iter().next())??
-        }
+/// The address one saved sample gives. `None` when it names no line, and an
+/// error when it names a kind of recording this version doesn't know.
+fn mark_address(metadata: &str) -> Option<Result<MarkAddress, VoiceprintOperationError>> {
+    let row = serde_json::from_str::<Value>(metadata).ok()?;
+    let text = |field| row.get(field)?.as_str().map(ToOwned::to_owned);
+    let day = text("day")?;
+    let segment_key = text("segment_key")?;
+    let source = text("source")?;
+    let sentence_id = parse_python_int(row.get("sentence_id")?)?;
+    let key = match voiceprint_key_from_metadata(&row) {
+        Ok(key) => key,
+        Err(error) => return Some(Err(error)),
     };
-    Some(ResolvedManualTag {
-        day: candidate.day,
+    let [
+        ..,
+        CanonicalKeyField::Str(stream),
+        CanonicalKeyField::Str(layout),
+    ] = key.0
+    else {
+        return None;
+    };
+    Some(Ok(MarkAddress {
+        day,
+        segment_key,
+        source,
+        sentence_id,
         stream,
-        segment_key: candidate.segment_key,
-        source: candidate.source,
-        sentence_id: candidate.sentence_id,
-        segment_dir,
-    })
+        layout: if layout == "direct" {
+            SegmentLayout::Direct
+        } else {
+            SegmentLayout::Named
+        },
+    }))
 }
 
-fn read_matching_label(segment_dir: &Path, sentence_id: i64) -> Option<LabelMatch> {
-    let bytes = fs::read(segment_dir.join("talents/speaker_labels.json")).ok()?;
-    let labels = serde_json::from_slice::<Value>(&bytes)
-        .ok()?
-        .get("labels")?
-        .as_array()?
-        .clone();
-    for label in labels {
-        let Some(label) = label.as_object() else {
-            continue;
-        };
-        let label_sentence_id = match label.get("sentence_id") {
-            Some(value) => match parse_python_int(value) {
-                Some(value) => value,
-                None => continue,
-            },
-            None => -1,
-        };
-        if label_sentence_id == sentence_id {
-            return Some(LabelMatch {
-                speaker: label
-                    .get("speaker")
+/// What the marks on one recording are checked against. Each file is read
+/// once, and only when a mark needs it.
+struct MarkedRecording {
+    dir: PathBuf,
+    source: String,
+    /// Speaker and method of each labelled line. A line with two rows is
+    /// `None`: it doesn't say who spoke. Empty unless the labels were made
+    /// from the transcript that is there now.
+    labels: HashMap<i64, Option<(String, String)>>,
+    counts: OnceCell<bool>,
+    embeddings: OnceCell<Option<EmbeddingsFile>>,
+}
+
+impl MarkedRecording {
+    fn read(dir: &Path, source: &str) -> Self {
+        let mut labels = HashMap::new();
+        for row in current_label_rows(dir, source) {
+            let Some(id) = row.get("sentence_id").and_then(parse_python_int) else {
+                continue;
+            };
+            let text = |field| {
+                row.get(field)
                     .and_then(Value::as_str)
-                    .map(ToOwned::to_owned),
-                method: label
-                    .get("method")
-                    .and_then(Value::as_str)
-                    .map(ToOwned::to_owned),
-            });
+                    .unwrap_or_default()
+                    .to_owned()
+            };
+            labels
+                .entry(id)
+                .and_modify(|label| *label = None)
+                .or_insert_with(|| Some((text("speaker"), text("method"))));
+        }
+        Self {
+            dir: dir.to_path_buf(),
+            source: source.to_owned(),
+            labels,
+            counts: OnceCell::new(),
+            embeddings: OnceCell::new(),
         }
     }
-    None
-}
 
-fn validate_label_and_overlap(
-    principal_id: &str,
-    resolved: ResolvedManualTag,
-) -> Option<ManualTagRow> {
-    let label = read_matching_label(&resolved.segment_dir, resolved.sentence_id)?;
-    let method = label.method?;
-    if label.speaker.as_deref() != Some(principal_id)
-        || !MANUAL_OWNER_METHODS.contains(&method.as_str())
-    {
-        return None;
+    fn jsonl_path(&self) -> PathBuf {
+        self.dir.join(format!("{}.jsonl", self.source))
     }
-    let jsonl_path = resolved
-        .segment_dir
-        .join(format!("{}.jsonl", resolved.source));
-    if read_overlap_fraction(&jsonl_path) > f64::from(NOISY_FLYWHEEL_OVERLAP_MAX) {
-        return None;
+
+    fn marked_as_owner(&self, principal_id: &str, sentence_id: i64) -> bool {
+        matches!(
+            self.labels.get(&sentence_id),
+            Some(Some((speaker, method)))
+                if speaker == principal_id && MANUAL_OWNER_METHODS.contains(&method.as_str())
+        )
     }
-    Some(ManualTagRow {
-        day: resolved.day,
-        stream: resolved.stream,
-        segment_key: resolved.segment_key,
-        source: resolved.source,
-        sentence_id: resolved.sentence_id,
-        method,
-        segment_dir: resolved.segment_dir,
-        jsonl_path,
-    })
-}
 
-fn collect_manual_tag_rows(
-    journal_root: &Path,
-    principal_id: &str,
-    archive: &VoiceprintArchive,
-) -> Vec<ManualTagRow> {
-    dedupe_candidates(parse_voiceprint_candidates(&archive.metadata))
-        .into_iter()
-        .filter_map(|candidate| resolve_segment(journal_root, candidate))
-        .filter_map(|resolved| validate_label_and_overlap(principal_id, resolved))
-        .collect()
-}
-
-fn read_overlap_fraction(path: &Path) -> f64 {
-    let Ok(contents) = fs::read_to_string(path) else {
-        return 0.0;
-    };
-    let Some(line) = contents.lines().next() else {
-        return 0.0;
-    };
-    let Ok(header) = serde_json::from_str::<Value>(line) else {
-        return 0.0;
-    };
-    header
-        .get("overlap_fraction")
-        .and_then(parse_python_float)
-        .unwrap_or(0.0)
-}
-
-fn parse_python_float(value: &Value) -> Option<f64> {
-    match value {
-        Value::Bool(value) => Some(f64::from(*value)),
-        Value::Number(value) => value.as_f64(),
-        Value::String(value) => value.parse().ok(),
-        Value::Null | Value::Array(_) | Value::Object(_) => None,
-    }
-}
-
-fn resolve_embeddings(rows: &[ManualTagRow]) -> Vec<Vec<f32>> {
-    let mut cache = HashMap::<PathBuf, Option<EmbeddingsFile>>::new();
-    rows.iter()
-        .filter_map(|row| {
-            let path = row.segment_dir.join(format!("{}.npz", row.source));
-            let embeddings = cache
-                .entry(path.clone())
-                .or_insert_with(|| load_embeddings_file(&path).ok().flatten())
-                .as_ref()?;
-            embeddings
-                .statements
-                .iter()
-                .find(|(statement_id, _)| *statement_id == row.sentence_id)
-                .map(|(_, embedding)| embedding.clone())
+    /// A recording where people talk over each other teaches no voice, and one
+    /// from the retired voice model can't be compared with current lines.
+    fn counts_toward_a_voice(&self) -> bool {
+        *self.counts.get_or_init(|| {
+            segment_overlap_fraction(&self.jsonl_path()) <= f64::from(NOISY_FLYWHEEL_OVERLAP_MAX)
+                && !source_from_retired_model(&self.dir, &self.source)
         })
-        .collect()
+    }
+
+    fn embedding(&self, sentence_id: i64) -> Option<Vec<f32>> {
+        self.embeddings
+            .get_or_init(|| {
+                load_embeddings_file(&self.dir.join(format!("{}.npz", self.source)))
+                    .ok()
+                    .flatten()
+            })
+            .as_ref()?
+            .statements
+            .iter()
+            .find(|(id, _)| *id == sentence_id)
+            .map(|(_, embedding)| embedding.clone())
+    }
 }
 
-fn mean_embedding(embeddings: &[Vec<f32>]) -> Vec<f32> {
-    let mut mean = vec![0.0; embeddings[0].len()];
-    for embedding in embeddings {
-        for (mean_value, value) in mean.iter_mut().zip(embedding) {
+/// A recording's label rows, when they were made from the transcript of
+/// `source` that is there now.
+fn current_label_rows(dir: &Path, source: &str) -> Vec<Value> {
+    let Some(mut payload) = fs::read(dir.join("talents/speaker_labels.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .filter(|payload| {
+            solstone_core_transcripts::speaker_label_source(dir)
+                .0
+                .as_deref()
+                == Some(source)
+                && solstone_core_transcripts::label_source_matches(payload, Some(source), dir)
+        })
+    else {
+        return Vec::new();
+    };
+    match payload.get_mut("labels").map(Value::take) {
+        Some(Value::Array(rows)) => rows,
+        _ => Vec::new(),
+    }
+}
+
+fn mean_embedding(lines: &[ManualOwnerEmbedding]) -> Vec<f32> {
+    let mut mean = vec![0.0; lines[0].embedding.len()];
+    for line in lines {
+        for (mean_value, value) in mean.iter_mut().zip(&line.embedding) {
             *mean_value += value;
         }
     }
-    let count = embeddings.len() as f32;
+    let count = lines.len() as f32;
     mean.iter_mut().for_each(|value| *value /= count);
     mean
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_body_window_never_answers_a_tag_with_no_stream() {
-        use solstone_core_segment::body_twins::{Beside, lay};
-        for beside in [
-            Beside::Nothing,
-            Beside::BodyWindow,
-            Beside::DeletedBodyWindow,
-            Beside::RetiredCard,
-        ] {
-            let root = tempfile::tempdir().unwrap();
-            let twins = lay(root.path(), "20261010", "090000_300", &[], beside);
-            let candidate = ManualTagCandidate {
-                day: "20261010".to_owned(),
-                stream_layout: None,
-                stream: None,
-                segment_key: "090000_300".to_owned(),
-                source: "audio".to_owned(),
-                sentence_id: 1,
-                added_at: 0,
-                index: 0,
-            };
-            let found = resolve_segment(root.path(), candidate).map(|tag| tag.segment_dir);
-            match beside {
-                // An older card isn't a body window: HEAD's answer, no guess.
-                Beside::RetiredCard => assert_eq!(found, None, "{beside:?}"),
-                _ => assert_eq!(found, Some(twins.capture.clone()), "{beside:?}"),
-            }
-        }
-    }
 }
