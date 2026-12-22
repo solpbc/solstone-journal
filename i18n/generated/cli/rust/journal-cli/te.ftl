@@ -3828,7 +3828,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = ఇది { "solstone.me" } ద్వారా మాత్రమే పనిచేస్తుంది.
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: ఈ జర్నల్‌కు hostname సెటప్ కాలేదు. ముందు ఏజెంట్‌ల వ్యూలో సెటప్ చేయండి.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: ఈ జర్నల్ కాన్ఫిగ్ చదవలేకపోయింది.
 
@@ -5857,135 +5857,135 @@ m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e756e7469746c6564 = శీ�
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e796573 = అవును
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = items added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = చేర్చిన అంశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = already brought in before: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = ఇంతకు ముందే తీసుకువచ్చినవి: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn article
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn వ్యాసం
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = the export doesn't say when this was published
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = ఇది ఎప్పుడు ప్రచురించబడిందో ఎగుమతిలో లేదు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = items left out because they couldn't be read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = చదవలేకపోయినందున చేర్చని అంశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = this export has no posts, comments or reactions. if you asked for the larger data archive, LinkedIn sends those in a second email, up to two days later. import that ZIP too, and only what's new is added.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = ఈ ఎగుమతిలో పోస్ట్‌లు, వ్యాఖ్యలు లేదా ప్రతిస్పందనలు లేవు. మీరు పెద్ద డేటా ఆర్కైవ్‌ను అభ్యర్థించి ఉంటే, LinkedIn వాటిని రెండో ఈమెయిల్‌లో పంపుతుంది, అది రెండు రోజుల తర్వాత వరకు రావచ్చు. ఆ ZIP ను కూడా దిగుమతి చేయండి, కొత్తవి మాత్రమే చేరతాయి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = your LinkedIn profile
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = మీ LinkedIn ప్రొఫైల్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = what your profile listed on { $value }, not something that happened that day
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = { $value } తేదీన మీ ప్రొఫైల్‌లో ఉన్నది, ఆ రోజు జరిగిన విషయం కాదు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn comment
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn వ్యాఖ్య
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn company follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn లో సంస్థ ఫాలో
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = connected on LinkedIn with { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = LinkedIn లో కనెక్ట్ అయిన వ్యక్తి: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = new LinkedIn connections: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = కొత్త LinkedIn కనెక్షన్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = finished LinkedIn Learning course
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = పూర్తి చేసిన LinkedIn Learning కోర్సు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections and events from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = LinkedIn ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లను తీసుకురండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = article drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = చేర్చని వ్యాసాల డ్రాఫ్ట్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = edited since you first brought them in, kept as they were: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = మొదటిసారి తీసుకువచ్చిన తర్వాత సవరించినవి, ఉన్నవి ఉన్నట్లే ఉంచాం: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = LinkedIn skill endorsement you gave
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = మీరు ఇచ్చిన LinkedIn నైపుణ్య ఎండార్స్‌మెంట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = LinkedIn skill endorsement you received
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = మీకు వచ్చిన LinkedIn నైపుణ్య ఎండార్స్‌మెంట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn event
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn ఈవెంట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = listed in your LinkedIn events. the export doesn't say whether you went.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = మీ LinkedIn ఈవెంట్‌ల జాబితాలో ఉంది. మీరు వెళ్లారో లేదో ఎగుమతిలో లేదు.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = on people's pages, show when you connected, and the job LinkedIn listed if the export has it
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = వ్యక్తుల పేజీల్లో, మీరు ఎప్పుడు కనెక్ట్ అయ్యారో, ఎగుమతిలో ఉంటే LinkedIn లో ఉన్న ఉద్యోగాన్ని చూపండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn job application
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn ఉద్యోగ దరఖాస్తు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = include jobs you applied for or saved
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = మీరు దరఖాస్తు చేసిన లేదా సేవ్ చేసిన ఉద్యోగాలను చేర్చండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = jobs you applied for or saved, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = మీరు దరఖాస్తు చేసిన లేదా సేవ్ చేసిన, చేర్చని ఉద్యోగాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = other files in this export, not opened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = ఈ ఎగుమతిలో తెరవని ఇతర ఫైల్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn listed { $value } as of { $day }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = { $day } నాటికి LinkedIn లో ఉన్నది: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = people in your journal with the same full name as a connection: { $value }. this changes as the people in your journal change.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = మీ జర్నల్‌లో ఒక కనెక్షన్‌తో ఒకే పూర్తి పేరు ఉన్న వ్యక్తులు: { $value }. మీ జర్నల్‌లోని వ్యక్తులు మారే కొద్దీ ఇది మారుతుంది.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = the picture or video that went with this was not brought in
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = దీనితో ఉన్న చిత్రం లేదా వీడియోను తీసుకురాలేదు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn ఫాలో
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = this export also has messages or invitation notes. the journal can't bring those in yet.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = ఈ ఎగుమతిలో సందేశాలు లేదా ఆహ్వాన నోట్‌లు కూడా ఉన్నాయి. జర్నల్ వాటిని ఇంకా తీసుకురాలేకపోతోంది.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = this doesn't look like LinkedIn's larger data archive. request that one and import its ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = ఇది LinkedIn పెద్ద డేటా ఆర్కైవ్‌లా కనిపించడం లేదు. దాన్ని అభ్యర్థించి, దాని ZIP ను దిగుమతి చేయండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continue without the files that couldn't be read
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn post
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn పోస్ట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn reaction
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn ప్రతిస్పందన
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = reaction: celebrate
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = ప్రతిస్పందన: వేడుక
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = reaction: curious
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = ప్రతిస్పందన: కుతూహలం
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = reaction: funny
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = ప్రతిస్పందన: తమాషా
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = reaction: insightful
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = ప్రతిస్పందన: ఆలోచనాత్మకం
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = reaction: like
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = ప్రతిస్పందన: లైక్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = reaction: love
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = ప్రతిస్పందన: ప్రేమ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = reaction: support
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = ప్రతిస్పందన: మద్దతు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = written about you by { $value }:
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = మీ గురించి { $value } రాసినది:
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = LinkedIn recommendation you wrote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = మీరు రాసిన LinkedIn సిఫార్సు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = LinkedIn recommendation about you
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = మీ గురించి LinkedIn సిఫార్సు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn repost
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn రీపోస్ట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn saved job
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn లో సేవ్ చేసిన ఉద్యోగం
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = certifications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = సర్టిఫికేషన్‌లు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = education
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = విద్య
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = headline
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = హెడ్‌లైన్
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = positions
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = ఉద్యోగ హోదాలు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = projects
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = ప్రాజెక్ట్‌లు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = publications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = ప్రచురణలు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = skills
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = నైపుణ్యాలు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = summary
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = సారాంశం
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = this ZIP has more than one LinkedIn export in it. import each export as its own ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = ఈ ZIP లో ఒకటి కంటే ఎక్కువ LinkedIn ఎగుమతులు ఉన్నాయి. ప్రతి ఎగుమతిని విడి ZIP గా దిగుమతి చేయండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = include reactions, poll votes, follows, endorsements and finished courses
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = ప్రతిస్పందనలు, పోల్ ఓట్లు, ఫాలోలు, ఎండార్స్‌మెంట్‌లు, పూర్తి చేసిన కోర్సులను చేర్చండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = reactions, poll votes, follows, endorsements and finished courses, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = చేర్చని ప్రతిస్పందనలు, పోల్ ఓట్లు, ఫాలోలు, ఎండార్స్‌మెంట్‌లు, పూర్తి చేసిన కోర్సులు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = dates in this export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = ఈ ఎగుమతిలోని తేదీలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = items left out because they have no usable date: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = since unfollowed
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = తర్వాత అన్‌ఫాలో చేశారు
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = connections left out because the export doesn't name them: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = ఎగుమతిలో పేర్లు లేనందున చేర్చని కనెక్షన్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = posts, comments, reactions, votes and reposts left out because their times can't be trusted: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = సమయాలను నమ్మలేనందున చేర్చని పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు, ఓట్లు, రీపోస్ట్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = couldn't read these files: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = ఈ ఫైల్‌లను చదవలేకపోయాం: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = events that haven't happened yet, left out: { $value }. import a later export to add them.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = ఇంకా జరగనందున చేర్చని ఈవెంట్‌లు: { $value }. వాటిని చేర్చడానికి తర్వాతి ఎగుమతిని దిగుమతి చేయండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn poll vote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn పోల్ ఓటు
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468 = జర్నల్‌లో రాయకుండా Apple Health export.xml డేటా ప్రివ్యూ
 
@@ -11080,7 +11080,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = మీ జ
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: లోపం: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = వాడే విధానం: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }దాని కోసం వేచి ఉన్న లింక్‌కు జర్నల్ మార్క్‌ను నిర్ధారించండి.{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help" }{ "     " }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ "\u000a" }{ "  --label LABEL" }{ "  " }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ "\u000a" }{ "  --mark MARK" }{ "    " }మీ జర్నల్ నెట్‌వర్క్ వీక్షణ చూపే మార్క్‌లోని రెండు పదాలు.{ "\u000a" }{ "                 " }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = పెయిర్ అయింది.{ "\u000a" }
 
@@ -11096,7 +11096,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = పెయిరింగ్ లింక్ ఈ పరికరం లోకల్ నెట్‌వర్క్‌కు బయట ఉన్న చిరునామాను సూచిస్తోంది.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = వాడే విధానం: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help" }{ "     " }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ "\u000a" }{ "  --home HOME" }{ "    " }స్వీకరించే బేస్ { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }పెయిరింగ్ లింక్ { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }చేరడానికి ఐచ్ఛిక ట్యాగ్{ "\u000a" }{ "  --label LABEL" }{ "  " }లోకల్ క్రెడెన్షియల్స్ లేబుల్ (ఈ కంప్యూటర్ హోస్ట్‌నేమ్‌కు డిఫాల్ట్){ "\u000a" }{ "  --mark MARK" }{ "    " }మీ జర్నల్ నెట్‌వర్క్ వీక్షణ చూపే మార్క్‌లోని రెండు పదాలు.{ "\u000a" }{ "                 " }మిమ్మల్ని అడగడానికి టర్మినల్ లేనప్పుడు అవసరం.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = చెల్లని పాత్ర; వీటిలో ఒకటి కావాలి: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -11152,7 +11152,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = పెయిర్ కాలేదు.{ "\u000a" }మీరు ఇచ్చిన మార్క్ పదాలు జర్నల్ మార్క్‌తో సరిపోవు, కాబట్టి ఈ కంప్యూటర్ పెయిర్ కాలేదు, అది ఉంచుకున్నది ఏదీ ఈ లింక్ ద్వారా ఆ జర్నల్‌కు వెళ్ళలేదు. పదాలు సరిచూడండి, మీ జర్నల్ నుండి కొత్త పెయిరింగ్ లింక్ తీసుకుని { "solstone link join" } మళ్ళీ రన్ చేయండి.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ "\u000a" }{ "\u000a" }{ "  " }మీ జర్నల్ మార్క్: { $spoken }{ "\u000a" }{ "\u000a" }మీ జర్నల్ ఈ మార్క్‌నే తన నెట్‌వర్క్ వీక్షణలో చూపుతుంది. అది సరిగ్గా సరిపోవాలి.{ "\u000a" }ఇది మీ జర్నల్‌తో సరిపోతుందా? { "yes" } లేదా { "no" } టైప్ చేయండి:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = ఇంకో అడుగు: మీ జర్నల్ మార్క్‌ను సరిచూడండి.{ "\u000a" }{ "\u000a" }{ "  " }మీ జర్నల్ మార్క్: ఇప్పుడు అందుబాటులో లేదు{ "\u000a" }{ "\u000a" }ధృవీకరించలేకపోయింది.{ "\u000a" }ఈ కంప్యూటర్ మీ జర్నల్ మార్క్‌ను తేల్చలేకపోయింది, కాబట్టి పోల్చడానికి ఏమీ లేదు. లింక్ మీ జర్నల్ నుండి వచ్చిందని మీకు ఖచ్చితంగా తెలిస్తేనే { "continue" }.{ "\u000a" }అయినా పెయిరింగ్ చేయడానికి { "continue" } టైప్ చేయండి, లేదా ఆపడానికి { "cancel" }:{ "\u000a" }
 

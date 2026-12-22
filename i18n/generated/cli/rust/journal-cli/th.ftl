@@ -3710,7 +3710,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = ใช้ได้ผ่าน { "solstone.me" } เท่านั้น
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: ยังไม่ได้ตั้งค่า hostname สำหรับ journal นี้ ให้ตั้งค่าในหน้าเอเจนต์ก่อน
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: อ่านการกำหนดค่าของ journal นี้ไม่ได้
 
@@ -5710,135 +5710,135 @@ m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e756e7469746c6564 = โน�
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e796573 = ใช่
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = items added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = รายการที่เพิ่มแล้ว: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = already brought in before: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = นำเข้าไว้ก่อนแล้ว: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn article
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = บทความบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = the export doesn't say when this was published
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = ไฟล์ส่งออกไม่ได้บอกว่าบทความนี้เผยแพร่เมื่อใด
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = items left out because they couldn't be read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = รายการที่เว้นไว้เพราะอ่านไม่ได้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = this export has no posts, comments or reactions. if you asked for the larger data archive, LinkedIn sends those in a second email, up to two days later. import that ZIP too, and only what's new is added.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = ไฟล์ส่งออกนี้ไม่มีโพสต์ ความคิดเห็น หรือการแสดงความรู้สึก หากคุณขอไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่า LinkedIn จะส่งสิ่งเหล่านั้นมาในอีเมลฉบับที่สอง ภายในไม่เกิน 2 วันหลังจากนั้น นำเข้า ZIP นั้นด้วย ระบบจะเพิ่มเฉพาะรายการใหม่
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = your LinkedIn profile
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = โปรไฟล์ LinkedIn ของคุณ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = what your profile listed on { $value }, not something that happened that day
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = สิ่งที่โปรไฟล์ของคุณระบุไว้ในวันที่ { $value } ไม่ใช่เหตุการณ์ที่เกิดขึ้นในวันนั้น
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn comment
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = ความคิดเห็นบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn company follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = การติดตามบริษัทบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = connected on LinkedIn with { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = เชื่อมต่อกับ { $value } บน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = new LinkedIn connections: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = คนรู้จักใหม่บน LinkedIn: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = finished LinkedIn Learning course
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = หลักสูตร LinkedIn Learning ที่เรียนจบแล้ว
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections and events from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = นำเข้าโพสต์ ความคิดเห็น คนรู้จัก และงานกิจกรรมของคุณจากไฟล์ส่งออกของ LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = article drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = ฉบับร่างบทความ ที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = edited since you first brought them in, kept as they were: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = มีการแก้ไขหลังจากที่คุณนำเข้าครั้งแรก เก็บไว้ตามเดิม: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = LinkedIn skill endorsement you gave
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = คำรับรองทักษะบน LinkedIn ที่คุณให้
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = LinkedIn skill endorsement you received
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = คำรับรองทักษะบน LinkedIn ที่คุณได้รับ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn event
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = งานกิจกรรมบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = listed in your LinkedIn events. the export doesn't say whether you went.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = อยู่ในรายการงานกิจกรรมบน LinkedIn ของคุณ ไฟล์ส่งออกไม่ได้บอกว่าคุณไปหรือไม่
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = on people's pages, show when you connected, and the job LinkedIn listed if the export has it
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = ในหน้าของแต่ละคน แสดงว่าคุณเชื่อมต่อกันเมื่อใด และตำแหน่งงานที่ LinkedIn ระบุไว้หากมีในไฟล์ส่งออก
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn job application
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = การสมัครงานบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = include jobs you applied for or saved
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = รวมงานที่คุณสมัครหรือบันทึกไว้
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = jobs you applied for or saved, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = งานที่คุณสมัครหรือบันทึกไว้ ที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = other files in this export, not opened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = ไฟล์อื่นในไฟล์ส่งออกนี้ที่ไม่ได้เปิด: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn listed { $value } as of { $day }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn ระบุ { $value } ณ { $day }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = people in your journal with the same full name as a connection: { $value }. this changes as the people in your journal change.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = คนใน journal ของคุณที่มีชื่อเต็มตรงกับคนรู้จักบน LinkedIn: { $value } จำนวนนี้จะเปลี่ยนไปเมื่อคนใน journal ของคุณเปลี่ยน
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = the picture or video that went with this was not brought in
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = ไม่ได้นำเข้ารูปภาพหรือวิดีโอที่มาพร้อมกับรายการนี้
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = การติดตามบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = this export also has messages or invitation notes. the journal can't bring those in yet.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = ไฟล์ส่งออกนี้ยังมีข้อความหรือโน้ตในคำเชิญด้วย journal ยังนำเข้าสิ่งเหล่านั้นไม่ได้
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = this doesn't look like LinkedIn's larger data archive. request that one and import its ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = ไฟล์นี้ดูไม่ใช่ไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่าของ LinkedIn ขอไฟล์ชุดนั้นแล้วนำเข้า ZIP นั้น
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continue without the files that couldn't be read
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn post
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = โพสต์บน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn reaction
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = การแสดงความรู้สึกบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = reaction: celebrate
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = การแสดงความรู้สึก: ร่วมยินดี
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = reaction: curious
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = การแสดงความรู้สึก: อยากรู้
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = reaction: funny
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = การแสดงความรู้สึก: ตลกขบขัน
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = reaction: insightful
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = การแสดงความรู้สึก: ให้แง่คิด
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = reaction: like
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = การแสดงความรู้สึก: ชอบ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = reaction: love
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = การแสดงความรู้สึก: รัก
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = reaction: support
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = การแสดงความรู้สึก: สนับสนุน
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = written about you by { $value }:
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = { $value } เขียนเกี่ยวกับคุณ:
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = LinkedIn recommendation you wrote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = หนังสือแนะนำบน LinkedIn ที่คุณเขียน
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = LinkedIn recommendation about you
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = หนังสือแนะนำบน LinkedIn เกี่ยวกับคุณ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn repost
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = รีโพสต์บน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn saved job
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = งานที่บันทึกไว้บน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = certifications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = ประกาศนียบัตร
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = education
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = การศึกษา
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = headline
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = พาดหัวโปรไฟล์
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = positions
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = ตำแหน่งงาน
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = projects
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = โครงการ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = publications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = ผลงานตีพิมพ์
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = skills
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = ทักษะ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = summary
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = สรุป
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = this ZIP has more than one LinkedIn export in it. import each export as its own ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = ZIP นี้มีไฟล์ส่งออกของ LinkedIn มากกว่าหนึ่งชุด นำเข้าแต่ละชุดเป็น ZIP แยกกัน
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = include reactions, poll votes, follows, endorsements and finished courses
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = รวมการแสดงความรู้สึก การโหวตในโพล การติดตาม คำรับรองทักษะ และหลักสูตรที่เรียนจบแล้ว
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = reactions, poll votes, follows, endorsements and finished courses, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = การแสดงความรู้สึก การโหวตในโพล การติดตาม คำรับรองทักษะ และหลักสูตรที่เรียนจบแล้ว ที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = dates in this export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = วันที่ในไฟล์ส่งออกนี้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = items left out because they have no usable date: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = since unfollowed
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = เลิกติดตามแล้วในภายหลัง
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = connections left out because the export doesn't name them: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = คนรู้จักบน LinkedIn ที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้ระบุชื่อ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = posts, comments, reactions, votes and reposts left out because their times can't be trusted: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = โพสต์ ความคิดเห็น การแสดงความรู้สึก การโหวต และรีโพสต์ที่เว้นไว้เพราะเวลาเชื่อถือไม่ได้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = couldn't read these files: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = อ่านไฟล์เหล่านี้ไม่ได้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = events that haven't happened yet, left out: { $value }. import a later export to add them.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = งานกิจกรรมที่ยังไม่เกิดขึ้น ที่เว้นไว้: { $value } นำเข้าไฟล์ส่งออกที่ใหม่กว่าในภายหลังเพื่อเพิ่ม
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn poll vote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = การโหวตในโพลบน LinkedIn
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468 = ดูตัวอย่างข้อมูล export.xml ของ Apple Health โดยไม่เขียนลง journal
 
@@ -10716,7 +10716,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = ยืน�
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ยืนยันเครื่องหมายของ journal สำหรับลิงก์ที่รอการยืนยัน{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "     " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --label LABEL" }{ "  " }ป้ายชื่อชุดข้อมูลลิงก์ (ค่าเริ่มต้นคือลิงก์เดียวที่จับคู่แล้ว){ "\u000a" }{ "  --mark MARK" }{ "    " }คำสองคำของเครื่องหมายที่หน้าเครือข่ายใน journal ของคุณแสดง{ "\u000a" }{ "                 " }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = จับคู่แล้ว{ "\u000a" }
 
@@ -10732,7 +10732,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = ลิงก์จับคู่ชี้ไปยังที่อยู่นอกเครือข่ายภายในที่เครื่องนี้จะใช้เชื่อมต่อ
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "     " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } ฐานของตัวรับ{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } ของลิงก์จับคู่{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }แท็กที่จะใช้เข้าร่วม (ไม่บังคับ){ "\u000a" }{ "  --label LABEL" }{ "  " }ป้ายชื่อข้อมูลยืนยันตัวตนในเครื่อง (ค่าเริ่มต้นคือชื่อโฮสต์ของเครื่องนี้){ "\u000a" }{ "  --mark MARK" }{ "    " }คำสองคำของเครื่องหมายที่หน้าเครือข่ายใน journal ของคุณแสดง{ "\u000a" }{ "                 " }ต้องระบุเมื่อไม่มีเทอร์มินัลให้ถามคุณ{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = บทบาทไม่ถูกต้อง ต้องเป็นค่าใดค่าหนึ่ง: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -10788,7 +10788,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = ยังไม่ได้จับคู่{ "\u000a" }คำของเครื่องหมายที่คุณระบุไม่ตรงกับเครื่องหมายของ journal จึงยังไม่ได้จับคู่เครื่องนี้ และข้อมูลที่เครื่องนี้เก็บไว้ไม่ได้ถูกส่งไปยัง journal นั้นผ่านลิงก์นี้ ตรวจคำทั้งสอง รับลิงก์จับคู่ใหม่จาก journal ของคุณ แล้วรัน { "solstone link join" } อีกครั้ง{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ "\u000a" }{ "\u000a" }{ "  " }เครื่องหมายของ journal: { $spoken }{ "\u000a" }{ "\u000a" }journal แสดงเครื่องหมายนี้ในหน้าเครือข่าย เครื่องหมายทั้งสองต้องตรงกันทุกคำ{ "\u000a" }ตรงกับที่ journal ของคุณแสดงไหม? พิมพ์ { "yes" } หรือ { "no" }:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = อีกหนึ่งขั้นตอน: ตรวจเครื่องหมายของ journal ของคุณ{ "\u000a" }{ "\u000a" }{ "  " }เครื่องหมายของ journal ของคุณ: ยังดูไม่ได้ตอนนี้{ "\u000a" }{ "\u000a" }ตรวจสอบไม่ได้{ "\u000a" }เครื่องนี้ระบุเครื่องหมายของ journal ของคุณไม่ได้ จึงไม่มีเครื่องหมายให้เทียบ ใช้ { "continue" } เฉพาะเมื่อแน่ใจว่าลิงก์มาจาก journal ของคุณ{ "\u000a" }พิมพ์ { "continue" } เพื่อจับคู่ต่อ หรือ { "cancel" } เพื่อหยุด:{ "\u000a" }
 

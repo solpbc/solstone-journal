@@ -9634,7 +9634,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "dein Journal konnte nicht eingerichtet werden. versuch es noch einmal, und wenn es weiterhin passiert, installiere die Journal-App erneut von solstone.app."
           }
         },
         "en-US": {
@@ -9646,49 +9646,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "no se pudo configurar tu diario. vuelve a intentarlo y, si sigue pasando, vuelve a instalar la app del diario desde solstone.app."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "impossible de configurer ton journal. réessaie, et si le problème persiste, réinstalle l’app journal depuis solstone.app."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "आपका जर्नल सेट अप नहीं हो सका। फिर कोशिश करें, और अगर ऐसा होता रहे, तो solstone.app से जर्नल ऐप फिर इंस्टॉल करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "non è stato possibile configurare il tuo diario. riprova e, se succede ancora, installa di nuovo l'app del diario da solstone.app."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "သင့်ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်မရပါ။ ထပ်စမ်းပါ၊ ဆက်လက် ဖြစ်နေပါက solstone.app မှ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "మీ జర్నల్‌ను సెటప్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి; ఇలాగే కొనసాగితే, solstone.app నుండి జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "ตั้งค่า journal ของคุณไม่ได้ ลองอีกครั้ง และหากยังเกิดขึ้นอีก ให้ติดตั้งแอป journal ใหม่จาก solstone.app"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app."
+            "value": "无法设置你的 journal。重试；如果问题持续，从 solstone.app 重新安装 journal 应用。"
           }
         }
       }
@@ -14242,7 +14242,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "die Ersteinrichtung deines Journals konnte nicht abgeschlossen werden. versuch es noch einmal."
           }
         },
         "en-US": {
@@ -14254,49 +14254,49 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "no se pudo terminar de configurar tu diario. vuelve a intentarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "impossible de terminer la configuration de ton journal. réessaie."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "आपके जर्नल का सेटअप पूरा नहीं हो सका। फिर कोशिश करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "non è stato possibile completare la configurazione del tuo diario. riprova."
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "သင့်ဂျာနယ် ကနဦး စီစဉ်သတ်မှတ်ခြင်းကို အပြီးမသတ်နိုင်ပါ။ ထပ်စမ်းပါ။"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "మీ జర్నల్ సెటప్ పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "ตั้งค่า journal ของคุณให้เสร็จไม่ได้ ลองอีกครั้ง"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't finish setting up your journal. try again."
+            "value": "无法完成设置你的 journal。重试。"
           }
         }
       }

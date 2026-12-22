@@ -3011,7 +3011,7 @@ journal.cli.sol.link.confirm.done = la marque de ton journal est déjà confirm�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm } : erreur : { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmer la marque du journal pour un lien en attente.{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_2 }libellé du jeu d’identifiants (seul lien associé par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmer la marque du journal pour un lien en attente.{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_2 }libellé de l’ensemble du lien (seul lien associé par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
 
 journal.cli.sol.link.confirm.success = association réussie.{ $line_break }
 
@@ -3025,7 +3025,7 @@ journal.cli.sol.link.join.code.malformed = Lien d’association mal formé. Util
 
 journal.cli.sol.link.join.code.nonlocal = Le lien d’association pointe vers une adresse hors du réseau local auquel cet appareil va se connecter.
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $home_home }{ $space_4 }{ $url } de base du récepteur{ $line_break }{ $code_code }{ $space_4 }{ $url } du lien d’association{ $line_break }{ $as_as_role }{ $space_3 }rôle facultatif pour l’association{ $line_break }{ $label_label }{ $space_2 }libellé des identifiants locaux (nom d’hôte de cet ordinateur par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_5 }afficher cette aide et quitter{ $line_break }{ $home_home }{ $space_4 }{ $url } de base du récepteur{ $line_break }{ $code_code }{ $space_4 }{ $url } du lien d’association{ $line_break }{ $as_as_role }{ $space_3 }étiquette facultative pour l’association{ $line_break }{ $label_label }{ $space_2 }libellé des identifiants locaux (nom d’hôte de cet ordinateur par défaut){ $line_break }{ $mark_mark }{ $space_4 }les deux mots de la marque affichée dans la vue réseau de ton journal.{ $line_break }{ $space_17 }nécessaires sans terminal pour te poser la question.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = rôle non valide. Valeurs acceptées : { $phone }, { $observer }{ $line_break }
 

@@ -296,7 +296,7 @@
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e64726976652e63616e6e6f742e72756e</key>
 	<string>ဤဒရိုက်ဗ်သည် ဂျာနယ်လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များ မသိမ်းနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ် ဒရိုက်ဗ်ကို သုံးပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6d6174657269616c697a652e6661696c6564</key>
-	<string>couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app.</string>
+	<string>သင့်ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်မရပါ။ ထပ်စမ်းပါ၊ ဆက်လက် ဖြစ်နေပါက solstone.app မှ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e72656164696e6573732e74696d656f7574</key>
 	<string>ဂျာနယ်သည် သတ်မှတ်ချိန်အတွင်း အဆင်သင့်မဖြစ်ပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e73657475702e6e65656465642e6265666f72652e75706772616465</key>
@@ -440,7 +440,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e726573746f72652e66726f6d2e6261636b7570</key>
 	<string>အရန်မိတ္တူမှ ပြန်ယူ</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564</key>
-	<string>couldn't finish setting up your journal. try again.</string>
+	<string>သင့်ဂျာနယ် ကနဦး စီစဉ်သတ်မှတ်ခြင်းကို အပြီးမသတ်နိုင်ပါ။ ထပ်စမ်းပါ။</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7365742e75702e736f6c73746f6e65</key>
 	<string>solstone ကို ကနဦး စီစဉ်သတ်မှတ်</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e70726f67726573732e6e6f742e7361766564</key>

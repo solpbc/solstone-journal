@@ -2167,7 +2167,7 @@ journal.window.oauth.connect.return = 完成后，它会回到 { $return_host }�
 
 journal.window.oauth.connect.return.and.scope = 完成后将返回 { $return_host }。智能体可以保存并找回自己的笔记。它只能在你选择的范围内读取 journal 里的其他内容。
 
-journal.window.oauth.error.agent.code = 这个码已不能用于当初为它生成的智能体。在智能体视图中生成新的，然后从你的智能体再次连接。
+journal.window.oauth.error.agent.code = 这个码当初是为特定智能体生成的，现已不能再用于该智能体。在智能体视图中生成新的，然后从你的智能体再次连接。
 
 journal.window.oauth.error.attempts = 此请求中输错配对码的次数过多。从你的智能体重新连接。
 

@@ -649,7 +649,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = Claude Code शुरू करते समय { $claude_variable } में उस फ़ाइल का पाथ सेट करें। Codex CLI के लिए { $codex_variable } में वही पाथ सेट करें। TLS सत्यापन चालू रखें। ये सेटिंग्स सिर्फ़ उस एजेंट के लिए इस्तेमाल करें जिसे इस पते की ज़रूरत है। वह आपके जर्नल के CA के हस्ताक्षर वाले किसी भी प्रमाणपत्र पर भरोसा करेगा। इन सेटिंग्स से आपका ब्राउज़र CA पर भरोसा नहीं करने लगता। अगर इस डिवाइस का नेटवर्क पता बदल जाए, तो नया पता इस्तेमाल करें। उसी CA के हस्ताक्षर उसके नए प्रमाणपत्र पर होंगे।
 
-journal.window.agents.notice.connected.body = अगर एजेंट आपने कनेक्ट किया है, तो कुछ करने की ज़रूरत नहीं। अगर आपने नहीं किया, तो एजेंट व्यू में इसका कनेक्शन हटाएँ।
+journal.window.agents.notice.connected.body = अगर आपने इसे कनेक्ट किया है, तो कुछ करने की ज़रूरत नहीं। अगर आपने नहीं किया, तो एजेंट व्यू में इसका कनेक्शन हटाएँ।
 
 journal.window.agents.notice.connected.named.title = अब "{ $agent_name }" आपके जर्नल तक पहुँच सकता है
 
@@ -2207,7 +2207,7 @@ journal.window.oauth.error.agent.code = यह कोड अब उस एजे
 
 journal.window.oauth.error.attempts = इस अनुरोध के लिए बहुत बार गलत कोड डाला गया। अपने एजेंट से दोबारा कनेक्ट करें।
 
-journal.window.oauth.error.code = यह जोड़ी कोड अब काम नहीं करता। एजेंट व्यू में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.error.code = यह जोड़ी बनाने का कोड अब काम नहीं करता। एजेंट व्यू में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
 journal.window.oauth.error.expired = इस अनुरोध की अवधि खत्म हो गई है या यह अब मान्य नहीं है। अपने एजेंट से दोबारा कनेक्ट करें। आपका कोड अब खुला नहीं है, तो एजेंट व्यू से नया कोड बनाएँ।
 
@@ -2217,7 +2217,7 @@ journal.window.oauth.error.form.size = अनुमति के अनुरो
 
 journal.window.oauth.error.locked = बहुत बार गलत कोड डाला गया। एजेंट व्यू में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
-journal.window.oauth.error.no.code = कोई जोड़ी कोड खुला नहीं है। एजेंट व्यू में कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.error.no.code = कोई जोड़ी बनाने का कोड खुला नहीं है। एजेंट व्यू में कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
 journal.window.oauth.error.start = अनुमति का अनुरोध शुरू नहीं हो सका
 

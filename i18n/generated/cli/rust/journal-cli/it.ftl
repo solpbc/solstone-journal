@@ -3972,7 +3972,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = Funziona solo tramite { "solstone.me" }.
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: nessun hostname è configurato per questo diario. configurane uno prima nella vista degli agenti.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: non è stato possibile leggere la configurazione di questo diario.
 
@@ -6030,135 +6030,135 @@ m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e756e7469746c6564 = nota sen
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e796573 = sì
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = items added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = elementi aggiunti: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = already brought in before: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = già importati in precedenza: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn article
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = articolo di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = the export doesn't say when this was published
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = l'esportazione non dice quando è stato pubblicato
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = items left out because they couldn't be read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = elementi lasciati fuori perché non è stato possibile leggerli: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = this export has no posts, comments or reactions. if you asked for the larger data archive, LinkedIn sends those in a second email, up to two days later. import that ZIP too, and only what's new is added.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = questa esportazione non contiene post, commenti o reazioni. se hai richiesto l'archivio dati più grande, LinkedIn li invia in una seconda email, fino a due giorni dopo. importa anche quello ZIP: verrà aggiunto solo ciò che è nuovo.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = your LinkedIn profile
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = il tuo profilo LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = what your profile listed on { $value }, not something that happened that day
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = ciò che il tuo profilo riportava in data { $value }, non qualcosa che è successo quel giorno
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn comment
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = commento di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn company follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = azienda seguita su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = connected on LinkedIn with { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = collegamento su LinkedIn con { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = new LinkedIn connections: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = nuovi collegamenti LinkedIn: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = finished LinkedIn Learning course
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = corso di LinkedIn Learning completato
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections and events from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = importa i tuoi post, commenti, collegamenti ed eventi da un'esportazione di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = article drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = bozze di articoli, lasciate fuori: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = edited since you first brought them in, kept as they were: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = modificati dopo la prima importazione, lasciati com'erano: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = LinkedIn skill endorsement you gave
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = conferma di una competenza data da te su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = LinkedIn skill endorsement you received
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = conferma di una tua competenza ricevuta su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn event
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = evento di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = listed in your LinkedIn events. the export doesn't say whether you went.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = presente nei tuoi eventi LinkedIn. l'esportazione non dice se hai partecipato.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = on people's pages, show when you connected, and the job LinkedIn listed if the export has it
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = nelle pagine delle persone, mostra la data del collegamento e, se l'esportazione lo contiene, il lavoro indicato da LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn job application
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = candidatura a un lavoro su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = include jobs you applied for or saved
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = includi le offerte di lavoro a cui hai inviato una candidatura o che hai salvato
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = jobs you applied for or saved, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = offerte di lavoro a cui hai inviato una candidatura o che hai salvato, lasciate fuori: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = other files in this export, not opened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = altri file in questa esportazione, non aperti: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn listed { $value } as of { $day }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn indicava { $value } in data { $day }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = people in your journal with the same full name as a connection: { $value }. this changes as the people in your journal change.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = persone nel tuo diario con lo stesso nome completo di un collegamento: { $value }. questo numero cambia al cambiare delle persone nel tuo diario.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = the picture or video that went with this was not brought in
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = la foto o il video che lo accompagnava non è stato importato
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = seguito su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = this export also has messages or invitation notes. the journal can't bring those in yet.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = questa esportazione contiene anche messaggi o note di invito. il diario non può ancora importarli.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = this doesn't look like LinkedIn's larger data archive. request that one and import its ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = questo non sembra l'archivio dati più grande di LinkedIn. richiedi quello e importa il suo ZIP.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continue without the files that couldn't be read
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continua senza i file che non è stato possibile leggere
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn post
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = post di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn reaction
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = reazione di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = reaction: celebrate
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = reazione: festeggia
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = reaction: curious
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = reazione: curiosità
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = reaction: funny
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = reazione: divertente
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = reaction: insightful
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = reazione: geniale
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = reaction: like
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = reazione: consiglia
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = reaction: love
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = reazione: cuore
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = reaction: support
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = reazione: sostegno
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = written about you by { $value }:
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = scritto su di te da { $value }:
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = LinkedIn recommendation you wrote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = referenza LinkedIn scritta da te
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = LinkedIn recommendation about you
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = referenza LinkedIn su di te
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn repost
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = post diffuso su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn saved job
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = offerta di lavoro salvata su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = certifications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = certificazioni
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = education
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = formazione
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = headline
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = sommario
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = positions
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = posizioni lavorative
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = projects
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = progetti
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = publications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = pubblicazioni
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = skills
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = competenze
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = summary
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = riepilogo
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = this ZIP has more than one LinkedIn export in it. import each export as its own ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = questo ZIP contiene più di un'esportazione di LinkedIn. importa ogni esportazione come ZIP separato.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = include reactions, poll votes, follows, endorsements and finished courses
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = includi reazioni, voti nei sondaggi, account seguiti, conferme di competenze e corsi completati
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = reactions, poll votes, follows, endorsements and finished courses, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = reazioni, voti nei sondaggi, account seguiti, conferme di competenze e corsi completati, lasciati fuori: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = dates in this export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = date in questa esportazione: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = items left out because they have no usable date: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = elementi lasciati fuori perché senza una data utilizzabile: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = since unfollowed
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = in seguito hai smesso di seguire
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = connections left out because the export doesn't name them: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = collegamenti lasciati fuori perché l'esportazione non ne indica il nome: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = posts, comments, reactions, votes and reposts left out because their times can't be trusted: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = post, commenti, reazioni, voti e post diffusi lasciati fuori perché i loro orari non sono affidabili: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = couldn't read these files: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = non è stato possibile leggere questi file: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = events that haven't happened yet, left out: { $value }. import a later export to add them.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = eventi non ancora avvenuti, lasciati fuori: { $value }. importa un'esportazione successiva per aggiungerli.
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn poll vote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = voto in un sondaggio di LinkedIn
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468 = Mostra l'anteprima dei dati export.xml di Apple Health senza scrivere nel diario
 
@@ -11582,7 +11582,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = la marca d
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: errore: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = uso: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Conferma la marca del diario per un link che la attende.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  -h, --help" }{ "     " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  --label LABEL" }{ "  " }Etichetta del pacchetto di link (per impostazione predefinita l'unico link abbinato){ "\u000a" }{ "  --mark MARK" }{ "    " }le due parole della marca che mostra la vista rete del tuo diario.{ "\u000a" }{ "                 " }serve quando non c'è un terminale su cui chiederti.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = abbinato.{ "\u000a" }
 
@@ -11598,7 +11598,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = Il link di abbinamento punta a un indirizzo fuori dalla rete locale di questo dispositivo.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = uso: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  -h, --help" }{ "     " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } di base del ricevitore{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } del link di abbinamento{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Tag facoltativo con cui unirsi{ "\u000a" }{ "  --label LABEL" }{ "  " }Etichetta delle credenziali locali (per impostazione predefinita il nome host di questa macchina){ "\u000a" }{ "  --mark MARK" }{ "    " }le due parole della marca che mostra la vista rete del tuo diario.{ "\u000a" }{ "                 " }serve quando non c'è un terminale su cui chiederti.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = ruolo non valido; atteso uno tra: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -11654,7 +11654,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = abbinamento non riuscito.{ "\u000a" }le parole della marca che hai dato non corrispondono alla marca del diario, quindi questo computer non è abbinato, e niente di ciò che ha tenuto è andato a quel diario attraverso questo link. controlla le parole, ottieni un nuovo link di abbinamento dal tuo diario ed esegui di nuovo { "solstone link join" }.{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = ancora un passo: controlla la marca del tuo diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca del tuo diario: { $spoken }{ "\u000a" }{ "\u000a" }il tuo diario mostra questa stessa marca nella propria vista rete. dovrebbe corrispondere, esattamente.{ "\u000a" }corrisponde al tuo diario? scrivi { "yes" } o { "no" }:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = ancora un passo: controlla la marca del tuo diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca del tuo diario: non disponibile in questo momento{ "\u000a" }{ "\u000a" }non è stato possibile verificare.{ "\u000a" }non è stato possibile ricavare la marca del tuo diario su questo computer, quindi non c'è niente da confrontare. { "continue" } solo se hai la certezza che il link viene dal tuo diario.{ "\u000a" }scrivi { "continue" } per abbinare comunque, o { "cancel" } per interrompere:{ "\u000a" }
 

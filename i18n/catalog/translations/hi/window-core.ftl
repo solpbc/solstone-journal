@@ -1904,7 +1904,7 @@ journal.window.home.integrity.not.checked.yet = डेटा की अखंड
 
 journal.window.home.integrity.unavailable = डेटा की अखंडता की सबसे हाल की जाँच पढ़ी नहीं जा सकी।
 
-journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जर्नल ऐप से या "solstone journal open" चलाकर यह व्यू खोलने पर ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } में बोली गई बात को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ने लायक नहीं होगा।
+journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जर्नल ऐप से या "solstone journal open" चलाकर यह व्यू खोलने पर ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } में बोली गई बात को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ा नहीं जा सकेगा।
 
 journal.window.home.languages.unsupported.heading = solstone अब { $language } में उपलब्ध है
 

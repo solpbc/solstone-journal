@@ -296,7 +296,7 @@
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e64726976652e63616e6e6f742e72756e</key>
 	<string>ton journal ne peut pas fonctionner sur ce disque, car il ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque au format mac.</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6d6174657269616c697a652e6661696c6564</key>
-	<string>couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app.</string>
+	<string>impossible de configurer ton journal. réessaie, et si le problème persiste, réinstalle l’app journal depuis solstone.app.</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e72656164696e6573732e74696d656f7574</key>
 	<string>le journal n’a pas été prêt dans le délai prévu</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e73657475702e6e65656465642e6265666f72652e75706772616465</key>
@@ -440,7 +440,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e726573746f72652e66726f6d2e6261636b7570</key>
 	<string>restaurer à partir d’une sauvegarde</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564</key>
-	<string>couldn't finish setting up your journal. try again.</string>
+	<string>impossible de terminer la configuration de ton journal. réessaie.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7365742e75702e736f6c73746f6e65</key>
 	<string>configurer solstone</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e70726f67726573732e6e6f742e7361766564</key>

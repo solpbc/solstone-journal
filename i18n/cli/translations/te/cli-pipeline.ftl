@@ -3495,7 +3495,7 @@ journal.cli.importer.linkedin.media = దీనితో ఉన్న చిత�
 
 journal.cli.importer.linkedin.memberfollow = LinkedIn ఫాలో
 
-journal.cli.importer.linkedin.messages = ఈ ఎగుమతిలో సందేశాలు లేదా ఆహ్వాన నోట్‌లు కూడా ఉన్నాయి. జర్నల్ వాటిని ఇంకా తీసుకురాలేదు.
+journal.cli.importer.linkedin.messages = ఈ ఎగుమతిలో సందేశాలు లేదా ఆహ్వాన నోట్‌లు కూడా ఉన్నాయి. జర్నల్ వాటిని ఇంకా తీసుకురాలేకపోతోంది.
 
 journal.cli.importer.linkedin.nothing = ఇది LinkedIn పెద్ద డేటా ఆర్కైవ్‌లా కనిపించడం లేదు. దాన్ని అభ్యర్థించి, దాని ZIP ను దిగుమతి చేయండి.
 

@@ -3828,7 +3828,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = यह सिर्फ़ { "solstone.me" } के ज़रिए काम करता है।
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: इस जर्नल के लिए कोई hostname सेट नहीं है। पहले एजेंट व्यू में एक सेट करें।
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: इस जर्नल की कॉन्फ़िगरेशन नहीं पढ़ी जा सकी।
 
@@ -5857,135 +5857,135 @@ m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e756e7469746c6564 = बि�
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e796573 = हाँ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = items added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = जोड़े गए आइटम: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = already brought in before: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = पहले ही लाए जा चुके आइटम: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn article
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn लेख
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = the export doesn't say when this was published
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = एक्सपोर्ट में यह नहीं बताया गया कि इसे कब प्रकाशित किया गया
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = items left out because they couldn't be read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = बाहर रखे गए आइटम, क्योंकि उन्हें पढ़ा नहीं जा सका: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = this export has no posts, comments or reactions. if you asked for the larger data archive, LinkedIn sends those in a second email, up to two days later. import that ZIP too, and only what's new is added.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = इस एक्सपोर्ट में कोई पोस्ट, टिप्पणी या रिएक्शन नहीं है। अगर आपने बड़े डेटा आर्काइव का अनुरोध किया था, तो LinkedIn इन्हें दूसरे ईमेल में भेजता है, जो दो दिन बाद तक आ सकता है। वह ZIP भी इंपोर्ट करें। सिर्फ़ नए आइटम जोड़े जाते हैं।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = your LinkedIn profile
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = आपकी LinkedIn प्रोफ़ाइल
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = what your profile listed on { $value }, not something that happened that day
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = { $value } को आपकी प्रोफ़ाइल में जो दर्ज था, न कि उस दिन हुई कोई बात
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn comment
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn टिप्पणी
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn company follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn पर कंपनी को फ़ॉलो
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = connected on LinkedIn with { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = LinkedIn पर { $value } से कनेक्शन बना
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = new LinkedIn connections: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = नए LinkedIn कनेक्शन: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = finished LinkedIn Learning course
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = पूरा किया गया LinkedIn Learning कोर्स
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections and events from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = LinkedIn एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ, कनेक्शन और इवेंट लाएँ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = article drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = लेखों के ड्राफ़्ट, बाहर रखे गए: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = edited since you first brought them in, kept as they were: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = पहली बार लाने के बाद संपादित किए गए, जैसे थे वैसे ही रखे गए: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = LinkedIn skill endorsement you gave
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = आपका दिया LinkedIn कौशल एंडोर्समेंट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = LinkedIn skill endorsement you received
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = आपको मिला LinkedIn कौशल एंडोर्समेंट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn event
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn इवेंट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = listed in your LinkedIn events. the export doesn't say whether you went.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = आपके LinkedIn इवेंट की सूची में है। एक्सपोर्ट में यह नहीं बताया गया कि आपने इसमें हिस्सा लिया था या नहीं।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = on people's pages, show when you connected, and the job LinkedIn listed if the export has it
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = लोगों के पेज पर दिखाएँ कि कनेक्शन कब बना, और अगर एक्सपोर्ट में हो, तो LinkedIn पर दर्ज नौकरी भी
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn job application
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn पर नौकरी के लिए आवेदन
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = include jobs you applied for or saved
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = वे नौकरियाँ शामिल करें जिनके लिए आपने आवेदन किया या जिन्हें सहेजा
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = jobs you applied for or saved, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = नौकरियाँ जिनके लिए आपने आवेदन किया या जिन्हें सहेजा, बाहर रखी गईं: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = other files in this export, not opened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = इस एक्सपोर्ट की दूसरी फ़ाइलें, जो नहीं खोली गईं: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn listed { $value } as of { $day }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = { $day } की स्थिति के अनुसार LinkedIn पर दर्ज: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = people in your journal with the same full name as a connection: { $value }. this changes as the people in your journal change.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = आपके जर्नल के वे लोग जिनका पूरा नाम किसी कनेक्शन के पूरे नाम जैसा ही है: { $value }। आपके जर्नल के लोग बदलने पर यह भी बदलता है।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = the picture or video that went with this was not brought in
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = इसके साथ की तस्वीर या वीडियो नहीं लाया गया
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn पर फ़ॉलो
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = this export also has messages or invitation notes. the journal can't bring those in yet.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = इस एक्सपोर्ट में संदेश या आमंत्रण के साथ लिखे नोट भी हैं। जर्नल इन्हें अभी नहीं ला सकता।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = this doesn't look like LinkedIn's larger data archive. request that one and import its ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = यह LinkedIn का बड़ा डेटा आर्काइव नहीं लगता। उसका अनुरोध करें और उसकी ZIP इंपोर्ट करें।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continue without the files that couldn't be read
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = जो फ़ाइलें पढ़ी नहीं जा सकीं, उनके बिना आगे बढ़ें
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn post
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn पोस्ट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn reaction
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn रिएक्शन
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = reaction: celebrate
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = रिएक्शन: जश्न
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = reaction: curious
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = रिएक्शन: जिज्ञासा
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = reaction: funny
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = रिएक्शन: मज़ेदार
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = reaction: insightful
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = रिएक्शन: ज्ञानवर्धक
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = reaction: like
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = रिएक्शन: लाइक
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = reaction: love
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = रिएक्शन: बेहद पसंद
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = reaction: support
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = रिएक्शन: सपोर्ट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = written about you by { $value }:
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = आपके बारे में { $value } ने लिखा:
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = LinkedIn recommendation you wrote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = आपकी लिखी LinkedIn सिफ़ारिश
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = LinkedIn recommendation about you
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = आपके बारे में LinkedIn सिफ़ारिश
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn repost
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn रीपोस्ट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn saved job
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn पर सहेजी गई नौकरी
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = certifications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = प्रमाणपत्र
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = education
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = शिक्षा
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = headline
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = हेडलाइन
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = positions
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = पद
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = projects
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = प्रोजेक्ट
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = publications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = प्रकाशन
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = skills
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = कौशल
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = summary
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = सार
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = this ZIP has more than one LinkedIn export in it. import each export as its own ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = इस ZIP में एक से ज़्यादा LinkedIn एक्सपोर्ट हैं। हर एक्सपोर्ट को उसकी अलग ZIP के रूप में इंपोर्ट करें।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = include reactions, poll votes, follows, endorsements and finished courses
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = रिएक्शन, पोल के वोट, फ़ॉलो, एंडोर्समेंट और पूरे किए गए कोर्स शामिल करें
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = reactions, poll votes, follows, endorsements and finished courses, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = रिएक्शन, पोल के वोट, फ़ॉलो, एंडोर्समेंट और पूरे किए गए कोर्स, बाहर रखे गए: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = dates in this export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = इस एक्सपोर्ट की तारीखें: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = items left out because they have no usable date: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = उपयोगी तारीख न होने से बाहर रखे गए आइटम: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = since unfollowed
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = बाद में अनफ़ॉलो किया गया
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = connections left out because the export doesn't name them: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = बाहर रखे गए कनेक्शन, क्योंकि एक्सपोर्ट में उनके नाम नहीं हैं: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = posts, comments, reactions, votes and reposts left out because their times can't be trusted: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = बाहर रखी गई पोस्ट, टिप्पणियाँ, रिएक्शन, वोट और रीपोस्ट, क्योंकि उनके समय पर भरोसा नहीं किया जा सकता: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = couldn't read these files: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = ये फ़ाइलें पढ़ी नहीं जा सकीं: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = events that haven't happened yet, left out: { $value }. import a later export to add them.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = बाहर रखे गए इवेंट जो अभी हुए नहीं हैं: { $value }। इन्हें जोड़ने के लिए बाद का एक्सपोर्ट इंपोर्ट करें।
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn poll vote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn पोल में वोट
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468 = जर्नल में लिखे बिना Apple Health की export.xml का प्रीव्यू देखें
 
@@ -11080,7 +11080,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = आपक�
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: त्रुटि: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = इस्तेमाल: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }निशान की प्रतीक्षा कर रहे लिंक के लिए जर्नल के निशान की पुष्टि करें।{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  -h, --help" }{ "     " }यह मदद दिखाकर बाहर निकलें{ "\u000a" }{ "  --label LABEL" }{ "  " }लिंक बंडल का लेबल (डिफ़ॉल्ट रूप से एकमात्र जोड़ी बना लिंक){ "\u000a" }{ "  --mark MARK" }{ "    " }आपके जर्नल के नेटवर्क व्यू में दिख रहे निशान के दो शब्द।{ "\u000a" }{ "                 " }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = जोड़ी बन गई।{ "\u000a" }
 
@@ -11096,7 +11096,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = जोड़ी बनाने का लिंक उस लोकल नेटवर्क के बाहर के पते पर जाता है जिससे यह डिवाइस जुड़ने की कोशिश करेगा।
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = इस्तेमाल: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  -h, --help" }{ "     " }यह मदद दिखाकर बाहर निकलें{ "\u000a" }{ "  --home HOME" }{ "    " }प्राप्तकर्ता का बेस { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }जोड़ी बनाने का { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }जुड़ने की भूमिका का वैकल्पिक टैग{ "\u000a" }{ "  --label LABEL" }{ "  " }लोकल क्रेडेंशियल का लेबल (डिफ़ॉल्ट रूप से इस मशीन का होस्टनेम){ "\u000a" }{ "  --mark MARK" }{ "    " }आपके जर्नल के नेटवर्क व्यू में दिख रहे निशान के दो शब्द।{ "\u000a" }{ "                 " }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = भूमिका अमान्य है। इनमें से एक चाहिए: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -11152,7 +11152,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = जोड़ी नहीं बनी।{ "\u000a" }आपके दिए शब्द जर्नल के निशान से मेल नहीं खाते। इसलिए इस कंप्यूटर की जोड़ी नहीं बनी, और इसने जो कुछ रखा था उसमें से कुछ भी इस लिंक से उस जर्नल में नहीं गया। शब्द जाँचें, अपने जर्नल से नया लिंक लें और { "solstone link join" } फिर चलाएँ।{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = एक और कदम: अपने जर्नल का निशान जाँचें।{ "\u000a" }{ "\u000a" }{ "  " }आपके जर्नल का निशान: { $spoken }{ "\u000a" }{ "\u000a" }आपके जर्नल के नेटवर्क व्यू में यही निशान दिखता है। दोनों का हूबहू मेल होना चाहिए।{ "\u000a" }क्या यह आपके जर्नल से मेल खाता है? { "yes" } या { "no" } टाइप करें:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = एक और कदम: अपने जर्नल का निशान जाँचें।{ "\u000a" }{ "\u000a" }{ "  " }आपके जर्नल का निशान: अभी उपलब्ध नहीं{ "\u000a" }{ "\u000a" }पुष्टि नहीं हो सकी।{ "\u000a" }यह कंप्यूटर आपके जर्नल का निशान पता नहीं कर सका, इसलिए मिलाने के लिए कुछ नहीं है। सिर्फ़ तभी { "continue" } दें जब आपको यकीन हो कि लिंक आपके जर्नल से आया है।{ "\u000a" }फिर भी जोड़ी बनाने के लिए { "continue" } या रुकने के लिए { "cancel" } टाइप करें:{ "\u000a" }
 

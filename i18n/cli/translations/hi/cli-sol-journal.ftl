@@ -2876,7 +2876,7 @@ journal.cli.sol.link.join.code.malformed = जोड़ी बनाने क�
 
 journal.cli.sol.link.join.code.nonlocal = जोड़ी बनाने का लिंक उस लोकल नेटवर्क के बाहर के पते पर जाता है जिससे यह डिवाइस जुड़ने की कोशिश करेगा।
 
-journal.cli.sol.link.join.help = इस्तेमाल: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $home_home }{ $space_4 }डेटा लेने वाले का बेस { $url }{ $line_break }{ $code_code }{ $space_4 }जोड़ी बनाने का { $url }{ $line_break }{ $as_as_role }{ $space_3 }जुड़ने की भूमिका का वैकल्पिक टैग{ $line_break }{ $label_label }{ $space_2 }लोकल क्रेडेंशियल का लेबल (डिफ़ॉल्ट रूप से इस मशीन का होस्टनेम){ $line_break }{ $mark_mark }{ $space_4 }आपके जर्नल के नेटवर्क व्यू में दिख रहे निशान के दो शब्द।{ $line_break }{ $space_17 }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ $line_break }
+journal.cli.sol.link.join.help = इस्तेमाल: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $home_home }{ $space_4 }प्राप्तकर्ता का बेस { $url }{ $line_break }{ $code_code }{ $space_4 }जोड़ी बनाने का { $url }{ $line_break }{ $as_as_role }{ $space_3 }जुड़ने की भूमिका का वैकल्पिक टैग{ $line_break }{ $label_label }{ $space_2 }लोकल क्रेडेंशियल का लेबल (डिफ़ॉल्ट रूप से इस मशीन का होस्टनेम){ $line_break }{ $mark_mark }{ $space_4 }आपके जर्नल के नेटवर्क व्यू में दिख रहे निशान के दो शब्द।{ $line_break }{ $space_17 }जब पूछने के लिए टर्मिनल न हो, तब ज़रूरी है।{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = भूमिका अमान्य है। इनमें से एक चाहिए: { $phone }, { $observer }{ $line_break }
 

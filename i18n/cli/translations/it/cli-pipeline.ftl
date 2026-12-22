@@ -1494,7 +1494,7 @@ journal.cli.importer.linkedin.careernote = ciò che il tuo profilo riportava in 
 
 journal.cli.importer.linkedin.comment = commento di LinkedIn
 
-journal.cli.importer.linkedin.companyfollow = follow di un'azienda su LinkedIn
+journal.cli.importer.linkedin.companyfollow = azienda seguita su LinkedIn
 
 journal.cli.importer.linkedin.connectedwith = collegamento su LinkedIn con { $value }
 
@@ -1532,7 +1532,7 @@ journal.cli.importer.linkedin.matched = persone nel tuo diario con lo stesso nom
 
 journal.cli.importer.linkedin.media = la foto o il video che lo accompagnava non è stato importato
 
-journal.cli.importer.linkedin.memberfollow = follow su LinkedIn
+journal.cli.importer.linkedin.memberfollow = seguito su LinkedIn
 
 journal.cli.importer.linkedin.messages = questa esportazione contiene anche messaggi o note di invito. il diario non può ancora importarli.
 
@@ -1586,15 +1586,15 @@ journal.cli.importer.linkedin.sectionsummary = riepilogo
 
 journal.cli.importer.linkedin.several = questo ZIP contiene più di un'esportazione di LinkedIn. importa ogni esportazione come ZIP separato.
 
-journal.cli.importer.linkedin.small = includi reazioni, voti nei sondaggi, follow, conferme di competenze e corsi completati
+journal.cli.importer.linkedin.small = includi reazioni, voti nei sondaggi, account seguiti, conferme di competenze e corsi completati
 
-journal.cli.importer.linkedin.smallfound = reazioni, voti nei sondaggi, follow, conferme di competenze e corsi completati, lasciati fuori: { $value }
+journal.cli.importer.linkedin.smallfound = reazioni, voti nei sondaggi, account seguiti, conferme di competenze e corsi completati, lasciati fuori: { $value }
 
 journal.cli.importer.linkedin.span = date in questa esportazione: { $value }
 
 journal.cli.importer.linkedin.undated = elementi lasciati fuori perché senza una data utilizzabile: { $value }
 
-journal.cli.importer.linkedin.unfollowed = in seguito hai tolto il follow
+journal.cli.importer.linkedin.unfollowed = in seguito hai smesso di seguire
 
 journal.cli.importer.linkedin.unnamed = collegamenti lasciati fuori perché l'esportazione non ne indica il nome: { $value }
 

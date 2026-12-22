@@ -296,7 +296,7 @@
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e64726976652e63616e6e6f742e72756e</key>
 	<string>你的 journal 无法在这个磁盘上运行，因为这个磁盘无法按你的 journal 需要的方式保存文件。为你的 journal 使用 mac 格式的磁盘。</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6d6174657269616c697a652e6661696c6564</key>
-	<string>couldn't set up your journal. try again, and if it keeps happening, install the journal app again from solstone.app.</string>
+	<string>无法设置你的 journal。重试；如果问题持续，从 solstone.app 重新安装 journal 应用。</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e72656164696e6573732e74696d656f7574</key>
 	<string>journal 没有及时就绪</string>
 	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e73657475702e6e65656465642e6265666f72652e75706772616465</key>
@@ -440,7 +440,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e726573746f72652e66726f6d2e6261636b7570</key>
 	<string>从备份恢复</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564</key>
-	<string>couldn't finish setting up your journal. try again.</string>
+	<string>无法完成设置你的 journal。重试。</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7365742e75702e736f6c73746f6e65</key>
 	<string>设置 solstone</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e70726f67726573732e6e6f742e7361766564</key>

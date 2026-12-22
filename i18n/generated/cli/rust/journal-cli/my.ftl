@@ -3710,7 +3710,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b7
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e69742e776f726b732e6f6e6c792e7468726f7567682e736f6c73746f6e652e6d65 = { "solstone.me" } မှတစ်ဆင့်သာ သုံးနိုင်သည်။
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: no hostname is set up for this journal. set one up in the agents view first.
+m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e6e6f2e686f73746e616d652e69732e7365742e75702e666f722e746869732e6a6f75726e616c = { "solstone journal mcp pairing generate" }: ဤဂျာနယ်အတွက် hostname မသတ်မှတ်ရသေးပါ။ အေးဂျင့်များ မြင်ကွင်းတွင် ဦးစွာ သတ်မှတ်ပါ။
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70616972696e672e61742e70616972696e672e67656e65726174652e746869732e6a6f75726e616c2e732e636f6e6669672e636f756c642e6e6f742e62652e72656164 = { "solstone journal mcp pairing generate" }: ဤဂျာနယ်၏ ဆက်တင်ကို ဖတ်၍မရပါ။
 
@@ -5710,135 +5710,135 @@ m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e756e7469746c6564 = ခေ�
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e796573 = ဟုတ်သည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = items added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6164646564 = ထည့်သွင်းပြီးသည့် အရာများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = already brought in before: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e616c7265616479 = ယခင်က ထည့်သွင်းပြီးသား: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn article
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65 = LinkedIn ဆောင်းပါး
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = the export doesn't say when this was published
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e61727469636c65756e6461746564 = ဤအရာကို မည်သည့်အချိန်က ထုတ်ဝေခဲ့ကြောင်း ထုတ်ယူဖိုင်တွင် မဖော်ပြထားပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = items left out because they couldn't be read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e626164726f7773 = ဖတ်၍မရသဖြင့် ချန်လှပ်ထားသည့် အရာများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = this export has no posts, comments or reactions. if you asked for the larger data archive, LinkedIn sends those in a second email, up to two days later. import that ZIP too, and only what's new is added.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6261736963 = ဤထုတ်ယူဖိုင်တွင် ပို့စ်၊ မှတ်ချက် သို့မဟုတ် တုံ့ပြန်မှု မရှိပါ။ ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်ကို တောင်းဆိုထားပါက LinkedIn သည် ၎င်းတို့ကို ဒုတိယအီးမေးလ်ဖြင့် အများဆုံး နှစ်ရက်အကြာတွင် ပို့သည်။ ထို ZIP ကိုလည်း ထည့်သွင်းပါ။ အသစ်များကိုသာ ထည့်မည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = your LinkedIn profile
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = သင့် LinkedIn ပရိုဖိုင်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = what your profile listed on { $value }, not something that happened that day
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = { $value } တွင် သင့်ပရိုဖိုင်၌ ဖော်ပြထားသည့်အရာ ဖြစ်ပြီး ထိုနေ့က ဖြစ်ပျက်ခဲ့သည့်အရာ မဟုတ်ပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn comment
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = LinkedIn မှတ်ချက်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn company follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = LinkedIn ကုမ္ပဏီ လိုက်ကြည့်မှု
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = connected on LinkedIn with { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374656477697468 = LinkedIn တွင် { $value } နှင့် ချိတ်ဆက်ခဲ့သည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = new LinkedIn connections: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6e73 = LinkedIn အဆက်အသွယ်အသစ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = finished LinkedIn Learning course
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = ပြီးဆုံးသည့် LinkedIn Learning သင်တန်း
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections and events from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = LinkedIn ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များနှင့် အစီအစဉ်များကို ထည့်သွင်းပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = article drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = ချန်လှပ်ထားသည့် ဆောင်းပါးမူကြမ်းများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = edited since you first brought them in, kept as they were: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656469746564 = ပထမဆုံး ထည့်သွင်းပြီးနောက် တည်းဖြတ်ထား၍ ရှိရင်းစွဲအတိုင်း ထားသည်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = LinkedIn skill endorsement you gave
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e74676976656e = သင် ပေးခဲ့သည့် LinkedIn ကျွမ်းကျင်မှု ထောက်ခံချက်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = LinkedIn skill endorsement you received
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e656e646f7273656d656e747265636569766564 = သင် ရရှိခဲ့သည့် LinkedIn ကျွမ်းကျင်မှု ထောက်ခံချက်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn event
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e74 = LinkedIn အစီအစဉ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = listed in your LinkedIn events. the export doesn't say whether you went.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6576656e746e6f7465 = သင့် LinkedIn အစီအစဉ်များထဲတွင် ပါသည်။ သင် သွားခဲ့ခြင်း ရှိမရှိ ထုတ်ယူဖိုင်တွင် မဖော်ပြထားပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = on people's pages, show when you connected, and the job LinkedIn listed if the export has it
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6661637473 = လူများ၏ စာမျက်နှာတွင် ချိတ်ဆက်ခဲ့သည့်အချိန်ကို ပြပြီး ထုတ်ယူဖိုင်တွင် ပါပါက LinkedIn တွင် ဖော်ပြထားသည့် အလုပ်ကိုပါ ပြ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn job application
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f626170706c69636174696f6e = LinkedIn အလုပ်လျှောက်ထားမှု
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = include jobs you applied for or saved
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273 = လျှောက်ထားခဲ့သည့် သို့မဟုတ် သိမ်းထားသည့် အလုပ်များကို ထည့်သွင်း
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = jobs you applied for or saved, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6a6f6273666f756e64 = ချန်လှပ်ထားသည့် လျှောက်ထားခဲ့သည့် သို့မဟုတ် သိမ်းထားသည့် အလုပ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = other files in this export, not opened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c656674 = ဤထုတ်ယူဖိုင်ထဲရှိ မဖွင့်ထားသည့် အခြားဖိုင်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = LinkedIn listed { $value } as of { $day }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6c69737465647468656e = { $day } အရ LinkedIn တွင် { $value } ဟု ဖော်ပြထားသည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = people in your journal with the same full name as a connection: { $value }. this changes as the people in your journal change.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d617463686564 = သင့်ဂျာနယ်ထဲတွင် အဆက်အသွယ်တစ်ဦးနှင့် အမည်အပြည့်အစုံ တူသူများ: { $value }။ သင့်ဂျာနယ်ထဲရှိ လူများ ပြောင်းလဲသည်နှင့်အမျှ ဤအရေအတွက် ပြောင်းလဲသည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = the picture or video that went with this was not brought in
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = ဤအရာနှင့် တွဲပါသည့် ပုံ သို့မဟုတ် ဗီဒီယိုကို မထည့်သွင်းထားပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn follow
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = LinkedIn လိုက်ကြည့်မှု
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = this export also has messages or invitation notes. the journal can't bring those in yet.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = ဤထုတ်ယူဖိုင်တွင် မက်ဆေ့ချ်များ သို့မဟုတ် ဖိတ်ကြားချက် မှတ်စုများလည်း ပါသည်။ ဂျာနယ်က ၎င်းတို့ကို မထည့်သွင်းနိုင်သေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = this doesn't look like LinkedIn's larger data archive. request that one and import its ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = ဤဖိုင်သည် LinkedIn ၏ ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်နှင့် မတူပါ။ ထိုဖိုင်ကို တောင်းဆိုပြီး ၎င်း၏ ZIP ကို ထည့်သွင်းပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continue without the files that couldn't be read
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn post
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = LinkedIn ပို့စ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn reaction
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = LinkedIn တုံ့ပြန်မှု
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = reaction: celebrate
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e63656c656272617465 = တုံ့ပြန်မှု: ဂုဏ်ပြု
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = reaction: curious
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e637572696f7573 = တုံ့ပြန်မှု: သိလိုစိတ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = reaction: funny
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e66756e6e79 = တုံ့ပြန်မှု: ရယ်စရာ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = reaction: insightful
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e696e736967687466756c = တုံ့ပြန်မှု: အမြင်သစ်ရ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = reaction: like
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c696b65 = တုံ့ပြန်မှု: နှစ်သက်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = reaction: love
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e6c6f7665 = တုံ့ပြန်မှု: ချစ်ခင်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = reaction: support
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e737570706f7274 = တုံ့ပြန်မှု: အားပေး
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = written about you by { $value }:
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e726563656976656466726f6d = သင့်အကြောင်း { $value } ရေးထားသည်:
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = LinkedIn recommendation you wrote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e676976656e = သင် ရေးပေးခဲ့သည့် LinkedIn ထောက်ခံစာ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = LinkedIn recommendation about you
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265636f6d6d656e646174696f6e7265636569766564 = သင့်အကြောင်း ရေးထားသည့် LinkedIn ထောက်ခံစာ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn repost
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265706f7374 = LinkedIn ပြန်မျှဝေမှု
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn saved job
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73617665646a6f62 = LinkedIn တွင် သိမ်းထားသည့် အလုပ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = certifications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e63657274696669636174696f6e = အသိအမှတ်ပြု လက်မှတ်များ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = education
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e656475636174696f6e = ပညာရေး
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = headline
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e686561646c696e65 = ခေါင်းစီး
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = positions
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e706f736974696f6e = ရာထူးများ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = projects
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e70726f6a656374 = ပရောဂျက်များ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = publications
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e7075626c69636174696f6e = ထုတ်ဝေထားသည့် စာပေများ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = skills
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e736b696c6c = ကျွမ်းကျင်မှုများ
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = summary
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e73656374696f6e73756d6d617279 = အနှစ်ချုပ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = this ZIP has more than one LinkedIn export in it. import each export as its own ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7365766572616c = ဤ ZIP ထဲတွင် LinkedIn ထုတ်ယူဖိုင် တစ်ခုထက်ပို၍ ပါသည်။ ထုတ်ယူဖိုင်တစ်ခုစီကို သီးခြား ZIP အဖြစ် ထည့်သွင်းပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = include reactions, poll votes, follows, endorsements and finished courses
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c = တုံ့ပြန်မှု၊ စစ်တမ်းမဲ၊ လိုက်ကြည့်မှု၊ ကျွမ်းကျင်မှု ထောက်ခံချက်နှင့် ပြီးဆုံးသည့် သင်တန်းများကို ထည့်သွင်း
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = reactions, poll votes, follows, endorsements and finished courses, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e64 = ချန်လှပ်ထားသည့် တုံ့ပြန်မှု၊ စစ်တမ်းမဲ၊ လိုက်ကြည့်မှု၊ ကျွမ်းကျင်မှု ထောက်ခံချက်နှင့် ပြီးဆုံးသည့် သင်တန်းများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = dates in this export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = ဤထုတ်ယူဖိုင်ထဲရှိ ရက်စွဲများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = items left out because they have no usable date: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = since unfollowed
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = နောက်ပိုင်းတွင် လိုက်ကြည့်ခြင်း ရပ်ခဲ့သည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = connections left out because the export doesn't name them: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = ထုတ်ယူဖိုင်တွင် အမည် မပါ၍ ချန်လှပ်ထားသည့် အဆက်အသွယ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = posts, comments, reactions, votes and reposts left out because their times can't be trusted: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = အချိန်ကို ယုံကြည်၍မရသဖြင့် ချန်လှပ်ထားသည့် ပို့စ်၊ မှတ်ချက်၊ တုံ့ပြန်မှု၊ မဲနှင့် ပြန်မျှဝေမှုများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = couldn't read these files: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = ဤဖိုင်များကို ဖတ်၍မရပါ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = events that haven't happened yet, left out: { $value }. import a later export to add them.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7570636f6d696e67 = မကျင်းပသေး၍ ချန်လှပ်ထားသည့် အစီအစဉ်များ: { $value }။ ထပ်ထည့်ရန် နောက်ပိုင်း ထုတ်ယူသည့်ဖိုင်ကို ထည့်သွင်းပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn poll vote
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e766f7465 = LinkedIn စစ်တမ်းမဲ
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6865616c7468 = Apple Health export.xml ဒေတာကို ဂျာနယ်တွင် မရေးဘဲ အစမ်းကြည့်ပါ
 
@@ -10716,7 +10716,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e646f6e65 = ဂျာ�
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e6572726f72 = { "solstone link confirm" }: အမှား: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }Confirm the journal's mark for a link waiting on it.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e68656c70 = usage: { "solstone link confirm [-h] [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ဂျာနယ်အမှတ်အသားကို စောင့်နေသည့် လင့်ခ်အတွက် အမှတ်အသားကို အတည်ပြုပါ။{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help" }{ "     " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --label LABEL" }{ "  " }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ "\u000a" }{ "  --mark MARK" }{ "    " }ဂျာနယ်၏ ကွန်ရက် မြင်ကွင်း ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ "\u000a" }{ "                 " }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e636f6e6669726d2e73756363657373 = တွဲချိတ်ပြီးသည်။{ "\u000a" }
 
@@ -10732,7 +10732,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = တွဲချိတ်လင့်ခ်က ဤစက် ချိတ်ဆက်မည့် စက်တွင်းကွန်ရက် အပြင်ဘက်ရှိ လိပ်စာတစ်ခုကို ညွှန်းနေသည်။
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --home HOME" }{ "    " }Receiver base { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }pair-link { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Optional tag to join as{ "\u000a" }{ "  --label LABEL" }{ "  " }Local credentials label (defaults to this machine's hostname){ "\u000a" }{ "  --mark MARK" }{ "    " }the two words of the mark your journal's network view shows.{ "\u000a" }{ "                 " }needed when there's no terminal to ask you on.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = usage: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help" }{ "     " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --home HOME" }{ "    " }လက်ခံရာ အခြေခံ { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }တွဲချိတ်လင့်ခ် { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }အဖြစ် ပါဝင်ရန် အမှတ်တပ်စာ (ရွေးချယ်နိုင်){ "\u000a" }{ "  --label LABEL" }{ "  " }စက်တွင်း အထောက်အထားအညွှန်း (မူလအားဖြင့် ဤစက်၏ ဟို့စ်အမည်){ "\u000a" }{ "  --mark MARK" }{ "    " }ဂျာနယ်၏ ကွန်ရက် မြင်ကွင်း ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ "\u000a" }{ "                 " }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = တာဝန် မမှန်ပါ။ ဤထဲမှ တစ်ခု လိုသည်: { "phone" }၊ { "observer" }{ "\u000a" }
 
@@ -10788,7 +10788,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e756e7665726966696
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = မတွဲချိတ်ရသေးပါ။{ "\u000a" }ပေးထားသည့် စကားလုံးများက ဂျာနယ်အမှတ်အသားနှင့် မကိုက်ညီသဖြင့် ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ၎င်းက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဤလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ စကားလုံးများကို စစ်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { "solstone link join" } ကို ထပ်သုံးပါ။{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = one more step: check your journal's mark.{ "\u000a" }{ "\u000a" }{ "  " }your journal's mark: { $spoken }{ "\u000a" }{ "\u000a" }your journal shows this same mark in its network view. it should match, exactly.{ "\u000a" }does this match your journal? type { "yes" } or { "no" }:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ "\u000a" }{ "\u000a" }{ "  " }ဂျာနယ်အမှတ်အသား: { $spoken }{ "\u000a" }{ "\u000a" }ဂျာနယ်၏ ကွန်ရက် မြင်ကွင်းတွင် ဤတူညီသော အမှတ်အသားကို ပြထားသည်။ အတိအကျ ကိုက်ညီရမည်။{ "\u000a" }သင့်ဂျာနယ်နှင့် ကိုက်ညီပါသလား။ { "yes" } သို့မဟုတ် { "no" } ရိုက်ပါ:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ "\u000a" }{ "\u000a" }{ "  " }ဂျာနယ်အမှတ်အသား: လောလောဆယ် မရနိုင်ပါ{ "\u000a" }{ "\u000a" }အတည်ပြု၍မရပါ။{ "\u000a" }ဤကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် တိုက်စစ်စရာ မရှိပါ။ လင့်ခ်က ဂျာနယ်မှ လာကြောင်း သေချာမှသာ { "continue" } ကို သုံးပါ။{ "\u000a" }ဆက်တွဲချိတ်ရန် { "continue" } ရိုက်ပါ။ ရပ်ရန် { "cancel" } ရိုက်ပါ:{ "\u000a" }
 
