@@ -1492,6 +1492,8 @@ journal.cli.importer.linkedin.career = ton profil LinkedIn
 
 journal.cli.importer.linkedin.careernote = ce que ton profil indiquait le { $value }, pas quelque chose qui s’est passé ce jour-là
 
+journal.cli.importer.linkedin.chats = discussions LinkedIn, non importées : { $value }
+
 journal.cli.importer.linkedin.comment = commentaire LinkedIn
 
 journal.cli.importer.linkedin.companyfollow = abonnement à une entreprise sur LinkedIn
@@ -1502,7 +1504,7 @@ journal.cli.importer.linkedin.connections = nouvelles relations LinkedIn : { $v
 
 journal.cli.importer.linkedin.course = cours LinkedIn Learning terminé
 
-journal.cli.importer.linkedin.description = importer tes publications, commentaires, relations et évènements depuis un export LinkedIn
+journal.cli.importer.linkedin.description = importer tes publications, commentaires, relations, évènements et messages depuis un export LinkedIn
 
 journal.cli.importer.linkedin.drafts = brouillons d’articles, laissés de côté : { $value }
 
@@ -1534,13 +1536,21 @@ journal.cli.importer.linkedin.media = la photo ou la vidéo qui accompagnait cec
 
 journal.cli.importer.linkedin.memberfollow = abonnement LinkedIn
 
-journal.cli.importer.linkedin.messages = cet export contient aussi des messages ou des notes d’invitation. le journal ne peut pas encore les importer.
+journal.cli.importer.linkedin.messagedrafts = brouillons de messages, laissés de côté : { $value }
+
+journal.cli.importer.linkedin.messagesadded = messages ajoutés : { $value }
+
+journal.cli.importer.linkedin.namelessnotes = notes d’invitation laissées de côté, car l’export n’indique pas à quelle discussion elles appartiennent : { $value }
+
+journal.cli.importer.linkedin.newchats = discussions LinkedIn avec des messages à ajouter : { $value }
 
 journal.cli.importer.linkedin.nothing = ça ne ressemble pas à l’archive de données la plus complète de LinkedIn. demande celle-là et importe son ZIP.
 
 journal.cli.importer.linkedin.partial = continuer sans les fichiers qui n’ont pas pu être lus
 
 journal.cli.importer.linkedin.post = publication LinkedIn
+
+journal.cli.importer.linkedin.reach = jusqu’où remonter pour importer les messages LinkedIn
 
 journal.cli.importer.linkedin.reaction = réaction LinkedIn
 
@@ -1592,6 +1602,8 @@ journal.cli.importer.linkedin.smallfound = réactions, votes aux sondages, abonn
 
 journal.cli.importer.linkedin.span = dates dans cet export : { $value }
 
+journal.cli.importer.linkedin.twoyou = discussion laissée de côté, car deux profils qui y figurent pourraient être le tien : { $value }
+
 journal.cli.importer.linkedin.undated = éléments laissés de côté, faute de date exploitable : { $value }
 
 journal.cli.importer.linkedin.unfollowed = abonnement arrêté depuis
@@ -1599,6 +1611,8 @@ journal.cli.importer.linkedin.unfollowed = abonnement arrêté depuis
 journal.cli.importer.linkedin.unnamed = relations laissées de côté, car l’export n’indique pas leur nom : { $value }
 
 journal.cli.importer.linkedin.unplaced = publications, commentaires, réactions, votes et republications laissés de côté, car leurs horaires ne sont pas fiables : { $value }
+
+journal.cli.importer.linkedin.unplacedmessages = messages laissés de côté, car l’export n’indique pas à quelle discussion ils appartiennent : { $value }
 
 journal.cli.importer.linkedin.unreadable = impossible de lire ces fichiers : { $value }
 

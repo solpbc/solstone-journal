@@ -4940,7 +4940,7 @@ journal.window.import.source.daylio.description = trae los estados de ánimo, ac
 
 journal.window.import.source.daylio.choose = elige tu archivo { $slot2 } de { $slot1 }
 
-journal.window.import.source.linkedin.description = publicaciones, comentarios, contactos y eventos de una exportación de { $slot1 }
+journal.window.import.source.linkedin.description = publicaciones, comentarios, contactos, eventos y mensajes de una exportación de { $slot1 }
 
 journal.window.import.source.linkedin.name = { $slot1 }
 
@@ -4954,7 +4954,7 @@ journal.window.import.guide.daylio.share = comparte el archivo con la app de sol
 
 journal.window.import.guide.daylio.media = las fotos y notas de voz se quedan en { $slot1 }. el { $slot2 } incluye tus entradas como texto.
 
-journal.window.import.guide.linkedin.also = esta importación también trae tus artículos, recomendaciones y perfil.
+journal.window.import.guide.linkedin.also = esta importación también trae tus artículos, recomendaciones y perfil, y los chats en los que escribiste.
 
 journal.window.import.guide.linkedin.choose = elige el archivo de datos más grande y luego solicítalo. las opciones más pequeñas dejan fuera tus publicaciones, comentarios y reacciones.
 
@@ -4962,7 +4962,7 @@ journal.window.import.guide.linkedin.discard = tu diario no conserva el { $slot1
 
 journal.window.import.guide.linkedin.download = descarga el { $slot1 } poco después de ese correo. el enlace deja de funcionar a las 72 horas.
 
-journal.window.import.guide.linkedin.left = no trae mensajes, notas de invitación, fotos ni videos.
+journal.window.import.guide.linkedin.left = no trae fotos ni videos, ni archivos enviados en mensajes.
 
 journal.window.import.guide.linkedin.open = en una computadora, abre la configuración de privacidad de datos en { $slot1 } y busca la opción para obtener una copia de tus datos.
 

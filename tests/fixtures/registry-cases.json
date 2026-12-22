@@ -240,6 +240,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.linkedin_messages.0123456789ab/120000_60/conversation_transcript.jsonl",
+    "pattern": "*/import.linkedin_messages.*/*/conversation_transcript.jsonl",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.chatgpt/120000_60/imported_audio.jsonl",
     "pattern": "*/import.chatgpt/*/imported_audio.jsonl",
     "condition": "Path"

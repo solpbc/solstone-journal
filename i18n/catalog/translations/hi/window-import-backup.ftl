@@ -2493,7 +2493,7 @@ journal.window.import.guide.journal.archive.v2.step2 = वह .zip फ़ाइ�
 
 journal.window.import.guide.journal.archive.v2.step3 = फ़ाइल में क्या है यह जाँचने के लिए "प्रीव्यू" चुनें, फिर इस जर्नल में मिलाने की पुष्टि करें।
 
-journal.window.import.guide.linkedin.also = इस इंपोर्ट से आपके लेख, सिफ़ारिशें और प्रोफ़ाइल भी आते हैं।
+journal.window.import.guide.linkedin.also = इस इंपोर्ट से आपके लेख, सिफ़ारिशें और प्रोफ़ाइल भी आते हैं, और वे चैट भी जिनमें आपने लिखा था।
 
 journal.window.import.guide.linkedin.choose = बड़ा डेटा आर्काइव चुनें, फिर उसका अनुरोध करें। छोटे विकल्पों में आपकी पोस्ट, टिप्पणियाँ और रिएक्शन शामिल नहीं होते।
 
@@ -2501,7 +2501,7 @@ journal.window.import.guide.linkedin.discard = इंपोर्ट के ब�
 
 journal.window.import.guide.linkedin.download = वह ईमेल आने के बाद { $slot1 } जल्दी डाउनलोड करें। लिंक 72 घंटे बाद काम करना बंद कर देता है।
 
-journal.window.import.guide.linkedin.left = इसमें संदेश, आमंत्रण के साथ लिखे नोट, तस्वीरें या वीडियो नहीं लाए जाते।
+journal.window.import.guide.linkedin.left = इसमें तस्वीरें, वीडियो या संदेशों में भेजी गई फ़ाइलें नहीं लाई जातीं।
 
 journal.window.import.guide.linkedin.open = कंप्यूटर पर { $slot1 } की "डेटा प्राइवेसी" सेटिंग्स खोलें और अपने डेटा की कॉपी पाने का विकल्प ढूँढें।
 
@@ -3571,7 +3571,7 @@ journal.window.import.source.journal.archive.name = जर्नल
 
 journal.window.import.source.journal.archive.upload.prompt = अपनी जर्नल एक्सपोर्ट { $slot1 } फ़ाइल अपलोड करें
 
-journal.window.import.source.linkedin.description = { $slot1 } एक्सपोर्ट से पोस्ट, टिप्पणियाँ, कनेक्शन और इवेंट
+journal.window.import.source.linkedin.description = { $slot1 } एक्सपोर्ट से पोस्ट, टिप्पणियाँ, कनेक्शन, इवेंट और संदेश
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

@@ -13771,7 +13771,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6a6f75726e616c2e6172636
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6a6f75726e616c2e617263686976652e76322e7374657033 = wähle "Vorschau", um den Inhalt zu prüfen. Bestätige dann, um ihn mit diesem Journal zusammenzuführen.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e616c736f = dieser Import übernimmt auch deine Artikel, deine Empfehlungen und dein Profil.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e616c736f = this import also brings in your articles, recommendations and profile, and the chats you wrote in.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e63686f6f7365 = wähle das größere Datenarchiv und fordere es an. bei den kleineren Optionen fehlen deine Beiträge, Kommentare und Reaktionen.
 
@@ -13779,7 +13779,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e64697
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e646f776e6c6f6164 = lade das { "ZIP" } bald nach dieser E-Mail herunter. der Link funktioniert nach 72 Stunden nicht mehr.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e6c656674 = er übernimmt keine Nachrichten, Einladungstexte, Bilder oder Videos.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e6c656674 = it doesn't bring in pictures or videos, or files sent in messages.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6c696e6b6564696e2e6f70656e = öffne an einem Computer die Datenschutzeinstellungen auf { "LinkedIn" } und suche nach der Option, eine Kopie deiner Daten zu erhalten.
 
@@ -14848,7 +14848,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6a6f75726e616c2e61726
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6a6f75726e616c2e617263686976652e75706c6f61642e70726f6d7074 = lade deine Journal-Export-{ ".zip" }-Datei hoch
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6c696e6b6564696e2e6465736372697074696f6e = Beiträge, Kommentare, Kontakte und Veranstaltungen aus einem { "LinkedIn" }-Export
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6c696e6b6564696e2e6465736372697074696f6e = posts, comments, connections, events and messages from a { "LinkedIn" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6c696e6b6564696e2e6e616d65 = { "LinkedIn" }
 

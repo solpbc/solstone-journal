@@ -265,6 +265,8 @@ fn classify_record_with_origin(
                     "granola".to_owned()
                 } else if solstone_core_format::content::segment_items::messenger_stream(stem) {
                     "facebook_messenger".to_owned()
+                } else if solstone_core_format::content::segment_items::linkedin_chat_stream(stem) {
+                    "linkedin".to_owned()
                 } else {
                     source.to_owned()
                 },
@@ -1008,16 +1010,23 @@ mod tests {
     }
 
     #[test]
-    fn every_messenger_chat_reads_as_messenger() {
+    fn every_imported_chat_reads_as_its_service() {
         let record: solstone_core_segment::StreamRecord = serde_json::from_value(json!({"name":"any","kind":"import","host":null,"platform":null,"created_at":1,"last_day":null,"last_segment":null,"seq":1})).unwrap();
-        for stem in [
-            "import.facebook_messenger.0123456789ab",
-            "import.facebook_messenger.ba9876543210",
+        for (stem, source) in [
+            (
+                "import.facebook_messenger.0123456789ab",
+                "facebook_messenger",
+            ),
+            (
+                "import.facebook_messenger.ba9876543210",
+                "facebook_messenger",
+            ),
+            ("import.linkedin_messages.0123456789ab", "linkedin"),
         ] {
             assert_eq!(
                 classify_record(stem, &record, &BTreeMap::new(), &BTreeMap::new()),
                 ProvenancePart::Import {
-                    source: "facebook_messenger".into()
+                    source: source.into()
                 }
             );
         }

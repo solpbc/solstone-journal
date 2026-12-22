@@ -57398,6 +57398,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.linkedin.chats",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6368617473",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.linkedin.comment",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74",
       "namespace": "journal.cli.importer.linkedin",
@@ -57721,6 +57741,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.linkedin.messagedrafts",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765647261667473",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.linkedin.messages",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573",
       "namespace": "journal.cli.importer.linkedin",
@@ -57729,6 +57769,66 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.messagesadded",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765736164646564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.namelessnotes",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e616d656c6573736e6f746573",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.newchats",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e65776368617473",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },
@@ -57759,6 +57859,18 @@
     {
       "id": "journal.cli.importer.linkedin.post",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.reach",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616368",
       "namespace": "journal.cli.importer.linkedin",
       "owner": "journal",
       "tombstone": false,
@@ -58093,6 +58205,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.linkedin.twoyou",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e74776f796f75",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.linkedin.undated",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564",
       "namespace": "journal.cli.importer.linkedin",
@@ -58147,6 +58279,26 @@
     {
       "id": "journal.cli.importer.linkedin.unplaced",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564",
+      "namespace": "journal.cli.importer.linkedin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.linkedin.unplacedmessages",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c616365646d65737361676573",
       "namespace": "journal.cli.importer.linkedin",
       "owner": "journal",
       "tombstone": false,

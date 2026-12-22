@@ -3424,6 +3424,8 @@ journal.cli.importer.linkedin.career = သင့် LinkedIn ပရိုဖိ�
 
 journal.cli.importer.linkedin.careernote = { $value } တွင် သင့်ပရိုဖိုင်၌ ဖော်ပြထားသည့်အရာ ဖြစ်ပြီး ထိုနေ့က ဖြစ်ပျက်ခဲ့သည့်အရာ မဟုတ်ပါ
 
+journal.cli.importer.linkedin.chats = မထည့်သွင်းထားသည့် LinkedIn ချတ်များ: { $value }
+
 journal.cli.importer.linkedin.comment = LinkedIn မှတ်ချက်
 
 journal.cli.importer.linkedin.companyfollow = LinkedIn ကုမ္ပဏီ လိုက်ကြည့်မှု
@@ -3434,7 +3436,7 @@ journal.cli.importer.linkedin.connections = LinkedIn အဆက်အသွယ်
 
 journal.cli.importer.linkedin.course = ပြီးဆုံးသည့် LinkedIn Learning သင်တန်း
 
-journal.cli.importer.linkedin.description = LinkedIn ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များနှင့် အစီအစဉ်များကို ထည့်သွင်းပါ
+journal.cli.importer.linkedin.description = LinkedIn ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များ၊ အစီအစဉ်များနှင့် မက်ဆေ့ချ်များကို ထည့်သွင်းပါ
 
 journal.cli.importer.linkedin.drafts = ချန်လှပ်ထားသည့် ဆောင်းပါးမူကြမ်းများ: { $value }
 
@@ -3466,13 +3468,21 @@ journal.cli.importer.linkedin.media = ဤအရာနှင့် တွဲပ�
 
 journal.cli.importer.linkedin.memberfollow = LinkedIn လိုက်ကြည့်မှု
 
-journal.cli.importer.linkedin.messages = ဤထုတ်ယူဖိုင်တွင် မက်ဆေ့ချ်များ သို့မဟုတ် ဖိတ်ကြားချက် မှတ်စုများလည်း ပါသည်။ ဂျာနယ်က ၎င်းတို့ကို မထည့်သွင်းနိုင်သေးပါ။
+journal.cli.importer.linkedin.messagedrafts = ချန်လှပ်ထားသည့် မက်ဆေ့ချ်မူကြမ်းများ: { $value }
+
+journal.cli.importer.linkedin.messagesadded = ထည့်ပြီးသည့် မက်ဆေ့ချ်များ: { $value }
+
+journal.cli.importer.linkedin.namelessnotes = မည်သည့်ချတ်မှဖြစ်ကြောင်း ထုတ်ယူဖိုင်တွင် မဖော်ပြထား၍ ချန်လှပ်ထားသည့် ဖိတ်ကြားချက် မှတ်စုများ: { $value }
+
+journal.cli.importer.linkedin.newchats = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် LinkedIn ချတ်များ: { $value }
 
 journal.cli.importer.linkedin.nothing = ဤဖိုင်သည် LinkedIn ၏ ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်နှင့် မတူပါ။ ထိုဖိုင်ကို တောင်းဆိုပြီး ၎င်း၏ ZIP ကို ထည့်သွင်းပါ။
 
 journal.cli.importer.linkedin.partial = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
 
 journal.cli.importer.linkedin.post = LinkedIn ပို့စ်
+
+journal.cli.importer.linkedin.reach = LinkedIn မက်ဆေ့ချ်များကို မည်သည့်အချိန်အထိ နောက်ပြန် ထည့်သွင်းမည်
 
 journal.cli.importer.linkedin.reaction = LinkedIn တုံ့ပြန်မှု
 
@@ -3524,6 +3534,8 @@ journal.cli.importer.linkedin.smallfound = ချန်လှပ်ထားသ�
 
 journal.cli.importer.linkedin.span = ဤထုတ်ယူဖိုင်ထဲရှိ ရက်စွဲများ: { $value }
 
+journal.cli.importer.linkedin.twoyou = ပရိုဖိုင်နှစ်ခုက သင့်ပရိုဖိုင် ဖြစ်နိုင်၍ ချန်လှပ်ထားသည့် ချတ်: { $value }
+
 journal.cli.importer.linkedin.undated = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
 
 journal.cli.importer.linkedin.unfollowed = နောက်ပိုင်းတွင် လိုက်ကြည့်ခြင်း ရပ်ခဲ့သည်
@@ -3531,6 +3543,8 @@ journal.cli.importer.linkedin.unfollowed = နောက်ပိုင်းတ�
 journal.cli.importer.linkedin.unnamed = ထုတ်ယူဖိုင်တွင် အမည် မပါ၍ ချန်လှပ်ထားသည့် အဆက်အသွယ်များ: { $value }
 
 journal.cli.importer.linkedin.unplaced = အချိန်ကို ယုံကြည်၍မရသဖြင့် ချန်လှပ်ထားသည့် ပို့စ်၊ မှတ်ချက်၊ တုံ့ပြန်မှု၊ မဲနှင့် ပြန်မျှဝေမှုများ: { $value }
+
+journal.cli.importer.linkedin.unplacedmessages = မည်သည့်ချတ်မှဖြစ်ကြောင်း ထုတ်ယူဖိုင်တွင် မဖော်ပြထား၍ ချန်လှပ်ထားသည့် မက်ဆေ့ချ်များ: { $value }
 
 journal.cli.importer.linkedin.unreadable = ဤဖိုင်များကို ဖတ်၍မရပါ: { $value }
 

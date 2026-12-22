@@ -4,11 +4,16 @@
 //! Offline reader for what an owner did, from a LinkedIn data export.
 
 mod archive;
+mod body;
+mod chats;
 mod plan;
 mod records;
 mod table;
 
 pub use archive::{Export, claims_path};
+/// Names the receipt for what came from the messages file.
+pub const MESSAGES: &str = "linkedin_messages";
+
 pub use plan::{PASSAGE, SNAPSHOT, SOURCE, plan};
 pub use records::{Contents, Record, Surface, read};
 
@@ -18,5 +23,7 @@ fn invalid(message: impl std::fmt::Display) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.to_string())
 }
 
+#[cfg(test)]
+mod chat_tests;
 #[cfg(test)]
 mod tests;

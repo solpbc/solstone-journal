@@ -9,9 +9,10 @@ use jiff::civil::{Date, DateTime};
 use jiff::tz::TimeZone;
 use percent_encoding::percent_decode_str;
 use serde::{Deserialize, Serialize};
-use solstone_core_entity::linkedin::Connection;
+use solstone_core_entity::linkedin::{Connection, plain_link};
 
 use super::archive::{Export, Shape};
+use super::chats::Mail;
 use super::table::{Row, Table};
 use crate::old_blogs::markup;
 
@@ -163,6 +164,7 @@ pub struct Contents {
     pub drafts: usize,
     /// Records left out because the export's clock could not be trusted.
     pub unplaced: usize,
+    pub(super) mail: Mail,
 }
 
 /// When something happened, no finer than the export says.
@@ -208,7 +210,7 @@ pub(super) fn when(text: &str) -> Option<When> {
         .map(When::Day)
 }
 
-fn time(text: &str) -> Option<i64> {
+pub(super) fn time(text: &str) -> Option<i64> {
     match when(text)? {
         When::At(at) => Some(at),
         When::Day(_) => None,
@@ -603,12 +605,35 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
         if file.shape == Shape::Connections {
             for row in table.rows() {
                 match connection(&row) {
-                    Ok(connection) => out.connections.push(connection),
+                    Ok(connection) => {
+                        out.mail.name(
+                            &plain_link(&connection.link),
+                            &format!("{} {}", connection.first, connection.last),
+                        );
+                        out.connections.push(connection);
+                    }
                     Err(true) => out.unnamed += 1,
                     Err(false) => out.undated += 1,
                 }
             }
             continue;
+        }
+        match file.shape {
+            Shape::Messages => {
+                out.mail.read_messages(&table);
+                continue;
+            }
+            Shape::Invitations => {
+                out.bad_rows += out.mail.read_invitations(&table);
+                continue;
+            }
+            Shape::Profile => {
+                if let Some(row) = table.rows().next() {
+                    let name = format!("{} {}", row.get("first name"), row.get("last name"));
+                    name.trim().clone_into(&mut out.mail.profile);
+                }
+            }
+            _ => {}
         }
         out.career.extend(
             listed(file.shape, &table)

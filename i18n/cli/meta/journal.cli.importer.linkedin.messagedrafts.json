@@ -1,0 +1,21 @@
+{
+  "description": "LinkedIn export import and review.",
+  "context": "Shown when reviewing the chats in a LinkedIn export. $value is a number, or the name of a person or a chat.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "95961d3f679e5fb99052a390b93e074604f56553b2b38db90ce2f117e7cb0184",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

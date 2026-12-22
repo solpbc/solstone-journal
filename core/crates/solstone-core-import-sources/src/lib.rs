@@ -20,6 +20,7 @@ pub mod body_space;
 pub mod body_status;
 pub mod body_stream;
 pub mod chatgpt;
+mod chats;
 pub mod claude;
 pub mod conversations;
 pub mod day_one;

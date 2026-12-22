@@ -88,26 +88,19 @@ pub(crate) fn run_with_seams(
         dispatch.source,
         RegistrySource::Facebook | RegistrySource::Linkedin
     ) {
-        let facebook = dispatch.source == RegistrySource::Facebook;
+        let plan = if dispatch.source == RegistrySource::Facebook {
+            solstone_core_import_sources::facebook::plan
+        } else {
+            solstone_core_import_sources::linkedin::plan
+        };
         return bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
             let zone = solstone_core_journal_config::owner_zone(journal);
             let today = jiff::Timestamp::now()
                 .to_zoned_datetime(zone.clone())
                 .date();
             let (media, chosen) = (&dispatch.media, &dispatch.bulk_selection);
-            let plans = if facebook {
-                solstone_core_import_sources::facebook::plan(
-                    media,
-                    journal,
-                    chosen,
-                    &zone,
-                    today,
-                    &dispatch.timestamp,
-                )
-            } else {
-                solstone_core_import_sources::linkedin::plan(media, journal, chosen, &zone, today)
-            }
-            .map_err(|error| error.to_string())?;
+            let plans = plan(media, journal, chosen, &zone, today, &dispatch.timestamp)
+                .map_err(|error| error.to_string())?;
             Ok((
                 plans,
                 |_: &solstone_core_import_sources::takeout::plan::PlannedAsset| {

@@ -6046,6 +6046,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = tu p
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = lo que tu perfil mostraba el { $value }, no algo que ocurrió ese día
 
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6368617473 = LinkedIn chats, not brought in: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = comentario de LinkedIn
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d70616e79666f6c6c6f77 = seguimiento de una empresa en LinkedIn
@@ -6056,7 +6058,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = curso terminado de LinkedIn Learning
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = traer tus publicaciones, comentarios, contactos y eventos desde una exportación de LinkedIn
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections, events and messages from a LinkedIn export
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = borradores de artículos que quedaron fuera: { $value }
 
@@ -6088,13 +6090,21 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = la fot
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = seguimiento en LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65737361676573 = esta exportación también tiene mensajes o notas de invitación. el diario todavía no puede traerlos.
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765647261667473 = message drafts, left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765736164646564 = messages added: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e616d656c6573736e6f746573 = invitation notes left out because the export doesn't say which chat they belong to: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e65776368617473 = LinkedIn chats with messages to add: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = esto no parece ser el archivo de datos más grande de LinkedIn. solicita ese e importa su ZIP.
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = continuar sin los archivos que no se pudieron leer
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = publicación de LinkedIn
+
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616368 = how far back to bring in LinkedIn messages
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = reacción de LinkedIn
 
@@ -6146,6 +6156,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = fechas en esta exportación: { $value }
 
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e74776f796f75 = chat left out because two profiles in it could be yours: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = elementos que quedaron fuera porque no tienen una fecha utilizable: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f776564 = después dejaste de seguir
@@ -6153,6 +6165,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e666f6c6c6f77656
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = contactos que quedaron fuera porque la exportación no indica su nombre: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = publicaciones, comentarios, reacciones, votos y publicaciones compartidas que quedaron fuera porque sus horas no son confiables: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c616365646d65737361676573 = messages left out because the export doesn't say which chat they belong to: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = no se pudieron leer estos archivos: { $value }
 

@@ -3135,7 +3135,7 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
             | "import.gemini"
             | "import.granola"
     ) || stream.starts_with("import.granola.")
-        || solstone_core_format::content::segment_items::messenger_stream(stream)
+        || solstone_core_format::content::segment_items::chat_stream(stream)
     {
         if find_jsonl_transcript_file(seg_dir).is_some()
             || is_regular_file(&seg_dir.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME))
@@ -3876,6 +3876,9 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
     }
     if solstone_core_format::content::segment_items::messenger_stream(stream) {
         return "Messenger".to_owned();
+    }
+    if solstone_core_format::content::segment_items::linkedin_chat_stream(stream) {
+        return "LinkedIn".to_owned();
     }
     match stream {
         "import.chatgpt" => "ChatGPT".to_owned(),

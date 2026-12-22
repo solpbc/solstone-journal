@@ -1416,6 +1416,8 @@ journal.cli.importer.linkedin.career = 你的 LinkedIn 职业档案
 
 journal.cli.importer.linkedin.careernote = 这是你的职业档案在 { $value } 列出的内容，不是当天发生的事
 
+journal.cli.importer.linkedin.chats = 未导入的 LinkedIn 聊天：{ $value }
+
 journal.cli.importer.linkedin.comment = LinkedIn 评论
 
 journal.cli.importer.linkedin.companyfollow = LinkedIn 公司关注
@@ -1426,7 +1428,7 @@ journal.cli.importer.linkedin.connections = 新的 LinkedIn 好友：{ $value }
 
 journal.cli.importer.linkedin.course = 已学完的 LinkedIn Learning 课程
 
-journal.cli.importer.linkedin.description = 从 LinkedIn 导出导入你的帖子、评论、好友和活动
+journal.cli.importer.linkedin.description = 从 LinkedIn 导出导入你的帖子、评论、好友、活动和消息
 
 journal.cli.importer.linkedin.drafts = 未包含的文章草稿：{ $value }
 
@@ -1458,13 +1460,21 @@ journal.cli.importer.linkedin.media = 与此一起的照片或视频未导入
 
 journal.cli.importer.linkedin.memberfollow = LinkedIn 关注
 
-journal.cli.importer.linkedin.messages = 这份导出中还有消息或邀请附言。journal 尚无法导入这些内容。
+journal.cli.importer.linkedin.messagedrafts = 未包含的消息草稿：{ $value }
+
+journal.cli.importer.linkedin.messagesadded = 已添加的消息：{ $value }
+
+journal.cli.importer.linkedin.namelessnotes = 因导出未说明属于哪个聊天而未包含的邀请附言：{ $value }
+
+journal.cli.importer.linkedin.newchats = 有消息可添加的 LinkedIn 聊天：{ $value }
 
 journal.cli.importer.linkedin.nothing = 这看起来不是 LinkedIn 较大的那份数据归档。请求那一份，然后导入它的 ZIP。
 
 journal.cli.importer.linkedin.partial = 不包含无法读取的文件而继续
 
 journal.cli.importer.linkedin.post = LinkedIn 帖子
+
+journal.cli.importer.linkedin.reach = 导入多久以前的 LinkedIn 消息
 
 journal.cli.importer.linkedin.reaction = LinkedIn 回应
 
@@ -1516,6 +1526,8 @@ journal.cli.importer.linkedin.smallfound = 未包含的回应、投票、关注�
 
 journal.cli.importer.linkedin.span = 这份导出中的日期：{ $value }
 
+journal.cli.importer.linkedin.twoyou = 因聊天中有两个个人资料都可能是你的而未包含的聊天：{ $value }
+
 journal.cli.importer.linkedin.undated = 因没有可用日期而未包含的项：{ $value }
 
 journal.cli.importer.linkedin.unfollowed = 后来已取消关注
@@ -1523,6 +1535,8 @@ journal.cli.importer.linkedin.unfollowed = 后来已取消关注
 journal.cli.importer.linkedin.unnamed = 因导出中没有姓名而未包含的好友：{ $value }
 
 journal.cli.importer.linkedin.unplaced = 因时间不可信而未包含的帖子、评论、回应、投票和转发：{ $value }
+
+journal.cli.importer.linkedin.unplacedmessages = 因导出未说明属于哪个聊天而未包含的消息：{ $value }
 
 journal.cli.importer.linkedin.unreadable = 无法读取这些文件：{ $value }
 

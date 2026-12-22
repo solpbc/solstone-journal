@@ -55,9 +55,14 @@ pub fn prepare(
 /// Bluesky record can be anyone's; a Facebook export holds only the owner's own,
 /// and a LinkedIn one also holds what others wrote about them.
 fn social_rule(stream: &str) -> Option<&'static str> {
-    use solstone_core_format::content::segment_items::{messenger_stream, social_stream};
+    use solstone_core_format::content::segment_items::{
+        linkedin_chat_stream, messenger_stream, social_stream,
+    };
     if messenger_stream(stream) {
         return Some(MESSENGER_RULE);
+    }
+    if linkedin_chat_stream(stream) {
+        return Some(LINKEDIN_CHAT_RULE);
     }
     if stream == "import.facebook" {
         return Some(FACEBOOK_RULE);
@@ -68,19 +73,22 @@ fn social_rule(stream: &str) -> Option<&'static str> {
     social_stream(stream).then_some("This source records an account publishing or reacting. Name the account that acted. Attribute an article to its publisher and its explicitly credited writers. A like or repost records that action alone. A cited account, a mention, or a facet description supplies no evidence of participation, authorship, reading, endorsement, or a meeting.")
 }
 
-const MESSENGER_RULE: &str = "This source is one Facebook Messenger chat between the owner and other people, as written messages: nobody is speaking, and it is not a meeting or a call. Each line starts with the name of whoever wrote it, and the lines marked You are the owner's. Keep every message with the person who wrote it: what another person did, plans or feels is theirs, never the owner's. Start with the owner's act for the owner's own messages and with the writer's name for everyone else's: \"Told Sam that...\", \"Asked Sam whether...\", \"Sam wrote that...\". A message that asks or offers is not an agreement: say it was agreed only when a reply says so. Someone who is only mentioned took no part.";
-
-/// Who a Messenger segment's lines are between. A small model credits the
-/// owner with a friend's question unless it is told exactly this, and one rule
-/// for every chat trades that mistake for others in groups.
-fn chat_rule(journal: &Path, composed: &Map<String, Value>) -> String {
-    let part = |key: &str| composed.get(key).and_then(Value::as_str);
-    let (Some(day), Some(stream), Some(segment)) = (part("day"), part("stream"), part("segment"))
-    else {
-        return String::new();
+macro_rules! chat_closing {
+    ($service:literal) => {
+        concat!("This source is one ", $service, " chat between the owner and other people, as written messages: nobody is speaking, and it is not a meeting or a call. Each line starts with the name of whoever wrote it, and the lines marked You are the owner's. Keep every message with the person who wrote it: what another person did, plans or feels is theirs, never the owner's. Start with the owner's act for the owner's own messages and with the writer's name for everyone else's: \"Told Sam that...\", \"Asked Sam whether...\", \"Sam wrote that...\". A message that asks or offers is not an agreement: say it was agreed only when a reply says so. Someone who is only mentioned took no part.")
     };
-    if !solstone_core_format::content::segment_items::messenger_stream(stream) {
-        return String::new();
+}
+
+const MESSENGER_RULE: &str = chat_closing!("Facebook Messenger");
+
+const LINKEDIN_CHAT_RULE: &str = chat_closing!("LinkedIn");
+
+/// An imported chat segment's header, and for each line whether the owner wrote it.
+fn chat_lines(journal: &Path, composed: &Map<String, Value>) -> Option<(Value, Vec<bool>)> {
+    let part = |key: &str| composed.get(key).and_then(Value::as_str);
+    let (day, stream, segment) = (part("day")?, part("stream")?, part("segment")?);
+    if !solstone_core_format::content::segment_items::chat_stream(stream) {
+        return None;
     }
     let file = journal
         .join("chronicle")
@@ -95,18 +103,40 @@ fn chat_rule(journal: &Path, composed: &Map<String, Value>) -> String {
     // The segment is five minutes of the chat, so who wrote in it does not say
     // who a question was put to. The header counts everyone in the chat.
     let header = rows.next().unwrap_or_default();
+    Some((header, rows.map(|row| row["is_owner"] == true).collect()))
+}
+
+/// The one person the owner wrote to, when only the owner wrote in the segment.
+/// A closed account is counted in the chat but has no name here.
+fn chat_written_to(journal: &Path, composed: &Map<String, Value>) -> Option<String> {
+    let (header, mine) = chat_lines(journal, composed)?;
+    if mine.contains(&false) || header["others"].as_u64() != Some(1) {
+        return None;
+    }
+    let [Value::String(name)] = header["people"].as_array()?.as_slice() else {
+        return None;
+    };
+    // Quotes and backticks would end the examples the name is put in.
+    let name: String = name
+        .chars()
+        .filter(|c| !c.is_control() && !matches!(c, '`' | '"'))
+        .take(80)
+        .collect();
+    Some(name.trim().to_owned()).filter(|name| !name.is_empty())
+}
+
+/// Who an imported chat segment's lines are between. A small model credits the
+/// owner with a friend's question unless it is told exactly this, and one rule
+/// for every chat trades that mistake for others in groups.
+fn chat_rule(journal: &Path, composed: &Map<String, Value>) -> String {
+    let Some((header, mine)) = chat_lines(journal, composed) else {
+        return String::new();
+    };
     let one_other = header["others"].as_u64() == Some(1);
-    let mine: Vec<_> = rows.map(|row| row["is_owner"] == true).collect();
     let replied = mine.windows(2).any(|pair| pair == [false, true]);
     let rule = if !mine.contains(&false) {
-        // A closed account is counted in the chat but has no name here.
-        let name: String = match header["people"].as_array().map(Vec::as_slice) {
-            Some([Value::String(name)]) if one_other => name
-                .chars()
-                .filter(|c| !c.is_control() && *c != '`')
-                .take(80)
-                .collect(),
-            _ => return String::new(),
+        let Some(name) = chat_written_to(journal, composed) else {
+            return String::new();
         };
         return format!(
             "- Only the owner wrote in this segment, and wrote to {name}. Whoever is congratulated, asked, praised or offered something here is {name}, so name {name} there (`\"Told {name} that...\"`). Never write `the owner` in a summary.\n"
@@ -598,6 +628,13 @@ pub(crate) fn prepare_in(
         {
             instruction.push_str("\n\n");
             instruction.push_str(rule);
+        }
+        // Said again last: the facets above list people the owner knows, and a
+        // small model puts one of them in place of the person written to.
+        if let Some(name) = chat_written_to(&context.journal, &composed) {
+            instruction.push_str(&format!(
+                " Every line here was written by the owner to {name}. {name} is the only other person in this chat: name nobody else as the one the owner wrote to, and never write that the owner received a message."
+            ));
         }
         composed.insert("user_instruction".to_owned(), Value::String(instruction));
     }
@@ -1096,12 +1133,13 @@ mod tests {
         let chat = social_rule("import.facebook_messenger.0123456789ab").unwrap();
         assert!(chat.contains("nobody is speaking") && chat.contains("never the owner's"));
         assert_eq!(social_rule("import.facebook_messenger.sam"), None);
+        let linkedin = social_rule("import.linkedin_messages.0123456789ab").unwrap();
+        assert_eq!(linkedin, chat.replace("Facebook Messenger", "LinkedIn"));
     }
 
     #[test]
     fn a_chat_segment_is_told_who_wrote_in_it() {
         let journal = tempfile::tempdir().unwrap();
-        let stream = "import.facebook_messenger.0123456789ab";
         let rule = |stream: &str, segment: &str, others: usize, writers: &[&str]| {
             let dir = journal
                 .path()
@@ -1121,14 +1159,45 @@ mod tests {
             let composed = json!({"day": "20250803", "stream": stream, "segment": segment});
             chat_rule(journal.path(), composed.as_object().unwrap())
         };
-        assert!(rule(stream, "100000_300", 1, &["Sam", "You"]).contains("one other person"));
-        assert_eq!(rule(stream, "100200_300", 1, &["You", "Sam"]), "");
-        // Five minutes of a group chat can hold only one friend.
-        assert!(rule(stream, "100500_300", 2, &["Sam", "You"]).contains("who asked whom"));
-        assert!(rule(stream, "101000_300", 1, &["Sam", "Sam"]).contains("wrote nothing"));
-        assert!(rule(stream, "101500_300", 1, &["You"]).contains("wrote to Sam."));
-        assert_eq!(rule(stream, "102000_300", 2, &["You"]), "");
+        for stream in [
+            "import.facebook_messenger.0123456789ab",
+            "import.linkedin_messages.0123456789ab",
+        ] {
+            assert!(rule(stream, "100000_300", 1, &["Sam", "You"]).contains("one other person"));
+            assert_eq!(rule(stream, "100200_300", 1, &["You", "Sam"]), "");
+            // Five minutes of a group chat can hold only one friend.
+            assert!(rule(stream, "100500_300", 2, &["Sam", "You"]).contains("who asked whom"));
+            assert!(rule(stream, "101000_300", 1, &["Sam", "Sam"]).contains("wrote nothing"));
+            assert!(rule(stream, "101500_300", 1, &["You"]).contains("wrote to Sam."));
+            assert_eq!(rule(stream, "102000_300", 2, &["You"]), "");
+        }
         assert_eq!(rule("import.chatgpt", "100000_300", 1, &["Sam", "You"]), "");
+        // The closing line names the other person only when just the owner wrote.
+        let to = |stream: &str, segment: &str| {
+            let composed = json!({"day": "20250803", "stream": stream, "segment": segment});
+            chat_written_to(journal.path(), composed.as_object().unwrap())
+        };
+        let chat = "import.linkedin_messages.0123456789ab";
+        assert_eq!(to(chat, "101500_300").as_deref(), Some("Sam"));
+        for segment in ["100000_300", "101000_300", "102000_300", "110000_300"] {
+            assert_eq!(to(chat, segment), None, "{segment}");
+        }
+        assert_eq!(to("import.chatgpt", "100000_300"), None);
+        for (name, shown) in [
+            ("Robert \"Bob\" Hale", Some("Robert Bob Hale")),
+            ("`\"", None),
+        ] {
+            let dir = journal
+                .path()
+                .join("chronicle/20250803")
+                .join(chat)
+                .join("120000_300");
+            fs::create_dir_all(&dir).unwrap();
+            let header = json!({"people": [name], "others": 1});
+            let rows = format!("{header}\n{}\n", json!({"is_owner": true, "text": "hi"}));
+            fs::write(dir.join("conversation_transcript.jsonl"), rows).unwrap();
+            assert_eq!(to(chat, "120000_300").as_deref(), shown);
+        }
     }
 
     #[test]
@@ -2759,6 +2828,36 @@ mod tests {
             transcript.contains("Can we file the city permit renewal tomorrow morning?"),
             "{transcript}"
         );
+
+        // A chat only the owner wrote in ends by saying who they wrote to.
+        let stream = "import.linkedin_messages.0123456789ab";
+        let dir = exec_ctx
+            .journal
+            .join("chronicle/20261118")
+            .join(stream)
+            .join("101600_300");
+        fs::create_dir_all(&dir).unwrap();
+        let ending = |writers: &[&str]| {
+            let mut rows = format!("{}\n", json!({"people": ["Noor Hale"], "others": 1}));
+            for name in writers {
+                let row = json!({"start": "00:00:00", "speaker": name, "is_owner": *name == "You",
+                    "text": "We met at the market, I liked your stall.", "source": "import"});
+                rows.push_str(&format!("{row}\n"));
+            }
+            fs::write(dir.join("conversation_transcript.jsonl"), rows).unwrap();
+            let request = json!({"name": "sense", "day": "20261118",
+                "segment": "101600_300", "stream": stream});
+            let request = request.as_object().unwrap().clone();
+            let ready = prepare(request, &paths, &exec_ctx, PrepareMode::Preview).unwrap();
+            ready.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        };
+        let alone = ending(&["You"]);
+        let (_, last) = alone.split_once(LINKEDIN_CHAT_RULE).unwrap();
+        assert!(last.contains("by the owner to Noor Hale"), "{last}");
+        assert!(ending(&["Noor Hale", "You"]).ends_with(LINKEDIN_CHAT_RULE));
     }
 
     #[test]

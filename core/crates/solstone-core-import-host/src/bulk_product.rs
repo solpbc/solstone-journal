@@ -16,7 +16,7 @@ use solstone_core_import_sources::takeout::{
     self, Archive, keep, keep_plan,
     plan::{self, PlannedAsset, ProductPlan},
 };
-use solstone_core_import_sources::{facebook, image, save};
+use solstone_core_import_sources::{facebook, image, linkedin, save};
 use solstone_core_journal_io::{
     AtomicWriteOptions, LockOptions, atomic_replace, contained_path, create_directory_with_mode,
     hold_lock,
@@ -557,7 +557,7 @@ fn payload(journal: &Path, i: &Intent) -> Outcome<PathBuf> {
 fn coordinate(o: &Output) -> Outcome<PathBuf> {
     if !solstone_core_format::segment::is_date_key(&o.day)
         || solstone_core_format::segment::segment_key(&o.segment).as_ref() != Some(&o.segment)
-        || !(solstone_core_format::content::segment_items::messenger_stream(&o.stream)
+        || !(solstone_core_format::content::segment_items::chat_stream(&o.stream)
             || o.stream.strip_prefix("import.").is_some_and(|s| {
                 !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
             }))
@@ -858,7 +858,7 @@ fn prepare(
     let entries: u64 = plans.iter().map(|p| p.entries as u64).sum();
     let messages: u64 = plans
         .iter()
-        .filter(|p| p.source == facebook::MESSENGER)
+        .filter(|p| matches!(p.source, facebook::MESSENGER | linkedin::MESSAGES))
         .map(|p| p.entries as u64)
         .sum();
     let source = d.source.name();

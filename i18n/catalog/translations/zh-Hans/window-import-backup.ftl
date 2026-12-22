@@ -2403,7 +2403,7 @@ journal.window.import.guide.journal.archive.v2.step2 = 把那个 .zip 文件带�
 
 journal.window.import.guide.journal.archive.v2.step3 = 选择预览以检查它包含的内容，然后确认，把它合并到这个 journal。
 
-journal.window.import.guide.linkedin.also = 这项导入还会导入你的文章、推荐信和职业档案。
+journal.window.import.guide.linkedin.also = 这项导入还会导入你的文章、推荐信和职业档案，以及你发过消息的聊天。
 
 journal.window.import.guide.linkedin.choose = 选择较大的数据归档，然后提交请求。较小的选项不包含你的帖子、评论和回应。
 
@@ -2411,7 +2411,7 @@ journal.window.import.guide.linkedin.discard = 导入后，你的 journal 不会
 
 journal.window.import.guide.linkedin.download = 收到那封电子邮件后，尽快下载 { $slot1 }。链接在 72 小时后失效。
 
-journal.window.import.guide.linkedin.left = 它不会导入消息、邀请附言、照片或视频。
+journal.window.import.guide.linkedin.left = 它不会导入照片、视频或消息中发送的文件。
 
 journal.window.import.guide.linkedin.open = 在电脑上打开 { $slot1 } 的数据隐私设置，找到获取你的数据副本的选项。
 
@@ -3373,7 +3373,7 @@ journal.window.import.source.journal.archive.name = journal
 
 journal.window.import.source.journal.archive.upload.prompt = 上传你的 journal 导出 { $slot1 } 文件
 
-journal.window.import.source.linkedin.description = 来自 { $slot1 } 导出的帖子、评论、好友和活动
+journal.window.import.source.linkedin.description = 来自 { $slot1 } 导出的帖子、评论、好友、活动和消息
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

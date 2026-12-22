@@ -465,6 +465,8 @@ const SOURCES: &[SourceMetadata] = &[
             "linkedin",
             "posts",
             "connections",
+            "messages",
+            "chats",
             "career",
             "social",
             "zip",

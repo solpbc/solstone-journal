@@ -120,7 +120,7 @@ impl Key {
 }
 
 /// A profile address without what varies between exports of the same one.
-fn plain_link(link: &str) -> String {
+pub fn plain_link(link: &str) -> String {
     let link = link.trim().to_lowercase();
     let link = link.split(['?', '#']).next().unwrap_or_default();
     let link = link.split_once("://").map_or(link, |(_, rest)| rest);

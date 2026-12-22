@@ -4815,7 +4815,7 @@ journal.window.import.guide.daylio.share = condividi il file con l'app di solsto
 
 journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 }
 
-journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le referenze e il profilo.
+journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le referenze, il profilo e le chat in cui hai scritto.
 
 journal.window.import.guide.linkedin.choose = scegli l'archivio dati più grande, poi richiedilo. le scelte più piccole lasciano fuori i tuoi post, i commenti e le reazioni.
 
@@ -4823,7 +4823,7 @@ journal.window.import.guide.linkedin.discard = il tuo diario non conserva il fil
 
 journal.window.import.guide.linkedin.download = scarica il file { $slot1 } subito dopo quell'email. il link smette di funzionare dopo 72 ore.
 
-journal.window.import.guide.linkedin.left = non include messaggi, note di invito, foto o video.
+journal.window.import.guide.linkedin.left = non include foto o video, né file inviati nei messaggi.
 
 journal.window.import.guide.linkedin.open = su un computer, apri le impostazioni sulla privacy dei dati su { $slot1 } e cerca l'opzione per ottenere una copia dei tuoi dati.
 
@@ -4897,7 +4897,7 @@ journal.window.import.source.daylio.description = importa umori, attività e not
 
 journal.window.import.source.daylio.name = { $slot1 }
 
-journal.window.import.source.linkedin.description = post, commenti, collegamenti ed eventi da un'esportazione di { $slot1 }
+journal.window.import.source.linkedin.description = post, commenti, collegamenti, eventi e messaggi da un'esportazione di { $slot1 }
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

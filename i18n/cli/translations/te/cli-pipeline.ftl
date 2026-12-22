@@ -3453,6 +3453,8 @@ journal.cli.importer.linkedin.career = మీ LinkedIn ప్రొఫైల్
 
 journal.cli.importer.linkedin.careernote = { $value } తేదీన మీ ప్రొఫైల్‌లో ఉన్నది, ఆ రోజు జరిగిన విషయం కాదు
 
+journal.cli.importer.linkedin.chats = తీసుకురాని LinkedIn చాట్‌లు: { $value }
+
 journal.cli.importer.linkedin.comment = LinkedIn వ్యాఖ్య
 
 journal.cli.importer.linkedin.companyfollow = LinkedIn లో సంస్థ ఫాలో
@@ -3463,7 +3465,7 @@ journal.cli.importer.linkedin.connections = కొత్త LinkedIn కనె�
 
 journal.cli.importer.linkedin.course = పూర్తి చేసిన LinkedIn Learning కోర్సు
 
-journal.cli.importer.linkedin.description = LinkedIn ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లను తీసుకురండి
+journal.cli.importer.linkedin.description = LinkedIn ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లు, సందేశాలను తీసుకురండి
 
 journal.cli.importer.linkedin.drafts = చేర్చని వ్యాసాల డ్రాఫ్ట్‌లు: { $value }
 
@@ -3495,13 +3497,21 @@ journal.cli.importer.linkedin.media = దీనితో ఉన్న చిత�
 
 journal.cli.importer.linkedin.memberfollow = LinkedIn ఫాలో
 
-journal.cli.importer.linkedin.messages = ఈ ఎగుమతిలో సందేశాలు లేదా ఆహ్వాన నోట్‌లు కూడా ఉన్నాయి. జర్నల్ వాటిని ఇంకా తీసుకురాలేకపోతోంది.
+journal.cli.importer.linkedin.messagedrafts = చేర్చని సందేశాల డ్రాఫ్ట్‌లు: { $value }
+
+journal.cli.importer.linkedin.messagesadded = చేర్చిన సందేశాలు: { $value }
+
+journal.cli.importer.linkedin.namelessnotes = ఏ చాట్‌కు చెందినవో ఎగుమతిలో లేనందున చేర్చని ఆహ్వాన నోట్‌లు: { $value }
+
+journal.cli.importer.linkedin.newchats = చేర్చాల్సిన సందేశాలు ఉన్న LinkedIn చాట్‌లు: { $value }
 
 journal.cli.importer.linkedin.nothing = ఇది LinkedIn పెద్ద డేటా ఆర్కైవ్‌లా కనిపించడం లేదు. దాన్ని అభ్యర్థించి, దాని ZIP ను దిగుమతి చేయండి.
 
 journal.cli.importer.linkedin.partial = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
 
 journal.cli.importer.linkedin.post = LinkedIn పోస్ట్
+
+journal.cli.importer.linkedin.reach = LinkedIn సందేశాలను ఎంత వెనుకటి నుండి తీసుకురావాలి
 
 journal.cli.importer.linkedin.reaction = LinkedIn ప్రతిస్పందన
 
@@ -3553,6 +3563,8 @@ journal.cli.importer.linkedin.smallfound = చేర్చని ప్రతి
 
 journal.cli.importer.linkedin.span = ఈ ఎగుమతిలోని తేదీలు: { $value }
 
+journal.cli.importer.linkedin.twoyou = ఇందులోని రెండు ప్రొఫైల్‌లు మీవి కావచ్చు కాబట్టి చేర్చని చాట్: { $value }
+
 journal.cli.importer.linkedin.undated = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
 
 journal.cli.importer.linkedin.unfollowed = తర్వాత అన్‌ఫాలో చేశారు
@@ -3560,6 +3572,8 @@ journal.cli.importer.linkedin.unfollowed = తర్వాత అన్‌ఫా
 journal.cli.importer.linkedin.unnamed = ఎగుమతిలో పేర్లు లేనందున చేర్చని కనెక్షన్‌లు: { $value }
 
 journal.cli.importer.linkedin.unplaced = సమయాలను నమ్మలేనందున చేర్చని పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు, ఓట్లు, రీపోస్ట్‌లు: { $value }
+
+journal.cli.importer.linkedin.unplacedmessages = ఏ చాట్‌కు చెందినవో ఎగుమతిలో లేనందున చేర్చని సందేశాలు: { $value }
 
 journal.cli.importer.linkedin.unreadable = ఈ ఫైల్‌లను చదవలేకపోయాం: { $value }
 

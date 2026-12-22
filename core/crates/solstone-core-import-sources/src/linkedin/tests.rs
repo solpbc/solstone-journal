@@ -52,6 +52,7 @@ fn planned(journal: &Path, files: &[(&str, &str)], choices: &[(&str, &str)]) -> 
         &selection,
         &TimeZone::UTC,
         date(2026, 12, 22),
+        "20261222_120000",
     )
     .unwrap()
 }
@@ -308,7 +309,7 @@ fn everything() -> Vec<(&'static str, String)> {
             "Company Name,Title,Description,Location,Started On,Finished On\nAlder,Lead,,,Jan 2020,\n"
                 .to_owned(),
         ),
-        ("messages.csv", SECRET.to_owned()),
+        ("guide_messages.csv", SECRET.to_owned()),
         ("Logins.csv", SECRET.to_owned()),
         ("Receipts_v2.csv", SECRET.to_owned()),
         ("ImportedContacts.csv", SECRET.to_owned()),

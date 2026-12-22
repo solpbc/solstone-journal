@@ -6,10 +6,11 @@ use std::collections::BTreeMap;
 use jiff::{civil::date, tz::TimeZone};
 use serde_json::{Value, json};
 
-use super::chat_plan::{self, Place};
-use super::messages::{Kept, read};
+use super::chat_plan;
+use super::messages::read;
 use super::plan::chosen_day;
 use super::*;
+use crate::chats::{Kept, Place};
 use crate::takeout::plan::ProductPlan;
 use crate::zip_names::fixtures::{ascii, build_zip};
 
@@ -337,7 +338,7 @@ fn both_downloads_of_one_chat_give_one_copy_in_either_order() {
     let mut later = talk(T);
     later.push((T + 9 * MINUTE, "Sam Reyes", "running late"));
     let encrypted = [flat("Sam Reyes_1", &["Sam Reyes", ME], &later)];
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = [("you", code.as_str())];
     for (first, second) in [(&main[..], &encrypted[..]), (&encrypted[..], &main[..])] {
         let mut held = Held::default();
@@ -505,7 +506,7 @@ fn one_message_to_two_friends_stays_two_chats() {
     assert_ne!(review.streams()[0], held.all()["congrats"][0]);
 
     // Without a number for the chat, the owner is asked.
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let files = [flat("Alex Kim_1", &["Alex Kim", ME], &alex)];
     let review = held.review("3", &files, &[("you", &code)]);
     assert_eq!((review.questions().len(), review.added()), (1, 0));
@@ -525,7 +526,7 @@ fn one_message_to_two_friends_stays_two_chats() {
 
 #[test]
 fn uncertain_chats_are_never_merged_or_copied_silently() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = [("you", code.as_str())];
     let stored = |said: &[Said], people: &[&str]| {
         let mut held = Held::default();
@@ -587,7 +588,7 @@ fn uncertain_chats_are_never_merged_or_copied_silently() {
 
 #[test]
 fn an_answer_is_followed_and_not_asked_for_again() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mut renamed: Vec<Said> = talk(T)
         .into_iter()
         .map(|(at, who, words)| (at, if who == ME { ME } else { "Facebook user" }, words))
@@ -646,7 +647,7 @@ fn a_chat_the_journal_holds_in_pieces_repeats_neither() {
     let sam = &["Sam Reyes", ME][..];
     let early = talk(T);
     let late = later_talk();
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = [("you", code.as_str())];
     let mut held = Held::default();
     for (id, said) in [("1", &early), ("2", &late)] {
@@ -681,7 +682,7 @@ fn saying_which_chat_it_is_never_joins_two_friends() {
         .map(|(at, who, words)| (*at, if *who == ME { ME } else { "Facebook user" }, *words))
         .collect();
     let encrypted = [flat("Facebook user_1", &["Facebook user", ME], &gone)];
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let review = held.review("2", &encrypted, &[("you", &code)]);
     let question = review.questions().remove(0);
     let offers = review.offers(&question);
@@ -718,7 +719,7 @@ fn closed<'a>(said: &[Said<'a>]) -> Vec<Said<'a>> {
 
 #[test]
 fn an_answer_about_one_friend_never_speaks_for_another() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = ("you", code.as_str());
     let to_alex = sent_to_both("about time", "Alex Kim");
     let to_dana = &to_alex[..3];
@@ -760,7 +761,7 @@ fn an_answer_about_one_friend_never_speaks_for_another() {
 
 #[test]
 fn picking_one_piece_of_a_chat_repeats_nothing_in_the_others() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = ("you", code.as_str());
     let sam = &["Sam Reyes", ME][..];
     let (early, late) = (talk(T), later_talk());
@@ -804,7 +805,7 @@ fn a_chat_with_two_numbers_is_still_one_chat() {
     // Only what came after, from the main export and then the encrypted one.
     let review = held.bring("3", &at("990", &later_talk()), &[]);
     assert_eq!((review.questions().len(), review.added()), (0, 4));
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mut last = later_talk();
     last.push((T + 2 * YEAR, ME, "still here"));
     let review = held.bring("4", &[flat("Sam_1", sam, &last)], &[("you", &code)]);
@@ -815,7 +816,7 @@ fn a_chat_with_two_numbers_is_still_one_chat() {
 
 #[test]
 fn an_answer_does_not_hide_a_later_piece() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = ("you", code.as_str());
     let sam = &["Sam Reyes", ME][..];
     let mut held = Held::default();
@@ -838,7 +839,7 @@ fn an_answer_does_not_hide_a_later_piece() {
 
 #[test]
 fn a_chat_only_the_owner_writes_in_is_asked_about_once() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = ("you", code.as_str());
     let sam = &["Sam Reyes", ME][..];
     let mut said: Vec<Said> = vec![(T, ME, "did it arrive?"), (T + 1, ME, "no rush")];
@@ -885,7 +886,7 @@ fn a_separate_chat_stays_separate_under_one_number() {
 
 #[test]
 fn two_groups_with_the_same_people_are_joined_by_nobody() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = ("you", code.as_str());
     let sam = &["Sam Reyes", ME][..];
     let mut held = Held::default();
@@ -912,7 +913,7 @@ fn two_groups_with_the_same_people_are_joined_by_nobody() {
 
 #[test]
 fn a_new_number_is_asked_about_whatever_was_answered_before() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = ("you", code.as_str());
     let mut held = Held::default();
     let first = [
@@ -1031,7 +1032,7 @@ fn quiet_ends_an_activity_and_a_short_one_earns_no_more_thoughts() {
 
 #[test]
 fn short_encrypted_chats_are_recognized_and_wordless_messages_do_not_matter() {
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let mine = [("you", code.as_str())];
     let mut files = vec![
         flat(
@@ -1226,7 +1227,7 @@ fn only_a_folder_ending_in_digits_has_a_number() {
     let files = [profile(ME), folder("inbox/sam_zz98y", sam, &talk(T))];
     let review = held.review("2", &files, &[]);
     assert_eq!((review.added(), review.questions().len()), (0, 0));
-    let code = super::messages::short(&[ME]);
+    let code = crate::chats::short(&[ME]);
     let files = [
         flat("Sam_1", sam, &talk(T)),
         flat("Sam_2", sam, &talk(T + YEAR)),
@@ -1280,4 +1281,62 @@ fn a_separate_encrypted_download_is_recognized_by_what_is_in_it() {
     for files in theirs {
         assert!(!claims_path(zipped(files).path()), "{}", files[0].0);
     }
+}
+
+/// Receipts written before other services' chats shared this code. They stay in
+/// owners' journals, so the same export has to write them, and read them, alike.
+#[test]
+fn receipts_keep_the_shape_owners_already_have() {
+    let said = &talk(T)[..2];
+    let dana = [
+        (T + YEAR, "Dana Fox", "hello"),
+        (T + YEAR + MINUTE, ME, "hi"),
+    ];
+    let one = [
+        profile(ME),
+        folder("inbox/samreyes_77", &["Sam Reyes", ME], said),
+    ];
+    let two = [
+        profile(ME),
+        folder("inbox/samreyes_99", &["Sam Reyes", ME], said),
+        folder("inbox/dana_5", &["Dana Fox", ME], &dana),
+    ];
+    let first = json!([
+        {"row": "message", "identity": "1500000000000", "at": 1_500_000_000_000_i64,
+            "chat": "import.facebook_messenger.adaba589f626",
+            "says": "cc516cef5123f722ae310426f6fa4b7b"},
+        {"row": "message", "identity": "1500000060000", "at": 1_500_000_060_000_i64,
+            "chat": "import.facebook_messenger.adaba589f626",
+            "says": "8c9437a20f9e438b61ec3ae8c089b1e2"},
+        {"row": "chat", "chat": "import.facebook_messenger.adaba589f626", "thread": "77",
+            "people": "f19b162438a3c0332532a39edba6ce44"},
+    ]);
+    let second = json!([
+        {"row": "message", "identity": "1531536000000", "at": 1_531_536_000_000_i64,
+            "chat": "import.facebook_messenger.346a7ff1d994",
+            "says": "fe745503750fdbf3e6ef676d16d85ee0"},
+        {"row": "message", "identity": "1531536060000", "at": 1_531_536_060_000_i64,
+            "chat": "import.facebook_messenger.346a7ff1d994",
+            "says": "ea3157669b71381037d848d081f57ddf"},
+        {"row": "chat", "chat": "import.facebook_messenger.346a7ff1d994", "thread": "5",
+            "people": "3fe2b3e02e7137031c221ced6804ffc1"},
+        {"row": "chat", "chat": "import.facebook_messenger.adaba589f626", "thread": "99",
+            "people": "f19b162438a3c0332532a39edba6ce44",
+            "answered": {"names": "a309c499520ac169eefe762353568b9e", "telling": true,
+                "first": [[1_500_000_000_000_i64, "cc516cef5123f722ae310426f6fa4b7b"],
+                    [1_500_000_060_000_i64, "8c9437a20f9e438b61ec3ae8c089b1e2"]]}},
+    ]);
+    let mut held = Held::default();
+    assert_eq!(held.review("1", &one, &[]).plans[0].records, first);
+    // Read what an owner's journal holds, not what this build wrote.
+    let rows = serde_json::from_value(first).unwrap();
+    held.imports.insert("1".to_owned(), rows);
+    let asked = held.review("2", &two, &[]);
+    let key = asked.questions()[0].clone();
+    let offer = asked.first_offer(&key);
+    let answered = held.review("2", &two, &[(&key, &offer)]);
+    assert_eq!(answered.plans[0].records, second);
+    let rows = serde_json::from_value(second).unwrap();
+    held.imports.insert("2".to_owned(), rows);
+    assert_eq!(held.review("3", &two, &[]).added(), 0);
 }

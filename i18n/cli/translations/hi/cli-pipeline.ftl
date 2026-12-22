@@ -1454,6 +1454,8 @@ journal.cli.importer.linkedin.career = आपकी LinkedIn प्रोफ़�
 
 journal.cli.importer.linkedin.careernote = { $value } को आपकी प्रोफ़ाइल में जो दर्ज था, न कि उस दिन हुई कोई बात
 
+journal.cli.importer.linkedin.chats = LinkedIn चैट, जो नहीं लाई गईं: { $value }
+
 journal.cli.importer.linkedin.comment = LinkedIn टिप्पणी
 
 journal.cli.importer.linkedin.companyfollow = LinkedIn पर कंपनी को फ़ॉलो
@@ -1464,7 +1466,7 @@ journal.cli.importer.linkedin.connections = नए LinkedIn कनेक्श�
 
 journal.cli.importer.linkedin.course = पूरा किया गया LinkedIn Learning कोर्स
 
-journal.cli.importer.linkedin.description = LinkedIn एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ, कनेक्शन और इवेंट लाएँ
+journal.cli.importer.linkedin.description = LinkedIn एक्सपोर्ट से अपनी पोस्ट, टिप्पणियाँ, कनेक्शन, इवेंट और संदेश लाएँ
 
 journal.cli.importer.linkedin.drafts = लेखों के ड्राफ़्ट, बाहर रखे गए: { $value }
 
@@ -1496,13 +1498,21 @@ journal.cli.importer.linkedin.media = इसके साथ की तस्व
 
 journal.cli.importer.linkedin.memberfollow = LinkedIn पर फ़ॉलो
 
-journal.cli.importer.linkedin.messages = इस एक्सपोर्ट में संदेश या आमंत्रण के साथ लिखे नोट भी हैं। जर्नल इन्हें अभी नहीं ला सकता।
+journal.cli.importer.linkedin.messagedrafts = संदेशों के ड्राफ़्ट, बाहर रखे गए: { $value }
+
+journal.cli.importer.linkedin.messagesadded = जोड़े गए संदेश: { $value }
+
+journal.cli.importer.linkedin.namelessnotes = आमंत्रण के साथ लिखे नोट, जो बाहर रखे गए क्योंकि एक्सपोर्ट में नहीं बताया गया कि वे किस चैट के हैं: { $value }
+
+journal.cli.importer.linkedin.newchats = जोड़ने लायक संदेशों वाली LinkedIn चैट: { $value }
 
 journal.cli.importer.linkedin.nothing = यह LinkedIn का बड़ा डेटा आर्काइव नहीं लगता। उसका अनुरोध करें और उसकी ZIP इंपोर्ट करें।
 
 journal.cli.importer.linkedin.partial = जो फ़ाइलें पढ़ी नहीं जा सकीं, उनके बिना आगे बढ़ें
 
 journal.cli.importer.linkedin.post = LinkedIn पोस्ट
+
+journal.cli.importer.linkedin.reach = LinkedIn संदेश कितने पीछे तक लाने हैं
 
 journal.cli.importer.linkedin.reaction = LinkedIn रिएक्शन
 
@@ -1554,6 +1564,8 @@ journal.cli.importer.linkedin.smallfound = रिएक्शन, पोल क�
 
 journal.cli.importer.linkedin.span = इस एक्सपोर्ट की तारीखें: { $value }
 
+journal.cli.importer.linkedin.twoyou = बाहर रखी गई चैट, क्योंकि इसमें दो प्रोफ़ाइल आपकी हो सकती हैं: { $value }
+
 journal.cli.importer.linkedin.undated = उपयोगी तारीख न होने से बाहर रखे गए आइटम: { $value }
 
 journal.cli.importer.linkedin.unfollowed = बाद में अनफ़ॉलो किया गया
@@ -1561,6 +1573,8 @@ journal.cli.importer.linkedin.unfollowed = बाद में अनफ़ॉ�
 journal.cli.importer.linkedin.unnamed = बाहर रखे गए कनेक्शन, क्योंकि एक्सपोर्ट में उनके नाम नहीं हैं: { $value }
 
 journal.cli.importer.linkedin.unplaced = बाहर रखी गई पोस्ट, टिप्पणियाँ, रिएक्शन, वोट और रीपोस्ट, क्योंकि उनके समय पर भरोसा नहीं किया जा सकता: { $value }
+
+journal.cli.importer.linkedin.unplacedmessages = बाहर रखे गए संदेश, क्योंकि एक्सपोर्ट में नहीं बताया गया कि वे किस चैट के हैं: { $value }
 
 journal.cli.importer.linkedin.unreadable = ये फ़ाइलें पढ़ी नहीं जा सकीं: { $value }
 

@@ -1926,6 +1926,14 @@ asyncCase('stream labels: a failed table decides only dotted names, never a devi
   assert.strictEqual(format.streamSays('import.bluesky.abc123def456').imported, false);
   assert.strictEqual(format.stream('import.bluesky.abc123def456'), format.stream('import.bluesky.999888777666'));
   assert.strictEqual(format.stream('import.bluesky.abc123def456'), 'Bluesky');
+  // Each imported chat has a stream of its own and says which service it is from.
+  for (const [chat, service] of [['facebook_messenger', 'Messenger'], ['linkedin_messages', 'LinkedIn']]) {
+    const name = `import.${chat}.0123456789ab`;
+    assert.ok(format.stream(name).includes(service), format.stream(name));
+    assert.strictEqual(format.streamSays(name).imported, true);
+    assert.strictEqual(format.stream(name), format.stream(`import.${chat}.ba9876543210`));
+    assert.strictEqual(format.stream(`import.${chat}.sam`), unknown);
+  }
   assert.strictEqual(format.streamSays('fedora.tmux').imported, false);
 });
 

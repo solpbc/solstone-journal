@@ -14,10 +14,11 @@ use sha2::{Digest, Sha256};
 
 use super::records::{Record, Surface};
 use super::{Export, Refusal, invalid, read};
+use crate::chats::{Place, Selection, day, history as chats_held};
 use crate::save::SegmentFile;
 use crate::shared::{WINDOW_SECONDS, window_by_offset};
 use crate::takeout::keep_plan;
-use crate::takeout::plan::{ProductPlan, live_records};
+use crate::takeout::plan::{ProductPlan, free_segment, live_records};
 
 pub const SOURCE: &str = "facebook";
 /// Events join the owner's other calendar entries, under that permission.
@@ -25,7 +26,6 @@ const EVENTS: &str = "ics";
 pub const SNAPSHOT: &str = "social.json";
 pub const PASSAGE: &str = "social_transcript.md";
 const EVENT_PASSAGE: &str = "event_transcript.md";
-pub(super) type Selection = BTreeMap<String, String>;
 
 pub(super) fn copy(key: &str) -> String {
     solstone_core_cli_copy::text(&format!("journal.cli.importer.facebook.{key}"))
@@ -144,30 +144,6 @@ fn history(journal: &Path) -> io::Result<BTreeMap<(Surface, i64), Vec<String>>> 
         }
     }
     Ok(held)
-}
-
-/// The first free segment name at `clock`, trying each length in turn.
-pub(super) fn coordinate(
-    journal: &Path,
-    stream: &str,
-    day: &str,
-    clock: &str,
-    mut lengths: impl Iterator<Item = i64>,
-    reserved: &mut BTreeSet<(String, String)>,
-) -> io::Result<String> {
-    let dir = journal.join("chronicle").join(day).join(stream);
-    loop {
-        let length = lengths
-            .next()
-            .ok_or_else(|| invalid("no available segment"))?;
-        let key = format!("{clock}_{length}");
-        if !dir.join(&key).try_exists()?
-            && !dir.join(format!(".removing_{key}")).try_exists()?
-            && reserved.insert((day.to_owned(), key.clone()))
-        {
-            return Ok(key);
-        }
-    }
 }
 
 fn label(surface: Surface) -> String {
@@ -359,7 +335,7 @@ pub fn plan(
             .into_iter()
             .chain(chat.messages.last())
         {
-            spans(super::chat_plan::day(message.at, zone)?);
+            spans(day(message.at, zone)?);
         }
     }
     let mut wanted = Vec::new();
@@ -403,7 +379,7 @@ pub fn plan(
     let stream = format!("import.{SOURCE}");
     for window in window_by_offset(timed, zone) {
         let clock = window.segment_key.split('_').next().unwrap_or_default();
-        let segment = coordinate(
+        let segment = free_segment(
             journal,
             &stream,
             &window.day,
@@ -455,7 +431,7 @@ pub fn plan(
         let at = local(record.at, zone)?;
         let day = solstone_core_time::day_key(at.date());
         // A calendar import starts at a length of 300 and counts up.
-        let segment = coordinate(
+        let segment = free_segment(
             journal,
             &events.stream,
             &day,
@@ -510,7 +486,7 @@ pub fn plan(
             posts.lines.push(detail(key, &count.to_string()));
         }
     }
-    let place = super::chat_plan::Place {
+    let place = Place {
         journal,
         selection,
         zone,
@@ -522,7 +498,7 @@ pub fn plan(
     let (chats, whole) = super::chat_plan::plan(
         chats,
         export.owner_name(),
-        super::chat_plan::history(journal)?,
+        chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
         &place,
         &mut posts,
     )?;

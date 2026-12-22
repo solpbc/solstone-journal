@@ -2562,7 +2562,7 @@ journal.window.import.guide.journal.archive.v2.step2 = ఆ .zip ఫైల్‌�
 
 journal.window.import.guide.journal.archive.v2.step3 = దానిలో ఏముందో సరిచూడటానికి ప్రివ్యూ ఎంచుకోండి. ఆపై ఈ జర్నల్‌లో జత చేయడానికి నిర్ధారించండి.
 
-journal.window.import.guide.linkedin.also = ఈ దిగుమతి మీ వ్యాసాలు, సిఫార్సులు, ప్రొఫైల్‌ను కూడా తీసుకువస్తుంది.
+journal.window.import.guide.linkedin.also = ఈ దిగుమతి మీ వ్యాసాలు, సిఫార్సులు, ప్రొఫైల్‌తో పాటు మీరు రాసిన చాట్‌లను కూడా తీసుకువస్తుంది.
 
 journal.window.import.guide.linkedin.choose = పెద్ద డేటా ఆర్కైవ్‌ను ఎంచుకుని, దాన్ని అభ్యర్థించండి. చిన్న ఎంపికల్లో మీ పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు ఉండవు.
 
@@ -2570,7 +2570,7 @@ journal.window.import.guide.linkedin.discard = దిగుమతి తర్�
 
 journal.window.import.guide.linkedin.download = ఆ ఈమెయిల్ వచ్చాక { $slot1 } ను త్వరగా డౌన్‌లోడ్ చేయండి. 72 గంటల తర్వాత లింక్ పనిచేయదు.
 
-journal.window.import.guide.linkedin.left = ఇది సందేశాలు, ఆహ్వాన నోట్‌లు, చిత్రాలు లేదా వీడియోలను తీసుకురాదు.
+journal.window.import.guide.linkedin.left = ఇది చిత్రాలు, వీడియోలు లేదా సందేశాల్లో పంపిన ఫైల్‌లను తీసుకురాదు.
 
 journal.window.import.guide.linkedin.open = కంప్యూటర్‌లో, { $slot1 } లో డేటా గోప్యత సెట్టింగ్‌లు తెరిచి, మీ డేటా కాపీని పొందే ఎంపిక కోసం చూడండి.
 
@@ -3704,7 +3704,7 @@ journal.window.import.source.journal.archive.name = జర్నల్
 
 journal.window.import.source.journal.archive.upload.prompt = మీ జర్నల్ ఎగుమతి { $slot1 } ఫైల్‌ను అప్‌లోడ్ చేయండి
 
-journal.window.import.source.linkedin.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లు
+journal.window.import.source.linkedin.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, కనెక్షన్‌లు, ఈవెంట్‌లు, సందేశాలు
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

@@ -196,6 +196,9 @@
     if (/^import\.facebook_messenger\.[0-9a-f]{12}$/.test(raw)) {
       return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.facebook_messenger]]);
     }
+    if (/^import\.linkedin_messages\.[0-9a-f]{12}$/.test(raw)) {
+      return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.linkedin]]);
+    }
     // Exactly one dot with a name on each side, the shape the journal's own
     // table reads; anything else is unknown there too.
     const parts = raw.split('.');
@@ -262,7 +265,7 @@
         return { what: 'photos', imported: false };
       }
       if ((raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length)
-          || /^import\.facebook_messenger\.[0-9a-f]{12}$/.test(raw)) {
+          || /^import\.(facebook_messenger|linkedin_messages)\.[0-9a-f]{12}$/.test(raw)) {
         return { what: null, imported: true };
       }
       const parts = raw.split('.');

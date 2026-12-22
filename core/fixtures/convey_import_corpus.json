@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "e2fc27f2944ff2a6f1004cd7bb5829cc688e5a65383c11a903348f20f878e85c",
+        "body_sha256": "0e27039112e74dc4d5706d0653de0aa513a97be426709550b25184d77888f535",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1241,7 +1241,7 @@
             },
             {
               "accept": ".zip",
-              "description": "posts, comments, connections and events from a LinkedIn export",
+              "description": "posts, comments, connections, events and messages from a LinkedIn export",
               "display_name": "LinkedIn",
               "has_guide": true,
               "icon": "book-open",
@@ -1576,7 +1576,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "e2fc27f2944ff2a6f1004cd7bb5829cc688e5a65383c11a903348f20f878e85c",
+        "body_sha256": "0e27039112e74dc4d5706d0653de0aa513a97be426709550b25184d77888f535",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2369,7 +2369,7 @@
             },
             {
               "accept": ".zip",
-              "description": "posts, comments, connections and events from a LinkedIn export",
+              "description": "posts, comments, connections, events and messages from a LinkedIn export",
               "display_name": "LinkedIn",
               "has_guide": true,
               "icon": "book-open",

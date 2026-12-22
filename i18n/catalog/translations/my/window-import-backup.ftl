@@ -2412,7 +2412,7 @@ journal.window.import.guide.journal.archive.v2.step2 = ထို .zip ဖို�
 
 journal.window.import.guide.journal.archive.v2.step3 = ဖိုင်ထဲတွင် ပါသည့်အရာများကို စစ်ရန် အစမ်းကြည့်ကို ရွေးပါ။ ဤဂျာနယ်ထဲသို့ ပေါင်းစည်းရန် အတည်ပြုပါ။
 
-journal.window.import.guide.linkedin.also = ဤထည့်သွင်းမှုသည် သင့်ဆောင်းပါးများ၊ ထောက်ခံစာများနှင့် ပရိုဖိုင်ကိုလည်း ထည့်သွင်းပေးသည်။
+journal.window.import.guide.linkedin.also = ဤထည့်သွင်းမှုသည် သင့်ဆောင်းပါးများ၊ ထောက်ခံစာများ၊ ပရိုဖိုင်နှင့် သင်ရေးခဲ့သည့် ချတ်များကိုလည်း ထည့်သွင်းပေးသည်။
 
 journal.window.import.guide.linkedin.choose = ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်ကို ရွေးပြီး တောင်းဆိုပါ။ ပိုသေးသည့် ရွေးချယ်စရာများတွင် သင့်ပို့စ်များ၊ မှတ်ချက်များနှင့် တုံ့ပြန်မှုများ မပါဝင်ပါ။
 
@@ -2420,7 +2420,7 @@ journal.window.import.guide.linkedin.discard = ထည့်သွင်းပြ
 
 journal.window.import.guide.linkedin.download = ထိုအီးမေးလ် ရပြီးနောက် မကြာမီ { $slot1 } ကို ဒေါင်းလုဒ်လုပ်ပါ။ လင့်ခ်သည် 72 နာရီအကြာတွင် အလုပ်မလုပ်တော့ပါ။
 
-journal.window.import.guide.linkedin.left = မက်ဆေ့ချ်များ၊ ဖိတ်ကြားချက် မှတ်စုများ၊ ပုံများ သို့မဟုတ် ဗီဒီယိုများ မပါဝင်ပါ။
+journal.window.import.guide.linkedin.left = ပုံများ၊ ဗီဒီယိုများ သို့မဟုတ် မက်ဆေ့ချ်များတွင် ပို့ထားသည့် ဖိုင်များ မပါဝင်ပါ။
 
 journal.window.import.guide.linkedin.open = ကွန်ပျူတာတွင် { $slot1 } ၏ ဒေတာ ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု ဆက်တင်များကို ဖွင့်ပြီး သင့်ဒေတာမိတ္တူ ရယူရန် ရွေးချယ်စရာကို ရှာပါ။
 
@@ -3387,7 +3387,7 @@ journal.window.import.source.journal.archive.name = ဂျာနယ်
 
 journal.window.import.source.journal.archive.upload.prompt = ဂျာနယ်မှ ထုတ်ယူထားသည့် { $slot1 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
 
-journal.window.import.source.linkedin.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များနှင့် အစီအစဉ်များ
+journal.window.import.source.linkedin.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များ၊ အစီအစဉ်များနှင့် မက်ဆေ့ချ်များ
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

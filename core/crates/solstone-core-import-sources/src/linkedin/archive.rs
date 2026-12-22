@@ -51,6 +51,8 @@ pub(super) enum Shape {
     Projects,
     Publications,
     Skills,
+    Messages,
+    Invitations,
 }
 
 /// Every table this importer reads: its plain name, a column its header must
@@ -91,6 +93,8 @@ pub(super) const FILES: &[(&str, &str, Shape)] = &[
     ("projects", "title", Shape::Projects),
     ("publications", "publisher", Shape::Publications),
     ("skills", "name", Shape::Skills),
+    ("messages", "conversation id", Shape::Messages),
+    ("invitations", "direction", Shape::Invitations),
 ];
 
 /// Files whose name and header together say this is LinkedIn's export.
@@ -115,9 +119,7 @@ pub struct Export {
     pub(super) files: Vec<Found>,
     remaining: u64,
     pub(super) limit: u64,
-    /// Messages or invitation notes are there, and were not opened.
-    pub messages: bool,
-    /// Files left unopened, messages apart.
+    /// Files left unopened.
     pub left: usize,
     /// Posts, comments or reactions are there, which only the full export has.
     pub activity: bool,
@@ -185,7 +187,7 @@ impl Export {
 
         let mut seen = BTreeSet::new();
         let mut found: BTreeMap<(Shape, String), Found> = BTreeMap::new();
-        let (mut messages, mut left) = (false, 0);
+        let mut left = 0;
         for (index, name) in names.iter().enumerate() {
             let entry = zip.by_index(index)?;
             if !safe_path(name.strip_suffix('/').unwrap_or(name))
@@ -208,11 +210,7 @@ impl Export {
                 Some((_, column, shape)) => (*shape, *column),
                 None if is_article(relative) => (Shape::Article, ""),
                 None => {
-                    if matches!(stem.as_str(), "messages" | "invitations") {
-                        messages = true;
-                    } else {
-                        left += 1;
-                    }
+                    left += 1;
                     continue;
                 }
             };
@@ -244,7 +242,6 @@ impl Export {
             files,
             remaining: MAX_EXPANDED,
             limit: MAX_FILE,
-            messages,
             left,
             several: folders.len() > 1,
         }))

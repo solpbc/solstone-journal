@@ -1,12 +1,12 @@
 {
   "description": "LinkedIn export import and review.",
-  "context": "Shown when reviewing a LinkedIn export, or written beside a record it brought into the journal.",
+  "context": "The label above the choice of how far back to bring in LinkedIn messages.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "91ee03ed648cff06b53c0eb0f490122b90dab1f614ae99ec0ec090bca96fcde4",
+  "source_revision": "c27746ec6ef9e76ad71199ad7e1bd52e9895a408e700f83119d41d7fe7871a48",
   "max_length": 172,
   "risk": "routine",
   "auto_merge": true,

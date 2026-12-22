@@ -2559,7 +2559,7 @@ journal.window.import.guide.journal.archive.v2.step2 = transfère ce fichier .zi
 
 journal.window.import.guide.journal.archive.v2.step3 = sélectionne l’aperçu pour vérifier le contenu, puis confirme la fusion dans ce journal.
 
-journal.window.import.guide.linkedin.also = cette importation inclut aussi tes articles, tes recommandations et ton profil.
+journal.window.import.guide.linkedin.also = cette importation inclut aussi tes articles, tes recommandations, ton profil et les discussions où tu as écrit.
 
 journal.window.import.guide.linkedin.choose = choisis l’archive de données la plus complète, puis demande-la. les options plus réduites laissent de côté tes publications, commentaires et réactions.
 
@@ -2567,7 +2567,7 @@ journal.window.import.guide.linkedin.discard = ton journal ne garde pas le { $sl
 
 journal.window.import.guide.linkedin.download = télécharge le { $slot1 } peu après cet e-mail. le lien ne fonctionne plus au bout de 72 heures.
 
-journal.window.import.guide.linkedin.left = elle n’inclut pas les messages, les notes d’invitation, les photos ni les vidéos.
+journal.window.import.guide.linkedin.left = elle n’inclut pas les photos ni les vidéos, ni les fichiers envoyés dans les messages.
 
 journal.window.import.guide.linkedin.open = sur un ordinateur, ouvre les paramètres de confidentialité des données sur { $slot1 } et cherche l’option pour obtenir une copie de tes données.
 
@@ -3745,7 +3745,7 @@ journal.window.import.source.journal.archive.name = journal
 
 journal.window.import.source.journal.archive.upload.prompt = téléverse ton fichier d’export du journal au format { $slot1 }
 
-journal.window.import.source.linkedin.description = publications, commentaires, relations et évènements d’un export { $slot1 }
+journal.window.import.source.linkedin.description = publications, commentaires, relations, évènements et messages d’un export { $slot1 }
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

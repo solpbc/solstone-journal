@@ -47,7 +47,7 @@ const REST: &[(&str, &str)] = &[
         "Event Name,Event Time,Status,External Url\n\
          Tide talk,\"Jan 9, 2023 1:00 PM - Jan 9, 2023 2:00 PM\",APPROVED,\n",
     ),
-    ("messages.csv", SECRET),
+    ("guide_messages.csv", SECRET),
 ];
 
 fn basic() -> Vec<(&'static str, &'static str)> {
@@ -71,6 +71,23 @@ fn export(path: &Path, files: &[(&str, &str)]) {
 }
 
 fn run(journal: &Path, media: &Path, id: &str, dry_run: bool) -> CliRun {
+    run_with(journal, media, id, &[], dry_run)
+}
+
+fn selection(choices: &[(&str, &str)]) -> BTreeMap<String, String> {
+    choices
+        .iter()
+        .map(|(key, value)| ((*key).to_owned(), (*value).to_owned()))
+        .collect()
+}
+
+fn run_with(
+    journal: &Path,
+    media: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+    dry_run: bool,
+) -> CliRun {
     run_bound(
         RegistryDispatch {
             media: media.into(),
@@ -83,7 +100,7 @@ fn run(journal: &Path, media: &Path, id: &str, dry_run: bool) -> CliRun {
             fallback_timestamp: None,
             facet: Default::default(),
             listed_moves_shown: None,
-            bulk_selection: BTreeMap::new(),
+            bulk_selection: selection(choices),
         },
         journal,
     )
@@ -91,20 +108,34 @@ fn run(journal: &Path, media: &Path, id: &str, dry_run: bool) -> CliRun {
 }
 
 fn review(journal: &Path, media: &Path, id: &str) -> Value {
-    let result = run(journal, media, id, true);
+    review_with(journal, media, id, &[])
+}
+
+fn review_with(journal: &Path, media: &Path, id: &str, choices: &[(&str, &str)]) -> Value {
+    let result = run_with(journal, media, id, choices, true);
     assert_eq!(result.exit_code, 0, "{}", result.stderr);
     serde_json::from_str(&result.stdout).unwrap()
 }
 
 /// An uploaded export, reviewed and started as the Import page does it.
 fn bring_in(journal: &Path, id: &str, name: &str, files: &[(&str, &str)]) -> Value {
+    bring_in_with(journal, id, name, files, &[])
+}
+
+fn bring_in_with(
+    journal: &Path,
+    id: &str,
+    name: &str,
+    files: &[(&str, &str)],
+    choices: &[(&str, &str)],
+) -> Value {
     let dir = journal.join("imports").join(id);
     fs::create_dir_all(&dir).unwrap();
     let file = dir.join(name);
     export(&file, files);
     let mut meta = json!({"source_type": "linkedin", "source_hint": "linkedin", "timestamp": id,
         "file_path": file, "source_hash": solstone_core_import::hash_source(&file).unwrap().as_str(),
-        "confirmation_required": true, "bulk_selection": {}});
+        "confirmation_required": true, "bulk_selection": selection(choices)});
     solstone_core_import::originals::record_staged_upload(meta.as_object_mut().unwrap(), &file);
     let write = |meta: &Value| {
         fs::write(dir.join("import.json"), serde_json::to_vec(meta).unwrap()).unwrap();
@@ -112,11 +143,11 @@ fn bring_in(journal: &Path, id: &str, name: &str, files: &[(&str, &str)]) -> Val
     write(&meta);
     let snapshot = solstone_core_import::snapshot::create(journal, id, &file).unwrap();
     let media = dir.join(&snapshot.relative);
-    let size = review(journal, &media, id);
+    let size = review_with(journal, &media, id, choices);
     meta["preview"] = json!({"size": size, "source": file, "relative": snapshot.relative,
         "digest": snapshot.digest, "token": "reviewed"});
     write(&meta);
-    let saved = run(journal, &media, id, false);
+    let saved = run_with(journal, &media, id, choices, false);
     assert_eq!(saved.exit_code, 0, "{}", saved.stderr);
     assert!(!file.exists(), "the uploaded export is still on disk");
     assert!(!media.exists(), "the reviewed copy is still on disk");
@@ -534,4 +565,131 @@ fn a_later_export_adds_only_what_is_new_and_counts_what_was_edited() {
     assert!(!ines_known(), "two people have that name now");
     let kept = texts(journal).join("\n");
     assert!(kept.contains("Shipping day!") && !kept.contains("(edited)"));
+}
+
+const CHATS: &str = "CONVERSATION ID,CONVERSATION TITLE,FROM,SENDER PROFILE URL,TO,\
+    RECIPIENT PROFILE URLS,DATE,SUBJECT,CONTENT,FOLDER,ATTACHMENTS,IS MESSAGE DRAFT\n\
+    c1,,Sam Reyes,https://www.linkedin.com/in/sam-reyes,Mara Quill,\
+    https://www.linkedin.com/in/mara-quill,2021-03-01 10:12:00 UTC,,see you there,INBOX,,No\n\
+    c1,,Mara Quill,https://www.linkedin.com/in/mara-quill,Sam Reyes,\
+    https://www.linkedin.com/in/sam-reyes,2021-03-01 10:01:00 UTC,,\"yes, at the harbour\",SENT,,No\n\
+    c1,,Sam Reyes,https://www.linkedin.com/in/sam-reyes,Mara Quill,\
+    https://www.linkedin.com/in/mara-quill,2021-03-01 10:00:00 UTC,Friday,are you coming on Friday?,INBOX,,No\n\
+    c2,,Dana Fox,https://www.linkedin.com/in/dana-fox,Mara Quill,\
+    https://www.linkedin.com/in/mara-quill,2021-03-01 10:00:30 UTC,,buy my parcel service,INBOX,,No\n";
+const INVITED: &str = "From,To,Sent At,Message,Direction,inviterProfileUrl,inviteeProfileUrl\n\
+    Mara Quill,Noor Hale,\"3/2/21, 9:00 AM\",we met at the market,OUTGOING,\
+    https://www.linkedin.com/in/mara-quill,https://www.linkedin.com/in/noor-hale\n";
+const ALL: &[(&str, &str)] = &[("chats", "all")];
+
+fn with_chats() -> Vec<(&'static str, &'static str)> {
+    let mut files = basic();
+    files.extend([("messages.csv", CHATS), ("Invitations.csv", INVITED)]);
+    files
+}
+
+/// Every chat in the journal: its stream and what its files say.
+fn chat_streams(journal: &Path) -> BTreeMap<String, String> {
+    let mut found: BTreeMap<String, String> = BTreeMap::new();
+    for day in fs::read_dir(journal.join("chronicle"))
+        .into_iter()
+        .flatten()
+    {
+        for stream in fs::read_dir(day.unwrap().path()).into_iter().flatten() {
+            let stream = stream.unwrap();
+            let name = stream.file_name().into_string().unwrap();
+            if !name.starts_with("import.linkedin_messages.") {
+                continue;
+            }
+            for segment in fs::read_dir(stream.path()).unwrap().flatten() {
+                let file = segment.path().join("conversation_transcript.jsonl");
+                if let Ok(text) = fs::read_to_string(file) {
+                    found.entry(name.clone()).or_default().push_str(&text);
+                }
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn chats_and_notes_are_found_searched_deleted_and_brought_back() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let size = bring_in_with(journal, FIRST, COMPLETE, &with_chats(), ALL);
+    // Three connections, the profile, three messages and a note.
+    assert_eq!(size["entries"], 8, "{size}");
+    let held = chat_streams(journal);
+    assert_eq!(held.len(), 2, "{held:?}");
+    assert!(!held.values().any(|text| text.contains("parcel")));
+    let sam = held
+        .iter()
+        .find(|(_, text)| text.contains("Friday?"))
+        .unwrap();
+    for line in sam.1.lines() {
+        let line: Value = serde_json::from_str(line).unwrap();
+        if let Some(words) = line["text"].as_str() {
+            let mine = words == "yes, at the harbour";
+            assert_eq!(line["speaker"], if mine { "You" } else { "Sam Reyes" });
+            assert_eq!(line["is_owner"], mine);
+        }
+    }
+    assert!(search_finds(journal, "harbour") && search_finds(journal, "market"));
+
+    let import = journal.join("imports").join(FIRST);
+    let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
+    assert!(
+        finish.contains("messages added: 4") && finish.contains("chats you never wrote in"),
+        "{finish}"
+    );
+    for name in [
+        "finish.txt",
+        "takeout-linkedin_messages.json",
+        "imported.json",
+    ] {
+        let text = fs::read_to_string(import.join(name)).unwrap_or_default();
+        for private in [
+            "Sam",
+            "Reyes",
+            "Noor",
+            "Mara",
+            "Friday",
+            "market",
+            "linkedin.com",
+        ] {
+            assert!(!text.contains(private), "{name}: {text}");
+        }
+    }
+
+    let elsewhere = tempfile::tempdir().unwrap();
+    let media = elsewhere.path().join(COMPLETE);
+    export(&media, &with_chats());
+    let again = review_with(journal, &media, SECOND, ALL);
+    assert_eq!(again["entries"], 0, "{again}");
+    // A deleted segment stays deleted, and a deleted import comes back.
+    let day = journal.join("chronicle/20210301").join(sam.0);
+    let mut found = fs::read_dir(&day).unwrap().map(|row| row.unwrap().path());
+    let first = found.find(|path| path.is_dir()).unwrap();
+    delete_segment(journal, &first);
+    assert_eq!(review_with(journal, &media, SECOND, ALL)["entries"], 0);
+    delete_import(journal, FIRST);
+    assert_eq!(chat_streams(journal).len(), 0);
+    assert_eq!(review_with(journal, &media, SECOND, ALL)["entries"], 8);
+}
+
+#[test]
+fn chats_wait_for_how_far_back_and_never_start_without_it() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+    let media = tmp.path().join(COMPLETE);
+    export(&media, &with_chats());
+    assert_eq!(review(&journal, &media, FIRST)["ready"], false);
+    assert_ne!(run(&journal, &media, FIRST, false).exit_code, 0);
+    assert!(!journal.join("chronicle").exists());
+    let none = review_with(&journal, &media, FIRST, &[("chats", "none")]);
+    assert_eq!(
+        (&none["entries"], &none["ready"]),
+        (&json!(4), &json!(true))
+    );
 }

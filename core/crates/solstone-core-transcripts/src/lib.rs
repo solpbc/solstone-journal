@@ -3267,6 +3267,11 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         Some(stream) if solstone_core_format::content::segment_items::messenger_stream(stream) => {
             "Messenger"
         }
+        Some(stream)
+            if solstone_core_format::content::segment_items::linkedin_chat_stream(stream) =>
+        {
+            "LinkedIn"
+        }
         Some("import.obsidian")
         | Some("import.evernote")
         | Some("import.apple_notes")

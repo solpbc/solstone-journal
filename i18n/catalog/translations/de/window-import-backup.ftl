@@ -2494,7 +2494,7 @@ journal.window.import.guide.journal.archive.v2.step2 = übertrage diese .zip-Dat
 
 journal.window.import.guide.journal.archive.v2.step3 = wähle "Vorschau", um den Inhalt zu prüfen. Bestätige dann, um ihn mit diesem Journal zusammenzuführen.
 
-journal.window.import.guide.linkedin.also = dieser Import übernimmt auch deine Artikel, deine Empfehlungen und dein Profil.
+journal.window.import.guide.linkedin.also = dieser Import übernimmt auch deine Artikel, deine Empfehlungen, dein Profil und die Chats, in denen du geschrieben hast.
 
 journal.window.import.guide.linkedin.choose = wähle das größere Datenarchiv und fordere es an. bei den kleineren Optionen fehlen deine Beiträge, Kommentare und Reaktionen.
 
@@ -2502,7 +2502,7 @@ journal.window.import.guide.linkedin.discard = dein Journal behält das { $slot1
 
 journal.window.import.guide.linkedin.download = lade das { $slot1 } bald nach dieser E-Mail herunter. der Link funktioniert nach 72 Stunden nicht mehr.
 
-journal.window.import.guide.linkedin.left = er übernimmt keine Nachrichten, Einladungstexte, Bilder oder Videos.
+journal.window.import.guide.linkedin.left = er übernimmt keine Bilder oder Videos und keine Dateien aus Nachrichten.
 
 journal.window.import.guide.linkedin.open = öffne an einem Computer die Datenschutzeinstellungen auf { $slot1 } und suche nach der Option, eine Kopie deiner Daten zu erhalten.
 
@@ -3570,7 +3570,7 @@ journal.window.import.source.journal.archive.name = Journal
 
 journal.window.import.source.journal.archive.upload.prompt = lade deine Journal-Export-{ $slot1 }-Datei hoch
 
-journal.window.import.source.linkedin.description = Beiträge, Kommentare, Kontakte und Veranstaltungen aus einem { $slot1 }-Export
+journal.window.import.source.linkedin.description = Beiträge, Kommentare, Kontakte, Veranstaltungen und Nachrichten aus einem { $slot1 }-Export
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

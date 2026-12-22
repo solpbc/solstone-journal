@@ -1492,6 +1492,8 @@ journal.cli.importer.linkedin.career = il tuo profilo LinkedIn
 
 journal.cli.importer.linkedin.careernote = ciò che il tuo profilo riportava in data { $value }, non qualcosa che è successo quel giorno
 
+journal.cli.importer.linkedin.chats = chat di LinkedIn, non importate: { $value }
+
 journal.cli.importer.linkedin.comment = commento di LinkedIn
 
 journal.cli.importer.linkedin.companyfollow = azienda seguita su LinkedIn
@@ -1502,7 +1504,7 @@ journal.cli.importer.linkedin.connections = nuovi collegamenti LinkedIn: { $valu
 
 journal.cli.importer.linkedin.course = corso di LinkedIn Learning completato
 
-journal.cli.importer.linkedin.description = importa i tuoi post, commenti, collegamenti ed eventi da un'esportazione di LinkedIn
+journal.cli.importer.linkedin.description = importa i tuoi post, commenti, collegamenti, eventi e messaggi da un'esportazione di LinkedIn
 
 journal.cli.importer.linkedin.drafts = bozze di articoli, lasciate fuori: { $value }
 
@@ -1534,13 +1536,21 @@ journal.cli.importer.linkedin.media = la foto o il video che lo accompagnava non
 
 journal.cli.importer.linkedin.memberfollow = seguito su LinkedIn
 
-journal.cli.importer.linkedin.messages = questa esportazione contiene anche messaggi o note di invito. il diario non può ancora importarli.
+journal.cli.importer.linkedin.messagedrafts = bozze di messaggi, lasciate fuori: { $value }
+
+journal.cli.importer.linkedin.messagesadded = messaggi aggiunti: { $value }
+
+journal.cli.importer.linkedin.namelessnotes = note di invito lasciate fuori perché l'esportazione non dice a quale chat appartengono: { $value }
+
+journal.cli.importer.linkedin.newchats = chat di LinkedIn con messaggi da aggiungere: { $value }
 
 journal.cli.importer.linkedin.nothing = questo non sembra l'archivio dati più grande di LinkedIn. richiedi quello e importa il suo ZIP.
 
 journal.cli.importer.linkedin.partial = continua senza i file che non è stato possibile leggere
 
 journal.cli.importer.linkedin.post = post di LinkedIn
+
+journal.cli.importer.linkedin.reach = da quando importare i messaggi di LinkedIn
 
 journal.cli.importer.linkedin.reaction = reazione di LinkedIn
 
@@ -1592,6 +1602,8 @@ journal.cli.importer.linkedin.smallfound = reazioni, voti nei sondaggi, account 
 
 journal.cli.importer.linkedin.span = date in questa esportazione: { $value }
 
+journal.cli.importer.linkedin.twoyou = chat lasciata fuori perché due profili potrebbero essere il tuo: { $value }
+
 journal.cli.importer.linkedin.undated = elementi lasciati fuori perché senza una data utilizzabile: { $value }
 
 journal.cli.importer.linkedin.unfollowed = in seguito hai smesso di seguire
@@ -1599,6 +1611,8 @@ journal.cli.importer.linkedin.unfollowed = in seguito hai smesso di seguire
 journal.cli.importer.linkedin.unnamed = collegamenti lasciati fuori perché l'esportazione non ne indica il nome: { $value }
 
 journal.cli.importer.linkedin.unplaced = post, commenti, reazioni, voti e post diffusi lasciati fuori perché i loro orari non sono affidabili: { $value }
+
+journal.cli.importer.linkedin.unplacedmessages = messaggi lasciati fuori perché l'esportazione non dice a quale chat appartengono: { $value }
 
 journal.cli.importer.linkedin.unreadable = non è stato possibile leggere questi file: { $value }
 

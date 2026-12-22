@@ -1204,6 +1204,13 @@ fn source_channel(
                 {
                     "Messenger"
                 }
+                Some(stream)
+                    if solstone_core_format::content::segment_items::linkedin_chat_stream(
+                        stream,
+                    ) =>
+                {
+                    "LinkedIn"
+                }
                 _ => "Imported Messages",
             };
         }

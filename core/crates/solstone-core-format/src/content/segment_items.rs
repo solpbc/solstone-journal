@@ -115,13 +115,30 @@ pub fn social_stream(stream: &str) -> bool {
 /// Messenger chats from a Facebook export. Each chat has its own stream.
 pub const MESSENGER_PREFIX: &str = "import.facebook_messenger.";
 
-pub fn messenger_stream(stream: &str) -> bool {
-    stream.strip_prefix(MESSENGER_PREFIX).is_some_and(|id| {
+/// Chats from a LinkedIn export, one stream for each.
+pub const LINKEDIN_CHAT_PREFIX: &str = "import.linkedin_messages.";
+
+fn numbered(stream: &str, prefix: &str) -> bool {
+    stream.strip_prefix(prefix).is_some_and(|id| {
         id.len() == 12
             && id
                 .bytes()
                 .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
     })
+}
+
+pub fn messenger_stream(stream: &str) -> bool {
+    numbered(stream, MESSENGER_PREFIX)
+}
+
+pub fn linkedin_chat_stream(stream: &str) -> bool {
+    numbered(stream, LINKEDIN_CHAT_PREFIX)
+}
+
+/// Whether a stream is one imported chat between people, whichever service it
+/// came from.
+pub fn chat_stream(stream: &str) -> bool {
+    messenger_stream(stream) || linkedin_chat_stream(stream)
 }
 
 /// Whether everything on a stream is social media, whichever service it came

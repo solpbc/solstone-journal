@@ -43,7 +43,7 @@ pub const IMPORTERS: &[ImporterRow] = &[
         name: "linkedin",
         display_name: "LinkedIn",
         file_patterns: &["*.zip"],
-        description: "bring in your posts, comments, connections and events from a LinkedIn export",
+        description: "bring in your posts, comments, connections, events and messages from a LinkedIn export",
     },
     ImporterRow {
         name: "ics",

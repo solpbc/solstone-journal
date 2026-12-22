@@ -238,3 +238,27 @@ pub fn live_media(journal: &Path, source: &str) -> io::Result<LiveMedia> {
     }
     Ok(live)
 }
+
+/// The first free segment name at `clock`, trying each length in turn.
+pub(crate) fn free_segment(
+    journal: &Path,
+    stream: &str,
+    day: &str,
+    clock: &str,
+    mut lengths: impl Iterator<Item = i64>,
+    reserved: &mut BTreeSet<(String, String)>,
+) -> io::Result<String> {
+    let dir = journal.join("chronicle").join(day).join(stream);
+    loop {
+        let length = lengths
+            .next()
+            .ok_or_else(|| io::Error::other("no available segment"))?;
+        let key = format!("{clock}_{length}");
+        if !dir.join(&key).try_exists()?
+            && !dir.join(format!(".removing_{key}")).try_exists()?
+            && reserved.insert((day.to_owned(), key.clone()))
+        {
+            return Ok(key);
+        }
+    }
+}

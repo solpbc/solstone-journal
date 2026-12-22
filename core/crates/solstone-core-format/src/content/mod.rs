@@ -1442,6 +1442,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        pattern: "*/import.linkedin_messages.*/*/conversation_transcript.jsonl",
+        format: FileFormat::Content(Family::AiChat),
+        classification: ContentResolution::Indexed(Family::AiChat),
+        kind: KindAssignment::Settled(Kind::Messages),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: None,
+    },
+    FilePattern {
         pattern: "*/import.email/*/conversation_transcript.jsonl",
         format: FileFormat::Content(Family::AiChat),
         classification: ContentResolution::Indexed(Family::AiChat),
