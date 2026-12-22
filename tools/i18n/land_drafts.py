@@ -309,6 +309,18 @@ def run_cmd(
     return proc
 
 
+def require_draft_locale(compiler: Path, catalog: Path, locale: str) -> None:
+    # Query only locale eligibility. Message validity is checked on the candidate
+    # slice below, so an unrelated stale message does not block its repair.
+    proc = run_cmd([
+        str(compiler), "status", str(catalog), "--locale", locale,
+        "--ids-file", os.devnull, "--json",
+    ])
+    report = json.loads(proc.stdout)
+    if report.get("locale") != locale or report.get("draft") is not True:
+        raise RuntimeError(f"{locale} is not a draft locale. Use the reviewed catalog update workflow.")
+
+
 def check_source_revisions(
     catalog_dir: Path, manifest: dict, drafted_ids: list[str]
 ) -> tuple[list[str], list[str]]:
@@ -386,6 +398,7 @@ def apply_draft_to_catalog(
     drifted_set = set(drifted)
     ack_ids = [mid for mid in drafted_ids if mid not in drifted_set]
 
+    require_draft_locale(compiler, catalog_dir, locale)
     dest = translation_dest_path(catalog_dir, locale, shard)
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Preserve manifest order for clean, deterministic diffs
@@ -647,6 +660,9 @@ def cmd_land(args: argparse.Namespace) -> int:
     if not entries:
         raise ValueError("At least one --entry is required")
 
+    for cat_rel in dict.fromkeys(entry[0] for entry in entries):
+        require_draft_locale(compiler, repo / cat_rel, args.locale)
+
     allowed_paths: set[str] = set(args.allowed_extra_path or [])
     for cat_rel, _, _, _, shard in entries:
         allowed_paths.add(f"{cat_rel}/source-lock.json")
@@ -819,7 +835,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument(
             "--locale",
             required=True,
-            help="Draft locale tag (for example es-419, de, it, te, th, my, hi, zh-Hans, fr)",
+            help="Locale classified as draft by the supplied compiler",
         )
         p.add_argument(
             "--fixed-terms",
