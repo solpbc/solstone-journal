@@ -513,29 +513,40 @@ pub fn day_marker_pair_status(
     journal: &Path,
     day: &str,
 ) -> Result<DayMarkerPairStatus, HealthMarkerError> {
+    day_marker_pair_status_with_daily_modified(journal, day).map(|(status, _)| status)
+}
+
+/// Return the completion status shared by health and catchup readers together
+/// with `daily.updated`'s modification time when that marker was present.
+pub fn day_marker_pair_status_with_daily_modified(
+    journal: &Path,
+    day: &str,
+) -> Result<(DayMarkerPairStatus, Option<SystemTime>), HealthMarkerError> {
     let stream = read_health_marker(journal, day, HealthMarkerKind::Stream)?;
     let daily = read_health_marker(journal, day, HealthMarkerKind::Daily)?;
+    let daily_modified = daily.modified();
     if matches!(stream, HealthMarkerState::MalformedNonEmpty { .. })
         || matches!(daily, HealthMarkerState::MalformedNonEmpty { .. })
     {
-        return Ok(DayMarkerPairStatus::Dirty);
+        return Ok((DayMarkerPairStatus::Dirty, daily_modified));
     }
     if matches!(stream, HealthMarkerState::Absent) {
-        return Ok(DayMarkerPairStatus::Complete);
+        return Ok((DayMarkerPairStatus::Complete, daily_modified));
     }
     if matches!(daily, HealthMarkerState::Absent) {
-        return Ok(DayMarkerPairStatus::Dirty);
+        return Ok((DayMarkerPairStatus::Dirty, daily_modified));
     }
     if matches!(stream, HealthMarkerState::LegacyEmpty { .. })
         || matches!(daily, HealthMarkerState::LegacyEmpty { .. })
     {
         let stream_modified = stream.modified().expect("stream presence checked");
-        let daily_modified = daily.modified().expect("daily presence checked");
-        return Ok(if stream_modified <= daily_modified {
+        let daily_mod = daily_modified.expect("daily presence checked");
+        let status = if stream_modified <= daily_mod {
             DayMarkerPairStatus::Complete
         } else {
             DayMarkerPairStatus::Dirty
-        });
+        };
+        return Ok((status, daily_modified));
     }
     let (stream_generation, stream_fingerprint) = stream
         .generation_and_fingerprint()
@@ -547,13 +558,12 @@ pub fn day_marker_pair_status(
         (&stream_fingerprint, &daily_fingerprint),
         (Some(stream), Some(daily)) if stream != daily
     );
-    Ok(
-        if stream_generation == daily_generation && !fingerprint_mismatch {
-            DayMarkerPairStatus::Complete
-        } else {
-            DayMarkerPairStatus::Dirty
-        },
-    )
+    let status = if stream_generation == daily_generation && !fingerprint_mismatch {
+        DayMarkerPairStatus::Complete
+    } else {
+        DayMarkerPairStatus::Dirty
+    };
+    Ok((status, daily_modified))
 }
 
 fn read_health_marker_path(path: &Path) -> Result<HealthMarkerState, HealthMarkerError> {

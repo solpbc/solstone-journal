@@ -31,6 +31,13 @@ pub(crate) fn deterministic_file(name: &OsStr) -> bool {
         Some("transaction_transcript.md" | "home_transcript.md")
     ) || connections_file(name)
 }
+
+/// Whether `name` can mark a segment directory as deterministic (either a
+/// deterministic record file or a tombstone whose manifest may hold one).
+#[must_use]
+pub fn could_be_deterministic_entry(name: &OsStr) -> bool {
+    name == OsStr::new(TOMBSTONE) || deterministic_file(name)
+}
 /// A list of people an import says the owner connected with. Many people on many
 /// days, and none of it is something to think about.
 fn connections_file(name: &OsStr) -> bool {
@@ -717,5 +724,33 @@ mod tests {
             &["note_transcript.md"],
         );
         assert!(!day_holds_nothing_the_owner_did(root, "20210305"));
+    }
+
+    #[test]
+    fn could_be_deterministic_entry_covers_records_and_tombstone() {
+        for name in [
+            "tombstone.json",
+            "transaction_transcript.md",
+            "home_transcript.md",
+            "connections_transcript.md",
+            "connections.jsonl",
+        ] {
+            assert!(
+                could_be_deterministic_entry(OsStr::new(name)),
+                "expected {name} to match could_be_deterministic_entry"
+            );
+        }
+        for name in [
+            "audio.wav",
+            "stream.json",
+            "note_transcript.md",
+            "body.jsonl",
+            "photo_observation.json",
+        ] {
+            assert!(
+                !could_be_deterministic_entry(OsStr::new(name)),
+                "expected {name} not to match could_be_deterministic_entry"
+            );
+        }
     }
 }

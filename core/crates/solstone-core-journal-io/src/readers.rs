@@ -279,23 +279,7 @@ pub fn read_jsonl_with_report<T: DeserializeOwned>(
     default: Vec<T>,
     on_error: MalformedPolicy,
 ) -> Result<JsonlReadReport<T>, ReadError> {
-    read_jsonl_report(path.as_ref(), default, on_error, false)
-}
-
-/// Read health events for work discovery, tolerating an interrupted final
-/// append only in a validated JSONL oplog. Leave the bytes intact for diagnostics.
-pub fn read_health_log_with_report<T: DeserializeOwned>(
-    path: &Path,
-) -> Result<JsonlReadReport<T>, ReadError> {
-    read_jsonl_report(path, Vec::new(), MalformedPolicy::Skip, true)
-}
-
-fn read_jsonl_report<T: DeserializeOwned>(
-    path: &Path,
-    default: Vec<T>,
-    on_error: MalformedPolicy,
-    tolerate_torn_append: bool,
-) -> Result<JsonlReadReport<T>, ReadError> {
+    let path = path.as_ref();
     let contents = read_missing_as_empty(path)?;
     if contents.is_empty() {
         return Ok(JsonlReadReport {
@@ -309,12 +293,65 @@ fn read_jsonl_report<T: DeserializeOwned>(
             malformed_line_count: 0,
         });
     }
-    let admitted = oplog_payload(path, &contents);
+    let mut records = Vec::new();
+    let malformed_line_count =
+        visit_jsonl_bytes(path, &contents, on_error, false, |bytes, line_number| {
+            let value = serde_json::from_slice(bytes)?;
+            records.push(JsonlRecord { value, line_number });
+            Ok(())
+        })?;
+    Ok(JsonlReadReport {
+        records,
+        malformed_line_count,
+    })
+}
+
+/// Read health events for work discovery, tolerating an interrupted final
+/// append only in a validated JSONL oplog. Leave the bytes intact for diagnostics.
+pub fn read_health_log_with_report<T: DeserializeOwned>(
+    path: &Path,
+) -> Result<JsonlReadReport<T>, ReadError> {
+    let mut records = Vec::new();
+    let malformed_line_count = visit_health_log_with_report(path, |bytes, line_number| {
+        let value = serde_json::from_slice(bytes)?;
+        records.push(JsonlRecord { value, line_number });
+        Ok(())
+    })?;
+    Ok(JsonlReadReport {
+        records,
+        malformed_line_count,
+    })
+}
+
+/// Stream health-log lines through `parse`, owning oplog-admission skipping,
+/// torn-append recovery on validated `.jsonl` oplogs, and silent malformed-line
+/// counting (`MalformedPolicy::Skip`). Returns the malformed-line count.
+pub fn visit_health_log_with_report<F>(path: &Path, parse: F) -> Result<usize, ReadError>
+where
+    F: FnMut(&[u8], usize) -> Result<(), serde_json::Error>,
+{
+    let contents = read_missing_as_empty(path)?;
+    if contents.is_empty() {
+        return Ok(0);
+    }
+    visit_jsonl_bytes(path, &contents, MalformedPolicy::Skip, true, parse)
+}
+
+fn visit_jsonl_bytes<F>(
+    path: &Path,
+    contents: &[u8],
+    on_error: MalformedPolicy,
+    tolerate_torn_append: bool,
+    mut parse: F,
+) -> Result<usize, ReadError>
+where
+    F: FnMut(&[u8], usize) -> Result<(), serde_json::Error>,
+{
+    let admitted = oplog_payload(path, contents);
     let recover_tail = tolerate_torn_append
         && admitted.is_some()
         && path.extension().is_some_and(|ext| ext == "jsonl");
-    let (payload, first_line) = admitted.unwrap_or((&contents, 1));
-    let mut records = Vec::new();
+    let (payload, first_line) = admitted.unwrap_or((contents, 1));
     let mut malformed_line_count = 0;
     for line in crate::jsonl_integrity::jsonl_lines(payload) {
         let line_number = first_line + line.number - 1;
@@ -329,8 +366,8 @@ fn read_jsonl_report<T: DeserializeOwned>(
         if bytes.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        match serde_json::from_slice(bytes) {
-            Ok(value) => records.push(JsonlRecord { value, line_number }),
+        match parse(bytes, line_number) {
+            Ok(()) => {}
             Err(source) if tail && source.is_eof() && is_event_prefix(bytes) => {
                 log::debug!("incomplete health event at end of log, line {line_number}");
             }
@@ -356,10 +393,7 @@ fn read_jsonl_report<T: DeserializeOwned>(
             },
         }
     }
-    Ok(JsonlReadReport {
-        records,
-        malformed_line_count,
-    })
+    Ok(malformed_line_count)
 }
 
 // The parser can report EOF inside a string before checking its UTF-8

@@ -80,6 +80,24 @@ pub fn library_photo_processing_files_absent(dir: &Path) -> bool {
         })
 }
 
+/// Whether `name` can trigger [`library_photo_is_private`] inside a segment
+/// directory (the result receipt or any processing-only library-photo sidecar).
+///
+/// Single-owner companion to [`library_photo_processing_files_absent`] and
+/// [`library_photo_is_private`]: if a directory listing contains no entry for
+/// which this returns `true`, `library_photo_is_private` is guaranteed `false`.
+#[must_use]
+pub fn could_be_library_photo_entry(name: &std::ffi::OsStr) -> bool {
+    let Some(name) = name.to_str() else {
+        return false;
+    };
+    name.eq_ignore_ascii_case(LIBRARY_PHOTO_RESULT)
+        || name.eq_ignore_ascii_case(LIBRARY_PHOTO_INPUT)
+        || name.eq_ignore_ascii_case(LIBRARY_PHOTO_RAW)
+        || name.eq_ignore_ascii_case(LIBRARY_PHOTO_READ)
+        || is_library_photo_original_filename(name)
+}
+
 /// Whether a pixel filename selector is a safe single filename inside a segment.
 #[must_use]
 pub fn is_safe_photo_selector(selector: &str) -> bool {
@@ -1113,5 +1131,40 @@ mod tests {
         write_photo_observation(&unmanaged, &lobs).unwrap();
         assert!(!library_photo_is_pending(&unmanaged));
         assert!(!library_photo_has_outcome(&unmanaged));
+    }
+
+    #[test]
+    fn could_be_library_photo_entry_covers_every_private_sidecar() {
+        use std::ffi::OsStr;
+        for name in [
+            LIBRARY_PHOTO_RESULT,
+            LIBRARY_PHOTO_INPUT,
+            LIBRARY_PHOTO_RAW,
+            LIBRARY_PHOTO_READ,
+            "LIBRARY_PHOTO_RESULT.JSON",
+            "library_photo_original.jpg",
+            "library_photo_original.JPEG",
+            "library_photo_original.png",
+            "library_photo_original.webp",
+            "library_photo_original.gif",
+        ] {
+            assert!(
+                could_be_library_photo_entry(OsStr::new(name)),
+                "expected {name} to match could_be_library_photo_entry"
+            );
+        }
+        for name in [
+            "original.jpg",
+            "photo_observation.json",
+            "retained_original.jpg",
+            "image_transcript.md",
+            "library_photo_original.heic",
+            "stream.json",
+        ] {
+            assert!(
+                !could_be_library_photo_entry(OsStr::new(name)),
+                "expected {name} not to match could_be_library_photo_entry"
+            );
+        }
     }
 }

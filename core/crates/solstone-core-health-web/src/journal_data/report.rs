@@ -6,7 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
-use std::time::UNIX_EPOCH;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use jiff::civil::{Date, DateTime, Time};
 use jiff::tz::TimeZone;
@@ -16,8 +17,9 @@ use serde_json::{Map, Value};
 use solstone_core_entity::load_all_journal_entities;
 use solstone_core_facets::{list_declared_facet_names, load_activity_records};
 use solstone_core_system_health::{
-    FilesystemHealthLogSource, FilesystemSegmentSource, SegmentInput, classify_segment_completion,
-    read_segment_progress, scan_day,
+    FilesystemHealthLogSource, FilesystemSegmentSource, HealthLogSource, PhotosStreamCache,
+    classify_segment_completion, read_segment_progress_for_backlog, scan_day_for_backlog,
+    segment_fully_sensed, segment_requires_processing,
 };
 
 const DAY_MS: i64 = 86_400_000;
@@ -760,61 +762,111 @@ fn build_segment_backlog_health(
     // segment walk. A marker read that fails is scanned, not skipped.
     let mut day_keys: Vec<String> = chronicle_days.into_keys().collect();
     day_keys.sort_unstable_by(|left, right| right.cmp(left));
-    let recent: BTreeSet<String> = day_keys
-        .iter()
-        .take(RECENT_BACKLOG_DAY_WINDOW)
-        .cloned()
-        .collect();
-    let days_to_scan: Vec<&str> = day_keys
-        .iter()
-        .map(String::as_str)
-        .filter(|day| {
-            recent.contains(*day)
-                || !matches!(
-                    solstone_core_journal_io::day_marker_pair_status(journal_root, day),
-                    Ok(status) if status.is_complete()
-                )
-        })
-        .collect();
-    let scan_one = |day: &str| {
-        let progress =
-            read_segment_progress(&health_source, day).map_err(|error| error.to_string())?;
-        let (_, _, segments) =
-            scan_day(&segment_source, journal_root, day, now).map_err(|error| error.to_string())?;
-        let inputs = segments
-            .into_iter()
-            .map(SegmentInput::from)
-            .collect::<Vec<_>>();
-        Ok::<_, String>(classify_segment_completion(&inputs, &progress.value))
-    };
-    let day_results: Vec<(&str, Result<_, String>)> = if days_to_scan.len() <= 8 {
-        days_to_scan
-            .iter()
-            .map(|&day| (day, scan_one(day)))
-            .collect()
-    } else {
-        let worker_count = days_to_scan.len().min(4);
-        let chunk_size = days_to_scan.len().div_ceil(worker_count);
-        std::thread::scope(|scope| {
-            let handles: Vec<_> = days_to_scan
-                .chunks(chunk_size)
-                .map(|chunk| {
-                    scope.spawn(|| {
-                        chunk
-                            .iter()
-                            .map(|&day| (day, scan_one(day)))
-                            .collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            let mut merged = Vec::with_capacity(days_to_scan.len());
-            for handle in handles {
-                if let Ok(part) = handle.join() {
-                    merged.extend(part);
+    let mut days_to_scan: Vec<&str> = Vec::new();
+    let mut last_drained_at: Option<i64> = None;
+    for (index, day) in day_keys.iter().enumerate() {
+        let day_str = day.as_str();
+        if index < RECENT_BACKLOG_DAY_WINDOW {
+            days_to_scan.push(day_str);
+            if let Some(ts) = read_daily_updated_mtime_ms(journal_root, day_str)? {
+                last_drained_at = Some(last_drained_at.map_or(ts, |value| value.max(ts)));
+            }
+        } else {
+            match solstone_core_journal_io::day_marker_pair_status_with_daily_modified(
+                journal_root,
+                day_str,
+            ) {
+                Ok((status, daily_modified)) => {
+                    if !status.is_complete() {
+                        days_to_scan.push(day_str);
+                    }
+                    if let Some(modified) = daily_modified {
+                        let ts = system_time_to_ms(modified)?;
+                        last_drained_at = Some(last_drained_at.map_or(ts, |value| value.max(ts)));
+                    }
+                }
+                Err(_) => {
+                    days_to_scan.push(day_str);
+                    if let Some(ts) = read_daily_updated_mtime_ms(journal_root, day_str)? {
+                        last_drained_at = Some(last_drained_at.map_or(ts, |value| value.max(ts)));
+                    }
                 }
             }
-            merged
-        })
+        }
+    }
+    let scan_one = |day: &str, photos_cache: &mut PhotosStreamCache| {
+        // Scan segments before reading health logs so days with zero sensed
+        // processing segments skip opening individual `health/*.jsonl` files.
+        // Narrow carve-out: on double-fault days where both segment scan and
+        // `health/` fail, the segment-scan error wins; on 0-sensed-segment
+        // days, `health_log_paths` still checks directory readability while
+        // individual `.jsonl` files are not opened because they cannot affect
+        // `not_thought` or `not_sensed`.
+        let inputs = scan_day_for_backlog(&segment_source, day, now, photos_cache)
+            .map_err(|error| error.to_string())?;
+        let needs_progress = inputs.iter().any(|segment| {
+            segment_requires_processing(segment) && segment_fully_sensed(&segment.data_state)
+        });
+        if needs_progress {
+            let progress = read_segment_progress_for_backlog(&health_source, day)
+                .map_err(|error| error.to_string())?;
+            Ok::<_, String>(classify_segment_completion(&inputs, &progress))
+        } else {
+            let _ = health_source
+                .health_log_paths(day)
+                .map_err(|error| error.to_string())?;
+            Ok::<_, String>(classify_segment_completion(&inputs, &BTreeMap::new()))
+        }
+    };
+    let day_results: Vec<(&str, Result<_, String>)> = if days_to_scan.len() <= 8 {
+        let mut photos_cache = PhotosStreamCache::new(journal_root);
+        days_to_scan
+            .iter()
+            .map(|&day| (day, scan_one(day, &mut photos_cache)))
+            .collect()
+    } else {
+        let available = std::thread::available_parallelism()
+            .map(usize::from)
+            .unwrap_or(4);
+        let worker_count = available.clamp(1, 8).min(days_to_scan.len());
+        let next_index = AtomicUsize::new(0);
+        let mut slots: Vec<Option<Result<_, String>>> =
+            (0..days_to_scan.len()).map(|_| None).collect();
+        std::thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(worker_count);
+            for _ in 0..worker_count {
+                let next_index = &next_index;
+                let days_to_scan = &days_to_scan;
+                let scan_one = &scan_one;
+                handles.push(scope.spawn(move || {
+                    let mut photos_cache = PhotosStreamCache::new(journal_root);
+                    let mut local = Vec::new();
+                    loop {
+                        let index = next_index.fetch_add(1, Ordering::Relaxed);
+                        let Some(&day) = days_to_scan.get(index) else {
+                            break;
+                        };
+                        local.push((index, scan_one(day, &mut photos_cache)));
+                    }
+                    local
+                }));
+            }
+            for handle in handles {
+                match handle.join() {
+                    Ok(part) => {
+                        for (index, result) in part {
+                            slots[index] = Some(result);
+                        }
+                    }
+                    Err(payload) => std::panic::resume_unwind(payload),
+                }
+            }
+        });
+        days_to_scan
+            .iter()
+            .zip(slots)
+            .map(|(&day, result)| (day, result.expect("every day index scanned")))
+            .collect()
     };
     for (day, result) in day_results {
         match result {
@@ -853,10 +905,34 @@ fn build_segment_backlog_health(
         } else {
             None
         },
-        last_drained_at: read_last_drained_at_for_days(journal_root, &day_keys)?,
+        last_drained_at,
         drain_state: derive_drain_state(settings, &gate, no_engine).to_owned(),
         display_powersave_detectable: display_detectable,
     })
+}
+
+fn system_time_to_ms(modified: SystemTime) -> Result<i64, HealthError> {
+    Ok(modified
+        .duration_since(UNIX_EPOCH)
+        .map_err(|error| HealthError::internal(error.to_string()))?
+        .as_millis() as i64)
+}
+
+fn read_daily_updated_mtime_ms(journal_root: &Path, day: &str) -> Result<Option<i64>, HealthError> {
+    let marker = journal_root
+        .join("chronicle")
+        .join(day)
+        .join("health/daily.updated");
+    match fs::metadata(marker) {
+        Ok(metadata) => {
+            let modified = metadata
+                .modified()
+                .map_err(|error| HealthError::internal(error.to_string()))?;
+            Ok(Some(system_time_to_ms(modified)?))
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(HealthError::internal(error.to_string())),
+    }
 }
 
 fn no_thinking_engine_chosen(config: &Map<String, Value>) -> bool {
@@ -870,28 +946,15 @@ fn no_thinking_engine_chosen(config: &Map<String, Value>) -> bool {
         .is_none_or(|provider| provider.trim().is_empty())
 }
 
+#[cfg(test)]
 fn read_last_drained_at_for_days(
     journal_root: &Path,
     days: &[String],
 ) -> Result<Option<i64>, HealthError> {
     let mut latest = None;
     for day in days {
-        let marker = journal_root
-            .join("chronicle")
-            .join(day)
-            .join("health/daily.updated");
-        match fs::metadata(marker) {
-            Ok(metadata) => {
-                let timestamp = metadata
-                    .modified()
-                    .map_err(|error| HealthError::internal(error.to_string()))?
-                    .duration_since(UNIX_EPOCH)
-                    .map_err(|error| HealthError::internal(error.to_string()))?
-                    .as_millis() as i64;
-                latest = Some(latest.map_or(timestamp, |value: i64| value.max(timestamp)));
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => return Err(HealthError::internal(error.to_string())),
+        if let Some(timestamp) = read_daily_updated_mtime_ms(journal_root, day)? {
+            latest = Some(latest.map_or(timestamp, |value: i64| value.max(timestamp)));
         }
     }
     Ok(latest)
@@ -2565,5 +2628,137 @@ mod tests {
         assert_eq!(health.not_sensed, 1);
         assert_eq!(health.not_thought, 1);
         assert_eq!(health.days_with_backlog, 1);
+    }
+
+    #[test]
+    fn backlog_health_last_drained_at_falls_back_when_older_marker_read_fails() {
+        let temporary = temporary();
+        let root = temporary.path();
+
+        // Fill the 30-day recent window with clean days so older test days hit the marker path.
+        for index in 0..RECENT_BACKLOG_DAY_WINDOW {
+            let filler = format!("202605{:02}", index + 1);
+            fs::create_dir_all(root.join("chronicle").join(&filler)).unwrap();
+        }
+
+        // Older day A: `stream.updated` is a directory (fails marker pair read),
+        // while `daily.updated` carries the newest mtime in the journal.
+        let older_a = "20260401";
+        let health_a = root.join("chronicle").join(older_a).join("health");
+        fs::create_dir_all(health_a.join("stream.updated")).unwrap();
+        let daily_a = health_a.join("daily.updated");
+        fs::write(&daily_a, b"").unwrap();
+        let newest = FileTime::from_unix_time(1_800_000_000, 0);
+        set_file_mtime(&daily_a, newest).unwrap();
+
+        // Older day B: `daily.updated` itself is a directory (also fails marker pair read).
+        let older_b = "20260402";
+        let daily_b = root
+            .join("chronicle")
+            .join(older_b)
+            .join("health/daily.updated");
+        fs::create_dir_all(&daily_b).unwrap();
+        let older = FileTime::from_unix_time(1_700_000_000, 0);
+        set_file_mtime(&daily_b, older).unwrap();
+
+        let health = build_segment_backlog_health(
+            root,
+            now(),
+            DisplayPowersaveReading::UNAVAILABLE,
+            false,
+            Time::constant(3, 0, 0, 0),
+        )
+        .unwrap();
+        assert_eq!(health.last_drained_at, Some(1_800_000_000_000));
+        assert_eq!(health.last_drained_at, read_last_drained_at(root).unwrap());
+    }
+
+    #[test]
+    fn backlog_health_multi_worker_preserves_descending_error_order() {
+        let temporary = temporary();
+        let root = temporary.path();
+
+        // Create 12 days (> 8 so the parallel worker path runs), with 4 failing
+        // days (named `_default/` non-empty segment -> AmbiguousNamedDefault)
+        // spread across the range.
+        let failing_days = ["20260402", "20260405", "20260409", "20260412"];
+        for day_num in 1..=12 {
+            let day = format!("202604{day_num:02}");
+            let day_dir = root.join("chronicle").join(&day);
+            fs::create_dir_all(&day_dir).unwrap();
+            if failing_days.contains(&day.as_str()) {
+                let ambiguous = day_dir.join("_default/120000_60");
+                fs::create_dir_all(&ambiguous).unwrap();
+                fs::write(ambiguous.join("screen.jsonl"), "{}\n{\"timestamp\":0}\n").unwrap();
+            }
+        }
+
+        let health = build_segment_backlog_health(
+            root,
+            now(),
+            DisplayPowersaveReading::UNAVAILABLE,
+            false,
+            Time::constant(3, 0, 0, 0),
+        )
+        .unwrap();
+        let error_days: Vec<&str> = health
+            .errors
+            .iter()
+            .map(|entry| entry.split(':').next().unwrap())
+            .collect();
+        assert_eq!(
+            error_days,
+            vec!["20260412", "20260409", "20260405", "20260402"]
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn backlog_health_reports_unreadable_health_dir_on_zero_sensed_segment_day() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let temporary = temporary();
+        let root = temporary.path();
+        let day = "20260409";
+        // Zero sensed processing segments on this day (unsensed screen segment only).
+        let segment = root.join("chronicle").join(day).join("120000_60");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(segment.join("screen.jsonl"), "{}\n").unwrap();
+
+        let health_dir = root.join("chronicle").join(day).join("health");
+        fs::create_dir_all(&health_dir).unwrap();
+
+        struct RestoreMode(std::path::PathBuf);
+        impl Drop for RestoreMode {
+            fn drop(&mut self) {
+                let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+            }
+        }
+        let _restore = RestoreMode(health_dir.clone());
+        // Mode 0o111: traversable (so `daily.updated` metadata sees NotFound),
+        // unreadable (so `read_dir` in `health_log_paths` hits EACCES).
+        fs::set_permissions(&health_dir, fs::Permissions::from_mode(0o111)).unwrap();
+
+        // Skip if running as root where mode 0o111 remains readable.
+        if fs::read_dir(&health_dir).is_ok() {
+            return;
+        }
+
+        let health = build_segment_backlog_health(
+            root,
+            now(),
+            DisplayPowersaveReading::UNAVAILABLE,
+            false,
+            Time::constant(3, 0, 0, 0),
+        )
+        .unwrap();
+        assert!(
+            health
+                .errors
+                .iter()
+                .any(|entry| entry.starts_with("20260409:")),
+            "expected unreadable health/ error for 20260409, got {:?}",
+            health.errors
+        );
     }
 }

@@ -80,19 +80,25 @@ pub fn is_transcribe_output(path: &Path) -> bool {
     let Ok(file) = File::open(path) else {
         return false;
     };
-    let mut line = Vec::new();
-    if BufReader::new(file.take(vocab::MAX_FIRST_ROW_BYTES as u64))
-        .read_until(b'\n', &mut line)
-        .is_err()
+    let mut inline = [0u8; 4096];
+    let mut spilled = Vec::new();
+    let Ok(line) = read_first_line_bounded(file, &mut inline, &mut spilled) else {
+        return false;
+    };
+    let trimmed = line.trim_ascii_end();
+    if !contains_ascii_needle(trimmed, b"_solstone_processing")
+        && !contains_ascii_needle(trimmed, b"model")
+        && !contains_ascii_needle(trimmed, br"\u")
     {
         return false;
     }
-    let Some(header) = serde_json::from_slice::<Value>(line.trim_ascii_end())
-        .ok()
-        .and_then(|value| match value {
-            Value::Object(header) => Some(header),
-            _ => None,
-        })
+    let Some(header) =
+        serde_json::from_slice::<Value>(trimmed)
+            .ok()
+            .and_then(|value| match value {
+                Value::Object(header) => Some(header),
+                _ => None,
+            })
     else {
         return false;
     };
@@ -102,6 +108,74 @@ pub fn is_transcribe_output(path: &Path) -> bool {
     header_is_early_transcribe(&header)
         && beside_its_recording(path)
         && jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
+}
+
+/// Read the first line (up to and including `b'\n'`), capped at
+/// [`vocab::MAX_FIRST_ROW_BYTES`], without heap allocation for typical headers.
+fn read_first_line_bounded<'a>(
+    mut file: File,
+    inline: &'a mut [u8; 4096],
+    spilled: &'a mut Vec<u8>,
+) -> std::io::Result<&'a [u8]> {
+    let mut inline_len = 0usize;
+    let mut did_spill = false;
+    let mut total_read = 0usize;
+
+    while total_read < vocab::MAX_FIRST_ROW_BYTES {
+        let remaining = vocab::MAX_FIRST_ROW_BYTES - total_read;
+        if !did_spill && inline_len < inline.len() {
+            let cap = (inline.len() - inline_len).min(remaining);
+            match file.read(&mut inline[inline_len..inline_len + cap]) {
+                Ok(0) => break,
+                Ok(read) => {
+                    if let Some(pos) = inline[inline_len..inline_len + read]
+                        .iter()
+                        .position(|&byte| byte == b'\n')
+                    {
+                        inline_len += pos + 1;
+                        return Ok(&inline[..inline_len]);
+                    }
+                    inline_len += read;
+                    total_read += read;
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => return Err(error),
+            }
+        } else {
+            let mut chunk = [0u8; 4096];
+            let cap = chunk.len().min(remaining);
+            match file.read(&mut chunk[..cap]) {
+                Ok(0) => break,
+                Ok(read) => {
+                    if !did_spill {
+                        spilled.reserve((inline_len + read).min(vocab::MAX_FIRST_ROW_BYTES));
+                        spilled.extend_from_slice(&inline[..inline_len]);
+                        did_spill = true;
+                    }
+                    if let Some(pos) = chunk[..read].iter().position(|&byte| byte == b'\n') {
+                        spilled.extend_from_slice(&chunk[..=pos]);
+                        break;
+                    }
+                    spilled.extend_from_slice(&chunk[..read]);
+                    total_read += read;
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => return Err(error),
+            }
+        }
+    }
+
+    if did_spill {
+        Ok(spilled.as_slice())
+    } else {
+        Ok(&inline[..inline_len])
+    }
+}
+
+fn contains_ascii_needle(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack
+        .windows(needle.len())
+        .any(|window| window == needle)
 }
 
 /// Whether a JSONL header is one transcribe wrote before it kept a processing
@@ -635,6 +709,146 @@ mod tests {
         );
         write(&segment.join("noise.flac"), "audio");
         assert!(!is_transcribe_output(&header_only));
+        fs::remove_dir_all(segment).expect("remove segment");
+    }
+
+    fn reference_is_transcribe_output(path: &Path) -> bool {
+        use std::io::{BufRead, BufReader, Read};
+
+        if path.extension().and_then(|extension| extension.to_str()) != Some("jsonl") {
+            return false;
+        }
+        let Ok(file) = fs::File::open(path) else {
+            return false;
+        };
+        let mut line = Vec::new();
+        if BufReader::new(file.take(vocab::MAX_FIRST_ROW_BYTES as u64))
+            .read_until(b'\n', &mut line)
+            .is_err()
+        {
+            return false;
+        }
+        let Some(header) = serde_json::from_slice::<serde_json::Value>(line.trim_ascii_end())
+            .ok()
+            .and_then(|value| match value {
+                serde_json::Value::Object(header) => Some(header),
+                _ => None,
+            })
+        else {
+            return false;
+        };
+        if header.contains_key("_solstone_processing") {
+            return super::header_names_transcribe(&header);
+        }
+        super::header_is_early_transcribe(&header)
+            && super::beside_its_recording(path)
+            && jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
+    }
+
+    #[test]
+    fn transcribe_output_fast_path_matches_reference_across_edges_and_boundaries() {
+        let segment = reserve_temp_path("solstone-processing-record-transcribe-parity");
+        fs::create_dir(&segment).expect("create segment");
+
+        // Common non-transcribe sidecars.
+        let location = segment.join("location.jsonl");
+        write(&location, r#"{"lat":40.0,"lon":-105.2,"ts":1700000000}"#);
+        assert!(!is_transcribe_output(&location));
+        assert_eq!(
+            is_transcribe_output(&location),
+            reference_is_transcribe_output(&location)
+        );
+
+        let events = segment.join("events.jsonl");
+        write(&events, "{\"event\":\"ingest\",\"ts\":1700000000}\n");
+        assert!(!is_transcribe_output(&events));
+        assert_eq!(
+            is_transcribe_output(&events),
+            reference_is_transcribe_output(&events)
+        );
+
+        // Unicode-escaped `_solstone_processing` header key.
+        let escaped_proc = segment.join("escaped-proc.jsonl");
+        write(
+            &escaped_proc,
+            "{\"\\u005fsolstone_processing\":{\"handler\":\"transcribe\"}}\n",
+        );
+        assert!(is_transcribe_output(&escaped_proc));
+        assert_eq!(
+            is_transcribe_output(&escaped_proc),
+            reference_is_transcribe_output(&escaped_proc)
+        );
+
+        // Unicode-escaped `model` header key beside a recording + speech row.
+        let escaped_model = segment.join("escaped-model.jsonl");
+        write(
+            &escaped_model,
+            "{\"\\u006dodel\":\"medium.en\"}\n{\"start\":\"00:00:00\",\"text\":\"hi\"}\n",
+        );
+        write(&segment.join("escaped-model.wav"), "audio");
+        assert!(is_transcribe_output(&escaped_model));
+        assert_eq!(
+            is_transcribe_output(&escaped_model),
+            reference_is_transcribe_output(&escaped_model)
+        );
+
+        // Non-UTF-8 bytes, both without and with `b"model"`.
+        let bad_utf8_plain = segment.join("bad-utf8-plain.jsonl");
+        fs::write(&bad_utf8_plain, b"{\"x\":\"\xff\xfe\"}\n").expect("write bad utf8");
+        assert!(!is_transcribe_output(&bad_utf8_plain));
+        assert_eq!(
+            is_transcribe_output(&bad_utf8_plain),
+            reference_is_transcribe_output(&bad_utf8_plain)
+        );
+
+        let bad_utf8_model = segment.join("bad-utf8-model.jsonl");
+        fs::write(&bad_utf8_model, b"{\"model\":\"\xff\xfe\"}\n").expect("write bad utf8");
+        assert!(!is_transcribe_output(&bad_utf8_model));
+        assert_eq!(
+            is_transcribe_output(&bad_utf8_model),
+            reference_is_transcribe_output(&bad_utf8_model)
+        );
+
+        // Multi-chunk spill past the 4096-byte stack buffer, key starting past byte 4096.
+        let spill = segment.join("spill.jsonl");
+        let pad = "a".repeat(4200);
+        write(
+            &spill,
+            &format!(
+                "{{\"pad\":\"{pad}\",\"_solstone_processing\":{{\"handler\":\"transcribe\"}}}}\n"
+            ),
+        );
+        assert!(is_transcribe_output(&spill));
+        assert_eq!(
+            is_transcribe_output(&spill),
+            reference_is_transcribe_output(&spill)
+        );
+
+        // Exact `MAX_FIRST_ROW_BYTES` (65536) with no trailing newline -> true.
+        let prefix = "{\"pad\":\"";
+        let suffix = "\",\"_solstone_processing\":{\"handler\":\"transcribe\"}}";
+        let exact_pad_len = vocab::MAX_FIRST_ROW_BYTES - prefix.len() - suffix.len();
+        let exact_line = format!("{prefix}{}{suffix}", "x".repeat(exact_pad_len));
+        assert_eq!(exact_line.len(), vocab::MAX_FIRST_ROW_BYTES);
+        let exact_path = segment.join("exact-bound.jsonl");
+        write(&exact_path, &exact_line);
+        assert!(is_transcribe_output(&exact_path));
+        assert_eq!(
+            is_transcribe_output(&exact_path),
+            reference_is_transcribe_output(&exact_path)
+        );
+
+        // `MAX_FIRST_ROW_BYTES + 1` (65537) negative twin -> false.
+        let over_line = format!("{prefix}{}{suffix}", "x".repeat(exact_pad_len + 1));
+        assert_eq!(over_line.len(), vocab::MAX_FIRST_ROW_BYTES + 1);
+        let over_path = segment.join("over-bound.jsonl");
+        write(&over_path, &over_line);
+        assert!(!is_transcribe_output(&over_path));
+        assert_eq!(
+            is_transcribe_output(&over_path),
+            reference_is_transcribe_output(&over_path)
+        );
+
         fs::remove_dir_all(segment).expect("remove segment");
     }
 }

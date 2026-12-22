@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::ffi::OsStr;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::HealthError;
 
@@ -103,16 +104,25 @@ impl HealthLogSource for FilesystemHealthLogSource {
             path: directory.clone(),
             message: error.to_string(),
         })?;
-        let mut paths = entries
-            .map(|entry| entry.map(|entry| entry.path()))
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|error| HealthError::Directory {
+        let mut paths = Vec::new();
+        for entry in entries {
+            let entry = entry.map_err(|error| HealthError::Directory {
                 path: directory.clone(),
                 message: error.to_string(),
-            })?
-            .into_iter()
-            .filter(|path| path.extension().is_some_and(|ext| ext == "jsonl") && path.is_file())
-            .collect::<Vec<_>>();
+            })?;
+            let name = entry.file_name();
+            if Path::new(&name).extension() != Some(OsStr::new("jsonl")) {
+                continue;
+            }
+            let is_file = match entry.file_type() {
+                Ok(ft) if ft.is_file() => true,
+                Ok(ft) if !ft.is_symlink() => false,
+                Ok(_) | Err(_) => entry.path().is_file(),
+            };
+            if is_file {
+                paths.push(entry.path());
+            }
+        }
         paths.sort();
         Ok(paths)
     }
@@ -201,7 +211,23 @@ mod tests {
         fs::write(health.join("a.jsonl"), b"{}\n").unwrap();
         fs::write(health.join("service.log"), b"line\n").unwrap();
         fs::write(health.join("notes.txt"), b"note\n").unwrap();
+        fs::write(health.join(".jsonl"), b"{}\n").unwrap();
         fs::create_dir(health.join("dir.jsonl")).unwrap();
+
+        #[cfg(unix)]
+        {
+            let target = temporary.path().join("linked-target.jsonl");
+            fs::write(&target, b"{}\n").unwrap();
+            std::os::unix::fs::symlink(&target, health.join("c.jsonl")).unwrap();
+            std::os::unix::fs::symlink(
+                temporary.path().join("missing-target.jsonl"),
+                health.join("broken.jsonl"),
+            )
+            .unwrap();
+            let linked_dir = temporary.path().join("linked-dir");
+            fs::create_dir(&linked_dir).unwrap();
+            std::os::unix::fs::symlink(&linked_dir, health.join("dirlink.jsonl")).unwrap();
+        }
 
         let paths = FilesystemHealthLogSource::new(temporary.path())
             .health_log_paths("20260304")
@@ -210,6 +236,9 @@ mod tests {
             .iter()
             .map(|p| p.file_name().unwrap().to_str().unwrap())
             .collect();
+        #[cfg(unix)]
+        assert_eq!(names, vec!["a.jsonl", "b.jsonl", "c.jsonl"]);
+        #[cfg(not(unix))]
         assert_eq!(names, vec!["a.jsonl", "b.jsonl"]);
     }
 }

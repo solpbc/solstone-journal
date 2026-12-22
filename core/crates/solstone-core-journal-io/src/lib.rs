@@ -212,7 +212,8 @@ pub use flat_directory::{
 pub use health_marker::{
     DayMarkerPairStatus, HealthMarker, HealthMarkerError, HealthMarkerKind, HealthMarkerState,
     PublishOutcome, bump_body_marker, bump_stream_marker, day_marker_pair_status,
-    health_marker_path, publish_daily_marker_if_current, read_health_marker,
+    day_marker_pair_status_with_daily_modified, health_marker_path,
+    publish_daily_marker_if_current, read_health_marker,
 };
 pub use identifier::{IdentifierMintError, is_uuid_v4, mint_uuid_v4};
 pub use inventory_budget::{InventoryBudget, InventoryBudgetLimit};
@@ -291,7 +292,7 @@ pub use readers::{
 pub use readers::{
     JsonlReadReport, JsonlRecord, MalformedPolicy, read_bytes, read_json, read_jsonl,
     read_jsonl_with_report, read_optional_text, read_regular_file_capped,
-    read_relative_file_bounded, read_text,
+    read_relative_file_bounded, read_text, visit_health_log_with_report,
 };
 pub use removal::{remove_contained_tree, remove_dir_all};
 pub use snapshot::{

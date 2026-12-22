@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::ffi::OsStr;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -193,6 +194,39 @@ pub fn list_location_only_segments<S: SegmentSource>(
     Ok(rows)
 }
 
+/// Journal-bound memoization cache for [`solstone_core_segment::is_photos_stream`].
+///
+/// Binding the cache to its journal root makes cross-journal reuse
+/// unrepresentable while avoiding repeated reads of `streams/<stream>.json`
+/// across segments in a day or backlog scan.
+#[derive(Debug, Clone)]
+pub struct PhotosStreamCache {
+    journal: PathBuf,
+    entries: HashMap<String, bool>,
+}
+
+impl PhotosStreamCache {
+    pub fn new(journal: impl Into<PathBuf>) -> Self {
+        Self {
+            journal: journal.into(),
+            entries: HashMap::new(),
+        }
+    }
+
+    pub fn journal(&self) -> &Path {
+        &self.journal
+    }
+
+    pub fn is_photos_stream(&mut self, stream: &str) -> bool {
+        if let Some(&cached) = self.entries.get(stream) {
+            return cached;
+        }
+        let is_photos = solstone_core_segment::is_photos_stream(&self.journal, stream);
+        self.entries.insert(stream.to_owned(), is_photos);
+        is_photos
+    }
+}
+
 pub fn scan_day<S: SegmentSource>(
     source: &S,
     journal: &Path,
@@ -208,6 +242,7 @@ pub fn scan_day<S: SegmentSource>(
     let mut audio_slots = BTreeSet::new();
     let mut screen_slots = BTreeSet::new();
     let mut segments = Vec::new();
+    let mut photos_cache = PhotosStreamCache::new(journal);
 
     for segment in source.segments(journal, day)? {
         let Some(raw_name) = segment.name().to_str() else {
@@ -227,8 +262,13 @@ pub fn scan_day<S: SegmentSource>(
             .and_then(Path::file_name)
             .and_then(|name| name.to_str())
             .unwrap_or_default();
-        let (data_state, modality_input_mtime_ms) =
-            detect_data_state_in(Some(journal), segment.path(), parent_name, now)?;
+        let (data_state, modality_input_mtime_ms) = detect_data_state_inner(
+            segment.path(),
+            parent_name,
+            now,
+            true,
+            Some(&mut photos_cache),
+        )?;
         let types = timeline_types(&data_state);
         if types.is_empty() {
             continue;
@@ -282,6 +322,74 @@ pub fn scan_day<S: SegmentSource>(
     ))
 }
 
+/// Backlog-focused day scan returning `SegmentInput` rows in the exact
+/// `(start, stream, key)` order of [`scan_day`], while skipping discarded
+/// per-modality input mtimes and audio/screen timeline range accumulation.
+pub fn scan_day_for_backlog<S: SegmentSource>(
+    source: &S,
+    day: &str,
+    now: Timestamp,
+    photos_cache: &mut PhotosStreamCache,
+) -> Result<Vec<SegmentInput>, HealthError> {
+    let day_path = solstone_core_journal_io::day_path(photos_cache.journal(), day, false)?;
+    if !day_path.is_dir() {
+        return Ok(Vec::new());
+    }
+    let _day_date = solstone_core_time::parse_day(day)
+        .ok_or_else(|| HealthError::InvalidDay(day.to_owned()))?;
+    let raw_segments = source.segments(photos_cache.journal(), day)?;
+    let mut keyed = Vec::new();
+
+    for segment in raw_segments {
+        let Some(raw_name) = segment.name().to_str() else {
+            return Err(HealthError::UnrepresentableSegment {
+                path: segment.path().to_path_buf(),
+            });
+        };
+        let Some((times, end_seconds)) = segment_start_and_end_seconds(raw_name) else {
+            continue;
+        };
+        let (_start_seconds, start, _end) = segment_start_and_end(times, end_seconds);
+        let parent_name = segment
+            .path()
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        let (data_state, _) =
+            detect_data_state_inner(segment.path(), parent_name, now, false, Some(photos_cache))?;
+        if timeline_types(&data_state).is_empty() {
+            continue;
+        }
+        let stream = match segment.record_identity() {
+            Ok(identity) => identity.stream.to_owned(),
+            Err(SegmentIdentityError::NotUtf8 { path }) => {
+                return Err(HealthError::UnrepresentableSegment { path });
+            }
+            Err(SegmentIdentityError::AmbiguousNamedDefault { path }) => {
+                return Err(HealthError::AmbiguousNamedDefault { path });
+            }
+            Err(error) => return Err(HealthError::Identity(error)),
+        };
+        keyed.push((
+            start,
+            SegmentInput {
+                key: raw_name.to_owned(),
+                stream,
+                data_state,
+            },
+        ));
+    }
+
+    keyed.sort_by(|left, right| {
+        left.0
+            .cmp(&right.0)
+            .then(left.1.stream.cmp(&right.1.stream))
+            .then(left.1.key.cmp(&right.1.key))
+    });
+    Ok(keyed.into_iter().map(|(_, input)| input).collect())
+}
+
 /// Single-pass day scan returning both visible transcript segments and
 /// location-only segments, along with the set of `(stream, key)` identities
 /// holding a `location.jsonl` file.
@@ -304,6 +412,7 @@ pub fn scan_day_with_location<S: SegmentSource>(
     let mut segments = Vec::new();
     let mut location_only = Vec::new();
     let mut holds_location = BTreeSet::new();
+    let mut photos_cache = PhotosStreamCache::new(journal);
 
     for segment in source.segments(journal, day)? {
         let Some(raw_name) = segment.name().to_str() else {
@@ -321,8 +430,13 @@ pub fn scan_day_with_location<S: SegmentSource>(
             .and_then(Path::file_name)
             .and_then(|name| name.to_str())
             .unwrap_or_default();
-        let (data_state, modality_input_mtime_ms) =
-            detect_data_state_in(Some(journal), segment.path(), parent_name, now)?;
+        let (data_state, modality_input_mtime_ms) = detect_data_state_inner(
+            segment.path(),
+            parent_name,
+            now,
+            true,
+            Some(&mut photos_cache),
+        )?;
         let types = timeline_types(&data_state);
         let has_location = holds_location_file(segment.path());
         if types.is_empty() && !has_location {
@@ -716,13 +830,141 @@ pub fn glow_voice_data_state(
         .find(|candidate| states.contains(candidate))
 }
 
+struct SegmentDirListing {
+    files: Vec<PathBuf>,
+    has_glow_json: bool,
+    has_deterministic_or_tombstone: bool,
+    has_talents_dir: bool,
+    has_audio_archive_placement: bool,
+    has_photo_observation: bool,
+    has_library_photo_result: bool,
+    has_library_photo_input: bool,
+    has_any_library_photo_entry: bool,
+    library_photo_private: std::cell::Cell<Option<bool>>,
+}
+
+impl SegmentDirListing {
+    fn read(segment_path: &Path) -> Result<Self, HealthError> {
+        let entries = fs::read_dir(segment_path).map_err(|error| HealthError::Directory {
+            path: segment_path.to_path_buf(),
+            message: error.to_string(),
+        })?;
+        let mut files = Vec::new();
+        let mut has_glow_json = false;
+        let mut has_deterministic_or_tombstone = false;
+        let mut has_talents_dir = false;
+        let mut has_audio_archive_placement = false;
+        let mut has_photo_observation = false;
+        let mut has_library_photo_result = false;
+        let mut has_library_photo_input = false;
+        let mut has_any_library_photo_entry = false;
+
+        for entry in entries {
+            let entry = entry.map_err(|error| HealthError::Directory {
+                path: segment_path.to_path_buf(),
+                message: error.to_string(),
+            })?;
+            let name = entry.file_name();
+            let file_type = entry.file_type();
+            if name == OsStr::new("glow.json") {
+                has_glow_json = true;
+            }
+            if !has_deterministic_or_tombstone
+                && solstone_core_segment::could_be_deterministic_entry(&name)
+            {
+                has_deterministic_or_tombstone = true;
+            }
+            if name == OsStr::new("talents") && file_type.as_ref().is_ok_and(fs::FileType::is_dir) {
+                has_talents_dir = true;
+            }
+            if !has_any_library_photo_entry
+                && solstone_core_segment::photo_observation::could_be_library_photo_entry(&name)
+            {
+                has_any_library_photo_entry = true;
+            }
+            let is_regular = match &file_type {
+                Ok(ft) if ft.is_file() => true,
+                Ok(ft) if !ft.is_symlink() => false,
+                Ok(_) | Err(_) => entry.path().is_file(),
+            };
+            if is_regular {
+                if name == OsStr::new(AUDIO_ARCHIVE_PLACEMENT_FILENAME) {
+                    has_audio_archive_placement = true;
+                } else if name
+                    == OsStr::new(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
+                {
+                    has_photo_observation = true;
+                } else if name == OsStr::new(solstone_core_format::content::LIBRARY_PHOTO_RESULT) {
+                    has_library_photo_result = true;
+                } else if name == OsStr::new(solstone_core_format::content::LIBRARY_PHOTO_INPUT) {
+                    has_library_photo_input = true;
+                }
+                files.push(entry.path());
+            }
+        }
+
+        let is_photos_dir = segment_path.parent().and_then(Path::file_name)
+            == Some(OsStr::new(solstone_core_segment::PHOTOS_SOURCE));
+        let library_photo_private = if is_photos_dir {
+            let is_private = has_any_library_photo_entry
+                && solstone_core_segment::photo_observation::library_photo_is_private(segment_path);
+            if is_private {
+                files.retain(|path| {
+                    solstone_core_processing_record::media::independent_recording(path)
+                });
+            }
+            Some(is_private)
+        } else {
+            None
+        };
+        files.sort();
+
+        Ok(Self {
+            files,
+            has_glow_json,
+            has_deterministic_or_tombstone,
+            has_talents_dir,
+            has_audio_archive_placement,
+            has_photo_observation,
+            has_library_photo_result,
+            has_library_photo_input,
+            has_any_library_photo_entry,
+            library_photo_private: std::cell::Cell::new(library_photo_private),
+        })
+    }
+
+    fn is_library_photo_private(&self, segment_path: &Path) -> bool {
+        if let Some(cached) = self.library_photo_private.get() {
+            return cached;
+        }
+        let is_private = self.has_any_library_photo_entry
+            && solstone_core_segment::photo_observation::library_photo_is_private(segment_path);
+        self.library_photo_private.set(Some(is_private));
+        is_private
+    }
+}
+
 pub(crate) fn detect_data_state_in(
     journal: Option<&Path>,
     segment_path: &Path,
     stream_parent_name: &str,
     now: Timestamp,
 ) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
-    if let Some(glow) = solstone_core_segment::glow::load(segment_path) {
+    let mut cache = journal.map(PhotosStreamCache::new);
+    detect_data_state_inner(segment_path, stream_parent_name, now, true, cache.as_mut())
+}
+
+fn detect_data_state_inner(
+    segment_path: &Path,
+    stream_parent_name: &str,
+    now: Timestamp,
+    need_mtimes: bool,
+    mut photos_cache: Option<&mut PhotosStreamCache>,
+) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
+    let listing = SegmentDirListing::read(segment_path)?;
+    if listing.has_glow_json
+        && let Some(glow) = solstone_core_segment::glow::load(segment_path)
+    {
         let state = glow_data_state(segment_path, &glow, now);
         return Ok((
             DataStateMap(BTreeMap::from([(
@@ -732,8 +974,8 @@ pub(crate) fn detect_data_state_in(
             BTreeMap::new(),
         ));
     }
-    let files = segment_files(segment_path)?;
-    if files
+    if listing
+        .files
         .iter()
         .any(|path| file_name(path) == Some("transaction_rows.jsonl"))
     {
@@ -752,7 +994,9 @@ pub(crate) fn detect_data_state_in(
             BTreeMap::new(),
         ));
     }
-    if solstone_core_segment::is_deterministic_dir(segment_path) {
+    if listing.has_deterministic_or_tombstone
+        && solstone_core_segment::is_deterministic_dir(segment_path)
+    {
         return Ok((
             DataStateMap(BTreeMap::from([(
                 if segment_path.join("home_transcript.md").is_file() {
@@ -768,7 +1012,7 @@ pub(crate) fn detect_data_state_in(
             BTreeMap::new(),
         ));
     }
-    if is_markdown_only_body_card_segment(stream_parent_name, &files) {
+    if is_markdown_only_body_card_segment(stream_parent_name, &listing.files) {
         return Ok((
             DataStateMap(BTreeMap::from([(
                 "markdown".to_owned(),
@@ -777,7 +1021,7 @@ pub(crate) fn detect_data_state_in(
             BTreeMap::new(),
         ));
     }
-    if solstone_core_segment::is_activity_only_folder_dir(segment_path) {
+    if listing.has_talents_dir && solstone_core_segment::is_activity_only_folder_dir(segment_path) {
         return Ok((
             DataStateMap(BTreeMap::from([(
                 "folder_activity".to_owned(),
@@ -787,18 +1031,21 @@ pub(crate) fn detect_data_state_in(
         ));
     }
 
-    let audio_jsonl = files
+    let audio_jsonl = listing
+        .files
         .iter()
         .filter(|path| is_audio_jsonl(path))
         .cloned()
         .collect::<Vec<_>>();
-    let audio_raw_paths: Vec<&PathBuf> = files
+    let audio_raw_paths: Vec<&PathBuf> = listing
+        .files
         .iter()
         .filter(|path| media_kind_for(path) == Some(MediaKind::Audio))
         .collect();
-    let markdown = markdown_transcript_files(&files);
-    let placement_path = segment_path.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME);
-    let audio = if placement_path.is_file() {
+    let markdown = markdown_transcript_files(&listing.files);
+    let audio = if listing.has_audio_archive_placement {
+        let placement_path = segment_path.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME);
+        let journal = photos_cache.as_ref().map(|cache| cache.journal());
         fs::read(&placement_path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<AudioArchivePlacement>(&bytes).ok())
@@ -830,12 +1077,14 @@ pub(crate) fn detect_data_state_in(
         }
     };
 
-    let screen_jsonl = files
+    let screen_jsonl = listing
+        .files
         .iter()
         .filter(|path| is_screen_jsonl(path))
         .cloned()
         .collect::<Vec<_>>();
-    let screen_raw_paths: Vec<&PathBuf> = files
+    let screen_raw_paths: Vec<&PathBuf> = listing
+        .files
         .iter()
         .filter(|path| media_kind_for(path) == Some(MediaKind::Video) || is_screenshot(path))
         .collect();
@@ -849,7 +1098,8 @@ pub(crate) fn detect_data_state_in(
             "screen",
             screen_analyzed,
             !screen_jsonl.is_empty(),
-            has_raw_media(&files, MediaKind::Video) || files.iter().any(|path| is_screenshot(path)),
+            has_raw_media(&listing.files, MediaKind::Video)
+                || listing.files.iter().any(|path| is_screenshot(path)),
             read_processing_record(&screen_jsonl).as_ref(),
             now,
         )
@@ -857,50 +1107,68 @@ pub(crate) fn detect_data_state_in(
         aggregate_screen_state(segment_path, &screen_raw_paths, &screen_jsonl, now)
     };
 
-    let image_state = unclaimed_image_state(segment_path, stream_parent_name, now)?;
+    let image_state = unclaimed_image_state_from_files(
+        segment_path,
+        stream_parent_name,
+        &listing.files,
+        listing.has_photo_observation,
+        now,
+    );
     // Include processing-only Photos in work discovery without exposing their
     // pixels through unclaimed_image_state, also used by transcript readers.
-    let is_bound_kept_photo = journal
-        .is_some_and(|root| solstone_core_segment::is_photos_stream(root, stream_parent_name))
-        && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path)
-        && (segment_path
-            .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
-            .is_file()
+    let is_photos_source_kept = stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
+        && (listing.has_library_photo_result || listing.has_photo_observation)
+        && !listing.is_library_photo_private(segment_path)
+        && (listing.has_library_photo_result
             || solstone_core_segment::photo_observation::read_photo_observation(segment_path)
                 .is_some());
-    let (image, image_raw_paths) = if (stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
-        && ((segment_path
-            .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
-            .is_file()
-            && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path))
+    let is_bound_kept_photo = !is_photos_source_kept
+        && (listing.has_library_photo_result || listing.has_photo_observation)
+        && photos_cache
+            .as_mut()
+            .is_some_and(|cache| cache.is_photos_stream(stream_parent_name))
+        && !listing.is_library_photo_private(segment_path)
+        && (listing.has_library_photo_result
             || solstone_core_segment::photo_observation::read_photo_observation(segment_path)
-                .is_some()))
-        || is_bound_kept_photo
-    {
+                .is_some());
+    let (image, image_raw_paths) = if is_photos_source_kept || is_bound_kept_photo {
         // A published still remains useful while optional work, such as a
         // failed local face check, is due for another attempt.
         (
             DataState::Analyzed,
-            vec![segment_path.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)],
+            if need_mtimes {
+                vec![segment_path.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)]
+            } else {
+                Vec::new()
+            },
         )
     } else if stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
         && audio == DataState::Absent
         && screen == DataState::Absent
+        && (listing.has_library_photo_input
+            || listing.has_library_photo_result
+            || listing.has_photo_observation)
         && solstone_core_segment::photo_observation::library_photo_is_pending(segment_path)
     {
         (
             DataState::Pending,
-            vec![segment_path.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)],
+            if need_mtimes {
+                vec![segment_path.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)]
+            } else {
+                Vec::new()
+            },
         )
     } else {
         (image_state.state, image_state.raw_paths)
     };
 
-    let browser_analyzed = files
+    let browser_analyzed = listing
+        .files
         .iter()
         .filter(|path| is_browser_jsonl(path))
         .any(|path| has_nonempty_text(path));
-    let desktop_activity_analyzed = files
+    let desktop_activity_analyzed = listing
+        .files
         .iter()
         .filter(|path| {
             path.file_name()
@@ -912,32 +1180,38 @@ pub(crate) fn detect_data_state_in(
     let mut modality_input_mtime_ms = BTreeMap::new();
     if audio != DataState::Absent {
         states.insert("audio".to_owned(), audio.as_str().to_owned());
-        let mtime = if !audio_raw_paths.is_empty() {
-            newest_input_mtime_ms(&audio_raw_paths)
-        } else if !audio_jsonl.is_empty() {
-            newest_input_mtime_ms(&audio_jsonl.iter().collect::<Vec<_>>())
-        } else {
-            None
-        };
-        modality_input_mtime_ms.insert("audio".to_owned(), mtime);
+        if need_mtimes {
+            let mtime = if !audio_raw_paths.is_empty() {
+                newest_input_mtime_ms(&audio_raw_paths)
+            } else if !audio_jsonl.is_empty() {
+                newest_input_mtime_ms(&audio_jsonl.iter().collect::<Vec<_>>())
+            } else {
+                None
+            };
+            modality_input_mtime_ms.insert("audio".to_owned(), mtime);
+        }
     }
     if screen != DataState::Absent {
         states.insert("screen".to_owned(), screen.as_str().to_owned());
-        let mtime = if !screen_raw_paths.is_empty() {
-            newest_input_mtime_ms(&screen_raw_paths)
-        } else if !screen_jsonl.is_empty() {
-            newest_input_mtime_ms(&screen_jsonl.iter().collect::<Vec<_>>())
-        } else {
-            None
-        };
-        modality_input_mtime_ms.insert("screen".to_owned(), mtime);
+        if need_mtimes {
+            let mtime = if !screen_raw_paths.is_empty() {
+                newest_input_mtime_ms(&screen_raw_paths)
+            } else if !screen_jsonl.is_empty() {
+                newest_input_mtime_ms(&screen_jsonl.iter().collect::<Vec<_>>())
+            } else {
+                None
+            };
+            modality_input_mtime_ms.insert("screen".to_owned(), mtime);
+        }
     }
     if image != DataState::Absent {
         states.insert("image".to_owned(), image.as_str().to_owned());
-        modality_input_mtime_ms.insert(
-            "image".to_owned(),
-            newest_input_mtime_ms(&image_raw_paths.iter().collect::<Vec<_>>()),
-        );
+        if need_mtimes {
+            modality_input_mtime_ms.insert(
+                "image".to_owned(),
+                newest_input_mtime_ms(&image_raw_paths.iter().collect::<Vec<_>>()),
+            );
+        }
     }
     if browser_analyzed {
         states.insert(
@@ -955,16 +1229,18 @@ pub(crate) fn detect_data_state_in(
         let pending =
             solstone_core_format::content::segment_items::pending_raw_attachments(segment_path);
         if !pending.unread.is_empty() {
-            let unread_paths: Vec<PathBuf> =
-                pending.unread.into_iter().map(|item| item.path).collect();
             states.insert(
                 "attachments".to_owned(),
                 DataState::Pending.as_str().to_owned(),
             );
-            modality_input_mtime_ms.insert(
-                "attachments".to_owned(),
-                newest_input_mtime_ms(&unread_paths.iter().collect::<Vec<_>>()),
-            );
+            if need_mtimes {
+                let unread_paths: Vec<PathBuf> =
+                    pending.unread.into_iter().map(|item| item.path).collect();
+                modality_input_mtime_ms.insert(
+                    "attachments".to_owned(),
+                    newest_input_mtime_ms(&unread_paths.iter().collect::<Vec<_>>()),
+                );
+            }
         }
     }
     Ok((DataStateMap(states), modality_input_mtime_ms))
@@ -1230,16 +1506,42 @@ pub fn unclaimed_image_state(
         });
     }
     let files = segment_files(segment_path)?;
+    Ok(unclaimed_image_state_from_files(
+        segment_path,
+        stream_parent_name,
+        &files,
+        false,
+        now,
+    ))
+}
+
+fn unclaimed_image_state_from_files(
+    segment_path: &Path,
+    stream_parent_name: &str,
+    files: &[PathBuf],
+    has_photo_observation: bool,
+    now: Timestamp,
+) -> UnclaimedImageState {
+    if stream_parent_name.starts_with("import.")
+        || stream_parent_name == "photos"
+        || has_photo_observation
+    {
+        return UnclaimedImageState {
+            state: DataState::Absent,
+            raw_paths: Vec::new(),
+        };
+    }
     let raw_paths = files
-        .into_iter()
+        .iter()
         .filter(|path| {
             media_kind_for(path) == Some(MediaKind::Image)
                 && !is_screenshot(path)
                 && !claimed_by_non_depict_handler(path)
         })
+        .cloned()
         .collect::<Vec<_>>();
     let state = aggregate_image_state(segment_path, &raw_paths, now);
-    Ok(UnclaimedImageState { state, raw_paths })
+    UnclaimedImageState { state, raw_paths }
 }
 
 fn aggregate_image_state(
@@ -2943,6 +3245,293 @@ mod tests {
             glow_voice_data_state(dir.path(), &mixed, now),
             Some(DataState::Pending)
         );
+    }
+
+    #[test]
+    fn scan_day_for_backlog_matches_scan_day_across_modalities_and_edges() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        let day = "20261215";
+        let now = Timestamp::now();
+
+        // Bind a custom photos stream to verify PhotosStreamCache + is_bound_kept_photo.
+        fs::create_dir_all(journal.join("streams")).unwrap();
+        fs::write(
+            journal.join("streams/camera_sync.json"),
+            r#"{"name":"camera_sync","kind":"observer","host":null,"platform":null,"created_at":1,"last_day":null,"last_segment":null,"seq":1,"cid":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source":"photos"}"#,
+        )
+        .unwrap();
+
+        let mk = |rel: &str| {
+            let dir = journal.join("chronicle").join(day).join(rel);
+            fs::create_dir_all(&dir).unwrap();
+            dir
+        };
+
+        // 1. Tombstoned deterministic segments (transaction, home, connections).
+        let det_tx = mk("mail/080000_0");
+        write_file(
+            &det_tx,
+            "tombstone.json",
+            r#"{"manifest":["transaction_transcript.md","stream.json"]}"#,
+        );
+        let det_home = mk("home_s/080000_0");
+        write_file(
+            &det_home,
+            "tombstone.json",
+            r#"{"manifest":["home_transcript.md"]}"#,
+        );
+        let live_home = mk("home_live/080000_0");
+        write_file(&live_home, "home_transcript.md", "# home\n");
+        let det_conn = mk("conn_s/080000_0");
+        write_file(
+            &det_conn,
+            "tombstone.json",
+            r#"{"manifest":["connections_transcript.md"]}"#,
+        );
+        let det_conn_rows = mk("conn_rows/080000_0");
+        write_file(
+            &det_conn_rows,
+            "tombstone.json",
+            r#"{"manifest":["connections.jsonl","stream.json"]}"#,
+        );
+
+        // 2. Activity-only folder dir (positive + negative twin with sense.json).
+        let folder_ok = mk("folder_a/081500_0");
+        fs::create_dir_all(folder_ok.join("talents")).unwrap();
+        write_file(&folder_ok, "talents/folder_activity.json", "{}");
+        let folder_with_sense = mk("folder_b/081500_0");
+        fs::create_dir_all(folder_with_sense.join("talents")).unwrap();
+        write_file(&folder_with_sense, "talents/folder_activity.json", "{}");
+        write_file(&folder_with_sense, "talents/sense.json", "{}");
+
+        // Under Unix, a symlinked `talents/` directory must NOT match activity-only folder.
+        #[cfg(unix)]
+        {
+            let linked_talents_target = journal.join("outside-talents");
+            fs::create_dir_all(&linked_talents_target).unwrap();
+            write_file(&linked_talents_target, "folder_activity.json", "{}");
+            let folder_sym = mk("folder_sym/081500_0");
+            std::os::unix::fs::symlink(&linked_talents_target, folder_sym.join("talents")).unwrap();
+        }
+
+        // 3. Multi-stream same-minute ordering (`090000_60` across `z_stream`, `a_stream`, direct).
+        let seg_z = mk("z_stream/090000_60");
+        write_file(&seg_z, "screen.jsonl", "{}\n{\"timestamp\":0}\n");
+        let seg_a = mk("a_stream/090000_60");
+        write_file(
+            &seg_a,
+            "audio.jsonl",
+            "{}\n{\"start\":\"00:00:00\",\"text\":\"hi\"}\n",
+        );
+        let seg_direct = mk("090000_60");
+        write_file(
+            &seg_direct,
+            "browser_chrome.jsonl",
+            "{\"url\":\"https://example.com\"}\n",
+        );
+
+        // 4. Desktop activity + unclaimed image segment.
+        let seg_desk = mk("desk/091500_60");
+        write_file(
+            &seg_desk,
+            "mac_desktop_activity.jsonl",
+            "{\"app\":\"editor\"}\n",
+        );
+        write_file(&seg_desk, "photo.png", "pngbytes");
+
+        // 5. `import.email` pending raw attachment (`att_<64 hex>.pdf` + `conversation_transcript.jsonl`).
+        let seg_email = mk("import.email/093000_0");
+        write_file(
+            &seg_email,
+            "conversation_transcript.jsonl",
+            "{\"source\":\"email\"}\n{\"start\":\"09:30:00\",\"text\":\"email body\"}\n",
+        );
+        write_file(
+            &seg_email,
+            &format!("att_{}.pdf", "44".repeat(32)),
+            "pdfbytes",
+        );
+
+        // 6. Empty segment under named `_default/` must be skipped BEFORE record_identity()
+        //    so it never raises AmbiguousNamedDefault.
+        let _empty_named_default = mk("_default/094500_60");
+
+        // 7. Glow inside `photos/` (private library photo must not hide glow.json!).
+        let seg_glow_photos = mk("photos/100000_60");
+        let glow_id = "12345678-abcd-4abc-8def-113456789012";
+        let glow_bytes = format!(
+            r#"{{"source":"glow","owner":true,"id":"{glow_id}","opened_at":"2026-12-15T10:00:00.000Z","duration_ms":5000,"text":"typed note","typing_ms":[],"text_at_ms":null,"media":[]}}"#
+        );
+        let glow_sha = {
+            use sha2::Digest;
+            format!("{:x}", sha2::Sha256::digest(glow_bytes.as_bytes()))
+        };
+        write_file(&seg_glow_photos, "glow.json", &glow_bytes);
+        write_file(
+            &seg_glow_photos,
+            "events.jsonl",
+            &format!(
+                "{{\"record_type\":\"device_ingest\",\"source\":\"glow\",\"cid\":\"cid-glow\",\"segment\":\"100000_60\",\"day\":\"{day}\",\"stream\":\"photos\",\"files\":[{{\"written\":\"glow.json\",\"size\":{},\"sha256\":\"{glow_sha}\"}}]}}\n",
+                glow_bytes.len()
+            ),
+        );
+        fs::create_dir_all(journal.join("config/glow/received")).unwrap();
+        fs::write(
+            journal.join("config/glow/received").join(glow_id),
+            format!(
+                r#"{{"done":true,"day":"{day}","stream":"photos","key":"100000_60","cid":"cid-glow"}}"#
+            ),
+        )
+        .unwrap();
+        write_file(&seg_glow_photos, "library_photo_input.json", "{}");
+
+        // 8. Private, kept, and pending library photos in `photos/` + bound kept photo in `camera_sync/`.
+        let photo_private = mk("photos/101500_0");
+        write_file(
+            &photo_private,
+            solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+            r#"{"status":"left_out"}"#,
+        );
+        write_file(&photo_private, "original.jpg", "jpg");
+
+        let photo_kept = mk("photos/102000_0");
+        write_file(
+            &photo_kept,
+            solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+            r#"{"status":"kept"}"#,
+        );
+
+        let photo_pending = mk("photos/102500_0");
+        write_file(
+            &photo_pending,
+            solstone_core_format::content::LIBRARY_PHOTO_INPUT,
+            "{}",
+        );
+
+        let photo_bound_kept = mk("camera_sync/103000_0");
+        write_file(
+            &photo_bound_kept,
+            solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+            r#"{"status":"kept"}"#,
+        );
+
+        // 9. Symlink to regular file inside a segment (Unix).
+        #[cfg(unix)]
+        {
+            let target = journal.join("linked-audio.jsonl");
+            fs::write(
+                &target,
+                "{}\n{\"start\":\"00:00:00\",\"text\":\"linked\"}\n",
+            )
+            .unwrap();
+            let seg_sym = mk("sym_stream/104500_60");
+            std::os::unix::fs::symlink(&target, seg_sym.join("audio.jsonl")).unwrap();
+        }
+
+        let source = FilesystemSegmentSource;
+        let (_, _, expected_segments) = scan_day(&source, journal, day, now).unwrap();
+        let expected: Vec<SegmentInput> = expected_segments
+            .into_iter()
+            .map(SegmentInput::from)
+            .collect();
+
+        let mut photos_cache = PhotosStreamCache::new(journal);
+        let actual = scan_day_for_backlog(&source, day, now, &mut photos_cache).unwrap();
+
+        assert_eq!(actual, expected);
+
+        // Positive/negative assertions on key edge cases so tests cannot pass vacuously.
+        // Tombstoned `transaction_transcript.md` / `home_transcript.md` return
+        // `"transactions": "analyzed"` directly from `detect_data_state` (filtered out of
+        // `timeline_types`), while live `home_transcript.md` emits `"home": "analyzed"` and
+        // tombstoned `connections_transcript.md` / `connections.jsonl` emit `"markdown": "analyzed"`.
+        assert_eq!(
+            detect_data_state(&det_tx, "mail", now)
+                .unwrap()
+                .0
+                .0
+                .get("transactions")
+                .map(String::as_str),
+            Some("analyzed")
+        );
+        assert_eq!(
+            detect_data_state(&det_home, "home_s", now)
+                .unwrap()
+                .0
+                .0
+                .get("transactions")
+                .map(String::as_str),
+            Some("analyzed")
+        );
+        assert!(!actual.iter().any(|s| s.stream == "mail"));
+        assert!(!actual.iter().any(|s| s.stream == "home_s"));
+        assert!(actual.iter().any(|s| {
+            s.stream == "home_live"
+                && s.key == "080000_0"
+                && s.data_state.0.get("home").map(String::as_str) == Some("analyzed")
+        }));
+        assert!(actual.iter().any(|s| {
+            s.stream == "conn_s"
+                && s.key == "080000_0"
+                && s.data_state.0.get("markdown").map(String::as_str) == Some("analyzed")
+        }));
+        assert!(actual.iter().any(|s| {
+            s.stream == "conn_rows"
+                && s.key == "080000_0"
+                && s.data_state.0.get("markdown").map(String::as_str) == Some("analyzed")
+        }));
+        assert!(actual.iter().any(|s| {
+            s.stream == "folder_a"
+                && s.data_state.0.get("folder_activity").map(String::as_str) == Some("analyzed")
+        }));
+        assert!(!actual.iter().any(|s| s.stream == "folder_b"));
+        #[cfg(unix)]
+        assert!(!actual.iter().any(|s| s.stream == "folder_sym"));
+        assert!(actual.iter().any(|s| {
+            s.stream == "import.email"
+                && s.data_state.0.get("attachments").map(String::as_str) == Some("pending")
+        }));
+        // Verify raw listing observes `glow.json` before private-photo filtering
+        // regardless of whether `glow-dev` is compiled in, and assert the live
+        // Glow state when `glow::ENABLED` is true.
+        assert!(
+            SegmentDirListing::read(&seg_glow_photos)
+                .unwrap()
+                .has_glow_json
+        );
+        if solstone_core_segment::glow::ENABLED {
+            assert!(actual.iter().any(|s| {
+                s.stream == "photos"
+                    && s.key == "100000_60"
+                    && s.data_state.0.get("glow").map(String::as_str) == Some("analyzed")
+            }));
+        }
+        assert!(actual.iter().any(|s| {
+            s.stream == "photos"
+                && s.key == "102000_0"
+                && s.data_state.0.get("image").map(String::as_str) == Some("analyzed")
+        }));
+        assert!(actual.iter().any(|s| {
+            s.stream == "photos"
+                && s.key == "102500_0"
+                && s.data_state.0.get("image").map(String::as_str) == Some("pending")
+        }));
+        assert!(actual.iter().any(|s| {
+            s.stream == "camera_sync"
+                && s.key == "103000_0"
+                && s.data_state.0.get("image").map(String::as_str) == Some("analyzed")
+        }));
+        assert!(
+            !actual
+                .iter()
+                .any(|s| s.stream == "photos" && s.key == "101500_0")
+        );
+        #[cfg(unix)]
+        assert!(actual.iter().any(|s| {
+            s.stream == "sym_stream"
+                && s.data_state.0.get("audio").map(String::as_str) == Some("analyzed")
+        }));
     }
 }
 
