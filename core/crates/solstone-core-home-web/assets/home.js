@@ -11,6 +11,114 @@
     return window.location.hash?.match(/^#today=(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)?.[1];
   }
 
+  // Text above the passage being read can change height at any time: a status
+  // note comes or goes, a newer story replaces this one, a font arrives. This
+  // remembers which passages were on screen, and where, and puts the nearest
+  // one that is still there back where it was. The browser does this itself on
+  // some versions, but never for a passage that was drawn again. It only ever
+  // answers a change in the page: while the reader is moving it stands aside,
+  // and then remembers afresh from wherever they stopped.
+  const PASSAGES = 'p, li, h1, h2, h3, h4, blockquote, pre, dt, dd, summary, button, a';
+  const READING_LINE = 0.3;
+  const STILL_MS = 150;
+  const RESTORE_MS = 10000;
+
+  function keepPlace(ctx, root) {
+    let seen = [];
+    let at = 0;
+    let moving = false;
+    let still = null;
+    // After a back, the router holds the page at the place it was left until
+    // the reader's first input, or for this long.
+    let restoring = window.solRouter?.arrival?.() === 'pop';
+
+    function look() {
+      moving = false;
+      seen = [];
+      at = window.scrollY || 0;
+      if (at <= 0) return;
+      const line = window.innerHeight * READING_LINE;
+      root.querySelectorAll(PASSAGES).forEach(function (el) {
+        const box = el.getBoundingClientRect();
+        if (!box.height || box.bottom <= 0 || box.top >= window.innerHeight) return;
+        const off = box.top > line ? box.top - line : Math.max(0, line - box.bottom);
+        seen.push({ el, text: el.tagName + ' ' + el.textContent, top: box.top, off });
+      });
+      seen.sort(function (a, b) { return a.off - b.off; });
+    }
+
+    function wait() {
+      moving = true;
+      ctx.clearTimeout(still);
+      still = ctx.setTimeout(look, STILL_MS);
+    }
+
+    // The nearest remembered passage that is still on the page, in place or
+    // drawn again with the same words. Words that appear twice name neither.
+    function survivor() {
+      let drawn = null;
+      for (const passage of seen) {
+        if (passage.el.isConnected && passage.el.getClientRects().length) return passage;
+        if (!drawn) {
+          drawn = new Map();
+          root.querySelectorAll(PASSAGES).forEach(function (el) {
+            const text = el.tagName + ' ' + el.textContent;
+            drawn.set(text, drawn.has(text) ? null : el);
+          });
+        }
+        const again = drawn.get(passage.text);
+        if (again && again.getClientRects().length) {
+          passage.el = again;
+          return passage;
+        }
+      }
+      return null;
+    }
+
+    function hold() {
+      if (moving || restoring) return;
+      if (!seen.length) { wait(); return; }
+      const now = window.scrollY || 0;
+      const page = document.scrollingElement || document.documentElement;
+      // Something else has moved the page since: the reader, a focus, or the
+      // browser's own anchoring. That stands, so look again rather than undo it.
+      // A page that got too short for the place it was at is no one's move.
+      if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight) { wait(); return; }
+      const passage = survivor();
+      if (!passage) return;
+      const moved = passage.el.getBoundingClientRect().top - passage.top;
+      if (Math.abs(moved) >= 1) {
+        window.scrollTo({ top: now + moved, left: window.scrollX || 0, behavior: 'instant' });
+      }
+      at = window.scrollY || 0;
+    }
+
+    ctx.on(window, 'scroll', function () {
+      if (moving) wait();
+      else if (!seen.length || Math.abs((window.scrollY || 0) - at) > 1) hold();
+    }, { passive: true });
+    ctx.on(window, 'touchstart', function () {
+      restoring = false;
+      moving = true;
+      ctx.clearTimeout(still);
+    }, { capture: true, passive: true });
+    // A press or a key changes the page on purpose, so it is not undone.
+    ['touchend', 'touchcancel', 'pointerdown', 'wheel', 'keydown', 'click'].forEach(function (type) {
+      ctx.on(window, type, function () { restoring = false; wait(); }, { capture: true, passive: true });
+    });
+    if (restoring) ctx.setTimeout(function () { if (restoring) { restoring = false; look(); } }, RESTORE_MS);
+    if (typeof window.ResizeObserver !== 'function') return { check: hold };
+    const watcher = new window.ResizeObserver(hold);
+    // A shell from before an update may not offer to look after it.
+    if (typeof ctx.observe === 'function') ctx.observe(watcher);
+    else ctx.onDispose?.(function () { watcher.disconnect(); });
+    watcher.observe(root);
+    // Part of the page was drawn again. Watching afresh always reports once,
+    // after the whole change is laid out and before it is seen, even when the
+    // page came out the same height.
+    return { check() { watcher.unobserve(root); watcher.observe(root); } };
+  }
+
   function mountHome(ctx) {
     const reportHomeReady = ctx.ready;
 
@@ -77,6 +185,8 @@
     let pulseRequest = null;
     let dropPulseRequest = null;
     let pulseAskedAt = null;
+    // The reader's place on the first page (keepPlace).
+    let place = null;
     let vitalsRequest = null;
     let narrativeRequest = null;
     let trailingPulseRefresh = null;
@@ -414,6 +524,7 @@
           current.remove();
         }
         keepGettingStartedFirst();
+        place?.check();
         return;
       }
       if (!html) return;
@@ -428,6 +539,7 @@
         surface.insertAdjacentHTML('beforeend', html);
       }
       keepGettingStartedFirst();
+      place?.check();
     }
 
     function renderRefreshError(containerId, error, heading) {
@@ -2235,6 +2347,7 @@
       const hadFocus = !!active && typeof container.contains === 'function' && container.contains(active);
       const href = hadFocus && active.tagName === 'A' ? active.getAttribute('href') : null;
       container.innerHTML = html;
+      place?.check();
       if (!hadFocus) return true;
       const same = href
         ? Array.from(container.querySelectorAll('a')).find(link => link.getAttribute('href') === href)
@@ -3569,6 +3682,7 @@
         return;
       }
       isFirstPage = true;
+      place = keepPlace(ctx, root);
       ctx.on(window, 'hashchange', function () {
         // The browser owns same-path fragment changes. Reload only if the
         // account clock changes, so reads from the old mount cannot win.

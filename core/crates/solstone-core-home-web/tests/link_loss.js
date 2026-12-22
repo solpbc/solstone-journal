@@ -16,7 +16,7 @@ const manifestDir = process.argv[2];
 if (!manifestDir) throw new Error('manifest directory required');
 const api = fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/api.js'), 'utf8');
 const source = fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8').replace(EXPORT_ANCHOR, `
-  window.__home = { wireRealtime, refreshVitals, refreshBriefing, readFirstMinutes, readAgents, refreshNoticeUnread,
+  window.__home = { wireRealtime, refreshVitals, refreshBriefing, readFirstMinutes, readAgents, refreshNoticeUnread, keepPlace, holdPlace: (root) => keepPlace(ctx, root),
     glance: () => { const { glance, notes } = homeHealthGlance(lastPulse); return { verdict: glance.verdict, notes: notes.length }; },
     issues: () => homeHealthGlance(lastPulse).glance.issues.map((issue) => issue.text),
     setSurface: (value) => { surface = value; },
@@ -557,9 +557,16 @@ const cases = {
     await flush();
     const before = JSON.stringify(page.state());
     const [late, latePulse] = [page.last(BRIEFING), page.last(PULSE)];
-    await page.stream(false); // leaves the kept time with a timer running
-    assert.ok(page.timers.size > 0, 'control: there is something to stop');
+    let watching = 0;
+    page.window.ResizeObserver = class { observe() { watching += 1; } unobserve() { watching -= 1; } disconnect() { watching = 0; } };
+    const shells = new Set(page.winListeners); // the page's own, which outlive any view
+    const place = page.home.holdPlace({ querySelectorAll: () => [] });
+    place.check();
+    await page.stream(false); // leaves the kept time and the reading place with timers running
+    assert.ok(watching === 1 && page.timers.size > 0 && page.winListeners.size > shells.size, 'control: there is something to stop');
     page.window.SolViews.dispose();
+    assert.strictEqual(watching, 0, 'the observer');
+    assert.deepStrictEqual([...page.winListeners].filter((fn) => !shells.has(fn)), [], 'the listeners');
     late.ok(briefing('late'));
     latePulse.ok(pulse({ narrative_content: 'late' }));
     await page.pass(60000);
@@ -569,16 +576,173 @@ const cases = {
   },
 };
 
+// The reader's place, with a page whose positions this file sets.
+function placed({ y = 500, arrival = null, observes = true } = {}) {
+  const { window, home } = makeHome();
+  const on = {};
+  const timers = [];
+  let resized = null;
+  let elements = [];
+  // A browser reports a scroll after the script that made it, not during.
+  let scrolled = false;
+  let tall = 5000;
+  const page = { get scrollHeight() { return tall; } };
+  const act = (run) => { run(); if (scrolled) { scrolled = false; (on.scroll || []).forEach((fn) => fn()); } };
+  const make = (text, top, { height = 20, tagName = 'P' } = {}) => ({
+    tagName, textContent: text, isConnected: true, height, at: top + window.scrollY,
+    getBoundingClientRect() { const t = this.at - window.scrollY; return { top: t, bottom: t + this.height, height: this.height }; },
+    getClientRects() { return this.height ? [1] : []; },
+  });
+  Object.assign(window, { scrollX: 0, scrollY: y, innerHeight: 800, solRouter: { arrival: () => arrival },
+    scrollTo({ top }) { window.scrollY = Math.round(top); scrolled = true; },
+    ResizeObserver: class { constructor(fn) { resized = fn; } observe() {} unobserve() {} disconnect() {} } });
+  window.document.scrollingElement = page;
+  const ctx = {
+    on(_, type, fn) { (on[type] = on[type] || []).push(fn); },
+    setTimeout(fn, ms) { timers.push({ fn, ms }); return timers.length; },
+    clearTimeout(id) { if (id) timers[id - 1] = null; },
+    ...(observes ? { observe: (observer) => observer } : {}),
+  };
+  const root = { querySelectorAll: () => elements };
+  home.keepPlace(ctx, root);
+  return {
+    window, make,
+    // The page gets this much shorter, and the browser clamps where it was.
+    shorten(by) { tall -= by; const end = tall - window.innerHeight; if (window.scrollY > end) { window.scrollY = end; scrolled = true; } },
+    set(...next) { elements = next; },
+    fire: (type) => (on[type] || []).forEach((fn) => fn()),
+    rest: (ms = 150) => timers.splice(0).forEach((timer) => { if (timer && timer.ms <= ms) timer.fn(); }),
+    resize: () => act(resized),
+    top: (el) => el.getBoundingClientRect().top,
+  };
+}
+
+const places = {
+  'text that arrives above moves the page with it'() {
+    const p = placed();
+    const line = p.make('the line being read', 240);
+    p.set(line); p.fire('scroll'); p.window.scrollY = 501; p.fire('scroll'); p.rest();
+    const before = p.top(line);
+    line.at += 120;
+    p.resize();
+    assert.strictEqual(p.top(line), before);
+    line.at += 33;
+    p.resize();
+    assert.strictEqual(p.top(line), before, 'and again for what settles later');
+  },
+  'a page moved without a touch is remembered too, before or after it first grows'() {
+    for (const first of ['scroll', 'resize']) { // a jump to a passage, or a page already part way down
+      const p = placed();
+      const line = p.make('the line being read', 240);
+      p.set(line);
+      if (first === 'scroll') p.fire('scroll'); else p.resize();
+      p.rest();
+      line.at += 120;
+      p.resize();
+      assert.strictEqual(p.top(line), 240, first);
+    }
+  },
+  'a page too short for the place it was at is not the reader moving'() {
+    for (const first of ['resize', 'scroll']) { // whichever the browser reports first
+      const p = placed({ y: 4000 });
+      const line = p.make('the line being read', 240);
+      p.set(line); p.fire('wheel'); p.rest();
+      line.at -= 470;
+      p.shorten(470);
+      assert.strictEqual(p.window.scrollY, 3730, 'control: the browser clamped it');
+      assert.notStrictEqual(p.top(line), 240, 'control: and the line moved');
+      if (first === 'scroll') p.fire('scroll'); else p.resize();
+      assert.strictEqual(p.top(line), 240, first);
+    }
+  },
+  'a passage drawn again is found by its words, else the nearest one left'() {
+    const p = placed();
+    const line = p.make('the line being read', 240);
+    const next = p.make('the line after it', 300);
+    p.set(line, next); p.fire('wheel'); p.rest();
+    line.isConnected = false; next.isConnected = false;
+    const again = p.make('the line being read', 340);
+    p.set(p.make('new words', 200), again);
+    p.resize();
+    assert.strictEqual(p.top(again), 240);
+    again.isConnected = false;
+    const left = p.make('the line after it', 420);
+    p.set(left);
+    p.resize();
+    assert.strictEqual(p.top(left), 300);
+  },
+  'words that appear twice, or have no box, name nothing'() {
+    const p = placed();
+    const line = p.make('open', 240);
+    p.set(line); p.fire('wheel'); p.rest();
+    line.isConnected = false;
+    p.set(p.make('open', 700), p.make('open', 900));
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500);
+    const hidden = p.make('open', 0, { height: 0 });
+    p.set(hidden);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 500);
+  },
+  'the reader, a press, and the top of the page are left alone'() {
+    for (const start of ['touchstart', 'click', 'keydown', 'wheel']) {
+      const p = placed();
+      const line = p.make('the line being read', 240);
+      p.set(line); p.fire('wheel'); p.rest();
+      p.fire(start);
+      line.at += 120;
+      p.resize();
+      assert.strictEqual(p.window.scrollY, 500, start);
+    }
+    const top = placed({ y: 0 });
+    const line = top.make('first line', 100);
+    top.set(line); top.fire('wheel'); top.rest();
+    line.at += 120;
+    top.resize();
+    assert.strictEqual(top.window.scrollY, 0);
+  },
+  'a move something else made is kept'() {
+    const p = placed();
+    const line = p.make('the line being read', 240);
+    p.set(line); p.fire('wheel'); p.rest();
+    p.window.scrollY = 620;
+    line.at += 120;
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 620, 'the browser had already put it back');
+  },
+  'a shell that does not look after observers still holds the place'() {
+    const p = placed({ observes: false });
+    const line = p.make('the line being read', 240);
+    p.set(line); p.fire('wheel'); p.rest();
+    line.at += 120;
+    p.resize();
+    assert.strictEqual(p.top(line), 240);
+  },
+  'after a back the router has the page until the reader moves'() {
+    const p = placed({ arrival: 'pop' });
+    const line = p.make('the line being read', 240);
+    p.set(line); p.fire('scroll'); p.window.scrollY = 502; p.fire('scroll'); p.rest();
+    line.at += 120;
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 502);
+    p.fire('touchstart'); p.fire('touchend'); p.rest();
+    const before = p.top(line);
+    line.at += 40;
+    p.resize();
+    assert.strictEqual(p.top(line), before);
+  },
+};
+
 (async () => {
   const only = process.argv[3];
   let ran = 0;
   let failures = 0;
-  for (const [name, run] of Object.entries(cases)) {
+  for (const [name, run] of [...Object.entries(cases), ...Object.entries(places)]) {
     if (only && !name.includes(only)) continue;
     ran += 1;
     try { await run(); } catch (error) { failures += 1; console.error(`FAILS ${name}\n  ${error.stack.split('\n').slice(0, 6).join('\n  ')}`); }
   }
   if (!ran) throw new Error('no case ran');
   if (failures) { console.error(`${failures} of ${ran} failed`); process.exit(1); }
-  console.log(`${ran} link loss cases passed`);
+  console.log(`${ran} link loss and reading place cases passed`);
 })().catch((error) => { console.error(error); process.exit(1); });
