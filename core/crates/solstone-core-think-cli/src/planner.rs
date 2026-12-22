@@ -568,7 +568,7 @@ struct Backlog {
 
 struct DayWork {
     pending_library_stills: Vec<String>,
-    pending_email_attachments: Vec<(String, Vec<String>)>,
+    pending_email_attachments: Vec<(String, String, Vec<String>)>,
     candidates: Vec<DiscoveredTask>,
     completed_segments: BTreeSet<Coordinate>,
     daily_current: bool,
@@ -1671,7 +1671,9 @@ fn inspect_day_with_capabilities(
                 }
             }
         }
-        if segment.stream == "import.email" {
+        if solstone_core_format::content::segment_items::thinking_waits_for_attachments(
+            &segment.stream,
+        ) {
             let dir = journal
                 .join("chronicle")
                 .join(day)
@@ -1686,6 +1688,13 @@ fn inspect_day_with_capabilities(
                     due_files.push(item.file_name.clone());
                 }
             }
+            // Once a post's pictures can be read, all of them are read before it
+            // is thought about again: once more, not once a picture. An engine
+            // that turns pictures away reads none, so it holds nothing.
+            let mut being_read = false;
+            let some_read = segment.stream != "import.email"
+                && solstone_core_format::content::segment_items::list(&dir)
+                    .is_ok_and(|read| !read.is_empty());
             for item in pending.unread.iter().chain(&pending.waiting) {
                 if solstone_core_sense::registry::email_attachment_held(journal, &item.path) {
                     continue;
@@ -1699,15 +1708,20 @@ fn inspect_day_with_capabilities(
                 let due = item.retry_after.is_none_or(|at| at <= now_secs);
                 if due || wake_engine || wake_pdf {
                     due_files.push(item.file_name.clone());
+                    being_read |=
+                        segment.stream != "import.email" && (wake_engine || wake_pdf || some_read);
                 }
             }
             due_files.sort();
             due_files.dedup();
             if !due_files.is_empty() {
-                work.pending_email_attachments
-                    .push((segment.key.clone(), due_files));
+                work.pending_email_attachments.push((
+                    segment.stream.clone(),
+                    segment.key.clone(),
+                    due_files,
+                ));
             }
-            if !pending.unread.is_empty() {
+            if !pending.unread.is_empty() || being_read {
                 let band = if day < solstone_core_time::day_key(today).as_str() {
                     WorkBand::Import
                 } else {
@@ -3205,8 +3219,8 @@ fn reconcile_pass_with_roots(
                     media_notices_left -= 1;
                 }
                 work.pending_email_attachments
-                    .sort_unstable_by(|a, b| b.0.cmp(&a.0));
-                for (segment, files) in work
+                    .sort_unstable_by(|a, b| b.1.cmp(&a.1));
+                for (stream, segment, files) in work
                     .pending_email_attachments
                     .iter()
                     .take(media_notices_left)
@@ -3215,9 +3229,9 @@ fn reconcile_pass_with_roots(
                     if solstone_core_ingest::notify_ingested_files(
                         journal,
                         "",
-                        "email",
+                        stream.strip_prefix("import.").unwrap_or(stream),
                         &day,
-                        "import.email",
+                        stream,
                         segment,
                         files,
                     )
@@ -9506,6 +9520,112 @@ mod tests {
     }
 
     #[test]
+    fn a_post_waits_for_its_pictures_unless_nothing_can_read_them() {
+        use solstone_core_format::content::segment_items::{AttachmentStateRecord, STATE_FILE};
+        for engine in [true, false] {
+            let root = fixture("local");
+            let journal = root.path();
+            if !engine {
+                std::fs::write(
+                    journal.join("config/journal.json"),
+                    r#"{"identity":{"timezone":"UTC"}}"#,
+                )
+                .unwrap();
+            }
+            let dir = journal.join("chronicle/20200615/import.facebook/101600_300");
+            let id = "1a".repeat(32);
+            let item = dir.join("items").join(&id);
+            std::fs::create_dir_all(&item).unwrap();
+            std::fs::write(
+                dir.join("social_transcript.md"),
+                "**10:16 · post**\n\nWe took the early ferry and watched the kites all morning.",
+            )
+            .unwrap();
+            std::fs::write(dir.join(format!("att_{id}.jpg")), b"raw").unwrap();
+            let q = queue(journal);
+            let now = jiff::Timestamp::now();
+            let inspect = || {
+                let caps = EmailAttachmentCapabilities::default();
+                inspect_day_with_capabilities(
+                    journal,
+                    "20200615",
+                    &q,
+                    None,
+                    DaySources {
+                        imports: &[],
+                        archive_coordinates: &BTreeSet::new(),
+                        roots: None,
+                        coverage_pass: None,
+                        day_health: None,
+                        ask: Default::default(),
+                    },
+                    WorkPolicy::read(journal).unwrap(),
+                    &mut WorkInventory::default(),
+                    &|| Ok(()),
+                    &caps,
+                )
+                .unwrap()
+            };
+            let notice = vec![(
+                "import.facebook".to_owned(),
+                "101600_300".to_owned(),
+                vec![format!("att_{id}.jpg")],
+            )];
+            let unread = inspect();
+            assert!(unread.candidates.is_empty());
+            assert_eq!(unread.pending_email_attachments, notice);
+
+            // Parked because no engine was chosen.
+            std::fs::write(
+                item.join(STATE_FILE),
+                serde_json::to_vec(&AttachmentStateRecord {
+                    state: "pending".into(),
+                    wait: Some("blocked".into()),
+                    thinking_off: Some(true),
+                    retry_after: Some(now.as_second() + 3600),
+                    ..Default::default()
+                })
+                .unwrap(),
+            )
+            .unwrap();
+            let parked = inspect();
+            if engine {
+                assert!(parked.candidates.is_empty(), "thought about before reading");
+                assert_eq!(parked.pending_email_attachments, notice);
+                // An engine that takes no pictures: due again, and holding nothing.
+                let refused = AttachmentStateRecord {
+                    state: "pending".into(),
+                    wait: Some("blocked".into()),
+                    retry_after: Some(now.as_second() - 1),
+                    ..Default::default()
+                };
+                std::fs::write(item.join(STATE_FILE), serde_json::to_vec(&refused).unwrap())
+                    .unwrap();
+                for _ in 0..10 {
+                    let pass = inspect();
+                    assert_eq!(pass.candidates.len(), 1);
+                    assert_eq!(pass.pending_email_attachments, notice);
+                }
+                // One that does has read the first of two.
+                let read = dir.join("items").join("2b".repeat(32));
+                std::fs::create_dir_all(&read).unwrap();
+                std::fs::write(read.join("image_transcript.md"), "a kite").unwrap();
+                assert!(
+                    inspect().candidates.is_empty(),
+                    "thought about once a picture"
+                );
+                std::fs::remove_file(dir.join(format!("att_{id}.jpg"))).unwrap();
+                std::fs::remove_file(item.join(STATE_FILE)).unwrap();
+                std::fs::write(item.join("image_transcript.md"), "a boat").unwrap();
+                assert_eq!(inspect().candidates.len(), 1);
+            } else {
+                assert!(parked.pending_email_attachments.is_empty());
+            }
+            q.shutdown();
+        }
+    }
+
+    #[test]
     fn planner_holds_thinking_for_unread_email_attachments_and_wakes_blocked_on_engine_change() {
         use solstone_core_format::content::segment_items::{
             AttachmentStateRecord, ITEMS_DIR, STATE_FILE,
@@ -9565,7 +9685,11 @@ mod tests {
         );
         assert_eq!(
             work.pending_email_attachments,
-            vec![("101600_300".to_owned(), vec![fname.clone()])]
+            vec![(
+                "import.email".to_owned(),
+                "101600_300".to_owned(),
+                vec![fname.clone()]
+            )]
         );
 
         // Waiting with thinking_off: true and future retry_after unblocks thinking,
@@ -9595,7 +9719,11 @@ mod tests {
         );
         assert_eq!(
             work2.pending_email_attachments,
-            vec![("101600_300".to_owned(), vec![fname.clone()])],
+            vec![(
+                "import.email".to_owned(),
+                "101600_300".to_owned(),
+                vec![fname.clone()]
+            )],
             "thinking_off attachment must wake early once an engine is configured"
         );
 

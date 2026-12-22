@@ -1629,7 +1629,7 @@ fn process_segment(
         // Include published nested email attachments in thinking with explicit in-memory
         // sender attribution (leaving `items/<id>/*_transcript.md` sender-free on disk so
         // single-kind agent grants keep message isolation intact).
-        if stream.as_deref() == Some("import.email") {
+        if let Some(host @ ("import.email" | "import.facebook")) = stream.as_deref() {
             let published_items = solstone_core_format::content::segment_items::list(&segment.path)
                 .unwrap_or_default();
             if !published_items.is_empty() {
@@ -1667,7 +1667,11 @@ fn process_segment(
                             )
                             .and_then(|st| st.partial)
                             .unwrap_or_else(|| info.is_some_and(|meta| meta.partial));
-                            let header = format_email_attachment_header(info, partial);
+                            let header = if host == "import.facebook" {
+                                "[Picture on the owner's Facebook post]".to_owned()
+                            } else {
+                                format_email_attachment_header(info, partial)
+                            };
                             let mut item = entry(
                                 start,
                                 end,
@@ -1677,10 +1681,8 @@ fn process_segment(
                                 stream.clone(),
                                 None,
                             );
-                            let relative = format!(
-                                "{day}/import.email/{}/items/{id}/{file_name}",
-                                segment.key
-                            );
+                            let relative =
+                                format!("{day}/{host}/{}/items/{id}/{file_name}", segment.key);
                             item.input_kind = Some(
                                 solstone_core_format::content::kinds::segment_file_permission(
                                     &relative,
@@ -5132,6 +5134,51 @@ mod tests {
         assert_eq!(
             plain,
             "[2026-11-18T17:16:00Z] Journal owner: Explain Rust lifetimes."
+        );
+    }
+
+    #[test]
+    fn a_post_and_what_its_picture_shows_are_thought_about_together_as_social_media() {
+        let tmp = tempfile::tempdir().unwrap();
+        let seg = tmp
+            .path()
+            .join("chronicle/20261206/import.facebook/101600_300");
+        let id = "0a".repeat(32);
+        fs::create_dir_all(seg.join("items").join(&id)).unwrap();
+        fs::write(
+            seg.join("social_transcript.md"),
+            "**10:16 · post**\n\nWindy today.",
+        )
+        .unwrap();
+        fs::write(
+            seg.join("items").join(&id).join("image_transcript.md"),
+            "# Ada Example · post · 2026-12-06 10:16\n\nA red kite over a beach.\n",
+        )
+        .unwrap();
+        let (read, _) = cluster_for_screen_talent(
+            tmp.path(),
+            "20261206",
+            &Sources {
+                transcripts: true,
+                percepts: false,
+                talents: TalentSource::Disabled,
+                voices: None,
+                candidate_labels: None,
+                heard_owner: None,
+                strava_tiles: false,
+            },
+        );
+        for part in [
+            "Windy today.",
+            "[Picture on the owner's Facebook post]\n",
+            "2026-12-06 10:16",
+            "A red kite over a beach.",
+        ] {
+            assert!(read.text.contains(part), "{}", read.text);
+        }
+        assert_eq!(
+            read.input_kinds.unwrap(),
+            [AdmittedCategory::Social].into_iter().collect()
         );
     }
 

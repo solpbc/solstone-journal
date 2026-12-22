@@ -1828,7 +1828,7 @@ journal.window.import.guide.facebook.encrypted = le chat di { $slot1 } crittogra
 
 journal.window.import.guide.facebook.format = scegli { $slot1 } come formato e tutto il periodo come intervallo di date. potrebbero essere impostati diversamente.
 
-journal.window.import.guide.facebook.left = questa importazione non include foto, video o messaggi vocali di { $slot1 }.
+journal.window.import.guide.facebook.left = il tuo diario conserva copie piccole delle foto dei tuoi post, non quelle a grandezza originale. questa importazione non include video, messaggi vocali di { $slot1 } o foto delle chat.
 
 journal.window.import.guide.facebook.open = su { $slot1 }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 

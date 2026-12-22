@@ -1238,7 +1238,25 @@ journal.cli.importer.facebook.otherpeople = आपकी टाइमलाइ�
 
 journal.cli.importer.facebook.partial = जो फ़ाइलें पढ़ी नहीं जा सकीं, उनके बिना आगे बढ़ें
 
+journal.cli.importer.facebook.picturechoice = आपकी पोस्ट की तस्वीरें
+
 journal.cli.importer.facebook.pictures = तस्वीरें और वीडियो, जो नहीं लाए गए: { $value }
+
+journal.cli.importer.facebook.picturesadded = आपकी पोस्ट के साथ शामिल तस्वीरें: { $value }
+
+journal.cli.importer.facebook.picturesheld = तस्वीरें, जो नहीं जोड़ी गईं क्योंकि उनकी पोस्ट पहले लाई जा चुकी थीं: { $value }
+
+journal.cli.importer.facebook.picturesmissing = छोड़ी गई तस्वीरें, क्योंकि वे इस ZIP में नहीं हैं: { $value }
+
+journal.cli.importer.facebook.picturesnone = इन्हें छोड़ दें
+
+journal.cli.importer.facebook.picturesnoroom = आपका जर्नल जिस कंप्यूटर पर चलता है, उसमें इन तस्वीरों के लिए जगह कम है। जगह खाली करें या तस्वीरें छोड़ दें।
+
+journal.cli.importer.facebook.picturesover = छोड़ी गई तस्वीरें, क्योंकि पाँच मिनट की पोस्ट से सिर्फ़ 20 लाई जा सकती हैं: { $value }
+
+journal.cli.importer.facebook.picturesposts = छोटी कॉपी लाएँ
+
+journal.cli.importer.facebook.picturesunusable = छोड़ी गई तस्वीरें, क्योंकि वे बहुत बड़ी, ऐनिमेटेड या पढ़ी न जा सकने वाली हैं: { $value }
 
 journal.cli.importer.facebook.place = जगह: { $value }
 

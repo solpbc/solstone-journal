@@ -574,11 +574,11 @@ fn prepare_segment_localized_with(
                 continue;
             }
             match fs::read_to_string(&path) {
-                Ok(markdown) if !markdown.trim().is_empty() => {
+                Ok(stored) if !stored.trim().is_empty() => {
                     let markdown = format_file(
                         FileFormat::Content(Family::Markdown),
                         &path.to_string_lossy(),
-                        &markdown,
+                        &stored,
                         FormatterView::LiteralMarkdown,
                     )
                     .chunks
@@ -597,7 +597,49 @@ fn prepare_segment_localized_with(
                     } else {
                         None
                     };
-                    chunks.push(json!({"type":"markdown","time":time,"timestamp":timestamp,"markdown":display.as_deref().unwrap_or(markdown.trim()),"source_ref":{"filename":path.file_name().and_then(|name| name.to_str()).unwrap_or_default()}}));
+                    let mut chunk = json!({"type":"markdown","time":time,"timestamp":timestamp,"markdown":display.as_deref().unwrap_or(markdown.trim()),"source_ref":{"filename":path.file_name().and_then(|name| name.to_str()).unwrap_or_default()}});
+                    let pictured =
+                        stream == "import.facebook" && path.ends_with("social_transcript.md");
+                    let pictures = if pictured {
+                        post_pictures(root, day, stream, key, &dir)
+                    } else {
+                        Vec::new()
+                    };
+                    let posts = (!pictures.is_empty())
+                        .then(|| std::fs::read(dir.join("social.json")).ok())
+                        .flatten()
+                        .and_then(|snapshot| {
+                            solstone_core_format::content::segment_items::split_posts(
+                                &stored, &snapshot,
+                            )
+                        });
+                    if let Some(posts) = posts {
+                        // Each post with its own pictures under it.
+                        for (index, (post, at)) in posts.into_iter().enumerate() {
+                            let mut entry = chunk.clone();
+                            entry["markdown"] = json!(post);
+                            if let Some(at) = at.and_then(|at| at.checked_mul(1000)) {
+                                entry["time"] = json!(local_time(&zone, at));
+                                entry["timestamp"] = json!(at);
+                            }
+                            let own: Vec<_> = pictures
+                                .iter()
+                                .filter(|picture| {
+                                    picture.get("post").and_then(Value::as_u64)
+                                        == Some(index as u64)
+                                })
+                                .collect();
+                            if !own.is_empty() {
+                                entry["attachments"] = json!(own);
+                            }
+                            chunks.push(entry);
+                        }
+                    } else {
+                        if !pictures.is_empty() {
+                            chunk["attachments"] = json!(pictures);
+                        }
+                        chunks.push(chunk);
+                    }
                     markdown_added = true;
                 }
                 Ok(_) => {}
@@ -1648,6 +1690,21 @@ fn imported_conversation_turns<'a>(
         }
         Some(chunk)
     })
+}
+
+/// The pictures on a segment's posts, with where each one stands.
+fn post_pictures(
+    root: &Path,
+    day: &str,
+    stream: &str,
+    key: &str,
+    dir: &Path,
+) -> Vec<Map<String, Value>> {
+    use solstone_core_format::content::segment_items::{derive_picture_state, read_pictures};
+    read_pictures(dir)
+        .iter()
+        .map(|picture| derive_picture_state(root, stream, day, key, picture))
+        .collect()
 }
 
 // Fields for the owner's controls stay out of general message projections.
@@ -2932,6 +2989,90 @@ mod tests {
         // The group heading names its clock time: the segment's start plus 12 s.
         let screen_text = md_files["screen_text"].as_str().unwrap();
         assert!(screen_text.starts_with("## 10:00:12 · "), "{screen_text}");
+    }
+
+    #[test]
+    fn a_post_segment_lists_its_pictures_and_where_each_one_stands() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let dir = root.join("chronicle/20260101/import.facebook/100000_300");
+        let ids: Vec<String> = ["a", "b", "c", "d"].iter().map(|c| c.repeat(64)).collect();
+        for id in &ids {
+            std::fs::create_dir_all(dir.join("items").join(id)).unwrap();
+        }
+        std::fs::write(
+            dir.join("social_transcript.md"),
+            "**10:00 · post**\n\nThree ferries.\n\n---\n\n**10:01 · post**\n\nTwo kites.",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("social.json"),
+            r#"{"records":[{"at":1767261600},{"at":1767261660}]}"#,
+        )
+        .unwrap();
+        let listed: Vec<_> = ids
+            .iter()
+            .enumerate()
+            .map(|(n, id)| json!({"attachment_id": id, "name": "Ada Example · post", "mime": "image/jpeg", "sender": "Ada Example", "post": n / 3}))
+            .collect();
+        std::fs::write(
+            dir.join("pictures.json"),
+            json!({"pictures": listed}).to_string(),
+        )
+        .unwrap();
+        let item = |id: &str, name: &str, body: &str| {
+            std::fs::write(dir.join("items").join(id).join(name), body).unwrap();
+        };
+        item(&ids[0], "image_transcript.md", "# a\n\nA red kite.");
+        std::fs::write(dir.join(format!("att_{}.jpg", ids[1])), b"raw").unwrap();
+        std::fs::write(dir.join(format!("att_{}.jpg", ids[2])), b"raw").unwrap();
+        item(
+            &ids[2],
+            "state.json",
+            r#"{"state":"pending","settled":false,"wait":"blocked","thinking_off":true}"#,
+        );
+        item(
+            &ids[3],
+            "state.json",
+            r#"{"state":"failed","settled":true}"#,
+        );
+
+        let page = prepare_segment(
+            root,
+            "20260101",
+            "import.facebook",
+            "100000_300",
+            Timestamp::now(),
+        )
+        .unwrap();
+        let posts = page["chunks"].as_array().unwrap();
+        assert_eq!(posts.len(), 2, "{page}");
+        for (post, words, pictures) in [(0, "Three ferries.", 3), (1, "Two kites.", 1)] {
+            assert!(posts[post]["markdown"].as_str().unwrap().ends_with(words));
+            assert_eq!(
+                posts[post]["attachments"].as_array().unwrap().len(),
+                pictures
+            );
+        }
+        assert_eq!(posts[1]["timestamp"], 1_767_261_660_000_i64);
+        let pictures: Vec<_> = posts
+            .iter()
+            .flat_map(|post| post["attachments"].as_array().unwrap())
+            .collect();
+        let states: Vec<_> = pictures.iter().map(|p| p["state"].as_str()).collect();
+        assert_eq!(
+            states,
+            [
+                Some("ready"),
+                Some("pending"),
+                Some("pending"),
+                Some("failed")
+            ]
+        );
+        assert_eq!(pictures[0]["item_ref"], json!(ids[0]));
+        assert_eq!(pictures[0]["kind"], "photos");
+        assert_eq!(pictures[2]["thinking_off"], true);
+        assert!(!page.to_string().contains("A red kite."));
     }
 
     #[test]

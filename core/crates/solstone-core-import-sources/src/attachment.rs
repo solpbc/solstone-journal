@@ -416,6 +416,25 @@ fn truncate_utf8_bytes(text: &str, max_bytes: usize) -> (String, bool) {
     (text[..end].trim_end().to_owned(), true)
 }
 
+fn gif_moves(bytes: &[u8]) -> Result<bool, SenseAttachmentFailure> {
+    let rejection = |_| SenseAttachmentFailure::Unreadable;
+    let gif = image::codecs::gif::GifDecoder::new(Cursor::new(bytes)).map_err(rejection)?;
+    let mut frames = gif.into_frames();
+    frames
+        .next()
+        .ok_or(SenseAttachmentFailure::Unreadable)?
+        .map_err(rejection)?;
+    Ok(frames.next().transpose().map_err(rejection)?.is_some())
+}
+
+/// Whether these bytes are a GIF that [`prepare_sense_installed`] would read.
+pub(crate) fn is_still_gif(bytes: &[u8]) -> bool {
+    let dimensions = ImageReader::with_format(Cursor::new(bytes), ImageFormat::Gif)
+        .into_dimensions()
+        .is_ok_and(|(w, h)| u64::from(w) * u64::from(h) <= MAX_SOURCE_PIXELS);
+    dimensions && gif_moves(bytes) == Ok(false)
+}
+
 fn prepare_image(
     name: &str,
     bytes: &[u8],
@@ -440,15 +459,7 @@ fn prepare_image(
         ImageFormat::WebP => image::codecs::webp::WebPDecoder::new(Cursor::new(bytes))
             .map_err(rejection)?
             .has_animation(),
-        ImageFormat::Gif => {
-            let gif = image::codecs::gif::GifDecoder::new(Cursor::new(bytes)).map_err(rejection)?;
-            let mut frames = gif.into_frames();
-            frames
-                .next()
-                .ok_or(SenseAttachmentFailure::Unreadable)?
-                .map_err(rejection)?;
-            frames.next().transpose().map_err(rejection)?.is_some()
-        }
+        ImageFormat::Gif => gif_moves(bytes)?,
         _ => false,
     };
     if animated {

@@ -7021,7 +7021,7 @@
       return `<p class="tr-msg-cut">${window.JournalI18n.renderHtml('journal.window.transcripts.message.truncated')}</p>`;
     }
 
-    function messageAttachmentsHtml(attachments) {
+    function messageAttachmentsHtml(attachments, stream = 'import.email') {
       const list = Array.isArray(attachments)
         ? attachments.filter(item => item && typeof item.name === 'string' && item.name.trim())
         : [];
@@ -7069,7 +7069,7 @@
         if (Object.hasOwn(kindLabels, att.kind)) {
           html += ` <small>${window.JournalI18n.renderHtml(kindLabels[att.kind])}</small>`;
         }
-        if (typeof att.sender === 'string' && att.sender.trim()) {
+        if (stream === 'import.email' && typeof att.sender === 'string' && att.sender.trim()) {
           html += ` <small>${window.JournalI18n.renderHtml('journal.window.transcripts.stretch.copy.from.from')} ${escapeHtml(att.sender.trim())}</small>`;
         }
         if (Number.isSafeInteger(att.thoughts) && att.thoughts >= 0) {
@@ -7079,9 +7079,9 @@
         if (validId(att.item_ref)) {
           const itemDay = att.item_day || day;
           const itemSegment = att.item_segment || selectedSegment?.key;
-          const itemUrl = `/app/transcripts/api/segment/${encodeURIComponent(itemDay)}/import.email/${encodeURIComponent(itemSegment)}/items/${att.item_ref}`;
+          const itemUrl = `/app/transcripts/api/segment/${encodeURIComponent(itemDay)}/${encodeURIComponent(stream)}/${encodeURIComponent(itemSegment)}/items/${att.item_ref}`;
           html += ` <button type="button" class="tr-msg-doc-link" data-item-ref="${att.item_ref}" data-filename="${escapeHtml(att.name)}" data-item-url="${escapeHtml(itemUrl)}" aria-expanded="false">${window.JournalI18n.renderHtml('journal.window.transcripts.show.label')}</button>`;
-        } else if (validId(att.attachment_id) && ['ambiguous', 'too_large', 'failed'].includes(att.state)) {
+        } else if (stream === 'import.email' && validId(att.attachment_id) && ['ambiguous', 'too_large', 'failed'].includes(att.state)) {
           const label = att.state === 'failed' ? 'journal.window.chrome.retry' : 'journal.window.sources.email.file.action.bring.in';
           html += ` <button type="button" class="tr-msg-import" data-attachment-id="${att.attachment_id}">${window.JournalI18n.renderHtml(label)}</button>`;
         }
@@ -7353,7 +7353,7 @@
         if (button) {
           const quote = button.closest('details');
           if (quote) quote.open = true;
-          revealBoundedEntry(targetEl, button.closest('.tr-msg'));
+          revealBoundedEntry(targetEl, button.closest('.tr-msg, .tr-entry'));
           openMessageAttachment(button);
           button.scrollIntoView?.({ block: 'nearest' });
         }
@@ -8581,6 +8581,7 @@
           html += `<div class="tr-entry-time">${timeStr}</div>`;
           html += '<div class="tr-entry-content">';
           html += `<div class="tr-entry-text">${text}</div>`;
+          if (selectedSegment?.stream === 'import.facebook') html += messageAttachmentsHtml(item.attachments, selectedSegment.stream);
           html += '</div></div>';
         } else if (item.type === 'calendar') {
           // A calendar note reads as plain text, one field per line.

@@ -18,7 +18,8 @@ use crate::{
     ContentName, MediaClassifier, content::JournalMedia, original_deletion, original_trash,
 };
 
-/// Import streams whose segments never carry raw audio/video originals.
+/// Import streams whose segments never keep a raw recording. A picture some of
+/// them bring in is read, kept as a small copy and removed.
 const NON_MEDIA_IMPORT_STREAMS: &[&str] = &[
     "import.apple_health",
     "import.apple_journal",
@@ -39,7 +40,7 @@ const NON_MEDIA_IMPORT_STREAMS: &[&str] = &[
     "import.strava",
 ];
 
-/// Whether `stream` is a known import stream that never creates raw media files.
+/// Whether `stream` is a known import stream that never keeps raw media files.
 #[must_use]
 pub fn is_non_media_import_stream(stream: &str) -> bool {
     NON_MEDIA_IMPORT_STREAMS.contains(&stream)

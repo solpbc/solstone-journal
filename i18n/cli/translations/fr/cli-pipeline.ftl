@@ -1276,7 +1276,25 @@ journal.cli.importer.facebook.otherpeople = publications d’autres personnes su
 
 journal.cli.importer.facebook.partial = continuer sans les fichiers qui n’ont pas pu être lus
 
+journal.cli.importer.facebook.picturechoice = photos de vos publications
+
 journal.cli.importer.facebook.pictures = photos et vidéos non importées : { $value }
+
+journal.cli.importer.facebook.picturesadded = photos incluses avec vos publications : { $value }
+
+journal.cli.importer.facebook.picturesheld = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
+
+journal.cli.importer.facebook.picturesmissing = photos ignorées, car elles ne sont pas dans ce ZIP : { $value }
+
+journal.cli.importer.facebook.picturesnone = ne pas les importer
+
+journal.cli.importer.facebook.picturesnoroom = l'ordinateur de votre journal n'a pas assez d'espace libre pour ces photos. libérez de l'espace ou n'importez pas les photos.
+
+journal.cli.importer.facebook.picturesover = photos ignorées, car cinq minutes de publications sont limitées à 20 photos : { $value }
+
+journal.cli.importer.facebook.picturesposts = importer de petites copies
+
+journal.cli.importer.facebook.picturesunusable = photos ignorées, car trop grandes, animées ou illisibles : { $value }
 
 journal.cli.importer.facebook.place = lieu : { $value }
 

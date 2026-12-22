@@ -14612,7 +14612,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = choisis le format { "JSON" } et une plage de dates qui couvre toute la période. d’autres réglages sont peut-être déjà sélectionnés.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = cette importation n’inclut pas les photos, les vidéos ni les messages vocaux { "Messenger" }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = votre journal garde de petites copies des photos de vos publications, pas celles en taille réelle. cette importation n’inclut ni vidéos, ni messages vocaux { "Messenger" }, ni photos des discussions.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = sur { "Facebook" }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 

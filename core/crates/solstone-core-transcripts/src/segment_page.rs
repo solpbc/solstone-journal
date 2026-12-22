@@ -1079,7 +1079,7 @@ fn read_window(
         && segment
             .parent()
             .and_then(Path::file_name)
-            .is_some_and(|stream| stream == "import.email")
+            .is_some_and(|stream| stream == "import.email" || stream == "import.facebook")
         && let Some(root) = segment.ancestors().nth(4)
         && let Some(parent) = path.parent().and_then(|dir| dir.strip_prefix(root).ok())
     {

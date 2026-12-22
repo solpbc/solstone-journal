@@ -87,7 +87,10 @@ pub(crate) fn imported(root: &Path, folder: &str, size: PictureSize) -> Reply {
     let Some(dir) = open(root, &Path::new("chronicle").join(folder)) else {
         return unreadable();
     };
-    if folder.contains("/import.email/") {
+    if ["/import.email/", "/import.facebook/"]
+        .iter()
+        .any(|stream| folder.contains(stream))
+    {
         return still(&dir, ["preview.jpg".to_owned()], size);
     }
     still(

@@ -254,7 +254,7 @@ fn router_with_dependencies_and_speech(
             post(reprocess::reprocess_segment),
         )
         .route(
-            "/app/transcripts/api/segment/{day}/import.email/{segment_key}/items/{id}/{part}",
+            "/app/transcripts/api/segment/{day}/{stream}/{segment_key}/items/{id}/{part}",
             get(segment_item::get),
         )
         .route(

@@ -402,8 +402,8 @@ fn search_response_with_index_in(
                 }
                 if let Some((id, _)) = solstone_core_format::content::segment_items::coordinate(&hit.metadata.path) {
                     let mut parts = hit.metadata.path.trim_start_matches("chronicle/").split('/');
-                    if let (Some(day), Some("import.email"), Some(key)) = (parts.next(), parts.next(), parts.next()) {
-                        hit_obj["attachment_url"] = json!(format!("/app/transcripts/{day}?stream=import.email&item={id}#{key}/transcript"));
+                    if let (Some(day), Some(stream @ ("import.email" | "import.facebook")), Some(key)) = (parts.next(), parts.next(), parts.next()) {
+                        hit_obj["attachment_url"] = json!(format!("/app/transcripts/{day}?stream={stream}&item={id}#{key}/transcript"));
                     }
                 }
                 if let Some((item, message)) = conversation_hits.remove(&hit.row_id) {

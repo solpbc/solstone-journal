@@ -118,8 +118,19 @@ pub(super) struct ChatFile {
     size: u64,
 }
 
+/// A file a post or message names, by its place in the ZIP.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Member {
+    pub index: usize,
+    pub size: u64,
+    pub crc: u32,
+}
+
 pub struct Export {
     zip: ZipArchive<File>,
+    /// The folder that paths written in the export start from.
+    folder: String,
+    members: BTreeMap<String, usize>,
     pub(super) files: Vec<Found>,
     remaining: u64,
     pub(super) limit: u64,
@@ -307,6 +318,7 @@ impl Export {
         let mut found: BTreeMap<String, Found> = BTreeMap::new();
         let (mut chats, mut profile) = (Vec::new(), None);
         let (mut media, mut html) = (0, false);
+        let mut members = BTreeMap::new();
         for (index, name) in names.iter().enumerate() {
             let entry = zip.by_index(index)?;
             if !safe_path(name)
@@ -330,6 +342,9 @@ impl Export {
                 continue;
             };
             media += usize::from(is_media(extension));
+            if !matches!(extension, "json" | "html") {
+                members.insert(name.clone(), index);
+            }
             if let Some((folder, part)) = chat_part(relative, flat) {
                 chats.push(ChatFile {
                     entry: name.clone(),
@@ -381,6 +396,8 @@ impl Export {
         };
         Ok(Some(Self {
             zip,
+            folder,
+            members,
             files: found.into_values().collect(),
             remaining: MAX_EXPANDED,
             limit: MAX_JSON,
@@ -410,6 +427,32 @@ impl Export {
         let profile: Value = self.decode(index, size).ok()?;
         let name = super::records::text(&profile["profile_v2"]["name"]["full_name"]);
         (!name.is_empty()).then_some(name)
+    }
+
+    /// The file a post names, when this ZIP holds it. A web address or a path
+    /// that leaves the export names nothing here.
+    pub(super) fn member(&mut self, uri: &str) -> Option<Member> {
+        let path = uri.strip_prefix("./").unwrap_or(uri);
+        if path.is_empty() || !safe_path(path) {
+            return None;
+        }
+        let index = *self.members.get(&format!("{}{path}", self.folder))?;
+        let entry = self.zip.by_index_raw(index).ok()?;
+        Some(Member {
+            index,
+            size: entry.size(),
+            crc: entry.crc32(),
+        })
+    }
+
+    /// The first bytes of a file, no more than `limit` of them.
+    pub(super) fn start(&mut self, member: &Member, limit: u64) -> io::Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        self.zip
+            .by_index(member.index)?
+            .take(limit)
+            .read_to_end(&mut bytes)?;
+        Ok(bytes)
     }
 
     fn decode<T: DeserializeOwned>(&mut self, index: usize, size: u64) -> io::Result<T> {

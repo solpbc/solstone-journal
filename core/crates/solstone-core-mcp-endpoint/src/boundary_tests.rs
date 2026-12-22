@@ -272,6 +272,121 @@ fn facebook_follows_the_social_grant_and_its_events_follow_calendar() {
 }
 
 #[test]
+fn a_post_and_its_pictures_open_together_and_only_with_social_media() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let write = |name: &str, body: &str| {
+        write_segment_file(root, DAY, "import.facebook", SEGMENT, "alpha", name, body);
+    };
+    write(
+        "social_transcript.md",
+        "**12:00 · post**\n\nfirstpost\n\n---\n\n**12:01 · post**\n\nsecondpost",
+    );
+    write("social.json", r#"{"records":[{},{}]}"#);
+    let ids = ["a".repeat(64), "b".repeat(64)];
+    let listed: Vec<_> = ids
+        .iter()
+        .enumerate()
+        .map(|(post, id)| {
+            json!({"attachment_id": id, "name": format!("picture {post}"),
+                "mime": "image/jpeg", "sender": "Ada Example", "post": post})
+        })
+        .collect();
+    write("pictures.json", &json!({"pictures": listed}).to_string());
+    let dir = root
+        .join("chronicle")
+        .join(DAY)
+        .join("import.facebook")
+        .join(SEGMENT);
+    for (id, name, words) in [
+        (&ids[0], "image_transcript.md", "kiteneedle"),
+        (&ids[1], "screenshot_transcript.md", "ticketneedle"),
+    ] {
+        let item = dir.join("items").join(id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(item.join(name), words).unwrap();
+        image::DynamicImage::new_rgb8(12, 8)
+            .save(item.join("preview.jpg"))
+            .unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let grant = |kinds: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+    let hits = |query: &str| {
+        probe(&journal, "search", json!({"query": query})).unwrap()["results"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    grant(&["social"]);
+    let mut held = Vec::new();
+    for (place, picture, post) in [
+        (0, "kiteneedle", "firstpost"),
+        (1, "ticketneedle", "secondpost"),
+    ] {
+        let found = hits(picture);
+        assert_eq!(found.len(), 1, "{found:?}");
+        let opened = dispatch_output(
+            &journal,
+            "fetch",
+            json!({"reference": found[0]["reference"]}),
+        );
+        assert_eq!(opened.value["picture"]["state"], "attached");
+        assert_eq!(opened.images.len(), 1);
+        let back = probe(
+            &journal,
+            "fetch",
+            json!({"reference": opened.value["message_reference"]}),
+        )
+        .unwrap();
+        let said = hits(post);
+        let words = probe(
+            &journal,
+            "fetch",
+            json!({"reference": said[0]["reference"]}),
+        )
+        .unwrap();
+        assert!(back["text"].as_str().unwrap().contains(post), "{back}");
+        let links = words["attachment_references"].as_array().unwrap();
+        assert_eq!(links.len(), 2, "{words}");
+        assert_eq!(links[place]["name"], format!("picture {place}"));
+        let there = probe(
+            &journal,
+            "fetch",
+            json!({"reference": links[place]["reference"]}),
+        )
+        .unwrap();
+        assert!(there["text"].as_str().unwrap().contains(picture));
+        held.push(found[0]["reference"].clone());
+        held.push(links[place]["reference"].clone());
+    }
+    grant(&[
+        "photos",
+        "documents",
+        "screen_text",
+        "screenshots",
+        "messages",
+        "transcripts",
+    ]);
+    for words in ["kiteneedle", "ticketneedle", "firstpost"] {
+        assert!(hits(words).is_empty(), "{words}");
+    }
+    for reference in &held {
+        assert!(probe(&journal, "fetch", json!({"reference": reference})).is_err());
+    }
+}
+
+#[test]
 fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
     const NOON: &str = "120000_299";
     let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();

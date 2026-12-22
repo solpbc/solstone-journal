@@ -1,0 +1,16 @@
+{
+  "description": "Facebook export import and review.",
+  "context": "Shown when reviewing a Facebook export. The first message labels a choice about the pictures on the owner's posts; the next two are its options; the last says why the import can't start.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9dbbdce0a99abb2a5a7138d86bbba4f1b52d7661de197ac00b09ee82437414e2",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1276,7 +1276,25 @@ journal.cli.importer.facebook.otherpeople = post scritti da altre persone sul tu
 
 journal.cli.importer.facebook.partial = continua senza i file che non è stato possibile leggere
 
+journal.cli.importer.facebook.picturechoice = foto dei tuoi post
+
 journal.cli.importer.facebook.pictures = foto e video non importati: { $value }
+
+journal.cli.importer.facebook.picturesadded = foto incluse con i tuoi post: { $value }
+
+journal.cli.importer.facebook.picturesheld = foto non aggiunte perché i loro post erano già stati importati: { $value }
+
+journal.cli.importer.facebook.picturesmissing = foto escluse perché non sono in questo ZIP: { $value }
+
+journal.cli.importer.facebook.picturesnone = non importarle
+
+journal.cli.importer.facebook.picturesnoroom = sul computer del tuo diario non c'è abbastanza spazio libero per queste foto. libera spazio o non importare le foto.
+
+journal.cli.importer.facebook.picturesover = foto escluse perché da cinque minuti di post se ne possono importare solo 20: { $value }
+
+journal.cli.importer.facebook.picturesposts = importa copie piccole
+
+journal.cli.importer.facebook.picturesunusable = foto escluse perché troppo grandi, animate o illeggibili: { $value }
 
 journal.cli.importer.facebook.place = luogo: { $value }
 

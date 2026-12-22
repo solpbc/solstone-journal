@@ -73,7 +73,10 @@ pub(crate) async fn serve_file(
         let Some(stream) = components.next() else {
             return false;
         };
-        if !stream.eq_ignore_ascii_case(std::ffi::OsStr::new("import.email")) {
+        if !["import.email", "import.facebook"]
+            .iter()
+            .any(|name| stream.eq_ignore_ascii_case(std::ffi::OsStr::new(name)))
+        {
             return false;
         }
         let Some(_segment) = components.next() else {

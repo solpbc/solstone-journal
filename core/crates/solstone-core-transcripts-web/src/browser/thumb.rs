@@ -130,7 +130,9 @@ fn is_blocked_thumb_target(journal_root: &Path, stream: &str, key: &str, file: &
     if stream.eq_ignore_ascii_case("health") {
         return true;
     }
-    if stream.eq_ignore_ascii_case("import.email")
+    if ["import.email", "import.facebook"]
+        .iter()
+        .any(|name| stream.eq_ignore_ascii_case(name))
         && (file.eq_ignore_ascii_case("items")
             || solstone_core_format::content::segment_items::is_raw_attachment_name_ci(file))
     {

@@ -4951,6 +4951,41 @@ for (const linkedFile of ['sent', 'answered']) test(`a selected email opens its 
   assert.strictEqual(env.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-import').length, 0);
 });
 
+test('a Facebook post lists its pictures, opens the read one, and offers no email retry', async () => {
+  const id = 'a'.repeat(64);
+  const seg = {
+    key: '101600_300', stream: 'import.facebook', start: '10:16', end: '10:21',
+    types: ['markdown'], data_state: { markdown: 'analyzed' },
+  };
+  const env = await conversationEnvironment(
+    `https://journal.example/app/transcripts/20200115?stream=import.facebook&item=${id}#101600_300/transcript`,
+    [seg]
+  );
+  const picture = (name, more) => ({ name, mime: 'image/jpeg', sender: 'Ada Example', post: 0, ...more });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { markdown: 'analyzed' },
+    chunks: [{
+      type: 'markdown', time: '10:16:00', timestamp: 0, markdown: 'Three ferries.',
+      source_ref: { filename: 'social_transcript.md' },
+      attachments: [
+        picture('Ada Example · post · 10:16', { state: 'ready', kind: 'photos', item_ref: id, attachment_id: id }),
+        picture('second', { state: 'pending', wait: 'blocked', thinking_off: true, attachment_id: 'b'.repeat(64) }),
+        picture('third', { state: 'failed', attachment_id: 'c'.repeat(64) }),
+      ],
+    }],
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+  const rows = pane.querySelectorAll('.tr-msg-attachments li');
+  assert.strictEqual(rows.length, 3, pane.innerHTML);
+  const open = pane.querySelector('.tr-msg-doc-link');
+  assert.strictEqual(open.dataset.itemUrl, `/app/transcripts/api/segment/20200115/import.facebook/101600_300/items/${id}`);
+  assert.strictEqual(open.getAttribute('aria-expanded'), 'true', 'a search link opens its picture');
+  assert.ok(rows[1].textContent.includes(env.window.JournalI18n.renderHtml('journal.window.sources.email.file.state.pending.thinking')));
+  assert.ok(rows[2].textContent.includes(env.window.JournalI18n.renderHtml('journal.window.sources.email.file.state.failed')));
+  assert.strictEqual(pane.querySelector('.tr-msg-import'), null);
+});
+
 // Devices on the detail rail, the key above the rails, and today kept live.
 
 const DEVICE_LABELS = {

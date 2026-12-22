@@ -678,10 +678,11 @@ impl SenseDispatcher {
                 && paths
                     .iter()
                     .any(|p| crate::registry::is_journal_library_photo(&self.journal, p));
-            let received_email_attachment = context.source.as_deref() == Some("email")
-                && paths
-                    .iter()
-                    .any(|p| crate::registry::is_journal_email_attachment(&self.journal, p));
+            let received_email_attachment =
+                matches!(context.source.as_deref(), Some("email" | "facebook"))
+                    && paths
+                        .iter()
+                        .any(|p| crate::registry::is_journal_email_attachment(&self.journal, p));
             if (!batch || is_archive(&context) || received_photo || received_email_attachment)
                 && !state.day_leases.contains_key(&context.key.day)
             {

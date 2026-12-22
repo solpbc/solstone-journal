@@ -58,7 +58,7 @@ pub(crate) fn discover(
     let is_email = dir
         .parent()
         .and_then(Path::file_name)
-        .is_some_and(|name| name == "import.email");
+        .is_some_and(|name| name == "import.email" || name == "import.facebook");
     for entry in entries.flatten() {
         let path = entry.path();
         if (private_still && !independent_recording(&path)) || !path.is_file() {

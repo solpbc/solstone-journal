@@ -92,6 +92,12 @@ pub struct Record {
     /// Pictures and videos this record had. Not part of what it says.
     #[serde(default)]
     pub pictures: usize,
+    /// Where the export keeps them. Never written to the journal.
+    #[serde(skip)]
+    pub media: Vec<String>,
+    /// Pictures and videos the export gives no file for.
+    #[serde(skip)]
+    pub unnamed: usize,
 }
 
 impl Record {
@@ -111,6 +117,8 @@ impl Record {
             until: None,
             hosted: false,
             pictures: 0,
+            media: Vec::new(),
+            unnamed: 0,
         }
     }
 }
@@ -203,6 +211,17 @@ fn push_new(items: &mut Vec<String>, item: String) {
     }
 }
 
+fn push_media(record: &mut Record, media: &Value) {
+    let uri = repair(media["uri"].as_str().unwrap_or_default())
+        .trim()
+        .to_owned();
+    if uri.is_empty() {
+        record.unnamed += 1;
+    } else {
+        push_new(&mut record.media, uri);
+    }
+}
+
 /// The shape shared by posts, stories and comments.
 fn posted(surface: Surface, row: &Value) -> Option<Record> {
     let mut record = Record::new(surface, usable(row["timestamp"].as_i64())?);
@@ -227,7 +246,10 @@ fn posted(surface: Surface, row: &Value) -> Option<Record> {
         .iter()
         .flat_map(|attachment| list(&attachment["data"]))
     {
-        record.pictures += usize::from(data["media"].is_object());
+        if data["media"].is_object() {
+            record.pictures += 1;
+            push_media(&mut record, &data["media"]);
+        }
         if record.place.is_empty() {
             record.place = text(&data["place"]["name"]);
         }
@@ -381,8 +403,14 @@ fn labelled(surface: Surface, row: &Value) -> Option<Record> {
         _ => record.words = field("Message", top.first().and_then(plain)),
     }
     record.pictures = list(&row["media"]).len();
+    for media in list(&row["media"]) {
+        push_media(&mut record, media);
+    }
     for (_, item) in &all {
         record.pictures += list(&item["media"]).len();
+        for media in list(&item["media"]) {
+            push_media(&mut record, media);
+        }
         // A link back to Facebook's own copy says nothing about the record.
         if !event && surface != Surface::Post {
             push_new(&mut record.links, text(&item["href"]));
@@ -463,6 +491,10 @@ fn fill(into: &mut Record, from: Record) {
     into.until = into.until.or(from.until);
     into.hosted |= from.hosted;
     into.pictures = into.pictures.max(from.pictures);
+    into.unnamed = into.unnamed.max(from.unnamed);
+    for uri in from.media {
+        push_new(&mut into.media, uri);
+    }
 }
 
 /// Read every known file. A file that cannot be read is named, never dropped

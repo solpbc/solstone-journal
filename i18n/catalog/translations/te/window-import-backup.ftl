@@ -2476,7 +2476,7 @@ journal.window.import.guide.facebook.encrypted = ఎండ్-టు-ఎండ�
 
 journal.window.import.guide.facebook.format = ఫార్మాట్‌గా { $slot1 }, తేదీ పరిధిగా మొత్తం సమయం ఎంచుకోండి. అక్కడ ముందే వేరేవి ఎంచుకుని ఉండవచ్చు.
 
-journal.window.import.guide.facebook.left = ఈ దిగుమతి చిత్రాలు, వీడియోలు లేదా { $slot1 } వాయిస్ సందేశాలను తీసుకురాదు.
+journal.window.import.guide.facebook.left = మీ జర్నల్ మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను ఉంచుతుంది, పూర్తి పరిమాణంవి కాదు. ఈ దిగుమతి వీడియోలు, { $slot1 } వాయిస్ సందేశాలు లేదా చాట్‌లలోని చిత్రాలను తీసుకురాదు.
 
 journal.window.import.guide.facebook.open = { $slot1 } లో సెట్టింగ్‌లు తెరిచి, మీ సమాచారాన్ని ఎగుమతి చేసే ఎంపిక కోసం చూడండి. దాన్ని మీ పరికరానికి ఎగుమతి చేసేలా ఎంచుకోండి.
 

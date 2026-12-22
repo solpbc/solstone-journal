@@ -382,6 +382,13 @@ fn resolve_input_metadata(segment: &Path, id: &str, fallback_name: &str) -> (Str
     if let Some(input) = segment_items::read_input(segment, id) {
         return (input.name, input.mime, input.keep_original);
     }
+    // A post's picture is only ever kept as a reduced copy.
+    if let Some(picture) = segment_items::read_pictures(segment)
+        .into_iter()
+        .find(|picture| picture.attachment_id == id)
+    {
+        return (picture.name, picture.mime, false);
+    }
     if let Some((name, mime)) = find_metadata_in_transcript(segment, id) {
         // Fail safe to keeping the original when input.json is absent.
         return (name, mime, true);
@@ -577,6 +584,66 @@ mod tests {
         let raw = seg.join(format!("att_{id}.{ext}"));
         fs::write(&raw, bytes).unwrap();
         raw
+    }
+
+    #[test]
+    fn a_post_picture_keeps_no_original_even_when_its_input_is_lost() {
+        let tmp = tempfile::tempdir().unwrap();
+        let seg = tmp
+            .path()
+            .join("chronicle/20261206/import.facebook/101600_300");
+        fs::create_dir_all(&seg).unwrap();
+        fs::write(seg.join("social_transcript.md"), "A post.").unwrap();
+        let ids = ["1c".repeat(32), "2c".repeat(32)];
+        let listed: Vec<_> = ids
+            .iter()
+            .map(|id| {
+                serde_json::json!({"attachment_id": id, "name": "Ada Example · post",
+                    "mime": "image/jpeg", "sender": "Ada Example", "post": 0})
+            })
+            .collect();
+        fs::write(
+            seg.join("pictures.json"),
+            serde_json::json!({"pictures": listed}).to_string(),
+        )
+        .unwrap();
+        for (n, id) in ids.iter().enumerate() {
+            let raw = stage_raw(
+                &seg,
+                id,
+                "jpg",
+                "Ada Example · post",
+                "image/jpeg",
+                false,
+                b"raw",
+            );
+            if n == 1 {
+                fs::remove_file(seg.join(ITEMS_DIR).join(id).join(INPUT_FILE)).unwrap();
+            }
+            let settled = process_raw_email_attachment_with(
+                tmp.path(),
+                &raw,
+                1_700_000_000,
+                &|name, mime, _| {
+                    assert_eq!((name, mime), ("Ada Example · post", "image/jpeg"));
+                    Ok(PreparedAttachment {
+                        kind: "photos",
+                        text: "A red kite.".into(),
+                        preview_jpeg: Some(vec![0xff, 0xd8]),
+                        partial: false,
+                        thoughts: 1,
+                    })
+                },
+                &|_, _| Ok(()),
+            )
+            .unwrap();
+            assert!(settled);
+            assert!(!raw.exists(), "the picture is kept only as a reduced copy");
+            let item = seg.join(ITEMS_DIR).join(id);
+            assert!(item.join("preview.jpg").is_file());
+            assert!(item.join("image_transcript.md").is_file());
+            assert!(segment_items::original_path(&seg, id).is_none());
+        }
     }
 
     #[test]

@@ -1200,7 +1200,25 @@ journal.cli.importer.facebook.otherpeople = โพสต์ที่คนอื
 
 journal.cli.importer.facebook.partial = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
 
+journal.cli.importer.facebook.picturechoice = รูปภาพในโพสต์ของคุณ
+
 journal.cli.importer.facebook.pictures = รูปภาพและวิดีโอที่ไม่ได้นำเข้า: { $value }
+
+journal.cli.importer.facebook.picturesadded = รูปภาพที่รวมไว้กับโพสต์ของคุณ: { $value }
+
+journal.cli.importer.facebook.picturesheld = รูปภาพที่ไม่ได้เพิ่มเพราะเคยนำเข้าโพสต์แล้ว: { $value }
+
+journal.cli.importer.facebook.picturesmissing = รูปภาพที่ไม่ได้นำเข้าเพราะไม่อยู่ใน ZIP นี้: { $value }
+
+journal.cli.importer.facebook.picturesnone = ไม่ต้องนำเข้า
+
+journal.cli.importer.facebook.picturesnoroom = คอมพิวเตอร์ที่เก็บเจอร์นัลของคุณมีพื้นที่ว่างไม่พอสำหรับรูปภาพเหล่านี้ เพิ่มพื้นที่ว่างหรือเลือกไม่นำเข้ารูปภาพ
+
+journal.cli.importer.facebook.picturesover = รูปภาพที่ไม่ได้นำเข้าเพราะโพสต์ในช่วงห้านาทีนำเข้าได้เพียง 20 รูป: { $value }
+
+journal.cli.importer.facebook.picturesposts = นำเข้าสำเนาขนาดเล็ก
+
+journal.cli.importer.facebook.picturesunusable = รูปภาพที่ไม่ได้นำเข้าเพราะใหญ่เกินไป เคลื่อนไหว หรืออ่านไม่ได้: { $value }
 
 journal.cli.importer.facebook.place = สถานที่: { $value }
 

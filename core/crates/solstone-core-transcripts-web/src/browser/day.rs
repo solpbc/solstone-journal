@@ -628,7 +628,9 @@ pub(crate) fn discover_visual(
     }
 
     let entries = read_regular_filenames(dir);
-    let is_email = stream.eq_ignore_ascii_case("import.email");
+    let is_email = ["import.email", "import.facebook"]
+        .iter()
+        .any(|name| stream.eq_ignore_ascii_case(name));
     let is_photo_stream =
         stream == "import.image" || is_library_photos_stream(journal_root, stream);
 

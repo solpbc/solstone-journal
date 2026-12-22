@@ -4596,6 +4596,110 @@ fn verified_markdown_document(
     (chunk.content == indexed).then_some(full_text)
 }
 
+/// A reference to a related entry, given only where that entry is itself readable.
+fn mint_linked_entry(
+    root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    access: &ConnectionBoundary,
+    stream: &str,
+    (path, idx): (&str, i64),
+    expected: Option<&str>,
+) -> Option<String> {
+    if !live_allows(root, access, path, Some(stream))
+        || !crate::source_release::check_indexed_source_release(root, path)
+    {
+        return None;
+    }
+    let (rid, _) = current_row_id(root, access, path, idx, -1).ok()??;
+    let chunk = read_indexed_entry(
+        root,
+        QueryBoundary::Connection(access.clone()),
+        path,
+        idx,
+        rid,
+        MAX_INDEXED_ENTRY_BYTES,
+    )
+    .ok()?;
+    let text = chunk.content()?;
+    if expected.is_some_and(|expected| expected != text) {
+        return None;
+    }
+    codec()
+        .mint(
+            principal.connection,
+            snapshot.generation,
+            ReferenceTarget::Entry(EntryReference {
+                day: path.split('/').next()?.into(),
+                stream: stream.into(),
+                path: path.into(),
+                idx,
+                row_id: rid,
+                activity_proof: None,
+                record_identity: None,
+                markdown_fingerprint: path.ends_with(".md").then(|| digest(text)),
+                source_digest: None,
+                byte_offset: None,
+            }),
+        )
+        .ok()
+}
+
+/// Leads from posts to their pictures and from a picture to its posts. Opening
+/// a post opens every post of its segment, so every picture of theirs is listed;
+/// each one's name says when its post was made.
+fn post_picture_links(
+    root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    entry: &EntryReference,
+    result: &mut Value,
+) {
+    use solstone_core_format::content::segment_items;
+    const STREAM: &str = "import.facebook";
+    let parts: Vec<_> = entry.path.split('/').collect();
+    let [day, STREAM, key, ..] = parts.as_slice() else {
+        return;
+    };
+    let folder = format!("{day}/{STREAM}/{key}");
+    let text = format!("{folder}/social_transcript.md");
+    let picture = segment_items::coordinate(&entry.path);
+    if entry.path != text && picture.is_none() {
+        return;
+    }
+    let access = boundary(snapshot, None, None);
+    if !live_allows(root, &access, &text, Some(STREAM)) {
+        return;
+    }
+    let segment = root.join("chronicle").join(&folder);
+    let pictures = segment_items::read_pictures(&segment);
+    let mint =
+        |path: &str| mint_linked_entry(root, principal, snapshot, &access, STREAM, (path, 0), None);
+    if let Some((id, _)) = picture {
+        if pictures.iter().any(|picture| picture.attachment_id == id)
+            && let Some(reference) = mint(&text)
+        {
+            result["message_reference"] = Value::String(reference);
+        }
+        return;
+    }
+    let links: Vec<_> = pictures
+        .iter()
+        .filter_map(|picture| {
+            let file = segment_items::published_item(&segment, &picture.attachment_id)?;
+            let path = format!(
+                "{folder}/items/{}/{}",
+                picture.attachment_id,
+                file.file_name()?.to_str()?
+            );
+            Some(json!({"name": picture.name, "reference": mint(&path)?}))
+        })
+        .collect();
+    if !links.is_empty() {
+        result["attachment_references"] = Value::Array(links);
+    }
+}
+
 /// An email item's relationship is itself visible only where both ends are readable.
 fn email_item_links(
     root: &Path,
@@ -4627,44 +4731,16 @@ fn email_item_links(
     let Ok(raw) = std::str::from_utf8(&bytes) else {
         return;
     };
-    let mint = |path: &str, idx: i64, expected: Option<&str>| -> Option<String> {
-        if !live_allows(root, &access, path, Some("import.email"))
-            || !crate::source_release::check_indexed_source_release(root, path)
-        {
-            return None;
-        }
-        let (rid, _) = current_row_id(root, &access, path, idx, -1).ok()??;
-        let chunk = read_indexed_entry(
+    let mint = |path: &str, idx: i64, expected: Option<&str>| {
+        mint_linked_entry(
             root,
-            QueryBoundary::Connection(access.clone()),
-            path,
-            idx,
-            rid,
-            MAX_INDEXED_ENTRY_BYTES,
+            principal,
+            snapshot,
+            &access,
+            "import.email",
+            (path, idx),
+            expected,
         )
-        .ok()?;
-        let text = chunk.content()?;
-        if expected.is_some_and(|expected| expected != text) {
-            return None;
-        }
-        codec()
-            .mint(
-                principal.connection,
-                snapshot.generation,
-                ReferenceTarget::Entry(EntryReference {
-                    day: path.split('/').next()?.into(),
-                    stream: "import.email".into(),
-                    path: path.into(),
-                    idx,
-                    row_id: rid,
-                    activity_proof: None,
-                    record_identity: None,
-                    markdown_fingerprint: path.ends_with(".md").then(|| digest(text)),
-                    source_digest: None,
-                    byte_offset: None,
-                }),
-            )
-            .ok()
     };
     let mut links = Vec::new();
     let rows = raw
@@ -5280,6 +5356,7 @@ fn fetch_with_links(
                 value["source"] = json!(source_label(&source_labels(journal_root), stream));
             }
             email_item_links(journal_root, principal, snapshot, &entry, &text, &mut value);
+            post_picture_links(journal_root, principal, snapshot, &entry, &mut value);
             if let Some(hidden) = hidden {
                 value["hidden"] = Value::Bool(hidden);
             }
@@ -5333,14 +5410,17 @@ fn fetch_with_links(
                 value["picture"] = state;
             }
             if let Some(folder) = crate::screen_picture::import_folder(&entry.path) {
-                let (mut info, image) = if snapshot
-                    .categories
-                    .contains(&AdmittedCategory::Screenshots)
+                let kind = if solstone_core_format::content::segment_items::social_path(&entry.path)
                 {
+                    AdmittedCategory::Social
+                } else {
+                    AdmittedCategory::Screenshots
+                };
+                let (mut info, image) = if snapshot.categories.contains(&kind) {
                     crate::screen_picture::imported(journal_root, folder, picture_size)
                 } else {
                     (
-                        json!({"state":"not_allowed","message":kind_refusal(AdmittedCategory::Screenshots)}),
+                        json!({"state":"not_allowed","message":kind_refusal(kind)}),
                         None,
                     )
                 };

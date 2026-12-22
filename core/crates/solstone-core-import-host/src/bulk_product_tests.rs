@@ -554,7 +554,8 @@ fn finishes_an_interrupted_import(retry: bool) {
     for (name, value) in [
         (
             "your_facebook_activity/posts/your_posts_1.json",
-            json!([{"timestamp": at, "data": [{"post": "We took the ferry."}]}]),
+            json!([{"timestamp": at, "data": [{"post": "We took the ferry."}],
+                "attachments": [{"data": [{"media": {"uri": "photos/ferry.jpg"}}]}]}]),
         ),
         (
             "your_facebook_activity/events/your_event_responses.json",
@@ -578,6 +579,9 @@ fn finishes_an_interrupted_import(retry: bool) {
             .unwrap();
         zip.write_all(value.to_string().as_bytes()).unwrap();
     }
+    zip.start_file("photos/ferry.jpg", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(b"\xff\xd8\xff\xe0 a ferry").unwrap();
     zip.finish().unwrap();
     let all = [("chats", "all")];
     let mut d = dispatch(&file, ID, &all, false);
@@ -597,7 +601,15 @@ fn finishes_an_interrupted_import(retry: bool) {
     };
     let none = |_: &PlannedAsset| Err(std::io::Error::from(std::io::ErrorKind::NotFound));
     let plans = make(ID);
+    fs::create_dir_all(&journal).unwrap();
+    let mut full = make(ID);
+    let picture = full.iter_mut().find_map(|plan| plan.pictures.first_mut());
+    picture.unwrap().size = u64::MAX / 2;
+    let refused = review(&d, &journal, &full, none).unwrap();
+    assert_eq!(refused.size["ready"], false);
+    assert!(refused.size.to_string().contains("enough free space"));
     let reviewed = review(&d, &journal, &plans, none).unwrap();
+    assert_eq!(reviewed.size["ready"], true);
     confirm(&journal, &file, ID, &reviewed.size);
     let facts =
         solstone_core_import::admit_running_attempt(&journal, ID, 1, Some("facebook")).unwrap();
@@ -619,6 +631,30 @@ fn finishes_an_interrupted_import(retry: bool) {
     fs::rename(stage.join(&first), journal.join(&first)).unwrap();
     solstone_core_import::release_attempt(&journal, ID);
 
+    let one_picture = || {
+        let mut found = 0;
+        for day in fs::read_dir(journal.join("chronicle")).unwrap().flatten() {
+            let stream = day.path().join("import.facebook");
+            for segment in fs::read_dir(stream).into_iter().flatten().flatten() {
+                found += fs::read_dir(segment.path())
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .filter(|file| file.file_name().to_string_lossy().starts_with("att_"))
+                    .count();
+            }
+        }
+        assert_eq!(found, 1);
+        assert!(
+            !fs::read_dir(journal.join("imports").join(ID))
+                .unwrap()
+                .flatten()
+                .any(|entry| entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".takeout-stage"))
+        );
+    };
     let start = |id: &str| {
         let mut d = dispatch(&file, id, &all, false);
         d.source = RegistrySource::Facebook;
@@ -637,6 +673,7 @@ fn finishes_an_interrupted_import(retry: bool) {
         assert!(!journal.join("imports").join(ID).join(INTENT).exists());
         assert!(make(ID).iter().all(|plan| plan.items.is_empty()));
         assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
+        one_picture();
         return;
     }
     // The same export under another import id finishes the first one instead of
@@ -658,4 +695,5 @@ fn finishes_an_interrupted_import(retry: bool) {
     }
     assert!(make(ID).iter().all(|plan| plan.items.is_empty()));
     assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
+    one_picture();
 }

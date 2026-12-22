@@ -317,7 +317,20 @@ fn review(
         false
     };
     let retention_only = needs_original && plans.iter().any(|p| p.skipped > 0);
-    value["ready"] = json!(available && (any || retention_only) && plans.iter().all(|p| p.ready));
+    let pictures = plans
+        .iter()
+        .flat_map(|p| &p.pictures)
+        .fold(0u64, |sum, picture| sum.saturating_add(picture.size));
+    // Free space changes from minute to minute, so it is not in the digest.
+    let fits = facebook::pictures_fit(journal, pictures).map_err(message)?;
+    if !fits {
+        lines.push(solstone_core_cli_copy::text(
+            "journal.cli.importer.facebook.picturesnoroom",
+        ));
+        value["review_lines"] = json!(lines);
+    }
+    value["ready"] =
+        json!(available && fits && (any || retention_only) && plans.iter().all(|p| p.ready));
     let thinking = solstone_core_import::size::thinking_settings(journal)?;
     value["plan_digest"] = json!(format!(
         "{:x}",
@@ -741,6 +754,15 @@ fn prepare(
                 .map_err(message)?;
             add_outputs(stage, &[path], &mut outputs)?;
         }
+        // Not outputs: the segment is announced by its text, and the planner
+        // asks for each picture to be read once the segment is live.
+        facebook::stage_pictures(
+            &d.media,
+            &plan.pictures,
+            &stage.join("chronicle"),
+            &plan.stream,
+        )
+        .map_err(message)?;
         for asset in &plan.assets {
             let path = &review.inputs[&asset.digest];
             let name = super::held_file_name(&asset.file_name);

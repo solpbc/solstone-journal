@@ -88,7 +88,7 @@ pub(crate) fn discover_eligible_audio_files(
     };
     let private_still = stream == solstone_core_segment::PHOTOS_SOURCE
         && solstone_core_segment::photo_observation::library_photo_is_private(dir);
-    let is_email = stream == "import.email";
+    let is_email = matches!(stream, "import.email" | "import.facebook");
     let mut names = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();

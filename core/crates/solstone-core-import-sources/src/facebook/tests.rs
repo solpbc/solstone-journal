@@ -723,3 +723,276 @@ mod planning {
         assert!(refused.to_string().contains("JSON"));
     }
 }
+
+mod with_pictures {
+    use super::*;
+    use crate::facebook::{PlannedPicture, stage_pictures};
+    use crate::takeout::plan::ProductPlan;
+    use solstone_core_format::content::segment_items::{
+        PicturesFile, parse_raw_attachment_name, read_input, read_state,
+    };
+    use std::collections::BTreeMap;
+
+    const POSTS: &str =
+        "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json";
+
+    fn image(format: image::ImageFormat, shade: u8) -> Vec<u8> {
+        let mut out = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(8, 8, image::Rgb([shade; 3])))
+            .write_to(&mut out, format)
+            .unwrap();
+        out.into_inner()
+    }
+
+    fn moving_gif() -> Vec<u8> {
+        let mut out = Vec::new();
+        {
+            let mut gif = image::codecs::gif::GifEncoder::new(&mut out);
+            for shade in [0, 255] {
+                gif.encode_frame(image::Frame::new(image::RgbaImage::from_pixel(
+                    4,
+                    4,
+                    image::Rgba([shade; 4]),
+                )))
+                .unwrap();
+            }
+        }
+        out
+    }
+
+    fn pictured(at: i64, words: &str, uris: &[&str]) -> Value {
+        let media: Vec<_> = uris
+            .iter()
+            .map(|uri| json!({"media": {"uri": uri}}))
+            .collect();
+        json!({"timestamp": at, "data": [{"post": words}], "attachments": [{"data": media}]})
+    }
+
+    fn export(posts: &[Value], members: &[(&str, Vec<u8>)]) -> NamedTempFile {
+        let posts = json!(posts).to_string();
+        let mut files = vec![(POSTS, posts.as_bytes())];
+        files.extend(
+            members
+                .iter()
+                .map(|(name, bytes)| (*name, bytes.as_slice())),
+        );
+        zip(&files)
+    }
+
+    fn planned(file: &NamedTempFile, id: &str, choice: Option<&str>) -> ProductPlan {
+        let journal = tempfile::tempdir().unwrap();
+        let selection: BTreeMap<_, _> = choice
+            .map(|value| ("pictures".to_owned(), value.to_owned()))
+            .into_iter()
+            .collect();
+        super::super::plan(
+            file.path(),
+            journal.path(),
+            &selection,
+            &jiff::tz::TimeZone::UTC,
+            jiff::civil::date(2026, 12, 20),
+            id,
+        )
+        .unwrap()
+        .remove(0)
+    }
+
+    fn staged(file: &NamedTempFile, plan: &ProductPlan) -> (tempfile::TempDir, std::path::PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        let first = &plan.pictures[0];
+        let segment = root
+            .path()
+            .join(&first.day)
+            .join(&plan.stream)
+            .join(&first.segment);
+        std::fs::create_dir_all(&segment).unwrap();
+        stage_pictures(file.path(), &plan.pictures, root.path(), &plan.stream).unwrap();
+        (root, segment)
+    }
+
+    fn mimes(pictures: &[PlannedPicture]) -> Vec<&str> {
+        pictures.iter().map(|picture| picture.mime).collect()
+    }
+
+    fn passage(plan: &ProductPlan) -> &str {
+        &plan.files[0].contents
+    }
+
+    #[test]
+    fn a_post_brings_in_its_still_pictures_and_says_what_it_left() {
+        let jpeg = image(image::ImageFormat::Jpeg, 10);
+        let file = export(
+            &[pictured(
+                T,
+                "Three ferries.",
+                &[
+                    "your_facebook_activity/posts/media/a.jpg",
+                    "./your_facebook_activity/posts/media/b.png",
+                    "your_facebook_activity/posts/media/c.mp4",
+                    "https://example.com/d.jpg",
+                    "../outside.jpg",
+                    "your_facebook_activity/posts/media/gone.jpg",
+                    "your_facebook_activity/posts/media/page.jpg",
+                    "your_facebook_activity/posts/media/moving.gif",
+                    "your_facebook_activity/posts/media/still.gif",
+                ],
+            )],
+            &[
+                ("your_facebook_activity/posts/media/a.jpg", jpeg.clone()),
+                (
+                    "your_facebook_activity/posts/media/b.png",
+                    image(image::ImageFormat::Png, 20),
+                ),
+                ("your_facebook_activity/posts/media/c.mp4", vec![0; 64]),
+                (
+                    "your_facebook_activity/posts/media/page.jpg",
+                    b"<html>not a picture</html>".to_vec(),
+                ),
+                (
+                    "your_facebook_activity/posts/media/moving.gif",
+                    moving_gif(),
+                ),
+                (
+                    "your_facebook_activity/posts/media/still.gif",
+                    image(image::ImageFormat::Gif, 30),
+                ),
+            ],
+        );
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!(
+            mimes(&plan.pictures),
+            ["image/jpeg", "image/png", "image/gif"]
+        );
+        assert_eq!(plan.thoughts, 3);
+        // Nine named, three brought in.
+        assert!(passage(&plan).ends_with(": 6"), "{}", passage(&plan));
+        for stored in plan.files.iter().map(|f| &f.contents) {
+            assert!(!stored.contains("media/") && !stored.contains("example.com"));
+        }
+
+        let (_root, segment) = staged(&file, &plan);
+        let mut raws: Vec<_> = std::fs::read_dir(&segment)
+            .unwrap()
+            .filter_map(|entry| entry.unwrap().file_name().into_string().ok())
+            .filter(|name| parse_raw_attachment_name(name).is_some())
+            .collect();
+        raws.sort();
+        assert_eq!(raws.len(), 3);
+        let listed: PicturesFile =
+            serde_json::from_slice(&std::fs::read(segment.join("pictures.json")).unwrap()).unwrap();
+        assert_eq!(listed.pictures.len(), 3);
+        assert!(listed.pictures.iter().all(|picture| picture.post == 0));
+        let first = &plan.pictures[0].id;
+        assert_eq!(
+            std::fs::read(segment.join(format!("att_{first}.jpg"))).unwrap(),
+            jpeg
+        );
+    }
+
+    #[test]
+    fn a_picture_named_twice_is_one_picture_and_an_oversized_one_is_counted() {
+        let uri = "photos_and_videos/a.jpg";
+        let mut huge = image(image::ImageFormat::Jpeg, 3);
+        huge.resize(crate::attachment::MAX_FILE_BYTES + 1, 0);
+        let members = [
+            (uri, image(image::ImageFormat::Jpeg, 2)),
+            ("photos_and_videos/huge.jpg", huge),
+        ];
+        let twice = export(&[pictured(T, "One.", &[uri, uri])], &members);
+        let plan = planned(&twice, "20261222_010000", None);
+        assert_eq!(plan.pictures.len(), 1);
+        assert!(passage(&plan).ends_with("One."), "{}", passage(&plan));
+
+        let large = export(
+            &[pictured(T, "Two.", &[uri, "photos_and_videos/huge.jpg"])],
+            &members,
+        );
+        let plan = planned(&large, "20261222_010000", None);
+        assert_eq!(plan.pictures.len(), 1);
+        assert!(passage(&plan).ends_with(": 1"), "{}", passage(&plan));
+        assert!(
+            plan.lines.iter().any(|line| line.contains("unreadable: 1")),
+            "{:?}",
+            plan.lines
+        );
+    }
+
+    #[test]
+    fn turning_pictures_off_leaves_them_all_out() {
+        let file = export(
+            &[pictured(T, "One.", &["photos_and_videos/a.jpg"])],
+            &[(
+                "photos_and_videos/a.jpg",
+                image(image::ImageFormat::Jpeg, 1),
+            )],
+        );
+        let plan = planned(&file, "20261222_010000", Some("none"));
+        assert!(plan.pictures.is_empty());
+        assert_eq!(plan.thoughts, 0);
+        assert!(passage(&plan).ends_with(": 1"));
+        let choice = |plan: &ProductPlan| {
+            plan.choices
+                .iter()
+                .find(|c| c["key"] == "pictures")
+                .cloned()
+        };
+        assert_eq!(choice(&plan).unwrap()["selected"], "none");
+        // A post without a picture asks nothing about them.
+        let plain = export(&[post(T, "Words only.")], &[]);
+        assert!(choice(&planned(&plain, "20261222_010000", None)).is_none());
+    }
+
+    #[test]
+    fn five_minutes_of_posts_take_twenty_pictures() {
+        let names: Vec<String> = (0..25)
+            .map(|n| format!("photos_and_videos/{n}.jpg"))
+            .collect();
+        let members: Vec<_> = names
+            .iter()
+            .map(|name| (name.as_str(), image(image::ImageFormat::Jpeg, 9)))
+            .collect();
+        let uris: Vec<&str> = names.iter().map(String::as_str).collect();
+        let file = export(
+            &[
+                pictured(T, "Many.", &uris[..15]),
+                pictured(T + 30, "More.", &uris[15..]),
+            ],
+            &members,
+        );
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!(plan.pictures.len(), 20);
+        let ids: std::collections::BTreeSet<_> = plan.pictures.iter().map(|p| &p.id).collect();
+        assert_eq!(ids.len(), 20);
+        assert_eq!(plan.pictures.iter().filter(|p| p.post == 1).count(), 5);
+        assert_eq!(
+            plan.pictures,
+            planned(&file, "20261222_010000", None).pictures
+        );
+        // Another import of the same post names its pictures anew.
+        let other = planned(&file, "20261222_020000", None);
+        assert!(other.pictures.iter().all(|p| !ids.contains(&p.id)));
+    }
+
+    #[test]
+    fn a_picture_damaged_past_its_start_is_settled_and_the_post_stays() {
+        let mut long = image(image::ImageFormat::Jpeg, 40);
+        long.extend((0..200_000u32).flat_map(|n| n.wrapping_mul(2_654_435_761).to_le_bytes()));
+        let file = export(
+            &[pictured(T, "Cracked.", &["photos_and_videos/a.jpg"])],
+            &[("photos_and_videos/a.jpg", long)],
+        );
+        // Change one stored byte well past what the review reads.
+        let mut bytes = std::fs::read(file.path()).unwrap();
+        let middle = bytes.len() / 2;
+        bytes[middle] ^= 0xff;
+        std::fs::write(file.path(), bytes).unwrap();
+        let plan = planned(&file, "20261222_010000", None);
+        assert_eq!(plan.pictures.len(), 1);
+        let (_root, segment) = staged(&file, &plan);
+        let id = &plan.pictures[0].id;
+        assert!(read_input(&segment, id).is_none());
+        let state = read_state(&segment, id).unwrap();
+        assert_eq!((state.state.as_str(), state.settled), ("failed", true));
+        assert!(!segment.join(format!("att_{id}.jpg")).exists());
+    }
+}

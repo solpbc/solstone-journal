@@ -14612,7 +14612,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = elige { "JSON" } como formato y todo el historial como rango de fechas. es posible que tengan otra opción seleccionada.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = esta importación no trae fotos, videos ni mensajes de voz de { "Messenger" }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = tu diario guarda copias pequeñas de las fotos de tus publicaciones, no las de tamaño completo. esta importación no trae videos, mensajes de voz de { "Messenger" } ni fotos de los chats.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = en { "Facebook" }, abre la configuración y busca la opción para exportar tu información. elige exportarla a tu dispositivo.
 

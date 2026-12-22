@@ -7,10 +7,12 @@
 mod archive;
 mod chat_plan;
 mod messages;
+mod pictures;
 mod plan;
 mod records;
 
 pub use archive::{Export, Refusal, claims_path};
+pub use pictures::{PlannedPicture, pictures_fit, stage as stage_pictures};
 pub use plan::{PASSAGE, SNAPSHOT, SOURCE, plan};
 pub use records::{Contents, Record, Surface, read};
 

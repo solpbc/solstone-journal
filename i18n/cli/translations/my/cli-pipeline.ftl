@@ -1067,7 +1067,25 @@ journal.cli.importer.facebook.otherpeople = သင့် တိုင်မ်�
 
 journal.cli.importer.facebook.partial = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
 
+journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များရှိ ပုံများ
+
 journal.cli.importer.facebook.pictures = မထည့်သွင်းထားသည့် ပုံများနှင့် ဗီဒီယိုများ: { $value }
+
+journal.cli.importer.facebook.picturesadded = သင့်ပို့စ်များနှင့်အတူ ပါဝင်သည့် ပုံများ: { $value }
+
+journal.cli.importer.facebook.picturesheld = ပို့စ်များကို ယခင်က ထည့်သွင်းပြီးဖြစ်၍ မထည့်သည့် ပုံများ: { $value }
+
+journal.cli.importer.facebook.picturesmissing = ဤ ZIP ထဲတွင် မပါ၍ ချန်ထားသည့် ပုံများ: { $value }
+
+journal.cli.importer.facebook.picturesnone = ချန်ထားပါ
+
+journal.cli.importer.facebook.picturesnoroom = သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာတွင် ဤပုံများအတွက် နေရာမလောက်ပါ။ နေရာလွတ်လုပ်ပါ သို့မဟုတ် ပုံများကို ချန်ထားပါ။
+
+journal.cli.importer.facebook.picturesover = ငါးမိနစ်စာ ပို့စ်များမှ ပုံ 20 သာ ထည့်နိုင်၍ ချန်ထားသည့် ပုံများ: { $value }
+
+journal.cli.importer.facebook.picturesposts = အရွယ်အစားငယ်သည့် မိတ္တူများ ထည့်သွင်းပါ
+
+journal.cli.importer.facebook.picturesunusable = ကြီးလွန်း၊ လှုပ်ရှား သို့မဟုတ် ဖတ်မရ၍ ချန်ထားသည့် ပုံများ: { $value }
 
 journal.cli.importer.facebook.place = နေရာ: { $value }
 

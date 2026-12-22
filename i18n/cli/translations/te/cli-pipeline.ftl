@@ -596,7 +596,25 @@ journal.cli.importer.facebook.otherpeople = మీ టైమ్‌లైన్�
 
 journal.cli.importer.facebook.partial = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
 
+journal.cli.importer.facebook.picturechoice = మీ పోస్ట్‌లలోని చిత్రాలు
+
 journal.cli.importer.facebook.pictures = తీసుకురాని చిత్రాలు, వీడియోలు: { $value }
+
+journal.cli.importer.facebook.picturesadded = మీ పోస్ట్‌లతో చేర్చిన చిత్రాలు: { $value }
+
+journal.cli.importer.facebook.picturesheld = వాటి పోస్ట్‌లను ముందే తీసుకువచ్చినందున చేర్చని చిత్రాలు: { $value }
+
+journal.cli.importer.facebook.picturesmissing = ఈ ZIP లో లేనందున వదిలేసిన చిత్రాలు: { $value }
+
+journal.cli.importer.facebook.picturesnone = వాటిని వదిలేయండి
+
+journal.cli.importer.facebook.picturesnoroom = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఈ చిత్రాలకు తగినంత ఖాళీ లేదు. ఖాళీ చేయండి లేదా చిత్రాలను వదిలేయండి.
+
+journal.cli.importer.facebook.picturesover = ఐదు నిమిషాల పోస్ట్‌ల నుండి 20 మాత్రమే తేగలిగినందున వదిలేసిన చిత్రాలు: { $value }
+
+journal.cli.importer.facebook.picturesposts = చిన్న కాపీలను తీసుకురండి
+
+journal.cli.importer.facebook.picturesunusable = చాలా పెద్దవి, యానిమేటెడ్ లేదా చదవలేనివి కావడంతో వదిలేసిన చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.place = ప్రదేశం: { $value }
 

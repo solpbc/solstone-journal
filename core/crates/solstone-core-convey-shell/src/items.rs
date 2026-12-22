@@ -2079,12 +2079,12 @@ fn day_href_for(day: &str, stream: &str, seg_key: &str, tab: Option<&str>) -> St
     }
 }
 
-fn email_item_day_href(day: &str, seg_key: &str, item_id: &str) -> String {
-    format!("/app/transcripts/{day}?stream=import.email&item={item_id}#{seg_key}/transcript")
+fn email_item_day_href(day: &str, stream: &str, seg_key: &str, item_id: &str) -> String {
+    format!("/app/transcripts/{day}?stream={stream}&item={item_id}#{seg_key}/transcript")
 }
 
-fn email_item_preview_url(day: &str, seg_key: &str, item_id: &str) -> String {
-    format!("/app/transcripts/api/segment/{day}/import.email/{seg_key}/items/{item_id}/preview")
+fn email_item_preview_url(day: &str, stream: &str, seg_key: &str, item_id: &str) -> String {
+    format!("/app/transcripts/api/segment/{day}/{stream}/{seg_key}/items/{item_id}/preview")
 }
 
 // ── Splitters for multi-file watched-folder and Obsidian markdown ───────────
@@ -3186,9 +3186,9 @@ fn extract_segment_items(
         );
     }
 
-    if stream == "import.email" {
+    if segment_items::thinking_waits_for_attachments(stream) {
         return extract_email_segment_items(
-            root, ctx, facets, day, seg_key, seg_dir, locale, detail,
+            root, ctx, facets, day, stream, seg_key, seg_dir, locale, detail,
         );
     }
 
@@ -3462,6 +3462,7 @@ fn extract_email_segment_items(
     ctx: &ScanContext,
     facets: Option<&mut FacetBadgeCache>,
     day: &str,
+    stream: &str,
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
@@ -3475,14 +3476,14 @@ fn extract_email_segment_items(
     }
     let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
-    let source_label = crate::window_catalog::text(locale, "journal.window.items.source.email");
+    let source_label = if stream == "import.email" {
+        crate::window_catalog::text(locale, "journal.window.items.source.email")
+    } else {
+        friendly_import_stream_label(stream, locale)
+    };
     let import_id = ctx
         .import_by_segment
-        .get(&(
-            day.to_owned(),
-            "import.email".to_owned(),
-            seg_key.to_owned(),
-        ))
+        .get(&(day.to_owned(), stream.to_owned(), seg_key.to_owned()))
         .cloned();
     let mut out = Vec::new();
     for path in paths {
@@ -3517,13 +3518,13 @@ fn extract_email_segment_items(
             && detail == RowDetail::Full
             && is_regular_file(&preview_path)
         {
-            Some(email_item_preview_url(day, seg_key, email_id))
+            Some(email_item_preview_url(day, stream, seg_key, email_id))
         } else {
             None
         };
         let id = ItemId {
             day: day.to_owned(),
-            stream: "import.email".to_owned(),
+            stream: stream.to_owned(),
             segment: seg_key.to_owned(),
             slot: ItemSlot::Email(email_id.to_owned()),
         }
@@ -3544,7 +3545,7 @@ fn extract_email_segment_items(
             day: day.to_owned(),
             time: time.clone(),
             sort_key: segment_sort_key(day, seg_key, None),
-            stream: "import.email".to_owned(),
+            stream: stream.to_owned(),
             segment: seg_key.to_owned(),
             facet: facet.clone(),
             format_label,
@@ -3553,7 +3554,7 @@ fn extract_email_segment_items(
             snippet: extract_snippet(&raw),
             media_url,
             audio_url: None,
-            day_href: email_item_day_href(day, seg_key, email_id),
+            day_href: email_item_day_href(day, stream, seg_key, email_id),
         });
     }
     out

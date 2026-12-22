@@ -1200,7 +1200,25 @@ journal.cli.importer.facebook.otherpeople = 其他人在你的时间线上发布
 
 journal.cli.importer.facebook.partial = 不包含无法读取的文件而继续
 
+journal.cli.importer.facebook.picturechoice = 你帖子中的照片
+
 journal.cli.importer.facebook.pictures = 未导入的照片和视频：{ $value }
+
+journal.cli.importer.facebook.picturesadded = 随帖子一起导入的照片：{ $value }
+
+journal.cli.importer.facebook.picturesheld = 因帖子以前已导入而未添加的照片：{ $value }
+
+journal.cli.importer.facebook.picturesmissing = 因不在此 ZIP 中而略过的照片：{ $value }
+
+journal.cli.importer.facebook.picturesnone = 不导入
+
+journal.cli.importer.facebook.picturesnoroom = 运行日志的电脑没有足够的可用空间来存放这些照片。请腾出一些空间，或不导入照片。
+
+journal.cli.importer.facebook.picturesover = 因任意五分钟内的帖子最多只能导入 20 张而略过的照片：{ $value }
+
+journal.cli.importer.facebook.picturesposts = 导入小尺寸副本
+
+journal.cli.importer.facebook.picturesunusable = 因过大、为动图或无法读取而略过的照片：{ $value }
 
 journal.cli.importer.facebook.place = 地点：{ $value }
 

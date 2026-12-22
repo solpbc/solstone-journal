@@ -15,27 +15,28 @@ use solstone_core_format::content::segment_items;
 /// Owner-session reader. Every request resolves the same typed publication used by search.
 pub(crate) async fn get(
     State(state): State<Arc<AppState>>,
-    RoutePath((day, key, id, part)): RoutePath<(String, String, String, String)>,
+    RoutePath((day, stream, key, id, part)): RoutePath<(String, String, String, String, String)>,
 ) -> Response {
     let root = state.journal_root.clone();
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsSegment,
         move || {
-            read(&root, &day, &key, &id, &part)
+            read(&root, &day, &stream, &key, &id, &part)
                 .unwrap_or_else(|| StatusCode::NOT_FOUND.into_response())
         },
     )
     .await
 }
 
-fn read(root: &Path, day: &str, key: &str, id: &str, part: &str) -> Option<Response> {
-    if !crate::day::valid_day(day)
+fn read(root: &Path, day: &str, stream: &str, key: &str, id: &str, part: &str) -> Option<Response> {
+    if !segment_items::thinking_waits_for_attachments(stream)
+        || !crate::day::valid_day(day)
         || solstone_core_format::segment::segment_key(key).as_deref() != Some(key)
         || !segment_items::valid_id(id)
     {
         return None;
     }
-    let origin = format!("chronicle/{day}/import.email/{key}");
+    let origin = format!("chronicle/{day}/{stream}/{key}");
     let segment = root.join(&origin);
     let file = segment_items::published_item(&segment, id)?;
     let name = file.file_name()?.to_str()?;
@@ -114,7 +115,16 @@ mod tests {
         fs::write(seg.join("conversation_transcript.jsonl"), "{}\n").unwrap();
         fs::write(item.join("document_transcript.md"), "a plan").unwrap();
         fs::write(item.join("original.bin"), b"%PDF-").unwrap();
-        let response = |part| read(root.path(), "20261118", "101600_0", &id, part);
+        let response = |part| {
+            read(
+                root.path(),
+                "20261118",
+                "import.email",
+                "101600_0",
+                &id,
+                part,
+            )
+        };
         assert!(response("text").is_some());
         assert_eq!(
             response("original").unwrap().headers()[header::CONTENT_DISPOSITION],
@@ -131,6 +141,30 @@ mod tests {
         assert!(response("original").is_none());
     }
 
+    #[test]
+    fn a_post_picture_opens_and_no_other_stream_does() {
+        let root = tempfile::tempdir().unwrap();
+        let id = "c".repeat(64);
+        for stream in ["import.facebook", "import.linkedin"] {
+            let seg = root
+                .path()
+                .join("chronicle/20261118")
+                .join(stream)
+                .join("101600_300");
+            let item = seg.join("items").join(&id);
+            fs::create_dir_all(&item).unwrap();
+            fs::write(seg.join("social_transcript.md"), "A post.").unwrap();
+            fs::write(item.join("image_transcript.md"), "a red kite").unwrap();
+            fs::write(item.join("preview.jpg"), b"pixels").unwrap();
+            for part in ["text", "preview"] {
+                let opened = read(root.path(), "20261118", stream, "101600_300", &id, part);
+                assert_eq!(opened.is_some(), stream == "import.facebook", "{part}");
+            }
+        }
+        let escaped = "../20261118/import.facebook";
+        assert!(read(root.path(), "20261118", escaped, "101600_300", &id, "text").is_none());
+    }
+
     #[tokio::test]
     async fn owner_reads_raw_att_original_and_rejects_symlink() {
         use axum::body::to_bytes;
@@ -145,14 +179,30 @@ mod tests {
         let raw_bytes = b"%PDF-1.7 raw original bytes";
         fs::write(seg.join(format!("att_{id}.pdf")), raw_bytes).unwrap();
 
-        let text_resp = read(root.path(), "20261206", "101600_0", &id, "text").unwrap();
+        let text_resp = read(
+            root.path(),
+            "20261206",
+            "import.email",
+            "101600_0",
+            &id,
+            "text",
+        )
+        .unwrap();
         let text_body: serde_json::Value =
             serde_json::from_slice(&to_bytes(text_resp.into_body(), 64 * 1024).await.unwrap())
                 .unwrap();
         assert_eq!(text_body["original"], true);
         assert_eq!(text_body["kind"], "documents");
 
-        let orig_resp = read(root.path(), "20261206", "101600_0", &id, "original").unwrap();
+        let orig_resp = read(
+            root.path(),
+            "20261206",
+            "import.email",
+            "101600_0",
+            &id,
+            "original",
+        )
+        .unwrap();
         assert_eq!(
             orig_resp.headers()[header::CONTENT_DISPOSITION],
             "attachment"
@@ -166,12 +216,30 @@ mod tests {
             let outside = root.path().join("outside.pdf");
             fs::write(&outside, b"secret").unwrap();
             std::os::unix::fs::symlink(&outside, seg.join(format!("att_{id}.pdf"))).unwrap();
-            let sym_text = read(root.path(), "20261206", "101600_0", &id, "text").unwrap();
+            let sym_text = read(
+                root.path(),
+                "20261206",
+                "import.email",
+                "101600_0",
+                &id,
+                "text",
+            )
+            .unwrap();
             let sym_json: serde_json::Value =
                 serde_json::from_slice(&to_bytes(sym_text.into_body(), 64 * 1024).await.unwrap())
                     .unwrap();
             assert_eq!(sym_json["original"], false);
-            assert!(read(root.path(), "20261206", "101600_0", &id, "original").is_none());
+            assert!(
+                read(
+                    root.path(),
+                    "20261206",
+                    "import.email",
+                    "101600_0",
+                    &id,
+                    "original"
+                )
+                .is_none()
+            );
         }
     }
 }

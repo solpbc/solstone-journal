@@ -154,6 +154,124 @@ fn assert_nothing_holds(root: &Path, secret: &str) {
     }
 }
 
+const PIXEL: &[u8] = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00 not decoded here";
+
+fn pictured_export(path: &Path) {
+    let picture = |name: &str| json!({"media": {"uri": format!("photos_and_videos/{name}")}});
+    let posts = json!([
+        {"timestamp": T, "data": [{"post": "We took the ferry."}],
+            "attachments": [{"data": [picture("a.jpg"), picture("gone.jpg")]}]},
+        {"timestamp": T + 3600, "data": [{"post": "Home again."}],
+            "attachments": [{"data": [picture("b.jpg")]}]},
+    ]);
+    let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+    let stored = zip::write::SimpleFileOptions::default();
+    zip.start_file(
+        "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json",
+        stored,
+    )
+    .unwrap();
+    zip.write_all(posts.to_string().as_bytes()).unwrap();
+    for name in ["a.jpg", "b.jpg"] {
+        zip.start_file(format!("photos_and_videos/{name}"), stored)
+            .unwrap();
+        zip.write_all(PIXEL).unwrap();
+    }
+    zip.finish().unwrap();
+}
+
+fn raw_pictures(dir: &Path) -> Vec<PathBuf> {
+    fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("att_"))
+        })
+        .collect()
+}
+
+#[test]
+fn pictures_land_with_their_posts_once_and_go_with_the_import() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let size = bring_in_export(journal, FIRST, &[], |file| {
+        // What a process that stopped while copying pictures leaves.
+        let left = file.with_file_name(".takeout-stage-left/chronicle/20170714");
+        fs::create_dir_all(&left).unwrap();
+        fs::write(left.join("att_half.jpg"), PIXEL).unwrap();
+        pictured_export(file);
+    });
+    assert_eq!(size["entries"], 2, "{size}");
+    let posts = segments(journal, "import.facebook");
+    assert_eq!(posts.len(), 2);
+    for dir in &posts {
+        let raws = raw_pictures(dir);
+        assert_eq!(raws.len(), 1, "{}", dir.display());
+        assert_eq!(fs::read(&raws[0]).unwrap(), PIXEL);
+        assert!(dir.join("pictures.json").is_file());
+    }
+    let import = journal.join("imports").join(FIRST);
+    assert!(
+        !fs::read_dir(&import)
+            .unwrap()
+            .flatten()
+            .any(|entry| entry.file_name().to_string_lossy().starts_with(".takeout"))
+    );
+    let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
+    assert!(
+        finish.contains("pictures included with your posts: 2")
+            && finish.contains("aren't in this ZIP: 1"),
+        "{finish}"
+    );
+    // No path from the export is kept.
+    assert_nothing_holds(journal, "photos_and_videos/");
+
+    let again = journal.join("again.zip");
+    pictured_export(&again);
+    let size = review(journal, &again, SECOND, &[]);
+    assert_eq!(size["entries"], 0, "{size}");
+    assert_eq!(size["ready"], false, "{size}");
+
+    use solstone_core_import::import_trash::Imports;
+    use solstone_core_removals::{Action, Page, Surface};
+    use solstone_core_retention::{NoIndex, made_from::NothingMade};
+    Imports::new(&NoIndex, &NothingMade)
+        .trash(
+            journal,
+            FIRST,
+            Action::ImportDelete,
+            Surface::Web { page: Page::Import },
+        )
+        .unwrap();
+    // Only the record that something was deleted here.
+    for dir in &posts {
+        let left: Vec<_> = fs::read_dir(dir).unwrap().flatten().collect();
+        assert_eq!(left.len(), 1, "{left:?}");
+        assert_eq!(left[0].file_name(), "tombstone.json");
+    }
+    assert_eq!(review(journal, &again, SECOND, &[])["entries"], 2);
+}
+
+#[test]
+fn posts_brought_in_without_pictures_do_not_gain_them_later() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    bring_in_export(journal, FIRST, &[("pictures", "none")], pictured_export);
+    let posts = segments(journal, "import.facebook");
+    assert!(posts.iter().all(|dir| raw_pictures(dir).is_empty()));
+    let again = journal.join("again.zip");
+    pictured_export(&again);
+    let size = review(journal, &again, SECOND, &[]);
+    assert_eq!(size["entries"], 0, "{size}");
+    assert!(
+        size.to_string()
+            .contains("their posts were brought in before: 3"),
+        "{size}"
+    );
+}
+
 #[test]
 fn an_export_lands_once_in_two_streams_and_its_upload_goes() {
     let tmp = tempfile::tempdir().unwrap();

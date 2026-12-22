@@ -1225,7 +1225,9 @@ fn detect_data_state_inner(
             DataState::Analyzed.as_str().to_owned(),
         );
     }
-    if stream_parent_name == "import.email" {
+    if solstone_core_format::content::segment_items::thinking_waits_for_attachments(
+        stream_parent_name,
+    ) {
         let pending =
             solstone_core_format::content::segment_items::pending_raw_attachments(segment_path);
         if !pending.unread.is_empty() {

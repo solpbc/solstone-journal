@@ -19,6 +19,8 @@ pub const STATE_FILE: &str = "state.json";
 pub const REF_FILE: &str = "ref.json";
 pub const INDEX_FILE: &str = "index.json";
 pub const RAW_PREFIX: &str = "att_";
+/// Whose pictures a segment of posts holds, and which post each belongs to.
+pub const PICTURES_FILE: &str = "pictures.json";
 
 /// Maximum bounded exponential-backoff sleeps for non-blocking per-image vision
 /// refusals (`1m, 2m, 4m, 8m, 16m, 32m` = 63m span); attempt 7 settles `"failed"`.
@@ -38,6 +40,23 @@ pub struct AttachmentInput {
     pub name: String,
     pub mime: String,
     pub keep_original: bool,
+}
+
+/// One picture on a post, as `pictures.json` lists it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SegmentPicture {
+    pub attachment_id: String,
+    pub name: String,
+    pub mime: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sender: String,
+    /// The entry in the segment's text it belongs to, from zero.
+    pub post: usize,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PicturesFile {
+    pub pictures: Vec<SegmentPicture>,
 }
 
 /// Single per-item state and backoff record stored at `items/<id>/state.json`.
@@ -160,8 +179,48 @@ pub fn is_connections_list(path: &str) -> bool {
     )
 }
 
+/// Whether a stream's segments can hold attachments that are read on their own.
 pub fn attachment_stream(stream: &str) -> bool {
-    stream == "import.email" || social_stream(stream)
+    thinking_waits_for_attachments(stream) || social_stream(stream)
+}
+
+/// Whether a segment is thought about only once its attachments have been read.
+/// Bluesky's posts are not held for theirs.
+pub fn thinking_waits_for_attachments(stream: &str) -> bool {
+    matches!(stream, "import.email" | "import.facebook")
+}
+
+/// The file that shows a segment of this stream is complete.
+fn parent_record(stream: Option<&str>) -> &'static str {
+    match stream {
+        Some("import.facebook") => "social_transcript.md",
+        Some(stream) if social_stream(stream) => "social.json",
+        _ => "conversation_transcript.jsonl",
+    }
+}
+
+/// A segment of posts divided into its entries, each with when it was made.
+/// Entries are divided by a rule. Words holding a rule of their own would move
+/// every later entry, so nothing comes back unless the count agrees with the
+/// segment's records.
+pub fn split_posts<'a>(text: &'a str, snapshot: &[u8]) -> Option<Vec<(&'a str, Option<i64>)>> {
+    let snapshot: Value = serde_json::from_slice(snapshot).ok()?;
+    let records = snapshot["records"].as_array()?;
+    let posts: Vec<_> = text.trim().split("\n\n---\n\n").collect();
+    (posts.len() == records.len()).then(|| {
+        posts
+            .into_iter()
+            .zip(records.iter().map(|record| record["at"].as_i64()))
+            .collect()
+    })
+}
+
+/// The pictures a segment of posts lists, in the order its text has them.
+pub fn read_pictures(segment: &Path) -> Vec<SegmentPicture> {
+    read_regular_bounded(&segment.join(PICTURES_FILE), MAX_INDEX_BYTES)
+        .and_then(|bytes| serde_json::from_slice::<PicturesFile>(&bytes).ok())
+        .map(|file| file.pictures)
+        .unwrap_or_default()
 }
 
 pub fn social_path(relative: &str) -> bool {
@@ -612,13 +671,9 @@ fn valid_segment_coords(day: &str, segment: &str) -> bool {
         && crate::segment::segment_key(segment).as_deref() == Some(segment)
 }
 
-fn email_segment_dir(root: &Path, day: &str, segment: &str) -> Option<PathBuf> {
-    valid_segment_coords(day, segment).then(|| {
-        root.join("chronicle")
-            .join(day)
-            .join("import.email")
-            .join(segment)
-    })
+fn segment_dir(root: &Path, stream: &str, day: &str, segment: &str) -> Option<PathBuf> {
+    valid_segment_coords(day, segment)
+        .then(|| root.join("chronicle").join(day).join(stream).join(segment))
 }
 
 /// Resolve the attachment occurrence ID from a transcript attachment entry or Phase 1 index fallback.
@@ -652,8 +707,19 @@ pub fn resolve_item_host(
     attachment: &Value,
     fallback_id: Option<&str>,
 ) -> Option<ResolvedItemHost> {
+    resolve_host_in(root, "import.email", day, segment, attachment, fallback_id)
+}
+
+fn resolve_host_in(
+    root: &Path,
+    stream: &str,
+    day: &str,
+    segment: &str,
+    attachment: &Value,
+    fallback_id: Option<&str>,
+) -> Option<ResolvedItemHost> {
     let id = attachment_id_from_row(attachment, fallback_id)?;
-    let local_dir = email_segment_dir(root, day, segment)?;
+    let local_dir = segment_dir(root, stream, day, segment)?;
     if let Some(pointer) = read_ref(&local_dir, id) {
         return Some(ResolvedItemHost {
             id: id.to_owned(),
@@ -708,12 +774,35 @@ pub fn derive_attachment_state(
     row: &Value,
     fallback_id: Option<&str>,
 ) -> Map<String, Value> {
+    attachment_state_in(root, "import.email", day, segment, row, fallback_id)
+}
+
+/// A post picture's live state, in the fields an email attachment has.
+pub fn derive_picture_state(
+    root: &Path,
+    stream: &str,
+    day: &str,
+    segment: &str,
+    picture: &SegmentPicture,
+) -> Map<String, Value> {
+    let row = serde_json::to_value(picture).unwrap_or_default();
+    attachment_state_in(root, stream, day, segment, &row, None)
+}
+
+fn attachment_state_in(
+    root: &Path,
+    stream: &str,
+    day: &str,
+    segment: &str,
+    row: &Value,
+    fallback_id: Option<&str>,
+) -> Map<String, Value> {
     let mut map = row.as_object().cloned().unwrap_or_default();
-    let Some(host) = resolve_item_host(root, day, segment, row, fallback_id) else {
+    let Some(host) = resolve_host_in(root, stream, day, segment, row, fallback_id) else {
         return map;
     };
     map.insert("attachment_id".into(), Value::String(host.id.clone()));
-    let Some(host_dir) = email_segment_dir(root, &host.day, &host.segment) else {
+    let Some(host_dir) = segment_dir(root, stream, &host.day, &host.segment) else {
         return map;
     };
     let legacy_published = row.get("item_ref").and_then(Value::as_str) == Some(host.id.as_str());
@@ -799,7 +888,7 @@ pub fn resolve_item_origin(
     fallback_id: Option<&str>,
 ) -> Option<(String, String, String)> {
     let host = resolve_item_host(root, day, segment, attachment, fallback_id)?;
-    let host_dir = email_segment_dir(root, &host.day, &host.segment)?;
+    let host_dir = segment_dir(root, "import.email", &host.day, &host.segment)?;
     (live_parent(&host_dir) && published_item(&host_dir, &host.id).is_some()).then_some((
         host.day,
         host.segment,
@@ -814,16 +903,12 @@ pub fn live_parent(segment: &Path) -> bool {
     };
     let staged = segment.with_file_name(format!("{}{name}", crate::segment::STAGED_REMOVAL_PREFIX));
     let missing = |p| fs::symlink_metadata(p).is_err_and(|e| e.kind() == io::ErrorKind::NotFound);
-    let parent_record = if segment
-        .parent()
-        .and_then(Path::file_name)
-        .and_then(|n| n.to_str())
-        .is_some_and(social_stream)
-    {
-        "social.json"
-    } else {
-        "conversation_transcript.jsonl"
-    };
+    let parent_record = parent_record(
+        segment
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|n| n.to_str()),
+    );
     fs::symlink_metadata(segment).is_ok_and(|m| m.is_dir())
         && fs::symlink_metadata(segment.join(parent_record)).is_ok_and(|m| m.is_file())
         && missing(segment.join("tombstone.json"))

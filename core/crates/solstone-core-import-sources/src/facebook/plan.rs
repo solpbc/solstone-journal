@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
+use super::pictures;
 use super::records::{Record, Surface};
 use super::{Export, Refusal, invalid, read};
 use crate::chats::{Place, Selection, day, history as chats_held};
@@ -171,7 +172,7 @@ fn local(at: i64, zone: &TimeZone) -> io::Result<jiff::ZonedDateTime> {
 
 /// What a reader sees for one record. Nothing here names a speaker: these are
 /// written words, and only the export says who wrote them.
-fn passage(record: &Record, zone: &TimeZone) -> io::Result<String> {
+fn passage(record: &Record, zone: &TimeZone, brought: usize) -> io::Result<String> {
     let at = local(record.at, zone)?;
     let mut lines = Vec::new();
     if record.surface == Surface::Event {
@@ -219,8 +220,10 @@ fn passage(record: &Record, zone: &TimeZone) -> io::Result<String> {
         lines.push(detail("dated", &record.dated));
     }
     lines.extend(record.links.iter().cloned());
-    if record.pictures > 0 {
-        lines.push(detail("pictures", &record.pictures.to_string()));
+    // A file named twice is one picture.
+    let left = (record.media.len() + record.unnamed).saturating_sub(brought);
+    if left > 0 {
+        lines.push(detail("pictures", &left.to_string()));
     }
     Ok(lines.join("\n\n"))
 }
@@ -283,6 +286,21 @@ fn yes_no(
     Ok(chosen)
 }
 
+/// Whether to bring in the pictures on posts. On unless the owner turns it off.
+fn picture_choice(plan: &mut ProductPlan, selection: &Selection) -> io::Result<bool> {
+    let chosen = match selection.get("pictures").map(String::as_str) {
+        None | Some("posts") => true,
+        Some("none") => false,
+        Some(_) => return Err(invalid("unknown import choice")),
+    };
+    plan.choices
+        .push(json!({"key": "pictures", "label": copy("picturechoice"),
+        "options": [{"value": "none", "label": copy("picturesnone")},
+                    {"value": "posts", "label": copy("picturesposts")}],
+        "selected": if chosen { "posts" } else { "none" }}));
+    Ok(chosen)
+}
+
 /// What the owner posted, the events they joined, and the chats they wrote in.
 pub fn plan(
     media: &Path,
@@ -339,6 +357,10 @@ pub fn plan(
         }
     }
     let mut wanted = Vec::new();
+    let pictured = found
+        .records
+        .iter()
+        .any(|record| pictures::named(&record.media) > 0);
     let small = if found.records.iter().any(|r| r.surface.is_small()) {
         yes_no(&mut posts, selection, "small", copy("small"))?
     } else {
@@ -364,7 +386,24 @@ pub fn plan(
         }
         wanted.push(record);
     }
+    // Offered whenever a record names a picture, so the choice does not come and
+    // go with the dates.
+    let chosen = pictured && picture_choice(&mut posts, selection)?;
+    let in_range: usize = wanted.iter().map(|r| pictures::named(&r.media)).sum();
+    // Every one of these files is on a line of its own below, not among the
+    // media that was not brought in.
+    let mut told = BTreeSet::new();
+    if chosen {
+        for uri in wanted.iter().flat_map(|record| &record.media) {
+            if pictures::named(std::slice::from_ref(uri)) == 1 {
+                told.extend(export.member(uri).map(|member| member.index));
+            }
+        }
+    }
     let sorted = sort_new(wanted, &history(journal)?)?;
+    let in_new: usize = sorted.new.iter().map(|r| pictures::named(&r.media)).sum();
+    let owner = export.owner_name();
+    let mut counts = pictures::Counts::default();
 
     let mut reserved = BTreeSet::new();
     let (joined, written): (Vec<_>, Vec<_>) = sorted
@@ -389,8 +428,35 @@ pub fn plan(
         )?;
         let mut texts = Vec::new();
         let mut records = Vec::new();
-        for (_, record) in window.items {
-            let text = passage(&record, zone)?;
+        let mut taken = 0;
+        for (post, (_, record)) in window.items.into_iter().enumerate() {
+            let mut brought = 0;
+            if chosen && !record.media.is_empty() {
+                let at = local(record.at, zone)?
+                    .strftime("%Y-%m-%d %H:%M")
+                    .to_string();
+                let name = owner
+                    .iter()
+                    .cloned()
+                    .chain([label(record.surface), at])
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                let slot = pictures::Slot {
+                    import_id,
+                    day: &window.day,
+                    segment: &segment,
+                    post,
+                    name: &name,
+                    sender: owner.as_deref().unwrap_or_default(),
+                    taken,
+                };
+                let (added, found) = pictures::choose(&mut export, &record.media, &slot);
+                brought = added.len();
+                taken += brought;
+                counts.add(found);
+                posts.pictures.extend(added);
+            }
+            let text = passage(&record, zone, brought)?;
             posts
                 .items
                 .push(item(&record, &text, &window.day, &segment, &stream)?);
@@ -439,7 +505,7 @@ pub fn plan(
             (1..WINDOW_SECONDS).rev(),
             &mut reserved,
         )?;
-        let text = passage(&record, zone)?;
+        let text = passage(&record, zone, 0)?;
         events
             .items
             .push(item(&record, &text, &day, &segment, "import.ics")?);
@@ -465,7 +531,10 @@ pub fn plan(
     posts.entries = posts.items.len();
     events.entries = events.items.len();
     posts.skipped = sorted.already + sorted.edited;
+    // Each picture is described once.
+    posts.thoughts += counts.added;
 
+    let held_pictures = if chosen { in_range - in_new } else { 0 };
     if let Some((first, last)) = span {
         posts
             .lines
@@ -480,7 +549,12 @@ pub fn plan(
         ("unrecognized", found.unrecognized),
         ("trash", found.trash),
         ("otherpeople", found.other_people),
-        ("media", export.media),
+        ("picturesadded", counts.added),
+        ("picturesheld", held_pictures),
+        ("picturesover", counts.over),
+        ("picturesmissing", counts.missing),
+        ("picturesunusable", counts.unusable),
+        ("media", export.media.saturating_sub(told.len())),
     ] {
         if count > 0 {
             posts.lines.push(detail(key, &count.to_string()));
@@ -497,7 +571,7 @@ pub fn plan(
     };
     let (chats, whole) = super::chat_plan::plan(
         chats,
-        export.owner_name(),
+        owner,
         chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
         &place,
         &mut posts,

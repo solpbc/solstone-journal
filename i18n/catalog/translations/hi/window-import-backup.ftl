@@ -2407,7 +2407,7 @@ journal.window.import.guide.facebook.encrypted = एंड-टू-एंड ए�
 
 journal.window.import.guide.facebook.format = फ़ॉर्मैट में { $slot1 } और तारीख की सीमा में पूरा समय चुनें। हो सकता है कि वहाँ पहले से कुछ और चुना हो।
 
-journal.window.import.guide.facebook.left = इस इंपोर्ट में तस्वीरें, वीडियो या { $slot1 } वॉइस संदेश नहीं लाए जाते।
+journal.window.import.guide.facebook.left = आपका जर्नल आपकी पोस्ट की तस्वीरों की छोटी कॉपी रखता है, पूरे आकार की नहीं। इस इंपोर्ट में वीडियो, { $slot1 } वॉइस संदेश या चैट की तस्वीरें नहीं लाई जातीं।
 
 journal.window.import.guide.facebook.open = { $slot1 } पर सेटिंग्स खोलें और अपनी जानकारी एक्सपोर्ट करने का विकल्प ढूँढें। इसे अपने डिवाइस पर एक्सपोर्ट करना चुनें।
 

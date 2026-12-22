@@ -37,6 +37,8 @@ pub struct ProductPlan {
     pub files: Vec<SegmentFile>,
     pub items: Vec<Value>,
     pub assets: Vec<PlannedAsset>,
+    /// Pictures copied into this plan's own segments when it is confirmed.
+    pub pictures: Vec<crate::facebook::PlannedPicture>,
     pub records: Value,
     pub metadata: Value,
     pub entries: usize,
@@ -61,6 +63,7 @@ impl ProductPlan {
             files: Vec::new(),
             items: Vec::new(),
             assets: Vec::new(),
+            pictures: Vec::new(),
             records: json!([]),
             metadata: Value::Null,
             entries: 0,
@@ -99,6 +102,9 @@ pub fn digest(
                 &file.name,
                 &file.contents,
             ))?);
+        }
+        if !plan.pictures.is_empty() {
+            hash.update(serde_json::to_vec(&plan.pictures)?);
         }
         for asset in &plan.assets {
             hash.update(serde_json::to_vec(&(
