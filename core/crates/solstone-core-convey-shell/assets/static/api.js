@@ -790,23 +790,21 @@
 
   // What a failed read says about the journal, noted where `apiJson` rejects,
   // because only here is it known. `transient`: no usable answer came, so what
-  // a view already shows still stands. `denied`: the page was refused, which
-  // outranks anything it shows. `failed`: the journal answered, and not with
-  // what was asked. Any other error, a view's own included, is `failed`: a
-  // mistake in a view must never pass for a dropped connection.
+  // a view already shows still stands. `denied`: this address was refused, which
+  // outranks anything shown from it. `failed`: the journal answered, and not
+  // with what was asked. Every other error is `failed` too: a mistake in a view
+  // must never pass for a dropped connection, nor may a write, which can have
+  // been saved even though its reply was lost.
   const outcomes = new WeakMap();
-
-  function noted(error, outcome) {
-    if (error !== null && typeof error === 'object') outcomes.set(error, outcome);
-    return error;
-  }
 
   function readOutcome(error) {
     return outcomes.get(error) || 'failed';
   }
 
-  function statusOutcome(status) {
+  function statusOutcome(status, reasonCode) {
     if (status === 401 || status === 403) return 'denied';
+    // How a closed local port answers every read once the browser's access ends.
+    if (reasonCode === 'local_access_closed') return 'denied';
     return status === 0 || GATEWAY_STATUSES.has(status) ? 'transient' : 'failed';
   }
 
@@ -816,6 +814,12 @@
     const generation = method === 'GET' && scope !== 'shell' ? viewGeneration.signal : null;
     const callerSignal = fetchOptions.signal || null;
     delete fetchOptions.signal;
+    // A caller that aborted knows why it has no answer, and the reason it gets
+    // back can be one object shared by many requests, so nothing is noted on it.
+    const noted = (error, outcome) => {
+      if (method === 'GET' && !callerSignal?.aborted) outcomes.set(error, outcome);
+      return error;
+    };
     // Writes take no deadline: abandoning one would leave its outcome unknown.
     const requestBounds = bounds !== undefined ? bounds : (method === 'GET' ? undefined : null);
     let request;
@@ -944,7 +948,7 @@
         payload
       });
       pushApiErrorToConsole(apiError, url, fetchOptions);
-      throw noted(apiError, statusOutcome(response.status));
+      throw noted(apiError, statusOutcome(response.status, reasonCode));
     }
 
     const parsed = parseJsonPayload(text);

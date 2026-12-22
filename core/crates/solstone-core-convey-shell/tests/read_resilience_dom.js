@@ -549,20 +549,6 @@ asyncCase('outcomes: no usable answer is transient', async () => {
   for (const [name, [end, options]] of Object.entries(ends)) {
     assert.strictEqual((await failedRead(end, options)).outcome, 'transient', name);
   }
-  // The caller's own abort, whose reason can be any value at all.
-  const page = makePage();
-  page.context.fetch = (_url, init) => new Promise((_resolve, reject) => {
-    init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
-  });
-  for (const [reason, outcome] of [[abortError(), 'transient'], ['no longer needed', 'failed']]) {
-    const controller = new AbortController();
-    const read = settledState(page.window.apiJson('/app/home/api/pulse', { signal: controller.signal }));
-    await flush();
-    controller.abort(reason);
-    await flush();
-    assert.strictEqual(read.error, reason, 'the caller gets its own reason back');
-    assert.strictEqual(page.window.readOutcome(read.error), outcome);
-  }
 });
 
 asyncCase('outcomes: a refusal is denied, even when its body is lost', async () => {
@@ -575,6 +561,7 @@ asyncCase('outcomes: a refusal is denied, even when its body is lost', async () 
     'the phone\'s proxy': [(call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': 'x' })],
     'setup not finished': [() => {}, answering(setup)],
     '403 with its body cut': [cutBody(403), { opts: quiet }],
+    'the browser lost access': [(call) => call.respond(409, '{"reason_code":"local_access_closed"}', JSON_TYPE)],
   };
   for (const [name, [end, options]] of Object.entries(ends)) {
     assert.strictEqual((await failedRead(end, options)).outcome, 'denied', name);
@@ -585,6 +572,7 @@ asyncCase('outcomes: an answer that is no use is failed, even when its body is l
   const ends = {
     '500': [(call) => call.respond(500, '{"error":"no"}', JSON_TYPE)],
     '404': [(call) => call.respond(404, '')],
+    'another 409': [(call) => call.respond(409, '{"reason_code":"changed"}', JSON_TYPE)],
     '200 that is not json': [(call) => call.respond(200, '<html>', JSON_TYPE)],
     '500 with its body cut': [cutBody(500)],
   };
@@ -600,6 +588,70 @@ asyncCase('outcomes: only a read\'s own failure is ever transient', async () => 
   for (const error of [inView, new TypeError('Failed to fetch'), looksLikeOne, null, undefined, 'gone']) {
     assert.strictEqual(page.window.readOutcome(error), 'failed');
   }
+});
+
+// A write whose reply is lost may still have been saved. Calling that a drop
+// would let a view carry on as if nothing had happened.
+asyncCase('outcomes: a write is sent once and never has one', async () => {
+  const ends = {
+    'reply lost': (call) => call.failTransport(),
+    'answered 503': (call) => call.respond(503, '{}', JSON_TYPE),
+    'body cut': cutBody(200),
+    'refused': (call) => call.respond(403, '{}', JSON_TYPE),
+  };
+  for (const through of ['apiJson', 'store']) {
+    const said = {};
+    for (const [name, end] of Object.entries(ends)) {
+      const page = makePage({ scripts: ['api.js', 'store.js'] });
+      const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
+      const ask = through === 'store' ? reads.read : page.window.apiJson;
+      const write = settledState(ask('/app/home/api/approve', { method: 'POST', body: '{}', noAuthRedirect: true }));
+      await flush();
+      end(page.server.last());
+      await page.clock.advance(20000);
+      assert.strictEqual(page.server.calls.length, 1, `${name}: sent once through ${through}`);
+      assert.ok(write.error, `${name}: rejects`);
+      said[name] = page.window.readOutcome(write.error);
+    }
+    assert.deepStrictEqual(said, {
+      'reply lost': 'failed', 'answered 503': 'failed', 'body cut': 'failed', 'refused': 'failed',
+    }, through);
+  }
+});
+
+// Every abort made by the store rejects with one shared object, so an outcome
+// kept for it would reach reads, and writes, that have nothing to do with it.
+asyncCase('outcomes: a caller\'s own abort has none, whatever had arrived', async () => {
+  const page = makePage({ scripts: ['api.js', 'store.js'] });
+  const errors = {};
+  const cancelled = async (name, opts, begin) => {
+    const controller = page.window.SolStore.createAbort();
+    const request = settledState(page.window.apiJson('/app/home/api/pulse', { ...opts, noAuthRedirect: true, signal: controller.signal }));
+    await flush();
+    begin?.(page.server.last());
+    await flush();
+    controller.abort();
+    await flush();
+    assert.strictEqual(request.error?.name, 'AbortError', name);
+    errors[name] = request.error;
+  };
+  await cancelled('nothing', {});
+  for (const status of [200, 403, 500]) {
+    await cancelled(`headers of a ${status}`, {}, (call) => call.respondStreaming(status, JSON_TYPE));
+  }
+  await cancelled('a write', { method: 'POST', body: '{}' });
+  const said = Object.values(errors).map((error) => page.window.readOutcome(error));
+  assert.deepStrictEqual(said, ['failed', 'failed', 'failed', 'failed', 'failed']);
+
+  const controller = new AbortController();
+  page.context.fetch = (_url, init) => new Promise((_resolve, reject) => {
+    init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
+  });
+  const read = settledState(page.window.apiJson('/app/home/api/pulse', { signal: controller.signal }));
+  await flush();
+  controller.abort('no longer needed');
+  await flush();
+  assert.strictEqual(read.error, 'no longer needed', 'the caller gets its own reason back');
 });
 
 asyncCase('outcomes: a view\'s read through the store says the same', async () => {
