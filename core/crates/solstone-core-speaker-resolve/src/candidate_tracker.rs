@@ -2262,30 +2262,19 @@ where
     let mut handled_in_this_run = std::collections::HashSet::new();
 
     // 1. Process due day retry entries
-    let mut day_retry_indices: Vec<usize> = state
+    let mut due_day_retries: Vec<DayRetryEntry> = state
         .retry
         .iter()
-        .enumerate()
-        .filter_map(|(idx, r)| match r {
+        .filter_map(|r| match r {
             RetryEntry::Day(d) if run_now - d.tried_at >= SignedDuration::from_mins(10) => {
-                Some(idx)
+                Some(d.clone())
             }
             _ => None,
         })
         .collect();
-    day_retry_indices.sort_by(|&a, &b| {
-        let (RetryEntry::Day(da), RetryEntry::Day(db)) = (&state.retry[a], &state.retry[b]) else {
-            unreachable!()
-        };
-        db.day.cmp(&da.day)
-    });
+    due_day_retries.sort_by(|a, b| b.day.cmp(&a.day));
 
-    'day_retries: for idx in day_retry_indices {
-        let d = match &state.retry[idx] {
-            RetryEntry::Day(d) => d.clone(),
-            _ => continue,
-        };
-
+    'day_retries: for d in due_day_retries {
         #[cfg(test)]
         let catalog_fault = WALK_CATALOG_FAULT_HOOK.with(|cell| {
             if let Some(ref mut hook) = *cell.borrow_mut() {
@@ -5398,6 +5387,69 @@ mod tests {
                 assert_eq!(report["retry_pending"], 0);
             }
         }
+
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn backfill_finishes_every_due_day_when_the_newest_is_listed_first() {
+        let journal = PathBuf::from("/var/tmp")
+            .join(format!("solstone-backfill-duedays-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&journal);
+        fs::create_dir_all(journal.join("awareness")).unwrap();
+        let old_time = std::time::SystemTime::now() - Duration::from_secs(15 * 60);
+        let days = [("20260103", 1), ("20260102", 2)];
+        for (day, cluster) in days {
+            write_mock_segment(
+                &journal,
+                day,
+                Some("mic"),
+                "090000_60",
+                "audio",
+                cluster,
+                256,
+                Some(old_time),
+            );
+        }
+
+        // Finishing a day takes it off the list, so the older day moves up.
+        let t0 = Timestamp::now() - SignedDuration::from_mins(15);
+        let retry = days.map(|(day, _)| {
+            json!({
+                "kind": "day",
+                "day": day,
+                "tries": 1,
+                "tried_at": utc_z(t0, Precision::Secs),
+                "finished_through": null
+            })
+        });
+        let state = json!({"cursor": null, "retry": retry, "abandoned": [], "complete": false});
+        fs::write(
+            journal.join("awareness/speaker_candidates_backfill.json"),
+            state.to_string().as_bytes(),
+        )
+        .unwrap();
+
+        let start = t0 + SignedDuration::from_mins(16);
+        let res = backfill_speaker_pool_with_clock_and_deadline(
+            &journal,
+            || start,
+            start + SignedDuration::from_mins(8),
+            &|| Ok(()),
+        );
+        let SpeakerPoolCatchUp::Done(report) = res else {
+            panic!("expected Done");
+        };
+        assert_eq!(report["retry_pending"], 0, "{report}");
+        assert_eq!(report["sources_read"], 2, "{report}");
+        assert_eq!(report["complete"], true, "{report}");
+        let heard = CandidateTracker::new(&journal)
+            .candidates()
+            .iter()
+            .flat_map(|voice| &voice.source_segments)
+            .map(|source| source["day"].as_str().unwrap().to_owned())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(heard, days.map(|(day, _)| day.to_owned()).into());
 
         let _ = fs::remove_dir_all(journal);
     }
