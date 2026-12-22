@@ -351,7 +351,8 @@ apply to `apiJson`, the fragment fetch and every same-origin GET or HEAD
 through `window.fetch`, which `api.js` wraps. They don't apply to `/sse/`,
 `keepalive` requests or writes: a write has no deadline, so the client never
 gives up on one that may still succeed. A read past its bound ends in the
-view's error state. A loading state shows "still working…" after 10 s.
+view's error state when there is nothing to show yet. A loading state shows
+"still working…" after 10 s.
 
 **Retries are for transport only.** A GET through `apiJson` or the fragment
 fetch is retried at most twice, about 1 s and then 3 s apart with jitter,
@@ -367,9 +368,11 @@ read needs its own `signal`.
 **What a failed read means is decided once.** `window.readOutcome(error)`
 (`static/api.js`) answers for an error that `apiJson` or `ctx.read` rejected
 with: `transient` when no usable answer came, so what the view already shows
-still stands; `denied` when this address was refused; `failed` for everything
-else, a write and a mistake in the view's own code included. Never guess it
-from the error's type or status. It can't tell a brief `503` from a lasting
+still stands; `denied` when the read was refused; `failed` for everything else:
+an error answer such as a `500`, a reply that isn't JSON, a write, or a mistake
+in the view's own code. A read the view aborted with its own `signal` also
+answers `failed`, so check that signal first. Never guess the outcome from the
+error's type or status. `readOutcome` can't tell a brief `503` from a lasting
 one, so a view that keeps its content through a `transient` read must still say
 so when the failure lasts. The today view does this in `home.js`.
 
