@@ -619,6 +619,7 @@
     'ics',
     'journal_archive',
     'video',
+    'facebook',
   ]);
 
   function canBrowseImportByKind(data, importedJson, importJson, derived) {
