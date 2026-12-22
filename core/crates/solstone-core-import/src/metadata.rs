@@ -299,6 +299,19 @@ pub fn attempt_holder(journal_root: &Path, import_id: &str) -> AttemptHolder {
     }
 }
 
+/// Whether any import's producer is running now. Imports run one at a time, so one queued
+/// behind it is still waiting its turn, however long that takes.
+pub(crate) fn any_attempt_held(journal_root: &Path) -> bool {
+    std::fs::read_dir(journal_root.join("imports")).is_ok_and(|entries| {
+        entries.filter_map(Result::ok).any(|entry| {
+            entry
+                .file_name()
+                .to_str()
+                .is_some_and(|id| attempt_holder(journal_root, id) == AttemptHolder::Held)
+        })
+    })
+}
+
 fn running_attempt_is_live(journal_root: &Path, import_id: &str, started_at_ms: u64) -> bool {
     match attempt_holder(journal_root, import_id) {
         AttemptHolder::Held => true,

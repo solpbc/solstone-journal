@@ -3132,25 +3132,15 @@ pub(crate) async fn start(
 /// ended. Without the settle the owner sees "running" for the full wall-clock bound after an
 /// importer that failed at once. Without the event a queued import, which sends no live events
 /// of its own, reads "preparing…" until the stall timer and "processing…" on its detail page
-/// until a reload, however quickly it finished.
+/// until a reload, however quickly it finished. The wait has no bound: an import can queue
+/// behind another and then run for hours itself.
 fn settle_on_exit(watch: TaskWatch, root: PathBuf, task_id: &str, timestamp: &str) {
     let task_id = task_id.to_owned();
     let timestamp = timestamp.to_owned();
-    // An Apple Health import holds its own attempt for as long as it runs, which
-    // can be hours, so its exit is waited for without the bound.
     let apple =
         read_import_metadata(&root, &timestamp).is_ok_and(|metadata| is_apple_card(&metadata));
     tokio::spawn(async move {
-        let exit = if apple {
-            watch.exit_code(&task_id).await
-        } else {
-            let bound = Duration::from_millis(solstone_core_import::RUNNING_ATTEMPT_BOUND_MS);
-            tokio::time::timeout(bound, watch.exit_code(&task_id))
-                .await
-                .ok()
-                .flatten()
-        };
-        let Some(exit_code) = exit else {
+        let Some(exit_code) = watch.exit_code(&task_id).await else {
             return;
         };
         let _ = tokio::task::spawn_blocking(move || {

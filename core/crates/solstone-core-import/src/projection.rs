@@ -685,6 +685,21 @@ fn project(
         now_sec,
         created_at,
     );
+    // Asked as the owner asks: a start still queued past the bound is waiting, not lost,
+    // while another import runs. Once none does, the bound decides again.
+    let queued = metadata
+        .as_ref()
+        .and_then(queued_task_ms)
+        .is_some_and(|at| attempt.as_ref().is_none_or(|att| at > att.started_at_ms));
+    let (status, error, error_stage) = if ask_holder
+        && queued
+        && error_stage.as_deref() == Some("timeout")
+        && crate::metadata::any_attempt_held(journal_root)
+    {
+        (ProjectionStatus::Running, None, None)
+    } else {
+        (status, error, error_stage)
+    };
     // Asked as the owner asks: an audio import that stopped waiting on its segments reads
     // what those segments say now. The record as written is left as written, because the
     // exited-importer settle reads it to decide whether an attempt is still open.
@@ -1930,6 +1945,30 @@ mod tests {
             overlay.get("source_display").is_none(),
             "display names are the route's"
         );
+    }
+
+    #[test]
+    fn a_start_queued_past_the_bound_waits_only_while_another_import_runs() {
+        let dir = tempdir().unwrap();
+        let journal = dir.path();
+        let (first, retry, running) = ("20260101_120001", "20260101_120002", "20260101_120003");
+        let queued_ms = 1_000_000_000_u64;
+        write_attempt(journal, retry, "unconfirmed", queued_ms - 5_000);
+        crate::write_import_metadata(journal, first, &Map::new()).unwrap();
+        for id in [first, retry] {
+            crate::record_queued_task(journal, id, &queued_ms.to_string()).unwrap();
+        }
+        let past = queued_ms as f64 / 1000.0 + 3_601.0;
+        let status = |id| project_import_result_with_clock(journal, id, past).status;
+        // Nothing else is running, so a queued start this old was lost.
+        assert_eq!(status(first), ProjectionStatus::Failed);
+        assert_eq!(status(retry), ProjectionStatus::Unconfirmed);
+        crate::admit_running_attempt(journal, running, queued_ms, None).unwrap();
+        assert_eq!(status(first), ProjectionStatus::Running);
+        assert_eq!(status(retry), ProjectionStatus::Running);
+        crate::metadata::release_attempt(journal, running);
+        assert_eq!(status(first), ProjectionStatus::Failed);
+        assert_eq!(status(retry), ProjectionStatus::Unconfirmed);
     }
 
     #[test]
