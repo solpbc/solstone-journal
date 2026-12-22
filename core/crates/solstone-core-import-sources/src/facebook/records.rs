@@ -488,7 +488,7 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
                 continue;
             };
             match file.shape {
-                Shape::CheckIn => check_ins.push(record),
+                Shape::CheckIn | Shape::Archived => check_ins.push(record),
                 Shape::Reel => reels.push(record),
                 Shape::HostedEvent => merge_event(&mut events, record),
                 Shape::Reaction => reactions[usize::from(file.numbered)]
@@ -500,7 +500,7 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
         }
     }
 
-    // A check-in and a reel are usually a post as well.
+    // A check-in, an archived post and a reel are usually a post as well.
     for copy in check_ins.into_iter().chain(reels) {
         let twin = out.records.iter_mut().find(|post| {
             post.surface == Surface::Post

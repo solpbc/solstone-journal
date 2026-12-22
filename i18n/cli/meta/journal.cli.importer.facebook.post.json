@@ -1,0 +1,16 @@
+{
+  "description": "Facebook export import and review.",
+  "context": "Shown when reviewing a Facebook export, or written beside a post it brought into the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f136b4fe4406a946a87f0fa03ff21c2ffcf2476e6a34f447a26e2e69a8eb6b4",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

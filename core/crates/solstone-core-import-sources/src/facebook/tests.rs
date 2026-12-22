@@ -292,3 +292,178 @@ fn an_export_in_another_language_gives_the_same_records() {
     assert_eq!(english[0], german[0]);
     assert_eq!(english[1].at, german[1].at);
 }
+
+mod planning {
+    use super::*;
+    use crate::facebook::plan::sort_new;
+    use crate::takeout::plan::ProductPlan;
+    use jiff::civil::date;
+    use std::collections::BTreeMap;
+    use std::path::Path;
+
+    fn planned(
+        journal: &Path,
+        file: &Path,
+        choices: &[(&str, &str)],
+    ) -> std::io::Result<Vec<ProductPlan>> {
+        let choices = choices
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect();
+        plan(
+            file,
+            journal,
+            &choices,
+            &jiff::tz::TimeZone::UTC,
+            date(2020, 1, 1),
+        )
+    }
+
+    fn file(files: &[(&str, Value)]) -> NamedTempFile {
+        let bytes: Vec<_> = files
+            .iter()
+            .map(|(name, value)| (*name, value.to_string().into_bytes()))
+            .collect();
+        zip(&bytes
+            .iter()
+            .map(|(n, b)| (*n, b.as_slice()))
+            .collect::<Vec<_>>())
+    }
+
+    fn records(rows: &[Value]) -> Vec<Record> {
+        contents(&[(POSTS, json!(rows))]).records
+    }
+
+    /// Hold every record of `first` as a finished import would.
+    fn held(first: &ProductPlan) -> BTreeMap<(Surface, i64), Vec<String>> {
+        let mut held: BTreeMap<_, Vec<String>> = BTreeMap::new();
+        for row in first.records.as_array().unwrap() {
+            let surface = serde_json::from_value(row["surface"].clone()).unwrap();
+            held.entry((surface, row["at"].as_i64().unwrap()))
+                .or_default()
+                .push(row["content"].as_str().unwrap().to_owned());
+        }
+        held
+    }
+
+    #[test]
+    fn a_later_export_adds_only_what_is_new_and_counts_edits() {
+        let journal = tempfile::tempdir().unwrap();
+        let first = file(&[(POSTS, json!([post(T, "one"), post(T + 9, "two")]))]);
+        let first = &planned(journal.path(), first.path(), &[]).unwrap()[0];
+        assert_eq!(first.entries, 2);
+        let held = held(first);
+
+        let same = sort_new(records(&[post(T, "one"), post(T + 9, "two")]), &held).unwrap();
+        assert_eq!((same.new.len(), same.already, same.edited), (0, 2, 0));
+        let edited = sort_new(records(&[post(T, "one!"), post(T + 9, "two")]), &held).unwrap();
+        assert_eq!((edited.new.len(), edited.already, edited.edited), (0, 1, 1));
+        let neighbor = sort_new(records(&[post(T, "beside"), post(T, "one")]), &held).unwrap();
+        assert_eq!(neighbor.new.len(), 1);
+        assert_eq!(neighbor.new[0].words, "beside");
+    }
+
+    #[test]
+    fn events_at_one_start_time_stay_apart_and_wait_until_they_happen() {
+        let journal = tempfile::tempdir().unwrap();
+        let events = |names: &[(&str, i64)]| {
+            let rows: Vec<_> = names
+                .iter()
+                .map(|(name, at)| json!({"name": name, "start_timestamp": at}))
+                .collect();
+            file(&[(
+                "your_facebook_activity/events/your_event_responses.json",
+                json!({"event_responses_v2": {"events_joined": rows}}),
+            )])
+        };
+        let far = 2_000_000_000;
+        let plans = planned(
+            journal.path(),
+            events(&[("A", T), ("C", T), ("D", far)]).path(),
+            &[],
+        )
+        .unwrap();
+        assert_eq!((plans[0].entries, plans[1].entries), (0, 2));
+        assert_eq!(plans[1].source, "ics");
+        let keys: Vec<_> = plans[1].files.iter().map(|f| f.segment.as_str()).collect();
+        assert_eq!(keys, ["024000_299", "024000_298"]);
+        assert_eq!(
+            plans[0]
+                .lines
+                .iter()
+                .filter(|line| line.contains("happened yet"))
+                .count(),
+            1
+        );
+
+        let mut export = Export::open(events(&[("B", T)]).path()).unwrap().unwrap();
+        let left = sort_new(read(&mut export).unwrap().records, &held(&plans[1])).unwrap();
+        assert_eq!((left.new.len(), left.edited), (1, 0));
+    }
+
+    #[test]
+    fn small_activity_and_dates_follow_the_owners_choices() {
+        let journal = tempfile::tempdir().unwrap();
+        let export = file(&[
+            (
+                POSTS,
+                json!([post(T, "old"), post(T + 86_400 * 30, "newer")]),
+            ),
+            (
+                "connections/friends/your_friends.json",
+                json!({"friends_v2": [{"name": "Grace", "timestamp": T}]}),
+            ),
+        ]);
+        let entries = |choices: &[(&str, &str)]| {
+            planned(journal.path(), export.path(), choices).unwrap()[0].entries
+        };
+        assert_eq!(entries(&[]), 2);
+        assert_eq!(entries(&[("small", "yes")]), 3);
+        assert_eq!(entries(&[("from", "2017-08-01")]), 1);
+        assert_eq!(entries(&[("through", "2017-07-14")]), 1);
+        assert!(planned(journal.path(), export.path(), &[("small", "maybe")]).is_err());
+    }
+
+    #[test]
+    fn a_window_holds_readable_words_and_every_record() {
+        let journal = tempfile::tempdir().unwrap();
+        let export = file(&[(
+            POSTS,
+            json!([post(T, "one"), post(T + 60, "two"), post(T + 900, "three")]),
+        )]);
+        let posts = &planned(journal.path(), export.path(), &[]).unwrap()[0];
+        let named = |name: &str| {
+            posts
+                .files
+                .iter()
+                .filter(|f| f.name == name)
+                .collect::<Vec<_>>()
+        };
+        let (words, saved) = (named(PASSAGE), named(SNAPSHOT));
+        assert_eq!((words.len(), saved.len()), (2, 2));
+        assert_eq!(words[0].segment, "024000_300");
+        assert!(words[0].contents.contains("one") && words[0].contents.contains("02:41"));
+        let saved: Value = serde_json::from_str(&saved[0].contents).unwrap();
+        assert_eq!(saved["records"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn an_unreadable_file_needs_the_owners_yes() {
+        let journal = tempfile::tempdir().unwrap();
+        let good = json!([post(T, "one")]).to_string();
+        let export = zip(&[
+            (POSTS, good.as_bytes()),
+            (
+                "your_facebook_activity/comments_and_reactions/comments.json",
+                b"{broken",
+            ),
+        ]);
+        assert!(!planned(journal.path(), export.path(), &[]).unwrap()[0].ready);
+        assert!(planned(journal.path(), export.path(), &[("partial", "yes")]).unwrap()[0].ready);
+        let page = zip(&[("your_facebook_activity/posts/your_posts_1.html", b"x")]);
+        let Err(refused) = planned(journal.path(), page.path(), &[]) else {
+            panic!("refused")
+        };
+        assert!(refused.to_string().contains("JSON"));
+    }
+}

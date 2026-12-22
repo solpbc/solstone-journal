@@ -5585,6 +5585,82 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = die Zeitzone hat sich nach der Vorschau geändert; zeig die Vorschau erneut an, bevor du importierst
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479 = already in your journal: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6172636869766564 = archived Facebook post
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6368617473 = Messenger chat files, not brought in: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e636f6d6d656e74 = Facebook comment
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6461746564 = date given: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6465736372697074696f6e = bring in what you posted from a Facebook export
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e656469746564 = edited since your last import, kept as first imported: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6576656e74 = Facebook event
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e667269656e64 = new Facebook friend
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e676f696e67 = said going on Facebook
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e67726f7570 = group: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e67726f7570636f6d6d656e74 = Facebook group comment
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e67726f75706a6f696e = joined a Facebook group
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e67726f7570706f7374 = Facebook group post
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564 = hosted on Facebook
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = this is Facebook's web page export. export your information again and choose JSON as the format.
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = pictures, videos and sound files, not brought in: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = this part of the export only has pictures and videos. choose the part that has your posts.
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e67 = there are no posts, comments or events to bring in from this export.
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6f7468657270616765 = Facebook post on another page
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6f7468657270656f706c65 = posts other people wrote on your timeline, left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7061727469616c = continue without the files that couldn't be read
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573 = pictures and videos on Facebook, not in your journal: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706c616365 = place: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706f7374 = Facebook post
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7265616374696f6e = Facebook reaction
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7265656c = Facebook reel
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7365766572616c = this ZIP has more than one Facebook export in it. import them one at a time.
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e736d616c6c = include reactions, new friends and groups you joined
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e736d616c6c666f756e64 = reactions, new friends and groups joined, left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7370616e = found in this export: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e73746f7279 = Facebook story
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7472617368 = posts in your Facebook trash, left out: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e756e6461746564 = left out because they have no usable date: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e756e7265616461626c65 = couldn't read these files: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e756e7265636f676e697a6564 = left out because the journal can't read them yet: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7570636f6d696e67 = events that haven't happened yet, left out: { $value }. import a later export to add them.
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e77697468 = tagged: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e666f7263652e6461792e6e6f74696365 = Hinweis: diese Datei stammt vom { $fresh }, ein früherer Import nutzte { $stored }. dieser Import mit --force nutzt { $planned }. bestehende Segmente werden nicht verschoben.
 
 m6a6f75726e616c2e636c692e696d706f727465722e666f7263652e7064662e6461792e6e6f74696365 = Hinweis: der Dateiname gibt { $fresh } an, ein früherer Import nutzte { $stored }. die Datumsangaben in der PDF-Datei können einen anderen Tag bestimmen. gib das Datum mit --timestamp an. bestehende Segmente werden nicht verschoben.

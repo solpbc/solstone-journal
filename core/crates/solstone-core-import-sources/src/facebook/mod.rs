@@ -4,9 +4,11 @@
 //! Offline reader for what an owner posted, from a Facebook JSON export.
 
 mod archive;
+mod plan;
 mod records;
 
 pub use archive::{Export, Refusal, claims_path};
+pub use plan::{PASSAGE, SNAPSHOT, SOURCE, plan};
 pub use records::{Contents, Record, Surface, read};
 
 use std::io;

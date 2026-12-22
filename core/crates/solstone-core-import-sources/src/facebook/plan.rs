@@ -1,0 +1,491 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Places an export's records in the journal, leaving out what is already there.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::path::Path;
+
+use jiff::{Timestamp, civil::Date, tz::TimeZone};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use sha2::{Digest, Sha256};
+
+use super::records::{Record, Surface};
+use super::{Export, Refusal, invalid, read};
+use crate::save::SegmentFile;
+use crate::shared::{WINDOW_SECONDS, window_by_offset};
+use crate::takeout::keep_plan;
+use crate::takeout::plan::{ProductPlan, live_records};
+
+pub const SOURCE: &str = "facebook";
+/// Events join the owner's other calendar entries, under that permission.
+const EVENTS: &str = "ics";
+pub const SNAPSHOT: &str = "social.json";
+pub const PASSAGE: &str = "social_transcript.md";
+const EVENT_PASSAGE: &str = "event_transcript.md";
+type Selection = BTreeMap<String, String>;
+
+fn copy(key: &str) -> String {
+    solstone_core_cli_copy::text(&format!("journal.cli.importer.facebook.{key}"))
+}
+
+fn detail(key: &str, value: &str) -> String {
+    solstone_core_cli_copy::strings(
+        &format!("journal.cli.importer.facebook.{key}"),
+        [("value", value)],
+    )
+}
+
+fn hash<T: Serialize>(value: &T) -> io::Result<String> {
+    Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(value)?)))
+}
+
+/// One imported record, as its receipt remembers it. The receipt outlives the
+/// segment, so a segment the owner deleted is not brought back.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Held {
+    surface: Surface,
+    at: i64,
+    content: String,
+    day: String,
+    segment: String,
+}
+
+/// An archived post or a reel is the same post in another file, and which file
+/// holds it can change from one export to the next.
+fn identity(record: &Record) -> Surface {
+    match record.surface {
+        Surface::Archived | Surface::Reel => Surface::Post,
+        other => other,
+    }
+}
+
+/// What a record says. Media and ids are left out: both change between exports
+/// of the same post.
+fn content(record: &Record) -> io::Result<String> {
+    if record.surface == Surface::Event {
+        return hash(&record.name);
+    }
+    hash(&(&record.words, record.name.to_lowercase()))
+}
+
+#[derive(Debug, Default)]
+pub(super) struct Sorted {
+    pub new: Vec<Record>,
+    pub already: usize,
+    pub edited: usize,
+}
+
+/// Compare one export with what earlier imports hold. In each second of each
+/// surface: the same words are the same record, a leftover pairs with a held
+/// record as an edit of it, and only what remains is new.
+pub(super) fn sort_new(
+    records: Vec<Record>,
+    held: &BTreeMap<(Surface, i64), Vec<String>>,
+) -> io::Result<Sorted> {
+    let mut groups: BTreeMap<(Surface, i64), Vec<Record>> = BTreeMap::new();
+    for record in records {
+        groups
+            .entry((identity(&record), record.at))
+            .or_default()
+            .push(record);
+    }
+    let mut out = Sorted::default();
+    for (key, records) in groups {
+        let mut before = held.get(&key).cloned().unwrap_or_default();
+        let mut left = Vec::new();
+        for record in records {
+            let says = content(&record)?;
+            if let Some(at) = before.iter().position(|held| *held == says) {
+                before.swap_remove(at);
+                out.already += 1;
+            } else {
+                left.push(record);
+            }
+        }
+        // Many events share a start time, so an unmatched one is another event.
+        let edits = if key.0 == Surface::Event {
+            0
+        } else {
+            before.len().min(left.len())
+        };
+        // A reaction's wording follows the export's language, so it has no edits.
+        if key.0.is_small() {
+            out.already += edits;
+        } else {
+            out.edited += edits;
+        }
+        out.new.extend(left.into_iter().skip(edits));
+    }
+    out.new.sort_by_key(|record| (record.at, record.surface));
+    Ok(out)
+}
+
+fn history(journal: &Path) -> io::Result<BTreeMap<(Surface, i64), Vec<String>>> {
+    let mut held: BTreeMap<_, Vec<String>> = BTreeMap::new();
+    for source in [SOURCE, EVENTS] {
+        for row in live_records(journal, source)? {
+            let row: Held = serde_json::from_value(row)?;
+            held.entry((row.surface, row.at))
+                .or_default()
+                .push(row.content);
+        }
+    }
+    Ok(held)
+}
+
+/// The first free segment name at `clock`, trying each length in turn.
+fn coordinate(
+    journal: &Path,
+    source: &str,
+    day: &str,
+    clock: &str,
+    mut lengths: impl Iterator<Item = i64>,
+    reserved: &mut BTreeSet<(String, String)>,
+) -> io::Result<String> {
+    let dir = journal
+        .join("chronicle")
+        .join(day)
+        .join(format!("import.{source}"));
+    loop {
+        let length = lengths
+            .next()
+            .ok_or_else(|| invalid("no available segment"))?;
+        let key = format!("{clock}_{length}");
+        if !dir.join(&key).try_exists()?
+            && !dir.join(format!(".removing_{key}")).try_exists()?
+            && reserved.insert((day.to_owned(), key.clone()))
+        {
+            return Ok(key);
+        }
+    }
+}
+
+fn label(surface: Surface) -> String {
+    copy(match surface {
+        Surface::Post => "post",
+        Surface::OtherPage => "otherpage",
+        Surface::Archived => "archived",
+        Surface::Comment => "comment",
+        Surface::GroupPost => "grouppost",
+        Surface::GroupComment => "groupcomment",
+        Surface::Story => "story",
+        Surface::Reel => "reel",
+        Surface::Event => "event",
+        Surface::Reaction => "reaction",
+        Surface::Friend => "friend",
+        Surface::GroupJoin => "groupjoin",
+    })
+}
+
+fn local(at: i64, zone: &TimeZone) -> io::Result<jiff::ZonedDateTime> {
+    Ok(Timestamp::from_second(at)
+        .map_err(invalid)?
+        .to_zoned_datetime(zone.clone()))
+}
+
+/// What a reader sees for one record. Nothing here names a speaker: these are
+/// written words, and only the export says who wrote them.
+fn passage(record: &Record, zone: &TimeZone) -> io::Result<String> {
+    let at = local(record.at, zone)?;
+    let mut lines = Vec::new();
+    if record.surface == Surface::Event {
+        lines.push(format!("## {}", record.name));
+        let mut when = at.strftime("%Y-%m-%d %H:%M").to_string();
+        if let Some(until) = record.until {
+            let until = local(until, zone)?;
+            let shape = if until.date() == at.date() {
+                "%H:%M"
+            } else {
+                "%Y-%m-%d %H:%M"
+            };
+            when.push_str(&format!(" – {}", until.strftime(shape)));
+        }
+        lines.push(format!("**{when}**"));
+        lines.push(copy(if record.hosted { "hosted" } else { "going" }));
+    } else {
+        lines.push(format!(
+            "**{} · {}**",
+            at.strftime("%H:%M"),
+            label(record.surface)
+        ));
+        if !record.sentence.is_empty() {
+            lines.push(record.sentence.clone());
+        }
+        if !record.name.is_empty() {
+            lines.push(match record.surface {
+                Surface::GroupComment => detail("group", &record.name),
+                _ => record.name.clone(),
+            });
+        }
+    }
+    for text in [&record.words, &record.description] {
+        if !text.is_empty() {
+            lines.push(text.clone());
+        }
+    }
+    if !record.place.is_empty() {
+        lines.push(detail("place", &record.place));
+    }
+    if !record.tagged.is_empty() {
+        lines.push(detail("with", &record.tagged.join(", ")));
+    }
+    if !record.dated.is_empty() {
+        lines.push(detail("dated", &record.dated));
+    }
+    lines.extend(record.links.iter().cloned());
+    if record.pictures > 0 {
+        lines.push(detail("pictures", &record.pictures.to_string()));
+    }
+    Ok(lines.join("\n\n"))
+}
+
+fn item(
+    record: &Record,
+    text: &str,
+    day: &str,
+    segment: &str,
+    stream: &str,
+) -> io::Result<serde_json::Value> {
+    let title = [&record.name, &record.words, &record.sentence]
+        .into_iter()
+        .find(|text| !text.is_empty())
+        .map_or_else(
+            || label(record.surface),
+            |text| {
+                text.lines()
+                    .next()
+                    .unwrap_or_default()
+                    .chars()
+                    .take(80)
+                    .collect()
+            },
+        );
+    Ok(json!({
+        "id": hash(&(record, segment))?,
+        "title": title,
+        "type": record.surface,
+        "date": day,
+        "preview": record.words.chars().take(200).collect::<String>(),
+        "segments": [{"day": day, "key": segment, "stream": stream}],
+        "source_us": record.at.saturating_mul(1_000_000),
+        "social_text": text,
+    }))
+}
+
+fn chosen_day(selection: &Selection, key: &str) -> io::Result<Option<Date>> {
+    match selection.get(key).map(String::as_str) {
+        None | Some("") => Ok(None),
+        Some(day) => day.parse().map(Some).map_err(invalid),
+    }
+}
+
+fn yes_no(
+    plan: &mut ProductPlan,
+    selection: &Selection,
+    key: &str,
+    label: String,
+) -> io::Result<bool> {
+    let chosen = match selection.get(key).map(String::as_str) {
+        Some("yes") => true,
+        None | Some("no") => false,
+        Some(_) => return Err(invalid("unknown import choice")),
+    };
+    plan.choices.push(json!({"key": key, "label": label,
+        "options": [{"value": "no", "label": keep_plan::copy("no")},
+                    {"value": "yes", "label": keep_plan::copy("yes")}],
+        "selected": if chosen { "yes" } else { "no" }}));
+    Ok(chosen)
+}
+
+/// Two plans: what the owner posted, and the events they joined.
+pub fn plan(
+    media: &Path,
+    journal: &Path,
+    selection: &Selection,
+    zone: &TimeZone,
+    today: Date,
+) -> io::Result<Vec<ProductPlan>> {
+    let mut export = Export::open(media)?.ok_or_else(|| invalid(copy("nothing")))?;
+    if let Some(refusal) = export.refusal() {
+        return Err(invalid(copy(match refusal {
+            Refusal::Html => "html",
+            Refusal::MediaOnly => "mediaonly",
+            Refusal::Nothing => "nothing",
+            Refusal::SeveralExports => "several",
+        })));
+    }
+    let found = read(&mut export)?;
+    let mut posts = ProductPlan::new(SOURCE);
+    let mut events = ProductPlan::new(EVENTS);
+
+    let from = chosen_day(selection, "from")?;
+    let through = chosen_day(selection, "through")?;
+    for (key, message) in [
+        ("from", "journal.window.search.date.from"),
+        ("through", "journal.window.search.date.through"),
+    ] {
+        posts.choices.push(json!({"key": key, "type": "date",
+            "label": solstone_core_window_catalog::text(solstone_core_cli_copy::cli_locale(), message),
+            "selected": selection.get(key).cloned().unwrap_or_default()}));
+    }
+
+    let (mut undated, mut upcoming, mut small_found) = (found.undated, 0, 0);
+    let mut span: Option<(Date, Date)> = None;
+    let mut wanted = Vec::new();
+    let small = if found.records.iter().any(|r| r.surface.is_small()) {
+        yes_no(&mut posts, selection, "small", copy("small"))?
+    } else {
+        false
+    };
+    for record in found.records {
+        let day = local(record.at, zone)?.date();
+        if day > today {
+            if record.surface == Surface::Event {
+                upcoming += 1;
+            } else {
+                undated += 1;
+            }
+            continue;
+        }
+        if record.surface.is_small() && !small {
+            small_found += 1;
+            continue;
+        }
+        span = Some(span.map_or((day, day), |(a, b)| (a.min(day), b.max(day))));
+        if from.is_some_and(|from| day < from) || through.is_some_and(|through| day > through) {
+            continue;
+        }
+        wanted.push(record);
+    }
+    let sorted = sort_new(wanted, &history(journal)?)?;
+
+    let mut reserved = BTreeSet::new();
+    let (joined, written): (Vec<_>, Vec<_>) = sorted
+        .new
+        .into_iter()
+        .partition(|record| record.surface == Surface::Event);
+    let mut receipts = Vec::new();
+    let timed = written
+        .into_iter()
+        .map(|record| Ok((Timestamp::from_second(record.at).map_err(invalid)?, record)))
+        .collect::<io::Result<Vec<_>>>()?;
+    let stream = format!("import.{SOURCE}");
+    for window in window_by_offset(timed, zone) {
+        let clock = window.segment_key.split('_').next().unwrap_or_default();
+        let segment = coordinate(
+            journal,
+            SOURCE,
+            &window.day,
+            clock,
+            WINDOW_SECONDS..i64::from(i32::MAX),
+            &mut reserved,
+        )?;
+        let mut texts = Vec::new();
+        let mut records = Vec::new();
+        for (_, record) in window.items {
+            let text = passage(&record, zone)?;
+            posts
+                .items
+                .push(item(&record, &text, &window.day, &segment, &stream)?);
+            receipts.push(Held {
+                surface: identity(&record),
+                at: record.at,
+                content: content(&record)?,
+                day: window.day.clone(),
+                segment: segment.clone(),
+            });
+            texts.push(text);
+            records.push(record);
+        }
+        let units = records.len() as u64;
+        let snapshot = json!({"schema": "solstone.social.records.v1", "source": SOURCE,
+            "records": records});
+        for (name, contents, units) in [
+            (PASSAGE, texts.join("\n\n---\n\n"), units),
+            (SNAPSHOT, serde_json::to_string(&snapshot)?, 0),
+        ] {
+            posts.files.push(SegmentFile {
+                day: window.day.clone(),
+                segment: segment.clone(),
+                name: name.to_owned(),
+                contents,
+                units,
+                calendar: false,
+                display_receipt: None,
+            });
+        }
+    }
+    posts.records = serde_json::to_value(&receipts)?;
+
+    let mut receipts = Vec::new();
+    let mut reserved = BTreeSet::new();
+    for record in joined {
+        let at = local(record.at, zone)?;
+        let day = solstone_core_time::day_key(at.date());
+        // A calendar import starts at a length of 300 and counts up.
+        let segment = coordinate(
+            journal,
+            EVENTS,
+            &day,
+            &at.strftime("%H%M%S").to_string(),
+            (1..WINDOW_SECONDS).rev(),
+            &mut reserved,
+        )?;
+        let text = passage(&record, zone)?;
+        events
+            .items
+            .push(item(&record, &text, &day, &segment, "import.ics")?);
+        receipts.push(Held {
+            surface: Surface::Event,
+            at: record.at,
+            content: content(&record)?,
+            day: day.clone(),
+            segment: segment.clone(),
+        });
+        events.files.push(SegmentFile {
+            day,
+            segment,
+            name: EVENT_PASSAGE.to_owned(),
+            contents: text,
+            units: 1,
+            calendar: false,
+            display_receipt: None,
+        });
+    }
+    events.records = serde_json::to_value(&receipts)?;
+    posts.entries = posts.items.len();
+    events.entries = events.items.len();
+    posts.skipped = sorted.already + sorted.edited;
+
+    if let Some((first, last)) = span {
+        posts
+            .lines
+            .push(detail("span", &format!("{first} – {last}")));
+    }
+    for (key, count) in [
+        ("already", sorted.already),
+        ("edited", sorted.edited),
+        ("smallfound", small_found),
+        ("upcoming", upcoming),
+        ("undated", undated),
+        ("unrecognized", found.unrecognized),
+        ("trash", found.trash),
+        ("otherpeople", found.other_people),
+        ("chats", export.chats),
+        ("media", export.media),
+    ] {
+        if count > 0 {
+            posts.lines.push(detail(key, &count.to_string()));
+        }
+    }
+    if !found.unreadable.is_empty() {
+        posts
+            .lines
+            .push(detail("unreadable", &keep_plan::sample(&found.unreadable)));
+        posts.ready &= yes_no(&mut posts, selection, "partial", copy("partial"))?;
+    }
+    Ok(vec![posts, events])
+}
