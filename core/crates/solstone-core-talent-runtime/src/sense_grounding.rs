@@ -104,9 +104,14 @@ pub(crate) fn observed_social_action(
     let record: Value = serde_json::from_slice(&raw.bytes).ok()?;
     let locale = solstone_core_journal_config::read_output_language(journal)
         .unwrap_or(solstone_core_window_catalog::ENGLISH);
-    if stream == "import.facebook" {
+    let reacted = match stream {
+        "import.facebook" => Some("journal.window.sources.facebook.activity.reaction"),
+        "import.linkedin" => Some("journal.window.sources.linkedin.activity.reaction"),
+        _ => None,
+    };
+    if let Some(reacted) = reacted {
         // Grounded as a like is: the action alone, with nothing read into it.
-        return facebook_reactions(&record, locale)
+        return only_reactions(&record, reacted, locale)
             .map(|summary| (serde_json::json!({"kind": "like"}), summary));
     }
     let summary = social_action_text(&record, locale)?;
@@ -115,7 +120,7 @@ pub(crate) fn observed_social_action(
 
 /// A window holding only reactions has nothing to interpret. Facebook's own
 /// sentence says who reacted to what; without one, only that it happened.
-fn facebook_reactions(window: &Value, locale: &str) -> Option<String> {
+fn only_reactions(window: &Value, reacted: &str, locale: &str) -> Option<String> {
     let records = window["records"].as_array().filter(|r| !r.is_empty())?;
     if !records.iter().all(|r| r["surface"] == "reaction") {
         return None;
@@ -127,10 +132,7 @@ fn facebook_reactions(window: &Value, locale: &str) -> Option<String> {
         .collect();
     said.dedup();
     Some(if said.is_empty() {
-        solstone_core_window_catalog::text(
-            locale,
-            "journal.window.sources.facebook.activity.reaction",
-        )
+        solstone_core_window_catalog::text(locale, reacted)
     } else {
         said.join(" ")
     })

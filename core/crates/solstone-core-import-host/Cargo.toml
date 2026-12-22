@@ -69,6 +69,7 @@ tokio = { workspace = true, features = ["macros", "rt", "time", "net"] }
 ureq.workspace = true
 
 [dev-dependencies]
+solstone-core-entity.workspace = true
 solstone-core-indexer-query.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }

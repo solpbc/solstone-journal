@@ -6,7 +6,7 @@ use html2text::{Element, Handle};
 use std::io;
 use std::rc::Rc;
 
-pub(super) fn attr(node: &Handle, key: &str) -> String {
+pub(crate) fn attr(node: &Handle, key: &str) -> String {
     if let Element { attrs, .. } = &node.data {
         return attrs
             .borrow()
@@ -18,7 +18,7 @@ pub(super) fn attr(node: &Handle, key: &str) -> String {
     String::new()
 }
 
-pub(super) fn elements(root: &Handle) -> io::Result<Vec<Handle>> {
+pub(crate) fn elements(root: &Handle) -> io::Result<Vec<Handle>> {
     let mut queue = vec![(root.clone(), 0usize)];
     let mut all = Vec::new();
     while let Some((n, depth)) = queue.pop() {
@@ -42,19 +42,19 @@ pub(super) fn elements(root: &Handle) -> io::Result<Vec<Handle>> {
     Ok(all)
 }
 
-pub(super) fn serialize(n: &Handle) -> io::Result<String> {
+pub(crate) fn serialize(n: &Handle) -> io::Result<String> {
     let mut bytes = Vec::new();
     n.serialize(&mut bytes)?;
     String::from_utf8(bytes).map_err(invalid)
 }
 
-pub(super) fn remove(n: &Handle) {
+pub(crate) fn remove(n: &Handle) {
     if let Some(parent) = n.get_parent() {
         parent.children.borrow_mut().retain(|c| !Rc::ptr_eq(c, n));
     }
 }
 
-pub(super) fn media_and_text(raw: &str) -> io::Result<(Vec<String>, String)> {
+pub(crate) fn media_and_text(raw: &str) -> io::Result<(Vec<String>, String)> {
     if !raw.contains('<') {
         return Ok((vec![], raw.to_owned()));
     }

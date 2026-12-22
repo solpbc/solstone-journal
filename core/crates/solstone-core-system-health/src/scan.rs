@@ -757,6 +757,8 @@ pub(crate) fn detect_data_state_in(
             DataStateMap(BTreeMap::from([(
                 if segment_path.join("home_transcript.md").is_file() {
                     "home"
+                } else if solstone_core_segment::is_connections_dir(segment_path) {
+                    "markdown"
                 } else {
                     "transactions"
                 }

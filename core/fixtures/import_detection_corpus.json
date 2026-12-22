@@ -11,6 +11,7 @@
     "detection_order": [
       "google_takeout",
       "facebook",
+      "linkedin",
       "ics",
       "claude",
       "chatgpt",

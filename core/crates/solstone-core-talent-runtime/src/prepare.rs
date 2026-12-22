@@ -52,16 +52,22 @@ pub fn prepare(
 }
 
 /// The last thing said about a social source, to every model and talent. A
-/// Bluesky record can be anyone's; a Facebook export holds only the owner's own.
+/// Bluesky record can be anyone's; a Facebook export holds only the owner's own,
+/// and a LinkedIn one also holds what others wrote about them.
 fn social_rule(stream: &str) -> Option<&'static str> {
     use solstone_core_format::content::segment_items::social_stream;
     if stream == "import.facebook" {
         return Some(FACEBOOK_RULE);
     }
+    if stream == "import.linkedin" {
+        return Some(LINKEDIN_RULE);
+    }
     social_stream(stream).then_some("This source records an account publishing or reacting. Name the account that acted. Attribute an article to its publisher and its explicitly credited writers. A like or repost records that action alone. A cited account, a mention, or a facet description supplies no evidence of participation, authorship, reading, endorsement, or a meeting.")
 }
 
 const FACEBOOK_RULE: &str = "This source is the owner's own Facebook export. Each entry is something the owner wrote or did, as written words: nobody is speaking. The name that opens a line such as \"Ada Example commented on Sam's post.\" is the owner's own name, so leave it out and start with the owner's act: \"Posted that...\", \"Asked...\", \"Commented on Sam's post that...\", \"Became Facebook friends with Sam\". Use no pronoun for the owner: \"my sister\" becomes \"a sister\". Never write that the owner received, read, reviewed or viewed an entry. A comment comes without the post it answers, so say only what the comment says. The other people named are only mentioned: that is no evidence of a conversation, a meeting or taking part. A place is where the post says it was. Never mention a photo unless the text does. A reaction is only a reaction.";
+
+const LINKEDIN_RULE: &str = "This source is the owner's own LinkedIn export, as written words: nobody is speaking. Each entry opens by saying what it is. Start with the owner's act and use no pronoun for the owner: \"Posted that...\", \"Commented that...\", \"Recommended Sam as...\". A recommendation about the owner is the words of the person it names and never the owner's: \"Sam wrote in a recommendation that...\". A comment, reaction, vote or repost comes without the post it answers, so say only what the entry says and never guess what the post said. A LinkedIn profile entry is what the profile listed, not something that happened that day: \"LinkedIn profile listed...\", with each job or degree given only the dates beside it. The other people and companies named are only mentioned: that is no evidence of a conversation, a meeting or taking part. Never write that the owner read, reviewed or viewed an entry. Never mention a picture unless the text does. A reaction is only a reaction.";
 
 pub(crate) fn prepare_in(
     display_locale: Option<&str>,
@@ -1020,6 +1026,9 @@ mod tests {
         let facebook = social_rule("import.facebook").unwrap();
         assert!(facebook.contains("the owner wrote or did"));
         assert!(!facebook.contains("Name the account"));
+        let linkedin = social_rule("import.linkedin").unwrap();
+        assert!(linkedin.contains("never the owner's"));
+        assert!(!linkedin.contains("Name the account"));
         assert_eq!(social_rule("import.ics"), None);
     }
 

@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "ad9924010109136f73f95aad1b20703853cf18decd4d9a76ae1314a2c3160a69",
+        "body_sha256": "9f5f9037fd2b9c43a394b85e461e14474f16397223f657fcecbb641ae0c7a81e",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1240,6 +1240,17 @@
               "upload_prompt": "choose the ZIP from your Facebook export"
             },
             {
+              "accept": ".zip",
+              "description": "posts, comments, connections and events from a LinkedIn export",
+              "display_name": "LinkedIn",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "linkedin",
+              "upload_prompt": "choose the ZIP from your LinkedIn export"
+            },
+            {
               "accept": ".xml,.atom,.csv,.zip",
               "description": "bring posts and comments from an old blog into your journal",
               "display_name": "old blogs",
@@ -1262,7 +1273,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 19
+          "total": 20
         },
         "method": "GET",
         "normalized_fields": [],
@@ -1565,7 +1576,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "ad9924010109136f73f95aad1b20703853cf18decd4d9a76ae1314a2c3160a69",
+        "body_sha256": "9f5f9037fd2b9c43a394b85e461e14474f16397223f657fcecbb641ae0c7a81e",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2357,6 +2368,17 @@
               "upload_prompt": "choose the ZIP from your Facebook export"
             },
             {
+              "accept": ".zip",
+              "description": "posts, comments, connections and events from a LinkedIn export",
+              "display_name": "LinkedIn",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "linkedin",
+              "upload_prompt": "choose the ZIP from your LinkedIn export"
+            },
+            {
               "accept": ".xml,.atom,.csv,.zip",
               "description": "bring posts and comments from an old blog into your journal",
               "display_name": "old blogs",
@@ -2379,7 +2401,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 19
+          "total": 20
         },
         "method": "GET",
         "normalized_fields": [],

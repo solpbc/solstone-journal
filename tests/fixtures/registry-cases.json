@@ -30,6 +30,16 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.linkedin/120000_300/social_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.linkedin/*/social_transcript.md",
+    "condition": "Path"
+  },
+  {
+    "path": "20260107/import.linkedin/120000_300/connections_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.linkedin/*/connections_transcript.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.document/120000_60/document_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.document/*/document_transcript.md",
     "condition": "Path"

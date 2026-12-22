@@ -52,7 +52,7 @@ fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-fn safe_path(name: &str) -> bool {
+pub(crate) fn safe_path(name: &str) -> bool {
     let bytes = name.as_bytes();
     let drive_path =
         bytes.first().is_some_and(u8::is_ascii_alphabetic) && bytes.get(1) == Some(&b':');

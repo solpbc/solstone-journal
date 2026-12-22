@@ -36,6 +36,7 @@ pub mod ics_notes;
 mod ics_recur;
 pub mod image;
 pub mod journal_photo_title;
+pub mod linkedin;
 mod nofollow_open;
 pub mod old_blogs;
 pub mod oura;

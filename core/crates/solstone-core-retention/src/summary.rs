@@ -32,6 +32,7 @@ const NON_MEDIA_IMPORT_STREAMS: &[&str] = &[
     "import.garmin",
     "import.gemini",
     "import.granola",
+    "import.linkedin",
     "import.obsidian",
     "import.old_blogs",
     "import.oura",

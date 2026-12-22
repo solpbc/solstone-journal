@@ -17,6 +17,7 @@ pub const ORDERED_FILE_IMPORTER_NAMES: &[&str] = &[
     "google_takeout",
     // Before calendars: an export can hold an .ics file among its attachments.
     "facebook",
+    "linkedin",
     "ics",
     "claude",
     "chatgpt",
@@ -66,6 +67,7 @@ pub fn is_admitted_structured_export(path: &Path) -> bool {
 pub enum RegistrySource {
     GoogleTakeout,
     Facebook,
+    Linkedin,
     Ics,
     Claude,
     Chatgpt,
@@ -90,6 +92,7 @@ impl RegistrySource {
         Some(match name {
             "google_takeout" => Self::GoogleTakeout,
             "facebook" => Self::Facebook,
+            "linkedin" => Self::Linkedin,
             "ics" => Self::Ics,
             "claude" => Self::Claude,
             "chatgpt" => Self::Chatgpt,
@@ -115,6 +118,7 @@ impl RegistrySource {
         match self {
             Self::GoogleTakeout => "google_takeout",
             Self::Facebook => "facebook",
+            Self::Linkedin => "linkedin",
             Self::Ics => "ics",
             Self::Claude => "claude",
             Self::Chatgpt => "chatgpt",

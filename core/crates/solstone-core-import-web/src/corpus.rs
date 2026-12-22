@@ -374,6 +374,7 @@ pub(crate) mod tests {
             "daylio",
             "day_one",
             "facebook",
+            "linkedin",
             "old_blogs",
             "quick",
         ];

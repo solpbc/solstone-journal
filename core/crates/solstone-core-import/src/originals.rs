@@ -30,6 +30,7 @@ pub const SOURCES: &[&str] = &[
     "evernote",
     "facebook",
     "gemini",
+    "linkedin",
     "plaud",
 ];
 
@@ -37,7 +38,7 @@ pub const SOURCES: &[&str] = &[
 /// the import brings in, and can include a working sign-in.
 #[must_use]
 pub fn always_discards(source: &str) -> bool {
-    matches!(source, "google_takeout" | "facebook")
+    matches!(source, "google_takeout" | "facebook" | "linkedin")
 }
 
 pub fn preferences(journal: &Path) -> Result<Map<String, Value>, String> {

@@ -1116,6 +1116,7 @@ fn compatible_importers_for(
                 "day_one",
                 "google_takeout",
                 "facebook",
+                "linkedin",
                 "chatgpt",
                 "claude",
                 "gemini",
@@ -1126,7 +1127,7 @@ fn compatible_importers_for(
                 "ics",
             ];
             if !on_phone {
-                zip_sources.insert(8, APPLE_SOURCE);
+                zip_sources.insert(9, APPLE_SOURCE);
             }
             zip_sources
         }

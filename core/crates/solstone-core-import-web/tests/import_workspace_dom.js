@@ -5141,17 +5141,19 @@ function runLeadsCardBrowseByKindLinkRules() {
     'excluded audio_archive import does not render browse-by-kind link'
   );
 
-  const doneFacebook = ImportDetail.renderDetail({
-    timestamp: '20261201_142000',
-    status: 'success',
-    source_type: 'facebook',
-    imported_json: { source_type: 'facebook', entries_written: 3 },
-    import_json: { source_type: 'facebook' },
-  });
-  assert.ok(
-    !doneFacebook.includes('/app/items/?scope=import:'),
-    'posts are no kind of item, so their import does not render browse-by-kind link'
-  );
+  for (const source of ['facebook', 'linkedin']) {
+    const donePosts = ImportDetail.renderDetail({
+      timestamp: '20261201_142000',
+      status: 'success',
+      source_type: source,
+      imported_json: { source_type: source, entries_written: 3 },
+      import_json: { source_type: source },
+    });
+    assert.ok(
+      !donePosts.includes('/app/items/?scope=import:'),
+      'posts are no kind of item, so their import does not render browse-by-kind link'
+    );
+  }
   cases += 1;
 }
 

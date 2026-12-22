@@ -868,11 +868,11 @@ fn read_item_content(
         let individual = match stream_name.as_str() {
             "import.google_keep" => item.get("body"),
             "import.old_blogs" => item.get("blog_text"),
-            "import.facebook" => item.get("social_text"),
+            "import.facebook" | "import.linkedin" => item.get("social_text"),
             _ => None,
         };
         if let Some(body) = individual.and_then(Value::as_str) {
-            let name = if stream_name == "import.facebook" {
+            let name = if item.get("social_text").is_some() {
                 solstone_core_import_sources::facebook::PASSAGE
             } else {
                 "note_transcript.md"

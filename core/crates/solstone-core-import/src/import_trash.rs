@@ -241,6 +241,7 @@ pub fn reimport_brings_back(journal: &Path, manifest: &Path) -> bool {
             | "apple_journal"
             | "old_blogs"
             | "facebook"
+            | "linkedin"
     ) {
         return false;
     }
@@ -1329,8 +1330,17 @@ impl Kind for Imports<'_> {
             }
         }
         .map_err(|error| format!("search was not updated: {}", error.reason))?;
+        // Connections come and go without changing what their day holds to think
+        // about, so they leave a finished day finished.
         let days: BTreeSet<String> = targets_of(item)
             .into_iter()
+            .filter(|target| {
+                !solstone_core_segment::is_connections_dir(&journal.join(segment_rel(
+                    &target.day,
+                    &target.stream,
+                    &target.dir,
+                )))
+            })
             .map(|target| target.day)
             .collect();
         for day in days {
@@ -1357,12 +1367,42 @@ impl Kind for Imports<'_> {
     }
 
     fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        let forgot = match &item.unit {
+            Unit::Import { source, id } if source == "linkedin" => {
+                forget_connections(journal, item, id)
+            }
+            _ => Ok(()),
+        };
         let targets = targets_of(item);
         for target in &targets {
             solstone_core_retention::door::clear_beside_tombstone(journal, target, &item.id)?;
         }
-        self.made.recordings_erased(journal, item, &targets)
+        self.made
+            .recordings_erased(journal, item, &targets)
+            .and(forgot)
     }
+}
+
+/// Let go of every "not them" about a connection this LinkedIn import brought in.
+fn forget_connections(journal: &Path, item: &Item, id: &str) -> Result<(), String> {
+    #[derive(serde::Deserialize)]
+    struct Row {
+        marks: Option<solstone_core_entity::linkedin::Marks>,
+    }
+    let receipts = solstone_core_trash::held_file(
+        journal,
+        &item.id,
+        &format!("imports/{id}/takeout-linkedin.json"),
+    )
+    .map_err(|error| error.to_string())?;
+    let rows: Vec<Row> = match std::fs::read(receipts) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| error.to_string())?,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error.to_string()),
+    };
+    let gone: Vec<_> = rows.into_iter().filter_map(|row| row.marks).collect();
+    solstone_core_entity::linkedin::forget_connections(journal, &gone)
+        .map_err(|error| error.to_string())
 }
 
 /// What the trash keeps of a Strava item's people and gear lines.

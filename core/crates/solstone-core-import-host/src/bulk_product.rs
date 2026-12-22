@@ -289,7 +289,7 @@ fn review(
         });
     }
     let work = BulkReviewWork {
-        changed_segments: size.recordings.len(),
+        changed_segments: size.recordings.len() - never_thought_about(plans),
         attachment_thoughts: extra,
     };
     let entries: usize = plans.iter().map(|p| p.entries).sum();
@@ -490,6 +490,19 @@ where
         },
         selected,
     )
+}
+
+/// Segments holding only a list of connections, which no model reads.
+fn never_thought_about(plans: &[ProductPlan]) -> usize {
+    plans
+        .iter()
+        .flat_map(|plan| plan.files.iter().map(move |file| (plan.source, file)))
+        .filter(|(_, file)| {
+            file.name == solstone_core_format::content::segment_items::CONNECTIONS_PASSAGE
+        })
+        .map(|(source, file)| (source, &file.day, &file.segment))
+        .collect::<BTreeSet<_>>()
+        .len()
 }
 
 const INTENT: &str = ".takeout-commit.json";
@@ -842,13 +855,13 @@ fn prepare(
         receipts.push(name);
     }
     let entries: u64 = plans.iter().map(|p| p.entries as u64).sum();
-    let added = if d.source.name() == "facebook" {
-        solstone_core_cli_copy::strings(
-            "journal.cli.importer.facebook.added",
-            [("value", entries.to_string().as_str())],
-        )
-    } else {
-        keep_plan::detail("added", &format!("{entries}"))
+    let count = entries.to_string();
+    let added = match d.source.name() {
+        source @ ("facebook" | "linkedin") => solstone_core_cli_copy::strings(
+            &format!("journal.cli.importer.{source}.added"),
+            [("value", count.as_str())],
+        ),
+        _ => keep_plan::detail("added", &count),
     };
     lines.insert(0, added);
     if !retained.is_empty() {

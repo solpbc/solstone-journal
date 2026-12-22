@@ -16,6 +16,7 @@
     "detection_order": [
       "google_takeout",
       "facebook",
+      "linkedin",
       "ics",
       "claude",
       "chatgpt",
@@ -71,6 +72,10 @@
     ],
     [
       "facebook",
+      "native"
+    ],
+    [
+      "linkedin",
       "native"
     ],
     [
@@ -154,6 +159,14 @@
         "*.zip"
       ],
       "description": "bring in your posts, comments and events from a Facebook export"
+    },
+    {
+      "name": "linkedin",
+      "display_name": "LinkedIn",
+      "file_patterns": [
+        "*.zip"
+      ],
+      "description": "bring in your posts, comments, connections and events from a LinkedIn export"
     },
     {
       "name": "ics",

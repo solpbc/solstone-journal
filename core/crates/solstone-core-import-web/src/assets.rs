@@ -81,6 +81,7 @@ pub(crate) async fn guide(
         "apple_health" => Some(APPLE_HEALTH_GUIDE),
         "daylio" => Some(DAYLIO_GUIDE),
         "facebook" => Some(include_str!("../assets/guides/facebook.md")),
+        "linkedin" => Some(include_str!("../assets/guides/linkedin.md")),
         "day_one" => Some(include_str!("../assets/guides/day_one.md")),
         "google_takeout" => Some(include_str!("../assets/guides/google_takeout.md")),
         "apple_journal" => Some(APPLE_JOURNAL_GUIDE),

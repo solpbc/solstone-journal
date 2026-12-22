@@ -8,7 +8,7 @@ mod history;
 mod plan;
 mod review;
 pub use archive::{AssetReader, claims_blogger, plan_blogger_group, plan_standalone};
-mod markup;
+pub(crate) mod markup;
 mod monthly;
 mod tumblr;
 mod wordpress;
@@ -296,7 +296,7 @@ fn nonempty(a: String, b: String) -> String {
     if a.trim().is_empty() { b } else { a }
 }
 
-fn html(s: &str) -> io::Result<String> {
+pub(crate) fn html(s: &str) -> io::Result<String> {
     use solstone_core_doc_extract::{ExtractLimits, ExtractOutcome, extract_bytes};
     if s.trim().is_empty() || !s.contains('<') {
         return Ok(s.to_owned());
