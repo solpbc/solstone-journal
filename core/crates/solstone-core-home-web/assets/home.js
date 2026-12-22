@@ -550,7 +550,7 @@
       place?.check();
     }
 
-    function renderRefreshError(containerId, error, heading) {
+    function renderRefreshError(containerId, error, heading, retry = null) {
       const container = document.getElementById(containerId);
       if (!container || !window.SurfaceState || typeof window.SurfaceState.error !== 'function') return;
       clearPulseRefreshError(containerId);
@@ -560,11 +560,13 @@
         + window.SurfaceState.error({
           heading,
           desc: window.CONVEY_COPY?.RELOAD_HINT || window.JournalI18n.render('journal.window.home.window.explanation.reload.to.try.again'),
+          retry: Boolean(retry),
           serverMessage: window.SurfaceState.serverMessageFrom(error),
           detail: error
         })
         + '</div>'
       );
+      if (retry) container.nextElementSibling?.querySelector?.('.surface-state-retry')?.addEventListener('click', retry);
     }
 
     function bindSurfaceRetry() {
@@ -3092,11 +3094,12 @@
       return Boolean(briefingAnswered || briefingData?.exists);
     }
 
-    // An account already there stays, with the failure said after it. A side
-    // with none gives its place to the error and its retry.
+    // An account already there stays, with the failure and its retry after it. A
+    // side with none gives its place to them.
     function showBriefingError(error) {
       if (briefingData?.exists) {
-        renderRefreshError('pulse-briefing', error, window.JournalI18n.render('journal.window.home.response.yesterday.failed'));
+        renderRefreshError('pulse-briefing', error, window.JournalI18n.render('journal.window.home.response.yesterday.failed'),
+          function () { refreshBriefing(); });
       } else {
         renderBriefingError(error);
       }
@@ -3119,7 +3122,12 @@
         renderBriefing(data, lastPulse);
         briefingAnswered = true;
         clearPulseRefreshError('pulse-briefing');
-        if (read !== briefingReadVersion) return;
+        const wasSaid = overdue.delete('briefing');
+        if (read !== briefingReadVersion) {
+          // The failure is no longer showing, so a newer read's own can be said.
+          if (wasSaid) keep('briefing', reachedMs());
+          return;
+        }
         confirmed('briefing');
       } catch (error) {
         if (read !== briefingReadVersion) return;

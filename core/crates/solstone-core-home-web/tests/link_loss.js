@@ -45,6 +45,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   const docListeners = {};
   const winListeners = new Set();
   const warnings = [];
+  let tryAgain = null;
   class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
     static now() { return now; }
@@ -59,7 +60,9 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   const account = {
     insertAdjacentHTML(_, html) { warnings.push(html); },
     get nextElementSibling() {
-      return warnings.length ? { classList: { contains: () => true }, remove() { warnings.pop(); } } : null;
+      if (!warnings.length) return null;
+      const retry = warnings.at(-1).includes('[try again]') ? { addEventListener(_, fn) { tryAgain = fn; } } : null;
+      return { classList: { contains: () => true }, querySelector: () => retry, remove() { warnings.pop(); tryAgain = null; } };
     },
   };
   const document = {
@@ -78,7 +81,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     clearTimeout(id) { timers.delete(id); },
     setInterval() { return 0; }, clearInterval() {},
     AppServices: {},
-    SurfaceState: { error: ({ heading }) => `[error ${heading}]`, serverMessageFrom: () => '' },
+    SurfaceState: { error: ({ heading, retry }) => `[error ${heading}]${retry ? '[try again]' : ''}`, serverMessageFrom: () => '' },
     appEvents: {
       listen(tract, fn) { (tracts[tract] = tracts[tract] || []).push(fn); return () => {}; },
       onConnectionState(fn) { connection.push(fn); return () => {}; },
@@ -115,6 +118,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
 
   const page = {
     window, home: window.__home, calls, warnings, panel, timers, winListeners,
+    tryAgain: () => tryAgain(),
     problem: () => (warnings.length ? 'notice' : drawn.includes('data-phase="error"') ? 'error' : null),
     of: (url) => calls.filter((call) => call.url === url),
     last: (url) => page.of(url).at(-1),
@@ -476,6 +480,46 @@ const cases = {
     assert.strictEqual(page.problem(), null);
     older.ok(briefing('older but good')); await flush();
     assert.strictEqual(page.state().briefing, 'older but good');
+  },
+  async 'a failure said after a kept account is asked again from there'() {
+    const page = await settled();
+    page.home.refreshBriefing(); await flush();
+    page.last(BRIEFING).status(500); await flush();
+    for (const again of ['the first press', 'a second press after another failure']) {
+      assert.strictEqual(page.problem(), 'notice', again);
+      assert.strictEqual(page.warnings.length, 1, again);
+      assert.strictEqual(page.state().briefing, 'confirmed', again);
+      const asked = page.of(BRIEFING).length;
+      page.tryAgain(); await flush();
+      assert.strictEqual(page.of(BRIEFING).length, asked + 1, again);
+      if (again === 'the first press') { page.last(BRIEFING).status(500); await flush(); }
+    }
+    page.last(BRIEFING).ok(briefing('newer')); await flush();
+    assert.strictEqual(page.problem(), null);
+    assert.strictEqual(page.state().briefing, 'newer');
+  },
+  async 'two presses in a row still leave a failure that lasts to be said'() {
+    for (const first of ['the older answers', 'the newer is lost']) {
+      const page = await settled();
+      page.home.refreshBriefing(); await flush();
+      page.last(BRIEFING).status(500); await flush();
+      page.tryAgain(); page.tryAgain(); await flush();
+      const [older, newer] = page.of(BRIEFING).slice(-2);
+      // A 503 is asked twice more before the page hears of it.
+      const lost = (ms) => page.passAnswering(ms, BRIEFING, (call) => { if (call !== older) call.status(503); });
+      if (first === 'the newer is lost') { await lost(5000); assert.strictEqual(newer.open, false); }
+      older.ok(briefing('confirmed')); await flush();
+      assert.strictEqual(page.problem(), null, `${first} first: the good answer clears it`);
+      const alive = async (ms) => { for (let t = 0; t < ms; t += 5000) { await page.send('supervisor', status()); await lost(5000); } };
+      await alive(25000);
+      assert.strictEqual(page.problem(), null, `${first} first: not yet 30 s`);
+      await alive(15000);
+      assert.strictEqual(page.problem(), 'notice', `${first} first: it lasted`);
+      assert.strictEqual(page.warnings.length, 1);
+      page.tryAgain(); await flush();
+      page.last(BRIEFING).ok(briefing('newer')); await flush();
+      assert.strictEqual(page.problem(), null, `${first} first: and it clears`);
+    }
   },
   async 'a late older answer takes back no failure that is showing'() {
     const empty = { exists: false, phase: 'ready', sections: {}, meta: {}, analysis_day: '20261221' };
