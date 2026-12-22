@@ -841,7 +841,7 @@ fn prepare(
         )?;
         receipts.push(name);
     }
-    let entries = plans.iter().map(|p| p.entries as u64).sum();
+    let entries: u64 = plans.iter().map(|p| p.entries as u64).sum();
     let added = if d.source.name() == "facebook" {
         solstone_core_cli_copy::strings(
             "journal.cli.importer.facebook.added",
