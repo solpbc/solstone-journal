@@ -20,9 +20,11 @@ pub fn baseline_cap_contributions() -> Vec<(Partition, Duration)> {
             vec!["solstone", "journal", "indexer"],
             Duration::from_secs(7_200),
         ),
+        // Years of posts are tens of thousands of durable segments, which can
+        // take more than an hour on a slow disk.
         (
             vec!["solstone", "journal", "importer"],
-            Duration::from_secs(3_600),
+            Duration::from_secs(21_600),
         ),
         (
             vec!["solstone", "journal", "maintenance", "run", "backup:run"],

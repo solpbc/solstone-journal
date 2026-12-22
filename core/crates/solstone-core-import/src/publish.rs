@@ -3,7 +3,7 @@
 
 //! Publication of already-created import segments and files.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::error::Error;
 use std::fmt;
 use std::fs;
@@ -171,14 +171,19 @@ pub struct PublicationRecord {
     pub day_markers: Vec<DayMarkerOutcome>,
 }
 
-fn is_path_under_segment(path: &Path, day: &str, stream: &str, segment: &str) -> bool {
+/// Whether a file sits in any of these segments, each a day, stream and segment.
+/// One lookup per file: an import can hold tens of thousands of both.
+fn is_path_under_any(path: &Path, segments: &HashSet<[&str; 3]>) -> bool {
+    if segments.is_empty() {
+        return false;
+    }
     let components: Vec<&str> = path
         .components()
         .filter_map(|c| c.as_os_str().to_str())
         .collect();
     components
         .windows(4)
-        .any(|w| w == ["chronicle", day, stream, segment])
+        .any(|w| w[0] == "chronicle" && segments.contains(&[w[1], w[2], w[3]]))
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -369,13 +374,14 @@ pub fn publish_with_operations(
         });
     }
 
+    let deleted: HashSet<[&str; 3]> = segments
+        .iter()
+        .filter(|s| matches!(s.outcome, SegmentBindingOutcome::OwnerDeleted))
+        .map(|s| [s.day.as_str(), &s.stream, &s.segment])
+        .collect();
     let mut indexing = IndexPublicationOutcomes::default();
     for path in input.files_created.iter().chain(input.index_only) {
-        let under_deleted = segments.iter().any(|s| {
-            matches!(s.outcome, SegmentBindingOutcome::OwnerDeleted)
-                && is_path_under_segment(path, &s.day, &s.stream, &s.segment)
-        });
-        if under_deleted {
+        if is_path_under_any(path, &deleted) {
             continue;
         }
         match operations.enqueue_path(input.journal, path) {
@@ -447,15 +453,15 @@ pub fn publish_with_operations(
             outcome,
         });
     }
+    let not_thinking: HashSet<[&str; 3]> = segments
+        .iter()
+        .filter(|s_out| !thinks(s_out))
+        .map(|s| [s.day.as_str(), &s.stream, &s.segment])
+        .collect();
     let thinking_file_count = input
         .files_created
         .iter()
-        .filter(|path| {
-            !input.segments.iter().zip(&segments).any(|(s_in, s_out)| {
-                !thinks(s_out)
-                    && is_path_under_segment(path, &s_in.day, &s_in.stream, &s_in.segment)
-            })
-        })
+        .filter(|path| !is_path_under_any(path, &not_thinking))
         .count();
 
     let failed = segments.iter().any(|segment| {
