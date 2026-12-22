@@ -22,11 +22,14 @@ use solstone_core_entity_matching::{
 };
 use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_resolve::audio_sample::audio_info;
+use solstone_core_speaker_resolve::page_names::page_voice_names;
+use solstone_core_transcripts::VoiceNames;
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
-    effective_speaker_labels, is_day, journal_principal_id, load_all_journal_entities,
-    load_segment_speakers, parse_segment, speaker_sentence_needs_review, value_truthy,
+    effective_speaker_labels, is_day, journal_principal_id, live_entities,
+    load_all_journal_entities, load_segment_speakers, parse_segment, speaker_sentence_needs_review,
+    value_truthy,
 };
 use crate::speakers_npz::{SegmentEmbeddings, load_segment_embeddings};
 use crate::speakers_source::is_safe_source_component;
@@ -169,7 +172,12 @@ pub async fn review(
         let correction_map = sentence_map(corrections_data.as_ref(), "corrections");
         let duration_map = embeddings.as_ref().map(duration_map).unwrap_or_default();
         let principal_id = journal_principal_id(&root.0);
-        let entities = load_all_journal_entities(&root.0);
+        let live = live_entities(&root.0);
+        let names = page_voice_names(&root.0, &live);
+        let entities = live
+            .into_iter()
+            .map(|(_, entity)| (entity.id, entity.value))
+            .collect::<Vec<_>>();
         let entity_map = entities
             .iter()
             .map(|(entity_id, entity)| (entity_id.clone(), entity))
@@ -205,7 +213,7 @@ pub async fn review(
                 sentence_object.insert("review_revision".into(), json!(solstone_core_speaker_id::attribution::review_revision(row, &source, &solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(input))));
             }
             if let Some(label) = label {
-                add_label_fields(sentence_object, label, &entity_map, principal_id.as_deref());
+                add_label_fields(sentence_object, label, &entity_map, &names, principal_id.as_deref());
             } else {
                 add_empty_label_fields(sentence_object);
             }
@@ -450,9 +458,9 @@ fn add_label_fields(
     sentence: &mut Map<String, Value>,
     label: &Value,
     entities: &BTreeMap<String, &Value>,
+    names: &VoiceNames,
     principal_id: Option<&str>,
 ) {
-    let entity_id = solstone_core_speaker_id::attribution::matched_speaker(label);
     if let Some(candidate) =
         solstone_core_speaker_id::attribution::candidate_speaker(label).filter(|id| {
             entities
@@ -466,16 +474,11 @@ fn add_label_fields(
             json!({"entity_id":candidate,"name":name,"is_owner":owner}),
         );
     }
-    if let Some(entity_id) = entity_id.filter(|entity_id| {
-        !entity_id.is_empty()
-            && entities
-                .get(*entity_id)
-                .is_some_and(|entity| is_admissible_speaker_entity(entity))
-    }) {
-        let (name, is_owner) = entity_display(entity_id, entities, principal_id);
+    if let Some(entity_id) = label.as_object().and_then(|row| names.named_id(row)) {
+        let (name, _) = entity_display(entity_id, entities, principal_id);
         sentence.insert("speaker_entity_id".to_owned(), json!(entity_id));
         sentence.insert("speaker_name".to_owned(), json!(name));
-        sentence.insert("is_owner".to_owned(), json!(is_owner));
+        sentence.insert("is_owner".to_owned(), json!(entity_id == names.principal));
     } else {
         sentence.insert("speaker_entity_id".to_owned(), Value::Null);
         sentence.insert("speaker_name".to_owned(), Value::Null);
@@ -684,7 +687,7 @@ mod tests {
 
     use serde_json::json;
 
-    use super::{add_label_fields, find_matching_entity};
+    use super::{VoiceNames, add_label_fields, find_matching_entity};
 
     #[test]
     fn matching_excludes_non_person_and_blocked_entities() {
@@ -751,12 +754,17 @@ mod tests {
         let tool = json!({"id":"tool","name":"Deploy Bot","type":"Tool"});
         let person = json!({"id":"person","name":"Ada Lovelace","type":"Person"});
         let entities = BTreeMap::from([("tool".to_owned(), &tool), ("person".to_owned(), &person)]);
+        let names = VoiceNames {
+            people: BTreeMap::from([("person".to_owned(), "Ada Lovelace".to_owned())]),
+            ..VoiceNames::default()
+        };
 
         let mut ineligible = serde_json::Map::new();
         add_label_fields(
             &mut ineligible,
-            &json!({"speaker":"tool","confidence":"high","method":"legacy"}),
+            &json!({"speaker":"tool","confidence":"high","method":"user_assigned"}),
             &entities,
+            &names,
             None,
         );
         assert_eq!(ineligible["speaker_entity_id"], serde_json::Value::Null);
@@ -767,6 +775,7 @@ mod tests {
             &mut admitted,
             &json!({"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2}),
             &entities,
+            &names,
             None,
         );
         assert_eq!(admitted["speaker_entity_id"], "person");

@@ -17,9 +17,11 @@ use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_journal_io::SegmentLayout;
+use solstone_core_transcripts::VoiceNames;
 
 use crate::JournalRoot;
 use crate::speakers_review::is_admissible_speaker_entity;
+use solstone_core_speaker_resolve::page_names::page_voice_names;
 use solstone_core_speaker_resolve::segment_catalog::{
     CatalogBuildError, CatalogedSegment, catalog_day, catalog_days,
 };
@@ -180,7 +182,12 @@ pub async fn segments(
     };
 
     spawn_blocking_response(OwnerReadRole::SpeakersSegments, move || {
-        let entities = load_all_journal_entities(&root.0);
+        let live = live_entities(&root.0);
+        let names = page_voice_names(&root.0, &live);
+        let entities = live
+            .into_iter()
+            .map(|(_, entity)| (entity.id, entity.value))
+            .collect::<Vec<_>>();
         let admitted_speaker_ids = admitted_speaker_ids(&entities);
         // The filter label names the speaker, never the raw entity id.
         let speaker_filter_name = speaker.as_deref().and_then(|speaker| {
@@ -199,9 +206,7 @@ pub async fn segments(
         };
         rows.sort_by(|left, right| left.key.cmp(&right.key));
         if let Some(speaker) = speaker.as_deref() {
-            rows.retain(|segment| {
-                segment_has_speaker(&segment.path, speaker, &admitted_speaker_ids)
-            });
+            rows.retain(|segment| segment_has_speaker(&segment.path, speaker, &names));
         }
         let total = rows.len();
         let principal_id = journal_principal_id(&root.0);
@@ -215,6 +220,7 @@ pub async fn segments(
                     effective_speaker_labels(&segment.path, None).as_ref(),
                     principal_id.as_deref(),
                     &admitted_speaker_ids,
+                    &names,
                 );
                 segment.payload
             })
@@ -631,19 +637,16 @@ pub(crate) fn value_truthy(value: &Value) -> bool {
     }
 }
 
-fn segment_has_speaker(
-    path: &Path,
-    speaker: &str,
-    admitted_speaker_ids: &BTreeSet<String>,
-) -> bool {
-    admitted_speaker_ids.contains(speaker)
-        && effective_speaker_labels(path, None)
-            .and_then(|labels| labels.get("labels").and_then(Value::as_array).cloned())
-            .is_some_and(|labels| {
-                labels.iter().any(|label| {
-                    solstone_core_speaker_id::attribution::matched_speaker(label) == Some(speaker)
-                })
-            })
+fn segment_has_speaker(path: &Path, speaker: &str, names: &VoiceNames) -> bool {
+    effective_speaker_labels(path, None).is_some_and(|labels| {
+        labels
+            .get("labels")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_object)
+            .any(|row| names.named_id(row) == Some(speaker))
+    })
 }
 
 pub(crate) fn admitted_speaker_ids(entities: &[(String, Value)]) -> BTreeSet<String> {
@@ -700,6 +703,7 @@ fn add_attribution_counts(
     labels_data: Option<&Value>,
     principal_id: Option<&str>,
     admitted_speaker_ids: &BTreeSet<String>,
+    names: &VoiceNames,
 ) {
     let Some(labels_data) = labels_data.filter(|value| value_truthy(value)) else {
         add_zero_attribution_counts(payload);
@@ -744,10 +748,14 @@ fn add_attribution_counts(
         })
         .count();
     object.insert("attribution_maybe".to_owned(), json!(maybe));
-    object.insert(
-        "attribution_matched".to_owned(),
-        json!(attribution_total - maybe - attribution_null),
-    );
+    // The page shows this as how many lines are named, so it counts the lines
+    // the page names, not what the other counts leave.
+    let named = labels
+        .iter()
+        .filter_map(Value::as_object)
+        .filter(|row| names.named_id(row).is_some())
+        .count();
+    object.insert("attribution_matched".to_owned(), json!(named));
     object.insert("attribution_null".to_owned(), json!(attribution_null));
     object.insert(
         "attribution_non_owner_total".to_owned(),
@@ -827,7 +835,7 @@ mod tests {
 
     use serde_json::json;
 
-    use super::{add_attribution_counts, speaker_sentence_needs_review};
+    use super::{VoiceNames, add_attribution_counts, speaker_sentence_needs_review};
 
     #[test]
     fn invalid_speakers_are_unassigned_for_review_and_attribution_counts() {
@@ -848,7 +856,12 @@ mod tests {
         ));
 
         let mut payload = json!({});
-        add_attribution_counts(&mut payload, Some(&labels), None, &admitted);
+        let names = VoiceNames {
+            people: [("person".to_owned(), "Person".to_owned())].into(),
+            ..VoiceNames::default()
+        };
+        add_attribution_counts(&mut payload, Some(&labels), None, &admitted, &names);
+        assert_eq!(payload["attribution_matched"], 1);
         assert_eq!(payload["attribution_total"], 2);
         assert_eq!(payload["attribution_needs_review"], 1);
         assert_eq!(payload["attribution_null"], 1);

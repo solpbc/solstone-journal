@@ -1058,12 +1058,7 @@ fn recheck_said(journal: &Path, said: &mut Said) {
         return;
     };
     let owner_voice_confirmed =
-        solstone_core_speaker_resolve::owner_centroid::load_centroid_of_admitted_owner(
-            journal, &principal,
-        )
-        .ok()
-        .flatten()
-        .is_some();
+        solstone_core_speaker_resolve::owner_centroid::owner_voice_confirmed(journal, &principal);
     let voices = solstone_core_transcripts::VoiceNames {
         principal,
         owner_voice_confirmed,

@@ -142,6 +142,23 @@ fn stale_line_response(locale: &str) -> Response {
     )
 }
 
+/// Whether a stored label matched someone the pages don't name it as: the
+/// owner once their saved voice is gone, say, or a person no longer admitted.
+/// The pages show such a line without a speaker, so it can be given one.
+fn match_names_no_one(root: &std::path::Path, label: &Value) -> bool {
+    let Some(row) = label
+        .as_object()
+        .filter(|row| solstone_core_speaker_id::attribution::matched_fields(row).is_some())
+    else {
+        return false;
+    };
+    solstone_core_entity::live_journal_entities(root).is_ok_and(|live| {
+        solstone_core_speaker_resolve::page_names::page_voice_names(root, &live)
+            .named_id(row)
+            .is_none()
+    })
+}
+
 pub(crate) async fn assign(
     Extension(root): Extension<Arc<JournalRoot>>,
     locale: Option<axum::Extension<ResponseLocale>>,
@@ -208,10 +225,9 @@ pub(crate) fn teach_line(
         }
         return Json(response).into_response();
     }
-    if current
-        .and_then(|row| row.get("speaker").and_then(Value::as_str))
-        .is_some()
-    {
+    if current.is_some_and(|row| {
+        row.get("speaker").and_then(Value::as_str).is_some() && !match_names_no_one(root, row)
+    }) {
         return err(
             locale,
             "speaker_attribution_state_invalid",
@@ -251,6 +267,14 @@ pub(crate) fn teach_line(
     let old_method = current
         .and_then(|row| row.get("method").and_then(Value::as_str))
         .map(str::to_owned);
+    // The match no page showed. Its sample of this line goes first: a merge can
+    // have left it in this same voice.
+    let old_speaker = current.and_then(|row| row.get("speaker").and_then(Value::as_str));
+    if let Some(old) = old_speaker
+        && let Err(error) = remove_sample(root, fields, old)
+    {
+        return write_error(locale, error, false);
+    }
     if let Err(error) = keep_voice(root, fields, voice, embedding) {
         return write_error(locale, error, false);
     }
@@ -268,7 +292,7 @@ pub(crate) fn teach_line(
     if let Err(error) = action(
         root,
         "attribution_assign",
-        json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id,"speaker":fields.speaker,"voiceprint":voice.wire()}),
+        json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id,"old_speaker":old_speaker,"speaker":fields.speaker,"voiceprint":voice.wire()}),
     ) {
         return write_error(locale, error, true);
     }
@@ -1158,17 +1182,23 @@ fn keep_voice(
 ) -> Result<(), String> {
     match voice {
         VoiceRow::Teach => write_voiceprint(root, fields, embedding),
-        VoiceRow::WithheldOwnerVoice => {
-            solstone_core_speaker_resolve::direct_voiceprints::remove_voiceprint(
-                root,
-                &fields.speaker,
-                json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id}),
-                &encoder(),
-            )
-            .map(|_| ())
-            .map_err(|error| error.to_string())
-        }
+        VoiceRow::WithheldOwnerVoice => remove_sample(root, fields, &fields.speaker).map(|_| ()),
     }
+}
+
+/// Take this line's sample out of a person's voice.
+fn remove_sample(
+    root: &std::path::Path,
+    fields: &Fields,
+    entity_id: &str,
+) -> Result<solstone_core_entity::VoiceprintRemovalReport, String> {
+    solstone_core_speaker_resolve::direct_voiceprints::remove_voiceprint(
+        root,
+        entity_id,
+        json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id}),
+        &encoder(),
+    )
+    .map_err(|error| error.to_string())
 }
 
 fn write_voiceprint(

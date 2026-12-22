@@ -7,6 +7,7 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_entity::IdentityObservation;
+use solstone_core_transcripts::{LabelEvidence, label_naming};
 
 use super::candidates::EdgeResolver;
 use super::{
@@ -19,6 +20,8 @@ pub(super) struct SpeakerEntityIndex {
     /// Each effective id's folder. Labels name speakers by id; edges key an
     /// entity by its folder.
     folders_by_id: BTreeMap<String, String>,
+    /// The owner's folder, when the journal has one owner.
+    owner: Option<String>,
 }
 
 pub(crate) fn extract_speaker_edges(
@@ -31,22 +34,26 @@ pub(crate) fn extract_speaker_edges(
         return Ok(Vec::new());
     };
 
-    let raw_speaker_ids = distinct_speaker_ids(labels);
-    if raw_speaker_ids.is_empty() {
+    let named = distinct_named_speakers(labels);
+    if named.is_empty() {
         return Ok(Vec::new());
     }
 
     let ts = segment_start_ts_ms(&context.day, &segment, &resolver.owner_timezone()?)?;
     let entities = resolver.speaker_entities()?;
-    let speaker_ids = raw_speaker_ids
+    let speaker_ids = named
         .into_iter()
-        .map(|id| entities.folder_of(&id))
-        .filter(|entity_id| entities.admissible_speakers.contains(entity_id))
+        .map(|(id, evidence)| (entities.folder_of(id), evidence))
+        .filter(|(folder, evidence)| entities.names(folder, *evidence))
+        .map(|(folder, _)| folder)
         .collect::<BTreeSet<_>>();
     Ok(spoke_with_rows(&speaker_ids, context, &composite_id, ts))
 }
 
-pub(super) fn build_speaker_entity_index(journal: &Path) -> Result<SpeakerEntityIndex, EdgeError> {
+pub(super) fn build_speaker_entity_index(
+    journal: &Path,
+    owner: Option<String>,
+) -> Result<SpeakerEntityIndex, EdgeError> {
     let mut admissible_speakers = BTreeSet::new();
     for (entity_id, entity) in load_journal_entities(journal)? {
         if is_admissible_speaker_entity(&entity) {
@@ -57,6 +64,7 @@ pub(super) fn build_speaker_entity_index(journal: &Path) -> Result<SpeakerEntity
         admissible_speakers,
         folders_by_id: super::candidates::identity_dirs_by_id(journal)
             .map_err(|error| EdgeError::Io(error.to_string()))?,
+        owner,
     })
 }
 
@@ -72,11 +80,11 @@ fn parse_speaker_label_path(path: &str) -> Result<(String, String), EdgeError> {
     Ok((parts[..3].join("/"), parts[2].to_string()))
 }
 
-fn distinct_speaker_ids(labels: &[Value]) -> BTreeSet<String> {
+fn distinct_named_speakers(labels: &[Value]) -> BTreeSet<(&str, LabelEvidence)> {
     labels
         .iter()
-        .filter_map(solstone_core_speaker_id::attribution::matched_speaker)
-        .map(str::to_owned)
+        .filter_map(Value::as_object)
+        .filter_map(label_naming)
         .collect()
 }
 
@@ -116,9 +124,22 @@ impl SpeakerEntityIndex {
         use std::fmt::Write as _;
         let _ = write!(
             text,
-            "{:?}{:?}",
-            self.admissible_speakers, self.folders_by_id
+            "{:?}{:?}{:?}",
+            self.admissible_speakers, self.folders_by_id, self.owner
         );
+    }
+
+    /// Whether a label's evidence links the person in `folder`. A match to
+    /// another person's voice never names the owner: the line was matched to
+    /// someone since merged into them.
+    ///
+    /// The pages also leave out a line matched to the owner's voice while that
+    /// voice isn't confirmed. Links don't ask that. The saved voice is read by
+    /// a crate that depends on this one, and nothing brings stored links
+    /// current when its file is lost or damaged.
+    fn names(&self, folder: &str, evidence: LabelEvidence) -> bool {
+        self.admissible_speakers.contains(folder)
+            && !(evidence == LabelEvidence::Voice && self.owner.as_deref() == Some(folder))
     }
 
     /// The folder of the entity a label names by id, or the id itself.
@@ -242,7 +263,8 @@ mod tests {
         let listed = root.join("entities/listed");
         fs::create_dir_all(&listed).expect("listed folder");
         fs::write(listed.join("entity.json"), "[]").expect("non-object identity");
-        let index = build_speaker_entity_index(&root).expect("damaged identities are skipped");
+        let index =
+            build_speaker_entity_index(&root, None).expect("damaged identities are skipped");
         assert_eq!(
             index.admissible_speakers,
             BTreeSet::from(["good".to_owned()])
@@ -258,7 +280,7 @@ mod tests {
                 .expect("make unreadable");
             // A process that can still read it (root) has nothing to show here.
             if fs::read(&unreadable).is_err() {
-                assert!(build_speaker_entity_index(&root).is_err());
+                assert!(build_speaker_entity_index(&root, None).is_err());
             }
             fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o600))
                 .expect("restore permissions");
@@ -341,6 +363,63 @@ mod tests {
             .map(|row| (row.kind.as_str(), row.src.as_str(), row.dst.as_str()))
             .collect::<Vec<_>>();
         assert_eq!(edges, vec![("spoke-with", "a", "carol")]);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn links_take_a_line_from_another_voice_away_from_the_owner_it_was_merged_into() {
+        let root = temp_root("speaker-owner-evidence");
+        let owner = json!({"id":"me","name":"Owner","type":"Person","is_principal":true});
+        write_entity(&root, "owner-folder", owner);
+        write_entity(&root, "ada", json!({"name":"Ada","type":"Person"}));
+        let context = EdgeContext {
+            path: "20260808/default/120000_300/talents/speaker_labels.json".into(),
+            day: "20260808".into(),
+            facet: String::new(),
+        };
+        let links = |method: &str| {
+            let payload = json!({"labels":[
+                {"sentence_id":1,"method":method,"confidence":"high","speaker":"me","attribution_policy":2},
+                {"sentence_id":2,"method":"acoustic","confidence":"high","speaker":"ada","attribution_policy":2}
+            ]});
+            extract_speaker_edges(
+                payload.as_object().unwrap(),
+                &context,
+                &mut EdgeResolver::new(&root),
+            )
+            .unwrap()
+            .into_iter()
+            .map(|row| (row.src, row.dst))
+            .collect::<Vec<_>>()
+        };
+        let linked = vec![("ada".to_owned(), "owner-folder".to_owned())];
+        assert_eq!(links("user_assigned"), linked);
+        // No saved voice here: links don't ask whether it is confirmed.
+        assert_eq!(links("owner_centroid"), linked);
+        assert!(links("acoustic").is_empty());
+        assert!(links("acoustic_cluster").is_empty());
+        // With no single owner, they are a person like any other.
+        write_entity(
+            &root,
+            "second",
+            json!({"name":"Second","type":"Person","is_principal":true}),
+        );
+        assert_eq!(links("acoustic"), linked);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn stored_links_depend_on_who_the_owner_is() {
+        let root = temp_root("speaker-owner-evidence-key");
+        write_entity(&root, "one", json!({"name":"One","type":"Person"}));
+        let describe = |owner: Option<&str>| {
+            let mut evidence = String::new();
+            build_speaker_entity_index(&root, owner.map(str::to_owned))
+                .unwrap()
+                .describe(&mut evidence);
+            evidence
+        };
+        assert_ne!(describe(None), describe(Some("one")));
         fs::remove_dir_all(root).unwrap();
     }
 }

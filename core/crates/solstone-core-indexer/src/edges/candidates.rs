@@ -362,7 +362,8 @@ impl EdgeResolver {
 
     pub(super) fn speaker_entities(&mut self) -> Result<&SpeakerEntityIndex, EdgeError> {
         if self.speaker_entities.is_none() {
-            let candidates = super::speaker::build_speaker_entity_index(&self.journal)?;
+            let owner = self.principal_dir()?;
+            let candidates = super::speaker::build_speaker_entity_index(&self.journal, owner)?;
             self.speaker_entities = Some(candidates);
         }
         match self.speaker_entities.as_ref() {

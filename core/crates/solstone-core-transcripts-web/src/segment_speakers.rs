@@ -10,11 +10,12 @@ use jiff::Timestamp;
 use serde::Serialize;
 use serde_json::Value;
 use solstone_core_convey_http::window_catalog::text;
-use solstone_core_entity::{is_admissible_person, load_all_journal_entities};
+use solstone_core_entity::{is_admissible_person, live_journal_entities};
 use solstone_core_journal_io::zip2_name::{Zip2NameFailure, prove_zip2_directory};
 use solstone_core_npy::parse_npy;
+use solstone_core_speaker_resolve::page_names::page_voice_names;
 use solstone_core_time::Precision;
-use solstone_core_transcripts::{JournalLabels, OwnerAnswer, load_who_spoke};
+use solstone_core_transcripts::{JournalLabels, OwnerAnswer, VoiceNames, load_who_spoke};
 use zip::ZipArchive;
 
 #[derive(Clone, Serialize)]
@@ -145,12 +146,12 @@ pub(crate) fn load(
     }
     let mut labels = BTreeMap::new();
     let loaded = who.labels == JournalLabels::Loaded;
-    let entities = match if who_spoke_present || has_audio_transcript {
-        load_all_journal_entities(journal_root)
+    let live = match if who_spoke_present || has_audio_transcript {
+        live_journal_entities(journal_root)
     } else {
         Ok(Vec::new())
     } {
-        Ok(entities) => entities,
+        Ok(live) => live,
         Err(_) => {
             // Without the entity store no label can be named, so say so.
             if present {
@@ -166,13 +167,14 @@ pub(crate) fn load(
             Vec::new()
         }
     };
+    let entities = live.iter().map(|(_, entity)| entity);
     let admitted_entity_ids = entities
-        .iter()
+        .clone()
         .filter(|entity| is_admissible_person(entity))
         .map(|entity| entity.id.as_str())
         .collect::<BTreeSet<_>>();
     let person_names = entities
-        .iter()
+        .clone()
         .filter(|entity| is_admissible_person(entity))
         .map(|entity| {
             let name = entity
@@ -183,8 +185,14 @@ pub(crate) fn load(
             (entity.id.clone(), name.to_owned())
         })
         .collect::<BTreeMap<_, _>>();
+    // Asked only when there are lines to name: it reads the saved voice.
+    let names = if who.rows.is_empty() {
+        VoiceNames::default()
+    } else {
+        page_voice_names(journal_root, &live)
+    };
     let mut principals = entities
-        .iter()
+        .clone()
         .filter(|entity| entity.is_principal() && !entity.is_blocked());
     let principal = principals
         .next()
@@ -204,17 +212,21 @@ pub(crate) fn load(
         let Some(id) = row.get("sentence_id").and_then(Value::as_i64) else {
             continue;
         };
+        let named = names.named_id(row);
         let candidate = solstone_core_speaker_id::attribution::candidate_fields(row);
-        let Some(entity_id) =
-            solstone_core_speaker_id::attribution::matched_fields(row).or(candidate)
-        else {
+        let Some(entity_id) = named.or(candidate) else {
             continue;
+        };
+        // The page prints the owner's name whenever this is set.
+        let is_owner = match named {
+            Some(id) => id == names.principal,
+            None => principal.as_deref() == Some(entity_id),
         };
         if !admitted_entity_ids.contains(entity_id) {
             continue;
         }
         let name = entities
-            .iter()
+            .clone()
             .find(|entity| entity.id == entity_id)
             .and_then(|entity| entity.value.get("name"))
             .and_then(Value::as_str)
@@ -242,7 +254,7 @@ pub(crate) fn load(
                     .get("acoustic_margin_declined")
                     .and_then(Value::as_bool)
                     .unwrap_or(false),
-                is_owner: principal.as_deref() == Some(entity_id),
+                is_owner,
             },
         );
     }

@@ -86,13 +86,9 @@ pub(crate) fn voice_names_from_entities(
     entities: &[solstone_core_entity::JournalEntity],
 ) -> Option<VoiceNames> {
     let principal = owner.id.clone()?;
-    let owner_voice_confirmed = matches!(
-        // `owner` admitted this principal from these entities.
-        solstone_core_speaker_resolve::owner_centroid::load_centroid_of_admitted_owner(
-            journal, &principal,
-        ),
-        Ok(Some(_))
-    );
+    // `owner` admitted this principal from these entities.
+    let owner_voice_confirmed =
+        solstone_core_speaker_resolve::owner_centroid::owner_voice_confirmed(journal, &principal);
     let people = entities
         .iter()
         .filter(|entity| {

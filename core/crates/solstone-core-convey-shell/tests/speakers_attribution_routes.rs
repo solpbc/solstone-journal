@@ -33,10 +33,10 @@ const STREAM: &str = "main";
 const SEGMENT: &str = "120000_1";
 const SOURCE: &str = "audio";
 
-struct Journal(PathBuf);
+pub(super) struct Journal(pub(super) PathBuf);
 
 impl Journal {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -55,14 +55,14 @@ impl Journal {
         Self(root)
     }
 
-    fn entity(&self, id: &str, principal: bool) {
+    pub(super) fn entity(&self, id: &str, principal: bool) {
         self.entity_value(
             id,
             json!({"id":id,"name":id,"type":"Person","is_principal":principal}),
         );
     }
 
-    fn entity_value(&self, id: &str, value: Value) {
+    pub(super) fn entity_value(&self, id: &str, value: Value) {
         let directory = self.0.join("entities").join(id);
         fs::create_dir_all(&directory).expect("entity directory");
         fs::write(directory.join("entity.json"), value.to_string()).expect("entity");
@@ -113,7 +113,7 @@ impl Journal {
         write_embeddings(&directory.join("audio.npz"), &[unit(1.0, 0.0)]);
     }
 
-    fn segment_at(&self, segment_key: &str, labels: Value, embedding: Vec<f32>) {
+    pub(super) fn segment_at(&self, segment_key: &str, labels: Value, embedding: Vec<f32>) {
         let directory = self
             .0
             .join("chronicle")
@@ -134,7 +134,7 @@ impl Journal {
         write_embeddings(&directory.join("audio.npz"), &[embedding]);
     }
 
-    fn owner_centroid(&self) {
+    pub(super) fn owner_centroid(&self) {
         solstone_core_speaker_resolve::owner_centroid::write_owner_centroid(
             &self.0,
             "owner",
@@ -181,7 +181,7 @@ impl Drop for Journal {
     }
 }
 
-async fn call(app: axum::Router, path: &str, body: Value) -> (StatusCode, Value) {
+pub(super) async fn call(app: axum::Router, path: &str, body: Value) -> (StatusCode, Value) {
     let response = app
         .oneshot(
             Request::post(path)
@@ -201,7 +201,7 @@ async fn call(app: axum::Router, path: &str, body: Value) -> (StatusCode, Value)
     (status, value)
 }
 
-async fn get(app: axum::Router, path: &str) -> (StatusCode, Value) {
+pub(super) async fn get(app: axum::Router, path: &str) -> (StatusCode, Value) {
     let response = app
         .oneshot(Request::get(path).body(Body::empty()).expect("request"))
         .await
@@ -416,7 +416,7 @@ async fn speaker_post_routes_refuse_unsafe_source_components() {
     }
 }
 
-fn unit(first: f32, second: f32) -> Vec<f32> {
+pub(super) fn unit(first: f32, second: f32) -> Vec<f32> {
     let mut values = vec![0.0; 256];
     values[0] = first;
     values[1] = second;

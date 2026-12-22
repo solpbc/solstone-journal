@@ -5037,18 +5037,36 @@ mod tests {
                 .to_string(),
             )
             .unwrap();
+            solstone_core_speaker_resolve::owner_centroid::write_owner_centroid(
+                root,
+                "owner",
+                &solstone_core_speaker_resolve::owner_centroid::OwnerCentroidWriteInput {
+                    centroid: (0..256)
+                        .map(|index| if index == 0 { 1.0 } else { 0.0 })
+                        .collect(),
+                    cluster_size: 30,
+                    timestamp: "2026-10-01T00:00:00Z".to_owned(),
+                    evidence_tier: "standard".to_owned(),
+                },
+            )
+            .unwrap();
+            pool_voice(root, "quinn", 3);
+            dir
+        }
+
+        /// One recurring voice, confirmed as someone, heard on one line.
+        fn pool_voice(root: &Path, confirmed_as: &str, line: i64) {
             fs::create_dir_all(root.join("awareness")).unwrap();
             fs::write(
                 root.join("awareness/speaker_candidates.json"),
                 json!({"next_id":20,"candidates":[
-                    {"cand_id":7,"centroid":[1.0],"status":"confirmed","confirmed_entity":"quinn","source_segments":[
-                        {"day":DAY,"stream_layout":"direct","stream":STREAM,"segment_key":KEY,"source":"audio","cluster_label":1,"sentence_ids":[3]}
+                    {"cand_id":7,"centroid":[1.0],"status":"confirmed","confirmed_entity":confirmed_as,"source_segments":[
+                        {"day":DAY,"stream_layout":"direct","stream":STREAM,"segment_key":KEY,"source":"audio","cluster_label":1,"sentence_ids":[line]}
                     ]}
                 ]})
                 .to_string(),
             )
             .unwrap();
-            dir
         }
 
         /// The speaker part of the page: its label state, warning kinds, and
@@ -5182,6 +5200,29 @@ mod tests {
             assert_eq!(before_shape(page(root)), (attributed_before(), true));
             answer(&dir, &[]);
             assert_eq!(before_shape(page(root)), (attributed_before(), true));
+        }
+
+        #[test]
+        fn a_line_whose_match_names_no_one_reads_as_any_unnamed_line() {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            attributed(root);
+            fs::remove_file(root.join("entities/owner/owner_centroid.npz")).unwrap();
+            assert_eq!(
+                page(root)["lines"][1],
+                json!({"sentence_id":2,"speaker_actionable":true})
+            );
+            // The recurring voice it belongs to shows, unless that is the owner's.
+            pool_voice(root, "quinn", 2);
+            assert_eq!(
+                page(root)["lines"][1],
+                json!({"sentence_id":2,"speaker_voice":{"voice_id":7,"entity_id":"quinn","name":"Quinn","sentence_count":1,"recording_count":1},"speaker_actionable":true})
+            );
+            pool_voice(root, "owner", 2);
+            assert_eq!(
+                page(root)["lines"][1],
+                json!({"sentence_id":2,"speaker_actionable":true})
+            );
         }
 
         #[test]

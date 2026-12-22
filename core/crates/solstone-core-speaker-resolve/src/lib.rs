@@ -43,6 +43,7 @@ pub mod owner_detection;
 pub mod owner_line_labels;
 pub mod owner_provisional;
 pub mod owner_voice;
+pub mod page_names;
 pub mod pair_answers;
 pub mod repair_coordinator;
 pub mod repair_inventory;

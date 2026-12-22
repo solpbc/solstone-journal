@@ -32,6 +32,7 @@ use crate::speakers_review::is_admissible_speaker_entity;
 use crate::speakers_source::is_safe_source_component;
 use crate::window_catalog;
 use solstone_core_speaker_resolve::candidate_tracker::CONSOLIDATE_MIN_INTERVALS;
+use solstone_core_speaker_resolve::page_names::page_voice_names;
 use solstone_core_speaker_resolve::segment_catalog::{
     CatalogedSegment, SegmentLookup, catalog_days, catalog_journal, catalog_journal_for_days,
     decode_stream_layout, lookup_segment,
@@ -193,10 +194,12 @@ pub async fn review(
             ),
         };
         let labels = labels_by_sentence(&segment, &source);
-        let admitted_speaker_ids = journal_entities(&root.0)
+        let live = live_entities(&root.0);
+        let names = page_voice_names(&root.0, &live);
+        let admitted_speaker_ids = live
             .iter()
             .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))
-            .map(|(entity_id, _)| entity_id.clone())
+            .map(|(_, entity)| entity.id.clone())
             .collect::<BTreeSet<_>>();
         let mut ordinal = 0;
         let sentences = raw.lines().enumerate().filter_map(|(index, line)| {
@@ -211,7 +214,8 @@ pub async fn review(
             let verified = ordinal_id == Some(id) && coordinate == Some(id);
             let label = labels.get(&id).filter(|_| verified);
             let active = active_speaker_label(label, &admitted_speaker_ids);
-            let speaker = active.and_then(solstone_core_speaker_id::attribution::matched_speaker);
+            let matched = active.and_then(solstone_core_speaker_id::attribution::matched_speaker);
+            let speaker = label.and_then(Value::as_object).and_then(|row| names.named_id(row));
             let candidate = active.and_then(solstone_core_speaker_id::attribution::candidate_speaker);
             let revision = candidate.and_then(|_| {
                 Some(solstone_core_speaker_id::attribution::review_revision(
@@ -230,7 +234,7 @@ pub async fn review(
                 "review_revision": revision,
                 "confidence": active.and_then(|value| value.get("confidence")),
                 "method": active.and_then(|value| value.get("method")),
-                "needs_review": speaker.is_none() && method != Some("user_labeled"),
+                "needs_review": matched.is_none() && method != Some("user_labeled"),
             }))
         }).collect::<Vec<_>>();
         Json(json!({"success":true,"day":day,"stream_layout":layout_name(layout.expect("successful lookup decoded layout")),"stream":stream,"segment_key":segment_key,"source":source,"sentences":sentences})).into_response()
@@ -689,22 +693,6 @@ fn jsonl_values(path: &Path) -> Vec<Value> {
 struct FiledEntity {
     folder: String,
     value: Value,
-}
-
-/// Live entities by id, each with its folder, from one read of them all.
-fn journal_entities(root: &Path) -> BTreeMap<String, FiledEntity> {
-    live_entities(root)
-        .into_iter()
-        .map(|(folder, entity)| {
-            (
-                entity.id,
-                FiledEntity {
-                    folder,
-                    value: entity.value,
-                },
-            )
-        })
-        .collect()
 }
 
 fn owner_section(
@@ -1230,7 +1218,7 @@ mod tests {
 
     use super::{
         CatalogedSegment, FiledEntity, active_speaker_label, attribution_section,
-        is_admissible_speaker_entity, journal_entities, speakers_section,
+        is_admissible_speaker_entity, live_entities, speakers_section,
     };
 
     #[test]
@@ -1282,7 +1270,18 @@ mod tests {
             entities_dir_listing_count, reset_test_counters,
         };
         reset_test_counters();
-        let entities = journal_entities(root.path());
+        let entities = live_entities(root.path())
+            .into_iter()
+            .map(|(folder, entity)| {
+                (
+                    entity.id,
+                    FiledEntity {
+                        folder,
+                        value: entity.value,
+                    },
+                )
+            })
+            .collect::<BTreeMap<_, _>>();
         let admitted = entities
             .iter()
             .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))

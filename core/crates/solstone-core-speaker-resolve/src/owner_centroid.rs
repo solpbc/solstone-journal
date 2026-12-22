@@ -225,6 +225,27 @@ pub fn load_centroid_of_admitted_owner(
     ))
 }
 
+/// Whether the owner's voice is confirmed: a saved voice that can be read is
+/// there for this admitted owner. A missing, reset or unreadable one confirms
+/// nothing, so a match to it names no one.
+#[must_use]
+pub fn owner_voice_confirmed(journal_root: &Path, admitted_owner_id: &str) -> bool {
+    matches!(
+        load_centroid_of_admitted_owner(journal_root, admitted_owner_id),
+        Ok(Some(_))
+    )
+}
+
+/// As [`owner_voice_confirmed`], for a caller that already holds the owner's
+/// folder from one read of every entity. Finding it by id reads them all again.
+#[must_use]
+pub fn owner_voice_confirmed_in(journal_root: &Path, owner_entity_dir: &str) -> bool {
+    matches!(
+        load_centroid_of_admitted_owner_in(journal_root, owner_entity_dir),
+        Ok(Some(_))
+    )
+}
+
 /// [`load_centroid_of_admitted_owner`] for a caller whose read of the
 /// journal's entities also gave the folder that holds the owner.
 pub fn load_centroid_of_admitted_owner_in(
