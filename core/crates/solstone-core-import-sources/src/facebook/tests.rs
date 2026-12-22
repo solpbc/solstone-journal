@@ -402,7 +402,7 @@ fn an_export_in_another_language_gives_the_same_records() {
 
 #[test]
 fn a_calendar_file_inside_the_export_does_not_make_it_a_calendar() {
-    use solstone_core_import::ORDERED_FILE_IMPORTER_NAMES;
+    use solstone_core_import::detect::ORDERED_FILE_IMPORTER_NAMES;
     let export = zip(&[
         (POSTS, b"[]"),
         (

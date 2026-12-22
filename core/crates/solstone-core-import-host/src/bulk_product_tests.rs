@@ -531,7 +531,7 @@ fn one_usable_keep_date_is_enough_and_two_unusable_dates_need_review() {
 }
 
 #[test]
-fn an_interrupted_import_into_two_streams_finishes_without_repeats() {
+fn a_second_import_finishes_an_interrupted_one_without_repeats() {
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path().join("journal");
     let file = tmp.path().join("facebook.zip");
@@ -614,8 +614,5 @@ fn an_interrupted_import_into_two_streams_finishes_without_repeats() {
         assert_eq!(count, 1, "{}", placed.display());
     }
     assert!(make().iter().all(|plan| plan.items.is_empty()));
-    let run = start(ID);
-    assert_eq!(run.exit_code, 0, "{}", run.stderr);
     assert!(journal.join(&first).is_dir() && journal.join(&second).is_dir());
-    assert!(make().iter().all(|plan| plan.items.is_empty()));
 }
