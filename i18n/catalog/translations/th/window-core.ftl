@@ -3599,6 +3599,8 @@ journal.window.shared.import.item.kind.photo = รูปภาพ
 
 journal.window.shared.import.item.kind.screenshot = ภาพหน้าจอ
 
+journal.window.shared.import.item.kind.social = โซเชียลมีเดีย
+
 journal.window.shared.import.item.kind.transcript = ข้อความถอดเสียง
 
 journal.window.shared.import.item.label = { $kind } · { $source }
@@ -3610,6 +3612,8 @@ journal.window.shared.import.item.source.claude = Claude
 journal.window.shared.import.item.source.email = อีเมล
 
 journal.window.shared.import.item.source.evernote = Evernote
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 

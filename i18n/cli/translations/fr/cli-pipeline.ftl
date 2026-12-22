@@ -1204,6 +1204,84 @@ journal.cli.importer.error.unknown.source = source d’importation inconnue : {
 
 journal.cli.importer.error.zone.changed.preview = le fuseau horaire a changé depuis l’aperçu. affiche un nouvel aperçu avant d’importer
 
+journal.cli.importer.facebook.added = publications, commentaires et évènements ajoutés : { $value }
+
+journal.cli.importer.facebook.already = déjà importés auparavant : { $value }
+
+journal.cli.importer.facebook.archived = publication Facebook archivée
+
+journal.cli.importer.facebook.chats = fichiers de discussion Messenger, non importés : { $value }
+
+journal.cli.importer.facebook.comment = commentaire Facebook
+
+journal.cli.importer.facebook.dated = date que tu as indiquée : { $value }
+
+journal.cli.importer.facebook.description = importer tes publications, commentaires et évènements depuis un export Facebook
+
+journal.cli.importer.facebook.edited = modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
+
+journal.cli.importer.facebook.event = évènement Facebook
+
+journal.cli.importer.facebook.friend = nouvelle amitié Facebook
+
+journal.cli.importer.facebook.going = tu as indiqué que tu participais
+
+journal.cli.importer.facebook.group = groupe : { $value }
+
+journal.cli.importer.facebook.groupcomment = commentaire dans un groupe Facebook
+
+journal.cli.importer.facebook.groupjoin = groupe Facebook rejoint
+
+journal.cli.importer.facebook.grouppost = publication dans un groupe Facebook
+
+journal.cli.importer.facebook.hosted = tu as organisé cet évènement
+
+journal.cli.importer.facebook.html = cet export est au format HTML. exporte à nouveau tes informations et choisis le format JSON.
+
+journal.cli.importer.facebook.media = photos, vidéos et fichiers audio, non importés : { $value }
+
+journal.cli.importer.facebook.mediaonly = cette partie de l’export ne contient que des photos et des vidéos. choisis une autre partie.
+
+journal.cli.importer.facebook.nothing = cet export ne contient aucune publication, aucun commentaire ni aucun évènement à importer.
+
+journal.cli.importer.facebook.otherpage = publication Facebook sur une autre page ou un autre profil
+
+journal.cli.importer.facebook.otherpeople = publications d’autres personnes sur ton profil, laissées de côté : { $value }
+
+journal.cli.importer.facebook.partial = continuer sans les fichiers qui n’ont pas pu être lus
+
+journal.cli.importer.facebook.pictures = photos et vidéos non importées : { $value }
+
+journal.cli.importer.facebook.place = lieu : { $value }
+
+journal.cli.importer.facebook.post = publication Facebook
+
+journal.cli.importer.facebook.reaction = réaction Facebook
+
+journal.cli.importer.facebook.reel = reel Facebook
+
+journal.cli.importer.facebook.several = ce ZIP contient plusieurs exports Facebook. importe chaque export dans son propre ZIP.
+
+journal.cli.importer.facebook.small = inclure les réactions, les nouveaux amis et les groupes rejoints
+
+journal.cli.importer.facebook.smallfound = réactions, nouveaux amis et groupes rejoints, laissés de côté : { $value }
+
+journal.cli.importer.facebook.span = dates dans cet export : { $value }
+
+journal.cli.importer.facebook.story = story Facebook
+
+journal.cli.importer.facebook.trash = publications dans ta corbeille Facebook, laissées de côté : { $value }
+
+journal.cli.importer.facebook.undated = éléments laissés de côté, faute de date exploitable : { $value }
+
+journal.cli.importer.facebook.unreadable = impossible de lire ces fichiers : { $value }
+
+journal.cli.importer.facebook.unrecognized = éléments laissés de côté, car le journal ne sait pas encore les lire : { $value }
+
+journal.cli.importer.facebook.upcoming = évènements à venir, laissés de côté : { $value }. importe un export plus récent pour les ajouter.
+
+journal.cli.importer.facebook.with = avec identification de : { $value }
+
 journal.cli.importer.force.day.notice = remarque : ce fichier date du { $fresh } et une importation précédente a utilisé le { $stored }. cette importation avec --force utilisera le { $planned }. les segments existants ne sont pas déplacés.
 
 journal.cli.importer.force.pdf.day.notice = remarque : le nom de ce fichier indique le { $fresh } et une importation précédente a utilisé le { $stored }. les dates du PDF lui-même peuvent déterminer un autre jour. utilise --timestamp pour définir sa date. les segments existants ne sont pas déplacés.

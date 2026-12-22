@@ -4908,6 +4908,8 @@ journal.window.sources.email.widen.intro = ဤထက် ပိုစောသည
 
 journal.window.sources.email.widen.untick.note = အမျိုးအစားတစ်ခုကို အမှန်ခြစ် ဖြုတ်လျှင် နောက်ထပ် ထိုအမျိုးအစား စာများ မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
+journal.window.sources.facebook.activity.reaction = { $slot1 } ပေါ်ရှိ တစ်စုံတစ်ရာကို တုံ့ပြန်ခဲ့သည်။
+
 journal.window.sources.folders.attention = ဤဖိုင်တွဲကို ပြင်ဆင်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
 journal.window.sources.folders.backfill.link = ယခင်ဖိုင်များ ထည့်သွင်းနေသည် · အခြေအနေတွင် ကြည့်

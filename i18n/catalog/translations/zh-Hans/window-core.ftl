@@ -3753,6 +3753,8 @@ journal.window.shared.import.item.kind.photo = 照片
 
 journal.window.shared.import.item.kind.screenshot = 截图
 
+journal.window.shared.import.item.kind.social = 社交媒体
+
 journal.window.shared.import.item.kind.transcript = 转写
 
 journal.window.shared.import.item.label = { $kind } · { $source }
@@ -3764,6 +3766,8 @@ journal.window.shared.import.item.source.claude = Claude
 journal.window.shared.import.item.source.email = 电子邮件
 
 journal.window.shared.import.item.source.evernote = Evernote
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 

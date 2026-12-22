@@ -995,6 +995,84 @@ journal.cli.importer.error.unknown.source = ထည့်သွင်းကိရ
 
 journal.cli.importer.error.zone.changed.preview = အစမ်းကြည့်ပြီးနောက် စံတော်ချိန်ဇုန် ပြောင်းသွားသည်။ မထည့်သွင်းမီ ထပ်မံ အစမ်းကြည့်ပါ
 
+journal.cli.importer.facebook.added = ထည့်သွင်းပြီးသည့် ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များ: { $value }
+
+journal.cli.importer.facebook.already = ယခင်က ထည့်သွင်းပြီးသား: { $value }
+
+journal.cli.importer.facebook.archived = သိမ်းဆည်းထားသည့် Facebook ပို့စ်
+
+journal.cli.importer.facebook.chats = မထည့်သွင်းထားသည့် Messenger ချတ်ဖိုင်များ: { $value }
+
+journal.cli.importer.facebook.comment = Facebook မှတ်ချက်
+
+journal.cli.importer.facebook.dated = သင် သတ်မှတ်ခဲ့သည့် ရက်စွဲ: { $value }
+
+journal.cli.importer.facebook.description = Facebook ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များကို ထည့်သွင်းပါ
+
+journal.cli.importer.facebook.edited = ပထမဆုံး ထည့်သွင်းပြီးနောက် တည်းဖြတ်ထား၍ ရှိရင်းစွဲအတိုင်း ထားသည်များ: { $value }
+
+journal.cli.importer.facebook.event = Facebook အစီအစဉ်
+
+journal.cli.importer.facebook.friend = Facebook သူငယ်ချင်းအသစ်
+
+journal.cli.importer.facebook.going = တက်ရောက်မည်ဟု ဖော်ပြခဲ့သည်
+
+journal.cli.importer.facebook.group = အုပ်စု: { $value }
+
+journal.cli.importer.facebook.groupcomment = Facebook အုပ်စု မှတ်ချက်
+
+journal.cli.importer.facebook.groupjoin = Facebook အုပ်စုတစ်ခုသို့ ဝင်ခဲ့သည်
+
+journal.cli.importer.facebook.grouppost = Facebook အုပ်စု ပို့စ်
+
+journal.cli.importer.facebook.hosted = ဤအစီအစဉ်ကို သင် ကျင်းပခဲ့သည်
+
+journal.cli.importer.facebook.html = ဤထုတ်ယူဖိုင်သည် HTML ဖော်မတ်ဖြစ်သည်။ အချက်အလက်များကို ထပ်ထုတ်ယူပြီး ဖော်မတ်အဖြစ် JSON ကို ရွေးပါ။
+
+journal.cli.importer.facebook.media = မထည့်သွင်းထားသည့် ပုံ၊ ဗီဒီယိုနှင့် အသံဖိုင်များ: { $value }
+
+journal.cli.importer.facebook.mediaonly = ထုတ်ယူဖိုင်၏ ဤအပိုင်းတွင် ပုံများနှင့် ဗီဒီယိုများသာ ပါသည်။ အခြားအပိုင်းကို ရွေးပါ။
+
+journal.cli.importer.facebook.nothing = ဤထုတ်ယူဖိုင်တွင် ထည့်သွင်းရန် ပို့စ်၊ မှတ်ချက် သို့မဟုတ် အစီအစဉ် မရှိပါ။
+
+journal.cli.importer.facebook.otherpage = အခြား စာမျက်နှာ သို့မဟုတ် ပရိုဖိုင်ပေါ်ရှိ Facebook ပို့စ်
+
+journal.cli.importer.facebook.otherpeople = သင့် တိုင်မ်လိုင်းပေါ်တွင် အခြားသူများ ရေးထား၍ ချန်လှပ်ထားသည့် ပို့စ်များ: { $value }
+
+journal.cli.importer.facebook.partial = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
+
+journal.cli.importer.facebook.pictures = မထည့်သွင်းထားသည့် ပုံများနှင့် ဗီဒီယိုများ: { $value }
+
+journal.cli.importer.facebook.place = နေရာ: { $value }
+
+journal.cli.importer.facebook.post = Facebook ပို့စ်
+
+journal.cli.importer.facebook.reaction = Facebook တုံ့ပြန်မှု
+
+journal.cli.importer.facebook.reel = Facebook ရီးလ်
+
+journal.cli.importer.facebook.several = ဤ ZIP ထဲတွင် Facebook ထုတ်ယူဖိုင် တစ်ခုထက်ပို၍ ပါသည်။ ထုတ်ယူဖိုင်တစ်ခုစီကို သီးခြား ZIP အဖြစ် ထည့်သွင်းပါ။
+
+journal.cli.importer.facebook.small = တုံ့ပြန်မှုများ၊ သူငယ်ချင်းအသစ်များနှင့် ဝင်ခဲ့သည့် အုပ်စုများကို ထည့်သွင်း
+
+journal.cli.importer.facebook.smallfound = ချန်လှပ်ထားသည့် တုံ့ပြန်မှုများ၊ သူငယ်ချင်းအသစ်များနှင့် ဝင်ခဲ့သည့် အုပ်စုများ: { $value }
+
+journal.cli.importer.facebook.span = ဤထုတ်ယူဖိုင်ထဲရှိ ရက်စွဲများ: { $value }
+
+journal.cli.importer.facebook.story = Facebook စတိုရီ
+
+journal.cli.importer.facebook.trash = Facebook အမှိုက်ပုံးထဲရှိ၍ ချန်လှပ်ထားသည့် ပို့စ်များ: { $value }
+
+journal.cli.importer.facebook.undated = သုံး၍ရသည့် ရက်စွဲ မပါ၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
+
+journal.cli.importer.facebook.unreadable = ဤဖိုင်များကို ဖတ်၍မရပါ: { $value }
+
+journal.cli.importer.facebook.unrecognized = ဂျာနယ်က မဖတ်နိုင်သေး၍ ချန်လှပ်ထားသည့် အရာများ: { $value }
+
+journal.cli.importer.facebook.upcoming = မကျင်းပသေး၍ ချန်လှပ်ထားသည့် အစီအစဉ်များ: { $value }။ ထပ်ထည့်ရန် နောက်ပိုင်း ထုတ်ယူသည့်ဖိုင်ကို ထည့်သွင်းပါ။
+
+journal.cli.importer.facebook.with = တဂ်ထားသူများ: { $value }
+
 journal.cli.importer.force.day.notice = အသိပေးချက်: ဤဖိုင်၏ ရက်စွဲမှာ { $fresh } ဖြစ်ပြီး ယခင် ထည့်သွင်းမှုတွင် { $stored } ကို သုံးခဲ့သည်။ ဤ --force ထည့်သွင်းမှုတွင် { $planned } ကို သုံးမည်။ ရှိပြီးသား အပိုင်းများကို မရွှေ့ပါ။
 
 journal.cli.importer.force.pdf.day.notice = အသိပေးချက်: ဤဖိုင်အမည်၏ ရက်စွဲမှာ { $fresh } ဖြစ်ပြီး ယခင် ထည့်သွင်းမှုတွင် { $stored } ကို သုံးခဲ့သည်။ PDF ထဲရှိ ရက်စွဲများကြောင့် အခြားရက်ကို ရွေးနိုင်သည်။ ရက်စွဲ သတ်မှတ်ရန် --timestamp ကို သုံးပါ။ ရှိပြီးသား အပိုင်းများကို မရွှေ့ပါ။

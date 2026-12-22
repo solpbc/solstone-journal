@@ -29082,6 +29082,7 @@ journal.window.import.guide.facebook.format = choose { $slot1 } as the format an
 journal.window.import.guide.facebook.download = { $slot1 } tells you when your files are ready. download them soon, because the links expire.
 journal.window.import.guide.facebook.several = if you get more than one { $slot1 }, import them one at a time.
 journal.window.import.guide.facebook.left = this import doesn't bring in pictures, videos or { $slot1 } chats.
+journal.window.import.guide.facebook.sign.in = your journal doesn't keep the { $slot1 } after the import. the one you downloaded can hold a saved { $slot2 } sign-in, so delete it when you're done.
 journal.window.sources.facebook.activity.reaction = reacted to something on { $slot1 }.
 journal.window.import.source.blog.name = old blogs
 journal.window.import.source.blog.description = bring posts and comments from an old blog into your journal

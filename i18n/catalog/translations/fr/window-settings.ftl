@@ -5454,6 +5454,8 @@ journal.window.sources.email.widen.intro = tu peux remonter plus loin ou changer
 
 journal.window.sources.email.widen.untick.note = décocher un type arrête la réception des futurs messages de ce type. les messages déjà dans ton journal y restent.
 
+journal.window.sources.facebook.activity.reaction = réaction à quelque chose sur { $slot1 }.
+
 journal.window.sources.folders.attention = ouvre l’app solstone sur { $device } pour réparer ce dossier.
 
 journal.window.sources.folders.backfill.link = réception des anciens fichiers · suivre dans l’état

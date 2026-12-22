@@ -524,6 +524,84 @@ journal.cli.backup.offload.media.byte.overflow = మీడియా బైట్
 
 journal.cli.backup.offload.media.file.overflow = మీడియా ఫైల్ మొత్తం ఓవర్‌ఫ్లో
 
+journal.cli.importer.facebook.added = చేర్చిన పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు: { $value }
+
+journal.cli.importer.facebook.already = ఇంతకు ముందే తీసుకువచ్చినవి: { $value }
+
+journal.cli.importer.facebook.archived = ఆర్కైవ్ చేసిన Facebook పోస్ట్
+
+journal.cli.importer.facebook.chats = తీసుకురాని Messenger చాట్ ఫైల్‌లు: { $value }
+
+journal.cli.importer.facebook.comment = Facebook వ్యాఖ్య
+
+journal.cli.importer.facebook.dated = మీరు ఇచ్చిన తేదీ: { $value }
+
+journal.cli.importer.facebook.description = Facebook ఎగుమతి నుండి మీ పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లను తీసుకురండి
+
+journal.cli.importer.facebook.edited = మొదటిసారి తీసుకువచ్చిన తర్వాత సవరించినవి, ఉన్నవి ఉన్నట్లే ఉంచాం: { $value }
+
+journal.cli.importer.facebook.event = Facebook ఈవెంట్
+
+journal.cli.importer.facebook.friend = కొత్త Facebook స్నేహితులు
+
+journal.cli.importer.facebook.going = మీరు వెళ్తున్నట్లు చెప్పారు
+
+journal.cli.importer.facebook.group = గ్రూప్: { $value }
+
+journal.cli.importer.facebook.groupcomment = Facebook గ్రూప్ వ్యాఖ్య
+
+journal.cli.importer.facebook.groupjoin = Facebook గ్రూప్‌లో చేరారు
+
+journal.cli.importer.facebook.grouppost = Facebook గ్రూప్ పోస్ట్
+
+journal.cli.importer.facebook.hosted = ఈ ఈవెంట్‌ను మీరు నిర్వహించారు
+
+journal.cli.importer.facebook.html = ఈ ఎగుమతి HTML ఫార్మాట్‌లో ఉంది. మీ సమాచారాన్ని మళ్ళీ ఎగుమతి చేసి, ఫార్మాట్‌గా JSON ఎంచుకోండి.
+
+journal.cli.importer.facebook.media = తీసుకురాని చిత్రాలు, వీడియోలు, ఆడియో ఫైల్‌లు: { $value }
+
+journal.cli.importer.facebook.mediaonly = ఎగుమతులోని ఈ భాగంలో చిత్రాలు, వీడియోలు మాత్రమే ఉన్నాయి. వేరే భాగాన్ని ఎంచుకోండి.
+
+journal.cli.importer.facebook.nothing = ఈ ఎగుమతి నుండి తీసుకురావడానికి పోస్ట్‌లు, వ్యాఖ్యలు లేదా ఈవెంట్‌లు ఏవీ లేవు.
+
+journal.cli.importer.facebook.otherpage = మరో పేజీ లేదా ప్రొఫైల్‌లో Facebook పోస్ట్
+
+journal.cli.importer.facebook.otherpeople = మీ టైమ్‌లైన్‌లో ఇతరులు రాసిన, చేర్చని పోస్ట్‌లు: { $value }
+
+journal.cli.importer.facebook.partial = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
+
+journal.cli.importer.facebook.pictures = తీసుకురాని చిత్రాలు, వీడియోలు: { $value }
+
+journal.cli.importer.facebook.place = ప్రదేశం: { $value }
+
+journal.cli.importer.facebook.post = Facebook పోస్ట్
+
+journal.cli.importer.facebook.reaction = Facebook ప్రతిస్పందన
+
+journal.cli.importer.facebook.reel = Facebook రీల్
+
+journal.cli.importer.facebook.several = ఈ ZIP లో ఒకటి కంటే ఎక్కువ Facebook ఎగుమతులు ఉన్నాయి. ప్రతి ఎగుమతిని విడి ZIP గా దిగుమతి చేయండి.
+
+journal.cli.importer.facebook.small = ప్రతిస్పందనలు, కొత్త స్నేహితులు, మీరు చేరిన గ్రూప్‌లను చేర్చండి
+
+journal.cli.importer.facebook.smallfound = చేర్చని ప్రతిస్పందనలు, కొత్త స్నేహితులు, చేరిన గ్రూప్‌లు: { $value }
+
+journal.cli.importer.facebook.span = ఈ ఎగుమతులోని తేదీలు: { $value }
+
+journal.cli.importer.facebook.story = Facebook స్టోరీ
+
+journal.cli.importer.facebook.trash = మీ Facebook ట్రాష్‌లో ఉన్నందున చేర్చని పోస్ట్‌లు: { $value }
+
+journal.cli.importer.facebook.undated = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
+
+journal.cli.importer.facebook.unreadable = ఈ ఫైల్‌లను చదవలేకపోయాం: { $value }
+
+journal.cli.importer.facebook.unrecognized = జర్నల్ ఇంకా చదవలేనందున చేర్చని అంశాలు: { $value }
+
+journal.cli.importer.facebook.upcoming = ఇంకా జరగనందున చేర్చని ఈవెంట్‌లు: { $value }. వాటిని చేర్చడానికి తర్వాతి ఎగుమతిని దిగుమతి చేయండి.
+
+journal.cli.importer.facebook.with = ట్యాగ్ చేసినవారు: { $value }
+
 journal.cli.think.argument.integer = ఆర్గ్యుమెంట్ { $option }: చెల్లని పూర్ణాంకం విలువ
 
 journal.cli.think.argument.unknown = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $argument }

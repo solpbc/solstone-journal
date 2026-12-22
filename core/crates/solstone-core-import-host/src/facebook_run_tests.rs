@@ -171,6 +171,11 @@ fn an_export_lands_once_in_two_streams_and_its_upload_goes() {
     let import = journal.join("imports").join(FIRST);
     assert!(import.join("takeout-facebook.json").is_file());
     assert!(import.join("takeout-ics.json").is_file());
+    let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
+    assert!(
+        finish.starts_with("posts, comments and events added: 5"),
+        "{finish}"
+    );
     let rows = fs::read_to_string(import.join("content_manifest.jsonl")).unwrap();
     assert!(rows.contains("import.facebook") && rows.contains("import.ics"));
     assert_nothing_holds(journal, "sign-in-cookie");

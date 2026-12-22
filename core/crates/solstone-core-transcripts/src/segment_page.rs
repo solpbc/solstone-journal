@@ -1219,6 +1219,7 @@ fn source_channel(
             | Some("import.daylio") => "Note",
             Some("import.kindle") => "Highlights",
             Some("import.ics") => "Calendar Event",
+            Some("import.facebook") => "Facebook",
             Some(stream) if solstone_core_format::obsidian::is_obsidian_stream_name(stream) => {
                 "Note"
             }

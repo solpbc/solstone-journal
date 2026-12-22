@@ -2311,6 +2311,18 @@ journal.window.import.guide.daylio.share = แชร์ไฟล์ไปยั�
 
 journal.window.import.guide.daylio.title = รับไฟล์ส่งออกจาก { $slot1 }
 
+journal.window.import.guide.facebook.download = { $slot1 } จะแจ้งให้คุณทราบเมื่อไฟล์พร้อม ดาวน์โหลดโดยเร็ว เพราะลิงก์มีวันหมดอายุ
+
+journal.window.import.guide.facebook.format = เลือก { $slot1 } เป็นรูปแบบ และเลือกช่วงวันที่เป็นทั้งหมด ค่าที่ตั้งไว้อาจเป็นอย่างอื่น
+
+journal.window.import.guide.facebook.left = การนำเข้านี้ไม่รวมรูปภาพ วิดีโอ หรือแชท { $slot1 }
+
+journal.window.import.guide.facebook.open = ใน { $slot1 } เปิดการตั้งค่าแล้วมองหาตัวเลือกสำหรับส่งออกข้อมูลของคุณ เลือกส่งออกไปยังอุปกรณ์ของคุณ
+
+journal.window.import.guide.facebook.several = หากได้รับ { $slot1 } มากกว่าหนึ่งไฟล์ ให้นำเข้าทีละไฟล์
+
+journal.window.import.guide.facebook.sign.in = journal ของคุณไม่เก็บ { $slot1 } ไว้หลังนำเข้า ไฟล์ที่คุณดาวน์โหลดอาจมีข้อมูลการลงชื่อเข้าใช้ { $slot2 } ที่บันทึกไว้ จึงควรลบเมื่อเสร็จแล้ว
+
 journal.window.import.guide.gemini.line1 = ส่งออกประวัติจาก { $slot1 }
 
 journal.window.import.guide.gemini.line10 = ดาวน์โหลดไฟล์ { $slot1 } เมื่อพร้อม
@@ -3314,6 +3326,12 @@ journal.window.import.source.evernote.description = นำเข้าโน้�
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = อัปโหลดไฟล์ส่งออกจาก { $slot1 }
+
+journal.window.import.source.facebook.description = โพสต์ ความคิดเห็น และงานกิจกรรมจากไฟล์ส่งออกของ { $slot1 }
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = เลือก { $slot2 } จากไฟล์ส่งออก { $slot1 } ของคุณ
 
 journal.window.import.source.gemini.description = นำเข้าประวัติกิจกรรมจาก Google { $slot1 }
 

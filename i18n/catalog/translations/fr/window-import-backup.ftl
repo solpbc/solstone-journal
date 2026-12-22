@@ -2467,6 +2467,18 @@ journal.window.import.guide.daylio.share = partage le fichier avec l’app solst
 
 journal.window.import.guide.daylio.title = récupère ton export { $slot1 }
 
+journal.window.import.guide.facebook.download = { $slot1 } te prévient quand tes fichiers sont prêts. télécharge-les sans trop attendre, car les liens expirent.
+
+journal.window.import.guide.facebook.format = choisis le format { $slot1 } et une plage de dates qui couvre toute la période. d’autres réglages sont peut-être déjà sélectionnés.
+
+journal.window.import.guide.facebook.left = cette importation n’inclut pas les photos, les vidéos ni les discussions { $slot1 }.
+
+journal.window.import.guide.facebook.open = sur { $slot1 }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
+
+journal.window.import.guide.facebook.several = si tu reçois plusieurs fichiers { $slot1 }, importe-les un par un.
+
+journal.window.import.guide.facebook.sign.in = ton journal ne garde pas le { $slot1 } après l’importation. celui que tu as téléchargé peut contenir une connexion { $slot2 } enregistrée, alors supprime-le quand tu as terminé.
+
 journal.window.import.guide.gemini.line1 = exporte ton historique { $slot1 }
 
 journal.window.import.guide.gemini.line10 = télécharge le fichier { $slot1 } quand il est prêt
@@ -3686,6 +3698,12 @@ journal.window.import.source.evernote.description = importe des notes depuis un 
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = téléverse un export { $slot1 }
+
+journal.window.import.source.facebook.description = publications, commentaires et évènements d’un export { $slot1 }
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = choisis le { $slot2 } de ton export { $slot1 }
 
 journal.window.import.source.gemini.description = importe ton historique d’activité depuis Google { $slot1 }
 

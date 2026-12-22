@@ -13671,6 +13671,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f706
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = if you get more than one { "ZIP" }, import them one at a time.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7369676e2e696e = your journal doesn't keep the { "ZIP" } after the import. the one you downloaded can hold a saved { "Facebook" } sign-in, so delete it when you're done.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e6531 = export your { "Gemini" } history
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653130 = download the { ".zip" } file when ready

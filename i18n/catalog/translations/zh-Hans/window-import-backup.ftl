@@ -2311,6 +2311,18 @@ journal.window.import.guide.daylio.share = 将该文件分享给 solstone 应用
 
 journal.window.import.guide.daylio.title = 获取你的 { $slot1 } 导出
 
+journal.window.import.guide.facebook.download = 文件准备好后，{ $slot1 } 会通知你。尽快下载，因为链接会过期。
+
+journal.window.import.guide.facebook.format = 格式选择 { $slot1 }，日期范围选择所有时间。它们可能预设为其他选项。
+
+journal.window.import.guide.facebook.left = 这项导入不会导入照片、视频或 { $slot1 } 聊天。
+
+journal.window.import.guide.facebook.open = 在 { $slot1 } 中打开设置，找到导出你的信息的选项。选择导出到你的设备。
+
+journal.window.import.guide.facebook.several = 如果你收到不止一个 { $slot1 }，逐个导入。
+
+journal.window.import.guide.facebook.sign.in = 导入后，你的 journal 不会保留这个 { $slot1 }。你下载的那份可能含有已保存的 { $slot2 } 登录信息，所以完成后把它删除。
+
 journal.window.import.guide.gemini.line1 = 导出你的 { $slot1 } 历史
 
 journal.window.import.guide.gemini.line10 = 准备好后下载 { $slot1 } 文件
@@ -3314,6 +3326,12 @@ journal.window.import.source.evernote.description = 从 { $slot1 } 导出导入�
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = 上传 { $slot1 } 导出
+
+journal.window.import.source.facebook.description = 来自 { $slot1 } 导出的帖子、评论和活动
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = 从你的 { $slot1 } 导出中选择 { $slot2 } 文件
 
 journal.window.import.source.gemini.description = 从 Google { $slot1 } 导入你的活动历史
 

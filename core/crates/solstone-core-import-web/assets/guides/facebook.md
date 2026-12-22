@@ -6,3 +6,5 @@
 4. {{journal.window.import.guide.facebook.several}}
 
 {{journal.window.import.guide.facebook.left}}
+
+{{journal.window.import.guide.facebook.sign.in}}

@@ -2402,6 +2402,18 @@ journal.window.import.guide.daylio.share = teile die Datei mit der solstone-App 
 
 journal.window.import.guide.daylio.title = hol dir deinen { $slot1 }-Export
 
+journal.window.import.guide.facebook.download = { $slot1 } sagt dir Bescheid, wenn deine Dateien bereit sind. lade sie bald herunter, denn die Links laufen ab.
+
+journal.window.import.guide.facebook.format = wähle { $slot1 } als Format und den gesamten Zeitraum als Datumsbereich. vielleicht ist dort etwas anderes eingestellt.
+
+journal.window.import.guide.facebook.left = dieser Import übernimmt keine Bilder, Videos oder { $slot1 }-Chats.
+
+journal.window.import.guide.facebook.open = öffne auf { $slot1 } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
+
+journal.window.import.guide.facebook.several = wenn du mehr als ein { $slot1 } bekommst, importiere sie nacheinander.
+
+journal.window.import.guide.facebook.sign.in = dein Journal behält das { $slot1 } nach dem Import nicht. das heruntergeladene kann eine gespeicherte { $slot2 }-Anmeldung enthalten, also lösche es, wenn du fertig bist.
+
 journal.window.import.guide.gemini.line1 = exportiere deinen { $slot1 }-Verlauf
 
 journal.window.import.guide.gemini.line10 = lade die { $slot1 }-Datei herunter, wenn sie bereit ist
@@ -3511,6 +3523,12 @@ journal.window.import.source.evernote.description = importiere Notizen aus einem
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = lade einen { $slot1 }-Export hoch
+
+journal.window.import.source.facebook.description = Beiträge, Kommentare und Veranstaltungen aus einem { $slot1 }-Export
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = { $slot2 } aus deinem { $slot1 }-Export wählen
 
 journal.window.import.source.gemini.description = importiere deinen Aktivitätsverlauf aus Google { $slot1 }
 

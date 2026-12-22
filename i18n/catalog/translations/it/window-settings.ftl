@@ -4203,6 +4203,8 @@ journal.window.sources.email.switch.banner = casella di posta attuale: { $accoun
 
 journal.window.sources.email.switch.banner.back = mantieni { $account }
 
+journal.window.sources.facebook.activity.reaction = reazione a qualcosa su { $slot1 }.
+
 journal.window.sources.ha.add = connetti un'altra casa
 
 journal.window.sources.ha.address = indirizzo di Home Assistant

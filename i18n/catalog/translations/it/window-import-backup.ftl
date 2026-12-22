@@ -1822,6 +1822,18 @@ journal.window.import.guide.claude.line8 = riceverai un'email con un link per il
 
 journal.window.import.guide.claude.line9 = scarica il file { $slot1 } dall'email
 
+journal.window.import.guide.facebook.download = { $slot1 } ti avvisa quando i tuoi file sono pronti. scaricali presto, perché i link scadono.
+
+journal.window.import.guide.facebook.format = scegli { $slot1 } come formato e tutto il periodo come intervallo di date. potrebbero essere impostati diversamente.
+
+journal.window.import.guide.facebook.left = questa importazione non include foto, video o chat di { $slot1 }.
+
+journal.window.import.guide.facebook.open = su { $slot1 }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
+
+journal.window.import.guide.facebook.several = se ricevi più di un file { $slot1 }, importali uno alla volta.
+
+journal.window.import.guide.facebook.sign.in = il tuo diario non conserva il file { $slot1 } dopo l'importazione. quello che hai scaricato può contenere un accesso a { $slot2 } salvato, quindi eliminalo quando hai finito.
+
 journal.window.import.guide.gemini.line1 = esporta la tua cronologia { $slot1 }
 
 journal.window.import.guide.gemini.line10 = scarica il file { $slot1 } quando è pronto
@@ -2938,6 +2950,12 @@ journal.window.import.source.evernote.description = importa le note da un'esport
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = carica un'esportazione { $slot1 }
+
+journal.window.import.source.facebook.description = post, commenti ed eventi da un'esportazione di { $slot1 }
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = scegli il file { $slot2 } della tua esportazione di { $slot1 }
 
 journal.window.import.source.gemini.description = importa la cronologia delle tue attività da Google { $slot1 }
 

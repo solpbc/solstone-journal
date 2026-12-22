@@ -5585,6 +5585,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = the time zone changed after preview; preview again before importing
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = posts, comments and events added: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479 = already brought in before: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6172636869766564 = archived Facebook post
@@ -5615,11 +5617,11 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e67726f7570706f7374 
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564 = you hosted this event
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = this is Facebook's web page export. export your information again and choose JSON as the format.
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = this export is in HTML format. export your information again and choose JSON as the format.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = pictures, videos and sound files, not brought in: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = this part of the export only has pictures and videos. choose the part that has your posts.
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = this part of the export only has pictures and videos. choose a different part.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e67 = there are no posts, comments or events to bring in from this export.
 

@@ -5790,6 +5790,8 @@ journal.window.sources.email.widen.intro = ఇంకా వెనక్కి �
 
 journal.window.sources.email.widen.untick.note = ఒక రకం ఎంపిక తీసివేస్తే భవిష్యత్తులో ఆ రకం సందేశాలు రావడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
+journal.window.sources.facebook.activity.reaction = { $slot1 } లో ఒకదానికి ప్రతిస్పందించారు.
+
 journal.window.sources.folders.attention = ఈ ఫోల్డర్ సమస్యను పరిష్కరించడానికి { $device }లో solstone యాప్‌ను తెరవండి.
 
 journal.window.sources.folders.backfill.link = పాత ఫైళ్ళను తీసుకొస్తోంది · పురోగతిని స్థితిలో చూడండి

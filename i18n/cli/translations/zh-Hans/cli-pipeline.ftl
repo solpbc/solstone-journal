@@ -1128,6 +1128,84 @@ journal.cli.importer.error.unknown.source = 未知的导入器来源：{ $source
 
 journal.cli.importer.error.zone.changed.preview = 时区在预览后已改变；导入前再预览一次
 
+journal.cli.importer.facebook.added = 已添加的帖子、评论和活动：{ $value }
+
+journal.cli.importer.facebook.already = 之前已导入：{ $value }
+
+journal.cli.importer.facebook.archived = 已归档的 Facebook 帖子
+
+journal.cli.importer.facebook.chats = 未导入的 Messenger 聊天文件：{ $value }
+
+journal.cli.importer.facebook.comment = Facebook 评论
+
+journal.cli.importer.facebook.dated = 你为它设定的日期：{ $value }
+
+journal.cli.importer.facebook.description = 从 Facebook 导出导入你的帖子、评论和活动
+
+journal.cli.importer.facebook.edited = 首次导入后又编辑过，已保持原样：{ $value }
+
+journal.cli.importer.facebook.event = Facebook 活动
+
+journal.cli.importer.facebook.friend = 新的 Facebook 好友
+
+journal.cli.importer.facebook.going = 你表示会参加
+
+journal.cli.importer.facebook.group = 小组：{ $value }
+
+journal.cli.importer.facebook.groupcomment = Facebook 小组评论
+
+journal.cli.importer.facebook.groupjoin = 加入了一个 Facebook 小组
+
+journal.cli.importer.facebook.grouppost = Facebook 小组帖子
+
+journal.cli.importer.facebook.hosted = 你主办了这个活动
+
+journal.cli.importer.facebook.html = 这份导出是 HTML 格式。重新导出你的信息，并选择 JSON 作为格式。
+
+journal.cli.importer.facebook.media = 未导入的照片、视频和音频文件：{ $value }
+
+journal.cli.importer.facebook.mediaonly = 导出的这一部分只有照片和视频。选择另一部分。
+
+journal.cli.importer.facebook.nothing = 这份导出中没有可导入的帖子、评论或活动。
+
+journal.cli.importer.facebook.otherpage = 在其他主页或个人主页上的 Facebook 帖子
+
+journal.cli.importer.facebook.otherpeople = 其他人在你的时间线上发布、未包含的帖子：{ $value }
+
+journal.cli.importer.facebook.partial = 不包含无法读取的文件而继续
+
+journal.cli.importer.facebook.pictures = 未导入的照片和视频：{ $value }
+
+journal.cli.importer.facebook.place = 地点：{ $value }
+
+journal.cli.importer.facebook.post = Facebook 帖子
+
+journal.cli.importer.facebook.reaction = Facebook 心情回应
+
+journal.cli.importer.facebook.reel = Facebook Reels
+
+journal.cli.importer.facebook.several = 这个 ZIP 中有不止一份 Facebook 导出。把每份导出作为单独的 ZIP 导入。
+
+journal.cli.importer.facebook.small = 包含心情回应、新好友和你加入的小组
+
+journal.cli.importer.facebook.smallfound = 未包含的心情回应、新好友和加入的小组：{ $value }
+
+journal.cli.importer.facebook.span = 这份导出中的日期：{ $value }
+
+journal.cli.importer.facebook.story = Facebook 快拍
+
+journal.cli.importer.facebook.trash = 你的 Facebook 回收站中未包含的帖子：{ $value }
+
+journal.cli.importer.facebook.undated = 因没有可用日期而未包含的项：{ $value }
+
+journal.cli.importer.facebook.unreadable = 无法读取这些文件：{ $value }
+
+journal.cli.importer.facebook.unrecognized = 因 journal 尚无法读取而未包含的项：{ $value }
+
+journal.cli.importer.facebook.upcoming = 尚未发生、未包含的活动：{ $value }。以后导入较新的导出即可添加。
+
+journal.cli.importer.facebook.with = 标记的人：{ $value }
+
 journal.cli.importer.force.day.notice = 提示：此文件的日期是 { $fresh }，上一次导入用的是 { $stored }。这次 --force 导入将使用 { $planned }。现有的段不会移动。
 
 journal.cli.importer.force.pdf.day.notice = 提示：此文件名上的日期是 { $fresh }，上一次导入用的是 { $stored }。PDF 自己的日期可能会选定另一天。用 --timestamp 设置它的日期。现有的段不会移动。

@@ -2320,6 +2320,18 @@ journal.window.import.guide.daylio.share = ဖိုင်ကို solstone အ
 
 journal.window.import.guide.daylio.title = { $slot1 } ထုတ်ယူဖိုင် ရယူပါ
 
+journal.window.import.guide.facebook.download = ဖိုင်များ အသင့်ဖြစ်လျှင် { $slot1 } က အသိပေးမည်။ လင့်ခ်များ သက်တမ်းကုန်တတ်၍ မကြာမီ ဒေါင်းလုဒ်လုပ်ပါ။
+
+journal.window.import.guide.facebook.format = ဖော်မတ်အဖြစ် { $slot1 } ကို ရွေးပြီး ရက်စွဲအပိုင်းအခြားအဖြစ် အချိန်အားလုံးကို ရွေးပါ။ အခြားအရာများ ရွေးထားပြီး ဖြစ်နေနိုင်သည်။
+
+journal.window.import.guide.facebook.left = ဤထည့်သွင်းမှုတွင် ပုံများ၊ ဗီဒီယိုများ သို့မဟုတ် { $slot1 } ချတ်များ မပါဝင်ပါ။
+
+journal.window.import.guide.facebook.open = { $slot1 } တွင် ဆက်တင်များကို ဖွင့်ပြီး အချက်အလက်များ ထုတ်ယူရန် ရွေးချယ်စရာကို ရှာပါ။ သင့်စက်သို့ ထုတ်ယူရန် ရွေးပါ။
+
+journal.window.import.guide.facebook.several = { $slot1 } တစ်ခုထက်ပို၍ ရပါက တစ်ခုပြီးတစ်ခု ထည့်သွင်းပါ။
+
+journal.window.import.guide.facebook.sign.in = ထည့်သွင်းပြီးနောက် ဂျာနယ်သည် { $slot1 } ကို မသိမ်းထားပါ။ ဒေါင်းလုဒ်လုပ်ထားသည့်ဖိုင်တွင် သိမ်းထားသည့် { $slot2 } လက်မှတ်ထိုးဝင်မှု ပါနိုင်၍ ပြီးလျှင် ဖျက်ပါ။
+
 journal.window.import.guide.gemini.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
 journal.window.import.guide.gemini.line10 = ရပြီဆိုလျှင် { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
@@ -3328,6 +3340,12 @@ journal.window.import.source.evernote.description = { $slot1 } မှ ထုတ�
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့်ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.facebook.description = { $slot1 } ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များ
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = { $slot1 } ထုတ်ယူဖိုင်မှ { $slot2 } ကို ရွေးပါ
 
 journal.window.import.source.gemini.description = Google { $slot1 } မှ လုပ်ဆောင်ချက်မှတ်တမ်းကို ထည့်သွင်းပါ
 

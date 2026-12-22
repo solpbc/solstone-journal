@@ -5233,6 +5233,8 @@ journal.window.sources.email.widen.intro = आप और पुरानी त�
 
 journal.window.sources.email.widen.untick.note = किसी प्रकार का निशान हटाने पर आगे उसके संदेश आना बंद हो जाते हैं। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
+journal.window.sources.facebook.activity.reaction = { $slot1 } पर किसी चीज़ पर रिएक्शन दिया।
+
 journal.window.sources.folders.attention = यह फ़ोल्डर ठीक करने के लिए { $device } पर solstone ऐप खोलें।
 
 journal.window.sources.folders.backfill.link = पुरानी फ़ाइलें आ रही हैं · स्थिति में देखें

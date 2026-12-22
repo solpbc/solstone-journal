@@ -5045,6 +5045,8 @@ journal.window.sources.email.widen.intro = 你可以将时间范围向前扩大�
 
 journal.window.sources.email.widen.untick.note = 取消勾选某一类型会停止导入该类型的后续邮件。已在你的 journal 中的邮件会保留。
 
+journal.window.sources.facebook.activity.reaction = 在 { $slot1 } 上对某项内容作出了心情回应。
+
 journal.window.sources.folders.attention = 在 { $device } 上打开 solstone 应用，解决此文件夹的同步问题。
 
 journal.window.sources.folders.backfill.link = 正在导入较早的文件 · 在状态中查看进度

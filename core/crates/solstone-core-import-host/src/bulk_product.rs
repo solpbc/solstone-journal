@@ -842,7 +842,15 @@ fn prepare(
         receipts.push(name);
     }
     let entries = plans.iter().map(|p| p.entries as u64).sum();
-    lines.insert(0, keep_plan::detail("added", &format!("{entries}")));
+    let added = if d.source.name() == "facebook" {
+        solstone_core_cli_copy::strings(
+            "journal.cli.importer.facebook.added",
+            [("value", entries.to_string().as_str())],
+        )
+    } else {
+        keep_plan::detail("added", &format!("{entries}"))
+    };
+    lines.insert(0, added);
     if !retained.is_empty() {
         lines.push(keep_plan::detail("retained", &retained.len().to_string()));
     }

@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- you can now bring a Facebook export into your journal. on the import view, choose Facebook and upload the ZIP you downloaded in JSON format. your posts, comments, group posts, stories and check-ins go on the days you made them, and the events you joined or hosted go on the days they happened. you review what was found before anything is added, and a later export adds only what's new. reactions, friend dates and group joins are off unless you turn them on. pictures, videos and Messenger chats don't come in yet. your journal deletes the uploaded ZIP once the import finishes, because a Facebook export can contain a working sign-in.
+- you can now bring a Facebook export into your journal. on the imports view, choose Facebook and upload the ZIP you downloaded in JSON format. your posts, comments, group posts, stories and check-ins go on the days you made them, and the events you joined or hosted go on the days they happened. you review what was found before anything is added, and a later export adds only what's new. reactions, new friends and groups you joined are off unless you turn them on. pictures, videos and Messenger chats don't come in yet. your journal deletes its copy of the ZIP once the import finishes. the one you downloaded can hold a saved Facebook sign-in, so delete it when you're done.
 
 ### Changed
 

@@ -3862,6 +3862,8 @@ journal.window.shared.import.item.kind.photo = Foto
 
 journal.window.shared.import.item.kind.screenshot = Bildschirmfoto
 
+journal.window.shared.import.item.kind.social = soziale Medien
+
 journal.window.shared.import.item.kind.transcript = Transkript
 
 journal.window.shared.import.item.label = { $kind } · { $source }
@@ -3873,6 +3875,8 @@ journal.window.shared.import.item.source.claude = Claude
 journal.window.shared.import.item.source.email = E-Mail
 
 journal.window.shared.import.item.source.evernote = Evernote
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 

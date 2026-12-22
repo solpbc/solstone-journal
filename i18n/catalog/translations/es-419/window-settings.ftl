@@ -2350,6 +2350,8 @@ journal.window.sources.email.switch.banner = buzón actual: { $account }. al cam
 
 journal.window.sources.email.switch.banner.back = conservar { $account }
 
+journal.window.sources.facebook.activity.reaction = reacción a algo en { $slot1 }.
+
 journal.window.sources.ha.add = conectar otro hogar
 
 journal.window.sources.ha.address = dirección de Home Assistant

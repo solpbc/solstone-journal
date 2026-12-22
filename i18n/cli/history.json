@@ -54938,6 +54938,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.facebook.added",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564",
+      "namespace": "journal.cli.importer.facebook",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.facebook.already",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479",
       "namespace": "journal.cli.importer.facebook",

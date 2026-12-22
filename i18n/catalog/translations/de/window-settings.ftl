@@ -5799,6 +5799,8 @@ journal.window.sources.email.widen.intro = du kannst den Zeitraum erweitern oder
 
 journal.window.sources.email.widen.untick.note = wenn du eine Nachrichtenart abwählst, werden künftig keine Nachrichten dieser Art übernommen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
+journal.window.sources.facebook.activity.reaction = Reaktion auf etwas auf { $slot1 }.
+
 journal.window.sources.folders.attention = öffne die solstone-App auf { $device }, um diesen Ordner wieder zum Laufen zu bringen.
 
 journal.window.sources.folders.backfill.link = ältere Dateien werden übernommen · unter "Status" verfolgen

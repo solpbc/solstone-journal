@@ -2470,6 +2470,18 @@ journal.window.import.guide.daylio.share = ఫైల్‌ను solstone యా
 
 journal.window.import.guide.daylio.title = మీ { $slot1 } ఎగుమతి తీసుకోండి
 
+journal.window.import.guide.facebook.download = మీ ఫైల్‌లు సిద్ధమైనప్పుడు { $slot1 } మీకు తెలియజేస్తుంది. లింక్‌ల గడువు ముగుస్తుంది కాబట్టి వాటిని త్వరగా డౌన్‌లోడ్ చేయండి.
+
+journal.window.import.guide.facebook.format = ఫార్మాట్‌గా { $slot1 }, తేదీ పరిధిగా మొత్తం సమయం ఎంచుకోండి. అక్కడ ముందే వేరేవి ఎంచుకుని ఉండవచ్చు.
+
+journal.window.import.guide.facebook.left = ఈ దిగుమతి చిత్రాలు, వీడియోలు లేదా { $slot1 } చాట్‌లను తీసుకురాదు.
+
+journal.window.import.guide.facebook.open = { $slot1 } లో సెట్టింగ్‌లు తెరిచి, మీ సమాచారాన్ని ఎగుమతి చేసే ఎంపిక కోసం చూడండి. దాన్ని మీ పరికరానికి ఎగుమతి చేసేలా ఎంచుకోండి.
+
+journal.window.import.guide.facebook.several = మీకు ఒకటి కంటే ఎక్కువ { $slot1 } వస్తే, వాటిని ఒక్కొక్కటిగా దిగుమతి చేయండి.
+
+journal.window.import.guide.facebook.sign.in = దిగుమతి తర్వాత మీ జర్నల్ { $slot1 } ను ఉంచుకోదు. మీరు డౌన్‌లోడ్ చేసినదానిలో సేవ్ అయిన { $slot2 } సైన్ ఇన్ ఉండవచ్చు, కాబట్టి పని పూర్తయ్యాక దాన్ని తొలగించండి.
+
 journal.window.import.guide.gemini.line1 = మీ { $slot1 } చరిత్రను ఎగుమతి చేయండి
 
 journal.window.import.guide.gemini.line10 = సిద్ధమైనప్పుడు { $slot1 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
@@ -3645,6 +3657,12 @@ journal.window.import.source.evernote.description = ఒక { $slot1 } ఎగు�
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = ఒక { $slot1 } ఎగుమతి అప్‌లోడ్ చేయండి
+
+journal.window.import.source.facebook.description = { $slot1 } ఎగుమతి నుండి పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = మీ { $slot1 } ఎగుమతి నుండి { $slot2 } ను ఎంచుకోండి
 
 journal.window.import.source.gemini.description = Google { $slot1 } నుండి మీ కార్యకలాప చరిత్ర దిగుమతి చేయండి
 

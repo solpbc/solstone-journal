@@ -3835,6 +3835,8 @@ journal.window.shared.import.item.kind.photo = फ़ोटो
 
 journal.window.shared.import.item.kind.screenshot = स्क्रीनशॉट
 
+journal.window.shared.import.item.kind.social = सोशल मीडिया
+
 journal.window.shared.import.item.kind.transcript = बातचीत का टेक्स्ट
 
 journal.window.shared.import.item.label = { $kind } · { $source }
@@ -3846,6 +3848,8 @@ journal.window.shared.import.item.source.claude = Claude
 journal.window.shared.import.item.source.email = ईमेल
 
 journal.window.shared.import.item.source.evernote = Evernote
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 

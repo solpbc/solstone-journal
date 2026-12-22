@@ -54,6 +54,9 @@ use crate::asset_response;
 
 /// Maximum bytes read when serving a single item's markdown or JSONL body.
 const MAX_DETAIL_BYTES: usize = 2 * 1024 * 1024;
+/// An import lists every segment and file it wrote. Fifty thousand posts take
+/// about 40 MiB, and a list cut short drops the rest from the import.
+const MAX_IMPORT_RECEIPT_BYTES: usize = 64 * 1024 * 1024;
 /// Maximum bytes read per segment markdown file during list scanning.
 const MAX_SCAN_FILE_BYTES: usize = 4 * 1024 * 1024;
 /// Default page size on `GET /app/items/api/list`.
@@ -832,7 +835,7 @@ fn load_imports(
         let mut imported_json: Option<Value> = None;
         let imported_json_path = dir.join("imported.json");
         if imported_json_path.exists() {
-            match read_bounded_string(&imported_json_path, 512 * 1024)
+            match read_bounded_string(&imported_json_path, MAX_IMPORT_RECEIPT_BYTES)
                 .ok()
                 .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
             {
@@ -843,7 +846,7 @@ fn load_imports(
         let mut manifest_json: Option<Value> = None;
         let manifest_json_path = dir.join("manifest.json");
         if manifest_json_path.exists() {
-            match read_bounded_string(&manifest_json_path, 256 * 1024)
+            match read_bounded_string(&manifest_json_path, MAX_IMPORT_RECEIPT_BYTES)
                 .ok()
                 .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
             {
@@ -890,7 +893,7 @@ fn load_imports(
         }
         let manifest_jsonl = dir.join("content_manifest.jsonl");
         if is_regular_file(&manifest_jsonl) {
-            match read_bounded_string(&manifest_jsonl, 2 * 1024 * 1024) {
+            match read_bounded_string(&manifest_jsonl, MAX_IMPORT_RECEIPT_BYTES) {
                 Ok((raw, _)) => {
                     for line in raw.lines() {
                         let trimmed = line.trim();
@@ -4957,6 +4960,47 @@ mod tests {
                     .ends_with(body)
             );
         }
+    }
+
+    #[test]
+    fn a_large_import_keeps_every_segment_linked_to_it() {
+        let tmp = tempfile::tempdir().unwrap();
+        let import = tmp.path().join("imports/20261201_120000");
+        fs::create_dir_all(&import).unwrap();
+        fs::write(
+            import.join("import.json"),
+            r#"{"source_type":"facebook","original_filename":"facebook.zip"}"#,
+        )
+        .unwrap();
+        let words = "w".repeat(400);
+        let key = |n: usize| format!("{:06}_300", n);
+        let rows: String = (0..8_000)
+            .map(|n| {
+                json!({"social_text": words, "segments": [{"day": "20170714",
+                    "stream": "import.facebook", "key": key(n)}]})
+                .to_string()
+                    + "\n"
+            })
+            .collect();
+        assert!(rows.len() > 2 * 1024 * 1024);
+        fs::write(import.join("content_manifest.jsonl"), rows).unwrap();
+        let files: Vec<_> = (0..8_000)
+            .map(|n| {
+                format!(
+                    "chronicle/20170714/import.facebook/{}/social_transcript.md",
+                    key(n)
+                )
+            })
+            .collect();
+        let manifest = json!({"source_type": "facebook", "files_created": files}).to_string();
+        assert!(manifest.len() > 512 * 1024);
+        fs::write(import.join("manifest.json"), &manifest).unwrap();
+        fs::write(import.join("imported.json"), &manifest).unwrap();
+
+        let context =
+            ScanContext::load(tmp.path(), true, crate::window_catalog::ENGLISH, "20261202");
+        assert!(!context.degraded);
+        assert!(context.import_by_segment.len() >= 8_000);
     }
 
     #[tokio::test]

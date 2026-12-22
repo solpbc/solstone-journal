@@ -1227,11 +1227,15 @@ journal.window.shared.import.item.kind.message = mensaje
 
 journal.window.shared.import.item.kind.messages = mensajes
 
+journal.window.shared.import.item.kind.social = redes sociales
+
 journal.window.shared.import.item.source.chatgpt = ChatGPT
 
 journal.window.shared.import.item.source.claude = Claude
 
 journal.window.shared.import.item.source.email = correo
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 

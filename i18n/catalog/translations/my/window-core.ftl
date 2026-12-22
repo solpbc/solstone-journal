@@ -3602,6 +3602,8 @@ journal.window.shared.import.item.kind.photo = ဓာတ်ပုံ
 
 journal.window.shared.import.item.kind.screenshot = မျက်နှာပြင်ပုံ
 
+journal.window.shared.import.item.kind.social = ဆိုရှယ်မီဒီယာ
+
 journal.window.shared.import.item.kind.transcript = အသံမှ ကူးထားသည့်စာ
 
 journal.window.shared.import.item.label = { $kind } · { $source }
@@ -3613,6 +3615,8 @@ journal.window.shared.import.item.source.claude = Claude
 journal.window.shared.import.item.source.email = အီးမေးလ်
 
 journal.window.shared.import.item.source.evernote = Evernote
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 

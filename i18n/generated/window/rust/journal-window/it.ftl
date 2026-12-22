@@ -14588,15 +14588,17 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e736861726
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65 = ottieni la tua esportazione { "Daylio" }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e646f776e6c6f6164 = { "Facebook" } tells you when your files are ready. download them soon, because the links expire.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e646f776e6c6f6164 = { "Facebook" } ti avvisa quando i tuoi file sono pronti. scaricali presto, perché i link scadono.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = choose { "JSON" } as the format and all time as the date range. they may be set to something else.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = scegli { "JSON" } come formato e tutto il periodo come intervallo di date. potrebbero essere impostati diversamente.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = this import doesn't bring in pictures, videos or { "Messenger" } chats.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = questa importazione non include foto, video o chat di { "Messenger" }.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = on { "Facebook" }, open settings and look for the option to export your information. choose to export it to your device.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = su { "Facebook" }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = if you get more than one { "ZIP" }, import them one at a time.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = se ricevi più di un file { "ZIP" }, importali uno alla volta.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7369676e2e696e = il tuo diario non conserva il file { "ZIP" } dopo l'importazione. quello che hai scaricato può contenere un accesso a { "Facebook" } salvato, quindi eliminalo quando hai finito.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e6531 = esporta la tua cronologia { "Gemini" }
 
@@ -15822,11 +15824,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = carica un'esportazione { "Evernote" }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = posts, comments and events from a { "Facebook" } export
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = post, commenti ed eventi da un'esportazione di { "Facebook" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e75706c6f61642e70726f6d7074 = choose the { "ZIP" } from your { "Facebook" } export
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e75706c6f61642e70726f6d7074 = scegli il file { "ZIP" } della tua esportazione di { "Facebook" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e67656d696e692e6465736372697074696f6e = importa la cronologia delle tue attività da Google { "Gemini" }
 
@@ -27598,7 +27600,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e776964656e2e696e74726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e776964656e2e756e7469636b2e6e6f7465 = se deselezioni un tipo, i futuri messaggi di quel tipo non verranno importati. quelli già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e66616365626f6f6b2e61637469766974792e7265616374696f6e = reacted to something on { "Facebook" }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e66616365626f6f6b2e61637469766974792e7265616374696f6e = reazione a qualcosa su { "Facebook" }.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e617474656e74696f6e = apri l’app solstone su { $device } per sistemare questa cartella.
 

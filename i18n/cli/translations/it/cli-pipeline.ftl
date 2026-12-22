@@ -1204,6 +1204,84 @@ journal.cli.importer.error.unknown.source = fonte dell'importatore sconosciuta: 
 
 journal.cli.importer.error.zone.changed.preview = il fuso orario è cambiato dopo l'anteprima; mostra di nuovo l'anteprima prima di importare
 
+journal.cli.importer.facebook.added = post, commenti ed eventi aggiunti: { $value }
+
+journal.cli.importer.facebook.already = già importati in precedenza: { $value }
+
+journal.cli.importer.facebook.archived = post di Facebook archiviato
+
+journal.cli.importer.facebook.chats = file delle chat di Messenger, non importati: { $value }
+
+journal.cli.importer.facebook.comment = commento di Facebook
+
+journal.cli.importer.facebook.dated = data indicata da te: { $value }
+
+journal.cli.importer.facebook.description = importa i tuoi post, commenti ed eventi da un'esportazione di Facebook
+
+journal.cli.importer.facebook.edited = modificati dopo la prima importazione, lasciati com'erano: { $value }
+
+journal.cli.importer.facebook.event = evento di Facebook
+
+journal.cli.importer.facebook.friend = nuova amicizia su Facebook
+
+journal.cli.importer.facebook.going = hai detto che avresti partecipato
+
+journal.cli.importer.facebook.group = gruppo: { $value }
+
+journal.cli.importer.facebook.groupcomment = commento in un gruppo Facebook
+
+journal.cli.importer.facebook.groupjoin = iscrizione a un gruppo Facebook
+
+journal.cli.importer.facebook.grouppost = post in un gruppo Facebook
+
+journal.cli.importer.facebook.hosted = hai organizzato questo evento
+
+journal.cli.importer.facebook.html = questa esportazione è in formato HTML. esporta di nuovo le tue informazioni e scegli JSON come formato.
+
+journal.cli.importer.facebook.media = foto, video e file audio, non importati: { $value }
+
+journal.cli.importer.facebook.mediaonly = questa parte dell'esportazione contiene solo foto e video. scegli un'altra parte.
+
+journal.cli.importer.facebook.nothing = in questa esportazione non ci sono post, commenti o eventi da importare.
+
+journal.cli.importer.facebook.otherpage = post di Facebook su un'altra pagina o un altro profilo
+
+journal.cli.importer.facebook.otherpeople = post scritti da altre persone sul tuo profilo, lasciati fuori: { $value }
+
+journal.cli.importer.facebook.partial = continua senza i file che non è stato possibile leggere
+
+journal.cli.importer.facebook.pictures = foto e video non importati: { $value }
+
+journal.cli.importer.facebook.place = luogo: { $value }
+
+journal.cli.importer.facebook.post = post di Facebook
+
+journal.cli.importer.facebook.reaction = reazione di Facebook
+
+journal.cli.importer.facebook.reel = reel di Facebook
+
+journal.cli.importer.facebook.several = questo ZIP contiene più di un'esportazione di Facebook. importa ogni esportazione come ZIP separato.
+
+journal.cli.importer.facebook.small = includi le reazioni, le nuove amicizie e le iscrizioni a gruppi
+
+journal.cli.importer.facebook.smallfound = reazioni, nuove amicizie e iscrizioni a gruppi, lasciate fuori: { $value }
+
+journal.cli.importer.facebook.span = date in questa esportazione: { $value }
+
+journal.cli.importer.facebook.story = storia di Facebook
+
+journal.cli.importer.facebook.trash = post nel tuo cestino di Facebook, lasciati fuori: { $value }
+
+journal.cli.importer.facebook.undated = elementi lasciati fuori perché senza una data utilizzabile: { $value }
+
+journal.cli.importer.facebook.unreadable = non è stato possibile leggere questi file: { $value }
+
+journal.cli.importer.facebook.unrecognized = elementi lasciati fuori perché il diario non sa ancora leggerli: { $value }
+
+journal.cli.importer.facebook.upcoming = eventi non ancora avvenuti, lasciati fuori: { $value }. importa un'esportazione successiva per aggiungerli.
+
+journal.cli.importer.facebook.with = con tag: { $value }
+
 journal.cli.importer.force.day.notice = avviso: questo file è datato { $fresh } e un'importazione precedente ha usato { $stored }. questa importazione con --force userà { $planned }. i segmenti esistenti non vengono spostati.
 
 journal.cli.importer.force.pdf.day.notice = avviso: il nome del file indica { $fresh } e un'importazione precedente ha usato { $stored }. le date interne al PDF possono determinare un altro giorno. usa --timestamp per impostare la data. i segmenti esistenti non vengono spostati.

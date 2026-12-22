@@ -2401,6 +2401,18 @@ journal.window.import.guide.daylio.share = फ़ाइल को solstone ऐ�
 
 journal.window.import.guide.daylio.title = अपना { $slot1 } एक्सपोर्ट लें
 
+journal.window.import.guide.facebook.download = फ़ाइलें तैयार होने पर { $slot1 } आपको बताता है। उन्हें जल्दी डाउनलोड करें, क्योंकि लिंक की समय-सीमा खत्म हो जाती है।
+
+journal.window.import.guide.facebook.format = फ़ॉर्मैट में { $slot1 } और तारीख की सीमा में पूरा समय चुनें। हो सकता है कि वहाँ पहले से कुछ और चुना हो।
+
+journal.window.import.guide.facebook.left = इस इंपोर्ट में तस्वीरें, वीडियो या { $slot1 } चैट नहीं लाई जातीं।
+
+journal.window.import.guide.facebook.open = { $slot1 } पर सेटिंग्स खोलें और अपनी जानकारी एक्सपोर्ट करने का विकल्प ढूँढें। इसे अपने डिवाइस पर एक्सपोर्ट करना चुनें।
+
+journal.window.import.guide.facebook.several = अगर आपको एक से ज़्यादा { $slot1 } मिलें, तो उन्हें एक-एक करके इंपोर्ट करें।
+
+journal.window.import.guide.facebook.sign.in = इंपोर्ट के बाद आपका जर्नल { $slot1 } नहीं रखता। आपकी डाउनलोड की हुई फ़ाइल में सहेजा गया { $slot2 } साइन-इन हो सकता है, इसलिए काम पूरा होने पर उसे मिटा दें।
+
 journal.window.import.guide.gemini.line1 = अपना { $slot1 } इतिहास एक्सपोर्ट करें
 
 journal.window.import.guide.gemini.line10 = तैयार होने पर { $slot1 } फ़ाइल डाउनलोड करें
@@ -3512,6 +3524,12 @@ journal.window.import.source.evernote.description = { $slot1 } एक्सप�
 journal.window.import.source.evernote.name = { $slot1 }
 
 journal.window.import.source.evernote.upload.prompt = { $slot1 } एक्सपोर्ट अपलोड करें
+
+journal.window.import.source.facebook.description = { $slot1 } एक्सपोर्ट से पोस्ट, टिप्पणियाँ और इवेंट
+
+journal.window.import.source.facebook.name = { $slot1 }
+
+journal.window.import.source.facebook.upload.prompt = अपने { $slot1 } एक्सपोर्ट की { $slot2 } फ़ाइल चुनें
 
 journal.window.import.source.gemini.description = Google { $slot1 } से अपनी गतिविधियों का इतिहास इंपोर्ट करें
 

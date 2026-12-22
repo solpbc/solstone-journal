@@ -3262,6 +3262,7 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         Some("import.gemini") => "Gemini Conversation",
         Some("import.email") => "Email",
         Some("import.ics") => "Calendar Event",
+        Some("import.facebook") => "Facebook",
         Some("import.obsidian")
         | Some("import.evernote")
         | Some("import.apple_notes")

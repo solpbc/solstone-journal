@@ -1128,6 +1128,84 @@ journal.cli.importer.error.unknown.source = ไม่รู้จักแหล
 
 journal.cli.importer.error.zone.changed.preview = เขตเวลาเปลี่ยนหลังดูตัวอย่าง ให้ดูตัวอย่างอีกครั้งก่อนนำเข้า
 
+journal.cli.importer.facebook.added = โพสต์ ความคิดเห็น และงานกิจกรรมที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.facebook.already = นำเข้าไว้ก่อนแล้ว: { $value }
+
+journal.cli.importer.facebook.archived = โพสต์บน Facebook ที่เก็บถาวร
+
+journal.cli.importer.facebook.chats = ไฟล์แชท Messenger ที่ไม่ได้นำเข้า: { $value }
+
+journal.cli.importer.facebook.comment = ความคิดเห็นบน Facebook
+
+journal.cli.importer.facebook.dated = วันที่ที่คุณระบุไว้: { $value }
+
+journal.cli.importer.facebook.description = นำเข้าโพสต์ ความคิดเห็น และงานกิจกรรมของคุณจากไฟล์ส่งออกของ Facebook
+
+journal.cli.importer.facebook.edited = มีการแก้ไขหลังจากที่คุณนำเข้าครั้งแรก เก็บไว้ตามเดิม: { $value }
+
+journal.cli.importer.facebook.event = งานกิจกรรมบน Facebook
+
+journal.cli.importer.facebook.friend = เพื่อนใหม่บน Facebook
+
+journal.cli.importer.facebook.going = คุณตอบว่าจะไป
+
+journal.cli.importer.facebook.group = กลุ่ม: { $value }
+
+journal.cli.importer.facebook.groupcomment = ความคิดเห็นในกลุ่ม Facebook
+
+journal.cli.importer.facebook.groupjoin = เข้าร่วมกลุ่ม Facebook
+
+journal.cli.importer.facebook.grouppost = โพสต์ในกลุ่ม Facebook
+
+journal.cli.importer.facebook.hosted = คุณเป็นผู้จัดงานกิจกรรมนี้
+
+journal.cli.importer.facebook.html = ไฟล์ส่งออกนี้อยู่ในรูปแบบ HTML ส่งออกข้อมูลของคุณอีกครั้งแล้วเลือก JSON เป็นรูปแบบ
+
+journal.cli.importer.facebook.media = รูปภาพ วิดีโอ และไฟล์เสียงที่ไม่ได้นำเข้า: { $value }
+
+journal.cli.importer.facebook.mediaonly = ไฟล์ส่งออกส่วนนี้มีแค่รูปภาพและวิดีโอ เลือกส่วนอื่น
+
+journal.cli.importer.facebook.nothing = ไม่มีโพสต์ ความคิดเห็น หรืองานกิจกรรมให้นำเข้าจากไฟล์ส่งออกนี้
+
+journal.cli.importer.facebook.otherpage = โพสต์บน Facebook ในเพจหรือโปรไฟล์อื่น
+
+journal.cli.importer.facebook.otherpeople = โพสต์ที่คนอื่นเขียนบนไทม์ไลน์ของคุณ ที่เว้นไว้: { $value }
+
+journal.cli.importer.facebook.partial = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
+
+journal.cli.importer.facebook.pictures = รูปภาพและวิดีโอที่ไม่ได้นำเข้า: { $value }
+
+journal.cli.importer.facebook.place = สถานที่: { $value }
+
+journal.cli.importer.facebook.post = โพสต์บน Facebook
+
+journal.cli.importer.facebook.reaction = การแสดงความรู้สึกบน Facebook
+
+journal.cli.importer.facebook.reel = คลิป Reels บน Facebook
+
+journal.cli.importer.facebook.several = ZIP นี้มีไฟล์ส่งออกของ Facebook มากกว่าหนึ่งชุด นำเข้าแต่ละชุดเป็น ZIP แยกกัน
+
+journal.cli.importer.facebook.small = รวมการแสดงความรู้สึก เพื่อนใหม่ และกลุ่มที่คุณเข้าร่วม
+
+journal.cli.importer.facebook.smallfound = การแสดงความรู้สึก เพื่อนใหม่ และกลุ่มที่เข้าร่วม ที่เว้นไว้: { $value }
+
+journal.cli.importer.facebook.span = วันที่ในไฟล์ส่งออกนี้: { $value }
+
+journal.cli.importer.facebook.story = สตอรี่บน Facebook
+
+journal.cli.importer.facebook.trash = โพสต์ในถังขยะ Facebook ของคุณ ที่เว้นไว้: { $value }
+
+journal.cli.importer.facebook.undated = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
+
+journal.cli.importer.facebook.unreadable = อ่านไฟล์เหล่านี้ไม่ได้: { $value }
+
+journal.cli.importer.facebook.unrecognized = รายการที่เว้นไว้เพราะ journal ยังอ่านไม่ได้: { $value }
+
+journal.cli.importer.facebook.upcoming = งานกิจกรรมที่ยังไม่เกิดขึ้น ที่เว้นไว้: { $value } นำเข้าไฟล์ส่งออกที่ใหม่กว่าในภายหลังเพื่อเพิ่ม
+
+journal.cli.importer.facebook.with = แท็ก: { $value }
+
 journal.cli.importer.force.day.notice = หมายเหตุ: ไฟล์นี้ลงวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } การนำเข้าด้วย --force ครั้งนี้จะใช้ { $planned } ระบบจะไม่ย้ายช่วงที่มีอยู่
 
 journal.cli.importer.force.pdf.day.notice = หมายเหตุ: ชื่อไฟล์ระบุวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } วันที่ใน PDF อาจทำให้เลือกวันอื่น ใช้ --timestamp เพื่อกำหนดวันที่ ระบบจะไม่ย้ายช่วงที่มีอยู่

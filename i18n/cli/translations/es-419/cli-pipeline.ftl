@@ -526,6 +526,84 @@ journal.cli.backup.offload.media.byte.overflow = desbordamiento del total de byt
 
 journal.cli.backup.offload.media.file.overflow = desbordamiento del total de archivos multimedia
 
+journal.cli.importer.facebook.added = publicaciones, comentarios y eventos agregados: { $value }
+
+journal.cli.importer.facebook.already = ya se habían traído antes: { $value }
+
+journal.cli.importer.facebook.archived = publicación archivada de Facebook
+
+journal.cli.importer.facebook.chats = archivos de chats de Messenger que no se trajeron: { $value }
+
+journal.cli.importer.facebook.comment = comentario de Facebook
+
+journal.cli.importer.facebook.dated = fecha que le pusiste: { $value }
+
+journal.cli.importer.facebook.description = traer tus publicaciones, comentarios y eventos desde una exportación de Facebook
+
+journal.cli.importer.facebook.edited = editados desde que los trajiste por primera vez, se dejaron como estaban: { $value }
+
+journal.cli.importer.facebook.event = evento de Facebook
+
+journal.cli.importer.facebook.friend = nueva amistad en Facebook
+
+journal.cli.importer.facebook.going = dijiste que asistirías
+
+journal.cli.importer.facebook.group = grupo: { $value }
+
+journal.cli.importer.facebook.groupcomment = comentario en un grupo de Facebook
+
+journal.cli.importer.facebook.groupjoin = te uniste a un grupo de Facebook
+
+journal.cli.importer.facebook.grouppost = publicación en un grupo de Facebook
+
+journal.cli.importer.facebook.hosted = organizaste este evento
+
+journal.cli.importer.facebook.html = esta exportación está en formato HTML. exporta tu información de nuevo y elige JSON como formato.
+
+journal.cli.importer.facebook.media = fotos, videos y archivos de audio que no se trajeron: { $value }
+
+journal.cli.importer.facebook.mediaonly = esta parte de la exportación solo tiene fotos y videos. elige otra parte.
+
+journal.cli.importer.facebook.nothing = no hay publicaciones, comentarios ni eventos para traer de esta exportación.
+
+journal.cli.importer.facebook.otherpage = publicación de Facebook en otra página o perfil
+
+journal.cli.importer.facebook.otherpeople = publicaciones de otras personas en tu biografía que quedaron fuera: { $value }
+
+journal.cli.importer.facebook.partial = continuar sin los archivos que no se pudieron leer
+
+journal.cli.importer.facebook.pictures = fotos y videos que no se trajeron: { $value }
+
+journal.cli.importer.facebook.place = lugar: { $value }
+
+journal.cli.importer.facebook.post = publicación de Facebook
+
+journal.cli.importer.facebook.reaction = reacción de Facebook
+
+journal.cli.importer.facebook.reel = reel de Facebook
+
+journal.cli.importer.facebook.several = este ZIP contiene más de una exportación de Facebook. importa cada exportación en su propio ZIP.
+
+journal.cli.importer.facebook.small = incluir reacciones, nuevos amigos y grupos a los que te uniste
+
+journal.cli.importer.facebook.smallfound = reacciones, nuevos amigos y grupos a los que te uniste que quedaron fuera: { $value }
+
+journal.cli.importer.facebook.span = fechas en esta exportación: { $value }
+
+journal.cli.importer.facebook.story = historia de Facebook
+
+journal.cli.importer.facebook.trash = publicaciones en tu papelera de Facebook que quedaron fuera: { $value }
+
+journal.cli.importer.facebook.undated = elementos que quedaron fuera porque no tienen una fecha utilizable: { $value }
+
+journal.cli.importer.facebook.unreadable = no se pudieron leer estos archivos: { $value }
+
+journal.cli.importer.facebook.unrecognized = elementos que quedaron fuera porque el diario todavía no puede leerlos: { $value }
+
+journal.cli.importer.facebook.upcoming = eventos que aún no han ocurrido y quedaron fuera: { $value }. importa una exportación posterior para agregarlos.
+
+journal.cli.importer.facebook.with = personas etiquetadas: { $value }
+
 journal.cli.setup.retarget.config.unreadable = no se pudo leer la configuración guardada del diario: { $error }
 
 journal.cli.setup.retarget.rollback.failed = la configuración inicial falló y no se pudo restaurar la asociación guardada anterior del diario: { $error }

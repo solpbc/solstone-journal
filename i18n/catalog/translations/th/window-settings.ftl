@@ -4884,6 +4884,8 @@ journal.window.sources.email.widen.intro = คุณเลือกช่วง�
 
 journal.window.sources.email.widen.untick.note = ยกเลิกการเลือกประเภทใดเพื่อหยุดนำเข้าข้อความประเภทนั้นในอนาคต ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
+journal.window.sources.facebook.activity.reaction = แสดงความรู้สึกต่อบางสิ่งบน { $slot1 }
+
 journal.window.sources.folders.attention = เปิดแอป solstone บน { $device } เพื่อแก้ปัญหาของโฟลเดอร์นี้
 
 journal.window.sources.folders.backfill.link = กำลังนำเข้าไฟล์เก่า · ติดตามในหน้าสถานะ

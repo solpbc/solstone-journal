@@ -3462,6 +3462,8 @@ journal.window.shared.import.item.kind.photo = foto
 
 journal.window.shared.import.item.kind.screenshot = screenshot
 
+journal.window.shared.import.item.kind.social = social media
+
 journal.window.shared.import.item.kind.transcript = trascrizione
 
 journal.window.shared.import.item.label = { $kind } · { $source }
@@ -3471,6 +3473,8 @@ journal.window.shared.import.item.source.chatgpt = ChatGPT
 journal.window.shared.import.item.source.claude = Claude
 
 journal.window.shared.import.item.source.evernote = Evernote
+
+journal.window.shared.import.item.source.facebook = Facebook
 
 journal.window.shared.import.item.source.gemini = Gemini
 
