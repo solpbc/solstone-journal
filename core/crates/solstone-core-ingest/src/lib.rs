@@ -44,7 +44,7 @@ mod screenshots;
 mod stream_identity;
 mod validation;
 
-pub use carried::{CarriedKind, carried_kinds};
+pub use carried::{CarriedKind, CarriedLookup, carried_kinds, carried_kinds_with};
 pub use health::{
     DeviceDayFault, DeviceDayReadError, device_day_listing_checked, device_day_listing_faults,
 };

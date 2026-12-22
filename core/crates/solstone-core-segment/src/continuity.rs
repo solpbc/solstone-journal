@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use solstone_core_journal_io::lock_is_held;
 use solstone_core_journal_io::{FileLock, JsonWriteOptions, LockOptions, hold_lock, write_json};
 
-use crate::stream_record::{StreamBindingRecord, list_stream_bindings};
+use crate::stream_record::{StreamBindingRecord, list_stream_bindings, list_stream_bindings_fresh};
 use crate::{SegmentError, hold_source_mutation, is_safe_stream_component, is_valid_device_cid};
 
 const CONTINUITY_FILE: &str = "continuity.json";
@@ -146,7 +146,7 @@ impl TakeoverGuard {
         if plan.sources.len() != current.sources.len() {
             return Err(invalid());
         }
-        let registry = crate::stream_record::list_stream_records(&self.journal)?;
+        let registry = crate::stream_record::list_stream_records_fresh(&self.journal)?;
         // All continuations publish in one document. A replay must account
         // for every existing edge and cannot select a second destination.
         let mut applied = BTreeMap::new();
@@ -422,24 +422,95 @@ pub fn continuation_binding(
     }
 }
 
+/// Preloaded continuity document plus bound stream records so callers checking
+/// several `(cid, source)` pairs (such as `/app/network/api/clients`) load the
+/// stream registry once per request instead of rescanning on each lookup.
+#[derive(Clone, Debug)]
+pub struct StreamVisibilityIndex {
+    document: ContinuityDocument,
+    bindings: Vec<StreamBindingRecord>,
+}
+
+impl StreamVisibilityIndex {
+    pub fn load(journal: &Path) -> Result<Self, SegmentError> {
+        let document = read_continuity(journal)?;
+        let bindings = list_stream_bindings(journal)?;
+        Ok(Self { document, bindings })
+    }
+
+    pub fn visible_stream_names(&self, cid: &str, source: &str) -> Vec<String> {
+        let readers = read_lineage_cids(&self.document, cid, source);
+        let mut names = self
+            .bindings
+            .iter()
+            .filter(|binding| readers.contains(&binding.cid) && binding.source == source)
+            .map(|binding| binding.name.clone())
+            .collect::<BTreeSet<_>>();
+        for (stream, record) in &self.document.streams {
+            if record.source == source
+                && record.writers.iter().any(|writer| readers.contains(writer))
+            {
+                names.insert(stream.clone());
+            }
+        }
+        names.into_iter().collect()
+    }
+
+    pub fn receipt_cids_for_stream(
+        &self,
+        stream: &str,
+        cid: &str,
+        source: &str,
+    ) -> BTreeSet<String> {
+        let readers = read_lineage_cids(&self.document, cid, source);
+        if let Some(cids) = continuity_receipt_cids(&self.document, stream, &readers, source) {
+            return cids;
+        }
+        binding_receipt_cids(&self.bindings, stream, &readers, source)
+    }
+}
+
 pub fn visible_stream_names(
     journal: &Path,
     cid: &str,
     source: &str,
 ) -> Result<Vec<String>, SegmentError> {
-    let document = read_continuity(journal)?;
-    let readers = read_lineage_cids(&document, cid, source);
-    let mut names = list_stream_bindings(journal)?
-        .into_iter()
-        .filter(|binding| readers.contains(&binding.cid) && binding.source == source)
-        .map(|binding| binding.name)
-        .collect::<BTreeSet<_>>();
-    for (stream, record) in document.streams {
-        if record.source == source && record.writers.iter().any(|writer| readers.contains(writer)) {
-            names.insert(stream);
-        }
+    Ok(StreamVisibilityIndex::load(journal)?.visible_stream_names(cid, source))
+}
+
+fn continuity_receipt_cids(
+    document: &ContinuityDocument,
+    stream: &str,
+    readers: &BTreeSet<String>,
+    source: &str,
+) -> Option<BTreeSet<String>> {
+    let record = document.streams.get(stream)?;
+    if record.source != source {
+        return Some(BTreeSet::new());
     }
-    Ok(names.into_iter().collect())
+    let Some(position) = record
+        .writers
+        .iter()
+        .rposition(|writer| readers.contains(writer))
+    else {
+        return Some(BTreeSet::new());
+    };
+    Some(record.writers[..=position].iter().cloned().collect())
+}
+
+fn binding_receipt_cids(
+    bindings: &[StreamBindingRecord],
+    stream: &str,
+    readers: &BTreeSet<String>,
+    source: &str,
+) -> BTreeSet<String> {
+    bindings
+        .iter()
+        .filter(|binding| {
+            binding.name == stream && readers.contains(&binding.cid) && binding.source == source
+        })
+        .map(|binding| binding.cid.clone())
+        .collect()
 }
 
 /// Resolve only backward receipt provenance for this source. An ancestor can
@@ -480,26 +551,15 @@ pub fn receipt_cids_for_stream(
 ) -> Result<BTreeSet<String>, SegmentError> {
     let document = read_continuity(journal)?;
     let readers = read_lineage_cids(&document, cid, source);
-    if let Some(record) = document.streams.get(stream) {
-        if record.source != source {
-            return Ok(BTreeSet::new());
-        }
-        let Some(position) = record
-            .writers
-            .iter()
-            .rposition(|writer| readers.contains(writer))
-        else {
-            return Ok(BTreeSet::new());
-        };
-        return Ok(record.writers[..=position].iter().cloned().collect());
+    if let Some(cids) = continuity_receipt_cids(&document, stream, &readers, source) {
+        return Ok(cids);
     }
-    Ok(list_stream_bindings(journal)?
-        .into_iter()
-        .filter(|binding| {
-            binding.name == stream && readers.contains(&binding.cid) && binding.source == source
-        })
-        .map(|binding| binding.cid)
-        .collect())
+    Ok(binding_receipt_cids(
+        &list_stream_bindings(journal)?,
+        stream,
+        &readers,
+        source,
+    ))
 }
 
 /// Acquire the source locks first, then the registry lock, and invoke `f` only
@@ -512,7 +572,7 @@ pub fn with_takeover_stream_boundary<T>(
 ) -> Result<T, SegmentError> {
     let mut f = Some(f);
     for _ in 0..MAX_SOURCE_SNAPSHOT_RETRIES {
-        let before_bindings = list_stream_bindings(journal)?;
+        let before_bindings = list_stream_bindings_fresh(journal)?;
         let before_continuity = read_continuity(journal)?;
         let before_sources = takeover_sources(
             &before_bindings,
@@ -526,7 +586,7 @@ pub fn with_takeover_stream_boundary<T>(
         }
         let registry_target = journal.join("streams").join(REGISTRY_FILE);
         let registry_lock = hold_lock(registry_target, LockOptions::default())?;
-        let bindings = list_stream_bindings(journal)?;
+        let bindings = list_stream_bindings_fresh(journal)?;
         let continuity = read_continuity(journal)?;
         let after_sources = takeover_sources(&bindings, &continuity, adopted_cid, retired_cid);
         if after_sources

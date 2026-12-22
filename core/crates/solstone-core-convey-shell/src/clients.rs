@@ -505,126 +505,149 @@ async fn list(
         Extension<crate::network_writes::HostLabelOverride>,
     >,
 ) -> Response {
-    let descriptions = match read_descriptions(&root.0) {
-        Ok(descriptions) => descriptions,
-        Err(_) => {
-            return crate::network::refusal(
-                "client_description_unreadable",
-                "client description store could not be read",
-                StatusCode::SERVICE_UNAVAILABLE,
-            );
-        }
-    };
+    let journal_root = root.0.clone();
     let locale = crate::window_catalog::response_locale(locale);
-    let unnamed_fallback =
-        crate::window_catalog::text(locale, "journal.window.health.status.an.unnamed.device");
     #[cfg(feature = "host")]
-    let advisory_flags = crate::security_advisory::active_device_flags(&root.0);
-    #[cfg(not(feature = "host"))]
-    let advisory_flags: BTreeMap<String, Value> = BTreeMap::new();
-    #[cfg(feature = "host")]
-    let host_label = host_override
+    let explicit_host_label = host_override
         .map(|Extension(value)| value.0)
-        .or_else(|| host_label_ext.map(|Extension(value)| value.0))
-        .unwrap_or_else(crate::network_writes::local_host_label);
+        .or_else(|| host_label_ext.map(|Extension(value)| value.0));
     #[cfg(feature = "host")]
-    let forget_evidence = {
+    let guarded = {
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos", windows)
         ))]
-        let guarded = context.as_ref().is_none_or(|ctx| ctx.0.guarded());
+        {
+            context.as_ref().is_none_or(|ctx| ctx.0.guarded())
+        }
         #[cfg(not(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos", windows)
         )))]
-        let guarded = {
+        {
             let _ = &context;
             false
-        };
-        crate::network_writes::load_forget_activity(&root.0, guarded)
+        }
     };
-    #[cfg(feature = "host")]
-    let declarations =
-        solstone_core_sol_link::source_declarations::read(&root.0).unwrap_or_default();
     // A read-only journal served at a fixed clock judges device freshness
     // at that clock, like every other age on its pages.
     let now = fixed_clock
         .and_then(|Extension(clock)| clock.0)
         .map_or_else(now_ms, |at| at.as_millisecond());
-    match inspect_clients_at(&root.0, now) {
-        ClientInspection::Empty { clients, activity }
-        | ClientInspection::Ready { clients, activity } => {
-            let entries: Vec<_> = clients
-                .iter()
-                .map(|client| client.client_entry.clone())
-                .collect();
-            let canonical_labels = disambiguated_labels(&entries, &descriptions, &unnamed_fallback);
-            Json(json!({
-                "clients": clients
-                    .iter()
-                    .map(|client| {
-                        let disambiguated = canonical_labels
-                            .get(&client.cid)
-                            .cloned()
-                            .unwrap_or_else(|| unnamed_fallback.clone());
-                        let advisory = advisory_flags.get(&client.cid).cloned();
-                        #[cfg(feature = "host")]
-                        let can_forget = crate::network_writes::check_forget_with_activity(
-                            &client.client_entry,
-                            &host_label,
-                            &forget_evidence,
-                        )
-                        .is_ok();
-                        #[cfg(not(feature = "host"))]
-                        let can_forget = false;
-                        #[cfg(feature = "host")]
-                        let declared_quiet = client.capture_state == ClientCaptureState::NoCapture
-                            && declarations.get(&client.cid).is_some_and(|decl| {
-                                decl.sources.iter().any(|source| {
-                                    matches!(
-                                        source.state,
-                                        solstone_core_sol_link::source_declarations::State::On
-                                            | solstone_core_sol_link::source_declarations::State::Paused
-                                    )
-                                })
-                            });
-                        #[cfg(not(feature = "host"))]
-                        let declared_quiet = false;
-                        client_json(
-                            &root.0,
-                            client,
-                            activity,
-                            descriptions.get(&client.cid),
-                            &disambiguated,
-                            advisory,
-                            can_forget,
-                            declared_quiet,
-                        )
-                    })
-                    .collect::<Vec<_>>(),
-            }))
-            .into_response()
-        }
-        ClientInspection::LedgerUnavailable { reason, .. } => {
-            let (reason_code, detail) = match reason {
-                ClientLedgerUnavailable::Unreadable => (
-                    "authorization_ledger_unreadable",
-                    "authorized-client ledger could not be read",
-                ),
-                ClientLedgerUnavailable::Malformed => (
-                    "authorization_ledger_malformed",
-                    "authorized-client ledger is invalid",
-                ),
-                ClientLedgerUnavailable::DuplicateCid => (
-                    "authorization_ledger_duplicate_cid",
-                    "authorized-client ledger contains a duplicate client identifier",
-                ),
+    solstone_core_convey_http::owner_read::spawn_blocking_response(
+        solstone_core_convey_http::owner_read::OwnerReadRole::NetworkClients,
+        move || {
+            let descriptions = match read_descriptions(&journal_root) {
+                Ok(descriptions) => descriptions,
+                Err(_) => {
+                    return crate::network::refusal(
+                        "client_description_unreadable",
+                        "client description store could not be read",
+                        StatusCode::SERVICE_UNAVAILABLE,
+                    );
+                }
             };
-            log::warn!("network clients could not read the authorization ledger: {reason_code}");
-            crate::network::refusal(reason_code, detail, StatusCode::SERVICE_UNAVAILABLE)
-        }
-    }
+            let unnamed_fallback = crate::window_catalog::text(
+                locale,
+                "journal.window.health.status.an.unnamed.device",
+            );
+            #[cfg(feature = "host")]
+            let advisory_flags = crate::security_advisory::active_device_flags(&journal_root);
+            #[cfg(not(feature = "host"))]
+            let advisory_flags: BTreeMap<String, Value> = BTreeMap::new();
+            #[cfg(feature = "host")]
+            let host_label = explicit_host_label
+                .unwrap_or_else(crate::network_writes::local_host_label);
+            #[cfg(feature = "host")]
+            let forget_evidence =
+                crate::network_writes::load_forget_activity(&journal_root, guarded);
+            #[cfg(feature = "host")]
+            let declarations =
+                solstone_core_sol_link::source_declarations::read(&journal_root)
+                    .unwrap_or_default();
+            let carried_lookup = std::cell::OnceCell::new();
+            match inspect_clients_at(&journal_root, now) {
+                ClientInspection::Empty { clients, activity }
+                | ClientInspection::Ready { clients, activity } => {
+                    let entries: Vec<_> = clients
+                        .iter()
+                        .map(|client| client.client_entry.clone())
+                        .collect();
+                    let canonical_labels =
+                        disambiguated_labels(&entries, &descriptions, &unnamed_fallback);
+                    Json(json!({
+                        "clients": clients
+                            .iter()
+                            .map(|client| {
+                                let disambiguated = canonical_labels
+                                    .get(&client.cid)
+                                    .cloned()
+                                    .unwrap_or_else(|| unnamed_fallback.clone());
+                                let advisory = advisory_flags.get(&client.cid).cloned();
+                                #[cfg(feature = "host")]
+                                let can_forget =
+                                    crate::network_writes::check_forget_with_activity(
+                                        &client.client_entry,
+                                        &host_label,
+                                        &forget_evidence,
+                                    )
+                                    .is_ok();
+                                #[cfg(not(feature = "host"))]
+                                let can_forget = false;
+                                #[cfg(feature = "host")]
+                                let declared_quiet = client.capture_state
+                                    == ClientCaptureState::NoCapture
+                                    && declarations.get(&client.cid).is_some_and(|decl| {
+                                        decl.sources.iter().any(|source| {
+                                            matches!(
+                                                source.state,
+                                                solstone_core_sol_link::source_declarations::State::On
+                                                    | solstone_core_sol_link::source_declarations::State::Paused
+                                            )
+                                        })
+                                    });
+                                #[cfg(not(feature = "host"))]
+                                let declared_quiet = false;
+                                client_json(
+                                    &journal_root,
+                                    &carried_lookup,
+                                    client,
+                                    activity,
+                                    descriptions.get(&client.cid),
+                                    &disambiguated,
+                                    advisory,
+                                    can_forget,
+                                    declared_quiet,
+                                )
+                            })
+                            .collect::<Vec<_>>(),
+                    }))
+                    .into_response()
+                }
+                ClientInspection::LedgerUnavailable { reason, .. } => {
+                    let (reason_code, detail) = match reason {
+                        ClientLedgerUnavailable::Unreadable => (
+                            "authorization_ledger_unreadable",
+                            "authorized-client ledger could not be read",
+                        ),
+                        ClientLedgerUnavailable::Malformed => (
+                            "authorization_ledger_malformed",
+                            "authorized-client ledger is invalid",
+                        ),
+                        ClientLedgerUnavailable::DuplicateCid => (
+                            "authorization_ledger_duplicate_cid",
+                            "authorized-client ledger contains a duplicate client identifier",
+                        ),
+                    };
+                    log::warn!(
+                        "network clients could not read the authorization ledger: {reason_code}"
+                    );
+                    crate::network::refusal(reason_code, detail, StatusCode::SERVICE_UNAVAILABLE)
+                }
+            }
+        },
+    )
+    .await
 }
 
 async fn delete_client(
@@ -664,6 +687,7 @@ async fn delete_client(
 #[allow(clippy::too_many_arguments)]
 fn client_json(
     journal: &std::path::Path,
+    carried_lookup: &std::cell::OnceCell<solstone_core_ingest::CarriedLookup>,
     client: &ClientAssessment,
     activity: ClientActivityState,
     stored_desc: Option<&StoredClientDescription>,
@@ -747,7 +771,7 @@ fn client_json(
         ),
         (
             "source_delivery".to_owned(),
-            source_delivery_json(journal, client),
+            source_delivery_json(journal, carried_lookup, client),
         ),
         (
             "security_advisory".to_owned(),
@@ -764,7 +788,11 @@ fn client_json(
 /// computer's unnamed screen and audio, and a phone's segment upload.
 const OWN_CAPTURE_SOURCES: [&str; 3] = ["", "mobile", "mobile-segment"];
 
-fn source_delivery_json(journal: &std::path::Path, client: &ClientAssessment) -> Value {
+fn source_delivery_json(
+    journal: &std::path::Path,
+    carried_lookup: &std::cell::OnceCell<solstone_core_ingest::CarriedLookup>,
+    client: &ClientAssessment,
+) -> Value {
     if client.source_delivery.is_empty() {
         return Value::Null;
     }
@@ -786,7 +814,8 @@ fn source_delivery_json(journal: &std::path::Path, client: &ClientAssessment) ->
                         .map_or(Value::Null, |rejection| json!(rejection)),
                 });
                 if OWN_CAPTURE_SOURCES.contains(&source.as_str()) {
-                    value["carried"] = carried_json(journal, &client.cid, source, row);
+                    value["carried"] =
+                        carried_json(journal, carried_lookup, &client.cid, source, row);
                 }
                 (source.clone(), value)
             })
@@ -797,6 +826,7 @@ fn source_delivery_json(journal: &std::path::Path, client: &ClientAssessment) ->
 /// What the latest accepted upload under this own-capture source carried.
 fn carried_json(
     journal: &std::path::Path,
+    carried_lookup: &std::cell::OnceCell<solstone_core_ingest::CarriedLookup>,
     cid: &str,
     source: &str,
     row: &solstone_core_sol_link::client_status::SourceDeliveryRow,
@@ -804,8 +834,15 @@ fn carried_json(
     let Some(segment) = row.last_accepted_segment.as_ref() else {
         return json!([]);
     };
-    let kinds =
-        solstone_core_ingest::carried_kinds(journal, cid, source, &segment.day, &segment.name);
+    let lookup = carried_lookup.get_or_init(|| solstone_core_ingest::CarriedLookup::load(journal));
+    let kinds = solstone_core_ingest::carried_kinds_with(
+        journal,
+        lookup,
+        cid,
+        source,
+        &segment.day,
+        &segment.name,
+    );
     Value::Array(kinds.into_iter().map(|kind| json!(kind.as_str())).collect())
 }
 
@@ -2897,6 +2934,36 @@ mod tests {
         .await;
 
         assert_eq!(status, StatusCode::OK);
+        let (link_status, link_body) = request(
+            app.clone(),
+            Request::get("/app/link/api/clients")
+                .body(Body::empty())
+                .expect("link request"),
+        )
+        .await;
+        assert_eq!(link_status, StatusCode::OK);
+        let scrub_wall_elapsed = |mut v: serde_json::Value| {
+            if let Some(arr) = v
+                .get_mut("clients")
+                .and_then(serde_json::Value::as_array_mut)
+            {
+                for row in arr {
+                    for key in ["elapsed_ms", "capture_elapsed_ms"] {
+                        if let Some(slot) = row.get_mut(key)
+                            && slot.is_number()
+                        {
+                            *slot = serde_json::json!("non_null_elapsed");
+                        }
+                    }
+                }
+            }
+            v
+        };
+        assert_eq!(
+            scrub_wall_elapsed(link_body),
+            scrub_wall_elapsed(body.clone()),
+            "/app/link/api/clients must match /app/network/api/clients across HostLabelOverride and security_advisory"
+        );
         let clients = body["clients"].as_array().unwrap();
         let by_cid = |cid: &str| clients.iter().find(|c| c["cid"] == cid).unwrap();
 

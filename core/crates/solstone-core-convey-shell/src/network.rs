@@ -465,93 +465,105 @@ pub(crate) async fn devices(
     Extension(root): Extension<Arc<JournalRoot>>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
+    let journal_root = root.0.clone();
     let locale = crate::window_catalog::response_locale(locale);
-    let authorized_path = root.0.join("link/authorized_clients.json");
-    let entries = match read_authorized_clients(&authorized_path) {
-        AuthorizedClientsRead::Present(entries) => entries,
-        AuthorizedClientsRead::Missing => Vec::new(),
-        AuthorizedClientsRead::Unreadable => {
-            log::warn!(
-                "network devices could not read the authorization ledger: authorization_ledger_unreadable"
-            );
-            return refusal(
-                "authorization_ledger_unreadable",
-                &crate::window_catalog::text(
-                    locale,
-                    "journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not",
-                ),
-                StatusCode::SERVICE_UNAVAILABLE,
-            );
-        }
-        AuthorizedClientsRead::Malformed => {
-            log::warn!(
-                "network devices could not read the authorization ledger: authorization_ledger_malformed"
-            );
-            return refusal(
-                "authorization_ledger_malformed",
-                &crate::window_catalog::text(
-                    locale,
-                    "journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid",
-                ),
-                StatusCode::SERVICE_UNAVAILABLE,
-            );
-        }
-        AuthorizedClientsRead::DuplicateCid => {
-            log::warn!(
-                "network devices could not read the authorization ledger: authorization_ledger_duplicate_cid"
-            );
-            return refusal(
-                "authorization_ledger_duplicate_cid",
-                &crate::window_catalog::text(
-                    locale,
-                    "journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a",
-                ),
-                StatusCode::SERVICE_UNAVAILABLE,
-            );
-        }
-    };
-    let (activity, live_seen) = match read_device_activity(&root.0.join("link/devices.json")) {
-        DeviceActivityRead::Present(activity) => (
-            Some(activity),
-            Some(solstone_core_sol_link::live_seen_for(&root.0)),
-        ),
-        DeviceActivityRead::Missing => (None, Some(solstone_core_sol_link::live_seen_for(&root.0))),
-        DeviceActivityRead::Unreadable | DeviceActivityRead::Malformed => {
-            log::warn!("network devices could not read device activity metadata");
-            (None, None)
-        }
-    };
-    let descriptions = match solstone_core_sol_link::client_description_store::read_descriptions(
-        &root.0,
-    ) {
-        Ok(descriptions) => descriptions,
-        Err(_) => {
-            return refusal(
-                "client_description_unreadable",
-                &crate::window_catalog::text(
-                    locale,
-                    "journal.window.network.error.client.description.unreadable.client.description.store.could.not",
-                ),
-                StatusCode::SERVICE_UNAVAILABLE,
-            );
-        }
-    };
-    let devices = entries
-        .iter()
-        .map(|entry| {
-            let live = live_seen
-                .as_ref()
-                .and_then(|seen| seen.get(&entry.fingerprint))
-                .map(String::as_str);
-            network_device_json(
-                entry,
-                activity.as_ref(),
-                live,
-                descriptions.get(&entry.fingerprint),
-            )
-        })
-        .collect::<Vec<_>>();
-    Json(json!({"devices": devices})).into_response()
+    solstone_core_convey_http::owner_read::spawn_blocking_response(
+        solstone_core_convey_http::owner_read::OwnerReadRole::NetworkDevices,
+        move || {
+            let authorized_path = journal_root.join("link/authorized_clients.json");
+            let entries = match read_authorized_clients(&authorized_path) {
+                AuthorizedClientsRead::Present(entries) => entries,
+                AuthorizedClientsRead::Missing => Vec::new(),
+                AuthorizedClientsRead::Unreadable => {
+                    log::warn!(
+                        "network devices could not read the authorization ledger: authorization_ledger_unreadable"
+                    );
+                    return refusal(
+                        "authorization_ledger_unreadable",
+                        &crate::window_catalog::text(
+                            locale,
+                            "journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not",
+                        ),
+                        StatusCode::SERVICE_UNAVAILABLE,
+                    );
+                }
+                AuthorizedClientsRead::Malformed => {
+                    log::warn!(
+                        "network devices could not read the authorization ledger: authorization_ledger_malformed"
+                    );
+                    return refusal(
+                        "authorization_ledger_malformed",
+                        &crate::window_catalog::text(
+                            locale,
+                            "journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid",
+                        ),
+                        StatusCode::SERVICE_UNAVAILABLE,
+                    );
+                }
+                AuthorizedClientsRead::DuplicateCid => {
+                    log::warn!(
+                        "network devices could not read the authorization ledger: authorization_ledger_duplicate_cid"
+                    );
+                    return refusal(
+                        "authorization_ledger_duplicate_cid",
+                        &crate::window_catalog::text(
+                            locale,
+                            "journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a",
+                        ),
+                        StatusCode::SERVICE_UNAVAILABLE,
+                    );
+                }
+            };
+            let (activity, live_seen) =
+                match read_device_activity(&journal_root.join("link/devices.json")) {
+                    DeviceActivityRead::Present(activity) => (
+                        Some(activity),
+                        Some(solstone_core_sol_link::live_seen_for(&journal_root)),
+                    ),
+                    DeviceActivityRead::Missing => (
+                        None,
+                        Some(solstone_core_sol_link::live_seen_for(&journal_root)),
+                    ),
+                    DeviceActivityRead::Unreadable | DeviceActivityRead::Malformed => {
+                        log::warn!("network devices could not read device activity metadata");
+                        (None, None)
+                    }
+                };
+            let descriptions =
+                match solstone_core_sol_link::client_description_store::read_descriptions(
+                    &journal_root,
+                ) {
+                    Ok(descriptions) => descriptions,
+                    Err(_) => {
+                        return refusal(
+                            "client_description_unreadable",
+                            &crate::window_catalog::text(
+                                locale,
+                                "journal.window.network.error.client.description.unreadable.client.description.store.could.not",
+                            ),
+                            StatusCode::SERVICE_UNAVAILABLE,
+                        );
+                    }
+                };
+            let devices = entries
+                .iter()
+                .map(|entry| {
+                    let live = live_seen
+                        .as_ref()
+                        .and_then(|seen| seen.get(&entry.fingerprint))
+                        .map(String::as_str);
+                    network_device_json(
+                        entry,
+                        activity.as_ref(),
+                        live,
+                        descriptions.get(&entry.fingerprint),
+                    )
+                })
+                .collect::<Vec<_>>();
+            Json(json!({"devices": devices})).into_response()
+        },
+    )
+    .await
 }
 
 pub(crate) async fn unpair(

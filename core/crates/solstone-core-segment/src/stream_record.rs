@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 #[cfg(unix)]
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 #[cfg(unix)]
@@ -317,7 +318,7 @@ pub fn bind_named_stream(
     let name = tail.as_deref().unwrap_or(name);
     let state_path = stream_record_path(journal, name);
     let _record_lock = hold_lock(&state_path, LockOptions::default())?;
-    for (found, record) in read_registry_records(journal)? {
+    for (found, record) in read_registry_records_fresh(journal)? {
         let matches_requested_tail =
             found == name && binding_matches_or_tail(journal, &found, &record, binding)?;
         let matches_own_binding = tail.is_none() && binding_matches(&record, binding);
@@ -347,7 +348,10 @@ pub fn bind_named_stream(
                     path: state_path.clone(),
                     source,
                 })?;
-            match write_bytes_exclusive(&state_path, &bytes, AtomicWriteOptions::default()) {
+            let exclusive_result =
+                write_bytes_exclusive(&state_path, &bytes, AtomicWriteOptions::default());
+            evict_cached_stream_record(&state_path);
+            match exclusive_result {
                 Ok(()) => {}
                 Err(AtomicWriteError::Io { source, .. })
                     if source.kind() == std::io::ErrorKind::AlreadyExists =>
@@ -418,7 +422,7 @@ pub fn bind_agent_memory_stream(
     let state_path = stream_record_path(journal, name);
     let _record_lock = hold_lock(&state_path, LockOptions::default())?;
 
-    if read_registry_records(journal)?
+    if read_registry_records_fresh(journal)?
         .iter()
         .any(|(other_name, record)| other_name != name && binding_matches(record, binding))
     {
@@ -453,7 +457,10 @@ pub fn bind_agent_memory_stream(
         path: state_path.clone(),
         source,
     })?;
-    match write_bytes_exclusive_detailed(&state_path, &bytes, AtomicWriteOptions::default()) {
+    let exclusive_result =
+        write_bytes_exclusive_detailed(&state_path, &bytes, AtomicWriteOptions::default());
+    evict_cached_stream_record(&state_path);
+    match exclusive_result {
         Ok(publication) if exclusive_publication_confirmed(&publication) => {}
         Ok(_) => {
             return Err(SegmentError::StreamInput(
@@ -579,7 +586,9 @@ pub fn advance_agent_memory_stream(
         path: state_path.clone(),
         source,
     })?;
-    replace_bound(journal, "streams", &format!("{stream}.json"), &head_bytes)?;
+    let head_replace = replace_bound(journal, "streams", &format!("{stream}.json"), &head_bytes);
+    evict_cached_stream_record(&state_path);
+    head_replace?;
 
     let marker_path = segment_dir.path.join("stream.json");
     if let Some(marker) = read_memory_marker(segment_dir)? {
@@ -648,7 +657,9 @@ pub fn advance_agent_memory_stream(
         path: state_path.clone(),
         source,
     })?;
-    replace_bound(journal, "streams", &format!("{stream}.json"), &bytes)?;
+    let tail_replace = replace_bound(journal, "streams", &format!("{stream}.json"), &bytes);
+    evict_cached_stream_record(&state_path);
+    tail_replace?;
 
     let marker_bytes = stream_marker_bytes(stream, &predecessor, &marker_path)?;
     replace_bound(
@@ -1237,7 +1248,7 @@ pub fn lookup_stream_state(
     source: &str,
 ) -> Result<Option<StreamBindingState>, SegmentError> {
     validate_cid(cid)?;
-    let records = read_registry_records(journal)?;
+    let records = read_registry_records_cached(journal)?;
     let binding = StreamBinding { cid, source };
     Ok(records
         .iter()
@@ -1261,7 +1272,20 @@ pub struct StreamBindingRecord {
 /// Every stream record bound to a `(cid, source)`. Read-only: never allocates,
 /// reserves, or writes. Unattributed records are not bindings and are skipped.
 pub fn list_stream_bindings(journal: &Path) -> Result<Vec<StreamBindingRecord>, SegmentError> {
-    Ok(read_registry_records(journal)?
+    Ok(bindings_from_records(read_registry_records_cached(
+        journal,
+    )?))
+}
+
+/// Uncached binding listing for lock-held mutators and takeover snapshots.
+pub(crate) fn list_stream_bindings_fresh(
+    journal: &Path,
+) -> Result<Vec<StreamBindingRecord>, SegmentError> {
+    Ok(bindings_from_records(read_registry_records_fresh(journal)?))
+}
+
+fn bindings_from_records(records: BTreeMap<String, StreamRecord>) -> Vec<StreamBindingRecord> {
+    records
         .into_iter()
         .filter_map(|(name, record)| {
             Some(StreamBindingRecord {
@@ -1271,16 +1295,23 @@ pub fn list_stream_bindings(journal: &Path) -> Result<Vec<StreamBindingRecord>, 
                 seq: record.seq,
             })
         })
-        .collect())
+        .collect()
 }
 
 pub fn list_stream_records(journal: &Path) -> Result<BTreeMap<String, StreamRecord>, SegmentError> {
-    read_registry_records(journal)
+    read_registry_records_cached(journal)
+}
+
+/// Uncached full stream record listing for lock-held integrity checks.
+pub(crate) fn list_stream_records_fresh(
+    journal: &Path,
+) -> Result<BTreeMap<String, StreamRecord>, SegmentError> {
+    read_registry_records_fresh(journal)
 }
 
 /// Whether any stream record is missing a complete `(cid, source)` binding.
 pub fn has_unattributed_stream_record(journal: &Path) -> Result<bool, SegmentError> {
-    Ok(read_registry_records(journal)?
+    Ok(read_registry_records_cached(journal)?
         .values()
         .any(is_unattributed))
 }
@@ -1332,7 +1363,7 @@ fn allocate(
     binding: StreamBinding<'_>,
     hints: &StreamHints,
 ) -> Result<String, SegmentError> {
-    let records = read_registry_records(journal)?;
+    let records = read_registry_records_fresh(journal)?;
     if let Some((name, _)) = records
         .iter()
         .find(|(_, record)| binding_matches(record, binding))
@@ -1352,7 +1383,9 @@ fn allocate(
             path: path.clone(),
             source,
         })?;
-        match write_bytes_exclusive(&path, &bytes, AtomicWriteOptions::default()) {
+        let exclusive_result = write_bytes_exclusive(&path, &bytes, AtomicWriteOptions::default());
+        evict_cached_stream_record(&path);
+        match exclusive_result {
             Ok(()) => return Ok(name),
             Err(AtomicWriteError::Io { source, .. })
                 if source.kind() == std::io::ErrorKind::AlreadyExists =>
@@ -1376,7 +1409,7 @@ fn allocate_paired(
     binding: StreamBinding<'_>,
     hints: &StreamHints,
 ) -> Result<String, SegmentError> {
-    let records = read_registry_records(journal)?;
+    let records = read_registry_records_fresh(journal)?;
     if let Some((name, _)) = records
         .iter()
         .find(|(_, record)| binding_matches(record, binding))
@@ -1476,7 +1509,9 @@ fn try_reserve_paired(
         path: path.clone(),
         source,
     })?;
-    match write_bytes_exclusive(&path, &bytes, AtomicWriteOptions::default()) {
+    let exclusive_result = write_bytes_exclusive(&path, &bytes, AtomicWriteOptions::default());
+    evict_cached_stream_record(&path);
+    match exclusive_result {
         Ok(()) => Ok(true),
         Err(AtomicWriteError::Io { source, .. })
             if source.kind() == std::io::ErrorKind::AlreadyExists =>
@@ -1631,28 +1666,246 @@ fn finish_tail_marker(journal: &Path, record: &StreamRecord) -> Result<(), Segme
     Ok(())
 }
 
-fn read_registry_records(journal: &Path) -> Result<BTreeMap<String, StreamRecord>, SegmentError> {
+const STREAM_RECORD_CACHE_CAP: usize = 8_192;
+const STREAM_RECORD_CACHE_RACY_WINDOW: Duration = Duration::from_secs(2);
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct FileStamp {
+    len: u64,
+    modified: SystemTime,
+    #[cfg(unix)]
+    ctime: i64,
+    #[cfg(unix)]
+    ctime_nsec: i64,
+    #[cfg(unix)]
+    dev: u64,
+    #[cfg(unix)]
+    ino: u64,
+}
+
+#[derive(Clone, Debug)]
+struct CachedStreamRecord {
+    restore_gen: u64,
+    stamp: FileStamp,
+    record: StreamRecord,
+}
+
+static STREAM_RECORD_CACHE: OnceLock<Mutex<HashMap<PathBuf, CachedStreamRecord>>> = OnceLock::new();
+
+fn stream_record_cache() -> &'static Mutex<HashMap<PathBuf, CachedStreamRecord>> {
+    STREAM_RECORD_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+#[cfg(any(test, feature = "test-hooks"))]
+thread_local! {
+    static REGISTRY_CACHE_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static REGISTRY_CACHE_DISK_PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Reset the calling thread's stream-registry cache instrumentation counters.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn reset_registry_cache_test_counters() {
+    REGISTRY_CACHE_SCANS.with(|count| count.set(0));
+    REGISTRY_CACHE_DISK_PARSES.with(|count| count.set(0));
+}
+
+/// Return `(registry_scans, disk_parses)` recorded on the calling thread since
+/// the last reset.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn registry_cache_test_counters() -> (usize, usize) {
+    (
+        REGISTRY_CACHE_SCANS.with(std::cell::Cell::get),
+        REGISTRY_CACHE_DISK_PARSES.with(std::cell::Cell::get),
+    )
+}
+
+fn file_stamp_no_follow(path: &Path) -> Option<FileStamp> {
+    let meta = fs::symlink_metadata(path).ok()?;
+    if !meta.file_type().is_file() {
+        return None;
+    }
+    let modified = meta.modified().ok()?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some(FileStamp {
+            len: meta.len(),
+            modified,
+            ctime: meta.ctime(),
+            ctime_nsec: meta.ctime_nsec(),
+            dev: meta.dev(),
+            ino: meta.ino(),
+        })
+    }
+    #[cfg(not(unix))]
+    {
+        Some(FileStamp {
+            len: meta.len(),
+            modified,
+        })
+    }
+}
+
+fn normalized_streams_dir(journal: &Path) -> PathBuf {
+    let dir = journal.join("streams");
+    fs::canonicalize(&dir).unwrap_or(dir)
+}
+
+fn normalized_record_path(path: &Path) -> PathBuf {
+    if let (Some(parent), Some(file_name)) = (path.parent(), path.file_name()) {
+        fs::canonicalize(parent)
+            .unwrap_or_else(|_| parent.to_path_buf())
+            .join(file_name)
+    } else {
+        path.to_path_buf()
+    }
+}
+
+fn evict_cached_stream_record(path: &Path) {
+    let normalized = normalized_record_path(path);
+    let mut cache = stream_record_cache()
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    cache.remove(&normalized);
+    if normalized != path {
+        cache.remove(path);
+    }
+}
+
+fn empty_stream_record_error(path: &Path) -> SegmentError {
+    SegmentError::MalformedStreamRecord {
+        path: path.to_path_buf(),
+        source: ReadError::Malformed(solstone_core_journal_io::MalformedDataError {
+            path: path.to_path_buf(),
+            line: None,
+            source: serde_json::Error::io(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "empty stream record",
+            )),
+        }),
+    }
+}
+
+fn read_registry_records_fresh(
+    journal: &Path,
+) -> Result<BTreeMap<String, StreamRecord>, SegmentError> {
     let paths = registry_json_paths(journal)?;
     let mut records = BTreeMap::new();
     for path in paths {
         let Some(name) = path.file_stem().and_then(|stem| stem.to_str()) else {
             continue;
         };
-        let record = read_typed_stream_record(&path)?.ok_or_else(|| {
-            SegmentError::MalformedStreamRecord {
-                path: path.clone(),
-                source: ReadError::Malformed(solstone_core_journal_io::MalformedDataError {
-                    path: path.clone(),
-                    line: None,
-                    source: serde_json::Error::io(std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
-                        "empty stream record",
-                    )),
-                }),
-            }
-        })?;
+        let record =
+            read_typed_stream_record(&path)?.ok_or_else(|| empty_stream_record_error(&path))?;
         records.insert(name.to_owned(), record);
     }
+    Ok(records)
+}
+
+/// Read-only stat-validated registry scan.
+///
+/// Validates each cached entry by non-optional `FileStamp` (via no-follow
+/// `symlink_metadata`) and `whole_journal_restore_generation`, never holds the
+/// cache mutex across disk reads, requires matching pre/post stamps and an
+/// mtime older than the 2 s racy-stat window before inserting, and bypasses
+/// the cache on non-regular files or errors.
+///
+/// Bound: `whole_journal_restore_generation` is process-local; on Unix a
+/// cross-process restore still invalidates via `ino`/`ctime`, and on Windows
+/// cross-process restores run under supervisor-coordinated restarts.
+fn read_registry_records_cached(
+    journal: &Path,
+) -> Result<BTreeMap<String, StreamRecord>, SegmentError> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    REGISTRY_CACHE_SCANS.with(|count| count.set(count.get() + 1));
+
+    let paths = registry_json_paths(journal)?;
+    if paths.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    let norm_dir = normalized_streams_dir(journal);
+    let restore_gen =
+        solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(journal);
+    let scan_started = SystemTime::now();
+
+    let mut entries = Vec::with_capacity(paths.len());
+    for path in paths {
+        let Some(name) = path.file_stem().and_then(|stem| stem.to_str()) else {
+            continue;
+        };
+        let key = path
+            .file_name()
+            .map_or_else(|| path.clone(), |file_name| norm_dir.join(file_name));
+        let pre_stamp = file_stamp_no_follow(&path);
+        entries.push((name.to_owned(), path, key, pre_stamp));
+    }
+
+    let mut records = BTreeMap::new();
+    let mut misses = Vec::new();
+    {
+        let cache = stream_record_cache()
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        for (name, path, key, pre_stamp) in entries {
+            if let Some(ref stamp) = pre_stamp
+                && let Some(cached) = cache.get(&key)
+                && cached.restore_gen == restore_gen
+                && cached.stamp == *stamp
+            {
+                records.insert(name, cached.record.clone());
+                continue;
+            }
+            misses.push((name, path, key, pre_stamp));
+        }
+    }
+
+    if misses.is_empty() {
+        return Ok(records);
+    }
+
+    let mut to_insert = Vec::new();
+    for (name, path, key, pre_stamp) in misses {
+        #[cfg(any(test, feature = "test-hooks"))]
+        REGISTRY_CACHE_DISK_PARSES.with(|count| count.set(count.get() + 1));
+
+        let record =
+            read_typed_stream_record(&path)?.ok_or_else(|| empty_stream_record_error(&path))?;
+        if let Some(pre) = pre_stamp
+            && scan_started
+                .duration_since(pre.modified)
+                .is_ok_and(|age| age > STREAM_RECORD_CACHE_RACY_WINDOW)
+            && file_stamp_no_follow(&path).is_some_and(|post| post == pre)
+        {
+            to_insert.push((key, pre, record.clone()));
+        }
+        records.insert(name, record);
+    }
+
+    if !to_insert.is_empty()
+        && solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(
+            journal,
+        ) == restore_gen
+    {
+        let mut cache = stream_record_cache()
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        if to_insert.len() <= STREAM_RECORD_CACHE_CAP {
+            if cache.len().saturating_add(to_insert.len()) > STREAM_RECORD_CACHE_CAP {
+                cache.clear();
+            }
+            for (key, stamp, record) in to_insert {
+                cache.insert(
+                    key,
+                    CachedStreamRecord {
+                        restore_gen,
+                        stamp,
+                        record,
+                    },
+                );
+            }
+        }
+    }
+
     Ok(records)
 }
 
@@ -1719,10 +1972,13 @@ pub fn delete_stream_record(journal: &Path, name: &str) -> Result<Removed, Segme
     let rel = format!("streams/{name}.json");
     let path = stream_record_path(journal, name);
     if !path_lexists(&path)? {
+        evict_cached_stream_record(&path);
         return Ok(Removed::AlreadyAbsent);
     }
     let _lock = hold_lock(&path, LockOptions::default())?;
-    Ok(remove_file(journal, &rel)?)
+    let result = remove_file(journal, &rel);
+    evict_cached_stream_record(&path);
+    Ok(result?)
 }
 
 pub(crate) fn read_typed_stream_record(path: &Path) -> Result<Option<StreamRecord>, SegmentError> {
@@ -1740,7 +1996,9 @@ pub(crate) fn write_stream_record<T: Serialize>(
     path: &Path,
     record: &T,
 ) -> Result<(), SegmentError> {
-    write_json(path, record, JsonWriteOptions::default())?;
+    let result = write_json(path, record, JsonWriteOptions::default());
+    evict_cached_stream_record(path);
+    result?;
     Ok(())
 }
 
@@ -1979,7 +2237,7 @@ pub fn record_unbound_source(
         return Ok(());
     }
     record.source = Some(source.to_owned());
-    write_json(&path, &record, JsonWriteOptions::default())?;
+    write_stream_record(&path, &record)?;
     Ok(())
 }
 
@@ -4252,5 +4510,426 @@ mod tests {
         .unwrap();
         assert_eq!(third.seq, 3);
         assert!(second_marker.is_file());
+    }
+
+    fn cache_contains_normalized(path: &Path) -> bool {
+        let normalized = normalized_record_path(path);
+        let cache = stream_record_cache()
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        cache.contains_key(&normalized) || cache.contains_key(path)
+    }
+
+    fn age_file_seconds(path: &Path, seconds_ago: u64) {
+        let older = SystemTime::now() - Duration::from_secs(seconds_ago);
+        fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .expect("open stream record for mtime aging")
+            .set_modified(older)
+            .expect("set_modified on stream record");
+    }
+
+    static CACHE_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn stream_record_cache_hits_aged_bypasses_fresh_evicts_on_writes_and_respects_restore() {
+        let _guard = CACHE_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        let temporary = TempDir::new();
+        let journal = temporary.path();
+
+        // (a) Aged (> 3 s) record hits cache on 2nd lookup/list with 0 disk parses.
+        let bound = bind_named_stream(
+            journal,
+            "20261220",
+            "090000_60",
+            "phone_audio",
+            CID_A,
+            "audio",
+            &StreamHints::default(),
+        )
+        .unwrap();
+        assert_eq!(bound.stream, "phone_audio");
+        let record_path = stream_record_path(journal, "phone_audio");
+        age_file_seconds(&record_path, 10);
+
+        reset_registry_cache_test_counters();
+        let first = list_stream_bindings(journal).unwrap();
+        assert_eq!(first.len(), 1);
+        assert_eq!(registry_cache_test_counters(), (1, 1));
+        assert!(cache_contains_normalized(&record_path));
+
+        reset_registry_cache_test_counters();
+        let second = list_stream_bindings(journal).unwrap();
+        assert_eq!(second, first);
+        assert_eq!(
+            lookup_stream(journal, CID_A, "audio").unwrap().as_deref(),
+            Some("phone_audio")
+        );
+        assert_eq!(registry_cache_test_counters(), (2, 0));
+
+        // (b) Fresh (< 2 s) record bypasses cache insertion and observes immediate overwrites.
+        let fresh_path = stream_record_path(journal, "fresh_stream");
+        let fresh_rec = StreamRecord {
+            name: "fresh_stream".to_owned(),
+            kind: "observer".to_owned(),
+            host: None,
+            platform: None,
+            created_at: 1,
+            last_day: None,
+            last_segment: None,
+            seq: 1,
+            last_marker: None,
+            cid: Some(CID_A.to_owned()),
+            source: Some("screen".to_owned()),
+            allocation: None,
+        };
+        write_json(&fresh_path, &fresh_rec, JsonWriteOptions::default()).unwrap();
+        let bindings = list_stream_bindings(journal).unwrap();
+        assert!(
+            bindings
+                .iter()
+                .any(|b| b.name == "fresh_stream" && b.seq == 1)
+        );
+        assert!(
+            !cache_contains_normalized(&fresh_path),
+            "fresh record within racy window must not be cached"
+        );
+        let mut updated_fresh = fresh_rec.clone();
+        updated_fresh.seq = 2;
+        write_json(&fresh_path, &updated_fresh, JsonWriteOptions::default()).unwrap();
+        let bindings = list_stream_bindings(journal).unwrap();
+        assert!(
+            bindings
+                .iter()
+                .any(|b| b.name == "fresh_stream" && b.seq == 2)
+        );
+
+        // (c) Direct writer evictions: write_stream_record, record_unbound_source,
+        // delete_stream_record, advance_agent_memory_stream, exclusive-create writers.
+        age_file_seconds(&fresh_path, 10);
+        let _ = list_stream_bindings(journal).unwrap();
+        assert!(cache_contains_normalized(&fresh_path));
+        updated_fresh.seq = 3;
+        write_stream_record(&fresh_path, &updated_fresh).unwrap();
+        assert!(!cache_contains_normalized(&fresh_path));
+        assert_eq!(
+            lookup_stream_state(journal, CID_A, "screen")
+                .unwrap()
+                .unwrap()
+                .seq,
+            3
+        );
+
+        // record_unbound_source evicts aged unattributed record.
+        let unbound_path = stream_record_path(journal, "unbound_a");
+        let unbound_rec = StreamRecord {
+            name: "unbound_a".to_owned(),
+            kind: "import".to_owned(),
+            host: None,
+            platform: None,
+            created_at: 1,
+            last_day: None,
+            last_segment: None,
+            seq: 1,
+            last_marker: None,
+            cid: None,
+            source: None,
+            allocation: None,
+        };
+        write_json(&unbound_path, &unbound_rec, JsonWriteOptions::default()).unwrap();
+        age_file_seconds(&unbound_path, 10);
+        let _ = list_stream_records(journal).unwrap();
+        assert!(cache_contains_normalized(&unbound_path));
+        record_unbound_source(journal, "unbound_a", "email").unwrap();
+        assert!(!cache_contains_normalized(&unbound_path));
+        assert_eq!(
+            list_stream_records(journal).unwrap()["unbound_a"]
+                .source
+                .as_deref(),
+            Some("email")
+        );
+
+        // delete_stream_record evicts aged cached record.
+        age_file_seconds(&unbound_path, 10);
+        let _ = list_stream_records(journal).unwrap();
+        assert!(cache_contains_normalized(&unbound_path));
+        assert_eq!(
+            delete_stream_record(journal, "unbound_a").unwrap(),
+            Removed::Unlinked
+        );
+        assert!(!cache_contains_normalized(&unbound_path));
+        assert!(
+            !list_stream_records(journal)
+                .unwrap()
+                .contains_key("unbound_a")
+        );
+
+        // advance_agent_memory_stream evicts aged cached agent-memory record.
+        let mem_source = "b".repeat(64);
+        let mem_cid = format!("sha256:{mem_source}");
+        let mem_stream = format!("agent-memory-{mem_source}");
+        let mem_bound = bind_agent_memory_stream(
+            journal,
+            "20261220",
+            "100000_1",
+            &mem_stream,
+            &mem_cid,
+            &mem_source,
+        )
+        .unwrap();
+        fs::create_dir_all(mem_bound.segment.path()).unwrap();
+        let mem_path = stream_record_path(journal, &mem_stream);
+        age_file_seconds(&mem_path, 10);
+        let _ = list_stream_records(journal).unwrap();
+        assert!(cache_contains_normalized(&mem_path));
+        let live_lock = hold_lock(mem_bound.segment.path(), LockOptions::default()).unwrap();
+        let adv = advance_agent_memory_stream(
+            &mem_stream,
+            "20261220",
+            "100000_1",
+            &mem_bound.segment,
+            &mem_cid,
+            &mem_source,
+            &live_lock,
+        )
+        .unwrap();
+        drop(live_lock);
+        assert_eq!(adv.seq, 1);
+        assert!(!cache_contains_normalized(&mem_path));
+        assert_eq!(list_stream_records(journal).unwrap()[&mem_stream].seq, 1);
+
+        // Exclusive-create writers (`try_reserve_paired` & `bind_named_stream` adoption)
+        // unconditionally evict cached paths even on AlreadyExists / adoption writes.
+        let adopted_path = stream_record_path(journal, "unattributed_adopt");
+        let adopted_rec = StreamRecord {
+            name: "unattributed_adopt".to_owned(),
+            kind: "observer".to_owned(),
+            host: None,
+            platform: None,
+            created_at: 1,
+            last_day: None,
+            last_segment: None,
+            seq: 1,
+            last_marker: None,
+            cid: None,
+            source: None,
+            allocation: None,
+        };
+        write_json(&adopted_path, &adopted_rec, JsonWriteOptions::default()).unwrap();
+        age_file_seconds(&adopted_path, 10);
+        let _ = list_stream_records(journal).unwrap();
+        assert!(cache_contains_normalized(&adopted_path));
+        let cid_adopt = "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+        let _ = bind_named_stream(
+            journal,
+            "20261220",
+            "101500_60",
+            "unattributed_adopt",
+            cid_adopt,
+            "notes",
+            &StreamHints::default(),
+        )
+        .unwrap();
+        assert!(!cache_contains_normalized(&adopted_path));
+        assert_eq!(
+            lookup_stream(journal, cid_adopt, "notes")
+                .unwrap()
+                .as_deref(),
+            Some("unattributed_adopt")
+        );
+
+        age_file_seconds(&adopted_path, 10);
+        let _ = list_stream_records(journal).unwrap();
+        assert!(cache_contains_normalized(&adopted_path));
+        let reserved = try_reserve_paired(
+            journal,
+            "unattributed_adopt",
+            StreamBinding {
+                cid: cid_adopt,
+                source: "other",
+            },
+            &StreamHints::default(),
+            StreamAllocation {
+                base: StreamAllocationBase::ClientLabel,
+                base_input: "adopt".to_owned(),
+                source: "other".to_owned(),
+                collision: None,
+            },
+            &BTreeMap::new(),
+        )
+        .unwrap();
+        assert!(!reserved);
+        assert!(
+            !cache_contains_normalized(&adopted_path),
+            "exclusive-create writer must evict even on AlreadyExists"
+        );
+
+        // (h) publish_whole_journal_restore invalidates cached entries (forces re-parse).
+        age_file_seconds(&record_path, 10);
+        age_file_seconds(&fresh_path, 10);
+        age_file_seconds(&mem_path, 10);
+        let _ = list_stream_bindings(journal).unwrap();
+        reset_registry_cache_test_counters();
+        let _ = list_stream_bindings(journal).unwrap();
+        assert_eq!(registry_cache_test_counters(), (1, 0));
+
+        solstone_core_journal_io::whole_journal_restore::publish_whole_journal_restore(
+            journal,
+            &solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource::Byo {
+                repository: "test-repo".to_owned(),
+                backend: "local".to_owned(),
+            },
+            &"a".repeat(64),
+            "/journal",
+        )
+        .unwrap();
+        reset_registry_cache_test_counters();
+        let _ = list_stream_bindings(journal).unwrap();
+        let (scans, parses) = registry_cache_test_counters();
+        assert_eq!(scans, 1);
+        assert!(
+            parses >= 3,
+            "restore generation bump must invalidate cached records"
+        );
+    }
+
+    #[test]
+    fn stream_record_cache_rejects_empty_malformed_symlinks_and_handles_cap_overflow() {
+        let _guard = CACHE_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        // (d) 0-byte file returns MalformedStreamRecord without caching.
+        let empty_dir = TempDir::new();
+        let empty_path = stream_record_path(empty_dir.path(), "zero");
+        fs::create_dir_all(empty_path.parent().unwrap()).unwrap();
+        fs::write(&empty_path, b"").unwrap();
+        age_file_seconds(&empty_path, 10);
+        assert!(matches!(
+            list_stream_bindings(empty_dir.path()),
+            Err(SegmentError::MalformedStreamRecord { .. })
+        ));
+        assert!(!cache_contains_normalized(&empty_path));
+
+        // (e) Malformed JSON returns Err without caching.
+        let bad_dir = TempDir::new();
+        let bad_path = stream_record_path(bad_dir.path(), "broken");
+        fs::create_dir_all(bad_path.parent().unwrap()).unwrap();
+        fs::write(&bad_path, b"{not-json").unwrap();
+        age_file_seconds(&bad_path, 10);
+        assert!(matches!(
+            list_stream_bindings(bad_dir.path()),
+            Err(SegmentError::MalformedStreamRecord { .. })
+        ));
+        assert!(!cache_contains_normalized(&bad_path));
+
+        // (f) Symlink rejected by file_stamp_no_follow and skipped by list_stream_bindings.
+        #[cfg(unix)]
+        {
+            let sym_dir = TempDir::new();
+            let target = sym_dir.path().join("outside.json");
+            fs::write(
+                &target,
+                r#"{"name":"linked","kind":"observer","host":null,"platform":null,"created_at":1,"last_day":null,"last_segment":null,"seq":1,"cid":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source":"audio"}"#,
+            )
+            .unwrap();
+            let link_path = stream_record_path(sym_dir.path(), "linked");
+            fs::create_dir_all(link_path.parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink(&target, &link_path).unwrap();
+            assert!(file_stamp_no_follow(&link_path).is_none());
+            assert!(list_stream_bindings(sym_dir.path()).unwrap().is_empty());
+            assert!(!cache_contains_normalized(&link_path));
+        }
+
+        // (g) Capacity-cap overflow clears cleanly without error.
+        let cap_dir = TempDir::new();
+        let cap_path = stream_record_path(cap_dir.path(), "cap_stream");
+        let rec = StreamRecord {
+            name: "cap_stream".to_owned(),
+            kind: "observer".to_owned(),
+            host: None,
+            platform: None,
+            created_at: 1,
+            last_day: None,
+            last_segment: None,
+            seq: 1,
+            last_marker: None,
+            cid: Some(CID_A.to_owned()),
+            source: Some("audio".to_owned()),
+            allocation: None,
+        };
+        write_json(&cap_path, &rec, JsonWriteOptions::default()).unwrap();
+        age_file_seconds(&cap_path, 10);
+        struct SyntheticCapGuard;
+        impl Drop for SyntheticCapGuard {
+            fn drop(&mut self) {
+                let mut cache = stream_record_cache()
+                    .lock()
+                    .unwrap_or_else(|poison| poison.into_inner());
+                cache.retain(|path, _| !path.starts_with("/nonexistent/synthetic-cap-"));
+            }
+        }
+        let _cap_cleanup = SyntheticCapGuard;
+        {
+            let mut cache = stream_record_cache()
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
+            let stamp = file_stamp_no_follow(&cap_path).unwrap();
+            for i in 0..STREAM_RECORD_CACHE_CAP {
+                cache.insert(
+                    PathBuf::from(format!("/nonexistent/synthetic-cap-{i}.json")),
+                    CachedStreamRecord {
+                        restore_gen: 0,
+                        stamp: stamp.clone(),
+                        record: rec.clone(),
+                    },
+                );
+            }
+        }
+        let listed = list_stream_bindings(cap_dir.path()).unwrap();
+        assert_eq!(listed.len(), 1);
+        assert!(cache_contains_normalized(&cap_path));
+        {
+            let cache = stream_record_cache()
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
+            assert!(cache.len() <= STREAM_RECORD_CACHE_CAP);
+            assert!(
+                !cache.contains_key(&PathBuf::from("/nonexistent/synthetic-cap-0.json")),
+                "cap overflow must have cleared synthetic entries"
+            );
+        }
+
+        // (i) Standalone receipt_cids_for_stream on a continuity stream with an
+        // unrelated malformed streams/broken.json returns Ok(writers) with 0 registry scans.
+        let cont_dir = TempDir::new();
+        let streams = cont_dir.path().join("streams");
+        fs::create_dir_all(&streams).unwrap();
+        fs::write(streams.join("broken.json"), b"{bad").unwrap();
+        let cid_b = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        fs::write(
+            streams.join("continuity.json"),
+            serde_json::json!({
+                "version": 1,
+                "streams": {
+                    "phone_a": {
+                        "source": "audio",
+                        "writers": [CID_A, cid_b]
+                    }
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        reset_registry_cache_test_counters();
+        let writers =
+            crate::receipt_cids_for_stream(cont_dir.path(), "phone_a", cid_b, "audio").unwrap();
+        assert_eq!(
+            writers,
+            BTreeSet::from([CID_A.to_owned(), cid_b.to_owned()])
+        );
+        assert_eq!(registry_cache_test_counters().0, 0);
     }
 }

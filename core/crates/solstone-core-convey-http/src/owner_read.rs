@@ -93,6 +93,8 @@ pub enum OwnerReadRole {
     ShellBadges,
     ItemsList,
     ItemsRead,
+    NetworkClients,
+    NetworkDevices,
 }
 
 impl OwnerReadRole {
@@ -173,6 +175,8 @@ impl OwnerReadRole {
         Self::ShellBadges,
         Self::ItemsList,
         Self::ItemsRead,
+        Self::NetworkClients,
+        Self::NetworkDevices,
     ];
 
     /// The paired-device sync roles. Kept separate from [`Self::ALL`] because
@@ -277,6 +281,8 @@ impl OwnerReadRole {
             Self::ItemsRead => {
                 "/app/items/api/item?id=20260901%7C_default%7C000000_000100%7Cdoc%3A0"
             }
+            Self::NetworkClients => "/app/network/api/clients",
+            Self::NetworkDevices => "/app/network/api/devices",
         }
     }
 }

@@ -22,6 +22,7 @@ const TARGETS: &[&str] = &[
     "is_tail",
     "list_stream_records_tolerant",
     "list_stream_records",
+    "list_stream_records_fresh",
 ];
 
 struct TargetIdentVisitor<'a> {
@@ -342,6 +343,10 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
         (
             "solstone-core-segment/src/stream_record.rs",
             "list_stream_records",
+        ),
+        (
+            "solstone-core-segment/src/stream_record.rs",
+            "list_stream_records_fresh",
         ),
         // reviewed display-only consumer
         ("solstone-core-home/src/provenance.rs", "load_stream_labels"),

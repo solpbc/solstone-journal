@@ -584,9 +584,25 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/api/shell/badges",
             RouteClassification::Moved(OwnerReadRole::ShellBadges),
         ),
+        (
+            "/app/network/api/clients",
+            RouteClassification::Moved(OwnerReadRole::NetworkClients),
+        ),
+        (
+            "/app/link/api/clients",
+            RouteClassification::Moved(OwnerReadRole::NetworkClients),
+        ),
+        (
+            "/app/network/api/devices",
+            RouteClassification::Moved(OwnerReadRole::NetworkDevices),
+        ),
+        (
+            "/app/link/api/devices",
+            RouteClassification::Moved(OwnerReadRole::NetworkDevices),
+        ),
     ];
 
-    assert_eq!(table.len(), 138, "Must classify all 138 live GET routes");
+    assert_eq!(table.len(), 142, "Must classify all 142 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -609,7 +625,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         moved_roles, all_roles,
         "Moved roles must equal OwnerReadRole::ALL exactly"
     );
-    assert_eq!(moved_roles.len(), 76);
+    assert_eq!(moved_roles.len(), 78);
 
     let ten_measured = [
         OwnerReadRole::SpeakersKnown,
@@ -1312,5 +1328,149 @@ async fn speakers_owner_confirm_does_not_stall_trivial_route_on_two_workers() {
             String::from_utf8_lossy(&body)
         );
         assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn link_and_network_clients_and_devices_isolate_and_preserve_parity_and_refusals() {
+    let _guard = TEST_LOCK.lock().await;
+    test_hooks::reset();
+
+    let fixture = Fixture::new();
+    let journal_root = fixture.path();
+
+    // Seed a non-empty paired client with description, activity, and own-capture segment receipt
+    // so `/app/link/api/*` and `/app/network/api/*` exercise clients::list, CarriedLookup,
+    // FixedClock, HostLabelOverride, and network::devices end-to-end across spawn_blocking.
+    let cid = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
+    fs::create_dir_all(journal_root.join("link")).expect("link dir");
+    fs::write(
+        journal_root.join("link/authorized_clients.json"),
+        serde_json::json!([
+            {
+                "fingerprint": cid,
+                "device_label": "Field Phone",
+                "paired_at": "2026-09-01T00:00:00Z",
+                "instance_id": "device-instance",
+                "role": "observer",
+                "network": "home",
+                "client_label": "Phone",
+                "label_ordinal": 1,
+                "kind": "cert"
+            }
+        ])
+        .to_string(),
+    )
+    .expect("authorized_clients");
+    fs::write(
+        journal_root.join("link/devices.json"),
+        serde_json::json!({
+            cid: {
+                "last_seen_at": "2026-09-01T00:10:00Z",
+                "last_accepted_ingest_at": "2026-09-01T00:09:00Z",
+                "last_accepted_segment": {"day": "20260901", "name": "090000_60"}
+            }
+        })
+        .to_string(),
+    )
+    .expect("devices.json");
+    let seg_dir = journal_root.join("chronicle/20260901/phone_audio/090000_60");
+    fs::create_dir_all(&seg_dir).expect("seg dir");
+    fs::create_dir_all(journal_root.join("streams")).expect("streams dir");
+    fs::write(
+        journal_root.join("streams/phone_audio.json"),
+        serde_json::json!({
+            "name": "phone_audio",
+            "kind": "observer",
+            "created_at": 1_788_220_800_i64,
+            "seq": 1,
+            "cid": cid,
+            "source": "audio"
+        })
+        .to_string(),
+    )
+    .expect("stream record");
+
+    let fixed_now = jiff::Timestamp::from_millisecond(1_788_300_000_000).expect("fixed now");
+    let app = solstone_core_convey_shell::read_only_router(
+        journal_root.clone(),
+        Some(fixed_now),
+        Vec::new(),
+    )
+    .layer(axum::Extension(
+        solstone_core_convey_shell::HostLabelOverride("audit-host".to_owned()),
+    ));
+
+    let call = |uri: &str| {
+        let app = app.clone();
+        let uri = uri.to_owned();
+        async move {
+            let resp = app
+                .oneshot(
+                    Request::get(&uri)
+                        .header(header::HOST, "localhost")
+                        .body(Body::empty())
+                        .expect("request"),
+                )
+                .await
+                .expect("response");
+            let status = resp.status();
+            let body = to_bytes(resp.into_body(), usize::MAX)
+                .await
+                .expect("body")
+                .to_vec();
+            (status, body)
+        }
+    };
+
+    // Verify both `/app/link/api/*` aliases enter their OwnerReadRole blocking pool hooks
+    // and match `/app/network/api/*` byte-for-byte with non-empty client/device payloads.
+    for (network_uri, link_uri, role, list_key) in [
+        (
+            "/app/network/api/clients",
+            "/app/link/api/clients",
+            OwnerReadRole::NetworkClients,
+            "clients",
+        ),
+        (
+            "/app/network/api/devices",
+            "/app/link/api/devices",
+            OwnerReadRole::NetworkDevices,
+            "devices",
+        ),
+    ] {
+        test_hooks::reset();
+        let (net_status, net_body) = call(network_uri).await;
+        assert_eq!(net_status, StatusCode::OK, "{network_uri}");
+        assert_eq!(test_hooks::entered(role), 1, "{network_uri}");
+        let parsed: Value = serde_json::from_slice(&net_body).expect("json body");
+        assert_eq!(
+            parsed[list_key].as_array().map(Vec::len),
+            Some(1),
+            "{network_uri} must return seeded client"
+        );
+
+        test_hooks::reset();
+        let (link_status, link_body) = call(link_uri).await;
+        assert_eq!(link_status, StatusCode::OK, "{link_uri}");
+        assert_eq!(test_hooks::entered(role), 1, "{link_uri}");
+        assert_eq!(link_body, net_body, "{link_uri} vs {network_uri}");
+    }
+
+    // Verify 503 refusal parity on malformed authorization ledger across all 4 routes.
+    fs::write(journal_root.join("link/authorized_clients.json"), b"{bad").expect("bad ledger");
+    for uri in [
+        "/app/network/api/clients",
+        "/app/link/api/clients",
+        "/app/network/api/devices",
+        "/app/link/api/devices",
+    ] {
+        let (status, body) = get(uri, &journal_root).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{uri}");
+        let parsed: Value = serde_json::from_slice(&body).expect("refusal json");
+        assert_eq!(
+            parsed["reason_code"], "authorization_ledger_malformed",
+            "{uri}"
+        );
     }
 }

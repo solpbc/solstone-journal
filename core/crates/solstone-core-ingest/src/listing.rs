@@ -11,8 +11,8 @@ use serde_json::{Map, Value};
 use solstone_core_callosum::{DeviceIngestEvent, read_device_ingest_events};
 use solstone_core_ingest_resolve::SegmentTerminalProof;
 use solstone_core_segment::{
-    ContentName, SegmentDir, TerminalProofVerifier, is_safe_stream_component, list_stream_segments,
-    receipt_cids_for_stream,
+    ContentName, SegmentDir, StreamVisibilityIndex, TerminalProofVerifier,
+    is_safe_stream_component, list_stream_segments, receipt_cids_for_stream,
 };
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -111,6 +111,31 @@ pub(crate) fn segment_events(
 ) -> Result<Vec<DeviceIngestEvent>, ListingError> {
     let receipt_cids = receipt_cids_for_stream(journal_root, stream, cid, source)
         .map_err(|_| ListingError::JournalRead)?;
+    segment_events_for_cids(path, day, stream, segment, source, &receipt_cids)
+}
+
+/// Read one segment's custody receipts using a preloaded visibility index.
+pub(crate) fn segment_events_with(
+    index: &StreamVisibilityIndex,
+    path: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    cid: &str,
+    source: &str,
+) -> Result<Vec<DeviceIngestEvent>, ListingError> {
+    let receipt_cids = index.receipt_cids_for_stream(stream, cid, source);
+    segment_events_for_cids(path, day, stream, segment, source, &receipt_cids)
+}
+
+fn segment_events_for_cids(
+    path: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    source: &str,
+    receipt_cids: &BTreeSet<String>,
+) -> Result<Vec<DeviceIngestEvent>, ListingError> {
     if receipt_cids.is_empty() {
         return Err(ListingError::JournalRead);
     }

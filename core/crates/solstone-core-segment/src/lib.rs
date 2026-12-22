@@ -112,9 +112,9 @@ pub use content_name::{
     ContentName, ContentNameError, RESERVED_SEGMENT_FILENAMES, is_reserved_name,
 };
 pub use continuity::{
-    ContinuationBinding, ContinuityDocument, ContinuityRecord, TakeoverGuard, TakeoverPlan,
-    TakeoverSourcePlan, continuation_binding, read_continuity, receipt_cids_for_stream,
-    visible_stream_names, with_takeover_stream_boundary,
+    ContinuationBinding, ContinuityDocument, ContinuityRecord, StreamVisibilityIndex,
+    TakeoverGuard, TakeoverPlan, TakeoverSourcePlan, continuation_binding, read_continuity,
+    receipt_cids_for_stream, visible_stream_names, with_takeover_stream_boundary,
 };
 pub use device::{
     AiChatSource, DeviceSidecarInput, ImportSource, Kind, is_valid_device_cid, write_device,
@@ -155,9 +155,11 @@ pub use stream_record::{
     read_agent_memory_chain, record_unbound_source, resolve_stream, retry_bound_stream,
 };
 // Stream identity is allocated inside this crate; other crates reach the
-// unpaired binder only from tests.
+// unpaired binder and cache counters only from tests.
 #[cfg(feature = "test-hooks")]
-pub use stream_record::bind_stream;
+pub use stream_record::{
+    bind_stream, registry_cache_test_counters, reset_registry_cache_test_counters,
+};
 pub use stream_repair::{
     MarkerTail, RepairOutcome, StreamRecordAnomaly, StreamTailHealReport, StreamTailHold,
     TolerantStreamRecords, UnchangedReason, list_stream_records_tolerant, read_stream_record,

@@ -48,6 +48,16 @@ const BRIEFING_EOD_HOUR: u32 = 20;
 /// historical imports and backfills never age a brand-new journal past Day 1.
 pub fn count_journal_age_days(context: &HomeContext) -> i64 {
     let journal = context.journal_root();
+    count_journal_age_days_with(context, |day| {
+        solstone_core_segment::day_is_backfill_only(journal, day)
+    })
+}
+
+fn count_journal_age_days_with(
+    context: &HomeContext,
+    mut is_backfill_only: impl FnMut(&str) -> bool,
+) -> i64 {
+    let journal = context.journal_root();
     let chronicle = journal.join("chronicle");
     let Ok(entries) = fs::read_dir(chronicle) else {
         return 0;
@@ -64,17 +74,32 @@ pub fn count_journal_age_days(context: &HomeContext) -> i64 {
             (day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())).then_some(day)
         })
         .collect::<Vec<_>>();
-    // Day names sort as dates, so the earliest live day is the first one that
-    // qualifies: stop there rather than read every later day's segments.
     days.sort_unstable();
-    let earliest = days
-        .iter()
-        .filter(|day| !solstone_core_segment::day_is_backfill_only(journal, day))
-        .find_map(|day| solstone_core_time::parse_day(day))
-        .map(|live| match setup_day {
-            Some(setup) => live.max(setup),
-            None => live,
-        });
+    let earliest = match setup_day {
+        None => days.iter().find_map(|day| {
+            let parsed = solstone_core_time::parse_day(day)?;
+            (!is_backfill_only(day)).then_some(parsed)
+        }),
+        Some(setup) => {
+            // Any live day on or before `setup` clamps to `setup`, so probing
+            // `<= setup_key` descending first proves `min(live_days) <= setup`
+            // without scanning thousands of pre-setup historical days.
+            let setup_key = solstone_core_time::day_key(setup);
+            let split = days.partition_point(|day| day.as_str() <= setup_key.as_str());
+            let has_live_at_or_before_setup = days[..split]
+                .iter()
+                .rev()
+                .any(|day| solstone_core_time::parse_day(day).is_some() && !is_backfill_only(day));
+            if has_live_at_or_before_setup {
+                Some(setup)
+            } else {
+                days[split..].iter().find_map(|day| {
+                    let parsed = solstone_core_time::parse_day(day)?;
+                    (!is_backfill_only(day)).then_some(parsed)
+                })
+            }
+        }
+    };
     earliest
         .and_then(|day| context.local_date().since(day).ok())
         .map(|span| i64::from(span.get_days()).max(0))
@@ -3499,6 +3524,151 @@ mod tests {
             );
         }
         assert_eq!(count_journal_age_days(&context), 5);
+    }
+
+    #[test]
+    fn count_journal_age_days_setup_day_first_scan_matches_reference_and_bounds_probes() {
+        use std::collections::BTreeSet;
+
+        let setup_day = jiff::civil::date(2026, 4, 8);
+        let setup_ts = crate::test_time::utc_at(2026, 4, 8, 12, 0, 0).as_millisecond();
+
+        let mk_days = |root: &std::path::Path, count_before: i64, extras: &[&str]| {
+            for offset in 1..=count_before {
+                let d = setup_day
+                    .checked_sub(jiff::Span::new().days(offset))
+                    .unwrap();
+                fs::create_dir_all(root.join("chronicle").join(solstone_core_time::day_key(d)))
+                    .unwrap();
+            }
+            for day in extras {
+                fs::create_dir_all(root.join("chronicle").join(day)).unwrap();
+            }
+        };
+
+        // (f) Empty/missing chronicle returns 0 with zero probes.
+        let empty = TempDir::new().unwrap();
+        let mut calls = 0usize;
+        assert_eq!(
+            count_journal_age_days_with(&context(empty.path()), |_| {
+                calls += 1;
+                false
+            }),
+            0
+        );
+        assert_eq!(calls, 0);
+
+        // (c) Live day == setup_day with 50 pre-setup backfill-only days: exactly 1 probe.
+        let root_c = TempDir::new().unwrap();
+        write(
+            root_c.path(),
+            "config/journal.json",
+            &format!(r#"{{"setup":{{"completed_at":{setup_ts}}}}}"#),
+        );
+        mk_days(root_c.path(), 50, &["20260408", "20260501"]);
+        let live_c = BTreeSet::from(["20260408", "20260501"]);
+        let mut calls = 0usize;
+        let age = count_journal_age_days_with(&context(root_c.path()), |day| {
+            calls += 1;
+            !live_c.contains(day)
+        });
+        assert_eq!(calls, 1, "live setup day must stop on the first probe");
+        assert_eq!(age, 55); // 2026-04-08 -> 2026-06-02
+
+        // (b) Live day < setup_day is clamped to setup_day.
+        let live_b = BTreeSet::from(["20260405"]);
+        let mut calls = 0usize;
+        let age_b = count_journal_age_days_with(&context(root_c.path()), |day| {
+            calls += 1;
+            !live_b.contains(day)
+        });
+        assert_eq!(age_b, 55);
+        assert_eq!(calls, 4); // 20260408, 20260407, 20260406, 20260405
+
+        // (d) Negative twin: all 50 pre-setup days + setup_day backfill-only,
+        // live day only after setup -> probes all pre-setup + finds post-setup day.
+        let live_d = BTreeSet::from(["20260501"]);
+        let mut calls = 0usize;
+        let age_d = count_journal_age_days_with(&context(root_c.path()), |day| {
+            calls += 1;
+            !live_d.contains(day)
+        });
+        assert!(calls > 1);
+        assert_eq!(age_d, 32); // 2026-05-01 -> 2026-06-02
+
+        // (e) All days backfill-only -> 0.
+        assert_eq!(
+            count_journal_age_days_with(&context(root_c.path()), |_| true),
+            0
+        );
+
+        // (a) setup_day = None scans ascending from earliest live day.
+        let root_a = TempDir::new().unwrap();
+        mk_days(root_a.path(), 50, &["20260408", "20260501"]);
+        let mut calls = 0usize;
+        let age_a = count_journal_age_days_with(&context(root_a.path()), |day| {
+            calls += 1;
+            !live_c.contains(day)
+        });
+        assert!(calls > 1, "without setup_day must scan ascending");
+        assert_eq!(age_a, 55);
+
+        // (g) Invalid calendar 8-digit dir `20260230` skipped without calling predicate.
+        let root_g = TempDir::new().unwrap();
+        write(
+            root_g.path(),
+            "config/journal.json",
+            &format!(r#"{{"setup":{{"completed_at":{setup_ts}}}}}"#),
+        );
+        fs::create_dir_all(root_g.path().join("chronicle/20260230")).unwrap();
+        fs::create_dir_all(root_g.path().join("chronicle/20260408")).unwrap();
+        fs::create_dir_all(root_g.path().join("chronicle/20260530")).unwrap();
+        let mut probed = Vec::new();
+        let age_g = count_journal_age_days_with(&context(root_g.path()), |day| {
+            probed.push(day.to_owned());
+            day != "20260530"
+        });
+        assert!(!probed.iter().any(|day| day == "20260230"));
+        assert_eq!(age_g, 3);
+
+        // (h) setup.completed_at straddling UTC midnight vs HomeContext::zone():
+        // 2026-04-09T03:00:00Z is 2026-04-08 21:00 MDT in America/Denver.
+        let root_h = TempDir::new().unwrap();
+        let straddle_ms = crate::test_time::utc_at(2026, 4, 9, 3, 0, 0).as_millisecond();
+        write(
+            root_h.path(),
+            "config/journal.json",
+            &format!(r#"{{"setup":{{"completed_at":{straddle_ms}}}}}"#),
+        );
+        fs::create_dir_all(root_h.path().join("chronicle/20260408")).unwrap();
+        fs::create_dir_all(root_h.path().join("chronicle/20260409")).unwrap();
+        let denver = solstone_core_time::zone("America/Denver").unwrap();
+        let ctx_denver = HomeContext::with_zone(
+            root_h.path(),
+            crate::test_time::utc_at(2026, 4, 15, 18, 0, 0),
+            denver,
+        );
+        let mut probed_h = Vec::new();
+        let age_h = count_journal_age_days_with(&ctx_denver, |day| {
+            probed_h.push(day.to_owned());
+            false
+        });
+        assert_eq!(probed_h, vec!["20260408"]);
+        assert_eq!(age_h, 7); // 2026-04-08 -> 2026-04-15
+
+        // (i) Future setup_day > local_date clamps to 0.
+        let root_i = TempDir::new().unwrap();
+        let future_ms = crate::test_time::utc_at(2026, 7, 1, 12, 0, 0).as_millisecond();
+        write(
+            root_i.path(),
+            "config/journal.json",
+            &format!(r#"{{"setup":{{"completed_at":{future_ms}}}}}"#),
+        );
+        fs::create_dir_all(root_i.path().join("chronicle/20260501")).unwrap();
+        assert_eq!(
+            count_journal_age_days_with(&context(root_i.path()), |_| false),
+            0
+        );
     }
 
     #[test]
