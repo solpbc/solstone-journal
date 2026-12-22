@@ -163,6 +163,8 @@ class DOMElement extends DOMNode {
 
   // Focus and containment, enough for the day switch's focus rules.
   focus() { this.ownerDocument.activeElement = this; }
+
+  blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = null; }
   contains(node) {
     for (let curr = node; curr; curr = curr.parentNode) if (curr === this) return true;
     return false;
@@ -1538,6 +1540,62 @@ async function runTests() {
   renderBriefing({ exists: true, phase: 'active', analysis_day: '20261016', meta: null, sections: { yesterday: '- a steady day, then rain.' } });
   assert.strictEqual(doc.activeElement && doc.activeElement.getAttribute('href'), runLink.getAttribute('href'), 'focus returns to the same link');
   assert.notStrictEqual(doc.activeElement, runLink, 'the link was re-rendered');
+
+  // The activities under it are left alone the same way, focus included.
+  apiResolver = (url) => (url.includes('/app/activities/api/day/')
+    ? Promise.resolve({ items: [{ id: 'one', facet: 'work', title: 'a walk' }, { id: 'two', facet: 'work', title: 'a call' }] })
+    : new Promise(() => {}));
+  const dayBefore = { exists: true, phase: 'active', analysis_day: '20261015', meta: null, sections: { yesterday: '- a walk and a call.' } };
+  renderBriefing(dayBefore);
+  await new Promise(resolve => setImmediate(resolve));
+  const activityLink = panelFor('yesterday').querySelectorAll('.pulse-activity')[1];
+  assert(activityLink, 'the activities are listed');
+  activityLink.focus();
+  renderBriefing(dayBefore);
+  assert.strictEqual(panelFor('yesterday').contains(activityLink), true, 'the same activities are not drawn again');
+  assert.strictEqual(doc.activeElement, activityLink, 'focus stays on the activity');
+
+  // A new day whose account reads the same doesn't keep the old day's list.
+  const activities = (names) => ({ items: names.map(name => ({ id: name, facet: 'work', title: name })) });
+  apiResolver = (url) => (url.includes('/day/20261014/') ? Promise.resolve(activities(['old one', 'old two'])) : new Promise(() => {}));
+  const unwritten = (day) => ({ exists: false, phase: 'pending', analysis_day: day, meta: null, sections: {} });
+  renderBriefing(unwritten('20261014'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.strictEqual(panelFor('yesterday').querySelectorAll('.pulse-activity').length, 2, 'control: the old day is listed');
+  renderBriefing(unwritten('20261012'));
+  assert.strictEqual(panelFor('yesterday').querySelectorAll('.pulse-activity').length, 0, 'and goes with its day');
+
+  // Nor does the old day's reply, however late, put its list under the new one.
+  const replies = {};
+  apiResolver = (url) => { const day = /\/day\/(\d{8})\//.exec(url); return new Promise(resolve => { if (day) replies[day[1]] = resolve; }); };
+  const listed = () => panelFor('yesterday').querySelectorAll('.pulse-activity-text').map(e => e.innerHTML);
+  renderBriefing(unwritten('20261011'));
+  renderBriefing(unwritten('20261010'));
+  replies['20261011'](activities(['late old one']));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepStrictEqual([...listed()], [], 'the old reply first');
+  replies['20261010'](activities(['new one']));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepStrictEqual([...listed()], ['new one']);
+  renderBriefing(unwritten('20261009'));
+  renderBriefing(unwritten('20261008'));
+  replies['20261008'](activities(['newest one']));
+  await new Promise(resolve => setImmediate(resolve));
+  replies['20261009'](activities(['late old one']));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepStrictEqual([...listed()], ['newest one'], 'the old reply last');
+  apiResolver = (url) => (url.includes('/day/20261013/') ? Promise.resolve(activities(['1', '2', '3', '4', '5', '6', '7', '8'])) : new Promise(() => {}));
+
+  // "show all" leaves focus off the day tabs, where an arrow key changes the day.
+  renderBriefing(unwritten('20261013'));
+  await new Promise(resolve => setImmediate(resolve));
+  const showAll = panelFor('yesterday').querySelector('[data-yesterday-activities-show-all]');
+  assert(showAll, 'control: some are not shown');
+  showAll.focus();
+  showAll.dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} });
+  assert.strictEqual(panelFor('yesterday').querySelectorAll('.pulse-activity').length, 8, 'all are shown');
+  assert.strictEqual(doc.activeElement, null, 'focus is not sent to a day tab');
+  apiResolver = () => new Promise(() => {});
 
   // An account with an empty yesterday section is still an account.
   renderBriefing({ exists: true, phase: 'active', analysis_day: '20261016', meta: null, sections: {} });

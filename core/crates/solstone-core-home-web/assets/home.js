@@ -2885,22 +2885,22 @@
       if (!host) return;
       const day = briefingData?.analysis_day || lastPulse?.briefing_analysis_day || '';
       if (!day || yesterdayActivitiesDay !== day || !yesterdayActivitiesData) {
-        host.innerHTML = '';
+        replaceAccountContent(host, '');
         host.hidden = true;
         return;
       }
       const html = renderYesterdayActivitiesHtml(day, yesterdayActivitiesData, lastPulse);
-      host.innerHTML = html;
+      replaceAccountContent(host, html);
       host.hidden = !html;
     }
 
     function syncYesterdayActivities() {
       const day = briefingData?.analysis_day || lastPulse?.briefing_analysis_day || '';
+      // The account above may read the same on a new day and be left as drawn,
+      // with the day before's list still in it.
+      paintYesterdayActivitiesHost();
       if (!/^\d{8}$/.test(day) || typeof ctx?.read !== 'function') return;
-      if (yesterdayActivitiesDay === day && yesterdayActivitiesData) {
-        paintYesterdayActivitiesHost();
-        return;
-      }
+      if (yesterdayActivitiesDay === day && yesterdayActivitiesData) return;
       if (yesterdayActivitiesRequest && yesterdayActivitiesRequest.day === day) return;
       const req = { day };
       yesterdayActivitiesRequest = req;
@@ -3182,6 +3182,9 @@
       if (showAllYesterday) {
         event.preventDefault();
         yesterdayActivitiesExpanded = true;
+        // The button goes with the press. Its focus must not pass to the day
+        // tabs, where an arrow key changes the day instead of scrolling.
+        showAllYesterday.blur();
         paintYesterdayActivitiesHost();
         return;
       }
