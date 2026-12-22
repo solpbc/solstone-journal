@@ -573,6 +573,30 @@ const cases = {
     await page.stream(true);
     assert.strictEqual(page.calls.slice(before).filter((call) => [PULSE, BRIEFING].includes(call.url)).length, 0);
   },
+  async 'the first connect lets a first pulse read finish, and only a real loss drops one'() {
+    for (const reported of [false, true]) {
+      const page = makeHome();
+      if (reported) await page.stream(false); // not connected yet is not a loss
+      page.home.refreshVitals(); page.home.refreshBriefing(); await flush();
+      const first = page.last(PULSE);
+      page.last(BRIEFING).status(500); await flush();
+      await page.pass(4000);
+      const briefings = page.of(BRIEFING).length;
+      await page.stream(true);
+      assert.strictEqual(page.of(BRIEFING).length, briefings + 1, 'control: the connect read again for the briefing');
+      assert.ok(!first.aborted, 'the first pulse read goes on');
+      first.ok(pulse({ narrative_content: 'the first answer' })); await flush();
+      assert.strictEqual(page.state().pulse?.narrative_content, 'the first answer', 'and is what the page shows');
+
+      page.of(PULSE).filter((call) => call.open).forEach((call) => call.ok(pulse())); await flush();
+      page.home.refreshVitals(); await flush();
+      const hung = page.last(PULSE);
+      assert.ok(hung.open, 'control: a read is out');
+      await page.stream(false);
+      await page.stream(true);
+      assert.ok(hung.aborted, 'a read from before a real loss is let go');
+    }
+  },
   async 'getting started, agents and the notice count keep their last answer'() {
     const page = await settled();
     const urls = { firstMinutes: '/app/home/api/first-minutes', agents: '/app/agents/api/state', notices: '/api/notifications' };

@@ -3240,8 +3240,9 @@
         const first = !everConnected;
         everConnected = true;
         if (lost || (first && firstReadFailed && firstReadFailed())) {
+          const wasLost = lost;
           lost = false;
-          refresh();
+          refresh(wasLost);
         }
       };
     }
@@ -3373,8 +3374,10 @@
     // can fall between its first read and its subscription.
     function wireRealtime() {
       if (realtimeWired) return;
-      const recover = connectionRecovery(function () {
-        dropPulseRead();
+      const recover = connectionRecovery(function (wasLost) {
+        // On the first connect nothing was lost, and the read that is out may
+        // be about to answer.
+        if (wasLost) dropPulseRead();
         refreshChangedPulse();
         refreshBriefing();
         readSecurity({ fresh: true });
