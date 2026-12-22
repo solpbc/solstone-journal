@@ -381,7 +381,6 @@ struct EvidencePiece {
     windows: Vec<(usize, SpeakerWindowStats)>,
     overlap_fraction: f64,
     samples: usize,
-    turns: Option<Vec<(f64, f64)>>,
 }
 
 impl EvidencePiece {
@@ -390,7 +389,6 @@ impl EvidencePiece {
             windows: Vec::new(),
             overlap_fraction: 0.0,
             samples: 0,
-            turns: None,
         }
     }
 }
@@ -819,6 +817,17 @@ fn recognize_unit(
         spool
             .append_statement_rows(&kept_rows)
             .map_err(|error| spool_stop(scratch, error))?;
+        // Every unit's turns are kept, and kept whole. A turn across the commit
+        // boundary is in the later unit's list only: too little of the second
+        // voice is left in the earlier unit for it to report one. The window two
+        // units share gives its turns twice, and the spool drops the second copy.
+        // When only the owner's voice is kept, each unit masks that window for
+        // itself, so copies that differ are both saved.
+        if let Some(turns) = &rows.turns {
+            spool
+                .append_turns(turns)
+                .map_err(|error| spool_stop(scratch, error))?;
+        }
     }
     absorb_evidence(
         draft,
@@ -826,17 +835,14 @@ fn recognize_unit(
             windows: kept_windows,
             overlap_fraction: rows.overlap_fraction,
             samples: held_end.saturating_sub(prepared.committed_start),
-            turns: clip_optional(&rows.turns, prepared.committed_start, held_end),
         },
-    )
-    .map_err(|error| spool_stop(scratch, error))?;
+    );
     Ok(RecognizeTail {
         words: tail_words,
         evidence: EvidencePiece {
             windows: tail_windows,
             overlap_fraction: rows.overlap_fraction,
             samples: audio_end.saturating_sub(held_end),
-            turns: clip_optional(&rows.turns, held_end, audio_end),
         },
         statement_rows: tail_rows,
     })
@@ -1057,7 +1063,7 @@ fn absorb_tail(
                 .append_statement_rows(&tail.statement_rows)
                 .map_err(|error| spool_stop(scratch, error))?;
         }
-        absorb_evidence(draft, tail.evidence).map_err(|error| spool_stop(scratch, error))?;
+        absorb_evidence(draft, tail.evidence);
     }
     Ok(())
 }
@@ -1359,33 +1365,7 @@ fn merge_samples(mut ranges: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
     merged
 }
 
-fn clip_ranges(ranges: &[(f64, f64)], start: usize, end: usize) -> Vec<(f64, f64)> {
-    let start_s = start_seconds(start);
-    let end_s = start_seconds(end);
-    ranges
-        .iter()
-        .filter_map(|(range_start, range_end)| {
-            let range_start = range_start.max(start_s);
-            let range_end = range_end.min(end_s);
-            (range_start < range_end).then_some((range_start, range_end))
-        })
-        .collect()
-}
-
-fn clip_optional(
-    ranges: &Option<Vec<(f64, f64)>>,
-    start: usize,
-    end: usize,
-) -> Option<Vec<(f64, f64)>> {
-    ranges
-        .as_ref()
-        .map(|ranges| clip_ranges(ranges, start, end))
-}
-
-fn absorb_evidence(
-    draft: &mut TranscriptDraft,
-    piece: EvidencePiece,
-) -> Result<(), std::io::Error> {
+fn absorb_evidence(draft: &mut TranscriptDraft, piece: EvidencePiece) {
     for (start, stats) in piece.windows {
         if draft.last_window_start.is_some_and(|last| start <= last) {
             continue;
@@ -1395,15 +1375,6 @@ fn absorb_evidence(
     }
     draft.overlap_weight += piece.overlap_fraction * piece.samples as f64;
     draft.overlap_samples += piece.samples;
-    if let Some(turns) = piece.turns {
-        let spool = draft
-            .spool
-            .as_mut()
-            .ok_or_else(|| std::io::Error::other("recognize walk has no draft spool"))?;
-        spool.set_turns_known();
-        spool.append_turns(&turns)?;
-    }
-    Ok(())
 }
 
 fn filter_stop(
@@ -2141,7 +2112,7 @@ fn stage_recording(
         let turn_count = prepared_turns.as_ref().map(|prepared| prepared.count);
         let mut turn_file = match turn_count {
             Some(count) => spool
-                .open_merged_turns(count)
+                .open_prepared_turns(count)
                 .map_err(|error| spool_io(scratch, error))?,
             None => None,
         };
@@ -2183,7 +2154,7 @@ fn stage_recording(
                     },
                 );
             };
-            crate::embedded_spool::DraftSpool::read_merged_range(file).map_err(|error| {
+            crate::embedded_spool::DraftSpool::read_prepared_turn(file).map_err(|error| {
                 solstone_core_speaker_id::writer::SpeakerTranscriptWriteError::OutputUnwritable {
                     path: scratch.display().to_string(),
                     detail: error.to_string().into(),
@@ -5004,6 +4975,183 @@ mod tests {
         } else {
             panic!("unexpected unit length {len}")
         }
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    fn turn_script(len: usize) -> Value {
+        // Alone, a unit holds one 10 s sentence. In a longer recording, each sentence
+        // starts in one unit and ends 6.5 s past the commit boundary, in the next.
+        let words = match len {
+            1_408_000 => vec![("hello", 10.0), ("there.", 19.0)],
+            1_760_000 => vec![("hello", 106.0)],
+            1_920_000 => vec![("there.", 15.0), ("hello", 116.0)],
+            320_000 => vec![("there.", 15.0)],
+            _ => panic!("unexpected unit length {len}"),
+        };
+        let text = words
+            .iter()
+            .map(|(word, _)| *word)
+            .collect::<Vec<_>>()
+            .join(" ");
+        let words = words
+            .iter()
+            .map(|(word, start)| json!({"word": word, "start": start, "end": start + 1.0}))
+            .collect::<Vec<_>>();
+        json!({"text": text, "words": words})
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    /// A saved line's timing, its speaker turns, and whether it is flagged.
+    type TurnLine = ((f64, f64), Vec<(f64, f64)>, bool);
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    /// Run one recording whose units report these speaker turns, in unit seconds.
+    fn lines_with_turns(
+        root: &Path,
+        segment: &str,
+        samples: usize,
+        units: &[(usize, Vec<(f64, f64)>)],
+    ) -> Vec<TurnLine> {
+        for (index, (len, turns)) in units.iter().enumerate() {
+            let (ids, axes): (&[i64], &[usize]) = match len {
+                1_920_000 => (&[1, 2], &[0, 0]),
+                _ => (&[1], &[0]),
+            };
+            push_helper!(
+                root,
+                &format!("{segment}-{index}"),
+                *len,
+                0.0,
+                false,
+                None,
+                &[],
+                ids,
+                axes,
+                Some(turns.clone()),
+            );
+        }
+        // A sentence that two units share is embedded again from both.
+        for index in 1..units.len() {
+            push_helper!(
+                root,
+                &format!("{segment}-again-{index}"),
+                160_000,
+                0.0,
+                false,
+                None,
+                &[],
+                &[1],
+                &[0],
+                None,
+            );
+        }
+        let asr = ScriptAsr {
+            seen: std::cell::RefCell::new(Vec::new()),
+            script: turn_script,
+        };
+        let (audio, _) = write_pcm_wav(root, segment, samples);
+        let file = run_file(&audio, root, &asr, &|| false).unwrap();
+        assert_eq!(file.outcome, crate::TranscribeOutcome::Transcribed);
+        let text = std::fs::read_to_string(audio.with_extension("jsonl")).unwrap();
+        text.lines()
+            .skip(1)
+            .map(|line| {
+                let line: Value = serde_json::from_str(line).unwrap();
+                let evidence = solstone_core_speakers::SpeakerTurnEvidence::from_value(
+                    &line["speaker_turn_evidence"],
+                )
+                .unwrap();
+                (
+                    (
+                        line["timing"]["start"].as_f64().unwrap(),
+                        line["timing"]["end"].as_f64().unwrap(),
+                    ),
+                    evidence
+                        .ranges
+                        .iter()
+                        .map(|range| (range.start_s, range.end_s))
+                        .collect(),
+                    line.get("turn_boundary_suspect") == Some(&Value::Bool(true)),
+                )
+            })
+            .collect()
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn a_turn_flags_the_same_line_a_desktop_would() {
+        let _hooks = ClearEmbeddedHooks::arm();
+        set_embedded_vad_sticky(Some(speech_vad));
+        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let cases = [
+            // A direct change of voice has no length. It still counts.
+            ("120000_250", vec![(15.0, 15.0)], true),
+            // Under half a second from the end of the line.
+            ("120000_251", vec![(19.6, 19.6)], false),
+            // Each turn is judged by itself: one is well inside, one runs too far.
+            ("120000_252", vec![(18.8, 19.4), (19.3, 19.8)], true),
+            ("120000_253", vec![(19.0, 19.7), (19.3, 19.8)], false),
+            // No turns is an answer, and is saved as one.
+            ("120000_254", vec![], false),
+        ];
+        for (segment, turns, flagged) in cases {
+            let lines = lines_with_turns(
+                root.path(),
+                segment,
+                1_408_000,
+                &[(1_408_000, turns.clone())],
+            );
+            assert_eq!(lines, vec![((10.0, 20.0), turns, flagged)], "{segment}");
+        }
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn a_turn_across_a_unit_boundary_is_kept_whole() {
+        let _hooks = ClearEmbeddedHooks::arm();
+        set_embedded_vad_sticky(Some(speech_vad));
+        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        // The first unit commits up to 109.5 s, and only the second, which starts at
+        // 100 s, hears both sides of this turn.
+        let lines = lines_with_turns(
+            root.path(),
+            "120000_255",
+            1_920_000,
+            &[(1_760_000, vec![]), (320_000, vec![(9.3, 9.8)])],
+        );
+        assert_eq!(lines, vec![((106.0, 116.0), vec![(109.3, 109.8)], true)]);
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn turns_two_units_both_report_are_saved_once_and_in_order() {
+        let _hooks = ClearEmbeddedHooks::arm();
+        set_embedded_vad_sticky(Some(speech_vad));
+        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        // The second and third units share the window from 210 s to 220 s. Their copies
+        // of one turn are added up from different origins and differ in the last bit.
+        let shared = 414.0 * 10.0 / 589.0;
+        let (second, third) = (100.0 + (110.0 + shared), 210.0 + shared);
+        assert_ne!(second, third);
+        let lines = lines_with_turns(
+            root.path(),
+            "120000_256",
+            3_680_000,
+            &[
+                (1_760_000, vec![]),
+                (
+                    1_920_000,
+                    vec![(110.0 + shared, 110.0 + shared), (118.0, 118.2)],
+                ),
+                (320_000, vec![(shared, shared), (7.5, 7.5)]),
+            ],
+        );
+        let (timing, turns, flagged) = lines.last().unwrap();
+        assert_eq!(*timing, (216.0, 226.0));
+        assert_eq!(turns.len(), 3, "{turns:?}");
+        assert!((turns[0].0 - second).abs() < 1e-6);
+        assert_eq!(turns[1..], [(217.5, 217.5), (218.0, 218.2)]);
+        assert!(*flagged);
     }
 
     #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]

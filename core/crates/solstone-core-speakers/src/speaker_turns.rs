@@ -8,12 +8,26 @@ use std::fmt;
 use serde_json::{Map, Value};
 
 pub const SPEAKER_TURN_EVIDENCE_VERSION: &str = "window-local-turns-v1";
-pub const SENTENCE_TURN_INSET_S: f64 = 0.5;
+const SENTENCE_TURN_INSET_S: f64 = 0.5;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SpeakerTurnRange {
     pub start_s: f64,
     pub end_s: f64,
+}
+
+impl SpeakerTurnRange {
+    /// Whether this turn touches the sentence, its two ends included.
+    pub fn touches_sentence(&self, start_s: f64, end_s: f64) -> bool {
+        self.end_s >= start_s && self.start_s <= end_s
+    }
+
+    /// Whether this turn, taken by itself, is far enough inside the sentence to
+    /// say that it holds two voices. A turn of zero length counts.
+    pub fn flags_sentence(&self, start_s: f64, end_s: f64) -> bool {
+        self.start_s >= start_s + SENTENCE_TURN_INSET_S
+            && self.end_s <= end_s - SENTENCE_TURN_INSET_S
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -54,10 +68,9 @@ impl SpeakerTurnEvidence {
         if !start.is_finite() || !end.is_finite() {
             return false;
         }
-        self.ranges.iter().any(|range| {
-            range.start_s >= start + SENTENCE_TURN_INSET_S
-                && range.end_s <= end - SENTENCE_TURN_INSET_S
-        })
+        self.ranges
+            .iter()
+            .any(|range| range.flags_sentence(start, end))
     }
 
     pub fn to_map(&self) -> Map<String, Value> {

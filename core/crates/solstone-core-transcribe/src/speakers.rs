@@ -1856,7 +1856,7 @@ pub(crate) fn accepted_result_from_response(
             let mut sentence_evidence = evidence.clone();
             sentence_evidence.ranges.retain(|range| {
                 matches!((start_s, end_s), (Some(start), Some(end))
-                    if range.end_s >= start && range.start_s <= end)
+                    if range.touches_sentence(start, end))
             });
             statement.insert(
                 "speaker_turn_evidence".to_owned(),

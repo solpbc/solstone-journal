@@ -14,8 +14,7 @@ pub mod discovery;
 pub mod speaker_turns;
 
 pub use speaker_turns::{
-    SENTENCE_TURN_INSET_S, SPEAKER_TURN_EVIDENCE_VERSION, SpeakerTurnError, SpeakerTurnEvidence,
-    SpeakerTurnRange,
+    SPEAKER_TURN_EVIDENCE_VERSION, SpeakerTurnError, SpeakerTurnEvidence, SpeakerTurnRange,
 };
 
 pub use filterbank::{

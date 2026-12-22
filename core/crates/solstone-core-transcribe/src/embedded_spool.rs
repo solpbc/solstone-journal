@@ -14,7 +14,7 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use solstone_core_observe_audio::SAMPLE_RATE;
-use solstone_core_speakers::SENTENCE_TURN_INSET_S;
+use solstone_core_speakers::SpeakerTurnRange;
 use solstone_core_speakers::diarization::SpeakerInterval;
 
 use crate::speakers::UnitStatementEmbedding;
@@ -68,7 +68,7 @@ pub(crate) struct StatementAudio {
     pub(crate) reduced: bool,
 }
 
-/// Overlapping turns already merged on disk. The caller streams one range at a time.
+/// The turns that touch one statement, in order on disk. The caller streams one at a time.
 pub(crate) struct PreparedTurns {
     pub(crate) count: u64,
     pub(crate) boundary_suspect: bool,
@@ -154,10 +154,6 @@ impl DraftSpool {
 
     pub(crate) fn turns_known(&self) -> bool {
         self.turns_known
-    }
-
-    pub(crate) fn set_turns_known(&mut self) {
-        self.turns_known = true;
     }
 
     pub(crate) fn embeddings_path(&self) -> &Path {
@@ -309,7 +305,9 @@ impl DraftSpool {
         Ok(())
     }
 
+    /// Store one unit's speaker turns. An empty list still says turns were looked for.
     pub(crate) fn append_turns(&mut self, turns: &[(f64, f64)]) -> Result<(), std::io::Error> {
+        self.turns_known = true;
         for (start, end) in turns {
             self.turns.write_all(&start.to_le_bytes())?;
             self.turns.write_all(&end.to_le_bytes())?;
@@ -452,9 +450,10 @@ impl DraftSpool {
         Ok(None)
     }
 
-    /// Spill overlapping turns, sort them in 32-record tiles, and merge overlaps.
+    /// Spill the turns that touch a statement, sort them in 32-record tiles, and
+    /// drop repeats. The turns themselves are not changed.
     ///
-    /// The range vector is not built here. [`Self::open_merged_turns`] reads one
+    /// The range vector is not built here. [`Self::open_prepared_turns`] reads one
     /// range at a time after statement admission.
     pub(crate) fn prepare_overlapping_turns(
         &mut self,
@@ -471,36 +470,31 @@ impl DraftSpool {
                 cancelled(cancel)?;
             }
             let (start, end) = read_pair(&mut self.turns)?;
-            if start.is_finite()
-                && end.is_finite()
-                && start < end
-                && end >= start_s
-                && start <= end_s
-            {
+            if turn(start, end).touches_sentence(start_s, end_s) {
                 write_pair(&mut overlap, start, end)?;
                 count += 1;
             }
         }
         overlap.sync_all()?;
         drop(overlap);
-        let merged = self.sort_overlapping_turns(count, cancel)?;
+        let kept = self.sort_overlapping_turns(count, cancel)?;
         let boundary_suspect = self.sentence_is_boundary_suspect(start_s, end_s, cancel)?;
         Ok(PreparedTurns {
-            count: merged,
+            count: kept,
             boundary_suspect,
         })
     }
 
-    /// Open the merged turn file when it has ranges. An empty preparation reads nothing.
-    pub(crate) fn open_merged_turns(&self, count: u64) -> Result<Option<File>, std::io::Error> {
+    /// Open the prepared turn file when it has ranges. An empty preparation reads nothing.
+    pub(crate) fn open_prepared_turns(&self, count: u64) -> Result<Option<File>, std::io::Error> {
         if count == 0 {
             return Ok(None);
         }
-        Ok(Some(File::open(self.merged_turns_path())?))
+        Ok(Some(File::open(self.prepared_turns_path())?))
     }
 
-    /// Read one merged turn range. The caller polls between ranges.
-    pub(crate) fn read_merged_range(file: &mut File) -> Result<(f64, f64), std::io::Error> {
+    /// Read one prepared turn. The caller polls between turns.
+    pub(crate) fn read_prepared_turn(file: &mut File) -> Result<(f64, f64), std::io::Error> {
         read_pair(file)
     }
 
@@ -956,8 +950,8 @@ impl DraftSpool {
         self.dir.path().join(format!("unit-{seq}.map.bin"))
     }
 
-    fn merged_turns_path(&self) -> PathBuf {
-        self.dir.path().join("turn-merged.bin")
+    fn prepared_turns_path(&self) -> PathBuf {
+        self.dir.path().join("turn-prepared.bin")
     }
 
     fn sort_overlapping_turns(
@@ -965,9 +959,9 @@ impl DraftSpool {
         count: u64,
         cancel: &dyn Fn() -> bool,
     ) -> Result<u64, std::io::Error> {
-        let merged_path = self.merged_turns_path();
+        let prepared_path = self.prepared_turns_path();
         if count == 0 {
-            read_write(&merged_path)?.set_len(0)?;
+            read_write(&prepared_path)?.set_len(0)?;
             return Ok(0);
         }
         let data_a = self.dir.path().join("turn-run-a.bin");
@@ -988,11 +982,7 @@ impl DraftSpool {
             for _ in 0..tile {
                 records.push(read_pair(&mut input)?);
             }
-            records.sort_by(|left, right| {
-                left.0
-                    .partial_cmp(&right.0)
-                    .unwrap_or(std::cmp::Ordering::Equal)
-            });
+            records.sort_by(turn_order);
             for (start, end) in &records {
                 write_pair(&mut data, *start, *end)?;
             }
@@ -1049,7 +1039,7 @@ impl DraftSpool {
             final_data = dst_data.clone();
             source_a = !source_a;
         }
-        overlap_merge(&final_data, &merged_path, cancel)
+        drop_repeated_turns(&final_data, &prepared_path, cancel)
     }
 
     fn sentence_is_boundary_suspect(
@@ -1061,7 +1051,7 @@ impl DraftSpool {
         if !start_s.is_finite() || !end_s.is_finite() {
             return Ok(false);
         }
-        let path = self.merged_turns_path();
+        let path = self.prepared_turns_path();
         if !path.is_file() {
             return Ok(false);
         }
@@ -1072,9 +1062,7 @@ impl DraftSpool {
                 cancelled(cancel)?;
             }
             let (range_start, range_end) = read_pair(&mut file)?;
-            if range_start >= start_s + SENTENCE_TURN_INSET_S
-                && range_end <= end_s - SENTENCE_TURN_INSET_S
-            {
+            if turn(range_start, range_end).flags_sentence(start_s, end_s) {
                 return Ok(true);
             }
         }
@@ -1416,7 +1404,7 @@ fn merge_runs(
             right_loaded += tile;
             right_pos = 0;
         }
-        let take_left = left_buf[left_pos].0 <= right_buf[right_pos].0;
+        let take_left = turn_order(&left_buf[left_pos], &right_buf[right_pos]).is_le();
         let (start, end) = if take_left {
             left_pos += 1;
             left_buf[left_pos - 1]
@@ -1464,7 +1452,23 @@ fn read_records(file: &mut File, count: u64) -> Result<Vec<(f64, f64)>, std::io:
     Ok(records)
 }
 
-fn overlap_merge(
+/// Two units add up a shared window's times in a different order, so its two
+/// copies of a turn can differ in the last bit. Nothing this close is two turns.
+const REPEATED_TURN_S: f64 = 1e-6;
+
+fn turn(start_s: f64, end_s: f64) -> SpeakerTurnRange {
+    SpeakerTurnRange { start_s, end_s }
+}
+
+/// By start, then by end: the order the speakers helper gives its own turns.
+fn turn_order(left: &(f64, f64), right: &(f64, f64)) -> std::cmp::Ordering {
+    left.0
+        .total_cmp(&right.0)
+        .then_with(|| left.1.total_cmp(&right.1))
+}
+
+/// Copy ordered turns, leaving out any that repeats the one kept before it.
+fn drop_repeated_turns(
     source: &Path,
     destination: &Path,
     cancel: &dyn Fn() -> bool,
@@ -1479,19 +1483,14 @@ fn overlap_merge(
             cancelled(cancel)?;
         }
         let (start, end) = read_pair(&mut input)?;
-        last = Some(match last {
-            Some((kept_start, kept_end)) if start <= kept_end => (kept_start, kept_end.max(end)),
-            Some(previous) => {
-                write_pair(&mut output, previous.0, previous.1)?;
-                written += 1;
-                (start, end)
-            }
-            None => (start, end),
-        });
-    }
-    if let Some((start, end)) = last {
+        if last.is_some_and(|(last_start, last_end)| {
+            (start - last_start).abs() < REPEATED_TURN_S && (end - last_end).abs() < REPEATED_TURN_S
+        }) {
+            continue;
+        }
         write_pair(&mut output, start, end)?;
         written += 1;
+        last = Some((start, end));
     }
     output.sync_all()?;
     Ok(written)
