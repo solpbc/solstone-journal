@@ -312,6 +312,24 @@ fn an_unchanged_report_reads_nothing() {
 }
 
 #[test]
+fn a_lost_link_changes_nothing_confirmed() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    // without_executor empties PATH for the whole process; hold its lock so node resolves.
+    let _env = EXECUTOR_ENV_LOCK.lock().expect("executor environment lock");
+    let output = Command::new("node")
+        .arg(manifest_dir.join("tests/link_loss.js"))
+        .arg(manifest_dir)
+        .output()
+        .expect("link loss harness");
+    assert!(
+        output.status.success(),
+        "link loss harness: {}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn reconnect_rereads_what_a_lost_completion_event_would_have_refreshed() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     // without_executor empties PATH for the whole process; hold its lock so node resolves.

@@ -1527,12 +1527,15 @@ async function runTests() {
   handleDashboardKeydown({ key: 'End', target: tabFor('today'), preventDefault() {} });
   assert.strictEqual(getSides().selectedSide, 'yesterday', 'End moves to yesterday');
 
-  // Focus inside the side a refresh re-renders comes back to the same link.
+  // The same account again leaves the side alone; a changed one is drawn, and
+  // focus inside it comes back to the same link.
   selectAccountSide('yesterday', false);
   const runLink = panelFor('yesterday').querySelector('a');
   assert(runLink, 'the yesterday side links its run');
   runLink.focus();
   renderBriefing({ exists: true, phase: 'active', analysis_day: '20261016', meta: null, sections: { yesterday: '- a steady day.' } });
+  assert.strictEqual(doc.activeElement, runLink, 'the same account is not drawn again');
+  renderBriefing({ exists: true, phase: 'active', analysis_day: '20261016', meta: null, sections: { yesterday: '- a steady day, then rain.' } });
   assert.strictEqual(doc.activeElement && doc.activeElement.getAttribute('href'), runLink.getAttribute('href'), 'focus returns to the same link');
   assert.notStrictEqual(doc.activeElement, runLink, 'the link was re-rendered');
 
@@ -2017,19 +2020,20 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
   }
   assert.strictEqual(noticeReads(), 1, 'repeated supervisor heartbeats do not poll the notice count through renderVitals');
   const liveVitals = vitals().outerHTML;
+  const observing = (text) => ({ ...welcomePulse, health_glance: { ...welcomePulse.health_glance,
+    issues: [{ text, severity: 'amber', href: '/app/health/' }] } });
   disconnect();
   assert.strictEqual(noticeReads(), 1, 'stream loss does not trigger a notice count fetch');
-  const staleVitals = vitals().outerHTML;
-  assert.notStrictEqual(staleVitals, liveVitals, 'stream loss invalidates rendered live status');
-  answer({ ...welcomePulse, health_glance: { headline: 'new observation' } });
+  assert.strictEqual(vitals().outerHTML, liveVitals, 'stream loss leaves what was just confirmed');
+  answer(observing('answered before the loss'));
   await settle();
-  assert.strictEqual(vitals().outerHTML, staleVitals, 'a refresh overtaken by stream loss keeps the rendered status stale');
+  assert.strictEqual(vitals().outerHTML, liveVitals, 'a refresh overtaken by stream loss does not change or renew it');
   connect();
   assert.strictEqual(pulseReads(), 3, 'reconnect requests fresh pulse');
   assert.strictEqual(noticeReads(), 2, 'reconnect refreshes the notice count once');
-  answer(welcomePulse);
+  answer(observing('answered after the reconnect'));
   await settle();
-  assert.notStrictEqual(vitals().outerHTML, staleVitals, 'fresh pulse updates service status after reconnect');
+  assert(vitals().outerHTML.includes('answered after the reconnect'), 'the reconnect reads status again');
 
   for (const retry of ['manual', 'first-connect']) {
     await mount();

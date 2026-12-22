@@ -75,6 +75,8 @@
     let securityRestartError = '';
     let lastSecurityPayload = null;
     let pulseRequest = null;
+    let dropPulseRequest = null;
+    let pulseAskedAt = null;
     let vitalsRequest = null;
     let narrativeRequest = null;
     let trailingPulseRefresh = null;
@@ -90,6 +92,11 @@
     // The yesterday side's account: the pulse's copy at a full paint, then each
     // briefing read's.
     let briefingData = null;
+    // Briefing reads in the order they were asked, and the newest one shown.
+    let briefingReadVersion = 0;
+    let briefingAppliedVersion = 0;
+    let briefingAnswered = false;
+    let briefingError = null;
     // Which side of the day switch the last full paint opened on. A live
     // refresh never re-decides it, so the switch does not move under the owner.
     // Null in the welcome state, which has no switch.
@@ -157,18 +164,134 @@
 
     // Initial paint and live updates share the same observation. Event bursts
     // must not queue whole-journal reads while that observation is in flight.
-    // Whether home's last pulse or briefing read failed: a page that opened into
-    // an outage reads again on the stream's first connect (connectionRecovery).
-    let lastReadFailed = false;
+    // Which of pulse and briefing the page still has to read, each on its own: a
+    // page that opened into an outage reads again on the stream's first connect
+    // (connectionRecovery). Only an answer the page used takes one out.
+    const needsRead = new Set();
 
     function readPulse() {
       if (!pulseRequest) {
-        pulseRequest = apiJson(PULSE_URL).then(
-          function (data) { lastReadFailed = false; return data; },
-          function (error) { lastReadFailed = true; throw error; },
-        ).finally(function () { pulseRequest = null; });
+        const abort = window.SolStore?.createAbort?.();
+        // Letting go is the page's own act: the read ends here at once, and a
+        // reply that still lands is no one's, whatever the network did.
+        const letGo = new Promise(function (_, reject) {
+          dropPulseRequest = function () {
+            reject(new Error('home: pulse read let go'));
+            abort?.abort();
+          };
+        });
+        const read = ctx.read(PULSE_URL, abort ? { fresh: true, signal: abort.signal } : { fresh: true });
+        const request = Promise.race([letGo, read]).catch(function (error) {
+          if (pulseRequest === request) needsRead.add('pulse');
+          throw error;
+        }).finally(function () { if (pulseRequest === request) pulseRequest = null; });
+        pulseAskedAt = Date.now();
+        pulseRequest = request;
       }
       return pulseRequest;
+    }
+
+    // A read asked before the link was lost may never be answered. It is let
+    // go when the link is back, so the next one doesn't wait behind it.
+    function dropPulseRead() {
+      if (!pulseRequest) return;
+      pulseAppliedVersion = ++pulseReadVersion;
+      pulseRequest = null;
+      vitalsRequest = null;
+      narrativeRequest = null;
+      dropPulseRequest();
+    }
+
+    // What a failed read says: 'transient', 'denied' or 'failed'. A shell loaded
+    // before an update has no answer to give, and then every failure is shown.
+    function readKind(error) {
+      return typeof window.readOutcome === 'function' ? window.readOutcome(error) : 'failed';
+    }
+
+    // ── What was last confirmed, while an answer is late ──
+    // A phone or tablet loses its link for a moment all day long, and what the
+    // page last confirmed stays as it was meanwhile. Two clocks end that. Health
+    // is only as good as its age, so it runs out on time whatever the link or
+    // the reader is doing. A story or a count is still what the journal said, so
+    // it waits out a lost link in silence, and runs out only when the journal
+    // can be reached, someone is looking, and it still brings no answer. A source
+    // that ran out says so until it is confirmed.
+    const KEEP_MS = 30000;
+    const ASK_AGAIN_MS = 3000;
+    const kept = new Map(); // source -> when it runs out
+    const overdue = new Set(); // sources whose failure is showing
+    let streamUp = false;
+    let keptTimer = null;
+    let askTimer = null;
+
+    const KEPT = {
+      pulse: {
+        health: true,
+        read() { refreshVitals(); refreshNarrative(); },
+        overdue() { pulseReadFailed = true; if (lastPulse) renderVitals(lastPulse); },
+      },
+      briefing: {
+        read() { refreshBriefing(); },
+        overdue() { briefingAppliedVersion = briefingReadVersion; showBriefingError(briefingError); },
+      },
+      firstMinutes: { read() { readFirstMinutes(); }, overdue() { forgetFirstMinutes(); } },
+      agents: { read() { readAgents(); }, overdue() { showAgentsFailed(); } },
+      notices: { read() { refreshNoticeUnread(); }, overdue() { markNoticeUnreadStale(); } },
+    };
+
+    function keep(source, asked) {
+      if (overdue.has(source)) return;
+      if (!kept.has(source)) kept.set(source, asked + KEEP_MS);
+      checkKept();
+      askAgain();
+    }
+
+    function confirmed(source) {
+      needsRead.delete(source);
+      kept.delete(source);
+      overdue.delete(source);
+    }
+
+    // A failure that shows at once, and stays until this source is confirmed.
+    function failed(source) {
+      kept.delete(source);
+      overdue.add(source);
+    }
+
+    function checkKept() {
+      if (keptTimer !== null) ctx.clearTimeout(keptTimer);
+      keptTimer = null;
+      const now = Date.now();
+      const reachable = streamUp && !document.hidden;
+      let next = Infinity;
+      Array.from(kept).forEach(function ([source, until]) {
+        if (!reachable && !KEPT[source].health) return;
+        if (until > now) { next = Math.min(next, until); return; }
+        failed(source);
+        KEPT[source].overdue();
+      });
+      if (next < Infinity) keptTimer = ctx.setTimeout(checkKept, next - now);
+    }
+
+    // The stream coming back reads for itself, so this asks only while it is up.
+    function askAgain() {
+      if (askTimer !== null || !streamUp || !kept.size) return;
+      askTimer = ctx.setTimeout(function () {
+        askTimer = null;
+        if (!streamUp || document.hidden) return;
+        Array.from(kept.keys()).forEach(function (source) { KEPT[source].read(); });
+      }, ASK_AGAIN_MS);
+    }
+
+    // The stream is back, or the reader is: what waited in silence starts its
+    // time now. Health's never stopped.
+    function resumeKept() {
+      const now = Date.now();
+      kept.forEach(function (_, source) {
+        if (!KEPT[source].health) kept.set(source, now + KEEP_MS);
+      });
+      checkKept();
+      askAgain();
     }
 
     function logError(error, context) {
@@ -245,8 +368,14 @@
       }
     }
 
+    // What each card and panel was last drawn from, so an answer that changes
+    // nothing leaves it, and anyone reading or selecting in it, alone.
+    const drawnCards = new Map();
+    const drawnParts = new WeakMap();
+
     function setSurfaceHtml(html) {
       if (!surface) return;
+      drawnCards.clear();
       surface.innerHTML = html;
       keepGettingStartedFirst();
     }
@@ -276,6 +405,8 @@
     function replaceHomeSurface(name, html, previousNames) {
       if (!surface || typeof surface.querySelector !== 'function') return;
       const current = surface.querySelector('[data-home-surface="' + name + '"]');
+      if (current && html && drawnCards.get(name) === html) return;
+      drawnCards.set(name, html);
       if (current) {
         if (html) {
           current.outerHTML = html;
@@ -432,6 +563,7 @@
     function renderPulse(data) {
       validatePulse(data);
       lastPulse = data;
+      confirmed('pulse');
       pulseReadFailed = false;
       pulseObservedAt = Date.now();
       observeBackup(data);
@@ -1168,6 +1300,7 @@
       const wasStale = noticeUnreadStale;
       noticeUnread = body.unread_total;
       noticeUnreadStale = false;
+      confirmed('notices');
       if (same && !wasStale) return;
       paintNoticeUnread();
     }
@@ -1180,17 +1313,19 @@
         return noticeUnreadRequest;
       }
       noticeUnreadFollow = false;
+      const asked = Date.now();
       noticeUnreadRequest = apiJson('/api/notifications?limit=1').then(function (body) {
         noticeUnreadRequest = null;
         const follow = noticeUnreadFollow;
         noticeUnreadFollow = false;
         applyNoticeUnreadBody(body);
         if (follow) return refreshNoticeUnread();
-      }, function () {
+      }, function (error) {
         noticeUnreadRequest = null;
         const follow = noticeUnreadFollow;
         noticeUnreadFollow = false;
-        markNoticeUnreadStale();
+        if (noticeUnread !== null && readKind(error) === 'transient') keep('notices', asked);
+        else markNoticeUnreadStale();
         if (follow) return refreshNoticeUnread();
       });
       return noticeUnreadRequest;
@@ -1203,7 +1338,7 @@
       const active = document.activeElement;
       const focusedHref = current?.contains(active) && active.tagName === 'A' ? active.getAttribute('href') : null;
       const html = renderVitalsHtml(pulse, { awaitingOpen });
-      if (current?.outerHTML !== html) {
+      if (!current || drawnCards.get('vitals') !== html) {
         replaceHomeSurface('vitals', html, []);
         if (focusedHref) {
           const next = Array.from(document.querySelectorAll('#pulse-vitals a'))
@@ -1701,8 +1836,10 @@
     function readFirstMinutes() {
       if (firstMinutesClosed) return Promise.resolve(null);
       if (!firstMinutesRequest) {
+        const asked = Date.now();
         firstMinutesRequest = apiJson(FIRST_MINUTES_URL)
           .then(function (data) {
+            confirmed('firstMinutes');
             if (!data || typeof data.window_open !== 'boolean') {
               firstMinutesPayload = null;
               setupPayload = null;
@@ -1724,11 +1861,13 @@
             updateGettingStartedSurface();
             return data;
           })
-          .catch(function () {
-            firstMinutesPayload = null;
-            setupPayload = null;
-            scheduleOrClearDownloadTimer();
-            updateGettingStartedSurface();
+          .catch(function (error) {
+            if (firstMinutesPayload && readKind(error) === 'transient') {
+              keep('firstMinutes', asked);
+              scheduleOrClearDownloadTimer();
+            } else {
+              forgetFirstMinutes();
+            }
             return null;
           })
           .finally(function () {
@@ -1738,26 +1877,38 @@
       return firstMinutesRequest;
     }
 
+    function forgetFirstMinutes() {
+      firstMinutesPayload = null;
+      setupPayload = null;
+      scheduleOrClearDownloadTimer();
+      updateGettingStartedSurface();
+    }
+
+    function showAgentsFailed() {
+      agentsSettled = true;
+      agentsPayload = { failed: true };
+      updateGettingStartedSurface();
+    }
+
     function readAgents() {
       if (firstMinutesClosed) return Promise.resolve(null);
       if (typeof ctx.read !== 'function') {
-        agentsSettled = true;
-        agentsPayload = { failed: true };
-        updateGettingStartedSurface();
+        showAgentsFailed();
         return Promise.resolve(null);
       }
       if (!agentsRequest) {
+        const asked = Date.now();
         agentsRequest = ctx.read(AGENTS_STATE_URL, { noAuthRedirect: true })
           .then(function (data) {
             agentsSettled = true;
             agentsPayload = isPlainObject(data) ? data : { connections: null };
+            confirmed('agents');
             updateGettingStartedSurface();
             return data;
           })
-          .catch(function () {
-            agentsSettled = true;
-            agentsPayload = { failed: true };
-            updateGettingStartedSurface();
+          .catch(function (error) {
+            if (agentsPayload && !agentsPayload.failed && readKind(error) === 'transient') keep('agents', asked);
+            else showAgentsFailed();
             return null;
           })
           .finally(function () {
@@ -2076,18 +2227,21 @@
 
     // Replace part of the account card in place. Focus that was inside it goes
     // back to the same link, or to the selected tab, rather than to the page.
+    // Says whether it drew: the same content again is left as it is.
     function replaceAccountContent(container, html) {
-      if (!container) return;
+      if (!container || drawnParts.get(container) === html) return false;
+      drawnParts.set(container, html);
       const active = document.activeElement;
       const hadFocus = !!active && typeof container.contains === 'function' && container.contains(active);
       const href = hadFocus && active.tagName === 'A' ? active.getAttribute('href') : null;
       container.innerHTML = html;
-      if (!hadFocus) return;
+      if (!hadFocus) return true;
       const same = href
         ? Array.from(container.querySelectorAll('a')).find(link => link.getAttribute('href') === href)
         : null;
       const next = same || document.getElementById('pulse-account-tab-' + selectedSide);
       next?.focus({ preventScroll: true });
+      return true;
     }
 
     // The day the shown side covers: yesterday's side the briefing's analysis
@@ -2679,9 +2833,9 @@
     function renderBriefingError(error) {
       const panel = yesterdayPanel();
       if (!panel) return;
-      replaceAccountContent(panel, '<div class="pulse-briefing" id="pulse-briefing" data-phase="error">'
+      if (!replaceAccountContent(panel, '<div class="pulse-briefing" id="pulse-briefing" data-phase="error">'
         + surfaceError(error, window.JournalI18n.render('journal.window.home.response.yesterday.failed'))
-        + '</div>');
+        + '</div>')) return;
       const retry = panel.querySelector('.surface-state-retry');
       if (retry) {
         retry.addEventListener('click', function () {
@@ -2709,7 +2863,8 @@
         readFirstMinutes();
       }
       if (!vitalsRequest) {
-        vitalsRequest = readVitals().finally(function () { vitalsRequest = null; });
+        const request = readVitals().finally(function () { if (vitalsRequest === request) vitalsRequest = null; });
+        vitalsRequest = request;
       }
       return vitalsRequest;
     }
@@ -2723,6 +2878,7 @@
           validatePulse(data);
           if (!lastPulse || leavesWelcome(data)) { renderPulse(data); return; }
           lastPulse = Object.assign({}, lastPulse || {}, data);
+          confirmed('pulse');
           pulseReadFailed = false;
           pulseObservedAt = Date.now();
           observeBackup(data);
@@ -2733,23 +2889,38 @@
           clearPulseRefreshError('pulse-vitals');
         })
         .catch(function (error) {
-          if (read < pulseAppliedVersion) return;
-          pulseAppliedVersion = read;
-          pulseReadFailed = true;
-          if (!lastPulse && surface) {
-            surface.innerHTML = surfaceError(error, window.JournalI18n.render('journal.window.home.response.pulse.failed'));
-            bindSurfaceRetry();
-            reportHomeReady('error');
-          }
-          if (lastPulse) renderVitals(lastPulse);
-          logError(error, 'home: refreshVitals failed');
+          if (!pulseReadMissed(read, error, 'home: refreshVitals failed')) return;
           renderRefreshError('pulse-vitals', error, window.JournalI18n.render('journal.window.home.window.explanation.couldn.t.refresh.service.status.showing'));
         });
     }
 
+    // A pulse read that brought nothing. Says whether that is to be shown: not
+    // for one already overtaken, nor when no answer came and the page still has
+    // its last one to stand on.
+    function pulseReadMissed(read, error, context) {
+      if (read < pulseAppliedVersion) return false;
+      pulseAppliedVersion = read;
+      logError(error, context);
+      if (lastPulse && readKind(error) === 'transient') {
+        keep('pulse', pulseAskedAt);
+        return false;
+      }
+      failed('pulse');
+      pulseReadFailed = true;
+      if (lastPulse) {
+        renderVitals(lastPulse);
+      } else if (surface) {
+        surface.innerHTML = surfaceError(error, window.JournalI18n.render('journal.window.home.response.pulse.failed'));
+        bindSurfaceRetry();
+        reportHomeReady('error');
+      }
+      return true;
+    }
+
     function refreshNarrative() {
       if (!narrativeRequest) {
-        narrativeRequest = readNarrative().finally(function () { narrativeRequest = null; });
+        const request = readNarrative().finally(function () { if (narrativeRequest === request) narrativeRequest = null; });
+        narrativeRequest = request;
       }
       return narrativeRequest;
     }
@@ -2769,6 +2940,7 @@
           pulseAppliedVersion = read;
           if (!lastPulse || leavesWelcome(data)) { renderPulse(data); return; }
           lastPulse = Object.assign({}, lastPulse || {}, data);
+          confirmed('pulse');
           pulseReadFailed = false;
           pulseObservedAt = Date.now();
           observeBackup(data);
@@ -2779,16 +2951,7 @@
           clearPulseRefreshError('pulse-vitals');
         })
         .catch(function (error) {
-          if (read < pulseAppliedVersion) return;
-          pulseAppliedVersion = read;
-          pulseReadFailed = true;
-          if (!lastPulse && surface) {
-            surface.innerHTML = surfaceError(error, window.JournalI18n.render('journal.window.home.response.pulse.failed'));
-            bindSurfaceRetry();
-            reportHomeReady('error');
-          }
-          if (lastPulse) renderVitals(lastPulse);
-          logError(error, 'home: refreshNarrative failed');
+          if (!pulseReadMissed(read, error, 'home: refreshNarrative failed')) return;
           renderRefreshError('pulse-narrative', error, window.JournalI18n.render('journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last'));
         });
     }
@@ -2802,18 +2965,53 @@
       earlyBriefing.catch(function () {});
     }
 
+    // Yesterday's side has something confirmed on it: a briefing read's answer,
+    // or the account that came with pulse.
+    function yesterdayKnown() {
+      return Boolean(briefingAnswered || briefingData?.exists);
+    }
+
+    // An account already there stays, with the failure said after it. A side
+    // with none gives its place to the error and its retry.
+    function showBriefingError(error) {
+      if (briefingData?.exists) {
+        renderRefreshError('pulse-briefing', error, window.JournalI18n.render('journal.window.home.response.yesterday.failed'));
+      } else {
+        renderBriefingError(error);
+      }
+    }
+
+    // Replies can land out of order. An older answer never replaces a newer
+    // one or takes back a failure that is showing, and an older failure is the
+    // newer read's to settle.
     async function refreshBriefing() {
+      const read = ++briefingReadVersion;
+      const asked = Date.now();
       try {
         // A refresh follows a change, so it asks for the briefing as it is now.
-        const request = earlyBriefing || ctx.read(BRIEFING_URL, { fresh: true });
+        const request = earlyBriefing || apiJson(BRIEFING_URL);
         earlyBriefing = null;
         const data = await request;
+        if (read < briefingAppliedVersion) return;
+        validateBriefing(data);
+        briefingAppliedVersion = read;
         renderBriefing(data, lastPulse);
+        briefingAnswered = true;
         clearPulseRefreshError('pulse-briefing');
+        if (read !== briefingReadVersion) return;
+        confirmed('briefing');
       } catch (error) {
-        lastReadFailed = true;
+        if (read !== briefingReadVersion) return;
+        needsRead.add('briefing');
+        briefingError = error;
         logError(error, 'home: refreshBriefing failed');
-        renderBriefingError(error);
+        const transient = readKind(error) === 'transient';
+        if (!transient) {
+          briefingAppliedVersion = read;
+          failed('briefing');
+        }
+        if (!transient || !yesterdayKnown()) showBriefingError(error);
+        if (transient) keep('briefing', asked);
       }
     }
 
@@ -3055,21 +3253,34 @@
     function wireRealtime() {
       if (realtimeWired) return;
       const recover = connectionRecovery(function () {
+        dropPulseRead();
         refreshChangedPulse();
         refreshBriefing();
         readSecurity({ fresh: true });
         refreshNoticeUnread();
       }, function () {
-        return lastReadFailed || securityReadFailed || securityState === 'unconfirmed';
+        return needsRead.size > 0 || securityReadFailed || securityState === 'unconfirmed';
       });
       ctx.onConnectionState(function (state) {
         if (!state?.connected) {
           // The first HTTP read still needs to settle the page while the
-          // event stream is unavailable. Once painted, keep the last known
-          // service status until a fresh read takes over.
-          if (lastPulse) pulseAppliedVersion = ++pulseReadVersion;
-          pulseReadFailed = true;
-          invalidateHeldWork();
+          // event stream is unavailable. Once painted, the page's last answers
+          // stand while they are fresh, the supervisor's report for its own 30
+          // seconds; an answer asked for before the loss can't renew them.
+          streamUp = false;
+          if (lastPulse) {
+            if (pulseRequest) needsRead.add('pulse');
+            pulseAppliedVersion = ++pulseReadVersion;
+          }
+          if (lastPulse && !pulseReadFailed) {
+            keep('pulse', Date.now());
+          } else {
+            pulseReadFailed = true;
+            if (lastPulse) renderVitals(lastPulse);
+          }
+        } else if (!streamUp) {
+          streamUp = true;
+          resumeKept();
         }
         recover(state);
       });
@@ -3391,6 +3602,7 @@
     });
 
     ctx.on(document, 'visibilitychange', function () {
+      if (!document.hidden && kept.size) resumeKept();
       if (isFirstPage && !firstMinutesClosed) {
         readAgents();
       }

@@ -1,0 +1,584 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// A link that drops for a moment changes nothing the page has confirmed, and
+// one that stays down, or an answer that is really bad, is still said. Runs the
+// page's own reads (api.js, store.js, views.js) with a clock and a network this
+// file moves by hand, so every order here is exact.
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { withViewRuntime, EXPORT_ANCHOR } = require('./view_runtime');
+
+const manifestDir = process.argv[2];
+if (!manifestDir) throw new Error('manifest directory required');
+const api = fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/api.js'), 'utf8');
+const source = fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8').replace(EXPORT_ANCHOR, `
+  window.__home = { wireRealtime, refreshVitals, refreshBriefing, readFirstMinutes, readAgents, refreshNoticeUnread,
+    glance: () => { const { glance, notes } = homeHealthGlance(lastPulse); return { verdict: glance.verdict, notes: notes.length }; },
+    issues: () => homeHealthGlance(lastPulse).glance.issues.map((issue) => issue.text),
+    setSurface: (value) => { surface = value; },
+    state: () => ({ briefing: briefingData?.sections?.yesterday ?? null, pulse: lastPulse, firstMinutes: firstMinutesPayload,
+      agents: agentsPayload, notices: noticeUnread, noticesStale: noticeUnreadStale }) };
+${EXPORT_ANCHOR}`);
+
+const ORIGIN = 'http://127.0.0.1:5015';
+const PULSE = '/app/home/api/pulse';
+const BRIEFING = '/app/home/api/briefing';
+const flush = async () => { for (let i = 0; i < 12; i += 1) await new Promise((resolve) => setImmediate(resolve)); };
+
+const pulse = (extra = {}) => ({ health_glance: { verdict: 'ok', severity: 'green', issues: [] }, narrative_content: 'a day', needs_you_items: [],
+  segment_count: 1, today: '20261222', home_state: 'content', ...extra });
+const briefing = (text) => ({ exists: true, phase: 'ready', sections: { yesterday: text }, meta: {}, analysis_day: '20261221' });
+const status = (extra = {}) => ({ event: 'status', services: [], crashed: [], tasks: [], recent_tasks: [], held: [], queues: {}, ...extra });
+
+function makeHome({ outcomes = true, deaf = false } = {}) {
+  let now = 1_800_000_000_000;
+  let timerId = 0;
+  const timers = new Map();
+  const calls = [];
+  const connection = [];
+  const tracts = {};
+  const docListeners = {};
+  const winListeners = new Set();
+  const warnings = [];
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  // Just enough page for yesterday's side and the warning drawn after it.
+  let drawn = '';
+  const panel = {
+    get innerHTML() { return drawn; },
+    set innerHTML(html) { drawn = html; warnings.length = 0; },
+    contains: () => false, querySelector: () => null, querySelectorAll: () => [],
+  };
+  const account = {
+    insertAdjacentHTML(_, html) { warnings.push(html); },
+    get nextElementSibling() {
+      return warnings.length ? { classList: { contains: () => true }, remove() { warnings.pop(); } } : null;
+    },
+  };
+  const document = {
+    readyState: 'complete', hidden: false, title: '',
+    addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn); },
+    removeEventListener() {},
+    querySelector: () => null, querySelectorAll: () => [],
+    getElementById: (id) => (id === 'pulse-briefing' && drawn.includes('id="pulse-briefing"') ? account : null),
+  };
+  const window = {
+    document, console: { ...console, warn() {}, error() {}, debug() {} }, Date: Clock,
+    location: { href: `${ORIGIN}/app/home/`, origin: ORIGIN, pathname: '/app/home/', search: '', hash: '' },
+    addEventListener(type, fn) { winListeners.add(fn); }, removeEventListener(type, fn) { winListeners.delete(fn); },
+    createViewReady: () => () => {},
+    setTimeout(fn, ms = 0) { timerId += 1; timers.set(timerId, { fn, due: now + ms }); return timerId; },
+    clearTimeout(id) { timers.delete(id); },
+    setInterval() { return 0; }, clearInterval() {},
+    AppServices: {},
+    SurfaceState: { error: ({ heading }) => `[error ${heading}]`, serverMessageFrom: () => '' },
+    appEvents: {
+      listen(tract, fn) { (tracts[tract] = tracts[tract] || []).push(fn); return () => {}; },
+      onConnectionState(fn) { connection.push(fn); return () => {}; },
+    },
+    fetch(url, init) {
+      const call = { url: new URL(url, ORIGIN).pathname, open: true };
+      const answer = new Promise((resolve, reject) => {
+        const settle = (fn) => (value) => { call.open = false; fn(value); };
+        const json = { 'content-type': 'application/json' };
+        call.ok = settle((body) => resolve(new Response(JSON.stringify(body), { status: 200, headers: json })));
+        call.text = settle((body) => resolve(new Response(body, { status: 200, headers: json })));
+        call.status = (code, body = {}) => { call.open = false; resolve(new Response(JSON.stringify(body), { status: code, headers: json })); };
+        call.drop = settle(() => reject(new window.Failure('Failed to fetch')));
+        init?.signal?.addEventListener('abort', () => {
+          call.aborted = true;
+          if (!deaf) { call.open = false; reject(init.signal.reason); }
+        }, { once: true });
+      });
+      calls.push(call);
+      return answer;
+    },
+  };
+  Object.assign(window, { window, Response, Headers, URL, AbortController, AbortSignal, DOMException, ReadableStream, TextDecoder });
+  document.defaultView = window;
+  vm.createContext(window);
+  // Retries wait exactly 1 s and 3 s, and a lost request fails with the page's own TypeError.
+  vm.runInContext('Math.random = () => 0.5; window.Failure = TypeError;', window);
+  vm.runInContext(api, window, { filename: 'api.js' });
+  if (!outcomes) vm.runInContext('delete window.readOutcome;', window);
+  assert.strictEqual(vm.runInContext('typeof window.readOutcome', window), outcomes ? 'function' : 'undefined');
+  vm.runInContext(withViewRuntime(source), window, { filename: 'home.js' });
+  window.__home.setSurface({ querySelector: (selector) => (selector === '#pulse-account-panel-yesterday' ? panel : null), querySelectorAll: () => [] });
+  window.__home.wireRealtime();
+
+  const page = {
+    window, home: window.__home, calls, warnings, panel, timers, winListeners,
+    problem: () => (warnings.length ? 'notice' : drawn.includes('data-phase="error"') ? 'error' : null),
+    of: (url) => calls.filter((call) => call.url === url),
+    last: (url) => page.of(url).at(-1),
+    glance: () => window.__home.glance(),
+    state: () => window.__home.state(),
+    async send(tract, message) { (tracts[tract] || []).forEach((fn) => fn({ tract, ...message })); await flush(); },
+    async stream(up) { connection.forEach((fn) => fn({ connected: up, state: up ? 'connected' : 'disconnected' })); await flush(); },
+    async show(visible) { document.hidden = !visible; (docListeners.visibilitychange || []).forEach((fn) => fn()); await flush(); },
+    // Runs every timer that falls due, in order, letting replies settle between.
+    async pass(ms) {
+      const end = now + ms;
+      for (;;) {
+        const next = [...timers].filter(([, t]) => t.due <= end).sort((a, b) => a[1].due - b[1].due)[0];
+        if (!next) break;
+        timers.delete(next[0]);
+        now = Math.max(now, next[1].due);
+        next[1].fn();
+        await flush();
+      }
+      now = end;
+      await flush();
+    },
+    // Answers whatever is asked at `url` the same way until time is up.
+    // A read that finds nothing is sent three times before the page hears of it.
+    async lose(url, answer = (call) => call.status(503)) {
+      const before = page.of(url).length;
+      await page.passAnswering(5000, url, answer);
+      assert.strictEqual(page.of(url).length, before + 2, `control: ${url} was lost`);
+    },
+    async passAnswering(ms, url, answer) {
+      for (let spent = 0; spent < ms; spent += 250) {
+        page.of(url).filter((call) => call.open).forEach(answer);
+        await page.pass(250);
+      }
+    },
+  };
+  return page;
+}
+
+// A page that has confirmed everything it shows.
+async function settled(options) {
+  const page = makeHome(options);
+  await page.stream(true);
+  await page.send('supervisor', status());
+  page.last(PULSE).ok(pulse());
+  await flush();
+  page.last(BRIEFING).ok(briefing('confirmed'));
+  await flush();
+  assert.deepStrictEqual({ ...page.glance() }, { verdict: 'ok', notes: 0 }, 'control: the page starts confirmed');
+  assert.strictEqual(page.state().briefing, 'confirmed');
+  return page;
+}
+const quiet = (page, why) => {
+  assert.deepStrictEqual({ ...page.glance() }, { verdict: 'ok', notes: 0 }, why);
+  assert.deepStrictEqual(page.warnings, [], why);
+  assert.strictEqual(page.state().briefing, 'confirmed', why);
+};
+const said = (page, notes, why) => assert.deepStrictEqual({ ...page.glance() }, { verdict: 'unavailable', notes }, why);
+
+const cases = {
+  async 'a short drop changes nothing, even while the next status report is still to come'() {
+    const page = await settled();
+    await page.stream(false);
+    quiet(page, 'at the loss');
+    await page.pass(3000);
+    await page.stream(true);
+    quiet(page, 'at the return');
+    page.last(PULSE).ok(pulse());
+    page.last(BRIEFING).ok(briefing('confirmed'));
+    await flush();
+    quiet(page, 'pulse has answered and the supervisor has not reported');
+    await page.pass(5000);
+    quiet(page, 'still waiting for the report');
+    await page.send('supervisor', status());
+    await page.pass(20000);
+    quiet(page, 'confirmed again');
+  },
+  async 'the supervisor report keeps its own 30 seconds through a drop'() {
+    const page = await settled();
+    await page.pass(20000);
+    await page.stream(false);
+    await page.pass(2000);
+    await page.stream(true);
+    page.last(PULSE).ok(pulse());
+    await page.pass(7000);
+    quiet(page, 'its report is 29 s old');
+    await page.pass(2000);
+    said(page, 1, 'its report is 31 s old, whatever else has answered');
+    await page.send('supervisor', status());
+    page.last(PULSE).open && page.last(PULSE).ok(pulse());
+    await flush();
+    quiet(page, 'the next report settles it');
+  },
+  async 'health runs out during a long drop, and only a confirmed answer takes that back'() {
+    const page = await settled();
+    await page.stream(false);
+    await page.pass(29000);
+    quiet(page, 'inside its time');
+    await page.pass(2000);
+    said(page, 2, 'service and queued work status');
+    await page.stream(true);
+    said(page, 2, 'coming back confirms nothing yet');
+    await page.lose(PULSE);
+    said(page, 2, 'a later dropped read does not hide it');
+    await page.stream(false);
+    said(page, 2, 'nor does another drop');
+    await page.stream(true);
+    page.last(PULSE).ok(pulse());
+    await flush();
+    said(page, 1, 'pulse is confirmed, queued work is not');
+    await page.send('supervisor', status());
+    page.last(PULSE).open && page.last(PULSE).ok(pulse());
+    await flush();
+    quiet(page, 'both are');
+  },
+  async 'a long drop never asks the reader to do anything about what they are reading'() {
+    const page = await settled();
+    page.home.refreshBriefing();
+    await flush();
+    await page.lose(BRIEFING, (call) => call.drop());
+    await page.stream(false);
+    await page.pass(20 * 60 * 1000);
+    assert.deepStrictEqual(page.warnings, [], 'the account says nothing of the link');
+    assert.strictEqual(page.state().briefing, 'confirmed');
+    await page.stream(true);
+    await page.passAnswering(20000, BRIEFING, (call) => call.status(503));
+    assert.deepStrictEqual(page.warnings, [], 'its time starts at the return');
+    await page.passAnswering(12000, BRIEFING, (call) => call.status(503));
+    assert.strictEqual(page.warnings.length, 1, 'a journal that is there and still has no answer is said');
+    assert.strictEqual(page.state().briefing, 'confirmed');
+    page.home.refreshBriefing();
+    await flush();
+    page.last(BRIEFING).ok(briefing('confirmed'));
+    await flush();
+    assert.deepStrictEqual(page.warnings, []);
+  },
+  async 'a link that keeps coming and going does not renew health'() {
+    const page = await settled();
+    for (let spent = 0; spent < 32000; spent += 8000) {
+      await page.stream(false); await page.pass(4000);
+      await page.stream(true); await page.pass(4000);
+    }
+    said(page, 2, 'no answer in 32 s');
+  },
+  async 'time the page is hidden ages health and nothing else'() {
+    const page = await settled();
+    page.home.refreshBriefing();
+    await flush();
+    await page.lose(BRIEFING);
+    await page.show(false);
+    await page.pass(3 * 3600 * 1000);
+    await page.show(true);
+    assert.strictEqual(page.glance().verdict, 'unavailable', 'a three hour old report is not current');
+    assert.deepStrictEqual(page.warnings, [], 'the account waited');
+    await page.passAnswering(4000, BRIEFING, (call) => call.ok(briefing('confirmed')));
+    await page.pass(60000);
+    assert.deepStrictEqual(page.warnings, []);
+
+    const brief = await settled();
+    await brief.stream(false);
+    await brief.show(false);
+    await brief.pass(10000);
+    await brief.show(true);
+    quiet(brief, 'a short absence says nothing');
+  },
+  async 'one lost pulse read is asked again without a word'() {
+    for (const lose of [(call) => call.status(503), (call) => call.drop()]) {
+      const page = await settled();
+      page.home.refreshVitals();
+      await flush();
+      await page.lose(PULSE, lose);
+      quiet(page, 'lost');
+      const before = page.of(PULSE).length;
+      await page.passAnswering(3000, PULSE, (call) => call.ok(pulse()));
+      quiet(page, 'answered');
+      assert.strictEqual(page.of(PULSE).length, before + 1, 'control: it was asked again');
+      await page.send('supervisor', status());
+      await page.pass(20000);
+      quiet(page, 'and nothing was left to run out');
+    }
+  },
+  async 'a pulse that keeps failing on a live stream is said, after a few asks'() {
+    const page = await settled();
+    page.home.refreshVitals();
+    const before = page.of(PULSE).length;
+    const live = async (ms) => {
+      for (let i = 0; i < ms; i += 5000) { await page.send('supervisor', status()); await page.passAnswering(5000, PULSE, (call) => call.status(503)); }
+    };
+    await live(25000);
+    quiet(page, 'inside its time');
+    await live(10000);
+    said(page, 1, 'service status is not confirmed');
+    const asked = page.of(PULSE).length - before;
+    assert.ok(asked <= 18, `asked ${asked} times, retries included`);
+    await live(60000);
+    said(page, 1, 'and stays said');
+    assert.ok(page.of(PULSE).length - before <= asked + 3, 'nothing keeps asking once it is said');
+  },
+  async 'a pulse left without an answer is said when its bound passes'() {
+    const page = await settled();
+    page.home.refreshVitals();
+    for (let i = 0; i < 7; i += 1) { await page.send('supervisor', status()); await page.pass(5000); }
+    said(page, 1, 'its time ran from when it was asked');
+  },
+  async 'a bad answer is said at once'() {
+    const bad = {
+      'a 500': (call) => call.status(500),
+      'a 200 that is not JSON': (call) => call.text('{not json'),
+      'a 200 without what pulse must carry': (call) => call.ok({ health_glance: {} }),
+      'a refusal': (call) => call.status(403),
+      'lost browser access': (call) => call.status(409, { reason_code: 'local_access_closed' }),
+    };
+    for (const [name, answer] of Object.entries(bad)) {
+      const page = await settled();
+      page.home.refreshVitals();
+      await flush();
+      answer(page.last(PULSE));
+      await flush();
+      said(page, 1, name);
+    }
+  },
+  async 'a mistake in the page itself never passes for a lost link'() {
+    const page = await settled();
+    let broken = true;
+    page.window.solShellChrome = { setHomeBadgeDelta() { if (broken) { broken = false; throw new TypeError('not a function'); } } };
+    page.home.refreshVitals();
+    await flush();
+    page.last(PULSE).ok(pulse());
+    await flush();
+    assert.strictEqual(broken, false, 'control: it threw');
+    said(page, 1, 'a TypeError from drawing');
+  },
+  async 'a real fault shows while other answers are late'() {
+    const page = await settled();
+    page.home.refreshVitals();
+    await flush();
+    await page.lose(PULSE);
+    await page.send('supervisor', status({ crashed: [{ name: 'convey', phase: 'stopped' }] }));
+    assert.strictEqual(page.glance().verdict, 'attention');
+    assert.strictEqual(page.home.issues().length, 1);
+    await page.send('supervisor', { event: 'status-error' });
+    assert.strictEqual(page.glance().notes, 1, 'nor is an unreadable supervisor kept');
+  },
+  async 'pulse and the briefing are lost and kept apart'() {
+    const page = await settled();
+    page.home.refreshBriefing();
+    await flush();
+    await page.lose(BRIEFING);
+    quiet(page, 'the account stays');
+    page.home.refreshVitals();
+    await flush();
+    page.last(PULSE).ok(pulse());
+    await flush();
+    await page.passAnswering(4000, BRIEFING, (call) => call.ok(briefing('confirmed')));
+    await page.pass(20000);
+    assert.deepStrictEqual(page.warnings, [], 'its own answer settled it');
+  },
+  async 'an account that cannot be read again is kept, and says so'() {
+    for (const answer of [(call) => call.status(500), (call) => call.text('{not json')]) {
+      const page = await settled();
+      page.home.refreshBriefing();
+      await flush();
+      answer(page.last(BRIEFING));
+      await flush();
+      assert.strictEqual(page.warnings.length, 1);
+      assert.ok(page.panel.innerHTML.includes('confirmed'));
+      page.home.refreshBriefing();
+      await flush();
+      page.last(BRIEFING).ok(briefing('confirmed'));
+      await flush();
+      assert.deepStrictEqual(page.warnings, [], 'the same account again takes the warning away');
+    }
+  },
+  async 'with no account to keep, the error and its retry are shown'() {
+    const page = makeHome();
+    await page.stream(true);
+    page.home.refreshBriefing();
+    await flush();
+    page.last(BRIEFING).status(500);
+    await flush();
+    assert.ok(page.panel.innerHTML.includes('data-phase="error"'));
+  },
+  async 'replies out of order leave the newest'() {
+    const ask = async (page) => { page.home.refreshBriefing(); page.home.refreshBriefing(); await flush(); return page.of(BRIEFING).slice(-2); };
+    let page = await settled();
+    let [older, newer] = await ask(page);
+    newer.ok(briefing('newer')); await flush();
+    older.ok(briefing('older')); await flush();
+    assert.strictEqual(page.state().briefing, 'newer', 'a late older answer');
+
+    page = await settled();
+    [older, newer] = await ask(page);
+    newer.ok(briefing('newer')); await flush();
+    older.status(500); await flush();
+    assert.strictEqual(page.state().briefing, 'newer');
+    assert.deepStrictEqual(page.warnings, [], 'a late older failure');
+
+    // The newer read found nothing, so an older answer is still the best there is.
+    page = await settled();
+    [older] = await ask(page);
+    for (const wait of [1000, 3000, 0]) { page.last(BRIEFING).status(503); await page.pass(wait); }
+    assert.strictEqual(page.problem(), null);
+    older.ok(briefing('older but good')); await flush();
+    assert.strictEqual(page.state().briefing, 'older but good');
+  },
+  async 'a late older answer takes back no failure that is showing'() {
+    const empty = { exists: false, phase: 'ready', sections: {}, meta: {}, analysis_day: '20261221' };
+    for (const [side, had] of [['an account', briefing('confirmed')], ['a confirmed empty side', empty]]) {
+      for (const code of [500, 409]) {
+        const why = `${side}, ${code}`;
+        const page = await settled();
+        page.home.refreshBriefing(); await flush();
+        page.last(BRIEFING).ok(had); await flush();
+        assert.strictEqual(page.problem(), null, `control: ${why}`);
+        page.home.refreshBriefing(); page.home.refreshBriefing(); await flush();
+        const [older, newer] = page.of(BRIEFING).slice(-2);
+        newer.status(code, code === 409 ? { reason_code: 'local_access_closed' } : {}); await flush();
+        const shown = page.problem();
+        assert.strictEqual(shown, had.exists ? 'notice' : 'error', why);
+        older.ok(had); await flush();
+        assert.strictEqual(page.problem(), shown, `${why}: the same answer, late`);
+        page.home.refreshBriefing(); await flush();
+        page.last(BRIEFING).ok(had); await flush();
+        assert.strictEqual(page.problem(), null, `${why}: a newer answer settles it`);
+      }
+      // The same once an unanswered read has run out of time.
+      const page = await settled();
+      page.home.refreshBriefing(); await flush();
+      page.last(BRIEFING).ok(had); await flush();
+      page.home.refreshBriefing(); await flush();
+      const stuck = page.last(BRIEFING);
+      page.home.refreshBriefing(); await flush();
+      for (let spent = 0; spent < 36000; spent += 250) {
+        page.of(BRIEFING).filter((call) => call.open && call !== stuck).forEach((call) => call.status(503));
+        if (spent % 5000 === 0) await page.send('supervisor', status());
+        await page.pass(250);
+      }
+      const shown = page.problem();
+      assert.ok(shown, `${side}: it is said`);
+      stuck.ok(had); await flush();
+      assert.strictEqual(page.problem(), shown, `${side}: and a read from before it does not take it back`);
+    }
+  },
+  async 'a pulse asked before a drop has no say after it'() {
+    for (const deaf of [false, true]) {
+      const why = deaf ? 'a network that ignores the abort' : 'an aborted read';
+      const page = await settled({ deaf });
+      page.home.refreshVitals();
+      await page.send('cortex', { event: 'finish', name: 'pulse' }); // waits behind that read
+      const stuck = page.last(PULSE);
+      await page.stream(false);
+      await page.stream(true);
+      assert.strictEqual(stuck.aborted, true, why);
+      assert.notStrictEqual(page.last(PULSE), stuck, `${why}: asked again at once`);
+      quiet(page, `${why}: the read it let go is not a failure`);
+      page.last(PULSE).ok(pulse({ narrative_content: 'after the drop' }));
+      await flush();
+      if (deaf) stuck.ok(pulse({ narrative_content: 'before the drop' }));
+      await flush();
+      page.of(PULSE).filter((call) => call.open && call !== stuck).forEach((call) => call.ok(pulse({ narrative_content: 'after the drop' })));
+      await flush();
+      assert.strictEqual(page.state().pulse.narrative_content, 'after the drop', why);
+      const before = page.of(PULSE).length;
+      await page.send('cortex', { event: 'finish', name: 'pulse' });
+      assert.strictEqual(page.of(PULSE).length, before + 1, `${why}: the next change is still read`);
+    }
+  },
+  async 'a page that opened into trouble reads again for whichever answer it did not use'() {
+    // Pulse failed, then was asked again, and that answer landed in a drop.
+    let page = makeHome();
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).ok(pulse()); await flush();
+    page.last(BRIEFING).ok(briefing('confirmed')); await flush();
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).status(500); await flush();
+    page.home.refreshVitals(); await flush();
+    const late = page.last(PULSE);
+    await page.stream(false);
+    late.ok(pulse({ narrative_content: 'late' })); await flush();
+    assert.strictEqual(page.state().pulse.narrative_content, 'a day', 'control: it was not used');
+    let before = page.of(PULSE).length;
+    await page.stream(true);
+    assert.strictEqual(page.of(PULSE).length, before + 1, 'pulse');
+
+    // The briefing failed and pulse did not.
+    page = makeHome();
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).ok(pulse()); await flush();
+    page.last(BRIEFING).status(500); await flush();
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).ok(pulse()); await flush();
+    before = page.of(BRIEFING).length;
+    await page.stream(true);
+    assert.strictEqual(page.of(BRIEFING).length, before + 1, 'briefing');
+
+    // Control: with both used, the first connect reads neither again.
+    page = makeHome();
+    page.home.refreshVitals(); await flush();
+    page.last(PULSE).ok(pulse()); await flush();
+    page.last(BRIEFING).ok(briefing('confirmed')); await flush();
+    before = page.calls.length;
+    await page.stream(true);
+    assert.strictEqual(page.calls.slice(before).filter((call) => [PULSE, BRIEFING].includes(call.url)).length, 0);
+  },
+  async 'getting started, agents and the notice count keep their last answer'() {
+    const page = await settled();
+    const urls = { firstMinutes: '/app/home/api/first-minutes', agents: '/app/agents/api/state', notices: '/api/notifications' };
+    const good = { firstMinutes: { window_open: true, setup: {} }, agents: { connections: [] }, notices: { protocol_version: 1, unread_total: 4 } };
+    const read = { firstMinutes: () => page.home.readFirstMinutes(), agents: () => page.home.readAgents(), notices: () => page.home.refreshNoticeUnread() };
+    for (const name of Object.keys(urls)) {
+      page.of(urls[name]).filter((call) => call.open).forEach((call) => call.ok(good[name]));
+      await flush();
+      read[name]();
+      await flush();
+      if (page.last(urls[name]).open) page.last(urls[name]).ok(good[name]);
+      await flush();
+      const before = JSON.stringify([page.state()[name], page.state().noticesStale]);
+      read[name]();
+      await flush();
+      await page.lose(urls[name]);
+      assert.strictEqual(JSON.stringify([page.state()[name], page.state().noticesStale]), before, `${name} is kept`);
+      await page.passAnswering(30000, urls[name], (call) => call.status(503));
+      assert.notStrictEqual(JSON.stringify([page.state()[name], page.state().noticesStale]), before, `${name} is not kept for ever`);
+    }
+  },
+  async 'a shell with no answer about failures shows every one'() {
+    const page = await settled({ outcomes: false });
+    page.home.refreshVitals();
+    await flush();
+    await page.lose(PULSE, (call) => call.drop());
+    said(page, 1, 'a dropped read');
+    page.home.refreshBriefing();
+    await flush();
+    await page.lose(BRIEFING, (call) => call.drop());
+    assert.strictEqual(page.warnings.length, 1);
+  },
+  async 'an answer after the view has gone changes nothing'() {
+    const page = await settled();
+    page.home.refreshBriefing();
+    page.home.refreshVitals();
+    await flush();
+    const before = JSON.stringify(page.state());
+    const [late, latePulse] = [page.last(BRIEFING), page.last(PULSE)];
+    await page.stream(false); // leaves the kept time with a timer running
+    assert.ok(page.timers.size > 0, 'control: there is something to stop');
+    page.window.SolViews.dispose();
+    late.ok(briefing('late'));
+    latePulse.ok(pulse({ narrative_content: 'late' }));
+    await page.pass(60000);
+    assert.strictEqual(JSON.stringify(page.state()), before);
+    assert.deepStrictEqual(page.warnings, []);
+    assert.strictEqual(page.timers.size, 0, 'the timers');
+  },
+};
+
+(async () => {
+  const only = process.argv[3];
+  let ran = 0;
+  let failures = 0;
+  for (const [name, run] of Object.entries(cases)) {
+    if (only && !name.includes(only)) continue;
+    ran += 1;
+    try { await run(); } catch (error) { failures += 1; console.error(`FAILS ${name}\n  ${error.stack.split('\n').slice(0, 6).join('\n  ')}`); }
+  }
+  if (!ran) throw new Error('no case ran');
+  if (failures) { console.error(`${failures} of ${ran} failed`); process.exit(1); }
+  console.log(`${ran} link loss cases passed`);
+})().catch((error) => { console.error(error); process.exit(1); });

@@ -48,6 +48,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, when `solstone call speakers build-from-tags` can't save your voice, it now says why. before, it printed `Reason: None`.
 - the transcripts and speakers views could show your name on a line with no saved voice to back it up. if your saved voice is missing or can't be read, lines matched to it now show without a name. lines matched to a person you later merged into yourself do too, even with a saved voice, unless you named those lines yourself. on the speakers view, you can name the others, or use recent ones to teach your voice.
 - on the speakers view, lines you marked as yours can now all teach your voice, even when they came from two devices in the same minute. before, they were all counted, but some were left out when your voice was learned. a marked line whose voice data is gone is no longer counted, so the number of statements you've taught may change a little.
+- on the today view, losing the connection to your journal for a few seconds no longer shows status warnings that clear moments later, or replaces yesterday's write-up with an error. what you were reading stays, and a problem that lasts still shows.
 
 ## [2.0.118] - 2026-12-22
 
