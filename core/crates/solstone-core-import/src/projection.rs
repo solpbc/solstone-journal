@@ -491,10 +491,11 @@ fn project(
         || manifest_corrupted
         || archive_corrupted;
 
-    let publication = imported_raw_value
+    // Read in place: a large import's record runs to tens of megabytes.
+    let raw_publication = imported_raw_value;
+    let publication = raw_publication
         .as_ref()
-        .and_then(|v| serde_json::from_value::<PublicationRecord>(v.clone()).ok());
-    let raw_publication = imported_raw_value.clone();
+        .and_then(|value| PublicationRecord::deserialize(value).ok());
 
     let attempt = match attempt_read {
         Some(AttemptRead::Present(facts)) => Some(facts),
@@ -534,7 +535,7 @@ fn project(
     }
 
     // Determine source_type and display name
-    let raw_pub_obj = imported_raw_value.as_ref().and_then(Value::as_object);
+    let raw_pub_obj = raw_publication.as_ref().and_then(Value::as_object);
     let mut source_type = derive_source_type(
         metadata.as_ref(),
         publication.as_ref(),

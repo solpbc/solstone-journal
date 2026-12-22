@@ -594,6 +594,17 @@ pub(crate) fn load_import_info_for_locale(
     timestamp: &str,
     locale: &str,
 ) -> Result<ImportInfo, std::io::Error> {
+    load_projected_import(root, timestamp, locale).map(|(info, _)| info)
+}
+
+/// The row an import reads as, and the projection it came from. The projection holds the whole
+/// published record, so a page that also shows that record takes it from here: reading a large
+/// one again costs most of a second.
+fn load_projected_import(
+    root: &Path,
+    timestamp: &str,
+    locale: &str,
+) -> Result<(ImportInfo, solstone_core_import::ImportProjection), std::io::Error> {
     let directory = root.join("imports").join(timestamp);
     let created_at = ctime(&directory)?;
     let mut values = Map::new();
@@ -658,8 +669,8 @@ pub(crate) fn load_import_info_for_locale(
     values.insert("processed".into(), Value::Bool(false));
     values.insert("error".into(), Value::Null);
     values.insert("error_stage".into(), Value::Null);
-    let imported = object_from_file(&directory.join("imported.json")).ok();
-    if let Some(result) = &imported {
+    let proj = solstone_core_import::project_import_result(root, timestamp);
+    if let Some(result) = proj.raw_publication.as_ref().and_then(Value::as_object) {
         values.insert("processed".into(), Value::Bool(true));
         for key in [
             "total_files_created",
@@ -691,7 +702,6 @@ pub(crate) fn load_import_info_for_locale(
             values.insert("duration_minutes".into(), json!(duration));
         }
     }
-    let proj = solstone_core_import::project_import_result(root, timestamp);
     values.insert("status".into(), json!(proj.status.as_str()));
     values.insert(
         "error".into(),
@@ -744,10 +754,13 @@ pub(crate) fn load_import_info_for_locale(
             values.insert("source_display".into(), json!(proj.source_display));
         }
     }
-    Ok(ImportInfo {
-        imported_at,
-        values,
-    })
+    Ok((
+        ImportInfo {
+            imported_at,
+            values,
+        },
+        proj,
+    ))
 }
 
 fn source(name: &str) -> Option<&'static SourceMetadata> {
@@ -1363,7 +1376,7 @@ pub(crate) async fn detail(
 }
 
 fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
-    let Ok(info) = load_import_info_for_locale(&state.root, &timestamp, locale) else {
+    let Ok((info, mut projection)) = load_projected_import(&state.root, &timestamp, locale) else {
         return import_not_found("Import not found");
     };
     let directory = state.root.join("imports").join(&timestamp);
@@ -1375,12 +1388,12 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
             .map(Value::Object)
             .unwrap_or(Value::Null),
     );
-    body.insert(
-        "imported_json".into(),
-        object_from_file(&directory.join("imported.json"))
-            .map(Value::Object)
-            .unwrap_or(Value::Null),
-    );
+    let published = projection.raw_publication.is_some();
+    let imported = projection
+        .raw_publication
+        .take()
+        .filter(Value::is_object)
+        .unwrap_or(Value::Null);
     let mut saved_start = body
         .get("import_json")
         .and_then(|value| {
@@ -1413,10 +1426,9 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     if let Ok(segments) = value_from_file(&directory.join("segments.json")) {
         body.insert("segments_json".into(), segments);
     }
-    if untimed_transcript(&state.root, body.get("imported_json")) {
+    if untimed_transcript(&state.root, Some(&imported)) {
         body.insert("untimed_transcript".into(), json!(true));
     }
-    let projection = solstone_core_import::project_import_result(&state.root, &timestamp);
     // Whether the page offers deleting it whole: not while it runs or waits to.
     body.insert(
         "deletable".into(),
@@ -1437,10 +1449,7 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     if saved_start == solstone_core_import::saved_start::SavedStartState::Eligible
         && (active
             || projection.status != solstone_core_import::ProjectionStatus::Pending
-            || projection.raw_publication.is_some()
-            || body
-                .get("imported_json")
-                .is_some_and(|value| !value.is_null()))
+            || published)
     {
         saved_start = solstone_core_import::saved_start::SavedStartState::Unknown;
     }
@@ -1450,11 +1459,11 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     );
     // A journal-archive merge records its results in import.json; imports from earlier
     // builds carry them in imported.json.
-    let records = ["imported_json", "import_json"].map(|record| body.get(record).cloned());
+    let started = body.get("import_json").cloned().unwrap_or(Value::Null);
+    let records = [&imported, &started];
     let recorded = |key: &str| {
         records
             .iter()
-            .flatten()
             .find_map(|record| record.get(key).filter(|value| !value.is_null()))
             .cloned()
     };
@@ -1561,7 +1570,32 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     );
     let apple = crate::body_state::apple_imports(&state.root);
     crate::body_state::overlay(locale, &state.root, &timestamp, &mut body, &apple);
+    let mut imported = imported;
+    shorten_lists(&mut imported);
+    body.insert("imported_json".into(), imported);
     json_response(StatusCode::OK, Value::Object(body))
+}
+
+/// The page prints this record as it stands, and a large import's lists every segment and file
+/// it wrote. Keep the start of each long list, and say beside it how many there were. The page
+/// lists `all_created_files`, which older imports carry, row by row, so that one stays whole.
+fn shorten_lists(value: &mut Value) {
+    const SHOWN: usize = 100;
+    let Value::Object(fields) = value else {
+        return;
+    };
+    let mut totals = Vec::new();
+    for (key, field) in fields.iter_mut() {
+        match field {
+            Value::Array(rows) if rows.len() > SHOWN && key != "all_created_files" => {
+                totals.push((format!("{key}_total"), json!(rows.len())));
+                rows.truncate(SHOWN);
+            }
+            Value::Object(_) => shorten_lists(field),
+            _ => {}
+        }
+    }
+    fields.extend(totals);
 }
 
 /// Whether a text import landed untimed: a segment it published says, in its header, that

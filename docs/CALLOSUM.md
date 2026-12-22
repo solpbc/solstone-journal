@@ -122,6 +122,8 @@ and remote-network boundary, not a defense against malware already running as th
 
 **Correlation:** `detected.ref` matches `logs.exec.ref`; `segment` groups files from same capture window
 
+**Imports:** an import sends `observed` with `batch: true` for its first 32 segments only. It is a nudge to refresh, not a record per segment; `supervisor.drain` starts the thinking.
+
 **Event Log:** A segment's `events.jsonl` is a mixed durable log with two kinds of writer.
 - **Copied from the bus:** the supervisor appends `observe` and `think` events that carry `day` + `segment` (`solstone-core/src/supervisor/tick.rs`, `handle_segment_event_log`). That allowlist is the whole set it copies.
 - **Appended directly by the producer**, never broadcast: `observe.transcribed` (transcribe), `observe.interrupted` (sense), device-ingest records (ingest), and `retention.original_deleted` (see the `retention` tract).

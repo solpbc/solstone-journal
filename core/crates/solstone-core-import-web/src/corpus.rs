@@ -2074,6 +2074,34 @@ pub(crate) mod tests {
     }
 
     #[tokio::test]
+    async fn detail_shows_the_start_of_a_long_record_and_how_much_there_was() {
+        let temp = phase_root("empty");
+        let id = "20260809_091500";
+        let directory = temp.path().join("imports").join(id);
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join("import.json"), "{}").unwrap();
+        let rows: Vec<Value> = (0..101).map(|row| json!({ "row": row })).collect();
+        let record = json!({"segments": rows, "all_created_files": rows, "indexing": {"queued": rows, "declined": [1]}});
+        fs::write(directory.join("imported.json"), record.to_string()).unwrap();
+        let (status, detail) =
+            json_request(temp.path(), "GET", &format!("/app/import/api/{id}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let shown = &detail["imported_json"];
+        for list in [shown, &shown["indexing"]] {
+            let key = if list["segments"].is_array() {
+                "segments"
+            } else {
+                "queued"
+            };
+            assert_eq!(list[key].as_array().unwrap().len(), 100);
+            assert_eq!(list[format!("{key}_total")], 101);
+        }
+        assert_eq!(shown["all_created_files"].as_array().unwrap().len(), 101);
+        assert_eq!(shown["indexing"]["declined"], json!([1]));
+        assert!(shown["indexing"].get("declined_total").is_none());
+    }
+
+    #[tokio::test]
     async fn detail_shows_staged_entities_from_archive_merge_result() {
         use solstone_core_import_sources::archive::{ArchiveMergeOptions, merge_journal_archive};
 
