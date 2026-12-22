@@ -3299,22 +3299,49 @@ asyncCase('store: an older read that settles last leaves the newer one on record
   }
 });
 
-asyncCase('store: an answer that lands after its view has gone is not kept', async () => {
+// A host whose fetch doesn't stop on an abort can still answer, or fail, after
+// the view has gone. Either way it says nothing about the view that is there now.
+asyncCase('store: what lands after its view has gone is not kept, answer or failure', async () => {
+  for (const kind of ['read', 'fetch']) {
+    for (const ending of ['answers', 'fails']) {
+      for (const before of [null, { n: 1 }]) {
+        const page = makePage({ pathname: '/app/entities/' });
+        const url = '/app/x/api/state';
+        const waiting = [];
+        const ask = () => new Promise((resolve, reject) => waiting.push({ resolve, reject }));
+        page.window.apiJson = ask;
+        page.window.fetch = ask;
+        const abort = page.window.SolStore.createAbort();
+        const scope = page.window.SolStore.scope(abort.signal);
+        if (before) {
+          const kept = scope.read(url);
+          waiting.shift().resolve(before);
+          await kept;
+        }
+        scope[kind](url, kind === 'read' ? { fresh: true } : undefined);
+        abort.abort();
+        if (ending === 'answers') waiting.shift().resolve({ status: 200 });
+        else waiting.shift().reject(new TypeError('Failed to fetch'));
+        await flush();
+        const label = `${kind} ${ending}, ${before ? 'with an answer' : 'nothing'} on record`;
+        assert.deepStrictEqual(page.window.SolStore.last(url)?.result ?? null, before, label);
+        assert.strictEqual(page.window.SolStore.last(url)?.error ?? null, null, label);
+      }
+    }
+  }
+});
+
+asyncCase('store: a read the view\'s end cut off is still on record as cut off', async () => {
   const page = makePage({ pathname: '/app/entities/' });
-  // A host whose fetch doesn't stop on an abort, so the answer still lands.
-  const answers = [];
-  page.window.apiJson = () => new Promise((resolve) => answers.push(resolve));
-  page.window.fetch = () => new Promise((resolve) => answers.push(resolve));
   const abort = page.window.SolStore.createAbort();
   const scope = page.window.SolStore.scope(abort.signal);
   scope.read('/app/x/api/read');
   scope.fetch('/app/x/api/fetch');
-  abort.abort();
-  answers.forEach((answer) => answer({ status: 200 }));
   await flush();
-  assert.strictEqual(answers.length, 2);
-  assert.strictEqual(page.window.SolStore.last('/app/x/api/read'), null);
-  assert.strictEqual(page.window.SolStore.last('/app/x/api/fetch'), null);
+  abort.abort();
+  await flush();
+  assert.strictEqual(page.window.SolStore.last('/app/x/api/read').error.name, 'AbortError');
+  assert.strictEqual(page.window.SolStore.last('/app/x/api/fetch').error.name, 'AbortError');
 });
 
 asyncCase('scripts: a view script that has loaded keeps no listener, so it keeps nothing it was read from', async () => {

@@ -140,6 +140,13 @@
       inflight.clear();
     }, { once: true });
 
+    // A read this view's end cut off is on record as cut off. Any other failure
+    // that lands after the end says nothing about the view there now.
+    function rememberFailure(key, number, error) {
+      if (ended() && error?.name !== 'AbortError') return;
+      remember(key, number, { result: null, error: describe(error) });
+    }
+
     function read(url, opts) {
       // A save is never cut short by a view going away: its outcome would be
       // unknown. It goes out exactly as it would without a scope.
@@ -163,7 +170,7 @@
         },
         (error) => {
           if (inflight.get(key) === settled) inflight.delete(key);
-          remember(key, number, { result: null, error: describe(error) });
+          rememberFailure(key, number, error);
           return ended() ? never() : Promise.reject(error);
         }
       );
@@ -191,7 +198,7 @@
           return response;
         },
         (error) => {
-          remember(key, number, { result: null, error: describe(error) });
+          rememberFailure(key, number, error);
           return ended() ? never() : Promise.reject(error);
         }
       );
