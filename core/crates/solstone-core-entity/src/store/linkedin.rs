@@ -7,7 +7,7 @@
 //! never written beside the person. So it leaves and returns with the import,
 //! and follows the person through a merge or a rename by name alone.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
@@ -17,7 +17,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use solstone_core_entity_matching::normalize_resolution_query;
-use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
+use solstone_core_journal_io::{
+    JsonWriteOptions, LockOptions, hold_lock, list_dir_entries, read_optional_text, write_json,
+};
 
 use super::{JournalEntity, identity_is_principal, live_journal_entities};
 
@@ -133,11 +135,10 @@ fn failed(error: impl std::fmt::Display) -> io::Error {
 }
 
 fn read_state(journal: &Path) -> io::Result<Option<State>> {
-    match std::fs::read(journal.join(STATE_FILE)) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map(Some).map_err(failed),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(error),
-    }
+    read_optional_text(journal.join(STATE_FILE))
+        .map_err(failed)?
+        .map(|text| serde_json::from_str(&text).map_err(failed))
+        .transpose()
 }
 
 /// Change the state under its lock, making the key the first time.
@@ -301,44 +302,26 @@ static LOOKUPS: LazyLock<Mutex<Lookups>> = LazyLock::new(Default::default);
 /// went without the importer, by sync or a restored backup, are noticed.
 fn stamp(journal: &Path) -> io::Result<Stamp> {
     let mut found = Vec::new();
-    let days = match std::fs::read_dir(journal.join("chronicle")) {
-        Ok(days) => days,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(found),
-        Err(error) => return Err(error),
-    };
-    for day in days {
-        let day = day?;
+    for day in list_dir_entries(&journal.join("chronicle")).map_err(failed)? {
         if day
-            .file_name()
+            .name
             .to_str()
             .is_none_or(|name| name.len() != 8 || !name.bytes().all(|byte| byte.is_ascii_digit()))
         {
             continue;
         }
-        let segments = match std::fs::read_dir(day.path().join(STREAM)) {
-            Ok(segments) => segments,
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
-                ) =>
-            {
-                continue;
-            }
-            Err(error) => return Err(error),
-        };
-        for segment in segments {
-            let segment = segment?;
+        for segment in list_dir_entries(&day.path.join(STREAM)).map_err(failed)? {
             // A segment part way through a delete is named with a dot.
-            if segment.file_name().to_string_lossy().starts_with('.') {
+            if segment.name.to_string_lossy().starts_with('.') {
                 continue;
             }
-            let file = segment.path().join(CONNECTIONS_FILE);
-            match std::fs::symlink_metadata(&file) {
-                Ok(meta) if meta.is_file() => {
-                    found.push((file, meta.len(), meta.modified().ok()));
-                }
-                _ => {}
+            let file = segment.path.join(CONNECTIONS_FILE);
+            // journal-io reads no file's time, which is all this wants.
+            #[allow(clippy::disallowed_methods)]
+            if let Ok(meta) = std::fs::symlink_metadata(&file)
+                && meta.is_file()
+            {
+                found.push((file, meta.len(), meta.modified().ok()));
             }
         }
     }
@@ -360,7 +343,9 @@ fn read_records(file: &Path) -> io::Result<Vec<Placed>> {
         part(segment.parent().and_then(Path::parent)),
         part(Some(segment)),
     );
-    std::fs::read_to_string(file)?
+    read_optional_text(file)
+        .map_err(failed)?
+        .unwrap_or_default()
         .lines()
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
@@ -538,13 +523,22 @@ pub fn forget_person(journal: &Path, entity_id: &str) -> io::Result<()> {
     })
 }
 
-/// Drop every answer about connections whose import is being erased.
-pub fn forget_connections(journal: &Path, gone: &[Marks]) -> io::Result<()> {
-    let links: BTreeSet<&str> = gone.iter().map(|marks| marks.link.as_str()).collect();
-    let names: BTreeSet<&str> = gone.iter().map(|marks| marks.name.as_str()).collect();
+/// Drop every answer about connections whose import is being erased, but not
+/// one about a connection another import still holds.
+pub fn forget_connections(journal: &Path, gone: &[Marks], held: &[Marks]) -> io::Result<()> {
+    let sets = |marks: &[Marks]| -> (HashSet<String>, HashSet<String>) {
+        marks
+            .iter()
+            .map(|marks| (marks.link.clone(), marks.name.clone()))
+            .unzip()
+    };
+    let (gone, held) = (sets(gone), sets(held));
+    let within = |marks: &Marks, (links, names): &(HashSet<String>, HashSet<String>)| {
+        (!marks.link.is_empty() && links.contains(&marks.link))
+            || (!marks.name.is_empty() && names.contains(&marks.name))
+    };
     forget(journal, |said| {
-        (!said.marks.link.is_empty() && links.contains(said.marks.link.as_str()))
-            || (!said.marks.name.is_empty() && names.contains(said.marks.name.as_str()))
+        within(&said.marks, &gone) && !within(&said.marks, &held)
     })
 }
 

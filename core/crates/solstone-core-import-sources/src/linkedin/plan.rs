@@ -170,25 +170,59 @@ fn new_connections(
         .iter()
         .filter_map(|row| Some((row.day.as_str(), row.marks.as_ref()?)))
         .collect();
-    let mut known: BTreeSet<&str> = BTreeSet::new();
+    let connections: Vec<(Connection, Marks)> = connections
+        .into_iter()
+        .map(|connection| {
+            let marks = key.marks(&connection);
+            (connection, marks)
+        })
+        .collect();
+    let here: BTreeSet<String> = connections
+        .iter()
+        .flat_map(|(_, marks)| [marks.link.clone(), marks.name.clone()])
+        .filter(|mark| !mark.is_empty())
+        .collect();
+    let mut links: BTreeSet<&str> = before
+        .iter()
+        .map(|(_, marks)| marks.link.as_str())
+        .collect();
+    links.remove("");
+    // Two people can share a name and a day. A name settles who a held row is
+    // only when its address is missing or no longer in the export.
+    let mut names: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for (_, marks) in &before {
-        known.extend([marks.link.as_str(), marks.name.as_str()]);
+        if !marks.name.is_empty() {
+            names.entry(&marks.name).or_default().insert(&marks.link);
+        }
     }
-    known.remove("");
-    let mut here = BTreeSet::new();
+    let mut links_here = BTreeSet::new();
+    let mut rows_here: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut fresh: BTreeMap<String, Vec<(Connection, Marks)>> = BTreeMap::new();
     let mut already = 0;
-    for connection in connections {
-        let marks = key.marks(&connection);
-        let seen = known.contains(marks.link.as_str()) || known.contains(marks.name.as_str());
+    for (connection, marks) in connections {
         // The same row twice in one export is one connection.
-        let twice = [&marks.link, &marks.name]
-            .iter()
-            .any(|mark| !mark.is_empty() && here.contains(*mark));
-        here.extend([marks.link.clone(), marks.name.clone()]);
+        let same_name = rows_here.entry(marks.name.clone()).or_default();
+        let twice = if marks.link.is_empty() {
+            !marks.name.is_empty() && !same_name.is_empty()
+        } else {
+            !links_here.insert(marks.link.clone())
+                || (!marks.name.is_empty() && same_name.iter().any(String::is_empty))
+        };
+        same_name.push(marks.link.clone());
+        if twice {
+            continue;
+        }
+        let seen = links.contains(marks.link.as_str())
+            || names.get_mut(marks.name.as_str()).is_some_and(|held| {
+                let found = held
+                    .iter()
+                    .copied()
+                    .find(|link| marks.link.is_empty() || !here.contains(*link));
+                found.is_some_and(|link| held.remove(link))
+            });
         if seen {
             already += 1;
-        } else if !twice {
+        } else {
             fresh
                 .entry(connection.day.clone())
                 .or_default()

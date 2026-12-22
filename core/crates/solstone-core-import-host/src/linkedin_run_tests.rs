@@ -20,6 +20,8 @@ use std::{
 
 const FIRST: &str = "20261203_010000";
 const SECOND: &str = "20261203_020000";
+const THIRD: &str = "20261203_030000";
+const FOURTH: &str = "20261203_040000";
 const BASIC: &str = "Basic_LinkedInDataExport_12-01-2026.zip";
 const COMPLETE: &str = "Complete_LinkedInDataExport_12-03-2026.zip";
 /// Held only by files an import never opens.
@@ -424,4 +426,103 @@ fn an_erased_day_of_connections_leaves_no_name_and_stays_gone() {
     assert_eq!(review(journal, &media, SECOND)["entries"], 0);
     bring_in(journal, SECOND, COMPLETE, &complete());
     nothing_left();
+}
+
+#[test]
+fn erasing_an_old_import_keeps_an_answer_a_newer_one_still_needs() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    person(journal, "theo", "Theo Park");
+    bring_in(journal, FIRST, BASIC, &basic());
+    assert!(linkedin::not_them(journal, "theo").unwrap());
+    let old = delete_import(journal, FIRST);
+    bring_in(journal, SECOND, BASIC, &basic());
+    assert!(!known(journal));
+    erase(journal, &old);
+    assert!(!known(journal), "the newer import still holds them");
+    // One in the trash can come back, so it counts too.
+    let newer = delete_import(journal, SECOND);
+    bring_in(journal, THIRD, BASIC, &basic());
+    let last = delete_import(journal, THIRD);
+    erase(journal, &last);
+    recover(journal, &newer);
+    assert!(!known(journal), "a restored import still holds them");
+    let newer = delete_import(journal, SECOND);
+    erase(journal, &newer);
+    bring_in(journal, FOURTH, BASIC, &basic());
+    assert!(known(journal));
+}
+
+/// A post's address carries the time it was made.
+fn post(text: &str) -> String {
+    let at: jiff::Timestamp = format!("{}Z", text.replace(' ', "T")).parse().unwrap();
+    format!(
+        "https://www.linkedin.com/feed/update/urn%3Ali%3Ashare%3A{}",
+        ((at.as_second() * 1000 + 400) << 22) | 77
+    )
+}
+
+#[test]
+fn a_later_export_adds_only_what_is_new_and_counts_what_was_edited() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let old = post("2024-03-05 16:20:00");
+    let shares = |first: &str, more: &str| {
+        format!(
+            "Date,ShareLink,ShareCommentary,SharedUrl,MediaUrl,Visibility\n\
+             2024-03-05 16:20:00,{old},{first},,,MEMBER_NETWORK\n{more}"
+        )
+    };
+    let comments = |first: &str, more: &str| {
+        format!("Date,Link,Message\n2024-04-05 12:00:00,{old},{first}\n{more}")
+    };
+    let connections = |rows: &str| format!("First Name,Last Name,URL,Connected On\n{rows}");
+    let theo = "https://www.linkedin.com/in/theo-park";
+    let ines = "https://www.linkedin.com/in/ines-vale";
+    let first = [
+        shares("Shipping day!", ""),
+        comments("Lovely harbour", ""),
+        connections(&format!(
+            "Theo,Park,{theo},05 Jan 2023\nInes,Vale,{ines},05 Jan 2023\n"
+        )),
+    ];
+    let new = post("2026-11-02 18:00:00");
+    let later = [
+        shares(
+            "Shipping day (edited)",
+            &format!("2026-11-02 18:00:00,{new},A new post,,,MEMBER_NETWORK\n"),
+        ),
+        comments(
+            "Lovely harbour (edited)",
+            "2026-11-03 07:00:00,,A new comment\n",
+        ),
+        // One address changed, and someone else of the same name and day.
+        connections(&format!(
+            "Theo,Park,{theo}-2,05 Jan 2023\nInes,Vale,{ines},05 Jan 2023\n\
+             Ines,Vale,{ines}-other,05 Jan 2023\n"
+        )),
+    ];
+    fn files(texts: &[String; 3]) -> Vec<(&'static str, &str)> {
+        ["Shares.csv", "Comments.csv", "Connections.csv"]
+            .into_iter()
+            .zip(texts.iter().map(String::as_str))
+            .collect()
+    }
+    person(journal, "ines", "Ines Vale");
+    let ines_known = || linkedin::fact(journal, "ines").unwrap().is_some();
+    let size = bring_in(journal, FIRST, BASIC, &files(&first));
+    assert_eq!(size["entries"], 4, "{size}");
+    assert!(ines_known());
+    let size = bring_in(journal, SECOND, COMPLETE, &files(&later));
+    assert_eq!(size["entries"], 3, "{size}");
+    let lines = size["review_lines"].to_string();
+    for line in [
+        "new LinkedIn connections: 1",
+        "edited since you first brought them in, kept as they were: 2",
+    ] {
+        assert!(lines.contains(line), "{line} in {lines}");
+    }
+    assert!(!ines_known(), "two people have that name now");
+    let kept = texts(journal).join("\n");
+    assert!(kept.contains("Shipping day!") && !kept.contains("(edited)"));
 }

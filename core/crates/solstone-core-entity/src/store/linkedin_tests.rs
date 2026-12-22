@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+#![allow(clippy::disallowed_methods)]
+
 use std::fs;
 
 use serde_json::json;
@@ -168,9 +170,9 @@ fn not_them_stays_through_a_merge_and_holds_no_name() {
     assert!(!shown(root, "teddy"));
 
     let marks = ensure_key(root).unwrap().marks(&theo);
-    forget_connections(root, &[Marks::default()]).unwrap();
+    forget_connections(root, &[Marks::default()], &[]).unwrap();
     assert!(!shown(root, "teddy"));
-    forget_connections(root, std::slice::from_ref(&marks)).unwrap();
+    forget_connections(root, std::slice::from_ref(&marks), &[]).unwrap();
     assert!(shown(root, "teddy"));
     assert!(not_them(root, "teddy").unwrap());
     forget_person(root, "teddy").unwrap();

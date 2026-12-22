@@ -28,7 +28,7 @@
 //! each day's stream marker. What was made from it elsewhere is not reached.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use solstone_core_removals::{Action, Surface, Unit};
@@ -998,7 +998,7 @@ struct ImportHold {
     segments: SegmentHold,
     /// The one segment lock held now: the segment moving.
     moving: std::cell::RefCell<Option<solstone_core_journal_io::FileLock>>,
-    journal: std::path::PathBuf,
+    journal: PathBuf,
     /// The import whose run holds it back; none for a workout.
     id: Option<String>,
     /// The item and what it shares, when it is coming back rather than going.
@@ -1383,26 +1383,66 @@ impl Kind for Imports<'_> {
     }
 }
 
-/// Let go of every "not them" about a connection this LinkedIn import brought in.
+/// Let go of every "not them" about a connection this LinkedIn import brought
+/// in, unless another import, here or in the trash, still holds the connection.
 fn forget_connections(journal: &Path, item: &Item, id: &str) -> Result<(), String> {
+    let gone = connections_held(&held_receipt(journal, &item.id, id)?)
+        .map_err(|error| error.to_string())?;
+    if gone.is_empty() {
+        return Ok(());
+    }
+    let mut others = Vec::new();
+    for entry in solstone_core_journal_io::list_dir_entries(&journal.join("imports"))
+        .map_err(|error| error.to_string())?
+    {
+        others.push(entry.path.join(LINKEDIN_RECEIPT));
+    }
+    for other in solstone_core_trash::list(journal).map_err(|error| error.to_string())? {
+        if let Unit::Import { source, id } = &other.unit
+            && source == "linkedin"
+            && other.id != item.id
+        {
+            others.push(held_receipt(journal, &other.id, id)?);
+        }
+    }
+    let mut held = Vec::new();
+    for receipt in others {
+        match connections_held(&receipt) {
+            Ok(rows) => held.extend(rows),
+            // What it holds can't be told, so no answer is let go. An answer
+            // names no one, and losing one could show the wrong person.
+            Err(_) => return Ok(()),
+        }
+    }
+    solstone_core_entity::linkedin::forget_connections(journal, &gone, &held)
+        .map_err(|error| error.to_string())
+}
+
+const LINKEDIN_RECEIPT: &str = "takeout-linkedin.json";
+
+fn held_receipt(journal: &Path, item: &str, id: &str) -> Result<PathBuf, String> {
+    solstone_core_trash::held_file(journal, item, &format!("imports/{id}/{LINKEDIN_RECEIPT}"))
+        .map_err(|error| error.to_string())
+}
+
+fn connections_held(receipt: &Path) -> std::io::Result<Vec<solstone_core_entity::linkedin::Marks>> {
     #[derive(serde::Deserialize)]
     struct Row {
         marks: Option<solstone_core_entity::linkedin::Marks>,
     }
-    let receipts = solstone_core_trash::held_file(
-        journal,
-        &item.id,
-        &format!("imports/{id}/takeout-linkedin.json"),
-    )
-    .map_err(|error| error.to_string())?;
-    let rows: Vec<Row> = match std::fs::read(receipts) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| error.to_string())?,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error.to_string()),
+    let rows: Vec<Row> = match std::fs::read(receipt) {
+        Ok(bytes) => serde_json::from_slice(&bytes)?,
+        Err(error)
+            if matches!(
+                error.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+            ) =>
+        {
+            return Ok(Vec::new());
+        }
+        Err(error) => return Err(error),
     };
-    let gone: Vec<_> = rows.into_iter().filter_map(|row| row.marks).collect();
-    solstone_core_entity::linkedin::forget_connections(journal, &gone)
-        .map_err(|error| error.to_string())
+    Ok(rows.into_iter().filter_map(|row| row.marks).collect())
 }
 
 /// What the trash keeps of a Strava item's people and gear lines.
