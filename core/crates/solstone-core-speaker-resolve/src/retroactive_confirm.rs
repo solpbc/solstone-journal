@@ -3,10 +3,10 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_entity::{
-    CanonicalKeyField, EncoderIdentity, VoiceprintItem, VoiceprintKey, is_admissible_person,
-    load_all_journal_entities, load_entity_voiceprints_file, save_voiceprints_batch,
+    CanonicalKeyField, EncoderIdentity, VoiceprintItem, VoiceprintKey, guess_stream_layout,
+    is_admissible_person, load_all_journal_entities, load_entity_voiceprints_file,
+    save_voiceprints_batch, saved_stream_layout,
 };
-use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_id::calibration::{
     NOISY_FLYWHEEL_OVERLAP_MAX, VP_OUTLIER_MIN_SAMPLES, VP_OUTLIER_MIN_SIMILARITY,
 };
@@ -100,14 +100,10 @@ pub fn plan_retroactive_confirm(
                     layout: layout_val.to_string(),
                 });
             };
-            let layout = match layout_str {
-                "direct" => SegmentLayout::Direct,
-                "named" => SegmentLayout::Named,
-                _ => {
-                    return Err(RetroactiveConfirmError::InvalidStreamLayout {
-                        layout: layout_str.to_owned(),
-                    });
-                }
+            let Some(layout) = saved_stream_layout(Some(layout_val), stream) else {
+                return Err(RetroactiveConfirmError::InvalidStreamLayout {
+                    layout: layout_str.to_owned(),
+                });
             };
             let dir = match crate::segment_catalog::resolve_exact(
                 journal,
@@ -124,12 +120,7 @@ pub fn plan_retroactive_confirm(
             let Ok(dir) = crate::segment_path(journal, day, segment_key, stream, false) else {
                 continue;
             };
-            let layout = if stream == "_default" {
-                SegmentLayout::Direct
-            } else {
-                SegmentLayout::Named
-            };
-            (dir, layout)
+            (dir, guess_stream_layout(stream))
         };
         if !crate::voiceprint_playback::allows_transcript(&dir.join(format!("{kind}.jsonl")))
             || !dir.exists()

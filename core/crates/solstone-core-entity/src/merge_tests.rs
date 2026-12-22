@@ -16,7 +16,7 @@ use crate::{
 };
 #[cfg(all(test, feature = "full-tests"))]
 use crate::{EntityTrustLockError, EntityWriteError, LockError};
-use serde_json::json;
+use serde_json::{Value, json};
 use solstone_core_journal_io::{LockOptions, hold_lock};
 use std::fs;
 use std::io::{Cursor, Read, Write};
@@ -603,6 +603,117 @@ fn voiceprints_skip_internal_duplicate_key() {
     let stats = merge_voiceprints(&journal, "source", "target").unwrap();
     assert_eq!((stats.added, stats.skipped_duplicate), (1, 1));
     fs::remove_dir_all(journal).unwrap();
+}
+
+/// One line's saved sample, plus what its row says beyond the line itself.
+fn sample(extra: Value) -> String {
+    let mut row =
+        json!({"day":"20260808","segment_key":"120000_300","source":"audio","sentence_id":7});
+    let extra = extra.as_object().unwrap().clone();
+    row.as_object_mut().unwrap().extend(extra);
+    row.to_string()
+}
+
+/// The samples a person has after a merge, and how many were duplicates. The
+/// preview has to promise the same counts.
+fn merged_samples(source: &[&str], target: &[&str]) -> (Vec<String>, usize) {
+    let journal = voiceprint_journal();
+    for (id, samples) in [("source", source), ("target", target)] {
+        save_entity_identity(&journal, id, &json!({"id":id,"name":id}), None).unwrap();
+        write_voiceprints(
+            &journal,
+            id,
+            samples.iter().map(|_| row(2.0)).collect(),
+            samples.iter().map(ToString::to_string).collect(),
+        );
+    }
+    let preview =
+        preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
+    let stats = merge_voiceprints(&journal, "source", "target").unwrap();
+    assert_eq!(
+        (preview.voiceprints_added, preview.voiceprints_target_total),
+        (stats.added, stats.target_total)
+    );
+    let samples = read_rows(&journal, "target").metadata;
+    fs::remove_dir_all(journal).unwrap();
+    (samples, stats.skipped_duplicate)
+}
+
+#[test]
+fn merging_keeps_the_same_line_from_two_devices() {
+    let phone = json!({"stream":"phone","stream_layout":"named"});
+    let laptop = json!({"stream":"laptop","stream_layout":"named"});
+    for (source, target) in [
+        (phone.clone(), laptop.clone()),
+        (json!({"stream":"phone"}), laptop.clone()),
+        (phone.clone(), json!({"stream":"laptop"})),
+        (json!({"stream":"phone"}), json!({"stream":"laptop"})),
+        // A row that never named a device is a direct recording's.
+        (json!({}), laptop),
+        (phone, json!({})),
+        (
+            json!({"stream":"_default","stream_layout":"direct"}),
+            json!({"stream":"_default","stream_layout":"named"}),
+        ),
+    ] {
+        let (source, target) = (sample(source), sample(target));
+        assert_eq!(
+            merged_samples(&[&source], &[&target]),
+            (vec![target, source], 0)
+        );
+    }
+}
+
+#[test]
+fn merging_reads_a_sample_the_same_with_and_without_its_layout() {
+    for (source, target) in [
+        (
+            json!({"stream":"phone"}),
+            json!({"stream":"phone","stream_layout":"named"}),
+        ),
+        (
+            json!({}),
+            json!({"stream":"_default","stream_layout":"direct"}),
+        ),
+        (
+            json!({"stream":"phone","stream_layout":null}),
+            json!({"stream":"phone"}),
+        ),
+        (
+            json!({"stream":"phone","sentence_id":7.0}),
+            json!({"stream":"phone"}),
+        ),
+    ] {
+        let (source, target) = (sample(source), sample(target));
+        assert_eq!(merged_samples(&[&source], &[&target]), (vec![target], 1));
+    }
+}
+
+#[test]
+fn merging_keeps_a_sample_whose_address_cannot_be_read() {
+    let known = sample(json!({"stream":"phone","stream_layout":"named"}));
+    for odd in [
+        sample(json!({"stream":"phone","stream_layout":"stacked"})),
+        sample(json!({"stream":"phone","stream_layout":2})),
+        sample(json!({"stream":"phone","sentence_id":[7]})),
+        json!("not a row").to_string(),
+    ] {
+        assert_eq!(
+            merged_samples(&[&odd, &odd], &[&known]),
+            (vec![known.clone(), odd.clone()], 1)
+        );
+        assert_eq!(
+            merged_samples(&[&known, &odd], &[&odd]),
+            (vec![odd, known.clone()], 1)
+        );
+    }
+    // Two rows that can't be read are still two samples.
+    let [phone, laptop] = ["phone", "laptop"]
+        .map(|stream| sample(json!({"stream":stream,"stream_layout":"stacked"})));
+    assert_eq!(
+        merged_samples(&[&phone], &[&laptop]),
+        (vec![laptop, phone], 0)
+    );
 }
 
 #[test]

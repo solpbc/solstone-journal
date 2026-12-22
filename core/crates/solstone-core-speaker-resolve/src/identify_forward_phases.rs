@@ -11,8 +11,7 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::{
     EncoderIdentity, EntityOperationContext, EntityOperationKind, JournalEntity, VoiceprintItem,
-    create_journal_entity, load_entity_voiceprints_file, normalize_embedding, read_entity_identity,
-    read_visible_history,
+    create_journal_entity, normalize_embedding, read_entity_identity, read_visible_history,
 };
 use solstone_core_journal_io::{AtomicWriteOptions, SegmentLayout, atomic_replace};
 use solstone_core_speaker_id::corrections::append_correction;
@@ -20,7 +19,7 @@ use solstone_core_speaker_id::labels::patch_labels;
 use thiserror::Error;
 
 use crate::candidate_tracker::{CandidateTracker, CandidateTrackerError};
-use crate::direct_voiceprints::DirectVoiceprintKey;
+use crate::direct_voiceprints::{DirectVoiceprintKey, entity_voiceprint_metadata};
 use crate::identify_operations::ForwardPhase;
 use crate::keep_separate::{KeepSeparateError, find_assertion, record_keep_separate_assertion};
 use crate::owner_admission::{OWNER_IDENTITY_INVALID_REASON, OwnerAdmission, admitted_owner_id};
@@ -513,7 +512,7 @@ pub fn phase_retro_tracker(
             ));
         }
     }
-    let metadata = voiceprint_metadata(journal_root, &plan.target_entity_id);
+    let metadata = entity_voiceprint_metadata(journal_root, &plan.target_entity_id);
     let mut saved = Vec::new();
     let mut items = Vec::new();
     for entry in &plan.voiceprints_to_add {
@@ -568,7 +567,7 @@ pub fn phase_retro_tracker(
         };
         apply_retroactive_confirm_plan(tracker, journal_root, &apply, encoder)?;
     }
-    let after = voiceprint_metadata(journal_root, &plan.target_entity_id);
+    let after = entity_voiceprint_metadata(journal_root, &plan.target_entity_id);
     saved = plan
         .voiceprints_to_add
         .iter()
@@ -792,53 +791,6 @@ fn label_patch_fields(intended: &Value) -> Result<Map<String, Value>, ForwardPha
                 .map(|value| (field.to_owned(), value.clone()))
         })
         .collect())
-}
-pub(crate) fn voiceprint_metadata(
-    root: &Path,
-    entity_id: &str,
-) -> BTreeMap<DirectVoiceprintKey, Vec<Value>> {
-    load_entity_voiceprints_file(root, entity_id)
-        .into_iter()
-        .flat_map(|archive| archive.metadata)
-        .filter_map(|raw| serde_json::from_str::<Value>(&raw).ok())
-        .filter_map(|value| direct_key_from_metadata(&value).map(|key| (key, value)))
-        .fold(BTreeMap::new(), |mut all, (key, value)| {
-            all.entry(key).or_default().push(value);
-            all
-        })
-}
-fn direct_key_from_metadata(value: &Value) -> Option<DirectVoiceprintKey> {
-    let day = value.get("day")?.as_str()?.to_owned();
-    let segment_key = value.get("segment_key")?.as_str()?.to_owned();
-    let source = value.get("source")?.as_str()?.to_owned();
-    let sentence_id = value.get("sentence_id")?.as_i64()?;
-    let stream = value
-        .get("stream")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
-    let stream_layout = if let Some(layout_str) = value.get("stream_layout").and_then(Value::as_str)
-    {
-        match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => return None,
-        }
-    } else {
-        if stream == "_default" || stream.is_empty() {
-            SegmentLayout::Direct
-        } else {
-            SegmentLayout::Named
-        }
-    };
-    Some(DirectVoiceprintKey {
-        day,
-        stream_layout,
-        stream,
-        segment_key,
-        source,
-        sentence_id,
-    })
 }
 fn resolved_path(root: &Path) -> PathBuf {
     root.join("awareness/discovery_clusters.resolved.json")

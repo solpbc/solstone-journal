@@ -4,7 +4,9 @@
 //! Replay-safe undo phases for a committed identify operation.
 
 use serde_json::{Map, Value, json};
-use solstone_core_entity::{EncoderIdentity, VoiceprintRemoval, remove_voiceprints_by_key};
+use solstone_core_entity::{
+    EncoderIdentity, VoiceprintRemoval, remove_voiceprints_by_key, saved_stream_layout,
+};
 use solstone_core_facets::{EntityHistoryReference, delete_created_entity_if_unreferenced};
 use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_id::corrections::{append_correction, read_corrections};
@@ -14,6 +16,7 @@ use std::path::Path;
 use thiserror::Error;
 
 use crate::candidate_tracker::{CandidateTracker, CandidateTrackerError};
+use crate::direct_voiceprints::DirectVoiceprintKey;
 use crate::identify_forward_phases::{
     ForwardPhaseError, load_resolved_clusters, replace_resolved_clusters,
 };
@@ -360,52 +363,56 @@ pub fn undo_entity(journal_root: &Path, state: &OperationState) -> Result<Value,
 pub fn voiceprint_removals_for_checkpoint(
     state: &OperationState,
 ) -> (Vec<VoiceprintRemoval>, usize) {
-    let mut metadata = BTreeMap::<ValueKey, Value>::new();
-    for entry in state.prepared_plan["direct_voiceprints"]["entries_to_add"]
-        .as_array()
-        .into_iter()
-        .flatten()
-    {
-        if let Some(key) = value_key(&entry["key"]) {
-            metadata.insert(key, entry["metadata"].clone());
-        }
-    }
-    for entry in state.prepared_plan["retro_confirm"]["voiceprints_to_add"]
-        .as_array()
-        .into_iter()
-        .flatten()
-    {
-        // The checkpoint's key comes from the row's metadata, with its stream. A plan's
-        // own key has no stream, as checkpoints saved before streams were part of it.
-        for key in [&entry["key"], &entry["metadata"]] {
-            if let Some(key) = value_key(key) {
-                metadata.insert(key, entry["metadata"].clone());
-            }
-        }
-    }
+    let plan = &state.prepared_plan;
     let mut seen = BTreeSet::new();
     let mut removals = Vec::new();
     let mut unplanned = 0;
-    for phase in [ForwardPhase::DirectVoiceprints, ForwardPhase::RetroTracker] {
+    for (phase, entries) in [
+        (
+            ForwardPhase::DirectVoiceprints,
+            &plan["direct_voiceprints"]["entries_to_add"],
+        ),
+        (
+            ForwardPhase::RetroTracker,
+            &plan["retro_confirm"]["voiceprints_to_add"],
+        ),
+    ] {
         let Some(checkpoint) = state.phase_checkpoints.get(&phase) else {
             continue;
         };
-        for key in checkpoint["saved_keys"].as_array().into_iter().flatten() {
-            let Some(tuple) = value_key(key) else {
+        let planned = entries
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                let metadata = &entry["metadata"];
+                Some((DirectVoiceprintKey::from_metadata(metadata)?, metadata))
+            })
+            .collect::<BTreeMap<_, _>>();
+        for saved in checkpoint["saved_keys"].as_array().into_iter().flatten() {
+            let Some(key) = DirectVoiceprintKey::from_metadata(saved) else {
                 continue;
             };
-            if !seen.insert(tuple.clone()) {
-                continue;
-            }
-            let Some(expected_metadata) = metadata.get(&tuple) else {
+            // A key saved before devices were part of it can only be matched on the rest.
+            let matches = if saved["stream"].as_str().is_none_or(str::is_empty) {
+                planned
+                    .iter()
+                    .filter(|(planned, _)| planned.same_line(&key))
+                    .collect::<Vec<_>>()
+            } else {
+                planned.get_key_value(&key).into_iter().collect()
+            };
+            if matches.is_empty() {
                 unplanned += 1;
-                continue;
-            };
-            // The row's own metadata carries the stream an older saved key lacks.
-            removals.push(VoiceprintRemoval {
-                key: expected_metadata.clone(),
-                expected_metadata: Some(expected_metadata.clone()),
-            });
+            }
+            for (planned, metadata) in matches {
+                if seen.insert(planned.clone()) {
+                    removals.push(VoiceprintRemoval {
+                        key: (*metadata).clone(),
+                        expected_metadata: Some((*metadata).clone()),
+                    });
+                }
+            }
         }
     }
     (removals, unplanned)
@@ -449,47 +456,14 @@ fn plan_key(segment: &Value, sentence_id: i64) -> Option<PlanKey> {
     let day = segment["day"].as_str()?.to_owned();
     let stream = segment["stream"].as_str()?.to_owned();
     let segment_key = segment["segment_key"].as_str()?.to_owned();
-    let stream_layout =
-        if let Some(layout_str) = segment.get("stream_layout").and_then(Value::as_str) {
-            match layout_str {
-                "direct" => SegmentLayout::Direct,
-                "named" => SegmentLayout::Named,
-                _ => return None,
-            }
-        } else {
-            if stream == "_default" {
-                SegmentLayout::Direct
-            } else {
-                SegmentLayout::Named
-            }
-        };
+    let stream_layout = saved_stream_layout(segment.get("stream_layout"), &stream)?;
     Some((day, stream_layout, stream, segment_key, sentence_id))
 }
 fn checkpoint_keys(checkpoint: &Value, fields: &[&str]) -> Vec<PlanKey> {
     fields
         .iter()
         .flat_map(|field| checkpoint[*field].as_array().into_iter().flatten())
-        .filter_map(|key| {
-            let day = key["day"].as_str()?.to_owned();
-            let stream = key["stream"].as_str()?.to_owned();
-            let segment_key = key["segment_key"].as_str()?.to_owned();
-            let sentence_id = key["sentence_id"].as_i64()?;
-            let stream_layout =
-                if let Some(layout_str) = key.get("stream_layout").and_then(Value::as_str) {
-                    match layout_str {
-                        "direct" => SegmentLayout::Direct,
-                        "named" => SegmentLayout::Named,
-                        _ => return None,
-                    }
-                } else {
-                    if stream == "_default" {
-                        SegmentLayout::Direct
-                    } else {
-                        SegmentLayout::Named
-                    }
-                };
-            Some((day, stream_layout, stream, segment_key, sentence_id))
-        })
+        .filter_map(|key| plan_key(key, key["sentence_id"].as_i64()?))
         .collect()
 }
 fn category(extra: Value) -> Value {
@@ -514,41 +488,6 @@ fn skip(report: &mut Value, reason: &str, count: usize) {
         .expect("undo category has reasons");
     let current = reasons.get(reason).and_then(Value::as_u64).unwrap_or(0);
     reasons.insert(reason.to_owned(), json!(current + count as u64));
-}
-#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd)]
-struct ValueKey(String, SegmentLayout, String, String, String, i64);
-fn value_key(value: &Value) -> Option<ValueKey> {
-    let day = value["day"].as_str()?.into();
-    let segment_key = value["segment_key"].as_str()?.into();
-    let source = value["source"].as_str()?.into();
-    let sentence_id = value["sentence_id"].as_i64()?;
-    let stream = value
-        .get("stream")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
-    let stream_layout = if let Some(layout_str) = value.get("stream_layout").and_then(Value::as_str)
-    {
-        match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => return None,
-        }
-    } else {
-        if stream == "_default" || stream.is_empty() {
-            SegmentLayout::Direct
-        } else {
-            SegmentLayout::Named
-        }
-    };
-    Some(ValueKey(
-        day,
-        stream_layout,
-        stream,
-        segment_key,
-        source,
-        sentence_id,
-    ))
 }
 fn blocked_categories(outcome: &solstone_core_facets::EntityDeleteGuardOutcome) -> Vec<String> {
     let refs = &outcome.references;
@@ -838,6 +777,113 @@ mod tests {
             assert_eq!(report["voiceprints"]["removed_count"], 1, "{saved}");
             assert_eq!(report["voiceprints"]["skipped_reasons"]["missing_plan"], 1);
             assert!(load_entity_voiceprints_file(temporary.path(), "target").is_none());
+        }
+    }
+
+    /// One line's address as plans once wrote it, plus whatever else a key or a row says.
+    fn line(extra: Value) -> Value {
+        let mut line = json!({"day":DAY,"segment_key":SEGMENT,"source":"audio","sentence_id":8});
+        let extra = extra.as_object().unwrap().clone();
+        line.as_object_mut().unwrap().extend(extra);
+        line
+    }
+
+    /// Undoes a naming that planned one direct and one pooled sample and recorded these
+    /// saved keys for each. Returns the undo's report and which of `rows` are left.
+    fn undo_direct_and_pooled(
+        [direct, pooled]: [&Value; 2],
+        [direct_saved, pooled_saved]: [&[&Value]; 2],
+        rows: &[&Value],
+    ) -> (Value, Vec<String>) {
+        let temporary = Temp::new();
+        entity(temporary.path(), "target");
+        let items = rows
+            .iter()
+            .map(|row| VoiceprintItem {
+                embedding: embedding(),
+                metadata: (*row).clone(),
+            })
+            .collect::<Vec<_>>();
+        save_voiceprints_batch(temporary.path(), "target", &items, &encoder()).unwrap();
+        let mut state = state(temporary.path());
+        state.prepared_plan["direct_voiceprints"] =
+            json!({"entries_to_add":[{"key":direct_saved[0],"metadata":direct}]});
+        state.prepared_plan["retro_confirm"] =
+            json!({"voiceprints_to_add":[{"key":line(json!({})),"metadata":pooled}]});
+        for (phase, saved) in [
+            (ForwardPhase::DirectVoiceprints, direct_saved),
+            (ForwardPhase::RetroTracker, pooled_saved),
+        ] {
+            state
+                .phase_checkpoints
+                .insert(phase, json!({"saved_keys":saved}));
+        }
+        let mut report = undo_voiceprints(temporary.path(), &state, &encoder()).unwrap();
+        let left = load_entity_voiceprints_file(temporary.path(), "target");
+        (
+            report["voiceprints"].take(),
+            left.map(|archive| archive.metadata).unwrap_or_default(),
+        )
+    }
+
+    #[test]
+    fn undo_removes_a_direct_and_a_pooled_sample_of_the_same_line() {
+        let default = json!({"stream":"_default","stream_layout":"direct"});
+        let desk = json!({"stream":"desk","stream_layout":"named"});
+        let named_key = line(json!({"stream":STREAM,"stream_layout":"named"}));
+        // Saved keys before devices were part of them, and from an older plan finished since.
+        let short = line(json!({}));
+        let empty = line(json!({"stream":"","stream_layout":"direct"}));
+        for (device, direct_saved, pooled_saved) in [
+            (&default, line(default.clone()), named_key.clone()),
+            (&default, short.clone(), short.clone()),
+            (&desk, short.clone(), short),
+            (&default, empty.clone(), named_key.clone()),
+            (&desk, empty, named_key.clone()),
+        ] {
+            let stamped = |mut row: Value| {
+                row["added_at"] = json!(1);
+                row
+            };
+            let direct = stamped(line(device.clone()));
+            let pooled = stamped(named_key.clone());
+            let kept = stamped(line(json!({"stream":"other","stream_layout":"named"})));
+            let (report, left) = undo_direct_and_pooled(
+                [&direct, &pooled],
+                [&[&direct_saved], &[&pooled_saved]],
+                &[&direct, &pooled, &kept],
+            );
+            assert_eq!(report["removed_count"], 2, "{device} {direct_saved}");
+            assert_eq!(report["skipped_count"], 0, "{device} {direct_saved}");
+            assert_eq!(left, [kept.to_string()], "{device} {direct_saved}");
+        }
+    }
+
+    #[test]
+    fn undo_leaves_a_pooled_sample_the_naming_did_not_save() {
+        let direct = line(json!({"stream":"desk","added_at":1}));
+        let pooled = line(json!({"stream":STREAM,"added_at":1}));
+        let (report, left) = undo_direct_and_pooled(
+            [&direct, &pooled],
+            [&[&line(json!({}))], &[]],
+            &[&direct, &pooled],
+        );
+        assert_eq!(report["removed_count"], 1);
+        assert_eq!(left, [pooled.to_string()]);
+    }
+
+    #[test]
+    fn undo_counts_a_sample_both_phases_saved_once() {
+        let key = line(json!({"stream":STREAM,"stream_layout":"named"}));
+        let row = line(json!({"stream":STREAM,"stream_layout":"named","added_at":1}));
+        let other = line(json!({"stream":"other","stream_layout":"named","added_at":1}));
+        for (rows, count) in [
+            (vec![&other], "missing_count"),
+            (vec![&row, &other], "removed_count"),
+        ] {
+            let (report, left) = undo_direct_and_pooled([&row, &row], [&[&key], &[&key]], &rows);
+            assert_eq!(report[count], 1, "{report}");
+            assert_eq!(left, [other.to_string()]);
         }
     }
 

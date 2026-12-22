@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
+use solstone_core_entity::guess_stream_layout;
 use solstone_core_journal_io::{
     AtomicWriteOptions, LockError, LockOptions, SegmentLayout, atomic_replace, hold_lock,
     hold_lock_checked, lock_is_held,
@@ -963,14 +964,8 @@ fn feed_source_identity(source: &Value) -> Option<(String, String, String, Strin
     let stream_layout = source
         .get("stream_layout")
         .and_then(Value::as_str)
-        .map(str::to_owned)
-        .unwrap_or_else(|| {
-            if stream == "_default" {
-                "direct".into()
-            } else {
-                "named".into()
-            }
-        });
+        .unwrap_or_else(|| guess_stream_layout(&stream).as_str())
+        .to_owned();
     let segment_key = source.get("segment_key")?.as_str()?.to_owned();
     let source_str = source.get("source")?.as_str()?.to_owned();
     let cluster_label = source.get("cluster_label")?.as_i64()?;

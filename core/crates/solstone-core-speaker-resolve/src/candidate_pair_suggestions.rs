@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Component, Path};
 
 use serde_json::{Value, json};
-use solstone_core_journal_io::SegmentLayout;
+use solstone_core_entity::{guess_stream_layout, saved_stream_layout};
 
 use crate::audio_sample::audio_info;
 use crate::candidate_tracker::{
@@ -184,29 +184,19 @@ fn candidate_evidence(
                     format!("invalid stream_layout: {layout_val:?}"),
                 )
             })?;
-            let layout = match layout_str {
-                "direct" => SegmentLayout::Direct,
-                "named" => SegmentLayout::Named,
-                _ => {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
-                        format!("invalid stream_layout: {layout_str}"),
-                    )
-                    .into());
-                }
-            };
+            let layout = saved_stream_layout(Some(layout_val), stream).ok_or_else(|| {
+                std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    format!("invalid stream_layout: {layout_str}"),
+                )
+            })?;
             let dir = crate::segment_catalog::resolve_exact(journal, day, stream, segment, layout)?
                 .unwrap_or_default();
             (dir, layout)
         } else {
             // Historical v1 source: no stream_layout field -> legacy segment_path
             let dir = crate::segment_path(journal, day, segment, stream, false)?;
-            let layout = if stream == "_default" {
-                SegmentLayout::Direct
-            } else {
-                SegmentLayout::Named
-            };
-            (dir, layout)
+            (dir, guess_stream_layout(stream))
         };
         let (url, _) = audio_info(&directory, day, stream, segment, audio_source, layout);
         if let Some(url) = url {

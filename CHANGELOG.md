@@ -50,6 +50,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the speakers view, lines you marked as yours can now all teach your voice, even when they came from two devices in the same minute. before, they were all counted, but some were left out when your voice was learned. a marked line whose voice data is gone is no longer counted, so the number of statements you've taught may change a little.
 - on the today view, losing the connection to your journal for a few seconds no longer shows "service status is unavailable" warnings that clear moments later, or replaces yesterday's write-up with an error. a problem that lasts still shows.
 - once you've scrolled down the today view, the passage you're reading usually stays put when something above it changes. before, it could jump. it can still move if the passage itself is rewritten.
+- merging two people now keeps all their voice samples when two of your devices added to your journal over the same minutes. before, the merge could drop some of those samples. samples dropped by past merges don't come back.
 
 ## [2.0.118] - 2026-12-22
 

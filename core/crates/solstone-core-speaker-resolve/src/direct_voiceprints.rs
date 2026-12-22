@@ -7,10 +7,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::{Value, json};
+use solstone_core_entity::CanonicalKeyField::{Int, Str};
 use solstone_core_entity::{
-    EncoderIdentity, VoiceprintItem, VoiceprintRemoval, VoiceprintRemovalReport,
+    EncoderIdentity, VoiceprintItem, VoiceprintKey, VoiceprintRemoval, VoiceprintRemovalReport,
     load_entity_voiceprints_file, load_existing_voiceprint_keys, normalize_embedding,
-    remove_voiceprints_by_key, save_voiceprints_batch,
+    remove_voiceprints_by_key, save_voiceprints_batch, saved_stream_layout,
+    voiceprint_key_from_metadata,
 };
 use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_id::calibration::NOISY_FLYWHEEL_OVERLAP_MAX;
@@ -36,6 +38,47 @@ pub struct DirectVoiceprintKey {
 }
 
 impl DirectVoiceprintKey {
+    /// The address of a saved or planned sample, from its metadata. The `key` beside it
+    /// in a plan may never have named the device, so it can't stand in.
+    pub(crate) fn from_metadata(metadata: &Value) -> Option<Self> {
+        Self::from_address(voiceprint_key_from_metadata(metadata).ok()?)
+    }
+
+    fn from_address(address: VoiceprintKey) -> Option<Self> {
+        let VoiceprintKey(
+            [
+                Str(day),
+                Str(segment_key),
+                Str(source),
+                Int(sentence_id),
+                Str(stream),
+                Str(layout),
+            ],
+        ) = address
+        else {
+            return None;
+        };
+        Some(Self {
+            stream_layout: saved_stream_layout(Some(&Value::String(layout)), &stream)?,
+            day,
+            stream,
+            segment_key,
+            source,
+            sentence_id: sentence_id.try_into().ok()?,
+        })
+    }
+
+    /// Whether both name one line of one recording, whatever they say about the device.
+    pub(crate) fn same_line(&self, other: &Self) -> bool {
+        (&self.day, &self.segment_key, &self.source, self.sentence_id)
+            == (
+                &other.day,
+                &other.segment_key,
+                &other.source,
+                other.sentence_id,
+            )
+    }
+
     /// Serialize this key in the durable direct-voiceprint checkpoint shape.
     #[must_use]
     pub fn to_json(&self) -> Value {
@@ -220,7 +263,7 @@ pub fn plan_direct_voiceprints(
 ) -> Result<DirectVoiceprintsPlanning, DirectVoiceprintsError> {
     let existing_keys = load_existing_voiceprint_keys(journal_root, target_entity_id)
         .into_iter()
-        .filter_map(|key| direct_key_from_voiceprint_key(&key))
+        .filter_map(DirectVoiceprintKey::from_address)
         .collect::<BTreeSet<_>>();
     let mut working_keys = existing_keys.clone();
     let owner = current_owner_centroid(journal_root)?;
@@ -483,7 +526,8 @@ pub(crate) fn load_member_embedding(
     Ok(Some(embedding))
 }
 
-fn entity_voiceprint_metadata(
+/// A person's saved samples by address. A row with no address is left out.
+pub(crate) fn entity_voiceprint_metadata(
     journal_root: &Path,
     entity_id: &str,
 ) -> BTreeMap<DirectVoiceprintKey, Vec<Value>> {
@@ -495,7 +539,7 @@ fn entity_voiceprint_metadata(
         let Ok(metadata) = serde_json::from_str::<Value>(&metadata) else {
             continue;
         };
-        let Some(key) = direct_key_from_metadata(&metadata) else {
+        let Some(key) = DirectVoiceprintKey::from_metadata(&metadata) else {
             continue;
         };
         rows.entry(key).or_default().push(metadata);
@@ -512,104 +556,6 @@ fn direct_key(member: &MemberProvenance) -> DirectVoiceprintKey {
         source: member.source.clone(),
         sentence_id: member.sentence_id,
     }
-}
-
-fn direct_key_from_metadata(metadata: &Value) -> Option<DirectVoiceprintKey> {
-    let day = metadata.get("day")?.as_str()?.to_owned();
-    let segment_key = metadata.get("segment_key")?.as_str()?.to_owned();
-    let source = metadata.get("source")?.as_str()?.to_owned();
-    let sentence_id = metadata.get("sentence_id")?.as_i64()?;
-    let stream_raw = metadata
-        .get("stream")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
-    let (stream_layout, stream) =
-        if let Some(layout_str) = metadata.get("stream_layout").and_then(Value::as_str) {
-            let layout = match layout_str {
-                "direct" => SegmentLayout::Direct,
-                "named" => SegmentLayout::Named,
-                _ => return None,
-            };
-            let stream = if layout == SegmentLayout::Direct && stream_raw.is_empty() {
-                "_default".to_owned()
-            } else {
-                stream_raw
-            };
-            (layout, stream)
-        } else if stream_raw == "_default" || stream_raw.is_empty() {
-            (SegmentLayout::Direct, "_default".to_owned())
-        } else {
-            (SegmentLayout::Named, stream_raw)
-        };
-    Some(DirectVoiceprintKey {
-        day,
-        stream_layout,
-        stream,
-        segment_key,
-        source,
-        sentence_id,
-    })
-}
-
-fn direct_key_from_voiceprint_key(
-    key: &solstone_core_entity::VoiceprintKey,
-) -> Option<DirectVoiceprintKey> {
-    use solstone_core_entity::CanonicalKeyField;
-
-    let [day, segment_key, source, sentence_id, stream, stream_layout] = &key.0;
-    let day = match day {
-        CanonicalKeyField::Str(value) => value.clone(),
-        _ => return None,
-    };
-    let segment_key = match segment_key {
-        CanonicalKeyField::Str(value) => value.clone(),
-        _ => return None,
-    };
-    let source = match source {
-        CanonicalKeyField::Str(value) => value.clone(),
-        _ => return None,
-    };
-    let sentence_id = match sentence_id {
-        CanonicalKeyField::Int(value) => i64::try_from(*value).ok()?,
-        _ => return None,
-    };
-    let stream_raw = match stream {
-        CanonicalKeyField::Str(value) => value.clone(),
-        CanonicalKeyField::Absent => String::new(),
-        _ => return None,
-    };
-    let (stream_layout, stream) = match stream_layout {
-        CanonicalKeyField::Str(value) => {
-            let layout = match value.as_str() {
-                "direct" => SegmentLayout::Direct,
-                "named" => SegmentLayout::Named,
-                _ => return None,
-            };
-            let stream = if layout == SegmentLayout::Direct && stream_raw.is_empty() {
-                "_default".to_owned()
-            } else {
-                stream_raw
-            };
-            (layout, stream)
-        }
-        CanonicalKeyField::Absent => {
-            if stream_raw == "_default" || stream_raw.is_empty() {
-                (SegmentLayout::Direct, "_default".to_owned())
-            } else {
-                (SegmentLayout::Named, stream_raw)
-            }
-        }
-        _ => return None,
-    };
-    Some(DirectVoiceprintKey {
-        day,
-        stream_layout,
-        stream,
-        segment_key,
-        source,
-        sentence_id,
-    })
 }
 
 fn repair_required(

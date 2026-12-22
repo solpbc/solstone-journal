@@ -23,7 +23,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use solstone_core_journal_io::{DEFAULT_STREAM, JsonWriteOptions, write_json};
+use solstone_core_entity::saved_stream_layout;
+use solstone_core_journal_io::{DEFAULT_STREAM, JsonWriteOptions, SegmentLayout, write_json};
 
 const INDEX_VERSION: u32 = 4;
 
@@ -298,16 +299,13 @@ pub(crate) fn row_segment(metadata: &Value) -> Option<(String, i64)> {
     let segment_key = metadata.get("segment_key")?.as_str()?;
     let sentence_id = metadata.get("sentence_id")?.as_i64()?;
     let stream = metadata.get("stream").and_then(Value::as_str);
-    let direct = match metadata.get("stream_layout").and_then(Value::as_str) {
-        Some("direct") => true,
-        Some("named") => false,
-        Some(_) => return None,
-        None => stream.is_none_or(|stream| stream == DEFAULT_STREAM),
-    };
-    let segment = if direct {
-        format!("{day}/{segment_key}")
-    } else {
-        format!("{day}/{}/{segment_key}", stream?)
+    let layout = saved_stream_layout(
+        metadata.get("stream_layout"),
+        stream.unwrap_or(DEFAULT_STREAM),
+    )?;
+    let segment = match layout {
+        SegmentLayout::Direct => format!("{day}/{segment_key}"),
+        SegmentLayout::Named => format!("{day}/{}/{segment_key}", stream?),
     };
     Some((segment, sentence_id))
 }

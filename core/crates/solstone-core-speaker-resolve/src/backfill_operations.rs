@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use solstone_core_entity::saved_stream_layout;
 use solstone_core_journal_io::{
     AppendError, LockError, LockOptions, SegmentLayout, append_jsonl, hold_lock,
 };
@@ -1098,32 +1099,15 @@ fn parse_segment(
     let day = required_string(object, "day")?;
     let stream = required_string(object, "stream")?;
     let segment_key = required_string(object, "segment_key")?;
-    let stream_layout = if schema_version >= 2 {
-        let layout_str = required_string(object, "stream_layout")?;
-        match layout_str.as_str() {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => {
-                return Err(BackfillOperationError::MissingOrInvalidField {
-                    field: "stream_layout",
-                });
-            }
-        }
-    } else if let Some(layout_str) = object.get("stream_layout").and_then(Value::as_str) {
-        match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => {
-                return Err(BackfillOperationError::MissingOrInvalidField {
-                    field: "stream_layout",
-                });
-            }
-        }
-    } else if stream == "_default" {
-        SegmentLayout::Direct
-    } else {
-        SegmentLayout::Named
-    };
+    // Only an older plan may leave the layout out: in a newer one that's damage.
+    if schema_version >= 2 {
+        required_string(object, "stream_layout")?;
+    }
+    let stream_layout = saved_stream_layout(object.get("stream_layout"), &stream).ok_or(
+        BackfillOperationError::MissingOrInvalidField {
+            field: "stream_layout",
+        },
+    )?;
     Ok(BackfillSegmentKey {
         day,
         stream_layout,

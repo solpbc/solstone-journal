@@ -23,6 +23,7 @@ use solstone_core_journal_io::path_lexists;
 use solstone_core_journal_io::read_bytes;
 use solstone_core_journal_io::remove_file;
 use solstone_core_journal_io::zip2_name::{Zip2NameFailure, prove_zip2_directory};
+use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout};
 use solstone_core_npy::{NpyBlob, parse_npy, write_npy};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -1056,6 +1057,27 @@ fn removal_key(removal: &VoiceprintRemoval) -> Result<VoiceprintKey, VoiceprintO
     voiceprint_key_from_metadata(&removal.key)
 }
 
+/// The folder layout of a row saved before layouts were written down: only a
+/// direct recording is on the default stream.
+pub fn guess_stream_layout(stream: &str) -> SegmentLayout {
+    if stream == DEFAULT_STREAM {
+        SegmentLayout::Direct
+    } else {
+        SegmentLayout::Named
+    }
+}
+
+/// The folder layout a saved row names, or the guess for a row with no text there.
+/// `None` for a layout this version doesn't know.
+pub fn saved_stream_layout(layout: Option<&Value>, stream: &str) -> Option<SegmentLayout> {
+    match layout.and_then(Value::as_str) {
+        Some("direct") => Some(SegmentLayout::Direct),
+        Some("named") => Some(SegmentLayout::Named),
+        Some(_) => None,
+        None => Some(guess_stream_layout(stream)),
+    }
+}
+
 /// Construct a row's canonical provenance key without reading or writing an archive.
 /// Missing or empty streams use `_default`; absent/null layout is inferred from
 /// the stream. An explicit named `_default` remains distinct from direct layout.
@@ -1068,32 +1090,21 @@ pub fn voiceprint_key_from_metadata(
         .ok_or(VoiceprintOperationError::MetadataNotObject)?;
     let stream_val = match object.get("stream").and_then(Value::as_str) {
         Some(stream) if !stream.is_empty() => stream.to_owned(),
-        _ => "_default".to_owned(),
+        _ => DEFAULT_STREAM.to_owned(),
     };
-    let layout_field = match object.get("stream_layout") {
-        Some(Value::String(layout)) if layout == "direct" || layout == "named" => {
-            CanonicalKeyField::Str(layout.clone())
-        }
-        None | Some(Value::Null) => {
-            if stream_val == "_default" {
-                CanonicalKeyField::Str("direct".to_owned())
-            } else {
-                CanonicalKeyField::Str("named".to_owned())
-            }
-        }
-        _ => {
-            return Err(VoiceprintOperationError::UnsupportedKeyField {
-                field: "stream_layout",
-            });
-        }
-    };
+    let layout = object.get("stream_layout");
+    let stream_layout = saved_stream_layout(layout, &stream_val)
+        .filter(|_| layout.is_none_or(|layout| layout.is_string() || layout.is_null()))
+        .ok_or(VoiceprintOperationError::UnsupportedKeyField {
+            field: "stream_layout",
+        })?;
     Ok(VoiceprintKey([
         canonical_key_field(object.get("day"), "day")?,
         canonical_key_field(object.get("segment_key"), "segment_key")?,
         canonical_key_field(object.get("source"), "source")?,
         canonical_key_field(object.get("sentence_id"), "sentence_id")?,
         CanonicalKeyField::Str(stream_val),
-        layout_field,
+        CanonicalKeyField::Str(stream_layout.as_str().to_owned()),
     ]))
 }
 
@@ -1490,6 +1501,29 @@ fn io_error(error: std::io::Error) -> VoiceprintNpzError {
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)]
 mod tests {
+    #[test]
+    fn a_saved_rows_layout_is_read_or_guessed_from_its_stream() {
+        use super::{SegmentLayout, saved_stream_layout};
+        use serde_json::json;
+
+        for (stream, guess) in [
+            ("_default", SegmentLayout::Direct),
+            ("phone", SegmentLayout::Named),
+            ("", SegmentLayout::Named),
+        ] {
+            assert_eq!(saved_stream_layout(None, stream), Some(guess));
+            for (layout, expected) in [
+                (json!(null), Some(guess)),
+                (json!(2), Some(guess)),
+                (json!("direct"), Some(SegmentLayout::Direct)),
+                (json!("named"), Some(SegmentLayout::Named)),
+                (json!("stacked"), None),
+            ] {
+                assert_eq!(saved_stream_layout(Some(&layout), stream), expected);
+            }
+        }
+    }
+
     #[cfg(all(unix, feature = "full-tests"))]
     struct PublicationDirectory(std::path::PathBuf);
 

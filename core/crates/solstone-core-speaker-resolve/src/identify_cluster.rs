@@ -10,7 +10,7 @@ use jiff::Timestamp;
 use serde_json::{Value, json};
 use solstone_core_entity::{
     EncoderIdentity, VoiceprintItem, hold_entity_trust_lock, normalize_embedding,
-    read_entity_identity,
+    read_entity_identity, saved_stream_layout,
 };
 use solstone_core_journal_io::{PathError, SegmentLayout};
 use thiserror::Error;
@@ -1170,11 +1170,11 @@ fn direct_phase_plan(plan: &Value) -> Result<DirectVoiceprintsPlan, ExecuteError
     let direct = &plan["direct_voiceprints"];
     let pre = entries(direct, "preexisting_keys")?
         .iter()
-        .filter_map(direct_key_from_json)
+        .filter_map(DirectVoiceprintKey::from_metadata)
         .collect();
     let mut add = Vec::new();
     for entry in entries(direct, "entries_to_add")? {
-        let key = direct_key_from_json(&entry["key"])
+        let key = DirectVoiceprintKey::from_metadata(&entry["metadata"])
             .ok_or_else(|| ExecuteError::Unexpected("invalid direct key".into()))?;
         let source = member_from_json(&entry["source_member"])
             .ok_or_else(|| ExecuteError::Unexpected("invalid direct source member".into()))?;
@@ -1190,59 +1190,13 @@ fn direct_phase_plan(plan: &Value) -> Result<DirectVoiceprintsPlan, ExecuteError
         entries_to_add: add,
     })
 }
-fn direct_key_from_json(value: &Value) -> Option<DirectVoiceprintKey> {
-    let day = value.get("day")?.as_str()?.to_owned();
-    let segment_key = value.get("segment_key")?.as_str()?.to_owned();
-    let source = value.get("source")?.as_str()?.to_owned();
-    let sentence_id = value.get("sentence_id")?.as_i64()?;
-    let stream = value
-        .get("stream")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
-    let stream_layout = if let Some(layout_str) = value.get("stream_layout").and_then(Value::as_str)
-    {
-        match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => return None,
-        }
-    } else {
-        if stream == "_default" || stream.is_empty() {
-            SegmentLayout::Direct
-        } else {
-            SegmentLayout::Named
-        }
-    };
-    Some(DirectVoiceprintKey {
-        day,
-        stream_layout,
-        stream,
-        segment_key,
-        source,
-        sentence_id,
-    })
-}
 fn member_from_json(value: &Value) -> Option<MemberProvenance> {
     let day = value.get("day")?.as_str()?.to_owned();
     let stream = value.get("stream")?.as_str()?.to_owned();
     let segment_key = value.get("segment_key")?.as_str()?.to_owned();
     let source = value.get("source")?.as_str()?.to_owned();
     let sentence_id = value.get("sentence_id")?.as_i64()?;
-    let stream_layout = if let Some(layout_str) = value.get("stream_layout").and_then(Value::as_str)
-    {
-        match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => return None,
-        }
-    } else {
-        if stream == "_default" {
-            SegmentLayout::Direct
-        } else {
-            SegmentLayout::Named
-        }
-    };
+    let stream_layout = saved_stream_layout(value.get("stream_layout"), &stream)?;
     Some(MemberProvenance {
         day,
         stream_layout,
@@ -1271,24 +1225,8 @@ fn correction_plans(plan: &Value) -> Result<Vec<SegmentCorrectionPlan>, ExecuteE
                 .as_str()
                 .ok_or_else(|| ExecuteError::Unexpected("segment stream".into()))?
                 .to_owned();
-            let stream_layout =
-                if let Some(layout_str) = s.get("stream_layout").and_then(Value::as_str) {
-                    match layout_str {
-                        "direct" => SegmentLayout::Direct,
-                        "named" => SegmentLayout::Named,
-                        _ => {
-                            return Err(ExecuteError::Unexpected(
-                                "invalid segment stream_layout".into(),
-                            ));
-                        }
-                    }
-                } else {
-                    if stream == "_default" {
-                        SegmentLayout::Direct
-                    } else {
-                        SegmentLayout::Named
-                    }
-                };
+            let stream_layout = saved_stream_layout(s.get("stream_layout"), &stream)
+                .ok_or_else(|| ExecuteError::Unexpected("invalid segment stream_layout".into()))?;
             Ok(SegmentCorrectionPlan {
                 day: s["day"]
                     .as_str()
@@ -1313,24 +1251,8 @@ fn label_plans(plan: &Value) -> Result<Vec<SegmentLabelPlan>, ExecuteError> {
                 .as_str()
                 .ok_or_else(|| ExecuteError::Unexpected("segment stream".into()))?
                 .to_owned();
-            let stream_layout =
-                if let Some(layout_str) = s.get("stream_layout").and_then(Value::as_str) {
-                    match layout_str {
-                        "direct" => SegmentLayout::Direct,
-                        "named" => SegmentLayout::Named,
-                        _ => {
-                            return Err(ExecuteError::Unexpected(
-                                "invalid segment stream_layout".into(),
-                            ));
-                        }
-                    }
-                } else {
-                    if stream == "_default" {
-                        SegmentLayout::Direct
-                    } else {
-                        SegmentLayout::Named
-                    }
-                };
+            let stream_layout = saved_stream_layout(s.get("stream_layout"), &stream)
+                .ok_or_else(|| ExecuteError::Unexpected("invalid segment stream_layout".into()))?;
             let labels = entries(s, "labels")?
                 .iter()
                 .map(|label| {
@@ -1399,7 +1321,7 @@ fn retro_phase_plan(plan: &Value) -> Result<RetroTrackerPhasePlan, ExecuteError>
         .iter()
         .map(|v| {
             let metadata = v["metadata"].clone();
-            let key = direct_key_from_json(&metadata)
+            let key = DirectVoiceprintKey::from_metadata(&metadata)
                 .ok_or_else(|| ExecuteError::Unexpected("retro metadata".into()))?;
             let embedding = v["embedding"]
                 .as_array()
@@ -2018,7 +1940,7 @@ mod tests {
         );
         assert_eq!(labels_of(&a)[&1]["speaker"], "ryan");
         assert_eq!(labels_of(&b)[&1]["speaker"], "ryan");
-        let saved = crate::identify_forward_phases::voiceprint_metadata(root, "ryan");
+        let saved = crate::direct_voiceprints::entity_voiceprint_metadata(root, "ryan");
         assert!(
             saved.keys().all(|key| key.segment_key != "102000_300"),
             "no voiceprint from an old-model recording the owner did not tap"
@@ -2067,7 +1989,7 @@ mod tests {
                 .all(|(segment, _, _)| segment != "101000_300"),
             "{members:?}"
         );
-        let saved = crate::identify_forward_phases::voiceprint_metadata(root, "ryan");
+        let saved = crate::direct_voiceprints::entity_voiceprint_metadata(root, "ryan");
         assert!(
             saved.keys().all(|key| key.segment_key != "101000_300"),
             "no voiceprint from a recording under the floor"
@@ -2110,7 +2032,7 @@ mod tests {
     }
 
     fn voiceprint_segments(root: &Path, entity_id: &str) -> BTreeSet<String> {
-        crate::identify_forward_phases::voiceprint_metadata(root, entity_id)
+        crate::direct_voiceprints::entity_voiceprint_metadata(root, entity_id)
             .keys()
             .map(|key| key.segment_key.clone())
             .collect()
@@ -2281,7 +2203,7 @@ mod tests {
             "the second audio source is not named"
         );
 
-        let saved = crate::identify_forward_phases::voiceprint_metadata(root, "ryan");
+        let saved = crate::direct_voiceprints::entity_voiceprint_metadata(root, "ryan");
         let saved_keys = saved
             .keys()
             .map(|key| (key.segment_key.clone(), key.source.clone(), key.sentence_id))
@@ -3277,6 +3199,53 @@ mod tests {
         );
         let state = fold_operation(&rows, &operation_id).unwrap().unwrap();
         assert_eq!(state.completed_phases, FORWARD_PHASE_ORDER);
+    }
+
+    #[test]
+    fn a_naming_whose_plan_never_named_the_device_finishes_and_undoes_after_a_stop() {
+        for (stream, layout) in [("mic", "named"), ("_default", "direct")] {
+            let temporary = Temp::new();
+            let root = temporary.path();
+            entity(root, "target", "Target");
+            let heard = json!({"day":"20260808","stream_layout":layout,"stream":stream,"segment_key":"120000_300","source":"audio","sentence_id":7});
+            let segment = segment_path(root, "20260808", "120000_300", stream, true).unwrap();
+            fs::create_dir_all(segment.join("talents")).unwrap();
+            write_npz(&segment, "audio", &[(7, vector())]);
+            fs::create_dir_all(root.join("awareness")).unwrap();
+            fs::write(
+                root.join("awareness/discovery_clusters.json"),
+                json!({"clusters":{"1":[heard]}}).to_string(),
+            )
+            .unwrap();
+            let request = request(root, "request-short", "target");
+            let operation_id = operation_id_for_request(&request.request_id).unwrap();
+            let mut planned = plan_identify(&request, &operation_id).unwrap().unwrap();
+            let entry = &mut planned.prepared_plan["direct_voiceprints"]["entries_to_add"][0];
+            for field in ["stream", "stream_layout"] {
+                entry["key"].as_object_mut().unwrap().remove(field);
+            }
+            for part in ["metadata", "source_member"] {
+                entry[part].as_object_mut().unwrap().remove("stream_layout");
+            }
+            let path = identify_ledger_path(root);
+            append_prepared(&path, &request, &operation_id, &planned).unwrap();
+            // It saved the sample, then stopped before it could say so.
+            let plan = &planned.prepared_plan;
+            run_phase(ForwardPhase::DirectVoiceprints, root, plan, &encoder()).unwrap();
+
+            let result = identify_cluster(&request, &encoder()).unwrap();
+            assert_eq!(result["status"], "identified", "{result}");
+            assert_eq!(result["voiceprints_saved"], 1, "{result}");
+            let saved = solstone_core_entity::load_entity_voiceprints_file(root, "target");
+            assert_eq!(saved.unwrap().rows, 1, "{stream}");
+
+            let undo =
+                crate::identify_undo::undo_identify_operation(root, &operation_id, &encoder())
+                    .unwrap();
+            assert_eq!(undo["status"], "undone", "{undo}");
+            let left = solstone_core_entity::load_entity_voiceprints_file(root, "target");
+            assert!(left.is_none(), "{stream}");
+        }
     }
 
     #[test]

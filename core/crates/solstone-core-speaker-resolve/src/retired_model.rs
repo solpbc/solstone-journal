@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
+use solstone_core_entity::saved_stream_layout;
 use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout};
 use solstone_core_speaker_id::embeddings::from_retired_model;
 
@@ -43,15 +44,11 @@ fn row_embeddings_file(journal_root: &Path, metadata: &Value) -> Option<PathBuf>
     let day = metadata.get("day")?.as_str()?;
     let segment_key = metadata.get("segment_key")?.as_str()?;
     let source = metadata.get("source")?.as_str()?;
-    let stream = metadata.get("stream").and_then(Value::as_str);
-    let layout = match metadata.get("stream_layout").and_then(Value::as_str) {
-        Some("direct") => SegmentLayout::Direct,
-        Some("named") => SegmentLayout::Named,
-        Some(_) => return None,
-        None if stream.is_none_or(|stream| stream == DEFAULT_STREAM) => SegmentLayout::Direct,
-        None => SegmentLayout::Named,
-    };
-    let stream = stream.unwrap_or(DEFAULT_STREAM);
+    let stream = metadata
+        .get("stream")
+        .and_then(Value::as_str)
+        .unwrap_or(DEFAULT_STREAM);
+    let layout = saved_stream_layout(metadata.get("stream_layout"), stream)?;
     segment_dir(journal_root, day, stream, segment_key, layout)
         .map(|dir| dir.join(format!("{source}.npz")))
 }

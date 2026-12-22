@@ -47,8 +47,9 @@ use super::observations::{
 
 use super::merge_rollback::MergeRollback;
 use super::voiceprints::{
-    EMBEDDING_WIDTH, EncoderIdentity, VoiceprintArchive, VoiceprintEnvelope, read_voiceprints_npz,
-    resolve_voiceprint_path, write_voiceprints_npz,
+    EMBEDDING_WIDTH, EncoderIdentity, VoiceprintArchive, VoiceprintEnvelope, VoiceprintKey,
+    read_voiceprints_npz, resolve_voiceprint_path, voiceprint_key_from_metadata,
+    write_voiceprints_npz,
 };
 
 const PHASES: [&str; 9] = [
@@ -62,7 +63,6 @@ const PHASES: [&str; 9] = [
     "history",
     "audit",
 ];
-type VoiceprintKey = (Option<Value>, Option<Value>, Option<Value>, Option<Value>);
 type FailureInjector = dyn Fn(&str, usize) -> bool;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -282,7 +282,7 @@ pub fn preview_entity_merge(
         .map(|a| {
             a.metadata
                 .iter()
-                .map(|m| voiceprint_key(m))
+                .map(|m| sample_identity(m))
                 .collect::<Result<HashSet<_>, _>>()
         })
         .transpose()?
@@ -294,7 +294,7 @@ pub fn preview_entity_merge(
             .chunks_exact(EMBEDDING_WIDTH)
             .zip(&source.metadata)
         {
-            if keys.insert(voiceprint_key(metadata)?)
+            if keys.insert(sample_identity(metadata)?)
                 && embedding.iter().map(|v| v * v).sum::<f32>() > 0.0
             {
                 voiceprints_added += 1;
@@ -1672,7 +1672,7 @@ pub(crate) fn merge_voiceprints(
     let mut existing = target
         .metadata
         .iter()
-        .map(|metadata| voiceprint_key(metadata))
+        .map(|metadata| sample_identity(metadata))
         .collect::<Result<HashSet<_>, _>>()?;
     let mut stats = VoiceprintMergeStats::default();
     for (embedding, metadata) in source
@@ -1680,8 +1680,7 @@ pub(crate) fn merge_voiceprints(
         .chunks_exact(EMBEDDING_WIDTH)
         .zip(&source.metadata)
     {
-        let key = voiceprint_key(metadata)?;
-        if !existing.insert(key.clone()) {
+        if !existing.insert(sample_identity(metadata)?) {
             stats.skipped_duplicate += 1;
             continue;
         }
@@ -1784,16 +1783,14 @@ fn load_voiceprints(path: &Path) -> Result<Option<VoiceprintArchive>, EntityMerg
         .map_err(|error| EntityMergeError::Refused(error.to_string()))
 }
 
-fn voiceprint_key(metadata: &str) -> Result<VoiceprintKey, EntityMergeError> {
-    let object: Value = serde_json::from_str(metadata).map_err(|error| {
+/// What makes two saved samples the same one: their address or, for a row the store
+/// can't read an address from, the whole row. An odd old row never stops a merge,
+/// and only an identical row duplicates it.
+fn sample_identity(metadata: &str) -> Result<Result<VoiceprintKey, Value>, EntityMergeError> {
+    let row: Value = serde_json::from_str(metadata).map_err(|error| {
         EntityMergeError::Refused(format!("invalid voiceprint metadata: {error}"))
     })?;
-    Ok((
-        object.get("day").cloned(),
-        object.get("segment_key").cloned(),
-        object.get("source").cloned(),
-        object.get("sentence_id").cloned(),
-    ))
+    Ok(voiceprint_key_from_metadata(&row).map_err(|_| row))
 }
 
 struct MergePlan {

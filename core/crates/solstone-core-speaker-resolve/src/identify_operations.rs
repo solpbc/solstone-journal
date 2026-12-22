@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
+use solstone_core_entity::saved_stream_layout;
 use solstone_core_journal_io::{
     AppendError, LockError, LockOptions, SegmentLayout, append_jsonl, hold_lock,
 };
@@ -1196,31 +1197,16 @@ fn member_provenance(
         .get("sentence_id")
         .and_then(Value::as_i64)
         .ok_or(IdentifyOperationError::InvalidClusterMemberProvenance)?;
-    let stream_layout = if plan_schema_version >= 2 {
-        let layout_str = member
-            .get("stream_layout")
-            .and_then(Value::as_str)
-            .ok_or(IdentifyOperationError::InvalidClusterMemberProvenance)?;
-        let layout = match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => return Err(IdentifyOperationError::InvalidClusterMemberProvenance),
-        };
-        if layout == SegmentLayout::Direct && stream != "_default" {
-            return Err(IdentifyOperationError::InvalidClusterMemberProvenance);
-        }
-        layout
-    } else if let Some(layout_str) = member.get("stream_layout").and_then(Value::as_str) {
-        match layout_str {
-            "direct" => SegmentLayout::Direct,
-            "named" => SegmentLayout::Named,
-            _ => return Err(IdentifyOperationError::InvalidClusterMemberProvenance),
-        }
-    } else if stream == "_default" {
-        SegmentLayout::Direct
-    } else {
-        SegmentLayout::Named
-    };
+    let layout = member.get("stream_layout");
+    let stream_layout = saved_stream_layout(layout, &stream)
+        .ok_or(IdentifyOperationError::InvalidClusterMemberProvenance)?;
+    // Only an older plan may leave the layout out: in a newer one that's damage.
+    if plan_schema_version >= 2
+        && (!layout.is_some_and(Value::is_string)
+            || (stream_layout == SegmentLayout::Direct && stream != "_default"))
+    {
+        return Err(IdentifyOperationError::InvalidClusterMemberProvenance);
+    }
     Ok(MemberProvenance {
         day,
         stream_layout,

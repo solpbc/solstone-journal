@@ -4,8 +4,8 @@
 //! Playback admission shared by every path that learns a person's voice.
 
 use serde_json::Value;
+use solstone_core_entity::saved_stream_layout;
 use solstone_core_format::content::conversation::is_conversation_jsonl;
-use solstone_core_journal_io::SegmentLayout;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -80,12 +80,8 @@ pub(crate) fn allows_metadata(journal: &Path, metadata: &Value) -> bool {
         .as_str()
         .filter(|s| !s.is_empty())
         .unwrap_or("_default");
-    let layout = match metadata["stream_layout"].as_str() {
-        Some("direct") => SegmentLayout::Direct,
-        Some("named") => SegmentLayout::Named,
-        None if stream == "_default" => SegmentLayout::Direct,
-        None => SegmentLayout::Named,
-        Some(_) => return false,
+    let Some(layout) = saved_stream_layout(metadata.get("stream_layout"), stream) else {
+        return false;
     };
     match crate::segment_catalog::resolve_exact(journal, day, stream, key, layout) {
         Ok(Some(dir)) => allows_transcript(&dir.join(format!("{source}.jsonl"))),

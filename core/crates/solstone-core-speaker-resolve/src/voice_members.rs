@@ -15,8 +15,9 @@ use std::fs;
 use std::path::Path;
 
 use serde_json::{Value, json};
-use solstone_core_entity::{is_admissible_person, load_all_journal_entities, normalize_embedding};
-use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout};
+use solstone_core_entity::{
+    is_admissible_person, load_all_journal_entities, normalize_embedding, saved_stream_layout,
+};
 use thiserror::Error;
 
 use crate::candidate_tracker::{CandidateTracker, CandidateTrackerError};
@@ -70,16 +71,6 @@ pub enum VoiceLookup {
         confirmed_entity: Option<String>,
         members: Vec<MemberProvenance>,
     },
-}
-
-fn stream_layout(source: &Value, stream: &str) -> Option<SegmentLayout> {
-    match source.get("stream_layout").and_then(Value::as_str) {
-        Some("direct") => Some(SegmentLayout::Direct),
-        Some("named") => Some(SegmentLayout::Named),
-        Some(_) => None,
-        None if stream == DEFAULT_STREAM => Some(SegmentLayout::Direct),
-        None => Some(SegmentLayout::Named),
-    }
 }
 
 /// The audio source a segment's speaker labels describe: the first sorted
@@ -176,7 +167,7 @@ pub fn voice_members(
         let Some(sentence_ids) = source.get("sentence_ids").and_then(Value::as_array) else {
             continue;
         };
-        let Some(layout) = stream_layout(source, stream) else {
+        let Some(layout) = saved_stream_layout(source.get("stream_layout"), stream) else {
             continue;
         };
         let Some(segment) =
