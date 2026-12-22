@@ -51,6 +51,18 @@ pub fn prepare(
     prepare_in(None, request, paths, context, mode)
 }
 
+/// The last thing said about a social source, to every model and talent. A
+/// Bluesky record can be anyone's; a Facebook export holds only the owner's own.
+fn social_rule(stream: &str) -> Option<&'static str> {
+    use solstone_core_format::content::segment_items::social_stream;
+    if stream == "import.facebook" {
+        return Some(FACEBOOK_RULE);
+    }
+    social_stream(stream).then_some("This source records an account publishing or reacting. Name the account that acted. Attribute an article to its publisher and its explicitly credited writers. A like or repost records that action alone. A cited account, a mention, or a facet description supplies no evidence of participation, authorship, reading, endorsement, or a meeting.")
+}
+
+const FACEBOOK_RULE: &str = "This source is the owner's own Facebook export. Each entry is something the owner wrote or did, as written words: nobody is speaking. The name that opens a line such as \"Ada Example commented on Sam's post.\" is the owner's own name, so leave it out and start with the owner's act: \"Posted that...\", \"Asked...\", \"Commented on Sam's post that...\", \"Became Facebook friends with Sam\". Use no pronoun for the owner: \"my sister\" becomes \"a sister\". Never write that the owner received, read, reviewed or viewed an entry. A comment comes without the post it answers, so say only what the comment says. The other people named are only mentioned: that is no evidence of a conversation, a meeting or taking part. A place is where the post says it was. Never mention a photo unless the text does. A reaction is only a reaction.";
+
 pub(crate) fn prepare_in(
     display_locale: Option<&str>,
     request: Map<String, Value>,
@@ -510,12 +522,13 @@ pub(crate) fn prepare_in(
             instruction.push_str("\n\n");
             instruction.push_str(&payees);
         }
-        if composed
+        if let Some(rule) = composed
             .get("stream")
             .and_then(Value::as_str)
-            .is_some_and(solstone_core_format::content::segment_items::social_source)
+            .and_then(social_rule)
         {
-            instruction.push_str("\n\nThis source records an account publishing or reacting. Name the account that acted. Attribute an article to its publisher and its explicitly credited writers. A like or repost records that action alone. A cited account, a mention, or a facet description supplies no evidence of participation, authorship, reading, endorsement, or a meeting.");
+            instruction.push_str("\n\n");
+            instruction.push_str(rule);
         }
         composed.insert("user_instruction".to_owned(), Value::String(instruction));
     }
@@ -998,6 +1011,16 @@ mod tests {
         } else {
             std::path::PathBuf::from("/var/tmp")
         }
+    }
+
+    #[test]
+    fn a_facebook_entry_is_the_owners_own_and_a_bluesky_one_names_its_account() {
+        let bluesky = format!("import.bluesky.{}", "a".repeat(64));
+        assert!(social_rule(&bluesky).unwrap().contains("Name the account"));
+        let facebook = social_rule("import.facebook").unwrap();
+        assert!(facebook.contains("the owner wrote or did"));
+        assert!(!facebook.contains("Name the account"));
+        assert_eq!(social_rule("import.ics"), None);
     }
 
     #[test]

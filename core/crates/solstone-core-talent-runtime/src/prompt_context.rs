@@ -647,17 +647,6 @@ fn stream_import_guidance(
                 )
                 .to_owned();
             }
-            "import.facebook" => {
-                return concat!(
-                    "## Content Guidance\n\n",
-                    "This is what the owner posted or did on Facebook, as written words. Nobody is ",
-                    "speaking. The people named are only mentioned: that is not a conversation or a ",
-                    "meeting. A comment appears without the post it answers, so say what the comment ",
-                    "says and do not guess at the rest. A named place is what the post says, and a ",
-                    "reaction is only a reaction."
-                )
-                .to_owned();
-            }
             "import.document" => {
                 return concat!(
                     "## Content Guidance\n\n",
