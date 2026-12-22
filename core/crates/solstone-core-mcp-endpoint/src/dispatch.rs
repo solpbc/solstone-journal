@@ -7382,18 +7382,17 @@ fn linkedin_connection(
         return None;
     }
     let shown = |fact: &linkedin::Fact| {
-        let segment = solstone_core_segment::SegmentDir::resolve(
-            journal_root,
-            &fact.day,
-            &fact.segment,
-            linkedin::STREAM,
-        )
-        .ok()?;
+        // Matched by name: a resolved path can be spelled differently from a
+        // listed one, on Windows or through a symlinked journal.
         let listed =
             iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&fact.day))
                 .ok()?
                 .into_iter()
-                .find(|listed| listed.path() == segment.path())?;
+                .find(|listed| {
+                    listed.name() == fact.segment.as_str()
+                        && listed.stream().directory()
+                            == Some(std::ffi::OsStr::new(linkedin::STREAM))
+                })?;
         crate::may_see::segment_shown_within(
             journal_root,
             &segment_boundary(snapshot, None)?,

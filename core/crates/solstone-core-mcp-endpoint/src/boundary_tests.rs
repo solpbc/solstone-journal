@@ -404,6 +404,16 @@ fn linkedin_connections_reach_only_a_whole_journal_agent_with_social_media() {
     assert_eq!(seen(None), whole);
     assert_eq!(seen(Some("20240101")), json!({"connected_day": "20230105"}));
     assert_eq!(seen(Some("20230104")), json!(null));
+    #[cfg(unix)]
+    {
+        let elsewhere = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let link = elsewhere.path().join("journal");
+        std::os::unix::fs::symlink(root, &link).unwrap();
+        let through = |name, args: Value| run_mcp_probe(&link, CONNECTION, name, &args).unwrap();
+        let reference = through("list_entities", json!({}))["entities"][0]["reference"].clone();
+        let shown = through("get_entity", json!({"reference": reference}));
+        assert_eq!(shown["linkedin"], whole, "{shown}");
+    }
     fs::write(dir.join("tombstone.json"), "{}").unwrap();
     assert_eq!(seen(None), json!(null));
 }
