@@ -1774,7 +1774,7 @@
           const newJob = ui.state?.active_job?.job_id !== data.active_job?.job_id;
           ui.state = data;
           ui.stateUnread = false;
-          if (data.status !== 'preparing') ui.cancellingPrep = false;
+          if (data.status !== 'preparing' || newJob) ui.cancellingPrep = false;
           if (prevStatus !== data.status || prevReadyId !== nextReadyId || newJob) {
             ui.notice = '';
             ui.dismissedTerminal = false;
@@ -2007,10 +2007,14 @@
         ui.notice = '';
         let read = null;
         const shown = (state) => state.ready?.export_id !== targetId;
+        // Another copy may be ready by now, with a question or a save of its own.
+        const onAnother = () => Boolean(ui.state?.ready) && ui.state.ready.export_id !== targetId;
         const discarded = (state) => {
-          ui.confirmDiscard = false;
-          ui.discardConflict = false;
-          ui.nativeState = null;
+          if (!onAnother()) {
+            ui.confirmDiscard = false;
+            ui.discardConflict = false;
+            ui.nativeState = null;
+          }
           // A discarded copy leaves nothing behind. One that expired, or was
           // replaced, is gone too, and the journal says which. One that another
           // requester's copy replaced looks discarded but for that copy.
@@ -2030,8 +2034,8 @@
             if (missing && shown(missing)) {
               discarded(missing);
             } else if (result.state === 'refused') {
-              ui.confirmDiscard = false;
-              if (result.error.payload.code === 'active_download_in_progress') {
+              if (!onAnother()) ui.confirmDiscard = false;
+              if (result.error.payload.code === 'active_download_in_progress' && !onAnother()) {
                 ui.discardConflict = true;
                 draw();
                 return;

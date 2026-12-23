@@ -1706,6 +1706,40 @@ async function run(name, fn) {
     }
   });
 
+  await run('a discard answered late, or refused, leaves the question about the next copy open', async () => {
+    for (const code of [null, 'active_download_in_progress']) {
+      const j = exportJournal(readyState('full', 'exp_1'));
+      const h = await open(j);
+      const answer = heldChange(h, j);
+      await h.press('#exportDiscardOpenBtn');
+      await h.press('#exportDiscardConfirmBtn');
+      // Another copy was made meanwhile, from another window.
+      j.state = readyState('full', 'exp_2');
+      h.poll().fn();
+      await flush();
+      await h.press('#exportDiscardOpenBtn');
+      assert.ok(h.root.querySelector('#exportDiscardConfirmBtn'));
+      await answer(code ? { status: 409, body: { code } } : { status: 200, body: {} });
+      assert.ok(h.root.querySelector('#exportDiscardConfirmBtn'), 'its question stays');
+      assert.ok(!h.root.textContent.includes(h.sandbox.JournalI18n.render('journal.window.export.ready.discard.active')));
+      assert.ok(!h.root.querySelector('[data-export-discarded="1"]'));
+      h.dispose();
+    }
+  });
+
+  await run('a copy made after a cancelled one can be cancelled too', async () => {
+    const j = exportJournal(preparing('full', 'job-1'));
+    const h = await open(j);
+    const answer = heldChange(h, j);
+    await h.press('#exportCancelPrepBtn');
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn').hasAttribute('disabled'));
+    j.state = preparing('full', 'job-2');
+    await answer({ status: 202, body: {} });
+    assert.ok(!h.root.querySelector('#exportCancelPrepBtn').hasAttribute('disabled'));
+    assert.strictEqual(h.notice(), '');
+    h.dispose();
+  });
+
   await run("a copy that another requester's start replaced isn't told as discarded", async () => {
     const j = exportJournal(readyState('full', 'exp_1'));
     const h = await open(j);
