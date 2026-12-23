@@ -1757,7 +1757,7 @@ journal.window.home.held.segment.safety.check = l'elaborazione del segmento è i
 
 journal.window.home.held.weekly.safety.check = la riflessione settimanale è in sospeso per un controllo di sicurezza.
 
-journal.window.home.languages.unsupported.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del computer quando apri questa vista dall'app del diario o eseguendo "solstone journal open". la trascrizione del parlato in { $language } non è ancora pronta, quindi le relative trascrizioni non saranno leggibili.
+journal.window.home.languages.unsupported.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". trasformare in testo il parlato in { $language } non è ancora pronto, quindi le relative trascrizioni non saranno leggibili.
 
 journal.window.home.languages.unsupported.heading = solstone ora è in { $language }
 
@@ -2809,9 +2809,9 @@ journal.window.search.agent.document.transcript = trascrizione del documento
 
 journal.window.search.agent.documents = documenti
 
-journal.window.search.agent.entity.attached = entità associata
+journal.window.search.agent.entity.attached = dalle persone e dai progetti del tuo diario
 
-journal.window.search.agent.entity.detected = entità rilevata
+journal.window.search.agent.entity.detected = dalle persone e dai progetti del tuo diario
 
 journal.window.search.agent.event = evento
 
@@ -2837,7 +2837,7 @@ journal.window.search.agent.note.transcript = trascrizione della nota
 
 journal.window.search.agent.objects = oggetti
 
-journal.window.search.agent.observation = osservazione
+journal.window.search.agent.observation = dalle persone e dai progetti del tuo diario
 
 journal.window.search.agent.possible.names = nomi possibili
 
@@ -3068,7 +3068,7 @@ journal.window.shared.api.authentication.required = Autenticazione richiesta
 
 journal.window.shared.api.malformed.response = Risposta del server non valida
 
-journal.window.shared.api.request.failed = Richiesta non riuscita
+journal.window.shared.api.request.failed = non ha funzionato. riprova tra un momento.
 
 journal.window.shared.api.request.failed.http = Richiesta non riuscita (HTTP{ $slot1 }{ $http_status })
 
@@ -3084,7 +3084,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }segmenti
 
 journal.window.shared.app.notification.title = Notifica
 
-journal.window.shared.app.request.failed = Richiesta non riuscita
+journal.window.shared.app.request.failed = non ha funzionato. riprova tra un momento.
 
 journal.window.shared.app.visible.text.click.to.copy = (clicca per copiare)
 
@@ -4133,7 +4133,7 @@ journal.window.year.copy.step.label.other.years = altri anni
 
 journal.window.year.copy.switch.label.how.to.see.this.year = come vedere quest'anno
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = ogni riga mostra un luogo o nome trovato dal diario. ogni barra è una settimana. il colore indica in quanti giorni è comparso il luogo o nome. le righe seguono l'ordine di prima comparsa.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = ogni riga è un luogo o un nome trovato dal tuo diario, partendo da quelli con più giorni. ogni barra è una settimana, colorata in base a quanti dei suoi giorni hanno quel luogo o nome.
 
 journal.window.year.copy.threads.threads = tracce
 
@@ -4393,7 +4393,7 @@ journal.window.pin.offer.map.text = ora il tuo diario contiene luoghi in mappa.
 
 journal.window.pin.offer.map.location.text = ora il tuo diario contiene posizioni in mappa.
 
-journal.window.pin.offer.speakers.text = ora il tuo diario contiene voci a cui dare un nome in parlanti.
+journal.window.pin.offer.speakers.text = il tuo diario ora ha voci senza nome in parlanti.
 
 journal.window.pin.offer.speakers.named.text = ora il tuo diario contiene voci in parlanti.
 
@@ -5399,10 +5399,182 @@ journal.setup.restore.latest = · più recente
 journal.setup.restore.none = non c'è nessun backup di un diario in quella destinazione.
 journal.setup.restore.older = mostra backup meno recenti
 journal.setup.restore.reason.integrity.failed = il backup non ha superato il controllo di integrità e potrebbe essere danneggiato, quindi il tuo diario non è pronto per l'uso. avvia invece un nuovo diario o chiedi aiuto su { $support }.
-journal.setup.restore.reason.integrity.unverified = il controllo di integrità non è stato eseguito perché il backup era occupato o il tempo è scaduto, quindi il tuo diario non è pronto per l'uso. riprova.
+journal.setup.restore.reason.integrity.unverified = il tuo diario è stato copiato, ma il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso. riprova oppure avvia un nuovo diario.
 journal.setup.restore.reason.space = non c'è abbastanza spazio libero per questo ripristino, quindi non è cambiato niente. libera un po' di spazio, poi riprova.
 journal.setup.restore.reason.stopped = il ripristino si è fermato a metà, quindi il tuo diario non è pronto per l'uso. riprova o avvia invece un nuovo diario.
 journal.setup.restore.start = ripristina il tuo diario
 journal.setup.restore.starting = avvio del ripristino in corso...
 journal.setup.thinking.requirements = requisiti
 journal.window.search.transactions.only = solo transazioni
+
+journal.setup.recovery.unfinished.storage = ripristino non ancora terminato. inserisci la chiave di ripristino ed entrambe le credenziali di archiviazione per continuare.
+
+journal.window.body.empty.choice.apple = importa un'esportazione di Apple Health
+
+journal.window.body.empty.choice.garmin = connetti Garmin
+
+journal.window.body.empty.choice.oura = connetti Oura
+
+journal.window.body.empty.choice.strava = importa un download di Strava
+
+journal.window.body.empty.computer = Apple Health, Oura e Garmin richiedono un diario in esecuzione su un computer.
+
+journal.window.body.empty.lead = qui non c'è ancora niente. importa i tuoi allenamenti e gli altri dati del corpo:
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+    [one] scritto a partire da { $count } attività di oggi.
+    [many] scritto a partire da { $count } di attività di oggi.
+   *[other] scritto a partire da { $count } attività di oggi.
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+    [one] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
+    [many] scritto a partire da { $count } di attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
+   *[other] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dalle { $start_time }.
+    }
+
+journal.window.home.originals.group.delete.heading = eliminare gli originali da { $group_name }?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+    [one] 1 originale ({ $size }) viene eliminato ora, senza passare dal cestino.
+    [many] { $original_count } di originali ({ $size }) vengono eliminati ora, senza passare dal cestino.
+   *[other] { $original_count } originali ({ $size }) vengono eliminati ora, senza passare dal cestino.
+    }
+
+journal.window.home.originals.group.delete.rest = il testo, le note e tutto il resto restano.
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+    [one] 1 originale ({ $size }) va nel cestino.
+    [many] { $original_count } di originali ({ $size }) vanno nel cestino.
+   *[other] { $original_count } originali ({ $size }) vanno nel cestino.
+    }
+
+journal.window.home.originals.group.heading = per mese e dispositivo
+
+journal.window.home.originals.group.keep.backup = quelli copiati dal tuo backup torneranno in questo elenco dopo il prossimo backup.
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+    [one] 1 originale ({ $size }) resta dov'è.
+    [many] { $original_count } di originali ({ $size }) restano dove sono.
+   *[other] { $original_count } originali ({ $size }) restano dove sono.
+    }
+
+journal.window.home.originals.group.keep.heading = tenere per ora gli originali di { $group_name }?
+
+journal.window.home.originals.group.keep.retention = quelli contrassegnati dalle impostazioni di conservazione torneranno in questo elenco al prossimo aggiornamento, cioè ogni giorno.
+
+journal.window.home.originals.group.left.count = { $quantity ->
+    [one] resta 1 originale.
+    [many] restano { $original_count } di originali.
+   *[other] restano { $original_count } originali.
+    }
+
+journal.window.home.originals.group.left.none = qui non resta niente da decidere.
+
+journal.window.home.originals.group.left.out = { $quantity ->
+    [one] 1 registrazione non fa parte di questa azione. rivedila da sola.
+    [many] { $recording_count } di registrazioni non fanno parte di questa azione. rivedile una alla volta.
+   *[other] { $recording_count } registrazioni non fanno parte di questa azione. rivedile una alla volta.
+    }
+
+journal.window.home.originals.group.nothing.done = non è stato eliminato nulla né tolto dall'elenco.
+
+journal.window.home.originals.group.one.by.one = uno alla volta
+
+journal.window.home.originals.group.open = mostra solo questi
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+    [one] eliminazione in corso: { $done_count } su 1 originale finora.
+    [many] eliminazione in corso: { $done_count } su { $original_count } di originali finora.
+   *[other] eliminazione in corso: { $done_count } su { $original_count } originali finora.
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+    [one] conservazione in corso: { $done_count } su 1 originale finora.
+    [many] conservazione in corso: { $done_count } su { $original_count } di originali finora.
+   *[other] conservazione in corso: { $done_count } su { $original_count } originali finora.
+    }
+
+journal.window.home.originals.group.show.all = mostra tutti gli originali
+
+journal.window.home.originals.group.show.more = mostra altri { $group_count }
+
+journal.window.home.originals.group.stay.open = tieni aperta questa pagina finché non termina. se esci o cambi scheda, si ferma.
+
+journal.window.home.originals.group.stop = ferma
+
+journal.window.home.originals.group.stopped.changed = si è fermata perché uno di questi è cambiato dopo la tua risposta.
+
+journal.window.home.originals.group.stopped.days = si è fermata perché il numero di giorni in cui gli originali restano nel cestino è cambiato dopo la tua risposta.
+
+journal.window.home.originals.group.stopped.hidden = si è fermata perché questa pagina non era visibile.
+
+journal.window.home.originals.group.stopped.left = { $group_name }: si è fermata quando hai lasciato questa pagina. potrebbe aver finito gli originali su cui stava già lavorando. ciò che è elencato qui è quello che resta.
+
+journal.window.home.originals.group.stopped.look = rivedi questo da solo:
+
+journal.window.home.originals.group.stopped.notkept = si è fermata perché non è stato possibile togliere alcuni di questi dall'elenco.
+
+journal.window.home.originals.group.stopped.owner = l'hai fermata tu.
+
+journal.window.home.originals.group.stopped.partial = si è fermata perché uno di questi non è andato come previsto.
+
+journal.window.home.originals.group.stopped.refused = si è fermata perché non ha potuto iniziare sui prossimi. qualcos'altro potrebbe usare questi originali, come un backup o un'altra scheda.
+
+journal.window.home.originals.group.stopped.unknown = si è fermata perché non è chiaro cosa sia successo agli ultimi.
+
+journal.window.home.originals.group.stopped.unread = si è fermata perché non è stato possibile leggere i prossimi.
+
+journal.window.home.originals.group.stopping = arresto in corso. in attesa che finisca quelli su cui sta lavorando.
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+    [one] l'eliminazione di 1 registrazione non è terminata. puoi completarla dall'elenco qui sotto.
+    [many] l'eliminazione di { $recording_count } di registrazioni non è terminata. puoi completarle dall'elenco qui sotto.
+   *[other] l'eliminazione di { $recording_count } registrazioni non è terminata. puoi completarle dall'elenco qui sotto.
+    }
+
+journal.window.home.originals.group.unread = non è stato possibile leggere questi originali. non è stato eliminato nulla.
+
+journal.window.home.originals.group.wait = è in corso un'eliminazione. potrai eliminare o tenere altri elementi quando finisce.
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+    [one] 1 originale è stato eliminato o spostato nel cestino. non è stato possibile leggere il cestino, quindi non è chiaro quale delle due cose sia avvenuta.
+    [many] { $original_count } di originali sono stati eliminati o spostati nel cestino. non è stato possibile leggere il cestino, quindi non è chiaro quale delle due cose sia avvenuta.
+   *[other] { $original_count } originali sono stati eliminati o spostati nel cestino. non è stato possibile leggere il cestino, quindi non è chiaro quale delle due cose sia avvenuta.
+    }
+
+journal.window.home.originals.row.open.transcripts = apri nelle trascrizioni
+
+journal.window.home.originals.row.says.described = descrizione: { $words }
+
+journal.window.home.originals.row.says.heard = sentito: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = non ancora letto, quindi non ci sono parole da mostrare.
+
+journal.window.home.originals.row.says.nothing.heard = nessun parlato trovato.
+
+journal.window.home.originals.row.says.nothing.shown = nessuna parola trovata sullo schermo.
+
+journal.window.home.originals.row.says.private = hai scelto di lasciare fuori questo elemento, quindi non ci sono parole da mostrare.
+
+journal.window.home.originals.row.says.shown = sullo schermo: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = non è stato possibile leggere le parole.
+
+journal.window.home.week.days.no.memory = nessun ricordo qui da { $days }.
+
+journal.window.home.week.days.nothing.shared = niente nel tuo diario da { $days }.
+
+journal.window.items.filters.toggle = filtra
+
+journal.window.items.filters.toggle.on = filtro: attivo
+
+journal.window.items.reader.imported = importato il { $day }
+
+journal.window.items.screenshot.untitled = screenshot
+
+journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.tiles.lede.browser = i riquadri si aprono nell'app di solstone. qui puoi aggiungerli, fissarli e rimuoverli.
+
+journal.window.year.thread.group.seen.once = visti una volta

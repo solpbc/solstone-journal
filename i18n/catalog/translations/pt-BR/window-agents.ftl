@@ -34,7 +34,7 @@ journal.setup.restore.older = mostrar backups mais antigos
 
 journal.setup.restore.reason.integrity.failed = o backup não passou na verificação de integridade e pode estar danificado, então seu diário não está pronto para uso. comece um novo diário em vez disso, ou peça ajuda em { $support }.
 
-journal.setup.restore.reason.integrity.unverified = não foi possível executar a verificação de integridade porque o backup estava ocupado ou atingiu o tempo limite, então seu diário não está pronto para uso. tente novamente.
+journal.setup.restore.reason.integrity.unverified = seu diário foi copiado, mas a verificação logo depois não conseguiu confirmar que o backup está íntegro, então seu diário ainda não está pronto para uso. tente novamente ou comece um novo diário.
 
 journal.setup.restore.reason.space = não há espaço livre suficiente para esta restauração, então nada mudou. libere espaço e tente novamente.
 
@@ -972,7 +972,7 @@ journal.window.agents.permission.kind.profile.pics.description = a imagem que se
 
 journal.window.agents.permission.kind.profile.pics.label = fotos de perfil
 
-journal.window.agents.permission.kind.screen.text.description = texto e resumos das suas telas e do terminal, com horários quando disponíveis. o texto visível pode incluir senhas ou outros segredos. suas regras de tarja não se aplicam a esse texto.
+journal.window.agents.permission.kind.screen.text.description = texto e resumos das suas telas e do terminal, com horários quando disponíveis. o texto visível pode incluir senhas ou outros segredos. o que você deixa de fora das descrições de tela não é removido desse texto.
 
 journal.window.agents.permission.kind.screen.text.label = texto da tela
 
@@ -1358,7 +1358,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = baixe aq
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = oito caracteres aleatórios, sem nada seu neles. como o endereço recebe um certificado de verdade, ele é gravado em logs públicos de certificados. esse registro é permanente: continua lá mesmo que você desative o solstone.me, e mostra que um endereço existiu, não de quem era.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = todo agente conectado pode salvar as próprias notas e encontrá-las de novo. estas escolhas controlam as outras leituras do diário.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = todo agente pode salvar e encontrar de novo as próprias notas, seja qual for a sua escolha aqui.
 
 journal.window.agents.visible.text.facets = facetas
 
@@ -2356,7 +2356,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = a ação de back
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = seu diário foi restaurado neste computador, mas a cópia de backup não passou na verificação de integridade e pode estar danificada.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = seu diário foi restaurado neste computador, mas não foi possível executar a verificação de integridade (o backup estava ocupado ou atingiu o tempo limite), então a cópia de backup não foi verificada.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = seu diário foi restaurado neste computador, mas a verificação logo depois não conseguiu confirmar que o backup está íntegro.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = use números inteiros não negativos e salve de novo.
 
@@ -2388,7 +2388,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = n�
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = mais de um backup correspondeu, então nenhum foi restaurado. tente novamente.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = a desativação e exclusão do seu backup parou antes de qualquer coisa ser excluída, então é seguro tentar novamente.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = a desativação e a exclusão do seu backup pararam, e esta tentativa não excluiu nada. tente novamente e, se continuar parando, verifique sua conexão e o armazenamento do seu backup.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = o programa de backup que vem com o seu diário está ausente, então nenhuma alteração no backup foi feita.
 
@@ -3475,7 +3475,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes em quem falou.
 
-journal.window.pin.offer.speakers.text = seu diário agora tem vozes para nomear em quem falou.
+journal.window.pin.offer.speakers.text = seu diário agora tem vozes sem nome em quem falou.
 
 journal.window.pin.offer.undo = desfazer
 
@@ -3540,3 +3540,11 @@ journal.window.talent.story.speech.numbered = A pessoa { $speaker }, que o diár
 journal.window.talent.story.speech.owner = Você disse: "{ $quote }"
 
 journal.window.talent.story.speech.unknown = Uma pessoa não identificada disse: "{ $quote }"
+
+journal.window.agents.permission.changes.apply = as alterações valem a partir da próxima solicitação dele.
+
+journal.window.backup.copy.operation.reason.labels.backup.running = uma tarefa de backup está em execução, então nada foi desativado nem excluído. aguarde terminar e tente novamente.
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = não foi possível iniciar a desativação e a exclusão do seu backup. nenhuma alteração foi feita no backup.
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = a desativação e a exclusão do seu backup pararam no meio, então parte ou tudo pode ter sido excluído. se o backup ainda estiver ativado, tente novamente para terminar.

@@ -749,7 +749,7 @@ journal.window.agents.permission.kind.profile.pics.description = รูปที
 
 journal.window.agents.permission.kind.profile.pics.label = รูปโปรไฟล์
 
-journal.window.agents.permission.kind.screen.text.description = ข้อความและสรุปจากหน้าจอและเทอร์มินัล พร้อมเวลาหากมี ข้อความที่เห็นอาจมีรหัสผ่านหรือข้อมูลลับอื่น กฎปกปิดข้อมูลของคุณไม่ใช้กับข้อความนั้น
+journal.window.agents.permission.kind.screen.text.description = ข้อความและสรุปจากหน้าจอและเทอร์มินัล พร้อมเวลาหากมี ข้อความที่เห็นอาจมีรหัสผ่านหรือข้อมูลลับอื่น ๆ สิ่งที่คุณเว้นไว้จากคำอธิบายหน้าจอจะไม่ถูกลบออกจากข้อความนี้
 
 journal.window.agents.permission.kind.screen.text.label = ข้อความบนหน้าจอ
 
@@ -1071,7 +1071,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = ดา�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = เป็นอักขระสุ่มแปดตัวที่ไม่มีข้อมูลของคุณ ที่อยู่จะได้รับใบรับรองจริง จึงถูกบันทึกในบันทึกใบรับรองสาธารณะ รายการนี้อยู่ถาวรแม้คุณปิด solstone.me และแสดงเพียงว่าเคยมีที่อยู่นี้โดยไม่ระบุว่าเป็นของใคร
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = เอเจนต์ทุกตัวที่เชื่อมต่อแล้วบันทึกและย้อนดูโน้ตของตัวเองได้ ตัวเลือกเหล่านี้กำหนดข้อมูลอื่นที่อ่านได้ใน journal
+journal.window.agents.visible.text.every.connected.agent.can.save.and = เอเจนต์ทุกตัวบันทึกและย้อนดูโน้ตของตัวเองได้ ไม่ว่าคุณจะเลือกอะไรที่นี่
 
 journal.window.agents.visible.text.facets = facet
 
@@ -3319,9 +3319,9 @@ journal.window.thinking.keys.openai.endpoint.option = ใช้คีย์ API 
 
 journal.window.thinking.keys.paste.provider = วางคีย์ { $provider_name } ของคุณ
 
-journal.window.thinking.keys.provider.processing.terms = { $provider_name } ประมวลผลคำถามของคุณ โดยเก็บไว้ช่วงสั้น ๆ เพื่อประมวลผลเท่านั้น และไม่นำไปใช้ฝึกโมเดล { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } จะเห็นส่วนต่าง ๆ ของ journal ที่การประมวลผลต้องใช้ ภายใต้ข้อตกลงของคุณเองกับบริษัทนั้น { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } ประมวลผลคำถามของคุณ โดยเก็บไว้ช่วงสั้น ๆ เพื่อประมวลผลเท่านั้น และไม่นำไปใช้ฝึกโมเดล
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } จะเห็นส่วนต่าง ๆ ของ journal ที่การประมวลผลต้องใช้ ภายใต้ข้อตกลงของคุณเองกับบริษัทนั้น
 
 journal.window.thinking.keys.reason.network = เข้าถึง { $provider_name } ไม่ได้ ตรวจสอบการเชื่อมต่อ
 
@@ -4380,11 +4380,11 @@ journal.window.oauth.step.two.reconnect = ขั้นตอนที่ 2 จ�
 
 journal.window.network.free.selector.hint = คุณเลือกได้ เปลี่ยนได้ทุกเมื่อ ไม่ว่าจะแบบไหน การเชื่อมต่อระหว่างอุปกรณ์กับ journal ของคุณก็เข้ารหัสจากต้นทางถึงปลายทาง ไม่มีสิ่งใดระหว่างทางอ่านการเชื่อมต่อนั้นได้
 
-journal.window.network.free.mode.hosted.desc = เชื่อมต่อกับ journal ของคุณจากที่ไหนก็ได้ผ่านรีเลย์ที่ { $slot1 } ดำเนินการให้คุณ ใช้งานฟรี ไม่ต้องลงชื่อเข้าใช้
+journal.window.network.free.mode.hosted.desc = เชื่อมต่อกับ journal ของคุณได้จากทุกที่ผ่านรีเลย์ฟรีที่ { $slot1 } ดำเนินการให้คุณ
 
 journal.window.network.free.detail.summary = วิธีปกป้องการเชื่อมต่อนี้
 
-journal.window.network.free.detail.p1 = { $slot1 } ดำเนินการรีเลย์นี้บน { $slot2 } { $slot3 } และ { $slot4 } เห็นที่อยู่เครือข่าย เวลาที่เชื่อมต่อ และปริมาณข้อมูลที่เข้ารหัสที่ส่งผ่าน แต่ไม่เห็นเนื้อหาภายใน เครือข่ายส่วนตัวไม่ขอให้ลงชื่อเข้าใช้
+journal.window.network.free.detail.p1 = { $slot1 } ดำเนินการรีเลย์นี้บน { $slot2 } และเป็นผู้รับผิดชอบรีเลย์นี้ รีเลย์ส่งต่อเฉพาะไบต์ที่เข้ารหัสซึ่งอ่านไม่ได้ { $slot3 } และ { $slot4 } เห็นที่อยู่เครือข่าย เวลา และปริมาณข้อมูลที่เข้ารหัสที่ส่งผ่าน แต่ไม่เห็นสิ่งใดภายใน เครือข่ายส่วนตัวไม่ขอให้ลงชื่อเข้าใช้
 
 journal.window.network.free.detail.p2 = เครื่องที่เปิด journal ของคุณยังต้องไม่พักเครื่อง เพื่อให้อุปกรณ์เชื่อมต่อได้เมื่อคุณไม่อยู่
 
@@ -4486,3 +4486,141 @@ journal.window.stats.reprocess.unconfirmed = ยืนยันคำขอน�
 journal.window.stats.tokens.rollup.peak = { $quantity ->
     *[other] สูงสุด: { $count } โทเค็น
 }
+
+journal.window.agents.activity.asked.nothing = ไม่ได้ระบุคำค้นหาหรือวันที่
+
+journal.window.agents.activity.asked.query = "{ $query }"
+
+journal.window.agents.activity.asked.range = { $day_from } ถึง { $day_to }
+
+journal.window.agents.activity.asked.since = ตั้งแต่ { $day_from }
+
+journal.window.agents.activity.asked.through = ถึง { $day_to }
+
+journal.window.agents.activity.counts.none = ไม่มีคำขอในรายการนี้
+
+journal.window.agents.activity.item.entity = เอนทิตี: { $name }
+
+journal.window.agents.activity.item.facet = facet: { $name }
+
+journal.window.agents.activity.item.memory = ความทรงจำที่บันทึกไว้
+
+journal.window.agents.activity.item.other = รายการหนึ่งใน journal ของคุณ
+
+journal.window.agents.activity.item.page = หน้าเว็บ
+
+journal.window.agents.activity.item.photo = รูปภาพ
+
+journal.window.agents.activity.item.record = รายการข้อมูลใน journal
+
+journal.window.agents.activity.item.screen = ข้อความบนหน้าจอ
+
+journal.window.agents.activity.item.summary = สรุป
+
+journal.window.agents.activity.item.transcript = ข้อความถอดเสียง
+
+journal.window.agents.activity.item.week = สัปดาห์ของวันที่ { $day }
+
+journal.window.agents.activity.released.count = { $quantity ->
+   *[other] ส่งออกให้เอเจนต์ { $count } รายการ
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+   *[other] แสดงเพิ่มอีก { $count } รายการ
+    }
+
+journal.window.agents.activity.released.partial = รายการนี้ถูกตัดให้สั้นลง จึงมีข้อมูลที่ส่งให้เอเจนต์มากกว่าที่แสดงอยู่
+
+journal.window.agents.activity.technical.note = คำขอและผลลัพธ์ตามที่ journal ของคุณบันทึกไว้
+
+journal.window.agents.permission.changes.apply = การเปลี่ยนแปลงจะมีผลตั้งแต่คำขอถัดไปของเอเจนต์
+
+journal.window.network.free.relay.sees = { $company } เห็นว่ามีการเชื่อมต่อเกิดขึ้น
+
+journal.window.network.mode.byo.summary = ค่าเริ่มต้น: ผ่าน Wi-Fi หรือ VPN ของคุณเอง ไม่ผ่าน { $company } เลย
+
+journal.window.network.mode.byo.summary.closed = ผ่าน Wi-Fi หรือ VPN ของคุณเองเมื่อคุณเปิดให้เชื่อมต่อกับอุปกรณ์ของคุณ ไม่ผ่าน { $company } เลย
+
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+   *[other] ยังมี { $count } รายการจากก่อนช่วง 30 วันที่ผ่านมารอเขียนสรุปอยู่
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+   *[other] ยังมี { $count } รายการใน journal ของคุณรอเขียนสรุปอยู่
+    }
+
+journal.window.thinking.chatgpt.training = ในแผน ChatGPT ส่วนบุคคล OpenAI อาจใช้สิ่งที่ journal ของคุณส่งไปเพื่อฝึก AI ของบริษัท คุณปิด "ปรับปรุงโมเดลสำหรับทุกคน" ได้ใน{ $controls_start }การควบคุมข้อมูลของ ChatGPT{ $controls_end } แต่ OpenAI ไม่ได้ระบุว่าครอบคลุมแอปอย่างแอปนี้หรือไม่
+
+journal.window.thinking.keys.google.free.use = หากใช้คีย์ Google แบบฟรี (คีย์ที่ไม่ได้เปิดการเรียกเก็บเงิน API) Google อาจใช้สิ่งที่ journal ของคุณส่งไปเพื่อปรับปรุงผลิตภัณฑ์และฝึก AI ของบริษัท และอาจมีบุคคลอื่นอ่านได้ ข้อกำหนดของ Google ระบุว่าห้ามใช้คีย์ฟรีกับข้อมูลส่วนบุคคล ข้อมูลลับ หรือข้อมูลอ่อนไหว และ journal ของคุณอาจมีข้อมูลทั้งสามประเภทนี้ เราแนะนำให้เปิดการเรียกเก็บเงิน API: Google ระบุว่าหากเปิดแล้ว จะไม่นำสิ่งที่คุณส่งไปใช้ปรับปรุงผลิตภัณฑ์ ส่วนใน EEA สวิตเซอร์แลนด์ และสหราชอาณาจักร Google ใช้เงื่อนไขเดียวกันกับคีย์ฟรีด้วย
+
+journal.window.thinking.run.read.activities = { $quantity ->
+   *[other] อ่านกิจกรรม { $count } รายการจาก{ $day }
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+   *[other] อ่านกิจกรรม { $count } รายการจาก{ $day } และสิ่งที่ journal ประมวลผลตั้งแต่ { $start_time }
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+   *[other] อ่านกิจกรรม { $count } รายการจาก{ $day } พร้อมเรื่องราวเต็มของ { $stories } รายการ
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+   *[other] อ่านรายการใน journal { $count } รายการจาก{ $day }
+    }
+
+journal.window.thinking.run.read.incomplete = อ่านข้อมูลทั้งหมดจากวันนั้นไม่ได้
+
+journal.window.thinking.runs.column.ran = เวลาที่เริ่ม
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานเสร็จ { $runs_count } รอบ
+    }
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานเสร็จ { $runs_count } รอบ รอบละ { $duration }
+    }
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานเสร็จ { $runs_count } รอบบน { $model_name }
+    }
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานเสร็จ { $runs_count } รอบบน { $model_name } รอบละ { $duration }
+    }
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานไม่สำเร็จ { $runs_count } รอบ
+    }
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานไม่สำเร็จ { $runs_count } รอบ รอบละ { $duration }
+    }
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานไม่สำเร็จ { $runs_count } รอบบน { $model_name }
+    }
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+   *[other] { $talent_name } ทำงานไม่สำเร็จ { $runs_count } รอบบน { $model_name } รอบละ { $duration }
+    }
+
+journal.window.thinking.runs.group.model.line = รันบน { $model_name }
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+   *[other] { $talent_name } ยังทำงานอยู่ { $runs_count } รอบ
+    }
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+   *[other] { $talent_name } ยังทำงานอยู่ { $runs_count } รอบบน { $model_name }
+    }
+
+journal.window.thinking.runs.status.completed = เสร็จแล้ว
+
+journal.window.thinking.runs.status.running = กำลังทำงาน
+
+journal.window.thinking.runs.updated.days.reason = มีการเพิ่มหรือเปลี่ยนข้อมูลในวันเหล่านี้หลังจากการคิดรายวันครั้งล่าสุด หรือการคิดยังไม่เสร็จ
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+   *[other] { $year } · { $count } วัน
+    }

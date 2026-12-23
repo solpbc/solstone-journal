@@ -4664,3 +4664,7 @@ journal.window.view.year.description = um ano inteiro de uma vez: cada dia, e ca
 journal.window.view.year.label = ano
 
 journal.window.view.year.source = contado a partir do que seu diário guarda
+
+journal.window.home.week.days.no.memory = sem lembrança aqui de { $days }.
+
+journal.window.home.week.days.nothing.shared = nada no seu diário de { $days }.

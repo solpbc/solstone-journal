@@ -194,7 +194,7 @@ journal.window.settings.journal.language.saved = guardado. lo próximo que escri
 
 journal.window.settings.local.access.bookmark.address = un marcador a{ $slot1 }{ $journal_address }{ $slot2 }abre una página que te pide abrir tu diario desde la app del diario o con el comando solstone journal open. este navegador conserva el acceso hasta que tu diario se reinicie. cualquier otro navegador necesita un nuevo enlace de un solo uso.
 
-journal.window.settings.local.access.open.address = abierto: cualquier persona que use esta computadora, y cualquier programa que se ejecute en ella, puede abrir tu diario en{ $slot1 }{ $journal_address }.
+journal.window.settings.local.access.open.address = abierto: cualquier persona que use la computadora de tu diario, y cualquier programa que se ejecute en ella, puede abrir tu diario en{ $slot1 }{ $journal_address }.
 
 journal.window.settings.logs.class.awareness = registros de actividad en segundo plano
 
@@ -1322,7 +1322,7 @@ journal.window.settings.timezone.scope.generic = al guardar, se actualizan las f
 
 journal.window.settings.timezone.scope.named = al guardar, se actualizan las fechas de los eventos del calendario que ya están en tu diario y las horas de búsqueda según { $tz }. también cambia la hora del mantenimiento diario. no se quita nada.
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = local en esta computadora (linux y windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = local en la computadora de tu diario (linux y windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = local en este dispositivo
 
@@ -1804,7 +1804,7 @@ journal.window.settings.visible.text.facet.no.description.list.hint = todavía n
 
 journal.window.settings.visible.text.no.icon = sin ícono
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = hardware para usar en la transcripción local en esta computadora
+journal.window.settings.visible.text.runtime.preference.for.local.helper = hardware para usar en la transcripción local en la computadora de tu diario
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = puedes cambiar todo esto después.
 
@@ -2052,7 +2052,7 @@ journal.window.network.local.network.agents.note = tu diario se queda abierto a 
 
 journal.window.network.local.network.agents.closes.note = se les cierra cuando lo desactivas en agentes.
 
-journal.window.local.access.consent.needed = abrir el acceso local permite que cualquier cuenta de esta computadora, y cualquier programa que se ejecute aquí, abra tu diario sin preguntar. confirma para activarlo.
+journal.window.local.access.consent.needed = abrir el acceso local permite que cualquier cuenta en la computadora de tu diario, y cualquier programa que se ejecute ahí, abra tu diario sin preguntar. confirma para activarlo.
 
 journal.window.local.access.heading = abre tu diario
 
@@ -2062,7 +2062,7 @@ journal.window.local.access.link.expired = este enlace ya se usó o está vencid
 
 journal.window.local.access.save.failed = no se pudo guardar tu elección. vuelve a intentarlo, por favor.
 
-journal.window.local.access.unavailable = esta opción requiere que la conexión privada de tu diario esté activa en esta computadora. el acceso local sigue abierto hasta que se active.
+journal.window.local.access.unavailable = esta opción necesita la conexión privada de tu diario, que ahora mismo no se está ejecutando en la computadora de tu diario. el acceso local sigue abierto hasta que lo esté.
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = tu diario, todavía sin configurar
 
@@ -3017,13 +3017,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = cerrar el acceso local
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ¿cerrar el acceso local a esta computadora?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ¿cerrar el acceso local en la computadora de tu diario?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = mantenerlo cerrado
 
 journal.window.settings.consent.settings.feedback.keep.it.open = mantenerlo abierto
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ¿dar acceso a tu diario a todos en esta computadora?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ¿abrir tu diario a todas las personas en la computadora de tu diario?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = sí, abrirlo
 
@@ -3362,7 +3362,7 @@ journal.window.settings.field.label.name = nombre
 
 journal.window.settings.field.label.older.than = anterior a
 
-journal.window.settings.field.label.open.to.this.computer = acceso local abierto en esta computadora
+journal.window.settings.field.label.open.to.this.computer = abierto a todas las personas en la computadora de tu diario
 
 journal.window.settings.field.label.operational.logs = registros operativos
 
@@ -3392,7 +3392,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = clave configurada (ingresa un valor nuevo para reemplazarla)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = agregar una regla de ocultamiento…
+journal.window.settings.field.placeholder.add.a.redaction.rule = algo para dejar fuera…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = descripción breve de esta actividad
 
@@ -3450,7 +3450,7 @@ journal.window.settings.granola.response.response = { $slot1 } envió algo que t
 
 journal.window.settings.granola.response.stopped = la revisión se detuvo antes de terminar. tu diario la retomará en su próxima revisión.
 
-journal.window.settings.granola.response.storage = tu diario no pudo guardar lo que llegó de { $slot1 }. revisa que esta computadora tenga espacio libre.
+journal.window.settings.granola.response.storage = tu diario no pudo guardar lo que llegó de { $slot1 }. revisa que la computadora de tu diario tenga espacio libre.
 
 journal.window.settings.granola.response.transcript = { $slot1 } no incluyó la transcripción de una reunión. tu diario volverá a intentarlo en su próxima revisión.
 
@@ -3526,11 +3526,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = no se pudo guardar esa configuración.
 
-journal.window.settings.importance.labels.high.high.priority = prioridad alta
+journal.window.settings.importance.labels.high.high.priority = alta
 
-journal.window.settings.importance.labels.ignore.ignored = ignorado
+journal.window.settings.importance.labels.ignore.ignored = ignorar
 
-journal.window.settings.importance.labels.low.low.priority = prioridad baja
+journal.window.settings.importance.labels.low.low.priority = baja
 
 journal.window.settings.importance.labels.normal.normal = normal
 
@@ -3906,17 +3906,17 @@ journal.window.settings.settings.feedback.your.journal.will.bring.in.your = tu d
 
 journal.window.settings.state.local.endpoint.disclosure = la inferencia se ejecuta en el endpoint que configuraste. tu diario envía ahí tus solicitudes, incluido el contenido de pantalla para visión.
 
-journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } de memoria libre detectada en esta máquina.
+journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } de memoria libre detectada en la computadora de tu diario.
 
-journal.window.settings.state.stt.detected.memory.unknown = no se pudo detectar la memoria libre de esta máquina.
+journal.window.settings.state.stt.detected.memory.unknown = no se pudo detectar la memoria libre en la computadora de tu diario.
 
-journal.window.settings.state.stt.explicit.local.low.template = hay menos de { $slot1 } { $slot2 } de memoria libre. la transcripción local puede funcionar, pero la computadora podría volverse lenta o inestable.
+journal.window.settings.state.stt.explicit.local.low.template = la memoria libre está por debajo de { $slot1 } { $slot2 }. la transcripción local puede seguir ejecutándose, pero la computadora de tu diario podría volverse lenta o inestable mientras lo hace.
 
 journal.window.settings.state.stt.local.requirements.template = la transcripción local requiere unos { $slot1 } { $slot2 } de memoria libre para el modelo que transcribe, etiqueta hablantes y detecta voces simultáneas.
 
 journal.window.settings.state.stt.local.unsupported = la transcripción local no está disponible en esta plataforma.
 
-journal.window.settings.state.stt.no.local.stt.recovery = libera memoria en esta máquina o usa una plataforma compatible para transcribir localmente. con el procesamiento confidencial activado, la transcripción se ejecuta en el servicio.
+journal.window.settings.state.stt.no.local.stt.recovery = libera memoria en la computadora de tu diario o usa una plataforma compatible para transcribir localmente. con el procesamiento confidencial activado, la transcripción se ejecuta en el servicio en su lugar.
 
 journal.window.settings.storage.day = día
 
@@ -3972,11 +3972,11 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - procesamiento local
 
-journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } de memoria libre detectada en esta máquina.
+journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } de memoria libre detectada en la computadora de tu diario.
 
 journal.window.settings.transcribe.memory.requirement = memoria libre para transcribir localmente: aprox.{ $slot1 }{ $floor }{ $slot2 }{ $slot3 }.
 
-journal.window.settings.transcribe.memory.unknown = no se pudo detectar la memoria libre de esta máquina.
+journal.window.settings.transcribe.memory.unknown = no se pudo detectar la memoria libre en la computadora de tu diario.
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -4038,7 +4038,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = todas las actividades predeterminadas adjuntas
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = cualquier persona que use esta computadora, y cualquier programa que corra en ella, va a poder abrir tu diario, leerlo y cambiarlo, sin un enlace de tu parte.
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = cualquier persona que use la computadora de tu diario, y cualquier programa que se ejecute en ella, podrá abrir tu diario, leerlo y cambiarlo, sin un enlace de tu parte.
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = El acceso a la API viene con { $slot1 } y Enterprise. { $slot2 } no lo incluye.
 
@@ -4080,9 +4080,9 @@ journal.window.settings.visible.text.click.to.change.emoji = haz clic para cambi
 
 journal.window.settings.visible.text.click.to.choose.a.color = haz clic para elegir un color
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = cerrado: solo tu cuenta en esta computadora puede abrir tu diario. las demás ven una página sin contenido del diario. los programas que se ejecutan como servicio, con otra cuenta o dentro de WSL no pueden conectarse. tus agentes conectados y dispositivos vinculados conservan su acceso. un administrador de esta computadora todavía puede acceder a la carpeta de tu diario.
+journal.window.settings.visible.text.closed.only.your.account.on.this = cerrado: solo tu cuenta en la computadora de tu diario puede abrir tu diario. otras cuentas ven una página que no muestra nada de él. los programas que se ejecutan como servicio, con otra cuenta o dentro de WSL no pueden conectarse con él. los agentes que conectaste y los dispositivos que vinculaste conservan su propio acceso. un administrador en esa computadora todavía puede acceder a la carpeta de tu diario.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = cerrado: para abrir tu diario en un navegador, usa un enlace de un solo uso desde la app del diario en una mac o desde solstone journal open. las otras cuentas de esta computadora ven una página que no muestra nada de tu diario.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = cerrado: para abrir tu diario en un navegador, usa un enlace de un solo uso desde la app del diario en una mac o desde solstone journal open. otras cuentas en la computadora de tu diario ven una página que no muestra nada de tu diario.
 
 journal.window.settings.visible.text.color = color
 
@@ -4168,7 +4168,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = de ahora
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = cuánto tiempo esperan las cosas en la papelera antes de borrarse. lo que ya está en la papelera conserva su fecha.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = cuánto importa cada tipo de pantalla, y las instrucciones que sigue el modelo cuando lee una. selecciona una instrucción para editarla.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = cuánto importa cada tipo de pantalla cuando el modelo describe tus pantallas. selecciona uno para ver o cambiar su instrucción.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } identificador de zona horaria
 
@@ -4176,11 +4176,11 @@ journal.window.settings.visible.text.identity = identidad
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = versión instalada del modelo { $slot1 } para la transcripción local
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instrucciones del modelo para describir tus pantallas. no se aplican al texto extraído de la pantalla. ahí se ocultan algunas contraseñas y otros secretos, pero podrían quedar visibles. selecciona una regla para editarla.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = estas reglas no quitan el texto leído de tus pantallas, que todavía puede contener contraseñas y otros secretos. tu diario oculta algunos, pero puede pasar otros por alto. cada regla le dice al modelo qué dejar fuera cuando describe una pantalla. selecciona una regla para editarla.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = asocia una cara con una persona solo cuando la cara está junto a su nombre o sola en su mosaico de video. una foto es suya solo una vez que tú la eliges.
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = se ejecuta en esta computadora y usa fotogramas de tus grabaciones de reuniones.
+journal.window.settings.visible.text.it.runs.on.this.computer.on = se ejecuta en la computadora de tu diario, en fotogramas de tus grabaciones de reuniones.
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = conserva tus palabras en tu diario y excluye los tramos en que solo hablan otras personas. pueden quedar otras voces y es posible que no se detecten algunas de tus palabras.
 
@@ -4236,7 +4236,7 @@ journal.window.settings.visible.text.no.description.set = sin descripción defin
 
 journal.window.settings.visible.text.no.description.set.variant2 = Sin descripción definida
 
-journal.window.settings.visible.text.no.extraction.guidance = sin guía de extracción
+journal.window.settings.visible.text.no.extraction.guidance = todavía sin instrucción
 
 journal.window.settings.visible.text.no.facets.yet = todavía no hay facetas.
 
@@ -4246,13 +4246,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = no hay re
 
 journal.window.settings.visible.text.no.paired.devices = no hay dispositivos vinculados.
 
-journal.window.settings.visible.text.no.redaction.rules.configured = sin reglas de ocultamiento configuradas
+journal.window.settings.visible.text.no.redaction.rules.configured = no agregaste nada para dejar fuera.
 
 journal.window.settings.visible.text.no.speech.left.out.today = hoy no se excluyó habla
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = no hay nada nuevo para agregar a la lista.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = desde que arrancó tu diario, nada en esta computadora se ha conectado a él sin un navegador.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = nada en la computadora de tu diario se conectó con tu diario sin un navegador desde que inició.
 
 journal.window.settings.visible.text.notifications = notificaciones
 
@@ -4264,9 +4264,9 @@ journal.window.settings.visible.text.optional = (opcional)
 
 journal.window.settings.visible.text.overview = resumen
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } y su modelo de habla vienen con el diario y corren en el procesador de tu{ $slot2 }{ $slot3 }computadora, así que no hay nada que instalar. mira { $slot4 }.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } y su modelo de voz vienen con el diario y se ejecutan en el procesador de la{ $slot2 }{ $slot3 }computadora de tu diario, así que no hay nada que instalar. consulta { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } no puede correr en una mac. elige "{ $slot2 } - procesamiento local" para{ $slot3 }{ $slot4 }transcribir en esta mac.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } no puede ejecutarse en una mac. elige "{ $slot2 } - procesamiento local" para{ $slot3 }{ $slot4 }transcribir en la computadora de tu diario.
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } corre en este dispositivo. su modelo de habla viene con la app.
 
@@ -4286,13 +4286,13 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = conect
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = acciones recientes y cambios en esta faceta.
 
-journal.window.settings.visible.text.redaction.rules = reglas de ocultamiento
+journal.window.settings.visible.text.redaction.rules = qué dejar fuera de las descripciones de pantalla
 
 journal.window.settings.visible.text.results = resultados
 
 journal.window.settings.visible.text.retry = reintentar
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = preferencia de entorno de ejecución para { $slot1 } en esta máquina
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = preferencia de entorno de ejecución para { $slot1 } en la computadora de tu diario
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferencia de entorno de ejecución para el auxiliar { $slot1 } en esta computadora
 
@@ -4352,9 +4352,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = qué lee
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = si no se detecta habla, esta opción decide si el audio se conserva o se lista para quitarlo tras procesarlo. tiene prioridad sobre la retención de contenido multimedia original, incluidas las excepciones por flujo. nada se elimina sin tu aprobación.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = si otras cuentas y otros programas de esta computadora pueden abrir tu diario sin un enlace de tu parte.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = si otras cuentas y otros programas en la computadora de tu diario pueden abrir tu diario sin un enlace de tu parte.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = si otras cuentas y otros programas de esta computadora pueden abrir tu diario.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = si otras cuentas y otros programas en la computadora de tu diario pueden abrir tu diario.
 
 journal.window.settings.visible.text.you.can.change.both.later = puedes cambiar las dos cosas después.
 
@@ -4412,7 +4412,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = la configuración de la categoría debe ser un objeto
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = cada regla de ocultamiento puede tener hasta 200 caracteres
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = cada regla debe tener 200 caracteres o menos
 
 journal.window.settings.vision.detail.extraction = extraction para{ $slot1 }{ $name }{ $slot2 }debe ser una cadena
 
@@ -4420,7 +4420,7 @@ journal.window.settings.vision.detail.importance = Importancia no válida para{ 
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions debe ser un entero entre 5 y 100
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact puede contener como máximo 50 reglas
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = puedes tener como máximo 50 reglas
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact debe ser una lista de cadenas
 
@@ -4524,7 +4524,7 @@ journal.window.settings.plaud.response.unavailable = no se pudo conectar con { $
 
 journal.window.settings.plaud.response.download = no se pudo descargar una grabación de { $provider }. revisa de nuevo más tarde, o tu diario volverá a intentarlo si la sincronización cada hora está activada.
 
-journal.window.settings.plaud.response.storage = tu diario no pudo guardar lo que llegó de { $provider }. revisa que esta computadora tenga espacio libre.
+journal.window.settings.plaud.response.storage = tu diario no pudo guardar lo que llegó de { $provider }. revisa que la computadora de tu diario tenga espacio libre.
 
 journal.window.settings.plaud.response.busy = tu diario ya está revisando { $provider }. vuelve a intentarlo cuando termine.
 
@@ -4708,7 +4708,7 @@ journal.window.settings.garmin.response.unavailable = no se pudo conectar con { 
 
 journal.window.settings.garmin.response.response = { $slot1 } envió algo que tu diario no pudo leer. volverá a intentarlo en su próxima revisión.
 
-journal.window.settings.garmin.response.storage = tu diario no pudo guardar lo que llegó de { $slot1 }. revisa que esta computadora tenga espacio libre.
+journal.window.settings.garmin.response.storage = tu diario no pudo guardar lo que llegó de { $slot1 }. revisa que la computadora de tu diario tenga espacio libre.
 
 journal.window.settings.garmin.response.busy = tu diario ya está revisando { $slot1 }. vuelve a intentarlo cuando termine.
 
@@ -7805,11 +7805,11 @@ journal.window.sources.folders.photos.review.show.more = mostrar más ({ $remain
 
 journal.window.network.free.selector.hint = tu elección, cambia cuando quieras. de cualquier forma, la conexión entre tus dispositivos y tu diario está cifrada de extremo a extremo; nada en medio puede leerla.
 
-journal.window.network.free.mode.hosted.desc = conéctate con tu diario desde cualquier lugar por un servidor de retransmisión que { $slot1 } opera para ti. gratis y sin iniciar sesión.
+journal.window.network.free.mode.hosted.desc = conéctate con tu diario desde cualquier lugar a través de un servidor de retransmisión gratuito que { $slot1 } opera para ti.
 
 journal.window.network.free.detail.summary = cómo se protege esto
 
-journal.window.network.free.detail.p1 = { $slot1 } opera este servidor de retransmisión en { $slot2 }. { $slot3 } y { $slot4 } pueden ver las direcciones de red, los tiempos de conexión y cuántos datos cifrados pasaron, y nada de su contenido. la red privada no pide iniciar sesión.
+journal.window.network.free.detail.p1 = { $slot1 } opera este servidor de retransmisión en { $slot2 } y es responsable de él. el servidor de retransmisión pasa bytes cifrados que no puede leer. { $slot3 } y { $slot4 } pueden ver las direcciones de red, los tiempos y cuántos datos cifrados pasaron, y nada de su contenido. la red privada no pide iniciar sesión.
 
 journal.window.network.free.detail.p2 = la computadora donde funciona tu diario igual tiene que estar activa para que tus dispositivos se conecten con él cuando estás fuera.
 
@@ -8705,3 +8705,63 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 }
 journal.window.sources.photos.estimate.gloss2 = los días anteriores se procesan de lo más reciente a lo más antiguo, detrás de los días recientes. puedes pausar o reanudar el historial anterior en cualquier momento en estado.
 journal.window.sources.source.or.date.unit.label.other = otras fuentes
+
+journal.window.network.free.relay.sees = { $company } ve que hubo una conexión.
+
+journal.window.network.mode.byo.summary = opción predeterminada: por tu propia wifi o VPN, nunca a través de { $company }.
+
+journal.window.network.mode.byo.summary.closed = por tu propia wifi o VPN cuando lo abres a tus dispositivos, nunca a través de { $company }.
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+        [one] 1 dispositivo no envió una versión
+        [many] { $count } de dispositivos no enviaron una versión
+       *[other] { $count } dispositivos no enviaron una versión
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = un archivo en tu almacenamiento de copias de seguridad puede contener lo que borraste. algo que conservaste, u otra copia de tu diario, todavía puede necesitarlo, así que ese archivo se queda.
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = un ZIP que subiste para fusionar otro diario puede contener lo que borraste. tu diario no puede sacar un solo elemento de un ZIP, así que ese ZIP se queda tal como está, y también sus copias en tus copias de seguridad.
+
+journal.window.settings.facet.color.name.blue = azul
+
+journal.window.settings.facet.color.name.brown = café
+
+journal.window.settings.facet.color.name.gold = dorado
+
+journal.window.settings.facet.color.name.gray = gris
+
+journal.window.settings.facet.color.name.green = verde
+
+journal.window.settings.facet.color.name.indigo = índigo
+
+journal.window.settings.facet.color.name.olive = oliva
+
+journal.window.settings.facet.color.name.orange = naranja
+
+journal.window.settings.facet.color.name.purple = morado
+
+journal.window.settings.facet.color.name.red = rojo
+
+journal.window.settings.facet.color.name.rose = rosa
+
+journal.window.settings.facet.color.name.teal = verde azulado
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+        [one] { $count } segmento tiene su texto pero ningún archivo original, y no hay registro de que se haya quitado uno.
+        [many] { $count } de segmentos tienen su texto pero ningún archivo original, y no hay registro de que se haya quitado uno.
+       *[other] { $count } segmentos tienen su texto pero ningún archivo original, y no hay registro de que se haya quitado uno.
+    }
+
+journal.window.settings.storage.whole.counting = contando el resto de tu diario…
+
+journal.window.settings.storage.whole.only = { $total } en total, sin contar la papelera. es aproximadamente el tamaño de una exportación completa.
+
+journal.window.settings.storage.whole.total = más { $rest } por el resto de tu diario, sin contar la papelera. en conjunto son { $total }, aproximadamente el tamaño de una exportación completa.
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = no se pudo revisar qué programas se conectaron con tu diario sin un navegador desde que inició. los que lo hicieron dejarán de funcionar hasta que se actualicen.
+
+journal.window.settings.vision.category.ignored = este tipo de pantalla se ignora, así que no se usa su instrucción.
+
+journal.window.settings.vision.category.instruction = instrucción para { $label }
+
+journal.window.settings.vision.category.level = cuánto importa { $label }

@@ -4262,3 +4262,5 @@ journal.cli.sol.link.serve.private = ce port répond uniquement à ton compte. p
 journal.cli.sol.link.status.access.open = Accès : tout compte sur cet ordinateur ; point de terminaison privé à { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = Accès : uniquement ton compte, à { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = État : non vérifié : quelque chose se trouve à son point de terminaison privé, mais impossible de confirmer que c’est le tien{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = cette restauration copie depuis ton propre stockage, et ton journal n’a pas les identifiants de stockage. ouvre ton journal dans un navigateur et saisis-les-y. ou place les détails de stockage utilisés au départ dans un fichier JSON, avec `repository`, `backend` et `credentials`, puis relance cette commande avec `--byo-credentials-file` et le chemin du fichier.

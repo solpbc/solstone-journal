@@ -1967,7 +1967,7 @@ journal.window.home.integrity.not.checked.yet = aucune vérification de l’int�
 
 journal.window.home.integrity.unavailable = impossible de lire la dernière vérification de l’intégrité.
 
-journal.window.home.languages.unsupported.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. les boutons et menus ici ne changent pas avec le réglage de langue de ton journal ; ils suivent la langue de ton ordinateur quand tu ouvres cette vue depuis l’app journal ou en lançant "solstone journal open". la transcription de la parole en { $language } n’est pas encore prête, donc ces transcriptions ne seront pas lisibles.
+journal.window.home.languages.unsupported.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. les boutons et menus ici ne changent pas avec le réglage de langue de ton journal ; ils suivent la langue de ton ordinateur quand tu ouvres cette vue depuis l’app journal ou, sur linux, en lançant "solstone journal open". la transcription de la parole en { $language } n’est pas encore prête, donc ces transcriptions ne seront pas lisibles.
 
 journal.window.home.languages.unsupported.heading = solstone est maintenant en { $language }
 
@@ -3165,7 +3165,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = ton journal contient maintenant des voix dans la page des intervenants.
 
-journal.window.pin.offer.speakers.text = ton journal contient maintenant des voix à nommer dans la page des intervenants.
+journal.window.pin.offer.speakers.text = ton journal a maintenant des voix sans nom dans intervenants.
 
 journal.window.pin.offer.undo = annuler
 
@@ -3195,9 +3195,9 @@ journal.window.search.agent.document.transcript = transcription de document
 
 journal.window.search.agent.documents = documents
 
-journal.window.search.agent.entity.attached = entité attachée
+journal.window.search.agent.entity.attached = issu des personnes et projets de ton journal
 
-journal.window.search.agent.entity.detected = entité détectée
+journal.window.search.agent.entity.detected = issu des personnes et projets de ton journal
 
 journal.window.search.agent.event = évènement
 
@@ -3223,7 +3223,7 @@ journal.window.search.agent.note.transcript = transcription de note
 
 journal.window.search.agent.objects = objets
 
-journal.window.search.agent.observation = observation
+journal.window.search.agent.observation = issu des personnes et projets de ton journal
 
 journal.window.search.agent.possible.names = noms possibles
 
@@ -3498,7 +3498,7 @@ journal.window.shared.api.authentication.required = Authentification requise
 
 journal.window.shared.api.malformed.response = Réponse du serveur mal formée
 
-journal.window.shared.api.request.failed = Échec de la requête
+journal.window.shared.api.request.failed = ça n’a pas fonctionné. réessaie dans un instant.
 
 journal.window.shared.api.request.failed.http = Échec de la requête (HTTP{ $slot1 }{ $http_status })
 
@@ -3514,7 +3514,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }segments
 
 journal.window.shared.app.notification.title = Notification
 
-journal.window.shared.app.request.failed = Échec de la requête
+journal.window.shared.app.request.failed = ça n’a pas fonctionné. réessaie dans un instant.
 
 journal.window.shared.app.visible.text.click.to.copy = (cliquer pour copier)
 
@@ -4681,7 +4681,7 @@ journal.window.year.copy.step.label.other.years = autres années
 
 journal.window.year.copy.switch.label.how.to.see.this.year = comment afficher cette année
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = chaque ligne est un lieu ou un nom trouvé par ton journal. chaque barre est une semaine, colorée selon le nombre de jours où le lieu ou le nom y apparaît. les lignes suivent l’ordre de première apparition.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = chaque ligne est un lieu ou un nom trouvé par ton journal, avec le plus de jours en premier. chaque barre est une semaine, colorée selon le nombre de jours où ce lieu ou ce nom apparaît.
 
 journal.window.year.copy.threads.threads = fils
 
@@ -5224,10 +5224,174 @@ journal.setup.restore.latest = · la plus récente
 journal.setup.restore.none = il n’y a aucune sauvegarde de journal à cette destination.
 journal.setup.restore.older = afficher les sauvegardes plus anciennes
 journal.setup.restore.reason.integrity.failed = la sauvegarde a échoué au contrôle d’intégrité et est peut-être endommagée ; ton journal n’est pas prêt. démarre plutôt un nouveau journal ou obtiens de l’aide sur { $support }.
-journal.setup.restore.reason.integrity.unverified = contrôle d’intégrité impossible (sauvegarde occupée ou délai dépassé). ton journal n’est pas prêt à être utilisé. réessaie.
+journal.setup.restore.reason.integrity.unverified = ton journal a été copié, mais la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte ; ton journal n’est donc pas encore prêt à être utilisé. réessaie ou crée plutôt un nouveau journal.
 journal.setup.restore.reason.space = espace insuffisant pour cette restauration, rien n’a changé. libère de l’espace, puis réessaie.
 journal.setup.restore.reason.stopped = la restauration s’est interrompue. ton journal n’est pas prêt à être utilisé. réessaie ou démarre plutôt un nouveau journal.
 journal.setup.restore.start = restaurer ton journal
 journal.setup.restore.starting = démarrage de la restauration en cours...
 journal.setup.thinking.requirements = prérequis
 journal.window.search.transactions.only = transactions uniquement
+
+journal.setup.recovery.unfinished.storage = la restauration n’est pas terminée. saisis ta clé de récupération et les deux identifiants de stockage pour continuer.
+
+journal.window.body.empty.choice.apple = importer un export Apple Health
+
+journal.window.body.empty.choice.garmin = connecter Garmin
+
+journal.window.body.empty.choice.oura = connecter Oura
+
+journal.window.body.empty.choice.strava = importer un téléchargement Strava
+
+journal.window.body.empty.computer = Apple Health, Oura et Garmin nécessitent un journal exécuté sur un ordinateur.
+
+journal.window.body.empty.lead = rien pour l’instant. importe tes entraînements et autres données du corps :
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+    [one] rédigé à partir de { $count } activité aujourd’hui.
+    [many] rédigé à partir de { $count } d’activités aujourd’hui.
+   *[other] rédigé à partir de { $count } activités aujourd’hui.
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+    [one] rédigé à partir de { $count } activité aujourd’hui et de ce que ton journal a traité depuis { $start_time }.
+    [many] rédigé à partir de { $count } d’activités aujourd’hui et de ce que ton journal a traité depuis { $start_time }.
+   *[other] rédigé à partir de { $count } activités aujourd’hui et de ce que ton journal a traité depuis { $start_time }.
+    }
+
+journal.window.home.originals.group.delete.heading = supprimer les originaux de { $group_name } ?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+    [one] { $original_count } original ({ $size }) est supprimé maintenant, sans passer par la corbeille.
+    [many] { $original_count } d’originaux ({ $size }) sont supprimés maintenant, sans passer par la corbeille.
+   *[other] { $original_count } originaux ({ $size }) sont supprimés maintenant, sans passer par la corbeille.
+    }
+
+journal.window.home.originals.group.delete.rest = le texte, les notes et tout le reste restent.
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+    [one] { $original_count } original ({ $size }) est déplacé dans la corbeille.
+    [many] { $original_count } d’originaux ({ $size }) sont déplacés dans la corbeille.
+   *[other] { $original_count } originaux ({ $size }) sont déplacés dans la corbeille.
+    }
+
+journal.window.home.originals.group.heading = par mois et par appareil
+
+journal.window.home.originals.group.keep.backup = ceux que ta sauvegarde a copiés reviendront dans cette liste après ta prochaine sauvegarde.
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+    [one] { $original_count } original ({ $size }) reste à sa place.
+    [many] { $original_count } d’originaux ({ $size }) restent à leur place.
+   *[other] { $original_count } originaux ({ $size }) restent à leur place.
+    }
+
+journal.window.home.originals.group.keep.heading = conserver les originaux de { $group_name } pour l’instant ?
+
+journal.window.home.originals.group.keep.retention = ceux que tes paramètres de conservation ont marqués reviendront dans cette liste à sa prochaine reconstruction, soit chaque jour.
+
+journal.window.home.originals.group.left.count = { $quantity ->
+    [one] il reste { $original_count } original.
+    [many] il reste { $original_count } d’originaux.
+   *[other] il reste { $original_count } originaux.
+    }
+
+journal.window.home.originals.group.left.none = il ne reste plus rien à décider ici.
+
+journal.window.home.originals.group.left.out = { $quantity ->
+    [one] { $recording_count } enregistrement ne fait pas partie de ceci. examine-le séparément.
+    [many] { $recording_count } d’enregistrements ne font pas partie de ceci. examine-les un par un.
+   *[other] { $recording_count } enregistrements ne font pas partie de ceci. examine-les un par un.
+    }
+
+journal.window.home.originals.group.nothing.done = rien n’a été supprimé ni retiré de la liste.
+
+journal.window.home.originals.group.one.by.one = un par un
+
+journal.window.home.originals.group.open = afficher seulement ceux-ci
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+    [one] suppression : { $done_count } sur { $original_count } original pour l’instant.
+    [many] suppression : { $done_count } sur { $original_count } d’originaux pour l’instant.
+   *[other] suppression : { $done_count } sur { $original_count } originaux pour l’instant.
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+    [one] conservation : { $done_count } sur { $original_count } original pour l’instant.
+    [many] conservation : { $done_count } sur { $original_count } d’originaux pour l’instant.
+   *[other] conservation : { $done_count } sur { $original_count } originaux pour l’instant.
+    }
+
+journal.window.home.originals.group.show.all = afficher tous les originaux
+
+journal.window.home.originals.group.show.more = afficher { $group_count } de plus
+
+journal.window.home.originals.group.stay.open = garde cette page affichée jusqu’à la fin. le travail s’arrête si tu la quittes ou changes de fenêtre.
+
+journal.window.home.originals.group.stop = arrêter
+
+journal.window.home.originals.group.stopped.changed = cela s’est arrêté, car l’un de ces éléments a changé depuis ta réponse.
+
+journal.window.home.originals.group.stopped.days = cela s’est arrêté, car le nombre de jours pendant lesquels les originaux attendent dans la corbeille a changé depuis ta réponse.
+
+journal.window.home.originals.group.stopped.hidden = cela s’est arrêté, car cette page n’était plus affichée.
+
+journal.window.home.originals.group.stopped.left = { $group_name } : cela s’est arrêté quand tu as quitté cette page. les originaux déjà en cours ont peut-être été terminés. la liste ci-dessous montre ce qu’il reste.
+
+journal.window.home.originals.group.stopped.look = examiner celui-ci séparément :
+
+journal.window.home.originals.group.stopped.notkept = cela s’est arrêté, car certains de ces éléments n’ont pas pu être retirés de la liste.
+
+journal.window.home.originals.group.stopped.owner = tu l’as arrêté.
+
+journal.window.home.originals.group.stopped.partial = cela s’est arrêté, car l’un de ces éléments ne s’est pas déroulé comme prévu.
+
+journal.window.home.originals.group.stopped.refused = cela s’est arrêté, car impossible de démarrer sur les suivants. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou un autre onglet.
+
+journal.window.home.originals.group.stopped.unknown = cela s’est arrêté, car on ne sait pas ce qui est arrivé aux derniers.
+
+journal.window.home.originals.group.stopped.unread = cela s’est arrêté, car les suivants n’ont pas pu être lus.
+
+journal.window.home.originals.group.stopping = arrêt en cours. en attente de la fin des éléments déjà lancés.
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+    [one] la suppression de { $recording_count } enregistrement ne s’est pas terminée. tu peux la terminer depuis la liste ci-dessous.
+    [many] la suppression de { $recording_count } d’enregistrements ne s’est pas terminée. tu peux la terminer depuis la liste ci-dessous.
+   *[other] la suppression de { $recording_count } enregistrements ne s’est pas terminée. tu peux la terminer depuis la liste ci-dessous.
+    }
+
+journal.window.home.originals.group.unread = impossible de lire ces originaux. rien n’a été supprimé.
+
+journal.window.home.originals.group.wait = une suppression est en cours. tu pourras en supprimer ou en conserver d’autres quand elle sera terminée.
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+    [one] { $original_count } original a été supprimé ou mis à la corbeille. impossible de lire la corbeille pour savoir ce qu’il en est.
+    [many] { $original_count } d’originaux ont été supprimés ou mis à la corbeille. impossible de lire la corbeille pour savoir ce qu’il en est.
+   *[other] { $original_count } originaux ont été supprimés ou mis à la corbeille. impossible de lire la corbeille pour savoir ce qu’il en est.
+    }
+
+journal.window.home.originals.row.open.transcripts = ouvrir dans les transcriptions
+
+journal.window.home.originals.row.says.described = description : { $words }
+
+journal.window.home.originals.row.says.heard = entendu : "{ $words }"
+
+journal.window.home.originals.row.says.not.read = pas encore lu, il n’y a donc aucun mot à afficher.
+
+journal.window.home.originals.row.says.nothing.heard = aucune parole détectée.
+
+journal.window.home.originals.row.says.nothing.shown = aucun mot trouvé à l’écran.
+
+journal.window.home.originals.row.says.private = tu as choisi d’exclure ceci, il n’y a donc aucun mot à afficher.
+
+journal.window.home.originals.row.says.shown = à l’écran : "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = impossible de lire les mots.
+
+journal.window.home.week.days.no.memory = aucun souvenir ici pour { $days }.
+
+journal.window.home.week.days.nothing.shared = rien dans ton journal pour { $days }.
+
+journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.tiles.lede.browser = les tuiles s’ouvrent dans l’app solstone. tu peux les ajouter, les épingler et les retirer ici.
+
+journal.window.year.thread.group.seen.once = vu une seule fois

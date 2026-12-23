@@ -750,7 +750,7 @@ journal.window.agents.permission.kind.profile.pics.description = လူတစ်
 
 journal.window.agents.permission.kind.profile.pics.label = ပရိုဖိုင်ပုံများ
 
-journal.window.agents.permission.kind.screen.text.description = မျက်နှာပြင်နှင့် တာမီနယ်မှ စာသား၊ အနှစ်ချုပ်နှင့် ရနိုင်သည့် အချိန်များ။ မြင်ရသည့် စာသားတွင် စကားဝှက် သို့မဟုတ် အခြားလျှို့ဝှက်ချက်များ ပါနိုင်သည်။ စာသားဖုံးကွယ်မှု စည်းမျဉ်းများက ထိုစာသားအပေါ် မသက်ရောက်ပါ။
+journal.window.agents.permission.kind.screen.text.description = မျက်နှာပြင်နှင့် တာမီနယ်မှ စာသား၊ အနှစ်ချုပ်များနှင့် ရနိုင်သည့်အခါ အချိန်များ။ မြင်ရသည့် စာသားတွင် စကားဝှက် သို့မဟုတ် အခြားလျှို့ဝှက်ချက်များ ပါနိုင်သည်။ မျက်နှာပြင် ဖော်ပြချက်များမှ ချန်ထားသည့်အရာများကို ထိုစာသားထဲမှ မဖယ်ရှားပါ။
 
 journal.window.agents.permission.kind.screen.text.label = မျက်နှာပြင်ပေါ်ရှိ စာသား
 
@@ -1072,7 +1072,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = ဂျ�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = ကျပန်း စာလုံး 8 လုံးပါပြီး သင်နှင့် သက်ဆိုင်သည့် အချက်အလက် မပါပါ။ လိပ်စာအတွက် လက်မှတ်အစစ် ထုတ်ပေးသဖြင့် အများကြည့်နိုင်သည့် လက်မှတ်မှတ်တမ်းတွင် ထည့်ရေးထားသည်။ ဤအချက်က အမြဲတမ်း ကျန်သည်။ solstone.me ပိတ်လျှင်တောင် ရှိနေမည်။ လိပ်စာတစ်ခု ရှိခဲ့ကြောင်းသာ ပြပြီး ပိုင်ရှင်ကို မပြပါ။
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = ချိတ်ဆက်ထားသည့် အေးဂျင့်တိုင်း ကိုယ်ပိုင်မှတ်စု သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဤရွေးချယ်မှုများက ဂျာနယ်ရှိ ကျန်အရာများ ဖတ်ခွင့် သတ်မှတ်သည်။
+journal.window.agents.visible.text.every.connected.agent.can.save.and = ဤနေရာတွင် မည်သို့ပင် ရွေးချယ်စေကာမူ အေးဂျင့်တိုင်း ကိုယ်ပိုင်မှတ်စုများကို သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။
 
 journal.window.agents.visible.text.facets = ကဏ္ဍများ
 
@@ -3320,9 +3320,9 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI API ကီး သ�
 
 journal.window.thinking.keys.paste.provider = { $provider_name } ကီး ကူးထည့်ပါ
 
-journal.window.thinking.keys.provider.processing.terms = မေးခွန်းများကို { $provider_name } က စီမံလုပ်ဆောင်သည်။ စီမံလုပ်ဆောင်ရန် ခဏသာ သိမ်းထားပြီး မော်ဒယ် လေ့ကျင့်ရန် လုံးဝ မသုံးပါ။ { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } သည် ၎င်းနှင့် သင့်သဘောတူညီချက်အောက်တွင် စီမံလုပ်ဆောင်မှုက သုံးသည့် သင့်ဂျာနယ် အစိတ်အပိုင်းများကို မြင်ရမည်။ { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = မေးခွန်းများကို { $provider_name } က စီမံလုပ်ဆောင်သည်။ စီမံလုပ်ဆောင်ရန် ခဏသာ သိမ်းထားပြီး မော်ဒယ် လေ့ကျင့်ရန် လုံးဝ မသုံးပါ။
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } သည် ၎င်းနှင့် သင့်သဘောတူညီချက်အောက်တွင် စီမံလုပ်ဆောင်မှုက သုံးသည့် သင့်ဂျာနယ် အစိတ်အပိုင်းများကို မြင်ရမည်။
 
 journal.window.thinking.keys.reason.network = { $provider_name } ကို ချိတ်ဆက်မရပါ။ ချိတ်ဆက်မှုကို စစ်ပါ
 
@@ -4381,11 +4381,11 @@ journal.window.oauth.step.two.reconnect = အဆင့် 2 ဆင့်အန�
 
 journal.window.network.free.selector.hint = ကြိုက်ရာရွေးပြီး အချိန်မရွေး ပြောင်းနိုင်သည်။ နှစ်နည်းလုံးတွင် စက်များနှင့် ဂျာနယ်ကြား ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားသဖြင့် ကြားထဲရှိ မည်သည့်အရာကမျှ ယင်းကို မဖတ်နိုင်ပါ။
 
-journal.window.network.free.mode.hosted.desc = { $slot1 } လည်ပတ်ပေးသည့် ရီလေးမှတစ်ဆင့် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်ပါ။ အခမဲ့ ဖြစ်ပြီး လက်မှတ်ထိုးဝင်ရန် မလိုပါ။
+journal.window.network.free.mode.hosted.desc = { $slot1 } လည်ပတ်ပေးသည့် အခမဲ့ ရီလေးမှတစ်ဆင့် မည်သည့်နေရာမှမဆို သင့်ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
 journal.window.network.free.detail.summary = ကာကွယ်ထားပုံ
 
-journal.window.network.free.detail.p1 = { $slot1 } က ဤရီလေးကို { $slot2 } ပေါ်တွင် လည်ပတ်ပေးသည်။ { $slot3 } နှင့် { $slot4 } က ကွန်ရက်လိပ်စာများ၊ ချိတ်ဆက်ချိန်နှင့် ကုဒ်ဝှက်ထားသည့် ဒေတာပမာဏ မည်မျှ ဖြတ်သန်းသည်ကို မြင်နိုင်ပြီး အတွင်းရှိ မည်သည့်အရာကိုမျှ မမြင်နိုင်ပါ။ သီးသန့်ကွန်ရက်က လက်မှတ်ထိုးဝင်ရန် မတောင်းပါ။
+journal.window.network.free.detail.p1 = { $slot1 } သည် ဤရီလေးကို { $slot2 } ပေါ်တွင် လည်ပတ်ပြီး တာဝန်ယူသည်။ ဤရီလေးသည် မဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသော ဘိုက်များကိုသာ ဆက်လက်ပို့ဆောင်သည်။ { $slot3 } နှင့် { $slot4 } တို့သည် ကွန်ရက်လိပ်စာများ၊ အချိန်နှင့် ကုဒ်ဝှက်ထားသည့် ဒေတာ မည်မျှ ဖြတ်သန်းသည်ကို မြင်နိုင်ပြီး အတွင်းရှိ မည်သည့်အရာကိုမျှ မမြင်နိုင်ပါ။ သီးသန့်ကွန်ရက်က လက်မှတ်ထိုးဝင်ရန် မတောင်းပါ။
 
 journal.window.network.free.detail.p2 = အဝေးရောက်နေချိန်တွင် စက်များက ဂျာနယ်ကို ချိတ်ဆက်နိုင်ရန် ဂျာနယ်ဖွင့်ထားသည့် ကွန်ပျူတာက အိပ်မနေဘဲ ဖွင့်ထားရန် လိုသေးသည်။
 
@@ -4488,3 +4488,141 @@ journal.window.stats.tokens.rollup.peak = {
     $quantity ->
     *[other] အများဆုံး : တိုကင် { $count } ခု
 }
+
+journal.window.agents.activity.asked.nothing = ရှာဖွေစကားလုံး သို့မဟုတ် ရက်စွဲ မပါပါ။
+
+journal.window.agents.activity.asked.query = "{ $query }"
+
+journal.window.agents.activity.asked.range = { $day_from } မှ { $day_to }
+
+journal.window.agents.activity.asked.since = { $day_from } မှစ၍
+
+journal.window.agents.activity.asked.through = { $day_to } အထိ
+
+journal.window.agents.activity.counts.none = ဤစာရင်းတွင် တောင်းဆိုချက် မရှိပါ။
+
+journal.window.agents.activity.item.entity = မှတ်သားထားသည့် အရာ: { $name }
+
+journal.window.agents.activity.item.facet = ကဏ္ဍ: { $name }
+
+journal.window.agents.activity.item.memory = သိမ်းထားသည့် အမှတ်တရ
+
+journal.window.agents.activity.item.other = သင့်ဂျာနယ်ထဲမှ အရာတစ်ခု
+
+journal.window.agents.activity.item.page = ဝဘ်စာမျက်နှာ
+
+journal.window.agents.activity.item.photo = ဓာတ်ပုံ
+
+journal.window.agents.activity.item.record = ဂျာနယ် သိမ်းထားသည့် အချက်အလက်
+
+journal.window.agents.activity.item.screen = မျက်နှာပြင်ပေါ်ရှိ စာသား
+
+journal.window.agents.activity.item.summary = အနှစ်ချုပ်
+
+journal.window.agents.activity.item.transcript = အသံမှ ကူးထားသည့်စာ
+
+journal.window.agents.activity.item.week = { $day } ရက်သတ္တပတ်
+
+journal.window.agents.activity.released.count = { $quantity ->
+   *[other] အရာ { $count } ခု ထုတ်ပေးခဲ့သည်
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+   *[other] နောက်ထပ် { $count } ခု ပြ
+    }
+
+journal.window.agents.activity.released.partial = ဤစာရင်းကို အတိုချုံးထားသဖြင့် ပြထားသည်ထက် ပို၍ ထုတ်ပေးခဲ့သည်။
+
+journal.window.agents.activity.technical.note = သင့်ဂျာနယ်က မှတ်တမ်းထားသည့် တောင်းဆိုချက်နှင့် ရလဒ်။
+
+journal.window.agents.permission.changes.apply = ပြောင်းလဲမှုများသည် ၎င်း၏ နောက်တောင်းဆိုချက်မှ စတင်သက်ရောက်မည်။
+
+journal.window.network.free.relay.sees = { $company } သည် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း မြင်ရသည်။
+
+journal.window.network.mode.byo.summary = မူလသတ်မှတ်ချက်: ကိုယ်ပိုင် Wi-Fi သို့မဟုတ် VPN မှတစ်ဆင့်သာ၊ { $company } မှတစ်ဆင့် မည်သည့်အခါမျှ မသွားပါ။
+
+journal.window.network.mode.byo.summary.closed = သင့်စက်များအတွက် ဖွင့်လိုက်သည်နှင့် ကိုယ်ပိုင် Wi-Fi သို့မဟုတ် VPN မှတစ်ဆင့်သာ၊ { $company } မှတစ်ဆင့် မည်သည့်အခါမျှ မသွားပါ။
+
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+   *[other] ပြီးခဲ့သည့် ရက် 30 မတိုင်မီမှ အရာ { $count } ခုသည် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက် ရေးရန် စောင့်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+   *[other] သင့်ဂျာနယ်ထဲမှ အရာ { $count } ခုသည် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက် ရေးရန် စောင့်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.thinking.chatgpt.training = ကိုယ်ပိုင် ChatGPT အစီအစဉ်တွင် OpenAI သည် သင့်ဂျာနယ်က ပို့သည့်အရာများကို ၎င်း၏ AI လေ့ကျင့်ရန် သုံးနိုင်သည်။ { $controls_start }ChatGPT ဒေတာ ထိန်းချုပ်မှုများ{ $controls_end } တွင် "Improve the model for everyone" ကို ပိတ်နိုင်သော်လည်း ယင်းသည် ဤအက်ပ်ကဲ့သို့သော အက်ပ်များအပေါ် သက်ရောက်မသက်ရောက်ကို OpenAI က မဖော်ပြထားပါ။
+
+journal.window.thinking.keys.google.free.use = အခမဲ့ Google ကီး (API ငွေပေးချေမှု မဖွင့်ထားသည့် ကီး) ဖြင့် သုံးပါက Google သည် သင့်ဂျာနယ်က ပို့သည့်အရာများကို ၎င်း၏ ထုတ်ကုန်များ တိုးတက်စေရန်နှင့် AI လေ့ကျင့်ရန် သုံးနိုင်ပြီး လူများကလည်း ဖတ်နိုင်သည်။ Google ၏ စည်းမျဉ်းများတွင် အခမဲ့ ကီးများကို ကိုယ်ရေးကိုယ်တာ၊ လျှို့ဝှက် သို့မဟုတ် အထိခိုက်မခံသည့် အချက်အလက်များအတွက် မသုံးရဟု ဖော်ပြထားပြီး သင့်ဂျာနယ်တွင် ထိုသုံးမျိုးလုံး ပါဝင်နိုင်သည်။ API ငွေပေးချေမှု ဖွင့်ရန် အကြံပြုသည်။ ထိုအခါ သင့်ဂျာနယ်က ပို့သည့်အရာများကို ထုတ်ကုန်များ တိုးတက်စေရန် မသုံးတော့ဟု Google က ဆိုသည်။ EEA၊ ဆွစ်ဇာလန်နှင့် UK တို့တွင် Google သည် ယင်းကို အခမဲ့ ကီးများအတွက်ပါ ကျင့်သုံးသည်။
+
+journal.window.thinking.run.read.activities = { $quantity ->
+   *[other] { $day } မှ လုပ်ဆောင်ချက် { $count } ခုကို ဖတ်ခဲ့သည်။
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+   *[other] { $day } မှ လုပ်ဆောင်ချက် { $count } ခုနှင့် { $start_time } မှစ၍ သင့်ဂျာနယ် စီမံလုပ်ဆောင်ခဲ့သည်များကို ဖတ်ခဲ့သည်။
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+   *[other] { $day } မှ လုပ်ဆောင်ချက် { $count } ခုနှင့် ၎င်းတို့အနက် { $stories } ခု၏ အကြောင်းအရာ အပြည့်အစုံကို ဖတ်ခဲ့သည်။
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+   *[other] { $day } မှ ထည့်သွင်းချက် { $count } ခုကို ဖတ်ခဲ့သည်။
+    }
+
+journal.window.thinking.run.read.incomplete = ထိုနေ့မှ အရာအားလုံးကို မဖတ်နိုင်ခဲ့ပါ။
+
+journal.window.thinking.runs.column.ran = စတင်ချိန်
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် ပြီးပြီ။
+    }
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် ပြီးပြီ (တစ်ကြိမ်လျှင် { $duration })။
+    }
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+   *[other] { $model_name } တွင် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် ပြီးပြီ။
+    }
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+   *[other] { $model_name } တွင် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် ပြီးပြီ (တစ်ကြိမ်လျှင် { $duration })။
+    }
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် မအောင်မြင်ပါ။
+    }
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် မအောင်မြင်ပါ (တစ်ကြိမ်လျှင် { $duration })။
+    }
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+   *[other] { $model_name } တွင် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် မအောင်မြင်ပါ။
+    }
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+   *[other] { $model_name } တွင် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် မအောင်မြင်ပါ (တစ်ကြိမ်လျှင် { $duration })။
+    }
+
+journal.window.thinking.runs.group.model.line = { $model_name } တွင် လည်ပတ်ခဲ့သည်။
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+   *[other] { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် လည်ပတ်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+   *[other] { $model_name } တွင် { $talent_name } လုပ်ဆောင်မှု { $runs_count } ကြိမ် လည်ပတ်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.thinking.runs.status.completed = ပြီးပြီ
+
+journal.window.thinking.runs.status.running = လည်ပတ်နေသည်
+
+journal.window.thinking.runs.updated.days.reason = ဤရက်များ၏ နောက်ဆုံး နေ့စဉ် စဉ်းစားမှုအပြီးတွင် အကြောင်းအရာအသစ် ထည့်ခဲ့သည် သို့မဟုတ် ပြောင်းလဲခဲ့သည်၊ သို့မဟုတ် မပြီးသေးပါ။
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+   *[other] { $year } · { $count } ရက်
+    }

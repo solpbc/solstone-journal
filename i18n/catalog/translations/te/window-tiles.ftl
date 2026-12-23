@@ -254,3 +254,5 @@ journal.window.tiles.offers.heading = ప్రయత్నించదగిన
 journal.window.tiles.offers.note = మీ జర్నల్‌కు చేర్చడానికి ఒక టైల్ ఎంచుకోండి. మీరు దాన్ని తెరిచినప్పుడే ఇది నడుస్తుంది.
 journal.window.tiles.offers.public = మీరు దీన్ని చేర్చినప్పుడు మీ జర్నల్ ఈ పబ్లిక్ టైల్‌ను డౌన్‌లోడ్ చేస్తుంది.
 journal.window.tiles.offers.unavailable = ప్రయత్నించదగిన టైల్‌లను లోడ్ చేయడం సాధ్యం కాలేదు.
+
+journal.window.tiles.lede.browser = టైల్‌లు solstone యాప్‌లో తెరుచుకుంటాయి. మీరు వాటిని ఇక్కడ చేర్చవచ్చు, పిన్ చేయవచ్చు, తీసివేయవచ్చు.

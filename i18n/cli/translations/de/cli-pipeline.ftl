@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = Wiederherstellung abgeschlossen: { $counte
 
 journal.cli.backup.restore.degraded.integrity.failed = Wiederherstellung mit einem Problem beendet: { $counters }. die Sicherung hat die Integritätsprüfung nicht bestanden und ist möglicherweise beschädigt. dein Journal wurde nicht auf diese Sicherung umgestellt ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = Wiederherstellung mit einem Problem beendet: { $counters }. die Integritätsprüfung war nicht möglich: die Sicherung war in Benutzung oder das Zeitlimit wurde überschritten. dein Journal wurde nicht auf diese Sicherung umgestellt ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = Wiederherstellung mit einem Problem beendet: { $counters }; die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher ist dein Journal nicht auf die Sicherung eingestellt ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = Wiederherstellung mit einem Problem beendet: { $counters }. die Wiederherstellung wurde abgeschlossen, ist aber nur eingeschränkt belegt ({ $reason_field }{ $code }).
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = Wiederherstellung
 
 journal.cli.backup.restore.failure.integrity.failed = Wiederherstellung fehlgeschlagen: die Sicherung hat die Integritätsprüfung nicht bestanden und ist möglicherweise beschädigt. dein Journal wurde nicht auf diese Sicherung umgestellt; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = Wiederherstellung fehlgeschlagen: die Integritätsprüfung war nicht möglich: die Sicherung war in Benutzung oder das Zeitlimit wurde überschritten. dein Journal wurde nicht auf diese Sicherung umgestellt; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = Wiederherstellung fehlgeschlagen: die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher ist dein Journal noch nicht einsatzbereit; { $counters }. führe dieselbe Wiederherstellung erneut aus oder starte stattdessen ein neues Journal.
 
 journal.cli.backup.restore.failure.invalid.key = Wiederherstellung ist nicht gelungen: der eingegebene Wiederherstellungsschlüssel stimmt nicht mit dieser Sicherung überein; { $counters }.
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Festhal
 
 journal.cli.backup.restore.recording.failure.integrity.failed = auch das Ergebnis ließ sich nicht festhalten: die Sicherung hat die Integritätsprüfung nicht bestanden und ist möglicherweise beschädigt. dein Journal wurde nicht auf diese Sicherung umgestellt.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = auch das Ergebnis ließ sich nicht festhalten: die Integritätsprüfung war nicht möglich: die Sicherung war in Benutzung oder das Zeitlimit wurde überschritten. dein Journal wurde nicht auf diese Sicherung umgestellt.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Festhalten des Ergebnisses ist ebenfalls fehlgeschlagen: die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher ist dein Journal noch nicht einsatzbereit.
 
 journal.cli.backup.restore.recording.failure.invalid.key = Festhalten des Ergebnisses ist ebenfalls nicht gelungen: der eingegebene Wiederherstellungsschlüssel stimmt nicht mit dieser Sicherung überein.
 
@@ -1540,7 +1540,7 @@ journal.cli.importer.linkedin.messagesadded = hinzugefügte Nachrichten: { $valu
 
 journal.cli.importer.linkedin.namelessnotes = Einladungstexte ausgelassen, weil im Export nicht steht, zu welchem Chat sie gehören: { $value }
 
-journal.cli.importer.linkedin.newchats = LinkedIn-Chats mit neuen Nachrichten: { $value }
+journal.cli.importer.linkedin.newchats = LinkedIn-Chats mit hinzuzufügenden Nachrichten: { $value }
 
 journal.cli.importer.linkedin.nothing = das sieht nicht nach dem größeren Datenarchiv von LinkedIn aus. fordere dieses an und importiere das ZIP.
 
@@ -1548,7 +1548,7 @@ journal.cli.importer.linkedin.partial = ohne die Dateien fortfahren, die nicht g
 
 journal.cli.importer.linkedin.post = LinkedIn-Beitrag
 
-journal.cli.importer.linkedin.reach = wie weit zurück LinkedIn-Nachrichten übernommen werden
+journal.cli.importer.linkedin.reach = wie weit zurück LinkedIn-Nachrichten übernommen werden sollen
 
 journal.cli.importer.linkedin.reaction = LinkedIn-Reaktion
 
@@ -2499,7 +2499,7 @@ journal.cli.think.markdown.speaker = Sprecher { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · Terminal
 
-journal.cli.think.markdown.terminal.notice = Text aus deinem Terminal. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden nach Möglichkeit maskiert. deine Schwärzungsregeln gelten nicht.
+journal.cli.think.markdown.terminal.notice = Text aus deinem Terminal. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden nach Möglichkeit maskiert; was du aus Bildschirmbeschreibungen auslässt, wird aus diesem Text nicht entfernt.
 
 journal.cli.think.markdown.topics = Themen
 
@@ -3706,3 +3706,7 @@ journal.cli.transcribe.summary.failed = { $processed } verarbeitet, { $skipped }
 journal.cli.transcribe.usage.error = Aufruf: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: Fehler: { $message }
 
 journal.cli.client.error.port.closed = der lokale Zugriff über diesen Port ist gesperrt. verwende das Konto, unter dem dein Journal läuft. prüfe, ob das richtige Journal ausgewählt ist, und versuche es ohne { $variable } erneut.
+
+journal.cli.backup.restore.begun.backup.not.found = Wiederherstellung fehlgeschlagen: eine frühere Wiederherstellung hat unterwegs gestoppt, und die Sicherung, die sie kopiert hat, ist nicht an dem eingegebenen Speicherort. falls du beim ersten Mal Speicherdetails eingegeben hast, gib dieselben ein. falls nicht, führe `solstone journal recovery retry` aus. oder starte ein neues Journal und wähle bei der Ersteinrichtung Wiederherstellen.
+
+journal.cli.backup.skipped.turning.off = deine Sicherung wird gerade ausgeschaltet und gelöscht, daher lief dies nicht.

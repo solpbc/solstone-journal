@@ -474,7 +474,7 @@ journal.window.backup.copy.offload.labels.projected = auf dem Computer deines Jo
 
 journal.window.backup.copy.offload.labels.proposed = zum Entfernen vom Computer deines Journals vorgeschlagen
 
-journal.window.backup.copy.offload.labels.raw.media = auf dem Computer deines Journals
+journal.window.backup.copy.offload.labels.raw.media = Originalmedien auf dem Computer deines Journals
 
 journal.window.backup.copy.offload.labels.under.one.mb = unter 1 { $slot1 }
 
@@ -642,7 +642,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = die Sicherungsak
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = dein Journal wurde hier wiederhergestellt. die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = dein Journal wurde auf diesen Computer wiederhergestellt, die Integritätsprüfung lief nicht (die Sicherung war beschäftigt oder die Zeit war um). Sicherungskopie nicht überprüft.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = dein Journal wurde auf diesen Computer wiederhergestellt, aber die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = verwend nichtnegative ganze Zahlen, dann speichere erneut.
 
@@ -674,7 +674,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = di
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = mehr als eine Sicherung passte, daher wurde keine wiederhergestellt. versuch es erneut.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = das Ausschalten und Löschen deiner Sicherung ist gestoppt, bevor etwas gelöscht wurde, deshalb ist ein erneuter Versuch sicher.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = das Ausschalten und Löschen deiner Sicherung wurde gestoppt, und dieser Versuch hat nichts gelöscht. versuch es noch einmal. falls es weiter stoppt, prüfe deine Verbindung und den Speicher deiner Sicherung.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = das Sicherungsprogramm, das zu deinem Journal gehört, fehlt, deshalb wurde an der Sicherung nichts geändert.
 
@@ -2486,7 +2486,7 @@ journal.window.import.guide.journal.archive.v2.step2 = übertrage diese .zip-Dat
 
 journal.window.import.guide.journal.archive.v2.step3 = wähle "Vorschau", um den Inhalt zu prüfen. Bestätige dann, um ihn mit diesem Journal zusammenzuführen.
 
-journal.window.import.guide.linkedin.also = dieser Import übernimmt auch deine Artikel, deine Empfehlungen, dein Profil und die Chats, in denen du geschrieben hast.
+journal.window.import.guide.linkedin.also = dieser Import übernimmt auch deine Artikel, Empfehlungen, dein Profil und die Chats, in denen du geschrieben hast.
 
 journal.window.import.guide.linkedin.choose = wähle das größere Datenarchiv und fordere es an. bei den kleineren Optionen fehlen deine Beiträge, Kommentare und Reaktionen.
 
@@ -2494,7 +2494,7 @@ journal.window.import.guide.linkedin.discard = dein Journal behält das { $slot1
 
 journal.window.import.guide.linkedin.download = lade das { $slot1 } bald nach dieser E-Mail herunter. der Link funktioniert nach 72 Stunden nicht mehr.
 
-journal.window.import.guide.linkedin.left = er übernimmt keine Bilder oder Videos und keine Dateien aus Nachrichten.
+journal.window.import.guide.linkedin.left = er übernimmt keine Bilder oder Videos und keine Dateien, die in Nachrichten gesendet wurden.
 
 journal.window.import.guide.linkedin.open = öffne an einem Computer die Datenschutzeinstellungen auf { $slot1 } und suche nach der Option, eine Kopie deiner Daten zu erhalten.
 
@@ -3850,7 +3850,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = Import unbestätigt
 
-journal.window.import.strings.untimed.transcript = keine Zeiten zu Redebeiträgen gefunden. die Datei wurde Zeile für Zeile als ein Segment zum Importbeginn übernommen. wenn das Journal das Zeitformat deiner Transkripte noch nicht liest, { $ask_start }frag uns, es hinzuzufügen{ $ask_end }.
+journal.window.import.strings.untimed.transcript = keine Zeiten zu Redebeiträgen in dieser Datei gefunden, daher ist sie als ein Segment zum Importbeginn gelandet, jede Zeile wie geschrieben. wenn deine Transkripte Zeiten in einem Format markieren, das das Journal noch nicht liest, { $ask_start }bitte uns, es hinzuzufügen{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = Details zum Upload
 
@@ -4864,3 +4864,114 @@ journal.window.backup.history.details = über diese Sicherung
 journal.window.backup.verification.passed = in den geprüften Daten wurden keine Probleme gefunden
 
 journal.window.import.history.label.added = hinzugefügt
+
+journal.window.backup.copy.operation.reason.labels.backup.running = eine Sicherungsaufgabe läuft gerade, daher wurde nichts ausgeschaltet oder gelöscht. warte, bis sie fertig ist, und versuch es dann noch einmal.
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = das Ausschalten und Löschen deiner Sicherung konnte nicht starten. an der Sicherung wurden keine Änderungen vorgenommen.
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = das Ausschalten und Löschen deiner Sicherung hat unterwegs gestoppt, daher kann ein Teil oder alles davon gelöscht sein. falls die Sicherung noch an ist, versuch es noch einmal, um abzuschließen.
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+    [one] { $count } erstellt
+   *[other] { $count } erstellt
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+    [one] { $count } zusammengeführt
+   *[other] { $count } zusammengeführt
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } erstellt
+   *[other] { $count } erstellt
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } zusammengeführt
+   *[other] { $count } zusammengeführt
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } kopiert
+   *[other] { $count } kopiert
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+    [one] { $count } übersprungen
+   *[other] { $count } übersprungen
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+    [one] 1 aktualisierter Eintrag blieb ohne Facette.
+   *[other] { $count } aktualisierte Einträge blieben ohne Facette.
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+    [one] 1 Training blieb ohne Facette.
+   *[other] { $count } Trainings blieben ohne Facette.
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] ersten Freitag
+    [second] zweiten Freitag
+    [third] dritten Freitag
+    [fourth] vierten Freitag
+    [fifth] fünften Freitag
+   *[last] letzten Freitag
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] ersten Montag
+    [second] zweiten Montag
+    [third] dritten Montag
+    [fourth] vierten Montag
+    [fifth] fünften Montag
+   *[last] letzten Montag
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] ersten Samstag
+    [second] zweiten Samstag
+    [third] dritten Samstag
+    [fourth] vierten Samstag
+    [fifth] fünften Samstag
+   *[last] letzten Samstag
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] ersten Sonntag
+    [second] zweiten Sonntag
+    [third] dritten Sonntag
+    [fourth] vierten Sonntag
+    [fifth] fünften Sonntag
+   *[last] letzten Sonntag
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] ersten Donnerstag
+    [second] zweiten Donnerstag
+    [third] dritten Donnerstag
+    [fourth] vierten Donnerstag
+    [fifth] fünften Donnerstag
+   *[last] letzten Donnerstag
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] ersten Dienstag
+    [second] zweiten Dienstag
+    [third] dritten Dienstag
+    [fourth] vierten Dienstag
+    [fifth] fünften Dienstag
+   *[last] letzten Dienstag
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] ersten Mittwoch
+    [second] zweiten Mittwoch
+    [third] dritten Mittwoch
+    [fourth] vierten Mittwoch
+    [fifth] fünften Mittwoch
+   *[last] letzten Mittwoch
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base } am { $days }

@@ -3478,3 +3478,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: Fehle
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: Fehler: { $flag } darf nur einmal angegeben werden
 journal.cli.doctor.task.pace.retry.wait = das Denken ist mehrmals fehlgeschlagen. dein Journal wartet ein paar Minuten bis zum nächsten Versuch.
+
+journal.cli.host.service.refused.agent.other = `{ $command }` wurde nicht ausgeführt: der Launch-Agent ist nicht der, den dein Journal verwaltet. dein Journal hat ihn in Ruhe gelassen.
+
+journal.cli.host.service.refused.agent.program = `{ $command }` wurde nicht ausgeführt: das Programm des Launch-Agents ist kein Journal-Starter. dein Journal hat ihn in Ruhe gelassen.
+
+journal.cli.host.service.refused.file = `{ $command }` wurde nicht ausgeführt: { $path } ist keine Dienstdatei, die dein Journal erstellt hat. dein Journal hat sie in Ruhe gelassen.
+
+journal.cli.host.service.refused.restart.agent = wenn das beabsichtigt ist, starte den Dienst selbst mit `{ $step }` neu.
+
+journal.cli.host.service.refused.restart.unit = wenn das beabsichtigt ist, starte den Dienst selbst mit `{ $step }` neu und bestätige dann den laufenden Build mit `{ $check }`.
+
+journal.cli.host.service.refused.run = wenn das beabsichtigt ist, führe `{ $step }` selbst aus.
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` wurde nicht ausgeführt: die Unit hat ein Drop-in, das dein Journal nicht geschrieben hat. dein Journal hat sie in Ruhe gelassen.
+
+journal.cli.host.service.refused.unit.file = `{ $command }` wurde nicht ausgeführt: die Unit-Datei ist nicht die, die dein Journal verwaltet. dein Journal hat sie in Ruhe gelassen.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` wurde nicht ausgeführt: { $exec_start } der Unit ist kein Journal-Starter. dein Journal hat sie in Ruhe gelassen.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` wurde nicht ausgeführt: eine andere Unit antwortet auf diesen Namen. dein Journal hat sie in Ruhe gelassen.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` wurde nicht ausgeführt: die Unit befindet sich in einem unerwarteten Zustand. dein Journal hat sie in Ruhe gelassen.
+
+journal.cli.host.service.unchecked.file = `{ $command }` konnte die Dienstdatei unter { $path } nicht prüfen: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` konnte die Dienstregistrierung nicht prüfen: { $cause }

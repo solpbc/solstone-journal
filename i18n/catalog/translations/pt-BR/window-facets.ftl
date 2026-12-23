@@ -3496,7 +3496,7 @@ journal.window.year.copy.step.label.other.years = outros anos
 
 journal.window.year.copy.switch.label.how.to.see.this.year = como ver este ano
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = cada linha é um lugar ou um nome que seu diário encontrou. cada barra é uma semana, colorida por quantos dias dela o lugar ou nome aparece. as linhas seguem a ordem da primeira aparição.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = cada linha é um lugar ou um nome que seu diário encontrou, com os que têm mais dias primeiro. cada barra é uma semana, colorida por quantos dias dela têm esse lugar ou nome.
 
 journal.window.year.copy.threads.threads = fios
 
@@ -3621,3 +3621,7 @@ journal.window.year.view.empty = nada para mostrar aqui em { $year }.
 journal.window.year.year.invalid = não foi possível usar esse ano.
 
 journal.window.year.year.invalid.detail = Ano inválido, esperado YYYY
+
+journal.setup.recovery.unfinished.storage = a restauração não terminou. digite sua chave de recuperação e as duas credenciais de armazenamento para continuar.
+
+journal.window.year.thread.group.seen.once = visto uma vez

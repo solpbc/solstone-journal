@@ -3810,3 +3810,5 @@ journal.cli.sol.link.serve.private = พอร์ตนี้ตอบสนอ�
 journal.cli.sol.link.status.access.open = การเข้าถึง: บัญชีใดก็ได้บนคอมพิวเตอร์เครื่องนี้ เอนด์พอยต์ส่วนตัวที่ { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = การเข้าถึง: เฉพาะบัญชีของคุณ ที่ { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = สถานะ: ยังไม่ยืนยัน: มีบางอย่างอยู่ที่เอนด์พอยต์ส่วนตัว แต่ยืนยันไม่ได้ว่าเป็นของคุณ{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = การกู้คืนนี้คัดลอกจากพื้นที่จัดเก็บของคุณเอง และ journal ของคุณไม่มีข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บ เปิด journal ในเบราว์เซอร์แล้วป้อนข้อมูลที่นั่น หรือใส่รายละเอียดพื้นที่จัดเก็บที่เริ่มต้นไว้ในไฟล์ JSON โดยมี `repository`, `backend` และ `credentials` แล้วรันคำสั่งนี้อีกครั้งพร้อม `--byo-credentials-file` และพาธของไฟล์

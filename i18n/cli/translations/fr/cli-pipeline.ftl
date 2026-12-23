@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = restauration terminée : { $counters }, {
 
 journal.cli.backup.restore.degraded.integrity.failed = la restauration s’est terminée avec un problème : { $counters } ; la sauvegarde a échoué au contrôle d’intégrité et pourrait être endommagée. ton journal n’est donc pas configuré sur cette sauvegarde ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = la restauration s’est terminée avec un problème : { $counters } ; impossible de vérifier l’intégrité (sauvegarde occupée ou délai dépassé). ton journal n’est donc pas configuré sur cette sauvegarde ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = la restauration s’est terminée avec un problème : { $counters } ; la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte, ton journal n’est donc pas configuré sur cette sauvegarde ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = la restauration s’est terminée avec un problème : { $counters } ; les preuves de restauration sont dégradées ({ $reason_field }{ $code }).
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = échec de la rest
 
 journal.cli.backup.restore.failure.integrity.failed = échec de la restauration : la sauvegarde a échoué au contrôle d’intégrité et pourrait être endommagée. ton journal n’est donc pas configuré sur cette sauvegarde ; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = échec de la restauration : impossible de vérifier l’intégrité (sauvegarde occupée ou délai dépassé). ton journal n’est donc pas configuré sur cette sauvegarde ; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = échec de la restauration : la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte, ton journal n’est donc pas encore prêt à être utilisé ; { $counters }. relance la même restauration, ou crée plutôt un nouveau journal.
 
 journal.cli.backup.restore.failure.invalid.key = échec de la restauration : la clé de récupération saisie ne correspond pas à cette sauvegarde ; { $counters }.
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = L’enr
 
 journal.cli.backup.restore.recording.failure.integrity.failed = L’enregistrement du résultat a aussi échoué : la sauvegarde a échoué au contrôle d’intégrité et pourrait être endommagée. Ton journal n’est donc pas configuré sur cette sauvegarde.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = L’enregistrement du résultat a aussi échoué : impossible de vérifier l’intégrité (sauvegarde occupée ou délai dépassé). Ton journal n’est donc pas configuré sur cette sauvegarde.
+journal.cli.backup.restore.recording.failure.integrity.unverified = L’enregistrement du résultat a aussi échoué : la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte, ton journal n’est donc pas encore prêt à être utilisé.
 
 journal.cli.backup.restore.recording.failure.invalid.key = L’enregistrement du résultat a aussi échoué : la clé de récupération saisie ne correspond pas à cette sauvegarde.
 
@@ -1528,7 +1528,7 @@ journal.cli.importer.linkedin.career = ton profil LinkedIn
 
 journal.cli.importer.linkedin.careernote = ce que ton profil indiquait le { $value }, pas quelque chose qui s’est passé ce jour-là
 
-journal.cli.importer.linkedin.chats = discussions LinkedIn, non importées : { $value }
+journal.cli.importer.linkedin.chats = discussions LinkedIn, non importées : { $value }
 
 journal.cli.importer.linkedin.comment = commentaire LinkedIn
 
@@ -1572,13 +1572,13 @@ journal.cli.importer.linkedin.media = la photo ou la vidéo qui accompagnait cec
 
 journal.cli.importer.linkedin.memberfollow = abonnement LinkedIn
 
-journal.cli.importer.linkedin.messagedrafts = brouillons de messages, laissés de côté : { $value }
+journal.cli.importer.linkedin.messagedrafts = brouillons de messages, laissés de côté : { $value }
 
-journal.cli.importer.linkedin.messagesadded = messages ajoutés : { $value }
+journal.cli.importer.linkedin.messagesadded = messages ajoutés : { $value }
 
-journal.cli.importer.linkedin.namelessnotes = notes d’invitation laissées de côté, car l’export n’indique pas à quelle discussion elles appartiennent : { $value }
+journal.cli.importer.linkedin.namelessnotes = notes d’invitation laissées de côté, car l’export n’indique pas à quelle discussion elles appartiennent : { $value }
 
-journal.cli.importer.linkedin.newchats = discussions LinkedIn avec des messages à ajouter : { $value }
+journal.cli.importer.linkedin.newchats = discussions LinkedIn avec des messages à ajouter : { $value }
 
 journal.cli.importer.linkedin.nothing = ça ne ressemble pas à l’archive de données la plus complète de LinkedIn. demande celle-là et importe son ZIP.
 
@@ -1638,7 +1638,7 @@ journal.cli.importer.linkedin.smallfound = réactions, votes aux sondages, abonn
 
 journal.cli.importer.linkedin.span = dates dans cet export : { $value }
 
-journal.cli.importer.linkedin.twoyou = discussion laissée de côté, car deux profils qui y figurent pourraient être le tien : { $value }
+journal.cli.importer.linkedin.twoyou = discussion laissée de côté, car deux profils qui y figurent pourraient être le tien : { $value }
 
 journal.cli.importer.linkedin.undated = éléments laissés de côté, faute de date exploitable : { $value }
 
@@ -1648,7 +1648,7 @@ journal.cli.importer.linkedin.unnamed = relations laissées de côté, car l’e
 
 journal.cli.importer.linkedin.unplaced = publications, commentaires, réactions, votes et republications laissés de côté, car leurs horaires ne sont pas fiables : { $value }
 
-journal.cli.importer.linkedin.unplacedmessages = messages laissés de côté, car l’export n’indique pas à quelle discussion ils appartiennent : { $value }
+journal.cli.importer.linkedin.unplacedmessages = messages laissés de côté, car l’export n’indique pas à quelle discussion ils appartiennent : { $value }
 
 journal.cli.importer.linkedin.unreadable = impossible de lire ces fichiers : { $value }
 
@@ -2566,7 +2566,7 @@ journal.cli.think.markdown.speaker = Intervenant { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminal
 
-journal.cli.think.markdown.terminal.notice = texte affiché dans ton terminal. il indique ce qui était visible, sans dire ce que tu as lu, saisi ou fait. les mots de passe et autres secrets sont masqués dans la mesure du possible ; tes règles de masquage ne s’appliquent pas.
+journal.cli.think.markdown.terminal.notice = texte affiché dans ton terminal. il indique ce qui était visible, sans dire ce que tu as lu, saisi ou fait. le masquage des mots de passe et autres secrets se fait au mieux ; ce que tu exclus des descriptions d’écran n’est pas retiré de ce texte.
 
 journal.cli.think.markdown.topics = Sujets
 
@@ -3801,3 +3801,7 @@ journal.cli.transcribe.summary.failed = { $processed } traités, { $skipped } ig
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command } : erreur : { $message }
 
 journal.cli.client.error.port.closed = l’accès local par ce port est fermé. utilise le compte qui fait tourner ton journal, vérifie que le bon journal est sélectionné et réessaie sans { $variable }.
+
+journal.cli.backup.restore.begun.backup.not.found = échec de la restauration : une restauration précédente s’est arrêtée en cours de route, et la sauvegarde qu’elle copiait ne se trouve pas dans le stockage que tu as saisi. si tu as saisi des détails de stockage la première fois, saisis les mêmes. sinon, exécute `solstone journal recovery retry`. ou crée un nouveau journal et choisis la restauration pendant la configuration.
+
+journal.cli.backup.skipped.turning.off = ta sauvegarde est en cours de désactivation et de suppression, cette opération n’a donc pas été exécutée.

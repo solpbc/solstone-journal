@@ -446,7 +446,7 @@ journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပ�
 
 journal.window.backup.copy.offload.labels.proposed = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
 
-journal.window.backup.copy.offload.labels.raw.media = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်
+journal.window.backup.copy.offload.labels.raw.media = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ မူရင်း မီဒီယာဖိုင်များ
 
 journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } အောက်
 
@@ -614,7 +614,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = အရန်သ�
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = ဤကွန်ပျူတာသို့ ဂျာနယ် ပြန်ယူပြီးပါပြီ။ အရန်မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက် မအောင်မြင်၍ မိတ္တူ ပျက်စီးနေနိုင်သည်။
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = ဤကွန်ပျူတာသို့ ဂျာနယ် ပြန်ယူပြီးပါပြီ။ အရန်မိတ္တူကို သုံးနေ၍ သို့မဟုတ် အချိန်ကုန်၍ စစ်မရခဲ့ပါ။ မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှုကို အတည်မပြုရသေးပါ။
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = ဤကွန်ပျူတာသို့ သင့်ဂျာနယ်ကို ပြန်ယူပြီးသော်လည်း နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်ပါ။
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = သုည သို့မဟုတ် အပေါင်းကိန်းပြည့်များ ထည့်ပြီး ပြန်သိမ်းပါ။
 
@@ -646,7 +646,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = �
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = ကိုက်ညီသည့် အရန်မိတ္တူ တစ်ခုထက်ပိုနေသဖြင့် မည်သည့်အရာမျှ ပြန်မယူခဲ့ပါ။ ထပ်စမ်းပါ။
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = အရန်သိမ်းခြင်း ပိတ်ပြီး ဖျက်နေစဉ် ဘာမှ မဖျက်ရမီ ရပ်သွားသည်။ စိတ်ချစွာ ထပ်စမ်းနိုင်သည်။
+journal.window.backup.copy.operation.reason.labels.storage.unreached = အရန်မိတ္တူ ပိတ်ခြင်းနှင့် ဖျက်ခြင်း ရပ်သွားပြီး ယခုအကြိမ်တွင် မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်လက် ရပ်နေပါက ချိတ်ဆက်မှုနှင့် အရန်မိတ္တူ သိုလှောင်ရာကို စစ်ဆေးပါ။
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ဂျာနယ်နှင့်ပါသည့် အရန်သိမ်းပရိုဂရမ် မရှိ၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။
 
@@ -2406,7 +2406,7 @@ journal.window.import.guide.journal.archive.v2.step2 = ထို .zip ဖို�
 
 journal.window.import.guide.journal.archive.v2.step3 = ဖိုင်ထဲတွင် ပါသည့်အရာများကို စစ်ရန် အစမ်းကြည့်ကို ရွေးပါ။ ဤဂျာနယ်ထဲသို့ ပေါင်းစည်းရန် အတည်ပြုပါ။
 
-journal.window.import.guide.linkedin.also = ဤထည့်သွင်းမှုသည် သင့်ဆောင်းပါးများ၊ ထောက်ခံစာများ၊ ပရိုဖိုင်နှင့် သင်ရေးခဲ့သည့် ချတ်များကိုလည်း ထည့်သွင်းပေးသည်။
+journal.window.import.guide.linkedin.also = ဤထည့်သွင်းမှုသည် သင့်ဆောင်းပါးများ၊ ထောက်ခံချက်များ၊ ပရိုဖိုင်နှင့် သင် ရေးခဲ့သည့် ချတ်များကိုလည်း ထည့်သွင်းသည်။
 
 journal.window.import.guide.linkedin.choose = ပိုကြီးသည့် ဒေတာစုစည်းဖိုင်ကို ရွေးပြီး တောင်းဆိုပါ။ ပိုသေးသည့် ရွေးချယ်စရာများတွင် သင့်ပို့စ်များ၊ မှတ်ချက်များနှင့် တုံ့ပြန်မှုများ မပါဝင်ပါ။
 
@@ -2414,7 +2414,7 @@ journal.window.import.guide.linkedin.discard = ထည့်သွင်းပြ
 
 journal.window.import.guide.linkedin.download = ထိုအီးမေးလ် ရပြီးနောက် မကြာမီ { $slot1 } ကို ဒေါင်းလုဒ်လုပ်ပါ။ လင့်ခ်သည် 72 နာရီအကြာတွင် အလုပ်မလုပ်တော့ပါ။
 
-journal.window.import.guide.linkedin.left = ပုံများ၊ ဗီဒီယိုများ သို့မဟုတ် မက်ဆေ့ချ်များတွင် ပို့ထားသည့် ဖိုင်များ မပါဝင်ပါ။
+journal.window.import.guide.linkedin.left = ပုံများ၊ ဗီဒီယိုများ သို့မဟုတ် မက်ဆေ့ချ်များတွင် ပို့ထားသည့် ဖိုင်များကို မထည့်သွင်းပါ။
 
 journal.window.import.guide.linkedin.open = ကွန်ပျူတာတွင် { $slot1 } ၏ ဒေတာ ကိုယ်ရေးကိုယ်တာ လုံခြုံမှု ဆက်တင်များကို ဖွင့်ပြီး သင့်ဒေတာမိတ္တူ ရယူရန် ရွေးချယ်စရာကို ရှာပါ။
 
@@ -3669,7 +3669,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = ထည့်သွင်းမှုကို အတည်မပြုရသေးပါ
 
-journal.window.import.strings.untimed.transcript = ဤဖိုင်ထဲတွင် ပြောဆိုချိန်များကို မတွေ့ပါ။ စာကြောင်းများကို ရေးထားသည့်အတိုင်း ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုအဖြစ် သိမ်းထားသည်။ အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်တတ်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားလျှင်၊ { $ask_start }ထည့်ပေးရန် တောင်းဆိုပါ{ $ask_end }။
+journal.window.import.strings.untimed.transcript = ဤဖိုင်ထဲတွင် စကားပြောအလှည့် အချိန်များ မတွေ့သဖြင့် စာကြောင်းတိုင်းကို ရေးထားသည့်အတိုင်း ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုအဖြစ် သိမ်းထားသည်။ သင့်အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်နိုင်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားပါက { $ask_start }ထည့်ပေးရန် တောင်းဆိုပါ{ $ask_end }။
 
 journal.window.import.strings.upload.facts.upload.facts = အပ်လုဒ် အသေးစိတ်
 
@@ -4614,3 +4614,106 @@ journal.window.backup.history.details = ဤအရန်မိတ္တူ အက
 journal.window.backup.verification.passed = စစ်ဆေးခဲ့သည့် အချက်အလက်များတွင် ပြဿနာ မတွေ့ပါ
 
 journal.window.import.history.label.added = ထည့်ချိန်
+
+journal.window.backup.copy.operation.reason.labels.backup.running = အရန်သိမ်း အလုပ်တစ်ခု လည်ပတ်နေသဖြင့် မည်သည့်အရာကိုမျှ မပိတ်ဘဲ မဖျက်ခဲ့ပါ။ ပြီးဆုံးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = အရန်မိတ္တူ ပိတ်ခြင်းနှင့် ဖျက်ခြင်းကို စတင်မရခဲ့ပါ။ အရန်မိတ္တူ ပြောင်းလဲမှု မလုပ်ခဲ့ပါ။
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = အရန်မိတ္တူ ပိတ်ခြင်းနှင့် ဖျက်ခြင်း တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသဖြင့် အချို့ သို့မဟုတ် အားလုံး ဖျက်ပြီးဖြစ်နိုင်သည်။ အရန်သိမ်းမှု ဖွင့်ထားဆဲဖြစ်ပါက အပြီးသတ်ရန် ထပ်စမ်းပါ။
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+   *[other] { $count } ခု ဖန်တီးပြီး
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+   *[other] { $count } ခု ပေါင်းစည်းပြီး
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+   *[other] { $count } ခု ဖန်တီးပြီး
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+   *[other] { $count } ခု ပေါင်းစည်းပြီး
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+   *[other] { $count } ခု မိတ္တူကူးပြီး
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+   *[other] { $count } ခု ကျော်သွားသည်
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+   *[other] အပ်ဒိတ်လုပ်ထားသည့် ထည့်သွင်းချက် { $count } ခုသည် ကဏ္ဍ မရှိဘဲ ဆက်ရှိနေသည်။
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+   *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ခုသည် ကဏ္ဍ မရှိဘဲ ဆက်ရှိနေသည်။
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] ပထမ သောကြာ
+    [second] ဒုတိယ သောကြာ
+    [third] တတိယ သောကြာ
+    [fourth] စတုတ္ထ သောကြာ
+    [fifth] ပဉ္စမ သောကြာ
+   *[last] နောက်ဆုံး သောကြာ
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] ပထမ တနင်္လာ
+    [second] ဒုတိယ တနင်္လာ
+    [third] တတိယ တနင်္လာ
+    [fourth] စတုတ္ထ တနင်္လာ
+    [fifth] ပဉ္စမ တနင်္လာ
+   *[last] နောက်ဆုံး တနင်္လာ
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] ပထမ စနေ
+    [second] ဒုတိယ စနေ
+    [third] တတိယ စနေ
+    [fourth] စတုတ္ထ စနေ
+    [fifth] ပဉ္စမ စနေ
+   *[last] နောက်ဆုံး စနေ
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] ပထမ တနင်္ဂနွေ
+    [second] ဒုတိယ တနင်္ဂနွေ
+    [third] တတိယ တနင်္ဂနွေ
+    [fourth] စတုတ္ထ တနင်္ဂနွေ
+    [fifth] ပဉ္စမ တနင်္ဂနွေ
+   *[last] နောက်ဆုံး တနင်္ဂနွေ
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] ပထမ ကြာသပတေး
+    [second] ဒုတိယ ကြာသပတေး
+    [third] တတိယ ကြာသပတေး
+    [fourth] စတုတ္ထ ကြာသပတေး
+    [fifth] ပဉ္စမ ကြာသပတေး
+   *[last] နောက်ဆုံး ကြာသပတေး
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] ပထမ အင်္ဂါ
+    [second] ဒုတိယ အင်္ဂါ
+    [third] တတိယ အင်္ဂါ
+    [fourth] စတုတ္ထ အင်္ဂါ
+    [fifth] ပဉ္စမ အင်္ဂါ
+   *[last] နောက်ဆုံး အင်္ဂါ
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] ပထမ ဗုဒ္ဓဟူး
+    [second] ဒုတိယ ဗုဒ္ဓဟူး
+    [third] တတိယ ဗုဒ္ဓဟူး
+    [fourth] စတုတ္ထ ဗုဒ္ဓဟူး
+    [fifth] ပဉ္စမ ဗုဒ္ဓဟူး
+   *[last] နောက်ဆုံး ဗုဒ္ဓဟူး
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base }၊ { $days } တွင်

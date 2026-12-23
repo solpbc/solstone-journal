@@ -890,7 +890,7 @@ journal.cli.describe.stored.error.truncated = Réponse Markdown tronquée pour {
 
 journal.cli.describe.stored.note.bounded = [{ $mark } : sortie de l’extraction limitée avant l’écriture dans le journal, longueur anormale corrigée ou tronquée]
 
-journal.cli.describe.stored.note.ocr = texte reconnu sur tes écrans. il peut contenir des erreurs de reconnaissance. il dit ce qui était visible, pas ce que tu as lu, saisi ou fait. les mots de passe et autres secrets sont masqués au mieux. tes règles de masquage ne s’appliquent pas.
+journal.cli.describe.stored.note.ocr = texte reconnu sur tes écrans. il peut contenir des erreurs de reconnaissance. il dit ce qui était visible, pas ce que tu as lu, saisi ou fait. le masquage des mots de passe et autres secrets se fait au mieux ; ce que tu exclus des descriptions d’écran n’est pas retiré de ce texte.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 

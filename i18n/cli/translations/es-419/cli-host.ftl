@@ -3615,3 +3615,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } solo se puede indicar una vez
 journal.cli.doctor.task.pace.retry.wait = el razonamiento falló varias veces. tu diario espera unos minutos antes de volver a intentarlo.
+
+journal.cli.host.service.refused.agent.other = `{ $command }` no se ejecutó: el agente de lanzamiento no es el que gestiona tu diario. tu diario no lo tocó.
+
+journal.cli.host.service.refused.agent.program = `{ $command }` no se ejecutó: el programa del agente de lanzamiento no es un lanzador del diario. tu diario no lo tocó.
+
+journal.cli.host.service.refused.file = `{ $command }` no se ejecutó: { $path } no es un archivo de servicio que haya creado tu diario. tu diario no lo tocó.
+
+journal.cli.host.service.refused.restart.agent = si eso es intencional, reinicia el servicio por tu cuenta con `{ $step }`.
+
+journal.cli.host.service.refused.restart.unit = si eso es intencional, reinicia el servicio por tu cuenta con `{ $step }`, y luego confirma la compilación en ejecución con `{ $check }`.
+
+journal.cli.host.service.refused.run = si eso es intencional, ejecuta `{ $step }` por tu cuenta.
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` no se ejecutó: la unidad tiene un archivo adicional (drop-in) que tu diario no escribió. tu diario no lo tocó.
+
+journal.cli.host.service.refused.unit.file = `{ $command }` no se ejecutó: el archivo de unidad no es el que gestiona tu diario. tu diario no lo tocó.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` no se ejecutó: el campo { $exec_start } de la unidad no es un lanzador del diario. tu diario no lo tocó.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` no se ejecutó: una unidad diferente responde a este nombre. tu diario no lo tocó.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` no se ejecutó: la unidad está en un estado inesperado. tu diario no lo tocó.
+
+journal.cli.host.service.unchecked.file = `{ $command }` no pudo revisar el archivo de servicio en { $path }: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` no pudo revisar el registro del servicio: { $cause }

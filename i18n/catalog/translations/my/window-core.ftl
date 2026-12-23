@@ -1790,7 +1790,7 @@ journal.window.home.integrity.not.checked.yet = ဒေတာ ပြည့်စ�
 
 journal.window.home.integrity.unavailable = နောက်ဆုံး ဒေတာ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက်ကို ဖတ်မရပါ။
 
-journal.window.home.languages.unsupported.body = { $language }ဘာသာကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဤနေရာရှိ ခလုတ်များနှင့် မီနူးများသည် ဂျာနယ်၏ ဘာသာစကား ဆက်တင်အတိုင်း မပြောင်းပါ။ ဤမြင်ကွင်းကို ဂျာနယ်အက်ပ်မှ သို့မဟုတ် "solstone journal open" ဖြင့် ဖွင့်သည့်အခါ ကွန်ပျူတာ၏ ဘာသာစကားအတိုင်း လိုက်ပြောင်းသည်။ { $language }ဘာသာ စကားသံကို စာသားအဖြစ် ပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် ၎င်း၏ အသံမှ ကူးထားသည့်စာကို ဖတ်၍ မရပါ။
+journal.window.home.languages.unsupported.body = { $language } ဘာသာစကားကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဤနေရာရှိ ခလုတ်များနှင့် မီနူးများသည် ဂျာနယ်၏ ဘာသာစကား ဆက်တင်အတိုင်း မပြောင်းပါ။ ဤမြင်ကွင်းကို ဂျာနယ်အက်ပ်မှ သို့မဟုတ် linux တွင် "solstone journal open" ဖြင့် ဖွင့်သည့်အခါ ကွန်ပျူတာ၏ ဘာသာစကားအတိုင်း လိုက်ပြောင်းသည်။ { $language } ဘာသာစကား အသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် ၎င်း၏ အသံမှ ကူးထားသည့်စာများကို ဖတ်၍မရပါ။
 
 journal.window.home.languages.unsupported.heading = solstone ကို ယခု { $language }ဘာသာဖြင့် သုံးနိုင်ပြီ
 
@@ -2959,7 +2959,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = ဂျာနယ်၏ ပြောသူများတွင် အသံများ ရှိလာပြီ။
 
-journal.window.pin.offer.speakers.text = ဂျာနယ်၏ ပြောသူများတွင် အမည်ပေးရန် အသံများ ရှိလာပြီ။
+journal.window.pin.offer.speakers.text = သင့်ဂျာနယ်၏ ပြောသူများတွင် အမည်မတပ်ရသေးသည့် အသံများ ရှိလာပြီ။
 
 journal.window.pin.offer.undo = ပြန်ရုပ်သိမ်း
 
@@ -2989,9 +2989,9 @@ journal.window.search.agent.document.transcript = စာရွက်စာတမ
 
 journal.window.search.agent.documents = စာရွက်စာတမ်းများ
 
-journal.window.search.agent.entity.attached = ကဏ္ဍနှင့် ဆက်စပ်ထားသည့် အရာ
+journal.window.search.agent.entity.attached = သင့်ဂျာနယ်၏ လူများနှင့် ပရောဂျက်များမှ
 
-journal.window.search.agent.entity.detected = တွေ့ရှိသည့် မှတ်သားထားသည့် အရာ
+journal.window.search.agent.entity.detected = သင့်ဂျာနယ်၏ လူများနှင့် ပရောဂျက်များမှ
 
 journal.window.search.agent.event = အစီအစဉ်
 
@@ -3017,7 +3017,7 @@ journal.window.search.agent.note.transcript = မှတ်စုမှ ကူး
 
 journal.window.search.agent.objects = ပစ္စည်းများ
 
-journal.window.search.agent.observation = တွေ့ရှိချက်
+journal.window.search.agent.observation = သင့်ဂျာနယ်၏ လူများနှင့် ပရောဂျက်များမှ
 
 journal.window.search.agent.possible.names = ဖြစ်နိုင်သည့် အမည်များ
 
@@ -3262,7 +3262,7 @@ journal.window.shared.api.authentication.required = ဝင်ရောက်ခ�
 
 journal.window.shared.api.malformed.response = ဆာဗာ တုံ့ပြန်ချက် ဖွဲ့စည်းပုံ မမှန်ပါ
 
-journal.window.shared.api.request.failed = တောင်းဆိုချက် မအောင်မြင်ပါ
+journal.window.shared.api.request.failed = မအောင်မြင်ပါ။ ခဏကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.shared.api.request.failed.http = တောင်းဆိုချက် မအောင်မြင်ပါ (HTTP{ $slot1 }{ $http_status })
 
@@ -3278,7 +3278,7 @@ journal.window.shared.app.notification.segments = အပိုင်း { $count
 
 journal.window.shared.app.notification.title = အသိပေးချက်
 
-journal.window.shared.app.request.failed = တောင်းဆိုချက် မအောင်မြင်ပါ
+journal.window.shared.app.request.failed = မအောင်မြင်ပါ။ ခဏကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.shared.app.visible.text.click.to.copy = (ကူးယူရန် နှိပ်ပါ)
 
@@ -4323,7 +4323,7 @@ journal.window.year.copy.step.label.other.years = အခြားနှစ်မ
 
 journal.window.year.copy.switch.label.how.to.see.this.year = ဤနှစ်ကို ကြည့်ပုံ
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = အတန်းတစ်ခုသည် ဂျာနယ်တွင်တွေ့သည့် နေရာ သို့မဟုတ် အမည် ဖြစ်သည်။ ဘားတစ်ခုသည် တစ်ပတ်ဖြစ်ပြီး ထိုနေရာ သို့မဟုတ် အမည် ပါသည့်ရက် အရေအတွက်အလိုက် အရောင်ပြသည်။ အတန်းများကို ပထမပေါ်သည့်အစဉ်အတိုင်း စီထားသည်။
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = အတန်းတစ်ခုစီသည် သင့်ဂျာနယ်တွင် တွေ့ရှိသည့် နေရာ သို့မဟုတ် အမည် ဖြစ်ပြီး ရက်အများဆုံး အပေါ်ဆုံးတွင် စီထားသည်။ ဘားတစ်ခုစီသည် တစ်ပတ်ဖြစ်ပြီး ထိုနေရာ သို့မဟုတ် အမည် ပါသည့်ရက် အရေအတွက်အလိုက် အရောင်ပြသည်။
 
 journal.window.year.copy.threads.threads = ဆက်စပ်ကြောင်းများ
 
@@ -4605,10 +4605,158 @@ journal.setup.restore.latest = · နောက်ဆုံး
 journal.setup.restore.none = ထိုနေရာတွင် ဂျာနယ် အရန်မိတ္တူ မရှိပါ။
 journal.setup.restore.older = အရန်မိတ္တူအဟောင်းများ ပြ
 journal.setup.restore.reason.integrity.failed = အရန်မိတ္တူသည် မှန်ကန်မှု စစ်ဆေးခြင်း မအောင်မြင်ဘဲ ပျက်စီးနေနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ယင်းအစား ဂျာနယ်အသစ် စတင်ပါ၊ သို့မဟုတ် { $support } တွင် အကူအညီ ရယူပါ။
-journal.setup.restore.reason.integrity.unverified = အရန်မိတ္တူ အလုပ်များခြင်း သို့မဟုတ် စောင့်ချိန်ကုန်ခြင်းကြောင့် မှန်ကန်မှု မစစ်နိုင်၍ သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ထပ်စမ်းပါ။
+journal.setup.restore.reason.integrity.unverified = ဂျာနယ်ကို မိတ္တူကူးပြီးသော်လည်း နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ထပ်စမ်းပါ သို့မဟုတ် ဂျာနယ်အသစ် စတင်ပါ။
 journal.setup.restore.reason.space = ဤပြန်ယူမှုအတွက် နေရာလွတ် မလုံလောက်သဖြင့် မည်သည့်အရာမျှ မပြောင်းလဲပါ။ နေရာလွတ် အချို့ ပြုလုပ်ပြီး ထပ်စမ်းပါ။
 journal.setup.restore.reason.stopped = ပြန်ယူမှု တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။ ထပ်စမ်းပါ သို့မဟုတ် ယင်းအစား ဂျာနယ်အသစ် စတင်ပါ။
 journal.setup.restore.start = သင့်ဂျာနယ် ပြန်ယူ
 journal.setup.restore.starting = ပြန်ယူမှု စတင်နေသည်…
 journal.setup.thinking.requirements = လိုအပ်ချက်များ
 journal.window.search.transactions.only = ငွေကြေး လုပ်ဆောင်မှုများသာ
+
+journal.setup.recovery.unfinished.storage = ပြန်ယူမှု မပြီးသေးပါ။ ဆက်လုပ်ရန် သင့်ပြန်ရယူကီးနှင့် သိုလှောင်မှု အထောက်အထားနှစ်ခုလုံးကို ထည့်ပါ။
+
+journal.window.body.empty.choice.apple = Apple Health ထုတ်ယူဖိုင် ထည့်သွင်း
+
+journal.window.body.empty.choice.garmin = Garmin ချိတ်ဆက်
+
+journal.window.body.empty.choice.oura = Oura ချိတ်ဆက်
+
+journal.window.body.empty.choice.strava = Strava ဒေါင်းလုဒ် ထည့်သွင်း
+
+journal.window.body.empty.computer = Apple Health၊ Oura နှင့် Garmin တို့အတွက် ကွန်ပျူတာတွင် လည်ပတ်သည့် ဂျာနယ် လိုအပ်သည်။
+
+journal.window.body.empty.lead = ဘာမှမရှိသေးပါ။ ကိုယ်လက်လေ့ကျင့်ခန်းများနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များကို ထည့်သွင်းပါ:
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+   *[other] ယနေ့ လုပ်ဆောင်ချက် { $count } ခုမှ ရေးသားထားသည်။
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+   *[other] ယနေ့ လုပ်ဆောင်ချက် { $count } ခုနှင့် { $start_time } မှစ၍ သင့်ဂျာနယ် စီမံလုပ်ဆောင်ခဲ့သည်များမှ ရေးသားထားသည်။
+    }
+
+journal.window.home.originals.group.delete.heading = { $group_name } မှ မူရင်းဖိုင်များကို ဖျက်မည်လား။
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+   *[other] မူရင်းဖိုင် { $original_count } ဖိုင် ({ $size }) ကို အမှိုက်ပုံးသို့ မရွှေ့ဘဲ ယခုချက်ချင်း ဖျက်မည်။
+    }
+
+journal.window.home.originals.group.delete.rest = စာသား၊ မှတ်စုများနှင့် အခြားအရာအားလုံး ဆက်ရှိနေမည်။
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+   *[other] မူရင်းဖိုင် { $original_count } ဖိုင် ({ $size }) ကို အမှိုက်ပုံးသို့ ရွှေ့မည်။
+    }
+
+journal.window.home.originals.group.heading = လနှင့် စက်အလိုက်
+
+journal.window.home.originals.group.keep.backup = အရန်မိတ္တူ ကူးထားသည့် ဖိုင်များသည် နောက်တစ်ကြိမ် အရန်သိမ်းပြီးနောက် ဤစာရင်းတွင် ပြန်ပေါ်လာမည်။
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+   *[other] မူရင်းဖိုင် { $original_count } ဖိုင် ({ $size }) သည် မူလနေရာတွင် ဆက်ရှိနေမည်။
+    }
+
+journal.window.home.originals.group.keep.heading = { $group_name } မှ မူရင်းဖိုင်များကို ယခု သိမ်းထားမည်လား။
+
+journal.window.home.originals.group.keep.retention = သိမ်းထားမှု ဆက်တင်များက မှတ်သားထားသည့် ဖိုင်များသည် နေ့စဉ် ပြန်တည်ဆောက်ချိန်တွင် ဤစာရင်းသို့ ပြန်ပေါ်လာမည်။
+
+journal.window.home.originals.group.left.count = { $quantity ->
+   *[other] မူရင်းဖိုင် { $original_count } ဖိုင် ကျန်သေးသည်။
+    }
+
+journal.window.home.originals.group.left.none = ဤနေရာတွင် ဆုံးဖြတ်ရန် မကျန်တော့ပါ။
+
+journal.window.home.originals.group.left.out = { $quantity ->
+   *[other] အသံဖိုင် { $recording_count } ဖိုင် ဤထဲတွင် မပါဝင်ပါ။ တစ်ခုချင်း ပြန်စစ်ပါ။
+    }
+
+journal.window.home.originals.group.nothing.done = မည်သည့်အရာကိုမျှ မဖျက်ခဲ့၊ စာရင်းမှလည်း မဖယ်ရှားခဲ့ပါ။
+
+journal.window.home.originals.group.one.by.one = တစ်ခုချင်း
+
+journal.window.home.originals.group.open = ဤအရာများကိုသာ ပြ
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+   *[other] ဖျက်နေသည်: မူရင်းဖိုင် { $original_count } ဖိုင်အနက် { $done_count } ဖိုင် ပြီးပြီ။
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+   *[other] သိမ်းထားနေသည်: မူရင်းဖိုင် { $original_count } ဖိုင်အနက် { $done_count } ဖိုင် ပြီးပြီ။
+    }
+
+journal.window.home.originals.group.show.all = မူရင်းဖိုင် အားလုံး ပြ
+
+journal.window.home.originals.group.show.more = နောက်ထပ် { $group_count } ခု ပြ
+
+journal.window.home.originals.group.stay.open = ပြီးဆုံးသည်အထိ ဤစာမျက်နှာကို ဖွင့်ထားပါ။ ထွက်သွားပါက သို့မဟုတ် အခြားနေရာ ပြောင်းပါက ရပ်သွားမည်။
+
+journal.window.home.originals.group.stop = ရပ်
+
+journal.window.home.originals.group.stopped.changed = သင် ဖြေပြီးနောက် ဤအထဲမှ တစ်ခု ပြောင်းလဲသွားသဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopped.days = သင် ဖြေပြီးနောက် အမှိုက်ပုံးတွင် မူရင်းဖိုင်များ စောင့်ရမည့် ရက်အရေအတွက် ပြောင်းသွားသဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopped.hidden = ဤစာမျက်နှာ မြင်ကွင်းပြင်ပသို့ ရောက်သွားသဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopped.left = { $group_name }: ဤစာမျက်နှာမှ ထွက်သွားချိန်တွင် ရပ်သွားသည်။ လုပ်လက်စ မူရင်းဖိုင်များ ပြီးဆုံးသွားနိုင်သည်။ ဤနေရာတွင် ပြထားသည်မှာ ကျန်နေသည့်အရာများ ဖြစ်သည်။
+
+journal.window.home.originals.group.stopped.look = ဤတစ်ခုကို သီးခြား ပြန်စစ်ပါ:
+
+journal.window.home.originals.group.stopped.notkept = ဤအရာအချို့ကို စာရင်းမှ ဖယ်ရှားမရသဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopped.owner = သင် ရပ်လိုက်သည်။
+
+journal.window.home.originals.group.stopped.partial = ဤအရာများထဲမှ တစ်ခု စီစဉ်ထားသည့်အတိုင်း မဖြစ်ခဲ့သဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopped.refused = နောက်အရာများကို စတင်မရသဖြင့် ရပ်သွားသည်။ အရန်မိတ္တူ သို့မဟုတ် အခြားတဘ်ကဲ့သို့ အခြားတစ်ခုက ဤမူရင်းဖိုင်များကို သုံးနေနိုင်သည်။
+
+journal.window.home.originals.group.stopped.unknown = နောက်ဆုံးအရာများ မည်သို့ဖြစ်သွားသည်ကို မရှင်းလင်းသဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopped.unread = နောက်အရာများကို ဖတ်မရသဖြင့် ရပ်သွားသည်။
+
+journal.window.home.originals.group.stopping = ရပ်နေသည်။ လုပ်လက်စ အရာများ ပြီးဆုံးရန် စောင့်နေသည်။
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+   *[other] အသံဖိုင် { $recording_count } ဖိုင် ဖျက်ခြင်း မပြီးဆုံးခဲ့ပါ။ အောက်ပါ စာရင်းမှ အပြီးသတ်နိုင်သည်။
+    }
+
+journal.window.home.originals.group.unread = ဤမူရင်းဖိုင်များကို ဖတ်မရပါ။ မည်သည့်အရာကိုမျှ မဖျက်ခဲ့ပါ။
+
+journal.window.home.originals.group.wait = ဖျက်ခြင်းတစ်ခု လည်ပတ်နေသည်။ ပြီးဆုံးချိန်တွင် ထပ်ဖျက် သို့မဟုတ် ထပ်သိမ်းထားနိုင်သည်။
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+   *[other] မူရင်းဖိုင် { $original_count } ဖိုင်ကို ဖျက်ခဲ့သည် သို့မဟုတ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်။ အမှိုက်ပုံးကို ဖတ်မရသဖြင့် မည်သည့်အရာ ဖြစ်သည်ကို မသေချာပါ။
+    }
+
+journal.window.home.originals.row.open.transcripts = အသံမှ ကူးထားသည့်စာတွင် ဖွင့်
+
+journal.window.home.originals.row.says.described = ဖော်ပြချက်: { $words }
+
+journal.window.home.originals.row.says.heard = ကြားခဲ့ရသည့်စကား: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = မဖတ်ရသေးသဖြင့် ပြစရာ စာသား မရှိပါ။
+
+journal.window.home.originals.row.says.nothing.heard = စကားပြောသံ မတွေ့ပါ။
+
+journal.window.home.originals.row.says.nothing.shown = မျက်နှာပြင်ပေါ်တွင် စာသား မတွေ့ပါ။
+
+journal.window.home.originals.row.says.private = ဤအရာကို ချန်ထားရန် ရွေးထားသဖြင့် ပြစရာ စာသား မရှိပါ။
+
+journal.window.home.originals.row.says.shown = မျက်နှာပြင်ပေါ်တွင်: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = စာသားများကို ဖတ်မရပါ။
+
+journal.window.home.week.days.no.memory = { $days } မှ အမှတ်တရ မရှိပါ။
+
+journal.window.home.week.days.nothing.shared = { $days } မှ သင့်ဂျာနယ်ထဲတွင် ဘာမှမရှိပါ။
+
+journal.window.items.filters.toggle = စစ်ထုတ်
+
+journal.window.items.filters.toggle.on = စစ်ထုတ်: ဖွင့်
+
+journal.window.items.reader.imported = { $day } တွင် ထည့်သွင်းခဲ့သည်
+
+journal.window.items.screenshot.untitled = မျက်နှာပြင်ပုံ
+
+journal.window.shared.list.next = { $items }၊ { $next }
+
+journal.window.year.thread.group.seen.once = တစ်ကြိမ်သာ တွေ့ရှိ

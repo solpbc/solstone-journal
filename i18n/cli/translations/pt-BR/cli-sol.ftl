@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = restauração concluída: { $counters }, {
 
 journal.cli.backup.restore.degraded.integrity.failed = a restauração terminou com um problema: { $counters }; o backup não passou na verificação de integridade e pode estar danificado, então seu diário não foi configurado para usar esse backup ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = a restauração terminou com um problema: { $counters }; não foi possível executar a verificação de integridade (o backup estava ocupado ou o tempo se esgotou), então seu diário não foi configurado para usar esse backup ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = a restauração terminou com um problema: { $counters }; a verificação logo depois não conseguiu confirmar que o backup está íntegro, então seu diário não está configurado para usar esse backup ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = a restauração terminou com um problema: { $counters }; a restauração foi concluída com indícios degradados ({ $reason_field }{ $code }).
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = falha na restaura
 
 journal.cli.backup.restore.failure.integrity.failed = falha na restauração: o backup não passou na verificação de integridade e pode estar danificado, então seu diário não foi configurado para usar esse backup; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = falha na restauração: não foi possível executar a verificação de integridade (o backup estava ocupado ou o tempo se esgotou), então seu diário não foi configurado para usar esse backup; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = falha na restauração: a verificação logo depois não conseguiu confirmar que o backup está íntegro, então seu diário ainda não está pronto para uso; { $counters }. execute a mesma restauração novamente ou comece um novo diário.
 
 journal.cli.backup.restore.failure.invalid.key = falha na restauração: a chave de recuperação informada não corresponde a este backup; { $counters }.
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Também
 
 journal.cli.backup.restore.recording.failure.integrity.failed = Também não foi possível registrar o resultado: o backup não passou na verificação de integridade e pode estar danificado, então seu diário não foi configurado para usar esse backup.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = Também não foi possível registrar o resultado: não foi possível executar a verificação de integridade (o backup estava ocupado ou o tempo se esgotou), então seu diário não foi configurado para usar esse backup.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Também não foi possível registrar o resultado: a verificação logo depois não conseguiu confirmar que o backup está íntegro, então seu diário ainda não está pronto para uso.
 
 journal.cli.backup.restore.recording.failure.invalid.key = Também não foi possível registrar o resultado: a chave de recuperação informada não corresponde a este backup.
 
@@ -3989,3 +3989,7 @@ journal.cli.top.waiting.services = (aguardando os serviços)
 journal.cli.top.waiting.status = (aguardando o estado)
 
 journal.cli.top.waiting.think = (aguardando o pensamento)
+
+journal.cli.backup.restore.begun.backup.not.found = falha na restauração: uma restauração anterior parou na metade, e o backup que ela estava copiando não está no armazenamento que você informou. se você informou os dados do armazenamento da primeira vez, informe os mesmos. se não informou, execute `solstone journal recovery retry`. ou comece um novo diário e escolha restaurar durante a configuração inicial.
+
+journal.cli.backup.skipped.turning.off = seu backup está sendo desativado e excluído, então isto não foi executado.

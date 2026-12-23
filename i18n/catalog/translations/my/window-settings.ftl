@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = ဒစ်ခ်တွင် နေရာ�
 
 journal.window.host.disk.low.title = ဂျာနယ်သိမ်းထားသည့် ဒစ်ခ်တွင် နေရာလွတ် နည်းလာပြီ
 
-journal.window.local.access.consent.needed = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဖွင့်လျှင် ဤကွန်ပျူတာရှိ မည်သည့်အကောင့်မဆို၊ ဤစက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်း ခွင့်မတောင်းဘဲ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ ဖွင့်ရန် အတည်ပြုပါ။
+journal.window.local.access.consent.needed = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဖွင့်လျှင် သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ မည်သည့်အကောင့်မဆိုနှင့် ထိုစက်တွင် လည်ပတ်နေသည့် မည်သည့်ပရိုဂရမ်မဆို ခွင့်မတောင်းဘဲ သင့်ဂျာနယ်ကို ဖွင့်နိုင်သည်။ ဖွင့်ရန် အတည်ပြုပါ။
 
 journal.window.local.access.heading = ဂျာနယ် ဖွင့်ပါ
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ဤလင့်ခ်ကို သု
 
 journal.window.local.access.save.failed = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.local.access.unavailable = ဤရွေးချယ်မှုအတွက် လိုအပ်သည့် ဤကွန်ပျူတာရှိ ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု ယခု မလည်ပတ်ပါ။ ၎င်း ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
+journal.window.local.access.unavailable = ဤရွေးချယ်မှုအတွက် သင့်ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု လိုအပ်သော်လည်း ယခု သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် မလည်ပတ်နေပါ။ ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
 
 journal.window.not.found.detail = တောင်းဆိုသည့် URL ကို ဆာဗာတွင် ရှာမတွေ့ပါ။ URL ကို ကိုယ်တိုင်ရိုက်ထည့်ခဲ့လျှင် စာလုံးပေါင်းကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -656,13 +656,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ပိတ်
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ဤကွန်ပျူတာမှ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ပိတ်မည်လား။
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ပိတ်မည်လား။
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = ဆက်ပိတ်ထား
 
 journal.window.settings.consent.settings.feedback.keep.it.open = ဆက်ဖွင့်ထား
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ဤကွန်ပျူတာပေါ်ရှိ လူတိုင်းကို ဂျာနယ် ဖွင့်သုံးခွင့်ပေးမည်လား။
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ လူတိုင်းကို သင့်ဂျာနယ် ဖွင့်သုံးခွင့် ပေးမည်လား။
 
 journal.window.settings.consent.settings.feedback.yes.open.it = ဟုတ်ပါသည်၊ ဖွင့်
 
@@ -1025,7 +1025,7 @@ journal.window.settings.field.label.name = အမည်
 
 journal.window.settings.field.label.older.than = ဤထက် ပိုဟောင်းသော
 
-journal.window.settings.field.label.open.to.this.computer = ဤကွန်ပျူတာအတွက် ဖွင့်ထားသည်
+journal.window.settings.field.label.open.to.this.computer = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ လူတိုင်းအတွက် ဖွင့်ထားသည်
 
 journal.window.settings.field.label.operational.logs = လည်ပတ်မှုမှတ်တမ်းများ
 
@@ -1061,7 +1061,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = ကီး သတ်မှတ်ထားသည် (အစားထိုးရန် တန်ဖိုးအသစ် ထည့်ပါ)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်း ထည့်…
+journal.window.settings.field.placeholder.add.a.redaction.rule = ချန်ထားမည့်အရာ…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = ဤလုပ်ဆောင်ချက်၏ ဖော်ပြချက် အကျဉ်း
 
@@ -1206,7 +1206,7 @@ journal.window.settings.garmin.response.response = { $slot1 } က ဂျာန�
 
 journal.window.settings.garmin.response.stopped = စစ်ဆေးမှု မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ဆက်လုပ်မည်။
 
-journal.window.settings.garmin.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဤကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.settings.garmin.response.storage = { $slot1 } မှ ရောက်လာသည့်အရာကို သင့်ဂျာနယ် မသိမ်းနိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.settings.garmin.response.unavailable = { $slot1 } နှင့် ချိတ်ဆက်မရပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
 
@@ -1321,7 +1321,7 @@ journal.window.settings.granola.response.response = { $slot1 } က ဂျာန�
 
 journal.window.settings.granola.response.stopped = စစ်ဆေးမှု မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ဆက်လုပ်မည်။
 
-journal.window.settings.granola.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဤကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.settings.granola.response.storage = { $slot1 } မှ ရောက်လာသည့်အရာကို သင့်ဂျာနယ် မသိမ်းနိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.settings.granola.response.transcript = { $slot1 } က အစည်းအဝေးတစ်ခု၏ အသံမှ ကူးထားသည့်စာကို မထည့်ပေးခဲ့ပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
 
@@ -1401,11 +1401,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = ထိုဆက်တင်များကို မသိမ်းနိုင်ပါ။
 
-journal.window.settings.importance.labels.high.high.priority = ဦးစားပေးအဆင့် မြင့်
+journal.window.settings.importance.labels.high.high.priority = မြင့်
 
-journal.window.settings.importance.labels.ignore.ignored = လျစ်လျူရှုထားသည်
+journal.window.settings.importance.labels.ignore.ignored = လျစ်လျူရှု
 
-journal.window.settings.importance.labels.low.low.priority = ဦးစားပေးအဆင့် နိမ့်
+journal.window.settings.importance.labels.low.low.priority = နိမ့်
 
 journal.window.settings.importance.labels.normal.normal = ပုံမှန်
 
@@ -1425,7 +1425,7 @@ journal.window.settings.link.label.settings = ဆက်တင်များ
 
 journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 }သို့ ညွှန်းထားသည့် မှတ်သားလင့်ခ်က ဂျာနယ်အက်ပ်မှ သို့မဟုတ် solstone journal open ဖြင့် ဂျာနယ်ကို ဖွင့်ခိုင်းသည့် စာမျက်နှာ ပြသည်။ ဂျာနယ် ပြန်မစမချင်း ဤဘရောက်ဇာက ဆက်ဖွင့်နိုင်သည်။ အခြားဘရောက်ဇာတိုင်းအတွက် တစ်ကြိမ်သုံး လင့်ခ်အသစ် လိုသည်။
 
-journal.window.settings.local.access.open.address = ဖွင့်ထားသည်။ ဤကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဤစက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက{ $slot1 }{ $journal_address } တွင် ဂျာနယ်ကို ဖွင့်နိုင်သည်။
+journal.window.settings.local.access.open.address = ဖွင့်ထားသည်: သင့်ဂျာနယ်၏ ကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ထိုစက်တွင် လည်ပတ်နေသည့် မည်သည့်ပရိုဂရမ်မဆို{ $slot1 }{ $journal_address } တွင် သင့်ဂျာနယ်ကို ဖွင့်နိုင်သည်။
 
 journal.window.settings.logs.class.awareness = နောက်ကွယ် လုပ်ဆောင်မှုမှတ်တမ်းများ
 
@@ -1706,7 +1706,7 @@ journal.window.settings.plaud.response.signin.denied = { $provider } က လက�
 
 journal.window.settings.plaud.response.signin.unavailable = ယခု { $provider } ဖြင့် စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
 
-journal.window.settings.plaud.response.storage = { $provider } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဤကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.settings.plaud.response.storage = { $provider } မှ ရောက်လာသည့်အရာကို သင့်ဂျာနယ် မသိမ်းနိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.settings.plaud.response.unavailable = { $provider } နှင့် ချိတ်ဆက်မရပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
 
@@ -2980,17 +2980,17 @@ journal.window.settings.speech.left.out.recording.count = { $quantity ->
 
 journal.window.settings.state.local.endpoint.disclosure = သတ်မှတ်သည့် ချိတ်ဆက်ရာလိပ်စာတွင် မော်ဒယ် တွက်ချက်ပြီး ပုံဖော်သိရှိမှုအတွက် မျက်နှာပြင်အကြောင်းအရာအပါအဝင် တောင်းဆိုချက်များ ထိုနေရာသို့ ပို့သည်။
 
-journal.window.settings.state.stt.detected.memory.template = ဤစက်တွင် မမ်မိုရီ { $slot1 } { $slot2 } လွတ်နေသည်ကို တွေ့သည်။
+journal.window.settings.state.stt.detected.memory.template = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် မမ်မိုရီ { $slot1 } { $slot2 } လွတ်နေသည်ကို တွေ့သည်။
 
-journal.window.settings.state.stt.detected.memory.unknown = ဤစက်တွင် လွတ်နေသည့် မမ်မိုရီ ပမာဏကို မသိနိုင်ပါ။
+journal.window.settings.state.stt.detected.memory.unknown = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် လွတ်နေသည့် မမ်မိုရီကို မသိနိုင်ပါ။
 
-journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီ { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံစာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် ဤစက် နှေးနိုင်၊ မတည်ငြိမ်နိုင်ပါ။
+journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီသည် { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံကို စာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် သင့်ဂျာနယ်၏ ကွန်ပျူတာ နှေးနိုင် သို့မဟုတ် မတည်ငြိမ်နိုင်ပါ။
 
 journal.window.settings.state.stt.local.requirements.template = စက်တွင်း အသံကို စာသားပြောင်းရန် စက်ပေါ်ရှိ မော်ဒယ်အတွက် မမ်မိုရီ { $slot1 } { $slot2 } ခန့် လွတ်ရန် လိုသည် (စာသားပြောင်းမှု၊ ပြောသူအညွှန်းနှင့် စကားသံထပ်မှု ရှာဖွေမှု)။
 
 journal.window.settings.state.stt.local.unsupported = ဤပလက်ဖောင်းတွင် စက်တွင်း အသံကို စာသားပြောင်း၍ မရပါ။
 
-journal.window.settings.state.stt.no.local.stt.recovery = စက်တွင်း အသံကို စာသားပြောင်းရန် ဤစက်တွင် မမ်မိုရီ ရှင်းပါ သို့မဟုတ် ပံ့ပိုးသည့် ပလက်ဖောင်းကို သုံးပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု ဖွင့်ထားလျှင် စာသားပြောင်းခြင်းကို ဝန်ဆောင်မှုတွင် လုပ်သည်။
+journal.window.settings.state.stt.no.local.stt.recovery = စက်တွင်း အသံကို စာသားပြောင်းရန် သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် မမ်မိုရီ ရှင်းပါ သို့မဟုတ် ပံ့ပိုးသည့် ပလက်ဖောင်းကို သုံးပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု ဖွင့်ထားပါက စာသားပြောင်းခြင်းကို ဝန်ဆောင်မှုတွင် လုပ်ဆောင်သည်။
 
 journal.window.settings.storage.day = ရက်
 
@@ -3104,7 +3104,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } သည် အက်ပ်တွင် ပါလာသည့် စကားသံမော်ဒယ်ဖြင့် ဤစက်တွင် လည်ပတ်သည်။
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = ဤကွန်ပျူတာတွင် စက်တွင်းလုပ်ဆောင်မှု (linux နှင့် windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် စက်တွင်းလုပ်ဆောင်မှု (linux နှင့် windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = ဤစက်တွင်း လုပ်ဆောင်မှု
 
@@ -3122,11 +3122,11 @@ journal.window.settings.transcribe.languages.detail.summary = မည်သည့
 
 journal.window.settings.transcribe.languages.tell = သင့်ဘာသာစကားတွင် အသံကို စာသားပြောင်းခြင်း မည်သို့ အလုပ်လုပ်သည်ကို ကောင်းသည်ဖြစ်စေ မကောင်းသည်ဖြစ်စေ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် ပြောပြပါ။
 
-journal.window.settings.transcribe.memory.detected = ဤစက်တွင် မမ်မိုရီ { $available }{ $slot1 }{ $slot2 } လွတ်နေသည်ကို တွေ့သည်။
+journal.window.settings.transcribe.memory.detected = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် မမ်မိုရီ { $available }{ $slot1 }{ $slot2 } လွတ်နေသည်ကို တွေ့သည်။
 
 journal.window.settings.transcribe.memory.requirement = စက်တွင်း အသံကို စာသားပြောင်းရန် မမ်မိုရီ{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ခန့် လွတ်ရန် လိုသည်။
 
-journal.window.settings.transcribe.memory.unknown = ဤစက်တွင် လွတ်နေသည့် မမ်မိုရီ ပမာဏကို မသိနိုင်ပါ။
+journal.window.settings.transcribe.memory.unknown = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် လွတ်နေသည့် မမ်မိုရီကို မသိနိုင်ပါ။
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -3476,7 +3476,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = မူလ လုပ်ဆောင်ချက်အားလုံးကို ဆက်စပ်ထားပြီး
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = ဤကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဤစက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်၊ ဖတ်၊ ပြောင်းနိုင်မည်။
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = သင့်ဂျာနယ်၏ ကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ထိုစက်တွင် လည်ပတ်နေသည့် မည်သည့်ပရိုဂရမ်မဆို သင့်ထံမှ လင့်ခ်မလိုဘဲ သင့်ဂျာနယ်ကို ဖွင့်၊ ဖတ်၊ ပြောင်းနိုင်မည်။
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = API သုံးခွင့်ကို { $slot1 } နှင့် Enterprise တွင် ရနိုင်သည်။ { $slot2 } တွင် မပါဝင်ပါ။
 
@@ -3518,9 +3518,9 @@ journal.window.settings.visible.text.click.to.change.emoji = အီမိုဂ�
 
 journal.window.settings.visible.text.click.to.choose.a.color = အရောင်ရွေးရန် နှိပ်ပါ
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = ပိတ်ထားသည်။ ဤကွန်ပျူတာတွင် ပိုင်ရှင်အကောင့်ဖြင့်သာ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ အခြားအကောင့်များက ဂျာနယ်မှ မည်သည့်အရာမျှ မပြသည့် စာမျက်နှာကို မြင်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲ လည်ပတ်သည့် ပရိုဂရမ်များ ဖွင့်မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တွဲချိတ်ထားသည့် စက်များ၏ ဝင်ခွင့် ဆက်ရှိမည်။ ဤကွန်ပျူတာ စီမံသူက ဂျာနယ်ဖိုင်တွဲကို ဖွင့်နိုင်ဆဲ ဖြစ်သည်။
+journal.window.settings.visible.text.closed.only.your.account.on.this = ပိတ်ထားသည်: သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ သင့်အကောင့်ဖြင့်သာ သင့်ဂျာနယ်ကို ဖွင့်နိုင်သည်။ အခြားအကောင့်များက ဂျာနယ်မှ မည်သည့်အရာမျှ မပြသည့် စာမျက်နှာကို မြင်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များ ချိတ်ဆက်မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တွဲချိတ်ထားသည့် စက်များသည် ၎င်းတို့၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိနေမည်။ ထိုကွန်ပျူတာ၏ စီမံခန့်ခွဲသူက သင့်ဂျာနယ်ဖိုင်တွဲကို ဝင်ရောက်နိုင်ဆဲ ဖြစ်သည်။
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = ပိတ်ထားသည်။ ဘရောက်ဇာတွင် ဂျာနယ်ဖွင့်ရန် mac ပေါ်ရှိ ဂျာနယ်အက်ပ် သို့မဟုတ် solstone journal open မှ တစ်ကြိမ်သုံး လင့်ခ်ကို သုံးပါ။ ဤကွန်ပျူတာ၏ အခြားအကောင့်များက ဂျာနယ်ထဲမှ မည်သည့်အရာမျှ မပြသည့် စာမျက်နှာကို မြင်မည်။
+journal.window.settings.visible.text.closed.to.open.your.journal.in = ပိတ်ထားသည်: ဘရောက်ဇာတွင် သင့်ဂျာနယ်ကို ဖွင့်ရန် mac ပေါ်ရှိ ဂျာနယ်အက်ပ် သို့မဟုတ် solstone journal open မှ တစ်ကြိမ်သုံး လင့်ခ်ကို သုံးပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ အခြားအကောင့်များက သင့်ဂျာနယ်မှ မည်သည့်အရာမျှ မပြသည့် စာမျက်နှာကို မြင်မည်။
 
 journal.window.settings.visible.text.color = အရောင်
 
@@ -3646,7 +3646,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = ယခ�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = အပြီးမဖျက်မီ အရာများကို အမှိုက်ပုံးထဲတွင် ထားမည့် ကြာချိန်။ အမှိုက်ပုံးထဲ ရှိပြီးသား အရာများ၏ ရက်စွဲ မပြောင်းပါ။
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = မျက်နှာပြင်အမျိုးအစားတစ်ခုစီ မည်မျှအရေးပါသည်နှင့် မျက်နှာပြင်တစ်ခု ဖတ်ရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ တည်းဖြတ်ရန် ညွှန်ကြားချက်ကို ရွေးပါ။
+journal.window.settings.visible.text.how.much.each.kind.of.screen = မော်ဒယ်က သင့်မျက်နှာပြင်များကို ဖော်ပြရာတွင် မျက်နှာပြင်အမျိုးအစား တစ်ခုစီ မည်မျှအရေးပါသည်ကို သတ်မှတ်သည်။ ညွှန်ကြားချက်ကို ကြည့်ရန် သို့မဟုတ် ပြောင်းရန် တစ်ခု ရွေးပါ။
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } စံတော်ချိန်ဇုန် သတ်မှတ်အမည်
 
@@ -3654,11 +3654,11 @@ journal.window.settings.visible.text.identity = အထောက်အထား
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = စက်တွင်း အသံကို စာသားပြောင်းရန် ထည့်သွင်းထားသည့် { $slot1 } မော်ဒယ် ဗားရှင်း
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = မျက်နှာပြင် ဖော်ပြရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ ဤစည်းမျဉ်းများသည် မျက်နှာပြင်ပေါ်ရှိ စာသားနှင့် မသက်ဆိုင်ပါ။ ၎င်းက စကားဝှက်အချို့နှင့် အခြားလျှို့ဝှက်ချက်များ ဖုံးသော်လည်း လွတ်ကျန်နိုင်သည်။ ပြင်ရန် ရွေးပါ။
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = ဤစည်းမျဉ်းများသည် စကားဝှက်နှင့် အခြားလျှို့ဝှက်ချက်များ ပါနိုင်သေးသည့် မျက်နှာပြင်များမှ ဖတ်ထားသော စာသားကို မဖယ်ရှားပါ။ သင့်ဂျာနယ်က ၎င်းတို့အနက် အချို့ကို ဖုံးကွယ်သော်လည်း အချို့ လွတ်ကျန်နိုင်သည်။ စည်းမျဉ်းတစ်ခုစီက မျက်နှာပြင် ဖော်ပြချိန်တွင် ချန်ထားရမည့်အရာကို မော်ဒယ်အား ပြောပြသည်။ ပြင်ဆင်ရန် စည်းမျဉ်းတစ်ခု ရွေးပါ။
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးတွင် ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = ဤကွန်ပျူတာတွင် အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ပုံကွက်များကို သုံးပြီး လုပ်ဆောင်သည်။
+journal.window.settings.visible.text.it.runs.on.this.computer.on = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် အစည်းအဝေး အသံဖိုင်များမှ ပုံကွက်များပေါ်တွင် လည်ပတ်သည်။
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = မိမိပြောသည့် စကားများ ဂျာနယ်ထဲတွင် သိမ်းထားပြီး အခြားသူများသာ ပြောသည့် အချိန်ပိုင်းများကို ချန်ထားသည်။ အခြားသူများ၏ အသံများ ကျန်နိုင်ပြီး မိမိပြောသည့် စကားအချို့ လွတ်ကျန်နိုင်သည်။
 
@@ -3714,7 +3714,7 @@ journal.window.settings.visible.text.no.description.set = ဖော်ပြခ�
 
 journal.window.settings.visible.text.no.description.set.variant2 = ဖော်ပြချက် မသတ်မှတ်ထားပါ
 
-journal.window.settings.visible.text.no.extraction.guidance = အချက်အလက် ထုတ်ယူရန် လမ်းညွှန်ချက် မရှိပါ
+journal.window.settings.visible.text.no.extraction.guidance = ညွှန်ကြားချက် မရှိသေးပါ
 
 journal.window.settings.visible.text.no.facets.yet = ကဏ္ဍများ မရှိသေးပါ။
 
@@ -3726,13 +3726,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = ရှင
 
 journal.window.settings.visible.text.no.paired.devices = တွဲချိတ်ထားသည့် စက် မရှိပါ။
 
-journal.window.settings.visible.text.no.redaction.rules.configured = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်း မသတ်မှတ်ထားပါ
+journal.window.settings.visible.text.no.redaction.rules.configured = ချန်ထားမည့်အရာ မထည့်ရသေးပါ။
 
 journal.window.settings.visible.text.no.speech.left.out.today = ယနေ့ ချန်ထားသည့် စကားသံ မရှိပါ
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = စာရင်းထဲ ထည့်စရာ အသစ် မရှိပါ။
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဤကွန်ပျူတာမှ ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို ရောက်ရှိခဲ့သည် မရှိပါ။
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = ဂျာနယ် စတင်ချိန်မှစ၍ သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ မည်သည့်အရာမျှ ဘရောက်ဇာမပါဘဲ သင့်ဂျာနယ်သို့ မရောက်ရှိသေးပါ။
 
 journal.window.settings.visible.text.notifications = အသိပေးချက်များ
 
@@ -3744,9 +3744,9 @@ journal.window.settings.visible.text.optional = (မဖြည့်လည်း�
 
 journal.window.settings.visible.text.overview = အကျဉ်းမြင်ကွင်း
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } နှင့် ၎င်း၏ စကားသံမော်ဒယ်သည် ဂျာနယ်နှင့်အတူ ပါလာပြီး{ $slot2 }{ $slot3 }ကွန်ပျူတာ၏ ပရိုဆက်ဆာပေါ်တွင် လည်ပတ်သည်။ ထည့်သွင်းစရာ မလိုပါ။ { $slot4 } ကို ကြည့်ပါ။
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } နှင့် ၎င်း၏ စကားသံမော်ဒယ်သည် ဂျာနယ်နှင့်အတူ ပါလာပြီး သင့်ဂျာနယ်၏{ $slot2 }{ $slot3 }ကွန်ပျူတာရှိ ပရိုဆက်ဆာပေါ်တွင် လည်ပတ်သဖြင့် ထည့်သွင်းစရာ မလိုပါ။ { $slot4 } ကို ကြည့်ပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ ဤ mac တွင်{ $slot3 }{ $slot4 }စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ရွေးပါ။
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်{ $slot3 }{ $slot4 }အသံကို စာသားပြောင်းရန် "{ $slot2 } - local processing" ကို ရွေးပါ။
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်က စကားသံမော်ဒယ် ({ $slot2 }) ကို { $slot3 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ် ထဲသို့ ရယူသည်။ { $slot4 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် —
 
@@ -3768,15 +3768,15 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = အခ
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = ဤကဏ္ဍအတွက် မကြာမီက လုပ်ဆောင်ခဲ့သည်များနှင့် ပြောင်းလဲမှုများ။
 
-journal.window.settings.visible.text.redaction.rules = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ
+journal.window.settings.visible.text.redaction.rules = မျက်နှာပြင် ဖော်ပြချက်များမှ ချန်ထားမည့်အရာ
 
 journal.window.settings.visible.text.results = ရလဒ်များ
 
 journal.window.settings.visible.text.retry = ထပ်စမ်း
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = ဤကွန်ပျူတာပေါ်တွင် စက်တွင်း အသံကို စာသားပြောင်းခြင်းအတွက် အသုံးပြုမည့် ဟာ့ဒ်ဝဲ
+journal.window.settings.visible.text.runtime.preference.for.local.helper = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် စက်တွင်း အသံကို စာသားပြောင်းခြင်းအတွက် သုံးမည့် ဟာ့ဒ်ဝဲ
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ဤစက်ပေါ်ရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ဤစက်ပေါ်ရှိ { $slot1 } အကူပရိုဂရမ်အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
 
@@ -3842,9 +3842,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = အသံတွင် စကားသံ မတွေ့လျှင် ဤဆက်တင်က သိမ်းမည် သို့မဟုတ် စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်မည်ကို ဆုံးဖြတ်သည်။ မူရင်းမီဒီယာ ရွေးမှုနှင့် စီးကြောင်းအလိုက် သီးခြားသတ်မှတ်ချက်များ မည်သို့ပင်ရှိစေ ဤသို့ လုပ်ဆောင်သည်။ ခွင့်မပြုမချင်း မည်သည့်အရာမျှ မဖျက်ပါ။
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ဤကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များသည် သင့်ထံမှ လင့်ခ်မလိုဘဲ သင့်ဂျာနယ်ကို ဖွင့်နိုင်မနိုင်။
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ဤကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များသည် သင့်ဂျာနယ်ကို ဖွင့်နိုင်မနိုင်။
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = ဤအရာအားလုံးကို နောက်မှ ပြောင်းနိုင်သည်။
 
@@ -3904,7 +3904,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = အမျိုးအစား သတ်မှတ်ချက်သည် object ဖြစ်ရမည်။
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းတစ်ခုစီသည် စာလုံး 200 သို့မဟုတ် ထိုထက်နည်းရမည်။
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = စည်းမျဉ်းတစ်ခုစီသည် စာလုံး 200 သို့မဟုတ် ထိုထက်နည်းရမည်
 
 journal.window.settings.vision.detail.extraction = { $name }{ $slot1 }အတွက် extraction သည်{ $slot2 }စာသား ဖြစ်ရမည်။
 
@@ -3912,7 +3912,7 @@ journal.window.settings.vision.detail.importance = { $name }{ $slot1 }အတွ�
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions သည် 5 မှ 100 ကြား ကိန်းပြည့် ဖြစ်ရမည်။
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact တွင် စည်းမျဉ်း အများဆုံး 50 ခု ပါနိုင်သည်။
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = စည်းမျဉ်း အများဆုံး 50 ခုသာ ထားနိုင်သည်
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact သည် စာသားတန်ဖိုးများ စာရင်း ဖြစ်ရမည်။
 
@@ -7430,3 +7430,53 @@ journal.window.sources.lunchmoney.syncing.year = {
 }
 journal.window.sources.photos.estimate.gloss2 = ယခင်ရက်များကို လတ်တလောရက်များနောက်တွင် အသစ်ဆုံးမှစ၍ စီမံလုပ်ဆောင်သည်။ အခြေအနေတွင် ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ် သို့မဟုတ် ဆက်လုပ်နိုင်သည်။
 journal.window.sources.source.or.date.unit.label.other = အခြား ရင်းမြစ်များ
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+   *[other] စက် { $count } လုံးသည် ဗားရှင်း မပို့ရသေးပါ
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = သင့်အရန်မိတ္တူ သိုလှောင်ရာရှိ ဖိုင်တစ်ခုတွင် သင် အပြီးဖျက်လိုက်သည့်အရာ ရှိနေနိုင်သည်။ သင် သိမ်းထားသည့်အရာ သို့မဟုတ် သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ၎င်းကို လိုအပ်နေနိုင်သဖြင့် ထိုဖိုင် ဆက်ကျန်နေသည်။
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = အခြားဂျာနယ်ကို ပေါင်းစည်းရန် သင် အပ်လုဒ်လုပ်ခဲ့သည့် ZIP ဖိုင်တစ်ခုတွင် သင် အပြီးဖျက်လိုက်သည့်အရာ ရှိနေနိုင်သည်။ သင့်ဂျာနယ်သည် ZIP ဖိုင်ထဲမှ အရာတစ်ခုတည်းကို ထုတ်မရသဖြင့် ထို ZIP ဖိုင်နှင့် အရန်မိတ္တူထဲရှိ ၎င်း၏ မိတ္တူများ မူလအတိုင်း ဆက်ရှိနေသည်။
+
+journal.window.settings.facet.color.name.blue = အပြာရောင်
+
+journal.window.settings.facet.color.name.brown = အညိုရောင်
+
+journal.window.settings.facet.color.name.gold = ရွှေရောင်
+
+journal.window.settings.facet.color.name.gray = မီးခိုးရောင်
+
+journal.window.settings.facet.color.name.green = အစိမ်းရောင်
+
+journal.window.settings.facet.color.name.indigo = မဲနယ်ရောင်
+
+journal.window.settings.facet.color.name.olive = သံလွင်စိမ်းရောင်
+
+journal.window.settings.facet.color.name.orange = လိမ္မော်ရောင်
+
+journal.window.settings.facet.color.name.purple = ခရမ်းရောင်
+
+journal.window.settings.facet.color.name.red = အနီရောင်
+
+journal.window.settings.facet.color.name.rose = နှင်းဆီရောင်
+
+journal.window.settings.facet.color.name.teal = စိမ်းပြာရောင်
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+   *[other] အပိုင်း { $count } ပိုင်းတွင် စာသား ရှိသော်လည်း မူရင်းဖိုင် မရှိဘဲ ဖယ်ရှားထားသည့် မှတ်တမ်းလည်း မရှိပါ။
+    }
+
+journal.window.settings.storage.whole.counting = ကျန်သည့် ဂျာနယ်အပိုင်းကို ရေတွက်နေသည်…
+
+journal.window.settings.storage.whole.only = အမှိုက်ပုံး မပါဘဲ စုစုပေါင်း { $total }။ အပြည့်အစုံ ထုတ်ယူဖိုင်၏ အရွယ်အစားခန့် ဖြစ်သည်။
+
+journal.window.settings.storage.whole.total = အမှိုက်ပုံး မပါဘဲ ကျန်သည့် ဂျာနယ်အပိုင်းအတွက် { $rest } ထပ်ပေါင်းပါ။ စုစုပေါင်း { $total } ဖြစ်ပြီး အပြည့်အစုံ ထုတ်ယူဖိုင်၏ အရွယ်အစားခန့် ဖြစ်သည်။
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမပါဘဲ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များကို စစ်ဆေးမရခဲ့ပါ။ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များသည် အပ်ဒိတ်မလုပ်မချင်း အလုပ်မလုပ်တော့ပါ။
+
+journal.window.settings.vision.category.ignored = ဤမျက်နှာပြင်အမျိုးအစားကို လျစ်လျူရှုထားသဖြင့် ၎င်း၏ ညွှန်ကြားချက်ကို မသုံးပါ။
+
+journal.window.settings.vision.category.instruction = { $label } အတွက် ညွှန်ကြားချက်
+
+journal.window.settings.vision.category.level = { $label } မည်မျှအရေးပါသည်

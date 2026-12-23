@@ -427,13 +427,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = सभी { $slot1 } { $slot2 } दिखाएँ
 
-journal.window.entities.copy.grid.title = समय के साथ दर्ज पल
+journal.window.entities.copy.grid.title = समय के साथ दर्ज नोट
 
 journal.window.entities.copy.grid.unit.none = अभी कुछ नहीं
 
-journal.window.entities.copy.grid.unit.one = पल
+journal.window.entities.copy.grid.unit.one = नोट
 
-journal.window.entities.copy.grid.unit.other = पल
+journal.window.entities.copy.grid.unit.other = नोट
 
 journal.window.entities.copy.hide.pane.help = यह छिपी सूची में जाएगा, जहाँ से इसे फिर दिखा सकते हैं। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
 
@@ -441,9 +441,9 @@ journal.window.entities.copy.obs.disclosure = { $slot2 } पलों में 
 
 journal.window.entities.copy.obs.empty = अभी { $slot1 } के साथ कुछ दर्ज नहीं है।
 
-journal.window.entities.copy.obs.heading = पल
+journal.window.entities.copy.obs.heading = नोट
 
-journal.window.entities.copy.obs.load.failed = ये पल लोड नहीं हो सके। फिर कोशिश करें →
+journal.window.entities.copy.obs.load.failed = ये नोट लोड नहीं हो सके। फिर कोशिश करें →
 
 journal.window.entities.copy.obs.source.link.title = यह दिन देखें
 
@@ -1212,11 +1212,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = मीटिंग की फ़ोटो के आधार पर ये एक ही व्यक्ति हो सकते हैं।
 
-journal.window.entities.merge.evidence.name.variant = मिलता-जुलता नाम
+journal.window.entities.merge.evidence.name.variant = दोनों नाम मिलते-जुलते हैं
 
-journal.window.entities.merge.evidence.same.email = एक ही ईमेल पता
+journal.window.entities.merge.evidence.same.email = दोनों का ईमेल पता एक ही है
 
-journal.window.entities.merge.evidence.shared.alias = एक ही दूसरा नाम
+journal.window.entities.merge.evidence.shared.alias = दोनों एक ही नाम से जाने जाते हैं
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 जोड़ी अलग रखी गई।
@@ -1340,28 +1340,28 @@ journal.window.entities.notes.none = कोई नोट नहीं
 journal.window.entities.observation.coverage = { $observations_quantity ->
     [one] { $days_quantity ->
         [one] { $days } दिन
-        *[other] { $days } दिन
-        } में { $observations } अवलोकन
-    *[other] { $days_quantity ->
+       *[other] { $days } दिन
+    } में { $observations } नोट
+   *[other] { $days_quantity ->
         [one] { $days } दिन
-        *[other] { $days } दिन
-        } में { $observations } अवलोकन
+       *[other] { $days } दिन
+    } में { $observations } नोट
     }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
     [one] { $total_quantity ->
-        [one] { $total } पल
-        *[other] { $total } पलों
-        } में से सबसे हाल का { $visible } दिख रहा है
-    *[other] { $total_quantity ->
-        [one] { $total } पल
-        *[other] { $total } पलों
-        } में से सबसे हाल के { $visible } दिख रहे हैं
+        [one] { $total } नोट
+       *[other] { $total } नोटों
+    } में से सबसे हाल का { $visible } दिख रहा है
+   *[other] { $total_quantity ->
+        [one] { $total } नोट
+       *[other] { $total } नोटों
+    } में से सबसे हाल के { $visible } दिख रहे हैं
     }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-    [one] 1 पल
-    *[other] { $count } पल
+    [one] { $count } नोट
+   *[other] { $count } नोट
     }
 
 journal.window.entities.observation.latest.day = सबसे हाल का दिन: { $day }
@@ -1371,8 +1371,8 @@ journal.window.entities.observation.none.with.entity = अभी { $entity_name 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-    [one] { $observations } अवलोकन दिखाएँ
-    *[other] सभी { $observations } अवलोकन दिखाएँ
+    [one] { $observations } नोट दिखाएँ
+   *[other] सभी { $observations } नोट दिखाएँ
     }
 
 journal.window.entities.response.alias.conflict = दूसरा नाम "{ $alias }" पहचानी गई इकाई "{ $conflicting_name }" से टकराता है।
@@ -2052,7 +2052,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = इन�
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = जिस इकाई में मिलाना है, उसे नहीं खोज सके।
 
-journal.window.entities.window.explanation.failed.to.load.observations = देखे गए विवरण लोड नहीं हो सके
+journal.window.entities.window.explanation.failed.to.load.observations = ये नोट लोड नहीं हो सके
 
 journal.window.entities.window.explanation.look.like.an.id = ID जैसे दिखते हैं
 
@@ -2471,7 +2471,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = और जानकारी आने पर बढ़ी
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = छिपा है। यह आपके जर्नल में अब भी है।
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = व्यू, खोज और एजेंट के नए अनुरोधों से छिपा है। यह आपके जर्नल में अब भी है।
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = solstone कमांड से छिपाया गया
 
@@ -2612,15 +2612,15 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    [one] साक्ष्य का 1 अंश
-    *[other] साक्ष्य के { $count } अंश
+    [one] { $count } पल
+   *[other] { $count } पल
     }
 
 journal.window.facets.curation.facet.additional.names = इन नामों से भी दिखा: { $alias_list }।
 
-journal.window.facets.curation.facet.create.question = जर्नल की गतिविधि आपके पहलुओं में ठीक से नहीं बैठती। "{ $facet_name }" पहलू बनाएँ?
+journal.window.facets.curation.facet.create.question = "{ $facet_name }" पहलू बनाएँ?
 
-journal.window.facets.curation.facet.create.scope = नया पहलू खाली शुरू होता है और आगे के दिनों से भरता है। पिछली गतिविधियाँ अपनी जगह रहेंगी। इसे बाद में सेटिंग में भी बना सकते हैं।
+journal.window.facets.curation.facet.create.scope = आपके जर्नल का कुछ हिस्सा आपके पहलुओं में ठीक से नहीं बैठता। नया पहलू खाली शुरू होता है और आगे के दिनों से भरता है। पिछली गतिविधियाँ अपनी जगह रहती हैं, और आप बाद में सेटिंग्स में भी नया पहलू बना सकते हैं।
 
 journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" को खारिज कर दिया गया। इसे फिर नहीं सुझाया जाएगा।
 
@@ -5152,7 +5152,7 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [one] { $total } जोड़ी को अलग रखा जा रहा है…
        *[other] { $total } जोड़ियों को अलग रखा जा रहा है…
     }
-journal.window.entities.observation.none.with.entity.shared = यहाँ अभी { $entity_name } के साथ कोई सीधा पल दर्ज नहीं है। ऊपर दिख रहे संबंध साझा इवेंट से आए हैं।
+journal.window.entities.observation.none.with.entity.shared = यहाँ अभी { $entity_name } पर कोई नोट नहीं है। ऊपर दिख रहे संबंध साझा इवेंट से आए हैं।
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
     [one] { $candidate_name } के रूप में { $resolved } चुनाव सहेजा गया; { $remaining_quantity ->
         [one] इस समूह में { $remaining } बाकी।
@@ -5202,3 +5202,36 @@ journal.window.entities.linkedin.open = कनेक्शन बनने क�
 journal.window.entities.linkedin.removed = आपने बताया कि इस नाम का LinkedIn कनेक्शन कोई और है।
 
 journal.window.entities.linkedin.undo = बदलाव वापस लें
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+    [one] और { $more } अन्य
+   *[other] और { $more } अन्य
+    }
+
+journal.window.entities.detail.aliases.show.fewer = कम दिखाएँ
+
+journal.window.entities.merge.suggestion.facets = { $facets } में
+
+journal.window.facets.activities.hide.failed = इसे छिपाया नहीं जा सका। यह अब भी दिख रहा है। फिर कोशिश करें।
+
+journal.window.facets.activities.title.show.all = पूरा शीर्षक दिखाएँ
+
+journal.window.facets.activities.title.show.less = कम दिखाएँ
+
+journal.window.facets.activities.unhide.failed = इसे फिर से दिखाया नहीं जा सका। यह अब भी छिपा है। फिर कोशिश करें।
+
+journal.window.facets.curation.pair.more = और रिकॉर्डिंग और विवरण
+
+journal.window.facets.experiences.empty.day.today = आज की कोई खास कड़ी दिन पूरा होने के बाद दिखेगी, या आप खुद भी एक शुरू कर सकते हैं।
+
+journal.window.facets.experiences.empty.day.today.heading = आज का अभी कोई अनुभव नहीं है
+
+journal.window.map.disclosure.label.how.nights.are.counted = रातों की गिनती कैसे होती है
+
+journal.window.map.place.recorded.range = { $first } से { $last }
+
+journal.window.map.place.recorded.range.today = { $first } से आज तक
+
+journal.window.map.visible.text.a.night.counts = किसी जगह पर जाना या ठहरना जब { $from } और { $to } के बीच कम से कम दो घंटे चलता है, तब उसे एक रात गिना जाता है।
+
+journal.window.map.visible.text.one.stop.one.row = जब आपके एक से ज़्यादा डिवाइस एक ही पड़ाव पर थे, तो वह एक ही पंक्ति में दिखता है। उस समय वहाँ ली गई रीडिंग उसी में गिनी जाती हैं।

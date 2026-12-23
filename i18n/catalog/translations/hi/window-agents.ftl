@@ -772,7 +772,7 @@ journal.window.agents.permission.kind.profile.pics.description = किसी �
 
 journal.window.agents.permission.kind.profile.pics.label = प्रोफ़ाइल तस्वीरें
 
-journal.window.agents.permission.kind.screen.text.description = आपकी स्क्रीन और टर्मिनल से टेक्स्ट और सार, समय उपलब्ध होने पर उसके साथ। दिखने वाले टेक्स्ट में पासवर्ड या दूसरी गोपनीय जानकारी हो सकती है। टेक्स्ट का हिस्सा छिपाने के आपके नियम उस टेक्स्ट पर लागू नहीं होते।
+journal.window.agents.permission.kind.screen.text.description = आपकी स्क्रीन और टर्मिनल का टेक्स्ट और सार, समय उपलब्ध होने पर उसके साथ। दिखने वाले टेक्स्ट में पासवर्ड या अन्य गोपनीय जानकारी हो सकती है। स्क्रीन विवरण में आप जो शामिल न करने को चुनते हैं, वह उस टेक्स्ट से नहीं हटता।
 
 journal.window.agents.permission.kind.screen.text.label = स्क्रीन का टेक्स्ट
 
@@ -1095,7 +1095,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = यह�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = बेतरतीब चुने हुए 8 वर्ण, जिनमें आपकी कोई जानकारी नहीं है। पते को असली प्रमाणपत्र मिलता है, इसलिए वह सार्वजनिक प्रमाणपत्र लॉग में दर्ज होता है। यह रिकॉर्ड स्थायी है। solstone.me बंद करने के बाद भी यह रहता है और सिर्फ़ यह बताता है कि कोई पता था, किसका था यह नहीं।
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = जिस भी एजेंट का कनेक्शन है, वह अपने नोट सहेज और फिर ढूँढ सकता है। ये विकल्प तय करते हैं कि वह जर्नल में और क्या पढ़ सकता है।
+journal.window.agents.visible.text.every.connected.agent.can.save.and = आप यहाँ जो भी चुनें, हर एजेंट अपने नोट सहेज और फिर ढूँढ सकता है।
 
 journal.window.agents.visible.text.facets = पहलू
 
@@ -3367,9 +3367,9 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI API कुंजी
 
 journal.window.thinking.keys.paste.provider = अपनी { $provider_name } कुंजी पेस्ट करें
 
-journal.window.thinking.keys.provider.processing.terms = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी प्रशिक्षण के लिए इस्तेमाल नहीं होते। { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } आपके जर्नल के वे हिस्से देखेगा जिनका इस्तेमाल प्रोसेसिंग में होता है, और यह उसके साथ आपके अपने समझौते के तहत होगा। { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी प्रशिक्षण के लिए इस्तेमाल नहीं होते।
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } आपके जर्नल के वे हिस्से देखेगा जिनका इस्तेमाल प्रोसेसिंग में होता है, और यह उसके साथ आपके अपने समझौते के तहत होगा।
 
 journal.window.thinking.keys.reason.network = { $provider_name } तक पहुँच नहीं हो सकी। अपना कनेक्शन जाँचें
 
@@ -4470,11 +4470,11 @@ journal.window.oauth.step.two.reconnect = 2 में से चरण 2 · फ�
 
 journal.window.network.free.selector.hint = आपकी पसंद है, कभी भी बदलें। दोनों ही तरीकों में, आपके डिवाइसों और आपके जर्नल के बीच का कनेक्शन एंड-टू-एंड एन्क्रिप्टेड होता है; बीच में कोई भी चीज़ इसे पढ़ नहीं सकती।
 
-journal.window.network.free.mode.hosted.desc = कहीं से भी अपने जर्नल तक पहुँचें, उस रिले के ज़रिए जिसे { $slot1 } आपके लिए चलाता है। मुफ़्त, और किसी साइन-इन की ज़रूरत नहीं।
+journal.window.network.free.mode.hosted.desc = कहीं से भी अपने जर्नल तक पहुँचें, एक मुफ़्त रिले के ज़रिए जिसे { $slot1 } आपके लिए चलाता है।
 
 journal.window.network.free.detail.summary = इसे सुरक्षित कैसे रखा जाता है
 
-journal.window.network.free.detail.p1 = { $slot1 } यह रिले { $slot2 } पर चलाता है। { $slot3 } और { $slot4 } नेटवर्क पते, समय और कितना एन्क्रिप्टेड डेटा गुज़रा यह देख सकते हैं, और अंदर का कुछ नहीं। निजी नेटवर्क साइन-इन नहीं माँगता।
+journal.window.network.free.detail.p1 = { $slot1 } यह रिले { $slot2 } पर चलाता है और इसके लिए ज़िम्मेदार है। यह रिले सिर्फ़ एन्क्रिप्टेड बाइट आगे भेजता है जिन्हें वह पढ़ नहीं सकता। { $slot3 } और { $slot4 } नेटवर्क पते, समय और कितना एन्क्रिप्टेड डेटा गुज़रा यह देख सकते हैं, और अंदर का कुछ नहीं। निजी नेटवर्क साइन-इन नहीं माँगता।
 
 journal.window.network.free.detail.p2 = जब आप बाहर हों तब डिवाइस आपके जर्नल तक पहुँच सकें, इसके लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है उसका स्लीप में न रहना अब भी ज़रूरी है।
 
@@ -4577,3 +4577,160 @@ journal.window.stats.tokens.rollup.peak = { $quantity ->
     [one] अधिकतम: { $count } टोकन
    *[other] अधिकतम: { $count } टोकन
 }
+
+journal.window.agents.activity.asked.nothing = इसने खोज के लिए कोई शब्द या तारीखें नहीं दीं।
+
+journal.window.agents.activity.asked.query = "{ $query }"
+
+journal.window.agents.activity.asked.range = { $day_from } से { $day_to }
+
+journal.window.agents.activity.asked.since = { $day_from } से
+
+journal.window.agents.activity.asked.through = { $day_to } तक
+
+journal.window.agents.activity.counts.none = इस सूची में कोई अनुरोध नहीं है।
+
+journal.window.agents.activity.item.entity = इकाई: { $name }
+
+journal.window.agents.activity.item.facet = पहलू: { $name }
+
+journal.window.agents.activity.item.memory = सहेजी गई याद
+
+journal.window.agents.activity.item.other = आपके जर्नल का एक आइटम
+
+journal.window.agents.activity.item.page = वेब पेज
+
+journal.window.agents.activity.item.photo = फ़ोटो
+
+journal.window.agents.activity.item.record = जर्नल रिकॉर्ड
+
+journal.window.agents.activity.item.screen = स्क्रीन का टेक्स्ट
+
+journal.window.agents.activity.item.summary = सार
+
+journal.window.agents.activity.item.transcript = बातचीत का टेक्स्ट
+
+journal.window.agents.activity.item.week = { $day } वाला हफ़्ता
+
+journal.window.agents.activity.released.count = { $quantity ->
+    [one] { $count } आइटम दिया गया
+   *[other] { $count } आइटम दिए गए
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+    [one] { $count } और दिखाएँ
+   *[other] { $count } और दिखाएँ
+    }
+
+journal.window.agents.activity.released.partial = यह सूची बीच में कट गई थी, इसलिए इसमें दिखने से ज़्यादा आइटम एजेंट को दिए गए थे।
+
+journal.window.agents.activity.technical.note = आपके जर्नल में सहेजा गया अनुरोध और उसका नतीजा।
+
+journal.window.agents.permission.changes.apply = बदलाव इसके अगले अनुरोध से लागू होंगे।
+
+journal.window.network.free.relay.sees = { $company } देखता है कि एक कनेक्शन हुआ था।
+
+journal.window.network.mode.byo.summary = डिफ़ॉल्ट: आपके अपने Wi-Fi या VPN पर, { $company } से होकर कभी नहीं।
+
+journal.window.network.mode.byo.summary.closed = अपने डिवाइसों के लिए खोल देने पर आपके अपने Wi-Fi या VPN से, { $company } से होकर कभी नहीं।
+
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+    [one] पिछले 30 दिनों से पहले का { $count } आइटम अब भी लिखा जाना बाकी है।
+   *[other] पिछले 30 दिनों से पहले के { $count } आइटम अब भी लिखे जाने बाकी हैं।
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+    [one] आपके जर्नल में { $count } आइटम अब भी लिखा जाना बाकी है।
+   *[other] आपके जर्नल में { $count } आइटम अब भी लिखे जाने बाकी हैं।
+    }
+
+journal.window.thinking.chatgpt.training = व्यक्तिगत ChatGPT प्लान पर OpenAI अपने AI को प्रशिक्षित करने के लिए वह इस्तेमाल कर सकता है जो आपका जर्नल भेजता है। आप { $controls_start }ChatGPT के डेटा कंट्रोल{ $controls_end } में "Improve the model for everyone" बंद कर सकते हैं, हालाँकि OpenAI यह नहीं बताता कि यह सेटिंग इस जैसे ऐप पर लागू होती है या नहीं।
+
+journal.window.thinking.keys.google.free.use = मुफ़्त Google कुंजी (जिस पर API बिलिंग चालू न हो) के साथ, Google अपने उत्पाद बेहतर बनाने और अपने AI को प्रशिक्षित करने के लिए वह इस्तेमाल कर सकता है जो आपका जर्नल भेजता है, और लोग इसे पढ़ सकते हैं। Google की शर्तें कहती हैं कि मुफ़्त कुंजियों का इस्तेमाल व्यक्तिगत, गोपनीय या संवेदनशील जानकारी के लिए न किया जाए, और आपके जर्नल में ये तीनों हो सकती हैं। हमारा सुझाव है कि API बिलिंग चालू करें: Google कहता है कि इसके बाद वह अपने उत्पाद बेहतर बनाने के लिए भेजे गए डेटा का इस्तेमाल नहीं करता। EEA, स्विट्ज़रलैंड और UK में Google यह बात मुफ़्त कुंजियों पर भी लागू करता है।
+
+journal.window.thinking.run.read.activities = { $quantity ->
+    [one] इसने { $day } की { $count } गतिविधि पढ़ी।
+   *[other] इसने { $day } की { $count } गतिविधियाँ पढ़ीं।
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+    [one] इसने { $day } की { $count } गतिविधि और { $start_time } के बाद आपके जर्नल में हुई प्रोसेसिंग पढ़ी।
+   *[other] इसने { $day } की { $count } गतिविधियाँ और { $start_time } के बाद आपके जर्नल में हुई प्रोसेसिंग पढ़ी।
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+    [one] इसने { $day } की { $count } गतिविधि और उसकी पूरी कहानी पढ़ी।
+   *[other] इसने { $day } की { $count } गतिविधियाँ और उनमें से { $stories } की पूरी कहानी पढ़ी।
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+    [one] इसने { $day } की { $count } प्रविष्टि पढ़ी।
+   *[other] इसने { $day } की { $count } प्रविष्टियाँ पढ़ीं।
+    }
+
+journal.window.thinking.run.read.incomplete = यह उस दिन की हर चीज़ नहीं पढ़ सका।
+
+journal.window.thinking.runs.column.ran = शुरू हुआ
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन पूरा हुआ।
+   *[other] { $runs_count } { $talent_name } रन पूरे हुए।
+    }
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन पूरा हुआ, { $duration }।
+   *[other] { $runs_count } { $talent_name } रन पूरे हुए, हर एक में { $duration }।
+    }
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन { $model_name } पर पूरा हुआ।
+   *[other] { $runs_count } { $talent_name } रन { $model_name } पर पूरे हुए।
+    }
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन { $model_name } पर पूरा हुआ, { $duration }।
+   *[other] { $runs_count } { $talent_name } रन { $model_name } पर पूरे हुए, हर एक में { $duration }।
+    }
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन विफल रहा।
+   *[other] { $runs_count } { $talent_name } रन विफल रहे।
+    }
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन विफल रहा, { $duration }।
+   *[other] { $runs_count } { $talent_name } रन विफल रहे, हर एक में { $duration }।
+    }
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन { $model_name } पर विफल रहा।
+   *[other] { $runs_count } { $talent_name } रन { $model_name } पर विफल रहे।
+    }
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन { $model_name } पर विफल रहा, { $duration }।
+   *[other] { $runs_count } { $talent_name } रन { $model_name } पर विफल रहे, हर एक में { $duration }।
+    }
+
+journal.window.thinking.runs.group.model.line = { $model_name } पर चला।
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन अब भी चल रहा है।
+   *[other] { $runs_count } { $talent_name } रन अब भी चल रहे हैं।
+    }
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } रन { $model_name } पर अब भी चल रहा है।
+   *[other] { $runs_count } { $talent_name } रन { $model_name } पर अब भी चल रहे हैं।
+    }
+
+journal.window.thinking.runs.status.completed = पूरा हुआ
+
+journal.window.thinking.runs.status.running = चल रहा है
+
+journal.window.thinking.runs.updated.days.reason = इन दिनों में आखिरी दैनिक विश्लेषण के बाद कुछ जोड़ा या बदला गया था, या वह अभी पूरा नहीं हुआ है।
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+    [one] { $year } · { $count } दिन
+   *[other] { $year } · { $count } दिन
+    }

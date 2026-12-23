@@ -390,13 +390,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = { $slot2 } { $slot1 } ခုလုံး ပြ
 
-journal.window.entities.copy.grid.title = အချိန်အလိုက် အခိုက်အတန့်များ
+journal.window.entities.copy.grid.title = အချိန်အလိုက် မှတ်စုများ
 
 journal.window.entities.copy.grid.unit.none = မည်သည့်အရာမျှ မရှိသေးပါ
 
-journal.window.entities.copy.grid.unit.one = အခိုက်အတန့်
+journal.window.entities.copy.grid.unit.one = မှတ်စု
 
-journal.window.entities.copy.grid.unit.other = အခိုက်အတန့်များ
+journal.window.entities.copy.grid.unit.other = မှတ်စုများ
 
 journal.window.entities.copy.hide.pane.help = ဖျောက်ထားသည့်စာရင်းထဲ ရွှေ့ပြီး ထိုနေရာမှ ပြန်ပြနိုင်သည်။ ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများမှ တွေ့ရှိချက်များကို ရှာဖွေမှုမှ ဖယ်ပြီး ချိတ်ဆက်ထားသော အေးဂျင့်များ ရယူမရတော့ပါ။
 
@@ -404,9 +404,9 @@ journal.window.entities.copy.obs.disclosure = အခိုက်အတန့် 
 
 journal.window.entities.copy.obs.empty = { $slot1 } နှင့် ပတ်သက်ပြီး ဘာမှမရှိသေးပါ။
 
-journal.window.entities.copy.obs.heading = အခိုက်အတန့်များ
+journal.window.entities.copy.obs.heading = မှတ်စုများ
 
-journal.window.entities.copy.obs.load.failed = ဤအခိုက်အတန့်များကို ဖွင့်မရပါ။ ထပ်စမ်းပါ →
+journal.window.entities.copy.obs.load.failed = ဤမှတ်စုများကို ဖွင့်မရပါ။ ထပ်စမ်းပါ →
 
 journal.window.entities.copy.obs.source.link.title = ဤရက်ကို ကြည့်
 
@@ -1074,11 +1074,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = အစည်းအဝေး ဓာတ်ပုံများအရ ဤလူများက တစ်ဦးတည်း ဖြစ်နိုင်သည်။
 
-journal.window.entities.merge.evidence.name.variant = အမည် ဆင်တူသည်
+journal.window.entities.merge.evidence.name.variant = အမည်နှစ်ခု ဆင်တူသည်
 
-journal.window.entities.merge.evidence.same.email = အီးမေးလ်လိပ်စာ တူသည်
+journal.window.entities.merge.evidence.same.email = နှစ်ခုလုံးတွင် အီးမေးလ်လိပ်စာ တူနေသည်
 
-journal.window.entities.merge.evidence.shared.alias = အခြားခေါ်အမည် တူသည်
+journal.window.entities.merge.evidence.shared.alias = နှစ်ခုလုံးကို အမည်တူဖြင့် သိထားသည်
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
     *[other] { $total } တွဲကို သီးခြားစီ ထားပြီး။
@@ -1169,19 +1169,19 @@ journal.window.entities.notes.count = { $notes_quantity ->
 journal.window.entities.notes.none = မှတ်စု မရှိပါ
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-    *[other] { $days_quantity ->
-        *[other] { $days } ရက်
-        } အတွင်း တွေ့ရှိချက် { $observations } ခု
+   *[other] { $days_quantity ->
+       *[other] { $days } ရက်
+    } အတွင်း မှတ်စု { $observations } ခု
     }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-    *[other] အခိုက်အတန့် { $total_quantity ->
-        *[other] { $total } ခု
-        } အနက် နောက်ဆုံး { $visible } ခုကို ပြထားသည်
+   *[other] မှတ်စု { $total_quantity ->
+       *[other] { $total } ခု
+    } အနက် နောက်ဆုံး { $visible } ခုကို ပြထားသည်
     }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-    *[other] အခိုက်အတန့် { $count } ခု
+   *[other] မှတ်စု { $count } ခု
     }
 
 journal.window.entities.observation.latest.day = နောက်ဆုံးရက် — { $day }
@@ -1191,7 +1191,7 @@ journal.window.entities.observation.none.with.entity = { $entity_name } နှ�
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-    *[other] တွေ့ရှိချက် { $observations } ခုလုံး ပြ
+   *[other] မှတ်စု { $observations } ခုလုံး ပြ
     }
 
 journal.window.entities.response.alias.conflict = အခြားခေါ်အမည် "{ $alias }" သည် မှတ်သားထားသည့် အရာ "{ $conflicting_name }" နှင့် တိုက်ဆိုင်နေသည်။
@@ -1838,7 +1838,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = ပေ�
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = ပေါင်းစည်းမည့် ပစ်မှတ်ကို ရှာဖွေမရပါ။
 
-journal.window.entities.window.explanation.failed.to.load.observations = တွေ့ရှိချက်များကို ဖွင့်မရပါ
+journal.window.entities.window.explanation.failed.to.load.observations = ဤမှတ်စုများကို ဖွင့်မရပါ
 
 journal.window.entities.window.explanation.look.like.an.id = ID နှင့် တူနေသည်
 
@@ -2244,7 +2244,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = အကြောင်းအရာ ထပ်ဝင်လာသဖြင့် တိုးလာသည်
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ဖျောက်ထားသည်။ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့် တောင်းဆိုချက်အသစ်များမှ ဖျောက်ထားသည်။ သင့်ဂျာနယ်ထဲတွင် ရှိနေဆဲ ဖြစ်သည်။
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = solstone ကွန်မန်းဖြင့် ဖျောက်ခဲ့သည်
 
@@ -2378,14 +2378,14 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    *[other] { $count } ခု
+   *[other] အခိုက်အတန့် { $count } ခု
     }
 
 journal.window.facets.curation.facet.additional.names = { $alias_list } ဟုလည်း တွေ့ရသည်။
 
-journal.window.facets.curation.facet.create.question = ဂျာနယ်ထဲမှ လုပ်ဆောင်ချက်များက ရှိပြီးသား ကဏ္ဍများနှင့် ကောင်းကောင်း မကိုက်ညီပါ။ "{ $facet_name }" ကဏ္ဍကို ဖန်တီးမည်လား။
+journal.window.facets.curation.facet.create.question = "{ $facet_name }" ကဏ္ဍကို ဖန်တီးမည်လား။
 
-journal.window.facets.curation.facet.create.scope = ကဏ္ဍအသစ်တွင် အစပိုင်း ဘာမှမရှိဘဲ နောက်ရက်များမှ အကြောင်းအရာများ ဝင်လာမည်။ ယခင်လုပ်ဆောင်ချက်များက မူလနေရာတွင် ဆက်ရှိမည်။ နောက်မှ ဆက်တင်များထဲတွင်လည်း ဖန်တီးနိုင်သည်။
+journal.window.facets.curation.facet.create.scope = သင့်ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခုသည် လက်ရှိ ကဏ္ဍများနှင့် ကောင်းစွာ မကိုက်ညီပါ။ ကဏ္ဍအသစ်သည် ဗလာဖြင့် စတင်ပြီး နောင်ရက်များမှ အကြောင်းအရာများ ဝင်လာမည်။ ယခင် လုပ်ဆောင်ချက်များ မူလနေရာတွင် ဆက်ရှိမည်။ နောက်မှ ဆက်တင်များတွင်လည်း ဖန်တီးနိုင်သည်။
 
 journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" ကို ပယ်လိုက်သည်။ နောက်ထပ် အကြံပြုတော့မည် မဟုတ်ပါ။
 
@@ -2549,7 +2549,7 @@ journal.window.facets.curation.response.copy.review.restore.action = ပြန�
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" နှင့် "{ $slot2 }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမည်လား။
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = ဂျာနယ်ထဲမှ အသံနှစ်သံ ဆင်တူသည်။ ပေါင်းစည်းမည်လား။
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = သင့်ဂျာနယ်ထဲမှ အသံနှစ်ခု ဆင်တူနေသည်။ ပေါင်းစည်းမည်လား။
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = သီးခြားစီ ထား
 
@@ -4802,7 +4802,7 @@ journal.window.facets.activities.media.viewer.label.screenshot = မျက်န
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] { $total } တွဲကို သီးခြားစီ ထားနေသည်…
     }
-journal.window.entities.observation.none.with.entity.shared = { $entity_name } နှင့် တိုက်ရိုက် အခိုက်အတန့်များ ဤနေရာတွင် မရှိသေးပါ။ အပေါ်ရှိ ဆက်နွယ်မှုများသည် အတူပါဝင်သည့် အစီအစဉ်များမှ လာခြင်း ဖြစ်သည်။
+journal.window.entities.observation.none.with.entity.shared = { $entity_name } အကြောင်း မှတ်စုများ ဤနေရာတွင် မရှိသေးပါ။ အပေါ်ရှိ ဆက်နွယ်မှုများသည် အတူပါဝင်သည့် အစီအစဉ်များမှ လာသည်။
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
     *[other] ရွေးချယ်မှု { $resolved } ခုကို { $candidate_name } အဖြစ် သိမ်းပြီးပါပြီ။ { $remaining_quantity ->
         *[other] ဤအုပ်စုတွင် { $remaining } ခု ကျန်သေးသည်။
@@ -4843,3 +4843,35 @@ journal.window.entities.linkedin.open = ချိတ်ဆက်ခဲ့သည�
 journal.window.entities.linkedin.removed = ဤအမည်ရှိ LinkedIn အဆက်အသွယ်သည် အခြားသူဖြစ်ကြောင်း သင် ပြောထားသည်။
 
 journal.window.entities.linkedin.undo = ပြန်ရုပ်သိမ်း
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+   *[other] နောက်ထပ် { $more } ခု
+    }
+
+journal.window.entities.detail.aliases.show.fewer = လျှော့ပြ
+
+journal.window.entities.merge.suggestion.facets = { $facets } တွင်
+
+journal.window.facets.activities.hide.failed = ဤအရာကို ဖျောက်မရပါ။ ပြနေဆဲ ဖြစ်သည်။ ထပ်စမ်းပါ။
+
+journal.window.facets.activities.title.show.all = ခေါင်းစဉ် အပြည့်အစုံ ပြ
+
+journal.window.facets.activities.title.show.less = လျှော့ပြ
+
+journal.window.facets.activities.unhide.failed = ဤအရာကို ပြန်ပြမရပါ။ ဖျောက်ထားဆဲ ဖြစ်သည်။ ထပ်စမ်းပါ။
+
+journal.window.facets.curation.pair.more = နောက်ထပ် အသံဖိုင်များနှင့် အသေးစိတ်
+
+journal.window.facets.experiences.empty.day.today = ယနေ့မှ ထူးခြားသည့် ဖြစ်ရပ်များသည် ယနေ့ ပြီးဆုံးချိန်တွင် ပေါ်လာမည် သို့မဟုတ် ကိုယ်တိုင် စတင်နိုင်သည်။
+
+journal.window.facets.experiences.empty.day.today.heading = ယနေ့အတွက် အတွေ့အကြုံ မရှိသေးပါ
+
+journal.window.map.disclosure.label.how.nights.are.counted = ညအရေအတွက် ရေတွက်ပုံ
+
+journal.window.map.place.recorded.range = { $first } မှ { $last }
+
+journal.window.map.place.recorded.range.today = { $first } မှ ယနေ့အထိ
+
+journal.window.map.visible.text.a.night.counts = { $from } နှင့် { $to } ကြားတွင် လည်ပတ်မှု သို့မဟုတ် ခဏနေခဲ့မှု အနည်းဆုံး နှစ်နာရီ ကြာပါက တစ်ညအဖြစ် ရေတွက်သည်။
+
+journal.window.map.visible.text.one.stop.one.row = နားခဲ့ရာ တစ်နေရာတွင် သင့်စက် တစ်လုံးထက်ပို၍ ရှိနေပါက အတန်းတစ်ခုတည်းအဖြစ် ပြသည်။ ထိုအချိန်တွင် ရယူခဲ့သည့် တိုင်းတာချက်များကိုလည်း ၎င်းနှင့်အတူ ရေတွက်သည်။

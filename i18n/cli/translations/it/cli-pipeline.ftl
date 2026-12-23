@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = ripristino completato: { $counters }, { $i
 
 journal.cli.backup.restore.degraded.integrity.failed = ripristino terminato con un problema: { $counters }. il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = ripristino terminato con un problema: { $counters }. non è stato possibile controllare l'integrità: il backup era occupato o è scaduto il tempo. il tuo diario non è stato configurato per usarlo ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = ripristino terminato con un problema: { $counters }; il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è impostato sul backup ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = ripristino terminato con un problema: { $counters }. il ripristino è completo, ma le evidenze sono parziali ({ $reason_field }{ $code }).
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = ripristino non ri
 
 journal.cli.backup.restore.failure.integrity.failed = ripristino non riuscito: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = ripristino non riuscito: non è stato possibile controllare l'integrità: il backup era occupato o è scaduto il tempo. il tuo diario non è stato configurato per usarlo; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = ripristino non riuscito: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso; { $counters }. esegui di nuovo lo stesso ripristino, oppure avvia un nuovo diario.
 
 journal.cli.backup.restore.failure.invalid.key = ripristino non riuscito: la chiave di ripristino inserita non corrisponde a questo backup; { $counters }.
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Anche r
 
 journal.cli.backup.restore.recording.failure.integrity.failed = impossibile salvare anche il risultato: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = impossibile salvare anche il risultato: non è stato possibile controllare l'integrità: il backup era occupato o è scaduto il tempo. il tuo diario non è stato configurato per usarlo.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Non è stato possibile salvare nemmeno il risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
 
 journal.cli.backup.restore.recording.failure.invalid.key = Anche registrare il risultato non è riuscito: la chiave di ripristino inserita non corrisponde a questo backup.
 
@@ -1638,7 +1638,7 @@ journal.cli.importer.linkedin.smallfound = reazioni, voti nei sondaggi, account 
 
 journal.cli.importer.linkedin.span = date in questa esportazione: { $value }
 
-journal.cli.importer.linkedin.twoyou = chat lasciata fuori perché due profili potrebbero essere il tuo: { $value }
+journal.cli.importer.linkedin.twoyou = chat lasciata fuori perché due profili al suo interno potrebbero essere il tuo: { $value }
 
 journal.cli.importer.linkedin.undated = elementi lasciati fuori perché senza una data utilizzabile: { $value }
 
@@ -2566,7 +2566,7 @@ journal.cli.think.markdown.speaker = Parlante { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminale
 
-journal.cli.think.markdown.terminal.notice = testo dal tuo terminale. mostra cosa era visibile, non cosa hai letto, digitato o fatto. password e altri segreti sono mascherati per quanto possibile. le tue regole di oscuramento non si applicano.
+journal.cli.think.markdown.terminal.notice = testo mostrato nel tuo terminale. indica ciò che era visibile, non ciò che hai letto, digitato o fatto. la mascheratura di password e altri segreti è fatta al meglio possibile; ciò che lasci fuori dalle descrizioni degli schermi non viene rimosso da questo testo.
 
 journal.cli.think.markdown.topics = Temi
 
@@ -3801,3 +3801,7 @@ journal.cli.transcribe.summary.failed = { $processed } elaborati, { $skipped } s
 journal.cli.transcribe.usage.error = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: errore: { $message }
 
 journal.cli.client.error.port.closed = l’accesso locale tramite questa porta è chiuso. usa l’account su cui è in esecuzione il tuo diario, verifica che sia selezionato il diario giusto e riprova senza { $variable }.
+
+journal.cli.backup.restore.begun.backup.not.found = ripristino non riuscito: un ripristino precedente si è fermato a metà e il backup che stava copiando non si trova nell'archiviazione che hai inserito. se avevi inserito i dettagli di archiviazione la prima volta, inserisci gli stessi. altrimenti esegui `solstone journal recovery retry`. oppure avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
+
+journal.cli.backup.skipped.turning.off = il tuo backup si sta disattivando e viene eliminato, quindi questa operazione non è stata eseguita.

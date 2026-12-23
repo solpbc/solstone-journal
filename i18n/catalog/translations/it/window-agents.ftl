@@ -733,7 +733,7 @@ journal.window.agents.permission.kind.profile.pics.description = la foto che il 
 
 journal.window.agents.permission.kind.profile.pics.label = foto del profilo
 
-journal.window.agents.permission.kind.screen.text.description = testo e riepiloghi dai tuoi schermi e dal terminale, con gli orari quando disponibili. il testo visibile può includere password o altri segreti. le tue regole di oscuramento non si applicano a quel testo.
+journal.window.agents.permission.kind.screen.text.description = testo e riepiloghi dai tuoi schermi e dal terminale, con gli orari quando disponibili. il testo visibile può includere password o altri segreti. ciò che lasci fuori dalle descrizioni degli schermi non viene rimosso da quel testo.
 
 journal.window.agents.permission.kind.screen.text.label = testo dello schermo
 
@@ -1045,7 +1045,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = scarica 
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = otto caratteri casuali senza niente di tuo al loro interno. perché l'indirizzo ottiene un certificato reale, viene scritto nei registri pubblici dei certificati. quel registro è permanente: resta anche se disattivi solstone.me, e mostra che un indirizzo è esistito, non di chi.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = ogni agente connesso può salvare e richiamare le proprie note. queste scelte stabiliscono cos'altro può leggere nel diario.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = ogni agente può salvare e richiamare le proprie note, qualunque cosa tu scelga qui.
 
 journal.window.agents.visible.text.facets = faccette
 
@@ -2543,9 +2543,9 @@ journal.window.thinking.keys.openai.endpoint.option = usa una chiave API di Open
 
 journal.window.thinking.keys.paste.provider = incolla la tua chiave { $provider_name }
 
-journal.window.thinking.keys.provider.processing.terms = le tue domande vengono elaborate da { $provider_name }, conservate solo brevemente per l'elaborazione e mai usate per l'addestramento. { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } vedrà le parti del tuo diario che l'elaborazione usa, in base al tuo accordo con quel fornitore. { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = le tue domande vengono elaborate da { $provider_name }, conservate solo brevemente per l'elaborazione e mai usate per l'addestramento.
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } vedrà le parti del tuo diario che l'elaborazione usa, in base al tuo accordo con quel fornitore.
 
 journal.window.thinking.keys.reason.network = non è stato possibile connettersi a { $provider_name }. controlla la tua connessione
 
@@ -3972,3 +3972,173 @@ journal.window.stats.tokens.rollup.peak = { $quantity ->
     [many] picco: { $count } di token
    *[other] picco: { $count } token
 }
+
+journal.window.agents.activity.asked.nothing = non ha fornito parole di ricerca né date.
+
+journal.window.agents.activity.asked.query = "{ $query }"
+
+journal.window.agents.activity.asked.range = da { $day_from } a { $day_to }
+
+journal.window.agents.activity.asked.since = dal { $day_from }
+
+journal.window.agents.activity.asked.through = fino al { $day_to }
+
+journal.window.agents.activity.counts.none = nessuna richiesta in questo elenco.
+
+journal.window.agents.activity.item.entity = entità: { $name }
+
+journal.window.agents.activity.item.facet = faccetta: { $name }
+
+journal.window.agents.activity.item.memory = ricordo salvato
+
+journal.window.agents.activity.item.other = un elemento nel tuo diario
+
+journal.window.agents.activity.item.page = pagina web
+
+journal.window.agents.activity.item.photo = foto
+
+journal.window.agents.activity.item.record = registro del diario
+
+journal.window.agents.activity.item.screen = testo dello schermo
+
+journal.window.agents.activity.item.summary = riepilogo
+
+journal.window.agents.activity.item.transcript = trascrizione
+
+journal.window.agents.activity.item.week = settimana del { $day }
+
+journal.window.agents.activity.released.count = { $quantity ->
+    [one] { $count } elemento rilasciato
+    [many] { $count } di elementi rilasciati
+   *[other] { $count } elementi rilasciati
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+    [one] mostra { $count } altro
+    [many] mostra altri { $count }
+   *[other] mostra altri { $count }
+    }
+
+journal.window.agents.activity.released.partial = questo elenco è stato troncato, quindi sono stati rilasciati più elementi di quelli mostrati.
+
+journal.window.agents.activity.technical.note = la richiesta e il risultato così come li ha registrati il tuo diario.
+
+journal.window.agents.permission.changes.apply = le modifiche si applicano dalla sua prossima richiesta.
+
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+    [one] { $count } elemento precedente agli ultimi 30 giorni è ancora in attesa di essere descritto.
+    [many] { $count } di elementi precedenti agli ultimi 30 giorni sono ancora in attesa di essere descritti.
+   *[other] { $count } elementi precedenti agli ultimi 30 giorni sono ancora in attesa di essere descritti.
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+    [one] { $count } elemento nel tuo diario è ancora in attesa di essere descritto.
+    [many] { $count } di elementi nel tuo diario sono ancora in attesa di essere descritti.
+   *[other] { $count } elementi nel tuo diario sono ancora in attesa di essere descritti.
+    }
+
+journal.window.thinking.chatgpt.training = con un piano ChatGPT personale, OpenAI potrebbe usare ciò che il tuo diario invia per addestrare la propria IA. puoi disattivare "Migliora il modello per tutti" in { $controls_start }Controlli dei dati di ChatGPT{ $controls_end }, anche se OpenAI non dice se questo riguardi app come questa.
+
+journal.window.thinking.keys.google.free.use = con una chiave Google gratuita (cioè senza fatturazione API attiva), Google potrebbe usare ciò che il tuo diario invia per migliorare i propri prodotti e addestrare la propria IA, e alcune persone potrebbero leggerlo. i termini di Google vietano di usare chiavi gratuite per informazioni personali, riservate o sensibili, e il tuo diario può contenere tutte e tre. ti consigliamo di attivare la fatturazione API: Google dice che in quel caso non usa ciò che il tuo diario invia per migliorare i propri prodotti. nello SEE, in Svizzera e nel Regno Unito, Google applica questa regola anche alle chiavi gratuite.
+
+journal.window.thinking.run.read.activities = { $quantity ->
+    [one] ha letto { $count } attività del { $day }.
+    [many] ha letto { $count } di attività del { $day }.
+   *[other] ha letto { $count } attività del { $day }.
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+    [one] ha letto { $count } attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
+    [many] ha letto { $count } di attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
+   *[other] ha letto { $count } attività del { $day }, e ciò che il tuo diario ha elaborato dalle { $start_time }.
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+    [one] ha letto { $count } attività del { $day }, e il suo racconto completo.
+    [many] ha letto { $count } di attività del { $day }, e il racconto completo di { $stories } di esse.
+   *[other] ha letto { $count } attività del { $day }, e il racconto completo di { $stories } di esse.
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+    [one] ha letto { $count } elemento del { $day }.
+    [many] ha letto { $count } di elementi del { $day }.
+   *[other] ha letto { $count } elementi del { $day }.
+    }
+
+journal.window.thinking.run.read.incomplete = non ha potuto leggere tutto di quel giorno.
+
+journal.window.thinking.runs.column.ran = avviata
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } completata.
+    [many] { $runs_count } di esecuzioni { $talent_name } completate.
+   *[other] { $runs_count } esecuzioni { $talent_name } completate.
+    }
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } completata, { $duration }.
+    [many] { $runs_count } di esecuzioni { $talent_name } completate, { $duration } ciascuna.
+   *[other] { $runs_count } esecuzioni { $talent_name } completate, { $duration } ciascuna.
+    }
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } completata su { $model_name }.
+    [many] { $runs_count } di esecuzioni { $talent_name } completate su { $model_name }.
+   *[other] { $runs_count } esecuzioni { $talent_name } completate su { $model_name }.
+    }
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } completata su { $model_name }, { $duration }.
+    [many] { $runs_count } di esecuzioni { $talent_name } completate su { $model_name }, { $duration } ciascuna.
+   *[other] { $runs_count } esecuzioni { $talent_name } completate su { $model_name }, { $duration } ciascuna.
+    }
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } non riuscita.
+    [many] { $runs_count } di esecuzioni { $talent_name } non riuscite.
+   *[other] { $runs_count } esecuzioni { $talent_name } non riuscite.
+    }
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } non riuscita, { $duration }.
+    [many] { $runs_count } di esecuzioni { $talent_name } non riuscite, { $duration } ciascuna.
+   *[other] { $runs_count } esecuzioni { $talent_name } non riuscite, { $duration } ciascuna.
+    }
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } non riuscita su { $model_name }.
+    [many] { $runs_count } di esecuzioni { $talent_name } non riuscite su { $model_name }.
+   *[other] { $runs_count } esecuzioni { $talent_name } non riuscite su { $model_name }.
+    }
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } non riuscita su { $model_name }, { $duration }.
+    [many] { $runs_count } di esecuzioni { $talent_name } non riuscite su { $model_name }, { $duration } ciascuna.
+   *[other] { $runs_count } esecuzioni { $talent_name } non riuscite su { $model_name }, { $duration } ciascuna.
+    }
+
+journal.window.thinking.runs.group.model.line = eseguita su { $model_name }.
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } ancora in corso.
+    [many] { $runs_count } di esecuzioni { $talent_name } ancora in corso.
+   *[other] { $runs_count } esecuzioni { $talent_name } ancora in corso.
+    }
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+    [one] { $runs_count } esecuzione { $talent_name } ancora in corso su { $model_name }.
+    [many] { $runs_count } di esecuzioni { $talent_name } ancora in corso su { $model_name }.
+   *[other] { $runs_count } esecuzioni { $talent_name } ancora in corso su { $model_name }.
+    }
+
+journal.window.thinking.runs.status.completed = completata
+
+journal.window.thinking.runs.status.running = in corso
+
+journal.window.thinking.runs.updated.days.reason = qualcosa è stato aggiunto o modificato in questi giorni dopo l'ultimo ragionamento giornaliero, oppure non è ancora terminato.
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+    [one] { $year } · { $count } giorno
+    [many] { $year } · { $count } di giorni
+   *[other] { $year } · { $count } giorni
+    }

@@ -1790,7 +1790,7 @@ journal.window.home.integrity.not.checked.yet = ยังไม่เคยต�
 
 journal.window.home.integrity.unavailable = อ่านผลการตรวจสอบความสมบูรณ์ล่าสุดไม่ได้
 
-journal.window.home.languages.unsupported.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้รองรับอย่างเต็มที่ ปุ่มและเมนูที่นี่ไม่ได้เปลี่ยนตามการตั้งค่าภาษาของ journal แต่จะเป็นไปตามภาษาของคอมพิวเตอร์เมื่อคุณเปิดหน้านี้จากแอป journal หรือรันคำสั่ง "solstone journal open" การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ข้อความถอดเสียงจึงยังอ่านไม่ได้
+journal.window.home.languages.unsupported.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้รองรับอย่างเต็มที่ ปุ่มและเมนูที่นี่ไม่ได้เปลี่ยนตามการตั้งค่าภาษาของ journal แต่จะเป็นไปตามภาษาของคอมพิวเตอร์เมื่อคุณเปิดหน้านี้จากแอป journal หรือบน linux ด้วยการรันคำสั่ง "solstone journal open" การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ข้อความถอดเสียงจึงอ่านไม่ได้
 
 journal.window.home.languages.unsupported.heading = solstone มีภาษา{ $language }แล้ว
 
@@ -2956,7 +2956,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = ตอนนี้ journal ของคุณมีเสียงในหน้าผู้พูด
 
-journal.window.pin.offer.speakers.text = ตอนนี้ journal ของคุณมีเสียงให้ตั้งชื่อในหน้าผู้พูด
+journal.window.pin.offer.speakers.text = ตอนนี้ journal ของคุณมีเสียงที่ยังไม่มีชื่อในหน้าผู้พูด
 
 journal.window.pin.offer.undo = เลิกทำ
 
@@ -2986,9 +2986,9 @@ journal.window.search.agent.document.transcript = ข้อความจาก
 
 journal.window.search.agent.documents = เอกสาร
 
-journal.window.search.agent.entity.attached = เอนทิตีที่เชื่อมโยงแล้ว
+journal.window.search.agent.entity.attached = จากผู้คนและโครงการใน journal ของคุณ
 
-journal.window.search.agent.entity.detected = เอนทิตีที่ตรวจพบ
+journal.window.search.agent.entity.detected = จากผู้คนและโครงการใน journal ของคุณ
 
 journal.window.search.agent.event = เหตุการณ์
 
@@ -3014,7 +3014,7 @@ journal.window.search.agent.note.transcript = ข้อความจากโ�
 
 journal.window.search.agent.objects = วัตถุ
 
-journal.window.search.agent.observation = ข้อมูลที่พบ
+journal.window.search.agent.observation = จากผู้คนและโครงการใน journal ของคุณ
 
 journal.window.search.agent.possible.names = ชื่อที่อาจตรงกัน
 
@@ -3259,7 +3259,7 @@ journal.window.shared.api.authentication.required = ต้องยืนยั�
 
 journal.window.shared.api.malformed.response = การตอบกลับจากเซิร์ฟเวอร์มีรูปแบบไม่ถูกต้อง
 
-journal.window.shared.api.request.failed = คำขอไม่สำเร็จ
+journal.window.shared.api.request.failed = ดำเนินการไม่สำเร็จ ลองอีกครั้งในอีกสักครู่
 
 journal.window.shared.api.request.failed.http = คำขอไม่สำเร็จ (HTTP{ $slot1 }{ $http_status })
 
@@ -3275,7 +3275,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }ช่ว�
 
 journal.window.shared.app.notification.title = การแจ้งเตือน
 
-journal.window.shared.app.request.failed = คำขอไม่สำเร็จ
+journal.window.shared.app.request.failed = ดำเนินการไม่สำเร็จ ลองอีกครั้งในอีกสักครู่
 
 journal.window.shared.app.visible.text.click.to.copy = (คลิกเพื่อคัดลอก)
 
@@ -4320,7 +4320,7 @@ journal.window.year.copy.step.label.other.years = ปีอื่น ๆ
 
 journal.window.year.copy.switch.label.how.to.see.this.year = วิธีดูข้อมูลปีนี้
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = แต่ละแถวคือสถานที่หรือชื่อที่ journal ของคุณพบ แต่ละแท่งคือหนึ่งสัปดาห์ สีขึ้นอยู่กับจำนวนวันที่พบสถานที่หรือชื่อนั้นในสัปดาห์นั้น แต่ละแถวเรียงตามวันที่พบครั้งแรก
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = แต่ละแถวคือสถานที่หรือชื่อที่ journal ของคุณพบ โดยเรียงจากจำนวนวันมากไปน้อย แต่ละแท่งคือ 1 สัปดาห์ สีขึ้นอยู่กับจำนวนวันที่พบสถานที่หรือชื่อนั้นในสัปดาห์นั้น
 
 journal.window.year.copy.threads.threads = สถานที่และชื่อรายสัปดาห์
 
@@ -4602,10 +4602,158 @@ journal.setup.restore.latest = · ล่าสุด
 journal.setup.restore.none = ไม่มีข้อมูลสำรองของ journal ที่ปลายทางนั้น
 journal.setup.restore.older = แสดงข้อมูลสำรองเก่ากว่า
 journal.setup.restore.reason.integrity.failed = ข้อมูลสำรองไม่ผ่านการตรวจสอบความสมบูรณ์และอาจเสียหาย journal ของคุณจึงยังไม่พร้อมใช้งาน เริ่ม journal ใหม่แทน หรือขอความช่วยเหลือได้ที่ { $support }
-journal.setup.restore.reason.integrity.unverified = ตรวจสอบความสมบูรณ์ไม่ได้เพราะข้อมูลสำรองไม่ว่างหรือหมดเวลารอ journal ของคุณจึงยังไม่พร้อมใช้งาน ลองอีกครั้ง
+journal.setup.restore.reason.integrity.unverified = คัดลอก journal ของคุณแล้ว แต่การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี journal ของคุณจึงยังไม่พร้อมใช้งาน ลองอีกครั้งหรือเริ่ม journal ใหม่แทน
 journal.setup.restore.reason.space = พื้นที่ว่างไม่พอสำหรับการกู้คืนนี้ จึงไม่มีการเปลี่ยนแปลง เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง
 journal.setup.restore.reason.stopped = การกู้คืนหยุดลงกลางคัน journal ของคุณจึงยังไม่พร้อมใช้งาน ลองอีกครั้งหรือเริ่ม journal ใหม่แทน
 journal.setup.restore.start = กู้คืน journal ของคุณ
 journal.setup.restore.starting = กำลังเริ่มกู้คืน...
 journal.setup.thinking.requirements = ข้อกำหนด
 journal.window.search.transactions.only = เฉพาะธุรกรรม
+
+journal.setup.recovery.unfinished.storage = การกู้คืนยังไม่เสร็จ ป้อนคีย์กู้คืนและข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บทั้งสองรายการเพื่อดำเนินการต่อ
+
+journal.window.body.empty.choice.apple = นำเข้าไฟล์ส่งออกจาก Apple Health
+
+journal.window.body.empty.choice.garmin = เชื่อมต่อ Garmin
+
+journal.window.body.empty.choice.oura = เชื่อมต่อ Oura
+
+journal.window.body.empty.choice.strava = นำเข้าไฟล์ดาวน์โหลดจาก Strava
+
+journal.window.body.empty.computer = Apple Health, Oura และ Garmin ต้องใช้ journal ที่ทำงานบนคอมพิวเตอร์
+
+journal.window.body.empty.lead = ยังไม่มีรายการ นำเข้าข้อมูลการออกกำลังกายและข้อมูลร่างกายอื่น ๆ ของคุณ:
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+   *[other] เขียนจากกิจกรรมวันนี้ { $count } รายการ
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+   *[other] เขียนจากกิจกรรมวันนี้ { $count } รายการ และสิ่งที่ journal ประมวลผลตั้งแต่ { $start_time }
+    }
+
+journal.window.home.originals.group.delete.heading = ลบไฟล์ต้นฉบับจาก { $group_name } ไหม?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+   *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ ({ $size }) จะถูกลบออกทันทีโดยไม่ย้ายไปถังขยะ
+    }
+
+journal.window.home.originals.group.delete.rest = ข้อความ โน้ต และสิ่งอื่น ๆ ทั้งหมดจะยังอยู่
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+   *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ ({ $size }) จะย้ายไปยังถังขยะ
+    }
+
+journal.window.home.originals.group.heading = ตามเดือนและอุปกรณ์
+
+journal.window.home.originals.group.keep.backup = ไฟล์ที่ข้อมูลสำรองคัดลอกไว้แล้วจะกลับมาอยู่ในรายการนี้อีกครั้งหลังการสำรองข้อมูลครั้งถัดไป
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+   *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ ({ $size }) จะยังอยู่ที่เดิม
+    }
+
+journal.window.home.originals.group.keep.heading = เก็บไฟล์ต้นฉบับจาก { $group_name } ไว้ก่อนไหม?
+
+journal.window.home.originals.group.keep.retention = ไฟล์ที่การตั้งค่าการเก็บรักษาทำเครื่องหมายไว้จะกลับมาอยู่ในรายการนี้เมื่อสร้างรายการใหม่ครั้งถัดไป ซึ่งทำทุกวัน
+
+journal.window.home.originals.group.left.count = { $quantity ->
+   *[other] เหลือไฟล์ต้นฉบับ { $original_count } ไฟล์
+    }
+
+journal.window.home.originals.group.left.none = ไม่มีรายการให้ตัดสินใจที่นี่แล้ว
+
+journal.window.home.originals.group.left.out = { $quantity ->
+   *[other] ไฟล์ที่บันทึกไว้ { $recording_count } ไฟล์ไม่ได้รวมอยู่ในรายการนี้ ตรวจทานแยกทีละรายการ
+    }
+
+journal.window.home.originals.group.nothing.done = ไม่ได้ลบสิ่งใดหรือนำออกจากรายการ
+
+journal.window.home.originals.group.one.by.one = ทีละรายการ
+
+journal.window.home.originals.group.open = แสดงเฉพาะกลุ่มนี้
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+   *[other] กำลังลบ: เสร็จแล้ว { $done_count } จาก { $original_count } ไฟล์
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+   *[other] กำลังเก็บ: เสร็จแล้ว { $done_count } จาก { $original_count } ไฟล์
+    }
+
+journal.window.home.originals.group.show.all = แสดงไฟล์ต้นฉบับทั้งหมด
+
+journal.window.home.originals.group.show.more = แสดงเพิ่มอีก { $group_count } กลุ่ม
+
+journal.window.home.originals.group.stay.open = เปิดหน้านี้ค้างไว้จนกว่าจะเสร็จ งานจะหยุดหากคุณออกจากหน้านี้หรือสลับไปหน้าอื่น
+
+journal.window.home.originals.group.stop = หยุด
+
+journal.window.home.originals.group.stopped.changed = งานหยุดลงเพราะรายการใดรายการหนึ่งเปลี่ยนแปลงตั้งแต่คุณตอบไป
+
+journal.window.home.originals.group.stopped.days = งานหยุดลงเพราะจำนวนวันที่ไฟล์ต้นฉบับรออยู่ในถังขยะเปลี่ยนแปลงตั้งแต่คุณตอบไป
+
+journal.window.home.originals.group.stopped.hidden = งานหยุดลงเพราะหน้านี้ไม่อยู่ในมุมมอง
+
+journal.window.home.originals.group.stopped.left = { $group_name }: งานหยุดลงเมื่อคุณออกจากหน้านี้ ไฟล์ต้นฉบับที่กำลังดำเนินการอยู่อาจทำเสร็จไปแล้ว รายการที่แสดงคือส่วนที่เหลือ
+
+journal.window.home.originals.group.stopped.look = ตรวจทานรายการนี้แยกต่างหาก:
+
+journal.window.home.originals.group.stopped.notkept = งานหยุดลงเพราะนำบางรายการออกจากรายการนี้ไม่ได้
+
+journal.window.home.originals.group.stopped.owner = คุณสั่งหยุดเอง
+
+journal.window.home.originals.group.stopped.partial = งานหยุดลงเพราะบางรายการไม่เป็นไปตามที่คาดไว้
+
+journal.window.home.originals.group.stopped.refused = งานหยุดลงเพราะเริ่มดำเนินการกับรายการถัดไปไม่ได้ อาจมีงานอื่นกำลังใช้ไฟล์ต้นฉบับเหล่านี้อยู่ เช่น การสำรองข้อมูลหรือแท็บอื่น
+
+journal.window.home.originals.group.stopped.unknown = งานหยุดลงเพราะไม่ทราบแน่ชัดว่าเกิดอะไรขึ้นกับรายการล่าสุด
+
+journal.window.home.originals.group.stopped.unread = งานหยุดลงเพราะอ่านรายการถัดไปไม่ได้
+
+journal.window.home.originals.group.stopping = กำลังหยุด รอให้รายการที่ทำค้างอยู่เสร็จ
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+   *[other] ลบไฟล์ที่บันทึกไว้ { $recording_count } ไฟล์ไม่เสร็จ ทำให้เสร็จได้จากรายการด้านล่าง
+    }
+
+journal.window.home.originals.group.unread = อ่านไฟล์ต้นฉบับเหล่านี้ไม่ได้ ไม่ได้ลบสิ่งใด
+
+journal.window.home.originals.group.wait = กำลังลบข้อมูลอยู่ เมื่อเสร็จแล้วจึงลบหรือเก็บเพิ่มเติมได้
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+   *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ถูกลบหรือย้ายไปยังถังขยะแล้ว แต่อ่านถังขยะไม่ได้ จึงไม่ทราบแน่ชัดว่าเป็นอย่างใด
+    }
+
+journal.window.home.originals.row.open.transcripts = เปิดในหน้าข้อความถอดเสียง
+
+journal.window.home.originals.row.says.described = คำอธิบาย: { $words }
+
+journal.window.home.originals.row.says.heard = เสียงที่ได้ยิน: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = ยังไม่ได้อ่าน จึงไม่มีข้อความให้แสดง
+
+journal.window.home.originals.row.says.nothing.heard = ไม่พบเสียงพูด
+
+journal.window.home.originals.row.says.nothing.shown = ไม่พบข้อความบนหน้าจอ
+
+journal.window.home.originals.row.says.private = คุณเลือกเว้นส่วนนี้ไว้ จึงไม่มีข้อความให้แสดง
+
+journal.window.home.originals.row.says.shown = บนหน้าจอ: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = อ่านข้อความไม่ได้
+
+journal.window.home.week.days.no.memory = ไม่มีความทรงจำจาก { $days } ที่นี่
+
+journal.window.home.week.days.nothing.shared = ไม่มีข้อมูลใน journal ของคุณจาก { $days }
+
+journal.window.items.filters.toggle = ตัวกรอง
+
+journal.window.items.filters.toggle.on = ตัวกรอง: เปิด
+
+journal.window.items.reader.imported = นำเข้าเมื่อ { $day }
+
+journal.window.items.screenshot.untitled = ภาพหน้าจอ
+
+journal.window.shared.list.next = { $items } { $next }
+
+journal.window.year.thread.group.seen.once = พบครั้งเดียว

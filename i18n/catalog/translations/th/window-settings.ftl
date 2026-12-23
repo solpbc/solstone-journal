@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = เพิ่มพื้นที่ว�
 
 journal.window.host.disk.low.title = พื้นที่ในดิสก์ของ journal ของคุณใกล้เต็ม
 
-journal.window.local.access.consent.needed = เมื่อเปิดการเข้าถึงภายในเครื่อง ทุกบัญชีและทุกโปรแกรมบนเครื่องนี้จะเปิด journal ของคุณได้โดยไม่ต้องขออนุญาต ยืนยันเพื่อเปิดใช้
+journal.window.local.access.consent.needed = การเปิดการเข้าถึงภายในเครื่องทำให้ทุกบัญชีบนคอมพิวเตอร์ของ journal คุณ และทุกโปรแกรมที่ทำงานบนเครื่องนั้น เปิด journal ของคุณได้โดยไม่ต้องขออนุญาต ยืนยันเพื่อเปิดใช้
 
 journal.window.local.access.heading = เปิด journal ของคุณ
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ลิงก์นี้ถูกใ�
 
 journal.window.local.access.save.failed = บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง
 
-journal.window.local.access.unavailable = ต้องใช้การเชื่อมต่อส่วนตัวของ journal ของคุณบนเครื่องนี้จึงจะเปลี่ยนตัวเลือกได้ ตอนนี้การเชื่อมต่อยังไม่ทำงาน การเข้าถึงภายในเครื่องจะยังเปิดอยู่จนกว่าจะเชื่อมต่อได้
+journal.window.local.access.unavailable = ตัวเลือกนี้ต้องใช้การเชื่อมต่อส่วนตัวของ journal ซึ่งยังไม่ทำงานบนคอมพิวเตอร์ของ journal คุณในตอนนี้ การเข้าถึงภายในเครื่องจะยังเปิดอยู่จนกว่าจะทำงาน
 
 journal.window.not.found.detail = เซิร์ฟเวอร์ไม่พบ URL ที่ขอ หากคุณพิมพ์ URL เอง ให้ตรวจสอบการสะกดแล้วลองอีกครั้ง
 
@@ -656,13 +656,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = ปิดการเข้าถึงภายในเครื่อง
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ปิดการเข้าถึงจากภายในคอมพิวเตอร์เครื่องนี้หรือไม่?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ปิดการเข้าถึงภายในเครื่องบนคอมพิวเตอร์ของ journal คุณหรือไม่?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = ปิดต่อไป
 
 journal.window.settings.consent.settings.feedback.keep.it.open = เปิดไว้
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = เปิด journal ของคุณให้ทุกคนบนคอมพิวเตอร์เครื่องนี้เข้าถึงหรือไม่?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = เปิด journal ของคุณให้ทุกคนบนคอมพิวเตอร์ของ journal คุณเข้าถึงหรือไม่?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = ใช่ เปิดเลย
 
@@ -1025,7 +1025,7 @@ journal.window.settings.field.label.name = ชื่อ
 
 journal.window.settings.field.label.older.than = เก่ากว่า
 
-journal.window.settings.field.label.open.to.this.computer = เปิดให้เข้าถึงจากเครื่องนี้
+journal.window.settings.field.label.open.to.this.computer = เปิดให้ทุกคนบนคอมพิวเตอร์ของ journal คุณ
 
 journal.window.settings.field.label.operational.logs = บันทึกการทำงาน
 
@@ -1061,7 +1061,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = ตั้งค่าคีย์แล้ว (ป้อนค่าใหม่เพื่อแทนที่)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = เพิ่มกฎการปกปิดข้อมูล…
+journal.window.settings.field.placeholder.add.a.redaction.rule = สิ่งที่ต้องการเว้นไว้…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = คำอธิบายสั้น ๆ ของกิจกรรมนี้
 
@@ -1205,7 +1205,7 @@ journal.window.settings.garmin.response.response = { $slot1 } ส่งข้อ
 
 journal.window.settings.garmin.response.stopped = การตรวจสอบหยุดก่อนเสร็จ journal ของคุณจะทำต่อเมื่อตรวจสอบรอบถัดไป
 
-journal.window.settings.garmin.response.storage = journal ของคุณบันทึกข้อมูลจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
+journal.window.settings.garmin.response.storage = journal ของคุณบันทึกข้อมูลที่มาจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์ของ journal คุณมีพื้นที่ว่าง
 
 journal.window.settings.garmin.response.unavailable = เชื่อมต่อกับ { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
 
@@ -1317,7 +1317,7 @@ journal.window.settings.granola.response.response = { $slot1 } ส่งข้�
 
 journal.window.settings.granola.response.stopped = การตรวจสอบหยุดก่อนเสร็จ journal ของคุณจะทำต่อเมื่อตรวจสอบรอบถัดไป
 
-journal.window.settings.granola.response.storage = journal ของคุณบันทึกข้อมูลจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
+journal.window.settings.granola.response.storage = journal ของคุณบันทึกข้อมูลที่มาจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์ของ journal คุณมีพื้นที่ว่าง
 
 journal.window.settings.granola.response.transcript = { $slot1 } ไม่ได้ส่งข้อความถอดเสียงของการประชุมหนึ่งรายการ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
 
@@ -1397,11 +1397,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = บันทึกการตั้งค่าเหล่านั้นไม่ได้
 
-journal.window.settings.importance.labels.high.high.priority = ความสำคัญสูง
+journal.window.settings.importance.labels.high.high.priority = สูง
 
-journal.window.settings.importance.labels.ignore.ignored = ข้าม
+journal.window.settings.importance.labels.ignore.ignored = ละเว้น
 
-journal.window.settings.importance.labels.low.low.priority = ความสำคัญต่ำ
+journal.window.settings.importance.labels.low.low.priority = ต่ำ
 
 journal.window.settings.importance.labels.normal.normal = ปกติ
 
@@ -1421,7 +1421,7 @@ journal.window.settings.link.label.settings = การตั้งค่า
 
 journal.window.settings.local.access.bookmark.address = บุ๊กมาร์กที่ชี้ไปยัง{ $slot1 }{ $journal_address }{ $slot2 }จะแสดงหน้าที่ให้เปิด journal ของคุณจากแอป journal หรือใช้ solstone journal open เบราว์เซอร์นี้จะเข้าถึงได้จนกว่า journal ของคุณจะเริ่มใหม่ เบราว์เซอร์อื่นต้องใช้ลิงก์แบบใช้ครั้งเดียวลิงก์ใหม่
 
-journal.window.settings.local.access.open.address = เปิดอยู่: ทุกคนที่ใช้คอมพิวเตอร์เครื่องนี้และทุกโปรแกรมที่ทำงานบนเครื่องสามารถเปิด journal ของคุณได้ที่{ $slot1 }{ $journal_address }
+journal.window.settings.local.access.open.address = เปิดอยู่: ทุกคนที่ใช้คอมพิวเตอร์ของ journal คุณ และทุกโปรแกรมที่ทำงานบนเครื่องนั้น เปิด journal ของคุณได้ที่{ $slot1 }{ $journal_address }
 
 journal.window.settings.logs.class.awareness = บันทึกกิจกรรมเบื้องหลัง
 
@@ -1699,7 +1699,7 @@ journal.window.settings.plaud.response.signin.denied = { $provider } ไม่�
 
 journal.window.settings.plaud.response.signin.unavailable = ตอนนี้เริ่มลงชื่อเข้าใช้ { $provider } ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง
 
-journal.window.settings.plaud.response.storage = journal ของคุณบันทึกข้อมูลจาก { $provider } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
+journal.window.settings.plaud.response.storage = journal ของคุณบันทึกข้อมูลที่มาจาก { $provider } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์ของ journal คุณมีพื้นที่ว่าง
 
 journal.window.settings.plaud.response.unavailable = เชื่อมต่อกับ { $provider } ไม่ได้ ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
 
@@ -2957,17 +2957,17 @@ journal.window.settings.speech.left.out.recording.count = { $quantity ->
 
 journal.window.settings.state.local.endpoint.disclosure = โมเดลประมวลผลที่ปลายทางที่คุณตั้งไว้ ระบบส่งคำขอของคุณไปที่นั่น รวมถึงเนื้อหาบนหน้าจอสำหรับการวิเคราะห์ภาพ
 
-journal.window.settings.state.stt.detected.memory.template = ตรวจพบหน่วยความจำว่าง { $slot1 } { $slot2 } บนเครื่องนี้
+journal.window.settings.state.stt.detected.memory.template = ตรวจพบหน่วยความจำว่าง { $slot1 } { $slot2 } บนคอมพิวเตอร์ของ journal คุณ
 
-journal.window.settings.state.stt.detected.memory.unknown = ตรวจหาหน่วยความจำว่างบนเครื่องนี้ไม่ได้
+journal.window.settings.state.stt.detected.memory.unknown = ตรวจหาหน่วยความจำว่างบนคอมพิวเตอร์ของ journal คุณไม่ได้
 
-journal.window.settings.state.stt.explicit.local.low.template = หน่วยความจำว่างต่ำกว่า { $slot1 } { $slot2 } ยังถอดเสียงบนเครื่องได้ แต่ระหว่างนั้นเครื่องอาจช้าหรือทำงานไม่เสถียร
+journal.window.settings.state.stt.explicit.local.low.template = หน่วยความจำว่างต่ำกว่า { $slot1 } { $slot2 } ยังถอดเสียงบนเครื่องได้ แต่ระหว่างนั้นคอมพิวเตอร์ของ journal คุณอาจช้าหรือทำงานไม่เสถียร
 
 journal.window.settings.state.stt.local.requirements.template = การถอดเสียงบนเครื่องต้องใช้หน่วยความจำว่างประมาณ { $slot1 } { $slot2 } สำหรับโมเดลบนเครื่อง (ถอดเสียง ระบุผู้พูด และตรวจหาคำพูดทับซ้อน)
 
 journal.window.settings.state.stt.local.unsupported = ถอดเสียงบนเครื่องไม่ได้บนแพลตฟอร์มนี้
 
-journal.window.settings.state.stt.no.local.stt.recovery = เพิ่มหน่วยความจำว่างบนเครื่องนี้หรือใช้แพลตฟอร์มที่รองรับเพื่อถอดเสียงบนเครื่อง หากเปิด confidential processing ระบบจะถอดเสียงบนบริการแทน
+journal.window.settings.state.stt.no.local.stt.recovery = เพิ่มหน่วยความจำว่างบนคอมพิวเตอร์ของ journal คุณหรือใช้แพลตฟอร์มที่รองรับเพื่อถอดเสียงบนเครื่อง หากเปิด confidential processing ไว้ การถอดเสียงจะทำงานบนบริการแทน
 
 journal.window.settings.storage.day = วัน
 
@@ -3081,7 +3081,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ทำงานบนอุปกรณ์นี้ด้วยโมเดลคำพูดที่มาพร้อมแอป
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = บนคอมพิวเตอร์เครื่องนี้ (linux และ windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = บนคอมพิวเตอร์ของ journal คุณ (linux และ windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = บนอุปกรณ์นี้
 
@@ -3099,11 +3099,11 @@ journal.window.settings.transcribe.languages.detail.summary = ภาษาใด
 
 journal.window.settings.transcribe.languages.tell = บอกเราว่าการถอดเสียงในภาษาของคุณเป็นอย่างไร ทั้งดีและไม่ดี ด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
 
-journal.window.settings.transcribe.memory.detected = ตรวจพบหน่วยความจำว่าง { $available }{ $slot1 }{ $slot2 } บนเครื่องนี้
+journal.window.settings.transcribe.memory.detected = ตรวจพบหน่วยความจำว่าง { $available }{ $slot1 }{ $slot2 } บนคอมพิวเตอร์ของ journal คุณ
 
 journal.window.settings.transcribe.memory.requirement = การถอดเสียงบนเครื่องต้องใช้หน่วยความจำว่างประมาณ{ $slot1 }{ $floor }{ $slot2 }{ $slot3 }
 
-journal.window.settings.transcribe.memory.unknown = ตรวจหาหน่วยความจำว่างบนเครื่องนี้ไม่ได้
+journal.window.settings.transcribe.memory.unknown = ตรวจหาหน่วยความจำว่างบนคอมพิวเตอร์ของ journal คุณไม่ได้
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -3453,7 +3453,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = เชื่อมโยงกิจกรรมเริ่มต้นทั้งหมดแล้ว
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = ทุกคนที่ใช้คอมพิวเตอร์เครื่องนี้และทุกโปรแกรมที่ทำงานบนเครื่องจะเปิด journal ของคุณ อ่านและแก้ไขได้โดยไม่ต้องใช้ลิงก์จากคุณ
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = ทุกคนที่ใช้คอมพิวเตอร์ของ journal คุณ และทุกโปรแกรมที่ทำงานบนเครื่องนั้น จะเปิด journal ของคุณ อ่าน และแก้ไขได้โดยไม่ต้องใช้ลิงก์จากคุณ
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = การเข้าถึง API รวมอยู่ใน { $slot1 } และ Enterprise แต่ไม่มีใน { $slot2 }
 
@@ -3495,9 +3495,9 @@ journal.window.settings.visible.text.click.to.change.emoji = คลิกเพ�
 
 journal.window.settings.visible.text.click.to.choose.a.color = คลิกเพื่อเลือกสี
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = ปิดอยู่: เฉพาะบัญชีของคุณบนคอมพิวเตอร์เครื่องนี้เท่านั้นที่เปิด journal ของคุณได้ บัญชีอื่นเห็นหน้าที่ไม่แสดงข้อมูลจาก journal โปรแกรมที่ทำงานเป็นบริการ ใช้บัญชีอื่น หรืออยู่ใน WSL จะเข้าถึงไม่ได้ เอเจนต์ที่เชื่อมต่อและอุปกรณ์ที่จับคู่แล้วยังมีสิทธิ์เดิม ผู้ดูแลคอมพิวเตอร์เครื่องนี้ยังเข้าถึงโฟลเดอร์ journal ของคุณได้
+journal.window.settings.visible.text.closed.only.your.account.on.this = ปิดอยู่: เฉพาะบัญชีของคุณบนคอมพิวเตอร์ของ journal คุณเท่านั้นที่เปิด journal ได้ บัญชีอื่นเห็นหน้าที่ไม่แสดงข้อมูลจาก journal โปรแกรมที่ทำงานเป็นบริการ ใช้บัญชีอื่น หรืออยู่ใน WSL เชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อและอุปกรณ์ที่จับคู่แล้วยังมีสิทธิ์เดิม ผู้ดูแลคอมพิวเตอร์เครื่องนั้นยังเข้าถึงโฟลเดอร์ journal ของคุณได้
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = ปิดอยู่: หากจะเปิด journal ของคุณในเบราว์เซอร์ ให้ใช้ลิงก์แบบใช้ครั้งเดียวจากแอป journal บน mac หรือจากคำสั่ง solstone journal open บัญชีอื่นบนคอมพิวเตอร์เครื่องนี้เห็นหน้าที่ไม่แสดงข้อมูลจาก journal ของคุณ
+journal.window.settings.visible.text.closed.to.open.your.journal.in = ปิดอยู่: หากจะเปิด journal ในเบราว์เซอร์ ให้ใช้ลิงก์แบบใช้ครั้งเดียวจากแอป journal บน mac หรือจากคำสั่ง solstone journal open บัญชีอื่นบนคอมพิวเตอร์ของ journal คุณเห็นหน้าที่ไม่แสดงข้อมูลจาก journal
 
 journal.window.settings.visible.text.color = สี
 
@@ -3623,7 +3623,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = จา�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = ระยะเวลาที่สิ่งต่าง ๆ อยู่ในถังขยะก่อนถูกลบถาวร รายการที่อยู่ในถังขยะแล้วจะใช้วันที่เดิม
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = หน้าจอแต่ละประเภทมีความสำคัญเพียงใด และโมเดลใช้คำแนะนำใดเมื่ออ่านหน้าจอ เลือกคำแนะนำเพื่อแก้ไข
+journal.window.settings.visible.text.how.much.each.kind.of.screen = หน้าจอแต่ละประเภทมีความสำคัญเพียงใดเมื่อโมเดลอธิบายหน้าจอของคุณ เลือกรายการเพื่อดูหรือเปลี่ยนคำแนะนำ
 
 journal.window.settings.visible.text.iana.timezone.identifier = รหัสเขตเวลา { $slot1 }
 
@@ -3631,11 +3631,11 @@ journal.window.settings.visible.text.identity = ตัวตน
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = รุ่นโมเดล { $slot1 } ที่ติดตั้งสำหรับถอดเสียงบนเครื่อง
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = คำแนะนำที่โมเดลใช้เมื่ออธิบายหน้าจอของคุณ กฎเหล่านี้ไม่ใช้กับข้อความบนหน้าจอ ระบบปิดบังรหัสผ่านและข้อมูลลับบางส่วนในข้อความบนหน้าจอ แต่อาจปิดบังได้ไม่ครบ เลือกกฎเพื่อแก้ไข
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = กฎเหล่านี้ไม่ได้ลบข้อความที่อ่านจากหน้าจอ ซึ่งอาจยังมีรหัสผ่านและข้อมูลลับอื่น ๆ journal จะปิดบังข้อมูลบางส่วนให้ แต่ยังอาจพลาดบางส่วนได้ กฎแต่ละข้อบอกโมเดลว่าต้องเว้นสิ่งใดไว้เมื่ออธิบายหน้าจอ เลือกกฎเพื่อแก้ไข
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = ระบบจับคู่ใบหน้ากับบุคคลเฉพาะเมื่อใบหน้าอยู่ข้างชื่อหรืออยู่คนเดียวในไทล์วิดีโอของคนคนนั้น รูปจะเป็นของบุคคลนั้นเมื่อคุณเลือกเท่านั้น
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = ระบบทำงานบนคอมพิวเตอร์เครื่องนี้ โดยใช้เฟรมจากไฟล์บันทึกการประชุมของคุณ
+journal.window.settings.visible.text.it.runs.on.this.computer.on = ทำงานบนคอมพิวเตอร์ของ journal คุณ โดยใช้เฟรมจากไฟล์บันทึกการประชุมของคุณ
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = เก็บคำพูดของคุณไว้ใน journal ของคุณและเว้นช่วงเวลาที่มีเพียงคนอื่นพูด เสียงคนอื่นอาจยังหลงเหลือและคำพูดของคุณบางส่วนอาจตกหล่น
 
@@ -3691,7 +3691,7 @@ journal.window.settings.visible.text.no.description.set = ยังไม่ไ�
 
 journal.window.settings.visible.text.no.description.set.variant2 = ยังไม่ได้ตั้งคำอธิบาย
 
-journal.window.settings.visible.text.no.extraction.guidance = ไม่มีคำแนะนำการสกัดข้อมูล
+journal.window.settings.visible.text.no.extraction.guidance = ยังไม่มีคำแนะนำ
 
 journal.window.settings.visible.text.no.facets.yet = ยังไม่มี facet
 
@@ -3703,13 +3703,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = ไม่
 
 journal.window.settings.visible.text.no.paired.devices = ไม่มีอุปกรณ์ที่จับคู่แล้ว
 
-journal.window.settings.visible.text.no.redaction.rules.configured = ยังไม่ได้ตั้งกฎการปกปิดข้อมูล
+journal.window.settings.visible.text.no.redaction.rules.configured = คุณยังไม่ได้เพิ่มสิ่งที่ต้องการเว้นไว้
 
 journal.window.settings.visible.text.no.speech.left.out.today = วันนี้ไม่มีคำพูดที่ถูกเว้นไว้
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = ไม่มีรายการใหม่ให้เพิ่ม
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = นับตั้งแต่ journal ของคุณเริ่มทำงาน ยังไม่มีสิ่งใดบนคอมพิวเตอร์เครื่องนี้เข้าถึง journal ได้โดยไม่ผ่านเบราว์เซอร์
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = นับตั้งแต่ journal เริ่มทำงาน ยังไม่มีสิ่งใดบนคอมพิวเตอร์ของ journal คุณเชื่อมต่อกับ journal โดยไม่ผ่านเบราว์เซอร์
 
 journal.window.settings.visible.text.notifications = การแจ้งเตือน
 
@@ -3721,9 +3721,9 @@ journal.window.settings.visible.text.optional = (ไม่บังคับ)
 
 journal.window.settings.visible.text.overview = ภาพรวม
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } และโมเดลคำพูดมาพร้อม journal และทำงานบน{ $slot2 }{ $slot3 }ตัวประมวลผลของคอมพิวเตอร์คุณ จึงไม่ต้องติดตั้งเพิ่ม ดู { $slot4 }
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } และโมเดลเสียงพูดมาพร้อม journal และทำงานบนตัวประมวลผล{ $slot2 }{ $slot3 }ในคอมพิวเตอร์ของ journal คุณ จึงไม่ต้องติดตั้งเพิ่ม ดู { $slot4 }
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ใช้บน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบน mac เครื่องนี้
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ทำงานบน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบนคอมพิวเตอร์ของ journal คุณ
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } มาพร้อม journal ก่อนใช้งานได้ journal ของคุณจะดึงโมเดลคำพูด ({ $slot2 }) จาก { $slot3 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $slot4 } ติดตั้งด้วย
 
@@ -3745,15 +3745,15 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = เข
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = การดำเนินการและการเปลี่ยนแปลงล่าสุดของ facet นี้
 
-journal.window.settings.visible.text.redaction.rules = กฎการปกปิดข้อมูล
+journal.window.settings.visible.text.redaction.rules = สิ่งที่ต้องการเว้นไว้จากคำอธิบายหน้าจอ
 
 journal.window.settings.visible.text.results = ผลลัพธ์
 
 journal.window.settings.visible.text.retry = ลองอีกครั้ง
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = ฮาร์ดแวร์ที่ใช้สำหรับการถอดเสียงบนคอมพิวเตอร์เครื่องนี้
+journal.window.settings.visible.text.runtime.preference.for.local.helper = ฮาร์ดแวร์ที่ใช้สำหรับการถอดเสียงบนเครื่องในคอมพิวเตอร์ของ journal คุณ
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = สภาพแวดล้อมการทำงานที่ต้องการสำหรับ { $slot1 } บนโฮสต์นี้
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ตัวเลือกสภาพแวดล้อมการทำงานสำหรับ { $slot1 } บนคอมพิวเตอร์ของ journal คุณ
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = สภาพแวดล้อมการทำงานที่ต้องการสำหรับโปรแกรมช่วย { $slot1 } บนคอมพิวเตอร์เครื่องนี้
 
@@ -3819,9 +3819,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = แอ�
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = เมื่อไม่พบคำพูดในเสียง การตั้งค่านี้จะกำหนดว่าจะเก็บเสียงไว้หรือแสดงรายการเพื่อนำออกหลังประมวลผล โดยมีผลเหนือการตั้งค่าสื่อต้นฉบับและค่าที่ตั้งแยกตามสตรีมข้อมูล ระบบจะไม่ลบอะไรจนกว่าคุณจะอนุญาต
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = กำหนดว่าบัญชีอื่นและโปรแกรมบนคอมพิวเตอร์เครื่องนี้เปิด journal ของคุณโดยไม่ใช้ลิงก์จากคุณได้หรือไม่
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = กำหนดว่าบัญชีอื่นและโปรแกรมบนคอมพิวเตอร์ของ journal คุณเปิด journal ของคุณโดยไม่ใช้ลิงก์จากคุณได้หรือไม่
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = กำหนดว่าบัญชีอื่นและโปรแกรมบนคอมพิวเตอร์เครื่องนี้เปิด journal ของคุณได้หรือไม่
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = กำหนดว่าบัญชีอื่นและโปรแกรมบนคอมพิวเตอร์ของ journal คุณเปิด journal ของคุณได้หรือไม่
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = คุณเปลี่ยนทั้งหมดนี้ได้ภายหลัง
 
@@ -3881,7 +3881,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = การกำหนดค่าหมวดหมู่ต้องเป็นออบเจ็กต์
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = กฎการปกปิดข้อมูลแต่ละข้อต้องยาวไม่เกิน 200 อักขระ
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = กฎแต่ละข้อต้องยาวไม่เกิน 200 อักขระ
 
 journal.window.settings.vision.detail.extraction = การสกัดข้อมูลของ{ $slot1 }{ $name }{ $slot2 }ต้องเป็นสตริง
 
@@ -3889,7 +3889,7 @@ journal.window.settings.vision.detail.importance = ความสำคัญ�
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions ต้องเป็นจำนวนเต็มตั้งแต่ 5 ถึง 100
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact มีกฎได้ไม่เกิน 50 ข้อ
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = มีกฎได้ไม่เกิน 50 ข้อ
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact ต้องเป็นรายการสตริง
 
@@ -7397,3 +7397,53 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 }
 journal.window.sources.photos.estimate.gloss2 = วันที่เก่ากว่าจะประมวลผลจากล่าสุดก่อน ต่อจากวันล่าสุด คุณพักหรือทำต่อประวัติที่เก่ากว่าได้ทุกเมื่อในหน้าสถานะ
 journal.window.sources.source.or.date.unit.label.other = แหล่งข้อมูลอื่น
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+   *[other] อุปกรณ์ { $count } เครื่องยังไม่ได้ส่งข้อมูลเวอร์ชัน
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = ไฟล์หนึ่งในพื้นที่จัดเก็บข้อมูลสำรองอาจเก็บสิ่งที่คุณลบถาวรไปแล้ว สิ่งที่คุณเก็บไว้หรือสำเนาอื่นของ journal อาจยังต้องใช้ไฟล์นั้นอยู่ ไฟล์นั้นจึงยังอยู่
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = ไฟล์ ZIP ที่คุณอัปโหลดเพื่อรวม journal อื่นอาจเก็บสิ่งที่คุณลบถาวรไปแล้ว journal ของคุณนำรายการเดียวออกจากไฟล์ ZIP ไม่ได้ ไฟล์ ZIP นั้นรวมถึงสำเนาในข้อมูลสำรองจึงยังคงเดิม
+
+journal.window.settings.facet.color.name.blue = สีน้ำเงิน
+
+journal.window.settings.facet.color.name.brown = สีน้ำตาล
+
+journal.window.settings.facet.color.name.gold = สีทอง
+
+journal.window.settings.facet.color.name.gray = สีเทา
+
+journal.window.settings.facet.color.name.green = สีเขียว
+
+journal.window.settings.facet.color.name.indigo = สีคราม
+
+journal.window.settings.facet.color.name.olive = สีเขียวมะกอก
+
+journal.window.settings.facet.color.name.orange = สีส้ม
+
+journal.window.settings.facet.color.name.purple = สีม่วง
+
+journal.window.settings.facet.color.name.red = สีแดง
+
+journal.window.settings.facet.color.name.rose = สีชมพูกุหลาบ
+
+journal.window.settings.facet.color.name.teal = สีเขียวน้ำทะเล
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+   *[other] มี { $count } ช่วงที่มีข้อความแต่ไม่มีไฟล์ต้นฉบับ และไม่มีประวัติว่านำออกไปแล้ว
+    }
+
+journal.window.settings.storage.whole.counting = กำลังนับส่วนที่เหลือของ journal…
+
+journal.window.settings.storage.whole.only = ทั้งหมด { $total } โดยไม่นับถังขยะ ขนาดประมาณเท่าไฟล์ส่งออกเต็มชุด
+
+journal.window.settings.storage.whole.total = บวกอีก { $rest } สำหรับส่วนที่เหลือของ journal โดยไม่นับถังขยะ รวมเป็น { $total } ขนาดประมาณเท่าไฟล์ส่งออกเต็มชุด
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = ตรวจสอบไม่ได้ว่ามีโปรแกรมใดเชื่อมต่อกับ journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่เริ่มทำงาน โปรแกรมที่เคยเชื่อมต่อไว้จะหยุดทำงานจนกว่าจะอัปเดต
+
+journal.window.settings.vision.category.ignored = ระบบละเว้นหน้าจอประเภทนี้ จึงไม่ใช้คำแนะนำของประเภทนี้
+
+journal.window.settings.vision.category.instruction = คำแนะนำสำหรับ{ $label }
+
+journal.window.settings.vision.category.level = ความสำคัญของ{ $label }

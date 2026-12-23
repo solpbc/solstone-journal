@@ -248,3 +248,5 @@ journal.window.tiles.offers.heading = စမ်းသုံးနိုင်သ
 journal.window.tiles.offers.note = သင့်ဂျာနယ်တွင် ထည့်ရန် tile တစ်ခု ရွေးပါ။ ဖွင့်မှသာ လည်ပတ်သည်။
 journal.window.tiles.offers.public = ထည့်သည့်အခါ သင့်ဂျာနယ်က ဤအများသုံး tile ကို ဒေါင်းလုဒ်လုပ်သည်။
 journal.window.tiles.offers.unavailable = စမ်းသုံးနိုင်သည့် tiles ကို တင်၍မရပါ။
+
+journal.window.tiles.lede.browser = tile များကို solstone အက်ပ်တွင် ဖွင့်နိုင်သည်။ ဤနေရာတွင် ထည့်ခြင်း၊ တွယ်ထားခြင်းနှင့် ဖယ်ရှားခြင်း လုပ်နိုင်သည်။

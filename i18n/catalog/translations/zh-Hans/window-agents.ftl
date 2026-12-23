@@ -749,7 +749,7 @@ journal.window.agents.permission.kind.profile.pics.description = 你的 journal 
 
 journal.window.agents.permission.kind.profile.pics.label = 头像
 
-journal.window.agents.permission.kind.screen.text.description = 来自你的屏幕和终端的文字和摘要，有时间信息时也会一并提供。可见文字可能包含密码或其他秘密。你的文字遮盖规则不适用于这些文字。
+journal.window.agents.permission.kind.screen.text.description = 来自你的屏幕和终端的文字和摘要，有时间信息时也会一并提供。可见文字可能包含密码或其他机密。你在屏幕描述中排除的内容不会从这些文字中移除。
 
 journal.window.agents.permission.kind.screen.text.label = 屏幕文字
 
@@ -1071,7 +1071,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = 在这�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = 八个随机字符，其中没有属于你的内容。因为该地址会得到真实证书，它会被写入公开的证书日志。这条记录是永久的：即使你关闭 solstone.me，它也会留下，而且它表明曾经有一个地址，并不表明是谁的。
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = 每个已连接的智能体都能保存并找回自己的笔记。这些选项决定智能体还能读取 journal 里的哪些内容。
+journal.window.agents.visible.text.every.connected.agent.can.save.and = 无论你在这里如何选择，每个智能体都能保存并找回自己的笔记。
 
 journal.window.agents.visible.text.facets = 分面
 
@@ -3319,9 +3319,9 @@ journal.window.thinking.keys.openai.endpoint.option = 使用 OpenAI API 密钥�
 
 journal.window.thinking.keys.paste.provider = 粘贴你的 { $provider_name } 密钥
 
-journal.window.thinking.keys.provider.processing.terms = 你的问题由 { $provider_name } 处理，仅短暂存储以供处理，并且从不用于训练。 { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } 会根据你与其达成的协议，看到处理过程中用到的那部分 journal 内容。{ $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = 你的问题由 { $provider_name } 处理，仅短暂存储以供处理，并且从不用于训练。
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } 会根据你与其达成的协议，看到处理过程中用到的那部分 journal 内容。
 
 journal.window.thinking.keys.reason.network = 无法连接 { $provider_name }。检查你的网络连接
 
@@ -4380,11 +4380,11 @@ journal.window.oauth.step.two.reconnect = 第 2 步，共 2 步 · 重新连接
 
 journal.window.network.free.selector.hint = 由你选择，随时可切换。无论哪种方式，你的设备和你的 journal 之间的连接都是端到端加密的；中间任何环节都无法读取。
 
-journal.window.network.free.mode.hosted.desc = 通过 { $slot1 } 为你运行的中继，从任何地方连上你的 journal。免费，且无需登录。
+journal.window.network.free.mode.hosted.desc = 通过 { $slot1 } 为你运营的免费中继，从任何地方连上你的 journal。
 
 journal.window.network.free.detail.summary = 这是如何受保护的
 
-journal.window.network.free.detail.p1 = { $slot1 } 在 { $slot2 } 上运行这个中继。{ $slot3 } 和 { $slot4 } 能看到网络地址、连接时间以及传输了多少加密数据，而里面的内容一概看不到。专用网络不会要求登录。
+journal.window.network.free.detail.p1 = { $slot1 } 在 { $slot2 } 上运营这个中继并对此负责。这个中继会转发它无法读取的加密字节。{ $slot3 } 和 { $slot4 } 能看到网络地址、时间以及传输了多少加密数据，而里面的内容一概看不到。专用网络不要求登录。
 
 journal.window.network.free.detail.p2 = 当你外出时，运行你的 journal 的电脑仍需保持唤醒状态，设备才能连上它。
 
@@ -4486,3 +4486,141 @@ journal.window.stats.reprocess.unconfirmed = 无法确认该请求。重试。
 journal.window.stats.tokens.rollup.peak = { $quantity ->
    *[other] 峰值：{ $count } 词元
 }
+
+journal.window.agents.activity.asked.nothing = 它没有提供搜索词或日期。
+
+journal.window.agents.activity.asked.query = “{ $query }”
+
+journal.window.agents.activity.asked.range = { $day_from } 至 { $day_to }
+
+journal.window.agents.activity.asked.since = 从 { $day_from } 起
+
+journal.window.agents.activity.asked.through = 截至 { $day_to }
+
+journal.window.agents.activity.counts.none = 这个列表里没有请求。
+
+journal.window.agents.activity.item.entity = 实体：{ $name }
+
+journal.window.agents.activity.item.facet = 分面：{ $name }
+
+journal.window.agents.activity.item.memory = 已保存的记忆
+
+journal.window.agents.activity.item.other = 你的 journal 中的一项内容
+
+journal.window.agents.activity.item.page = 网页
+
+journal.window.agents.activity.item.photo = 照片
+
+journal.window.agents.activity.item.record = journal 记录
+
+journal.window.agents.activity.item.screen = 屏幕文字
+
+journal.window.agents.activity.item.summary = 摘要
+
+journal.window.agents.activity.item.transcript = 转写
+
+journal.window.agents.activity.item.week = { $day } 所在那周
+
+journal.window.agents.activity.released.count = { $quantity ->
+   *[other] 交出了 { $count } 项
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+   *[other] 再显示 { $count } 项
+    }
+
+journal.window.agents.activity.released.partial = 这份列表已截断，实际交出的内容比显示的更多。
+
+journal.window.agents.activity.technical.note = 你的 journal 保存的原始请求和结果。
+
+journal.window.agents.permission.changes.apply = 更改会从它的下一次请求起生效。
+
+journal.window.network.free.relay.sees = { $company } 会看到发生过连接。
+
+journal.window.network.mode.byo.summary = 默认：通过你自己的无线局域网或 VPN 连接，从不经过 { $company }。
+
+journal.window.network.mode.byo.summary.closed = 向你的设备开放后，通过你自己的无线局域网或 VPN 连接，从不经过 { $company }。
+
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+   *[other] 过去 30 天之前有 { $count } 项内容仍在等待写成文稿。
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+   *[other] 你的 journal 中有 { $count } 项内容仍在等待写成文稿。
+    }
+
+journal.window.thinking.chatgpt.training = 在个人 ChatGPT 方案下，OpenAI 可能会使用你的 journal 发送的内容来训练其 AI。你可以在{ $controls_start }ChatGPT 的数据控制{ $controls_end }中关闭“为所有人改进模型”，不过 OpenAI 并未说明该设置是否适用于像本应用这样的应用。
+
+journal.window.thinking.keys.google.free.use = 使用免费的 Google 密钥（未开启 API 计费的密钥）时，Google 可能会使用你的 journal 发送的内容来改进其产品并训练其 AI，而且人工可能会阅读这些内容。Google 的条款规定，不得将免费密钥用于个人、机密或敏感信息，而你的 journal 可能包含这三类信息。我们建议开启 API 计费：Google 表示开启后不会使用你的 journal 发送的内容来改进其产品。在欧洲经济区、瑞士和英国，Google 也将这一政策适用于免费密钥。
+
+journal.window.thinking.run.read.activities = { $quantity ->
+   *[other] 读取了 { $day } 的 { $count } 项活动。
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+   *[other] 读取了 { $day } 的 { $count } 项活动，以及你的 journal 自 { $start_time } 以来处理的内容。
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+   *[other] 读取了 { $day } 的 { $count } 项活动，以及其中 { $stories } 项的完整经过。
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+   *[other] 读取了 { $day } 的 { $count } 个条目。
+    }
+
+journal.window.thinking.run.read.incomplete = 未能读取那一天的全部内容。
+
+journal.window.thinking.runs.column.ran = 运行时间
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行已完成。
+    }
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行已完成，每次用时 { $duration }。
+    }
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行已在 { $model_name } 上完成。
+    }
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行已在 { $model_name } 上完成，每次用时 { $duration }。
+    }
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行失败。
+    }
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行失败，每次用时 { $duration }。
+    }
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行在 { $model_name } 上失败。
+    }
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行在 { $model_name } 上失败，每次用时 { $duration }。
+    }
+
+journal.window.thinking.runs.group.model.line = 运行于 { $model_name }。
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行仍在进行中。
+    }
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+   *[other] { $runs_count } 次 { $talent_name } 运行仍在 { $model_name } 上进行中。
+    }
+
+journal.window.thinking.runs.status.completed = 已完成
+
+journal.window.thinking.runs.status.running = 正在运行
+
+journal.window.thinking.runs.updated.days.reason = 这些天在上次每日思考之后有新增或更改的内容，或者每日思考尚未完成。
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+   *[other] { $year } · { $count } 天
+    }

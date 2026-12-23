@@ -254,3 +254,5 @@ journal.window.tiles.offers.heading = Kacheln zum Ausprobieren
 journal.window.tiles.offers.note = wähle eine Kachel, um sie deinem Journal hinzuzufügen. sie läuft nur, wenn du sie öffnest.
 journal.window.tiles.offers.public = dein Journal lädt diese öffentliche Kachel herunter, wenn du sie hinzufügst.
 journal.window.tiles.offers.unavailable = Kacheln zum Ausprobieren konnten nicht geladen werden.
+
+journal.window.tiles.lede.browser = Kacheln öffnen sich in der solstone-App. hier kannst du sie hinzufügen, anheften und entfernen.

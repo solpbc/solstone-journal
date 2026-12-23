@@ -3439,3 +3439,5 @@ journal.window.tiles.update.receipt.dismissed = a versão mais nova de { $name }
 journal.window.tiles.update.wasm.hint = esta versão mais nova parece usar WebAssembly, que não é compatível com a visualização de tiles do app solstone.
 
 journal.window.tiles.wasm.hint = parece usar WebAssembly, que não é compatível com a visualização de tiles do app solstone.
+
+journal.window.tiles.lede.browser = os tiles abrem no app solstone. aqui você pode adicioná-los, fixá-los e removê-los.

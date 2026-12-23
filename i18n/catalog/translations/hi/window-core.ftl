@@ -1896,7 +1896,7 @@ journal.window.home.integrity.not.checked.yet = डेटा की अखंड
 
 journal.window.home.integrity.unavailable = डेटा की अखंडता की सबसे हाल की जाँच पढ़ी नहीं जा सकी।
 
-journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जर्नल ऐप से या "solstone journal open" चलाकर यह व्यू खोलने पर ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } में बोली गई बात को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ा नहीं जा सकेगा।
+journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जब आप यह व्यू जर्नल ऐप से या, Linux पर, "solstone journal open" चलाकर खोलते हैं, तो ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ा नहीं जा सकेगा।
 
 journal.window.home.languages.unsupported.heading = solstone अब { $language } में उपलब्ध है
 
@@ -3153,7 +3153,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = अब आपके जर्नल के "वक्ता" व्यू में आवाज़ें हैं।
 
-journal.window.pin.offer.speakers.text = अब आपके जर्नल के "वक्ता" व्यू में नाम देने के लिए आवाज़ें हैं।
+journal.window.pin.offer.speakers.text = अब आपके जर्नल के "वक्ता" व्यू में बिना नाम वाली आवाज़ें हैं।
 
 journal.window.pin.offer.undo = बदलाव वापस लें
 
@@ -3183,9 +3183,9 @@ journal.window.search.agent.document.transcript = दस्तावेज़ �
 
 journal.window.search.agent.documents = दस्तावेज़
 
-journal.window.search.agent.entity.attached = इकाई: जोड़ी गई
+journal.window.search.agent.entity.attached = आपके जर्नल के लोगों और प्रोजेक्ट से
 
-journal.window.search.agent.entity.detected = इकाई: पहचानी गई
+journal.window.search.agent.entity.detected = आपके जर्नल के लोगों और प्रोजेक्ट से
 
 journal.window.search.agent.event = इवेंट
 
@@ -3211,7 +3211,7 @@ journal.window.search.agent.note.transcript = नोट का टेक्स�
 
 journal.window.search.agent.objects = वस्तुएँ
 
-journal.window.search.agent.observation = देखा गया विवरण
+journal.window.search.agent.observation = आपके जर्नल के लोगों और प्रोजेक्ट से
 
 journal.window.search.agent.possible.names = संभावित नाम
 
@@ -3469,7 +3469,7 @@ journal.window.shared.api.authentication.required = पहचान की प�
 
 journal.window.shared.api.malformed.response = सर्वर के जवाब का फ़ॉर्मैट गलत है
 
-journal.window.shared.api.request.failed = अनुरोध पूरा नहीं हुआ
+journal.window.shared.api.request.failed = यह काम नहीं हुआ। थोड़ी देर में फिर कोशिश करें।
 
 journal.window.shared.api.request.failed.http = अनुरोध पूरा नहीं हुआ (HTTP{ $slot1 }{ $http_status })
 
@@ -3485,7 +3485,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }खंड
 
 journal.window.shared.app.notification.title = सूचना
 
-journal.window.shared.app.request.failed = अनुरोध पूरा नहीं हुआ
+journal.window.shared.app.request.failed = यह काम नहीं हुआ। थोड़ी देर में फिर कोशिश करें।
 
 journal.window.shared.app.visible.text.click.to.copy = (कॉपी करने के लिए क्लिक करें)
 
@@ -4527,7 +4527,7 @@ journal.window.year.copy.step.label.other.years = दूसरे साल
 
 journal.window.year.copy.switch.label.how.to.see.this.year = यह साल कैसे देखें
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = हर पंक्ति आपके जर्नल में मिली कोई जगह या नाम है। हर पट्टी एक हफ़्ता है। उसका रंग बताता है कि उस हफ़्ते कितने दिनों में वह जगह या नाम आया। पंक्तियाँ पहली बार दिखने के क्रम में हैं।
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = हर पंक्ति आपके जर्नल में मिली कोई जगह या नाम है, सबसे ज़्यादा दिनों वाली पहले। हर पट्टी एक हफ़्ता है, और उसका रंग बताता है कि उस हफ़्ते के कितने दिनों में वह जगह या नाम आया।
 
 journal.window.year.copy.threads.threads = सिलसिले
 
@@ -4878,10 +4878,169 @@ journal.setup.restore.latest = · सबसे नया
 journal.setup.restore.none = उस गंतव्य पर किसी जर्नल का बैकअप नहीं है।
 journal.setup.restore.older = पुराने बैकअप दिखाएँ
 journal.setup.restore.reason.integrity.failed = बैकअप की अखंडता जाँच विफल रही और वह खराब हो सकता है, इसलिए आपका जर्नल इस्तेमाल के लिए तैयार नहीं है। इसके बजाय नया जर्नल शुरू करें या { $support } पर मदद लें।
-journal.setup.restore.reason.integrity.unverified = बैकअप व्यस्त होने या समय सीमा पूरी होने के कारण अखंडता जाँच नहीं हो सकी, इसलिए आपका जर्नल इस्तेमाल के लिए तैयार नहीं है। फिर कोशिश करें।
+journal.setup.restore.reason.integrity.unverified = आपका जर्नल कॉपी हो गया था, लेकिन बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है, इसलिए आपका जर्नल अभी इस्तेमाल के लिए तैयार नहीं है। फिर कोशिश करें या इसके बजाय नया जर्नल शुरू करें।
 journal.setup.restore.reason.space = इस रीस्टोर के लिए पर्याप्त खाली जगह नहीं है, इसलिए कोई बदलाव नहीं हुआ। थोड़ी जगह खाली करें और फिर कोशिश करें।
 journal.setup.restore.reason.stopped = रीस्टोर बीच में ही रुक गया, इसलिए आपका जर्नल इस्तेमाल के लिए तैयार नहीं है। फिर कोशिश करें या इसके बजाय नया जर्नल शुरू करें।
 journal.setup.restore.start = अपना जर्नल रीस्टोर करें
 journal.setup.restore.starting = रीस्टोर शुरू हो रहा है…
 journal.setup.thinking.requirements = ज़रूरतें
 journal.window.search.transactions.only = सिर्फ़ लेन-देन
+
+journal.setup.recovery.unfinished.storage = रीस्टोर अभी पूरा नहीं हुआ है। जारी रखने के लिए अपनी रिकवरी कुंजी और स्टोरेज के दोनों क्रेडेंशियल दर्ज करें।
+
+journal.window.body.empty.choice.apple = Apple Health एक्सपोर्ट इंपोर्ट करें
+
+journal.window.body.empty.choice.garmin = Garmin कनेक्ट करें
+
+journal.window.body.empty.choice.oura = Oura कनेक्ट करें
+
+journal.window.body.empty.choice.strava = Strava डाउनलोड इंपोर्ट करें
+
+journal.window.body.empty.computer = Apple Health, Oura और Garmin के लिए कंप्यूटर पर चलने वाला जर्नल चाहिए।
+
+journal.window.body.empty.lead = यहाँ अभी कुछ नहीं है। अपनी कसरत और शरीर का दूसरा डेटा यहाँ लाएँ:
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+    [one] आज की { $count } गतिविधि से लिखा गया।
+   *[other] आज की { $count } गतिविधियों से लिखा गया।
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+    [one] आज की { $count } गतिविधि और { $start_time } के बाद जर्नल में हुई प्रोसेसिंग से लिखा गया।
+   *[other] आज की { $count } गतिविधियों और { $start_time } के बाद जर्नल में हुई प्रोसेसिंग से लिखा गया।
+    }
+
+journal.window.home.originals.group.delete.heading = { $group_name } की मूल प्रतियाँ मिटाएँ?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+    [one] { $original_count } मूल प्रति ({ $size }) ट्रैश में गए बिना अभी मिट जाएगी।
+   *[other] { $original_count } मूल प्रतियाँ ({ $size }) ट्रैश में गए बिना अभी मिट जाएँगी।
+    }
+
+journal.window.home.originals.group.delete.rest = टेक्स्ट, नोट और बाकी सब कुछ बना रहता है।
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+    [one] { $original_count } मूल प्रति ({ $size }) ट्रैश में जाती है।
+   *[other] { $original_count } मूल प्रतियाँ ({ $size }) ट्रैश में जाती हैं।
+    }
+
+journal.window.home.originals.group.heading = महीने और डिवाइस के अनुसार
+
+journal.window.home.originals.group.keep.backup = जिन प्रतियों को आपके बैकअप ने कॉपी किया था, वे अगले बैकअप के बाद इस सूची में वापस आ जाएँगी।
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+    [one] { $original_count } मूल प्रति ({ $size }) अपनी जगह पर रहती है।
+   *[other] { $original_count } मूल प्रतियाँ ({ $size }) अपनी जगह पर रहती हैं।
+    }
+
+journal.window.home.originals.group.keep.heading = { $group_name } की मूल प्रतियाँ अभी के लिए रखें?
+
+journal.window.home.originals.group.keep.retention = जिन प्रतियों को डेटा रखने की आपकी सेटिंग्स ने चिह्नित किया था, वे अगली बार सूची फिर बनने पर वापस आ जाएँगी, जो हर दिन होता है।
+
+journal.window.home.originals.group.left.count = { $quantity ->
+    [one] { $original_count } मूल प्रति बची है।
+   *[other] { $original_count } मूल प्रतियाँ बची हैं।
+    }
+
+journal.window.home.originals.group.left.none = यहाँ तय करने के लिए कुछ नहीं बचा है।
+
+journal.window.home.originals.group.left.out = { $quantity ->
+    [one] { $recording_count } रिकॉर्डिंग इसमें शामिल नहीं है। इसकी अलग से समीक्षा करें।
+   *[other] { $recording_count } रिकॉर्डिंग इसमें शामिल नहीं हैं। इनकी एक-एक करके समीक्षा करें।
+    }
+
+journal.window.home.originals.group.nothing.done = कुछ भी मिटाया नहीं गया और न ही सूची से हटाया गया।
+
+journal.window.home.originals.group.one.by.one = एक-एक करके
+
+journal.window.home.originals.group.open = सिर्फ़ यही दिखाएँ
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+    [one] मिटाना जारी: अब तक { $original_count } में से { $done_count } मूल प्रति।
+   *[other] मिटाना जारी: अब तक { $original_count } में से { $done_count } मूल प्रतियाँ।
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+    [one] रखना जारी: अब तक { $original_count } में से { $done_count } मूल प्रति।
+   *[other] रखना जारी: अब तक { $original_count } में से { $done_count } मूल प्रतियाँ।
+    }
+
+journal.window.home.originals.group.show.all = सभी मूल प्रतियाँ दिखाएँ
+
+journal.window.home.originals.group.show.more = { $group_count } और दिखाएँ
+
+journal.window.home.originals.group.stay.open = काम पूरा होने तक यह पेज खुला रखें। बाहर जाने या दूसरा पेज खोलने पर यह रुक जाता है।
+
+journal.window.home.originals.group.stop = रोकें
+
+journal.window.home.originals.group.stopped.changed = यह रुक गया क्योंकि आपके जवाब देने के बाद से इनमें से किसी में बदलाव हुआ है।
+
+journal.window.home.originals.group.stopped.days = यह रुक गया क्योंकि आपके जवाब के बाद से मूल प्रतियों के ट्रैश में रहने के दिनों की संख्या बदल गई है।
+
+journal.window.home.originals.group.stopped.hidden = यह रुक गया क्योंकि यह पेज सामने नहीं था।
+
+journal.window.home.originals.group.stopped.left = { $group_name }: जब आप यह पेज छोड़कर गए, तब यह रुक गया। हो सकता है इसने उन मूल प्रतियों का काम पूरा कर लिया हो जिन पर यह पहले से काम कर रहा था। यहाँ जो सूची है, वह बाकी बची हुई है।
+
+journal.window.home.originals.group.stopped.look = इसकी अलग से समीक्षा करें:
+
+journal.window.home.originals.group.stopped.notkept = यह रुक गया क्योंकि इनमें से कुछ को सूची से हटाया नहीं जा सका।
+
+journal.window.home.originals.group.stopped.owner = आपने इसे रोका।
+
+journal.window.home.originals.group.stopped.partial = यह रुक गया क्योंकि इनमें से किसी में काम तय तरीके से नहीं हुआ।
+
+journal.window.home.originals.group.stopped.refused = यह रुक गया क्योंकि अगली प्रतियों पर काम शुरू नहीं हो सका। हो सकता है कोई और चीज़, जैसे बैकअप या दूसरा टैब, इन मूल प्रतियों का इस्तेमाल कर रहा हो।
+
+journal.window.home.originals.group.stopped.unknown = यह रुक गया क्योंकि यह साफ़ नहीं है कि पिछली प्रतियों के साथ क्या हुआ।
+
+journal.window.home.originals.group.stopped.unread = यह रुक गया क्योंकि अगली प्रतियाँ पढ़ी नहीं जा सकीं।
+
+journal.window.home.originals.group.stopping = रोका जा रहा है। जिन पर काम चल रहा है, उनके पूरा होने का इंतज़ार है।
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+    [one] { $recording_count } रिकॉर्डिंग मिटाने का काम पूरा नहीं हुआ। आप इसे नीचे की सूची से पूरा कर सकते हैं।
+   *[other] { $recording_count } रिकॉर्डिंग मिटाने का काम पूरा नहीं हुआ। आप इन्हें नीचे की सूची से पूरा कर सकते हैं।
+    }
+
+journal.window.home.originals.group.unread = ये मूल प्रतियाँ पढ़ी नहीं जा सकीं। कुछ भी मिटाया नहीं गया।
+
+journal.window.home.originals.group.wait = मिटाने का एक काम चल रहा है। इसके पूरा होने पर आप और मूल प्रतियाँ मिटा या रख सकते हैं।
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+    [one] { $original_count } मूल प्रति मिट गई या ट्रैश में भेजी गई। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि क्या हुआ।
+   *[other] { $original_count } मूल प्रतियाँ मिट गईं या ट्रैश में भेजी गईं। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि क्या हुआ।
+    }
+
+journal.window.home.originals.row.open.transcripts = बातचीत के टेक्स्ट में खोलें
+
+journal.window.home.originals.row.says.described = विवरण: { $words }
+
+journal.window.home.originals.row.says.heard = सुना गया: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = अभी पढ़ा नहीं गया है, इसलिए दिखाने के लिए कोई शब्द नहीं हैं।
+
+journal.window.home.originals.row.says.nothing.heard = कोई बोली नहीं मिली।
+
+journal.window.home.originals.row.says.nothing.shown = स्क्रीन पर कोई शब्द नहीं मिले।
+
+journal.window.home.originals.row.says.private = आपने इसे शामिल न करने का विकल्प चुना, इसलिए दिखाने के लिए कोई शब्द नहीं हैं।
+
+journal.window.home.originals.row.says.shown = स्क्रीन पर: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = शब्द पढ़े नहीं जा सके।
+
+journal.window.home.week.days.no.memory = { $days } की कोई याद यहाँ नहीं है।
+
+journal.window.home.week.days.nothing.shared = { $days } से आपके जर्नल में कुछ नहीं है।
+
+journal.window.items.filters.toggle = फ़िल्टर
+
+journal.window.items.filters.toggle.on = फ़िल्टर: चालू
+
+journal.window.items.reader.imported = { $day } को इंपोर्ट किया गया
+
+journal.window.items.screenshot.untitled = स्क्रीनशॉट
+
+journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.year.thread.group.seen.once = एक बार दिखा

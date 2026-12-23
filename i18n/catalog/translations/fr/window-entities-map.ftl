@@ -472,13 +472,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = afficher les { $slot1 } { $slot2 }
 
-journal.window.entities.copy.grid.title = moments au fil du temps
+journal.window.entities.copy.grid.title = notes au fil du temps
 
 journal.window.entities.copy.grid.unit.none = rien pour l’instant
 
-journal.window.entities.copy.grid.unit.one = moment
+journal.window.entities.copy.grid.unit.one = note
 
-journal.window.entities.copy.grid.unit.other = moments
+journal.window.entities.copy.grid.unit.other = notes
 
 journal.window.entities.copy.hide.pane.help = passe dans les entités masquées. tu peux la réafficher. ses notes, et ses détections dans ses facettes, sortent de la recherche et les agents connectés n’y ont plus accès.
 
@@ -486,9 +486,9 @@ journal.window.entities.copy.obs.disclosure = moments les plus récents à l’�
 
 journal.window.entities.copy.obs.empty = rien avec { $slot1 } pour l’instant.
 
-journal.window.entities.copy.obs.heading = moments
+journal.window.entities.copy.obs.heading = notes
 
-journal.window.entities.copy.obs.load.failed = impossible de charger ces moments. réessayer →
+journal.window.entities.copy.obs.load.failed = impossible de charger ces notes. réessayer →
 
 journal.window.entities.copy.obs.source.link.title = voir ce jour
 
@@ -1380,11 +1380,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = des photos de réunions suggèrent qu’il pourrait s’agir de la même personne.
 
-journal.window.entities.merge.evidence.name.variant = nom similaire
+journal.window.entities.merge.evidence.name.variant = les deux noms sont similaires
 
 journal.window.entities.merge.evidence.same.email = même adresse e-mail
 
-journal.window.entities.merge.evidence.shared.alias = alias en commun
+journal.window.entities.merge.evidence.shared.alias = les deux sont connus sous le même nom
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
         [one] { $total } paire gardée séparée.
@@ -1547,17 +1547,17 @@ journal.window.entities.notes.count = { $notes_quantity ->
 journal.window.entities.notes.none = aucune note
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-        [one] { $observations } observation sur { $days_quantity ->
+    [one] { $observations } note sur { $days_quantity ->
             [one] { $days } jour
             [many] { $days } de jours
            *[other] { $days } jours
         }
-        [many] { $observations } d’observations sur { $days_quantity ->
+    [many] { $observations } de notes sur { $days_quantity ->
             [one] { $days } jour
             [many] { $days } de jours
            *[other] { $days } jours
         }
-       *[other] { $observations } observations sur { $days_quantity ->
+   *[other] { $observations } notes sur { $days_quantity ->
             [one] { $days } jour
             [many] { $days } de jours
            *[other] { $days } jours
@@ -1565,27 +1565,27 @@ journal.window.entities.observation.coverage = { $observations_quantity ->
     }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-        [one] moments les plus récents à l’écran : { $visible } sur { $total_quantity ->
-            [one] { $total } moment
-            [many] { $total } de moments
-           *[other] { $total } moments
+    [one] { $visible } note la plus récente sur { $total_quantity ->
+            [one] { $total } note
+            [many] { $total } de notes
+           *[other] { $total } notes
         }
-        [many] moments les plus récents à l’écran : { $visible } sur { $total_quantity ->
-            [one] { $total } moment
-            [many] { $total } de moments
-           *[other] { $total } moments
+    [many] { $visible } de notes les plus récentes sur { $total_quantity ->
+            [one] { $total } note
+            [many] { $total } de notes
+           *[other] { $total } notes
         }
-       *[other] moments les plus récents à l’écran : { $visible } sur { $total_quantity ->
-            [one] { $total } moment
-            [many] { $total } de moments
-           *[other] { $total } moments
+   *[other] { $visible } notes les plus récentes sur { $total_quantity ->
+            [one] { $total } note
+            [many] { $total } de notes
+           *[other] { $total } notes
         }
     }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-        [one] { $count } moment
-        [many] { $count } de moments
-       *[other] { $count } moments
+    [one] { $count } note
+    [many] { $count } de notes
+   *[other] { $count } notes
     }
 
 journal.window.entities.observation.latest.day = jour le plus récent : { $day }
@@ -1595,9 +1595,9 @@ journal.window.entities.observation.none.with.entity = rien avec { $entity_name 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-        [one] afficher { $observations } observation
-        [many] afficher les { $observations } d’observations
-       *[other] afficher les { $observations } observations
+    [one] afficher { $observations } note
+    [many] afficher { $observations } de notes
+   *[other] afficher les { $observations } notes
     }
 
 journal.window.entities.response.alias.conflict = L’alias "{ $alias }" entre en conflit avec l’entité "{ $conflicting_name }".
@@ -2320,7 +2320,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = impossi
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = impossible de chercher une cible de fusion.
 
-journal.window.entities.window.explanation.failed.to.load.observations = impossible de charger les observations
+journal.window.entities.window.explanation.failed.to.load.observations = impossible de charger ces notes
 
 journal.window.entities.window.explanation.look.like.an.id = ressemblent à un identifiant
 
@@ -2752,7 +2752,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = s’est enrichie à mesure que d’autres éléments sont arrivés
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = activité masquée. elle reste dans ton journal.
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = masquée dans les vues, la recherche et les nouvelles requêtes d’agents. elle reste dans ton journal.
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = masquée avec la commande solstone
 
@@ -2902,16 +2902,16 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-        [one] { $count } élément de preuve
-        [many] { $count } d’éléments de preuve
-       *[other] { $count } éléments de preuve
+    [one] { $count } moment
+    [many] { $count } de moments
+   *[other] { $count } moments
     }
 
 journal.window.facets.curation.facet.additional.names = apparaît aussi sous les noms { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = l’activité dans ton journal cadre mal avec tes facettes. créer la facette "{ $facet_name }" ?
+journal.window.facets.curation.facet.create.question = créer la facette "{ $facet_name }" ?
 
-journal.window.facets.curation.facet.create.scope = une nouvelle facette commence vide et se remplit à partir des jours suivants. les activités passées restent en place et tu peux toujours créer la facette plus tard dans les paramètres.
+journal.window.facets.curation.facet.create.scope = une partie de ton journal cadre mal avec tes facettes. une nouvelle facette commence vide et se remplit à partir des jours suivants. les activités passées restent en place, et tu peux toujours en créer une plus tard dans les paramètres.
 
 journal.window.facets.curation.facet.dismissed.receipt = facette "{ $facet_name }" ignorée. elle ne sera plus suggérée.
 
@@ -5567,7 +5567,7 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [many] maintien de { $total } de paires séparées…
        *[other] maintien de { $total } paires séparées…
     }
-journal.window.entities.observation.none.with.entity.shared = aucun moment direct avec { $entity_name } ici pour l’instant. les liens ci-dessus proviennent d’évènements partagés.
+journal.window.entities.observation.none.with.entity.shared = aucune note sur { $entity_name } ici pour l’instant. les liens ci-dessus proviennent d’évènements partagés.
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
     [one] { $resolved } choix enregistré comme { $candidate_name } ; { $remaining_quantity ->
         [one] { $remaining } restant dans ce groupe.
@@ -5633,3 +5633,37 @@ journal.window.entities.linkedin.open = ouvrir le jour de la mise en relation
 journal.window.entities.linkedin.removed = tu as indiqué que la relation LinkedIn portant ce nom est quelqu’un d’autre.
 
 journal.window.entities.linkedin.undo = annuler
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+    [one] et { $more } de plus
+    [many] et { $more } de plus
+   *[other] et { $more } de plus
+    }
+
+journal.window.entities.detail.aliases.show.fewer = afficher moins
+
+journal.window.entities.merge.suggestion.facets = dans { $facets }
+
+journal.window.facets.activities.hide.failed = impossible de masquer ceci. l’activité est toujours affichée. réessaie.
+
+journal.window.facets.activities.title.show.all = afficher le titre complet
+
+journal.window.facets.activities.title.show.less = afficher moins
+
+journal.window.facets.activities.unhide.failed = impossible d’afficher ceci à nouveau. l’activité est toujours masquée. réessaie.
+
+journal.window.facets.curation.pair.more = autres enregistrements et détails
+
+journal.window.facets.experiences.empty.day.today = les épisodes marquants d’aujourd’hui apparaissent une fois la journée terminée, ou tu peux en commencer un toi-même.
+
+journal.window.facets.experiences.empty.day.today.heading = aucune expérience aujourd’hui pour l’instant
+
+journal.window.map.disclosure.label.how.nights.are.counted = comment les nuits sont comptées
+
+journal.window.map.place.recorded.range = de { $first } à { $last }
+
+journal.window.map.place.recorded.range.today = de { $first } à aujourd’hui
+
+journal.window.map.visible.text.a.night.counts = une nuit compte lorsqu’une visite ou un séjour en un lieu couvre au moins deux heures entre { $from } et { $to }.
+
+journal.window.map.visible.text.one.stop.one.row = quand plusieurs de tes appareils se trouvaient au même arrêt, cela compte pour une seule ligne. les mesures prises à cet endroit à ce moment-là y sont rattachées.

@@ -492,7 +492,7 @@ journal.window.backup.copy.offload.labels.projected = తీసివేసి�
 
 journal.window.backup.copy.offload.labels.proposed = మీ జర్నల్ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
 
-journal.window.backup.copy.offload.labels.raw.media = మీ జర్నల్ కంప్యూటర్‌లో
+journal.window.backup.copy.offload.labels.raw.media = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని అసలు మీడియా
 
 journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } కంటే తక్కువ
 
@@ -660,7 +660,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = బ్యాక�
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ బ్యాకప్ కాపీ సమగ్రత తనిఖీలో విఫలమైంది, పాడై ఉండవచ్చు.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ సమగ్రత తనిఖీ నడవలేదు (బ్యాకప్ బిజీగా ఉంది, లేదా టైమ్‌అవుట్ అయింది), కాబట్టి బ్యాకప్ కాపీ ధృవీకరణ కాలేదు.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ తర్వాతి తనిఖీ బ్యాకప్ చెక్కుచెదరకుండా ఉందని నిర్ధారించలేకపోయింది.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = సున్నా లేదా అంతకంటే పెద్ద పూర్ణాంకాలు వాడి, మళ్ళీ సేవ్ చేయండి.
 
@@ -692,7 +692,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = �
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = ఒకటి కంటే ఎక్కువ బ్యాకప్‌లు సరిపోలాయి, అందువల్ల ఏదీ రీస్టోర్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = బ్యాకప్ ఆఫ్ చేసి తొలగించడం, ఏదీ తొలగించకముందే ఆగింది, కాబట్టి మళ్ళీ ప్రయత్నించడం సురక్షితం.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం ఆగిపోయింది, ఈ ప్రయత్నంలో ఏదీ తొలగలేదు. మళ్ళీ ప్రయత్నించండి; ఇలాగే ఆగుతూ ఉంటే, మీ కనెక్షన్, బ్యాకప్ నిల్వను సరిచూడండి.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = మీ జర్నల్‌తో వచ్చే బ్యాకప్ ప్రోగ్రామ్ లేదు, కాబట్టి బ్యాకప్‌లో మార్పులు ఏమీ చేయలేదు.
 
@@ -3982,7 +3982,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = దిగుమతి నిర్ధారించబడలేదు
 
-journal.window.import.strings.untimed.transcript = ఈ ఫైల్‌లో మాట్లాడిన వంతులకు సమయాలు కనిపించలేదు. అందుకే ప్రతి పంక్తినీ అలాగే ఉంచి, దిగుమతి మొదలైన సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది. మీ ట్రాన్‌స్క్రిప్ట్‌లలోని సమయాల ఫార్మాట్‌ను జర్నల్ ఇంకా చదవలేకపోతే, { $ask_start }దీన్ని చేర్చమని మమ్మల్ని అడగండి{ $ask_end }.
+journal.window.import.strings.untimed.transcript = ఈ ఫైల్‌లో మాట్లాడిన వంతులకు సమయాలు కనిపించలేదు. అందుకే ప్రతి పంక్తినీ అలాగే ఉంచి, దిగుమతి మొదలైన సమయానికి ఒకే సెగ్మెంట్‌గా చేరింది. మీ ట్రాన్స్క్రిప్ట్‌లలోని సమయాల ఫార్మాట్‌ను జర్నల్ ఇంకా చదవలేకపోతే, { $ask_start }దాన్ని చేర్చమని మమ్మల్ని అడగండి{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = అప్‌లోడ్ వివరాలు
 
@@ -5047,3 +5047,114 @@ journal.window.backup.history.details = ఈ బ్యాకప్ గురి�
 journal.window.backup.verification.passed = తనిఖీ చేసిన డేటాలో సమస్యలు ఏవీ కనిపించలేదు
 
 journal.window.import.history.label.added = చేర్చినది
+
+journal.window.backup.copy.operation.reason.labels.backup.running = బ్యాకప్ పని నడుస్తోంది, కాబట్టి ఏదీ ఆఫ్ కాలేదు లేదా తొలగలేదు. అది పూర్తయ్యే వరకు వేచి ఉండి, మళ్ళీ ప్రయత్నించండి.
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం స్టార్ట్ చేయడం సాధ్యం కాలేదు. బ్యాకప్‌లో ఎలాంటి మార్పులూ జరగలేదు.
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం మధ్యలో ఆగిపోయింది, కాబట్టి అందులో కొంత లేదా అంతా తొలగిపోయి ఉండవచ్చు. బ్యాకప్ ఇంకా ఆన్‌లో ఉంటే, పూర్తి చేయడానికి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+    [one] { $count } సృష్టించబడింది
+   *[other] { $count } సృష్టించబడ్డాయి
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+    [one] { $count } జత అయింది
+   *[other] { $count } జత అయ్యాయి
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } సృష్టించబడింది
+   *[other] { $count } సృష్టించబడ్డాయి
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } జత అయింది
+   *[other] { $count } జత అయ్యాయి
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } కాపీ అయింది
+   *[other] { $count } కాపీ అయ్యాయి
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+    [one] { $count } దాటవేయబడింది
+   *[other] { $count } దాటవేయబడ్డాయి
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+    [one] అప్‌డేట్ చేసిన 1 ఎంట్రీ ఫాసెట్ లేకుండానే ఉంది.
+   *[other] అప్‌డేట్ చేసిన { $count } ఎంట్రీలు ఫాసెట్ లేకుండానే ఉన్నాయి.
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+    [one] 1 వ్యాయామం ఫాసెట్ లేకుండానే ఉంది.
+   *[other] { $count } వ్యాయామాలు ఫాసెట్ లేకుండానే ఉన్నాయి.
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] మొదటి శుక్రవారం
+    [second] రెండో శుక్రవారం
+    [third] మూడో శుక్రవారం
+    [fourth] నాలుగో శుక్రవారం
+    [fifth] ఐదో శుక్రవారం
+   *[last] చివరి శుక్రవారం
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] మొదటి సోమవారం
+    [second] రెండో సోమవారం
+    [third] మూడో సోమవారం
+    [fourth] నాలుగో సోమవారం
+    [fifth] ఐదో సోమవారం
+   *[last] చివరి సోమవారం
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] మొదటి శనివారం
+    [second] రెండో శనివారం
+    [third] మూడో శనివారం
+    [fourth] నాలుగో శనివారం
+    [fifth] ఐదో శనివారం
+   *[last] చివరి శనివారం
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] మొదటి ఆదివారం
+    [second] రెండో ఆదివారం
+    [third] మూడో ఆదివారం
+    [fourth] నాలుగో ఆదివారం
+    [fifth] ఐదో ఆదివారం
+   *[last] చివరి ఆదివారం
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] మొదటి గురువారం
+    [second] రెండో గురువారం
+    [third] మూడో గురువారం
+    [fourth] నాలుగో గురువారం
+    [fifth] ఐదో గురువారం
+   *[last] చివరి గురువారం
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] మొదటి మంగళవారం
+    [second] రెండో మంగళవారం
+    [third] మూడో మంగళవారం
+    [fourth] నాలుగో మంగళవారం
+    [fifth] ఐదో మంగళవారం
+   *[last] చివరి మంగళవారం
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] మొదటి బుధవారం
+    [second] రెండో బుధవారం
+    [third] మూడో బుధవారం
+    [fourth] నాలుగో బుధవారం
+    [fifth] ఐదో బుధవారం
+   *[last] చివరి బుధవారం
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base }, { $days } నాడు

@@ -2058,7 +2058,7 @@ journal.cli.describe.stored.error.truncated = Respuesta markdown truncada para {
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: extracción limitada antes de guardarla en el diario. longitud anómala saneada o recortada]
 
-journal.cli.describe.stored.note.ocr = texto reconocido en tus pantallas. puede contener errores. indica qué estaba visible, no qué leíste, tecleaste o hiciste. las contraseñas y otros secretos se ocultan en lo posible. tus reglas de ocultamiento no se aplican.
+journal.cli.describe.stored.note.ocr = texto reconocido en tus pantallas. puede contener errores de reconocimiento. esto indica qué estaba visible, no qué leíste, escribiste o hiciste. las contraseñas y otros secretos se ocultan en la medida de lo posible; lo que dejas fuera de las descripciones de pantalla no se quita de este texto.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 

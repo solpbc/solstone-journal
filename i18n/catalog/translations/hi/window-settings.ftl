@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = इसमें थोड़ी जगह
 
 journal.window.host.disk.low.title = आपके जर्नल की डिस्क में कम जगह बची है
 
-journal.window.local.access.consent.needed = स्थानीय पहुँच चालू होने पर इस कंप्यूटर का कोई भी खाता और यहाँ चल रहा कोई भी प्रोग्राम बिना पूछे आपका जर्नल खोल सकता है। चालू करने के लिए पुष्टि करें।
+journal.window.local.access.consent.needed = स्थानीय पहुँच खोलने से आपके जर्नल के कंप्यूटर का कोई भी खाता और वहाँ चल रहा कोई भी प्रोग्राम बिना पूछे आपका जर्नल खोल सकता है। इसे चालू करने के लिए पुष्टि करें।
 
 journal.window.local.access.heading = अपना जर्नल खोलें
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = यह लिंक पहले इ�
 
 journal.window.local.access.save.failed = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
-journal.window.local.access.unavailable = इस विकल्प के लिए इस कंप्यूटर पर आपके जर्नल का निजी कनेक्शन चाहिए, जो अभी नहीं चल रहा है। उसके चलने तक स्थानीय पहुँच खुली रहेगी।
+journal.window.local.access.unavailable = इस विकल्प के लिए आपके जर्नल का निजी कनेक्शन चाहिए, जो अभी आपके जर्नल के कंप्यूटर पर नहीं चल रहा है। उसके चलने तक स्थानीय पहुँच खुली रहेगी।
 
 journal.window.not.found.detail = माँगा गया URL सर्वर पर नहीं मिला। अगर आपने URL खुद लिखा था, तो उसकी वर्तनी जाँचें और फिर कोशिश करें।
 
@@ -690,13 +690,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = स्थानीय पहुँच बंद करें
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = क्या इस कंप्यूटर पर स्थानीय पहुँच बंद करें?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = क्या आपके जर्नल के कंप्यूटर पर स्थानीय पहुँच बंद करें?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = बंद रखें
 
 journal.window.settings.consent.settings.feedback.keep.it.open = खुला रखें
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = क्या इस कंप्यूटर पर सभी के लिए अपना जर्नल खोलें?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = क्या आपके जर्नल के कंप्यूटर पर सभी के लिए अपना जर्नल खोलें?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = हाँ, खोलें
 
@@ -1059,7 +1059,7 @@ journal.window.settings.field.label.name = नाम
 
 journal.window.settings.field.label.older.than = इससे पुराने
 
-journal.window.settings.field.label.open.to.this.computer = इस कंप्यूटर पर खुला
+journal.window.settings.field.label.open.to.this.computer = आपके जर्नल के कंप्यूटर पर सभी के लिए खुला
 
 journal.window.settings.field.label.operational.logs = संचालन लॉग
 
@@ -1095,7 +1095,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = कुंजी कॉन्फ़िगर है (बदलने के लिए नया मान दर्ज करें)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = जानकारी ढकने का नियम जोड़ें…
+journal.window.settings.field.placeholder.add.a.redaction.rule = शामिल न करने के लिए कुछ लिखें…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = इस गतिविधि का छोटा विवरण
 
@@ -1249,7 +1249,7 @@ journal.window.settings.garmin.response.response = { $slot1 } ने कुछ �
 
 journal.window.settings.garmin.response.stopped = जाँच पूरी होने से पहले रुक गई। आपका जर्नल इसे अगली जाँच पर फिर शुरू करेगा।
 
-journal.window.settings.garmin.response.storage = आपका जर्नल { $slot1 } से आई सामग्री सहेज नहीं सका। देखें कि इस कंप्यूटर पर खाली जगह है।
+journal.window.settings.garmin.response.storage = आपका जर्नल { $slot1 } से आई सामग्री सहेज नहीं सका। जाँचें कि आपके जर्नल के कंप्यूटर पर खाली जगह है।
 
 journal.window.settings.garmin.response.unavailable = { $slot1 } से संपर्क नहीं हो सका। आपका जर्नल अगली जाँच पर फिर कोशिश करेगा।
 
@@ -1377,7 +1377,7 @@ journal.window.settings.granola.response.response = { $slot1 } ने कुछ 
 
 journal.window.settings.granola.response.stopped = जाँच पूरी होने से पहले रुक गई। आपका जर्नल इसे अगली जाँच पर फिर शुरू करेगा।
 
-journal.window.settings.granola.response.storage = आपका जर्नल { $slot1 } से आई सामग्री सहेज नहीं सका। देखें कि इस कंप्यूटर पर खाली जगह है।
+journal.window.settings.granola.response.storage = आपका जर्नल { $slot1 } से आई सामग्री सहेज नहीं सका। जाँचें कि आपके जर्नल के कंप्यूटर पर खाली जगह है।
 
 journal.window.settings.granola.response.transcript = { $slot1 } ने एक मीटिंग की बातचीत का टेक्स्ट शामिल नहीं किया। आपका जर्नल अगली जाँच पर फिर कोशिश करेगा।
 
@@ -1457,11 +1457,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = वे सेटिंग्स सहेजी नहीं जा सकीं।
 
-journal.window.settings.importance.labels.high.high.priority = ऊँची प्राथमिकता
+journal.window.settings.importance.labels.high.high.priority = ज़्यादा
 
-journal.window.settings.importance.labels.ignore.ignored = नज़रअंदाज़ किया गया
+journal.window.settings.importance.labels.ignore.ignored = नज़रअंदाज़ करें
 
-journal.window.settings.importance.labels.low.low.priority = कम प्राथमिकता
+journal.window.settings.importance.labels.low.low.priority = कम
 
 journal.window.settings.importance.labels.normal.normal = सामान्य
 
@@ -1481,7 +1481,7 @@ journal.window.settings.link.label.settings = सेटिंग्स
 
 journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 }के बुकमार्क से एक पेज खुलता है। वह आपको जर्नल ऐप से या solstone journal open चलाकर अपना जर्नल खोलने को कहता है। जर्नल के फिर शुरू होने तक इस ब्राउज़र की पहुँच बनी रहती है। किसी और ब्राउज़र को नया एक बार इस्तेमाल होने वाला लिंक चाहिए।
 
-journal.window.settings.local.access.open.address = खुला: इस कंप्यूटर का इस्तेमाल करने वाला कोई भी व्यक्ति और इस पर चल रहा कोई भी प्रोग्राम आपका जर्नल इस पते पर खोल सकता है:{ $slot1 }{ $journal_address }।
+journal.window.settings.local.access.open.address = खुला: आपके जर्नल के कंप्यूटर का इस्तेमाल करने वाला कोई भी व्यक्ति और उस पर चल रहा कोई भी प्रोग्राम आपका जर्नल इस पते पर खोल सकता है:{ $slot1 }{ $journal_address }।
 
 journal.window.settings.logs.class.awareness = बैकग्राउंड गतिविधि के लॉग
 
@@ -1787,7 +1787,7 @@ journal.window.settings.plaud.response.signin.denied = { $provider } ने स�
 
 journal.window.settings.plaud.response.signin.unavailable = { $provider } से साइन इन अभी शुरू नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
 
-journal.window.settings.plaud.response.storage = आपका जर्नल { $provider } से आई सामग्री सहेज नहीं सका। देखें कि इस कंप्यूटर पर खाली जगह है।
+journal.window.settings.plaud.response.storage = आपका जर्नल { $provider } से आई सामग्री सहेज नहीं सका। जाँचें कि आपके जर्नल के कंप्यूटर पर खाली जगह है।
 
 journal.window.settings.plaud.response.unavailable = { $provider } से संपर्क नहीं हो सका। बाद में जाँचें, या हर घंटे का सिंक चालू है तो आपका जर्नल फिर कोशिश करेगा।
 
@@ -3111,17 +3111,17 @@ journal.window.settings.speech.left.out.recording.count =
 
 journal.window.settings.state.local.endpoint.disclosure = मॉडल आपके कॉन्फ़िगर किए एंडपॉइंट पर चलता है। आपके अनुरोध, जिनमें दृश्य विश्लेषण के लिए स्क्रीन की सामग्री भी है, वहीं भेजे जाते हैं।
 
-journal.window.settings.state.stt.detected.memory.template = इस मशीन पर { $slot1 } { $slot2 } खाली मेमोरी मिली।
+journal.window.settings.state.stt.detected.memory.template = आपके जर्नल के कंप्यूटर पर { $slot1 } { $slot2 } खाली मेमोरी मिली।
 
-journal.window.settings.state.stt.detected.memory.unknown = इस मशीन पर खाली मेमोरी का पता नहीं चला।
+journal.window.settings.state.stt.detected.memory.unknown = आपके जर्नल के कंप्यूटर पर खाली मेमोरी का पता नहीं चला।
 
-journal.window.settings.state.stt.explicit.local.low.template = खाली मेमोरी { $slot1 } { $slot2 } से कम है। बोली को स्थानीय रूप से टेक्स्ट में बदलना फिर भी चल सकता है, लेकिन इस दौरान मशीन धीमी या अस्थिर हो सकती है।
+journal.window.settings.state.stt.explicit.local.low.template = खाली मेमोरी { $slot1 } { $slot2 } से कम है। बोली को स्थानीय रूप से टेक्स्ट में बदलना फिर भी चल सकता है, लेकिन इस दौरान आपके जर्नल का कंप्यूटर धीमा या अस्थिर हो सकता है।
 
 journal.window.settings.state.stt.local.requirements.template = डिवाइस के मॉडल को स्थानीय रूप से बोली को टेक्स्ट में बदलने, वक्ताओं को लेबल देने और एक साथ बोलने का पता लगाने के लिए करीब { $slot1 } { $slot2 } खाली मेमोरी चाहिए।
 
 journal.window.settings.state.stt.local.unsupported = इस प्लेटफ़ॉर्म पर बोली को स्थानीय रूप से टेक्स्ट में बदलने की सुविधा नहीं है।
 
-journal.window.settings.state.stt.no.local.stt.recovery = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इस मशीन पर मेमोरी खाली करें या समर्थित प्लेटफ़ॉर्म इस्तेमाल करें। गोपनीय प्रोसेसिंग चालू होने पर यह काम उसकी सेवा पर होता है।
+journal.window.settings.state.stt.no.local.stt.recovery = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए आपके जर्नल के कंप्यूटर पर मेमोरी खाली करें या समर्थित प्लेटफ़ॉर्म इस्तेमाल करें। गोपनीय प्रोसेसिंग चालू होने पर यह काम सेवा पर होता है।
 
 journal.window.settings.storage.day = दिन
 
@@ -3263,7 +3263,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ऐप में शामिल बोली मॉडल के साथ इस डिवाइस पर चलता है।
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = इस कंप्यूटर पर स्थानीय (Linux और Windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = आपके जर्नल के कंप्यूटर पर स्थानीय (Linux और Windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = इस डिवाइस पर स्थानीय
 
@@ -3281,11 +3281,11 @@ journal.window.settings.transcribe.languages.detail.summary = कौन-सी �
 
 journal.window.settings.transcribe.languages.tell = आपकी भाषा में बोली को टेक्स्ट में बदलना कैसा चल रहा है, अच्छा हो या बुरा, सहायता में "रिपोर्ट तैयार करें" से हमें बताएँ।
 
-journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } खाली मेमोरी इस मशीन पर मिली।
+journal.window.settings.transcribe.memory.detected = आपके जर्नल के कंप्यूटर पर { $available }{ $slot1 }{ $slot2 } खाली मेमोरी मिली।
 
 journal.window.settings.transcribe.memory.requirement = स्थानीय ट्रांसक्रिप्शन को करीब{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } खाली मेमोरी चाहिए।
 
-journal.window.settings.transcribe.memory.unknown = इस मशीन पर खाली मेमोरी का पता नहीं चला।
+journal.window.settings.transcribe.memory.unknown = आपके जर्नल के कंप्यूटर पर खाली मेमोरी का पता नहीं चला।
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -3769,7 +3769,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = सभी डिफ़ॉल्ट गतिविधियाँ जुड़ी हैं
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = इस कंप्यूटर का इस्तेमाल करने वाला कोई भी व्यक्ति और इस पर चलने वाला कोई भी प्रोग्राम आपके लिंक के बिना आपका जर्नल खोल, पढ़ और बदल सकेगा।
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = आपके जर्नल के कंप्यूटर का इस्तेमाल करने वाला कोई भी व्यक्ति और उस पर चल रहा कोई भी प्रोग्राम आपके लिंक के बिना आपका जर्नल खोल, पढ़ और बदल सकेगा।
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = API की पहुँच { $slot1 } और Enterprise में मिलती है। { $slot2 } में यह शामिल नहीं है।
 
@@ -3811,9 +3811,9 @@ journal.window.settings.visible.text.click.to.change.emoji = इमोजी ब
 
 journal.window.settings.visible.text.click.to.choose.a.color = रंग चुनने के लिए क्लिक करें
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = बंद: इस कंप्यूटर पर सिर्फ़ आपका खाता आपका जर्नल खोल सकता है। दूसरे खातों को ऐसा पेज दिखता है जिसमें जर्नल की कोई सामग्री नहीं होती। सेवा के तौर पर, दूसरे खाते से या WSL के अंदर चल रहे प्रोग्राम उस तक नहीं पहुँच सकते। आपके जोड़े एजेंट और डिवाइस अपनी पहुँच बनाए रखते हैं। इस कंप्यूटर का एडमिन अब भी आपके जर्नल का फ़ोल्डर खोल सकता है।
+journal.window.settings.visible.text.closed.only.your.account.on.this = बंद: आपके जर्नल के कंप्यूटर पर सिर्फ़ आपका खाता आपका जर्नल खोल सकता है। दूसरे खातों को ऐसा पेज दिखता है जिसमें जर्नल की कोई सामग्री नहीं होती। सेवा के तौर पर, दूसरे खाते से या WSL के अंदर चल रहे प्रोग्राम उस तक नहीं पहुँच सकते। आपके जोड़े एजेंट और डिवाइस अपनी पहुँच बनाए रखते हैं। उस कंप्यूटर का एडमिन अब भी आपके जर्नल का फ़ोल्डर खोल सकता है।
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = बंद: ब्राउज़र में अपना जर्नल खोलने के लिए Mac पर जर्नल ऐप या solstone journal open से एक बार इस्तेमाल होने वाला लिंक लें। इस कंप्यूटर पर दूसरे खातों को ऐसा पेज दिखता है जिसमें आपके जर्नल की कोई सामग्री नहीं होती।
+journal.window.settings.visible.text.closed.to.open.your.journal.in = बंद: ब्राउज़र में अपना जर्नल खोलने के लिए Mac पर जर्नल ऐप या solstone journal open से एक बार इस्तेमाल होने वाला लिंक लें। आपके जर्नल के कंप्यूटर पर दूसरे खातों को ऐसा पेज दिखता है जिसमें आपके जर्नल की कोई सामग्री नहीं होती।
 
 journal.window.settings.visible.text.color = रंग
 
@@ -3939,7 +3939,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = अब �
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = पूरी तरह मिटने से पहले चीज़ें कितने समय तक ट्रैश में रहें। ट्रैश में पहले से मौजूद चीज़ों की तारीख वही रहती है।
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = हर तरह की स्क्रीन कितनी अहम है और उसे पढ़ते समय मॉडल किन निर्देशों का पालन करता है। किसी निर्देश को बदलने के लिए उसे चुनें।
+journal.window.settings.visible.text.how.much.each.kind.of.screen = जब मॉडल आपकी स्क्रीन का विवरण देता है, तो हर तरह की स्क्रीन कितनी मायने रखती है। किसी एक का निर्देश देखने या बदलने के लिए उसे चुनें।
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } समय क्षेत्र की पहचान
 
@@ -3947,11 +3947,11 @@ journal.window.settings.visible.text.identity = पहचान
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इंस्टॉल { $slot1 } मॉडल का वर्शन
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = आपकी स्क्रीन का विवरण देते समय मॉडल इन निर्देशों का पालन करता है। ये नियम स्क्रीन के टेक्स्ट पर लागू नहीं होते। स्क्रीन टेक्स्ट कुछ पासवर्ड और अन्य गोपनीय बातें छिपाता है, पर चूक भी सकता है। नियम बदलने के लिए उसे चुनें।
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = ये नियम आपकी स्क्रीन से पढ़ा गया टेक्स्ट नहीं हटाते, जिसमें अब भी पासवर्ड और दूसरी गोपनीय जानकारी हो सकती है। आपका जर्नल इनमें से कुछ को छिपाता है, लेकिन कुछ छूट सकती हैं। हर नियम मॉडल को बताता है कि स्क्रीन का विवरण देते समय क्या छोड़ना है। किसी नियम को बदलने के लिए उसे चुनें।
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = यह किसी चेहरे को किसी व्यक्ति से तभी मिलाता है जब चेहरा उसके नाम के पास या उसकी वीडियो टाइल में अकेला हो। फ़ोटो किसी व्यक्ति की तभी मानी जाती है जब आप उसे चुनें।
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = यह इस कंप्यूटर पर आपकी मीटिंग की रिकॉर्डिंग के फ़्रेम पर चलता है।
+journal.window.settings.visible.text.it.runs.on.this.computer.on = यह आपके जर्नल के कंप्यूटर पर आपकी मीटिंग रिकॉर्डिंग के फ़्रेम पर चलता है।
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = यह आपके शब्द आपके जर्नल में रखता है और वे हिस्से शामिल नहीं करता जहाँ सिर्फ़ दूसरे लोग बोलते हैं। दूसरी आवाज़ें रह सकती हैं और आपके कुछ शब्द छूट सकते हैं।
 
@@ -4007,7 +4007,7 @@ journal.window.settings.visible.text.no.description.set = कोई विवर
 
 journal.window.settings.visible.text.no.description.set.variant2 = कोई विवरण नहीं दिया गया
 
-journal.window.settings.visible.text.no.extraction.guidance = जानकारी निकालने के लिए कोई निर्देश नहीं
+journal.window.settings.visible.text.no.extraction.guidance = अभी कोई निर्देश नहीं है
 
 journal.window.settings.visible.text.no.facets.yet = अभी कोई पहलू नहीं है।
 
@@ -4019,13 +4019,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = साफ
 
 journal.window.settings.visible.text.no.paired.devices = किसी डिवाइस से जोड़ी नहीं बनी है।
 
-journal.window.settings.visible.text.no.redaction.rules.configured = जानकारी ढकने का कोई नियम कॉन्फ़िगर नहीं है
+journal.window.settings.visible.text.no.redaction.rules.configured = आपने शामिल न करने के लिए अभी कुछ नहीं जोड़ा है।
 
 journal.window.settings.visible.text.no.speech.left.out.today = आज कोई बोली नहीं छोड़ी गई
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = सूची में जोड़ने के लिए कुछ नया नहीं है।
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = जर्नल के शुरू होने के बाद से इस कंप्यूटर पर कोई भी चीज़ ब्राउज़र के बिना जर्नल तक नहीं पहुँची है।
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = आपके जर्नल के शुरू होने के बाद से आपके जर्नल के कंप्यूटर पर कोई भी चीज़ ब्राउज़र के बिना आपके जर्नल तक नहीं पहुँची है।
 
 journal.window.settings.visible.text.notifications = सूचनाएँ
 
@@ -4037,9 +4037,9 @@ journal.window.settings.visible.text.optional = (वैकल्पिक)
 
 journal.window.settings.visible.text.overview = एक नज़र में
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } और उसका बोली मॉडल जर्नल के साथ आते हैं और आपके{ $slot2 }{ $slot3 }कंप्यूटर के प्रोसेसर पर चलते हैं। इसलिए कुछ इंस्टॉल नहीं करना है। { $slot4 } देखें।
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } और उसका बोली मॉडल जर्नल के साथ आते हैं और आपके{ $slot2 }{ $slot3 }जर्नल के कंप्यूटर के प्रोसेसर पर चलते हैं, इसलिए कुछ इंस्टॉल नहीं करना है। { $slot4 } देखें।
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } Mac पर नहीं चल सकता। इस Mac पर बोली को टेक्स्ट में बदलने के लिए{ $slot3 }{ $slot4 }"{ $slot2 } - स्थानीय प्रोसेसिंग" चुनें।
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } Mac पर नहीं चल सकता। अपने जर्नल के कंप्यूटर पर बोली को टेक्स्ट में बदलने के लिए{ $slot3 }{ $slot4 }"{ $slot2 } - स्थानीय प्रोसेसिंग" चुनें।
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } जर्नल के साथ आता है। चलने से पहले, आपका जर्नल { $slot3 } से बोली का मॉडल ({ $slot2 }) इस जर्नल के प्रदाता कैश में लाता है। { $slot4 } देखें। इस कमांड से इंस्टॉल करें:
 
@@ -4061,15 +4061,15 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = दू
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = इस पहलू की हाल की कार्रवाइयाँ और बदलाव।
 
-journal.window.settings.visible.text.redaction.rules = जानकारी ढकने के नियम
+journal.window.settings.visible.text.redaction.rules = स्क्रीन विवरण में क्या शामिल नहीं करना है
 
 journal.window.settings.visible.text.results = नतीजे
 
 journal.window.settings.visible.text.retry = फिर कोशिश करें
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = इस कंप्यूटर पर स्थानीय तौर पर बोली को टेक्स्ट में बदलने के लिए इस्तेमाल होने वाला हार्डवेयर
+journal.window.settings.visible.text.runtime.preference.for.local.helper = आपके जर्नल के कंप्यूटर पर स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इस्तेमाल होने वाला हार्डवेयर
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = इस होस्ट पर { $slot1 } के लिए पसंदीदा रनटाइम
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = आपके जर्नल के कंप्यूटर पर { $slot1 } के लिए पसंदीदा रनटाइम
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = इस कंप्यूटर पर { $slot1 } हेल्पर के लिए पसंदीदा रनटाइम
 
@@ -4135,9 +4135,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = अगर ऑडियो में बोली नहीं मिलती, तो यह सेटिंग तय करती है कि उसे रखें या प्रोसेसिंग के बाद हटाने की सूची में डालें। यह मूल मीडिया और हर डेटा स्ट्रीम की अलग सेटिंग से स्वतंत्र है। आपकी मंज़ूरी तक कुछ भी नहीं मिटता।
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = तय करें कि इस कंप्यूटर के दूसरे खाते और प्रोग्राम आपके लिंक के बिना आपका जर्नल खोल सकते हैं या नहीं।
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = तय करें कि आपके जर्नल के कंप्यूटर के दूसरे खाते और प्रोग्राम आपके लिंक के बिना आपका जर्नल खोल सकते हैं या नहीं।
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = तय करें कि इस कंप्यूटर के दूसरे खाते और प्रोग्राम आपका जर्नल खोल सकते हैं या नहीं।
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = तय करें कि आपके जर्नल के कंप्यूटर के दूसरे खाते और प्रोग्राम आपका जर्नल खोल सकते हैं या नहीं।
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = यह सब बाद में बदला जा सकता है।
 
@@ -4197,7 +4197,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = श्रेणी का कॉन्फ़िगरेशन एक ऑब्जेक्ट होना चाहिए
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = जानकारी ढकने का हर नियम 200 या कम अक्षरों का होना चाहिए
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = हर नियम 200 या उससे कम अक्षरों का होना चाहिए
 
 journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }के लिए extraction स्ट्रिंग होना चाहिए
 
@@ -4205,7 +4205,7 @@ journal.window.settings.vision.detail.importance = { $slot1 }{ $name } की �
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions का मान 5 से 100 के बीच की पूर्ण संख्या होना चाहिए
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact में ज़्यादा से ज़्यादा 50 नियम हो सकते हैं
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = ज़्यादा से ज़्यादा 50 नियम हो सकते हैं
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact स्ट्रिंग की सूची होनी चाहिए
 
@@ -7885,3 +7885,55 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 }
 journal.window.sources.photos.estimate.gloss2 = हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास को किसी भी समय स्थिति में रोका या फिर शुरू किया जा सकता है।
 journal.window.sources.source.or.date.unit.label.other = अन्य डेटा स्रोत
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+    [one] { $count } डिवाइस ने वर्शन नहीं भेजा है
+   *[other] { $count } डिवाइसों ने वर्शन नहीं भेजा है
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = आपके बैकअप स्टोरेज की किसी फ़ाइल में वह चीज़ हो सकती है जिसे आपने पूरी तरह मिटा दिया है। जिस चीज़ को आपने रखा है, या आपके जर्नल की किसी दूसरी कॉपी को इसकी अब भी ज़रूरत हो सकती है, इसलिए वह फ़ाइल बनी रहती है।
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = किसी दूसरे जर्नल को मिलाने के लिए आपने जो ZIP अपलोड की थी, उसमें वह चीज़ हो सकती है जिसे आपने पूरी तरह मिटा दिया है। आपका जर्नल किसी ZIP में से सिर्फ़ एक चीज़ नहीं निकाल सकता, इसलिए वह ZIP जैसी है वैसी ही रहती है, और आपके बैकअप में मौजूद उसकी कॉपियाँ भी।
+
+journal.window.settings.facet.color.name.blue = नीला
+
+journal.window.settings.facet.color.name.brown = भूरा
+
+journal.window.settings.facet.color.name.gold = सुनहरा
+
+journal.window.settings.facet.color.name.gray = सलेटी
+
+journal.window.settings.facet.color.name.green = हरा
+
+journal.window.settings.facet.color.name.indigo = इंडिगो
+
+journal.window.settings.facet.color.name.olive = ज़ैतूनी
+
+journal.window.settings.facet.color.name.orange = नारंगी
+
+journal.window.settings.facet.color.name.purple = बैंगनी
+
+journal.window.settings.facet.color.name.red = लाल
+
+journal.window.settings.facet.color.name.rose = गुलाबी
+
+journal.window.settings.facet.color.name.teal = टील
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+    [one] { $count } खंड का टेक्स्ट है लेकिन कोई मूल फ़ाइल नहीं है, और इसे हटाने का कोई रिकॉर्ड नहीं है।
+   *[other] { $count } खंडों का टेक्स्ट है लेकिन कोई मूल फ़ाइल नहीं है, और इन्हें हटाने का कोई रिकॉर्ड नहीं है।
+    }
+
+journal.window.settings.storage.whole.counting = बाकी जर्नल की गिनती जारी है…
+
+journal.window.settings.storage.whole.only = ट्रैश को छोड़कर कुल { $total }। यह लगभग पूरे एक्सपोर्ट के आकार के बराबर है।
+
+journal.window.settings.storage.whole.total = ट्रैश को छोड़कर बाकी जर्नल के लिए अतिरिक्त { $rest }। कुल मिलाकर { $total }, लगभग पूरे एक्सपोर्ट के आकार के बराबर।
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = यह जाँच नहीं हो सकी कि जर्नल शुरू होने के बाद से कौन से प्रोग्राम बिना ब्राउज़र के आपके जर्नल तक पहुँचे हैं। जो पहुँचे हैं, वे अपडेट होने तक काम करना बंद कर देंगे।
+
+journal.window.settings.vision.category.ignored = इस तरह की स्क्रीन नज़रअंदाज़ की जाती है, इसलिए इसका निर्देश इस्तेमाल नहीं होता।
+
+journal.window.settings.vision.category.instruction = { $label } के लिए निर्देश
+
+journal.window.settings.vision.category.level = { $label } कितना मायने रखता है

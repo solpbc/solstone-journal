@@ -4262,3 +4262,5 @@ journal.cli.sol.link.serve.private = questa porta risponde solo al tuo account. 
 journal.cli.sol.link.status.access.open = Accesso: qualsiasi account su questo computer; endpoint privato in { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = Accesso: solo il tuo account, in { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = Stato: non verificato: c'è qualcosa al suo endpoint privato, ma non è stato possibile confermare che sia tuo{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = questo ripristino copia dal tuo spazio di archiviazione e il tuo diario non ha le credenziali di archiviazione. apri il tuo diario in un browser e inseriscile lì. oppure metti i dettagli di archiviazione con cui hai iniziato in un file JSON, con `repository`, `backend` e `credentials`, ed esegui di nuovo questo comando con `--byo-credentials-file` e il percorso del file.

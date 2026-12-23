@@ -3811,3 +3811,5 @@ journal.cli.sol.link.serve.private = 此端口仅响应你的账户。要在浏�
 journal.cli.sol.link.status.access.open = 访问权限：此电脑上的任何账户；私有端点位于 { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = 访问权限：仅你的账户，位于 { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = 状态：未验证：其私有端点上有东西，但无法确认是否属于你{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = 这次恢复会从你自己的存储空间复制，但你的 journal 没有存储凭据。在浏览器中打开你的 journal 并输入这些凭据；或者把开始恢复时用的存储详细信息放进一个 JSON 文件（包含 `repository`、`backend` 和 `credentials`），再用 `--byo-credentials-file` 和该文件路径重新运行此命令。

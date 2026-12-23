@@ -3615,3 +3615,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: errore: { $flag } può essere indicato una sola volta
 journal.cli.doctor.task.pace.retry.wait = il ragionamento non è riuscito più volte. il tuo diario sta aspettando qualche minuto prima di riprovare.
+
+journal.cli.host.service.refused.agent.other = `{ $command }` non è stato eseguito: il launch agent non è quello gestito dal tuo diario. il tuo diario non lo ha toccato.
+
+journal.cli.host.service.refused.agent.program = `{ $command }` non è stato eseguito: il programma del launch agent non è un launcher del diario. il tuo diario non lo ha toccato.
+
+journal.cli.host.service.refused.file = `{ $command }` non è stato eseguito: { $path } non è un file di servizio creato dal tuo diario. il tuo diario non lo ha toccato.
+
+journal.cli.host.service.refused.restart.agent = se è intenzionale, riavvia tu il servizio con `{ $step }`.
+
+journal.cli.host.service.refused.restart.unit = se è intenzionale, riavvia tu il servizio con `{ $step }`, poi conferma la build in esecuzione con `{ $check }`.
+
+journal.cli.host.service.refused.run = se è intenzionale, esegui tu `{ $step }`.
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` non è stato eseguito: l'unità ha un drop-in che il tuo diario non ha scritto. il tuo diario non l'ha toccata.
+
+journal.cli.host.service.refused.unit.file = `{ $command }` non è stato eseguito: il file di unità non è quello gestito dal tuo diario. il tuo diario non lo ha toccato.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` non è stato eseguito: { $exec_start } dell'unità non è un launcher del diario. il tuo diario non l'ha toccata.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` non è stato eseguito: a questo nome risponde un'altra unità. il tuo diario non l'ha toccata.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` non è stato eseguito: l'unità è in uno stato imprevisto. il tuo diario non l'ha toccata.
+
+journal.cli.host.service.unchecked.file = `{ $command }` non ha potuto controllare il file di servizio in { $path }: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` non ha potuto controllare la registrazione del servizio: { $cause }

@@ -260,3 +260,5 @@ journal.window.tiles.offers.heading = आज़माने के लिए ट
 journal.window.tiles.offers.note = अपने जर्नल में जोड़ने के लिए कोई टाइल चुनें। यह सिर्फ़ खोलने पर चलती है।
 journal.window.tiles.offers.public = इसे जोड़ने पर आपका जर्नल इस सार्वजनिक टाइल को डाउनलोड करता है।
 journal.window.tiles.offers.unavailable = आज़माने के लिए टाइलें लोड नहीं हो सकीं।
+
+journal.window.tiles.lede.browser = टाइलें solstone ऐप में खुलती हैं। आप यहाँ इन्हें जोड़, पिन और हटा सकते हैं।

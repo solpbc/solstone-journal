@@ -3396,3 +3396,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } 只能给出一次
 journal.cli.doctor.task.pace.retry.wait = 思考已多次失败。你的 journal 正在等待几分钟后再重试。
+
+journal.cli.host.service.refused.agent.other = `{ $command }` 未能执行：该 launch agent 不是你的 journal 所管理的。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.agent.program = `{ $command }` 未能执行：该 launch agent 的程序不是 journal 启动器。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.file = `{ $command }` 未能执行：{ $path } 不是你的 journal 创建的服务文件。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.restart.agent = 如果是有意这样配置的，自行用 `{ $step }` 重启该服务。
+
+journal.cli.host.service.refused.restart.unit = 如果是有意这样配置的，自行用 `{ $step }` 重启该服务，再用 `{ $check }` 确认正在运行的版本。
+
+journal.cli.host.service.refused.run = 如果是有意这样配置的，自行运行 `{ $step }`。
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` 未能执行：该单元带有一份你的 journal 没有写入的 drop-in 配置。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.unit.file = `{ $command }` 未能执行：该单元文件不是你的 journal 所管理的。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` 未能执行：该单元的 { $exec_start } 不是 journal 启动器。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.unit.name = `{ $command }` 未能执行：有另一个单元响应此名称。你的 journal 没有改动它。
+
+journal.cli.host.service.refused.unit.state = `{ $command }` 未能执行：该单元处于意外状态。你的 journal 没有改动它。
+
+journal.cli.host.service.unchecked.file = `{ $command }` 无法检查位于 { $path } 的服务文件：{ $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` 无法检查服务注册：{ $cause }

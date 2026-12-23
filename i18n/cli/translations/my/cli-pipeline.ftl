@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = ပြန်ယူပြီးပါပြ
 
 journal.cli.backup.restore.degraded.integrity.failed = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ အရန်မိတ္တူသည် အချက်အလက် မှန်ကန်ပြည့်စုံမှု စစ်ဆေးချက် မအောင်မြင်ပါ။ ပျက်စီးနေနိုင်သဖြင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ ({ $reason_field }{ $code })။
 
-journal.cli.backup.restore.degraded.integrity.unverified = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ အချက်အလက် မှန်ကန်ပြည့်စုံမှုကို စစ်၍မရပါ (အရန်မိတ္တူကို သုံးနေဆဲ ဖြစ်သည် သို့မဟုတ် အချိန်ကျော်သွားသည်)။ ထို့ကြောင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ ({ $reason_field }{ $code })။
+journal.cli.backup.restore.degraded.integrity.unverified = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်သဖြင့် သင့်ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ ({ $reason_field }{ $code })။
 
 journal.cli.backup.restore.degraded.other = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ ပြန်ယူခြင်း ပြီးသော်လည်း အထောက်အထား ချို့ယွင်းမပြည့်စုံပါ ({ $reason_field }{ $code })။
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = ပြန်ယ�
 
 journal.cli.backup.restore.failure.integrity.failed = ပြန်ယူ၍ မရပါ: အရန်မိတ္တူသည် အချက်အလက် မှန်ကန်ပြည့်စုံမှု စစ်ဆေးချက် မအောင်မြင်ပါ။ ပျက်စီးနေနိုင်သဖြင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ။ { $counters }။
 
-journal.cli.backup.restore.failure.integrity.unverified = ပြန်ယူ၍ မရပါ: အချက်အလက် မှန်ကန်ပြည့်စုံမှုကို စစ်၍မရပါ (အရန်မိတ္တူကို သုံးနေဆဲ ဖြစ်သည် သို့မဟုတ် အချိန်ကျော်သွားသည်)။ ထို့ကြောင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ။ { $counters }။
+journal.cli.backup.restore.failure.integrity.unverified = ပြန်ယူမှု မအောင်မြင်ပါ: နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ; { $counters }။ တူညီသည့် ပြန်ယူမှုကို ထပ်လုပ်ပါ သို့မဟုတ် ဂျာနယ်အသစ် စတင်ပါ။
 
 journal.cli.backup.restore.failure.invalid.key = ပြန်ယူ၍ မရပါ: ထည့်ထားသည့် ပြန်ရယူကီးသည် ဤအရန်မိတ္တူနှင့် မကိုက်ညီပါ။ { $counters }။
 
@@ -332,7 +332,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ရလ�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = ရလဒ်ကိုလည်း မှတ်တမ်းတင်၍ မရပါ: အရန်မိတ္တူသည် အချက်အလက် မှန်ကန်ပြည့်စုံမှု စစ်ဆေးချက် မအောင်မြင်ပါ။ ပျက်စီးနေနိုင်သဖြင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ။
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = ရလဒ်ကိုလည်း မှတ်တမ်းတင်၍ မရပါ: အချက်အလက် မှန်ကန်ပြည့်စုံမှုကို စစ်၍မရပါ (အရန်မိတ္တူကို သုံးနေဆဲ ဖြစ်သည် သို့မဟုတ် အချိန်ကျော်သွားသည်)။ ထို့ကြောင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ။
+journal.cli.backup.restore.recording.failure.integrity.unverified = ရလဒ်ကို သိမ်းဆည်းခြင်းလည်း မအောင်မြင်ပါ: နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။
 
 journal.cli.backup.restore.recording.failure.invalid.key = ရလဒ်ကိုလည်း မှတ်တမ်းတင်၍ မရပါ: ထည့်ထားသည့် ပြန်ရယူကီးသည် ဤအရန်မိတ္တူနှင့် မကိုက်ညီပါ။
 
@@ -2072,7 +2072,7 @@ journal.cli.think.markdown.speaker = ပြောသူ { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · တာမီနယ်
 
-journal.cli.think.markdown.terminal.notice = တာမီနယ်တွင် ပေါ်ခဲ့သည့် စာသား။ မြင်ရသည်ကိုသာ ဖော်ပြပြီး ဖတ်ခဲ့၊ ရိုက်ထည့်ခဲ့၊ လုပ်ခဲ့သည်များကို မဖော်ပြပါ။ စကားဝှက်နှင့် အခြား လျှို့ဝှက်ချက်များကို တတ်နိုင်သမျှ ဖုံးထားပြီး ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ အကျုံးမဝင်ပါ။
+journal.cli.think.markdown.terminal.notice = တာမီနယ်တွင် ပေါ်ခဲ့သည့် စာသား။ မြင်ရသည်ကိုသာ ဖော်ပြပြီး ဖတ်ခဲ့သည်၊ ရိုက်ထည့်ခဲ့သည် သို့မဟုတ် လုပ်ခဲ့သည်ကို မဖော်ပြပါ။ စကားဝှက်နှင့် အခြားလျှို့ဝှက်ချက်များကို တတ်နိုင်သမျှ ဖုံးထားသည်။ မျက်နှာပြင် ဖော်ပြချက်များမှ ချန်ထားသည့်အရာများကို ဤစာသားထဲမှ မဖယ်ရှားပါ။
 
 journal.cli.think.markdown.topics = အကြောင်းအရာများ
 
@@ -3464,7 +3464,7 @@ journal.cli.importer.linkedin.connections = LinkedIn အဆက်အသွယ်
 
 journal.cli.importer.linkedin.course = ပြီးဆုံးသည့် LinkedIn Learning သင်တန်း
 
-journal.cli.importer.linkedin.description = LinkedIn ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များ၊ အစီအစဉ်များနှင့် မက်ဆေ့ချ်များကို ထည့်သွင်းပါ
+journal.cli.importer.linkedin.description = LinkedIn ထုတ်ယူဖိုင်မှ ပို့စ်များ၊ မှတ်ချက်များ၊ အဆက်အသွယ်များ၊ အစီအစဉ်များနှင့် မက်ဆေ့ချ်များကို ထည့်သွင်းရန်
 
 journal.cli.importer.linkedin.drafts = ချန်လှပ်ထားသည့် ဆောင်းပါးမူကြမ်းများ: { $value }
 
@@ -3623,3 +3623,7 @@ journal.cli.setup.retarget.rollback.failed = ကနဦး စီစဉ်သတ�
 journal.cli.setup.retarget.config.unreadable = သိမ်းထားသည့် ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရပါ: { $error }
 
 journal.cli.client.error.port.closed = ဒီပေါ့တ်ကနေ စက်တွင်း ဝင်သုံးခွင့် ပိတ်ထားပါတယ်။ သင့်ဂျာနယ် လည်ပတ်နေတဲ့ အကောင့်ကို သုံးပါ။ မှန်ကန်တဲ့ ဂျာနယ်ကို ရွေးထားကြောင်း စစ်ဆေးပြီး { $variable } မပါဘဲ ထပ်ကြိုးစားပါ။
+
+journal.cli.backup.restore.begun.backup.not.found = ပြန်ယူမှု မအောင်မြင်ပါ: ယခင် ပြန်ယူမှုတစ်ခု တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားပြီး မိတ္တူကူးနေသည့် အရန်မိတ္တူသည် ထည့်ထားသည့် သိုလှောင်ရာတွင် မရှိပါ။ ပထမအကြိမ်က သိုလှောင်ရာ အသေးစိတ် ထည့်ခဲ့ပါက ထိုအချက်အလက်များကိုပင် ထည့်ပါ။ မထည့်ခဲ့ပါက `solstone journal recovery retry` ကို လုပ်ဆောင်ပါ။ သို့မဟုတ် ဂျာနယ်အသစ် စတင်ပြီး ကနဦး စီစဉ်သတ်မှတ်မှုအတွင်း ပြန်ယူရန် ရွေးပါ။
+
+journal.cli.backup.skipped.turning.off = အရန်မိတ္တူကို ပိတ်ပြီး ဖျက်နေသဖြင့် ဤအလုပ် မလည်ပတ်ခဲ့ပါ။

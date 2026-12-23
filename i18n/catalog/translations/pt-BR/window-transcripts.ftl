@@ -1421,7 +1421,7 @@ journal.window.search.agent.screen.text = texto da tela
 
 journal.window.search.agent.screenshot.transcript = transcrição de captura de tela
 
-journal.window.search.agent.sense = sentido
+journal.window.search.agent.sense = análise de segmento
 
 journal.window.search.agent.session.review = revisão da sessão
 
@@ -3794,3 +3794,11 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = fotos e toques no botão
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = este segmento guarda apenas localização.
+
+journal.window.map.disclosure.label.how.nights.are.counted = como as noites são contadas
+
+journal.window.map.place.recorded.range = { $first } a { $last }
+
+journal.window.map.place.recorded.range.today = { $first } a hoje
+
+journal.window.map.visible.text.a.night.counts = uma noite conta quando uma visita ou estadia em um lugar cobre pelo menos duas horas entre { $from } e { $to }.

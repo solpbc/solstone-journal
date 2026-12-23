@@ -216,7 +216,7 @@ journal.cli.backup.restore.complete = restauración completa: { $counters }, { $
 
 journal.cli.backup.restore.degraded.integrity.failed = la restauración terminó con un problema: { $counters }. la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = la restauración terminó con un problema: { $counters }. no se pudo verificar la integridad: la copia de seguridad estaba ocupada o se agotó el tiempo. tu diario no quedó configurado para usarla ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = la restauración terminó con un problema: { $counters }; la revisión posterior no pudo confirmar que la copia de seguridad esté intacta, así que tu diario no quedó configurado con la copia de seguridad ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = la restauración terminó con un problema: { $counters }. se completó, pero la evidencia es limitada ({ $reason_field }{ $code }).
 
@@ -240,7 +240,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = la restauración 
 
 journal.cli.backup.restore.failure.integrity.failed = la restauración falló: la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = la restauración falló: no se pudo verificar la integridad: la copia de seguridad estaba ocupada o se agotó el tiempo. tu diario no quedó configurado para usarla; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = la restauración falló: la revisión posterior no pudo confirmar que la copia de seguridad esté intacta, así que tu diario todavía no está listo para usarse; { $counters }. ejecuta la misma restauración de nuevo, o inicia un diario nuevo en su lugar.
 
 journal.cli.backup.restore.failure.invalid.key = la restauración falló: la clave de recuperación ingresada no coincide con esta copia de seguridad; { $counters }.
 
@@ -288,7 +288,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Tambié
 
 journal.cli.backup.restore.recording.failure.integrity.failed = Tampoco se pudo registrar el resultado: la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = Tampoco se pudo registrar el resultado: no se pudo verificar la integridad: la copia de seguridad estaba ocupada o se agotó el tiempo. tu diario no quedó configurado para usarla.
+journal.cli.backup.restore.recording.failure.integrity.unverified = También falló el registro del resultado: la revisión posterior no pudo confirmar que la copia de seguridad esté intacta, así que tu diario todavía no está listo para usarse.
 
 journal.cli.backup.restore.recording.failure.invalid.key = También falló el registro del resultado: la clave de recuperación ingresada no coincide con esta copia de seguridad.
 
@@ -1169,7 +1169,7 @@ journal.cli.think.markdown.speaker = Hablante { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminal
 
-journal.cli.think.markdown.terminal.notice = texto visible en tu terminal. muestra lo que apareció, no lo que leíste, escribiste o hiciste. se ocultan contraseñas y otros secretos en lo posible; tus reglas para ocultar datos no se aplican.
+journal.cli.think.markdown.terminal.notice = texto mostrado en tu terminal. esto indica qué estaba visible, no qué leíste, escribiste o hiciste. las contraseñas y otros secretos se ocultan en la medida de lo posible; lo que dejas fuera de las descripciones de pantalla no se quita de este texto.
 
 journal.cli.think.markdown.topics = Temas
 
@@ -3850,3 +3850,7 @@ journal.cli.importer.list.desc.daylio = estados de ánimo, actividades y notas d
 journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
 
 journal.cli.client.error.port.closed = el acceso local por este puerto está cerrado. usa la cuenta en la que se ejecuta tu diario, comprueba que hayas seleccionado el diario correcto y vuelve a intentarlo sin { $variable }.
+
+journal.cli.backup.restore.begun.backup.not.found = la restauración falló: una restauración anterior se detuvo a medias, y la copia de seguridad que estaba copiando no está en el almacenamiento que ingresaste. si ingresaste detalles de almacenamiento la primera vez, ingresa los mismos. si no lo hiciste, ejecuta `solstone journal recovery retry`. o inicia un diario nuevo y elige restaurar durante la configuración inicial.
+
+journal.cli.backup.skipped.turning.off = tu copia de seguridad se está desactivando y eliminando, así que esto no se ejecutó.

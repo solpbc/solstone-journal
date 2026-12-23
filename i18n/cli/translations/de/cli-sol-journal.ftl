@@ -3994,3 +3994,5 @@ journal.cli.sol.link.serve.private = dieser Port antwortet nur deinem Konto. um 
 journal.cli.sol.link.status.access.open = Zugriff: jedes Konto auf diesem Computer; privater endpoint unter { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = Zugriff: nur dein Konto, unter { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = Status: nicht überprüft: an seinem privaten endpoint ist etwas, aber es konnte nicht als deins bestätigt werden{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = diese Wiederherstellung kopiert aus deinem eigenen Speicher, und dein Journal hat die Speicher-Zugangsdaten nicht. öffne dein Journal in einem Browser und gib sie dort ein. oder lege die Speicherdetails, mit denen du begonnen hast, in einer JSON-Datei mit `repository`, `backend` und `credentials` ab und führe dies erneut mit `--byo-credentials-file` und dem Dateipfad aus.

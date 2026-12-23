@@ -3367,3 +3367,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: အ�
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: အမှား။ { $flag } ကို တစ်ကြိမ်သာ ပေးနိုင်သည်။
 journal.cli.doctor.task.pace.retry.wait = စဉ်းစားမှု အကြိမ်အနည်းငယ် မအောင်မြင်ခဲ့ပါ။ ထပ်မစမ်းမီ သင့်ဂျာနယ်က မိနစ်အနည်းငယ် စောင့်နေသည်။
+
+journal.cli.host.service.refused.agent.other = `{ $command }` မအောင်မြင်ပါ: launch agent သည် သင့်ဂျာနယ် စီမံသည့်အရာ မဟုတ်ပါ။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.agent.program = `{ $command }` မအောင်မြင်ပါ: launch agent ၏ ပရိုဂရမ်သည် journal launcher မဟုတ်ပါ။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.file = `{ $command }` မအောင်မြင်ပါ: { $path } သည် သင့်ဂျာနယ် ဖန်တီးခဲ့သည့် ဝန်ဆောင်မှုဖိုင် မဟုတ်ပါ။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.restart.agent = ယင်းမှာ တမင်လုပ်ထားခြင်း ဖြစ်ပါက `{ $step }` ဖြင့် ဝန်ဆောင်မှုကို ကိုယ်တိုင် ပြန်စတင်ပါ။
+
+journal.cli.host.service.refused.restart.unit = ယင်းမှာ တမင်လုပ်ထားခြင်း ဖြစ်ပါက `{ $step }` ဖြင့် ဝန်ဆောင်မှုကို ကိုယ်တိုင် ပြန်စတင်ပြီး `{ $check }` ဖြင့် လည်ပတ်နေသည့် ဘီလ်ဒ်ကို အတည်ပြုပါ။
+
+journal.cli.host.service.refused.run = ယင်းမှာ တမင်လုပ်ထားခြင်း ဖြစ်ပါက `{ $step }` ကို ကိုယ်တိုင် လုပ်ဆောင်ပါ။
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` မအောင်မြင်ပါ: unit တွင် သင့်ဂျာနယ် မရေးခဲ့သည့် drop-in ဖိုင် ပါနေသည်။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.unit.file = `{ $command }` မအောင်မြင်ပါ: unit ဖိုင်သည် သင့်ဂျာနယ် စီမံသည့်ဖိုင် မဟုတ်ပါ။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` မအောင်မြင်ပါ: unit ၏ { $exec_start } သည် journal launcher မဟုတ်ပါ။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.unit.name = `{ $command }` မအောင်မြင်ပါ: ဤအမည်ဖြင့် အခြား unit တစ်ခုက တုံ့ပြန်နေသည်။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.refused.unit.state = `{ $command }` မအောင်မြင်ပါ: unit သည် မမျှော်လင့်ထားသည့် အခြေအနေတွင် ရှိနေသည်။ သင့်ဂျာနယ်က ၎င်းကို မပြောင်းလဲခဲ့ပါ။
+
+journal.cli.host.service.unchecked.file = `{ $command }` သည် { $path } ရှိ ဝန်ဆောင်မှုဖိုင်ကို စစ်ဆေးမရပါ: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` သည် ဝန်ဆောင်မှု မှတ်ပုံတင်မှုကို စစ်ဆေးမရပါ: { $cause }

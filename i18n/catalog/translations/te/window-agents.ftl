@@ -772,7 +772,7 @@ journal.window.agents.permission.kind.profile.pics.description = ఒక వ్�
 
 journal.window.agents.permission.kind.profile.pics.label = ప్రొఫైల్ చిత్రాలు
 
-journal.window.agents.permission.kind.screen.text.description = మీ స్క్రీన్‌లు మరియు టర్మినల్ నుండి వచనం మరియు సారాంశాలు, అందుబాటులో ఉన్నప్పుడు సమయాలతో. కనిపించే వచనంలో పాస్‌వర్డ్‌లు లేదా ఇతర రహస్యాలు ఉండవచ్చు. మీ రిడాక్షన్ నియమాలు ఆ వచనానికి వర్తించవు.
+journal.window.agents.permission.kind.screen.text.description = మీ స్క్రీన్‌లు, టర్మినల్ నుండి వచనం, సారాంశాలు, అందుబాటులో ఉన్నప్పుడు సమయాలతో. కనిపించే వచనంలో పాస్‌వర్డ్‌లు లేదా ఇతర రహస్యాలు ఉండవచ్చు. స్క్రీన్ వివరణల నుండి మీరు మినహాయించేవి ఆ వచనం నుండి తొలగవు.
 
 journal.window.agents.permission.kind.screen.text.label = స్క్రీన్ వచనం
 
@@ -1095,7 +1095,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = మీ �
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = మీది ఏమీ లేని ఎనిమిది యాదృచ్ఛిక అక్షరాలు. చిరునామాకు నిజమైన సర్టిఫికేట్ వస్తుంది కాబట్టి, అది పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో రాయబడుతుంది. ఆ నమోదు శాశ్వతం: solstone.me ఆఫ్ చేసినా అది ఉంటుంది, మరియు ఒక చిరునామా ఉండేదని చూపుతుంది, ఎవరిదో కాదు.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = కనెక్ట్ అయిన ప్రతి ఏజెంట్ తన సొంత నోట్‌లను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లో ఏ ఇతర సమాచారం చదవవచ్చో ఈ ఎంపికలు నిర్ణయిస్తాయి.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = ఇక్కడ మీరు ఏమి ఎంచుకున్నా, ప్రతి ఏజెంట్ తన సొంత నోట్‌లను సేవ్ చేసుకుని మళ్ళీ గుర్తుకు తెచ్చుకోగలదు.
 
 journal.window.agents.visible.text.facets = ఫాసెట్‌లు
 
@@ -2699,9 +2699,9 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI API కీని �
 
 journal.window.thinking.keys.paste.provider = మీ { $provider_name } కీని పేస్ట్ చేయండి
 
-journal.window.thinking.keys.provider.processing.terms = మీ ప్రశ్నలు { $provider_name } చేత ప్రాసెస్ అవుతాయి, ప్రాసెసింగ్ కోసం కొద్ది సేపు మాత్రమే నిల్వ ఉంచబడతాయి, శిక్షణకు ఎప్పుడూ వాడబడవు. { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = ప్రాసెసింగ్ వాడే మీ జర్నల్ భాగాలను { $provider_name }, దానితో మీ సొంత ఒప్పందం కింద చూస్తుంది. { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = మీ ప్రశ్నలు { $provider_name } చేత ప్రాసెస్ అవుతాయి, ప్రాసెసింగ్ కోసం కొద్ది సేపు మాత్రమే నిల్వ ఉంచబడతాయి, శిక్షణకు ఎప్పుడూ వాడబడవు.
+journal.window.thinking.keys.provider.processing.terms.legacy = ప్రాసెసింగ్ వాడే మీ జర్నల్ భాగాలను { $provider_name }, దానితో మీ సొంత ఒప్పందం కింద చూస్తుంది.
 
 journal.window.thinking.keys.reason.network = { $provider_name }తో కనెక్ట్ కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి
 
@@ -3853,3 +3853,154 @@ journal.window.stats.tokens.rollup.peak = { $quantity ->
     [one] గరిష్ఠం: { $count } టోకెన్
    *[other] గరిష్ఠం: { $count } టోకెన్‌లు
 }
+
+journal.window.agents.activity.asked.nothing = అది వెతకడానికి పదాలు లేదా తేదీలు ఏవీ ఇవ్వలేదు.
+
+journal.window.agents.activity.asked.query = "{ $query }"
+
+journal.window.agents.activity.asked.range = { $day_from } నుండి { $day_to } వరకు
+
+journal.window.agents.activity.asked.since = { $day_from } నుండి
+
+journal.window.agents.activity.asked.through = { $day_to } వరకు
+
+journal.window.agents.activity.counts.none = ఈ జాబితాలో అభ్యర్థనలు ఏవీ లేవు.
+
+journal.window.agents.activity.item.entity = ఎంటిటీ: { $name }
+
+journal.window.agents.activity.item.facet = ఫాసెట్: { $name }
+
+journal.window.agents.activity.item.memory = సేవ్ చేసిన జ్ఞాపకం
+
+journal.window.agents.activity.item.other = మీ జర్నల్‌లోని ఒక అంశం
+
+journal.window.agents.activity.item.page = వెబ్ పేజీ
+
+journal.window.agents.activity.item.photo = ఫోటో
+
+journal.window.agents.activity.item.record = జర్నల్ నమోదు
+
+journal.window.agents.activity.item.screen = స్క్రీన్ వచనం
+
+journal.window.agents.activity.item.summary = సారాంశం
+
+journal.window.agents.activity.item.transcript = ట్రాన్స్క్రిప్ట్
+
+journal.window.agents.activity.item.week = { $day } వారం
+
+journal.window.agents.activity.released.count = { $quantity ->
+    [one] { $count } అంశం విడుదలైంది
+   *[other] { $count } అంశాలు విడుదలయ్యాయి
+    }
+
+journal.window.agents.activity.released.more = { $quantity ->
+    [one] మరో { $count } చూపండి
+   *[other] మరో { $count } చూపండి
+    }
+
+journal.window.agents.activity.released.partial = ఈ జాబితాను మధ్యలో కుదించారు, కాబట్టి ఇందులో చూపిన దానికంటే ఎక్కువ విడుదలయ్యాయి.
+
+journal.window.agents.activity.technical.note = మీ జర్నల్ నమోదు చేసినట్లే అభ్యర్థన, ఫలితం.
+
+journal.window.agents.permission.changes.apply = మార్పులు దాని తదుపరి అభ్యర్థన నుండి అమలవుతాయి.
+
+journal.window.stats.backlog.older.waiting.count = { $quantity ->
+    [one] గత 30 రోజులకు ముందున్న { $count } అంశం ఇంకా రాయడానికి వేచి ఉంది.
+   *[other] గత 30 రోజులకు ముందున్న { $count } అంశాలు ఇంకా రాయడానికి వేచి ఉన్నాయి.
+    }
+
+journal.window.stats.backlog.waiting.count = { $quantity ->
+    [one] మీ జర్నల్‌లోని { $count } అంశం ఇంకా రాయడానికి వేచి ఉంది.
+   *[other] మీ జర్నల్‌లోని { $count } అంశాలు ఇంకా రాయడానికి వేచి ఉన్నాయి.
+    }
+
+journal.window.thinking.chatgpt.training = వ్యక్తిగత ChatGPT ప్లాన్‌లో, మీ జర్నల్ పంపేవాటిని OpenAI తన AI కి శిక్షణ ఇవ్వడానికి ఉపయోగించవచ్చు. { $controls_start }ChatGPT డేటా నియంత్రణలు{ $controls_end } లో "Improve the model for everyone" ను మీరు ఆఫ్ చేయవచ్చు; అయితే అది ఇలాంటి యాప్‌లకు వర్తిస్తుందో లేదో OpenAI చెప్పలేదు.
+
+journal.window.thinking.keys.google.free.use = ఉచిత Google కీతో (API బిల్లింగ్ ఆన్ చేయనిది), మీ జర్నల్ పంపేవాటిని తన ఉత్పత్తులను మెరుగుపరచడానికి, AI కి శిక్షణ ఇవ్వడానికి Google ఉపయోగించవచ్చు, మనుషులు దాన్ని చదవవచ్చు. వ్యక్తిగత, గోప్యమైన లేదా సున్నితమైన సమాచారం కోసం ఉచిత కీలను వాడకూడదని Google నిబంధనలు చెబుతున్నాయి; మీ జర్నల్‌లో ఈ మూడూ ఉండవచ్చు. API బిల్లింగ్ ఆన్ చేయమని మేము సూచిస్తున్నాము: అప్పుడు మీ జర్నల్ పంపేవాటిని తన ఉత్పత్తులను మెరుగుపరచడానికి వాడనని Google చెబుతుంది. EEA, స్విట్జర్లాండ్, UK లలో ఉచిత కీలకు కూడా Google దాన్నే వర్తింపజేస్తుంది.
+
+journal.window.thinking.run.read.activities = { $quantity ->
+    [one] ఇది { $day } నాటి { $count } కార్యకలాపాన్ని చదివింది.
+   *[other] ఇది { $day } నాటి { $count } కార్యకలాపాలను చదివింది.
+    }
+
+journal.window.thinking.run.read.activities.since = { $quantity ->
+    [one] ఇది { $day } నాటి { $count } కార్యకలాపాన్ని, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినదాన్ని చదివింది.
+   *[other] ఇది { $day } నాటి { $count } కార్యకలాపాలను, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినదాన్ని చదివింది.
+    }
+
+journal.window.thinking.run.read.activities.stories = { $quantity ->
+    [one] ఇది { $day } నాటి { $count } కార్యకలాపాన్ని, దాని పూర్తి కథను చదివింది.
+   *[other] ఇది { $day } నాటి { $count } కార్యకలాపాలను, వాటిలో { $stories } పూర్తి కథలను కూడా చదివింది.
+    }
+
+journal.window.thinking.run.read.entries = { $quantity ->
+    [one] ఇది { $day } నాటి { $count } ఎంట్రీని చదివింది.
+   *[other] ఇది { $day } నాటి { $count } ఎంట్రీలను చదివింది.
+    }
+
+journal.window.thinking.run.read.incomplete = ఆ రోజులోని అన్నింటినీ ఇది చదవడం సాధ్యం కాలేదు.
+
+journal.window.thinking.runs.column.ran = నడిచిన సమయం
+
+journal.window.thinking.runs.group.completed = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } రన్ పూర్తయింది.
+   *[other] { $runs_count } { $talent_name } రన్‌లు పూర్తయ్యాయి.
+    }
+
+journal.window.thinking.runs.group.completed.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } రన్ పూర్తయింది, { $duration }.
+   *[other] { $runs_count } { $talent_name } రన్‌లు పూర్తయ్యాయి, ఒక్కోదానికి { $duration }.
+    }
+
+journal.window.thinking.runs.group.completed.model = { $runs_quantity ->
+    [one] { $model_name } పై { $runs_count } { $talent_name } రన్ పూర్తయింది.
+   *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు పూర్తయ్యాయి.
+    }
+
+journal.window.thinking.runs.group.completed.model.duration = { $runs_quantity ->
+    [one] { $model_name } పై { $runs_count } { $talent_name } రన్ పూర్తయింది, { $duration }.
+   *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు పూర్తయ్యాయి, ఒక్కోదానికి { $duration }.
+    }
+
+journal.window.thinking.runs.group.failed = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } రన్ విఫలమైంది.
+   *[other] { $runs_count } { $talent_name } రన్‌లు విఫలమయ్యాయి.
+    }
+
+journal.window.thinking.runs.group.failed.duration = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } రన్ విఫలమైంది, { $duration }.
+   *[other] { $runs_count } { $talent_name } రన్‌లు విఫలమయ్యాయి, ఒక్కోదానికి { $duration }.
+    }
+
+journal.window.thinking.runs.group.failed.model = { $runs_quantity ->
+    [one] { $model_name } పై { $runs_count } { $talent_name } రన్ విఫలమైంది.
+   *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు విఫలమయ్యాయి.
+    }
+
+journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
+    [one] { $model_name } పై { $runs_count } { $talent_name } రన్ విఫలమైంది, { $duration }.
+   *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు విఫలమయ్యాయి, ఒక్కోదానికి { $duration }.
+    }
+
+journal.window.thinking.runs.group.model.line = { $model_name } పై నడిచింది.
+
+journal.window.thinking.runs.group.running = { $runs_quantity ->
+    [one] { $runs_count } { $talent_name } రన్ ఇంకా నడుస్తోంది.
+   *[other] { $runs_count } { $talent_name } రన్‌లు ఇంకా నడుస్తున్నాయి.
+    }
+
+journal.window.thinking.runs.group.running.model = { $runs_quantity ->
+    [one] { $model_name } పై { $runs_count } { $talent_name } రన్ ఇంకా నడుస్తోంది.
+   *[other] { $model_name } పై { $runs_count } { $talent_name } రన్‌లు ఇంకా నడుస్తున్నాయి.
+    }
+
+journal.window.thinking.runs.status.completed = పూర్తయింది
+
+journal.window.thinking.runs.status.running = నడుస్తోంది
+
+journal.window.thinking.runs.updated.days.reason = ఈ రోజుల చివరి రోజువారీ ఆలోచన తర్వాత ఏదో చేర్చారు లేదా మార్చారు, లేదా అది ఇంకా పూర్తి కాలేదు.
+
+journal.window.thinking.runs.updated.days.year = { $quantity ->
+    [one] { $year } · { $count } రోజు
+   *[other] { $year } · { $count } రోజులు
+    }

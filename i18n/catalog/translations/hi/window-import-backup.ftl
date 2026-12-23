@@ -474,7 +474,7 @@ journal.window.backup.copy.offload.labels.projected = हटाने के ब
 
 journal.window.backup.copy.offload.labels.proposed = इन्हें आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने का प्रस्ताव है
 
-journal.window.backup.copy.offload.labels.raw.media = आपके जर्नल के कंप्यूटर पर
+journal.window.backup.copy.offload.labels.raw.media = आपके जर्नल के कंप्यूटर पर मूल मीडिया
 
 journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } से कम
 
@@ -642,7 +642,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = बैकअप 
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = आपका जर्नल इस कंप्यूटर पर रीस्टोर हो गया, लेकिन बैकअप की कॉपी अखंडता जाँच में विफल रही और खराब हो सकती है।
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = आपका जर्नल इस कंप्यूटर पर रीस्टोर हो गया, लेकिन अखंडता जाँच नहीं चल सकी। बैकअप व्यस्त था या समय सीमा पूरी हो गई। इसलिए बैकअप की कॉपी का सत्यापन नहीं हुआ।
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = आपका जर्नल इस कंप्यूटर पर रीस्टोर हो गया था, लेकिन बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है।
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = 0 या उससे बड़ी पूर्ण संख्याएँ डालें, फिर सहेजें।
 
@@ -674,7 +674,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = �
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = एक से ज़्यादा बैकअप मेल खाए, इसलिए कोई भी रीस्टोर नहीं हुआ। फिर कोशिश करें।
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = बैकअप बंद करने और मिटाने का काम कुछ भी मिटने से पहले रुक गया। फिर कोशिश करना सुरक्षित है।
+journal.window.backup.copy.operation.reason.labels.storage.unreached = आपका बैकअप बंद करने और मिटाने का काम रुक गया, और इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें, और अगर यह बार-बार रुके तो अपना कनेक्शन और बैकअप का स्टोरेज जाँचें।
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = जर्नल के साथ आने वाला बैकअप प्रोग्राम मौजूद नहीं है। इसलिए बैकअप में कोई बदलाव नहीं किया गया।
 
@@ -4425,7 +4425,7 @@ journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.names.cached = { $quantity ->
-    [one] 1 कसरत के शब्द पुराने इंपोर्ट में पढ़े गए थे।
+    [one] { $count } कसरत के शब्द पुराने इंपोर्ट में पढ़े गए थे।
    *[other] { $count } कसरतों के शब्द पुराने इंपोर्ट में पढ़े गए थे।
     }
 
@@ -4872,3 +4872,114 @@ journal.window.backup.history.details = इस बैकअप के बार�
 journal.window.backup.verification.passed = जाँचे गए डेटा में कोई समस्या नहीं मिली
 
 journal.window.import.history.label.added = जोड़ा गया
+
+journal.window.backup.copy.operation.reason.labels.backup.running = बैकअप का एक काम चल रहा है, इसलिए कुछ भी बंद नहीं किया गया या नहीं मिटाया गया। इसके पूरा होने की प्रतीक्षा करें, फिर कोशिश करें।
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = आपका बैकअप बंद करने और मिटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं हुआ।
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = आपका बैकअप बंद करने और मिटाने का काम बीच में रुक गया, इसलिए इसका कुछ हिस्सा या पूरा बैकअप मिट गया हो सकता है। अगर बैकअप अब भी चालू है, तो इसे पूरा करने के लिए फिर कोशिश करें।
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+    [one] { $count } बनाई गई
+   *[other] { $count } बनाई गईं
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+    [one] { $count } मिलाई गई
+   *[other] { $count } मिलाई गईं
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } बनाया गया
+   *[other] { $count } बनाए गए
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } मिलाया गया
+   *[other] { $count } मिलाए गए
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } कॉपी किया गया
+   *[other] { $count } कॉपी किए गए
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+    [one] { $count } छोड़ा गया
+   *[other] { $count } छोड़े गए
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+    [one] { $count } अपडेट की गई प्रविष्टि बिना किसी पहलू के रही।
+   *[other] { $count } अपडेट की गई प्रविष्टियाँ बिना किसी पहलू के रहीं।
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+    [one] { $count } कसरत बिना किसी पहलू के रही।
+   *[other] { $count } कसरतें बिना किसी पहलू के रहीं।
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] पहले शुक्रवार
+    [second] दूसरे शुक्रवार
+    [third] तीसरे शुक्रवार
+    [fourth] चौथे शुक्रवार
+    [fifth] पाँचवें शुक्रवार
+   *[last] आखिरी शुक्रवार
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] पहले सोमवार
+    [second] दूसरे सोमवार
+    [third] तीसरे सोमवार
+    [fourth] चौथे सोमवार
+    [fifth] पाँचवें सोमवार
+   *[last] आखिरी सोमवार
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] पहले शनिवार
+    [second] दूसरे शनिवार
+    [third] तीसरे शनिवार
+    [fourth] चौथे शनिवार
+    [fifth] पाँचवें शनिवार
+   *[last] आखिरी शनिवार
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] पहले रविवार
+    [second] दूसरे रविवार
+    [third] तीसरे रविवार
+    [fourth] चौथे रविवार
+    [fifth] पाँचवें रविवार
+   *[last] आखिरी रविवार
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] पहले गुरुवार
+    [second] दूसरे गुरुवार
+    [third] तीसरे गुरुवार
+    [fourth] चौथे गुरुवार
+    [fifth] पाँचवें गुरुवार
+   *[last] आखिरी गुरुवार
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] पहले मंगलवार
+    [second] दूसरे मंगलवार
+    [third] तीसरे मंगलवार
+    [fourth] चौथे मंगलवार
+    [fifth] पाँचवें मंगलवार
+   *[last] आखिरी मंगलवार
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] पहले बुधवार
+    [second] दूसरे बुधवार
+    [third] तीसरे बुधवार
+    [fourth] चौथे बुधवार
+    [fifth] पाँचवें बुधवार
+   *[last] आखिरी बुधवार
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base }, { $days } को

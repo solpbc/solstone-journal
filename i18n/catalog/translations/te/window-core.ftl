@@ -3182,7 +3182,7 @@ journal.window.pin.offer.pinned =
 
 journal.window.pin.offer.speakers.named.text = ఇప్పుడు మీ జర్నల్‌లో మాట్లాడిన వారి విభాగంలో గొంతులు ఉన్నాయి.
 
-journal.window.pin.offer.speakers.text = ఇప్పుడు మీ జర్నల్‌లో మాట్లాడిన వారి విభాగంలో పేరు పెట్టాల్సిన గొంతులు ఉన్నాయి.
+journal.window.pin.offer.speakers.text = ఇప్పుడు మీ జర్నల్‌లోని మాట్లాడిన వారి విభాగంలో పేరు లేని గొంతులు ఉన్నాయి.
 
 journal.window.pin.offer.undo = అన్‌డూ చేయండి
 
@@ -3212,9 +3212,9 @@ journal.window.search.agent.document.transcript = డాక్యుమెంట
 
 journal.window.search.agent.documents = డాక్యుమెంట్‌లు
 
-journal.window.search.agent.entity.attached = జోడించిన ఎంటిటీ
+journal.window.search.agent.entity.attached = మీ జర్నల్‌లోని వ్యక్తులు, ప్రాజెక్ట్‌ల నుండి
 
-journal.window.search.agent.entity.detected = గుర్తించిన ఎంటిటీ
+journal.window.search.agent.entity.detected = మీ జర్నల్‌లోని వ్యక్తులు, ప్రాజెక్ట్‌ల నుండి
 
 journal.window.search.agent.event = ఈవెంట్
 
@@ -3240,7 +3240,7 @@ journal.window.search.agent.note.transcript = నోట్ ట్రాన్స
 
 journal.window.search.agent.objects = వస్తువులు
 
-journal.window.search.agent.observation = పరిశీలన
+journal.window.search.agent.observation = మీ జర్నల్‌లోని వ్యక్తులు, ప్రాజెక్ట్‌ల నుండి
 
 journal.window.search.agent.possible.names = సాధ్యమైన పేర్లు
 
@@ -3501,7 +3501,7 @@ journal.window.shared.api.authentication.required = ప్రామాణీక�
 
 journal.window.shared.api.malformed.response = సర్వర్ స్పందన ఆకృతి తప్పుగా ఉంది
 
-journal.window.shared.api.request.failed = అభ్యర్థన విఫలమైంది
+journal.window.shared.api.request.failed = అది పని చేయలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.shared.api.request.failed.http = అభ్యర్థన విఫలమైంది (HTTP{ $slot1 }{ $http_status })
 
@@ -3517,7 +3517,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }సెగ�
 
 journal.window.shared.app.notification.title = నోటిఫికేషన్
 
-journal.window.shared.app.request.failed = అభ్యర్థన విఫలమైంది
+journal.window.shared.app.request.failed = అది పని చేయలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.shared.app.visible.text.click.to.copy = (కాపీ చేయడానికి క్లిక్ చేయండి)
 
@@ -4559,7 +4559,7 @@ journal.window.year.copy.step.label.other.years = ఇతర సంవత్స�
 
 journal.window.year.copy.switch.label.how.to.see.this.year = ఈ సంవత్సరాన్ని ఎలా చూడాలి
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = ప్రతి వరుస మీ జర్నల్ కనుగొన్న ప్రదేశం లేదా పేరు. ప్రతి బార్ ఒక వారం. ఆ వారం అది ఎన్ని రోజులు కనిపించిందో రంగు చెబుతుంది. వరుసలు మొదట కనిపించిన క్రమంలో ఉంటాయి.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = ప్రతి వరుస మీ జర్నల్ కనుగొన్న ప్రదేశం లేదా పేరు; ఎక్కువ రోజులు ఉన్నవి ముందు కనిపిస్తాయి. ప్రతి బార్ ఒక వారం, ఆ వారంలో అది ఎన్ని రోజులు ఉందో రంగు చెబుతుంది.
 
 journal.window.year.copy.threads.threads = వారాల వారీగా
 
@@ -4911,10 +4911,169 @@ journal.setup.restore.latest = · తాజాది
 journal.setup.restore.none = ఆ గమ్యం వద్ద ఏ జర్నల్ బ్యాకప్ లేదు.
 journal.setup.restore.older = పాత బ్యాకప్‌లను చూపించండి
 journal.setup.restore.reason.integrity.failed = బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది, పాడై ఉండవచ్చు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి, లేదా { $support } వద్ద సహాయం పొందండి.
-journal.setup.restore.reason.integrity.unverified = బ్యాకప్ బిజీగా ఉండటం లేదా టైమ్‌అవుట్ వల్ల సమగ్రత తనిఖీ నడవలేదు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి.
+journal.setup.restore.reason.integrity.unverified = మీ జర్నల్ కాపీ అయింది, కానీ తర్వాతి తనిఖీ బ్యాకప్ చెక్కుచెదరకుండా ఉందని నిర్ధారించలేకపోయింది, కాబట్టి మీ జర్నల్ ఇంకా వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి లేదా కొత్త జర్నల్ స్టార్ట్ చేయండి.
 journal.setup.restore.reason.space = ఈ రీస్టోర్‌కు తగినంత ఖాళీ చోటు లేదు, అందుకే ఏమీ మారలేదు. కొంత చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 journal.setup.restore.reason.stopped = రీస్టోర్ మధ్యలోనే ఆగిపోయింది, అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి లేదా బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి.
 journal.setup.restore.start = మీ జర్నల్‌ను రీస్టోర్ చేయండి
 journal.setup.restore.starting = రీస్టోర్ స్టార్ట్ అవుతోంది...
 journal.setup.thinking.requirements = అవసరాలు
 journal.window.search.transactions.only = లావాదేవీలు మాత్రమే
+
+journal.setup.recovery.unfinished.storage = రీస్టోర్ ఇంకా పూర్తి కాలేదు. కొనసాగించడానికి మీ రికవరీ కీని, రెండు నిల్వ క్రెడెన్షియల్స్‌ను నమోదు చేయండి.
+
+journal.window.body.empty.choice.apple = Apple Health ఎగుమతిని దిగుమతి చేయండి
+
+journal.window.body.empty.choice.garmin = Garmin కనెక్ట్ చేయండి
+
+journal.window.body.empty.choice.oura = Oura కనెక్ట్ చేయండి
+
+journal.window.body.empty.choice.strava = Strava డౌన్‌లోడ్‌ను దిగుమతి చేయండి
+
+journal.window.body.empty.computer = Apple Health, Oura, Garmin లకు కంప్యూటర్‌పై నడిచే జర్నల్ అవసరం.
+
+journal.window.body.empty.lead = ఇక్కడ ఇంకా ఏమీ లేదు. మీ వ్యాయామాలు, ఇతర శరీర డేటాను తీసుకురండి:
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+    [one] ఈ రోజు { $count } కార్యకలాపం నుండి రాయబడింది.
+   *[other] ఈ రోజు { $count } కార్యకలాపాల నుండి రాయబడింది.
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+    [one] ఈ రోజు { $count } కార్యకలాపం, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినవాటి నుండి రాయబడింది.
+   *[other] ఈ రోజు { $count } కార్యకలాపాలు, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినవాటి నుండి రాయబడింది.
+    }
+
+journal.window.home.originals.group.delete.heading = { $group_name } నుండి అసలు ప్రతులను తొలగించాలా?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+    [one] 1 అసలు ప్రతి ({ $size }) ట్రాష్‌కు వెళ్ళకుండా ఇప్పుడే తొలగిపోతుంది.
+   *[other] { $original_count } అసలు ప్రతులు ({ $size }) ట్రాష్‌కు వెళ్ళకుండా ఇప్పుడే తొలగిపోతాయి.
+    }
+
+journal.window.home.originals.group.delete.rest = వచనం, నోట్‌లు, మిగిలినవన్నీ అలాగే ఉంటాయి.
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+    [one] 1 అసలు ప్రతి ({ $size }) ట్రాష్‌కు తరలుతుంది.
+   *[other] { $original_count } అసలు ప్రతులు ({ $size }) ట్రాష్‌కు తరలుతాయి.
+    }
+
+journal.window.home.originals.group.heading = నెల, పరికరం వారీగా
+
+journal.window.home.originals.group.keep.backup = మీ బ్యాకప్ కాపీ చేసినవి తదుపరి బ్యాకప్ తర్వాత మళ్ళీ ఈ జాబితాలోకి వస్తాయి.
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+    [one] 1 అసలు ప్రతి ({ $size }) ఉన్నచోటే ఉంటుంది.
+   *[other] { $original_count } అసలు ప్రతులు ({ $size }) ఉన్నచోటే ఉంటాయి.
+    }
+
+journal.window.home.originals.group.keep.heading = { $group_name } నుండి అసలు ప్రతులను ప్రస్తుతానికి ఉంచాలా?
+
+journal.window.home.originals.group.keep.retention = మీ నిలుపుదల సెట్టింగ్‌లు గుర్తించినవి, ఈ జాబితా ప్రతిరోజూ మళ్ళీ బిల్డ్ అయినప్పుడు తిరిగి ఇందులోకి వస్తాయి.
+
+journal.window.home.originals.group.left.count = { $quantity ->
+    [one] 1 అసలు ప్రతి మిగిలి ఉంది.
+   *[other] { $original_count } అసలు ప్రతులు మిగిలి ఉన్నాయి.
+    }
+
+journal.window.home.originals.group.left.none = ఇక్కడ నిర్ణయించడానికి ఇంకేమీ మిగలలేదు.
+
+journal.window.home.originals.group.left.out = { $quantity ->
+    [one] 1 రికార్డింగ్ ఇందులో భాగం కాదు. దాన్ని విడిగా సమీక్షించండి.
+   *[other] { $recording_count } రికార్డింగ్‌లు ఇందులో భాగం కావు. వాటిని ఒక్కొక్కటిగా సమీక్షించండి.
+    }
+
+journal.window.home.originals.group.nothing.done = ఏదీ తొలగలేదు లేదా జాబితా నుండి తీసివేయలేదు.
+
+journal.window.home.originals.group.one.by.one = ఒక్కొక్కటిగా
+
+journal.window.home.originals.group.open = ఇవి మాత్రమే చూపండి
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+    [one] తొలగిస్తోంది: ఇప్పటివరకు 1 అసలు ప్రతిలో { $done_count }.
+   *[other] తొలగిస్తోంది: ఇప్పటివరకు { $original_count } అసలు ప్రతులలో { $done_count }.
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+    [one] ఉంచుతోంది: ఇప్పటివరకు 1 అసలు ప్రతిలో { $done_count }.
+   *[other] ఉంచుతోంది: ఇప్పటివరకు { $original_count } అసలు ప్రతులలో { $done_count }.
+    }
+
+journal.window.home.originals.group.show.all = అన్ని అసలు ప్రతులను చూపండి
+
+journal.window.home.originals.group.show.more = మరో { $group_count } చూపండి
+
+journal.window.home.originals.group.stay.open = ఇది పూర్తయ్యే వరకు ఈ పేజీని తెరిచి ఉంచండి. మీరు పేజీని వదిలి వెళితే లేదా వేరే పేజీకి మారితే ఇది ఆగిపోతుంది.
+
+journal.window.home.originals.group.stop = ఆపండి
+
+journal.window.home.originals.group.stopped.changed = మీరు సమాధానం ఇచ్చినప్పటి నుండి వీటిలో ఒకటి మారినందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopped.days = మీరు సమాధానం ఇచ్చినప్పటి నుండి అసలు ప్రతులు ట్రాష్‌లో వేచి ఉండే రోజుల సంఖ్య మారినందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopped.hidden = ఈ పేజీ కనిపించకుండా పోయినందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopped.left = { $group_name }: మీరు ఈ పేజీని వదిలి వెళ్ళినప్పుడు ఇది ఆగిపోయింది. అప్పటికే పని చేస్తున్న అసలు ప్రతులను పూర్తి చేసి ఉండవచ్చు. ఇక్కడ జాబితా చేసినవి ఇంకా మిగిలి ఉన్నవి.
+
+journal.window.home.originals.group.stopped.look = దీన్ని విడిగా సమీక్షించండి:
+
+journal.window.home.originals.group.stopped.notkept = వీటిలో కొన్నింటిని జాబితా నుండి తీసివేయడం సాధ్యం కానందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopped.owner = మీరు దీన్ని ఆపారు.
+
+journal.window.home.originals.group.stopped.partial = వీటిలో ఒకటి అనుకున్నట్లు జరగనందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopped.refused = తదుపరి వాటిపై స్టార్ట్ చేయడం సాధ్యం కానందున ఇది ఆగిపోయింది. బ్యాకప్ లేదా మరో ట్యాబ్ వంటిది ఈ అసలు ప్రతులను వాడుతుండవచ్చు.
+
+journal.window.home.originals.group.stopped.unknown = చివరి వాటికి ఏమి జరిగిందో స్పష్టంగా లేనందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopped.unread = తదుపరి వాటిని చదవడం సాధ్యం కానందున ఇది ఆగిపోయింది.
+
+journal.window.home.originals.group.stopping = ఆగుతోంది. ప్రస్తుతం పని చేస్తున్నవి పూర్తయ్యే వరకు వేచి ఉంది.
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+    [one] 1 రికార్డింగ్ తొలగించడం పూర్తి కాలేదు. కింద జాబితా నుండి దీన్ని పూర్తి చేయవచ్చు.
+   *[other] { $recording_count } రికార్డింగ్‌లను తొలగించడం పూర్తి కాలేదు. కింద జాబితా నుండి వాటిని పూర్తి చేయవచ్చు.
+    }
+
+journal.window.home.originals.group.unread = ఈ అసలు ప్రతులను చదవడం సాధ్యం కాలేదు. ఏదీ తొలగలేదు.
+
+journal.window.home.originals.group.wait = తొలగింపు నడుస్తోంది. అది పూర్తయిన తర్వాత మరిన్ని తొలగించవచ్చు లేదా ఉంచవచ్చు.
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+    [one] 1 అసలు ప్రతి తొలగింది లేదా ట్రాష్‌కు తరలింది. ట్రాష్ చదవడం సాధ్యం కాలేదు, కాబట్టి ఏది జరిగిందో స్పష్టంగా లేదు.
+   *[other] { $original_count } అసలు ప్రతులు తొలగాయి లేదా ట్రాష్‌కు తరలాయి. ట్రాష్ చదవడం సాధ్యం కాలేదు, కాబట్టి ఏది జరిగిందో స్పష్టంగా లేదు.
+    }
+
+journal.window.home.originals.row.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+
+journal.window.home.originals.row.says.described = వివరణ: { $words }
+
+journal.window.home.originals.row.says.heard = వినిపించినవి: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = ఇంకా చదవలేదు, కాబట్టి చూపించడానికి పదాలు ఏవీ లేవు.
+
+journal.window.home.originals.row.says.nothing.heard = మాటలు ఏవీ కనిపించలేదు.
+
+journal.window.home.originals.row.says.nothing.shown = స్క్రీన్‌పై పదాలు ఏవీ కనిపించలేదు.
+
+journal.window.home.originals.row.says.private = దీన్ని మినహాయించాలని మీరు ఎంచుకున్నారు, కాబట్టి చూపించడానికి పదాలు ఏవీ లేవు.
+
+journal.window.home.originals.row.says.shown = స్క్రీన్‌పై: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = పదాలను చదవడం సాధ్యం కాలేదు.
+
+journal.window.home.week.days.no.memory = { $days } నాటి జ్ఞాపకం ఇక్కడ ఏదీ లేదు.
+
+journal.window.home.week.days.nothing.shared = { $days } నుండి మీ జర్నల్‌లో ఏమీ లేదు.
+
+journal.window.items.filters.toggle = ఫిల్టర్
+
+journal.window.items.filters.toggle.on = ఫిల్టర్: ఆన్
+
+journal.window.items.reader.imported = { $day } న దిగుమతి అయింది
+
+journal.window.items.screenshot.untitled = స్క్రీన్‌షాట్
+
+journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.year.thread.group.seen.once = ఒకసారి కనబడింది

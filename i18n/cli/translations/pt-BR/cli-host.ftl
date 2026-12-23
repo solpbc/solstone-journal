@@ -670,7 +670,7 @@ journal.cli.describe.stored.error.truncated = Resposta em Markdown truncada para
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: a saída da extração foi limitada antes de entrar no diário - comprimento degenerado saneado/truncado]
 
-journal.cli.describe.stored.note.ocr = texto reconhecido nas suas telas. ele pode conter erros de reconhecimento. isto diz o que estava visível, não o que você leu, digitou ou fez. o mascaramento de senhas e outros segredos é feito na medida do possível; suas regras de tarja não se aplicam.
+journal.cli.describe.stored.note.ocr = texto reconhecido nas suas telas. ele pode conter erros de reconhecimento. isto diz o que estava visível, não o que você leu, digitou ou fez. o mascaramento de senhas e outros segredos é feito na medida do possível; o que você deixa de fora das descrições de tela não é removido deste texto.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
@@ -3375,3 +3375,29 @@ journal.cli.talent.work.key = segmento inválido da fonte Work: { $segment }
 journal.cli.talent.work.read = não é possível ler os resultados dos segmentos de Work: { $error }
 
 journal.cli.talent.work.unavailable = o segmento da fonte Work está indisponível: { $day }/{ $segment }
+
+journal.cli.host.service.refused.agent.other = `{ $command }` não foi executado: o agente de inicialização não é o que seu diário gerencia. seu diário não mexeu nele.
+
+journal.cli.host.service.refused.agent.program = `{ $command }` não foi executado: o programa do agente de inicialização não é um iniciador do diário. seu diário não mexeu nele.
+
+journal.cli.host.service.refused.file = `{ $command }` não foi executado: { $path } não é um arquivo de serviço criado pelo seu diário. seu diário não mexeu nele.
+
+journal.cli.host.service.refused.restart.agent = se isso for intencional, reinicie o serviço por conta própria com `{ $step }`.
+
+journal.cli.host.service.refused.restart.unit = se isso for intencional, reinicie o serviço por conta própria com `{ $step }` e depois confirme o build em execução com `{ $check }`.
+
+journal.cli.host.service.refused.run = se isso for intencional, execute `{ $step }` por conta própria.
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` não foi executado: a unidade contém um drop-in que seu diário não criou. seu diário não mexeu nele.
+
+journal.cli.host.service.refused.unit.file = `{ $command }` não foi executado: o arquivo da unidade não é o que seu diário gerencia. seu diário não mexeu nele.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` não foi executado: o { $exec_start } da unidade não é um iniciador do diário. seu diário não mexeu nele.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` não foi executado: outra unidade responde por este nome. seu diário não mexeu nela.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` não foi executado: a unidade está em um estado inesperado. seu diário não mexeu nela.
+
+journal.cli.host.service.unchecked.file = `{ $command }` não conseguiu verificar o arquivo de serviço em { $path }: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` não conseguiu verificar o registro do serviço: { $cause }

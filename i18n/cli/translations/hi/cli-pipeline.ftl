@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = रीस्टोर पूरा हु�
 
 journal.cli.backup.restore.degraded.integrity.failed = रीस्टोर एक समस्या के साथ पूरा हुआ: { $counters }। बैकअप अखंडता की जाँच में विफल रहा और क्षतिग्रस्त हो सकता है, इसलिए आपका जर्नल बैकअप पर सेट नहीं है ({ $reason_field }{ $code })।
 
-journal.cli.backup.restore.degraded.integrity.unverified = रीस्टोर एक समस्या के साथ पूरा हुआ: { $counters }। अखंडता की जाँच नहीं चल सकी (बैकअप व्यस्त था या समय सीमा पार हो गई), इसलिए आपका जर्नल बैकअप पर सेट नहीं है ({ $reason_field }{ $code })।
+journal.cli.backup.restore.degraded.integrity.unverified = रीस्टोर एक समस्या के साथ पूरा हुआ: { $counters }; बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है, इसलिए आपका जर्नल बैकअप पर सेट नहीं है ({ $reason_field }{ $code })।
 
 journal.cli.backup.restore.degraded.other = रीस्टोर एक समस्या के साथ पूरा हुआ: { $counters }। रीस्टोर के साक्ष्य की गुणवत्ता घटी हुई है ({ $reason_field }{ $code })।
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = रीस्ट�
 
 journal.cli.backup.restore.failure.integrity.failed = रीस्टोर विफल रहा। बैकअप अखंडता की जाँच में विफल रहा और क्षतिग्रस्त हो सकता है, इसलिए आपका जर्नल बैकअप पर सेट नहीं है। { $counters }।
 
-journal.cli.backup.restore.failure.integrity.unverified = रीस्टोर विफल रहा। अखंडता की जाँच नहीं चल सकी (बैकअप व्यस्त था या समय सीमा पार हो गई), इसलिए आपका जर्नल बैकअप पर सेट नहीं है। { $counters }।
+journal.cli.backup.restore.failure.integrity.unverified = रीस्टोर विफल रहा: बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है, इसलिए आपका जर्नल अभी इस्तेमाल के लिए तैयार नहीं है; { $counters }। वही रीस्टोर फिर चलाएँ, या इसके बजाय नया जर्नल शुरू करें।
 
 journal.cli.backup.restore.failure.invalid.key = रीस्टोर विफल रहा। दर्ज की गई रिकवरी कुंजी इस बैकअप से मेल नहीं खाती। { $counters }।
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = नत�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = नतीजा दर्ज करना भी विफल रहा। बैकअप अखंडता की जाँच में विफल रहा और क्षतिग्रस्त हो सकता है, इसलिए आपका जर्नल बैकअप पर सेट नहीं है।
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = नतीजा दर्ज करना भी विफल रहा। अखंडता की जाँच नहीं चल सकी (बैकअप व्यस्त था या समय सीमा पार हो गई), इसलिए आपका जर्नल बैकअप पर सेट नहीं है।
+journal.cli.backup.restore.recording.failure.integrity.unverified = नतीजा दर्ज करना भी विफल रहा: बाद की जाँच से यह पुष्टि नहीं हो सकी कि बैकअप सही-सलामत है, इसलिए आपका जर्नल अभी इस्तेमाल के लिए तैयार नहीं है।
 
 journal.cli.backup.restore.recording.failure.invalid.key = नतीजा दर्ज करना भी विफल रहा। दर्ज की गई रिकवरी कुंजी इस बैकअप से मेल नहीं खाती।
 
@@ -1540,7 +1540,7 @@ journal.cli.importer.linkedin.messagesadded = जोड़े गए संद�
 
 journal.cli.importer.linkedin.namelessnotes = आमंत्रण के साथ लिखे नोट, जो बाहर रखे गए क्योंकि एक्सपोर्ट में नहीं बताया गया कि वे किस चैट के हैं: { $value }
 
-journal.cli.importer.linkedin.newchats = जोड़ने लायक संदेशों वाली LinkedIn चैट: { $value }
+journal.cli.importer.linkedin.newchats = वे LinkedIn चैट जिनमें जोड़ने के लिए संदेश हैं: { $value }
 
 journal.cli.importer.linkedin.nothing = यह LinkedIn का बड़ा डेटा आर्काइव नहीं लगता। उसका अनुरोध करें और उसकी ZIP इंपोर्ट करें।
 
@@ -2495,7 +2495,7 @@ journal.cli.think.markdown.speaker = वक्ता { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · टर्मिनल
 
-journal.cli.think.markdown.terminal.notice = आपके टर्मिनल में दिखा टेक्स्ट। यह बताता है कि क्या दिखा, यह नहीं कि आपने क्या पढ़ा, टाइप किया या किया। पासवर्ड और दूसरे सीक्रेट यथासंभव छिपाए जाते हैं। जानकारी छिपाने के आपके नियम यहाँ लागू नहीं होते।
+journal.cli.think.markdown.terminal.notice = आपके टर्मिनल में दिखा टेक्स्ट। यह बताता है कि क्या दिखा, यह नहीं कि आपने क्या पढ़ा, टाइप किया या किया। पासवर्ड और अन्य गोपनीय जानकारी छिपाना पूरी कोशिश भर होता है; स्क्रीन विवरण में आप जो शामिल न करने को चुनते हैं, वह इस टेक्स्ट से नहीं हटता।
 
 journal.cli.think.markdown.topics = विषय
 
@@ -3706,3 +3706,7 @@ journal.cli.setup.retarget.config.unreadable = सहेजी गई जर्�
 journal.cli.setup.retarget.rollback.failed = सेटअप विफल रहा और पहले सहेजी गई जर्नल बाइंडिंग वापस नहीं लाई जा सकी: { $error }
 
 journal.cli.client.error.port.closed = इस पोर्ट से स्थानीय ऐक्सेस बंद है। जिस खाते में आपका जर्नल चल रहा है, उसी का इस्तेमाल करें। जाँच लें कि सही जर्नल चुना है और { $variable } के बिना फिर कोशिश करें।
+
+journal.cli.backup.restore.begun.backup.not.found = रीस्टोर विफल रहा: पहले शुरू हुआ रीस्टोर बीच में रुक गया था, और वह जिस बैकअप की कॉपी कर रहा था, वह आपके दिए स्टोरेज पर नहीं है। अगर आपने पहली बार स्टोरेज का विवरण दिया था, तो वही विवरण दें। अगर नहीं दिया था, तो `solstone journal recovery retry` चलाएँ। या नया जर्नल शुरू करें और सेटअप के दौरान रीस्टोर चुनें।
+
+journal.cli.backup.skipped.turning.off = आपका बैकअप बंद किया और मिटाया जा रहा है, इसलिए यह नहीं चला।

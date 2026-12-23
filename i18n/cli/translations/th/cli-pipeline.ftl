@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = กู้คืนเสร็จแล้
 
 journal.cli.backup.restore.degraded.integrity.failed = กู้คืนเสร็จแต่มีปัญหา: { $counters } ข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง ({ $reason_field }{ $code })
 
-journal.cli.backup.restore.degraded.integrity.unverified = กู้คืนเสร็จแต่มีปัญหา: { $counters } ตรวจความสมบูรณ์ไม่ได้ (ข้อมูลสำรองกำลังใช้งานอยู่หรือหมดเวลา) จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง ({ $reason_field }{ $code })
+journal.cli.backup.restore.degraded.integrity.unverified = กู้คืนเสร็จแต่มีปัญหา: { $counters } การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง ({ $reason_field }{ $code })
 
 journal.cli.backup.restore.degraded.other = กู้คืนเสร็จแต่มีปัญหา: { $counters } หลักฐานยืนยันการกู้คืนไม่สมบูรณ์ ({ $reason_field }{ $code })
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = กู้คื�
 
 journal.cli.backup.restore.failure.integrity.failed = กู้คืนไม่สำเร็จ: ข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง; { $counters }
 
-journal.cli.backup.restore.failure.integrity.unverified = กู้คืนไม่สำเร็จ: ตรวจความสมบูรณ์ไม่ได้ (ข้อมูลสำรองกำลังใช้งานอยู่หรือหมดเวลา) จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง; { $counters }
+journal.cli.backup.restore.failure.integrity.unverified = กู้คืนไม่สำเร็จ: การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี journal ของคุณจึงยังไม่พร้อมใช้งาน; { $counters } รันการกู้คืนเดิมอีกครั้ง หรือเริ่ม journal ใหม่แทน
 
 journal.cli.backup.restore.failure.invalid.key = กู้คืนไม่สำเร็จ: คีย์กู้คืนที่ป้อนไม่ตรงกับข้อมูลสำรองนี้; { $counters }
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = บั�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = บันทึกผลไม่สำเร็จด้วย: ข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = บันทึกผลไม่สำเร็จด้วย: ตรวจความสมบูรณ์ไม่ได้ (ข้อมูลสำรองกำลังใช้งานอยู่หรือหมดเวลา) จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง
+journal.cli.backup.restore.recording.failure.integrity.unverified = บันทึกผลไม่สำเร็จด้วย: การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี journal ของคุณจึงยังไม่พร้อมใช้งาน
 
 journal.cli.backup.restore.recording.failure.invalid.key = บันทึกผลไม่สำเร็จด้วย: คีย์กู้คืนที่ป้อนไม่ตรงกับข้อมูลสำรองนี้
 
@@ -1452,7 +1452,7 @@ journal.cli.importer.linkedin.career = โปรไฟล์ LinkedIn ของ�
 
 journal.cli.importer.linkedin.careernote = สิ่งที่โปรไฟล์ของคุณระบุไว้ในวันที่ { $value } ไม่ใช่เหตุการณ์ที่เกิดขึ้นในวันนั้น
 
-journal.cli.importer.linkedin.chats = แชท LinkedIn ที่ไม่ได้นำเข้า: { $value }
+journal.cli.importer.linkedin.chats = แชต LinkedIn ที่ไม่ได้นำเข้า: { $value }
 
 journal.cli.importer.linkedin.comment = ความคิดเห็นบน LinkedIn
 
@@ -1464,7 +1464,7 @@ journal.cli.importer.linkedin.connections = คนรู้จักใหม่
 
 journal.cli.importer.linkedin.course = หลักสูตร LinkedIn Learning ที่เรียนจบแล้ว
 
-journal.cli.importer.linkedin.description = นำเข้าโพสต์ ความคิดเห็น คนรู้จัก งานกิจกรรม และข้อความของคุณจากไฟล์ส่งออกของ LinkedIn
+journal.cli.importer.linkedin.description = นำเข้าโพสต์ ความคิดเห็น การเชื่อมต่อ งานกิจกรรม และข้อความของคุณจากไฟล์ส่งออกของ LinkedIn
 
 journal.cli.importer.linkedin.drafts = ฉบับร่างบทความ ที่เว้นไว้: { $value }
 
@@ -1496,13 +1496,13 @@ journal.cli.importer.linkedin.media = ไม่ได้นำเข้ารู
 
 journal.cli.importer.linkedin.memberfollow = การติดตามบน LinkedIn
 
-journal.cli.importer.linkedin.messagedrafts = ฉบับร่างข้อความ ที่เว้นไว้: { $value }
+journal.cli.importer.linkedin.messagedrafts = ฉบับร่างข้อความที่เว้นไว้: { $value }
 
 journal.cli.importer.linkedin.messagesadded = ข้อความที่เพิ่มแล้ว: { $value }
 
-journal.cli.importer.linkedin.namelessnotes = โน้ตในคำเชิญที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้บอกว่าอยู่ในแชทใด: { $value }
+journal.cli.importer.linkedin.namelessnotes = โน้ตในคำเชิญที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้บอกว่าอยู่ในแชตใด: { $value }
 
-journal.cli.importer.linkedin.newchats = แชท LinkedIn ที่มีข้อความให้เพิ่ม: { $value }
+journal.cli.importer.linkedin.newchats = แชต LinkedIn ที่มีข้อความให้เพิ่ม: { $value }
 
 journal.cli.importer.linkedin.nothing = ไฟล์นี้ดูไม่ใช่ไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่าของ LinkedIn ขอไฟล์ชุดนั้นแล้วนำเข้า ZIP นั้น
 
@@ -1562,7 +1562,7 @@ journal.cli.importer.linkedin.smallfound = การแสดงความร�
 
 journal.cli.importer.linkedin.span = วันที่ในไฟล์ส่งออกนี้: { $value }
 
-journal.cli.importer.linkedin.twoyou = แชทที่เว้นไว้เพราะมีสองโปรไฟล์ในแชทที่อาจเป็นของคุณ: { $value }
+journal.cli.importer.linkedin.twoyou = แชตที่เว้นไว้เพราะมีสองโปรไฟล์ในแชตที่อาจเป็นของคุณ: { $value }
 
 journal.cli.importer.linkedin.undated = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
 
@@ -1572,7 +1572,7 @@ journal.cli.importer.linkedin.unnamed = คนรู้จักบน LinkedIn 
 
 journal.cli.importer.linkedin.unplaced = โพสต์ ความคิดเห็น การแสดงความรู้สึก การโหวต และรีโพสต์ที่เว้นไว้เพราะเวลาเชื่อถือไม่ได้: { $value }
 
-journal.cli.importer.linkedin.unplacedmessages = ข้อความที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้บอกว่าอยู่ในแชทใด: { $value }
+journal.cli.importer.linkedin.unplacedmessages = ข้อความที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้บอกว่าอยู่ในแชตใด: { $value }
 
 journal.cli.importer.linkedin.unreadable = อ่านไฟล์เหล่านี้ไม่ได้: { $value }
 
@@ -2438,7 +2438,7 @@ journal.cli.think.markdown.speaker = ผู้พูด { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · เทอร์มินัล
 
-journal.cli.think.markdown.terminal.notice = ข้อความที่แสดงในเทอร์มินัลของคุณ ข้อความนี้บอกสิ่งที่ปรากฏ โดยไม่บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร ระบบพยายามปิดบังรหัสผ่านและข้อมูลลับอื่น ๆ เท่าที่ทำได้ และไม่ใช้กฎการปิดบังของคุณ
+journal.cli.think.markdown.terminal.notice = ข้อความที่แสดงในเทอร์มินัลของคุณ ข้อความนี้บอกสิ่งที่ปรากฏ ไม่ได้บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร การปิดบังรหัสผ่านและข้อมูลลับอื่น ๆ ทำเท่าที่ทำได้ และสิ่งที่คุณเว้นไว้จากคำอธิบายหน้าจอจะไม่ถูกลบออกจากข้อความนี้
 
 journal.cli.think.markdown.topics = หัวข้อ
 
@@ -3621,3 +3621,7 @@ journal.cli.transcribe.summary.failed = ประมวลผล { $processed } 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: ข้อผิดพลาด: { $message }
 
 journal.cli.client.error.port.closed = ปิดการเข้าถึงภายในเครื่องผ่านพอร์ตนี้อยู่ ใช้บัญชีที่เรียกใช้ journal ของคุณ ตรวจสอบว่าเลือก journal ถูกต้องแล้วลองอีกครั้งโดยไม่ตั้งค่า { $variable }
+
+journal.cli.backup.restore.begun.backup.not.found = กู้คืนไม่สำเร็จ: การกู้คืนครั้งก่อนหยุดกลางคัน และไม่พบข้อมูลสำรองที่กำลังคัดลอกอยู่ที่พื้นที่จัดเก็บที่คุณป้อน หากคุณป้อนรายละเอียดพื้นที่จัดเก็บไว้ในครั้งแรก ให้ป้อนค่าเดิม หากไม่ได้ป้อน ให้รัน `solstone journal recovery retry` หรือเริ่ม journal ใหม่แล้วเลือกกู้คืนระหว่างตั้งค่า
+
+journal.cli.backup.skipped.turning.off = กำลังปิดและลบข้อมูลสำรอง จึงไม่ได้รันรายการนี้

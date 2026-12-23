@@ -3615,3 +3615,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command } : err
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command } : erreur : { $flag } ne peut être indiqué qu'une fois
 journal.cli.doctor.task.pace.retry.wait = la réflexion a échoué plusieurs fois. ton journal attend quelques minutes avant de réessayer.
+
+journal.cli.host.service.refused.agent.other = `{ $command }` n’a pas abouti : l’agent de lancement n’est pas celui que gère ton journal. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.agent.program = `{ $command }` n’a pas abouti : le programme de l’agent de lancement n’est pas un lanceur du journal. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.file = `{ $command }` n’a pas abouti : { $path } n’est pas un fichier de service créé par ton journal. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.restart.agent = si c’est voulu, redémarre le service toi-même avec `{ $step }`.
+
+journal.cli.host.service.refused.restart.unit = si c’est voulu, redémarre le service toi-même avec `{ $step }`, puis confirme la build en cours d’exécution avec `{ $check }`.
+
+journal.cli.host.service.refused.run = si c’est voulu, exécute `{ $step }` toi-même.
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` n’a pas abouti : l’unité contient un fichier de remplacement (drop-in) que ton journal n’a pas écrit. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.unit.file = `{ $command }` n’a pas abouti : le fichier d’unité n’est pas celui que gère ton journal. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` n’a pas abouti : le { $exec_start } de l’unité n’est pas un lanceur du journal. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` n’a pas abouti : une autre unité répond à ce nom. ton journal n’y a pas touché.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` n’a pas abouti : l’unité est dans un état inattendu. ton journal n’y a pas touché.
+
+journal.cli.host.service.unchecked.file = `{ $command }` n’a pas pu vérifier le fichier de service à { $path } : { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` n’a pas pu vérifier l’enregistrement du service : { $cause }

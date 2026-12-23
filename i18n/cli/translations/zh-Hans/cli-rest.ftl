@@ -890,7 +890,7 @@ journal.cli.describe.stored.error.truncated = { $category } 的 Markdown 响应�
 
 journal.cli.describe.stored.note.bounded = [{ $mark }：提取输出在写入 journal 前受长度限制；异常长度已修正或截断]
 
-journal.cli.describe.stored.note.ocr = 这些文字识别自你的屏幕。其中可能有识别错误。它写的是当时可见的内容，不是你读过、输入过或做过的事。遮盖密码和其他秘密只是尽力而为；你的遮盖规则不适用。
+journal.cli.describe.stored.note.ocr = 从你的屏幕识别出的文字，可能包含识别错误。这说明当时可见的内容，不是你读过、输入过或做过的事。遮盖密码和其他机密只是尽力而为；你在屏幕描述中排除的内容不会从这些文字中移除。
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 

@@ -3483,3 +3483,5 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } processados, { $
 journal.cli.transcribe.summary.failed = { $processed } processados, { $skipped } ignorados (já transcritos), { $failed } com falha
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: erro: { $message }
+
+journal.cli.journal.recovery.retry.storage.needed = esta restauração copia do seu próprio armazenamento, e seu diário não tem as credenciais de armazenamento. abra seu diário em um navegador e digite-as lá. ou coloque os dados de armazenamento com que você começou em um arquivo JSON, com `repository`, `backend` e `credentials`, e execute isto de novo com `--byo-credentials-file` e o caminho do arquivo.

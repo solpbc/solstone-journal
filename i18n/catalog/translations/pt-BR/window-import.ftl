@@ -3914,7 +3914,7 @@ journal.window.loading.transcripts = carregando as transcrições…
 
 journal.window.loading.year = carregando o ano…
 
-journal.window.local.access.consent.needed = abrir o acesso local permite que qualquer conta deste computador, e qualquer programa executado aqui, abra o seu diário sem perguntar. confirme para ativar.
+journal.window.local.access.consent.needed = abrir o acesso local permite que qualquer conta no computador do seu diário, e qualquer programa em execução nele, abra o seu diário sem perguntar. confirme para ativar.
 
 journal.window.local.access.heading = abra o seu diário
 
@@ -3928,7 +3928,7 @@ journal.window.local.access.link.expired = este link já foi usado ou expirou.
 
 journal.window.local.access.save.failed = não foi possível salvar sua escolha. tente novamente, por favor.
 
-journal.window.local.access.unavailable = esta escolha precisa da conexão privada do seu diário neste computador, que não está em execução agora. o acesso local continua aberto até ela voltar.
+journal.window.local.access.unavailable = esta escolha precisa da conexão privada do seu diário, que não está em execução no computador do seu diário agora. o acesso local continua aberto até ela voltar.
 
 journal.window.not.found.detail = A URL solicitada não foi encontrada no servidor. Se você digitou a URL manualmente, verifique a ortografia e tente novamente.
 
@@ -4146,7 +4146,7 @@ journal.window.notifications.settings.devices.resume = retomar alertas
 
 journal.window.notifications.settings.devices.this = este dispositivo
 
-journal.window.notifications.settings.devices.title = dispositivos pareados registrados para alertas
+journal.window.notifications.settings.devices.title = dispositivos que recebem alertas
 
 journal.window.notifications.settings.devices.unpair = para desparear um dispositivo do seu diário, abra rede.
 
@@ -4215,3 +4215,61 @@ journal.window.security.notice.device.unnamed.title = há uma atualização de s
 journal.window.security.notice.journal.title = há uma atualização de segurança pronta para o seu diário
 
 journal.window.security.notice.restart.title = reinicie para concluir uma atualização de segurança
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+    [one] { $count } criada
+    [many] { $count } criadas
+   *[other] { $count } criadas
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+    [one] { $count } mesclada
+    [many] { $count } mescladas
+   *[other] { $count } mescladas
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } criada
+    [many] { $count } criadas
+   *[other] { $count } criadas
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } mesclada
+    [many] { $count } mescladas
+   *[other] { $count } mescladas
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } copiada
+    [many] { $count } copiadas
+   *[other] { $count } copiadas
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+    [one] { $count } ignorada
+    [many] { $count } ignoradas
+   *[other] { $count } ignoradas
+    }
+
+journal.window.import.guide.apple.health.line3.v2 = no seu iphone, abra o app **Saúde**
+
+journal.window.import.guide.apple.health.line4.v2 = toque em **Resumo** e depois na sua foto ou nas suas iniciais, no canto superior direito
+
+journal.window.import.guide.apple.health.line5.v2 = toque em **Exportar Todos os Dados de Saúde** e depois em **Exportar**. um histórico longo pode demorar, então deixe o app aberto até terminar
+
+journal.window.import.guide.apple.journal.line3.v2 = no seu iphone ou ipad, abra **Ajustes**, toque em **Apps**, toque em **Diário**, depois toque em **Exportar Todas as Entradas do Diário** e salve a pasta { $slot1 } em **Arquivos**.
+
+journal.window.import.guide.apple.journal.line4.v2 = no seu mac, abra o **Diário**, escolha **Arquivo > Exportar** e salve a pasta { $slot1 }.
+
+journal.window.import.guide.facebook.left.posts = seu diário guarda cópias pequenas das imagens das suas publicações, não as em tamanho original. esta importação não traz vídeos nem conversas do { $slot1 }.
+
+journal.window.import.source.facebook.description.posts = publicações, comentários e eventos de uma exportação do { $slot1 }
+
+journal.window.notifications.notice.unread = não lida
+
+journal.window.notifications.unread.count = { $count ->
+    [one] { $count } não lida
+    [many] { $count } não lidas
+   *[other] { $count } não lidas
+    }

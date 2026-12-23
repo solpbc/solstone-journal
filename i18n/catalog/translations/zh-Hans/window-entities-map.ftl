@@ -390,13 +390,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = 显示全部 { $slot1 } 个{ $slot2 }
 
-journal.window.entities.copy.grid.title = 时刻分布
+journal.window.entities.copy.grid.title = 笔记分布
 
 journal.window.entities.copy.grid.unit.none = 还没有
 
-journal.window.entities.copy.grid.unit.one = 时刻
+journal.window.entities.copy.grid.unit.one = 笔记
 
-journal.window.entities.copy.grid.unit.other = 时刻
+journal.window.entities.copy.grid.unit.other = 笔记
 
 journal.window.entities.copy.hide.pane.help = 移到已隐藏列表后，你可以在那里取消隐藏。它的笔记和在各分面中检测到它的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。
 
@@ -404,9 +404,9 @@ journal.window.entities.copy.obs.disclosure = 显示最近的 { $slot1 } 个，�
 
 journal.window.entities.copy.obs.empty = 还没有与 { $slot1 } 相关的内容。
 
-journal.window.entities.copy.obs.heading = 时刻
+journal.window.entities.copy.obs.heading = 笔记
 
-journal.window.entities.copy.obs.load.failed = 无法加载这些时刻。重试 →
+journal.window.entities.copy.obs.load.failed = 无法加载这些笔记。重试 →
 
 journal.window.entities.copy.obs.source.link.title = 查看这一天
 
@@ -1072,11 +1072,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = 会议照片表明这些可能是同一个人。
 
-journal.window.entities.merge.evidence.name.variant = 相似名称
+journal.window.entities.merge.evidence.name.variant = 两个名称相似
 
-journal.window.entities.merge.evidence.same.email = 相同电子邮件地址
+journal.window.entities.merge.evidence.same.email = 两者使用相同的电子邮件地址
 
-journal.window.entities.merge.evidence.shared.alias = 共有别名
+journal.window.entities.merge.evidence.shared.alias = 两者都使用同一个名称
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
     *[other] 已将 { $total } 对保持分开。
@@ -1167,20 +1167,20 @@ journal.window.entities.notes.count = { $notes_quantity ->
 journal.window.entities.notes.none = 没有笔记
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-    *[other] { $observations } 个观测值，跨 { $days_quantity ->
-        *[other] { $days } 天
+   *[other] { $observations } 条笔记，跨 { $days_quantity ->
+       *[other] { $days } 天
     }
-}
+    }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-    *[other] 显示最近的 { $visible } 个时刻，共 { $total_quantity ->
-        *[other] { $total } 个
+   *[other] 显示最近的 { $visible } 条笔记，共 { $total_quantity ->
+       *[other] { $total } 条
     }
-}
+    }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-    *[other] { $count } 个时刻
-}
+   *[other] { $count } 条笔记
+    }
 
 journal.window.entities.observation.latest.day = 最近一天：{ $day }
 
@@ -1189,8 +1189,8 @@ journal.window.entities.observation.none.with.entity = 还没有与 { $entity_na
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-    *[other] 显示全部 { $observations } 个观测值
-}
+   *[other] 显示全部 { $observations } 条笔记
+    }
 
 journal.window.entities.response.alias.conflict = 别名“{ $alias }”与实体“{ $conflicting_name }”冲突。
 
@@ -1836,7 +1836,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = 未能�
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = 未能搜索合并目标。
 
-journal.window.entities.window.explanation.failed.to.load.observations = 加载观测值失败
+journal.window.entities.window.explanation.failed.to.load.observations = 无法加载这些笔记
 
 journal.window.entities.window.explanation.look.like.an.id = 看起来像 ID
 
@@ -2242,7 +2242,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = 随着收到更多内容，活动的时段有所延长
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = 已隐藏。它仍在你的 journal 里。
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = 已从视图、搜索和新的智能体请求中隐藏。它仍在你的 journal 里。
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = 通过 solstone 命令隐藏
 
@@ -2376,14 +2376,14 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
 }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    *[other] { $count } 项
-}
+   *[other] { $count } 个时刻
+    }
 
 journal.window.facets.curation.facet.additional.names = 也曾显示为 { $alias_list }。
 
-journal.window.facets.curation.facet.create.question = journal 活动不太适合你的分面。要创建“{ $facet_name }”分面吗？
+journal.window.facets.curation.facet.create.question = 要创建“{ $facet_name }”分面吗？
 
-journal.window.facets.curation.facet.create.scope = 新分面起初是空的，之后会随新的内容陆续填充。过去的活动留在原处。你也可以以后在设置里创建这个分面。
+journal.window.facets.curation.facet.create.scope = 你的 journal 中有一部分内容不太适合现有的分面。新分面起初是空的，之后会从未来的日子开始填充。过去的活动留在原处，你以后也可以在设置里创建新分面。
 
 journal.window.facets.curation.facet.dismissed.receipt = 已忽略“{ $facet_name }”。不会再提出这项建议。
 
@@ -4799,7 +4799,7 @@ journal.window.facets.activities.media.viewer.label.screenshot = 截图查看器
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] 正在将 { $total } 对保持分开…
     }
-journal.window.entities.observation.none.with.entity.shared = 这里还没有与 { $entity_name } 直接相关的时刻。上方的关联来自共同事件。
+journal.window.entities.observation.none.with.entity.shared = 这里还没有关于 { $entity_name } 的笔记。上方的关联来自共同事件。
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
    *[other] 已将 { $resolved } 个选项保存为 { $candidate_name }；{ $remaining_quantity ->
        *[other] 此组还剩 { $remaining } 个。
@@ -4837,3 +4837,35 @@ journal.window.entities.linkedin.open = 打开你们加为好友的那一天
 journal.window.entities.linkedin.removed = 你说过，LinkedIn 上叫这个名字的好友是另一个人。
 
 journal.window.entities.linkedin.undo = 撤销
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+   *[other] 另外 { $more } 个
+    }
+
+journal.window.entities.detail.aliases.show.fewer = 收起部分
+
+journal.window.entities.merge.suggestion.facets = 位于 { $facets }
+
+journal.window.facets.activities.hide.failed = 无法隐藏此项。它仍处于显示状态。重试。
+
+journal.window.facets.activities.title.show.all = 显示完整标题
+
+journal.window.facets.activities.title.show.less = 收起
+
+journal.window.facets.activities.unhide.failed = 无法取消隐藏此项。它仍处于隐藏状态。重试。
+
+journal.window.facets.curation.pair.more = 更多录音文件和详细信息
+
+journal.window.facets.experiences.empty.day.today = 今天值得记下的事情会在一天结束后出现，你也可以自己新建一条。
+
+journal.window.facets.experiences.empty.day.today.heading = 今天还没有经历
+
+journal.window.map.disclosure.label.how.nights.are.counted = 夜间如何计数
+
+journal.window.map.place.recorded.range = { $first } 至 { $last }
+
+journal.window.map.place.recorded.range.today = { $first } 至今
+
+journal.window.map.visible.text.a.night.counts = 在某地点的经过或停留在 { $from } 至 { $to } 之间至少覆盖 2 小时，即计为 1 晚。
+
+journal.window.map.visible.text.one.stop.one.row = 如果你的多台设备同时位于同一个停留点，会合并为一行显示。当时在那里记录的读数会归入这一行。

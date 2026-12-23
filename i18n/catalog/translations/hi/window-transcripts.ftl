@@ -2036,7 +2036,7 @@ journal.window.notifications.settings.devices.resume = अलर्ट फिर
 
 journal.window.notifications.settings.devices.this = यह डिवाइस
 
-journal.window.notifications.settings.devices.title = अलर्ट के लिए रजिस्टर किए गए जोड़ी वाले डिवाइस
+journal.window.notifications.settings.devices.title = अलर्ट पाने वाले डिवाइस
 
 journal.window.notifications.settings.devices.unpair = अपने जर्नल से किसी डिवाइस की जोड़ी हटाने के लिए नेटवर्क खोलें।
 
@@ -2200,7 +2200,7 @@ journal.window.speakers.button.label.corrections = सुधार
 
 journal.window.speakers.button.label.load.more.segments = और खंड लोड करें
 
-journal.window.speakers.button.label.look.for.new.voices = नई आवाज़ें ढूँढें
+journal.window.speakers.button.label.look.for.new.voices = बिना नाम वाली आवाज़ें ढूँढें
 
 journal.window.speakers.button.label.needs.review = समीक्षा की ज़रूरत
 
@@ -2252,7 +2252,7 @@ journal.window.speakers.copy.check.name.error = यह नाम जाँचा
 
 journal.window.speakers.copy.correct.scope = यह पंक्ति सुधार दी गई है।
 
-journal.window.speakers.copy.discovery.error = अभी नई आवाज़ें ढूँढी नहीं जा सकीं।
+journal.window.speakers.copy.discovery.error = अभी बिना नाम वाली आवाज़ें ढूँढी नहीं जा सकीं।
 
 journal.window.speakers.copy.exit.not.now = अभी नहीं
 
@@ -2262,19 +2262,19 @@ journal.window.speakers.copy.filter.by.prefix = इसके आधार पर
 
 journal.window.speakers.copy.filter.no.segments.today = आज इस वक्ता से कोई खंड नहीं जुड़ा
 
-journal.window.speakers.copy.grid.activity.one = खंड, सभी के नाम हैं
+journal.window.speakers.copy.grid.activity.one = खंड, समीक्षा के लिए कुछ नहीं
 
-journal.window.speakers.copy.grid.activity.other = खंड, सभी के नाम हैं
+journal.window.speakers.copy.grid.activity.other = खंड, समीक्षा के लिए कुछ नहीं
 
-journal.window.speakers.copy.grid.body = वे दिन जिनके खंडों में नाम देना बाकी है
+journal.window.speakers.copy.grid.body = वे दिन जब कुछ पंक्तियों को अब भी नाम देने या देखने की ज़रूरत है
 
-journal.window.speakers.copy.grid.title = नाम देने के लिए आवाज़ें
+journal.window.speakers.copy.grid.title = समीक्षा के लिए खंड
 
 journal.window.speakers.copy.grid.unit.none = शांत दिन
 
-journal.window.speakers.copy.grid.unit.one = नाम देने के लिए खंड
+journal.window.speakers.copy.grid.unit.one = समीक्षा के लिए खंड
 
-journal.window.speakers.copy.grid.unit.other = नाम देने के लिए खंड
+journal.window.speakers.copy.grid.unit.other = समीक्षा के लिए खंड
 
 journal.window.speakers.copy.keep.separate.confirm = हाँ, कोई नया व्यक्ति
 
@@ -2282,7 +2282,7 @@ journal.window.speakers.copy.load.error = यह आवाज़ लोड न�
 
 journal.window.speakers.copy.near.match.band = पहले से आपके जर्नल में है?
 
-journal.window.speakers.copy.not.now.done = कोई जल्दी नहीं। यह "नई आवाज़ें" में इंतज़ार करेगी।
+journal.window.speakers.copy.not.now.done = कोई जल्दी नहीं। यह सूची से हट गई है, और काफ़ी ज़्यादा बार सुनाई देने पर वापस आ जाएगी।
 
 journal.window.speakers.copy.not.person.done = समझ गए, यह कोई व्यक्ति नहीं है। इस आवाज़ को वैसे ही रखा जाएगा और इसके बारे में फिर नहीं पूछा जाएगा।
 
@@ -2320,7 +2320,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item2 = सबसे �
 
 journal.window.speakers.copy.overview.known.voices.sorts.item3 = वर्णमाला के क्रम में
 
-journal.window.speakers.copy.overview.new.voices.header = नई आवाज़ें
+journal.window.speakers.copy.overview.new.voices.header = बिना नाम वाली आवाज़ें
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = मेरी आवाज़ सहेजें
 
@@ -2350,9 +2350,9 @@ journal.window.speakers.copy.overview.quality.error.heading = आवाज़ �
 
 journal.window.speakers.copy.overview.quality.header = आवाज़ की गुणवत्ता
 
-journal.window.speakers.copy.overview.quality.high.label = ज़्यादा भरोसा
+journal.window.speakers.copy.overview.quality.high.label = नाम दिया गया
 
-journal.window.speakers.copy.overview.quality.medium.label = एक बार देख लें
+journal.window.speakers.copy.overview.quality.medium.label = सुझाया गया नाम, एक बार देख लें
 
 journal.window.speakers.copy.overview.quality.prebootstrap = आपकी आवाज़ की पहचान अभी सीखी जा रही है
 
@@ -2526,9 +2526,9 @@ journal.window.speakers.copy.this.is.me.guidance = आपकी आवाज़ 
 
 journal.window.speakers.copy.this.is.me.jump = "आपकी आवाज़" पर जाएँ
 
-journal.window.speakers.copy.tr.not.in.new.voices = यह आवाज़ अभी "नई आवाज़ें" में नहीं है। इसे कुछ और बार मिलना होगा।
+journal.window.speakers.copy.tr.not.in.new.voices = यह आवाज़ अभी "बिना नाम वाली आवाज़ें" में नहीं है। इसे कुछ और बार सुनाई देना होगा।
 
-journal.window.speakers.copy.undo.done = पहले जैसा कर दिया गया। यह आवाज़ फिर "नई आवाज़ें" में है।
+journal.window.speakers.copy.undo.done = पहले जैसा कर दिया गया। यह आवाज़ फिर "बिना नाम वाली आवाज़ें" में है।
 
 journal.window.speakers.copy.view.voice.samples = आवाज़ के नमूने देखें
 
@@ -2550,11 +2550,11 @@ journal.window.speakers.discovery.invalid.embeddings = आवाज़ के �
 
 journal.window.speakers.discovery.labels.busy = एक और अपडेट चल रहा है, इसलिए वक्ताओं के लेबल अपडेट नहीं हो सके।
 
-journal.window.speakers.discovery.not.ran = नई आवाज़ों की खोज अभी नहीं हुई है। शुरू करने के लिए ऊपर "नई आवाज़ें ढूँढें" चुनें।
+journal.window.speakers.discovery.not.ran = बिना नाम वाली आवाज़ों की खोज अभी नहीं हुई है। शुरू करने के लिए ऊपर "बिना नाम वाली आवाज़ें ढूँढें" चुनें।
 
-journal.window.speakers.discovery.owner.identity.invalid = नई आवाज़ों की खोज शुरू नहीं हो सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
+journal.window.speakers.discovery.owner.identity.invalid = बिना नाम वाली आवाज़ों की खोज शुरू नहीं हो सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
 
-journal.window.speakers.discovery.owner.voice.unavailable = नई आवाज़ों की खोज शुरू करने से पहले आपकी आवाज़ का सेटअप करना होगा।
+journal.window.speakers.discovery.owner.voice.unavailable = बिना नाम वाली आवाज़ों की खोज शुरू होने से पहले आपकी आवाज़ का सेटअप करना होगा।
 
 journal.window.speakers.discovery.sample.count =
     { $count_quantity ->
@@ -2568,10 +2568,9 @@ journal.window.speakers.discovery.segment.count =
        *[other] { $count } खंड
     }
 
-journal.window.speakers.discovery.unlabeled.count =
-    { $count_quantity ->
-        [one] आवाज़ें जिनका नाम अभी नहीं है ({ $count })
-       *[other] आवाज़ें जिनका नाम अभी नहीं है ({ $count })
+journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
+    [one] { $count } आवाज़
+   *[other] { $count } आवाज़ें
     }
 
 journal.window.speakers.discovery.unused.samples =
@@ -2659,16 +2658,14 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 journal.window.speakers.field.placeholder.find.a.voice.by.name = नाम से आवाज़ ढूँढें
 
 journal.window.speakers.filter.clear = सभी वक्ता दिखाएँ
-journal.window.speakers.grid.all.named.count =
-    { $quantity ->
-        [one] 1 खंड, सभी के नाम हैं
-       *[other] { $count } खंड, सभी के नाम हैं
+journal.window.speakers.grid.all.named.count = { $quantity ->
+    [one] { $count } खंड, समीक्षा के लिए कुछ नहीं
+   *[other] { $count } खंड, समीक्षा के लिए कुछ नहीं
     }
 
-journal.window.speakers.grid.to.name.count =
-    { $quantity ->
-        [one] नाम देने के लिए 1 खंड
-       *[other] नाम देने के लिए { $count } खंड
+journal.window.speakers.grid.to.name.count = { $quantity ->
+    [one] समीक्षा के लिए { $count } खंड
+   *[other] समीक्षा के लिए { $count } खंड
     }
 
 journal.window.speakers.heading.couldn.t.load.review = समीक्षा लोड नहीं हो सकी
@@ -2993,7 +2990,7 @@ journal.window.speakers.status.text.no.name.yet = अभी नाम नही�
 
 journal.window.speakers.status.text.no.transcript = (बातचीत का टेक्स्ट नहीं है)
 
-journal.window.speakers.status.text.not.yet.named = अभी नाम नहीं दिया गया
+journal.window.speakers.status.text.not.yet.named = बिना नाम वाली आवाज़
 
 journal.window.speakers.status.text.play.from.here = यहाँ से चलाएँ
 
@@ -3023,7 +3020,7 @@ journal.window.speakers.visible.text.failed.to.load.speakers = वक्ता �
 
 journal.window.speakers.visible.text.loading = लोड हो रहा है…
 
-journal.window.speakers.visible.text.loading.new.voices = नई आवाज़ें लोड हो रही हैं…
+journal.window.speakers.visible.text.loading.new.voices = बिना नाम वाली आवाज़ें लोड हो रही हैं…
 
 journal.window.speakers.visible.text.loading.speakers = वक्ता लोड हो रहे हैं…
 
@@ -3043,7 +3040,7 @@ journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = व�
 
 journal.window.speakers.visible.text.unassigned = वक्ता तय नहीं है
 
-journal.window.speakers.visible.text.unknown.speaker = अज्ञात वक्ता
+journal.window.speakers.visible.text.unknown.speaker = बिना नाम वाली आवाज़
 
 journal.window.speakers.voice.analysis.error = आवाज़ के पैटर्न का विश्लेषण नहीं हो सका: { $detail }
 
@@ -3113,19 +3110,19 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = पह�
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = और खंड लोड नहीं हो सके
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = अभी नई आवाज़ें लोड नहीं हो सकीं।
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = अभी बिना नाम वाली आवाज़ें लोड नहीं हो सकीं।
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = समीक्षा अपडेट नहीं हो सकी। आखिरी ज्ञात स्थिति दिखाई जा रही है।
 
 journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the = खंड फिर लोड नहीं हो सके। पिछली बार लोड किए गए खंड दिख रहे हैं।
 
-journal.window.speakers.window.explanation.look.for.new.voices = नई आवाज़ें ढूँढें
+journal.window.speakers.window.explanation.look.for.new.voices = बिना नाम वाली आवाज़ें ढूँढें
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = जिस आवाज़ के लिए आप यहाँ आए हैं, उसका काम पूरा होने तक नई आवाज़ों की खोज रुकी रहेगी।
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = जिस आवाज़ के लिए आप यहाँ आए हैं, उसका काम पूरा होने तक बिना नाम वाली आवाज़ों की खोज रुकी रहेगी।
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting = कोई नई आवाज़ प्रतीक्षा में नहीं है।
+journal.window.speakers.window.explanation.no.new.voices.are.waiting = कोई बिना नाम वाली आवाज़ प्रतीक्षा में नहीं है।
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = कोई नई आवाज़ प्रतीक्षा में नहीं है। किसी भी समय फिर जाँचें।
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = कोई बिना नाम वाली आवाज़ प्रतीक्षा में नहीं है। किसी भी समय फिर जाँचें।
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = इस दिन के लिए वक्ताओं वाले खंड अभी नहीं मिले
 
@@ -3133,7 +3130,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = आज कोई वक्ता नहीं मिला
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = नई आवाज़ों की खोज अभी नहीं हुई है।
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = बिना नाम वाली आवाज़ों की खोज अभी नहीं हुई है।
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = कुछ गड़बड़ी हुई। फिर कोशिश करें
 
@@ -3149,7 +3146,7 @@ journal.window.speakers.window.state.text.context.match = संदर्भ क
 
 journal.window.speakers.window.state.text.just.now = अभी-अभी
 
-journal.window.speakers.window.state.text.looking.for.new.voices = नई आवाज़ें ढूँढी जा रही हैं…
+journal.window.speakers.window.state.text.looking.for.new.voices = बिना नाम वाली आवाज़ें ढूँढी जा रही हैं…
 
 journal.window.speakers.window.state.text.only.speaker = एकमात्र वक्ता
 
@@ -5213,3 +5210,174 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 }
 journal.window.transcripts.glow.delete.part.tapped = टैप किए गए नोट
 journal.window.transcripts.glow.tapped.label = टैप किए गए
+
+journal.window.health.devices.recently.quiet = हाल में शांत
+
+journal.window.health.glance.work.retry = { $quantity ->
+    [one] अलग रखा गया { $count } आइटम फिर आज़माया जा सकता है।
+   *[other] अलग रखे गए { $count } आइटम फिर आज़माए जा सकते हैं।
+    }
+
+journal.window.health.integrity.facets.body = कोई पहलू जोड़ने पर वह आपके व्यू में वापस आ जाता है। उसे ट्रैश में भेजने पर उसके अंदर सहेजी गई हर चीज़ भी चली जाती है, और आप उसे मिटने की तारीख तक वहाँ से वापस ला सकते हैं।
+
+journal.window.health.integrity.facets.files = { $quantity ->
+    [one] { $count } फ़ाइल
+   *[other] { $count } फ़ाइलें
+    }
+
+journal.window.health.integrity.facets.more = { $quantity ->
+    [one] { $count } और दिखाएँ
+   *[other] { $count } और दिखाएँ
+    }
+
+journal.window.health.integrity.facets.newest = सबसे नया: { $day }
+
+journal.window.health.integrity.facets.title = { $quantity ->
+    [one] आपके जर्नल में मौजूद { $count } पहलू आपकी सेटिंग्स में नहीं है
+   *[other] आपके जर्नल में मौजूद { $count } पहलू आपकी सेटिंग्स में नहीं हैं
+    }
+
+journal.window.health.label.view.set.aside = अलग रखे गए आइटम देखें
+
+journal.window.health.work.done = आपके जर्नल की { $day } तक की प्रोसेसिंग पूरी है।
+
+journal.window.health.work.done.aside = आपके जर्नल की { $day } तक की प्रोसेसिंग पूरी है, नीचे अलग रखे गए आइटम को छोड़कर।
+
+journal.window.health.work.hold.day.count = { $quantity ->
+    [one] { $day }: { $count } चरण पूरा नहीं हुआ।
+   *[other] { $day }: { $count } चरण पूरे नहीं हुए।
+    }
+
+journal.window.health.work.hold.day.steps = { $quantity ->
+    [one] { $day }: { $count } चरण पूरा नहीं हुआ ({ $steps })।
+   *[other] { $day }: { $count } चरण पूरे नहीं हुए ({ $steps })।
+    }
+
+journal.window.health.work.hold.silent.files = { $quantity ->
+    [one] { $day }: { $count } फ़ाइल में ऑडियो ट्रैक नहीं है, इसलिए फिर कोशिश करने से फ़ायदा नहीं होगा।
+   *[other] { $day }: { $count } फ़ाइलों में ऑडियो ट्रैक नहीं है, इसलिए फिर कोशिश करने से फ़ायदा नहीं होगा।
+    }
+
+journal.window.health.work.hold.unreadable.files = { $quantity ->
+    [one] { $day }: { $count } फ़ाइल पढ़ी नहीं जा सकी, और फिर कोशिश करने से फ़ायदा नहीं होगा।
+   *[other] { $day }: { $count } फ़ाइलें पढ़ी नहीं जा सकीं, और फिर कोशिश करने से फ़ायदा नहीं होगा।
+    }
+
+journal.window.health.work.inspection.incomplete.days = { $quantity ->
+    [one] { $total } दिन में से { $checked } की जाँच हुई ({ $range })।
+   *[other] { $total } दिनों में से { $checked } की जाँच हुई ({ $range })।
+    }
+
+journal.window.health.work.unchecked.days = { $days } की जाँच नहीं हो सकी।
+
+journal.window.health.work.unchecked.more = { $quantity ->
+    [one] { $days } और { $count } अन्य दिन की जाँच नहीं हो सकी।
+   *[other] { $days } और { $count } अन्य दिनों की जाँच नहीं हो सकी।
+    }
+
+journal.window.notifications.mark.all = { $count ->
+    [one] { $count } को पढ़ी गई चिह्नित करें
+   *[other] सभी { $count } को पढ़ी गई चिह्नित करें
+    }
+
+journal.window.notifications.notice.unread = बिना पढ़ी
+
+journal.window.notifications.settled = यहाँ अब कुछ करने के लिए बाकी नहीं है।
+
+journal.window.notifications.settled.day = यहाँ अब कुछ करने के लिए बाकी नहीं है। यह { $day } को हल हो गया था।
+
+journal.window.notifications.unread.count = { $count ->
+    [one] { $count } बिना पढ़ी
+   *[other] { $count } बिना पढ़ी
+    }
+
+journal.window.speakers.day.discovery.more = { $count_quantity ->
+    [one] { $count } और दिखाएँ
+   *[other] { $count } और दिखाएँ
+    }
+
+journal.window.speakers.owner.reveal.evidence.standard = मानक साक्ष्य
+
+journal.window.speakers.owner.reveal.evidence.strong = मज़बूत साक्ष्य
+
+journal.window.speakers.quality.details = विवरण
+
+journal.window.speakers.quality.segments.aside = { $count_quantity ->
+    [one] { $count } खंड अभी अलग रखा गया है।
+   *[other] { $count } खंड अभी अलग रखे गए हैं।
+    }
+
+journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
+    [one] { $count } खंड में अभी नामों की जाँच नहीं हुई है।
+   *[other] { $count } खंडों में अभी नामों की जाँच नहीं हुई है।
+    }
+
+journal.window.speakers.quality.sentence.named = { $named_quantity ->
+    [one] पिछले { $days_quantity ->
+        [one] { $days } दिन
+       *[other] { $days } दिनों
+    } में, { $total_quantity ->
+        [one] { $total } पंक्ति
+       *[other] { $total } पंक्तियों
+    } में से { $named } का नाम है। किसी सुझाए गए नाम को देखने की ज़रूरत नहीं है।
+   *[other] पिछले { $days_quantity ->
+        [one] { $days } दिन
+       *[other] { $days } दिनों
+    } में, { $total_quantity ->
+        [one] { $total } पंक्ति
+       *[other] { $total } पंक्तियों
+    } में से { $named } के नाम हैं। किसी सुझाए गए नाम को देखने की ज़रूरत नहीं है।
+    }
+
+journal.window.speakers.quality.sentence.none = { $days_quantity ->
+    [one] पिछले { $days } दिन में नाम देने के लिए कोई पंक्ति नहीं है।
+   *[other] पिछले { $days } दिनों में नाम देने के लिए कोई पंक्ति नहीं है।
+    }
+
+journal.window.speakers.quality.sentence.review = { $named_quantity ->
+    [one] पिछले { $days_quantity ->
+        [one] { $days } दिन
+       *[other] { $days } दिनों
+    } में, { $total_quantity ->
+        [one] { $total } पंक्ति
+       *[other] { $total } पंक्तियों
+    } में से { $named } का नाम है और { $review_quantity ->
+        [one] { $review } को देखने की ज़रूरत है
+       *[other] { $review } को देखने की ज़रूरत है
+    }।
+   *[other] पिछले { $days_quantity ->
+        [one] { $days } दिन
+       *[other] { $days } दिनों
+    } में, { $total_quantity ->
+        [one] { $total } पंक्ति
+       *[other] { $total } पंक्तियों
+    } में से { $named } के नाम हैं और { $review_quantity ->
+        [one] { $review } को देखने की ज़रूरत है
+       *[other] { $review } को देखने की ज़रूरत है
+    }।
+    }
+
+journal.window.speakers.segment.lines.named = { $total_quantity ->
+    [one] { $total } पंक्ति में से { $named } को नाम दिया गया
+   *[other] { $total } पंक्तियों में से { $named } को नाम दिया गया
+    }
+
+journal.window.speakers.segment.times = { $start_time } – { $end_time }
+
+journal.window.transcripts.desktop.active = कंप्यूटर उपयोग में है
+
+journal.window.transcripts.desktop.idle = कंप्यूटर निष्क्रिय है
+
+journal.window.transcripts.desktop.locked = कंप्यूटर लॉक है
+
+journal.window.transcripts.desktop.terminal = टर्मिनल
+
+journal.window.transcripts.desktop.unavailable = डेस्कटॉप की कुछ गतिविधि पढ़ी नहीं जा सकी
+
+journal.window.transcripts.social.row.like = आपने एक पोस्ट लाइक की
+
+journal.window.transcripts.social.row.like.author = आपने { $author } की एक पोस्ट लाइक की
+
+journal.window.transcripts.social.row.repost = आपने एक पोस्ट रीपोस्ट की
+
+journal.window.transcripts.social.row.repost.author = आपने { $author } की एक पोस्ट रीपोस्ट की

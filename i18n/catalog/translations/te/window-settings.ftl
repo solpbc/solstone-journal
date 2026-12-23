@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = డిస్క్‌లో కొంత 
 
 journal.window.host.disk.low.title = మీ జర్నల్ డిస్క్‌లో స్థలం తక్కువవుతోంది
 
-journal.window.local.access.consent.needed = లోకల్ యాక్సెస్ తెరవడం ఈ కంప్యూటర్‌లోని ఏ ఖాతాకైనా, ఇక్కడ నడుస్తున్న ఏ ప్రోగ్రామ్‌కైనా, అడగకుండా మీ జర్నల్‌ను తెరవనిస్తుంది. దీన్ని ఆన్ చేయడానికి నిర్ధారించండి.
+journal.window.local.access.consent.needed = లోకల్ యాక్సెస్ తెరిస్తే మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఏ ఖాతా అయినా, అక్కడ నడిచే ఏ ప్రోగ్రామ్ అయినా, అడగకుండా మీ జర్నల్‌ను తెరవగలదు. దీన్ని ఆన్ చేయడానికి నిర్ధారించండి.
 
 journal.window.local.access.heading = మీ జర్నల్‌ను తెరవండి
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ఈ లింక్ ఇప్పట�
 
 journal.window.local.access.save.failed = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.local.access.unavailable = ఈ ఎంపికకు ఈ కంప్యూటర్‌లో మీ జర్నల్ ప్రైవేట్ కనెక్షన్ అవసరం. అది ఇప్పుడు యాక్టివ్‌గా లేదు. అది యాక్టివ్ అయ్యే వరకు లోకల్ యాక్సెస్ తెరిచి ఉంటుంది.
+journal.window.local.access.unavailable = ఈ ఎంపికకు మీ జర్నల్ ప్రైవేట్ కనెక్షన్ అవసరం, కానీ అది ఇప్పుడు మీ జర్నల్ ఉన్న కంప్యూటర్‌లో నడవడం లేదు. అది నడిచే వరకు లోకల్ యాక్సెస్ తెరిచే ఉంటుంది.
 
 journal.window.mcp.owner.diagnostic.activity.path = కార్యకలాప లాగ్‌ను చదవడం సాధ్యం కాలేదు: { $error }
 
@@ -1358,13 +1358,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = లోకల్ యాక్సెస్‌ను మూసివేయండి
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ఈ కంప్యూటర్‌కు లోకల్ యాక్సెస్‌ను మూసివేయాలా?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ యాక్సెస్‌ను మూసివేయాలా?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = మూసి ఉంచండి
 
 journal.window.settings.consent.settings.feedback.keep.it.open = తెరిచి ఉంచండి
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ఈ కంప్యూటర్‌లో ఉన్న అందరికీ మీ జర్నల్‌ను తెరవాలా?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఉన్న అందరికీ మీ జర్నల్‌ను తెరవాలా?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = అవును, తెరవండి
 
@@ -1727,7 +1727,7 @@ journal.window.settings.field.label.name = పేరు
 
 journal.window.settings.field.label.older.than = కంటే పాతది
 
-journal.window.settings.field.label.open.to.this.computer = ఈ కంప్యూటర్‌కు తెరిచి ఉంది
+journal.window.settings.field.label.open.to.this.computer = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని అందరికీ తెరిచి ఉంది
 
 journal.window.settings.field.label.operational.logs = ఆపరేషన్ లాగ్‌లు
 
@@ -1763,7 +1763,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = కీ కాన్ఫిగర్ అయి ఉంది (భర్తీ చేయడానికి కొత్త విలువ ఇవ్వండి)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = ఒక రిడాక్షన్ నియమాన్ని చేర్చండి…
+journal.window.settings.field.placeholder.add.a.redaction.rule = మినహాయించాల్సినది ఏదైనా…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = ఈ కార్యకలాపం గురించి చిన్న వివరణ
 
@@ -1917,7 +1917,7 @@ journal.window.settings.garmin.response.response = మీ జర్నల్ చ
 
 journal.window.settings.garmin.response.stopped = తనిఖీ పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి తనిఖీలో దాన్ని కొనసాగిస్తుంది.
 
-journal.window.settings.garmin.response.storage = { $slot1 } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
+journal.window.settings.garmin.response.storage = { $slot1 } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
 journal.window.settings.garmin.response.unavailable = { $slot1 }తో కనెక్ట్ కాలేదు. మీ జర్నల్ తదుపరి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -2040,7 +2040,7 @@ journal.window.settings.granola.response.response = { $slot1 } పంపిన�
 
 journal.window.settings.granola.response.stopped = తనిఖీ పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి తనిఖీలో దాన్ని కొనసాగిస్తుంది.
 
-journal.window.settings.granola.response.storage = { $slot1 } నుంచి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
+journal.window.settings.granola.response.storage = { $slot1 } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
 journal.window.settings.granola.response.transcript = { $slot1 } ఒక సమావేశం ట్రాన్స్క్రిప్ట్‌ను చేర్చలేదు. మీ జర్నల్ తర్వాతి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -2120,11 +2120,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = ఆ సెట్టింగ్‌లను సేవ్ చేయలేకపోయింది.
 
-journal.window.settings.importance.labels.high.high.priority = అధిక ప్రాధాన్యత
+journal.window.settings.importance.labels.high.high.priority = అధికం
 
-journal.window.settings.importance.labels.ignore.ignored = విస్మరించబడింది
+journal.window.settings.importance.labels.ignore.ignored = విస్మరించండి
 
-journal.window.settings.importance.labels.low.low.priority = తక్కువ ప్రాధాన్యత
+journal.window.settings.importance.labels.low.low.priority = తక్కువ
 
 journal.window.settings.importance.labels.normal.normal = సాధారణం
 
@@ -2144,7 +2144,7 @@ journal.window.settings.link.label.settings = సెట్టింగ్‌ల�
 
 journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 } బుక్‌మార్క్‌ను తెరిస్తే, జర్నల్ యాప్ నుంచి లేదా solstone journal open కమాండ్‌తో మీ జర్నల్‌ను తెరవమని ఒక పేజీ అడుగుతుంది. మీ జర్నల్ రీస్టార్ట్ అయ్యే వరకు ఈ బ్రౌజర్‌కు యాక్సెస్ ఉంటుంది. వేరే బ్రౌజర్‌లో కొత్త ఒక్కసారి లింక్ కావాలి.
 
-journal.window.settings.local.access.open.address = తెరిచి ఉంది: ఈ కంప్యూటర్ వాడే ఎవరైనా, ఇందులో నడిచే ఏ ప్రోగ్రామ్ అయినా మీ జర్నల్‌ను{ $slot1 }{ $journal_address } వద్ద తెరవగలదు.
+journal.window.settings.local.access.open.address = తెరిచి ఉంది: మీ జర్నల్ ఉన్న కంప్యూటర్ వాడే ఎవరైనా, దానిపై నడిచే ఏ ప్రోగ్రామ్ అయినా మీ జర్నల్‌ను{ $slot1 }{ $journal_address } వద్ద తెరవగలదు.
 
 journal.window.settings.logs.class.awareness = బ్యాక్‌గ్రౌండ్ కార్యకలాప లాగ్‌లు
 
@@ -2441,7 +2441,7 @@ journal.window.settings.plaud.response.signin.denied = { $provider } సైన�
 
 journal.window.settings.plaud.response.signin.unavailable = ఇప్పుడు { $provider } సైన్-ఇన్ ప్రారంభించలేకపోయింది. మీ ఇంటర్నెట్ కనెక్షన్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.plaud.response.storage = { $provider } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
+journal.window.settings.plaud.response.storage = { $provider } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
 journal.window.settings.plaud.response.unavailable = { $provider } తో కనెక్ట్ కాలేదు. తర్వాత మళ్ళీ తనిఖీ చేయండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -3747,17 +3747,17 @@ journal.window.settings.speech.left.out.recording.count = { $quantity ->
 
 journal.window.settings.state.local.endpoint.disclosure = మీరు కాన్ఫిగర్ చేసిన endpoint వద్ద ఇన్‌ఫరెన్స్ నడుస్తుంది. విజన్ కోసం స్క్రీన్ కంటెంట్‌తో సహా మీ రిక్వెస్ట్‌లు అక్కడికి వెళ్తాయి.
 
-journal.window.settings.state.stt.detected.memory.template = ఈ కంప్యూటర్‌లో { $slot1 } { $slot2 } ఖాళీ మెమరీ కనిపించింది.
+journal.window.settings.state.stt.detected.memory.template = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో { $slot1 } { $slot2 } ఖాళీ మెమరీ కనిపించింది.
 
-journal.window.settings.state.stt.detected.memory.unknown = ఈ కంప్యూటర్‌లో ఖాళీ మెమరీ కనుగొనలేకపోయింది.
+journal.window.settings.state.stt.detected.memory.unknown = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఖాళీ మెమరీని గుర్తించడం సాధ్యం కాలేదు.
 
-journal.window.settings.state.stt.explicit.local.low.template = ఖాళీ మెమరీ { $slot1 } { $slot2 } కంటే తక్కువ. లోకల్ ట్రాన్స్క్రిప్ట్ చేయవచ్చు, కానీ ఈ కంప్యూటర్ నెమ్మదించవచ్చు లేదా అస్థిరంగా మారవచ్చు.
+journal.window.settings.state.stt.explicit.local.low.template = ఖాళీ మెమరీ { $slot1 } { $slot2 } కంటే తక్కువగా ఉంది. లోకల్ ట్రాన్స్క్రిప్ట్ ఇంకా నడవగలదు, కానీ ఆ సమయంలో మీ జర్నల్ ఉన్న కంప్యూటర్ నెమ్మదించవచ్చు లేదా అస్థిరంగా మారవచ్చు.
 
 journal.window.settings.state.stt.local.requirements.template = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం పరికరంలోనే నడిచే మోడల్‌కు దాదాపు { $slot1 } { $slot2 } ఖాళీ మెమరీ కావాలి. ఇది ట్రాన్స్క్రిప్ట్ చేస్తుంది, మాట్లాడేవారికి లేబుల్‌లు పెడుతుంది, ఒకేసారి మాట్లాడినప్పుడు గుర్తిస్తుంది.
 
 journal.window.settings.state.stt.local.unsupported = ఈ ప్లాట్‌ఫామ్‌లో లోకల్ ట్రాన్స్క్రిప్ట్ అందుబాటులో లేదు.
 
-journal.window.settings.state.stt.no.local.stt.recovery = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఈ కంప్యూటర్‌లో మెమరీ ఖాళీ చేయండి లేదా మద్దతు ఉన్న ప్లాట్‌ఫామ్ వాడండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్‌లో ఉంటే, ట్రాన్స్క్రిప్ట్ ఆ సేవలో జరుగుతుంది.
+journal.window.settings.state.stt.no.local.stt.recovery = లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయడానికి మీ జర్నల్ ఉన్న కంప్యూటర్‌లో మెమరీని ఖాళీ చేయండి లేదా మద్దతు ఉన్న ప్లాట్‌ఫామ్‌ను వాడండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఎనేబుల్ అయి ఉంటే, బదులుగా ట్రాన్స్క్రిప్ట్ ఆ సేవలోనే జరుగుతుంది.
 
 journal.window.settings.storage.day = రోజు
 
@@ -3895,7 +3895,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } యాప్‌లో చేర్చిన మాట మోడల్‌తో ఈ పరికరంలో నడుస్తుంది.
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = ఈ కంప్యూటర్‌లో లోకల్ (linux మరియు windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ (linux, windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = ఈ పరికరంలో లోకల్
 
@@ -3913,11 +3913,11 @@ journal.window.settings.transcribe.languages.detail.summary = ఏ భాషల�
 
 journal.window.settings.transcribe.languages.tell = మీ భాషలో ట్రాన్స్క్రిప్ట్ ఎలా పని చేస్తోందో, బాగున్నా బాగోలేకపోయినా, సపోర్ట్‌లో "నివేదిక చేయండి"తో మాకు చెప్పండి.
 
-journal.window.settings.transcribe.memory.detected = ఈ కంప్యూటర్‌లో { $available }{ $slot1 }{ $slot2 } ఖాళీ మెమరీ కనిపించింది.
+journal.window.settings.transcribe.memory.detected = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో { $available }{ $slot1 }{ $slot2 } ఖాళీ మెమరీ కనిపించింది.
 
 journal.window.settings.transcribe.memory.requirement = లోకల్ ట్రాన్స్క్రిప్ట్‌కు సుమారు{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ఖాళీ మెమరీ కావాలి.
 
-journal.window.settings.transcribe.memory.unknown = ఈ కంప్యూటర్‌లో ఖాళీ మెమరీ కనుగొనలేకపోయింది.
+journal.window.settings.transcribe.memory.unknown = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఖాళీ మెమరీని గుర్తించడం సాధ్యం కాలేదు.
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -4343,7 +4343,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = డిఫాల్ట్ కార్యకలాపాలన్నీ చేర్చబడ్డాయి
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = ఈ కంప్యూటర్‌ను వాడే ఎవరైనా, దానిపై నడిచే ఏ ప్రోగ్రామ్ అయినా, మీ నుండి లింక్ లేకుండా మీ జర్నల్‌ను తెరవగలరు, చదవగలరు, మార్చగలరు.
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = మీ జర్నల్ ఉన్న కంప్యూటర్‌ను వాడే ఎవరైనా, దానిపై నడిచే ఏ ప్రోగ్రామ్ అయినా, మీ నుండి లింక్ లేకుండానే మీ జర్నల్‌ను తెరవగలరు, చదవగలరు, మార్చగలరు.
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = { $slot1 } మరియు Enterprise తో API యాక్సెస్ వస్తుంది. { $slot2 } దాన్ని చేర్చదు.
 
@@ -4385,9 +4385,9 @@ journal.window.settings.visible.text.click.to.change.emoji = ఎమోజి మ
 
 journal.window.settings.visible.text.click.to.choose.a.color = రంగు ఎంచుకోవడానికి క్లిక్ చేయండి
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = మూసి ఉంది: ఈ కంప్యూటర్‌లో మీ ఖాతా నుంచే మీ జర్నల్ తెరవగలరు. ఇతర ఖాతాలకు జర్నల్‌లోని ఏదీ చూపని పేజీ కనిపిస్తుంది. సేవగా, మరో ఖాతా కింద లేదా WSLలో నడిచే ప్రోగ్రామ్‌లకు యాక్సెస్ ఉండదు. కనెక్ట్ చేసిన ఏజెంట్‌లు, పెయిర్ చేసిన పరికరాలకు యాక్సెస్ ఉంటుంది. ఈ కంప్యూటర్ అడ్మినిస్ట్రేటర్ మీ జర్నల్ ఫోల్డర్‌ను ఇంకా యాక్సెస్ చేయగలరు.
+journal.window.settings.visible.text.closed.only.your.account.on.this = మూసి ఉంది: మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని మీ ఖాతా మాత్రమే మీ జర్నల్‌ను తెరవగలదు. ఇతర ఖాతాలకు అందులోని ఏదీ చూపని పేజీ కనిపిస్తుంది. సర్వీస్‌గా, మరో ఖాతాగా లేదా WSL లోపల నడిచే ప్రోగ్రామ్‌లు దీన్ని చేరలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లకు, పెయిర్ చేసిన పరికరాలకు వాటి సొంత యాక్సెస్ ఉంటుంది. ఆ కంప్యూటర్ అడ్మినిస్ట్రేటర్ ఇంకా మీ జర్నల్ ఫోల్డర్‌ను చేరగలరు.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = మూసి ఉంది: బ్రౌజర్‌లో మీ జర్నల్ తెరవాలంటే, macలోని జర్నల్ యాప్ లేదా solstone journal open ఇచ్చే ఒకసారి మాత్రమే వాడగల లింక్‌ను వాడండి. ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలకు జర్నల్‌లోని ఏదీ చూపని పేజీ కనిపిస్తుంది.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = మూసి ఉంది: బ్రౌజర్‌లో మీ జర్నల్‌ను తెరవాలంటే, mac లోని journal యాప్ నుండి లేదా solstone journal open నుండి వచ్చే ఒకసారి మాత్రమే వాడే లింక్‌ను వాడండి. మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలకు మీ జర్నల్‌లోని ఏదీ చూపని పేజీ కనిపిస్తుంది.
 
 journal.window.settings.visible.text.color = రంగు
 
@@ -4513,7 +4513,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = ఇక�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = తుడిచివేయబడే ముందు వస్తువులు ట్రాష్‌లో ఎంతసేపు వేచి ఉంటాయి. ఇప్పటికే ట్రాష్‌లో ఉన్నవి తమ తేదీని ఉంచుకుంటాయి.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = ప్రతి రకం స్క్రీన్ ఎంత ముఖ్యం, ఒకదాన్ని చదివేటప్పుడు మోడల్ అనుసరించే సూచనలు. సవరించడానికి ఒక సూచనను ఎంచుకోండి.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = మోడల్ మీ స్క్రీన్‌లను వివరించేటప్పుడు ప్రతి రకం స్క్రీన్ ఎంత ముఖ్యమో ఇక్కడ ఉంటుంది. దాని సూచనను చూడటానికి లేదా మార్చడానికి ఒకదాన్ని ఎంచుకోండి.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } టైమ్‌జోన్ ఐడెంటిఫయర్
 
@@ -4521,11 +4521,11 @@ journal.window.settings.visible.text.identity = గుర్తింపు
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఇన్‌స్టాల్ అయిన { $slot1 } మోడల్ వెర్షన్
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = మీ స్క్రీన్‌లను వివరించడానికి మోడల్ ఈ నియమాలను వాడుతుంది. ఇవి స్క్రీన్ వచనానికి వర్తించవు. స్క్రీన్ వచనం కొన్ని పాస్‌వర్డ్‌లను, ఇతర రహస్యాలను కనిపించకుండా చేస్తుంది, కానీ కొన్ని తప్పిపోవచ్చు. సవరించడానికి నియమాన్ని ఎంచుకోండి.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = ఈ నియమాలు మీ స్క్రీన్‌ల నుండి చదివిన వచనాన్ని తొలగించవు; అందులో ఇంకా పాస్‌వర్డ్‌లు, ఇతర రహస్యాలు ఉండవచ్చు. మీ జర్నల్ వాటిలో కొన్నింటిని మాస్క్ చేస్తుంది, కానీ కొన్నింటిని తప్పిపోవచ్చు. స్క్రీన్‌ను వివరించేటప్పుడు దేన్ని మినహాయించాలో ప్రతి నియమం మోడల్‌కు చెబుతుంది. సవరించడానికి ఒక నియమాన్ని ఎంచుకోండి.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒంటరిగా కనిపించిన ముఖాన్నే ఆ వ్యక్తితో జత చేస్తుంది. మీరు ఎంచుకున్నాకే ఆ చిత్రం వారి ప్రొఫైల్‌కు చేరుతుంది.
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = ఇది ఈ కంప్యూటర్‌పై, మీ సమావేశ రికార్డింగ్‌ల ఫ్రేమ్‌లపై నడుస్తుంది.
+journal.window.settings.visible.text.it.runs.on.this.computer.on = ఇది మీ జర్నల్ ఉన్న కంప్యూటర్‌లో, మీ సమావేశ రికార్డింగ్‌ల ఫ్రేమ్‌లపై నడుస్తుంది.
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = మీ మాటలను మీ జర్నల్‌లో ఉంచుతుంది, ఇతర వ్యక్తులు మాత్రమే మాట్లాడే భాగాలను మినహాయిస్తుంది. ఇతర గొంతులు మిగిలి ఉండవచ్చు, మీ కొన్ని మాటలు పట్టుబడకపోవచ్చు.
 
@@ -4581,7 +4581,7 @@ journal.window.settings.visible.text.no.description.set = వివరణ పె
 
 journal.window.settings.visible.text.no.description.set.variant2 = వివరణ పెట్టలేదు
 
-journal.window.settings.visible.text.no.extraction.guidance = వెలికితీత మార్గదర్శకం లేదు
+journal.window.settings.visible.text.no.extraction.guidance = ఇంకా సూచన ఏదీ లేదు
 
 journal.window.settings.visible.text.no.facets.yet = ఇంకా ఫాసెట్‌లు లేవు.
 
@@ -4593,13 +4593,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = క్ల
 
 journal.window.settings.visible.text.no.paired.devices = పెయిర్ అయిన పరికరాలు లేవు.
 
-journal.window.settings.visible.text.no.redaction.rules.configured = రిడాక్షన్ నియమాలు ఏవీ కాన్ఫిగర్ కాలేదు
+journal.window.settings.visible.text.no.redaction.rules.configured = మినహాయించడానికి మీరు ఇంకా ఏమీ చేర్చలేదు.
 
 journal.window.settings.visible.text.no.speech.left.out.today = ఈ రోజు మాట ఏదీ మినహాయించలేదు
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = జాబితాకు చేర్చడానికి కొత్తది ఏమీ లేదు.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = మీ జర్నల్ మొదలైనప్పటి నుంచి ఈ కంప్యూటర్‌లో ఏదీ బ్రౌజర్ లేకుండా దాన్ని యాక్సెస్ చేయలేదు.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = మీ జర్నల్ మొదలైనప్పటి నుండి మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఏదీ బ్రౌజర్ లేకుండా దాన్ని చేరలేదు.
 
 journal.window.settings.visible.text.notifications = నోటిఫికేషన్‌లు
 
@@ -4611,9 +4611,9 @@ journal.window.settings.visible.text.optional = (ఐచ్ఛికం)
 
 journal.window.settings.visible.text.overview = అవలోకనం
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 }, దాని మాట మోడల్ జర్నల్‌తో వస్తాయి, మీ{ $slot2 }{ $slot3 }కంప్యూటర్ ప్రాసెసర్‌పై నడుస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $slot4 } చూడండి.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 }, దాని మాట మోడల్ జర్నల్‌తోనే వస్తాయి, మీ{ $slot2 }{ $slot3 }జర్నల్ ఉన్న కంప్యూటర్ ప్రాసెసర్‌పై నడుస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $slot4 } చూడండి.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } mac పై నడవదు. "{ $slot2 } - లోకల్ ప్రాసెసింగ్" ఎంచుకోండి, ఈ mac పై{ $slot3 }{ $slot4 }ట్రాన్స్క్రిప్ట్ చేయడానికి.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } mac లో నడవదు. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో{ $slot3 }{ $slot4 }ట్రాన్స్క్రిప్ట్ చేయడానికి "{ $slot2 } - లోకల్ ప్రాసెసింగ్" ఎంచుకోండి.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } జర్నల్‌తోనే వస్తుంది. అది నడవడానికి ముందు, మీ జర్నల్ మాట మోడల్‌ను ({ $slot2 }) { $slot3 } నుండి ఈ జర్నల్ ప్రొవైడర్ క్యాష్‌లోకి తెస్తుంది. { $slot4 } చూడండి. దీంతో ఇన్‌స్టాల్ చేయండి:
 
@@ -4635,15 +4635,15 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = మీ
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = ఈ ఫాసెట్‌కు ఇటీవలి చర్యలు, మార్పులు.
 
-journal.window.settings.visible.text.redaction.rules = రిడాక్షన్ నియమాలు
+journal.window.settings.visible.text.redaction.rules = స్క్రీన్ వివరణల నుండి మినహాయించాల్సినవి
 
 journal.window.settings.visible.text.results = ఫలితాలు
 
 journal.window.settings.visible.text.retry = మళ్ళీ ప్రయత్నించండి
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = ఈ కంప్యూటర్‌లో లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఉపయోగించాల్సిన హార్డ్‌వేర్
+journal.window.settings.visible.text.runtime.preference.for.local.helper = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ట్రాన్స్క్రిప్ట్ కోసం వాడాల్సిన హార్డ్‌వేర్
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ఈ హోస్ట్‌లో { $slot1 } కోసం రన్‌టైమ్ ప్రాధాన్యం
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో { $slot1 } కోసం రన్‌టైమ్ ప్రాధాన్యం
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ఈ కంప్యూటర్‌లో { $slot1 } సహాయకం కోసం రన్‌టైమ్ ప్రాధాన్యం
 
@@ -4709,9 +4709,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = ఒక ఆడియో భాగంలో మాట కనబడకపోతే, అసలు మీడియాకు మీరు ఎంచుకున్నది ఏదైనా, ప్రతి ప్రవాహం ఓవర్‌రైడ్‌లతో సహా, ప్రాసెసింగ్ తర్వాత అది ఉంచబడుతుందా, లేదా తీసివేతకు జాబితా అవుతుందా అని ఈ సెట్టింగ్ నిర్ణయిస్తుంది. మీరు చెప్పే వరకు ఏదీ తొలగించబడదు.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ నుండి లింక్ లేకుండా మీ జర్నల్‌ను తెరవగలవా.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ నుండి లింక్ లేకుండా మీ జర్నల్‌ను తెరవగలవా.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ జర్నల్‌ను తెరవగలవా.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ జర్నల్‌ను తెరవగలవా.
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = వీటన్నిటినీ మీరు తర్వాత మార్చవచ్చు.
 
@@ -4771,7 +4771,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = కేటగిరీ కాన్ఫిగ్ ఒక ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = ప్రతి రిడాక్షన్ నియమం 200 అక్షరాలు లేదా అంతకంటే తక్కువ అయి ఉండాలి
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = ప్రతి నియమం 200 అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి
 
 journal.window.settings.vision.detail.extraction = { $name }{ $slot1 }కేటగిరీకి extraction{ $slot2 }స్ట్రింగ్ అయి ఉండాలి
 
@@ -4779,7 +4779,7 @@ journal.window.settings.vision.detail.importance = { $name }{ $slot1 }కేట�
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions 5 నుండి 100 మధ్య పూర్ణాంకం అయి ఉండాలి
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redactలో గరిష్ఠంగా 50 నియమాలు ఉండవచ్చు
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = మీకు గరిష్ఠంగా 50 నియమాలు మాత్రమే ఉండవచ్చు
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact స్ట్రింగ్‌ల జాబితా అయి ఉండాలి
 
@@ -7606,11 +7606,11 @@ journal.window.sources.folders.photos.review.show.more = మరిన్ని �
 
 journal.window.network.free.selector.hint = మీ ఎంపిక, ఎప్పుడైనా మార్చండి. ఏ విధంగా అయినా, మీ పరికరాలకు, మీ జర్నల్‌కు మధ్య ఉన్న కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంటుంది; మధ్యలో ఏదీ దాన్ని చదవలేదు.
 
-journal.window.network.free.mode.hosted.desc = మీ కోసం { $slot1 } నడిపే రిలే ద్వారా ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు. ఉచితం, సైన్-ఇన్ అవసరం లేదు.
+journal.window.network.free.mode.hosted.desc = మీ కోసం { $slot1 } నడిపే ఉచిత రిలే ద్వారా ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వండి.
 
 journal.window.network.free.detail.summary = ఇది ఎలా రక్షించబడుతుంది
 
-journal.window.network.free.detail.p1 = { $slot1 } ఈ రిలేను { $slot2 } పై నడుపుతుంది. నెట్‌వర్క్ చిరునామాలు, సమయం, ఎంత ఎన్‌క్రిప్ట్ చేసిన డేటా వెళ్లిందో { $slot3 }, { $slot4 } చూడగలవు. లోపల ఉన్నదేమీ చూడలేవు. ప్రైవేట్ నెట్‌వర్క్ సైన్-ఇన్ అడగదు.
+journal.window.network.free.detail.p1 = { $slot1 } ఈ రిలేను { $slot2 } పై నడుపుతుంది, దానికి బాధ్యత వహిస్తుంది. ఈ రిలే తాను చదవలేని ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను మాత్రమే చేరవేస్తుంది. { $slot3 }, { $slot4 } నెట్‌వర్క్ చిరునామాలు, సమయం, ఎంత ఎన్‌క్రిప్ట్ చేసిన డేటా వెళ్లిందో చూడగలవు, లోపల ఉన్నదేమీ చూడలేవు. ప్రైవేట్ నెట్‌వర్క్ సైన్-ఇన్ అడగదు.
 
 journal.window.network.free.detail.p2 = మీరు బయట ఉన్నప్పుడు పరికరాలు కనెక్ట్ కావడానికి మీ జర్నల్ నడుస్తున్న కంప్యూటర్ ఇంకా మేల్కొని ఉండాలి.
 
@@ -7866,7 +7866,7 @@ journal.window.sources.bluesky.prog.col.repost = రీపోస్ట్‌ల�
 
 journal.window.sources.bluesky.prog.col.like = లైక్‌లను చదువుతోంది
 
-journal.window.sources.bluesky.prog.separate = తీసుకురావడం ఇక్కడ జరుగుతుంది; పాత చరిత్ర ప్రాసెసింగ్ వేరుగా నడుస్తుంది, దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: { $status_start }స్థితి{ $status_end }. పాత ప్రాసెసింగ్ పాజ్ అయి ఉన్నప్పటికీ ఈ రోజు కొత్త అంశాలు వస్తూనే ఉంటాయి.
+journal.window.sources.bluesky.prog.separate = తీసుకురావడం ఇక్కడ జరుగుతుంది; పాత చరిత్ర ప్రాసెసింగ్ వేరుగా నడుస్తుంది, దీన్ని { $status_start }స్థితి{ $status_end } పేజీలో పాజ్ చేయవచ్చు. పాత ప్రాసెసింగ్ పాజ్ అయి ఉన్నప్పటికీ ఈ రోజు కొత్త అంశాలు వస్తూనే ఉంటాయి.
 
 journal.window.sources.bluesky.state.empty = కనెక్ట్ అయి తాజాగా ఉంది. ఈ ఖాతాలో ఇప్పటివరకు సరిపోలే అంశాలు 0 ఉన్నాయి.
 
@@ -8499,3 +8499,61 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 }
 journal.window.sources.photos.estimate.gloss2 = పాత రోజులు ఇటీవలి రోజుల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతాయి. పాత చరిత్రను ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
 journal.window.sources.source.or.date.unit.label.other = ఇతర మూలాలు
+
+journal.window.network.free.relay.sees = కనెక్షన్ జరిగిందని { $company } చూస్తుంది.
+
+journal.window.network.mode.byo.summary = డిఫాల్ట్: మీ సొంత వై-ఫై లేదా VPN ద్వారా, { $company } ద్వారా ఎప్పుడూ కాదు.
+
+journal.window.network.mode.byo.summary.closed = మీ పరికరాలకు తెరిచిన తర్వాత మీ సొంత వై-ఫై లేదా VPN ద్వారా, { $company } ద్వారా ఎప్పుడూ కాదు.
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+    [one] 1 పరికరం వెర్షన్ పంపలేదు
+   *[other] { $count } పరికరాలు వెర్షన్ పంపలేదు
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = మీరు తుడిచివేసినది మీ బ్యాకప్ నిల్వలోని ఒక ఫైల్‌లో ఉండవచ్చు. మీరు ఉంచినది ఏదైనా లేదా మీ జర్నల్ మరొక కాపీకి అది ఇంకా అవసరం కావచ్చు, కాబట్టి ఆ ఫైల్ అలాగే ఉంటుంది.
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = మరో జర్నల్‌ను జత చేయడానికి మీరు అప్‌లోడ్ చేసిన ZIP లో మీరు తుడిచివేసినది ఉండవచ్చు. మీ జర్నల్ ఒక ZIP నుండి ఒకే అంశాన్ని తీసివేయలేదు, కాబట్టి ఆ ZIP అలాగే ఉంటుంది, మీ బ్యాకప్‌లలోని దాని కాపీలు కూడా అలాగే ఉంటాయి.
+
+journal.window.settings.facet.color.name.blue = నీలం
+
+journal.window.settings.facet.color.name.brown = గోధుమ
+
+journal.window.settings.facet.color.name.gold = బంగారు
+
+journal.window.settings.facet.color.name.gray = బూడిద
+
+journal.window.settings.facet.color.name.green = ఆకుపచ్చ
+
+journal.window.settings.facet.color.name.indigo = ఇండిగో
+
+journal.window.settings.facet.color.name.olive = ఆలివ్
+
+journal.window.settings.facet.color.name.orange = నారింజ
+
+journal.window.settings.facet.color.name.purple = ఊదా
+
+journal.window.settings.facet.color.name.red = ఎరుపు
+
+journal.window.settings.facet.color.name.rose = గులాబీ
+
+journal.window.settings.facet.color.name.teal = టీల్
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+    [one] { $count } సెగ్మెంట్‌కు వచనం ఉంది కానీ అసలు ఫైల్ లేదు, దాన్ని తీసివేసిన నమోదు కూడా లేదు.
+   *[other] { $count } సెగ్మెంట్‌లకు వచనం ఉంది కానీ అసలు ఫైల్ లేదు, వాటిని తీసివేసిన నమోదు కూడా లేదు.
+    }
+
+journal.window.settings.storage.whole.counting = మీ జర్నల్‌లోని మిగిలిన భాగాన్ని లెక్కిస్తోంది…
+
+journal.window.settings.storage.whole.only = ట్రాష్‌ను లెక్కించకుండా మొత్తం { $total }. ఇది పూర్తి ఎగుమతి పరిమాణానికి సుమారుగా సమానం.
+
+journal.window.settings.storage.whole.total = ట్రాష్‌ను లెక్కించకుండా మీ జర్నల్ మిగిలిన భాగానికి { $rest } కలిపి మొత్తం { $total }, ఇది పూర్తి ఎగుమతి పరిమాణానికి సుమారుగా సమానం.
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = మీ జర్నల్ మొదలైనప్పటి నుండి బ్రౌజర్ లేకుండా ఏ ప్రోగ్రామ్‌లు దాన్ని చేరాయో తనిఖీ చేయడం సాధ్యం కాలేదు. అలా చేరినవి ఏవైనా ఉంటే అవి అప్‌డేట్ అయ్యే వరకు పని చేయడం ఆగుతాయి.
+
+journal.window.settings.vision.category.ignored = ఈ రకం స్క్రీన్ విస్మరించబడింది, కాబట్టి దాని సూచన వాడరు.
+
+journal.window.settings.vision.category.instruction = { $label } కోసం సూచన
+
+journal.window.settings.vision.category.level = { $label } ఎంత ముఖ్యం

@@ -890,7 +890,7 @@ journal.cli.describe.stored.error.truncated = Abgeschnittene Markdown-Antwort f�
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: Extraktionsausgabe vor dem Schreiben ins Journal begrenzt. ungewöhnliche Länge bereinigt oder gekürzt]
 
-journal.cli.describe.stored.note.ocr = Erkannter Text deiner Bildschirme. Erkennungsfehler sind möglich. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden möglichst maskiert. deine Schwärzungsregeln gelten nicht.
+journal.cli.describe.stored.note.ocr = Erkannter Text deiner Bildschirme. Erkennungsfehler sind möglich. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden nach Möglichkeit maskiert; was du aus Bildschirmbeschreibungen auslässt, wird aus diesem Text nicht entfernt.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 

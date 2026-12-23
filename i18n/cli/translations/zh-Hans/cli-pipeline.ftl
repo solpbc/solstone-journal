@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = 恢复已完成：{ $counters }, { $integr
 
 journal.cli.backup.restore.degraded.integrity.failed = 恢复已结束，但有问题：{ $counters }；备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal（{ $reason_field }{ $code }）。
 
-journal.cli.backup.restore.degraded.integrity.unverified = 恢复已结束，但有问题：{ $counters }；完整性检查无法运行（备份正忙或已超时），所以这份备份没有替换你的 journal（{ $reason_field }{ $code }）。
+journal.cli.backup.restore.degraded.integrity.unverified = 恢复结束，但有问题：{ $counters }；随后的检查无法确认备份是否完好，因此你的 journal 未设为该备份（{ $reason_field }{ $code }）。
 
 journal.cli.backup.restore.degraded.other = 恢复已结束，但有问题：{ $counters }；恢复已完成，但验证证据不足（{ $reason_field }{ $code }）。
 
@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = 恢复失败：�
 
 journal.cli.backup.restore.failure.integrity.failed = 恢复失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal；{ $counters }。
 
-journal.cli.backup.restore.failure.integrity.unverified = 恢复失败：完整性检查无法运行（备份正忙或已超时），所以这份备份没有替换你的 journal；{ $counters }。
+journal.cli.backup.restore.failure.integrity.unverified = 恢复失败：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪；{ $counters }。重新运行同一恢复命令，或改用新的 journal。
 
 journal.cli.backup.restore.failure.invalid.key = 恢复失败：输入的恢复密钥与这份备份不匹配；{ $counters }。
 
@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = 写入�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = 写入结果记录也失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal。
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = 写入结果记录也失败：完整性检查无法运行（备份正忙或已超时），所以这份备份没有替换你的 journal。
+journal.cli.backup.restore.recording.failure.integrity.unverified = 记录结果也失败了：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪。
 
 journal.cli.backup.restore.recording.failure.invalid.key = 写入结果记录也失败：输入的恢复密钥与这份备份不匹配。
 
@@ -2434,7 +2434,7 @@ journal.cli.think.markdown.speaker = 说话人 { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · 终端
 
-journal.cli.think.markdown.terminal.notice = 你的终端里显示的文字。它说明当时可见的内容，不是你读过、输入过或做过的事。系统会尽量遮盖密码和其他机密信息。你的遮盖规则不适用于这里。
+journal.cli.think.markdown.terminal.notice = 你的终端里显示的文字。这说明当时可见的内容，不是你读过、输入过或做过的事。遮盖密码和其他机密只是尽力而为；你在屏幕描述中排除的内容不会从这些文字中移除。
 
 journal.cli.think.markdown.topics = 话题
 
@@ -3620,3 +3620,7 @@ journal.cli.setup.retarget.config.unreadable = 无法读取已保存的 journal 
 journal.cli.setup.retarget.rollback.failed = 首次设置失败，且无法还原之前保存的 journal 绑定：{ $error }
 
 journal.cli.client.error.port.closed = 此端口的本地访问已关闭。使用运行 journal 的账户，确认选中了正确的 journal，然后取消设置 { $variable } 并重试。
+
+journal.cli.backup.restore.begun.backup.not.found = 恢复失败：先前的恢复中途停止了，而它正在复制的备份不在你输入的存储位置。如果第一次输入了存储详细信息，输入相同的详细信息；如果没有输入，运行 `solstone journal recovery retry`。或者启动新 journal，并在首次设置时选择恢复。
+
+journal.cli.backup.skipped.turning.off = 你的备份正在关闭并删除，因此未运行此操作。

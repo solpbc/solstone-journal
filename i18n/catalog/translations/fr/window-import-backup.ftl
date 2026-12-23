@@ -500,7 +500,7 @@ journal.window.backup.copy.offload.labels.projected = sur l’ordinateur de ton 
 
 journal.window.backup.copy.offload.labels.proposed = retrait proposé sur l’ordinateur de ton journal
 
-journal.window.backup.copy.offload.labels.raw.media = sur l’ordinateur de ton journal
+journal.window.backup.copy.offload.labels.raw.media = médias d’origine sur l’ordinateur de ton journal
 
 journal.window.backup.copy.offload.labels.under.one.mb = moins de 1 { $slot1 }
 
@@ -668,7 +668,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = l’opération d
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = ton journal a été restauré sur cet ordinateur. la copie de sauvegarde a échoué au contrôle d’intégrité et peut être endommagée.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = ton journal a été restauré sur cet ordinateur. la sauvegarde était occupée ou n’a pas répondu à temps. le contrôle d’intégrité n’a donc pas pu vérifier la copie.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = ton journal a été restauré sur cet ordinateur, mais la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = saisis des entiers positifs ou nuls, puis enregistre à nouveau.
 
@@ -700,7 +700,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = im
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = plusieurs sauvegardes correspondaient ; aucune n’a donc été restaurée. réessaie.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = la désactivation et la suppression se sont arrêtées avant tout effacement. tu peux réessayer sans risque.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = la désactivation et la suppression de ta sauvegarde se sont arrêtées, et cette tentative n’a rien supprimé. réessaie ; si cela s’arrête encore, vérifie ta connexion et le stockage de ta sauvegarde.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = il manque le programme de sauvegarde fourni avec ton journal. la sauvegarde n’a pas changé.
 
@@ -4023,7 +4023,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importation non confirmée
 
-journal.window.import.strings.untimed.transcript = aucune heure de tour trouvée dans ce fichier, placé en un segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent des heures que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
+journal.window.import.strings.untimed.transcript = aucune heure de tour trouvée dans ce fichier ; il a donc été placé en un seul segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent les heures d’une façon que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = détails du téléversement
 
@@ -5112,3 +5112,122 @@ journal.window.backup.history.details = à propos de cette sauvegarde
 journal.window.backup.verification.passed = aucun problème trouvé dans les données vérifiées
 
 journal.window.import.history.label.added = ajouté
+
+journal.window.backup.copy.operation.reason.labels.backup.running = une tâche de sauvegarde est en cours, rien n’a donc été désactivé ni supprimé. attends qu’elle se termine, puis réessaie.
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = impossible de lancer la désactivation et la suppression de ta sauvegarde. aucune modification n’a été apportée à la sauvegarde.
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = la désactivation et la suppression de ta sauvegarde se sont arrêtées en cours de route ; une partie ou la totalité a peut-être été supprimée. si la sauvegarde est encore activée, réessaie pour terminer.
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+    [one] { $count } créée
+    [many] { $count } créées
+   *[other] { $count } créées
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+    [one] { $count } fusionnée
+    [many] { $count } fusionnées
+   *[other] { $count } fusionnées
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } créée
+    [many] { $count } créées
+   *[other] { $count } créées
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } fusionnée
+    [many] { $count } fusionnées
+   *[other] { $count } fusionnées
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } copiée
+    [many] { $count } copiées
+   *[other] { $count } copiées
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+    [one] { $count } ignorée
+    [many] { $count } ignorées
+   *[other] { $count } ignorées
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+    [one] { $count } entrée mise à jour est restée sans facette.
+    [many] { $count } d’entrées mises à jour sont restées sans facette.
+   *[other] { $count } entrées mises à jour sont restées sans facette.
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+    [one] { $count } entraînement est resté sans facette.
+    [many] { $count } d’entraînements sont restés sans facette.
+   *[other] { $count } entraînements sont restés sans facette.
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] le premier vendredi
+    [second] le deuxième vendredi
+    [third] le troisième vendredi
+    [fourth] le quatrième vendredi
+    [fifth] le cinquième vendredi
+   *[last] le dernier vendredi
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] le premier lundi
+    [second] le deuxième lundi
+    [third] le troisième lundi
+    [fourth] le quatrième lundi
+    [fifth] le cinquième lundi
+   *[last] le dernier lundi
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] le premier samedi
+    [second] le deuxième samedi
+    [third] le troisième samedi
+    [fourth] le quatrième samedi
+    [fifth] le cinquième samedi
+   *[last] le dernier samedi
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] le premier dimanche
+    [second] le deuxième dimanche
+    [third] le troisième dimanche
+    [fourth] le quatrième dimanche
+    [fifth] le cinquième dimanche
+   *[last] le dernier dimanche
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] le premier jeudi
+    [second] le deuxième jeudi
+    [third] le troisième jeudi
+    [fourth] le quatrième jeudi
+    [fifth] le cinquième jeudi
+   *[last] le dernier jeudi
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] le premier mardi
+    [second] le deuxième mardi
+    [third] le troisième mardi
+    [fourth] le quatrième mardi
+    [fifth] le cinquième mardi
+   *[last] le dernier mardi
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] le premier mercredi
+    [second] le deuxième mercredi
+    [third] le troisième mercredi
+    [fourth] le quatrième mercredi
+    [fifth] le cinquième mercredi
+   *[last] le dernier mercredi
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base }, { $days }

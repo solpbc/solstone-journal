@@ -2687,7 +2687,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = com
 
 journal.window.network.address.home.address.hostname.unsupported = é preciso um endereço IP. para conectar ao seu diário pelo nome de qualquer lugar, ative a sua rede privada.
 
-journal.window.network.address.home.invalid.port = use o endereço em que o seu diário está acessível, com a porta { $port }: um na sua própria rede, como 192.168.1.44:{ $port }, ou um endereço público que você exportou.
+journal.window.network.address.home.invalid.port = use o endereço em que o seu diário está acessível, com a porta { $port }: um na sua própria rede, como 192.168.1.44:{ $port }, ou um endereço público que você configurou.
 
 journal.window.network.app.onoff.label = rede
 
@@ -3220,7 +3220,7 @@ journal.window.network.reach.host.address.clear.label = limpar
 
 journal.window.network.reach.host.address.disclosure = usar um endereço diferente
 
-journal.window.network.reach.host.address.note = pode ser um endereço na sua própria rede, na sua VPN, ou um endereço público que você exportou por conta própria, por exemplo redirecionando uma porta no seu roteador.
+journal.window.network.reach.host.address.note = pode ser um endereço na sua própria rede, na sua VPN ou um endereço público que você configurou por conta própria, por exemplo redirecionando uma porta no seu roteador.
 
 journal.window.network.reach.selector.hint = a escolha é sua, troque quando quiser. de um jeito ou de outro, o que é sincronizado é criptografado de ponta a ponta e só os seus dispositivos conseguem ler.
 

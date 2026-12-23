@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = gib darauf etwas Speicherplatz frei.
 
 journal.window.host.disk.low.title = der Speicherplatz auf der Festplatte deines Journals wird knapp
 
-journal.window.local.access.consent.needed = mit lokalem Zugriff können jedes Konto auf diesem Computer und jedes Programm, das hier läuft, dein Journal ohne Rückfrage öffnen. bestätige, um ihn einzuschalten.
+journal.window.local.access.consent.needed = mit lokalem Zugriff können jedes Konto auf dem Computer deines Journals und jedes Programm, das dort läuft, dein Journal ohne Rückfrage öffnen. bestätige, um ihn einzuschalten.
 
 journal.window.local.access.heading = dein Journal öffnen
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = dieser Link wurde schon verwendet ode
 
 journal.window.local.access.save.failed = deine Auswahl konnte nicht gespeichert werden. bitte versuch es noch einmal.
 
-journal.window.local.access.unavailable = dafür braucht dein Journal seine private Verbindung auf diesem Computer. sie ist gerade inaktiv. der lokale Zugriff bleibt offen, bis sie aktiv ist.
+journal.window.local.access.unavailable = dafür braucht dein Journal seine private Verbindung, die auf dem Computer deines Journals gerade nicht läuft. der lokale Zugriff bleibt offen, bis sie läuft.
 
 journal.window.mcp.owner.diagnostic.activity.path = das Aktivitätsprotokoll konnte nicht gelesen werden: { $error }
 
@@ -1358,13 +1358,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = lokalen Zugriff schließen
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = lokalen Zugriff auf diesen Computer schließen?
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = lokalen Zugriff auf dem Computer deines Journals schließen?
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = geschlossen lassen
 
 journal.window.settings.consent.settings.feedback.keep.it.open = offen lassen
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = dein Journal für alle auf diesem Computer öffnen?
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = dein Journal für alle auf dem Computer deines Journals öffnen?
 
 journal.window.settings.consent.settings.feedback.yes.open.it = ja, öffnen
 
@@ -1727,7 +1727,7 @@ journal.window.settings.field.label.name = Name
 
 journal.window.settings.field.label.older.than = älter als
 
-journal.window.settings.field.label.open.to.this.computer = offen für diesen Computer
+journal.window.settings.field.label.open.to.this.computer = offen für alle auf dem Computer deines Journals
 
 journal.window.settings.field.label.operational.logs = Betriebsprotokolle
 
@@ -1763,7 +1763,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = Schlüssel konfiguriert (neuen Wert zum Ersetzen eingeben)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = Schwärzungsregel hinzufügen…
+journal.window.settings.field.placeholder.add.a.redaction.rule = etwas zum Auslassen…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = kurze Beschreibung dieser Aktivität
 
@@ -1917,7 +1917,7 @@ journal.window.settings.garmin.response.response = { $slot1 } hat etwas gesendet
 
 journal.window.settings.garmin.response.stopped = die Prüfung wurde vor dem Abschluss gestoppt. Dein Journal setzt sie bei der nächsten Prüfung fort.
 
-journal.window.settings.garmin.response.storage = dein Journal konnte nicht speichern, was von { $slot1 } kam. Prüfe, ob auf diesem Computer Speicherplatz frei ist.
+journal.window.settings.garmin.response.storage = dein Journal konnte nicht speichern, was von { $slot1 } kam. prüfe, ob auf dem Computer deines Journals Speicherplatz frei ist.
 
 journal.window.settings.garmin.response.unavailable = { $slot1 } war nicht erreichbar. Dein Journal versucht es bei der nächsten Prüfung erneut.
 
@@ -2040,7 +2040,7 @@ journal.window.settings.granola.response.response = { $slot1 } hat etwas geschic
 
 journal.window.settings.granola.response.stopped = die Prüfung hat aufgehört, bevor sie fertig war. dein Journal setzt sie bei der nächsten Prüfung fort.
 
-journal.window.settings.granola.response.storage = dein Journal konnte nicht speichern, was von { $slot1 } kam. prüfe, ob dieser Computer freien Speicherplatz hat.
+journal.window.settings.granola.response.storage = dein Journal konnte nicht speichern, was von { $slot1 } kam. prüfe, ob auf dem Computer deines Journals Speicherplatz frei ist.
 
 journal.window.settings.granola.response.transcript = { $slot1 } enthielt kein Transkript einer Besprechung. dein Journal versucht es bei der nächsten Prüfung erneut.
 
@@ -2120,11 +2120,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = diese Einstellungen konnten nicht gespeichert werden.
 
-journal.window.settings.importance.labels.high.high.priority = hohe Priorität
+journal.window.settings.importance.labels.high.high.priority = hoch
 
-journal.window.settings.importance.labels.ignore.ignored = ignoriert
+journal.window.settings.importance.labels.ignore.ignored = ignorieren
 
-journal.window.settings.importance.labels.low.low.priority = niedrige Priorität
+journal.window.settings.importance.labels.low.low.priority = niedrig
 
 journal.window.settings.importance.labels.normal.normal = normal
 
@@ -2144,7 +2144,7 @@ journal.window.settings.link.label.settings = Einstellungen
 
 journal.window.settings.local.access.bookmark.address = ein Lesezeichen für{ $slot1 }{ $journal_address }{ $slot2 }öffnet eine Seite, die dich bittet, dein Journal über die Journal-App oder mit solstone journal open zu öffnen. dieser Browser behält den Zugriff, bis dein Journal neu startet. jeder andere Browser braucht einen neuen Einmallink.
 
-journal.window.settings.local.access.open.address = offen: alle, die diesen Computer benutzen, und alle Programme, die darauf laufen, können dein Journal unter{ $slot1 }{ $journal_address } öffnen.
+journal.window.settings.local.access.open.address = offen: alle, die den Computer deines Journals benutzen, und alle Programme, die darauf laufen, können dein Journal unter{ $slot1 }{ $journal_address } öffnen.
 
 journal.window.settings.logs.class.awareness = Protokolle der Hintergrundaktivität
 
@@ -2441,7 +2441,7 @@ journal.window.settings.plaud.response.signin.denied = { $provider } hat die Anm
 
 journal.window.settings.plaud.response.signin.unavailable = das Starten der { $provider }-Anmeldung ist gerade nicht gelungen. prüfe deine Internetverbindung und versuch es noch einmal.
 
-journal.window.settings.plaud.response.storage = dein Journal konnte nicht speichern, was von { $provider } kam. prüfe, ob dieser Computer freien Speicherplatz hat.
+journal.window.settings.plaud.response.storage = dein Journal konnte nicht speichern, was von { $provider } kam. prüfe, ob auf dem Computer deines Journals Speicherplatz frei ist.
 
 journal.window.settings.plaud.response.unavailable = { $provider } war nicht erreichbar. prüfe später erneut, oder dein Journal wird es erneut versuchen, wenn der stündliche Abgleich an ist.
 
@@ -3731,17 +3731,17 @@ journal.window.settings.speech.left.out.recording.count = { $quantity ->
 
 journal.window.settings.state.local.endpoint.disclosure = die Inferenz läuft an der von dir eingerichteten Adresse. dorthin gehen deine Anfragen samt Bildschirminhalt für die Bildanalyse.
 
-journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } freier Arbeitsspeicher auf diesem Rechner erkannt.
+journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } freier Arbeitsspeicher auf dem Computer deines Journals erkannt.
 
-journal.window.settings.state.stt.detected.memory.unknown = der freie Arbeitsspeicher auf diesem Rechner konnte nicht erkannt werden.
+journal.window.settings.state.stt.detected.memory.unknown = der freie Arbeitsspeicher auf dem Computer deines Journals konnte nicht erkannt werden.
 
-journal.window.settings.state.stt.explicit.local.low.template = freier Arbeitsspeicher unter { $slot1 } { $slot2 }. lokale Transkription ist möglich, kann diesen Rechner aber verlangsamen oder instabil machen.
+journal.window.settings.state.stt.explicit.local.low.template = der freie Arbeitsspeicher liegt unter { $slot1 } { $slot2 }. lokale Transkription kann weiter laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
 
 journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher fürs Gerätemodell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
 
 journal.window.settings.state.stt.local.unsupported = lokale Transkription ist auf dieser Plattform nicht verfügbar.
 
-journal.window.settings.state.stt.no.local.stt.recovery = gib Arbeitsspeicher frei oder transkribiere lokal auf einer unterstützten Plattform. ist vertrauliche Verarbeitung aktiv, transkribiert stattdessen der Dienst.
+journal.window.settings.state.stt.no.local.stt.recovery = gib auf dem Computer deines Journals Arbeitsspeicher frei oder nutze eine unterstützte Plattform für lokale Transkription. ist vertrauliche Verarbeitung aktiviert, läuft die Transkription stattdessen über den Dienst.
 
 journal.window.settings.storage.day = Tag
 
@@ -3879,7 +3879,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } läuft auf diesem Gerät mit dem Sprachmodell, das in der App enthalten ist.
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = lokal auf diesem Computer (Linux und Windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = lokal auf dem Computer deines Journals (Linux und Windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = lokal auf diesem Gerät
 
@@ -3897,11 +3897,11 @@ journal.window.settings.transcribe.languages.detail.summary = welche Sprachen
 
 journal.window.settings.transcribe.languages.tell = sag uns mit "einen Bericht erstellen" im Support, wie die Transkription in deiner Sprache funktioniert, ob gut oder schlecht.
 
-journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } freier Arbeitsspeicher auf diesem Rechner erkannt.
+journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } freier Arbeitsspeicher auf dem Computer deines Journals erkannt.
 
 journal.window.settings.transcribe.memory.requirement = freier Arbeitsspeicher: ca.{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } für lokale Transkription.
 
-journal.window.settings.transcribe.memory.unknown = der freie Arbeitsspeicher auf diesem Rechner konnte nicht erkannt werden.
+journal.window.settings.transcribe.memory.unknown = der freie Arbeitsspeicher auf dem Computer deines Journals konnte nicht erkannt werden.
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -4327,7 +4327,7 @@ journal.window.settings.visible.text.ai = KI
 
 journal.window.settings.visible.text.all.default.activities.attached = alle Standardaktivitäten angehängt
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = jede Person, die diesen Computer benutzt, und jedes Programm, das darauf läuft, kann dein Journal öffnen, es lesen und ändern, ohne einen Link von dir.
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = jede Person, die den Computer deines Journals benutzt, und jedes Programm, das darauf läuft, kann dein Journal öffnen, es lesen und ändern, ohne einen Link von dir.
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = API-Zugriff gibt es mit { $slot1 } und Enterprise. { $slot2 } enthält ihn nicht.
 
@@ -4369,9 +4369,9 @@ journal.window.settings.visible.text.click.to.change.emoji = zum Ändern des Emo
 
 journal.window.settings.visible.text.click.to.choose.a.color = zum Auswählen einer Farbe klicken
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = geschlossen: nur dein Konto an diesem Computer kann dein Journal öffnen. andere Konten sehen eine Seite ohne Journalinhalte. Programme als Dienst, unter anderen Konten oder in WSL haben keinen Zugriff. verbundene Agenten und gekoppelte Geräte behalten ihren Zugriff. lokale Administratoren können weiterhin auf deinen Journalordner zugreifen.
+journal.window.settings.visible.text.closed.only.your.account.on.this = geschlossen: nur dein Konto auf dem Computer deines Journals kann dein Journal öffnen. andere Konten sehen eine Seite, die nichts daraus zeigt. Programme als Dienst, unter einem anderen Konto oder in WSL können es nicht erreichen. Agenten, die du verbunden hast, und Geräte, die du gekoppelt hast, behalten ihren eigenen Zugriff. ein Administrator auf diesem Computer kann weiterhin auf den Ordner deines Journals zugreifen.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = geschlossen: öffne dein Journal im Browser mit einem Einmallink aus der Journal-App auf dem Mac oder mit solstone journal open. andere Konten auf diesem Computer sehen eine Seite ohne Journalinhalte.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = geschlossen: um dein Journal in einem Browser zu öffnen, nutze einen Einmallink aus der Journal-App auf einem Mac oder aus solstone journal open. andere Konten auf dem Computer deines Journals sehen eine Seite, die nichts aus deinem Journal zeigt.
 
 journal.window.settings.visible.text.color = Farbe
 
@@ -4497,7 +4497,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = von jetz
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = wie lange Einträge im Papierkorb bleiben, bevor sie endgültig gelöscht werden. vorhandene Einträge behalten ihr Datum.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = wie viel jede Art von Bildschirm zählt, und die Anweisungen, denen das Modell folgt, wenn es einen liest. wähle eine Anweisung aus, um sie zu bearbeiten.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = wie wichtig jede Art von Bildschirm ist, wenn das Modell deine Bildschirme beschreibt. wähle eine aus, um ihre Anweisung anzusehen oder zu ändern.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 }-Zeitzonenkennung
 
@@ -4505,11 +4505,11 @@ journal.window.settings.visible.text.identity = Identität
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = installierte { $slot1 }-Modellversion für lokale Transkription
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = Anweisungen, denen das Modell beim Beschreiben deiner Bildschirme folgt. sie gelten nicht für Bildschirmtext. er maskiert manche Passwörter und andere Geheimnisse, kann sie aber übersehen. wähle eine Regel zum Bearbeiten aus.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = diese Regeln entfernen keinen Text, der von deinen Bildschirmen gelesen wurde; er kann weiterhin Passwörter und andere Geheimnisse enthalten. dein Journal maskiert manche davon, kann andere aber übersehen. jede Regel sagt dem Modell, was es beim Beschreiben eines Bildschirms auslassen soll. wähle eine Regel zum Bearbeiten aus.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = es ordnet ein Gesicht nur einer Person zu, wenn es neben ihrem Namen steht oder allein in ihrer Videokachel ist. ein Bild ist erst ihres, wenn du es wählst.
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = es läuft auf diesem Computer, auf Einzelbildern aus deinen Besprechungsaufnahmen.
+journal.window.settings.visible.text.it.runs.on.this.computer.on = es läuft auf dem Computer deines Journals, auf Einzelbildern aus deinen Besprechungsaufnahmen.
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = behält deine Wörter in deinem Journal und lässt Abschnitte aus, in denen nur andere Personen sprechen. andere Stimmen können bleiben, und manche deiner Wörter können fehlen.
 
@@ -4565,7 +4565,7 @@ journal.window.settings.visible.text.no.description.set = keine Beschreibung ges
 
 journal.window.settings.visible.text.no.description.set.variant2 = Keine Beschreibung festgelegt
 
-journal.window.settings.visible.text.no.extraction.guidance = keine Extraktionsanleitung
+journal.window.settings.visible.text.no.extraction.guidance = noch keine Anweisung
 
 journal.window.settings.visible.text.no.facets.yet = noch keine Facetten.
 
@@ -4577,13 +4577,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = keine Bet
 
 journal.window.settings.visible.text.no.paired.devices = keine gekoppelten Geräte.
 
-journal.window.settings.visible.text.no.redaction.rules.configured = keine Schwärzungsregeln konfiguriert
+journal.window.settings.visible.text.no.redaction.rules.configured = du hast noch nichts zum Auslassen hinzugefügt.
 
 journal.window.settings.visible.text.no.speech.left.out.today = heute kein Gesprochenes ausgelassen
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = nichts Neues zum Hinzufügen zur Liste.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = seit dem Start deines Journals gab es von diesem Computer keinen Zugriff ohne Browser.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = seit dem Start deines Journals hat nichts auf dem Computer deines Journals es ohne Browser erreicht.
 
 journal.window.settings.visible.text.notifications = Benachrichtigungen
 
@@ -4595,9 +4595,9 @@ journal.window.settings.visible.text.optional = (optional)
 
 journal.window.settings.visible.text.overview = Überblick
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } und sein Sprachmodell werden mit dem Journal geliefert und laufen auf dem Prozessor deines{ $slot2 }{ $slot3 }Computers, es ist also nichts zu installieren. siehe { $slot4 }.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } und sein Sprachmodell werden mit dem Journal geliefert und laufen auf dem Prozessor im Computer{ $slot2 }{ $slot3 }deines Journals, es ist also nichts zu installieren. siehe { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf diesem Mac zu transkribieren.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf dem Computer deines Journals zu transkribieren.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Sprachmodell ({ $slot2 }) von { $slot3 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $slot4 }. installiere es mit
 
@@ -4619,15 +4619,15 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = dein J
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = letzte Aktionen und Änderungen an dieser Facette.
 
-journal.window.settings.visible.text.redaction.rules = Schwärzungsregeln
+journal.window.settings.visible.text.redaction.rules = was in Bildschirmbeschreibungen ausgelassen wird
 
 journal.window.settings.visible.text.results = Ergebnisse
 
 journal.window.settings.visible.text.retry = erneut versuchen
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = Hardware für die lokale Transkription auf diesem Computer
+journal.window.settings.visible.text.runtime.preference.for.local.helper = Hardware für die lokale Transkription auf dem Computer deines Journals
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = bevorzugte Laufzeitumgebung für { $slot1 } auf diesem Host
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = bevorzugte Laufzeitumgebung für { $slot1 } auf dem Computer deines Journals
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = bevorzugte Laufzeitumgebung für das { $slot1 }-Hilfsprogramm auf diesem Computer
 
@@ -4693,9 +4693,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = was die 
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = ohne Gesprochenes in einem Stück Audio entscheidet diese Einstellung, ob es behalten oder nach Verarbeitung zum Entfernen aufgelistet wird, egal was du für Originalmedien gewählt hast, samt Überschreibungen je Datenstrom. nichts wird gelöscht, bis du es sagst.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ob andere Konten und Programme auf diesem Computer dein Journal ohne einen Link von dir öffnen können.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ob andere Konten und Programme auf dem Computer deines Journals dein Journal ohne einen Link von dir öffnen können.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ob andere Konten und Programme auf diesem Computer dein Journal öffnen können.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ob andere Konten und Programme auf dem Computer deines Journals dein Journal öffnen können.
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = du kannst all das später ändern.
 
@@ -4755,7 +4755,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = Kategoriekonfiguration muss ein Objekt sein
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = jede Schwärzungsregel muss 200 Zeichen oder weniger haben
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = jede Regel darf höchstens 200 Zeichen haben
 
 journal.window.settings.vision.detail.extraction = extraction für{ $slot1 }{ $name }{ $slot2 }muss eine Zeichenkette sein
 
@@ -4763,7 +4763,7 @@ journal.window.settings.vision.detail.importance = Ungültige Wichtigkeit für{ 
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions muss eine Ganzzahl zwischen 5 und 100 sein
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact darf höchstens 50 Regeln enthalten
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = du kannst höchstens 50 Regeln haben
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact muss eine Liste von Zeichenketten sein
 
@@ -7593,11 +7593,11 @@ journal.window.sources.folders.photos.review.show.more = mehr anzeigen ({ $remai
 
 journal.window.network.free.selector.hint = deine Wahl, jederzeit wechseln. so oder so ist die Verbindung zwischen deinen Geräten und deinem Journal Ende-zu-Ende-verschlüsselt; nichts dazwischen kann sie lesen.
 
-journal.window.network.free.mode.hosted.desc = dein Journal von überall erreichen, über ein Relay, das { $slot1 } für dich betreibt. kostenlos und ohne Anmeldung.
+journal.window.network.free.mode.hosted.desc = dein Journal von überall erreichen, über ein kostenloses Relay, das { $slot1 } für dich betreibt.
 
 journal.window.network.free.detail.summary = wie das geschützt ist
 
-journal.window.network.free.detail.p1 = { $slot1 } betreibt dieses Relay auf { $slot2 }. { $slot3 } und { $slot4 } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, und nichts darin. das private Netzwerk fragt nach keiner Anmeldung.
+journal.window.network.free.detail.p1 = { $slot1 } betreibt dieses Relay auf { $slot2 } und ist dafür verantwortlich. das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { $slot3 } und { $slot4 } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, und nichts darin. das private Netzwerk verlangt keine Anmeldung.
 
 journal.window.network.free.detail.p2 = der Computer, auf dem dein Journal läuft, muss weiterhin wach sein, damit Geräte es erreichen können, wenn du unterwegs bist.
 
@@ -7853,7 +7853,7 @@ journal.window.sources.bluesky.prog.col.repost = Reposts werden gelesen
 
 journal.window.sources.bluesky.prog.col.like = Likes werden gelesen
 
-journal.window.sources.bluesky.prog.separate = das Abrufen läuft hier; die Verarbeitung des älteren Verlaufs läuft separat und lässt sich pausieren unter { $status_start }Status{ $status_end }. neue Einträge von heute kommen weiter an, während die Verarbeitung des älteren Verlaufs pausiert ist.
+journal.window.sources.bluesky.prog.separate = das Abrufen läuft hier; die Verarbeitung des älteren Verlaufs läuft separat und lässt sich unter { $status_start }Status{ $status_end } pausieren. neue Einträge von heute kommen weiter an, während die ältere Verarbeitung pausiert ist.
 
 journal.window.sources.bluesky.state.empty = verbunden und auf dem neuesten Stand. dieses Konto hat bisher 0 passende Einträge.
 
@@ -8486,3 +8486,61 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 }
 journal.window.sources.photos.estimate.gloss2 = ältere Tage werden von neu nach alt hinter den letzten Tagen verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
 journal.window.sources.source.or.date.unit.label.other = andere Quellen
+
+journal.window.network.free.relay.sees = { $company } sieht, dass eine Verbindung bestand.
+
+journal.window.network.mode.byo.summary = der Standard: über dein eigenes WLAN oder VPN, nie über { $company }.
+
+journal.window.network.mode.byo.summary.closed = über dein eigenes WLAN oder VPN, sobald du es für deine Geräte öffnest, nie über { $company }.
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+    [one] 1 Gerät hat keine Version gesendet
+   *[other] { $count } Geräte haben keine Version gesendet
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = eine Datei in deinem Sicherungsspeicher enthält möglicherweise, was du endgültig gelöscht hast. etwas, das du behalten hast, oder eine andere Kopie deines Journals braucht sie möglicherweise noch, deshalb bleibt diese Datei.
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = ein ZIP, das du hochgeladen hast, um ein anderes Journal zusammenzuführen, enthält möglicherweise, was du endgültig gelöscht hast. dein Journal kann nicht eine einzelne Sache aus einem ZIP entfernen, deshalb bleibt dieses ZIP, wie es ist, und auch seine Kopien in deinen Sicherungen.
+
+journal.window.settings.facet.color.name.blue = blau
+
+journal.window.settings.facet.color.name.brown = braun
+
+journal.window.settings.facet.color.name.gold = gold
+
+journal.window.settings.facet.color.name.gray = grau
+
+journal.window.settings.facet.color.name.green = grün
+
+journal.window.settings.facet.color.name.indigo = indigo
+
+journal.window.settings.facet.color.name.olive = oliv
+
+journal.window.settings.facet.color.name.orange = orange
+
+journal.window.settings.facet.color.name.purple = lila
+
+journal.window.settings.facet.color.name.red = rot
+
+journal.window.settings.facet.color.name.rose = rosa
+
+journal.window.settings.facet.color.name.teal = petrol
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+    [one] { $count } Segment hat seinen Text, aber keine Originaldatei, und es gibt keinen Eintrag darüber, dass eine entfernt wurde.
+   *[other] { $count } Segmente haben ihren Text, aber keine Originaldatei, und es gibt keinen Eintrag darüber, dass eine entfernt wurde.
+    }
+
+journal.window.settings.storage.whole.counting = der Rest deines Journals wird gezählt…
+
+journal.window.settings.storage.whole.only = { $total } insgesamt, ohne den Papierkorb. das ist etwa die Größe eines vollständigen Exports.
+
+journal.window.settings.storage.whole.total = plus { $rest } für den Rest deines Journals, ohne den Papierkorb. zusammen sind das { $total }, etwa die Größe eines vollständigen Exports.
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = es ließ sich nicht prüfen, welche Programme dein Journal seit seinem Start ohne Browser erreicht haben. alle, die das getan haben, funktionieren erst wieder, wenn sie aktualisiert sind.
+
+journal.window.settings.vision.category.ignored = diese Art von Bildschirm wird ignoriert, daher wird ihre Anweisung nicht verwendet.
+
+journal.window.settings.vision.category.instruction = Anweisung für { $label }
+
+journal.window.settings.vision.category.level = wie wichtig { $label } ist

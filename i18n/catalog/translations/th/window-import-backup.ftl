@@ -446,7 +446,7 @@ journal.window.backup.copy.offload.labels.projected = บนคอมพิว�
 
 journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากคอมพิวเตอร์ของ journal คุณ
 
-journal.window.backup.copy.offload.labels.raw.media = บนคอมพิวเตอร์ของ journal คุณ
+journal.window.backup.copy.offload.labels.raw.media = สื่อต้นฉบับบนคอมพิวเตอร์ของ journal คุณ
 
 journal.window.backup.copy.offload.labels.under.one.mb = ต่ำกว่า 1 { $slot1 }
 
@@ -614,7 +614,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = ดำเนิ�
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = กู้คืน journal ของคุณลงในเครื่องนี้แล้ว แต่สำเนาข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = กู้คืน journal ของคุณลงในเครื่องนี้แล้ว แต่ตรวจความสมบูรณ์ไม่ได้ (ข้อมูลสำรองกำลังใช้งานหรือหมดเวลารอ) จึงยังไม่ได้ยืนยันสำเนาข้อมูลสำรอง
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = กู้คืน journal ของคุณลงในคอมพิวเตอร์เครื่องนี้แล้ว แต่การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = ใช้จำนวนเต็มตั้งแต่ 0 ขึ้นไป แล้วบันทึกอีกครั้ง
 
@@ -646,7 +646,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = �
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = มีข้อมูลสำรองที่ตรงกันมากกว่า 1 รายการ จึงไม่ได้กู้คืนรายการใด ลองอีกครั้ง
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = การปิดและลบข้อมูลสำรองหยุดก่อนที่จะลบอะไร คุณจึงลองอีกครั้งได้อย่างปลอดภัย
+journal.window.backup.copy.operation.reason.labels.storage.unreached = การปิดและลบข้อมูลสำรองหยุดลง และการลองครั้งนี้ไม่ได้ลบสิ่งใด ลองอีกครั้ง และหากยังหยุดอีก ให้ตรวจสอบการเชื่อมต่อและพื้นที่จัดเก็บของข้อมูลสำรอง
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ไม่พบโปรแกรมสำรองข้อมูลที่มากับ journal จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
 
@@ -2397,7 +2397,7 @@ journal.window.import.guide.journal.archive.v2.step2 = นำไฟล์ .zip �
 
 journal.window.import.guide.journal.archive.v2.step3 = เลือก "ดูตัวอย่าง" เพื่อตรวจดูข้อมูล แล้วจึงยืนยันเพื่อรวมเข้ากับ journal นี้
 
-journal.window.import.guide.linkedin.also = การนำเข้านี้ยังรวมบทความ หนังสือแนะนำ และโปรไฟล์ของคุณ รวมถึงแชทที่คุณเคยเขียนด้วย
+journal.window.import.guide.linkedin.also = การนำเข้านี้ยังนำเข้าบทความ คำแนะนำ และโปรไฟล์ของคุณ รวมถึงแชตที่คุณเขียนด้วย
 
 journal.window.import.guide.linkedin.choose = เลือกไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่า แล้วส่งคำขอ ตัวเลือกที่เล็กกว่าไม่รวมโพสต์ ความคิดเห็น และการแสดงความรู้สึกของคุณ
 
@@ -2405,7 +2405,7 @@ journal.window.import.guide.linkedin.discard = journal ของคุณไม�
 
 journal.window.import.guide.linkedin.download = ดาวน์โหลด { $slot1 } โดยเร็วหลังได้รับอีเมลฉบับนั้น ลิงก์จะใช้ไม่ได้หลังจาก 72 ชั่วโมง
 
-journal.window.import.guide.linkedin.left = แต่ไม่รวมรูปภาพหรือวิดีโอ และไม่รวมไฟล์ที่ส่งในข้อความ
+journal.window.import.guide.linkedin.left = การนำเข้านี้ไม่รวมรูปภาพ วิดีโอ หรือไฟล์ที่ส่งในข้อความ
 
 journal.window.import.guide.linkedin.open = บนคอมพิวเตอร์ เปิดการตั้งค่าความเป็นส่วนตัวของข้อมูลบน { $slot1 } แล้วมองหาตัวเลือกสำหรับรับสำเนาข้อมูลของคุณ
 
@@ -3381,7 +3381,7 @@ journal.window.import.source.journal.archive.name = journal
 
 journal.window.import.source.journal.archive.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot1 } ของ journal
 
-journal.window.import.source.linkedin.description = โพสต์ ความคิดเห็น คนรู้จัก งานกิจกรรม และข้อความจากไฟล์ส่งออกของ { $slot1 }
+journal.window.import.source.linkedin.description = โพสต์ ความคิดเห็น การเชื่อมต่อ งานกิจกรรม และข้อความจากไฟล์ส่งออกของ { $slot1 }
 
 journal.window.import.source.linkedin.name = { $slot1 }
 
@@ -4594,3 +4594,106 @@ journal.window.backup.history.details = เกี่ยวกับข้อม�
 journal.window.backup.verification.passed = ไม่พบปัญหาในข้อมูลที่ตรวจสอบ
 
 journal.window.import.history.label.added = เพิ่มเมื่อ
+
+journal.window.backup.copy.operation.reason.labels.backup.running = มีงานสำรองข้อมูลกำลังทำงานอยู่ จึงยังไม่ได้ปิดหรือลบสิ่งใด รอให้งานเสร็จแล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = เริ่มปิดและลบข้อมูลสำรองไม่สำเร็จ ไม่มีการเปลี่ยนแปลงข้อมูลสำรองใด ๆ
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = การปิดและลบข้อมูลสำรองหยุดกลางคัน ข้อมูลสำรองบางส่วนหรือทั้งหมดอาจถูกลบไปแล้ว หากการสำรองข้อมูลยังเปิดอยู่ ให้ลองอีกครั้งเพื่อทำให้เสร็จ
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+   *[other] สร้างแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+   *[other] รวมแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+   *[other] สร้างแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+   *[other] รวมแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+   *[other] คัดลอกแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+   *[other] ข้ามแล้ว { $count } รายการ
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+   *[other] รายการที่อัปเดต { $count } รายการยังไม่มี facet
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+   *[other] การออกกำลังกาย { $count } รายการยังไม่มี facet
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] วันศุกร์แรก
+    [second] วันศุกร์ที่สอง
+    [third] วันศุกร์ที่สาม
+    [fourth] วันศุกร์ที่สี่
+    [fifth] วันศุกร์ที่ห้า
+   *[last] วันศุกร์สุดท้าย
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] วันจันทร์แรก
+    [second] วันจันทร์ที่สอง
+    [third] วันจันทร์ที่สาม
+    [fourth] วันจันทร์ที่สี่
+    [fifth] วันจันทร์ที่ห้า
+   *[last] วันจันทร์สุดท้าย
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] วันเสาร์แรก
+    [second] วันเสาร์ที่สอง
+    [third] วันเสาร์ที่สาม
+    [fourth] วันเสาร์ที่สี่
+    [fifth] วันเสาร์ที่ห้า
+   *[last] วันเสาร์สุดท้าย
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] วันอาทิตย์แรก
+    [second] วันอาทิตย์ที่สอง
+    [third] วันอาทิตย์ที่สาม
+    [fourth] วันอาทิตย์ที่สี่
+    [fifth] วันอาทิตย์ที่ห้า
+   *[last] วันอาทิตย์สุดท้าย
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] วันพฤหัสบดีแรก
+    [second] วันพฤหัสบดีที่สอง
+    [third] วันพฤหัสบดีที่สาม
+    [fourth] วันพฤหัสบดีที่สี่
+    [fifth] วันพฤหัสบดีที่ห้า
+   *[last] วันพฤหัสบดีสุดท้าย
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] วันอังคารแรก
+    [second] วันอังคารที่สอง
+    [third] วันอังคารที่สาม
+    [fourth] วันอังคารที่สี่
+    [fifth] วันอังคารที่ห้า
+   *[last] วันอังคารสุดท้าย
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] วันพุธแรก
+    [second] วันพุธที่สอง
+    [third] วันพุธที่สาม
+    [fourth] วันพุธที่สี่
+    [fifth] วันพุธที่ห้า
+   *[last] วันพุธสุดท้าย
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base } ใน{ $days }

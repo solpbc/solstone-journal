@@ -427,13 +427,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = అన్ని { $slot1 } { $slot2 } చూపండి
 
-journal.window.entities.copy.grid.title = కాలక్రమంలో క్షణాలు
+journal.window.entities.copy.grid.title = కాలక్రమంలో నోట్‌లు
 
 journal.window.entities.copy.grid.unit.none = ఇంకా ఏమీ లేదు
 
-journal.window.entities.copy.grid.unit.one = క్షణం
+journal.window.entities.copy.grid.unit.one = నోట్
 
-journal.window.entities.copy.grid.unit.other = క్షణాలు
+journal.window.entities.copy.grid.unit.other = నోట్‌లు
 
 journal.window.entities.copy.hide.pane.help = దాన్ని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.
 
@@ -441,9 +441,9 @@ journal.window.entities.copy.obs.disclosure = { $slot2 } క్షణాలల�
 
 journal.window.entities.copy.obs.empty = { $slot1 } తో ఇంకా ఏమీ లేదు.
 
-journal.window.entities.copy.obs.heading = క్షణాలు
+journal.window.entities.copy.obs.heading = నోట్‌లు
 
-journal.window.entities.copy.obs.load.failed = ఈ క్షణాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి →
+journal.window.entities.copy.obs.load.failed = ఈ నోట్‌లను లోడ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి →
 
 journal.window.entities.copy.obs.source.link.title = ఈ రోజు చూడండి
 
@@ -1216,11 +1216,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = సమావేశాల ఫోటోలను బట్టి ఇవి ఒకే వ్యక్తివి కావచ్చని తెలుస్తోంది.
 
-journal.window.entities.merge.evidence.name.variant = పోలిక ఉన్న పేరు
+journal.window.entities.merge.evidence.name.variant = రెండు పేర్లు ఒకేలా ఉన్నాయి
 
-journal.window.entities.merge.evidence.same.email = అదే ఈమెయిల్ చిరునామా
+journal.window.entities.merge.evidence.same.email = రెండింటికీ ఒకే ఈమెయిల్ చిరునామా ఉంది
 
-journal.window.entities.merge.evidence.shared.alias = ఉమ్మడి అలియాస్
+journal.window.entities.merge.evidence.shared.alias = రెండింటినీ ఒకే పేరుతో పిలుస్తారు
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 జత వేరుగా ఉంచబడింది.
@@ -1342,31 +1342,31 @@ journal.window.entities.notes.count = { $notes_quantity ->
 journal.window.entities.notes.none = నోట్‌లు లేవు
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-    [one] { $observations } పరిశీలన { $days_quantity ->
+    [one] { $days_quantity ->
         [one] { $days } రోజులో
        *[other] { $days } రోజుల్లో
-    }
-   *[other] { $observations } పరిశీలనలు { $days_quantity ->
+    } { $observations } నోట్
+   *[other] { $days_quantity ->
         [one] { $days } రోజులో
        *[other] { $days } రోజుల్లో
+    } { $observations } నోట్‌లు
     }
-}
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
     [one] { $total_quantity ->
-        [one] { $total } క్షణంలో
-       *[other] { $total } క్షణాలలో
+        [one] { $total } నోట్‌లో
+       *[other] { $total } నోట్‌లలో
     } ఇటీవలి { $visible } చూపిస్తోంది
    *[other] { $total_quantity ->
-        [one] { $total } క్షణంలో
-       *[other] { $total } క్షణాలలో
+        [one] { $total } నోట్‌లో
+       *[other] { $total } నోట్‌లలో
     } ఇటీవలి { $visible } చూపిస్తోంది
-}
+    }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-    [one] 1 క్షణం
-   *[other] { $count } క్షణాలు
-}
+    [one] 1 నోట్
+   *[other] { $count } నోట్‌లు
+    }
 
 journal.window.entities.observation.latest.day = ఇటీవలి రోజు: { $day }
 
@@ -1375,9 +1375,9 @@ journal.window.entities.observation.none.with.entity = { $entity_name } తో �
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-    [one] { $observations } పరిశీలన చూపండి
-   *[other] { $observations } పరిశీలనలు అన్నీ చూపండి
-}
+    [one] { $observations } నోట్ చూపండి
+   *[other] అన్ని { $observations } నోట్‌లను చూపండి
+    }
 
 journal.window.entities.response.alias.conflict = అలియాస్ '{ $alias }' ఇప్పటికే ఉన్న ఎంటిటీకి సరిపోతోంది: '{ $conflicting_name }'.
 
@@ -2056,7 +2056,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = వా�
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = జత చేసేందుకు గమ్య ఎంటిటీ కోసం వెతకడం సాధ్యం కాలేదు.
 
-journal.window.entities.window.explanation.failed.to.load.observations = పరిశీలనలు లోడ్ కాలేదు
+journal.window.entities.window.explanation.failed.to.load.observations = ఈ నోట్‌లను లోడ్ చేయడం సాధ్యం కాలేదు
 
 journal.window.entities.window.explanation.look.like.an.id = ID లాగా ఉన్నాయి
 
@@ -2477,7 +2477,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = మరింత సమాచారం రావడంతో విస్తరించింది
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = దాచబడింది. అది ఇంకా మీ జర్నల్‌లో ఉంది.
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = వ్యూలు, సెర్చ్, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడింది. ఇది ఇంకా మీ జర్నల్‌లో ఉంది.
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = solstone కమాండ్‌తో దాచబడింది
 
@@ -2618,15 +2618,15 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
 }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    [one] 1 ఆధారం
-   *[other] { $count } ఆధారాలు
-}
+    [one] 1 క్షణం
+   *[other] { $count } క్షణాలు
+    }
 
 journal.window.facets.curation.facet.additional.names = ఇలా కూడా కనిపించింది: { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = ఈ కార్యకలాపానికి మీ ఫాసెట్‌లు సరిగా సరిపోవడం లేదు. "{ $facet_name }" ఫాసెట్‌ను సృష్టించాలా?
+journal.window.facets.curation.facet.create.question = "{ $facet_name }" ఫాసెట్‌ను సృష్టించాలా?
 
-journal.window.facets.curation.facet.create.scope = కొత్త ఫాసెట్ ఖాళీగా మొదలై భవిష్యత్తు రోజుల నుండి నిండుతుంది. పాత కార్యకలాపాలు ఉన్నచోటే ఉంటాయి. తర్వాత సెట్టింగ్‌లలో కూడా దాన్ని సృష్టించవచ్చు.
+journal.window.facets.curation.facet.create.scope = మీ జర్నల్‌లో కొంత భాగం మీ ఫాసెట్‌లకు సరిగా సరిపోవడం లేదు. కొత్త ఫాసెట్ ఖాళీగా మొదలై భవిష్యత్తు రోజుల నుండి నిండుతుంది. పాత కార్యకలాపాలు ఉన్నచోటే ఉంటాయి, మీరు తర్వాత సెట్టింగ్‌లలో కూడా దాన్ని సృష్టించవచ్చు.
 
 journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" ఫాసెట్‌ను వదిలివేశారు. ఇది మళ్ళీ సూచించబడదు.
 
@@ -2810,7 +2810,7 @@ journal.window.facets.curation.response.copy.review.restore.action = సమీ�
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }", "{ $slot2 }" ఒకరే మాట్లాడి ఉండవచ్చు. జత చేయాలా?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = మీ జర్నల్‌లో రెండు గొంతులు ఒకేలా వినిపిస్తున్నాయి. వాటిని జత చేయాలా?
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = మీ జర్నల్‌లో రెండు గొంతులు ఒకేలా వినిపిస్తున్నాయి. వాటిని కలపాలా?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = వేరుగా ఉంచండి
 
@@ -5207,7 +5207,7 @@ journal.window.entities.merge.keep.progress = { $total_quantity ->
         [one] { $total } జతను వేరుగా ఉంచుతోంది…
        *[other] { $total } జతలను వేరుగా ఉంచుతోంది…
     }
-journal.window.entities.observation.none.with.entity.shared = { $entity_name } తో ఇక్కడ ఇంకా నేరుగా క్షణాలు లేవు. పైనున్న కనెక్షన్‌లు ఉమ్మడి ఈవెంట్‌ల నుండి వచ్చాయి.
+journal.window.entities.observation.none.with.entity.shared = { $entity_name } గురించి ఇక్కడ ఇంకా నోట్‌లు లేవు. పైనున్న కనెక్షన్‌లు ఉమ్మడి ఈవెంట్‌ల నుండి వచ్చాయి.
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
         [one] 1 ఎంపిక "{ $candidate_name }" పేరుగా సేవ్ అయింది; ఈ సమూహంలో { $remaining_quantity ->
             [one] 1 మిగిలింది.
@@ -5257,3 +5257,36 @@ journal.window.entities.linkedin.open = మీరు కనెక్ట్ అ�
 journal.window.entities.linkedin.removed = ఈ పేరుతో ఉన్న LinkedIn కనెక్షన్ వేరే వ్యక్తి అని మీరు చెప్పారు.
 
 journal.window.entities.linkedin.undo = అన్‌డూ చేయండి
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+    [one] మరో { $more }
+   *[other] మరో { $more }
+    }
+
+journal.window.entities.detail.aliases.show.fewer = తక్కువ చూపండి
+
+journal.window.entities.merge.suggestion.facets = { $facets } లో
+
+journal.window.facets.activities.hide.failed = దీన్ని దాచడం సాధ్యం కాలేదు. ఇది ఇంకా కనిపిస్తోంది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.activities.title.show.all = పూర్తి శీర్షిక చూపండి
+
+journal.window.facets.activities.title.show.less = తక్కువ చూపండి
+
+journal.window.facets.activities.unhide.failed = దీన్ని మళ్ళీ చూపడం సాధ్యం కాలేదు. ఇది ఇంకా దాచబడింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.curation.pair.more = మరిన్ని రికార్డింగ్‌లు, వివరాలు
+
+journal.window.facets.experiences.empty.day.today = ఈ రోజు ముఖ్యమైన సంఘటనలు రోజు ముగిసిన తర్వాత కనిపిస్తాయి, లేదా మీరే ఒకదాన్ని స్టార్ట్ చేయవచ్చు.
+
+journal.window.facets.experiences.empty.day.today.heading = ఈ రోజు అనుభవాలు ఇంకా ఏవీ లేవు
+
+journal.window.map.disclosure.label.how.nights.are.counted = రాత్రులు ఎలా లెక్కిస్తారు
+
+journal.window.map.place.recorded.range = { $first } నుండి { $last } వరకు
+
+journal.window.map.place.recorded.range.today = { $first } నుండి ఈ రోజు వరకు
+
+journal.window.map.visible.text.a.night.counts = { $from }, { $to } మధ్య ఒక ప్రదేశంలో కనీసం రెండు గంటలు గడిపితే అది ఒక రాత్రిగా లెక్కించబడుతుంది.
+
+journal.window.map.visible.text.one.stop.one.row = మీ పరికరాలలో ఒకటి కంటే ఎక్కువ ఒకే స్టాప్ వద్ద ఉన్నప్పుడు, అది ఒకే వరుసగా కనిపిస్తుంది. అప్పుడు అక్కడ తీసిన కొలతలు దానితోనే లెక్కిస్తారు.

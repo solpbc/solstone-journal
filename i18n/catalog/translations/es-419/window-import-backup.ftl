@@ -1651,7 +1651,7 @@ journal.window.backup.copy.offload.labels.projected = en la computadora de tu di
 
 journal.window.backup.copy.offload.labels.proposed = propuesto para salir de la computadora de tu diario
 
-journal.window.backup.copy.offload.labels.raw.media = en la computadora de tu diario
+journal.window.backup.copy.offload.labels.raw.media = contenido multimedia original en la computadora de tu diario
 
 journal.window.backup.copy.offload.labels.under.one.mib = menos de 1 { $slot1 }
 
@@ -1815,7 +1815,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = la acción de co
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = se restauró tu diario en esta computadora, pero la copia de seguridad no pasó su revisión de integridad y puede estar dañada.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = se restauró tu diario en esta computadora. la copia de seguridad quedó sin verificar: estaba ocupada o se agotó el tiempo antes de poder revisar su integridad.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = se restauró tu diario en esta computadora, pero la revisión posterior no pudo confirmar que la copia de seguridad esté intacta.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = usa números enteros no negativos y luego vuelve a guardar.
 
@@ -1843,7 +1843,7 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = el r
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = la aprobación tardó demasiado. vuelve a intentarlo.
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = se detuvo la desactivación y eliminación de tu copia de seguridad antes de eliminar nada, así que es seguro volver a intentarlo.
+journal.window.backup.copy.operation.reason.labels.storage.unreached = se detuvo la desactivación y eliminación de tu copia de seguridad, y este intento no eliminó nada. vuelve a intentarlo y, si sigue deteniéndose, revisa tu conexión y el almacenamiento de tu copia de seguridad.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = falta el programa de copia de seguridad que viene con tu diario, así que no se hicieron cambios en la copia de seguridad.
 
@@ -3145,7 +3145,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importación sin confirmar
 
-journal.window.import.strings.untimed.transcript = el archivo no indica cuándo habló cada persona. se importó como un solo segmento a la hora de inicio, con cada línea tal cual. si el diario aún no reconoce el formato de hora de tus transcripciones, { $ask_start }pídenos que lo agreguemos{ $ask_end }.
+journal.window.import.strings.untimed.transcript = no se encontraron tiempos de turno en este archivo, así que entró como un solo segmento a la hora de inicio de la importación, con cada línea tal como está escrita. si tus transcripciones marcan los tiempos de una manera que el diario todavía no lee, { $ask_start }pídenos que la agreguemos{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = detalles de la subida
 
@@ -5347,3 +5347,122 @@ journal.window.backup.history.details = sobre esta copia de seguridad
 journal.window.backup.verification.passed = no se encontraron problemas en los datos revisados
 
 journal.window.import.history.label.added = agregado
+
+journal.window.backup.copy.operation.reason.labels.backup.running = hay una tarea de copia de seguridad en curso, así que no se desactivó ni se eliminó nada. espera a que termine y vuelve a intentarlo.
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no se hicieron cambios en la copia de seguridad.
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = la desactivación y eliminación de tu copia de seguridad se detuvo a medias, así que es posible que se haya eliminado parte o todo. si la copia de seguridad sigue activada, vuelve a intentarlo para terminar.
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+    [one] { $count } creada
+    [many] { $count } creadas
+   *[other] { $count } creadas
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+    [one] { $count } fusionada
+    [many] { $count } fusionadas
+   *[other] { $count } fusionadas
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+    [one] { $count } creada
+    [many] { $count } creadas
+   *[other] { $count } creadas
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+    [one] { $count } fusionada
+    [many] { $count } fusionadas
+   *[other] { $count } fusionadas
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+    [one] { $count } copiada
+    [many] { $count } copiadas
+   *[other] { $count } copiadas
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+    [one] { $count } omitida
+    [many] { $count } omitidas
+   *[other] { $count } omitidas
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+        [one] 1 entrada actualizada se quedó sin faceta.
+        [many] { $count } de entradas actualizadas se quedaron sin faceta.
+       *[other] { $count } entradas actualizadas se quedaron sin faceta.
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+        [one] 1 entrenamiento se quedó sin faceta.
+        [many] { $count } de entrenamientos se quedaron sin faceta.
+       *[other] { $count } entrenamientos se quedaron sin faceta.
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] el primer viernes
+    [second] el segundo viernes
+    [third] el tercer viernes
+    [fourth] el cuarto viernes
+    [fifth] el quinto viernes
+   *[last] el último viernes
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] el primer lunes
+    [second] el segundo lunes
+    [third] el tercer lunes
+    [fourth] el cuarto lunes
+    [fifth] el quinto lunes
+   *[last] el último lunes
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] el primer sábado
+    [second] el segundo sábado
+    [third] el tercer sábado
+    [fourth] el cuarto sábado
+    [fifth] el quinto sábado
+   *[last] el último sábado
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] el primer domingo
+    [second] el segundo domingo
+    [third] el tercer domingo
+    [fourth] el cuarto domingo
+    [fifth] el quinto domingo
+   *[last] el último domingo
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] el primer jueves
+    [second] el segundo jueves
+    [third] el tercer jueves
+    [fourth] el cuarto jueves
+    [fifth] el quinto jueves
+   *[last] el último jueves
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] el primer martes
+    [second] el segundo martes
+    [third] el tercer martes
+    [fourth] el cuarto martes
+    [fifth] el quinto martes
+   *[last] el último martes
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] el primer miércoles
+    [second] el segundo miércoles
+    [third] el tercer miércoles
+    [fourth] el cuarto miércoles
+    [fifth] el quinto miércoles
+   *[last] el último miércoles
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base } { $days }

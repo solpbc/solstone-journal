@@ -3466,3 +3466,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: ల�
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: లోపం: { $flag } ఒక్కసారి మాత్రమే ఇవ్వవచ్చు
 journal.cli.doctor.task.pace.retry.wait = ఆలోచన పలుసార్లు విఫలమైంది. మళ్ళీ ప్రయత్నించడానికి ముందు మీ జర్నల్ కొన్ని నిమిషాలు వేచి ఉంది.
+
+journal.cli.host.service.refused.agent.other = `{ $command }` అమలు కాలేదు: లాంచ్ ఏజెంట్ మీ జర్నల్ నిర్వహించేది కాదు. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.agent.program = `{ $command }` అమలు కాలేదు: లాంచ్ ఏజెంట్ ప్రోగ్రామ్ జర్నల్ లాంచర్ కాదు. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.file = `{ $command }` అమలు కాలేదు: { $path } ఫైల్ మీ జర్నల్ సృష్టించిన సర్వీస్ ఫైల్ కాదు. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.restart.agent = అది కావాలనే చేసి ఉంటే, `{ $step }` కమాండ్‌తో మీరే సర్వీస్‌ను రీస్టార్ట్ చేయండి.
+
+journal.cli.host.service.refused.restart.unit = అది కావాలనే చేసి ఉంటే, `{ $step }` కమాండ్‌తో మీరే సర్వీస్‌ను రీస్టార్ట్ చేసి, ఆపై `{ $check }` కమాండ్‌తో నడుస్తున్న బిల్డ్‌ను నిర్ధారించండి.
+
+journal.cli.host.service.refused.run = అది కావాలనే చేసి ఉంటే, `{ $step }` కమాండ్‌ను మీరే నడపండి.
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` అమలు కాలేదు: ఈ యూనిట్‌లో మీ జర్నల్ రాయని డ్రాప్-ఇన్ ఉంది. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.unit.file = `{ $command }` అమలు కాలేదు: యూనిట్ ఫైల్ మీ జర్నల్ నిర్వహించేది కాదు. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` అమలు కాలేదు: యూనిట్ { $exec_start } జర్నల్ లాంచర్ కాదు. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.unit.name = `{ $command }` అమలు కాలేదు: ఈ పేరుకు వేరే యూనిట్ స్పందిస్తోంది. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.refused.unit.state = `{ $command }` అమలు కాలేదు: ఈ యూనిట్ ఊహించని స్థితిలో ఉంది. మీ జర్నల్ దాన్ని అలాగే వదిలేసింది.
+
+journal.cli.host.service.unchecked.file = `{ $command }` కమాండ్ { $path } వద్ద ఉన్న సర్వీస్ ఫైల్‌ను తనిఖీ చేయలేకపోయింది: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` కమాండ్ సర్వీస్ రిజిస్ట్రేషన్‌ను తనిఖీ చేయలేకపోయింది: { $cause }

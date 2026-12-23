@@ -1776,7 +1776,7 @@ journal.window.notifications.settings.devices.resume = 继续提醒
 
 journal.window.notifications.settings.devices.this = 这台设备
 
-journal.window.notifications.settings.devices.title = 已注册接收提醒的已配对设备
+journal.window.notifications.settings.devices.title = 接收提醒的设备
 
 journal.window.notifications.settings.devices.unpair = 要将设备与你的 journal 解除配对，打开“网络”。
 
@@ -1938,7 +1938,7 @@ journal.window.speakers.button.label.corrections = 更正
 
 journal.window.speakers.button.label.load.more.segments = 加载更多段
 
-journal.window.speakers.button.label.look.for.new.voices = 查找新声音
+journal.window.speakers.button.label.look.for.new.voices = 查找未命名的声音
 
 journal.window.speakers.button.label.needs.review = 待检查
 
@@ -1984,7 +1984,7 @@ journal.window.speakers.copy.check.name.error = 无法检查这个名称。重�
 
 journal.window.speakers.copy.correct.scope = 这句发言已修正。
 
-journal.window.speakers.copy.discovery.error = 现在无法查找新声音。
+journal.window.speakers.copy.discovery.error = 现在无法查找未命名的声音。
 
 journal.window.speakers.copy.exit.not.now = 暂不
 
@@ -1994,19 +1994,19 @@ journal.window.speakers.copy.filter.by.prefix = 过滤条件：
 
 journal.window.speakers.copy.filter.no.segments.today = 今天没有归属到这位说话人的段
 
-journal.window.speakers.copy.grid.activity.one = 段，已全部命名
+journal.window.speakers.copy.grid.activity.one = 段，无需检查
 
-journal.window.speakers.copy.grid.activity.other = 段，已全部命名
+journal.window.speakers.copy.grid.activity.other = 段，无需检查
 
-journal.window.speakers.copy.grid.body = 还有段待命名的日子
+journal.window.speakers.copy.grid.body = 还有发言需要命名或查看的日子
 
-journal.window.speakers.copy.grid.title = 待命名的声音
+journal.window.speakers.copy.grid.title = 待检查的段
 
 journal.window.speakers.copy.grid.unit.none = 当天无待处理项
 
-journal.window.speakers.copy.grid.unit.one = 段待命名
+journal.window.speakers.copy.grid.unit.one = 段待检查
 
-journal.window.speakers.copy.grid.unit.other = 段待命名
+journal.window.speakers.copy.grid.unit.other = 段待检查
 
 journal.window.speakers.copy.keep.separate.confirm = 是，新增一个人
 
@@ -2014,7 +2014,7 @@ journal.window.speakers.copy.load.error = 无法加载这个声音。重试。
 
 journal.window.speakers.copy.near.match.band = 已经在你的 journal 里了？
 
-journal.window.speakers.copy.not.now.done = 不着急。它会在新声音里安静等待。
+journal.window.speakers.copy.not.now.done = 不着急。它已移出列表，如果之后出现得更多，会再回到这里。
 
 journal.window.speakers.copy.not.person.done = 明白了，这不是人声。这个声音会保持原样，以后不会再问你。
 
@@ -2052,7 +2052,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item2 = 样本最多
 
 journal.window.speakers.copy.overview.known.voices.sorts.item3 = 按字母顺序
 
-journal.window.speakers.copy.overview.new.voices.header = 新声音
+journal.window.speakers.copy.overview.new.voices.header = 未命名的声音
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = 保存我的声音
 
@@ -2082,13 +2082,13 @@ journal.window.speakers.copy.overview.quality.error.heading = 无法加载声音
 
 journal.window.speakers.copy.overview.quality.header = 声音质量
 
-journal.window.speakers.copy.overview.quality.high.label = 高置信度
+journal.window.speakers.copy.overview.quality.high.label = 已命名
 
-journal.window.speakers.copy.overview.quality.medium.label = 需要看一眼
+journal.window.speakers.copy.overview.quality.medium.label = 建议名称，需要看一眼
 
 journal.window.speakers.copy.overview.quality.prebootstrap = journal 还在学习识别你的声音
 
-journal.window.speakers.copy.overview.quality.unlabeled.label = 尚未命名
+journal.window.speakers.copy.overview.quality.unlabeled.label = 还没有名称
 
 journal.window.speakers.copy.overview.quality.unreadable.warning = 部分本机说话人文件无法读取
 
@@ -2258,9 +2258,9 @@ journal.window.speakers.copy.this.is.me.guidance = 在本页的“你的声音�
 
 journal.window.speakers.copy.this.is.me.jump = 前往你的声音
 
-journal.window.speakers.copy.tr.not.in.new.voices = 这个声音还没有出现在新声音里。它还需要再多出现几次。
+journal.window.speakers.copy.tr.not.in.new.voices = 这个声音还没有出现在“未命名的声音”里。它还需要再多出现几次。
 
-journal.window.speakers.copy.undo.done = 已撤销。这个声音已回到新声音里。
+journal.window.speakers.copy.undo.done = 已撤销。这个声音已回到“未命名的声音”里。
 
 journal.window.speakers.copy.view.voice.samples = 查看声音样本
 
@@ -2278,11 +2278,11 @@ journal.window.speakers.discovery.invalid.embeddings = 部分声音样本不可�
 
 journal.window.speakers.discovery.labels.busy = 另一项更新正在运行，无法更新说话人标签。
 
-journal.window.speakers.discovery.not.ran = 还没有查找过新声音。使用上方的“查找新声音”开始。
+journal.window.speakers.discovery.not.ran = 还没有查找过未命名的声音。使用上方的“查找未命名的声音”开始。
 
-journal.window.speakers.discovery.owner.identity.invalid = 无法开始搜索新声音，因为你配置的拥有者身份需要处理。
+journal.window.speakers.discovery.owner.identity.invalid = 无法开始搜索未命名的声音，因为你配置的拥有者身份需要处理。
 
-journal.window.speakers.discovery.owner.voice.unavailable = 需要先设置好你的声音，才能开始搜索新声音。
+journal.window.speakers.discovery.owner.voice.unavailable = 需要先设置好你的声音，才能开始搜索未命名的声音。
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
     *[other] { $count } 个样本
@@ -2293,8 +2293,8 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
 }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-    *[other] 尚未命名的声音（{ $count }）
-}
+   *[other] { $count } 个声音
+    }
 
 journal.window.speakers.discovery.unused.samples = { $samples_quantity ->
     *[other] 有声音样本无法使用（{ $samples }）
@@ -2380,12 +2380,12 @@ journal.window.speakers.field.placeholder.find.a.voice.by.name = 按名称查找
 
 journal.window.speakers.filter.clear = 显示所有说话人
 journal.window.speakers.grid.all.named.count = { $quantity ->
-    *[other] { $count } 段，已全部命名
-}
+   *[other] { $count } 段，无需检查
+    }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
-    *[other] { $count } 段待命名
-}
+   *[other] { $count } 段待检查
+    }
 
 journal.window.speakers.heading.couldn.t.load.review = 无法加载检查
 
@@ -2602,14 +2602,14 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
 }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-    *[other] { $start_time } - { $end_time }，{ $speakers } 位说话人
-}
+   *[other] { $start_time } 至 { $end_time }，{ $speakers } 位说话人
+    }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-    *[other] { $start_time } - { $end_time }，{ $speakers } 位说话人，{ $review_quantity ->
-        *[other] { $needs_review } 项待检查
+   *[other] { $start_time } 至 { $end_time }，{ $speakers } 位说话人，{ $review_quantity ->
+       *[other] { $needs_review } 项待检查
     }
-}
+    }
 
 journal.window.speakers.segment.visible.total = { $visible_quantity ->
     *[other] { $visible } / { $total_quantity ->
@@ -2633,7 +2633,7 @@ journal.window.speakers.status.text.no.name.yet = 还没有名字
 
 journal.window.speakers.status.text.no.transcript = （无转写）
 
-journal.window.speakers.status.text.not.yet.named = 尚未命名
+journal.window.speakers.status.text.not.yet.named = 未命名的声音
 
 journal.window.speakers.status.text.play.from.here = 从这里播放
 
@@ -2663,7 +2663,7 @@ journal.window.speakers.visible.text.failed.to.load.speakers = 加载说话人�
 
 journal.window.speakers.visible.text.loading = 正在加载…
 
-journal.window.speakers.visible.text.loading.new.voices = 正在加载新声音…
+journal.window.speakers.visible.text.loading.new.voices = 正在加载未命名的声音…
 
 journal.window.speakers.visible.text.loading.speakers = 正在加载说话人…
 
@@ -2683,7 +2683,7 @@ journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = 还�
 
 journal.window.speakers.visible.text.unassigned = 未分配
 
-journal.window.speakers.visible.text.unknown.speaker = 未知说话人
+journal.window.speakers.visible.text.unknown.speaker = 未命名的声音
 
 journal.window.speakers.voice.analysis.error = 无法分析声音模式：{ $detail }
 
@@ -2735,19 +2735,19 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = 无法�
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = 无法加载更多段
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = 现在无法加载新声音。
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = 现在无法加载未命名的声音。
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = 无法刷新检查。正在显示上次已知状态。
 
 journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the = 无法重新加载段。正在显示上次加载的段。
 
-journal.window.speakers.window.explanation.look.for.new.voices = 查找新声音
+journal.window.speakers.window.explanation.look.for.new.voices = 查找未命名的声音
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = 查找新声音会等你处理完当前要看的这个声音后再开始。
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = 查找未命名的声音会等你处理完当前要看的这个声音后再开始。
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting = 没有等待处理的新声音。
+journal.window.speakers.window.explanation.no.new.voices.are.waiting = 没有等待处理的未命名声音。
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = 没有等待处理的新声音。你可以随时再次检查。
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = 没有等待处理的未命名声音。你可以随时再次检查。
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = 这一天还没有找到说话人段
 
@@ -2755,7 +2755,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = 今天没有发现说话人
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = 还没有查找过新声音。
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = 还没有查找过未命名的声音。
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = 出了点问题。重试
 
@@ -2771,7 +2771,7 @@ journal.window.speakers.window.state.text.context.match = 上下文匹配
 
 journal.window.speakers.window.state.text.just.now = 刚刚
 
-journal.window.speakers.window.state.text.looking.for.new.voices = 正在查找新声音…
+journal.window.speakers.window.state.text.looking.for.new.voices = 正在查找未命名的声音…
 
 journal.window.speakers.window.state.text.only.speaker = 唯一说话人
 
@@ -4649,3 +4649,135 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 }
 journal.window.transcripts.glow.delete.part.tapped = 轻点的笔记
 journal.window.transcripts.glow.tapped.label = 轻点
+
+journal.window.health.devices.recently.quiet = 近期安静
+
+journal.window.health.glance.work.retry = { $quantity ->
+   *[other] 有 { $count } 项暂放的工作可以重试。
+    }
+
+journal.window.health.integrity.facets.body = 添加分面会把它放回你的视图中。将分面移到回收站也会一并移入其中保存的所有内容，在抹掉日期之前都可以从回收站恢复。
+
+journal.window.health.integrity.facets.files = { $quantity ->
+   *[other] { $count } 个文件
+    }
+
+journal.window.health.integrity.facets.more = { $quantity ->
+   *[other] 再显示 { $count } 个
+    }
+
+journal.window.health.integrity.facets.newest = 最新 { $day }
+
+journal.window.health.integrity.facets.title = { $quantity ->
+   *[other] 你的 journal 里有 { $count } 个分面不在设置中
+    }
+
+journal.window.health.label.view.set.aside = 查看暂放的项
+
+journal.window.health.work.done = 你的 journal 已跟上至 { $day }。
+
+journal.window.health.work.done.aside = 你的 journal 已跟上至 { $day }，下方的暂放项除外。
+
+journal.window.health.work.hold.day.count = { $quantity ->
+   *[other] { $day }：{ $count } 个步骤未完成。
+    }
+
+journal.window.health.work.hold.day.steps = { $quantity ->
+   *[other] { $day }：{ $count } 个步骤未完成（{ $steps }）。
+    }
+
+journal.window.health.work.hold.silent.files = { $quantity ->
+   *[other] { $day }：{ $count } 个文件没有音轨，重试也没有用。
+    }
+
+journal.window.health.work.hold.unreadable.files = { $quantity ->
+   *[other] { $day }：{ $count } 个文件无法读取，重试也没有用。
+    }
+
+journal.window.health.work.inspection.incomplete.days = { $quantity ->
+   *[other] 已检查 { $checked }/{ $total } 天（{ $range }）。
+    }
+
+journal.window.health.work.unchecked.days = 无法检查 { $days }。
+
+journal.window.health.work.unchecked.more = { $quantity ->
+   *[other] 无法检查 { $days } 以及另外 { $count } 天。
+    }
+
+journal.window.notifications.mark.all = { $count ->
+   *[other] 全部 { $count } 条标为已读
+    }
+
+journal.window.notifications.notice.unread = 未读
+
+journal.window.notifications.settled = 这里没有需要处理的事了。
+
+journal.window.notifications.settled.day = 这里没有需要处理的事了。已于 { $day } 解决。
+
+journal.window.notifications.unread.count = { $count ->
+   *[other] { $count } 条未读
+    }
+
+journal.window.speakers.day.discovery.more = { $count_quantity ->
+   *[other] 再显示 { $count } 个
+    }
+
+journal.window.speakers.owner.reveal.evidence.standard = 标准证据
+
+journal.window.speakers.owner.reveal.evidence.strong = 充分证据
+
+journal.window.speakers.quality.details = 详细信息
+
+journal.window.speakers.quality.segments.aside = { $count_quantity ->
+   *[other] { $count } 段已暂放。
+    }
+
+journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
+   *[other] { $count } 段尚未检查名称。
+    }
+
+journal.window.speakers.quality.sentence.named = { $named_quantity ->
+   *[other] 在过去 { $days_quantity ->
+       *[other] { $days } 天
+    }内，{ $total_quantity ->
+       *[other] { $total } 句发言
+    }中有 { $named } 句已有名称。没有需要查看的建议名称。
+    }
+
+journal.window.speakers.quality.sentence.none = { $days_quantity ->
+   *[other] 过去 { $days } 天内没有待命名的发言。
+    }
+
+journal.window.speakers.quality.sentence.review = { $named_quantity ->
+   *[other] 在过去 { $days_quantity ->
+       *[other] { $days } 天
+    }内，{ $total_quantity ->
+       *[other] { $total } 句发言
+    }中有 { $named } 句已有名称，另有 { $review_quantity ->
+       *[other] { $review } 句
+    }需要查看。
+    }
+
+journal.window.speakers.segment.lines.named = { $total_quantity ->
+   *[other] 已命名 { $named }/{ $total } 句
+    }
+
+journal.window.speakers.segment.times = { $start_time } – { $end_time }
+
+journal.window.transcripts.desktop.active = 正在使用电脑
+
+journal.window.transcripts.desktop.idle = 电脑空闲
+
+journal.window.transcripts.desktop.locked = 电脑已锁定
+
+journal.window.transcripts.desktop.terminal = 终端
+
+journal.window.transcripts.desktop.unavailable = 部分桌面活动无法读取
+
+journal.window.transcripts.social.row.like = 你点赞了一条帖子
+
+journal.window.transcripts.social.row.like.author = 你点赞了 { $author } 的一条帖子
+
+journal.window.transcripts.social.row.repost = 你转发了一条帖子
+
+journal.window.transcripts.social.row.repost.author = 你转发了 { $author } 的一条帖子

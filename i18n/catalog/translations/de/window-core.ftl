@@ -1919,7 +1919,7 @@ journal.window.home.integrity.not.checked.yet = es wurde noch keine Integritäts
 
 journal.window.home.integrity.unavailable = die letzte Integritätsprüfung konnte nicht gelesen werden.
 
-journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
+journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
 
 journal.window.home.languages.unsupported.heading = solstone gibt es jetzt auf { $language }
 
@@ -3178,7 +3178,7 @@ journal.window.pin.offer.pinned =
 
 journal.window.pin.offer.speakers.named.text = dein Journal hat jetzt Stimmen unter Sprecher.
 
-journal.window.pin.offer.speakers.text = dein Journal hat jetzt Stimmen unter Sprecher, die du benennen kannst.
+journal.window.pin.offer.speakers.text = dein Journal hat jetzt unbenannte Stimmen unter Sprecher.
 
 journal.window.pin.offer.undo = rückgängig machen
 
@@ -3208,9 +3208,9 @@ journal.window.search.agent.document.transcript = Dokument-Transkript
 
 journal.window.search.agent.documents = Dokumente
 
-journal.window.search.agent.entity.attached = angehängte Entität
+journal.window.search.agent.entity.attached = aus Personen und Projekten deines Journals
 
-journal.window.search.agent.entity.detected = erkannte Entität
+journal.window.search.agent.entity.detected = aus Personen und Projekten deines Journals
 
 journal.window.search.agent.event = Ereignis
 
@@ -3236,7 +3236,7 @@ journal.window.search.agent.note.transcript = Notiz-Transkript
 
 journal.window.search.agent.objects = Objekte
 
-journal.window.search.agent.observation = Beobachtung
+journal.window.search.agent.observation = aus Personen und Projekten deines Journals
 
 journal.window.search.agent.possible.names = mögliche Namen
 
@@ -3497,7 +3497,7 @@ journal.window.shared.api.authentication.required = Authentifizierung erforderli
 
 journal.window.shared.api.malformed.response = Fehlerhafte Serverantwort
 
-journal.window.shared.api.request.failed = Anfrage fehlgeschlagen
+journal.window.shared.api.request.failed = das hat nicht funktioniert. versuch es gleich noch einmal.
 
 journal.window.shared.api.request.failed.http = Anfrage fehlgeschlagen (HTTP{ $slot1 }{ $http_status })
 
@@ -3513,7 +3513,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }Segmente
 
 journal.window.shared.app.notification.title = Benachrichtigung
 
-journal.window.shared.app.request.failed = Anfrage fehlgeschlagen
+journal.window.shared.app.request.failed = das hat nicht funktioniert. versuch es gleich noch einmal.
 
 journal.window.shared.app.visible.text.click.to.copy = (zum Kopieren klicken)
 
@@ -4617,7 +4617,7 @@ journal.window.year.copy.step.label.other.years = andere Jahre
 
 journal.window.year.copy.switch.label.how.to.see.this.year = Ansicht für dieses Jahr
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = jede Zeile zeigt einen Ort oder Namen aus deinem Journal, jeder Balken eine Woche. die Farbe zeigt, an wie vielen Tagen der Ort oder Name vorkam. die Zeilen sind nach dem ersten Vorkommen sortiert.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = jede Zeile ist ein Ort oder Name, den dein Journal gefunden hat, die meisten Tage zuerst. jeder Balken ist eine Woche, eingefärbt danach, an wie vielen Tagen davon dieser Ort oder Name vorkam.
 
 journal.window.year.copy.threads.threads = Verläufe
 
@@ -4907,10 +4907,169 @@ journal.setup.restore.latest = · neueste
 journal.setup.restore.none = an diesem Ziel gibt es keine Sicherung eines Journals.
 journal.setup.restore.older = ältere Sicherungen anzeigen
 journal.setup.restore.reason.integrity.failed = die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein – dein Journal ist nicht einsatzbereit. starte stattdessen ein neues Journal oder hole dir Hilfe unter { $support }.
-journal.setup.restore.reason.integrity.unverified = die Integritätsprüfung lief nicht (Sicherung beschäftigt oder Zeitüberschreitung), daher ist dein Journal nicht einsatzbereit. versuch es noch einmal.
+journal.setup.restore.reason.integrity.unverified = dein Journal wurde kopiert, aber die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist. dein Journal ist daher noch nicht einsatzbereit. versuch es noch einmal oder starte stattdessen ein neues Journal.
 journal.setup.restore.reason.space = nicht genug Speicherplatz für diese Wiederherstellung, nichts geändert. gib etwas Speicherplatz frei und versuch es noch einmal.
 journal.setup.restore.reason.stopped = die Wiederherstellung stoppte vorzeitig – dein Journal ist nicht bereit. versuch es noch einmal oder starte stattdessen ein neues.
 journal.setup.restore.start = dein Journal wiederherstellen
 journal.setup.restore.starting = Wiederherstellung wird gestartet...
 journal.setup.thinking.requirements = Voraussetzungen
 journal.window.search.transactions.only = nur Transaktionen
+
+journal.setup.recovery.unfinished.storage = die Wiederherstellung ist noch nicht fertig. gib zum Fortfahren deinen Wiederherstellungsschlüssel und beide Speicher-Zugangsdaten ein.
+
+journal.window.body.empty.choice.apple = Apple Health-Export importieren
+
+journal.window.body.empty.choice.garmin = Garmin verbinden
+
+journal.window.body.empty.choice.oura = Oura verbinden
+
+journal.window.body.empty.choice.strava = Strava-Download importieren
+
+journal.window.body.empty.computer = Apple Health, Oura und Garmin brauchen ein Journal, das auf einem Computer läuft.
+
+journal.window.body.empty.lead = hier ist noch nichts. bringe deine Trainings und anderen Körperdaten herein:
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+    [one] geschrieben aus { $count } Aktivität von heute.
+   *[other] geschrieben aus { $count } Aktivitäten von heute.
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+    [one] geschrieben aus { $count } Aktivität von heute und dem, was dein Journal seit { $start_time } verarbeitet hat.
+   *[other] geschrieben aus { $count } Aktivitäten von heute und dem, was dein Journal seit { $start_time } verarbeitet hat.
+    }
+
+journal.window.home.originals.group.delete.heading = die Originale aus { $group_name } löschen?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+    [one] 1 Original ({ $size }) wird jetzt gelöscht, ohne in den Papierkorb verschoben zu werden.
+   *[other] { $original_count } Originale ({ $size }) werden jetzt gelöscht, ohne in den Papierkorb verschoben zu werden.
+    }
+
+journal.window.home.originals.group.delete.rest = der Text, die Notizen und alles andere bleiben.
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+    [one] 1 Original ({ $size }) wird in den Papierkorb verschoben.
+   *[other] { $original_count } Originale ({ $size }) werden in den Papierkorb verschoben.
+    }
+
+journal.window.home.originals.group.heading = nach Monat und Gerät
+
+journal.window.home.originals.group.keep.backup = die von deiner Sicherung kopierten Originale erscheinen nach deiner nächsten Sicherung wieder auf dieser Liste.
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+    [one] 1 Original ({ $size }) bleibt, wo es ist.
+   *[other] { $original_count } Originale ({ $size }) bleiben, wo sie sind.
+    }
+
+journal.window.home.originals.group.keep.heading = die Originale aus { $group_name } vorerst behalten?
+
+journal.window.home.originals.group.keep.retention = die von deinen Aufbewahrungseinstellungen markierten Originale erscheinen wieder auf dieser Liste, sobald sie das nächste Mal neu aufgebaut wird, also jeden Tag.
+
+journal.window.home.originals.group.left.count = { $quantity ->
+    [one] 1 Original ist noch übrig.
+   *[other] { $original_count } Originale sind noch übrig.
+    }
+
+journal.window.home.originals.group.left.none = hier gibt es nichts mehr zu entscheiden.
+
+journal.window.home.originals.group.left.out = { $quantity ->
+    [one] 1 Aufnahme gehört nicht dazu. prüfe sie einzeln.
+   *[other] { $recording_count } Aufnahmen gehören nicht dazu. prüfe sie eine nach der anderen.
+    }
+
+journal.window.home.originals.group.nothing.done = nichts wurde gelöscht oder von der Liste genommen.
+
+journal.window.home.originals.group.one.by.one = einzeln
+
+journal.window.home.originals.group.open = nur diese anzeigen
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+    [one] wird gelöscht: bisher { $done_count } von 1 Original.
+   *[other] wird gelöscht: bisher { $done_count } von { $original_count } Originalen.
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+    [one] wird behalten: bisher { $done_count } von 1 Original.
+   *[other] wird behalten: bisher { $done_count } von { $original_count } Originalen.
+    }
+
+journal.window.home.originals.group.show.all = alle Originale anzeigen
+
+journal.window.home.originals.group.show.more = { $group_count } weitere anzeigen
+
+journal.window.home.originals.group.stay.open = lasse diese Seite geöffnet, bis es fertig ist. es stoppt, wenn du sie verlässt oder zu etwas anderem wechselst.
+
+journal.window.home.originals.group.stop = stoppen
+
+journal.window.home.originals.group.stopped.changed = der Vorgang hat gestoppt, weil sich eines davon seit deiner Antwort geändert hat.
+
+journal.window.home.originals.group.stopped.days = der Vorgang hat gestoppt, weil sich die Zahl der Tage, die Originale im Papierkorb warten, seit deiner Antwort geändert hat.
+
+journal.window.home.originals.group.stopped.hidden = der Vorgang hat gestoppt, weil diese Seite nicht mehr sichtbar war.
+
+journal.window.home.originals.group.stopped.left = { $group_name }: der Vorgang hat gestoppt, als du diese Seite verlassen hast. die Originale, die bereits bearbeitet wurden, sind möglicherweise fertig. hier steht, was noch übrig ist.
+
+journal.window.home.originals.group.stopped.look = prüfe diese Aufnahme einzeln:
+
+journal.window.home.originals.group.stopped.notkept = der Vorgang hat gestoppt, weil einige davon nicht von der Liste genommen werden konnten.
+
+journal.window.home.originals.group.stopped.owner = du hast ihn gestoppt.
+
+journal.window.home.originals.group.stopped.partial = der Vorgang hat gestoppt, weil eines davon nicht wie geplant verlaufen ist.
+
+journal.window.home.originals.group.stopped.refused = der Vorgang hat gestoppt, weil er mit den nächsten nicht starten konnte. etwas anderes nutzt diese Originale möglicherweise gerade, etwa eine Sicherung oder ein anderer Tab.
+
+journal.window.home.originals.group.stopped.unknown = der Vorgang hat gestoppt, weil unklar ist, was mit den letzten passiert ist.
+
+journal.window.home.originals.group.stopped.unread = der Vorgang hat gestoppt, weil die nächsten nicht gelesen werden konnten.
+
+journal.window.home.originals.group.stopping = wird gestoppt. es wird gewartet, bis die aktuellen fertig sind.
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+    [one] das Löschen von 1 Aufnahme wurde nicht abgeschlossen. du kannst es in der Liste unten abschließen.
+   *[other] das Löschen von { $recording_count } Aufnahmen wurde nicht abgeschlossen. du kannst es in der Liste unten abschließen.
+    }
+
+journal.window.home.originals.group.unread = diese Originale konnten nicht gelesen werden. nichts wurde gelöscht.
+
+journal.window.home.originals.group.wait = ein Löschvorgang läuft. du kannst mehr löschen oder behalten, sobald er fertig ist.
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+    [one] 1 Original wurde gelöscht oder in den Papierkorb verschoben. der Papierkorb konnte nicht gelesen werden, daher ist unklar, welches von beidem.
+   *[other] { $original_count } Originale wurden gelöscht oder in den Papierkorb verschoben. der Papierkorb konnte nicht gelesen werden, daher ist unklar, welches von beidem.
+    }
+
+journal.window.home.originals.row.open.transcripts = in Transkripten öffnen
+
+journal.window.home.originals.row.says.described = Beschreibung: { $words }
+
+journal.window.home.originals.row.says.heard = gehört: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = noch nicht gelesen, daher gibt es keine Wörter anzuzeigen.
+
+journal.window.home.originals.row.says.nothing.heard = kein Gesprochenes gefunden.
+
+journal.window.home.originals.row.says.nothing.shown = keine Wörter auf dem Bildschirm gefunden.
+
+journal.window.home.originals.row.says.private = du hast gewählt, das auszulassen, daher gibt es keine Wörter anzuzeigen.
+
+journal.window.home.originals.row.says.shown = auf dem Bildschirm: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = die Wörter konnten nicht gelesen werden.
+
+journal.window.home.week.days.no.memory = keine Erinnerung hier von { $days }.
+
+journal.window.home.week.days.nothing.shared = nichts in deinem Journal von { $days }.
+
+journal.window.items.filters.toggle = Filter
+
+journal.window.items.filters.toggle.on = Filter: an
+
+journal.window.items.reader.imported = importiert am { $day }
+
+journal.window.items.screenshot.untitled = Bildschirmfoto
+
+journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.year.thread.group.seen.once = einmal gesehen

@@ -390,13 +390,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = แสดงทั้งหมด { $slot1 } { $slot2 }
 
-journal.window.entities.copy.grid.title = ช่วงเวลาตามลำดับเวลา
+journal.window.entities.copy.grid.title = โน้ตตามช่วงเวลา
 
 journal.window.entities.copy.grid.unit.none = ยังไม่มี
 
-journal.window.entities.copy.grid.unit.one = ช่วงเวลา
+journal.window.entities.copy.grid.unit.one = โน้ต
 
-journal.window.entities.copy.grid.unit.other = ช่วงเวลา
+journal.window.entities.copy.grid.unit.other = โน้ต
 
 journal.window.entities.copy.hide.pane.help = ย้ายไปยังรายการที่ซ่อน ซึ่งคุณเลิกซ่อนได้ การค้นหาจะไม่แสดงโน้ตและข้อมูลที่ตรวจพบใน facet ของเอนทิตีนี้ เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้
 
@@ -404,9 +404,9 @@ journal.window.entities.copy.obs.disclosure = แสดง { $slot1 } ช่ว�
 
 journal.window.entities.copy.obs.empty = ยังไม่มีรายการร่วมกับ { $slot1 }
 
-journal.window.entities.copy.obs.heading = ช่วงเวลา
+journal.window.entities.copy.obs.heading = โน้ต
 
-journal.window.entities.copy.obs.load.failed = โหลดช่วงเวลาเหล่านี้ไม่ได้ ลองอีกครั้ง →
+journal.window.entities.copy.obs.load.failed = โหลดโน้ตเหล่านี้ไม่ได้ ลองอีกครั้ง →
 
 journal.window.entities.copy.obs.source.link.title = ดูวันนั้น
 
@@ -1072,11 +1072,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = รูปภาพจากการประชุมบ่งชี้ว่าทั้งสองอาจเป็นคนเดียวกัน
 
-journal.window.entities.merge.evidence.name.variant = ชื่อคล้ายกัน
+journal.window.entities.merge.evidence.name.variant = ทั้งสองชื่อคล้ายกัน
 
-journal.window.entities.merge.evidence.same.email = ที่อยู่อีเมลเดียวกัน
+journal.window.entities.merge.evidence.same.email = ทั้งคู่มีที่อยู่อีเมลเดียวกัน
 
-journal.window.entities.merge.evidence.shared.alias = มีชื่ออื่นเหมือนกัน
+journal.window.entities.merge.evidence.shared.alias = ทั้งคู่เป็นที่รู้จักในชื่อเดียวกัน
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
     *[other] คงไว้แยกกันแล้ว { $total } คู่
@@ -1167,20 +1167,20 @@ journal.window.entities.notes.count = { $notes_quantity ->
 journal.window.entities.notes.none = ไม่มีโน้ต
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-    *[other] ข้อมูลที่พบ { $observations } รายการในช่วง { $days_quantity ->
-        *[other] { $days } วัน
+   *[other] โน้ต { $observations } รายการในช่วง { $days_quantity ->
+       *[other] { $days } วัน
     }
-}
+    }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-    *[other] แสดง { $visible } ช่วงล่าสุดจากทั้งหมด { $total_quantity ->
-        *[other] { $total } ช่วง
+   *[other] แสดงโน้ตล่าสุด { $visible } รายการจากทั้งหมด { $total_quantity ->
+       *[other] { $total } รายการ
     }
-}
+    }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-    *[other] { $count } ช่วงเวลา
-}
+   *[other] โน้ต { $count } รายการ
+    }
 
 journal.window.entities.observation.latest.day = วันล่าสุด: { $day }
 
@@ -1189,8 +1189,8 @@ journal.window.entities.observation.none.with.entity = ยังไม่มี�
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-    *[other] แสดงข้อมูลที่พบทั้งหมด { $observations } รายการ
-}
+   *[other] แสดงโน้ตทั้งหมด { $observations } รายการ
+    }
 
 journal.window.entities.response.alias.conflict = ชื่อแทน "{ $alias }" ขัดกับเอนทิตี "{ $conflicting_name }"
 
@@ -1836,7 +1836,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = รว�
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = ค้นหาเป้าหมายที่จะรวมไม่ได้
 
-journal.window.entities.window.explanation.failed.to.load.observations = โหลดข้อมูลที่พบไม่สำเร็จ
+journal.window.entities.window.explanation.failed.to.load.observations = โหลดโน้ตเหล่านี้ไม่ได้
 
 journal.window.entities.window.explanation.look.like.an.id = ดูเหมือน ID
 
@@ -2242,7 +2242,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = ขยายขึ้นเมื่อมีข้อมูลเพิ่ม
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ซ่อนไว้แล้ว รายการยังอยู่ใน journal ของคุณ
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ซ่อนจากหน้าต่าง ๆ การค้นหา และคำขอใหม่จากเอเจนต์แล้ว แต่ยังอยู่ใน journal ของคุณ
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = ซ่อนด้วยคำสั่ง solstone
 
@@ -2376,14 +2376,14 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
 }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    *[other] { $count } รายการ
-}
+   *[other] { $count } ช่วงเวลา
+    }
 
 journal.window.facets.curation.facet.additional.names = พบในชื่อ { $alias_list } ด้วย
 
-journal.window.facets.curation.facet.create.question = กิจกรรมใน journal ไม่ค่อยตรงกับ facet ของคุณ สร้าง facet "{ $facet_name }" ไหม?
+journal.window.facets.curation.facet.create.question = สร้าง facet "{ $facet_name }" ไหม?
 
-journal.window.facets.curation.facet.create.scope = facet ใหม่จะเริ่มจากรายการว่างและเพิ่มข้อมูลจากวันถัด ๆ ไป กิจกรรมที่ผ่านมาอยู่ที่เดิม และคุณยังสร้าง facet นี้ภายหลังได้ในการตั้งค่า
+journal.window.facets.curation.facet.create.scope = ข้อมูลบางส่วนใน journal ของคุณไม่ค่อยตรงกับ facet ที่มีอยู่ facet ใหม่จะเริ่มจากว่างเปล่าและค่อย ๆ เติมจากวันถัด ๆ ไป กิจกรรมที่ผ่านมาจะอยู่ที่เดิม และคุณสร้าง facet ใหม่ภายหลังได้ในการตั้งค่า
 
 journal.window.facets.curation.facet.dismissed.receipt = ปิดคำแนะนำ "{ $facet_name }" แล้ว จะไม่แนะนำอีก
 
@@ -2547,7 +2547,7 @@ journal.window.facets.curation.response.copy.review.restore.action = กู้�
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" และ "{ $slot2 }" อาจเป็นผู้พูดคนเดียวกัน ต้องการรวมไหม?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = สองเสียงใน journal ของคุณฟังคล้ายกัน ต้องการรวมไหม?
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = เสียงสองเสียงใน journal ของคุณฟังคล้ายกัน รวมเข้าด้วยกันไหม?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = เก็บแยกไว้
 
@@ -4799,7 +4799,7 @@ journal.window.facets.activities.media.viewer.label.screenshot = ตัวดู
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] กำลังคงไว้แยกกัน { $total } คู่…
     }
-journal.window.entities.observation.none.with.entity.shared = ยังไม่มีช่วงเวลาโดยตรงกับ { $entity_name } ที่นี่ ความเชื่อมโยงด้านบนมาจากเหตุการณ์ร่วมกัน
+journal.window.entities.observation.none.with.entity.shared = ยังไม่มีโน้ตของ { $entity_name } ที่นี่ ความเชื่อมโยงด้านบนมาจากเหตุการณ์ร่วมกัน
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
    *[other] บันทึกตัวเลือก { $resolved } รายการเป็น { $candidate_name } แล้ว { $remaining_quantity ->
        *[other] เหลืออีก { $remaining } รายการในกลุ่มนี้
@@ -4837,3 +4837,35 @@ journal.window.entities.linkedin.open = เปิดวันที่คุณ�
 journal.window.entities.linkedin.removed = คุณบอกไว้ว่าคนรู้จักบน LinkedIn ที่ใช้ชื่อนี้เป็นคนอื่น
 
 journal.window.entities.linkedin.undo = เลิกทำ
+
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+   *[other] และอีก { $more } ชื่อ
+    }
+
+journal.window.entities.detail.aliases.show.fewer = แสดงน้อยลง
+
+journal.window.entities.merge.suggestion.facets = ใน { $facets }
+
+journal.window.facets.activities.hide.failed = ซ่อนรายการนี้ไม่ได้ รายการยังแสดงอยู่ ลองอีกครั้ง
+
+journal.window.facets.activities.title.show.all = แสดงชื่อเรื่องทั้งหมด
+
+journal.window.facets.activities.title.show.less = แสดงน้อยลง
+
+journal.window.facets.activities.unhide.failed = เลิกซ่อนรายการนี้ไม่ได้ รายการยังซ่อนอยู่ ลองอีกครั้ง
+
+journal.window.facets.curation.pair.more = ไฟล์ที่บันทึกไว้เพิ่มเติมและรายละเอียด
+
+journal.window.facets.experiences.empty.day.today = เหตุการณ์เด่นจากวันนี้จะแสดงขึ้นหลังจบวัน หรือคุณเริ่มสร้างเองได้
+
+journal.window.facets.experiences.empty.day.today.heading = ยังไม่มีประสบการณ์จากวันนี้
+
+journal.window.map.disclosure.label.how.nights.are.counted = วิธีนับจำนวนคืน
+
+journal.window.map.place.recorded.range = { $first } ถึง { $last }
+
+journal.window.map.place.recorded.range.today = { $first } ถึงวันนี้
+
+journal.window.map.visible.text.a.night.counts = นับเป็น 1 คืนเมื่อการแวะหรือจุดที่แวะพักที่สถานที่หนึ่งครอบคลุมเวลาอย่างน้อย 2 ชั่วโมงระหว่าง { $from } ถึง { $to }
+
+journal.window.map.visible.text.one.stop.one.row = หากมีอุปกรณ์ของคุณมากกว่า 1 เครื่องอยู่ที่จุดแวะเดียวกัน จะนับรวมเป็นแถวเดียว โดยรวมค่าที่วัดได้ในเวลานั้นไว้ด้วย

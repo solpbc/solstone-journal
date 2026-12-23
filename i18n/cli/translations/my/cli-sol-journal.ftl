@@ -3814,3 +3814,5 @@ journal.cli.sol.link.serve.private = ဤပေါ့တ်သည် သင့်
 journal.cli.sol.link.status.access.open = ဝင်ရောက်အသုံးပြုခွင့်: ဤကွန်ပျူတာရှိ မည်သည့် အကောင့်မဆို၊ သီးသန့် ချိတ်ဆက်ရာလိပ်စာ { $endpoint } တွင်{ $line_break }
 journal.cli.sol.link.status.access.private = ဝင်ရောက်အသုံးပြုခွင့်: သင့်အကောင့်သာ၊ { $endpoint } တွင်{ $line_break }
 journal.cli.sol.link.status.unverified = အခြေအနေ: အတည်မပြုရသေးပါ: ၎င်း၏ သီးသန့် ချိတ်ဆက်ရာလိပ်စာတွင် တစ်ခုခု ရှိနေသော်လည်း သင့်အရာ ဖြစ်ကြောင်း အတည်မပြုနိုင်ခဲ့ပါ{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = ဤပြန်ယူမှုသည် ကိုယ်ပိုင် သိုလှောင်ရာမှ မိတ္တူကူးနေပြီး သင့်ဂျာနယ်တွင် သိုလှောင်ရာ အထောက်အထားများ မရှိပါ။ ဘရောက်ဇာတွင် သင့်ဂျာနယ်ကို ဖွင့်ပြီး ထိုနေရာတွင် ထည့်ပါ။ သို့မဟုတ် စတင်စဉ်က သုံးခဲ့သည့် သိုလှောင်ရာ အသေးစိတ်ကို `repository`၊ `backend` နှင့် `credentials` ပါဝင်သည့် JSON ဖိုင်တစ်ခုတွင် ထည့်ပြီး `--byo-credentials-file` နှင့် ဖိုင်လမ်းကြောင်းဖြင့် ဤကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ။

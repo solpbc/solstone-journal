@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = 在此磁盘上腾出一些空间。
 
 journal.window.host.disk.low.title = journal 所在的磁盘空间不足
 
-journal.window.local.access.consent.needed = 打开本机访问后，这台电脑上的任何账户，以及在这里运行的任何程序，都可以不用询问就打开你的 journal。确认后才会打开。
+journal.window.local.access.consent.needed = 打开本机访问后，你的 journal 所在电脑上的任何账户，以及在那里运行的任何程序，都可以不用询问就打开你的 journal。确认后才会开启。
 
 journal.window.local.access.heading = 打开你的 journal
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = 这个链接已被使用，或已经�
 
 journal.window.local.access.save.failed = 无法保存你的选择。请重试。
 
-journal.window.local.access.unavailable = 更改此设置需要 journal 在这台电脑上的专用连接，但该连接目前未运行。连接恢复运行前，本机访问会保持开启。
+journal.window.local.access.unavailable = 这个选项需要你的 journal 的专用连接，但该连接目前没有在你的 journal 所在的电脑上运行。在此之前，本机访问会保持开启。
 
 journal.window.not.found.detail = 服务器上找不到请求的 URL。如果这个 URL 是你手动输入的，请检查拼写后再试一次。
 
@@ -673,13 +673,13 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = 关闭本机访问
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = 关闭这台电脑上的本机访问？
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = 关闭你的 journal 所在电脑上的本机访问？
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = 保持关闭
 
 journal.window.settings.consent.settings.feedback.keep.it.open = 保持打开
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = 允许这台电脑上的所有人打开你的 journal？
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = 向你的 journal 所在电脑上的所有人开放你的 journal？
 
 journal.window.settings.consent.settings.feedback.yes.open.it = 是，打开
 
@@ -1042,7 +1042,7 @@ journal.window.settings.field.label.name = 名称
 
 journal.window.settings.field.label.older.than = 早于
 
-journal.window.settings.field.label.open.to.this.computer = 向这台电脑开放访问
+journal.window.settings.field.label.open.to.this.computer = 向你的 journal 所在电脑上的所有人开放
 
 journal.window.settings.field.label.operational.logs = 运行日志
 
@@ -1078,7 +1078,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = 已配置密钥（输入新值以替换）
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = 添加遮盖规则…
+journal.window.settings.field.placeholder.add.a.redaction.rule = 要排除的内容…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = 这项活动的简短描述
 
@@ -1227,7 +1227,7 @@ journal.window.settings.garmin.response.response = { $slot1 } 发来了你的 jo
 
 journal.window.settings.garmin.response.stopped = 检查在完成前停止了。你的 journal 会在下次检查时接着处理。
 
-journal.window.settings.garmin.response.storage = 你的 journal 无法保存来自 { $slot1 } 的内容。检查这台电脑是否还有可用空间。
+journal.window.settings.garmin.response.storage = 你的 journal 无法保存来自 { $slot1 } 的内容。检查你的 journal 所在的电脑是否还有可用空间。
 
 journal.window.settings.garmin.response.unavailable = 无法连接到 { $slot1 }。你的 journal 会在下次检查时再试。
 
@@ -1347,7 +1347,7 @@ journal.window.settings.granola.response.response = { $slot1 } 发来了你的 j
 
 journal.window.settings.granola.response.stopped = 检查在完成前停止了。你的 journal 会在下次检查时接着处理。
 
-journal.window.settings.granola.response.storage = 你的 journal 无法保存来自 { $slot1 } 的内容。检查这台电脑是否还有可用空间。
+journal.window.settings.granola.response.storage = 你的 journal 无法保存来自 { $slot1 } 的内容。检查你的 journal 所在的电脑是否还有可用空间。
 
 journal.window.settings.granola.response.transcript = { $slot1 } 没有包含一场会议的转写。你的 journal 会在下次检查时再试。
 
@@ -1427,11 +1427,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = 这些设置无法保存。
 
-journal.window.settings.importance.labels.high.high.priority = 高优先级
+journal.window.settings.importance.labels.high.high.priority = 高
 
-journal.window.settings.importance.labels.ignore.ignored = 已忽略
+journal.window.settings.importance.labels.ignore.ignored = 忽略
 
-journal.window.settings.importance.labels.low.low.priority = 低优先级
+journal.window.settings.importance.labels.low.low.priority = 低
 
 journal.window.settings.importance.labels.normal.normal = 正常
 
@@ -1451,7 +1451,7 @@ journal.window.settings.link.label.settings = 设置
 
 journal.window.settings.local.access.bookmark.address = 指向{ $slot1 }{ $journal_address }{ $slot2 }的书签会打开一个页面，提示你从 journal 应用打开 journal，或运行 solstone journal open。这个浏览器的访问权限会保留到 journal 重启；其他浏览器需要新的单次使用链接。
 
-journal.window.settings.local.access.open.address = 打开：使用这台电脑的任何人，以及在这台电脑上运行的任何程序，都可以在{ $slot1 }{ $journal_address }打开你的 journal。
+journal.window.settings.local.access.open.address = 打开：使用你的 journal 所在电脑的任何人，以及在其上运行的任何程序，都可以在{ $slot1 }{ $journal_address } 打开你的 journal。
 
 journal.window.settings.logs.class.awareness = 后台活动日志
 
@@ -1738,7 +1738,7 @@ journal.window.settings.plaud.response.signin.denied = { $provider } 没有批�
 
 journal.window.settings.plaud.response.signin.unavailable = 现在未能开始 { $provider } 登录。检查你的互联网连接后再试一次。
 
-journal.window.settings.plaud.response.storage = 你的 journal 无法保存来自 { $provider } 的内容。检查这台电脑是否还有可用空间。
+journal.window.settings.plaud.response.storage = 你的 journal 无法保存来自 { $provider } 的内容。检查你的 journal 所在的电脑是否还有可用空间。
 
 journal.window.settings.plaud.response.unavailable = 无法连接到 { $provider }。稍后再查，或者在开启每小时同步时，你的 journal 会重试。
 
@@ -3035,17 +3035,17 @@ journal.window.settings.speech.left.out.recording.count = { $quantity ->
 
 journal.window.settings.state.local.endpoint.disclosure = 推理在你配置的端点上运行；你的请求，包括用于视觉的屏幕内容，都会发到那里。
 
-journal.window.settings.state.stt.detected.memory.template = 在这台电脑上检测到 { $slot1 } { $slot2 } 可用内存。
+journal.window.settings.state.stt.detected.memory.template = 在你的 journal 所在的电脑上检测到 { $slot1 } { $slot2 } 可用内存。
 
-journal.window.settings.state.stt.detected.memory.unknown = 无法检测这台电脑上的可用内存。
+journal.window.settings.state.stt.detected.memory.unknown = 无法检测你的 journal 所在电脑上的可用内存。
 
-journal.window.settings.state.stt.explicit.local.low.template = 可用内存低于 { $slot1 } { $slot2 }。本地转写仍可运行，但这台电脑在运行时可能变慢或不稳定。
+journal.window.settings.state.stt.explicit.local.low.template = 可用内存低于 { $slot1 } { $slot2 }。本地转写仍可运行，但你的 journal 所在的电脑在运行时可能变慢或不稳定。
 
 journal.window.settings.state.stt.local.requirements.template = 本地转写大约需要 { $slot1 } { $slot2 } 可用内存，供设备上的模型使用（转写、说话人标注和重叠检测）。
 
 journal.window.settings.state.stt.local.unsupported = 此平台不提供本地转写。
 
-journal.window.settings.state.stt.no.local.stt.recovery = 在这台电脑上腾出内存，或使用支持的平台在本地转写。启用 confidential processing 后，转写改在这项服务上运行。
+journal.window.settings.state.stt.no.local.stt.recovery = 在你的 journal 所在的电脑上腾出内存，或使用支持的平台在本地转写。启用 confidential processing 后，转写会改在该服务上运行。
 
 journal.window.settings.storage.day = 天
 
@@ -3165,7 +3165,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 在这台设备上运行，使用应用中附带的语音模型。
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 这台电脑本地（linux 和 windows）
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 你的 journal 所在电脑的本机（linux 和 windows）
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = 这台设备本地
 
@@ -3183,11 +3183,11 @@ journal.window.settings.transcribe.languages.detail.summary = 哪些语言
 
 journal.window.settings.transcribe.languages.tell = 在支持页面用“创建报告”告诉我们转写在你的语言中效果如何，好坏都可以。
 
-journal.window.settings.transcribe.memory.detected = 在这台电脑上检测到 { $available }{ $slot1 }{ $slot2 } 可用内存。
+journal.window.settings.transcribe.memory.detected = 在你的 journal 所在的电脑上检测到 { $available }{ $slot1 }{ $slot2 } 可用内存。
 
 journal.window.settings.transcribe.memory.requirement = 本地转写大约需要{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } 可用内存。
 
-journal.window.settings.transcribe.memory.unknown = 无法检测这台电脑上的可用内存。
+journal.window.settings.transcribe.memory.unknown = 无法检测你的 journal 所在电脑上的可用内存。
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -3596,7 +3596,7 @@ journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = 所有默认活动都已关联
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = 任何使用这台电脑的人以及在其上运行的任何程序，无需你提供链接就能打开、读取和更改你的 journal。
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = 任何使用你的 journal 所在电脑的人，以及在其上运行的任何程序，无需你提供链接就能打开、读取和更改你的 journal。
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = { $slot1 } 和 Enterprise 包含 API 访问权限。{ $slot2 } 不包含此项。
 
@@ -3638,9 +3638,9 @@ journal.window.settings.visible.text.click.to.change.emoji = 点按以更改表�
 
 journal.window.settings.visible.text.click.to.choose.a.color = 点按以选择颜色
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = 已关闭：只有你在这台电脑上的账户可以打开你的 journal。其他账户打开的页面不会显示 journal 中的任何内容。作为服务运行、以其他账户运行或在 WSL 内运行的程序无法访问。你已连接的智能体和已配对的设备仍保留各自的访问权限。这台电脑上的管理员仍可访问 journal 文件夹。
+journal.window.settings.visible.text.closed.only.your.account.on.this = 已关闭：只有你在你的 journal 所在电脑上的账户可以打开你的 journal。其他账户打开的页面不会显示 journal 中的任何内容。作为服务运行、以其他账户运行或在 WSL 内运行的程序无法访问。你已连接的智能体和已配对的设备仍保留各自的访问权限。那台电脑上的管理员仍可访问你的 journal 文件夹。
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = 已关闭：要在浏览器中打开你的 journal，使用 mac 上的 journal 应用或 solstone journal open 生成的一次性链接。这台电脑上的其他账户只会看到一个不显示你的 journal 内容的页面。
+journal.window.settings.visible.text.closed.to.open.your.journal.in = 已关闭：要在浏览器中打开你的 journal，使用 mac 上的 journal 应用或 solstone journal open 生成的一次性链接。你的 journal 所在电脑上的其他账户会看到不显示你 journal 内容的页面。
 
 journal.window.settings.visible.text.color = 颜色
 
@@ -3766,7 +3766,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = 从现�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = 内容在被抹掉前会在回收站里停留多久。已在回收站里的内容保留原有日期。
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = 每种屏幕的重要程度，以及模型查看屏幕时遵循的说明。选择一条说明即可编辑。
+journal.window.settings.visible.text.how.much.each.kind.of.screen = 每种屏幕在模型描述你的屏幕时的重要程度。选择一项以查看或更改其说明。
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } 时区标识符
 
@@ -3774,11 +3774,11 @@ journal.window.settings.visible.text.identity = 身份
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = 已安装用于本地转写的 { $slot1 } 模型版本
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = 模型描述你的屏幕时遵循的说明。这些规则不适用于屏幕文字。屏幕文字会遮盖部分密码和其他机密，但可能会遗漏。选择一条规则即可编辑。
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = 这些规则不会移除从你的屏幕读取的文字，这些文字仍可能包含密码和其他机密。你的 journal 会遮盖其中一部分，但可能会遗漏其他的。每条规则告诉模型在描述屏幕时要排除什么。选择一条规则即可编辑。
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = 只有当人脸位于对方姓名旁或单独出现在对方视频画面中时，它才会把人脸与人匹配。只有当你选中某张图片后，它才会成为对方的头像。
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = 人脸匹配在这台电脑上运行，处理会议录制内容中的画面。
+journal.window.settings.visible.text.it.runs.on.this.computer.on = 它在你的 journal 所在的电脑上运行，处理你会议录制内容中的画面。
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = 把你说过的话留在你的 journal 里，并排除只有其他人说话的时段。其他人的声音仍可能留存，你的一部分话也可能会被漏掉。
 
@@ -3834,7 +3834,7 @@ journal.window.settings.visible.text.no.description.set = 未设置描述
 
 journal.window.settings.visible.text.no.description.set.variant2 = 未设置描述
 
-journal.window.settings.visible.text.no.extraction.guidance = 没有提取指引
+journal.window.settings.visible.text.no.extraction.guidance = 还没有说明
 
 journal.window.settings.visible.text.no.facets.yet = 还没有分面。
 
@@ -3846,13 +3846,13 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = 没有需
 
 journal.window.settings.visible.text.no.paired.devices = 没有已配对的设备。
 
-journal.window.settings.visible.text.no.redaction.rules.configured = 未配置遮盖规则
+journal.window.settings.visible.text.no.redaction.rules.configured = 你还没有添加要排除的内容。
 
 journal.window.settings.visible.text.no.speech.left.out.today = 今天没有排除的语音
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = 列表中没有新内容可添加。
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = 自启动以来，这台电脑上没有任何程序在未通过浏览器的情况下连上你的 journal。
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = 自启动以来，你的 journal 所在电脑上没有任何程序在未通过浏览器的情况下连上你的 journal。
 
 journal.window.settings.visible.text.notifications = 通知
 
@@ -3864,9 +3864,9 @@ journal.window.settings.visible.text.optional = （可选）
 
 journal.window.settings.visible.text.overview = 概览
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 及其语音模型随 journal 提供，在你的{ $slot2 }{ $slot3 }电脑的处理器上运行，无需安装。见 { $slot4 }。
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 及其语音模型随 journal 提供，在你的{ $slot2 }{ $slot3 }journal 所在电脑的处理器上运行，无需安装。见 { $slot4 }。
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 无法在 mac 上运行。选择“{ $slot2 } - 本地处理”以在这台{ $slot3 }{ $slot4 }mac 上转写。
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 无法在 mac 上运行。选择“{ $slot2 } - 本地处理”，在你的{ $slot3 }{ $slot4 }journal 所在的电脑上转写。
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } 随 journal 一同提供。在它运行之前，你的 journal 会从 { $slot3 } 获取语音模型（{ $slot2 }），放到这个 journal 的提供商缓存中。见 { $slot4 }。使用以下命令安装：
 
@@ -3888,15 +3888,15 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = 从你
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = 对此分面的近期操作和更改。
 
-journal.window.settings.visible.text.redaction.rules = 遮盖规则
+journal.window.settings.visible.text.redaction.rules = 在屏幕描述中排除的内容
 
 journal.window.settings.visible.text.results = 结果
 
 journal.window.settings.visible.text.retry = 重试
 
-journal.window.settings.visible.text.runtime.preference.for.local.helper = 这台电脑上用于本地转写的硬件
+journal.window.settings.visible.text.runtime.preference.for.local.helper = 你的 journal 所在电脑上用于本地转写的硬件
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = 这台主机上 { $slot1 } 的运行时偏好
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = 你的 journal 所在电脑上 { $slot1 } 的运行时偏好
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = 这台电脑上 { $slot1 } 辅助程序的运行时偏好
 
@@ -3962,9 +3962,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = 这项设置决定没有语音的音频是保留，还是在处理后列入待移除列表。它优先于原始媒体设置，包括各数据流的单独设置。你确认后才会删除内容。
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = 这台电脑上的其他账户和程序是否可以在没有你提供链接的情况下打开你的 journal。
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = 你的 journal 所在电脑上的其他账户和程序是否可以在没有你提供链接的情况下打开你的 journal。
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = 这台电脑上的其他账户和程序是否可以打开你的 journal。
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = 你的 journal 所在电脑上的其他账户和程序是否可以打开你的 journal。
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = 这些都可以稍后更改。
 
@@ -4024,7 +4024,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = 类别配置必须是对象
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = 每条遮盖规则不得超过 200 个字符
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = 每条规则不得超过 200 个字符
 
 journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }的提取说明必须是字符串
 
@@ -4032,7 +4032,7 @@ journal.window.settings.vision.detail.importance = { $slot1 }{ $name } 的重要
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions 必须是 5 到 100 之间的整数
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 最多可包含 50 条规则
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = 最多可以有 50 条规则
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact 必须是字符串列表
 
@@ -7599,3 +7599,53 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 }
 journal.window.sources.photos.estimate.gloss2 = 较早的日期按从新到旧的顺序处理，排在近期日期之后。你可以随时在状态页暂停或继续较早历史。
 journal.window.sources.source.or.date.unit.label.other = 其他来源
+
+journal.window.settings.about.devices.unversioned = { $quantity ->
+   *[other] { $count } 台设备尚未发送版本信息
+    }
+
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = 你的备份存储空间里的某个文件可能还留着你抹掉的内容。你保留的某项内容或 journal 的另一份副本可能仍需要它，因此该文件会保留。
+
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = 你为合并另一个 journal 而上传的 ZIP 文件可能还留着你抹掉的内容。你的 journal 无法从 ZIP 文件中单独取出某一项，因此该 ZIP 文件及其在备份中的副本都会保持原样。
+
+journal.window.settings.facet.color.name.blue = 蓝色
+
+journal.window.settings.facet.color.name.brown = 棕色
+
+journal.window.settings.facet.color.name.gold = 金色
+
+journal.window.settings.facet.color.name.gray = 灰色
+
+journal.window.settings.facet.color.name.green = 绿色
+
+journal.window.settings.facet.color.name.indigo = 靛蓝色
+
+journal.window.settings.facet.color.name.olive = 橄榄绿色
+
+journal.window.settings.facet.color.name.orange = 橙色
+
+journal.window.settings.facet.color.name.purple = 紫色
+
+journal.window.settings.facet.color.name.red = 红色
+
+journal.window.settings.facet.color.name.rose = 玫瑰红
+
+journal.window.settings.facet.color.name.teal = 青绿色
+
+journal.window.settings.storage.originals.missing.note = { $quantity ->
+   *[other] 有 { $count } 段保留了文字但缺少原始文件，且没有移除记录。
+    }
+
+journal.window.settings.storage.whole.counting = 正在统计你的 journal 其余部分的大小…
+
+journal.window.settings.storage.whole.only = 总计 { $total }（不含回收站），大约相当于一次完整导出的大小。
+
+journal.window.settings.storage.whole.total = 另外，你的 journal 其余部分占 { $rest }（不含回收站）。合计 { $total }，大约相当于一次完整导出的大小。
+
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = 无法检查自启动以来有哪些程序在未通过浏览器的情况下连上你的 journal。如果确实有这样的程序，它们在更新前会停止工作。
+
+journal.window.settings.vision.category.ignored = 已忽略这种屏幕，因此不会使用它的说明。
+
+journal.window.settings.vision.category.instruction = { $label } 的说明
+
+journal.window.settings.vision.category.level = { $label } 的重要程度

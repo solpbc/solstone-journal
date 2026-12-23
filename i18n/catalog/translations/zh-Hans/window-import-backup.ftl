@@ -446,7 +446,7 @@ journal.window.backup.copy.offload.labels.projected = 移除后你的 journal �
 
 journal.window.backup.copy.offload.labels.proposed = 建议从你的 journal 所在电脑移出
 
-journal.window.backup.copy.offload.labels.raw.media = 在你的 journal 所在电脑上
+journal.window.backup.copy.offload.labels.raw.media = 你的 journal 所在电脑上的原始媒体
 
 journal.window.backup.copy.offload.labels.under.one.mb = 不到 1 { $slot1 }
 
@@ -614,7 +614,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = 这次备份操�
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = 你的 journal 已恢复到这台电脑，但这份备份副本未通过完整性检查，可能已损坏。
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = 你的 journal 已恢复到这台电脑，但完整性检查未能运行（备份正忙或已超时），所以这份备份副本尚未验证。
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = 你的 journal 已恢复到这台电脑，但随后的检查无法确认备份是否完好。
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = 使用非负整数，然后再次保存。
 
@@ -646,7 +646,7 @@ journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = �
 
 journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = 匹配到不止一个备份，因此没有恢复。再试一次。
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = 关闭并删除你的备份这一步，在任何内容被删除之前就停了，所以可以安全地重试。
+journal.window.backup.copy.operation.reason.labels.storage.unreached = 关闭并删除你的备份已停止，这次尝试没有删除任何内容。重试；如果仍然停止，检查你的网络连接和备份存储空间。
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = 你的 journal 自带的备份程序缺失，所以没有做任何备份更改。
 
@@ -4594,3 +4594,106 @@ journal.window.backup.history.details = 关于这次备份
 journal.window.backup.verification.passed = 在已检查的数据中未发现问题
 
 journal.window.import.history.label.added = 添加时间
+
+journal.window.backup.copy.operation.reason.labels.backup.running = 有一项备份任务正在运行，因此没有关闭或删除任何内容。等它完成后重试。
+
+journal.window.backup.copy.operation.reason.labels.teardown.not.started = 无法开始关闭并删除你的备份。备份未作任何更改。
+
+journal.window.backup.copy.operation.reason.labels.teardown.partial = 关闭并删除你的备份中途停止了，部分或全部备份可能已被删除。如果备份仍处于开启状态，重试以完成。
+
+journal.window.import.detail.merge.entities.created = { $quantity ->
+   *[other] 创建了 { $count } 个
+    }
+
+journal.window.import.detail.merge.entities.merged = { $quantity ->
+   *[other] 合并了 { $count } 个
+    }
+
+journal.window.import.detail.merge.facets.created = { $quantity ->
+   *[other] 创建了 { $count } 个
+    }
+
+journal.window.import.detail.merge.facets.merged = { $quantity ->
+   *[other] 合并了 { $count } 个
+    }
+
+journal.window.import.detail.merge.imports.copied = { $quantity ->
+   *[other] 复制了 { $count } 次
+    }
+
+journal.window.import.detail.merge.imports.skipped = { $quantity ->
+   *[other] 跳过了 { $count } 次
+    }
+
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+   *[other] { $count } 个已更新的条目仍未归入分面。
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+   *[other] { $count } 项体能训练仍未归入分面。
+    }
+
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] 第一个星期五
+    [second] 第二个星期五
+    [third] 第三个星期五
+    [fourth] 第四个星期五
+    [fifth] 第五个星期五
+   *[last] 最后一个星期五
+    }
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] 第一个星期一
+    [second] 第二个星期一
+    [third] 第三个星期一
+    [fourth] 第四个星期一
+    [fifth] 第五个星期一
+   *[last] 最后一个星期一
+    }
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] 第一个星期六
+    [second] 第二个星期六
+    [third] 第三个星期六
+    [fourth] 第四个星期六
+    [fifth] 第五个星期六
+   *[last] 最后一个星期六
+    }
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] 第一个星期日
+    [second] 第二个星期日
+    [third] 第三个星期日
+    [fourth] 第四个星期日
+    [fifth] 第五个星期日
+   *[last] 最后一个星期日
+    }
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] 第一个星期四
+    [second] 第二个星期四
+    [third] 第三个星期四
+    [fourth] 第四个星期四
+    [fifth] 第五个星期四
+   *[last] 最后一个星期四
+    }
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] 第一个星期二
+    [second] 第二个星期二
+    [third] 第三个星期二
+    [fourth] 第四个星期二
+    [fifth] 第五个星期二
+   *[last] 最后一个星期二
+    }
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] 第一个星期三
+    [second] 第二个星期三
+    [third] 第三个星期三
+    [fourth] 第四个星期三
+    [fifth] 第五个星期三
+   *[last] 最后一个星期三
+    }
+
+journal.window.stored.event.rrule.on.nth = { $base }，在{ $days }

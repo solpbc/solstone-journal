@@ -2216,7 +2216,7 @@ journal.window.notifications.settings.devices.resume = reprendre les alertes
 
 journal.window.notifications.settings.devices.this = cet appareil
 
-journal.window.notifications.settings.devices.title = appareils associés enregistrés pour les alertes
+journal.window.notifications.settings.devices.title = appareils qui reçoivent les alertes
 
 journal.window.notifications.settings.devices.unpair = pour dissocier un appareil de ton journal, ouvre réseau.
 
@@ -2382,7 +2382,7 @@ journal.window.speakers.button.label.corrections = corrections
 
 journal.window.speakers.button.label.load.more.segments = charger plus de segments
 
-journal.window.speakers.button.label.look.for.new.voices = rechercher de nouvelles voix
+journal.window.speakers.button.label.look.for.new.voices = rechercher des voix sans nom
 
 journal.window.speakers.button.label.needs.review = à vérifier
 
@@ -2431,7 +2431,7 @@ journal.window.speakers.copy.check.name.error = impossible de vérifier ce nom. 
 
 journal.window.speakers.copy.correct.scope = cette ligne est corrigée.
 
-journal.window.speakers.copy.discovery.error = impossible de rechercher de nouvelles voix pour l’instant.
+journal.window.speakers.copy.discovery.error = impossible de rechercher des voix sans nom pour l’instant.
 
 journal.window.speakers.copy.exit.not.now = pas maintenant
 
@@ -2441,19 +2441,19 @@ journal.window.speakers.copy.filter.by.prefix = filtre :
 
 journal.window.speakers.copy.filter.no.segments.today = aucun segment attribué à cette personne aujourd’hui
 
-journal.window.speakers.copy.grid.activity.one = segment, toutes les voix sont nommées
+journal.window.speakers.copy.grid.activity.one = segment, rien à vérifier
 
-journal.window.speakers.copy.grid.activity.other = segments, toutes les voix sont nommées
+journal.window.speakers.copy.grid.activity.other = segments, rien à vérifier
 
-journal.window.speakers.copy.grid.body = jours avec des segments où il reste des voix à nommer
+journal.window.speakers.copy.grid.body = jours où certaines lignes ont encore besoin d’un nom ou d’une vérification
 
-journal.window.speakers.copy.grid.title = voix à nommer
+journal.window.speakers.copy.grid.title = segments à vérifier
 
 journal.window.speakers.copy.grid.unit.none = journée calme
 
-journal.window.speakers.copy.grid.unit.one = segment avec des voix à nommer
+journal.window.speakers.copy.grid.unit.one = segment à vérifier
 
-journal.window.speakers.copy.grid.unit.other = segments avec des voix à nommer
+journal.window.speakers.copy.grid.unit.other = segments à vérifier
 
 journal.window.speakers.copy.keep.separate.confirm = oui, une autre personne
 
@@ -2461,7 +2461,7 @@ journal.window.speakers.copy.load.error = impossible de charger cette voix. rée
 
 journal.window.speakers.copy.near.match.band = déjà dans ton journal ?
 
-journal.window.speakers.copy.not.now.done = rien ne presse. cette voix attend au calme dans les nouvelles voix.
+journal.window.speakers.copy.not.now.done = rien ne presse. elle est retirée de la liste et reviendra si elle apparaît beaucoup plus souvent.
 
 journal.window.speakers.copy.not.person.done = d’accord, ce n’est pas une personne. cette voix sera laissée tranquille et on ne te posera plus la question.
 
@@ -2499,7 +2499,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item2 = les plus échan
 
 journal.window.speakers.copy.overview.known.voices.sorts.item3 = ordre alphabétique
 
-journal.window.speakers.copy.overview.new.voices.header = nouvelles voix
+journal.window.speakers.copy.overview.new.voices.header = voix sans nom
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = enregistrer ma voix
 
@@ -2529,9 +2529,9 @@ journal.window.speakers.copy.overview.quality.error.heading = impossible de char
 
 journal.window.speakers.copy.overview.quality.header = qualité de la voix
 
-journal.window.speakers.copy.overview.quality.high.label = confiance élevée
+journal.window.speakers.copy.overview.quality.high.label = nommée
 
-journal.window.speakers.copy.overview.quality.medium.label = à vérifier
+journal.window.speakers.copy.overview.quality.medium.label = nom suggéré, à vérifier
 
 journal.window.speakers.copy.overview.quality.prebootstrap = apprentissage de ta voix en cours
 
@@ -2705,9 +2705,9 @@ journal.window.speakers.copy.this.is.me.guidance = l’apprentissage de ta voix 
 
 journal.window.speakers.copy.this.is.me.jump = aller à ta voix
 
-journal.window.speakers.copy.tr.not.in.new.voices = cette voix ne figure pas encore parmi les nouvelles voix. elle doit apparaître encore quelques fois.
+journal.window.speakers.copy.tr.not.in.new.voices = cette voix ne figure pas encore dans "voix sans nom". elle doit apparaître encore quelques fois.
 
-journal.window.speakers.copy.undo.done = annulé. cette voix est de nouveau dans les nouvelles voix.
+journal.window.speakers.copy.undo.done = annulé. cette voix est de nouveau dans "voix sans nom".
 
 journal.window.speakers.copy.view.voice.samples = voir les échantillons de voix
 
@@ -2729,11 +2729,11 @@ journal.window.speakers.discovery.invalid.embeddings = certains échantillons de
 
 journal.window.speakers.discovery.labels.busy = impossible de mettre à jour les attributions. une autre mise à jour est en cours.
 
-journal.window.speakers.discovery.not.ran = aucune recherche de nouvelles voix n’a encore été lancée. utilise "rechercher de nouvelles voix" ci-dessus.
+journal.window.speakers.discovery.not.ran = aucune recherche de voix sans nom n’a encore été lancée. utilise "rechercher des voix sans nom" ci-dessus pour commencer.
 
-journal.window.speakers.discovery.owner.identity.invalid = impossible de rechercher de nouvelles voix, car l’identité configurée du propriétaire est à vérifier.
+journal.window.speakers.discovery.owner.identity.invalid = impossible de lancer la recherche de voix sans nom, car l’identité configurée du propriétaire est à vérifier.
 
-journal.window.speakers.discovery.owner.voice.unavailable = configure ta voix avant de lancer la recherche de nouvelles voix.
+journal.window.speakers.discovery.owner.voice.unavailable = ta voix doit être configurée avant de pouvoir lancer la recherche de voix sans nom.
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
     [one] { $count } échantillon
@@ -2748,9 +2748,9 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-    [one] voix encore sans nom ({ $count })
-    [many] voix encore sans nom ({ $count })
-   *[other] voix encore sans nom ({ $count })
+    [one] { $count } voix
+    [many] { $count } de voix
+   *[other] { $count } voix
     }
 
 journal.window.speakers.discovery.unused.samples = { $samples_quantity ->
@@ -2839,15 +2839,15 @@ journal.window.speakers.field.placeholder.find.a.voice.by.name = rechercher une 
 
 journal.window.speakers.filter.clear = afficher toutes les personnes qui parlent
 journal.window.speakers.grid.all.named.count = { $quantity ->
-    [one] { $count } segment, toutes les voix sont nommées
-    [many] { $count } de segments, toutes les voix sont nommées
-   *[other] { $count } segments, toutes les voix sont nommées
+    [one] { $count } segment, rien à vérifier
+    [many] { $count } de segments, rien à vérifier
+   *[other] { $count } segments, rien à vérifier
     }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
-    [one] { $count } segment avec des voix à nommer
-    [many] { $count } de segments avec des voix à nommer
-   *[other] { $count } segments avec des voix à nommer
+    [one] { $count } segment à vérifier
+    [many] { $count } de segments à vérifier
+   *[other] { $count } segments à vérifier
     }
 
 journal.window.speakers.heading.couldn.t.load.review = impossible de charger la vérification
@@ -3139,23 +3139,23 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
     }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-    [one] { $start_time } - { $end_time }, { $speakers } personne qui parle
-    [many] { $start_time } - { $end_time }, { $speakers } de personnes qui parlent
-   *[other] { $start_time } - { $end_time }, { $speakers } personnes qui parlent
+    [one] { $start_time } à { $end_time }, { $speakers } personne qui parle
+    [many] { $start_time } à { $end_time }, { $speakers } de personnes qui parlent
+   *[other] { $start_time } à { $end_time }, { $speakers } personnes qui parlent
     }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-    [one] { $start_time } - { $end_time }, { $speakers } personne qui parle, { $review_quantity ->
+    [one] { $start_time } à { $end_time }, { $speakers } personne qui parle, { $review_quantity ->
         [one] { $needs_review } à vérifier
         [many] { $needs_review } à vérifier
        *[other] { $needs_review } à vérifier
     }
-    [many] { $start_time } - { $end_time }, { $speakers } de personnes qui parlent, { $review_quantity ->
+    [many] { $start_time } à { $end_time }, { $speakers } de personnes qui parlent, { $review_quantity ->
         [one] { $needs_review } à vérifier
         [many] { $needs_review } à vérifier
        *[other] { $needs_review } à vérifier
     }
-   *[other] { $start_time } - { $end_time }, { $speakers } personnes qui parlent, { $review_quantity ->
+   *[other] { $start_time } à { $end_time }, { $speakers } personnes qui parlent, { $review_quantity ->
         [one] { $needs_review } à vérifier
         [many] { $needs_review } à vérifier
        *[other] { $needs_review } à vérifier
@@ -3220,7 +3220,7 @@ journal.window.speakers.status.text.no.name.yet = sans nom pour l’instant
 
 journal.window.speakers.status.text.no.transcript = (aucune transcription)
 
-journal.window.speakers.status.text.not.yet.named = sans nom pour l’instant
+journal.window.speakers.status.text.not.yet.named = voix sans nom
 
 journal.window.speakers.status.text.play.from.here = lire à partir d’ici
 
@@ -3250,7 +3250,7 @@ journal.window.speakers.visible.text.failed.to.load.speakers = Impossible de cha
 
 journal.window.speakers.visible.text.loading = chargement en cours…
 
-journal.window.speakers.visible.text.loading.new.voices = chargement des nouvelles voix…
+journal.window.speakers.visible.text.loading.new.voices = chargement des voix sans nom…
 
 journal.window.speakers.visible.text.loading.speakers = chargement des intervenants…
 
@@ -3270,7 +3270,7 @@ journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = les 
 
 journal.window.speakers.visible.text.unassigned = sans attribution
 
-journal.window.speakers.visible.text.unknown.speaker = Personne qui parle non identifiée
+journal.window.speakers.visible.text.unknown.speaker = voix sans nom
 
 journal.window.speakers.voice.analysis.error = impossible d’analyser les motifs vocaux : { $detail }
 
@@ -3352,19 +3352,19 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = impossib
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = impossible de charger plus de segments
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = impossible de charger les nouvelles voix pour l’instant.
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = impossible de charger les voix sans nom pour l’instant.
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = impossible d’actualiser la vérification. affichage du dernier état connu.
 
 journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the = impossible de recharger les segments. affichage des derniers segments chargés.
 
-journal.window.speakers.window.explanation.look.for.new.voices = rechercher de nouvelles voix
+journal.window.speakers.window.explanation.look.for.new.voices = rechercher des voix sans nom
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = la recherche de nouvelles voix attend que tu aies fini avec la voix pour laquelle tu es ici.
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = la recherche de voix sans nom attend que tu aies fini avec la voix pour laquelle tu es ici.
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting = aucune nouvelle voix en attente.
+journal.window.speakers.window.explanation.no.new.voices.are.waiting = aucune voix sans nom en attente.
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = aucune nouvelle voix en attente. vérifie de nouveau quand tu veux.
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = aucune voix sans nom en attente. vérifie à nouveau quand tu veux.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = aucun segment avec des voix trouvé pour ce jour
 
@@ -3372,7 +3372,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = aucune nouvelle personne détectée aujourd’hui
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = aucune recherche de nouvelles voix n’a encore été lancée.
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = aucune recherche de voix sans nom n’a encore été lancée.
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = un problème est survenu. réessaie
 
@@ -3388,7 +3388,7 @@ journal.window.speakers.window.state.text.context.match = correspondance context
 
 journal.window.speakers.window.state.text.just.now = à l’instant
 
-journal.window.speakers.window.state.text.looking.for.new.voices = recherche de nouvelles voix…
+journal.window.speakers.window.state.text.looking.for.new.voices = recherche de voix sans nom…
 
 journal.window.speakers.window.state.text.only.speaker = seule personne à parler
 
@@ -5528,3 +5528,223 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 }
 journal.window.transcripts.glow.delete.part.tapped = notes saisies par appui
 journal.window.transcripts.glow.tapped.label = saisi par appui
+
+journal.window.health.devices.recently.quiet = calme récemment
+
+journal.window.health.glance.work.retry = { $quantity ->
+    [one] { $count } élément mis de côté peut être réessayé.
+    [many] { $count } d’éléments mis de côté peuvent être réessayés.
+   *[other] { $count } éléments mis de côté peuvent être réessayés.
+    }
+
+journal.window.health.integrity.facets.body = ajouter une facette la ramène dans tes vues. la déplacer vers la corbeille y déplace aussi tout ce qui y est enregistré, et tu peux la récupérer là jusqu’à sa date d’effacement.
+
+journal.window.health.integrity.facets.files = { $quantity ->
+    [one] { $count } fichier
+    [many] { $count } de fichiers
+   *[other] { $count } fichiers
+    }
+
+journal.window.health.integrity.facets.more = { $quantity ->
+    [one] afficher { $count } de plus
+    [many] afficher { $count } de plus
+   *[other] afficher { $count } de plus
+    }
+
+journal.window.health.integrity.facets.newest = le plus récent : { $day }
+
+journal.window.health.integrity.facets.title = { $quantity ->
+    [one] { $count } facette dans ton journal n’est pas dans tes paramètres
+    [many] { $count } de facettes dans ton journal ne sont pas dans tes paramètres
+   *[other] { $count } facettes dans ton journal ne sont pas dans tes paramètres
+    }
+
+journal.window.health.label.view.set.aside = voir les éléments mis de côté
+
+journal.window.health.work.done = ton journal est à jour jusqu’au { $day }.
+
+journal.window.health.work.done.aside = ton journal est à jour jusqu’au { $day }, à l’exception des éléments mis de côté ci-dessous.
+
+journal.window.health.work.hold.day.count = { $quantity ->
+    [one] { $day } : { $count } étape ne s’est pas terminée.
+    [many] { $day } : { $count } d’étapes ne se sont pas terminées.
+   *[other] { $day } : { $count } étapes ne se sont pas terminées.
+    }
+
+journal.window.health.work.hold.day.steps = { $quantity ->
+    [one] { $day } : { $count } étape ne s’est pas terminée ({ $steps }).
+    [many] { $day } : { $count } d’étapes ne se sont pas terminées ({ $steps }).
+   *[other] { $day } : { $count } étapes ne se sont pas terminées ({ $steps }).
+    }
+
+journal.window.health.work.hold.silent.files = { $quantity ->
+    [one] { $day } : { $count } fichier n’a pas de piste audio, réessayer n’y changera rien.
+    [many] { $day } : { $count } de fichiers n’ont pas de piste audio, réessayer n’y changera rien.
+   *[other] { $day } : { $count } fichiers n’ont pas de piste audio, réessayer n’y changera rien.
+    }
+
+journal.window.health.work.hold.unreadable.files = { $quantity ->
+    [one] { $day } : { $count } fichier n’a pas pu être lu, et réessayer n’y changera rien.
+    [many] { $day } : { $count } de fichiers n’ont pas pu être lus, et réessayer n’y changera rien.
+   *[other] { $day } : { $count } fichiers n’ont pas pu être lus, et réessayer n’y changera rien.
+    }
+
+journal.window.health.work.inspection.incomplete.days = { $quantity ->
+    [one] { $checked } sur { $total } jour vérifié ({ $range }).
+    [many] { $checked } sur { $total } de jours vérifiés ({ $range }).
+   *[other] { $checked } sur { $total } jours vérifiés ({ $range }).
+    }
+
+journal.window.health.work.unchecked.days = impossible de vérifier { $days }.
+
+journal.window.health.work.unchecked.more = { $quantity ->
+    [one] impossible de vérifier { $days } et { $count } jour de plus.
+    [many] impossible de vérifier { $days } et { $count } de jours de plus.
+   *[other] impossible de vérifier { $days } et { $count } jours de plus.
+    }
+
+journal.window.notifications.mark.all = { $count ->
+    [one] marquer { $count } notification comme lue
+    [many] tout marquer comme lu ({ $count })
+   *[other] tout marquer comme lu ({ $count })
+    }
+
+journal.window.notifications.notice.unread = non lue
+
+journal.window.notifications.settled = plus rien à faire ici.
+
+journal.window.notifications.settled.day = plus rien à faire ici. cela a été réglé le { $day }.
+
+journal.window.notifications.unread.count = { $count ->
+    [one] { $count } non lue
+    [many] { $count } non lues
+   *[other] { $count } non lues
+    }
+
+journal.window.speakers.day.discovery.more = { $count_quantity ->
+    [one] afficher { $count } de plus
+    [many] afficher { $count } de plus
+   *[other] afficher { $count } de plus
+    }
+
+journal.window.speakers.owner.reveal.evidence.standard = preuves standard
+
+journal.window.speakers.owner.reveal.evidence.strong = preuves solides
+
+journal.window.speakers.quality.details = détails
+
+journal.window.speakers.quality.segments.aside = { $count_quantity ->
+    [one] { $count } segment est mis de côté pour l’instant.
+    [many] { $count } de segments sont mis de côté pour l’instant.
+   *[other] { $count } segments sont mis de côté pour l’instant.
+    }
+
+journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
+    [one] { $count } segment n’a pas encore été vérifié pour les noms.
+    [many] { $count } de segments n’ont pas encore été vérifiés pour les noms.
+   *[other] { $count } segments n’ont pas encore été vérifiés pour les noms.
+    }
+
+journal.window.speakers.quality.sentence.named = { $named_quantity ->
+    [one] { $days_quantity ->
+            [one] au cours de la période de { $days } jour
+            [many] sur les { $days } derniers jours
+           *[other] sur les { $days } derniers jours
+        }, { $named } sur { $total_quantity ->
+            [one] { $total } ligne
+            [many] { $total } de lignes
+           *[other] { $total } lignes
+        } a un nom. aucun nom suggéré n’a besoin d’être vérifié.
+    [many] { $days_quantity ->
+            [one] au cours de la période de { $days } jour
+            [many] sur les { $days } derniers jours
+           *[other] sur les { $days } derniers jours
+        }, { $named } sur { $total_quantity ->
+            [one] { $total } ligne
+            [many] { $total } de lignes
+           *[other] { $total } lignes
+        } ont un nom. aucun nom suggéré n’a besoin d’être vérifié.
+   *[other] { $days_quantity ->
+            [one] au cours de la période de { $days } jour
+            [many] sur les { $days } derniers jours
+           *[other] sur les { $days } derniers jours
+        }, { $named } sur { $total_quantity ->
+            [one] { $total } ligne
+            [many] { $total } de lignes
+           *[other] { $total } lignes
+        } ont un nom. aucun nom suggéré n’a besoin d’être vérifié.
+    }
+
+journal.window.speakers.quality.sentence.none = { $days_quantity ->
+    [one] aucune ligne à nommer au cours de la période de { $days } jour.
+    [many] aucune ligne à nommer sur les { $days } derniers jours.
+   *[other] aucune ligne à nommer sur les { $days } derniers jours.
+    }
+
+journal.window.speakers.quality.sentence.review = { $named_quantity ->
+    [one] { $days_quantity ->
+            [one] au cours de la période de { $days } jour
+            [many] sur les { $days } derniers jours
+           *[other] sur les { $days } derniers jours
+        }, { $named } sur { $total_quantity ->
+            [one] { $total } ligne
+            [many] { $total } de lignes
+           *[other] { $total } lignes
+        } a un nom et { $review_quantity ->
+            [one] { $review } est à vérifier
+            [many] { $review } sont à vérifier
+           *[other] { $review } sont à vérifier
+        }.
+    [many] { $days_quantity ->
+            [one] au cours de la période de { $days } jour
+            [many] sur les { $days } derniers jours
+           *[other] sur les { $days } derniers jours
+        }, { $named } sur { $total_quantity ->
+            [one] { $total } ligne
+            [many] { $total } de lignes
+           *[other] { $total } lignes
+        } ont un nom et { $review_quantity ->
+            [one] { $review } est à vérifier
+            [many] { $review } sont à vérifier
+           *[other] { $review } sont à vérifier
+        }.
+   *[other] { $days_quantity ->
+            [one] au cours de la période de { $days } jour
+            [many] sur les { $days } derniers jours
+           *[other] sur les { $days } derniers jours
+        }, { $named } sur { $total_quantity ->
+            [one] { $total } ligne
+            [many] { $total } de lignes
+           *[other] { $total } lignes
+        } ont un nom et { $review_quantity ->
+            [one] { $review } est à vérifier
+            [many] { $review } sont à vérifier
+           *[other] { $review } sont à vérifier
+        }.
+    }
+
+journal.window.speakers.segment.lines.named = { $total_quantity ->
+    [one] { $named } sur { $total } ligne nommée
+    [many] { $named } sur { $total } de lignes nommées
+   *[other] { $named } sur { $total } lignes nommées
+    }
+
+journal.window.speakers.segment.times = { $start_time } – { $end_time }
+
+journal.window.transcripts.desktop.active = ordinateur en cours d’utilisation
+
+journal.window.transcripts.desktop.idle = ordinateur inactif
+
+journal.window.transcripts.desktop.locked = ordinateur verrouillé
+
+journal.window.transcripts.desktop.terminal = terminal
+
+journal.window.transcripts.desktop.unavailable = une partie de l’activité du bureau n’a pas pu être lue
+
+journal.window.transcripts.social.row.like = tu as aimé une publication
+
+journal.window.transcripts.social.row.like.author = tu as aimé une publication de { $author }
+
+journal.window.transcripts.social.row.repost = tu as republié une publication
+
+journal.window.transcripts.social.row.repost.author = tu as republié une publication de { $author }

@@ -4262,3 +4262,5 @@ journal.cli.sol.link.serve.private = este puerto responde solo a tu cuenta. para
 journal.cli.sol.link.status.access.open = Acceso: cualquier cuenta en esta computadora; punto de conexión privado en { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = Acceso: solo tu cuenta, en { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = Estado: sin verificar: hay algo en su punto de conexión privado, pero no se pudo confirmar que sea tuyo{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = esta restauración copia desde tu propio almacenamiento, y tu diario no tiene las credenciales de almacenamiento. abre tu diario en un navegador e ingrésalas ahí. o pon los detalles de almacenamiento con los que empezaste en un archivo JSON, con `repository`, `backend` y `credentials`, y ejecuta esto de nuevo con `--byo-credentials-file` y la ruta del archivo.

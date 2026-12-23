@@ -3094,7 +3094,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = 现在可以在说话人视图中查看 journal 里的声音了。
 
-journal.window.pin.offer.speakers.text = 说话人视图中有待命名的声音。
+journal.window.pin.offer.speakers.text = 你的 journal 的说话人视图里现在有未命名的声音。
 
 journal.window.pin.offer.undo = 撤销
 
@@ -3124,9 +3124,9 @@ journal.window.search.agent.document.transcript = 文档转写
 
 journal.window.search.agent.documents = 文档
 
-journal.window.search.agent.entity.attached = 已关联的实体
+journal.window.search.agent.entity.attached = 来自你的 journal 的人和项目
 
-journal.window.search.agent.entity.detected = 已检测的实体
+journal.window.search.agent.entity.detected = 来自你的 journal 的人和项目
 
 journal.window.search.agent.event = 日程
 
@@ -3152,7 +3152,7 @@ journal.window.search.agent.note.transcript = 笔记转写
 
 journal.window.search.agent.objects = 物体
 
-journal.window.search.agent.observation = 观测值
+journal.window.search.agent.observation = 来自你的 journal 的人和项目
 
 journal.window.search.agent.possible.names = 可能的名称
 
@@ -3397,7 +3397,7 @@ journal.window.shared.api.authentication.required = 需要身份验证
 
 journal.window.shared.api.malformed.response = 服务器响应格式错误
 
-journal.window.shared.api.request.failed = 请求失败
+journal.window.shared.api.request.failed = 刚才没有成功，稍后重试。
 
 journal.window.shared.api.request.failed.http = 请求失败（HTTP{ $slot1 }{ $http_status }）
 
@@ -3413,7 +3413,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }段
 
 journal.window.shared.app.notification.title = 通知
 
-journal.window.shared.app.request.failed = 请求失败
+journal.window.shared.app.request.failed = 刚才没有成功，稍后重试。
 
 journal.window.shared.app.visible.text.click.to.copy = （点按以复制）
 
@@ -4492,7 +4492,7 @@ journal.window.year.copy.step.label.other.years = 其他年份
 
 journal.window.year.copy.switch.label.how.to.see.this.year = 如何查看这一年
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = 每一行是你的 journal 找到的一个地点或一个名称。每一条是一周，颜色表示这个地点或名称在那一周出现了多少天。各行按它们首次出现的顺序排列。
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = 每一行是你的 journal 找到的地点或名称，按出现天数从多到少排列。每一条是一周，颜色表示这个地点或名称在那一周出现了多少天。
 
 journal.window.year.copy.threads.threads = 脉络
 
@@ -4779,10 +4779,158 @@ journal.setup.restore.latest = · 最新
 journal.setup.restore.none = 该位置没有 journal 备份。
 journal.setup.restore.older = 显示更早的备份
 journal.setup.restore.reason.integrity.failed = 这份备份未通过完整性检查，可能已损坏，所以你的 journal 还没准备好使用。改为新建 journal，或访问 { $support } 获取帮助。
-journal.setup.restore.reason.integrity.unverified = 备份正忙或已超时，完整性检查未能运行，所以你的 journal 还没准备好使用。重试。
+journal.setup.restore.reason.integrity.unverified = 你的 journal 已复制完成，但随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪。重试，或改用新的 journal。
 journal.setup.restore.reason.space = 可用空间不足，无法进行这次恢复，因此未做任何更改。腾出一些空间后重试。
 journal.setup.restore.reason.stopped = 恢复在中途停止，所以你的 journal 还没准备好使用。重试，或改为新建 journal。
 journal.setup.restore.start = 恢复你的 journal
 journal.setup.restore.starting = 正在启动恢复…
 journal.setup.thinking.requirements = 要求
 journal.window.search.transactions.only = 仅显示交易
+
+journal.setup.recovery.unfinished.storage = 恢复尚未完成。输入你的恢复密钥和两项存储凭据以继续。
+
+journal.window.body.empty.choice.apple = 导入 Apple Health 导出文件
+
+journal.window.body.empty.choice.garmin = 连接 Garmin
+
+journal.window.body.empty.choice.oura = 连接 Oura
+
+journal.window.body.empty.choice.strava = 导入 Strava 下载文件
+
+journal.window.body.empty.computer = Apple Health、Oura 和 Garmin 需要运行在电脑上的 journal。
+
+journal.window.body.empty.lead = 这里还没有内容。迁入你的体能训练和其他身体数据：
+
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+   *[other] 基于今天的 { $count } 项活动生成。
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+   *[other] 基于今天的 { $count } 项活动，以及你的 journal 自 { $start_time } 以来处理的内容生成。
+    }
+
+journal.window.home.originals.group.delete.heading = 删除来自 { $group_name } 的原始文件？
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+   *[other] { $original_count } 个原始文件（{ $size }）会立即删除，不经过回收站。
+    }
+
+journal.window.home.originals.group.delete.rest = 文字、笔记和其他所有内容都会保留。
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+   *[other] { $original_count } 个原始文件（{ $size }）会移到回收站。
+    }
+
+journal.window.home.originals.group.heading = 按月份和设备
+
+journal.window.home.originals.group.keep.backup = 你的备份复制过的原始文件，会在下次备份后重新出现在这个列表中。
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+   *[other] { $original_count } 个原始文件（{ $size }）会留在原处。
+    }
+
+journal.window.home.originals.group.keep.heading = 暂时保留来自 { $group_name } 的原始文件？
+
+journal.window.home.originals.group.keep.retention = 由保留设置标记的原始文件，会在列表下次重建时重新出现（每天一次）。
+
+journal.window.home.originals.group.left.count = { $quantity ->
+   *[other] 还剩 { $original_count } 个原始文件。
+    }
+
+journal.window.home.originals.group.left.none = 这里没有剩下需要决定的内容。
+
+journal.window.home.originals.group.left.out = { $quantity ->
+   *[other] { $recording_count } 个录音文件不在此范围内，逐个检查它们。
+    }
+
+journal.window.home.originals.group.nothing.done = 没有删除任何内容，也没有从列表中移除任何内容。
+
+journal.window.home.originals.group.one.by.one = 逐个查看
+
+journal.window.home.originals.group.open = 只显示这些
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+   *[other] 正在删除：目前已完成 { $done_count }/{ $original_count } 个原始文件。
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+   *[other] 正在保留：目前已完成 { $done_count }/{ $original_count } 个原始文件。
+    }
+
+journal.window.home.originals.group.show.all = 显示全部原始文件
+
+journal.window.home.originals.group.show.more = 再显示 { $group_count } 组
+
+journal.window.home.originals.group.stay.open = 完成前保持此页面打开。离开或切换到其他页面会停止这项操作。
+
+journal.window.home.originals.group.stop = 停止
+
+journal.window.home.originals.group.stopped.changed = 操作已停止，因为其中有内容在你确认后发生了变化。
+
+journal.window.home.originals.group.stopped.days = 操作已停止，因为原始文件在回收站中的保留天数在你确认后发生了变化。
+
+journal.window.home.originals.group.stopped.hidden = 操作已停止，因为此页面已不在前台显示。
+
+journal.window.home.originals.group.stopped.left = { $group_name }：离开此页面时操作已停止。它可能已经完成了当时正在处理的原始文件。下面列出的是剩下的部分。
+
+journal.window.home.originals.group.stopped.look = 单独检查这一项：
+
+journal.window.home.originals.group.stopped.notkept = 操作已停止，因为其中部分内容无法从列表中移除。
+
+journal.window.home.originals.group.stopped.owner = 你停止了操作。
+
+journal.window.home.originals.group.stopped.partial = 操作已停止，因为其中一项没有按预期完成。
+
+journal.window.home.originals.group.stopped.refused = 操作已停止，因为无法继续处理下一批内容。可能有其他任务正在使用这些原始文件，例如备份或另一个标签页。
+
+journal.window.home.originals.group.stopped.unknown = 操作已停止，因为无法确定最后一批内容的结果。
+
+journal.window.home.originals.group.stopped.unread = 操作已停止，因为无法读取下一批内容。
+
+journal.window.home.originals.group.stopping = 正在停止。正在等待当前这批处理完成。
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+   *[other] 有 { $recording_count } 个录音文件未删除完成。你可以从下方列表继续完成。
+    }
+
+journal.window.home.originals.group.unread = 无法读取这些原始文件。没有删除任何内容。
+
+journal.window.home.originals.group.wait = 正在执行删除操作。完成后可以继续删除或保留其他内容。
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+   *[other] { $original_count } 个原始文件已删除或移到回收站。无法读取回收站，因此不确定属于哪一种。
+    }
+
+journal.window.home.originals.row.open.transcripts = 在转写中打开
+
+journal.window.home.originals.row.says.described = 描述：{ $words }
+
+journal.window.home.originals.row.says.heard = 听到：“{ $words }”
+
+journal.window.home.originals.row.says.not.read = 尚未读取，因此没有可显示的文字。
+
+journal.window.home.originals.row.says.nothing.heard = 未检测到语音。
+
+journal.window.home.originals.row.says.nothing.shown = 屏幕上未发现文字。
+
+journal.window.home.originals.row.says.private = 你选择排除了这项内容，因此没有可显示的文字。
+
+journal.window.home.originals.row.says.shown = 屏幕上：“{ $words }”
+
+journal.window.home.originals.row.says.unreadable = 文字无法读取。
+
+journal.window.home.week.days.no.memory = { $days } 没有记忆。
+
+journal.window.home.week.days.nothing.shared = 你的 journal 里没有 { $days } 的内容。
+
+journal.window.items.filters.toggle = 过滤
+
+journal.window.items.filters.toggle.on = 过滤：已开启
+
+journal.window.items.reader.imported = 导入于 { $day }
+
+journal.window.items.screenshot.untitled = 截图
+
+journal.window.shared.list.next = { $items }、{ $next }
+
+journal.window.year.thread.group.seen.once = 仅出现一次

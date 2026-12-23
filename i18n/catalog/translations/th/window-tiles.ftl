@@ -248,3 +248,5 @@ journal.window.tiles.offers.heading = ไทล์ที่น่าลอง
 journal.window.tiles.offers.note = เลือกไทล์เพื่อเพิ่มลงใน journal ของคุณ ไทล์จะทำงานเฉพาะเมื่อคุณเปิด
 journal.window.tiles.offers.public = journal ของคุณจะดาวน์โหลดไทล์สาธารณะนี้เมื่อคุณเพิ่ม
 journal.window.tiles.offers.unavailable = โหลดไทล์ที่น่าลองไม่ได้
+
+journal.window.tiles.lede.browser = ไทล์เปิดได้ในแอป solstone คุณเพิ่ม ปักหมุด และนำไทล์ออกได้ที่นี่

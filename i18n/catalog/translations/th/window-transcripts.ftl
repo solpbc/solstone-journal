@@ -1776,7 +1776,7 @@ journal.window.notifications.settings.devices.resume = เริ่มการ�
 
 journal.window.notifications.settings.devices.this = อุปกรณ์นี้
 
-journal.window.notifications.settings.devices.title = อุปกรณ์ที่จับคู่แล้วซึ่งลงทะเบียนรับการเตือน
+journal.window.notifications.settings.devices.title = อุปกรณ์ที่รับการแจ้งเตือน
 
 journal.window.notifications.settings.devices.unpair = หากต้องการเลิกจับคู่อุปกรณ์กับ journal ของคุณ ให้เปิดหน้าเครือข่าย
 
@@ -1938,7 +1938,7 @@ journal.window.speakers.button.label.corrections = การแก้ไข
 
 journal.window.speakers.button.label.load.more.segments = โหลดช่วงเพิ่มเติม
 
-journal.window.speakers.button.label.look.for.new.voices = ค้นหาเสียงใหม่
+journal.window.speakers.button.label.look.for.new.voices = ค้นหาเสียงที่ยังไม่มีชื่อ
 
 journal.window.speakers.button.label.needs.review = ต้องตรวจทาน
 
@@ -1984,7 +1984,7 @@ journal.window.speakers.copy.check.name.error = ตรวจสอบชื่�
 
 journal.window.speakers.copy.correct.scope = แก้ไขข้อความนี้แล้ว
 
-journal.window.speakers.copy.discovery.error = ขณะนี้ค้นหาเสียงใหม่ไม่ได้
+journal.window.speakers.copy.discovery.error = ขณะนี้ค้นหาเสียงที่ยังไม่มีชื่อไม่ได้
 
 journal.window.speakers.copy.exit.not.now = ไว้ทีหลัง
 
@@ -1994,19 +1994,19 @@ journal.window.speakers.copy.filter.by.prefix = กำลังกรองต�
 
 journal.window.speakers.copy.filter.no.segments.today = วันนี้ไม่มีช่วงที่ระบุว่าเป็นของผู้พูดคนนี้
 
-journal.window.speakers.copy.grid.activity.one = ช่วง ตั้งชื่อครบแล้ว
+journal.window.speakers.copy.grid.activity.one = ช่วง ไม่มีรายการที่ต้องตรวจทาน
 
-journal.window.speakers.copy.grid.activity.other = ช่วง ตั้งชื่อครบแล้ว
+journal.window.speakers.copy.grid.activity.other = ช่วง ไม่มีรายการที่ต้องตรวจทาน
 
-journal.window.speakers.copy.grid.body = วันที่มีช่วงที่ยังต้องตั้งชื่อ
+journal.window.speakers.copy.grid.body = วันที่มีบางช่วงยังต้องตั้งชื่อหรือตรวจดู
 
-journal.window.speakers.copy.grid.title = เสียงที่ต้องตั้งชื่อ
+journal.window.speakers.copy.grid.title = ช่วงที่ต้องตรวจทาน
 
 journal.window.speakers.copy.grid.unit.none = วันเงียบ ๆ
 
-journal.window.speakers.copy.grid.unit.one = ช่วงที่ต้องตั้งชื่อ
+journal.window.speakers.copy.grid.unit.one = ช่วงที่ต้องตรวจทาน
 
-journal.window.speakers.copy.grid.unit.other = ช่วงที่ต้องตั้งชื่อ
+journal.window.speakers.copy.grid.unit.other = ช่วงที่ต้องตรวจทาน
 
 journal.window.speakers.copy.keep.separate.confirm = ใช่ เป็นคนใหม่
 
@@ -2014,7 +2014,7 @@ journal.window.speakers.copy.load.error = โหลดเสียงนี้�
 
 journal.window.speakers.copy.near.match.band = อยู่ใน journal ของคุณแล้วไหม?
 
-journal.window.speakers.copy.not.now.done = ไม่ต้องรีบ เสียงนี้จะรออยู่เงียบ ๆ ใน "เสียงใหม่"
+journal.window.speakers.copy.not.now.done = ไม่ต้องรีบ เสียงนี้ออกจากรายการแล้ว และจะกลับมาหากพบอีกบ่อย ๆ
 
 journal.window.speakers.copy.not.person.done = เข้าใจแล้วว่าไม่ใช่บุคคล ระบบจะปล่อยเสียงนี้ไว้และไม่ถามถึงอีก
 
@@ -2052,7 +2052,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item2 = ตัวอย
 
 journal.window.speakers.copy.overview.known.voices.sorts.item3 = ตามลำดับตัวอักษร
 
-journal.window.speakers.copy.overview.new.voices.header = เสียงใหม่
+journal.window.speakers.copy.overview.new.voices.header = เสียงที่ยังไม่มีชื่อ
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = บันทึกเสียงของฉัน
 
@@ -2082,13 +2082,13 @@ journal.window.speakers.copy.overview.quality.error.heading = โหลดคุ
 
 journal.window.speakers.copy.overview.quality.header = คุณภาพเสียง
 
-journal.window.speakers.copy.overview.quality.high.label = ความมั่นใจสูง
+journal.window.speakers.copy.overview.quality.high.label = ตั้งชื่อแล้ว
 
-journal.window.speakers.copy.overview.quality.medium.label = ต้องตรวจดู
+journal.window.speakers.copy.overview.quality.medium.label = มีชื่อแนะนำ ต้องตรวจดู
 
 journal.window.speakers.copy.overview.quality.prebootstrap = ระบบยังกำลังเรียนรู้เสียงของคุณ
 
-journal.window.speakers.copy.overview.quality.unlabeled.label = ยังไม่ได้ตั้งชื่อ
+journal.window.speakers.copy.overview.quality.unlabeled.label = ยังไม่มีชื่อ
 
 journal.window.speakers.copy.overview.quality.unreadable.warning = อ่านไฟล์ผู้พูดบางไฟล์บนเครื่องไม่ได้
 
@@ -2258,9 +2258,9 @@ journal.window.speakers.copy.this.is.me.guidance = สอนให้รู้�
 
 journal.window.speakers.copy.this.is.me.jump = ไปที่ "เสียงของคุณ"
 
-journal.window.speakers.copy.tr.not.in.new.voices = เสียงนี้ยังไม่อยู่ใน "เสียงใหม่" ต้องพบอีกสองสามครั้ง
+journal.window.speakers.copy.tr.not.in.new.voices = เสียงนี้ยังไม่อยู่ใน "เสียงที่ยังไม่มีชื่อ" ต้องพบอีก 2-3 ครั้ง
 
-journal.window.speakers.copy.undo.done = เลิกทำแล้ว เสียงนี้กลับไปอยู่ใน "เสียงใหม่"
+journal.window.speakers.copy.undo.done = เลิกทำแล้ว เสียงนี้กลับไปอยู่ใน "เสียงที่ยังไม่มีชื่อ"
 
 journal.window.speakers.copy.view.voice.samples = ดูตัวอย่างเสียง
 
@@ -2278,11 +2278,11 @@ journal.window.speakers.discovery.invalid.embeddings = ข้ามตัวอ�
 
 journal.window.speakers.discovery.labels.busy = อัปเดตป้ายกำกับผู้พูดไม่ได้ เพราะกำลังอัปเดตอีกรายการอยู่
 
-journal.window.speakers.discovery.not.ran = ยังไม่มีการค้นหาเสียงใหม่ เลือก "ค้นหาเสียงใหม่" ด้านบนเพื่อเริ่ม
+journal.window.speakers.discovery.not.ran = ยังไม่มีการค้นหาเสียงที่ยังไม่มีชื่อ เลือก "ค้นหาเสียงที่ยังไม่มีชื่อ" ด้านบนเพื่อเริ่ม
 
-journal.window.speakers.discovery.owner.identity.invalid = เริ่มค้นหาเสียงใหม่ไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
+journal.window.speakers.discovery.owner.identity.invalid = เริ่มค้นหาเสียงที่ยังไม่มีชื่อไม่ได้ เพราะข้อมูลระบุตัวเจ้าของที่ตั้งค่าไว้ต้องตรวจสอบ
 
-journal.window.speakers.discovery.owner.voice.unavailable = ต้องตั้งค่าเสียงของคุณก่อนเริ่มค้นหาเสียงใหม่
+journal.window.speakers.discovery.owner.voice.unavailable = ต้องตั้งค่าเสียงของคุณก่อนเริ่มค้นหาเสียงที่ยังไม่มีชื่อ
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
        *[other] { $count } ตัวอย่าง
@@ -2293,7 +2293,7 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-       *[other] เสียงที่ยังไม่มีชื่อ ({ $count })
+   *[other] เสียงที่ยังไม่มีชื่อ { $count } เสียง
     }
 
 journal.window.speakers.discovery.unused.samples = { $samples_quantity ->
@@ -2380,11 +2380,11 @@ journal.window.speakers.field.placeholder.find.a.voice.by.name = ค้นหา
 
 journal.window.speakers.filter.clear = แสดงผู้พูดทั้งหมด
 journal.window.speakers.grid.all.named.count = { $quantity ->
-       *[other] { $count } ช่วง ตั้งชื่อครบแล้ว
+   *[other] { $count } ช่วง ไม่มีรายการที่ต้องตรวจทาน
     }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
-       *[other] { $count } ช่วงที่ต้องตั้งชื่อ
+   *[other] { $count } ช่วงที่ต้องตรวจทาน
     }
 
 journal.window.speakers.heading.couldn.t.load.review = โหลดการตรวจทานไม่ได้
@@ -2602,13 +2602,13 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
     }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-       *[other] { $start_time } - { $end_time } · ผู้พูด { $speakers } คน
+   *[other] { $start_time } ถึง { $end_time } · ผู้พูด { $speakers } คน
     }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-       *[other] { $start_time } - { $end_time } · ผู้พูด { $speakers } คน · { $review_quantity ->
-           *[other] ต้องตรวจทาน { $needs_review } รายการ
-        }
+   *[other] { $start_time } ถึง { $end_time } · ผู้พูด { $speakers } คน · { $review_quantity ->
+       *[other] ต้องตรวจทาน { $needs_review } รายการ
+    }
     }
 
 journal.window.speakers.segment.visible.total = { $visible_quantity ->
@@ -2633,7 +2633,7 @@ journal.window.speakers.status.text.no.name.yet = ยังไม่มีชื
 
 journal.window.speakers.status.text.no.transcript = (ไม่มีข้อความถอดเสียง)
 
-journal.window.speakers.status.text.not.yet.named = ยังไม่ได้ตั้งชื่อ
+journal.window.speakers.status.text.not.yet.named = เสียงที่ยังไม่มีชื่อ
 
 journal.window.speakers.status.text.play.from.here = เล่นจากตรงนี้
 
@@ -2663,7 +2663,7 @@ journal.window.speakers.visible.text.failed.to.load.speakers = โหลดผ�
 
 journal.window.speakers.visible.text.loading = กำลังโหลด…
 
-journal.window.speakers.visible.text.loading.new.voices = กำลังโหลดเสียงใหม่…
+journal.window.speakers.visible.text.loading.new.voices = กำลังโหลดเสียงที่ยังไม่มีชื่อ…
 
 journal.window.speakers.visible.text.loading.speakers = กำลังโหลดผู้พูด…
 
@@ -2683,7 +2683,7 @@ journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = ย�
 
 journal.window.speakers.visible.text.unassigned = ยังไม่ได้ระบุ
 
-journal.window.speakers.visible.text.unknown.speaker = ไม่ทราบผู้พูด
+journal.window.speakers.visible.text.unknown.speaker = เสียงที่ยังไม่มีชื่อ
 
 journal.window.speakers.voice.analysis.error = วิเคราะห์รูปแบบเสียงไม่ได้: { $detail }
 
@@ -2735,19 +2735,19 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = โห�
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = โหลดช่วงเพิ่มเติมไม่ได้
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = ขณะนี้โหลดเสียงใหม่ไม่ได้
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = ขณะนี้โหลดเสียงที่ยังไม่มีชื่อไม่ได้
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = อัปเดตการตรวจทานไม่ได้ กำลังแสดงสถานะล่าสุดที่ทราบ
 
 journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the = โหลดช่วงใหม่ไม่ได้ กำลังแสดงช่วงที่โหลดล่าสุด
 
-journal.window.speakers.window.explanation.look.for.new.voices = ค้นหาเสียงใหม่
+journal.window.speakers.window.explanation.look.for.new.voices = ค้นหาเสียงที่ยังไม่มีชื่อ
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = การค้นหาเสียงใหม่จะรอจนกว่าคุณจะจัดการเสียงที่เปิดมาดูเสร็จ
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = การค้นหาเสียงที่ยังไม่มีชื่อจะรอจนกว่าคุณจะจัดการเสียงที่เปิดมาดูเสร็จ
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting = ไม่มีเสียงใหม่รออยู่
+journal.window.speakers.window.explanation.no.new.voices.are.waiting = ไม่มีเสียงที่ยังไม่มีชื่อรออยู่
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = ไม่มีเสียงใหม่รออยู่ คุณตรวจสอบอีกครั้งได้ทุกเมื่อ
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = ไม่มีเสียงที่ยังไม่มีชื่อรออยู่ คุณตรวจสอบอีกครั้งได้ทุกเมื่อ
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ยังไม่พบช่วงที่มีผู้พูดสำหรับวันนี้
 
@@ -2755,7 +2755,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = วันนี้ไม่พบผู้พูด
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = ยังไม่มีการค้นหาเสียงใหม่
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = ยังไม่มีการค้นหาเสียงที่ยังไม่มีชื่อ
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = เกิดข้อผิดพลาด ลองอีกครั้ง
 
@@ -2771,7 +2771,7 @@ journal.window.speakers.window.state.text.context.match = บริบทตร�
 
 journal.window.speakers.window.state.text.just.now = เมื่อสักครู่
 
-journal.window.speakers.window.state.text.looking.for.new.voices = กำลังค้นหาเสียงใหม่…
+journal.window.speakers.window.state.text.looking.for.new.voices = กำลังค้นหาเสียงที่ยังไม่มีชื่อ…
 
 journal.window.speakers.window.state.text.only.speaker = ผู้พูดคนเดียว
 
@@ -4649,3 +4649,135 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 }
 journal.window.transcripts.glow.delete.part.tapped = โน้ตที่แตะ
 journal.window.transcripts.glow.tapped.label = โน้ตที่แตะ
+
+journal.window.health.devices.recently.quiet = เงียบอยู่ช่วงนี้
+
+journal.window.health.glance.work.retry = { $quantity ->
+   *[other] ลองทำรายการที่พักไว้ { $count } รายการอีกครั้งได้
+    }
+
+journal.window.health.integrity.facets.body = การเพิ่ม facet จะนำกลับมาแสดงในหน้าต่าง ๆ ของคุณ การย้ายไปยังถังขยะจะนำทุกอย่างที่บันทึกไว้ข้างในไปด้วย และคุณกู้คืนได้จากที่นั่นจนกว่าจะถึงวันลบถาวร
+
+journal.window.health.integrity.facets.files = { $quantity ->
+   *[other] { $count } ไฟล์
+    }
+
+journal.window.health.integrity.facets.more = { $quantity ->
+   *[other] แสดงเพิ่มอีก { $count } รายการ
+    }
+
+journal.window.health.integrity.facets.newest = ล่าสุด { $day }
+
+journal.window.health.integrity.facets.title = { $quantity ->
+   *[other] facet { $count } รายการใน journal ของคุณไม่อยู่ในการตั้งค่า
+    }
+
+journal.window.health.label.view.set.aside = ดูรายการที่พักไว้
+
+journal.window.health.work.done = journal ของคุณตามทันถึงวันที่ { $day } แล้ว
+
+journal.window.health.work.done.aside = journal ของคุณตามทันถึงวันที่ { $day } แล้ว ยกเว้นรายการที่พักไว้ด้านล่าง
+
+journal.window.health.work.hold.day.count = { $quantity ->
+   *[other] { $day }: มี { $count } ขั้นตอนทำไม่สำเร็จ
+    }
+
+journal.window.health.work.hold.day.steps = { $quantity ->
+   *[other] { $day }: มี { $count } ขั้นตอนทำไม่สำเร็จ ({ $steps })
+    }
+
+journal.window.health.work.hold.silent.files = { $quantity ->
+   *[other] { $day }: ไฟล์ { $count } ไฟล์ไม่มีแทร็กเสียง การลองอีกครั้งจึงไม่ช่วย
+    }
+
+journal.window.health.work.hold.unreadable.files = { $quantity ->
+   *[other] { $day }: อ่านไฟล์ { $count } ไฟล์ไม่ได้ และการลองอีกครั้งไม่ช่วย
+    }
+
+journal.window.health.work.inspection.incomplete.days = { $quantity ->
+   *[other] ตรวจสอบแล้ว { $checked } จาก { $total } วัน ({ $range })
+    }
+
+journal.window.health.work.unchecked.days = ตรวจสอบ { $days } ไม่ได้
+
+journal.window.health.work.unchecked.more = { $quantity ->
+   *[other] ตรวจสอบ { $days } และอีก { $count } วันไม่ได้
+    }
+
+journal.window.notifications.mark.all = { $count ->
+   *[other] ทำเครื่องหมายทั้งหมด { $count } รายการว่าอ่านแล้ว
+    }
+
+journal.window.notifications.notice.unread = ยังไม่ได้อ่าน
+
+journal.window.notifications.settled = ไม่มีอะไรต้องทำที่นี่แล้ว
+
+journal.window.notifications.settled.day = ไม่มีอะไรต้องทำที่นี่แล้ว เรื่องนี้คลี่คลายเมื่อ { $day }
+
+journal.window.notifications.unread.count = { $count ->
+   *[other] ยังไม่ได้อ่าน { $count } รายการ
+    }
+
+journal.window.speakers.day.discovery.more = { $count_quantity ->
+   *[other] แสดงเพิ่มอีก { $count } เสียง
+    }
+
+journal.window.speakers.owner.reveal.evidence.standard = หลักฐานมาตรฐาน
+
+journal.window.speakers.owner.reveal.evidence.strong = หลักฐานชัดเจน
+
+journal.window.speakers.quality.details = รายละเอียด
+
+journal.window.speakers.quality.segments.aside = { $count_quantity ->
+   *[other] พัก { $count } ช่วงไว้ชั่วคราว
+    }
+
+journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
+   *[other] ยังไม่ได้ตรวจชื่อผู้พูดใน { $count } ช่วง
+    }
+
+journal.window.speakers.quality.sentence.named = { $named_quantity ->
+   *[other] ในช่วง { $days_quantity ->
+       *[other] { $days } วัน
+    }ที่ผ่านมา มีข้อความพูดที่ระบุชื่อแล้ว { $named } จาก { $total_quantity ->
+       *[other] { $total } บรรทัด
+    } ไม่มีชื่อแนะนำที่ต้องตรวจดู
+    }
+
+journal.window.speakers.quality.sentence.none = { $days_quantity ->
+   *[other] ไม่มีข้อความพูดให้ระบุชื่อในช่วง { $days } วันที่ผ่านมา
+    }
+
+journal.window.speakers.quality.sentence.review = { $named_quantity ->
+   *[other] ในช่วง { $days_quantity ->
+       *[other] { $days } วัน
+    }ที่ผ่านมา มีข้อความพูดที่ระบุชื่อแล้ว { $named } จาก { $total_quantity ->
+       *[other] { $total } บรรทัด
+    } และมี { $review_quantity ->
+       *[other] { $review } บรรทัดที่ต้องตรวจดู
+    }
+    }
+
+journal.window.speakers.segment.lines.named = { $total_quantity ->
+   *[other] ระบุชื่อแล้ว { $named } จาก { $total } บรรทัด
+    }
+
+journal.window.speakers.segment.times = { $start_time } – { $end_time }
+
+journal.window.transcripts.desktop.active = กำลังใช้คอมพิวเตอร์
+
+journal.window.transcripts.desktop.idle = คอมพิวเตอร์ไม่ได้ใช้งาน
+
+journal.window.transcripts.desktop.locked = คอมพิวเตอร์ล็อกอยู่
+
+journal.window.transcripts.desktop.terminal = เทอร์มินัล
+
+journal.window.transcripts.desktop.unavailable = อ่านกิจกรรมบนเดสก์ท็อปบางส่วนไม่ได้
+
+journal.window.transcripts.social.row.like = คุณถูกใจโพสต์
+
+journal.window.transcripts.social.row.like.author = คุณถูกใจโพสต์ของ { $author }
+
+journal.window.transcripts.social.row.repost = คุณรีโพสต์โพสต์หนึ่ง
+
+journal.window.transcripts.social.row.repost.author = คุณรีโพสต์โพสต์ของ { $author }

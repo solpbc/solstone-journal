@@ -3367,3 +3367,29 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: ข�
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: ข้อผิดพลาด: ระบุ { $flag } ได้เพียง 1 ครั้ง
 journal.cli.doctor.task.pace.retry.wait = การคิดไม่สำเร็จหลายครั้ง journal ของคุณกำลังรออีกไม่กี่นาทีก่อนลองอีกครั้ง
+
+journal.cli.host.service.refused.agent.other = `{ $command }` ไม่สำเร็จ: เอเจนต์เริ่มงานไม่ใช่ตัวที่ journal จัดการ จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.agent.program = `{ $command }` ไม่สำเร็จ: โปรแกรมของเอเจนต์เริ่มงานไม่ใช่ตัวเรียกใช้งาน journal จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.file = `{ $command }` ไม่สำเร็จ: { $path } ไม่ใช่ไฟล์บริการที่ journal สร้าง จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.restart.agent = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่ด้วยตนเองด้วย `{ $step }`
+
+journal.cli.host.service.refused.restart.unit = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่ด้วยตนเองด้วย `{ $step }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $check }`
+
+journal.cli.host.service.refused.run = หากตั้งใจให้เป็นเช่นนั้น ให้รัน `{ $step }` ด้วยตนเอง
+
+journal.cli.host.service.refused.unit.dropin = `{ $command }` ไม่สำเร็จ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.unit.file = `{ $command }` ไม่สำเร็จ: ไฟล์ยูนิตไม่ใช่ไฟล์ที่ journal จัดการ จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.unit.launcher = `{ $command }` ไม่สำเร็จ: { $exec_start } ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.unit.name = `{ $command }` ไม่สำเร็จ: มียูนิตอื่นใช้ชื่อนี้ จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.refused.unit.state = `{ $command }` ไม่สำเร็จ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ จึงปล่อยไว้ตามเดิม
+
+journal.cli.host.service.unchecked.file = `{ $command }` ตรวจสอบไฟล์บริการที่ { $path } ไม่ได้: { $cause }
+
+journal.cli.host.service.unchecked.registration = `{ $command }` ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }

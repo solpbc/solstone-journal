@@ -218,7 +218,7 @@ journal.cli.backup.restore.complete = రీస్టోర్ పూర్త�
 
 journal.cli.backup.restore.degraded.integrity.failed = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. సమగ్రత తనిఖీని నడపలేకపోయింది: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }; తర్వాతి తనిఖీ బ్యాకప్ చెక్కుచెదరకుండా ఉందని నిర్ధారించలేకపోయింది, కాబట్టి మీ జర్నల్‌ను ఆ బ్యాకప్‌కు సెట్ చేయలేదు ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. రీస్టోర్ పూర్తయింది, కానీ దాని ఆధారాలు బలహీనంగా ఉన్నాయి ({ $reason_field }{ $code }).
 
@@ -242,7 +242,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = రీస్ట�
 
 journal.cli.backup.restore.failure.integrity.failed = రీస్టోర్ విఫలమైంది: బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = రీస్టోర్ విఫలమైంది: సమగ్రత తనిఖీని నడపలేకపోయింది: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = రీస్టోర్ విఫలమైంది: తర్వాతి తనిఖీ బ్యాకప్ చెక్కుచెదరకుండా ఉందని నిర్ధారించలేకపోయింది, కాబట్టి మీ జర్నల్ ఇంకా వాడుకకు సిద్ధంగా లేదు; { $counters }. అదే రీస్టోర్‌ను మళ్ళీ నడపండి, లేదా బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి.
 
 journal.cli.backup.restore.failure.invalid.key = రీస్టోర్ విఫలమైంది: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు; { $counters }.
 
@@ -290,7 +290,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ఫల�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: సమగ్రత తనిఖీని నడపలేకపోయింది: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
+journal.cli.backup.restore.recording.failure.integrity.unverified = ఫలితాన్ని నమోదు చేయడం కూడా విఫలమైంది: తర్వాతి తనిఖీ బ్యాకప్ చెక్కుచెదరకుండా ఉందని నిర్ధారించలేకపోయింది, కాబట్టి మీ జర్నల్ ఇంకా వాడుకకు సిద్ధంగా లేదు.
 
 journal.cli.backup.restore.recording.failure.invalid.key = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు.
 
@@ -1135,7 +1135,7 @@ journal.cli.think.markdown.speaker = మాట్లాడిన వారు { 
 
 journal.cli.think.markdown.terminal.clock = { $clock } · టర్మినల్
 
-journal.cli.think.markdown.terminal.notice = మీ టర్మినల్‌లో చూపిన వచనం. ఇది కనిపించినదాన్ని చూపిస్తుంది, మీరు చదివినది, టైప్ చేసినది లేదా చేసినది కాదు. పాస్‌వర్డ్‌లు, ఇతర రహస్యాలను వీలైనంతవరకు మాస్క్ చేస్తుంది. మీ రిడాక్షన్ నియమాలు వర్తించవు.
+journal.cli.think.markdown.terminal.notice = మీ టర్మినల్‌లో చూపిన వచనం. ఇది కనిపించినది చెబుతుంది; మీరు చదివినది, టైప్ చేసినది లేదా చేసినది చెప్పదు. పాస్‌వర్డ్‌లు, ఇతర రహస్యాలను మాస్క్ చేయడం వీలైనంతవరకు మాత్రమే; స్క్రీన్ వివరణల నుండి మీరు మినహాయించేవి ఈ వచనం నుండి తొలగవు.
 
 journal.cli.think.markdown.topics = విషయాలు
 
@@ -3525,11 +3525,11 @@ journal.cli.importer.linkedin.media = దీనితో ఉన్న చిత�
 
 journal.cli.importer.linkedin.memberfollow = LinkedIn ఫాలో
 
-journal.cli.importer.linkedin.messagedrafts = చేర్చని సందేశాల డ్రాఫ్ట్‌లు: { $value }
+journal.cli.importer.linkedin.messagedrafts = మినహాయించిన సందేశాల డ్రాఫ్ట్‌లు: { $value }
 
 journal.cli.importer.linkedin.messagesadded = చేర్చిన సందేశాలు: { $value }
 
-journal.cli.importer.linkedin.namelessnotes = ఏ చాట్‌కు చెందినవో ఎగుమతిలో లేనందున చేర్చని ఆహ్వాన నోట్‌లు: { $value }
+journal.cli.importer.linkedin.namelessnotes = ఏ చాట్‌కు చెందినవో ఎగుమతిలో లేనందున మినహాయించిన ఆహ్వాన నోట్‌లు: { $value }
 
 journal.cli.importer.linkedin.newchats = చేర్చాల్సిన సందేశాలు ఉన్న LinkedIn చాట్‌లు: { $value }
 
@@ -3539,7 +3539,7 @@ journal.cli.importer.linkedin.partial = చదవలేకపోయిన ఫై
 
 journal.cli.importer.linkedin.post = LinkedIn పోస్ట్
 
-journal.cli.importer.linkedin.reach = LinkedIn సందేశాలను ఎంత వెనుకటి నుండి తీసుకురావాలి
+journal.cli.importer.linkedin.reach = LinkedIn సందేశాలను ఎంత పాతవి వరకు తీసుకురావాలి
 
 journal.cli.importer.linkedin.reaction = LinkedIn ప్రతిస్పందన
 
@@ -3591,7 +3591,7 @@ journal.cli.importer.linkedin.smallfound = చేర్చని ప్రతి
 
 journal.cli.importer.linkedin.span = ఈ ఎగుమతిలోని తేదీలు: { $value }
 
-journal.cli.importer.linkedin.twoyou = ఇందులోని రెండు ప్రొఫైల్‌లు మీవి కావచ్చు కాబట్టి చేర్చని చాట్: { $value }
+journal.cli.importer.linkedin.twoyou = రెండు ప్రొఫైల్‌లు మీవి కావచ్చు కాబట్టి మినహాయించిన చాట్: { $value }
 
 journal.cli.importer.linkedin.undated = వాడగల తేదీ లేనందున చేర్చని అంశాలు: { $value }
 
@@ -3601,7 +3601,7 @@ journal.cli.importer.linkedin.unnamed = ఎగుమతిలో పేర్ల
 
 journal.cli.importer.linkedin.unplaced = సమయాలను నమ్మలేనందున చేర్చని పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు, ఓట్లు, రీపోస్ట్‌లు: { $value }
 
-journal.cli.importer.linkedin.unplacedmessages = ఏ చాట్‌కు చెందినవో ఎగుమతిలో లేనందున చేర్చని సందేశాలు: { $value }
+journal.cli.importer.linkedin.unplacedmessages = ఏ చాట్‌కు చెందినవో ఎగుమతిలో లేనందున మినహాయించిన సందేశాలు: { $value }
 
 journal.cli.importer.linkedin.unreadable = ఈ ఫైల్‌లను చదవలేకపోయాం: { $value }
 
@@ -3705,3 +3705,7 @@ journal.cli.setup.retarget.config.unreadable = సేవ్ అయిన జర�
 journal.cli.setup.retarget.rollback.failed = సెటప్ విఫలమైంది, మునుపటి సేవ్ అయిన జర్నల్ బైండింగ్‌ను రీస్టోర్ చేయలేకపోయాం: { $error }
 
 journal.cli.client.error.port.closed = ఈ పోర్ట్ ద్వారా స్థానిక యాక్సెస్ మూసివేశారు. మీ జర్నల్ నడుస్తున్న ఖాతాను ఉపయోగించండి. సరైన జర్నల్ ఎంచుకున్నారో చూసుకుని, { $variable } లేకుండా మళ్లీ ప్రయత్నించండి.
+
+journal.cli.backup.restore.begun.backup.not.found = రీస్టోర్ విఫలమైంది: మునుపటి రీస్టోర్ మధ్యలోనే ఆగిపోయింది, అది కాపీ చేస్తున్న బ్యాకప్ మీరు నమోదు చేసిన నిల్వలో లేదు. మొదటిసారి మీరు నిల్వ వివరాలు నమోదు చేసి ఉంటే, అవే మళ్ళీ నమోదు చేయండి. చేయకపోతే `solstone journal recovery retry` నడపండి. లేదా కొత్త జర్నల్ స్టార్ట్ చేసి సెటప్ సమయంలో రీస్టోర్ ఎంచుకోండి.
+
+journal.cli.backup.skipped.turning.off = మీ బ్యాకప్ ఆఫ్ అయి తొలగించబడుతోంది, కాబట్టి ఇది నడవలేదు.

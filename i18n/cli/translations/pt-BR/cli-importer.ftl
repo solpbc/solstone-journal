@@ -3688,7 +3688,7 @@ journal.cli.think.markdown.speaker = Falante { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminal
 
-journal.cli.think.markdown.terminal.notice = texto exibido no seu terminal. isto informa o que estava visível, não o que você leu, digitou ou fez. o mascaramento de senhas e outros segredos é feito na medida do possível; suas regras de tarja não se aplicam.
+journal.cli.think.markdown.terminal.notice = texto exibido no seu terminal. isto informa o que estava visível, não o que você leu, digitou ou fez. o mascaramento de senhas e outros segredos é feito na medida do possível; o que você deixa de fora das descrições de tela não é removido deste texto.
 
 journal.cli.think.markdown.topics = Tópicos
 
@@ -4153,3 +4153,7 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } exige uma solic
 journal.cli.think.wait.cortex = falha na espera pelo cortex: { $error }
 
 journal.cli.think.wait.failed = falha na espera: { $error }
+
+journal.cli.importer.facebook.description.posts = importe suas publicações, comentários e eventos de uma exportação do Facebook
+
+journal.cli.importer.facebook.nothing.posts = não há publicações, comentários nem eventos para importar desta exportação.

@@ -1783,7 +1783,7 @@ journal.window.notifications.settings.devices.resume = အချက်ပေး�
 
 journal.window.notifications.settings.devices.this = ဤစက်
 
-journal.window.notifications.settings.devices.title = အချက်ပေးချက်များအတွက် မှတ်ပုံတင်ထားသော တွဲချိတ်ထားသည့် စက်များ
+journal.window.notifications.settings.devices.title = အသိပေးချက် ရရှိသည့် စက်များ
 
 journal.window.notifications.settings.devices.unpair = စက်ကို သင့်ဂျာနယ်မှ တွဲဖြုတ်ရန် ကွန်ရက်အက်ပ်ကို ဖွင့်ပါ။
 
@@ -1945,7 +1945,7 @@ journal.window.speakers.button.label.corrections = ပြင်ဆင်ချ�
 
 journal.window.speakers.button.label.load.more.segments = နောက်ထပ် အပိုင်းများ တင်
 
-journal.window.speakers.button.label.look.for.new.voices = အသံအသစ်များ ရှာ
+journal.window.speakers.button.label.look.for.new.voices = အမည်မတပ်ရသေးသည့် အသံများ ရှာ
 
 journal.window.speakers.button.label.needs.review = ပြန်စစ်ရန်လိုသည်
 
@@ -1990,7 +1990,7 @@ journal.window.speakers.copy.check.name.error = ဤအမည်ကို စစ�
 
 journal.window.speakers.copy.correct.scope = ဤစာကြောင်းကို ပြင်ပြီးပါပြီ။
 
-journal.window.speakers.copy.discovery.error = ယခု အသံအသစ်များ ရှာ၍မရပါ။
+journal.window.speakers.copy.discovery.error = ယခု အမည်မတပ်ရသေးသည့် အသံများကို ရှာ၍မရပါ။
 
 journal.window.speakers.copy.exit.not.now = ယခု မလုပ်သေးပါ
 
@@ -2000,19 +2000,19 @@ journal.window.speakers.copy.filter.by.prefix = စစ်ထုတ်နေသ�
 
 journal.window.speakers.copy.filter.no.segments.today = ယနေ့ ဤပြောသူကို သတ်မှတ်ထားသည့် အပိုင်း မရှိပါ
 
-journal.window.speakers.copy.grid.activity.one = အပိုင်း၊ အားလုံး အမည်တပ်ပြီး
+journal.window.speakers.copy.grid.activity.one = အပိုင်း၊ ပြန်စစ်ရန် မရှိပါ
 
-journal.window.speakers.copy.grid.activity.other = အပိုင်း၊ အားလုံး အမည်တပ်ပြီး
+journal.window.speakers.copy.grid.activity.other = အပိုင်း၊ ပြန်စစ်ရန် မရှိပါ
 
-journal.window.speakers.copy.grid.body = အမည်တပ်ရန် အပိုင်းများ ကျန်သည့်ရက်များ
+journal.window.speakers.copy.grid.body = စာကြောင်းအချို့တွင် အမည် သို့မဟုတ် ပြန်စစ်ရန် လိုနေသေးသည့်ရက်များ
 
-journal.window.speakers.copy.grid.title = အမည်တပ်ရမည့် အသံများ
+journal.window.speakers.copy.grid.title = ပြန်စစ်ရန် အပိုင်းများ
 
 journal.window.speakers.copy.grid.unit.none = တိတ်ဆိတ်သည့် ရက်
 
-journal.window.speakers.copy.grid.unit.one = အပိုင်း အမည်တပ်ရန်
+journal.window.speakers.copy.grid.unit.one = ပြန်စစ်ရန် အပိုင်း
 
-journal.window.speakers.copy.grid.unit.other = အပိုင်း အမည်တပ်ရန်
+journal.window.speakers.copy.grid.unit.other = ပြန်စစ်ရန် အပိုင်း
 
 journal.window.speakers.copy.keep.separate.confirm = ဟုတ်သည်၊ လူအသစ်တစ်ဦး
 
@@ -2020,7 +2020,7 @@ journal.window.speakers.copy.load.error = ဤအသံကို တင်၍မ�
 
 journal.window.speakers.copy.near.match.band = ဂျာနယ်ထဲတွင် ရှိပြီးသားလား။
 
-journal.window.speakers.copy.not.now.done = အလျင်မလိုပါ။ အသံအသစ်များထဲတွင် ဆက်ရှိနေမည်။
+journal.window.speakers.copy.not.now.done = အလျင်မလိုပါ။ စာရင်းမှ ဖယ်ထားပြီး နောက်ထပ် အကြိမ်များစွာ ထပ်တွေ့ပါက ပြန်ပေါ်လာမည်။
 
 journal.window.speakers.copy.not.person.done = လူတစ်ဦး မဟုတ်ကြောင်း မှတ်ထားသည်။ ဤအသံကို မပြောင်းလဲဘဲ ထားမည်၊ ထပ်မမေးတော့ပါ။
 
@@ -2058,7 +2058,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item2 = နမူနာ
 
 journal.window.speakers.copy.overview.known.voices.sorts.item3 = အက္ခရာစဉ်
 
-journal.window.speakers.copy.overview.new.voices.header = အသံအသစ်များ
+journal.window.speakers.copy.overview.new.voices.header = အမည်မတပ်ရသေးသည့် အသံများ
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = မိမိအသံ သိမ်း
 
@@ -2088,13 +2088,13 @@ journal.window.speakers.copy.overview.quality.error.heading = အသံ အရ�
 
 journal.window.speakers.copy.overview.quality.header = အသံ အရည်အသွေး
 
-journal.window.speakers.copy.overview.quality.high.label = ယုံကြည်ရမှု မြင့်
+journal.window.speakers.copy.overview.quality.high.label = အမည်တပ်ပြီး
 
-journal.window.speakers.copy.overview.quality.medium.label = ကြည့်ရန်လိုသည်
+journal.window.speakers.copy.overview.quality.medium.label = အကြံပြုအမည် ရှိသည်၊ စစ်ဆေးရန်လိုသည်
 
 journal.window.speakers.copy.overview.quality.prebootstrap = မိမိအသံကို မှတ်မိအောင် သင်ယူနေဆဲဖြစ်သည်
 
-journal.window.speakers.copy.overview.quality.unlabeled.label = အမည် မတပ်ရသေးပါ
+journal.window.speakers.copy.overview.quality.unlabeled.label = အမည် မရှိသေးပါ
 
 journal.window.speakers.copy.overview.quality.unreadable.warning = စက်တွင်း ပြောသူဖိုင်အချို့ကို ဖတ်၍မရပါ
 
@@ -2264,9 +2264,9 @@ journal.window.speakers.copy.this.is.me.guidance = ဤစာမျက်နှ�
 
 journal.window.speakers.copy.this.is.me.jump = မိမိအသံသို့ သွား
 
-journal.window.speakers.copy.tr.not.in.new.voices = ဤအသံသည် အသံအသစ်များထဲတွင် မပါသေးပါ။ နောက်ထပ် အကြိမ်အချို့ တွေ့ရရန် လိုသည်။
+journal.window.speakers.copy.tr.not.in.new.voices = ဤအသံသည် "အမည်မတပ်ရသေးသည့် အသံများ" အောက်တွင် မပါသေးပါ။ နောက်ထပ် အကြိမ်အချို့ တွေ့ရရန် လိုသည်။
 
-journal.window.speakers.copy.undo.done = နောက်ပြန်လုပ်ပြီးပါပြီ။ ဤအသံ အသံအသစ်များထဲ ပြန်ရောက်နေသည်။
+journal.window.speakers.copy.undo.done = ပြန်ရုပ်သိမ်းပြီးပါပြီ။ ဤအသံသည် "အမည်မတပ်ရသေးသည့် အသံများ" အောက်သို့ ပြန်ရောက်နေသည်။
 
 journal.window.speakers.copy.view.voice.samples = အသံနမူနာများ ကြည့်
 
@@ -2284,11 +2284,11 @@ journal.window.speakers.discovery.invalid.embeddings = အသုံးပြု�
 
 journal.window.speakers.discovery.labels.busy = အခြားအပ်ဒိတ် လုပ်နေသဖြင့် ပြောသူ အညွှန်းများကို အပ်ဒိတ်လုပ်၍မရပါ။
 
-journal.window.speakers.discovery.not.ran = အသံအသစ်များ မရှာရသေးပါ။ စတင်ရန် အပေါ်ရှိ "အသံအသစ်များ ရှာ" ကို သုံးပါ။
+journal.window.speakers.discovery.not.ran = အမည်မတပ်ရသေးသည့် အသံများ မရှာရသေးပါ။ စတင်ရန် အပေါ်ရှိ "အမည်မတပ်ရသေးသည့် အသံများ ရှာ" ကို သုံးပါ။
 
-journal.window.speakers.discovery.owner.identity.invalid = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် အသံအသစ်များ စမရှာနိုင်ပါ။
+journal.window.speakers.discovery.owner.identity.invalid = သတ်မှတ်ထားသည့် ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် အမည်မတပ်ရသေးသည့် အသံများကို စမရှာနိုင်ပါ။
 
-journal.window.speakers.discovery.owner.voice.unavailable = အသံအသစ်များ စမရှာမီ မိမိအသံကို စီစဉ်သတ်မှတ်ရန် လိုသည်။
+journal.window.speakers.discovery.owner.voice.unavailable = အမည်မတပ်ရသေးသည့် အသံများ မရှာမီ သင့်အသံကို စီစဉ်သတ်မှတ်ရန် လိုသည်။
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
        *[other] နမူနာ { $count } ခု
@@ -2299,7 +2299,7 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-       *[other] အမည်မတပ်ရသေးသည့် အသံများ ({ $count })
+   *[other] အသံ { $count } ခု
     }
 
 journal.window.speakers.discovery.unused.samples = { $samples_quantity ->
@@ -2386,11 +2386,11 @@ journal.window.speakers.field.placeholder.find.a.voice.by.name = အမည်ဖ
 
 journal.window.speakers.filter.clear = ပြောသူအားလုံး ပြ
 journal.window.speakers.grid.all.named.count = { $quantity ->
-       *[other] အပိုင်း { $count } ပိုင်း၊ အားလုံး အမည်တပ်ပြီး
+   *[other] အပိုင်း { $count } ပိုင်း၊ ပြန်စစ်ရန် မရှိပါ
     }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
-       *[other] အပိုင်း { $count } ပိုင်း အမည်တပ်ရန်
+   *[other] ပြန်စစ်ရန် အပိုင်း { $count } ပိုင်း
     }
 
 journal.window.speakers.heading.couldn.t.load.review = ပြန်စစ်ရန် အချက်အလက်ကို ဖွင့်၍မရပါ
@@ -2608,13 +2608,13 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
     }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-       *[other] { $start_time } - { $end_time }၊ ပြောသူ { $speakers } ဦး
+   *[other] { $start_time } မှ { $end_time }၊ ပြောသူ { $speakers } ဦး
     }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-       *[other] { $start_time } - { $end_time }၊ ပြောသူ { $speakers } ဦး၊ { $review_quantity ->
-           *[other] ပြန်စစ်ရန် { $needs_review } ခု
-        }
+   *[other] { $start_time } မှ { $end_time }၊ ပြောသူ { $speakers } ဦး၊ { $review_quantity ->
+       *[other] ပြန်စစ်ရန် { $needs_review } ခု
+    }
     }
 
 journal.window.speakers.segment.visible.total = { $visible_quantity ->
@@ -2639,7 +2639,7 @@ journal.window.speakers.status.text.no.name.yet = အမည် မရှိသ�
 
 journal.window.speakers.status.text.no.transcript = (အသံမှ ကူးထားသည့်စာ မရှိပါ)
 
-journal.window.speakers.status.text.not.yet.named = အမည် မတပ်ရသေးပါ
+journal.window.speakers.status.text.not.yet.named = အမည်မတပ်ရသေးသည့် အသံ
 
 journal.window.speakers.status.text.play.from.here = ဤနေရာမှ ဖွင့်
 
@@ -2669,7 +2669,7 @@ journal.window.speakers.visible.text.failed.to.load.speakers = ပြောသ�
 
 journal.window.speakers.visible.text.loading = ဖွင့်နေသည်…
 
-journal.window.speakers.visible.text.loading.new.voices = အသံအသစ်များ တင်နေသည်…
+journal.window.speakers.visible.text.loading.new.voices = အမည်မတပ်ရသေးသည့် အသံများ ဖွင့်နေသည်…
 
 journal.window.speakers.visible.text.loading.speakers = ပြောသူများ ဖွင့်နေသည်…
 
@@ -2689,7 +2689,7 @@ journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = ပ�
 
 journal.window.speakers.visible.text.unassigned = မသတ်မှတ်ရသေးပါ
 
-journal.window.speakers.visible.text.unknown.speaker = မသိရသည့် ပြောသူ
+journal.window.speakers.visible.text.unknown.speaker = အမည်မတပ်ရသေးသည့် အသံ
 
 journal.window.speakers.voice.analysis.error = အသံပုံစံများကို ခွဲခြမ်းစိတ်ဖြာ၍မရပါ: { $detail }
 
@@ -2741,19 +2741,19 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = သိ�
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = နောက်ထပ် အပိုင်းများကို တင်၍မရပါ
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = ယခု အသံအသစ်များကို တင်၍မရပါ။
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = ယခု အမည်မတပ်ရသေးသည့် အသံများကို ဖွင့်၍မရပါ။
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = ပြန်စစ်ရန် အချက်အလက်ကို အသစ်ပြန်တင်၍မရပါ။ နောက်ဆုံး သိရသည့် အခြေအနေကို ပြနေသည်။
 
 journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the = အပိုင်းများကို အသစ်ပြန်တင်၍မရပါ။ နောက်ဆုံး တင်ခဲ့သည့် အပိုင်းများကို ပြနေသည်။
 
-journal.window.speakers.window.explanation.look.for.new.voices = အသံအသစ်များ ရှာ
+journal.window.speakers.window.explanation.look.for.new.voices = အမည်မတပ်ရသေးသည့် အသံများ ရှာ
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = ရှာလာခဲ့သည့် အသံကို ကိုင်တွယ်ပြီးသည်အထိ အသံအသစ် ရှာဖွေမှု စောင့်နေမည်။
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = သင် ဖွင့်ကြည့်သည့် အသံကို လုပ်ဆောင်ပြီးသည်အထိ အမည်မတပ်ရသေးသည့် အသံများ ရှာဖွေမှု စောင့်နေမည်။
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting = စောင့်နေသည့် အသံအသစ် မရှိပါ။
+journal.window.speakers.window.explanation.no.new.voices.are.waiting = စောင့်နေသည့် အမည်မတပ်ရသေးသည့် အသံ မရှိပါ။
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = စောင့်နေသည့် အသံအသစ် မရှိပါ။ အချိန်မရွေး ပြန်စစ်နိုင်သည်။
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = စောင့်နေသည့် အမည်မတပ်ရသေးသည့် အသံ မရှိပါ။ အချိန်မရွေး ပြန်စစ်နိုင်သည်။
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ဤရက်အတွက် ပြောသူပါသည့် အပိုင်း မတွေ့သေးပါ
 
@@ -2761,7 +2761,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = ယနေ့ ပြောသူအသစ် မတွေ့ပါ
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = အသံအသစ်များ မရှာရသေးပါ။
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = အမည်မတပ်ရသေးသည့် အသံများ မရှာရသေးပါ။
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = အမှားတစ်ခု ဖြစ်ခဲ့သည်။ ထပ်စမ်းပါ
 
@@ -2777,7 +2777,7 @@ journal.window.speakers.window.state.text.context.match = အကြောင်�
 
 journal.window.speakers.window.state.text.just.now = ခုနက
 
-journal.window.speakers.window.state.text.looking.for.new.voices = အသံအသစ်များ ရှာနေသည်…
+journal.window.speakers.window.state.text.looking.for.new.voices = အမည်မတပ်ရသေးသည့် အသံများ ရှာနေသည်…
 
 journal.window.speakers.window.state.text.only.speaker = တစ်ဦးတည်းသော ပြောသူ
 
@@ -4659,3 +4659,135 @@ journal.window.transcripts.browse.entries.count = {
 }
 journal.window.transcripts.glow.delete.part.tapped = နှိပ်ထည့်ထားသည့် မှတ်စုများ
 journal.window.transcripts.glow.tapped.label = နှိပ်ထည့်ထားသည့် မှတ်စု
+
+journal.window.health.devices.recently.quiet = မကြာသေးမီက တိတ်ဆိတ်နေသည်
+
+journal.window.health.glance.work.retry = { $quantity ->
+   *[other] သီးသန့်ထားသည့် အရာ { $count } ခုကို ထပ်စမ်းနိုင်သည်။
+    }
+
+journal.window.health.integrity.facets.body = ကဏ္ဍတစ်ခုကို ထည့်လိုက်ပါက မြင်ကွင်းများထဲသို့ ပြန်ရောက်လာမည်။ အမှိုက်ပုံးသို့ ရွှေ့ပါက ၎င်းအထဲတွင် သိမ်းထားသမျှပါ လိုက်ရွှေ့သွားမည်ဖြစ်ပြီး အပြီးဖျက်မည့် ရက်မတိုင်မီ ပြန်လည်ရယူနိုင်သည်။
+
+journal.window.health.integrity.facets.files = { $quantity ->
+   *[other] ဖိုင် { $count } ဖိုင်
+    }
+
+journal.window.health.integrity.facets.more = { $quantity ->
+   *[other] နောက်ထပ် { $count } ခု ပြ
+    }
+
+journal.window.health.integrity.facets.newest = အသစ်ဆုံး { $day }
+
+journal.window.health.integrity.facets.title = { $quantity ->
+   *[other] သင့်ဂျာနယ်ထဲရှိ ကဏ္ဍ { $count } ခုသည် ဆက်တင်များထဲတွင် မပါပါ
+    }
+
+journal.window.health.label.view.set.aside = သီးသန့်ထားသည့် အရာများ ကြည့်
+
+journal.window.health.work.done = သင့်ဂျာနယ်သည် { $day } အထိ နောက်ဆုံးအခြေအနေအထိ ပြီးပြီ။
+
+journal.window.health.work.done.aside = အောက်ပါ သီးသန့်ထားသည့် အရာများမှလွဲ၍ သင့်ဂျာနယ်သည် { $day } အထိ နောက်ဆုံးအခြေအနေအထိ ပြီးပြီ။
+
+journal.window.health.work.hold.day.count = { $quantity ->
+   *[other] { $day }: အဆင့် { $count } ခု မပြီးဆုံးခဲ့ပါ။
+    }
+
+journal.window.health.work.hold.day.steps = { $quantity ->
+   *[other] { $day }: အဆင့် { $count } ခု မပြီးဆုံးခဲ့ပါ ({ $steps })။
+    }
+
+journal.window.health.work.hold.silent.files = { $quantity ->
+   *[other] { $day }: ဖိုင် { $count } ဖိုင်တွင် အသံလမ်းကြောင်း မပါသဖြင့် ထပ်စမ်းသော်လည်း အကျိုးမရှိပါ။
+    }
+
+journal.window.health.work.hold.unreadable.files = { $quantity ->
+   *[other] { $day }: ဖိုင် { $count } ဖိုင်ကို ဖတ်မရသဖြင့် ထပ်စမ်းသော်လည်း အကျိုးမရှိပါ။
+    }
+
+journal.window.health.work.inspection.incomplete.days = { $quantity ->
+   *[other] { $total } ရက်အနက် { $checked } ရက် စစ်ဆေးပြီး ({ $range })။
+    }
+
+journal.window.health.work.unchecked.days = { $days } ကို စစ်ဆေးမရခဲ့ပါ။
+
+journal.window.health.work.unchecked.more = { $quantity ->
+   *[other] { $days } နှင့် နောက်ထပ် { $count } ရက်ကို စစ်ဆေးမရခဲ့ပါ။
+    }
+
+journal.window.notifications.mark.all = { $count ->
+   *[other] { $count } ခုလုံးကို ဖတ်ပြီးအဖြစ် မှတ်သား
+    }
+
+journal.window.notifications.notice.unread = မဖတ်ရသေးပါ
+
+journal.window.notifications.settled = ဤနေရာတွင် လုပ်ဆောင်ရန် မကျန်တော့ပါ။
+
+journal.window.notifications.settled.day = ဤနေရာတွင် လုပ်ဆောင်ရန် မကျန်တော့ပါ။ { $day } တွင် ဖြေရှင်းပြီးဖြစ်သည်။
+
+journal.window.notifications.unread.count = { $count ->
+   *[other] မဖတ်ရသေး { $count } ခု
+    }
+
+journal.window.speakers.day.discovery.more = { $count_quantity ->
+   *[other] နောက်ထပ် { $count } ခု ပြ
+    }
+
+journal.window.speakers.owner.reveal.evidence.standard = ပုံမှန် အထောက်အထား
+
+journal.window.speakers.owner.reveal.evidence.strong = ခိုင်မာသည့် အထောက်အထား
+
+journal.window.speakers.quality.details = အသေးစိတ်
+
+journal.window.speakers.quality.segments.aside = { $count_quantity ->
+   *[other] အပိုင်း { $count } ပိုင်းကို ယခု သီးသန့်ထားသည်။
+    }
+
+journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
+   *[other] အပိုင်း { $count } ပိုင်းကို အမည် မစစ်ဆေးရသေးပါ။
+    }
+
+journal.window.speakers.quality.sentence.named = { $named_quantity ->
+   *[other] ပြီးခဲ့သည့် { $days_quantity ->
+       *[other] { $days } ရက်
+    } အတွင်း စာကြောင်း { $total_quantity ->
+       *[other] { $total } ကြောင်း
+    } အနက် { $named } ကြောင်းတွင် အမည် ရှိသည်။ ပြန်စစ်ရန် အကြံပြုအမည် မရှိပါ။
+    }
+
+journal.window.speakers.quality.sentence.none = { $days_quantity ->
+   *[other] ပြီးခဲ့သည့် { $days } ရက်အတွင်း အမည်တပ်ရန် စာကြောင်း မရှိပါ။
+    }
+
+journal.window.speakers.quality.sentence.review = { $named_quantity ->
+   *[other] ပြီးခဲ့သည့် { $days_quantity ->
+       *[other] { $days } ရက်
+    } အတွင်း စာကြောင်း { $total_quantity ->
+       *[other] { $total } ကြောင်း
+    } အနက် { $named } ကြောင်းတွင် အမည် ရှိပြီး { $review_quantity ->
+       *[other] { $review } ကြောင်းကို စစ်ဆေးရန်လိုသည်
+    }။
+    }
+
+journal.window.speakers.segment.lines.named = { $total_quantity ->
+   *[other] စာကြောင်း { $total } ကြောင်းအနက် { $named } ကြောင်း အမည်တပ်ပြီး
+    }
+
+journal.window.speakers.segment.times = { $start_time } – { $end_time }
+
+journal.window.transcripts.desktop.active = ကွန်ပျူတာ အသုံးပြုနေသည်
+
+journal.window.transcripts.desktop.idle = ကွန်ပျူတာ အသုံးမပြုနေပါ
+
+journal.window.transcripts.desktop.locked = ကွန်ပျူတာ သော့ခတ်ထားသည်
+
+journal.window.transcripts.desktop.terminal = တာမီနယ်
+
+journal.window.transcripts.desktop.unavailable = ဒက်စတော့ လုပ်ဆောင်ချက်အချို့ကို ဖတ်မရပါ
+
+journal.window.transcripts.social.row.like = ပို့စ်တစ်ခုကို နှစ်သက်ခဲ့သည်
+
+journal.window.transcripts.social.row.like.author = { $author } ၏ ပို့စ်တစ်ခုကို နှစ်သက်ခဲ့သည်
+
+journal.window.transcripts.social.row.repost = ပို့စ်တစ်ခုကို ပြန်မျှဝေခဲ့သည်
+
+journal.window.transcripts.social.row.repost.author = { $author } ၏ ပို့စ်တစ်ခုကို ပြန်မျှဝေခဲ့သည်

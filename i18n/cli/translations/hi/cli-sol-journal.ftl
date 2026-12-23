@@ -4079,3 +4079,5 @@ journal.cli.sol.link.serve.private = यह पोर्ट सिर्फ़ �
 journal.cli.sol.link.status.access.open = पहुँच: इस कंप्यूटर का कोई भी खाता; निजी एंडपॉइंट: { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = पहुँच: सिर्फ़ आपका खाता, पता: { $endpoint }{ $line_break }
 journal.cli.sol.link.status.unverified = स्थिति: असत्यापित: इसके निजी एंडपॉइंट पर कुछ मौजूद है, लेकिन यह पुष्टि नहीं हो सकी कि यह आपका है{ $line_break }
+
+journal.cli.journal.recovery.retry.storage.needed = यह रीस्टोर आपके अपने स्टोरेज से कॉपी करता है, और आपके जर्नल के पास स्टोरेज क्रेडेंशियल नहीं हैं। ब्राउज़र में अपना जर्नल खोलें और वहाँ उन्हें दर्ज करें। या आपने जिन स्टोरेज विवरणों से शुरुआत की थी, उन्हें एक JSON फ़ाइल में `repository`, `backend` और `credentials` के साथ रखें, और इसे `--byo-credentials-file` और फ़ाइल के पाथ के साथ फिर चलाएँ।
