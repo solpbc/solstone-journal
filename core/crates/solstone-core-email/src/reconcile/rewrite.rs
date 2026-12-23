@@ -169,7 +169,19 @@ pub(super) fn resume(
     proofs.retain(|_, p| p.connection == current);
     let mut refresh = MailboxDeletionPlan::default();
     let mut whole = std::collections::BTreeSet::new();
+    let id = identity.storage_key();
+    let in_mailbox = |r: &&LandedRecord| match &r.mailbox_id {
+        Some(owner) => owner == &id,
+        None => identity.imap_id.is_none(),
+    };
     for (rel, proof) in &proofs {
+        if landed
+            .iter()
+            .filter(|r| r.segment_rel == *rel)
+            .any(|r| !in_mailbox(&r))
+        {
+            continue;
+        }
         let Some(anchor) = landed.iter().find(|r| &r.segment_rel == rel) else {
             continue;
         };
@@ -268,8 +280,16 @@ pub(super) fn resume(
         }
     });
     let deleted_sent_messages = keys.len();
-    keys.retain(|key| !landed.iter().any(|r| r.key == *key));
-    parents.retain(|key| !links.iter().any(|l| l.parent_key == *key));
+    keys.retain(|key| !landed.iter().filter(in_mailbox).any(|r| r.key == *key));
+    parents.retain(|key| {
+        !links.iter().any(|l| {
+            l.parent_key == *key
+                && landed
+                    .iter()
+                    .filter(in_mailbox)
+                    .any(|r| r.key == l.sent_key && r.segment_rel == l.segment_rel)
+        })
+    });
     decisions.retain(|d| !keys.contains(&d.key));
     for d in decisions.iter_mut() {
         if d.parent.parent_key.as_ref().is_some_and(|p| {

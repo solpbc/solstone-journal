@@ -50,10 +50,7 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
         hard_limit: HARD_LIMIT,
         ..Default::default()
     };
-    let prior: HashSet<_> = store::read_landed(root)?
-        .into_iter()
-        .map(|r| r.key)
-        .collect();
+    let prior = store::current_landed_keys(root, &store::read_landed(root)?)?;
     let mut old = HashSet::new();
     let mut sent = HashSet::new();
     let mut answered = HashSet::new();
@@ -176,14 +173,9 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
         return Err(EmailError::InvalidInput("invalid file".into()));
     }
     let creds = store::read_credentials(root)?.ok_or(EmailError::NotConnected)?;
-    let identity = match store::read_account(root)? {
-        Some(meta) => store::AccountIdentity::from_meta(&meta),
-        None => store::AccountIdentity {
-            account: creds.account.clone(),
-            account_subject: creds.account_subject.clone(),
-            owner_aliases: Vec::new(),
-        },
-    };
+    let meta = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
+    store::ImapConnectionConfig::from_credentials(&creds, Some(&meta))?;
+    let identity = store::AccountIdentity::from_meta(&meta);
     let storage_key = identity.storage_key();
     let choice = store::read_choice(root)?
         .ok_or_else(|| EmailError::InvalidInput("choose email first".into()))?;
@@ -296,8 +288,8 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
     }
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.execute(
-        "INSERT OR REPLACE INTO requests VALUES (?1,?2)",
-        params![id, source_key],
+        "INSERT OR REPLACE INTO requests(id, source_key, account) VALUES (?1,?2,?3)",
+        params![id, source_key, storage_key],
     )?;
     for d in decisions
         .iter()
