@@ -185,8 +185,6 @@ journal.window.agents.connection.pause.named = pause { $agent_name }
 
 journal.window.agents.connection.paused.disconnect.instead = if you haven't been using { $agent_name }, disconnect it rather than resuming it.
 
-journal.window.agents.connection.permissions.change = { $agent_name } sees the change the next time it asks for anything; requests already in flight finish under the old choice.
-
 journal.window.agents.connection.permissions.heading = what { $agent_name } may see
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } loses access on its next request. what it already read stays with it. its activity and its memories stay in your journal.
@@ -7866,7 +7864,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = download
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = eight random characters with nothing of yours in them. because the address gets a real certificate, it is written into public certificate logs. that record is permanent: it stays even if you turn solstone.me off, and it shows that an address existed, not whose.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = every connected agent can save and recall its own notes. these choices control other journal reads.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = every agent can save and recall its own notes, whatever you choose here.
 
 journal.window.agents.visible.text.facets = facets
 
@@ -7905,8 +7903,6 @@ journal.window.agents.visible.text.local.address = local address
 journal.window.agents.visible.text.local.socket = local socket
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = make a pairing code first. your journal lets an agent start connecting only while a code is open.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = narrow or widen at any time.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = none of the ways an agent can reach your journal is ready right now.
 
@@ -31437,6 +31433,8 @@ journal.window.oauth.error.locked.heading = this pairing code is locked.
 
 journal.window.agents.permission.presets.label = quick presets
 
+journal.window.agents.permission.changes.apply = changes apply from its next request.
+
 journal.window.agents.permission.facets.choose = choose which facets this agent may see
 
 journal.window.entities.detail.tabs.label = entity sections
@@ -32705,8 +32703,6 @@ journal.window.agents.connection.permissions.heading.all = permissions for { $ag
 journal.window.agents.visible.text.access = access
 
 journal.window.agents.button.label.change.permissions = change permissions
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = every connected agent can save and recall its own notes. these choices control journal reads and tiles.
 
 journal.window.oauth.receipt.tiles.note = suggestions wait for your review in the tiles view
 

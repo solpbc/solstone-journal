@@ -1,0 +1,16 @@
+{
+  "description": "Agents view, one agent's permissions. \"its\" is the agent this page is about: a change you save counts from the next thing it asks for.",
+  "context": "Journal window. Agents view, one agent's permissions. \"its\" is the agent this page is about: a change you save counts from the next thing it asks for.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "83bff689ca07afe5ac06e1e878b88335801983751304133d305f9e651e91b637",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

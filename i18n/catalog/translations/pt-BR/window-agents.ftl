@@ -540,8 +540,6 @@ journal.window.agents.connection.pause.named = pausar { $agent_name }
 
 journal.window.agents.connection.paused.disconnect.instead = se você não tem usado { $agent_name }, desconecte-o em vez de retomar.
 
-journal.window.agents.connection.permissions.change = { $agent_name } vê a alteração na próxima vez que pedir qualquer coisa; as solicitações já em andamento terminam com a escolha anterior.
-
 journal.window.agents.connection.permissions.heading = o que { $agent_name } pode ver
 
 journal.window.agents.connection.permissions.heading.all = permissões de { $agent_name }
@@ -1362,8 +1360,6 @@ journal.window.agents.visible.text.eight.random.characters.with.nothing.of = oit
 
 journal.window.agents.visible.text.every.connected.agent.can.save.and = todo agente conectado pode salvar as próprias notas e encontrá-las de novo. estas escolhas controlam as outras leituras do diário.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = todo agente conectado pode salvar as próprias notas e encontrá-las de novo. estas escolhas controlam as leituras do diário e os tiles.
-
 journal.window.agents.visible.text.facets = facetas
 
 journal.window.agents.visible.text.finish.turning.it.on.in.the = conclua a ativação no portal de serviços, e seu diário percebe por conta própria.
@@ -1401,8 +1397,6 @@ journal.window.agents.visible.text.local.address = endereço local
 journal.window.agents.visible.text.local.socket = socket local
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = crie um código de pareamento primeiro. seu diário só deixa um agente começar a se conectar enquanto houver um código aberto.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = restrinja ou amplie quando quiser.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = nenhum dos caminhos para um agente se conectar ao seu diário está pronto no momento.
 

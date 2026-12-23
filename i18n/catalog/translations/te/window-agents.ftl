@@ -405,8 +405,6 @@ journal.window.agents.connection.pause.named = { $agent_name } పాజ్ చ�
 
 journal.window.agents.connection.paused.disconnect.instead = { $agent_name } వాడటం లేకపోతే, దాన్ని కొనసాగించకుండా డిస్‌కనెక్ట్ చేయండి.
 
-journal.window.agents.connection.permissions.change = { $agent_name } తర్వాత ఏదైనా అడిగినప్పుడు మార్పు చూస్తుంది. ఇప్పటికే జరుగుతున్న అభ్యర్థనలు పాత ఎంపికతో పూర్తవుతాయి.
-
 journal.window.agents.connection.permissions.heading = { $agent_name } ఏమి చూడవచ్చు
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } తర్వాతి అభ్యర్థన నుండి యాక్సెస్ కోల్పోతుంది. అది ఇప్పటికే చదివింది దాని దగ్గరే ఉంటుంది. దాని కార్యకలాపం, దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
@@ -1136,8 +1134,6 @@ journal.window.agents.visible.text.local.address = లోకల్ చిరు�
 journal.window.agents.visible.text.local.socket = లోకల్ సాకెట్
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = ముందు పెయిరింగ్ కోడ్ తయారు చేయండి. కోడ్ తెరిచి ఉన్నప్పుడు మాత్రమే ఏజెంట్ కనెక్ట్ కావడం మొదలుపెట్టేందుకు మీ జర్నల్ అనుమతిస్తుంది.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = ఎప్పుడైనా తగ్గించండి లేదా పెంచండి.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ఏజెంట్ మీ జర్నల్‌కు చేరే మార్గాల్లో ఏదీ ఇప్పుడు సిద్ధంగా లేదు.
 
@@ -3835,8 +3831,6 @@ journal.window.agents.connection.permissions.heading.all = { $agent_name } క�
 journal.window.agents.visible.text.access = యాక్సెస్
 
 journal.window.agents.button.label.change.permissions = అనుమతులు మార్చండి
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = కనెక్ట్ అయిన ప్రతి ఏజెంట్ తన సొంత నోట్‌లను సేవ్ చేసి తిరిగి పొందగలదు. ఈ ఎంపికలు జర్నల్ చదవడం మరియు టైల్‌లను నియంత్రిస్తాయి.
 
 journal.window.oauth.receipt.tiles.note = సూచనలు టైల్‌ల వ్యూలో మీ సమీక్ష కోసం వేచి ఉంటాయి
 

@@ -390,8 +390,6 @@ journal.window.agents.connection.pause.named = 暂停 { $agent_name }
 
 journal.window.agents.connection.paused.disconnect.instead = 如果你没有在用 { $agent_name }，断开它，而不是让它继续。
 
-journal.window.agents.connection.permissions.change = { $agent_name } 下次再请求任何内容时会看到这项更改；已经在进行的请求仍按原来的选择完成。
-
 journal.window.agents.connection.permissions.heading = { $agent_name } 可以查看的内容
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } 下次发出请求时将失去访问权限。它已读取的内容仍留在它那边。它的活动和记忆仍保存在你的 journal 中。
@@ -1112,8 +1110,6 @@ journal.window.agents.visible.text.local.address = 本地地址
 journal.window.agents.visible.text.local.socket = 本地套接字
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = 先生成配对码。只有在配对码有效时，你的 journal 才允许智能体开始连接。
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = 随时收窄或放宽。
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = 智能体能连上你的 journal 的途径，现在没有一条是就绪的。
 
@@ -4469,8 +4465,6 @@ journal.window.agents.connection.permissions.heading.all = { $agent_name } 的�
 journal.window.agents.visible.text.access = 访问权限
 
 journal.window.agents.button.label.change.permissions = 更改权限
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = 每个已连接的智能体都能保存并找回自己的笔记。这些选项控制 journal 读取和卡片。
 
 journal.window.oauth.receipt.tiles.note = 建议会在卡片视图中等待你审阅
 

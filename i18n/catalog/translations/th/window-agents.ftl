@@ -390,8 +390,6 @@ journal.window.agents.connection.pause.named = หยุด { $agent_name } ช�
 
 journal.window.agents.connection.paused.disconnect.instead = หากคุณไม่ได้ใช้ { $agent_name } ให้ยกเลิกการเชื่อมต่อแทนการให้ทำงานต่อ
 
-journal.window.agents.connection.permissions.change = การเปลี่ยนแปลงจะมีผลเมื่อ { $agent_name } ส่งคำขอครั้งถัดไป คำขอที่กำลังดำเนินการอยู่จะใช้สิทธิ์เดิมจนเสร็จ
-
 journal.window.agents.connection.permissions.heading = ข้อมูลที่ { $agent_name } เข้าถึงได้
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } จะเสียสิทธิ์เข้าถึงเมื่อส่งคำขอครั้งถัดไป สิ่งที่อ่านไปแล้วยังคงอยู่กับเอเจนต์ กิจกรรมและความทรงจำของเอเจนต์ยังอยู่ใน journal ของคุณ
@@ -1112,8 +1110,6 @@ journal.window.agents.visible.text.local.address = ที่อยู่ใน�
 journal.window.agents.visible.text.local.socket = ซ็อกเก็ตในเครื่อง
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = สร้างรหัสจับคู่ก่อน journal จะให้เอเจนต์เริ่มเชื่อมต่อได้เฉพาะเมื่อมีรหัสเปิดอยู่
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = จำกัดหรือขยายขอบเขตได้ทุกเมื่อ
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ตอนนี้ไม่มีช่องทางที่เอเจนต์ใช้เข้าถึง journal ของคุณได้
 
@@ -4469,8 +4465,6 @@ journal.window.agents.connection.permissions.heading.all = สิทธิ์ส
 journal.window.agents.visible.text.access = การเข้าถึง
 
 journal.window.agents.button.label.change.permissions = เปลี่ยนสิทธิ์
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = เอเจนต์ทุกตัวที่เชื่อมต่อแล้วบันทึกและย้อนดูโน้ตของตัวเองได้ ตัวเลือกเหล่านี้ควบคุมการอ่าน journal และไทล์
 
 journal.window.oauth.receipt.tiles.note = คำแนะนำจะรอให้คุณตรวจสอบในมุมมอง "ไทล์"
 

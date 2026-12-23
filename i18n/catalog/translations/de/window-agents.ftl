@@ -405,8 +405,6 @@ journal.window.agents.connection.pause.named = { $agent_name } pausieren
 
 journal.window.agents.connection.paused.disconnect.instead = wenn du { $agent_name } nicht mehr nutzt, trenne den Agenten, statt den Zugriff für ihn fortzusetzen.
 
-journal.window.agents.connection.permissions.change = die Änderung gilt für { $agent_name } ab seiner nächsten Anfrage. bereits laufende Anfragen werden mit den bisherigen Berechtigungen abgeschlossen.
-
 journal.window.agents.connection.permissions.heading = was { $agent_name } sehen darf
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } verliert den Zugriff bei seiner nächsten Anfrage. was er schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
@@ -1136,8 +1134,6 @@ journal.window.agents.visible.text.local.address = lokale Adresse
 journal.window.agents.visible.text.local.socket = lokaler Socket
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = erstelle zuerst einen Kopplungscode. ein Agent kann die Verbindung zu deinem Journal nur starten, solange ein Code offen ist.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = jederzeit enger oder weiter.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = keiner der Wege, auf denen ein Agent dein Journal erreichen kann, ist gerade bereit.
 
@@ -3835,8 +3831,6 @@ journal.window.agents.connection.permissions.heading.all = Berechtigungen für {
 journal.window.agents.visible.text.access = Zugriff
 
 journal.window.agents.button.label.change.permissions = Berechtigungen ändern
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = jeder verbundene Agent kann eigene Notizen speichern und abrufen. diese Auswahlen steuern Journal-Lesezugriffe und Kacheln.
 
 journal.window.oauth.receipt.tiles.note = Vorschläge warten in der Ansicht "Kacheln" auf deine Prüfung
 

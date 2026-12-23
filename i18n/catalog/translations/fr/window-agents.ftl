@@ -420,8 +420,6 @@ journal.window.agents.connection.pause.named = mettre { $agent_name } en pause
 
 journal.window.agents.connection.paused.disconnect.instead = si tu n’utilises plus { $agent_name }, déconnecte l’agent plutôt que de le reprendre.
 
-journal.window.agents.connection.permissions.change = { $agent_name } verra le changement à sa prochaine requête ; les requêtes déjà en cours se terminent avec les autorisations précédentes.
-
 journal.window.agents.connection.permissions.heading = ce à quoi { $agent_name } peut accéder
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } perd l’accès à partir de sa prochaine requête. l’agent garde ce qu’il a déjà lu. son activité et ses souvenirs restent dans ton journal.
@@ -1160,8 +1158,6 @@ journal.window.agents.visible.text.local.address = adresse locale
 journal.window.agents.visible.text.local.socket = socket locale
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = génère d’abord un code d’association. ton journal ne permet à un agent de lancer une connexion que si un code est actif.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = réduis ou élargis l’accès à tout moment.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = aucun moyen pour un agent de joindre ton journal n’est prêt pour le moment.
 
@@ -4683,8 +4679,6 @@ journal.window.agents.connection.permissions.heading.all = autorisations pour { 
 journal.window.agents.visible.text.access = accès
 
 journal.window.agents.button.label.change.permissions = modifier les autorisations
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = chaque agent connecté peut enregistrer et retrouver ses propres notes. ces choix contrôlent les lectures du journal et les tuiles.
 
 journal.window.oauth.receipt.tiles.note = les suggestions attendent ton examen dans la vue des tuiles
 

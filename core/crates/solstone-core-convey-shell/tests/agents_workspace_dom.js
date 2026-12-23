@@ -1029,6 +1029,22 @@ async function test(name, body) {
     lacks(view, 'used save_memory');
   });
 
+  await test('activity counts only what happened, and says so in one line when nothing did', async () => {
+    const entries = [{agent_identity: 'test-agent', timestamp: '2026-09-24T12:01:30Z', tool: 'search', outcome: 'served', request: {arguments: {}}, result: {}}];
+    const tallies = (view) => [...view.innerHTML.matchAll(/data-tally="([a-z]+)"/g)].map((m) => m[1]);
+    const zeros = {stored: 0, replayed: 0, deleted: 0, served: 0, empty: 0, refused: 0, error: 0, uncertain: 0};
+    const some = await boot(baseState({...door({listening: true})}), {activity: {entries, counts: {...zeros, served: 5, empty: 2}, examination_complete: true}});
+    await some.click({route: 'activity'});
+    assert.deepStrictEqual(tallies(some.view), ['served', 'empty']);
+    const refused = await boot(baseState({...door({listening: true})}), {activity: {entries, counts: {...zeros, served: 5, refused: 1, error: 1}, examination_complete: true}});
+    await refused.click({route: 'activity'});
+    assert.deepStrictEqual(tallies(refused.view), ['served', 'refused', 'error'], 'a refusal and a failure show when there is one');
+    const none = await boot(baseState({...door({listening: true})}), {activity: {entries: [], counts: zeros, examination_complete: true}});
+    await none.click({route: 'activity'});
+    assert.deepStrictEqual(tallies(none.view), []);
+    has(none.view, journalContext({}).JournalI18n.renderEnglish('journal.window.agents.activity.counts.none'));
+  });
+
   await test('connect dialog open pairing states and code door attribute', async () => {
     // 1. None -> auto-mints on picking agent, showing data-code-door="local"
     const s1 = baseState({...door({listening: true}), ...lan({})});

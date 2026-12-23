@@ -2383,10 +2383,9 @@ module.exports = async function agentsContractCases(manifestDir) {
       'PUT /app/agents/api/connections/oauth/g1/permission': (_box, _u, opts) => { savedOn = JSON.parse(opts.body); return { ok: true }; },
     });
     const p = await boot(env, '/app/agents/', { answers });
-    await goTo(p, 'oauth:g1');
-
     // permissionLine() renders the localized catalog label for glows.
-    assert.ok(p.main.textContent.includes(glowsLabel), 'permission summary prints localized glows label');
+    assert.ok(p.q('[data-connection="oauth:g1"]').textContent.includes(glowsLabel), 'permission summary prints localized glows label');
+    await goTo(p, 'oauth:g1');
 
     // Ordering inside the sensitive group places glows right after messages and before screen_text.
     const sensitiveGroup = p.qa('.kind-checks')[1];
@@ -2421,12 +2420,13 @@ module.exports = async function agentsContractCases(manifestDir) {
       'GET /app/agents/api/activity': () => ({ items: [], next_cursor: null, total: 0 }),
     });
     const p = await boot(env, '/app/agents/', { answers });
-    await keyPress(p, p.q('[data-connection="oauth:g-media"]'));
-    assert.strictEqual(p.context.location.hash, '#agent/oauth/g-media', 'agent subview updates hash');
-    const summaryText = p.main.textContent;
+    const summaryText = p.q('[data-connection="oauth:g-media"]').textContent;
     assert.ok(summaryText.includes('transcripts (with audio)'), `folds audio_media into transcripts: ${summaryText}`);
     assert.ok(summaryText.includes('screen text (with screenshots)'), `folds screenshots into screen text: ${summaryText}`);
     assert.ok(!summaryText.includes('read all of your journal: transcripts, include audio'), 'never outputs verb phrase in summary');
+    await keyPress(p, p.q('[data-connection="oauth:g-media"]'));
+    assert.strictEqual(p.context.location.hash, '#agent/oauth/g-media', 'agent subview updates hash');
+    assert.ok(!p.main.textContent.includes('transcripts (with audio)'), 'its own page leaves what it can see to the checkboxes');
 
     // Browser back from agent subview returns to agents home.
     p.context.history.back();

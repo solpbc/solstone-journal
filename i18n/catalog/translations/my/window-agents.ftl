@@ -390,8 +390,6 @@ journal.window.agents.connection.pause.named = { $agent_name } ကို ခဏ�
 
 journal.window.agents.connection.paused.disconnect.instead = { $agent_name } ကို မသုံးဖြစ်ပါက ပြန်စမည့်အစား ချိတ်ဆက်မှု ဖြတ်ပါ။
 
-journal.window.agents.connection.permissions.change = { $agent_name } က နောက်တစ်ကြိမ် တောင်းဆိုချိန်တွင် အပြောင်းအလဲကို တွေ့မည်။ လုပ်ဆောင်နေဆဲ တောင်းဆိုချက်များက ယခင်ရွေးချယ်မှုအတိုင်း ပြီးဆုံးမည်။
-
 journal.window.agents.connection.permissions.heading = { $agent_name } ကြည့်နိုင်သည့်အရာ
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } က နောက်တစ်ကြိမ် တောင်းဆိုချိန်တွင် အသုံးပြုခွင့် ဆုံးရှုံးမည်။ ဖတ်ပြီးသည့် အချက်အလက်များက ၎င်းထံတွင် ဆက်ရှိမည်။ ၎င်း၏ လုပ်ဆောင်ချက်များနှင့် အမှတ်တရများက ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
@@ -1113,8 +1111,6 @@ journal.window.agents.visible.text.local.address = စက်တွင်း လ�
 journal.window.agents.visible.text.local.socket = စက်တွင်း ဆော့ကက်
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = တွဲချိတ်ကုဒ် ဦးစွာ ဖန်တီးပါ။ ကုဒ်ဖွင့်ထားချိန်တွင်သာ ဂျာနယ်က အေးဂျင့်ကို စချိတ်ဆက်ခွင့် ပေးသည်။
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = အချိန်မရွေး အကျယ်အဝန်း ပြောင်းနိုင်သည်။
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ဂျာနယ်ကို အေးဂျင့် ချိတ်ဆက်နိုင်မည့် လမ်းကြောင်းတစ်ခုမျှ ယခု အဆင်သင့်မဖြစ်သေးပါ။
 
@@ -4470,8 +4466,6 @@ journal.window.agents.connection.permissions.heading.all = { $agent_name } အ�
 journal.window.agents.visible.text.access = အသုံးပြုခွင့်
 
 journal.window.agents.button.label.change.permissions = ခွင့်ပြုချက်များ ပြောင်း
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = ချိတ်ဆက်ထားသည့် အေးဂျင့်တိုင်း ကိုယ်ပိုင်မှတ်စု သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဤရွေးချယ်မှုများက ဂျာနယ်ဖတ်ခွင့်နှင့် tiles ကို ထိန်းချုပ်သည်။
 
 journal.window.oauth.receipt.tiles.note = အကြံပြုချက်များသည် tiles မြင်ကွင်းတွင် သင့်စစ်ဆေးမှုကို စောင့်ဆိုင်းနေသည်
 

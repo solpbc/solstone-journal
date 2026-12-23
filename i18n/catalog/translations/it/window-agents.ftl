@@ -406,8 +406,6 @@ journal.window.agents.connection.pause.named = metti in pausa { $agent_name }
 
 journal.window.agents.connection.paused.disconnect.instead = se non usi più { $agent_name }, disconnettilo invece di riprenderlo.
 
-journal.window.agents.connection.permissions.change = { $agent_name } vede la modifica la prossima volta che chiede qualcosa; le richieste già in corso finiscono secondo la scelta precedente.
-
 journal.window.agents.connection.permissions.heading = ciò che { $agent_name } può vedere
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } perde l'accesso quando fa la prossima richiesta. ciò che ha già letto resta con lui. la sua attività e i suoi ricordi restano nel tuo diario.
@@ -1086,8 +1084,6 @@ journal.window.agents.visible.text.local.address = indirizzo locale
 journal.window.agents.visible.text.local.socket = socket locale
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = crea prima un codice di abbinamento. il tuo diario lascia che un agente inizi a connettersi solo mentre un codice è aperto.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = puoi restringere o ampliare l'accesso quando vuoi.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = nessuno dei modi in cui un agente può connettersi al tuo diario è pronto in questo momento.
 
@@ -3953,8 +3949,6 @@ journal.window.agents.connection.permissions.heading.all = permessi per { $agent
 journal.window.agents.visible.text.access = accesso
 
 journal.window.agents.button.label.change.permissions = cambia i permessi
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = ogni agente connesso può salvare e richiamare le proprie note. queste scelte controllano le letture del diario e i riquadri.
 
 journal.window.oauth.receipt.tiles.note = i suggerimenti attendono la tua revisione nella vista dei riquadri
 

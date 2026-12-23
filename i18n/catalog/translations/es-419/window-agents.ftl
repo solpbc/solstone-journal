@@ -182,8 +182,6 @@ journal.window.agents.connection.pause.named = pausar { $agent_name }
 
 journal.window.agents.connection.paused.disconnect.instead = si no has estado usando { $agent_name }, desconéctalo en lugar de reanudarlo.
 
-journal.window.agents.connection.permissions.change = { $agent_name } ve el cambio la próxima vez que pida algo; las solicitudes que ya están en curso terminan bajo la opción anterior.
-
 journal.window.agents.connection.permissions.heading = lo que { $agent_name } puede ver
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } pierde el acceso en su siguiente solicitud. lo que ya leyó se queda con él. su actividad y sus recuerdos se quedan en tu diario.
@@ -974,8 +972,6 @@ journal.window.agents.visible.text.local.address = dirección local
 journal.window.agents.visible.text.local.socket = socket local
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = crea primero un código de vinculación. tu diario deja que un agente empiece a conectar solo mientras hay un código abierto.
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = reduce o amplía en cualquier momento.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ninguna de las formas en que un agente puede conectar con tu diario está lista ahora mismo.
 
@@ -3931,8 +3927,6 @@ journal.window.agents.connection.permissions.heading.all = permisos para { $agen
 journal.window.agents.visible.text.access = acceso
 
 journal.window.agents.button.label.change.permissions = cambiar permisos
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = cada agente conectado puede guardar y recuperar sus propias notas. estas opciones controlan las lecturas del diario y los mosaicos.
 
 journal.window.oauth.receipt.tiles.note = las sugerencias esperan tu revisión en la vista de mosaicos
 

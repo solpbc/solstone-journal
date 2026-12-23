@@ -405,8 +405,6 @@ journal.window.agents.connection.pause.named = { $agent_name } रोकें
 
 journal.window.agents.connection.paused.disconnect.instead = अगर आपने हाल में { $agent_name } इस्तेमाल नहीं किया है, तो उसे फिर चालू करने की जगह उसका कनेक्शन हटाएँ।
 
-journal.window.agents.connection.permissions.change = अगले अनुरोध से { $agent_name } पर यह बदलाव लागू होगा। चल रहे अनुरोध पुरानी अनुमति के तहत पूरे होंगे।
-
 journal.window.agents.connection.permissions.heading = { $agent_name } क्या देख सकता है
 
 journal.window.agents.connection.permissions.revoked = अगले अनुरोध पर { $agent_name } की पहुँच वापस ले ली जाएगी। इसने जो पहले पढ़ा है, वह इसके पास रहेगा। इसकी गतिविधि और इसकी यादें आपके जर्नल में रहेंगी।
@@ -1136,8 +1134,6 @@ journal.window.agents.visible.text.local.address = स्थानीय पत�
 journal.window.agents.visible.text.local.socket = स्थानीय सॉकेट
 
 journal.window.agents.visible.text.make.a.pairing.code.first.your = पहले जोड़ी कोड बनाएँ। जर्नल किसी एजेंट को तभी कनेक्शन शुरू करने देता है जब कोड खुला हो।
-
-journal.window.agents.visible.text.narrow.or.widen.at.any.time = दायरा कभी भी घटाएँ या बढ़ाएँ।
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = एजेंट के आपके जर्नल तक पहुँचने का कोई भी तरीका अभी तैयार नहीं है।
 
@@ -4559,8 +4555,6 @@ journal.window.agents.connection.permissions.heading.all = { $agent_name } क�
 journal.window.agents.visible.text.access = पहुँच
 
 journal.window.agents.button.label.change.permissions = अनुमतियाँ बदलें
-
-journal.window.agents.visible.text.every.connected.agent.can.save.and.tiles = जिस भी एजेंट का कनेक्शन है, वह अपने नोट सहेज और फिर ढूँढ सकता है। ये विकल्प जर्नल पढ़ने और टाइलों को नियंत्रित करते हैं।
 
 journal.window.oauth.receipt.tiles.note = सुझाव "टाइलें" के व्यू में आपकी समीक्षा की प्रतीक्षा करते हैं
 
