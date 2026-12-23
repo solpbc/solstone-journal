@@ -105,6 +105,11 @@ pub struct RepairInventorySummary {
     pub planned_voiceprint_removals_count: usize,
     pub planned_segments_count: usize,
     pub user_authored_non_person_refs_count: usize,
+    /// Labels naming someone who is no longer in the journal, as a delete
+    /// leaves them, so they name that person again after a recover. They are
+    /// no reason to repair anything, or to refuse to.
+    #[serde(default)]
+    pub labels_naming_no_one_here_count: usize,
     pub protected_entity_voiceprints_count: usize,
     pub labels_by_method: BTreeMap<String, usize>,
     pub labels_by_confidence: BTreeMap<String, usize>,
@@ -341,6 +346,7 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
     let mut planned_segments: Vec<SegmentRepairPlan> = Vec::new();
     let mut referenced_effective_ids: HashSet<String> = HashSet::new();
     let mut user_authored_non_person_refs_count = 0;
+    let mut labels_naming_no_one_here_count = 0;
     let mut labels_by_method: BTreeMap<String, usize> = BTreeMap::new();
     let mut labels_by_confidence: BTreeMap<String, usize> = BTreeMap::new();
 
@@ -376,12 +382,7 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
                                             user_authored_non_person_refs_count += 1;
                                         }
                                         Some(_) => {}
-                                        None => gaps.push(RepairGap {
-                                            path: label_p.clone(),
-                                            reason: format!(
-                                                "label references missing entity {speaker}"
-                                            ),
-                                        }),
+                                        None => labels_naming_no_one_here_count += 1,
                                     }
                                 }
                             }
@@ -426,14 +427,6 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
                                 for field in &["corrected_speaker", "original_speaker"] {
                                     if let Some(speaker) = row.get(*field).and_then(Value::as_str) {
                                         referenced_effective_ids.insert(speaker.to_owned());
-                                        if !effective_id_map.contains_key(speaker) {
-                                            gaps.push(RepairGap {
-                                                path: corr_p.clone(),
-                                                reason: format!(
-                                                    "correction field {field} references missing entity {speaker}"
-                                                ),
-                                            });
-                                        }
                                     }
                                 }
                             }
@@ -473,6 +466,14 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
                 contaminated_speakers: segment_contaminated_speakers,
             });
         }
+    }
+
+    // One person can be deleted; everyone at once is a journal in trouble.
+    if !referenced_effective_ids.is_empty() && !entities_dir.is_dir() {
+        gaps.push(RepairGap {
+            path: entities_dir.clone(),
+            reason: "speaker labels name people, but the entities folder is missing".to_owned(),
+        });
     }
 
     // 4. Analyze collisions
@@ -516,6 +517,7 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
         labels_by_method,
         labels_by_confidence,
         user_authored_non_person_refs_count,
+        labels_naming_no_one_here_count,
         ..Default::default()
     };
 
@@ -898,34 +900,55 @@ mod tests {
         assert_eq!(inv.collision_groups[0].effective_id, "shared_id");
     }
 
+    /// A journal with one segment whose labels and corrections name `ghost`.
+    fn naming_a_ghost(root: &Path, labels: bool, corrections: bool) {
+        let talents = root.join("chronicle/20260808/120000_300/talents");
+        fs::create_dir_all(&talents).unwrap();
+        if labels {
+            let rows = serde_json::json!({"labels": [
+                {"sentence_id": 1, "speaker": "ghost", "method": "acoustic"},
+                {"sentence_id": 2, "speaker": "ghost", "method": "user_assigned"},
+                {"sentence_id": 3, "speaker": null, "method": null},
+            ]});
+            fs::write(talents.join("speaker_labels.json"), rows.to_string()).unwrap();
+        }
+        if corrections {
+            let rows = serde_json::json!({"corrections": [
+                {"sentence_id": 1, "original_speaker": null, "corrected_speaker": "ghost"},
+            ]});
+            fs::write(talents.join("speaker_corrections.json"), rows.to_string()).unwrap();
+        }
+    }
+
     #[test]
-    fn test_missing_entity_label_reference_is_gap() {
+    fn names_of_someone_not_here_are_counted_and_are_no_gap() {
         let temp = tempdir().unwrap();
         let root = temp.path();
-
-        let seg_dir = root.join("chronicle/20260808/120000_300/talents");
-        fs::create_dir_all(&seg_dir).unwrap();
-        let labels_json = serde_json::json!({
-            "schema_version": 1,
-            "labels": [{
-                "speaker": "ghost_entity",
-                "method": "attributed",
-                "segment_id": 1,
-            }]
-        });
-        fs::write(
-            seg_dir.join("speaker_labels.json"),
-            serde_json::to_vec_pretty(&labels_json).unwrap(),
-        )
-        .unwrap();
-
+        make_entity(root, "ada", "ada", "Person", false, false, false);
+        naming_a_ghost(root, true, true);
         let inv = survey_repair_inventory(root).unwrap();
-        assert!(!inv.complete);
-        assert!(
-            inv.gaps
-                .iter()
-                .any(|g| g.reason.contains("missing entity") && g.reason.contains("ghost_entity"))
-        );
+        assert!(inv.complete, "{:?}", inv.gaps);
+        assert!(inv.clean);
+        assert_eq!(inv.summary.labels_naming_no_one_here_count, 2);
+    }
+
+    #[test]
+    fn a_missing_entities_folder_is_a_gap_once_anyone_is_named() {
+        for (labels, corrections, complete) in [
+            (true, false, false),
+            (false, true, false),
+            (false, false, true),
+        ] {
+            let temp = tempdir().unwrap();
+            naming_a_ghost(temp.path(), labels, corrections);
+            let inv = survey_repair_inventory(temp.path()).unwrap();
+            let case = format!("labels {labels}, corrections {corrections}");
+            assert_eq!(inv.complete, complete, "{case}");
+            assert_eq!(inv.gaps.len(), usize::from(!complete), "{case}");
+            for gap in &inv.gaps {
+                assert_eq!(gap.path, temp.path().join("entities"), "{case}");
+            }
+        }
     }
 
     #[test]

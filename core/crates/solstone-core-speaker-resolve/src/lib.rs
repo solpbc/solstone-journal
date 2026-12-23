@@ -56,6 +56,7 @@ pub mod segment_catalog;
 pub mod speaker_candidate_pair_review_candidates;
 pub mod speaker_review_candidates;
 pub mod speakers_trash;
+mod taught_lines;
 mod training_labels;
 pub mod transcribed_clusters;
 pub mod voice_members;

@@ -670,3 +670,91 @@ async fn default_stream_and_suffixed_segments_accept_and_revert_owner_line_edits
         false
     );
 }
+
+/// Teach a line to `bo` the way naming it on the speakers page does.
+fn teach_bo(root: &Path, key: &str, sentence_id: i64) {
+    let dir = super::segment_dir(root, DAY, "mic", key);
+    write(
+        &dir.join("talents/speaker_labels.json"),
+        &json!({"labels":[
+            {"sentence_id":sentence_id,"speaker":"bo","confidence":"high","method":"user_assigned"}
+        ]})
+        .to_string(),
+    );
+    write(
+        &dir.join("talents/speaker_corrections.json"),
+        r#"{"corrections":[]}"#,
+    );
+    solstone_core_entity::save_voiceprints_batch(
+        root,
+        "bo",
+        &[solstone_core_entity::VoiceprintItem {
+            embedding: vec![1.0; 256],
+            metadata: json!({"day":DAY,"stream":"mic","segment_key":key,"source":"audio","sentence_id":sentence_id}),
+        }],
+        &solstone_core_entity::unresolved_encoder(),
+    )
+    .unwrap();
+}
+
+fn sample_count(root: &Path, id: &str) -> usize {
+    solstone_core_entity::try_load_entity_voiceprints_file(root, id)
+        .unwrap()
+        .map_or(0, |archive| archive.rows)
+}
+
+#[tokio::test]
+async fn answering_taught_lines_takes_their_samples_back_and_removing_the_edit_teaches_nothing() {
+    let root = journal();
+    teach_bo(root.path(), A, 1);
+    teach_bo(root.path(), B, 2);
+    assert_eq!(sample_count(root.path(), "bo"), 2);
+    answer(root.path(), &[(A, 1), (B, 2)], ada()).await;
+    assert_eq!(speaker(root.path(), A, 1), Some(Some("ada".into())));
+    assert_eq!(sample_count(root.path(), "bo"), 0);
+    assert_eq!(sample_count(root.path(), "ada"), 0);
+
+    let (status, body) = remove(root.path(), 0).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    for (key, sentence_id) in [(A, 1), (B, 2)] {
+        assert_eq!(
+            speaker(root.path(), key, sentence_id),
+            Some(Some("bo".into())),
+            "the page names who it did before"
+        );
+    }
+    assert_eq!(sample_count(root.path(), "bo"), 0);
+}
+
+#[tokio::test]
+async fn an_edit_that_cannot_be_written_keeps_what_the_lines_taught() {
+    let root = journal();
+    teach_bo(root.path(), A, 1);
+    teach_bo(root.path(), B, 2);
+    let kept = || {
+        [A, B].map(|key| {
+            let talents = super::segment_dir(root.path(), DAY, "mic", key).join("talents");
+            let labels = std::fs::read(talents.join("speaker_labels.json")).unwrap();
+            (
+                serde_json::from_slice::<Value>(&labels).unwrap()["labels"].clone(),
+                owner_file(root.path(), key),
+                solstone_core_speaker_id::corrections::read_corrections(talents.parent().unwrap())
+                    .unwrap(),
+            )
+        })
+    };
+    let before = kept();
+    let body = json!({"lines":lines(&[(A, 1), (B, 2)]),"speaker":ada()}).to_string();
+    let response = set_lines_checked(
+        root.path(),
+        &fixed_clock(),
+        DAY,
+        "rec",
+        "work",
+        body.as_bytes(),
+        || Err("the activity edit failed".to_owned()),
+    );
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(kept(), before);
+    assert_eq!(sample_count(root.path(), "bo"), 2);
+}

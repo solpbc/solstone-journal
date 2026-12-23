@@ -323,18 +323,19 @@ fn ac7_last_correction_for_sentence_wins() {
 }
 
 #[test]
-fn ac8_null_correction_is_noop_unless_identify_undo() {
+fn ac8_null_correction_is_noop_unless_it_names_no_one() {
     let segment = temporary_segment("null-correction");
     let path = labels_path(&segment);
     fs::write(
         corrections_path(&segment),
-        br#"{"corrections":[{"sentence_id":1,"corrected_speaker":null},{"sentence_id":2,"corrected_speaker":null,"correction_kind":"identify_undo"}]}"#,
+        br#"{"corrections":[{"sentence_id":1,"corrected_speaker":null},{"sentence_id":2,"corrected_speaker":null,"correction_kind":"identify_undo"},{"sentence_id":3,"original_speaker":"three","corrected_speaker":null,"correction_kind":"teaching_withdrawn"}]}"#,
     )
     .expect("corrections are written");
     let fresh_labels = serde_json::from_str::<Value>(
         r#"[
           {"sentence_id":1,"speaker":"one","confidence":"low","method":"acoustic"},
-          {"sentence_id":2,"speaker":"two","confidence":"medium","method":"context"}
+          {"sentence_id":2,"speaker":"two","confidence":"medium","method":"context"},
+          {"sentence_id":3,"speaker":"three","confidence":"high","method":"acoustic"}
         ]"#,
     )
     .expect("fixture is valid JSON")
@@ -351,6 +352,9 @@ fn ac8_null_correction_is_noop_unless_identify_undo() {
     assert_eq!(result["labels"][1]["speaker"], Value::Null);
     assert_eq!(result["labels"][1]["confidence"], Value::Null);
     assert_eq!(result["labels"][1]["method"], Value::Null);
+    assert_eq!(result["labels"][2]["speaker"], Value::Null);
+    assert_eq!(result["labels"][2]["confidence"], Value::Null);
+    assert_eq!(result["labels"][2]["method"], Value::Null);
     fs::remove_dir_all(segment).expect("temporary segment is removed");
 }
 

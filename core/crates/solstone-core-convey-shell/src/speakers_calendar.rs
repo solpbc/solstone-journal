@@ -549,6 +549,20 @@ pub(crate) fn load_speaker_labels(path: &Path) -> Option<Value> {
     read_json(&path.join("talents/speaker_labels.json"))
 }
 
+/// The owner's answer the pages show for one line, if there is one. An error
+/// when the segment's answers can't be read.
+pub(crate) fn shown_answer(
+    path: &Path,
+    source: &str,
+    sentence_id: i64,
+) -> Result<Option<solstone_core_transcripts::OwnerAnswer>, String> {
+    let mut who = solstone_core_transcripts::load_who_spoke(path, Some(source), None);
+    match who.owner_unreadable {
+        Some(unreadable) => Err(unreadable.detail),
+        None => Ok(who.owner_set.remove(&sentence_id)),
+    }
+}
+
 /// Resolve the same source and owner answers the transcript page shows. Keep
 /// unresolvable machine rows anonymous, so counts include the source's lines.
 pub(crate) fn effective_speaker_labels(path: &Path, requested: Option<&str>) -> Option<Value> {

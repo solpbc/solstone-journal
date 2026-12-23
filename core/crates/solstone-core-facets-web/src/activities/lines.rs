@@ -4,13 +4,14 @@
 //! Who said an activity's lines, in the owner's words.
 //!
 //! The owner names one speaker for a set of the activity's transcript lines.
-//! The answers go to the owner line-label store, never to the segment's
-//! speaker labels, corrections, voiceprints or owner-voice state, and the
+//! The answers go to the owner line-label store and teach no voice, and the
 //! activity records an `owner:lines` edit with each line's answer token and
-//! the owner answer it replaced. Removing that edit puts back what it
+//! what the owner had said before. Removing that edit puts back what it
 //! replaced, line by line, unless a later answer has taken the line since.
-//! The activity's edit history is the record of both; they write nothing
-//! else beyond the answers, the activity and the owner's ask.
+//! A line the owner had taught to someone else stops teaching them
+//! (`owner_line_labels` says how); removing the edit names them again and
+//! teaches nothing. The activity's edit history is the record of both; they
+//! write nothing else beyond the answers, the activity and the owner's ask.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

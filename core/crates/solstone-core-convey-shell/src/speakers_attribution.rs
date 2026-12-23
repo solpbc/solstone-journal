@@ -142,6 +142,59 @@ fn stale_line_response(locale: &str) -> Response {
     )
 }
 
+fn already_named(locale: &str) -> Response {
+    err(
+        locale,
+        "speaker_attribution_state_invalid",
+        "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
+        &window_catalog::text(
+            locale,
+            "journal.window.speakers.attribution.attribution.response.detail.pick.a.sentence.without.a.speaker",
+        ),
+        StatusCode::BAD_REQUEST,
+    )
+}
+
+/// Run `teach` for a line the owner had answered "I don't know", dropping that
+/// answer with it so the pages show who was taught. If either fails the answer
+/// stays. `unknown` is the answer's token; without one, `teach` just runs.
+#[allow(clippy::result_large_err)]
+fn instead_of_unknown(
+    locale: &str,
+    root: &std::path::Path,
+    segment: &std::path::Path,
+    fields: &Fields,
+    unknown: Option<String>,
+    teach: impl FnOnce() -> Result<(), (String, bool)>,
+) -> Result<(), Response> {
+    use solstone_core_speaker_resolve::owner_line_labels::{
+        LineRevert, OwnerLine, RevertOutcome, revert_owner_line_labels_then,
+    };
+    let taught = match unknown {
+        None => teach(),
+        Some(token) => {
+            let answer = LineRevert {
+                line: OwnerLine {
+                    segment_dir: segment.to_path_buf(),
+                    source: fields.source.clone(),
+                    sentence_id: fields.sentence_id,
+                },
+                tokens: BTreeSet::from([token]),
+                restore: None,
+            };
+            revert_owner_line_labels_then(root, &[answer], |outcomes| {
+                if outcomes == [RevertOutcome::Reverted] {
+                    teach()
+                } else {
+                    Err(("the line's answer changed".to_owned(), true))
+                }
+            })
+            .map_err(|error| line_refused(locale, &error))?
+        }
+    };
+    taught.map_err(|(detail, labels)| write_error(locale, detail, labels))
+}
+
 /// Whether a stored label matched someone the pages don't name it as: the
 /// owner once their saved voice is gone, say, or a person no longer admitted.
 /// The pages show such a line without a speaker, so it can be given one.
@@ -214,10 +267,35 @@ pub(crate) fn teach_line(
     if let Err(response) = entity_allowed(locale, root, &fields.speaker) {
         return response;
     }
+    // What the owner said about the line stands over its label.
+    let unknown = match crate::speakers_calendar::shown_answer(
+        segment,
+        &fields.source,
+        fields.sentence_id,
+    ) {
+        Ok(None) => None,
+        Ok(Some(answer)) => match answer.speaker {
+            None => Some(answer.set_at),
+            Some(id) if id == fields.speaker => None,
+            Some(_) => return already_named(locale),
+        },
+        Err(detail) => {
+            return line_refused(
+                locale,
+                &solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError::FileUnreadable(
+                    detail,
+                ),
+            );
+        }
+    };
     if current.is_some_and(|row| {
         row.get("speaker").and_then(Value::as_str) == Some(fields.speaker.as_str())
             && row.get("method").and_then(Value::as_str) == Some("user_assigned")
     }) {
+        if let Err(response) = instead_of_unknown(locale, root, segment, fields, unknown, || Ok(()))
+        {
+            return response;
+        }
         let principal = admitted_owner(root);
         let mut response = json!({"success":true,"status":"already_assigned","stream_layout":layout_name(fields.layout)});
         if principal.as_deref() == Some(fields.speaker.as_str()) {
@@ -228,16 +306,7 @@ pub(crate) fn teach_line(
     if current.is_some_and(|row| {
         row.get("speaker").and_then(Value::as_str).is_some() && !match_names_no_one(root, row)
     }) {
-        return err(
-            locale,
-            "speaker_attribution_state_invalid",
-            "journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",
-            &window_catalog::text(
-                locale,
-                "journal.window.speakers.attribution.attribution.response.detail.pick.a.sentence.without.a.speaker",
-            ),
-            StatusCode::BAD_REQUEST,
-        );
+        return already_named(locale);
     }
     if !sentence_exists(segment, &fields.source, fields.sentence_id) {
         return sentence_missing(
@@ -270,24 +339,15 @@ pub(crate) fn teach_line(
     // The match no page showed. Its sample of this line goes first: a merge can
     // have left it in this same voice.
     let old_speaker = current.and_then(|row| row.get("speaker").and_then(Value::as_str));
-    if let Some(old) = old_speaker
-        && let Err(error) = remove_sample(root, fields, old)
-    {
-        return write_error(locale, error, false);
-    }
-    if let Err(error) = keep_voice(root, fields, voice, embedding) {
-        return write_error(locale, error, false);
-    }
-    if let Err(error) = patch(segment, fields.sentence_id, &fields.speaker) {
-        return write_error(locale, error, true);
-    }
-    if let Err(error) = correction(
-        segment,
-        fields.sentence_id,
-        &fields.speaker,
-        old_method.as_deref(),
-    ) {
-        return write_error(locale, error, true);
+    let taught = instead_of_unknown(locale, root, segment, fields, unknown, || {
+        if let Some(old) = old_speaker {
+            remove_sample(root, fields, old).map_err(|error| (error, false))?;
+        }
+        keep_voice(root, fields, voice, embedding).map_err(|error| (error, false))?;
+        name_taught(root, segment, fields, old_method.as_deref()).map_err(|error| (error, true))
+    });
+    if let Err(response) = taught {
+        return response;
     }
     if let Err(error) = action(
         root,
@@ -1208,6 +1268,34 @@ fn write_voiceprint(
 ) -> Result<(), String> {
     solstone_core_speaker_resolve::direct_voiceprints::write_voiceprint(root, &fields.speaker, embedding, json!({"day":fields.day,"stream_layout":layout_name(fields.layout),"stream":fields.stream,"segment_key":fields.segment_key,"source":fields.source,"sentence_id":fields.sentence_id}), &encoder()).map_err(|error| error.to_string())
 }
+
+/// Log and label the line a voice was just taught from. The label goes last,
+/// because it is what makes the line count; if either fails, what was saved
+/// before it is taken out again.
+fn name_taught(
+    root: &std::path::Path,
+    segment: &std::path::Path,
+    fields: &Fields,
+    old_method: Option<&str>,
+) -> Result<(), String> {
+    use solstone_core_speaker_id::corrections::{append_correction, take_back_correction};
+    let row = correction(fields.sentence_id, &fields.speaker, old_method);
+    let saved = append_correction(segment, row.clone())
+        .map_err(|error| error.to_string())
+        .and_then(|()| {
+            patch(segment, fields.sentence_id, &fields.speaker).inspect_err(|_| {
+                if let Err(error) = take_back_correction(segment, &row) {
+                    log::error!("a line that couldn't be taught stays in its log: {error}");
+                }
+            })
+        });
+    saved.inspect_err(|_| {
+        if let Err(error) = remove_sample(root, fields, &fields.speaker) {
+            log::error!("a line that couldn't be taught left its sample: {error}");
+        }
+    })
+}
+
 fn patch(segment: &std::path::Path, sentence_id: i64, speaker: &str) -> Result<(), String> {
     let mut patch = Map::new();
     patch.insert("speaker".to_owned(), json!(speaker));
@@ -1217,12 +1305,14 @@ fn patch(segment: &std::path::Path, sentence_id: i64, speaker: &str) -> Result<(
         .map_err(|error| error.to_string())
 }
 fn correction(
-    segment: &std::path::Path,
     sentence_id: i64,
     corrected_speaker: &str,
     original_method: Option<&str>,
-) -> Result<(), String> {
-    solstone_core_speaker_id::corrections::append_correction(segment, json!({"sentence_id":sentence_id,"original_speaker":null,"corrected_speaker":corrected_speaker,"original_method":original_method,"timestamp":Timestamp::now().as_millisecond()}).as_object().expect("correction is object").clone()).map_err(|error| error.to_string())
+) -> Map<String, Value> {
+    json!({"sentence_id":sentence_id,"original_speaker":null,"corrected_speaker":corrected_speaker,"original_method":original_method,"timestamp":Timestamp::now().as_millisecond()})
+        .as_object()
+        .expect("correction is object")
+        .clone()
 }
 #[allow(clippy::result_large_err)]
 pub(crate) fn entity_allowed(

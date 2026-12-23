@@ -30,7 +30,8 @@ use crate::owner_detection::segment_overlap_fraction;
 use crate::retired_model::source_from_retired_model;
 use crate::segment_catalog::resolve_exact_dir;
 
-const MANUAL_OWNER_METHODS: [&str; 3] = ["user_assigned", "user_corrected", "user_confirmed"];
+pub(crate) const MANUAL_OWNER_METHODS: [&str; 3] =
+    ["user_assigned", "user_corrected", "user_confirmed"];
 
 /// Terminal and continuation reasons for owner-tier resolution.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

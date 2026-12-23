@@ -12,8 +12,8 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_entity::{
-    EntityResolutionError, EntityTrustLock, VoiceprintOperationError, VoiceprintRemoval,
-    hold_entity_trust_lock, recover_interrupted_entity_merge, remove_voiceprints_by_key_in_dir,
+    EntityResolutionError, EntityTrustLock, VoiceprintRemoval, hold_entity_trust_lock,
+    recover_interrupted_entity_merge, remove_voiceprints_by_key_in_dir,
     try_load_entity_voiceprints_in_dir, unresolved_encoder,
 };
 use solstone_core_journal_io::{JournalRoot, LockOptions, ObjectIdentity, hold_lock};
@@ -27,6 +27,7 @@ use solstone_core_speaker_id::labels::{
 };
 
 use crate::backfill::{labels_json, metadata_json, owner_voice_absent};
+use crate::direct_voiceprints::samples_unusable;
 use crate::long_job::{RunningJobs, let_others_in};
 use crate::owner_admission::{OWNER_IDENTITY_INVALID_REASON, OwnerAdmission, admitted_owner_id};
 use crate::owner_centroid::load_centroid_of_admitted_owner;
@@ -485,14 +486,10 @@ impl Attempt<'_> {
             });
         match removed {
             Ok(_) => Ok(None),
-            Err(
-                error @ (VoiceprintOperationError::Lifecycle(_)
-                | VoiceprintOperationError::Lock(_)
-                | VoiceprintOperationError::Path(_)
-                | VoiceprintOperationError::Write(_)
-                | VoiceprintOperationError::PublicationRefused(_)),
-            ) => Err(error.to_string()),
-            Err(error) => self.leave(&removal.entity_id, SAMPLES_UNUSABLE, &error),
+            Err(error) if samples_unusable(&error) => {
+                self.leave(&removal.entity_id, SAMPLES_UNUSABLE, &error)
+            }
+            Err(error) => Err(error.to_string()),
         }
     }
 
@@ -758,7 +755,12 @@ mod tests {
         solstone_core_entity::save_voiceprints_batch(root, id, &items, &encoder).unwrap();
     }
 
-    fn make_segment_with_labels(root: &Path, day: &str, segment_name: &str, labels_val: Value) {
+    fn make_segment_with_labels(
+        root: &Path,
+        day: &str,
+        segment_name: &str,
+        labels_val: Value,
+    ) -> PathBuf {
         let seg_dir = root.join("chronicle").join(day).join(segment_name);
         let talents_dir = seg_dir.join("talents");
         fs::create_dir_all(&talents_dir).unwrap();
@@ -768,6 +770,7 @@ mod tests {
             .into_bytes();
         bytes.push(b'\n');
         fs::write(talents_dir.join("speaker_labels.json"), bytes).unwrap();
+        seg_dir
     }
 
     #[test]
@@ -859,13 +862,14 @@ mod tests {
         make_owner(root, "owner_user");
         make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
 
-        // Reference a missing entity in labels
-        let bad_labels = serde_json::json!({
-            "labels": [
-                {"sentence_id": 1, "speaker": "ghost_entity", "method": "acoustic", "confidence": "high"}
-            ]
-        });
-        make_segment_with_labels(root, "20260101", "120000_300", bad_labels);
+        // Labels that can't be read might name anyone.
+        let segment = make_segment_with_labels(
+            root,
+            "20260101",
+            "120000_300",
+            serde_json::json!({"labels": []}),
+        );
+        fs::write(segment.join("talents/speaker_labels.json"), "{").unwrap();
 
         let req_commit = StartRepairRequest {
             operation_id: Some("op_gap_1".to_owned()),
@@ -877,6 +881,61 @@ mod tests {
 
         // Ledger must NOT contain accepted event
         assert!(!ledger_path(root).exists());
+    }
+
+    /// Deleting someone leaves their name on old labels. A repair runs past
+    /// them: it touches no recording but the ones it repairs, and there it
+    /// keeps the names the owner gave.
+    #[test]
+    fn a_repair_runs_past_labels_naming_someone_deleted() {
+        let temp = tempdir().unwrap();
+        let root = temp.path();
+        make_owner(root, "owner_user");
+        make_non_person_with_vp(root, "coffee_shop", "Place", "120000_300");
+        let entity = serde_json::json!({"id": "ada", "name": "Ada Lane", "type": "Person"});
+        fs::create_dir_all(root.join("entities/ada")).unwrap();
+        fs::write(root.join("entities/ada/entity.json"), entity.to_string()).unwrap();
+        let repaired = make_segment_with_labels(
+            root,
+            "20260101",
+            "120000_300",
+            serde_json::json!({"labels": [
+                {"sentence_id": 1, "speaker": "ada", "method": "user_assigned", "confidence": "high"},
+                {"sentence_id": 2, "speaker": "coffee_shop", "method": "acoustic", "confidence": "high"}
+            ]}),
+        );
+        let other = make_segment_with_labels(
+            root,
+            "20260101",
+            "130000_300",
+            serde_json::json!({"labels": [
+                {"sentence_id": 1, "speaker": "ada", "method": "acoustic", "confidence": "high"}
+            ]}),
+        );
+        let labels =
+            |segment: &Path| fs::read(segment.join("talents/speaker_labels.json")).unwrap();
+        let before = labels(&other);
+        solstone_core_facets::delete_journal_entity(root, "ada").unwrap();
+        assert!(!root.join("entities/ada").exists());
+        assert_eq!(labels(&other), before, "a delete leaves the name");
+
+        let request = StartRepairRequest {
+            operation_id: Some("op_deleted_1".to_owned()),
+            commit: true,
+            now_ms: 1000,
+        };
+        let done = start_repair(root, request).unwrap();
+        assert_eq!(done["status"], "completed", "{done}");
+        assert!(!root.join("entities/coffee_shop/voiceprints.npz").exists());
+        assert_eq!(labels(&other), before);
+        let payload: Value = serde_json::from_slice(&labels(&repaired)).unwrap();
+        let rows = payload["labels"].as_array().unwrap();
+        let named = rows
+            .iter()
+            .map(|row| row["speaker"].as_str())
+            .collect::<Vec<_>>();
+        assert!(named.contains(&Some("ada")), "{payload}");
+        assert!(!named.contains(&Some("coffee_shop")), "{payload}");
     }
 
     fn collect_all_files(root: &Path) -> Vec<(PathBuf, Vec<u8>)> {

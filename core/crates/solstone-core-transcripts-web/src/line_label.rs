@@ -5,9 +5,10 @@
 //!
 //! Setting writes the owner's answer for the line to the owner line-label
 //! store; removing deletes the line's answer whoever gave it, so the line
-//! goes back to the journal's guess. Neither touches the segment's speaker
-//! labels, corrections, voiceprints or owner-voice state, and neither writes
-//! an activity edit. After a change the journal is asked to think again the
+//! goes back to the journal's guess. Neither teaches a voice, and neither
+//! writes an activity edit. A line the owner had taught to someone else stops
+//! teaching them when it is set (`owner_line_labels` says how); its removal
+//! doesn't teach them again. After a change the journal is asked to think again the
 //! activities over the segment and the day's briefing.
 
 use std::collections::BTreeSet;

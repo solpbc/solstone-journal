@@ -22,6 +22,7 @@ fn journal() -> tempfile::TempDir {
     entity(root.path(), "owner", json!({"is_principal": true}));
     entity(root.path(), "ada", json!({}));
     entity(root.path(), "bo", json!({}));
+    entity(root.path(), "cy", json!({}));
     // Any journal that has used its people has the journal-wide trust lock.
     drop(hold_entity_trust_lock(root.path()).unwrap());
     root
@@ -698,10 +699,10 @@ fn a_revert_puts_the_prior_answer_back_verbatim_under_its_surviving_id() {
     assert_eq!(changed_paths(&before, &tree(root.path())), BTreeSet::new());
 }
 
-#[test]
-fn answers_never_touch_voice_evidence_or_owner_voice_state() {
-    let root = journal();
-    let segment = segment_dir(root.path(), "120000_300");
+/// A segment with four spoken lines and a voice for each: line `n` sounds like
+/// `voice(n - 1)`.
+fn recorded_segment(root: &Path) -> PathBuf {
+    let segment = segment_dir(root, "120000_300");
     fs::create_dir_all(&segment).unwrap();
     let statements = 4_usize;
     let payload = segment.join("payload.f32");
@@ -738,6 +739,13 @@ fn answers_never_touch_voice_evidence_or_owner_voice_state() {
     });
     solstone_core_speaker_id::writer::write_request(&serde_json::to_vec(&request).unwrap())
         .unwrap();
+    segment
+}
+
+#[test]
+fn answers_change_no_voice_when_no_line_was_taught_to_someone_else() {
+    let root = journal();
+    let segment = recorded_segment(root.path());
     for (id, sentence_id) in [("owner", 1), ("ada", 2), ("bo", 3)] {
         let metadata = json!({"day": DAY, "stream_layout": "named", "stream": STREAM,
             "segment_key": "120000_300", "source": "audio", "sentence_id": sentence_id,
@@ -1085,3 +1093,6 @@ fn owner_line_label_errors_render_identically_in_english() {
         );
     }
 }
+
+#[path = "taught_lines_tests.rs"]
+mod taught;

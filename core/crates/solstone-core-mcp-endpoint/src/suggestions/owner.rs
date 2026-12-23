@@ -12,6 +12,7 @@ use axum::{Extension, Json};
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use solstone_core_speaker_id::owner_line_labels::owner_line_entry_from_value;
 use solstone_core_speaker_resolve::owner_line_labels::{
     LineRevert, LineSpeaker, OwnerLine, revert_owner_line_labels_then,
 };
@@ -1117,7 +1118,12 @@ pub async fn undo_suggestion(
                                     .and_then(Value::as_str)
                                     .ok_or("missing line token")?
                                     .to_owned()]),
-                                restore: None,
+                                // Who the owner had taught the line to, if anyone.
+                                restore: item
+                                    .get("prior")
+                                    .filter(|prior| !prior.is_null())
+                                    .map(owner_line_entry_from_value)
+                                    .transpose()?,
                             })
                         })
                         .collect::<Result<_, String>>()?;

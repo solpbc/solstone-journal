@@ -213,3 +213,51 @@ async fn refusals_change_nothing() {
         assert!(asks(root.path()).is_empty(), "{body}");
     }
 }
+
+#[tokio::test]
+async fn answering_a_taught_line_takes_its_sample_back() {
+    let root = journal();
+    let mic = segment_dir(root.path(), "mic");
+    write(
+        &mic.join("talents/speaker_labels.json"),
+        &json!({"labels":[
+            {"sentence_id":1,"speaker":"bo","confidence":"high","method":"user_assigned"}
+        ]})
+        .to_string(),
+    );
+    // Two samples: one from this line, one from the same line of another stream.
+    for stream in ["mic", "phone"] {
+        solstone_core_entity::save_voiceprints_batch(
+            root.path(),
+            "bo",
+            &[solstone_core_entity::VoiceprintItem {
+                embedding: vec![1.0; 256],
+                metadata: json!({"day":DAY,"stream":stream,"segment_key":KEY,"source":"audio","sentence_id":1}),
+            }],
+            &solstone_core_entity::unresolved_encoder(),
+        )
+        .unwrap();
+    }
+    let samples = |id: &str| {
+        solstone_core_entity::try_load_entity_voiceprints_file(root.path(), id)
+            .unwrap()
+            .map_or_else(Vec::new, |archive| archive.metadata)
+    };
+    let line = json!({"source":"audio","sentence_id":1,"speaker":{"kind":"person","id":"ada"}});
+    let (status, body) = post(root.path(), "", true, line).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(answer(root.path()), Some(Some("ada".into())));
+    assert_eq!(samples("bo").len(), 1);
+    assert!(samples("bo")[0].contains("phone"), "{:?}", samples("bo"));
+    assert!(samples("ada").is_empty());
+
+    // Taking the answer away brings back neither the name nor the sample.
+    let line = json!({"source":"audio","sentence_id":1});
+    let (status, body) = post(root.path(), "/remove", true, line).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let labels: Value =
+        serde_json::from_slice(&fs::read(mic.join("talents/speaker_labels.json")).unwrap())
+            .unwrap();
+    assert_eq!(labels["labels"][0]["speaker"], Value::Null);
+    assert_eq!(samples("bo").len(), 1);
+}

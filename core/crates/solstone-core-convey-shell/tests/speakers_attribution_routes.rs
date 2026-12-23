@@ -2546,3 +2546,187 @@ fn publish_owner_glow(root: &Path) {
     .unwrap();
     write_embeddings(&dir.join("glow-0.gnpz"), &[unit(0., 1.)]);
 }
+
+/// A line in no one's voice, with two people it could be, and its folder.
+fn teachable() -> (Journal, PathBuf) {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("old", false);
+    journal.entity("new", false);
+    journal.owner_centroid();
+    journal.segment_at(SEGMENT, json!({"labels":[]}), unit(0.0, 1.0));
+    let segment = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join(SEGMENT);
+    (journal, segment)
+}
+
+async fn assign(journal: &Journal, speaker: &str) -> (StatusCode, Value) {
+    call(
+        router(journal.0.clone()),
+        "/app/speakers/api/assign-attribution",
+        teaching(request(), speaker),
+    )
+    .await
+}
+
+fn say(journal: &Journal, segment: &Path, speaker: Option<&str>) {
+    use solstone_core_speaker_resolve::owner_line_labels::{
+        LineSpeaker, OwnerLine, set_owner_line_labels,
+    };
+    let line = OwnerLine {
+        segment_dir: segment.to_path_buf(),
+        source: SOURCE.to_owned(),
+        sentence_id: 1,
+    };
+    let speaker = speaker.map_or(LineSpeaker::Unknown, |id| {
+        LineSpeaker::Person(id.to_owned())
+    });
+    set_owner_line_labels(&journal.0, &[line], &speaker).expect("the owner's answer");
+}
+
+/// How many samples `id` has.
+fn sample_count(journal: &Journal, id: &str) -> usize {
+    solstone_core_entity::try_load_entity_voiceprints_file(&journal.0, id)
+        .expect("samples")
+        .map_or(0, |archive| archive.rows)
+}
+
+fn label_speaker(segment: &Path) -> Value {
+    let bytes = fs::read(segment.join("talents/speaker_labels.json")).expect("labels");
+    let labels: Value = serde_json::from_slice(&bytes).expect("valid labels");
+    labels["labels"][0]["speaker"].clone()
+}
+
+/// The answer on the line: none, "I don't know", or a person.
+fn answered(segment: &Path) -> Option<Option<String>> {
+    solstone_core_transcripts::load_who_spoke(segment, Some(SOURCE), None)
+        .owner_set
+        .remove(&1)
+        .map(|answer| answer.speaker)
+}
+
+#[tokio::test]
+async fn correcting_a_taught_line_takes_its_sample_back_and_teaches_no_one() {
+    let (journal, segment) = teachable();
+    let (status, body) = assign(&journal, "old").await;
+    assert_eq!(
+        (status, &body["status"]),
+        (StatusCode::OK, &json!("assigned")),
+        "{body}"
+    );
+    assert_eq!(sample_count(&journal, "old"), 1);
+
+    let mut correct = request();
+    correct["new_speaker"] = json!("new");
+    let (status, body) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/correct-attribution",
+        correct,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(who_spoke(&segment).as_deref(), Some("new"));
+    assert_eq!(sample_count(&journal, "old"), 0);
+    assert_eq!(sample_count(&journal, "new"), 0);
+    assert_eq!(label_speaker(&segment), Value::Null);
+
+    // The line can be taught to the person it now names, and to no one else.
+    let before = content_snapshot(&journal.0);
+    let (status, body) = assign(&journal, "old").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert_eq!(
+        body["reason_code"], "speaker_attribution_state_invalid",
+        "{body}"
+    );
+    assert_eq!(content_snapshot(&journal.0), before);
+    let (status, body) = assign(&journal, "new").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(sample_count(&journal, "new"), 1);
+    assert_eq!(label_speaker(&segment), "new");
+    assert_eq!(who_spoke(&segment).as_deref(), Some("new"));
+}
+
+#[tokio::test]
+async fn teaching_a_line_answered_i_dont_know_replaces_that_answer() {
+    let (journal, segment) = teachable();
+    say(&journal, &segment, None);
+    assert_eq!(answered(&segment), Some(None));
+
+    // While any of the files can't be saved, the answer stays and nothing is
+    // taught.
+    let talents = segment.join("talents");
+    for lock in [
+        talents.join("owner_line_labels.json.lock"),
+        journal.0.join("entities/old/voiceprints.npz.lock"),
+        talents.join("speaker_corrections.json.lock"),
+        talents.join("speaker_labels.json.lock"),
+    ] {
+        let _ = fs::remove_file(&lock);
+        fs::create_dir(&lock).expect("a folder where the lock goes");
+        let (status, body) = assign(&journal, "old").await;
+        assert!(!status.is_success(), "{lock:?}: {body}");
+        assert_eq!(answered(&segment), Some(None), "{lock:?}");
+        assert_eq!(sample_count(&journal, "old"), 0, "{lock:?}");
+        assert_eq!(label_speaker(&segment), Value::Null, "{lock:?}");
+        let log = solstone_core_speaker_id::corrections::read_corrections(&segment);
+        assert_eq!(log.expect("corrections"), Vec::<Value>::new(), "{lock:?}");
+        fs::remove_dir(&lock).expect("the lock is free");
+    }
+
+    let (status, body) = assign(&journal, "old").await;
+    assert_eq!(
+        (status, &body["status"]),
+        (StatusCode::OK, &json!("assigned")),
+        "{body}"
+    );
+    assert_eq!(answered(&segment), None);
+    assert_eq!(label_speaker(&segment), "old");
+    assert_eq!(sample_count(&journal, "old"), 1);
+}
+
+/// Answers given before a correction took teaching back can sit over a label
+/// that still teaches.
+#[tokio::test]
+async fn an_older_answer_over_a_taught_line_is_not_taken_for_agreement() {
+    let taught = json!({"labels":[
+        {"sentence_id":1,"speaker":"old","confidence":"high","method":"user_assigned"}
+    ]});
+    for (answer, status, reason, left) in [
+        (None, StatusCode::OK, None, None),
+        (
+            Some("new"),
+            StatusCode::BAD_REQUEST,
+            Some("speaker_attribution_state_invalid"),
+            Some(Some("new".to_owned())),
+        ),
+    ] {
+        let (journal, segment) = teachable();
+        say(&journal, &segment, answer);
+        set_labels(&journal.0, taught.clone());
+        let (got, body) = assign(&journal, "old").await;
+        assert_eq!(got, status, "{answer:?}: {body}");
+        match reason {
+            Some(reason) => assert_eq!(body["reason_code"], reason, "{body}"),
+            None => assert_eq!(body["status"], "already_assigned", "{body}"),
+        }
+        assert_eq!(answered(&segment), left, "{answer:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_line_whose_answers_cannot_be_read_is_not_taught() {
+    let (journal, segment) = teachable();
+    fs::write(segment.join("talents/owner_line_labels.json"), "{").expect("damaged answers");
+    let before = content_snapshot(&journal.0);
+    let (status, body) = assign(&journal, "old").await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(
+        body["reason_code"], "owner_line_answers_unreadable",
+        "{body}"
+    );
+    assert_eq!(content_snapshot(&journal.0), before);
+}

@@ -9,9 +9,9 @@ use std::path::Path;
 use serde_json::{Value, json};
 use solstone_core_entity::CanonicalKeyField::{Int, Str};
 use solstone_core_entity::{
-    EncoderIdentity, VoiceprintItem, VoiceprintKey, VoiceprintRemoval, VoiceprintRemovalReport,
-    load_entity_voiceprints_file, load_existing_voiceprint_keys, normalize_embedding,
-    remove_voiceprints_by_key, save_voiceprints_batch, saved_stream_layout,
+    EncoderIdentity, VoiceprintItem, VoiceprintKey, VoiceprintOperationError, VoiceprintRemoval,
+    VoiceprintRemovalReport, load_entity_voiceprints_file, load_existing_voiceprint_keys,
+    normalize_embedding, remove_voiceprints_by_key, save_voiceprints_batch, saved_stream_layout,
     voiceprint_key_from_metadata,
 };
 use solstone_core_journal_io::SegmentLayout;
@@ -91,6 +91,19 @@ impl DirectVoiceprintKey {
             "sentence_id": self.sentence_id,
         })
     }
+}
+
+/// Whether an error is about the saved samples themselves, so trying again
+/// can't help. The rest are about reaching or writing them.
+pub(crate) fn samples_unusable(error: &VoiceprintOperationError) -> bool {
+    !matches!(
+        error,
+        VoiceprintOperationError::Lifecycle(_)
+            | VoiceprintOperationError::Lock(_)
+            | VoiceprintOperationError::Path(_)
+            | VoiceprintOperationError::Write(_)
+            | VoiceprintOperationError::PublicationRefused(_)
+    )
 }
 
 /// One planned direct voiceprint, retaining its source for a replay after a crash.

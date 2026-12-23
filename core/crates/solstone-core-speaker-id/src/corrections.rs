@@ -18,6 +18,10 @@ use crate::json::{JsonError, write_python_compatible_json};
 
 const CORRECTIONS_FILE: &str = "speaker_corrections.json";
 
+/// `correction_kind` of the row that takes back a line the owner had taught:
+/// it names no one, so a relabel leaves the line without a speaker.
+pub const TEACHING_WITHDRAWN: &str = "teaching_withdrawn";
+
 /// Errors produced while reading or appending speaker corrections.
 #[derive(Debug)]
 pub enum CorrectionsError {
@@ -70,14 +74,34 @@ pub fn append_correction(
 
     let mut corrections = read_corrections_path(&path)?;
     corrections.push(Value::Object(correction));
+    write_corrections_path(&path, corrections)
+}
 
+/// Remove `correction` again when it is still the last row, for a change that
+/// failed after appending it. Any other log is left as it is.
+pub fn take_back_correction(
+    segment_dir: &Path,
+    correction: &Map<String, Value>,
+) -> Result<(), CorrectionsError> {
+    let path = corrections_path(segment_dir);
+    let _lock = hold_lock(&path, LockOptions::default()).map_err(CorrectionsError::Lock)?;
+
+    let mut corrections = read_corrections_path(&path)?;
+    if corrections.last().and_then(Value::as_object) != Some(correction) {
+        return Ok(());
+    }
+    corrections.pop();
+    write_corrections_path(&path, corrections)
+}
+
+fn write_corrections_path(path: &Path, corrections: Vec<Value>) -> Result<(), CorrectionsError> {
     let mut payload = Map::new();
     payload.insert("corrections".to_owned(), Value::Array(corrections));
     let bytes = write_python_compatible_json(&Value::Object(payload), 2)
         .map_err(CorrectionsError::Serialize)?
         .into_bytes();
 
-    atomic_replace(&path, &bytes, AtomicWriteOptions { mode: Some(0o600) })
+    atomic_replace(path, &bytes, AtomicWriteOptions { mode: Some(0o600) })
         .map_err(CorrectionsError::Write)
 }
 

@@ -746,8 +746,11 @@ pub fn apply_correction_overlay(label: &mut Map<String, Value>, correction: &Map
     let corrected_speaker = get_present(correction, "corrected_speaker");
     match corrected_speaker {
         None => {
-            let is_undo = matches!(correction.get("correction_kind"), Some(Value::String(kind)) if kind == "identify_undo");
-            if is_undo {
+            let names_no_one = matches!(
+                correction.get("correction_kind").and_then(Value::as_str),
+                Some("identify_undo" | crate::corrections::TEACHING_WITHDRAWN)
+            );
+            if names_no_one {
                 label.remove("candidate");
                 label.insert("speaker".to_owned(), Value::Null);
                 label.insert("confidence".to_owned(), Value::Null);

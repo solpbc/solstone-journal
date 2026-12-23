@@ -4,10 +4,15 @@
 //! Set, remove and restore the owner's own answers to "who said this line".
 //!
 //! The answers live in each segment's `talents/owner_line_labels.json`
-//! (format and read: `solstone_core_speaker_id::owner_line_labels`). Nothing
-//! here writes the segment's speaker labels, its corrections, any
-//! voiceprint or any owner-voice state: an answer is the owner's word about
-//! who spoke, never voice evidence.
+//! (format and read: `solstone_core_speaker_id::owner_line_labels`). An
+//! answer is the owner's word about who spoke, never voice evidence, and
+//! giving one teaches no voice.
+//!
+//! One thing an answer does change: a line the owner had taught to someone
+//! else stops teaching them. `taught_lines` takes that person's sample of the
+//! line back, logs the correction and clears the line's speaker label, inside
+//! the same change. Nothing here writes speaker labels, corrections,
+//! voiceprints or owner-voice state for any other line.
 //!
 //! Every write holds the journal's entity trust lock across validation and
 //! write, then the file's own lock, the order the owner's speaker fixes take
@@ -16,7 +21,8 @@
 //! nothing here recreates a segment, its `talents/` directory or a lock after
 //! a delete. A multi-segment change checks every segment and line before it
 //! writes any, and puts back the segments it already wrote if a later one
-//! fails, so a refused or failed change leaves every owner file as it was.
+//! fails, so a refused or failed change leaves every owner file, and
+//! everything a line had taught, as it was.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -36,6 +42,7 @@ use solstone_core_speaker_id::owner_line_labels::{
 use thiserror::Error;
 
 use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
+use crate::taught_lines::{TakenBack, TaughtLine, take_back, taught_in};
 
 /// Who the owner says spoke a line.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -92,7 +99,9 @@ pub struct SetLine {
     pub line: OwnerLine,
     /// The written entry's `set_at` token; a later conditional remove names it.
     pub set_at: String,
-    /// The owner's entry this one replaced, if any.
+    /// What the owner had said before, if anything: the entry this one
+    /// replaced or, for a line they had taught and never answered, one naming
+    /// who they taught. Putting it back teaches no voice.
     pub prior: Option<OwnerLineEntry>,
 }
 
@@ -357,7 +366,7 @@ pub fn set_reviewed_line(
         &|| Ok(()),
         Some((expected_candidate, expected_revision)),
     )
-    .map(|(set, _, _)| set)
+    .map(|set| set.results)
 }
 
 /// [`set_owner_line_labels`], renewing `checkpoint` before each step that
@@ -368,14 +377,14 @@ pub fn set_owner_line_labels_checked(
     speaker: &LineSpeaker,
     checkpoint: Checkpoint<'_>,
 ) -> Result<Vec<SetLine>, OwnerLineLabelError> {
-    set_locked(journal, lines, speaker, checkpoint, None).map(|(results, _, _)| results)
+    set_locked(journal, lines, speaker, checkpoint, None).map(|set| set.results)
 }
 
 /// [`set_owner_line_labels`], with `checkpoint` tested under the answer locks
 /// before each write, then `then` while the answers are still locked. When
-/// `then` fails, every owner file is put back to its exact prior bytes and its
-/// error is returned inside `Ok`; the outer error is a refused set, or a
-/// put-back that failed.
+/// `then` fails, every owner file is put back to its exact prior bytes, what
+/// the lines had taught is put back too, and its error is returned inside
+/// `Ok`; the outer error is a refused set, or a put-back that failed.
 pub fn set_owner_line_labels_checked_then<T, E>(
     journal: &Path,
     lines: &[OwnerLine],
@@ -383,32 +392,47 @@ pub fn set_owner_line_labels_checked_then<T, E>(
     checkpoint: Checkpoint<'_>,
     then: impl FnOnce(&[SetLine]) -> Result<T, E>,
 ) -> Result<Result<T, E>, OwnerLineLabelError> {
-    let (results, written, _trust) = set_locked(journal, lines, speaker, checkpoint, None)?;
-    finish(written, || then(&results))
+    let Locked {
+        results,
+        written,
+        taken,
+        _trust,
+    } = set_locked(journal, lines, speaker, checkpoint, None)?;
+    finish(written, taken, || then(&results))
 }
 
-/// Run `then` with `written` still locked, putting every written segment back
-/// when it fails.
+/// Run `then` with `written` still locked, putting every written segment and
+/// everything taken back from a voice where it was when it fails.
 fn finish<T, E>(
     written: Vec<Written>,
+    taken: TakenBack,
     then: impl FnOnce() -> Result<T, E>,
 ) -> Result<Result<T, E>, OwnerLineLabelError> {
-    match then() {
-        Ok(value) => Ok(Ok(value)),
-        Err(error) => match put_back(written) {
-            Ok(()) => Ok(Err(error)),
-            Err(failures) => Err(OwnerLineLabelError::Write(format!(
-                "the change that went with these answers failed, and segments couldn't be put back: {failures}"
-            ))),
-        },
+    let error = match then() {
+        Ok(value) => return Ok(Ok(value)),
+        Err(error) => error,
+    };
+    let failures = [taken.put_back(), put_back(written)]
+        .into_iter()
+        .filter_map(Result::err)
+        .collect::<Vec<_>>();
+    if failures.is_empty() {
+        Ok(Err(error))
+    } else {
+        Err(OwnerLineLabelError::Write(format!(
+            "the change that went with these answers failed, and segments couldn't be put back: {}",
+            failures.join("; ")
+        )))
     }
 }
 
-type Locked = (
-    Vec<SetLine>,
-    Vec<Written>,
-    solstone_core_entity::EntityTrustLock,
-);
+/// A set that is written and still locked.
+struct Locked {
+    results: Vec<SetLine>,
+    written: Vec<Written>,
+    taken: TakenBack,
+    _trust: solstone_core_entity::EntityTrustLock,
+}
 
 fn set_locked(
     journal: &Path,
@@ -422,9 +446,11 @@ fn set_locked(
     }
     let trust = hold_trust(journal)?;
     let speaker = resolve_speaker(journal, speaker)?;
-    let set_at =
-        solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Nanos);
+    let now = jiff::Timestamp::now();
+    let token = |at| solstone_core_time::utc_z(at, solstone_core_time::Precision::Nanos);
+    let set_at = token(now);
     let mut changes = Vec::new();
+    let mut given_away = Vec::new();
     let mut review_lock = None;
     let mut results = Vec::new();
     for (segment_dir, keys) in by_segment(lines.iter().map(|line| {
@@ -438,6 +464,13 @@ fn set_locked(
         let statements = statements(&segment, &source)?;
         let prepared = prepare(segment, checkpoint)?;
         let mut next = prepared.entries.clone();
+        // A review answers a suggested name, and a taught line has none.
+        let mut taught = match review {
+            Some(_) => BTreeMap::new(),
+            None => taught_in(segment_dir, &source).map_err(|detail| {
+                OwnerLineLabelError::Write(format!("speaker labels can't be read: {detail}"))
+            })?,
+        };
         for (requested, sentence_id) in keys {
             if requested != source {
                 return Err(OwnerLineLabelError::WrongSource {
@@ -471,7 +504,7 @@ fn set_locked(
                 speaker: speaker.clone(),
                 set_at: set_at.clone(),
             };
-            let prior = find(&prepared.entries, entry.key()).cloned();
+            let mut prior = find(&prepared.entries, entry.key()).cloned();
             if let Some((expected_candidate, expected_revision)) = review {
                 let talents = prepared
                     .talents
@@ -530,6 +563,27 @@ fn set_locked(
                     return Err(OwnerLineLabelError::ReviewChanged);
                 }
             }
+            if let Some(label) = taught.remove(&sentence_id) {
+                let id = label.get("speaker").and_then(Value::as_str);
+                let taught_to = surviving_id(journal, id.unwrap_or_default())?;
+                if speaker.as_ref() != Some(&taught_to) {
+                    // An answer for other words stands for nothing on this line.
+                    prior = prior.filter(|prior| prior.fingerprint == entry.fingerprint);
+                    // Its own token, so undoing this answer can tell them apart.
+                    prior.get_or_insert_with(|| OwnerLineEntry {
+                        speaker: Some(taught_to.clone()),
+                        set_at: token(now - jiff::SignedDuration::from_nanos(1)),
+                        ..entry.clone()
+                    });
+                    given_away.push(TaughtLine {
+                        segment_dir: segment_dir.to_path_buf(),
+                        source: source.clone(),
+                        sentence_id,
+                        speaker: taught_to,
+                        label,
+                    });
+                }
+            }
             upsert(&mut next, entry);
             results.push(SetLine {
                 line: OwnerLine {
@@ -545,7 +599,17 @@ fn set_locked(
     }
     let written = commit(changes, checkpoint)?;
     drop(review_lock);
-    Ok((results, written, trust))
+    // After the answers: their checkpoint reads who the lines name now.
+    let taken = match take_back(journal, given_away) {
+        Ok(taken) => taken,
+        Err(detail) => return Err(roll_back(written, OwnerLineLabelError::Write(detail))),
+    };
+    Ok(Locked {
+        results,
+        written,
+        taken,
+        _trust: trust,
+    })
 }
 
 /// Remove the owner's answers for `lines`. A line with no answer, or a
@@ -645,7 +709,7 @@ pub fn revert_owner_line_labels_then<T, E>(
         changes.push(Change { prepared, next });
     }
     let written = commit(changes, checkpoint)?;
-    finish(written, || then(&outcomes))
+    finish(written, TakenBack::default(), || then(&outcomes))
 }
 
 /// A segment's owner answers as they stand, for showing whether an owner

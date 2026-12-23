@@ -2921,3 +2921,88 @@ async fn same_person_rechecks_speaker_candidates_and_recovers_a_chained_merge() 
         "refused"
     );
 }
+
+#[tokio::test]
+async fn an_accepted_line_suggestion_takes_back_what_the_line_taught() {
+    set_test_suggestions_ready(true);
+    let journal = init_test_journal();
+    let root = journal.path();
+    let (day, key) = ("20261114", "090000_300");
+    setup_activity(root, "work", day, "meeting_1", "");
+    setup_entity(root, "work", "ada", "Ada", &[]);
+    setup_entity(root, "work", "bo", "Bo", &[]);
+    setup_transcript_segment(
+        root,
+        day,
+        "default",
+        key,
+        &[("09:00:10", "Good morning team")],
+    );
+    let segment = solstone_core_segment::SegmentDir::resolve(root, day, key, "default")
+        .unwrap()
+        .path()
+        .to_path_buf();
+    fs::create_dir_all(segment.join("talents")).unwrap();
+    let labels = segment.join("talents/speaker_labels.json");
+    fs::write(
+        &labels,
+        json!({"labels":[
+            {"sentence_id":1,"speaker":"bo","confidence":"high","method":"user_assigned"}
+        ]})
+        .to_string(),
+    )
+    .unwrap();
+    solstone_core_entity::save_voiceprints_batch(
+        root,
+        "bo",
+        &[solstone_core_entity::VoiceprintItem {
+            embedding: vec![1.0; 256],
+            metadata: json!({"day":day,"stream":"default","segment_key":key,"source":"audio","sentence_id":1}),
+        }],
+        &solstone_core_entity::unresolved_encoder(),
+    )
+    .unwrap();
+    let samples = |id: &str| {
+        solstone_core_entity::try_load_entity_voiceprints_file(root, id)
+            .unwrap()
+            .map_or(0, |archive| archive.rows)
+    };
+    let named = || {
+        solstone_core_speaker_resolve::owner_line_labels::current_owner_line_entries(&segment)
+            .unwrap()
+            .into_iter()
+            .map(|entry| entry.speaker)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(samples("bo"), 1);
+
+    let principal = DispatchPrincipal {
+        connection: "bearer:test-agent",
+        agent_identity: "bearer:test-agent",
+    };
+    let call = |tool, arguments: Value| {
+        dispatch_authenticated_tool_call(root, principal, tool, Some(&arguments), Timestamp::now())
+            .unwrap()
+            .value
+    };
+    let listed = call(ToolName::ListTranscripts, json!({"day": day}));
+    let submitted = call(
+        ToolName::SuggestCorrection,
+        json!({"kind":"who_said_it",
+            "target":{"reference":listed["transcripts"][0]["reference"],
+                "lines":[{"time":"09:00:10","starts_with":"Good morning"}]},
+            "value":{"speaker":"ada@work"},"basis":"owner_said",
+            "reason":"The owner identified Ada.","operation_id":"taught-line"}),
+    );
+    assert_eq!(submitted["status"], "pending", "{submitted}");
+    let id = submitted["suggestion_id"].as_str().unwrap();
+    for (step, name) in [("accept", "ada"), ("undo", "bo")] {
+        let uri = format!("/app/agents/api/suggestions/{id}/{step}");
+        let (status, body) = owner_call(root, "POST", &uri, Some(json!({})), true).await;
+        assert_eq!(status, StatusCode::OK, "{step}: {body}");
+        assert_eq!(named(), [Some(name.to_owned())], "{step}");
+        assert_eq!((samples("bo"), samples("ada")), (0, 0), "{step}");
+        let label: Value = serde_json::from_slice(&fs::read(&labels).unwrap()).unwrap();
+        assert_eq!(label["labels"][0]["speaker"], Value::Null, "{step}");
+    }
+}

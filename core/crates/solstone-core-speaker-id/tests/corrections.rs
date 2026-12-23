@@ -10,7 +10,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::Value;
 use solstone_core_journal_io::{LockError, LockOptions, hold_lock};
 use solstone_core_speaker_id::corrections::{
-    CorrectionsError, append_correction, read_corrections,
+    CorrectionsError, append_correction, read_corrections, take_back_correction,
 };
 
 const CORRECTIONS_ONE: &[u8] = b"{\n  \"corrections\": [\n    {\n      \"sentence_id\": 1,\n      \"original_speaker\": \"Jos\\u00e9 \\ud83d\\ude3a\",\n      \"corrected_speaker\": \"Zo\\u00eb \\ud83e\\udded\",\n      \"reason\": \"Caf\\u00e9 \\ud83e\\uddea\"\n    }\n  ]\n}";
@@ -235,5 +235,36 @@ fn ac7_append_refuses_when_lock_times_out_without_changing_bytes() {
         CorrectionsError::Lock(LockError::Timeout(_))
     ));
     assert_eq!(fs::read(&path).expect("corrections are readable"), before);
+    fs::remove_dir_all(segment).expect("temporary segment is removed");
+}
+
+#[test]
+fn a_correction_is_taken_back_only_while_it_is_the_last_one() {
+    let segment = temporary_segment("take-back");
+    let path = corrections_path(&segment);
+    fs::write(&path, CORRECTIONS_ONE).expect("corrections are written");
+    let added = serde_json::json!({"sentence_id": 2, "corrected_speaker": null, "timestamp": 5});
+    let added = added.as_object().expect("an object");
+    append_correction(&segment, added.clone()).expect("append succeeds");
+
+    take_back_correction(&segment, added).expect("the row just added goes");
+    assert_eq!(
+        fs::read(&path).expect("corrections are readable"),
+        CORRECTIONS_ONE
+    );
+
+    // Its twin isn't there any more, so nothing else is taken for it.
+    take_back_correction(&segment, added).expect("nothing to take back");
+    append_correction(&segment, added.clone()).expect("append succeeds");
+    let later = serde_json::json!({"sentence_id": 3, "corrected_speaker": "last"});
+    let later = later.as_object().expect("an object");
+    append_correction(&segment, later.clone()).expect("append succeeds");
+    take_back_correction(&segment, added).expect("a later row keeps the log as it is");
+    assert_eq!(
+        read_corrections(&segment)
+            .expect("corrections are readable")
+            .len(),
+        3
+    );
     fs::remove_dir_all(segment).expect("temporary segment is removed");
 }

@@ -6876,7 +6876,8 @@
     }
 
     // The owner's answer for who said this one line, or, for "back to your
-    // journal's guess", taking that answer away. No voice is taught or changed.
+    // journal's guess", taking that answer away. No voice is taught; a line
+    // the owner had taught to someone else stops teaching them.
     async function performLineLabel(trigger, target, voiceCtx = null) {
       const slot = trigger.closest('[data-speaker-slot]');
       const remove = target.kind === 'guess';
