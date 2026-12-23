@@ -368,7 +368,7 @@ function createHarness() {
   let historyIndex = 0;
   let registered = null;
   const window = {
-    appEvents: { linkLost: () => false },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
     SolViews: { register(name, definition) { registered = { name, definition }; } },
     SolStore: { never: () => new Promise(() => {}) },
     // The shell's focus helpers, as the page has them.

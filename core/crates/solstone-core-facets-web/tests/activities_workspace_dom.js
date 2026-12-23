@@ -347,7 +347,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
     else clearTimeout(id);
   };
   const win = { createViewReady: () => () => {},
-    appEvents: { linkLost: () => false },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
     addEventListener(type, fn) { (winListeners[type] ||= []).push(fn); },
     removeEventListener(type, fn) { winListeners[type] = (winListeners[type] || []).filter((l) => l !== fn); },
     dispatchEvent(event) { (winListeners[event.type] || []).forEach((fn) => fn(event)); },

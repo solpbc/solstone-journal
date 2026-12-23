@@ -773,6 +773,33 @@ asyncCase('outcomes: a proxy\'s refusal says nothing once the change may have be
   }
 });
 
+// Setup, and a page behind the PIN, have api.js and no live stream.
+asyncCase('a page with no stream reads, sends its changes, and tells what became of them', async () => {
+  const ends = {
+    saved: [(call) => call.respond(200, '{"ok":true}', JSON_TYPE), null],
+    'reply lost': [(call) => call.failTransport(), 'unknown'],
+    'refused by the phone\'s proxy': [(call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': 'x' }), 'not_sent'],
+    'listed as refused': [(call) => call.respond(409, '{}', JSON_TYPE), 'refused'],
+  };
+  for (const [how, [end, expected]] of Object.entries(ends)) {
+    const page = makePage({ scripts: ['api.js'] });
+    delete page.window.appEvents;
+    delete page.window.solMoves;
+    const read = settledState(page.window.apiJson('/init/api/state'));
+    await flush();
+    page.server.last().respond(200, '{"step":1}', JSON_TYPE);
+    await flush();
+    assert.deepStrictEqual(read.value, { step: 1 }, how);
+    const write = settledState(page.window.apiJson('/init/api/name', { method: 'POST', body: '{}' }));
+    await flush();
+    assert.strictEqual(page.server.calls.length, 2, `${how}: it is sent`);
+    end(page.server.last());
+    await flush();
+    if (expected) assert.strictEqual(page.window.writeOutcome(write.error, { refused: [409] }), expected, how);
+    else assert.deepStrictEqual(write.value, { ok: true }, how);
+  }
+});
+
 asyncCase('outcomes: a view\'s read through the store says the same', async () => {
   const page = makePage({ scripts: ['api.js', 'store.js'] });
   const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
