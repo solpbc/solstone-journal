@@ -879,6 +879,7 @@ async function main() {
   const words = (env, id) => env.window.JournalI18n.render(id);
   const UNCONFIRMED = 'journal.window.shared.write.unconfirmed';
   const NOT_SENT = 'journal.window.shared.write.not.sent';
+  const REJECTED = 'journal.window.notifications.rejected';
   const noteOf = (env, kind) => env.root.querySelector(`[data-notice-${kind}]`)?.getAttribute(`data-notice-${kind}`) || '';
   const rowOf = (env, id) => env.root.querySelector(`.notices-row[data-id="${id}"]`);
   const readsOf = (env, from) => env.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url.split('?')[0]).sort();
@@ -905,6 +906,17 @@ async function main() {
       assert.strictEqual(noteOf(env, 'write'), kept ? '' : 'unconfirmed');
       assert.strictEqual(rowOf(env, ID1).getAttribute('data-unread'), kept ? 'false' : 'true');
       assert.strictEqual(manual(journal).length, 1);
+      const several = noticeJournal([makeItem(ID1), makeItem(ID2)], kept ? 'ok' : 'never');
+      const list = mountNotifications({
+        fetch: async (url, init) => {
+          const answer = await several.fetch(url, init).catch(() => jsonResponse(200, {}));
+          return url.endsWith('/read') ? { ...answer, json: async () => { throw new TypeError('cut off'); } } : answer;
+        },
+      });
+      await flush();
+      await press(list, 'mark-shown');
+      assert.strictEqual(noteOf(list, 'batch'), kept ? '' : 'unconfirmed');
+      assert.strictEqual(manual(several).length, 2);
     }
   });
 
@@ -927,6 +939,7 @@ async function main() {
       await hold.give();
       assert.strictEqual(noteOf(env, 'write'), '', 'nothing is said on the other notice');
       assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), [[words(env, UNCONFIRMED), makeItem(ID1).title]]);
+      assert.strictEqual(said[0].action, `/app/notifications/${ID1}`);
       rowOf(env, ID1).click();
       await flush();
       assert.strictEqual(noteOf(env, 'write'), 'unconfirmed', 'it is still said beside its own');
@@ -954,6 +967,155 @@ async function main() {
     assert.strictEqual(rowOf(env, ID1).getAttribute('data-unread'), 'false');
     assert.strictEqual(noteOf(env, 'write'), '');
     assert.strictEqual(said.length, 0);
+  });
+
+  await runner.test('a change refused as a conflict after another notice was opened is told, unless the journal holds what was asked for', async () => {
+    for (const [stands, told] of [['unread', REJECTED], ['read', null], ['gone', null], ['no answer', UNCONFIRMED]]) {
+      const said = [];
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
+      const hold = holding({ fetch: (url, init) => (url === `/api/notifications/${ID1}/read` ? jsonResponse(409, {}) : journal.fetch(url, init)) }, (url) => url.includes(ID1));
+      const env = await openFirst(hold, withPage(said));
+      await press(env, 'read');
+      rowOf(env, ID2).click();
+      await flush();
+      await press(env, 'remove-ask');
+      if (stands === 'read') Object.assign(journal.rows[0], { read: true, attention_revision: 2 });
+      if (stands === 'gone') journal.rows.shift();
+      journal.revision += 1;
+      journal.down = stands === 'no answer';
+      const from = env.calls.length;
+      await hold.give();
+      assert.strictEqual(readsOf(env, from).filter((url) => url === '/api/notifications').length, 1, 'the list is read once');
+      assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), told ? [[words(env, told), makeItem(ID1).title]] : [], stands);
+      const unread = rowOf(env, ID1)?.getAttribute('data-unread');
+      assert.strictEqual(unread, stands === 'gone' ? undefined : String(stands !== 'read'), stands);
+      assert.strictEqual(noteOf(env, 'write'), '');
+      assert.ok(env.root.querySelector('[data-notice-confirm="remove"]'), 'the question on the open notice stays');
+    }
+  });
+
+  await runner.test('one of several refused as a conflict is in doubt until a read says what stands', async () => {
+    for (const [stands, ends] of [['unread', 'rejected'], ['read', ''], ['gone', '']]) {
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
+      let refused = true;
+      const env = mountNotifications({
+        fetch: (url, init) => (refused && url === `/api/notifications/${ID1}/read` ? jsonResponse(409, {}) : journal.fetch(url, init)),
+      });
+      await flush();
+      journal.down = true;
+      await press(env, 'mark-shown');
+      assert.strictEqual(noteOf(env, 'batch'), 'unconfirmed', 'no read has answered');
+      if (stands === 'read') Object.assign(journal.rows[0], { read: true, attention_revision: 2 });
+      if (stands === 'gone') journal.rows.shift();
+      journal.down = false;
+      env.ctx.back();
+      await flush();
+      assert.strictEqual(noteOf(env, 'batch'), ends, stands);
+      if (stands !== 'unread') continue;
+      refused = false;
+      await press(env, 'mark-shown');
+      assert.strictEqual(noteOf(env, 'batch'), '');
+      assert.ok(journal.rows[0].read, 'the next press is a change of its own');
+    }
+  });
+
+  await runner.test('several marked again after a doubt repeat the same operation, and what the journal answers is drawn', async () => {
+    const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'kept500');
+    const env = mountNotifications({
+      fetch: async (url, init) => {
+        const body = init?.body && JSON.parse(init.body);
+        const row = journal.rows.find((held) => url === `/api/notifications/${held.id}/read`);
+        // As the journal does with an operation it hasn't seen.
+        if (row && !journal.seen.has(body.operation_id) && body.attention_revision !== row.attention_revision) return jsonResponse(409, {});
+        return journal.fetch(url, init);
+      },
+    });
+    await flush();
+    journal.down = true;
+    await press(env, 'mark-shown');
+    assert.strictEqual(noteOf(env, 'batch'), 'unconfirmed');
+    assert.strictEqual(rowOf(env, ID1).getAttribute('data-unread'), 'true');
+    journal.mode = 'ok';
+    await press(env, 'mark-shown');
+    const operations = manual(journal).filter((post) => post.id === ID1).map((post) => post.operation);
+    assert.ok(operations.length === 2 && operations[0] === operations[1]);
+    assert.strictEqual(noteOf(env, 'batch'), '');
+    assert.strictEqual(rowOf(env, ID1).getAttribute('data-unread'), 'false');
+    await press(env, 'undo');
+    assert.ok(journal.rows.every((row) => !row.read), 'and it can be undone');
+  });
+
+  await runner.test('several marked with no answer: the page says what is unconfirmed and that the rest did not go', async () => {
+    const journal = noticeJournal([makeItem(ID1), makeItem(ID2), makeItem(ID3)], 'never');
+    const env = mountNotifications({ fetch: (url, init) => journal.fetch(url, init) });
+    await flush();
+    await press(env, 'mark-shown');
+    assert.strictEqual(manual(journal).length, 1);
+    const said = env.root.querySelectorAll('[data-notice-batch]').map((node) => node.getAttribute('data-notice-batch'));
+    assert.deepStrictEqual(said, ['unconfirmed', 'unsent']);
+  });
+
+  await runner.test('a row in doubt that cannot be asked about does not keep the next one from it', async () => {
+    const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'kept500');
+    let down = true;
+    const env = mountNotifications({
+      fetch: async (url, init) => {
+        if (init?.method === 'GET' && (down || url.endsWith(ID1))) throw new Error('no answer');
+        const answer = await journal.fetch(url, init);
+        if (!url.includes('unread=1')) return answer;
+        const body = await answer.json();
+        return jsonResponse(200, { ...body, items: body.items.filter((row) => !row.read) });
+      },
+    });
+    down = false;
+    await flush();
+    env.ctx.back();
+    await flush();
+    await press(env, 'filter');
+    down = true;
+    await press(env, 'mark-shown');
+    down = false;
+    const from = env.calls.length;
+    env.ctx.back();
+    await flush();
+    assert.deepStrictEqual(readsOf(env, from), ['/api/notifications', `/api/notifications/${ID1}`, `/api/notifications/${ID2}`]);
+    assert.strictEqual(noteOf(env, 'batch'), 'unconfirmed');
+  });
+
+  await runner.test('beside its notice a doubt is still said after another one was opened, a refusal is not', async () => {
+    for (const [status, still] of [[500, 'unconfirmed'], [403, '']]) {
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'never');
+      const env = await openFirst({
+        fetch: (url, init) => (url === `/api/notifications/${ID1}/read` ? jsonResponse(status, {}) : journal.fetch(url, init)),
+      });
+      await press(env, 'read');
+      assert.strictEqual(noteOf(env, 'write'), status === 500 ? 'unconfirmed' : 'rejected');
+      rowOf(env, ID2).click();
+      await flush();
+      assert.strictEqual(noteOf(env, 'write'), '');
+      rowOf(env, ID1).click();
+      await flush();
+      assert.strictEqual(noteOf(env, 'write'), still);
+    }
+  });
+
+  await runner.test('behind a lock nothing is told in the page; the unlock tells it, also once the view has gone', async () => {
+    for (const gone of [false, true]) {
+      const said = [];
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'never');
+      const hold = holding(journal, (url) => url.includes(ID1));
+      const env = await openFirst(hold, withPage(said));
+      await press(env, 'read');
+      rowOf(env, ID2).click();
+      await flush();
+      if (gone) env.ctx.dispose();
+      env.window.solDashboardLock.covered = true;
+      await hold.give();
+      assert.strictEqual(said.length, 0);
+      env.window.solDashboardLock.covered = false;
+      env.window.dispatchEvent('sol-dashboard-unlocked');
+      assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), [[words(env, UNCONFIRMED), makeItem(ID1).title]]);
+    }
   });
 
   await runner.test('a lost reply says nothing about another notice once the list shows the change', async () => {
@@ -1015,29 +1177,36 @@ async function main() {
     assert.deepStrictEqual(await leave('kept500'), unconfirmed);
     assert.deepStrictEqual(await leave('never', { during: 'check' }), unconfirmed, 'also while the journal is being asked');
     assert.deepStrictEqual(await leave('ok', { status: 409 }), unconfirmed);
-    assert.deepStrictEqual(await leave('ok', { status: 403 }), [[words(probe, 'journal.window.notifications.rejected'), name]]);
+    assert.deepStrictEqual(await leave('ok', { status: 403 }), [[words(probe, REJECTED), name]]);
     assert.deepStrictEqual(await leave('ok'), []);
   });
 
   await runner.test('leaving the view while several are being marked, or undone, says what is unconfirmed and that the rest did not go', async () => {
     for (const action of ['mark-shown', 'undo']) {
-      for (const [mode, left, expected] of [['never', 1, [UNCONFIRMED, NOT_SENT]], ['ok', 1, [NOT_SENT]], ['never', 2, [UNCONFIRMED]], ['ok', 2, []]]) {
+      for (const [mode, left, expected] of [['never', 1, [UNCONFIRMED, NOT_SENT]], ['ok', 1, [NOT_SENT]], ['never', 2, [UNCONFIRMED]], ['ok', 2, []],
+        [403, 2, [REJECTED]], [409, 2, [UNCONFIRMED]]]) {
         const said = [];
         const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
         let held = false;
-        const hold = holding(journal, () => held);
-        const env = mountNotifications({ fetch: hold.fetch, ...withPage(said) });
+        const hold = holding({
+          fetch: (url, init) => (journal.mode > 0 && init?.method !== 'GET' ? jsonResponse(journal.mode, {}) : journal.fetch(url, init)),
+        }, () => held);
+        let sent = 0;
+        const env = mountNotifications({
+          fetch: (url, init) => { if (init?.method !== 'GET') sent += 1; return hold.fetch(url, init); },
+          ...withPage(said),
+        });
         await flush();
         if (action === 'undo') await press(env, 'mark-shown');
         held = true;
-        const before = manual(journal).length;
+        const before = sent;
         await press(env, action);
         if (left === 2) await hold.give();
         journal.mode = mode;
         env.ctx.dispose();
         await hold.give();
         assert.deepStrictEqual(said.map((shown) => shown.title), expected.map((id) => words(env, id)), `${action} ${mode} ${left}`);
-        assert.strictEqual(manual(journal).length - before, left, 'nothing more is sent');
+        assert.strictEqual(sent - before, left, 'nothing more is sent');
       }
     }
   });
@@ -1089,19 +1258,24 @@ async function main() {
   });
 
   await runner.test('an unconfirmed removal is no longer in doubt once the notice is gone', async () => {
-    const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'never');
-    const env = await openFirst(journal);
-    await press(env, 'remove-ask');
-    await press(env, 'remove');
-    env.ctx.back();
-    await flush();
-    assert.strictEqual(noteOf(env, 'write'), 'unconfirmed', 'it is still there');
-    journal.rows = journal.rows.filter((row) => row.id !== ID1);
-    journal.revision += 1;
-    env.ctx.back();
-    await flush();
-    assert.strictEqual(noteOf(env, 'write'), '');
-    assert.strictEqual(rowOf(env, ID1), null);
+    const week = { day: '20260405', title: 'Week of April 5', intro: 'Summary', cells: [], legend: [], rows: [] };
+    for (const kind of [{}, { kind: 'weekly', target: '/app/home/week/20260405' }]) {
+      const journal = noticeJournal([makeItem(ID1, kind), makeItem(ID2)], 'never');
+      const env = await openFirst({
+        fetch: (url, init) => (url.startsWith('/app/home/api/week/') ? jsonResponse(200, week) : journal.fetch(url, init)),
+      }, { loadWeek: true });
+      await press(env, 'remove-ask');
+      await press(env, 'remove');
+      env.ctx.back();
+      await flush();
+      assert.strictEqual(noteOf(env, 'write'), 'unconfirmed', 'it is still there');
+      journal.rows = journal.rows.filter((row) => row.id !== ID1);
+      journal.revision += 1;
+      env.ctx.back();
+      await flush();
+      assert.strictEqual(noteOf(env, 'write'), '');
+      assert.strictEqual(rowOf(env, ID1), null);
+    }
   });
 
   await runner.test('a lost link that comes back is one read of the list and the open notice; a stream that dropped alone is one too', async () => {
@@ -1143,6 +1317,9 @@ async function main() {
         await press(env, 'remove-ask');
         await press(env, 'remove');
         assert.strictEqual(hold.waiting.length, 2, 'a removal is another change');
+        journal.mode = 'never';
+        await hold.give();
+        assert.strictEqual(noteOf(env, 'write'), '', 'and now speaks for this notice');
         continue;
       }
       await hold.give();
@@ -1247,7 +1424,7 @@ async function main() {
 
     // Leave-out with special-char data-memory-key escapes selector safely AND preserves h2.week-title!
     env.root.querySelector('[data-action="leave-out"]').click();
-    for (let i = 0; i < 5; i += 1) await flush();
+    await flush();
     assert.strictEqual(env.root.querySelectorAll('h1').length, 1, 'h2.week-title preserved after leave-out re-render');
     assert.strictEqual(env.root.querySelector('.week-title').tagName, 'H2');
     assert.ok(env.root.querySelector('[data-action="undo"]'), 'escaped selector re-rendered undo button');

@@ -4,7 +4,7 @@
 // Stats, on the view contract. This script only registers: `mountStats(ctx)`
 // draws the view each time it is mounted, and everything it adds outside its
 // own markup goes through `ctx`. The functions above the mount draw only into
-// the elements they are given and keep nothing between mounts.
+// the elements they are given. Only `taken` is kept between mounts.
 (function() {
   'use strict';
 
@@ -1200,6 +1200,14 @@
     'reprocess_past_only', 'reprocess_no_thinking_engine'
   ];
 
+  // The days whose request the journal took, which it may still be working on:
+  // another one asks first. In memory only, so it goes with the page, as it does
+  // when access ends. The value is the flavor of one the owner was told was
+  // unconfirmed. The shared code still has its answer, and gives it to the next
+  // press of the same.
+  const taken = new Map();
+  const took = value => value?.ok !== false && ['queued', 'saved'].includes(value?.status);
+
   function mountStats(ctx) {
     const root = document.querySelector('.dashboard[data-stats-url]');
     if (!root) throw new Error('stats markup is missing');
@@ -1224,9 +1232,8 @@
         checkedTimer = null;
       });
     }
-    // Reprocess writes by day: 'busy' while out, 'queued' once taken, and
-    // 'earlier' when it was taken before the owner came back; and the line
-    // that says what happened. A redraw draws them again.
+    // Reprocess writes by day: 'busy' while out, 'queued' once taken, and the
+    // line that says what happened. A redraw draws them again.
     const writes = new Map();
 
     // The store ends the card's reads with the view.
@@ -1297,8 +1304,7 @@
           opener,
         }))) return;
       }
-      // The journal took this day before, and may still be working on it.
-      if (writes.get(day)?.state === 'earlier' && !(await window.SolQuestion.ask({
+      if (taken.has(day) && taken.get(day) !== flavor && !(await window.SolQuestion.ask({
         message: window.JournalI18n.render('journal.window.shared.write.again.question'),
         action: window.JournalI18n.render('journal.window.shared.write.again.action'),
         signal: ctx.signal,
@@ -1307,8 +1313,13 @@
       if (ctx.disposed) return;
       writes.set(day, {state: 'busy', text: ''});
       applyWrite(day);
+      let doubted = false;
       const tell = result => {
         if (ctx.disposed || result.state === 'dropped') return;
+        doubted = result.state === 'unconfirmed';
+        if (took(result.value)) taken.set(day, null);
+        // In doubt, the shared code asks. Another answer says where the day stands.
+        else if (doubted || result.state === 'saved') taken.delete(day);
         writes.set(day, reprocessed(result));
         applyWrite(day);
       };
@@ -1322,13 +1333,17 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({day, flavor}),
           noAuthRedirect: true
+        }).then(value => {
+          // Also when the view has gone.
+          if (took(value)) taken.set(day, doubted ? flavor : null);
+          return value;
         }),
         late: tell
       }));
     }
 
     // What the day's row says and does after a press.
-    function reprocessed({state, value, error}) {
+    function reprocessed({state, value, error, earlier}) {
       if (error && window.logError) {
         window.logError(error, {context: 'stats: reprocess failed'});
       }
@@ -1336,7 +1351,11 @@
         return {state: null, text: error?.serverMessage || window.JournalI18n.render('journal.window.stats.try.again')};
       }
       if (state !== 'saved') return {state: null, text: window.SolWrites.unsettledText(state)};
-      if (value?.ok !== false && value?.status === 'queued') return {state: 'queued', text: C.QUEUED_FEEDBACK};
+      if (value?.ok !== false && value?.status === 'queued') {
+        // This press sent nothing: it learned what became of the one before.
+        if (earlier) return {state: null, text: window.JournalI18n.render('journal.window.stats.reprocess.saved')};
+        return {state: 'queued', text: C.QUEUED_FEEDBACK};
+      }
       if (['already_complete', 'current_degraded', 'held_by_backoff', 'saved'].includes(value?.status)) {
         const fallbackText = value.status === 'saved'
           ? window.JournalI18n.render('journal.window.stats.reprocess.saved')
@@ -1385,7 +1404,7 @@
         refreshStatus.textContent = '';
       }
       if (pressed) window.SolFocus.setBusy(pressed, true);
-      const earlier = Array.from(writes).filter(([, entry]) => entry.returned);
+      const over = Array.from(writes).filter(([, entry]) => entry.returned);
       const done = () => {
         loading = null;
         if (pressed) window.SolFocus.setBusy(pressed, false);
@@ -1413,9 +1432,8 @@
           const error = document.getElementById('stats-read-error');
           const fromError = error && error.contains(document.activeElement);
           if (error) error.remove();
-          earlier.forEach(([day, entry]) => {
-            if (writes.get(day) !== entry) return;
-            writes.set(day, {state: 'earlier', text: ''});
+          over.forEach(([day]) => {
+            writes.delete(day);
             applyWrite(day);
           });
           draw(data);
@@ -1460,7 +1478,7 @@
     ctx.onReturn(() => {
       // Nothing in the statistics says whether a day is queued or being worked
       // on. So "queued" holds until the owner has come back and a read has been
-      // made since, and then only the question before a second request is left.
+      // made since, and then only `taken` is left of it.
       writes.forEach(entry => { if (entry.state === 'queued') entry.returned = true; });
       load(null);
     });
