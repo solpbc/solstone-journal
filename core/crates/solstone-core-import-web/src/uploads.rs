@@ -1989,6 +1989,8 @@ fn commit_sync(state: &AppState, upload_id: &str, commit_sha256: Option<String>)
 
     let client_item_id = meta.client_item_id.clone();
     let total_bytes = meta.total_bytes;
+    // This runs on a blocking worker, so waiting here holds up no request.
+    let turn = start_lock::item_turn(&state.root, &client_item_id).blocking_lock();
     let outcome = stage_verified_upload_file(
         state,
         VerifiedFileStageInput {
@@ -2003,6 +2005,7 @@ fn commit_sync(state: &AppState, upload_id: &str, commit_sha256: Option<String>)
             context: meta.context,
         },
     );
+    drop(turn);
 
     let status = outcome.response.status();
     if status.is_server_error() {

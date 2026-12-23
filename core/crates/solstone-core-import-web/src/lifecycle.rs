@@ -1068,7 +1068,9 @@ async fn keep_one(
     client_item_id: &str,
     keep: impl FnOnce(&AppState) -> Response + Send + 'static,
 ) -> Response {
-    let turn = crate::start_lock::acquire(&state.root, &format!("item:{client_item_id}")).await;
+    let turn = crate::start_lock::item_turn(&state.root, client_item_id)
+        .lock()
+        .await;
     // Hashing, archive recognition and installation may read the entire delivery.
     let kept = tokio::task::spawn_blocking(move || {
         let _turn = turn;
@@ -1198,7 +1200,8 @@ fn compatible_importers_for(
 
 /// Shared staging pipeline for both `/app/import/api/save` (`Incoming::File`) and
 /// `/app/import/api/uploads/{id}/commit`, ensuring identical refusal order, deduplication,
-/// source detection, timestamp placement, and `import.json` creation.
+/// source detection, timestamp placement, and `import.json` creation. The caller holds the
+/// item's turn (`start_lock::item_turn`).
 pub(crate) fn stage_verified_upload_file(
     state: &AppState,
     input: VerifiedFileStageInput,
@@ -4869,22 +4872,33 @@ mod tests {
                     .unwrap()
             }
         };
-        for way in ["text", "file", "path"] {
+        // The last way is a finished upload, committed while the same item is also saved as a file.
+        for ways in [
+            ["text", "text"],
+            ["file", "file"],
+            ["path", "path"],
+            ["upload", "file"],
+        ] {
             for round in 0..6 {
-                let item = format!("{way}-{round}");
+                let item = format!("{}-{round}", ways[0]);
                 let together = std::sync::Barrier::new(2);
                 let answers = std::thread::scope(|scope| {
-                    words
-                        .map(|words| {
+                    [(ways[0], words[0]), (ways[1], words[1])]
+                        .map(|(way, words)| {
                             let (together, send, item, root) = (&together, &send, &item, &root);
                             scope.spawn(move || {
-                                let routes = crate::routes(root.path().to_path_buf());
-                                let request = send(way, item, words);
-                                together.wait();
                                 let runtime = tokio::runtime::Builder::new_current_thread()
                                     .enable_all()
                                     .build()
                                     .unwrap();
+                                let routes = crate::routes(root.path().to_path_buf());
+                                let request = if way == "upload" {
+                                    let bytes = format!("{item} {words}");
+                                    runtime.block_on(finished_upload(root.path(), item, &bytes))
+                                } else {
+                                    send(way, item, words)
+                                };
+                                together.wait();
                                 runtime.block_on(async {
                                     response_json(routes.oneshot(request).await.unwrap()).await
                                 })
@@ -4903,6 +4917,37 @@ mod tests {
                 expect(&item, answers);
             }
         }
+    }
+
+    /// Sends every byte of an upload and returns the request that commits it.
+    #[cfg(all(test, feature = "full-tests"))]
+    async fn finished_upload(root: &Path, item: &str, bytes: &str) -> Request<Body> {
+        let uploads = crate::uploads::UPLOAD_COLLECTION_PATH;
+        let json_post = |uri: String, body: Value| {
+            Request::post(uri)
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string()))
+                .unwrap()
+        };
+        let create = json_post(
+            uploads.to_owned(),
+            json!({"client_item_id": item, "filename": "note.txt", "mime_type": "text/plain", "total_bytes": bytes.len()}),
+        );
+        let response = crate::routes(root.to_path_buf()).oneshot(create).await;
+        let (status, created) = response_json(response.unwrap()).await;
+        assert_eq!(status, StatusCode::CREATED, "{created}");
+        let upload = format!("{uploads}/{}", created["upload_id"].as_str().unwrap());
+        let sha256 = format!("{:x}", Sha256::digest(bytes));
+        let put = Request::put(format!("{upload}?offset=0"))
+            .header("content-type", "application/octet-stream")
+            .header("content-length", bytes.len())
+            .header("x-chunk-sha256", &sha256)
+            .body(Body::from(bytes.to_owned()))
+            .unwrap();
+        let response = crate::routes(root.to_path_buf()).oneshot(put).await;
+        let (status, sent) = response_json(response.unwrap()).await;
+        assert_eq!((status, &sent["complete"]), (StatusCode::OK, &json!(true)));
+        json_post(format!("{upload}/commit"), json!({"sha256": sha256}))
     }
 
     #[cfg(all(test, feature = "full-tests"))]

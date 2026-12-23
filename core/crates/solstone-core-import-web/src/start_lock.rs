@@ -3,6 +3,7 @@
 
 use std::{
     collections::HashMap,
+    hash::{DefaultHasher, Hash, Hasher},
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
 };
@@ -63,6 +64,18 @@ pub(crate) async fn acquire(root: &Path, id: &str) -> OwnedMutexGuard<()> {
     {
         gate.lock.clone().lock_owned().await
     }
+}
+
+static ITEM_TURNS: [AsyncMutex<()>; 64] = [const { AsyncMutex::const_new(()) }; 64];
+
+/// The turn that every way of keeping one import item takes, held from the look for an earlier
+/// copy until this one is kept. Their number is fixed, because each save brings a new item id:
+/// items that share a turn only wait for each other. Whoever holds one takes no other turn and no
+/// lock of `acquire`.
+pub(crate) fn item_turn(root: &Path, client_item_id: &str) -> &'static AsyncMutex<()> {
+    let mut hasher = DefaultHasher::new();
+    (root, client_item_id).hash(&mut hasher);
+    &ITEM_TURNS[(hasher.finish() % ITEM_TURNS.len() as u64) as usize]
 }
 
 #[cfg(test)]
