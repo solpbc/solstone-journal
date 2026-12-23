@@ -437,8 +437,9 @@ so when the failure lasts. The today view does this in `home.js`. An error that
 before it changes anything, or is a function of the error. The answers are
 `refused`, `denied` (a `401` or `403` from the journal), `not_sent` (the change
 never reached the journal) and `unknown`. A `500` is `unknown`, because the
-journal can save a change and then fail. So is a lost reply, and any other status
-you didn't list. A bare status from 500 up never counts as listed, because a
+journal can save a change and then fail. So is a lost reply, any other status
+you didn't list, and a refusal by the phone's proxy if the page was hidden or the
+link lost while the change was on its way: the browser may have sent it twice. A bare status from 500 up never counts as listed, because a
 gateway can send it. Don't tell the owner that an `unknown` change failed, and
 don't send it again. The journal can still finish a change after the connection
 goes, so a read that doesn't show it yet doesn't mean it failed.

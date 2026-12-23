@@ -327,7 +327,7 @@ function makePage({ scripts = ['api.js'], servedBy = '' } = {}) {
     performance: { mark() {} },
     matchMedia: () => ({ matches: false }),
     // The live connection, until websocket.js brings its own.
-    appEvents: { linkLost: () => false },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
   };
   const consoleErrors = [];
   const context = {
@@ -730,6 +730,39 @@ asyncCase('outcomes: a failed write is unknown unless something proves otherwise
   const page = makePage({ scripts: ['api.js'] });
   for (const error of [new TypeError('x'), null, undefined, 'gone', { status: 409, reasonCode: 'pin_required' }]) {
     assert.strictEqual(page.window.writeOutcome(error, { refused: listed }), 'unknown');
+  }
+});
+
+// A phone's browser can send a change again by itself after its connection was
+// replaced. The proxy refuses the second copy; the first may have arrived.
+asyncCase('outcomes: a proxy\'s refusal says nothing once the change may have been cut off on its way', async () => {
+  const told = (page, hidden) => {
+    page.document.hidden = hidden;
+    page.document.dispatchEvent({ type: 'visibilitychange' });
+  };
+  const cut = {
+    'the page was hidden': (page) => { told(page, true); told(page, false); },
+    'the link was lost': (page) => page.links.forEach((fn) => { fn(true); fn(false); })
+  };
+  const refused = (call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': 'x' });
+  for (const [how, happen] of Object.entries(cut)) {
+    const page = makePage({ scripts: ['api.js'] });
+    page.links = [];
+    page.window.appEvents.onLink = (fn) => page.links.push(fn);
+    const send = () => settledState(page.window.apiJson('/app/home/api/approve', { method: 'POST', body: '{}' }));
+    const write = send();
+    await flush();
+    happen(page);
+    refused(page.server.last());
+    await flush();
+    assert.strictEqual(page.window.writeOutcome(write.error), 'unknown', how);
+    // One sent after that was cut by nothing.
+    const next = send();
+    await flush();
+    refused(page.server.last());
+    await flush();
+    assert.strictEqual(page.window.writeOutcome(next.error), 'not_sent', how);
+    assert.strictEqual(page.server.calls.length, 2, `${how}: nothing is sent again`);
   }
 });
 

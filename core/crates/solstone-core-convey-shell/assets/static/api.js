@@ -1042,7 +1042,9 @@
 
   // What a failed write says about the change. Only two things can be told
   // from here. `denied`: the journal refused this page. `not_sent`: the change
-  // never reached the journal, because the phone app's proxy refused it.
+  // never reached the journal, because the page held it back or the phone app's
+  // proxy refused it. A refusal says that only of a change that went out once:
+  // see `timesCut`.
   // `refused` needs the caller to know the endpoint: `refused` lists the
   // statuses and reason codes it answers with before it changes anything, or
   // is a function of the error. Everything else is `unknown`, a 500 included:
@@ -1068,11 +1070,26 @@
     return status === 0 || GATEWAY_STATUSES.has(status) ? 'transient' : 'failed';
   }
 
+  // How often a change on its way may have been cut off: the page was hidden, or
+  // the link lost. A phone's browser can then send it again by itself, and a
+  // refusal of the second copy says nothing about the first.
+  let cuts = 0;
+  let countsCuts = false;
+  function timesCut() {
+    if (!countsCuts) {
+      countsCuts = true;
+      document.addEventListener('visibilitychange', () => { if (document.hidden) cuts += 1; });
+      window.appEvents?.onLink((lost) => { if (lost) cuts += 1; });
+    }
+    return cuts;
+  }
+
   async function apiJson(url, opts) {
     const { fetchOptions, noAuthRedirect, scope, bounds, retry, early, usable, keep, resumes } = normalizeRequestOptions(opts);
     const method = String(fetchOptions.method || 'GET').toUpperCase();
     const generation = method === 'GET' && scope !== 'shell' ? viewGeneration.signal : null;
     const callerSignal = fetchOptions.signal || null;
+    const cutBefore = method === 'GET' ? 0 : timesCut();
     delete fetchOptions.signal;
     // A caller that aborted knows why it has no answer, and the reason it gets
     // back can be one object shared by many requests, so nothing is noted on it.
@@ -1082,7 +1099,8 @@
       if (!holds || callerSignal?.aborted) return error;
       if (method === 'GET') outcomes.set(error, outcome);
       else if (outcome === 'denied') {
-        writeFailures.set(error, error.cause === 'loopback_refused' ? 'not_sent' : 'denied');
+        writeFailures.set(error, error.cause !== 'loopback_refused' ? 'denied'
+          : timesCut() === cutBefore ? 'not_sent' : 'unknown');
       }
       return error;
     };
