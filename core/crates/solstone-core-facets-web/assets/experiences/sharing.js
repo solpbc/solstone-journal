@@ -1498,9 +1498,9 @@
         + `<p class="exp-share-muted">${te('group.name.help')}</p>`
         + `<label class="exp-label" for="exp-share-gadd">${te('group.add')}</label>`
         + `<div class="exp-share-input-row"><input id="exp-share-gadd" class="exp-input" name="handle" autocomplete="off" value="${app.esc(f.adding)}" placeholder="${app.esc(t('link.handle.placeholder'))}" data-share-focus="gadd">`
-        + `<button type="button" class="exp-btn" data-share-group-add data-share-focus="gadd-btn">${te('member.add')}</button></div>`
+        + `<button type="button" class="exp-btn" data-share-group-add data-share-focus="gadd-btn"${f.busy ? ' disabled' : ''}>${te('member.add')}</button></div>`
         + `<p class="exp-share-muted">${te('member.add.help')}</p>`
-        + (f.handles.length ? `<ul class="exp-share-mrows">${f.handles.map((h, i) => `<li class="exp-share-mrow">${avatar(h)}<span class="exp-share-pick-main"><span>${app.esc(h)}</span></span><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-group-drop="${i}">${te('member.remove')}</button></li>`).join('')}</ul>` : '')
+        + (f.handles.length ? `<ul class="exp-share-mrows">${f.handles.map((h, i) => `<li class="exp-share-mrow">${avatar(h)}<span class="exp-share-pick-main"><span>${app.esc(h)}</span></span><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-group-drop="${i}"${f.busy ? ' disabled' : ''}>${te('member.remove')}</button></li>`).join('')}</ul>` : '')
         + `<p class="exp-share-muted">${te('group.roster.note')}</p>`
         + (f.error ? `<p class="exp-error" role="alert">${app.esc(f.error)}</p>` : '')
         + `<div class="exp-share-row-actions"><button type="submit" class="exp-btn exp-btn--primary"${f.busy ? ' disabled' : ''}>${te('group.submit')}</button>`
@@ -1581,11 +1581,8 @@
         f.error = null;
         const link = takeLink(r.data);
         if (link) showToast(t('receipt.linked', [['name', link.name || link.handle || '']]));
-        // A group is made only once: who was named since goes on in its own form.
-        if (S.flow === f && f.kind === 'group' && link) {
-          const next = [...f.handles.filter((one) => !JSON.parse(sent).handles.includes(one)), f.adding].find(Boolean);
-          if (next) S.adding.set(link.id, next);
-        }
+        // A group is made only once: who is being named goes on in its own form.
+        if (S.flow === f && f.kind === 'group' && link && f.adding) S.adding.set(link.id, f.adding);
         if (S.flow === f && (f.kind === 'group' || typedIn(f) === sent)) finishFlow(f, link);
       } else {
         f.error = failText(r, fallback(r));

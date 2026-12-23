@@ -1312,6 +1312,34 @@ test('a second correction of lines that never landed is not taken for the first'
   assert.ok(env.panel().querySelector('[data-line-key="room|100000_300|audio|2"]').checked, 'what was ticked stays');
 });
 
+test('a line put right again before the first answer is not taken for the first', async () => {
+  const change = CHANGES['who said a line'];
+  const env = await readyTo(change);
+  await change.press(env);
+  const first = env.reply;
+  env.answer = LOST[0];
+  await pressOn('[data-speaker="unknown"]')(env);
+  env.make();
+  await first(respond(200, {}));
+  await settle();
+  assert.strictEqual(env.sent().length, 2);
+  assert.ok(says(env, 'unconfirmed'), 'the day only shows the first');
+  assert.ok(env.panel().querySelector('[data-line-key="room|100000_300|audio|1"]').checked);
+});
+
+test('a correction of lines that was refused doesn\'t put the next one in doubt', async () => {
+  const change = CHANGES['who said a line'];
+  const env = await readyTo(change);
+  await change.press(env);
+  await env.reply(respond(409, { reason_code: 'owner_line_not_found' }));
+  assert.ok(!says(env, 'unconfirmed'));
+  env.answer = () => { env.make(); return LOST[0](); };
+  await change.press(env);
+  assert.strictEqual(env.sent().length, 2);
+  assert.ok(!says(env, 'unconfirmed'));
+  assert.ok(!env.panel().querySelector(change.form), 'it was saved, so the form is done');
+});
+
 test('a day read from before a picture was taken off doesn\'t bring it back', async () => {
   const change = CHANGES['taking a picture off'];
   const env = await readyTo(change);
