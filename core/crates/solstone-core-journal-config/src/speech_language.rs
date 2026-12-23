@@ -33,7 +33,7 @@ pub const TRANSCRIBE_PILOTS_KEY: &str = "pilots";
 
 /// Individual packaged European languages exposed directly in spoken-language pickers (Variant B),
 /// each backed by the existing multilingual Parakeet v3 baseline recognizer.
-pub const PICKER_B_BASELINE_TAGS: [&str; 5] = ["en-US", "de", "es-419", "fr", "it"];
+pub const PICKER_B_BASELINE_TAGS: [&str; 6] = ["en-US", "de", "es-419", "fr", "it", "pt"];
 
 /// Baseline European speech profile identifier (Parakeet TDT 0.6B v3).
 pub const PARAKEET_V3_PROFILE_ID: &str = "parakeet-tdt-0.6b-v3";
@@ -2171,6 +2171,7 @@ mod tests {
             ("es-419", "español (Latinoamérica)"),
             ("fr", "français"),
             ("it", "italiano"),
+            ("pt", "Português"),
         ];
         assert_eq!(PICKER_B_BASELINE_TAGS.len(), expected.len());
         for (tag, autonym) in expected {

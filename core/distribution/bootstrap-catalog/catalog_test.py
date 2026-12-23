@@ -1374,6 +1374,20 @@ exit 0
             problem = (problem or "") + " version saw the language"
         self.check("setup receives an explicit English choice", problem or None)
 
+        code, text, records, _prefix, _home = self._spy_install(
+            ["--no-path", "--no-start"],
+            {"SOLSTONE_INSTALL_LANG": "pt-BR"},
+        )
+        setups = [env for argv, env in records if "setup" in argv]
+        problem = None if code == 0 else f"exit {code} {text[-160:]}"
+        if code == 0 and "PATH not updated (--no-path)" not in text:
+            problem = (problem or "") + " english line missing"
+        if not setups:
+            problem = (problem or "") + " setup missing"
+        elif any(env.get("SOLSTONE_LOCALE") != "pt-BR" for env in setups):
+            problem = (problem or "") + " setup locale"
+        self.check("setup receives Portuguese while this script stays English", problem or None)
+
     def language_selection(self):
         prefix = self.fresh("tag")
         home = self.fresh("home")
@@ -1384,6 +1398,7 @@ exit 0
             ("tag es", {"SOLSTONE_INSTALL_LANG": "es"}, "en-US"),
             ("tag es-1996", {"SOLSTONE_INSTALL_LANG": "es-1996"}, "en-US"),
             ("tag zh-TW", {"SOLSTONE_INSTALL_LANG": "zh-TW"}, "en-US"),
+            ("tag pt-BR", {"SOLSTONE_INSTALL_LANG": "pt-BR"}, "en-US"),
             ("tag te on a pipe", {"SOLSTONE_INSTALL_LANG": "te"}, "en-US"),
         ]
         for name, extra, tag in cases:

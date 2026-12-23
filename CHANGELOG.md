@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- your journal now comes in Brazilian Portuguese. on a device set to Portuguese, you'll see it in the journal app on windows and mac, in the `solstone` command in a mac or linux terminal set to Portuguese, and in your journal when you open it from either of those or from the solstone app on windows, linux, iphone, ipad or android. under settings, you can choose português (Brasil) for your journal, and Português as your spoken language.
 - you can now bring your Messenger chats into your journal from a Facebook export. on the imports view, choose Facebook, upload the ZIP, and choose how far back to go. your journal keeps who wrote what and the links sent with messages, and chats you never wrote in are left out. if you imported your posts before, importing that ZIP again adds only the chats. end-to-end encrypted messages, which are in a separate download from Messenger, don't come in. small copies of the pictures in your chats come in only if you choose them. videos and voice messages don't come in.
 
 ### Changed

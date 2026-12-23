@@ -194,6 +194,22 @@ mod tests {
     }
 
     #[test]
+    fn any_portuguese_preference_reads_brazilian() {
+        let supported = &["en-US", "es-419", "pt-BR"];
+        let prefs = |tags: &[&str]| tags.iter().map(|t| (*t).to_string()).collect::<Vec<_>>();
+        for input in [
+            &["pt"][..],
+            &["pt-BR"][..],
+            &["pt-PT", "en-US"][..],
+            &["pt-AO"][..],
+            &["pt-MZ"][..],
+        ] {
+            assert_eq!(negotiate(&prefs(input), supported), "pt-BR", "{input:?}");
+        }
+        assert_eq!(negotiate(&prefs(&["pt-PT"]), &["en-US"]), "en-US");
+    }
+
+    #[test]
     fn non_english_locale_for_omits_english_and_keeps_other_tags() {
         assert_eq!(non_english_locale_for(ENGLISH), None);
         assert_eq!(non_english_locale_for("en-XA"), Some("en-XA"));

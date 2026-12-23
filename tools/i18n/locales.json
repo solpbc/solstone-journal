@@ -228,14 +228,14 @@
     },
     {
       "tag": "pt-BR",
-      "tier": "draft",
+      "tier": "release",
       "purpose": "ordinary",
       "development": "released",
-      "production": "withheld",
+      "production": "released",
       "cardinal": "one-zero-many",
       "android_qualifier": "pt-rBR",
       "webextension_folder": "pt_BR",
-      "description": "Brazilian Portuguese draft translation."
+      "description": "Brazilian Portuguese production translation."
     }
   ],
   "namespaces": [

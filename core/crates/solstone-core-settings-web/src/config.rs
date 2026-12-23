@@ -61,12 +61,13 @@ pub async fn journal_language(journal_root: PathBuf) -> Response {
 /// Languages the "your journal's language" picker offers, each in its own name
 /// and script. They aren't translated: an owner finds their language by the
 /// name they read it in.
-const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 10] = [
+const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 11] = [
     ("en-US", "English"),
     ("de", "Deutsch"),
     ("es-419", "español (Latinoamérica)"),
     ("fr", "français"),
     ("it", "italiano"),
+    ("pt-BR", "português (Brasil)"),
     ("hi", "हिन्दी"),
     ("te", "తెలుగు"),
     ("th", "ไทย"),
@@ -2304,15 +2305,15 @@ mod tests {
 
     #[test]
     fn the_language_picker_keeps_packaged_recognition_languages_independent_of_writing() {
-        let all_ten = &[
-            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        let all_languages = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr", "pt-BR",
         ];
         let empty = serde_json::Map::new();
         let english_only = super::journal_language_choice(&empty, &["en-US"]);
         assert_eq!(english_only["options"], json!([]));
         assert_eq!(english_only["selected"], json!("en-US"));
 
-        let choice = super::journal_language_choice(&empty, all_ten);
+        let choice = super::journal_language_choice(&empty, all_languages);
         let tags: Vec<&str> = choice["options"]
             .as_array()
             .expect("options")
@@ -2322,20 +2323,20 @@ mod tests {
         assert_eq!(
             tags,
             [
-                "en-US", "de", "es-419", "fr", "it", "hi", "te", "th", "my", "zh-Hans"
+                "en-US", "de", "es-419", "fr", "it", "pt-BR", "hi", "te", "th", "my", "zh-Hans"
             ]
         );
         assert_eq!(choice["selected"], json!("en-US"));
 
-        for (tag, output) in [("th", Some("th")), ("my", None)] {
+        for (tag, output) in [("th", Some("th")), ("pt-BR", Some("pt-BR")), ("my", None)] {
             let cfg = json!({ "identity": { "language": tag } });
             let cfg = cfg.as_object().expect("object");
             assert_eq!(
-                super::journal_language_choice(cfg, all_ten)["selected"],
+                super::journal_language_choice(cfg, all_languages)["selected"],
                 tag
             );
             assert_eq!(
-                solstone_core_journal_config::output_language_from_config_for(cfg, all_ten),
+                solstone_core_journal_config::output_language_from_config_for(cfg, all_languages),
                 output
             );
         }

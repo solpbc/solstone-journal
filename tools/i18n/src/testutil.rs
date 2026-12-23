@@ -2454,6 +2454,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("my", "other", "my", None),
         ("hi", "one-zero", "hi", Some("hi")),
         ("fr", "one-zero-many", "fr", Some("fr")),
+        ("pt-BR", "one-zero-many", "pt-rBR", Some("pt_BR")),
     ] {
         let entry = reg
             .locales
@@ -2495,19 +2496,6 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    let pt = reg
-        .locales
-        .iter()
-        .find(|l| l.tag == "pt-BR")
-        .expect("pt-BR registered");
-    assert_eq!(pt.tier, crate::vocab::LocaleTier::Draft);
-    assert_eq!(pt.development, crate::vocab::ReleaseState::Released);
-    assert_eq!(pt.production, crate::vocab::ReleaseState::Withheld);
-    assert_eq!(pt.cardinal.as_deref(), Some("one-zero-many"));
-    assert_eq!(pt.android_qualifier.as_deref(), Some("pt-rBR"));
-    assert_eq!(pt.webextension_folder.as_deref(), Some("pt_BR"));
-    assert!(crate::locale::is_standard_formatting_locale("pt-BR"));
-
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2533,7 +2521,7 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
         let expected_prod = vec![
-            "de", "en-US", "es-419", "fr", "hi", "it", "my", "te", "th", "zh-Hans",
+            "de", "en-US", "es-419", "fr", "hi", "it", "my", "pt-BR", "te", "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
         let dev = reg
@@ -2547,10 +2535,6 @@ fn test_draft_registry_and_formatting_locales() {
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
-        assert!(
-            !prod.iter().any(|l| l == "pt-BR"),
-            "prod bundle {bundle_id} admitted pt-BR: {prod:?}"
-        );
     }
     for bundle_id in [
         "synth-app",

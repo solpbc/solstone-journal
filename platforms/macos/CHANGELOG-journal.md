@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- the journal app on your mac now comes in Brazilian Portuguese.
+
 ### Fixed
 
 - in Spanish, French, German and Italian, some wording in setup, settings and devices is corrected.

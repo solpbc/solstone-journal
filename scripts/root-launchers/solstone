@@ -61,6 +61,7 @@ write_launcher_error() {
         [hH][iI]) language='hi' ;;
         [iI][tT]) language='it' ;;
         [mM][yY]) language='my' ;;
+        [pP][tT]-[bB][rR]) language='pt-BR' ;;
         [tT][eE]) language='te' ;;
         [tT][hH]) language='th' ;;
         [zZ][hH]-[hH][aA][nN][sS]) language='zh-Hans' ;;
@@ -123,6 +124,14 @@ write_launcher_error() {
         'my:unix:missing') printf '%s\n' 'solstone: အတူပါရမည့် စက်တွင်း solstone-core-sol မရှိပါ: '"$3"'။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
         'my:mac:executable') printf '%s\n' 'solstone: အတူပါသည့် စက်တွင်း solstone-core-sol ကို ဖွင့်၍မရပါ: '"$3"'။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
         'my:unix:executable') printf '%s\n' 'solstone: အတူပါသည့် စက်တွင်း solstone-core-sol ကို ဖွင့်၍မရပါ: '"$3"'။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'pt-BR:mac:cycle') printf '%s\n' 'solstone: ciclo detectado no link simbólico do iniciador nativo. Reinstale o app do diário.' >&2 ;;
+        'pt-BR:unix:cycle') printf '%s\n' 'solstone: ciclo detectado no link simbólico do iniciador nativo. Reinstale solstone e solstone-core-sol.' >&2 ;;
+        'pt-BR:mac:dangling') printf '%s\n' 'solstone: o link simbólico do iniciador nativo está quebrado: '"$3"'. Reinstale o app do diário.' >&2 ;;
+        'pt-BR:unix:dangling') printf '%s\n' 'solstone: o link simbólico do iniciador nativo está quebrado: '"$3"'. Reinstale solstone e solstone-core-sol.' >&2 ;;
+        'pt-BR:mac:missing') printf '%s\n' 'solstone: o programa irmão nativo solstone-core-sol está ausente: '"$3"'. Reinstale o app do diário.' >&2 ;;
+        'pt-BR:unix:missing') printf '%s\n' 'solstone: o programa irmão nativo solstone-core-sol está ausente: '"$3"'. Reinstale solstone e solstone-core-sol.' >&2 ;;
+        'pt-BR:mac:executable') printf '%s\n' 'solstone: o programa irmão nativo solstone-core-sol não é executável: '"$3"'. Reinstale o app do diário.' >&2 ;;
+        'pt-BR:unix:executable') printf '%s\n' 'solstone: o programa irmão nativo solstone-core-sol não é executável: '"$3"'. Reinstale solstone e solstone-core-sol.' >&2 ;;
         'te:mac:cycle') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
         'te:unix:cycle') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. solstone ను, solstone-core-sol ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
         'te:mac:dangling') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: '"$3"'. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;

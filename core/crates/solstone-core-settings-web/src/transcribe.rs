@@ -446,7 +446,10 @@ mod tests {
             .iter()
             .map(|o| o["tag"].as_str().unwrap())
             .collect();
-        assert_eq!(option_tags, vec!["en-US", "de", "es-419", "fr", "it", "te"]);
+        assert_eq!(
+            option_tags,
+            vec!["en-US", "de", "es-419", "fr", "it", "pt", "te"]
+        );
         let te_opt = sl["options"]
             .as_array()
             .unwrap()

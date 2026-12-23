@@ -1,5 +1,14 @@
 {
   "packaged_sets": {
+    "pt_br": [
+      "en-US",
+      "pt-BR"
+    ],
+    "pt_br_and_pt_pt": [
+      "en-US",
+      "pt-BR",
+      "pt-PT"
+    ],
     "all_ten": [
       "en-US",
       "es-419",
@@ -103,6 +112,15 @@
     "VE"
   ],
   "single_tag": [
+    { "tag": "pt", "packaged": "pt_br", "expected": "pt-BR" },
+    { "tag": "pt-BR", "packaged": "pt_br", "expected": "pt-BR" },
+    { "tag": "pt-PT", "packaged": "pt_br", "expected": "pt-BR" },
+    { "tag": "pt-AO", "packaged": "pt_br", "expected": "pt-BR" },
+    { "tag": "pt-MZ", "packaged": "pt_br", "expected": "pt-BR" },
+    { "tag": "pt-Latn-PT", "packaged": "pt_br", "expected": "pt-BR" },
+    { "tag": "pt-Cyrl", "packaged": "pt_br", "expected": "en-US" },
+    { "tag": "pt-PT", "packaged": "all_ten", "expected": "en-US" },
+    { "tag": "pt-PT", "packaged": "pt_br_and_pt_pt", "expected": "pt-PT" },
     { "tag": null, "packaged": "all_ten", "expected": "en-US" },
     { "tag": "", "packaged": "all_ten", "expected": "en-US" },
     { "tag": "   ", "packaged": "all_ten", "expected": "en-US" },
@@ -204,6 +222,9 @@
     { "tag": "de", "packaged": "en_only", "expected": "en-US" }
   ],
   "accept_language": [
+    { "header": "pt-PT,en-US;q=0.9", "packaged": "pt_br", "expected": "pt-BR" },
+    { "header": "pt-PT,pt;q=0.9,en;q=0.8", "packaged": "pt_br", "expected": "pt-BR" },
+    { "header": "en-US,pt-PT;q=0.9", "packaged": "pt_br", "expected": "en-US" },
     { "header": "de;q=1.,fr;q=0.9", "packaged": "all_ten", "expected": "de" },
     { "header": "de;q=0.,th;q=0.5", "packaged": "all_ten", "expected": "th" },
     { "header": "de;q=0,fr;q=0.5", "packaged": "all_ten", "expected": "fr" },

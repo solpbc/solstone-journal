@@ -171,6 +171,29 @@ mod tests {
     }
 
     #[test]
+    fn the_portal_language_list_covers_every_packaged_language() {
+        let script = include_str!("../assets/static/external-navigation.js");
+        let anchor = "const SUPPORTED_PORTAL_LANGUAGES = new Set([";
+        let start = script.find(anchor).expect("portal language list") + anchor.len();
+        let end = start
+            + script[start..]
+                .find("]);")
+                .expect("portal language list end");
+        let listed: std::collections::BTreeSet<String> = script[start..end]
+            .split(',')
+            .map(|item| item.trim().trim_matches('\'').to_owned())
+            .filter(|item| !item.is_empty())
+            .collect();
+        let packaged: std::collections::BTreeSet<String> =
+            solstone_core_journal_config::packaged_locales()
+                .iter()
+                .filter(|tag| **tag != ENGLISH)
+                .map(|tag| tag.to_ascii_lowercase())
+                .collect();
+        assert_eq!(listed, packaged);
+    }
+
+    #[test]
     fn dashboard_import_items_map_to_packaged_window_catalog_messages() {
         let registered =
             solstone_core_format::content::kinds::DashboardImportItem::all_registered();

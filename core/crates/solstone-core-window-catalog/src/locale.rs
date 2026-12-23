@@ -38,6 +38,13 @@ pub fn negotiate_locale(requested: Option<&str>, packaged: &[&'static str]) -> &
         return exact;
     }
     let language = locale.id.language;
+    // Brazilian Portuguese is the only Portuguese we write, so every
+    // Latin-script Portuguese preference reads it unless a closer one is packaged.
+    let brazilian_portuguese = language.as_str() == "pt"
+        && locale
+            .id
+            .script
+            .is_none_or(|script| script.as_str() == "Latn");
     let mut parents = LocaleFallbacker::new()
         .for_config(Default::default())
         .fallback_for(locale.id.into());
@@ -68,6 +75,7 @@ pub fn negotiate_locale(requested: Option<&str>, packaged: &[&'static str]) -> &
     }
     sibling
         .and_then(|(_, target)| find(target))
+        .or_else(|| brazilian_portuguese.then(|| find("pt-BR")).flatten())
         .unwrap_or(ENGLISH)
 }
 
@@ -200,6 +208,27 @@ mod tests {
             negotiate_locale(Some("zh-CN"), &["en-US", "zh", "zh-Hans"]),
             "zh"
         );
+    }
+
+    #[test]
+    fn any_latin_portuguese_reads_brazilian_unless_a_closer_catalog_is_packaged() {
+        let supported = &["en-US", "es-419", "pt-BR"];
+        for (tag, expected) in [
+            ("pt", "pt-BR"),
+            ("pt-BR", "pt-BR"),
+            ("pt-PT", "pt-BR"),
+            ("pt-AO", "pt-BR"),
+            ("pt-MZ", "pt-BR"),
+            ("pt-Latn-PT", "pt-BR"),
+            ("pt-Cyrl", ENGLISH),
+        ] {
+            assert_eq!(negotiate_locale(Some(tag), supported), expected, "{tag}");
+        }
+        assert_eq!(
+            negotiate_locale(Some("pt-PT"), &["en-US", "pt-BR", "pt-PT"]),
+            "pt-PT"
+        );
+        assert_eq!(negotiate_locale(Some("pt-PT"), &["en-US"]), ENGLISH);
     }
 
     #[test]

@@ -215,6 +215,7 @@ pub fn language_display_name(tag: &str) -> Option<&'static str> {
         "my" => Some("Burmese"),
         "zh-Hans" => Some("Simplified Chinese"),
         "fr" => Some("French"),
+        "pt-BR" => Some("Brazilian Portuguese"),
         _ => None,
     }
 }

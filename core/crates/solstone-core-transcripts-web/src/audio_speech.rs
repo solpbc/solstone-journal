@@ -1186,7 +1186,7 @@ mod tests {
             .collect();
         assert_eq!(
             retarget_tags,
-            vec!["en-US", "de", "es-419", "fr", "it", "te"]
+            vec!["en-US", "de", "es-419", "fr", "it", "pt", "te"]
         );
         assert_eq!(audio_speech["default_language"]["tag"], "te");
         assert_eq!(audio_speech["default_language"]["autonym"], "తెలుగు");

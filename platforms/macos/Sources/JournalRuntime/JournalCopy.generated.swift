@@ -1,6 +1,6 @@
 // Generated from the Journal for Mac catalog by scripts/catalog.py.
 extension JournalCopy {
-    static let packagedLanguages = ["de", "en-US", "es-419", "fr", "hi", "it", "my", "te", "th", "zh-Hans"]
+    static let packagedLanguages = ["de", "en-US", "es-419", "fr", "hi", "it", "my", "pt-BR", "te", "th", "zh-Hans"]
 
     public static func adminTerminalFailureBody() -> String {
         render("m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479", [])

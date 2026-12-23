@@ -45,6 +45,12 @@
             "value": "journal"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -104,6 +110,12 @@
           }
         },
         "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -171,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc။ အခွင့်အရေးအားလုံးကို ရယူထားသည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. todos os direitos reservados."
           }
         },
         "te": {

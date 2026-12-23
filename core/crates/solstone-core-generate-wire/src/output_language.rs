@@ -268,7 +268,7 @@ mod tests {
                 );
                 assert_eq!(applied.as_ref(), candidate);
             }
-            for tag in ["en-US", "my", "zh-TW", "pt-BR"] {
+            for tag in ["en-US", "my", "zh-TW", "ko"] {
                 let applied = apply(candidate, &cfg(Some(json!(tag))));
                 assert!(
                     matches!(applied, Cow::Borrowed(_)),
@@ -278,11 +278,18 @@ mod tests {
                 assert_eq!(applied.as_ref(), candidate);
             }
         }
-        for tag in ["es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr"] {
+        for tag in [
+            "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR",
+        ] {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             assert!(matches!(applied, Cow::Owned(_)), "prod active: {tag}");
             let sys = applied.system_instruction.as_deref().unwrap();
             assert!(sys.contains("# output_language\n"), "{tag}: {sys:?}");
+        }
+        for tag in ["pt-BR", "pt-PT", "pt"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("Brazilian Portuguese"), "{tag}: {sys:?}");
         }
     }
 

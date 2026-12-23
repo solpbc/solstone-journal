@@ -551,6 +551,13 @@ function matchSingleLocale(rawTag, compiled, state) {
     if (target) return target;
   }
 
+  // Brazilian Portuguese is the only Portuguese we write, so every Latin-script
+  // Portuguese preference reads it unless a closer catalog is packaged.
+  if (lang === "pt" && maxScript === "latn") {
+    const brazilian = compiled.byLower.get("pt-br");
+    if (brazilian) return brazilian;
+  }
+
   if (lang === "en" && maxScript === "latn") {
     const enUs = compiled.byLower.get("en-us");
     if (enUs) return enUs;

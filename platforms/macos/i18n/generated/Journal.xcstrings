@@ -45,6 +45,12 @@
             "value": "Terminal ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível abrir o Terminal. tente novamente."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -107,6 +113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤ mac ပေါ်တွင် Terminal ကို ရှာမတွေ့ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível encontrar o Terminal neste mac."
           }
         },
         "te": {
@@ -173,6 +185,12 @@
             "value": "စီမံခန့်ခွဲရေး တာမီနယ်ကို ဖွင့်မရပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível abrir o terminal de administrador"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -237,6 +255,12 @@
             "value": "စီမံခန့်ခွဲရေး တာမီနယ် ဖွင့်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir o terminal de administrador"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -296,6 +320,12 @@
           }
         },
         "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -365,6 +395,12 @@
             "value": "အရန်သိမ်းထားခြင်းက ဂျာနယ်ကို ကာကွယ်ပေးသည်။ ဂျာနယ်ထဲတွင် သတ်မှတ်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o backup mantém seu diário protegido. configure-o a partir do seu diário."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -427,6 +463,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်က ပြန်ပို့သည့် အကြောင်းအရာကို ဂျာနယ်အက်ပ်က ဖတ်မရပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app do diário não conseguiu ler o que veio do seu diário."
           }
         },
         "te": {
@@ -493,6 +535,12 @@
             "value": "ဂျာနယ်ကို ဘရောက်ဇာထဲတွင် ဂျာနယ်အက်ပ်က ဖွင့်မရပါ။ ထပ်စမ်းပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app do diário não conseguiu abrir seu diário no navegador. tente novamente."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -555,6 +603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤ mac ပေါ်ရှိ ဂျာနယ်ကို ဂျာနယ်အက်ပ်က ချိတ်ဆက်မရပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app do diário não conseguiu se conectar ao seu diário neste mac."
           }
         },
         "te": {
@@ -621,6 +675,12 @@
             "value": "ဂျာနယ်ထံမှ တုံ့ပြန်မှုကို ဂျာနယ်အက်ပ်က စောင့်သည့်အချိန် ကျော်သွားသည်။ ထပ်စမ်းပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app do diário esperou tempo demais pelo seu diário. tente novamente."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -683,6 +743,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်အက်ပ် သုံးနိုင်ရန် ဂျာနယ် အဆင်သင့်မဖြစ်သေးပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário ainda não está pronto para o app do diário. tente novamente em instantes."
           }
         },
         "te": {
@@ -749,6 +815,12 @@
             "value": "စက် တွဲချိတ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parear um dispositivo"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -811,6 +883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ပယ်ဖျက်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cancelar"
           }
         },
         "te": {
@@ -877,6 +955,12 @@
             "value": "ပိတ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fechar"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -939,6 +1023,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကူးယူပြီး ✓"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copiado ✓"
           }
         },
         "te": {
@@ -1005,6 +1095,12 @@
             "value": "လင့်ခ် ကူးယူ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copiar link"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1064,6 +1160,12 @@
           }
         },
         "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩"
@@ -1133,6 +1235,12 @@
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ · ⁨%3$@⁩ တွင် တွဲချိတ်ထားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · pareado em ⁨%3$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1195,6 +1303,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ တွင် တွဲချိတ်ထားသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · pareado em ⁨%2$@⁩"
           }
         },
         "te": {
@@ -1261,6 +1375,12 @@
             "value": "စက်တစ်လုံး တွဲချိတ်ပါက ထိုစက်သည် ဂျာနယ်နှင့် ချိတ်ဆက်မည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pareie um dispositivo e ele passa a fazer parte do seu diário."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1323,6 +1443,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက် မရှိသေးပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nenhum dispositivo ainda"
           }
         },
         "te": {
@@ -1389,6 +1515,12 @@
             "value": "⁨%1$@⁩:⁨%2$@⁩ အကြာတွင် သက်တမ်းကုန်မည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expira em ⁨%1$@⁩:⁨%2$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1451,6 +1583,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက်တွဲချိတ်ရန် လင့်ခ်အသစ်ဖွင့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abra um novo link para parear um dispositivo."
           }
         },
         "te": {
@@ -1517,6 +1655,12 @@
             "value": "လင့်ခ် သက်တမ်းကုန်သွားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "link expirado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1579,6 +1723,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက်များကို ဖွင့်နေသည်…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "carregando dispositivos..."
           }
         },
         "te": {
@@ -1645,6 +1795,12 @@
             "value": "သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fechado para dispositivos na sua rede"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1707,6 +1863,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သီးသန့်ကွန်ရက် ဖွင့်ထားချိန်တွင် စက်များကို ထိုကွန်ရက်မှတစ်ဆင့် တွဲချိတ်နိုင်သေးသည်။ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာကို တွဲချိတ်ရန် ဂျာနယ်ကို ဖွင့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os dispositivos ainda podem parear pela sua rede privada quando ela estiver ativada. para parear um celular ou outro computador pela sua própria rede, abra seu diário para ela."
           }
         },
         "te": {
@@ -1773,6 +1935,12 @@
             "value": "ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်နေသည်။ ကွန်ရက်တူပေါ်ရှိ စက်များ တိုက်ရိုက် တွဲချိတ်လိုလျှင် ဤနေရာတွင် ပြန်ဖွင့်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário está se fechando para os dispositivos na sua rede. reabra-o aqui se quiser que dispositivos na mesma rede pareiem diretamente."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1835,6 +2003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ် ဖွင့်ထားခြင်း ရှိမရှိကို ပြောင်း၍မရခဲ့ပါ။ ထပ်စမ်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível alterar se o seu diário está aberto para dispositivos na sua rede. tente novamente."
           }
         },
         "te": {
@@ -1901,6 +2075,12 @@
             "value": "စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os dispositivos não conseguem se conectar ao seu diário agora."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -1963,6 +2143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်ထားသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto para dispositivos na sua rede"
           }
         },
         "te": {
@@ -2029,6 +2215,12 @@
             "value": "သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir para dispositivos na sua rede"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2091,6 +2283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "နောက်ဆုံးတွေ့ရှိချိန် ⁨%1$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "visto pela última vez ⁨%1$@⁩"
           }
         },
         "te": {
@@ -2157,6 +2355,12 @@
             "value": "ခုနက နောက်ဆုံးတွေ့ရှိထားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "visto pela última vez agora há pouco"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2219,6 +2423,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "နောက်ဆုံးတွေ့ရှိချိန် မသိပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "visto pela última vez: desconhecido"
           }
         },
         "te": {
@@ -2285,6 +2495,12 @@
             "value": "တစ်ခါမျှ မချိတ်ဆက်ဖူးပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nunca se conectou"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2347,6 +2563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အခြေအနေ ⁨%1$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estado ⁨%1$@⁩"
           }
         },
         "te": {
@@ -2413,6 +2635,12 @@
             "value": "ဤ mac"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este mac"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2475,6 +2703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက်တွင်း ကွန်ရက်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rede local"
           }
         },
         "te": {
@@ -2541,6 +2775,12 @@
             "value": "သင့်စက်များကို ယခု ဖွင့်မရပါ။ ခဏနေပြီး ထပ်စမ်းပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível carregar seus dispositivos agora. tente novamente em instantes."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2603,6 +2843,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက်များ အဆင်သင့်မဖြစ်သေးပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os dispositivos não estão prontos"
           }
         },
         "te": {
@@ -2669,6 +2915,12 @@
             "value": "ဂျာနယ်ကို စတင်ပြီးမှ ထပ်စမ်းပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inicie o diário e depois tente novamente."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2731,6 +2983,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် မလည်ပတ်ပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o diário não está em execução"
           }
         },
         "te": {
@@ -2797,6 +3055,12 @@
             "value": "လင့်ခ်အသစ်ဖွင့်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir um novo link"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2859,6 +3123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ပြီးပြီ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "concluído"
           }
         },
         "te": {
@@ -2925,6 +3195,12 @@
             "value": "\"⁨%1$@⁩\" သည် ဂျာနယ်ကို ယခု ဝင်ရောက်အသုံးပြုနိုင်သည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"⁨%1$@⁩\" agora pode se conectar ao seu diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -2987,6 +3263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက်အသစ်တစ်လုံးသည် ယခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um novo dispositivo agora pode se conectar ao seu diário"
           }
         },
         "te": {
@@ -3053,6 +3335,12 @@
             "value": "ထိုစက်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်တွင်ပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nesse dispositivo, verifique se ele mostra esta mesma marca e depois responda por lá. não foi você que pareou?"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3115,6 +3403,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ထိုစက်ပေါ်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုနေရာတွင် ဖြေပါ။ ထိုစက်သည် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nesse dispositivo, verifique se ele mostra esta mesma marca e depois responda por lá. ele pode se conectar ao seu diário de qualquer lugar. não foi você que pareou?"
           }
         },
         "te": {
@@ -3181,6 +3475,12 @@
             "value": "ဤစက်ကို တွဲဖြုတ်မရပါ။ ထပ်စမ်းပါ၊ သို့မဟုတ် စက်များထဲမှ ဖယ်ရှားပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível desparear este dispositivo. tente novamente ou remova-o em dispositivos."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3243,6 +3543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "တွဲဖြုတ်ပြီးပြီ။ ပြန်တွဲချိတ်မှသာ ထိုစက်က သင့်ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "despareado. o dispositivo não pode se conectar ao seu diário até ser pareado de novo."
           }
         },
         "te": {
@@ -3309,6 +3615,12 @@
             "value": "ဤစက်ကို တွဲဖြုတ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desparear este dispositivo"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3371,6 +3683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "တွဲချိတ်ကုဒ်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "código de pareamento"
           }
         },
         "te": {
@@ -3437,6 +3755,12 @@
             "value": "တွဲချိတ်ခြင်းကို ဖွင့်မရပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível abrir o pareamento"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3499,6 +3823,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "တွဲချိတ်မည့်စက်တွင် ဤကုဒ်ကို စကင်ဖတ်ပါ၊ သို့မဟုတ် လင့်ခ်ကို ဖွင့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "escaneie este código ou abra o link no dispositivo que você quer parear."
           }
         },
         "te": {
@@ -3565,6 +3895,12 @@
             "value": "တွဲချိတ်လင့်ခ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "link de pareamento"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3627,6 +3963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသဖြင့် အခြားစက်က တိုက်ရိုက် ချိတ်ဆက်မရသေးပါ။ ဆက်လက် တွဲချိတ်ရန် သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ်ကို ဖွင့်ပါ၊ သို့မဟုတ် မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် ဂျာနယ်တွင် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário está fechado para dispositivos na sua rede, então outro dispositivo ainda não consegue se conectar a ele diretamente. abra seu diário para dispositivos na sua rede para continuar o pareamento, ou ative sua rede privada no seu diário para parear de qualquer lugar."
           }
         },
         "te": {
@@ -3693,6 +4035,12 @@
             "value": "သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fechado para dispositivos na sua rede"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3755,6 +4103,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "တွဲချိတ်ခြင်းကို ဖွင့်နေသည်…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrindo o pareamento..."
           }
         },
         "te": {
@@ -3821,6 +4175,12 @@
             "value": "စက် တွဲချိတ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parear um dispositivo"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -3883,6 +4243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စက်များ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dispositivos"
           }
         },
         "te": {
@@ -3949,6 +4315,12 @@
             "value": "ချိတ်ဆက်ထားသည့် ဂျာနယ်များ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "outros diários"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4011,6 +4383,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဖယ်ရှား"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remover"
           }
         },
         "te": {
@@ -4077,6 +4455,12 @@
             "value": "⁨%1$@⁩ သည် ဂျာနယ်ကို ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးမည်။ နောက်မှ ထပ်တွဲချိတ်နိုင်သည်။\n⁨%2$@⁩"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ perde o acesso ao seu diário. você pode parear esse dispositivo de novo depois.\n⁨%2$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4139,6 +4523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤစက်ကို ဖယ်ရှားမရပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível remover este dispositivo"
           }
         },
         "te": {
@@ -4205,6 +4595,12 @@
             "value": "⁨%1$@⁩ ကို ဖယ်ရှားမည်လား။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remover ⁨%1$@⁩?"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4267,6 +4663,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ထပ်စမ်းပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tentar novamente"
           }
         },
         "te": {
@@ -4333,6 +4735,12 @@
             "value": "အမည်မရှိသည့် စက်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dispositivo sem nome"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4395,6 +4803,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အမည်မရှိသည့် ဂျာနယ်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diário sem nome"
           }
         },
         "te": {
@@ -4461,6 +4875,12 @@
             "value": "သင့်စက်များ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seus dispositivos"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4523,6 +4943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု အောင်မြင်သည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configuração inicial ok"
           }
         },
         "te": {
@@ -4589,6 +5015,12 @@
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု အောင်မြင်သည် (⁨%1$@⁩ms)"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configuração inicial ok (⁨%1$@⁩ms)"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4648,6 +5080,12 @@
           }
         },
         "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
@@ -4717,6 +5155,12 @@
             "value": "စနစ်စစ်ဆေးမှု စတင်သည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diagnóstico iniciado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -4779,6 +5223,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စနစ်စစ်ဆေးမှု: ⁨%1$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diagnóstico: ⁨%1$@⁩"
           }
         },
         "te": {
@@ -5011,6 +5461,40 @@
             }
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@quantity@"
+          },
+          "substitutions": {
+            "quantity": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "diagnóstico: ⁨%5$@⁩ de verificações (falhas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, puladas: ⁨%4$@⁩)"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "diagnóstico: ⁨%5$@⁩ verificação (falhas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, puladas: ⁨%4$@⁩)"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "diagnóstico: ⁨%5$@⁩ verificações (falhas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, puladas: ⁨%4$@⁩)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5129,6 +5613,12 @@
             "value": "အဆင့် ⁨%1$@⁩ ပြီးပြီ (⁨%2$@⁩)"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa ⁨%1$@⁩ concluída (⁨%2$@⁩)"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5191,6 +5681,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အဆင့် ⁨%1$@⁩ ပြီးပြီ (⁨%2$@⁩၊ ⁨%3$@⁩ms)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa ⁨%1$@⁩ concluída (⁨%2$@⁩, ⁨%3$@⁩ms)"
           }
         },
         "te": {
@@ -5257,6 +5753,12 @@
             "value": "မအောင်မြင်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5319,6 +5821,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု မအောင်မြင်ပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha na configuração inicial"
           }
         },
         "te": {
@@ -5385,6 +5893,12 @@
             "value": "အဆင့် ⁨%1$@⁩ တွင် ကနဦး စီစဉ်သတ်မှတ်မှု မအောင်မြင်ပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha na configuração inicial em ⁨%1$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5447,6 +5961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[ပုံစံမှားနေသည့် ဖြစ်ရပ်] ⁨%1$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[evento malformado] ⁨%1$@⁩"
           }
         },
         "te": {
@@ -5513,6 +6033,12 @@
             "value": "အိုကေ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ok"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5575,6 +6101,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကျော်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pulada"
           }
         },
         "te": {
@@ -5641,6 +6173,12 @@
             "value": "အဆင့် ⁨%1$@⁩ ကို ကျော်သွားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa ⁨%1$@⁩ pulada"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5703,6 +6241,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အဆင့် ⁨%1$@⁩ ကို ကျော်သွားသည် (⁨%2$@⁩)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa ⁨%1$@⁩ pulada (⁨%2$@⁩)"
           }
         },
         "te": {
@@ -5769,6 +6313,12 @@
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု စတင်သည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração inicial começou"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5831,6 +6381,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု စတင်သည် (ဗားရှင်း ⁨%1$@⁩၊ ⁨%2$@⁩)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração inicial começou (versão ⁨%1$@⁩, ⁨%2$@⁩)"
           }
         },
         "te": {
@@ -5897,6 +6453,12 @@
             "value": "အဆင့်: ⁨%1$@⁩"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa: ⁨%1$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -5959,6 +6521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အဆင့် ⁨%1$@⁩ မအောင်မြင်ပါ: ⁨%2$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha na etapa ⁨%1$@⁩: ⁨%2$@⁩"
           }
         },
         "te": {
@@ -6025,6 +6593,12 @@
             "value": "အဆင့် ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6087,6 +6661,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "မသိရသေးပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconhecida"
           }
         },
         "te": {
@@ -6153,6 +6733,12 @@
             "value": "[ဖတ်၍ ခွဲခြမ်းမရသည့် စာကြောင်း] ⁨%1$@⁩"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[linha não interpretável] ⁨%1$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6215,6 +6801,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[အမျိုးအစား မသိသည့် ဖြစ်ရပ်] ⁨%1$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[evento não reconhecido] ⁨%1$@⁩"
           }
         },
         "te": {
@@ -6281,6 +6873,12 @@
             "value": "သတိပေးချက်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aviso"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6343,6 +6941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "  သတိပေးချက်: ⁨%1$@⁩"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  aviso: ⁨%1$@⁩"
           }
         },
         "te": {
@@ -6409,6 +7013,12 @@
             "value": "  သတိပေးချက်: ⁨%1$@⁩ (ဖြေရှင်းရန်: ⁨%2$@⁩)"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  aviso: ⁨%1$@⁩ (correção: ⁨%2$@⁩)"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6471,6 +7081,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု မပြီးပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração inicial não terminou"
           }
         },
         "te": {
@@ -6537,6 +7153,12 @@
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု ပြီးကြောင်း နှစ်ကြိမ် အကြောင်းကြားခဲ့သည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração inicial informou a conclusão duas vezes"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6599,6 +7221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်ရန် အချိန်ကျော်သွားသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tempo esgotado na configuração inicial"
           }
         },
         "te": {
@@ -6665,6 +7293,12 @@
             "value": "ခွင့်မပြုထားပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "negado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6727,6 +7361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ခွင့်ပြုထားသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitido"
           }
         },
         "te": {
@@ -6793,6 +7433,12 @@
             "value": "မိုက်ခရိုဖုန်း"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "microfone"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6855,6 +7501,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "မျက်နှာပြင်မှတ်တမ်း"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gravação da tela"
           }
         },
         "te": {
@@ -6921,6 +7573,12 @@
             "value": "မသိသေးပါ၊ စနစ်ခွင့်ပြုချက်များ စစ်ဆေးနေသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconhecido, verificando permissões"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -6983,6 +7641,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "System Settings › Privacy & Security ကို ဖွင့်ပြီး solstone အတွက် Microphone ကို ခွင့်ပြုပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abra Ajustes do Sistema › Privacidade e Segurança e permita Microfone para o solstone"
           }
         },
         "te": {
@@ -7049,6 +7713,12 @@
             "value": "System Settings › Privacy & Security ကို ဖွင့်ပြီး solstone အတွက် Screen & System Audio Recording ကို ခွင့်ပြုပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abra Ajustes do Sistema › Privacidade e Segurança e permita Gravação da Tela e do Áudio do Sistema para o solstone"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7111,6 +7781,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤအက်ပ်က ဂျာနယ်ကို ဤ mac ပေါ်တွင် ဆက်လည်ပတ်စေသည်။ ဂျာနယ်ကိုယ်တိုင်က ဘရောက်ဇာထဲတွင် ပွင့်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este app mantém seu diário em execução neste mac. o próprio diário abre no seu navegador."
           }
         },
         "te": {
@@ -7177,6 +7853,12 @@
             "value": "ဘာမှမရှိသေးပါ။ နောက်တစ်ဆင့်တွင် ဂျာနယ် ဖန်တီးမည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nada aqui ainda. o próximo passo é criar seu diário."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7236,6 +7918,12 @@
           }
         },
         "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -7305,6 +7993,12 @@
             "value": "journal"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7367,6 +8061,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc။ အခွင့်အရေးအားလုံးကို ရယူထားသည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. todos os direitos reservados."
           }
         },
         "te": {
@@ -7433,6 +8133,12 @@
             "value": "ဂျာနယ်အက်ပ် သုံးနိုင်ရန် ဂျာနယ် အဆင်သင့်မဖြစ်သေးပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário ainda não está pronto para o app do diário. tente novamente em instantes."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7495,6 +8201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ပယ်ဖျက်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cancelar"
           }
         },
         "te": {
@@ -7561,6 +8273,12 @@
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု ရပ်သွားမည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração inicial é interrompida."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7623,6 +8341,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤဂျာနယ်၏ အရန်မိတ္တူကို ထိုနေရာတွင် ပြန်ယူလျှင် ဂျာနယ်အသစ်က ယင်းမိတ္တူကို ဆက်သုံးမည်။ ဤဂျာနယ်တွင် ပြန်ဖွင့်မချင်း အရန်သိမ်းခြင်း ရပ်သွားမည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "se você restaurar o backup deste diário lá, o novo diário assume o backup, e este deixa de fazer backup até você ativar o backup novamente."
           }
         },
         "te": {
@@ -7689,6 +8413,12 @@
             "value": "ဤ mac ပေါ်ရှိ အခြားဂျာနယ်များ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "outros diários neste mac"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7751,6 +8481,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "နှစ်ခုလုံးတွင် အမှတ်အသား တူသဖြင့် စက်များက လည်ပတ်နေသည့် ဂျာနယ်ကို ချိတ်ဆက်မည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os dois têm a mesma marca, então seus dispositivos se conectam ao que estiver em execução."
           }
         },
         "te": {
@@ -7817,6 +8553,12 @@
             "value": "⁨%1$@⁩ ထဲရှိ ဂျာနယ်သည် sol pbc လည်ပတ်ပေးသည့် ဤ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဤဂျာနယ်တွင် အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်မိတ္တူ အကန့်တွင် ပြန်ဖွင့်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o diário em ⁨%1$@⁩ compartilha este backup criptografado operado por sol pbc, e só um pode usá-lo. se este diário deixar de fazer backup, ative o backup novamente no painel backup."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -7879,6 +8621,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finder တွင် ပြ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mostrar no Finder"
           }
         },
         "te": {
@@ -7945,6 +8693,12 @@
             "value": "ဂျာနယ်အသစ် စတင်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "começar um novo diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8007,6 +8761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ နောက်တစ်ဆင့်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်မည်။ ထိုအဆင့်တွင် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário em ⁨%1$@⁩ para e continua lá, sem alterações. em seguida começa a configuração inicial, onde você pode restaurar de um backup."
           }
         },
         "te": {
@@ -8073,6 +8833,12 @@
             "value": "ဂျာနယ်အသစ် စတင်မည်လား။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "começar um novo diário?"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8135,6 +8901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် ရပ်သွားပြီး ၎င်း၏ ဖိုင်တွဲထဲတွင် မပြောင်းလဲဘဲ ကျန်မည်။ ကနဦး စီစဉ်သတ်မှတ်စဉ် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။ ဤဂျာနယ်ကို ဤနေရာမှ ပြန်သုံးနိုင်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário para e continua na pasta dele, sem alterações. durante a configuração inicial você pode restaurar de um backup, e pode voltar para este diário aqui."
           }
         },
         "te": {
@@ -8201,6 +8973,12 @@
             "value": "ပြောင်းသုံး"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mudar"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8263,6 +9041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ ထိုဂျာနယ်ကို ဤနေရာမှ ပြန်သုံးနိုင်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário em ⁨%1$@⁩ para e continua lá, sem alterações. você pode voltar para ele aqui."
           }
         },
         "te": {
@@ -8329,6 +9113,12 @@
             "value": "⁨%1$@⁩ ထဲရှိ ဂျာနယ်ကို ပြောင်းသုံးမည်လား။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mudar para o diário em ⁨%1$@⁩?"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8391,6 +9181,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤဂျာနယ်ကို ပြောင်းသုံး"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mudar para este diário"
           }
         },
         "te": {
@@ -8457,6 +9253,12 @@
             "value": "ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remover o PIN do painel"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8519,6 +9321,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အမှတ်တရများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suas lembranças continuam no seu diário. o painel vai abrir sem PIN em todos os dispositivos."
           }
         },
         "te": {
@@ -8585,6 +9393,12 @@
             "value": "PIN ဖယ်ရှား"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remover o PIN"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8647,6 +9461,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား၍မရပါ။ ထပ်စမ်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível remover o PIN do painel. tente novamente."
           }
         },
         "te": {
@@ -8713,6 +9533,12 @@
             "value": "ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o PIN do painel está desativado."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8775,6 +9601,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှားမည်လား။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remover o PIN do painel?"
           }
         },
         "te": {
@@ -8841,6 +9673,12 @@
             "value": "ပြန်စတင်မရပါ။ ဂျာနယ်၏ လမ်းကြောင်းကို ဖတ်မရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha ao reiniciar: não foi possível ler o caminho do diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -8903,6 +9741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ပြန်စတင်မရပါ။ ဂျာနယ် ပြန်အလုပ်မလုပ်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha ao reiniciar: o diário não voltou"
           }
         },
         "te": {
@@ -8969,6 +9813,12 @@
             "value": "ပြန်စတင်မရပါ။ ဂျာနယ် ပြန်မစတင်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falha ao reiniciar: o diário não reiniciou"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9031,6 +9881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အက်ပ်နှင့်အတူ ပါသည့် စက်သုံး ဂျာနယ် လည်ပတ်ပတ်ဝန်းကျင်ကို ⁨%1$@⁩ တွင် မတွေ့ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o ambiente de execução nativo do diário incluído no app está ausente em ⁨%1$@⁩"
           }
         },
         "te": {
@@ -9097,6 +9953,12 @@
             "value": "ဂျာနယ်၏ လက်အောက်ခံ ပရိုဆက်စ်ကို လည်ပတ်ခွင့်ပြုနိုင်ကြောင်း အတည်ပြုမရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível verificar a admissão do processo filho do diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9159,6 +10021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်၏ လက်အောက်ခံ ပရိုဆက်စ်ကို ဘောင်အတွင်း ထိန်းထားရန် လုပ်ဆောင်နေသည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a contenção do processo filho do diário está em andamento"
           }
         },
         "te": {
@@ -9225,6 +10093,12 @@
             "value": "ဂျာနယ်၏ လက်အောက်ခံ ပရိုဆက်စ်ကို မသတ်မှတ်ရသေးပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o processo filho do diário não está configurado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9287,6 +10161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ ကို အဆင်သင့် ပြင်ဆင်မရပါ။ ဆက်လုပ်နေသည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível preparar ⁨%1$@⁩; continuando"
           }
         },
         "te": {
@@ -9353,6 +10233,12 @@
             "value": "အက်ပ်နှင့်အတူ ပါသည့် စက်သုံး solstone ပရိုဂရမ်ဖိုင်ကို ⁨%1$@⁩ တွင် မတွေ့ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o executável nativo do solstone incluído no app está ausente em ⁨%1$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9415,6 +10301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤ mac အတွက် ဂျာနယ်ကို အဆင်သင့် ပြင်ဆင်မရပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível preparar o diário para este mac"
           }
         },
         "te": {
@@ -9481,6 +10373,12 @@
             "value": "ဂျာနယ်သည် တစ်မိနစ်အတွင်း အကြိမ်ကြိမ် မမျှော်လင့်ဘဲ ရပ်သွားသည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário parou de repente várias vezes em um minuto"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9543,6 +10441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် ရပ်သွားသည်။ ၎င်း၏ ပရိုဆက်စ်အားလုံး ပိတ်သွားကြောင်း အတည်ပြုမရပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário parou, e não foi possível confirmar que todos os processos dele foram encerrados"
           }
         },
         "te": {
@@ -9609,6 +10513,12 @@
             "value": "ဤဒရိုက်ဗ်သည် ဂျာနယ်လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များ မသိမ်းနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ် ဒရိုက်ဗ်ကို သုံးပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário não pode funcionar nesta unidade porque ela não consegue salvar arquivos do jeito que o diário precisa. use uma unidade formatada para mac para o seu diário."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9671,6 +10581,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်မရပါ။ ထပ်စမ်းပါ၊ ဆက်လက် ဖြစ်နေပါက solstone.app မှ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível configurar seu diário. tente novamente e, se continuar acontecendo, instale o app do diário de novo a partir de solstone.app."
           }
         },
         "te": {
@@ -9737,6 +10653,12 @@
             "value": "ဂျာနယ်သည် သတ်မှတ်ချိန်အတွင်း အဆင်သင့်မဖြစ်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o diário não ficou pronto a tempo"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9799,6 +10721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အဆင့်မြှင့်ခြင်း မဆက်လုပ်မီ ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်ရန် လိုသည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "é preciso configurar o diário antes que a atualização possa continuar"
           }
         },
         "te": {
@@ -9865,6 +10793,12 @@
             "value": "ဂျာနယ်ကို လည်ပတ်စေရန် အခြားအရာတစ်ခု သတ်မှတ်ထားပြီးဖြစ်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "outra coisa está configurada para executar seu diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -9927,6 +10861,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်၏ ပေါ့တ်များကို သုံးနေဆဲဖြစ်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as portas do diário ainda estão em uso"
           }
         },
         "te": {
@@ -9993,6 +10933,12 @@
             "value": "ဂျာနယ်၏ ပေါ့တ်များ လွတ်နေကြောင်း အတည်ပြုမရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível verificar se as portas do diário estão livres"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10055,6 +11001,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤ mac ပေါ်တွင် ဂျာနယ်လိုအပ်သည့် ချိတ်ဆက်မှုကို အခြားအက်ပ်က အသုံးပြုနေသဖြင့် ဂျာနယ်ကို မစတင်နိုင်ပါ။ မျှသုံးသည့် mac တွင် ဤသည်မှာ အများအားဖြင့် အခြားအကောင့်တစ်ခု၏ ဂျာနယ် ဖြစ်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário não pode iniciar porque outro app está usando a conexão de que ele precisa neste mac. em um mac compartilhado, geralmente é o diário de outra conta."
           }
         },
         "te": {
@@ -10121,6 +11073,12 @@
             "value": "ဂျာနယ်ကို အခြားအရာတစ်ခုက လည်ပတ်စေသလား မသိနိုင်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível saber se outra coisa está executando seu diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10183,6 +11141,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal.app တွင် အကျုံးဝင်သည့် ထုတ်ဝေမှုအထောက်အထား မရှိပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal.app está sem uma identidade de versão válida"
           }
         },
         "te": {
@@ -10249,6 +11213,12 @@
             "value": "solstone journal install-models --required-only မအောင်မြင်ပါ (ထွက်ကုဒ် ⁨%1$@⁩၊ ရပ်သွားရခြင်း ⁨%2$@⁩)"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone journal install-models --required-only falhou (código de saída ⁨%1$@⁩, término ⁨%2$@⁩)"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10311,6 +11281,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အရန်မိတ္တူ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "backup"
           }
         },
         "te": {
@@ -10377,6 +11353,12 @@
             "value": "ကူးယူပြီး"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copiado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10439,6 +11421,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကူးယူ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copiar"
           }
         },
         "te": {
@@ -10505,6 +11493,12 @@
             "value": "ကူးယူမရပါ။ စာသားကို ရွေးပြီး ကူးယူပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível copiar. selecione o texto e copie-o."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10567,6 +11561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အသုံးပြုထားသည့် ဒစ်ခ်ပမာဏ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espaço usado em disco"
           }
         },
         "te": {
@@ -10633,6 +11633,12 @@
             "value": "အခြေအနေ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10695,6 +11701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စနစ်ထဲ ဝင်ရောက်ချိန် ဂျာနယ်ကို စတင်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir o diário ao entrar"
           }
         },
         "te": {
@@ -10761,6 +11773,12 @@
             "value": "ဖိုင်သိမ်းရာ နေရာ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10823,6 +11841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အရန်မိတ္တူ ဖွင့်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir backup"
           }
         },
         "te": {
@@ -10889,6 +11913,12 @@
             "value": "ဂျာနယ်ကို ဖွင့်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir seu diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -10951,6 +11981,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ပြန်စတင်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reiniciar"
           }
         },
         "te": {
@@ -11017,6 +12053,12 @@
             "value": "လည်ပတ်မှု အခြေအနေ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estado de execução"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11079,6 +12121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "လည်ပတ်မှု အခြေအနေ →"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estado de execução →"
           }
         },
         "te": {
@@ -11145,6 +12193,12 @@
             "value": "စတင်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciar"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11207,6 +12261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စတင်မှု"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inicialização"
           }
         },
         "te": {
@@ -11273,6 +12333,12 @@
             "value": "ရပ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parar"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11335,6 +12401,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်အက်ပ် ⁨%1$@⁩ ရရှိနိုင်ပါပြီ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app do diário ⁨%1$@⁩ está disponível."
           }
         },
         "te": {
@@ -11401,6 +12473,12 @@
             "value": "ဂျာနယ် အပ်ဒိတ်ရှိမရှိ စစ်ဆေး၍ မရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível buscar atualizações do diário."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11463,6 +12541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အပ်ဒိတ်ရှိမရှိ စစ်ဆေး၍ မရပါ။ ဂျာနယ်အက်ပ် ⁨%1$@⁩ ကို ယခင်က တွေ့ရှိထားသည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível buscar atualizações. o app do diário ⁨%1$@⁩ foi encontrado antes."
           }
         },
         "te": {
@@ -11529,6 +12613,12 @@
             "value": "အပ်ဒိတ်ကို စစ်ဆေးရန်လိုသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a atualização precisa de atenção"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11591,6 +12681,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် အပ်ဒိတ်များ ကြည့်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ver atualizações do diário"
           }
         },
         "te": {
@@ -11657,6 +12753,12 @@
             "value": "ဂျာနယ် အကျဉ်းချုပ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário, num relance"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11719,6 +12821,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ဂျာနယ်၊ အမှတ်အသား မဖတ်ရသေးပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário, marca ainda não lida"
           }
         },
         "te": {
@@ -11785,6 +12893,12 @@
             "value": "ဤဂျာနယ်ကို ဖွင့်မရပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível abrir este diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11847,6 +12961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဘာတစ်ခုမှ နေရာမရွှေ့ပါ။ ဂျာနယ်က ဤနေရာတွင်ပင် အမြဲရှိခဲ့သည်။ အမှတ်အသားဖြင့် ခွဲသိနိုင်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nada foi movido. seu diário sempre esteve aqui. você o reconhece pela marca dele."
           }
         },
         "te": {
@@ -11913,6 +13033,12 @@
             "value": "ဤဂျာနယ်ကို ဖွင့်နေသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrindo este diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -11975,6 +13101,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် တွေ့ရှိသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diário encontrado"
           }
         },
         "te": {
@@ -12041,6 +13173,12 @@
             "value": "နောက်သို့"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voltar"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12103,6 +13241,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ရွေး"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "escolher"
           }
         },
         "te": {
@@ -12169,6 +13313,12 @@
             "value": "⁨%2$@⁩ ခုအနက် ⁨%1$@⁩ ခု"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ de ⁨%2$@⁩"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12231,6 +13381,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဆက်လုပ်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "continuar"
           }
         },
         "te": {
@@ -12297,6 +13453,12 @@
             "value": "solstone အက်ပ်တွင် ဆက်လုပ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "continuar no app solstone"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12356,6 +13518,12 @@
           }
         },
         "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ / ⁨%2$@⁩"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ / ⁨%2$@⁩"
@@ -12425,6 +13593,12 @@
             "value": "ပြီးသွားလျှင် ဤဝင်းဒိုးက နောက်အဆင့်သို့ ရောက်မည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esta janela segue adiante quando você terminar."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12487,6 +13661,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှုကို ဘရောက်ဇာတွင် အပြီးသတ်ပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "termine de configurar no seu navegador"
           }
         },
         "te": {
@@ -12553,6 +13733,12 @@
             "value": "ဤဖိုင်တွဲ၏ နေရာသည် ဤ mac ပေါ်ရှိ အခြားဂျာနယ်တစ်ခုနှင့် ထပ်နေသည်။ အခြားဖိုင်တွဲတစ်ခု ရွေးပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esta pasta se sobrepõe a outro diário neste mac. escolha outra pasta."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12615,6 +13801,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ ထဲရှိ ဂျာနယ်သို့ ပြန်သွား"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voltar ao diário em ⁨%1$@⁩"
           }
         },
         "te": {
@@ -12681,6 +13873,12 @@
             "value": "ဂျာနယ် ပြောင်းရန် solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ သို့မဟုတ် ထိုအဆင့်ကို ကျော်ပါ။ အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para mudar de diário, termine a configuração no app solstone ou pule essa etapa. você pode parear o app depois em dispositivos."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12743,6 +13941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်ပြီးဖြစ်သည်။ အပြီးသတ်ရန် အက်ပ်ကို ဖွင့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração já começou no app solstone. abra-o para terminar."
           }
         },
         "te": {
@@ -12809,6 +14013,12 @@
             "value": "solstone အက်ပ်တွင် အခြား ကနဦး စီစဉ်သတ်မှတ်မှုတစ်ခုကို အပြီးသတ်နေပြီ။ ထိုနေရာတွင် အပြီးသတ်ပါ၊ သို့မဟုတ် ဤဂျာနယ်ကို ဤနေရာတွင် ဖွင့်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app solstone já está concluindo outra configuração. termine-a por lá ou abra este diário aqui."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12871,6 +14081,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှု ကျော်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pular a configuração do app"
           }
         },
         "te": {
@@ -12937,6 +14153,12 @@
             "value": "အက်ပ် ကနဦး စီစဉ်သတ်မှတ်မှုကို ကျော်မရပါ။ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးရန် ဂျာနယ်အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível pular a configuração do app. encerre e reabra o app do diário para verificar a configuração."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -12999,6 +14221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone အက်ပ်သည် ဂျာနယ်တစ်ခုနှင့် ချိတ်ဆက်ထားပြီးဖြစ်သည်။ ချိတ်ဆက်မှု ပြောင်းရန် solstone အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဤဂျာနယ်ကို ဤနေရာတွင် ဖွင့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app solstone já está conectado a um diário. abra o app solstone para alterar essa conexão ou abra este diário aqui."
           }
         },
         "te": {
@@ -13065,6 +14293,12 @@
             "value": "solstone အက်ပ်ကို နောက်မှ စက်များတွင် တွဲချိတ်နိုင်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "você pode parear o app solstone depois em dispositivos."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13127,6 +14361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် မပြောင်းမီ solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "termine a configuração no app solstone antes de mudar de diário."
           }
         },
         "te": {
@@ -13193,6 +14433,12 @@
             "value": "solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု ဆက်လုပ်မရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível continuar a configuração no app solstone."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13255,6 +14501,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု မဆက်သေးပါ။ ဆက်လုပ်ရန် အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဤနေရာတွင် ထပ်စမ်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a configuração ainda não continuou no app solstone. abra-o para continuar ou tente novamente aqui."
           }
         },
         "te": {
@@ -13321,6 +14573,12 @@
             "value": "ဂျာနယ်ဖိုင်တွဲ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasta do diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13383,6 +14641,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဖိုင်သိမ်းရာ နေရာ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local"
           }
         },
         "te": {
@@ -13449,6 +14713,12 @@
             "value": "စနစ်ထဲ ဝင်ရောက်ချိန် စတင်မည့် ဆက်တင်ကို ပြောင်းမရပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível alterar a opção de abrir ao entrar."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13511,6 +14781,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အက်ပ်ရှိသည့် ဤနေရာမှ စနစ်ထဲ ဝင်ရောက်ချိန် စတင်ရန် မရပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a opção de abrir ao entrar não está disponível com o app neste local."
           }
         },
         "te": {
@@ -13577,6 +14853,12 @@
             "value": "သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "digite seu nome como texto simples."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13639,6 +14921,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ဂျာနယ်တွင် အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "digite o nome que você quer que seu diário use."
           }
         },
         "te": {
@@ -13705,6 +14993,12 @@
             "value": "သင့်ဂျာနယ်သည် ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးသလို မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားရန်လည်း သုံးသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário usa esse nome nos resumos e nas transcrições, e para saber qual voz é a sua. você pode alterar quando quiser nas configurações."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13767,6 +15061,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်အမည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu nome"
           }
         },
         "te": {
@@ -13833,6 +15133,12 @@
             "value": "ဤ mac ပေါ်တွင် ဂျာနယ် ဖန်တီးလိုက်ရအောင်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vamos criar seu diário neste mac"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -13895,6 +15201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "primeiro nome, ou como chamam você"
           }
         },
         "te": {
@@ -13961,6 +15273,12 @@
             "value": "ဤ mac ပေါ်တွင်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neste mac"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14023,6 +15341,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "မော်ဒယ်ထံ ပို့သည့် တောင်းဆိုချက်များ ဤ mac ပေါ်တွင်သာ ရှိနေမည်။ \"ဆက်လုပ်\" ကို နှိပ်လျှင် ဒေါင်းလုဒ် စတင်မည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as solicitações ao modelo ficam neste mac. continuar inicia o download."
           }
         },
         "te": {
@@ -14089,6 +15413,12 @@
             "value": "ဂျာနယ်ကို ဖွင့်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir seu diário"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14151,6 +15481,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု စာမျက်နှာ ဖွင့်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir a página de configuração"
           }
         },
         "te": {
@@ -14217,6 +15553,12 @@
             "value": "အရန်မိတ္တူမှ ပြန်ယူ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "restaurar de um backup"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14279,6 +15621,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ဂျာနယ် ကနဦး စီစဉ်သတ်မှတ်ခြင်းကို အပြီးမသတ်နိုင်ပါ။ ထပ်စမ်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível terminar de configurar seu diário. tente novamente."
           }
         },
         "te": {
@@ -14345,6 +15693,12 @@
             "value": "solstone ကို ကနဦး စီစဉ်သတ်မှတ်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configurar o solstone"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14407,6 +15761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု မည်မျှပြီးသွားသည်ကို သိမ်းမရပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível salvar o progresso da configuração."
           }
         },
         "te": {
@@ -14473,6 +15833,12 @@
             "value": "တစ်မိနစ်ခန့် ကြာနိုင်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "isso pode levar um minuto."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14535,6 +15901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်နေသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configurando seu diário"
           }
         },
         "te": {
@@ -14601,6 +15973,12 @@
             "value": "ဤ mac ထဲ လက်မှတ်ထိုးဝင်ပြီးနောက် အလိုအလျောက် စတင်မည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciar automaticamente depois que você entrar neste mac."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14663,6 +16041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ကနဦး စီစဉ်သတ်မှတ်မှု စတင်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciar a configuração"
           }
         },
         "te": {
@@ -14729,6 +16113,12 @@
             "value": "အဆင့် 7 ဆင့်အနက် ⁨%1$@⁩"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etapa ⁨%1$@⁩ de 7"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14791,6 +16181,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone အက်ပ်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app solstone"
           }
         },
         "te": {
@@ -14857,6 +16253,12 @@
             "value": "ဤ mac ပေါ်တွင် အလုပ်လုပ်သည်။ မိုက်ခရိုဖုန်း၊ မျက်နှာပြင်နှင့် ကွန်ပျူတာအသံတို့ကို တစ်ခုချင်း ဖွင့်မချင်း ပိတ်ထားမည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "funciona neste mac. o microfone, a tela e o som do computador ficam desativados até você ativar cada um."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -14919,6 +16321,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စဉ်းစားမှု"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pensamento"
           }
         },
         "te": {
@@ -14985,6 +16393,12 @@
             "value": "ဂျာနယ် သိမ်းထားသည့် အကြောင်းအရာကို နားလည်အောင် ကူညီပေးသည်။ မည်သည့်နေရာတွင် လုပ်ဆောင်မည်ကို ကနဦး စီစဉ်သတ်မှတ်စဉ် သို့မဟုတ် နောက်မှ ရွေးနိုင်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ajuda seu diário a dar sentido ao que guarda. você escolhe onde durante a configuração ou depois."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15047,6 +16461,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤအဆင့်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível concluir esta etapa. tente novamente."
           }
         },
         "te": {
@@ -15113,6 +16533,12 @@
             "value": "ထပ်စမ်းပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tentar novamente"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15175,6 +16601,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဤအဆင့်တွင် စီစဉ်သတ်မှတ်မည့်အရာများ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o que isto configura"
           }
         },
         "te": {
@@ -15241,6 +16673,12 @@
             "value": "ဤ mac ပေါ်တွင် ရှိပြီး ထည့်သမျှကို သိမ်းထားသည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fica neste mac e guarda tudo o que entra nele."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15303,6 +16741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စဉ်းစားမှုကို မည်သည့်နေရာတွင် လုပ်ဆောင်သနည်း။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "onde o pensamento acontece?"
           }
         },
         "te": {
@@ -15369,6 +16813,12 @@
             "value": "မည်သည့်အရာ ရွေးသည်ဖြစ်စေ ဂျာနယ်က ဤ mac ပေါ်တွင်သာ ရှိနေမည်။ ဤရွေးချယ်မှုက စဉ်းစားမှု လုပ်ဆောင်မည့်နေရာကိုသာ သတ်မှတ်သည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário fica neste mac, seja qual for a sua escolha. isto só decide onde o pensamento acontece."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15431,6 +16881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ် သိမ်းထားရာ နေရာ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "onde seu diário fica"
           }
         },
         "te": {
@@ -15497,6 +16953,12 @@
             "value": "ဂျာနယ် သိမ်းထားသမျှ ဤ mac ပေါ်ရှိ ဤဖိုင်တွဲထဲတွင်သာ ရှိနေမည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tudo o que seu diário guarda fica nesta pasta, neste mac."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15559,6 +17021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "သင့်ဂျာနယ်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu diário"
           }
         },
         "te": {
@@ -15625,6 +17093,12 @@
             "value": "ဂျာနယ် အဆင်သင့်ဖြစ်ပြီးနောက် ဂျာနယ် အပ်ဒိတ် ဆက်လုပ်မည်။"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a atualização do seu diário vai continuar depois que o diário estiver pronto."
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15687,6 +17161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်အက်ပ် ⁨%1$@⁩ ကို ဒေါင်းလုဒ်လုပ်ပြီး၍ ထည့်သွင်းရန် အဆင်သင့်ဖြစ်သည်။"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app do diário ⁨%1$@⁩ foi baixado e está pronto para instalar."
           }
         },
         "te": {
@@ -15753,6 +17233,12 @@
             "value": "အရန်မိတ္တူ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "backup"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15815,6 +17301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ပိတ်ဆို့ထားသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bloqueado"
           }
         },
         "te": {
@@ -15881,6 +17373,12 @@
             "value": "စက်များ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dispositivos"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -15943,6 +17441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "လည်ပတ်နေသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em execução"
           }
         },
         "te": {
@@ -16009,6 +17513,12 @@
             "value": "ပင်မ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "início"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -16071,6 +17581,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ဂျာနယ်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
           }
         },
         "te": {
@@ -16137,6 +17653,12 @@
             "value": "ဖိုင်သိမ်းရာ နေရာ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -16199,6 +17721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "မသတ်မှတ်ထားပါ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não definido"
           }
         },
         "te": {
@@ -16265,6 +17793,12 @@
             "value": "လည်ပတ်မှု အခြေအနေ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estado de execução"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -16327,6 +17861,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "လည်ပတ်နေသည်"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em execução"
           }
         },
         "te": {
@@ -16393,6 +17933,12 @@
             "value": "စတင်နေသည်…"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciando…"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -16455,6 +18001,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "စတင်မှု"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inicialização"
           }
         },
         "te": {
@@ -16521,6 +18073,12 @@
             "value": "ရပ်ထားသည်"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parado"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -16585,6 +18143,12 @@
             "value": "မသိရသေးပါ"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconhecido"
+          }
+        },
         "te": {
           "stringUnit": {
             "state": "translated",
@@ -16647,6 +18211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "အပ်ဒိတ်များ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atualizações"
           }
         },
         "te": {

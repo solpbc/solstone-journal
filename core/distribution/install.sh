@@ -108,6 +108,11 @@ bootstrap_init_lang() {
 	if [ -n "${_bs_requested-}" ] && [ "$_bs_requested" = "$BOOTSTRAP_LANG" ]; then
 		_bs_setup_locale=$BOOTSTRAP_LANG
 	fi
+	# Journal setup speaks Portuguese. This script has no Portuguese sentences,
+	# so its own lines stay English.
+	if [ "${_bs_requested-}" = pt-BR ] && bootstrap_utf8_ok && bootstrap_stderr_tty; then
+		_bs_setup_locale=pt-BR
+	fi
 	unset SOLSTONE_INSTALL_LANG
 }
 

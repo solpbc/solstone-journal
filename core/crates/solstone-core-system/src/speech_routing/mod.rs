@@ -2449,7 +2449,10 @@ mod tests {
             .iter()
             .map(|o| o["tag"].as_str().unwrap())
             .collect();
-        assert_eq!(option_tags, vec!["en-US", "de", "es-419", "fr", "it", "te"]);
+        assert_eq!(
+            option_tags,
+            vec!["en-US", "de", "es-419", "fr", "it", "pt", "te"]
+        );
         assert_eq!(sl["readiness"]["auto_download"], false);
         assert_eq!(sl["readiness"]["state"], "not_installed_manual");
         assert_eq!(sl["readiness"]["next_action"], "open_settings");

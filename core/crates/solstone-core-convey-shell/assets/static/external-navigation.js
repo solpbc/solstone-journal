@@ -79,6 +79,7 @@
     'hi',
     'it',
     'my',
+    'pt-br',
     'te',
     'th',
     'zh-hans',
