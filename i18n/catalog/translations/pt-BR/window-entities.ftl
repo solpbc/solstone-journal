@@ -2065,7 +2065,7 @@ journal.window.entities.response.detail.index.plate.task.failed = falha na taref
 
 journal.window.entities.response.detail.invalid.detected.entity = entidade detectada inválida
 
-journal.window.entities.response.detail.invalid.target.kind = tipo de destino inválido
+journal.window.entities.response.detail.invalid.target.kind = tipo de alvo inválido
 
 journal.window.entities.response.detail.journal.read.failed = falha ao ler o diário
 
@@ -2135,7 +2135,7 @@ journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since dev
 
 journal.window.entities.response.detail.sort.must.be.activity.or.name = { $slot1 } deve ser { $slot2 } ou { $slot3 }
 
-journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = a origem e o destino correspondem à mesma entidade.
+journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = a origem e o alvo correspondem à mesma entidade.
 
 journal.window.entities.response.detail.source.is.required = a origem é obrigatória
 
@@ -2145,7 +2145,7 @@ journal.window.entities.response.detail.status.must.be.open.or.resolved = { $slo
 
 journal.window.entities.response.detail.suggestions.are.busy.try.again = as sugestões estão ocupadas; tente novamente
 
-journal.window.entities.response.detail.target.is.required = o destino é obrigatório
+journal.window.entities.response.detail.target.is.required = o alvo é obrigatório
 
 journal.window.entities.response.detail.target.slug.is.required = { $slot1 } é obrigatório
 
@@ -2181,7 +2181,7 @@ journal.window.entities.response.entity.type.invalid.write = Tipo de entidade in
 
 journal.window.entities.response.facet.entity.missing = '{ $entity_name }' não está nesta faceta. primeiro adicione aqui, depois escreva notas a respeito.
 
-journal.window.entities.response.ids.count.invalid = contagem de ids inválida: { $id_count }
+journal.window.entities.response.ids.count.invalid = número de ids inválido: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = não é possível mesclar: as duas estão marcadas como você.
 
@@ -2189,7 +2189,7 @@ journal.window.entities.response.merge.refusal.person.type = não é possível m
 
 journal.window.entities.response.merge.refusal.principal.type = não é possível mesclar você em algo que não é uma pessoa.
 
-journal.window.entities.response.merge.refusal.same.entity = A origem e o destino devem ser entidades diferentes.
+journal.window.entities.response.merge.refusal.same.entity = A origem e o alvo devem ser entidades diferentes.
 
 journal.window.entities.response.merge.refusal.source.hidden = não é possível mesclar algo que está oculto. mostre de novo primeiro.
 
@@ -2197,7 +2197,7 @@ journal.window.entities.response.merge.refusal.source.missing = Entidade de orig
 
 journal.window.entities.response.merge.refusal.target.hidden = não é possível mesclar em algo que está oculto. mostre de novo primeiro.
 
-journal.window.entities.response.merge.refusal.target.missing = Entidade de destino não encontrada:{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.target.missing = Entidade alvo não encontrada:{ $slot1 }{ $id }
 
 journal.window.entities.response.merge.repair = Entre em contato com um operador para reparar esta mesclagem.
 
@@ -2595,9 +2595,9 @@ journal.window.entities.voice.playing = reproduzindo amostra…
 
 journal.window.entities.voice.recording.removed = gravação removida do seu diário
 
-journal.window.entities.voice.remove.body = remove de vez esta amostra da voz salva de { $name }. os rótulos anteriores de quem falou ficam como estão; gravações futuras não vão usá-la para reconhecer { $name }.
+journal.window.entities.voice.remove.body = remove de vez esta amostra da voz salva de { $name }. os rótulos anteriores de quem falou ficam como estão; gravações futuras não vão usá-la para fazer correspondência com { $name }.
 
-journal.window.entities.voice.remove.body.unnamed = remove de vez esta amostra da voz salva desta pessoa. os rótulos anteriores de quem falou ficam como estão; gravações futuras não vão usá-la para reconhecer essa pessoa.
+journal.window.entities.voice.remove.body.unnamed = remove de vez esta amostra da voz salva desta pessoa. os rótulos anteriores de quem falou ficam como estão; gravações futuras não vão usá-la para fazer correspondência com essa pessoa.
 
 journal.window.entities.voice.remove.last.body = remove de vez a última amostra de voz de { $name }. o reconhecimento automático da voz de { $name } fica interrompido até você dar um nome a essa voz de novo. os rótulos anteriores de quem falou ficam como estão.
 
@@ -2625,7 +2625,7 @@ journal.window.entities.window.explanation.couldn.t.merge.it.it.s = não foi pos
 
 journal.window.entities.window.explanation.couldn.t.merge.them.they.re = não foi possível mesclá-los. eles continuam na lista.
 
-journal.window.entities.window.explanation.couldn.t.search.for.a.merge = não foi possível procurar um alvo de mesclagem.
+journal.window.entities.window.explanation.couldn.t.search.for.a.merge = não foi possível buscar um alvo de mesclagem.
 
 journal.window.entities.window.explanation.failed.to.load.observations = falha ao carregar as observações
 
@@ -2938,7 +2938,7 @@ journal.window.network.free.contact.support = falar com o suporte
 
 journal.window.network.free.detail.p1 = { $slot1 } opera este retransmissor na { $slot2 }. { $slot3 } e { $slot4 } podem ver endereços de rede, horários e quanto dado criptografado passou, e nada do que está dentro. a rede privada não exige um acesso.
 
-journal.window.network.free.detail.p2 = o computador em que o seu diário roda ainda precisa estar ativo para que os dispositivos se conectem a ele quando você estiver fora.
+journal.window.network.free.detail.p2 = o computador em que o seu diário está em execução ainda precisa estar ativo para que os dispositivos se conectem a ele quando você estiver fora.
 
 journal.window.network.free.detail.p3 = se os serviços de { $slot1 } ficarem inacessíveis por um tempo, a conexão remota pode ficar em pausa até eles voltarem. o acesso pela rede local e pela VPN não é afetado.
 
@@ -3032,9 +3032,9 @@ journal.window.network.local.network.open.note = dispositivos na mesma rede pode
 
 journal.window.network.local.network.other.devices.note = os dispositivos podem parear pela sua rede privada quando ela está ativada. abra o seu diário para os dispositivos na sua rede para parear diretamente.
 
-journal.window.network.local.network.paired.change.note = você pode alterar o acesso pela rede local no computador em que o seu diário roda.
+journal.window.network.local.network.paired.change.note = você pode alterar o acesso pela rede local no computador em que o seu diário está em execução.
 
-journal.window.network.local.network.paired.closed.note = os dispositivos podem parear pela sua rede privada quando ela está ativada. para parear diretamente, abra o acesso pela rede local no computador em que o seu diário roda.
+journal.window.network.local.network.paired.closed.note = os dispositivos podem parear pela sua rede privada quando ela está ativada. para parear diretamente, abra o acesso pela rede local no computador em que o seu diário está em execução.
 
 journal.window.network.local.network.this.pc = fechado para dispositivos na sua rede
 
@@ -3074,7 +3074,7 @@ journal.window.network.pair.closefailed = não foi possível fechar este link. e
 
 journal.window.network.pair.closewarning = não foi possível fechar o link de pareamento. ele talvez ainda funcione até expirar.
 
-journal.window.network.pair.compare = verifique se as marcas são iguais e depois confirme no seu outro dispositivo.
+journal.window.network.pair.compare = verifique se as marcas correspondem e depois confirme no seu outro dispositivo.
 
 journal.window.network.pair.devices = revisar dispositivos
 
@@ -3094,7 +3094,7 @@ journal.window.network.pair.link.field.label = link de pareamento
 
 journal.window.network.pair.local.network.closed.body = o seu diário está fechado para os dispositivos na sua rede, então um celular ou outro computador ainda não consegue se conectar a ele para parear. abrir o diário permite que dispositivos no mesmo Wi-Fi ou VPN pareiem diretamente com o seu diário. você também pode parear o app solstone neste computador, ou configurar o retransmissor que { $company } opera para parear de qualquer lugar.
 
-journal.window.network.pair.local.network.closed.paired.body = o seu diário está fechado para os dispositivos na sua rede. abra o acesso pela rede local no computador em que o seu diário roda para parear dispositivos no mesmo Wi-Fi ou VPN, ou configure o retransmissor que { $company } opera para parear de qualquer lugar.
+journal.window.network.pair.local.network.closed.paired.body = o seu diário está fechado para os dispositivos na sua rede. abra o acesso pela rede local no computador em que o seu diário está em execução para parear dispositivos no mesmo Wi-Fi ou VPN, ou configure o retransmissor que { $company } opera para parear de qualquer lugar.
 
 journal.window.network.pair.local.network.closed.without.local.body = o seu diário está fechado para os dispositivos na sua rede. abra para parear dispositivos no mesmo Wi-Fi ou VPN, ou configure o retransmissor que { $company } opera para parear de qualquer lugar.
 
@@ -3156,9 +3156,9 @@ journal.window.network.phone.step.one = abra o app solstone no seu celular e esc
 
 journal.window.network.phone.step.two = ou aponte a câmera do celular para ele e toque no link
 
-journal.window.network.private.link.disable.confirm = desativar a sua rede privada? os seus dispositivos só vão se conectar ao seu diário pelo seu próprio Wi-Fi ou VPN até você ativá-la de novo. os seus dispositivos continuam pareados. desativar isto aqui não muda nada no portal de serviços.
+journal.window.network.private.link.disable.confirm = desativar a sua rede privada? os seus dispositivos só vão se conectar ao seu diário pelo seu próprio Wi-Fi ou VPN até você ativá-la de novo. os seus dispositivos continuam pareados. desativar isto aqui não altera nada no portal de serviços.
 
-journal.window.network.private.link.disable.confirm.closed = desativar a sua rede privada? os seus outros dispositivos não vão se conectar ao seu diário de jeito nenhum enquanto o acesso pela rede local estiver desligado. os seus dispositivos continuam pareados, e desativar isto aqui não muda nada no portal de serviços.
+journal.window.network.private.link.disable.confirm.closed = desativar a sua rede privada? os seus outros dispositivos não vão se conectar ao seu diário de jeito nenhum enquanto o acesso pela rede local estiver desligado. os seus dispositivos continuam pareados, e desativar isto aqui não altera nada no portal de serviços.
 
 journal.window.network.private.link.disable.cta = desativar rede privada
 
@@ -3326,7 +3326,7 @@ journal.window.network.visible.text.journal = diário
 
 journal.window.network.visible.text.last.added = última adição
 
-journal.window.network.visible.text.last.check.in = último check-in
+journal.window.network.visible.text.last.check.in = último estado
 
 journal.window.network.visible.text.last.journal.segment = último segmento do diário
 
@@ -3346,7 +3346,7 @@ journal.window.network.visible.text.your = seu
 
 journal.window.network.window.closed.button = período de pareamento encerrado. abrir um novo
 
-journal.window.network.window.explanation.a.device.can.add.material.without = um dispositivo pode adicionar material sem fazer um novo check-in, então esses dois podem ser diferentes.
+journal.window.network.window.explanation.a.device.can.add.material.without = um dispositivo pode adicionar material sem informar o estado de novo, então esses dois podem ser diferentes.
 
 journal.window.network.window.explanation.couldn.t.confirm.the.save.check = não foi possível confirmar se foi salvo. verifique o nome atual antes de tentar novamente.
 
