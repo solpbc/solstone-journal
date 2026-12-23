@@ -29,8 +29,9 @@ done
 
 # Talent payload and fixture files sit outside core/crates, but the served-byte
 # contracts pin them: convey-shell's convey_route_contracts and thinking_corpus,
-# and solstone-core's core_journal_contracts. A change to them owes those suites.
-data=$( { git diff --no-renames --name-only "$base" -- core/payload core/fixtures tests/fixtures; git ls-files --others --exclude-standard -- core/payload core/fixtures tests/fixtures; } 2>/dev/null)
+# and solstone-core's core_journal_contracts. The English message sources reach
+# the same served bytes. A change to any of them owes those suites.
+data=$( { git diff --no-renames --name-only "$base" -- core/payload core/fixtures tests/fixtures i18n/catalog/source i18n/cli/source; git ls-files --others --exclude-standard -- core/payload core/fixtures tests/fixtures i18n/catalog/source i18n/cli/source; } 2>/dev/null)
 payload_consumers=""
 if [ -n "$data" ]; then
 	for package in solstone-core-convey-shell solstone-core; do
@@ -109,7 +110,7 @@ fi
 
 if [ -n "$packages$consumers" ]; then
 	say "Changed-area commands for the packages this tree changes against origin/main (make ci ran none of these):"
-	[ -n "$payload_consumers" ] && say "  (payload or fixture files changed, so the served-byte contract packages are included:$payload_consumers)"
+	[ -n "$payload_consumers" ] && say "  (payload, fixture or English message files changed, so the served-byte contract packages are included:$payload_consumers)"
 	[ -n "$sense_consumers" ] && say "  (solstone-core-processing-record changed, so its Sense dispatch/reentry consumer is included:$sense_consumers)"
 	[ -n "$reader_consumers" ] && say "  (tests in other crates read files from the changed packages, so their packages are included:$reader_consumers)"
 	[ -n "$packages" ] && say "  cargo clippy --manifest-path core/Cargo.toml$(for p in $packages; do printf ' -p %s' "$p"; done)${features:+ --features $features} --all-targets --locked -- -D warnings"
