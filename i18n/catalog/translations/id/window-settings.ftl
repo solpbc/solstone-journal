@@ -50,7 +50,7 @@ journal.window.settings.activity.default.coding.description = Pemrograman, tinja
 
 journal.window.settings.activity.default.coding.name = Pemrograman
 
-journal.window.settings.activity.default.deadline.description = tenggat yang sedang diupayakan
+journal.window.settings.activity.default.deadline.description = tenggat yang sedang dikejar
 
 journal.window.settings.activity.default.deadline.name = tenggat
 
@@ -259,22 +259,22 @@ journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
 journal.window.settings.clues.appearance.bridge.review = tinjau petunjuk
 
 journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
-    *[other] belum ada nama dari faset ini yang digunakan sebagai petunjuk karena nama bersama di faset ini tidak memiliki lebih dari setengah catatannya di sini di antara faset aktif.
+    *[other] belum ada nama dari faset ini yang digunakan sebagai petunjuk karena nama bersama itu tidak memiliki lebih dari setengah catatannya di sini, dihitung dari semua faset aktif.
 }
 
 journal.window.settings.clues.appearance.bridge.why = lihat alasannya
 
-journal.window.settings.clues.banner.added = menambahkan { $entity_name } ke { $facet_name }.
+journal.window.settings.clues.banner.added = { $entity_name } ditambahkan ke { $facet_name }.
 
 journal.window.settings.clues.banner.dismiss = tutup
 
-journal.window.settings.clues.banner.kept.out.many = mengecualikan { $count } nama dari { $facet_name }.
+journal.window.settings.clues.banner.kept.out.many = { $count } nama dikecualikan dari { $facet_name }.
 
-journal.window.settings.clues.banner.kept.out.one = mengecualikan { $entity_name } dari { $facet_name }.
+journal.window.settings.clues.banner.kept.out.one = { $entity_name } dikecualikan dari { $facet_name }.
 
-journal.window.settings.clues.banner.moved.many = memindahkan { $count } nama ke { $to_facet } dan mengecualikannya dari { $from_facet }.
+journal.window.settings.clues.banner.moved.many = { $count } nama dipindahkan ke { $to_facet } dan dikecualikan dari { $from_facet }.
 
-journal.window.settings.clues.banner.moved.one = memindahkan { $entity_name } ke { $to_facet } dan mengecualikannya dari { $from_facet }.
+journal.window.settings.clues.banner.moved.one = { $entity_name } dipindahkan ke { $to_facet } dan dikecualikan dari { $from_facet }.
 
 journal.window.settings.clues.banner.moved.up = { $quantity ->
     *[other] { $count } naik ke { $cap } teratas.
@@ -284,7 +284,7 @@ journal.window.settings.clues.banner.neighbor = { $quantity ->
     *[other] { $count } nama kini muncul di petunjuk { $other_facet }.
 }
 
-journal.window.settings.clues.banner.partial = memperbarui { $done } dari { $total } di { $facet_name }. { $failed } tidak dapat diubah dan tetap dipilih agar dapat dicoba lagi.
+journal.window.settings.clues.banner.partial = { $done } dari { $total } diperbarui di { $facet_name }. { $failed } tidak dapat diubah dan tetap dipilih agar dapat dicoba lagi.
 
 journal.window.settings.clues.banner.review = tinjau { $facet_name }
 
@@ -302,13 +302,13 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
 
 journal.window.settings.clues.card.meta.listed.waiting = { $listed } dari { $cap } petunjuk · { $waiting } menunggu
 
-journal.window.settings.clues.card.meta.none.shared = 0 dari { $cap } petunjuk · { $shared } bersama
+journal.window.settings.clues.card.meta.none.shared = 0 dari { $cap } petunjuk · { $shared } nama bersama
 
 journal.window.settings.clues.card.shift.added = +{ $count } kini tercantum
 
 journal.window.settings.clues.detail.desc.edit = edit
 
-journal.window.settings.clues.detail.desc.empty = belum ada deskripsi. tambahkan satu untuk membantu jurnal Anda membedakan "{ $facet_name }" dari faset Anda lainnya.
+journal.window.settings.clues.detail.desc.empty = belum ada deskripsi. tambahkan deskripsi untuk membantu jurnal Anda membedakan "{ $facet_name }" dari faset Anda lainnya.
 
 journal.window.settings.clues.detail.desc.label = deskripsi yang dibaca bersama petunjuk ini
 
@@ -344,20 +344,20 @@ journal.window.settings.clues.list.count = { $listed } dari { $cap }
 
 journal.window.settings.clues.list.heading = nama yang digunakan sebagai petunjuk
 
-journal.window.settings.clues.list.sub = saat nama-nama ini muncul dalam hari Anda, nama tersebut membantu menempatkan momen di { $facet_name }.
+journal.window.settings.clues.list.sub = saat nama-nama ini muncul dalam keseharian Anda, nama tersebut membantu menempatkan momen di { $facet_name }.
 
 journal.window.settings.clues.move.dest.label = pindahkan dari { $from_facet } ke
 
-journal.window.settings.clues.move.effect.many.none = memindahkan { $entities } nama ke { $to_facet } dan mengecualikannya dari { $from_facet } untuk selanjutnya.
+journal.window.settings.clues.move.effect.many.none = tindakan ini memindahkan { $entities } nama ke { $to_facet } dan mengecualikannya dari { $from_facet } untuk selanjutnya.
 
 journal.window.settings.clues.move.effect.many.notes = { $quantity ->
-    *[other] memindahkan { $entities } nama beserta { $notes } catatan { $from_facet } ke { $to_facet }, dan mengecualikannya dari { $from_facet } untuk selanjutnya.
+    *[other] tindakan ini memindahkan { $entities } nama beserta { $notes } catatan { $from_facet } ke { $to_facet }, dan mengecualikannya dari { $from_facet } untuk selanjutnya.
 }
 
-journal.window.settings.clues.move.effect.one.none = memindahkan { $entity_name } ke { $to_facet } dan mengecualikannya dari { $from_facet } untuk selanjutnya.
+journal.window.settings.clues.move.effect.one.none = tindakan ini memindahkan { $entity_name } ke { $to_facet } dan mengecualikannya dari { $from_facet } untuk selanjutnya.
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
-    *[other] memindahkan { $entity_name } beserta { $count } catatan { $from_facet } ke { $to_facet }, dan mengecualikannya dari { $from_facet } untuk selanjutnya.
+    *[other] tindakan ini memindahkan { $entity_name } beserta { $count } catatan { $from_facet } ke { $to_facet }, dan mengecualikannya dari { $from_facet } untuk selanjutnya.
 }
 
 journal.window.settings.clues.move.heading.many = pindahkan { $count } nama ke faset lain
@@ -448,7 +448,7 @@ journal.window.settings.clues.shared.listed.in = { $quantity ->
     *[other] petunjuk untuk { $other_facet } ({ $other_notes } dari { $total } catatan di sana · { $here } di sini)
 }
 
-journal.window.settings.clues.shared.none = dibagikan dengan { $facets } · belum ada catatan
+journal.window.settings.clues.shared.none = dipakai bersama dengan { $facets } · belum ada catatan
 
 journal.window.settings.clues.shared.open = buka { $other_facet }
 
@@ -456,13 +456,13 @@ journal.window.settings.clues.shared.summary = { $quantity ->
     *[other] { $count } nama di { $facet_name }, tidak digunakan sebagai petunjuk di sini
 }
 
-journal.window.settings.clues.shared.tied = bersama di { $facets } · tidak digunakan sebagai petunjuk di mana pun
+journal.window.settings.clues.shared.tied = dipakai bersama di { $facets } · tidak digunakan sebagai petunjuk di mana pun
 
 journal.window.settings.clues.shared.waiting.in = { $quantity ->
     *[other] menunggu di belakang #{ $cap } di { $other_facet } ({ $other_notes } dari { $total } catatan di sana · { $here } di sini)
 }
 
-journal.window.settings.clues.state.empty = belum ada nama di { $facet_name }. tambahkan orang, proyek, atau alat penting di atas untuk segera memandu faset ini, atau biarkan jurnal Anda menambahkannya saat muncul dalam hari-hari Anda.
+journal.window.settings.clues.state.empty = belum ada nama di { $facet_name }. tambahkan orang, proyek, atau alat penting di atas untuk segera memandu faset ini, atau biarkan jurnal Anda menambahkannya saat muncul dalam keseharian Anda.
 
 journal.window.settings.clues.state.error.body = tidak dapat memuat daftar petunjuk dari jurnal Anda. coba lagi.
 
@@ -476,7 +476,7 @@ journal.window.settings.clues.state.no.match = tidak ada nama yang cocok dengan 
 
 journal.window.settings.clues.state.retry = coba lagi
 
-journal.window.settings.clues.state.shared.only = belum ada nama yang digunakan sebagai petunjuk di sini. nama bersama di { $facet_name } tidak memiliki lebih dari setengah catatannya di sini di antara faset aktif. tambahkan nama yang unik untuk { $facet_name }, atau pindahkan nama yang salah tempat ke sini dari faset lain.
+journal.window.settings.clues.state.shared.only = belum ada nama yang digunakan sebagai petunjuk di sini. nama bersama di { $facet_name } tidak memiliki lebih dari setengah catatannya di sini, dihitung dari semua faset aktif. tambahkan nama yang unik untuk { $facet_name }, atau pindahkan nama yang salah tempat ke sini dari faset lain.
 
 journal.window.settings.clues.state.single.facet = Anda hanya memiliki satu faset aktif saat ini. jika Anda menambahkan faset lain, jurnal Anda akan membaca deskripsi masing-masing dan hingga 20 nama petunjuk untuk membedakannya.
 
@@ -536,9 +536,9 @@ journal.window.settings.config.detail.processing.unload.when.idle.boolean = proc
 
 journal.window.settings.config.detail.providers.byo.thinking.budget.must.be = providers.byo_thinking_budget harus salah satu dari: 0, 8192, 16384, 32768
 
-journal.window.settings.config.detail.request.must.be.an.object = request harus berupa objek
+journal.window.settings.config.detail.request.must.be.an.object = permintaan harus berupa objek
 
-journal.window.settings.config.detail.section.must.be.an.object = section harus berupa objek
+journal.window.settings.config.detail.section.must.be.an.object = bagian harus berupa objek
 
 journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }harus berupa boolean
 
@@ -594,9 +594,9 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = buka tong sampah
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = item ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya hingga saat itu.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = item ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya hingga saat itu.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = pulihkan
 
@@ -620,9 +620,9 @@ journal.window.settings.consent.settings.feedback.close.local.access = tutup aks
 
 journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = tutup akses lokal di komputer jurnal Anda?
 
-journal.window.settings.consent.settings.feedback.keep.it.closed = tetap tutup
+journal.window.settings.consent.settings.feedback.keep.it.closed = biarkan tertutup
 
-journal.window.settings.consent.settings.feedback.keep.it.open = tetap buka
+journal.window.settings.consent.settings.feedback.keep.it.open = biarkan terbuka
 
 journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = buka jurnal Anda untuk semua orang di komputer jurnal Anda?
 
@@ -678,7 +678,7 @@ journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this
 
 journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = item-item tersebut sudah tidak ada lagi di tong sampah.
 
-journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = 1 lagi sudah tidak ada lagi di tong sampah.
+journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = 1 item lagi sudah tidak ada di tong sampah.
 
 journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = sudah tidak ada lagi di tong sampah.
 
@@ -748,7 +748,7 @@ journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 
 
 journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = faset lain dengan nama ini sekarang ada di jurnal Anda. memulihkan akan menghapus permanen faset tersebut beserta seluruh isinya, dan mengembalikan faset ini.
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 1 faset yang Anda pilih memiliki faset lain dengan nama yang sama di jurnal Anda sekarang. memulihkan akan menghapus permanen faset tersebut beserta seluruh isinya, dan mengembalikan faset ini.
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = untuk 1 faset yang Anda pilih, sekarang ada faset lain dengan nama yang sama di jurnal Anda. memulihkan akan menghapus permanen faset lain itu beserta seluruh isinya, dan mengembalikan faset ini.
 
 journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = pulihkan dan ganti?
 
@@ -776,15 +776,15 @@ journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.w
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = ini mencakup cadangan di lokasi cadangan Anda saat ini, termasuk cadangan yang disimpan sebelum Anda memulihkan jurnal ini, dan arsip media. arsip media menyimpan media yang masih Anda miliki.
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = hapus permanen sekarang menampilkan pilihan tanpa tanda centang setiap kali. apa yang dihapus permanen oleh tong sampah pada tanggalnya tetap berada di cadangan Anda.
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = setiap kali, "hapus permanen sekarang" menampilkan pilihan tanpa tanda centang. apa yang dihapus permanen oleh tong sampah pada tanggalnya tetap berada di cadangan Anda.
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = hapus permanen sekarang diawali dengan tanda centang, dan apa yang dihapus permanen oleh tong sampah pada tanggalnya juga dikeluarkan dari cadangan Anda.
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = pada "hapus permanen sekarang", pilihan sudah dicentang sejak awal, dan apa yang dihapus permanen oleh tong sampah pada tanggalnya juga dikeluarkan dari cadangan Anda.
 
 journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = segmen yang dikelompokkan ke dalamnya tetap berada di jurnal Anda.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = segmen yang dikelompokkan ke dalamnya tetap berada di jurnal Anda.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = orang dan segmen yang ada di tong sampah saat itu dibersihkan tetap menyimpan data pembicaranya.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = orang dan segmen yang ada di tong sampah ketika data suara dibersihkan tetap menyimpan data suaranya.
 
 journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = memulihkan akan mengembalikan apa yang sebelumnya dibersihkan, menggantikan apa yang telah diulang sejak saat itu untuk segmen dan orang yang sama, termasuk pembicara yang Anda beri nama.
 
@@ -796,9 +796,9 @@ journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.y
 
 journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = sebagian berasal dari impor yang ada di tong sampah. pulihkan impor terlebih dahulu, baru item ini.
 
-journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = impor yang dikandungnya dan file yang disimpannya ikut dihapus permanen.
+journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = impor di dalamnya dan file yang disimpannya ikut dihapus permanen.
 
-journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = impor yang dikandungnya ikut dihapus permanen.
+journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = impor di dalamnya ikut dihapus permanen.
 
 journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = ini masih dipindahkan ke tong sampah. coba lagi setelah selesai.
 
@@ -806,7 +806,7 @@ journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.wa
 
 journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = ini juga memuat impor.
 
-journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = pulihkan impor yang menjadi bagiannya terlebih dahulu. impor itu ada di tong sampah.
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = pulihkan terlebih dahulu impor yang menjadi asal sebagian item ini. impor itu ada di tong sampah.
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = ini tidak dapat dipulihkan karena entitas lain di jurnal Anda menempati posisinya.
 
@@ -828,7 +828,7 @@ journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.
 
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = pencadangan dijeda, sehingga ini terjadi setelah Anda melanjutkannya.
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = pulihkan segmen dan impor yang data suaranya dibersihkan terlebih dahulu. keduanya ada di tong sampah.
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = pulihkan terlebih dahulu segmen dan impor yang data suaranya dibersihkan. semuanya ada di tong sampah.
 
 journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = mengapa, dan apa yang dapat Anda lakukan
 
@@ -848,31 +848,31 @@ journal.window.settings.faces.state.off.note = foto profil disembunyikan dan tid
 
 journal.window.settings.faces.state.on.note = menonaktifkan ini akan menyembunyikan foto profil yang dipilih di seluruh jurnal Anda dan berhenti mencari wajah baru. tidak ada yang dihapus permanen.
 
-journal.window.settings.facet.action.labels.activity.add.added.an.activity = menambahkan aktivitas
+journal.window.settings.facet.action.labels.activity.add.added.an.activity = aktivitas ditambahkan
 
-journal.window.settings.facet.action.labels.activity.create.created.an.activity = membuat aktivitas
+journal.window.settings.facet.action.labels.activity.create.created.an.activity = aktivitas dibuat
 
-journal.window.settings.facet.action.labels.activity.remove.removed.an.activity = mengeluarkan aktivitas
+journal.window.settings.facet.action.labels.activity.remove.removed.an.activity = aktivitas dikeluarkan
 
-journal.window.settings.facet.action.labels.activity.update.updated.an.activity = memperbarui aktivitas
+journal.window.settings.facet.action.labels.activity.update.updated.an.activity = aktivitas diperbarui
 
-journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = menambahkan nama lain
+journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = nama lain ditambahkan
 
-journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = mengaitkan entitas
+journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = entitas dikaitkan
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = melepaskan kaitan entitas
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = kaitan entitas dilepaskan
 
-journal.window.settings.facet.action.labels.entity.update.updated.an.entity = memperbarui entitas
+journal.window.settings.facet.action.labels.entity.update.updated.an.entity = entitas diperbarui
 
-journal.window.settings.facet.action.labels.facet.create.created.this.facet = membuat faset ini
+journal.window.settings.facet.action.labels.facet.create.created.this.facet = faset ini dibuat
 
-journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = menjeda faset ini
+journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = faset ini dijeda
 
-journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = mengganti nama faset ini
+journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = nama faset ini diganti
 
-journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = mengaktifkan lagi faset ini
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = faset ini diaktifkan lagi
 
-journal.window.settings.facet.action.labels.facet.update.updated.this.facet = memperbarui faset ini
+journal.window.settings.facet.action.labels.facet.update.updated.this.facet = faset ini diperbarui
 
 journal.window.settings.facet.color.bronze = perunggu
 
@@ -934,7 +934,7 @@ journal.window.settings.facet.mute.name = jeda{ $slot1 }{ $title }
 
 journal.window.settings.facet.mute.scope.note = menjaga riwayat dan catatan sebelumnya tetap utuh, berhenti menempatkan momen baru di faset ini, dan menyembunyikannya dari tampilan default serta petunjuk.
 
-journal.window.settings.facet.mute.toast = menjeda "{ $facet }". riwayat dan catatan sebelumnya tetap ada, dan momen baru tidak akan ditempatkan di sini.
+journal.window.settings.facet.mute.toast = "{ $facet }" dijeda. riwayat dan catatan sebelumnya tetap ada, dan momen baru tidak akan ditempatkan di sini.
 
 journal.window.settings.facet.mute.toast.unmute = aktifkan lagi
 
@@ -970,9 +970,9 @@ journal.window.settings.facets.detail.invalid.or.existing.facet.title = judul fa
 
 journal.window.settings.facets.detail.new.name.is.required = new_name wajib diisi
 
-journal.window.settings.facets.detail.title.is.required = Title wajib diisi
+journal.window.settings.facets.detail.title.is.required = Judul wajib diisi
 
-journal.window.settings.facets.detail.title.must.start.with.a.letter = Title harus diawali huruf.
+journal.window.settings.facets.detail.title.must.start.with.a.letter = Judul harus diawali huruf.
 
 journal.window.settings.facets.detail.unknown.lucide.icon = ikon { $slot1 } tidak dikenal
 
@@ -1012,7 +1012,7 @@ journal.window.settings.field.label.icon = ikon
 
 journal.window.settings.field.label.icon.emoji = ikon (emoji)
 
-journal.window.settings.field.label.instructions = petunjuk
+journal.window.settings.field.label.instructions = instruksi
 
 journal.window.settings.field.label.journal.language = bahasa jurnal Anda
 
@@ -1198,7 +1198,7 @@ journal.window.settings.garmin.response.invalidexpiry = masukkan tanggal kedaluw
 
 journal.window.settings.garmin.response.invalidkey = itu bukan kunci Personal API { $slot1 } yang lengkap. kuncinya diawali dengan { $slot2 }.
 
-journal.window.settings.garmin.response.invalidrange = masukkan rentang tanggal yang valid yang berakhir pada atau sebelum hari ini.
+journal.window.settings.garmin.response.invalidrange = masukkan rentang tanggal yang valid dan berakhir paling lambat hari ini.
 
 journal.window.settings.garmin.response.key = { $slot1 } tidak lagi menerima kunci ini. kunci mungkin sudah kedaluwarsa, dicabut, atau digantikan oleh kunci yang lebih baru. tambahkan kunci baru untuk melanjutkan.
 
@@ -1220,7 +1220,7 @@ journal.window.settings.garmin.response.unavailable = tidak dapat menjangkau { $
 
 journal.window.settings.garmin.run.deletefailed = jurnal Anda tidak dapat memindahkan proses sinkronisasi itu ke tong sampah.
 
-journal.window.settings.garmin.run.deleteheld = proses sinkronisasi itu tidak dapat dipindahkan ke tong sampah sekarang. coba lagi setelah pemeriksaan atau pengeluaran selesai.
+journal.window.settings.garmin.run.deleteheld = proses sinkronisasi itu tidak dapat dipindahkan ke tong sampah sekarang. coba lagi setelah pemeriksaan atau proses mengeluarkan item selesai.
 
 journal.window.settings.garmin.run.invalidrequest = tidak dapat memindahkan proses sinkronisasi itu ke tong sampah. muat ulang dan coba lagi.
 
@@ -1228,7 +1228,7 @@ journal.window.settings.garmin.run.notfound = proses sinkronisasi { $slot1 } itu
 
 journal.window.settings.garmin.runs.modal.recovery = Anda dapat memulihkannya dari tong sampah di pengaturan hingga dihapus permanen. pemeriksaan rutin tiap jam tidak akan mengembalikan item yang dikeluarkan tersebut secara otomatis.
 
-journal.window.settings.garmin.runs.modal.scope = tindakan ini memindahkan ke tong sampah hanya apa yang dimasukkan oleh proses sinkronisasi ini sendiri. apa pun yang dimasukkan oleh proses sinkronisasi lain atau sumber lain tetap berada di jurnal Anda.
+journal.window.settings.garmin.runs.modal.scope = tindakan ini memindahkan ke tong sampah hanya apa yang dimasukkan oleh proses sinkronisasi ini saja. apa pun yang dimasukkan oleh proses sinkronisasi lain atau sumber lain tetap berada di jurnal Anda.
 
 journal.window.settings.garmin.runs.modal.shared = { $quantity ->
     *[other] { $count } hari dalam rentang ini juga memiliki data dari proses sinkronisasi { $garmin } lain; data lainnya tetap tersimpan.
@@ -1238,23 +1238,23 @@ journal.window.settings.garmin.runs.modal.title = pindahkan proses sinkronisasi 
 
 journal.window.settings.garmin.runs.move.to.trash = pindahkan ke tong sampah
 
-journal.window.settings.garmin.runs.note = setiap baris adalah satu proses sinkronisasi yang menambahkan atau memperbarui data { $garmin }. memindahkan proses ke tong sampah hanya mengeluarkan apa yang dimasukkan oleh proses itu sendiri.
+journal.window.settings.garmin.runs.note = setiap baris adalah satu proses sinkronisasi yang menambahkan atau memperbarui data { $garmin }. memindahkan proses ke tong sampah hanya mengeluarkan apa yang dimasukkan oleh proses itu saja.
 
 journal.window.settings.garmin.runs.open.trash = buka tong sampah
 
 journal.window.settings.garmin.runs.receipt.failed = tidak dapat memindahkan proses sinkronisasi itu ke tong sampah. coba lagi.
 
-journal.window.settings.garmin.runs.receipt.moved = memindahkan proses sinkronisasi { $garmin } itu ke tong sampah.
+journal.window.settings.garmin.runs.receipt.moved = proses sinkronisasi { $garmin } itu dipindahkan ke tong sampah.
 
 journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
-    [today] memindahkan proses sinkronisasi { $garmin } itu ke tong sampah. akan dihapus permanen hari ini kecuali Anda memulihkannya.
-    [tomorrow] memindahkan proses sinkronisasi { $garmin } itu ke tong sampah. akan dihapus permanen besok kecuali Anda memulihkannya.
-   *[date] memindahkan proses sinkronisasi { $garmin } itu ke tong sampah. akan dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
+    [today] proses sinkronisasi { $garmin } itu dipindahkan ke tong sampah. akan dihapus permanen hari ini kecuali Anda memulihkannya.
+    [tomorrow] proses sinkronisasi { $garmin } itu dipindahkan ke tong sampah. akan dihapus permanen besok kecuali Anda memulihkannya.
+   *[date] proses sinkronisasi { $garmin } itu dipindahkan ke tong sampah. akan dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
 }
 
 journal.window.settings.garmin.runs.receipt.recover.failed = tidak dapat memulihkan proses sinkronisasi itu di sini. buka tong sampah untuk mencoba lagi.
 
-journal.window.settings.garmin.runs.receipt.recovered = memulihkan proses sinkronisasi { $garmin } itu.
+journal.window.settings.garmin.runs.receipt.recovered = proses sinkronisasi { $garmin } itu dipulihkan.
 
 journal.window.settings.garmin.runs.rows = { $quantity ->
     *[other] { $count } item
@@ -1418,7 +1418,7 @@ journal.window.settings.importance.labels.low.low.priority = rendah
 
 journal.window.settings.importance.labels.normal.normal = normal
 
-journal.window.settings.journal.language.burmese.help = dengan bahasa Burma dipilih, jurnal Anda menulis ringkasan dan tulisannya dalam bahasa Inggris. apa yang sudah ditulis tetap seperti semula, dan kutipan serta transkrip tidak diterjemahkan. bahasa layar-layar ini tidak berubah.
+journal.window.settings.journal.language.burmese.help = jika bahasa Burma dipilih, jurnal Anda menulis ringkasan dan tulisannya dalam bahasa Inggris. apa yang sudah ditulis tetap seperti semula, dan kutipan serta transkrip tidak diterjemahkan. bahasa layar-layar ini tidak berubah.
 
 journal.window.settings.journal.language.burmese.saved = disimpan. bahasa Burma dipilih. tulisan dan ringkasan baru akan menggunakan bahasa Inggris.
 
@@ -1534,11 +1534,11 @@ journal.window.settings.ocr.packs.action.try.again = coba lagi
 
 journal.window.settings.ocr.packs.error.busy = komputer jurnal Anda sedang sibuk dengan file-file ini sekarang. coba lagi sebentar lagi.
 
-journal.window.settings.ocr.packs.error.journal.changed = tampilan pengaturan ini menampilkan jurnal yang berbeda. disegarkan dengan status terbaru.
+journal.window.settings.ocr.packs.error.journal.changed = tampilan pengaturan ini tadinya menampilkan jurnal lain. sudah disegarkan dengan status terbaru.
 
 journal.window.settings.ocr.packs.error.low.disk = ruang kosong tidak cukup di komputer jurnal Anda untuk file teks layar dan PDF { $language }. kosongkan ruang di sana, lalu coba lagi.
 
-journal.window.settings.ocr.packs.error.metered.hold = komputer jurnal Anda berada di koneksi terukur. pilih tetap unduh untuk menjalankan unduhan ini sekarang.
+journal.window.settings.ocr.packs.error.metered.hold = komputer jurnal Anda berada di koneksi terukur. pilih "tetap unduh" untuk menjalankan unduhan ini sekarang.
 
 journal.window.settings.ocr.packs.error.notices.unavailable = tidak dapat memuat atribusi dan lisensi sekarang.
 
@@ -1546,7 +1546,7 @@ journal.window.settings.ocr.packs.error.stale.operation = unduhan itu berubah se
 
 journal.window.settings.ocr.packs.error.unavailable = tidak dapat menjangkau kontrol teks layar dan PDF di komputer jurnal Anda sekarang. coba lagi sebentar lagi.
 
-journal.window.settings.ocr.packs.meta.downloading = jurnal Anda tetap bekerja saat ini selesai. tidak ada yang diunduh ke perangkat Anda lainnya untuk melihat jurnal, dan Anda tidak perlu membiarkan halaman ini terbuka.
+journal.window.settings.ocr.packs.meta.downloading = jurnal Anda tetap bekerja sampai proses ini selesai. tidak ada yang diunduh ke perangkat lain yang Anda gunakan untuk melihat jurnal, dan Anda tidak perlu membiarkan halaman ini terbuka.
 
 journal.window.settings.ocr.packs.meta.failed = coba lagi untuk memperbaiki unduhan. hingga saat itu, teks layar dan PDF pindaian { $language } baru tidak akan dapat dicari dengan andal.
 
@@ -1554,7 +1554,7 @@ journal.window.settings.ocr.packs.meta.fallback = hingga file-file ini siap, tek
 
 journal.window.settings.ocr.packs.meta.low.disk = kosongkan ruang di komputer jurnal Anda, lalu coba lagi. hingga saat itu, teks layar dan PDF pindaian { $language } baru tidak akan dapat dicari dengan andal.
 
-journal.window.settings.ocr.packs.meta.not.installed.auto = komputer jurnal Anda mengunduhnya secara otomatis di latar belakang. tidak ada yang diunduh ke perangkat Anda lainnya untuk melihat jurnal.
+journal.window.settings.ocr.packs.meta.not.installed.auto = komputer jurnal Anda mengunduhnya secara otomatis di latar belakang. tidak ada yang diunduh ke perangkat lain yang Anda gunakan untuk melihat jurnal.
 
 journal.window.settings.ocr.packs.meta.not.installed.manual = unduhan otomatis nonaktif untuk jurnal ini. unduh agar teks layar dan PDF pindaian { $language } baru dapat dicari.
 
@@ -1562,7 +1562,7 @@ journal.window.settings.ocr.packs.meta.removed = unduhan otomatis tidak akan men
 
 journal.window.settings.ocr.packs.meta.shared.journal = file-file ini juga digunakan oleh jurnal lain di komputer jurnal Anda.
 
-journal.window.settings.ocr.packs.meta.waiting.metered = hubungkan ke jaringan tidak terukur dan pilih unduh di sini, atau pilih tetap unduh sekarang. hingga saat itu, teks layar dan PDF pindaian { $language } baru tidak akan dapat dicari dengan andal.
+journal.window.settings.ocr.packs.meta.waiting.metered = hubungkan ke jaringan tidak terukur dan pilih "unduh" di sini, atau pilih "tetap unduh" sekarang. hingga saat itu, teks layar dan PDF pindaian { $language } baru tidak akan dapat dicari dengan andal.
 
 journal.window.settings.ocr.packs.notices.origin = file-file ini diunduh dari updates.solstone.app, yang dioperasikan oleh sol pbc; permintaan tersebut meninggalkan jenis log yang sama seperti mengunjungi situs web mana pun. tidak ada layar, PDF, atau pengenal jurnal yang dikirim.
 
@@ -1570,21 +1570,21 @@ journal.window.settings.ocr.packs.notices.region.label = atribusi dan lisensi { 
 
 journal.window.settings.ocr.packs.receipt.cancelled = unduhan dibatalkan. unduhan otomatis nonaktif untuk teks layar dan PDF { $language } di jurnal ini.
 
-journal.window.settings.ocr.packs.receipt.download.started = mulai mengunduh file teks layar dan PDF { $language } di komputer jurnal Anda.
+journal.window.settings.ocr.packs.receipt.download.started = pengunduhan file teks layar dan PDF { $language } dimulai di komputer jurnal Anda.
 
 journal.window.settings.ocr.packs.receipt.ready = file teks layar dan PDF { $language } sudah siap di komputer jurnal Anda.
 
-journal.window.settings.ocr.packs.receipt.removed.deferred = menonaktifkan teks layar dan PDF { $language } untuk jurnal ini. komputer jurnal Anda akan mengosongkan ruang saat jurnal Anda dimulai ulang berikutnya.
+journal.window.settings.ocr.packs.receipt.removed.deferred = teks layar dan PDF { $language } dinonaktifkan untuk jurnal ini. komputer jurnal Anda akan mengosongkan ruang saat jurnal Anda dimulai ulang berikutnya.
 
-journal.window.settings.ocr.packs.receipt.removed.freed = mengeluarkan file teks layar dan PDF { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
+journal.window.settings.ocr.packs.receipt.removed.freed = file teks layar dan PDF { $language } dihapus dan sekitar { $reclaimable } dikosongkan di komputer jurnal Anda.
 
-journal.window.settings.ocr.packs.receipt.removed.shared = menonaktifkan teks layar dan PDF { $language } untuk jurnal ini (0 MB dikosongkan).
+journal.window.settings.ocr.packs.receipt.removed.shared = teks layar dan PDF { $language } dinonaktifkan untuk jurnal ini (0 MB dikosongkan).
 
-journal.window.settings.ocr.packs.receipt.removed.shared.journal = menonaktifkan teks layar dan PDF { $language } untuk jurnal ini (0 MB dikosongkan; jurnal lain di komputer jurnal Anda masih menggunakan file bersama { $pack_size }).
+journal.window.settings.ocr.packs.receipt.removed.shared.journal = teks layar dan PDF { $language } dinonaktifkan untuk jurnal ini (0 MB dikosongkan; jurnal lain di komputer jurnal Anda masih menggunakan file bersama { $pack_size }).
 
 journal.window.settings.ocr.packs.remove.confirm.commit = keluarkan file { $language }
 
-journal.window.settings.ocr.packs.remove.confirm.frees = mengeluarkan file teks layar dan PDF { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
+journal.window.settings.ocr.packs.remove.confirm.frees = tindakan ini menghapus file teks layar dan PDF { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
 
 journal.window.settings.ocr.packs.remove.confirm.keep = simpan file { $language }
 
@@ -1592,9 +1592,9 @@ journal.window.settings.ocr.packs.remove.confirm.opt.out = unduhan otomatis tida
 
 journal.window.settings.ocr.packs.remove.confirm.safe = layar, PDF, dan teks yang sudah dapat dicari tetap tidak berubah.
 
-journal.window.settings.ocr.packs.remove.confirm.shared.generic = menonaktifkan teks layar dan PDF { $language } untuk jurnal ini (0 MB dikosongkan).
+journal.window.settings.ocr.packs.remove.confirm.shared.generic = tindakan ini menonaktifkan teks layar dan PDF { $language } untuk jurnal ini (0 MB dikosongkan).
 
-journal.window.settings.ocr.packs.remove.confirm.shared.journal = menonaktifkan teks layar dan PDF { $language } untuk jurnal ini. file bersama { $pack_size } tetap di disk (0 MB dikosongkan) karena jurnal lain di komputer jurnal Anda masih menggunakannya.
+journal.window.settings.ocr.packs.remove.confirm.shared.journal = tindakan ini menonaktifkan teks layar dan PDF { $language } untuk jurnal ini. file bersama { $pack_size } tetap di disk (0 MB dikosongkan) karena jurnal lain di komputer jurnal Anda masih menggunakannya.
 
 journal.window.settings.ocr.packs.remove.confirm.title = keluarkan file teks layar dan PDF { $language }?
 
@@ -1608,7 +1608,7 @@ journal.window.settings.ocr.packs.state.failed = tidak dapat menyiapkan file tek
 
 journal.window.settings.ocr.packs.state.low.disk = komputer jurnal Anda memerlukan sekitar { $required } ruang kosong untuk file teks layar dan PDF { $language } ({ $free } kosong saat ini).
 
-journal.window.settings.ocr.packs.state.low.disk.unknown.free = tidak dapat memeriksa ruang kosong di komputer jurnal Anda; memerlukan sekitar { $required } ruang kosong untuk file teks layar dan PDF { $language }.
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = tidak dapat memeriksa ruang kosong di komputer jurnal Anda; diperlukan sekitar { $required } ruang kosong untuk file teks layar dan PDF { $language }.
 
 journal.window.settings.ocr.packs.state.not.installed.auto = file teks layar dan PDF { $language } belum diinstal di komputer jurnal Anda (sekitar { $size }).
 
@@ -1640,7 +1640,7 @@ journal.window.settings.option.label.all.streams = semua aliran
 
 journal.window.settings.option.label.auto.detect.best.available.runtime = otomatis - deteksi runtime terbaik yang tersedia
 
-journal.window.settings.option.label.auto.use.gpu.if.available.else = otomatis - gunakan { $slot1 } jika tersedia, selain itu { $slot2 }
+journal.window.settings.option.label.auto.use.gpu.if.available.else = otomatis - gunakan { $slot1 } jika tersedia, jika tidak { $slot2 }
 
 journal.window.settings.option.label.confidential.processing = pemrosesan rahasia
 
@@ -1692,7 +1692,7 @@ journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
 journal.window.settings.option.label.vision = visual
 
-journal.window.settings.pin.boundary = kunci ini tidak menambahkan enkripsi. apa yang Anda bagikan tetap masuk ke jurnal Anda. perangkat yang dipasangkan tetap menyinkronkan, dan agen yang terhubung tetap bekerja.
+journal.window.settings.pin.boundary = kunci ini tidak menambahkan enkripsi. apa yang Anda bagikan tetap masuk ke jurnal Anda. perangkat yang dipasangkan tetap melakukan sinkronisasi, dan agen yang terhubung tetap bekerja.
 
 journal.window.settings.pin.change = ubah PIN
 
@@ -1742,7 +1742,7 @@ journal.window.settings.pin.on = PIN aktif. dasbor Anda meminta PIN di browser d
 
 journal.window.settings.pin.one = setelah 1 menit
 
-journal.window.settings.pin.purpose = PIN menghambat orang yang menggunakan perangkat Anda yang terbuka kuncinya agar tidak membuka dasbor Anda.
+journal.window.settings.pin.purpose = PIN membuat orang yang menggunakan perangkat Anda yang tidak terkunci enggan membuka dasbor Anda.
 
 journal.window.settings.pin.save = simpan PIN baru
 
@@ -1794,7 +1794,7 @@ journal.window.settings.plaud.description = rekaman { $provider } Anda masuk ke 
 
 journal.window.settings.plaud.disconnect.failed = tidak dapat memutuskan koneksi { $provider }. coba lagi.
 
-journal.window.settings.plaud.disconnect.note = memutuskan koneksi menghentikan pemeriksaan mendatang dan membersihkan akses masuk Anda dari jurnal ini. rekaman yang sudah diimpor tetap ada di jurnal Anda.
+journal.window.settings.plaud.disconnect.note = memutuskan koneksi menghentikan pemeriksaan mendatang dan menghapus akses masuk Anda dari jurnal ini. rekaman yang sudah diimpor tetap ada di jurnal Anda.
 
 journal.window.settings.plaud.disconnected.reconnect = masuk lagi untuk memasukkan rekaman baru; tidak ada yang masuk dua kali.
 
@@ -2804,7 +2804,7 @@ journal.window.settings.removal.kind.quarantined.ingest = file masuk yang disisi
 
 journal.window.settings.removal.kind.segment.segment = segmen
 
-journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = yang disimpan jurnal Anda tentang suara
+journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = apa yang disimpan jurnal Anda tentang suara
 
 journal.window.settings.removal.kind.workout.workout = olahraga
 
@@ -2858,7 +2858,7 @@ journal.window.settings.retention.detail.mark.failure = tidak dapat membuat daft
 
 journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stream harus berupa objek
 
-journal.window.settings.retention.detail.request.body.must.be.an.object = request body harus berupa objek
+journal.window.settings.retention.detail.request.body.must.be.an.object = isi permintaan harus berupa objek
 
 journal.window.settings.retention.executor.could.not.run = alat retensi tidak dapat dijalankan:{ $slot1 }{ $detail }.
 
@@ -2868,9 +2868,9 @@ journal.window.settings.retention.executor.join.failed = alat retensi tidak dapa
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }tanpa { $slot2 }{ $slot3 }
 
-journal.window.settings.retention.executor.override = { $variable }{ $slot1 }mengarah ke{ $slot2 }{ $path }, yang bukan file executable
+journal.window.settings.retention.executor.override = { $variable }{ $slot1 }mengarah ke{ $slot2 }{ $path }, yang bukan file yang dapat dijalankan
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }tidak ada di { $slot2 }. Setiap pengeluaran media milik pemilik melaluinya, sehingga tidak ada yang dihapus tanpanya. Instal file biner inti, atau atur{ $slot3 }{ $variable }{ $slot4 }ke jalur absolut.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }tidak ada di { $slot2 }. Setiap proses mengeluarkan media milik pemilik melaluinya, sehingga tidak ada yang dihapus tanpanya. Instal file biner inti, atau atur{ $slot3 }{ $variable }{ $slot4 }ke jalur absolut.
 
 journal.window.settings.retention.executor.receipt.not.object = bukti alat retensi bukan berupa objek.
 
@@ -2891,7 +2891,7 @@ journal.window.settings.retention.executor.stdout.unavailable = alat retensi tid
 journal.window.settings.retention.executor.timeout = alat retensi tidak selesai dalam 60 dtk.
 
 journal.window.settings.retention.logs.keep.days = { $quantity ->
-    *[other] saat ini: simpan log operasional { $days } hari
+    *[other] saat ini: simpan log operasional selama { $days } hari
 }
 
 journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
@@ -2906,7 +2906,7 @@ journal.window.settings.retention.unknown.error = kesalahan tidak diketahui
 
 journal.window.settings.save.failed = Gagal menyimpan
 
-journal.window.settings.save.not.saved = belum tersimpan
+journal.window.settings.save.not.saved = tidak tersimpan
 
 journal.window.settings.section.heading.about = tentang
 
@@ -2970,7 +2970,7 @@ journal.window.settings.settings.content.no.description = belum ada deskripsi
 
 journal.window.settings.settings.content.no.description.set = belum ada deskripsi yang diatur
 
-journal.window.settings.settings.content.no.instructions = belum ada petunjuk
+journal.window.settings.settings.content.no.instructions = belum ada instruksi
 
 journal.window.settings.settings.content.save.failed = Gagal menyimpan
 
@@ -3398,9 +3398,9 @@ journal.window.settings.storage.mark.summary.added = { $added_quantity ->
     }
 }
 
-journal.window.settings.storage.mark.total = di daftar pengeluaran:{ $slot1 }{ $count }.
+journal.window.settings.storage.mark.total = di daftar untuk dikeluarkan:{ $slot1 }{ $count }.
 
-journal.window.settings.storage.mark.unchanged.total = tidak ada yang baru untuk ditambahkan ke daftar. di daftar pengeluaran: { $listed_originals }.
+journal.window.settings.storage.mark.unchanged.total = tidak ada yang baru untuk ditambahkan ke daftar. di daftar untuk dikeluarkan: { $listed_originals }.
 
 journal.window.settings.storage.media.summary = { $quantity ->
     *[other] { $raw_segments } dengan media mentah · { $purged_quantity ->
@@ -3474,7 +3474,7 @@ journal.window.settings.timezone.scope.named = menyimpan akan memperbarui tangga
 
 journal.window.settings.tooltip.double.click.to.edit = pilih untuk mengedit
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = pilih untuk mengedit petunjuk
+journal.window.settings.tooltip.double.click.to.edit.instructions = pilih untuk mengedit instruksi
 
 journal.window.settings.tooltip.remove = keluarkan
 
@@ -4048,7 +4048,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = mulai se
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = berapa lama item menunggu di tong sampah sebelum dihapus permanen. yang sudah ada di tong sampah tetap mengikuti tanggalnya.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = seberapa penting setiap jenis layar saat model mendeskripsikan layar Anda. pilih salah satu untuk melihat atau mengubah petunjuknya.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = seberapa penting setiap jenis layar saat model mendeskripsikan layar Anda. pilih salah satu untuk melihat atau mengubah instruksinya.
 
 journal.window.settings.visible.text.iana.timezone.identifier = pengenal zona waktu { $slot1 }
 
@@ -4122,7 +4122,7 @@ journal.window.settings.visible.text.no.facets.yet = belum ada faset.
 
 journal.window.settings.visible.text.no.icon = tanpa ikon
 
-journal.window.settings.visible.text.no.instructions = belum ada petunjuk
+journal.window.settings.visible.text.no.instructions = belum ada instruksi
 
 journal.window.settings.visible.text.no.operational.logs.to.clean.up = tidak ada log operasional untuk dibersihkan.
 
