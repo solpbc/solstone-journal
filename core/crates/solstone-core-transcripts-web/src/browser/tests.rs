@@ -2382,6 +2382,57 @@ async fn browser_window_location_day_beside_positive_and_hidden_twins() {
 }
 
 #[tokio::test]
+async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let base = root.join("chronicle").join(day);
+    for path in [
+        "talk/095000_8100",
+        "talk/101000_300",
+        "desk/110500_300",
+        "desk/235000_1200",
+    ] {
+        write_file(
+            &base.join(path).join("audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"00:00:05\",\"text\":\"words\"}\n",
+        );
+    }
+    // Began the evening before, and ended here at 01:30.
+    write_file(
+        &base.join("laptop/000000_0/claude_code_transcript.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"first_sent_at": "2026-03-03T23:40:00Z", "last_sent_at": "2026-03-04T01:30:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-03T23:40:00Z", "text": "words"})
+        ),
+    );
+    let now = Timestamp::from_second(1_772_750_000).unwrap();
+    let (status, body, raw) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let hours = body["hours"].as_array().unwrap();
+    let count = |hour: usize| hours[hour]["count"].as_u64().unwrap();
+    assert_eq!(
+        (0..24).map(count).sum::<u64>(),
+        body["segments"].as_array().unwrap().len() as u64,
+        "{hours:?}"
+    );
+    assert_eq!(
+        [0, 1, 9, 10, 11, 12, 23].map(count),
+        [1, 0, 1, 1, 1, 0, 1],
+        "{hours:?}"
+    );
+    // An hour an entry runs into still lists its stream.
+    assert_eq!(hours[1]["streams"], json!(["laptop"]));
+    assert_eq!(hours[12]["streams"], json!(["talk"]));
+}
+
+#[tokio::test]
 async fn browser_compare_week_clamping_fallback_and_bounds() {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path();

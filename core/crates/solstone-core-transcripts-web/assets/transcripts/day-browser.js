@@ -210,6 +210,9 @@
     const choice = r => r && current && r.id === current.id;
     const pool = () => rows.filter(r => !lane || r.source === lane);
     const timed = () => pool().filter(r => r.start !== null);
+    const entryCount = count => window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
+      ['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)],
+    ]);
     const windowText = () => clock(at) + ' – ' + (at + span === 1440 ? clockLabel(1440) : clock(at + span));
     const segmentClock = r => r.start === null ? render('untimed') : clock(r.start);
 
@@ -722,7 +725,10 @@
         const m = hour * 60;
         const set = data.filter(r => inWindow(r, m, m + 60));
         const cell = button('', () => move(m, 60), 'hour');
-        const title = box('bar', element('time', '', clock(m)), element('span', 'count', set.length));
+        // An entry counts once, in the hour it starts, though every hour it
+        // runs into shows it.
+        const starts = data.filter(r => Math.floor(r.start / 60) === hour).length;
+        const title = box('bar', element('time', '', clock(m)), element('span', 'count', starts));
         cell.append(title);
         if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
         const clue = set.find(r => r.photo) || set.find(r => !r.seg?.locationRow) || set[0];
@@ -795,12 +801,7 @@
             if (!window.solRouter?.navigate?.(href)) window.location.href = href;
           }, 'option');
           const title = window.DateNav.controlLabel(d.day);
-          const countLabel = d.count
-            ? window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
-              ['quantity', window.JournalI18n.cardinalQuantity(d.count)],
-              ['count', String(d.count)],
-            ])
-            : render('none');
+          const countLabel = d.count ? entryCount(d.count) : render('none');
           const cues = box('copy', element('b', '', title), element('span', 'source', countLabel));
           for (const c of d.cues || []) {
             const by = provenance(c);
@@ -955,7 +956,7 @@
       }
       const source = button('', pickSource, 'sources');
       const { name } = sourcePresentation(lane, pool());
-      source.append(glyph('filter'), element('span', 'count', pool().length), element('span', 'source', name));
+      source.append(glyph('filter'), element('span', 'count', entryCount(pool().length)), element('span', 'source', name));
       pressed(filter, !!lane);
       const toolbar = box('bar', pressed(source, !!lane));
       if (!onlyDates) toolbar.append(views);

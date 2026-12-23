@@ -9320,3 +9320,17 @@ test('sources with one label are told apart by account, and are one source witho
   pickedSource(devices, 1);
   assert.strictEqual(devices.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2);
 });
+
+test('an entry counts once, in the hour it starts, and shows in every hour it runs into', async () => {
+  // The last one began the day before, so it starts here at midnight.
+  const segments = [spanAt('desk', '0950', 135), spanAt('desk', '1010', 5), spanAt('room', '1105', 5), spanAt('room', '0000', 70)];
+  const env = await createEnvironment(MEMORIES + '?view=hours&from=660', 'analyzed', false, segments);
+  const tiles = env.doc.querySelectorAll('#trBrowse .tr-b-hour');
+  const counts = tiles.map((tile) => Number(tile.querySelector('.tr-b-count').textContent));
+  assert.strictEqual(counts.reduce((sum, count) => sum + count, 0), segments.length);
+  assert.deepStrictEqual([counts[0], counts[1], counts[9], counts[10], counts[11]], [1, 0, 1, 1, 1]);
+  assert.strictEqual(env.doc.querySelector('.tr-b-sources .tr-b-count').textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [['quantity', 4], ['count', '4']]));
+  tiles[11].dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2, 'the one still running shows here too');
+});

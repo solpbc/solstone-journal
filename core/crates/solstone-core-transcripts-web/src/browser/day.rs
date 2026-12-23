@@ -852,7 +852,11 @@ fn build_hours(day: &str, segments: &[BrowserSegment]) -> Vec<HourBucket> {
                 continue;
             }
             let idx = usize::from(hour);
-            buckets[idx].count += 1;
+            // An entry counts once, in the hour it starts, so the hours add up
+            // to the day. Later hours it runs into still list its stream.
+            if from_sec <= start_sec {
+                buckets[idx].count += 1;
+            }
             stream_sets[idx].insert(seg.stream.clone());
             if buckets[idx].first_visual.is_none()
                 && let Some(vis) = &seg.visual
