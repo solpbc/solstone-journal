@@ -50,7 +50,7 @@ journal.setup.recovery.stop = hentikan pemulihan
 
 journal.setup.recovery.stop.unread = hasil penghentian tidak dapat dibaca. periksa status pemulihan.
 
-journal.setup.recovery.unavailable = catatan pemulihan tidak dapat dibaca. jurnal Anda belum siap digunakan.
+journal.setup.recovery.unavailable = catatan pemulihan tidak dapat dibaca. jurnal Anda tidak siap digunakan.
 
 journal.setup.recovery.unfinished = pemulihan belum selesai. masukkan kunci pemulihan Anda untuk melanjutkan.
 
@@ -662,7 +662,7 @@ journal.window.facets.activities.edit.scope.helper = tetap sesuai tulisan Anda, 
 
 journal.window.facets.activities.edit.scope.helper.body = tetap sesuai tulisan Anda.
 
-journal.window.facets.activities.empty.facet.day = belum ada apa-apa di { $facet_name } pada tanggal ini
+journal.window.facets.activities.empty.facet.day = tidak ada apa-apa di { $facet_name } pada tanggal ini
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
     *[other] { $count } mnt
@@ -1182,7 +1182,7 @@ journal.window.facets.curation.pair.combined.receipt = digabungkan menjadi satu 
 
 journal.window.facets.curation.pair.confirm.action = gabungkan suara
 
-journal.window.facets.curation.pair.confirm.body = tindakan ini menggabungkan sampel suara keduanya menjadi satu suara untuk selamanya. belum ada yang berubah di transkrip atau orang Anda saat ini.
+journal.window.facets.curation.pair.confirm.body = tindakan ini menggabungkan sampel suara keduanya menjadi satu suara untuk selamanya. tidak ada yang berubah di transkrip atau orang Anda saat ini.
 
 journal.window.facets.curation.pair.confirm.cancel = tetap pisahkan
 
@@ -1616,7 +1616,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = entitas yang disarankan tidak lagi ada di sini
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = entitas yang disarankan bukan seorang
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = entitas yang disarankan bukan orang
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ini tidak dapat diterima saat ini.
 
