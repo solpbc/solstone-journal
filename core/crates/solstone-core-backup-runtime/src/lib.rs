@@ -103,9 +103,10 @@ pub use engine::{
 #[cfg(any(feature = "test-hooks", feature = "test-support"))]
 pub use engine::{record_backup_error, run_backup};
 pub use hosted_runtime::{
-    BROKER_TIMEOUT_SECONDS, HostedCredentials, HostedCredsUnavailable, HostedResticSession,
-    HttpRequest, HttpResponse, HttpTransport, UreqHttpTransport, fetch_hosted_credentials,
-    hosted_append_only_session, hosted_session, operated_destination, operated_repository,
+    BROKER_TIMEOUT_SECONDS, HostedCredentials, HostedCredsReason, HostedCredsUnavailable,
+    HostedResticSession, HttpRequest, HttpResponse, HttpTransport, UreqHttpTransport,
+    fetch_hosted_credentials, hosted_append_only_session, hosted_session, operated_destination,
+    operated_repository,
 };
 pub use own_repository::{
     LOOK_LIMIT, OwnKeys, OwnRepository, OwnSetupRefusal, destination_usable, init_own_repository,

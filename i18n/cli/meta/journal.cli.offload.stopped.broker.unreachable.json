@@ -1,0 +1,23 @@
+{
+  "description": "Terminal message when media offload stops because the hosted backup service didn't answer.",
+  "context": "Terminal message when media offload stops because the hosted backup service didn't answer.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "77e38fcdde961815b41c631156ef66c8c5620d527c86a24b9dc1483c5ad2f5bb",
+  "max_length": 111,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

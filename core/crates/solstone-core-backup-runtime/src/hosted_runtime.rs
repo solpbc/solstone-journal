@@ -238,13 +238,40 @@ impl fmt::Debug for HostedCredentials {
             .finish()
     }
 }
+/// Why the backup service gave no credentials. A closed list, so the sentence
+/// an offload run stops with has to have words for each.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HostedCredsReason {
+    BrokerUnreachable,
+    BrokerError,
+    EntitlementInactive,
+    BindingSuperseded,
+    BindingInvalid,
+}
+impl HostedCredsReason {
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::BrokerUnreachable => "broker_unreachable",
+            Self::BrokerError => "broker_error",
+            Self::EntitlementInactive => "hosted_entitlement_inactive",
+            Self::BindingSuperseded => "binding_superseded",
+            Self::BindingInvalid => "binding_invalid",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HostedCredsUnavailable {
-    pub reason_code: &'static str,
+    pub reason: HostedCredsReason,
+}
+impl HostedCredsUnavailable {
+    pub const fn reason_code(&self) -> &'static str {
+        self.reason.code()
+    }
 }
 impl fmt::Display for HostedCredsUnavailable {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.reason_code)
+        formatter.write_str(self.reason_code())
     }
 }
 impl std::error::Error for HostedCredsUnavailable {}
@@ -259,7 +286,7 @@ pub fn fetch_hosted_credentials(
     let response = transport
         .execute(&request)
         .map_err(|_| HostedCredsUnavailable {
-            reason_code: "broker_unreachable",
+            reason: HostedCredsReason::BrokerUnreachable,
         })?;
     decode_hosted_credentials(&response)
 }
@@ -296,26 +323,26 @@ pub(crate) fn decode_hosted_credentials(
     let payload = serde_json::from_slice::<Value>(&response.body).ok();
     if response.status == 402 || needs_subscription(payload.as_ref()) {
         return Err(HostedCredsUnavailable {
-            reason_code: "hosted_entitlement_inactive",
+            reason: HostedCredsReason::EntitlementInactive,
         });
     }
     if response.status == 401 {
         return Err(HostedCredsUnavailable {
-            reason_code: if is_binding_superseded(payload.as_ref()) {
-                "binding_superseded"
+            reason: if is_binding_superseded(payload.as_ref()) {
+                HostedCredsReason::BindingSuperseded
             } else {
-                "binding_invalid"
+                HostedCredsReason::BindingInvalid
             },
         });
     }
     if !(200..300).contains(&response.status) {
         return Err(HostedCredsUnavailable {
-            reason_code: "broker_error",
+            reason: HostedCredsReason::BrokerError,
         });
     }
     let Some(Value::Object(payload)) = payload else {
         return Err(HostedCredsUnavailable {
-            reason_code: "broker_error",
+            reason: HostedCredsReason::BrokerError,
         });
     };
     let field = |key: &str| {
@@ -325,7 +352,7 @@ pub(crate) fn decode_hosted_credentials(
             .filter(|value| !value.trim().is_empty())
             .map(str::to_owned)
             .ok_or(HostedCredsUnavailable {
-                reason_code: "broker_error",
+                reason: HostedCredsReason::BrokerError,
             })
     };
     Ok(HostedCredentials {
@@ -487,7 +514,7 @@ pub fn resolve_runtime(
     version: &str,
 ) -> Result<RuntimeResolution, HostedCredsUnavailable> {
     let config = get_backup_config(journal).map_err(|_| HostedCredsUnavailable {
-        reason_code: "broker_error",
+        reason: HostedCredsReason::BrokerError,
     })?;
     // A paused backup resolves no runtime, so verification, prune and archive
     // writes skip without reaching the destination.
@@ -497,7 +524,7 @@ pub fn resolve_runtime(
         return Ok(RuntimeResolution::Skip);
     }
     let Some(keys) = get_keys(journal).map_err(|_| HostedCredsUnavailable {
-        reason_code: "broker_error",
+        reason: HostedCredsReason::BrokerError,
     })?
     else {
         return Ok(RuntimeResolution::Skip);
@@ -513,7 +540,7 @@ pub fn resolve_runtime(
         });
     }
     let Some(destination) = get_destination(journal).map_err(|_| HostedCredsUnavailable {
-        reason_code: "broker_error",
+        reason: HostedCredsReason::BrokerError,
     })?
     else {
         return Ok(RuntimeResolution::Skip);
@@ -715,7 +742,7 @@ mod tests {
             let transport = Fixture(Ok(response));
             let error =
                 fetch_hosted_credentials(&transport, &binding(), "backup", "1").unwrap_err();
-            assert_eq!(error.reason_code, "hosted_entitlement_inactive");
+            assert_eq!(error.reason_code(), "hosted_entitlement_inactive");
             assert!(!error.to_string().contains("TOKEN"));
         }
     }
@@ -728,7 +755,7 @@ mod tests {
             body: br#"{"error":"binding_superseded"}"#.to_vec(),
         }));
         let error = fetch_hosted_credentials(&transport, &binding(), "backup", "1").unwrap_err();
-        assert_eq!(error.reason_code, "binding_superseded");
+        assert_eq!(error.reason_code(), "binding_superseded");
         assert!(!error.to_string().contains("TOKEN"));
     }
 
@@ -746,7 +773,7 @@ mod tests {
             }));
             let error =
                 fetch_hosted_credentials(&transport, &binding(), "backup", "1").unwrap_err();
-            assert_eq!(error.reason_code, "binding_invalid");
+            assert_eq!(error.reason_code(), "binding_invalid");
             assert!(!error.to_string().contains("TOKEN"));
         }
     }
@@ -759,7 +786,7 @@ mod tests {
             body: vec![],
         }));
         let error = fetch_hosted_credentials(&transport, &binding(), "backup", "1").unwrap_err();
-        assert_eq!(error.reason_code, "broker_error");
+        assert_eq!(error.reason_code(), "broker_error");
         assert!(!error.to_string().contains("TOKEN"));
     }
 
@@ -817,7 +844,7 @@ mod tests {
                 "1",
             )
             .unwrap_err();
-            assert_eq!(error.reason_code, expected_reason_code);
+            assert_eq!(error.reason_code(), expected_reason_code);
             assert!(!error.to_string().contains("TOKEN"));
         }
     }

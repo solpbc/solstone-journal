@@ -271002,6 +271002,34 @@
       ]
     },
     {
+      "id": "journal.cli.offload.stopped.binding.invalid",
+      "source": "be72e8169412ddfa614f1bbd8ec48adcbbe3bd6affe2340ed4223bef240e49b2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.offload.stopped.binding.superseded",
+      "source": "cc83c45e0116c870e761ab406303449cf3f8c76b98375dfd60bf23817e7c76d8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.offload.stopped.broker.error",
+      "source": "fc269963680930a0f6aebcd68910ac014a21b330efe9ef2fb9474d34a58fee7e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "0453586d933b38748ddeb8555c88cbbb70b935e88773b5288ceda908c02b9803",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.offload.stopped.broker.unreachable",
+      "source": "77e38fcdde961815b41c631156ef66c8c5620d527c86a24b9dc1483c5ad2f5bb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "0453586d933b38748ddeb8555c88cbbb70b935e88773b5288ceda908c02b9803",
+      "locales": []
+    },
+    {
       "id": "journal.cli.offload.stopped.creation",
       "source": "22cd12d02b682f3e311fbadc89a47d86261d5debf898ccecb65c55cec9f30577",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -271068,6 +271096,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.offload.stopped.hosted.entitlement.inactive",
+      "source": "4b6f18ecf525b82e0aee3adf34d79c300e79c233c1c3c1a6a1ce24ae26ebd6d0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "0453586d933b38748ddeb8555c88cbbb70b935e88773b5288ceda908c02b9803",
+      "locales": []
     },
     {
       "id": "journal.cli.offload.stopped.inputs.io",

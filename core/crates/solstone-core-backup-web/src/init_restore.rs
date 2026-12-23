@@ -207,7 +207,7 @@ fn choose(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
         deps.version,
     ) {
         Ok(credentials) => credentials,
-        Err(error) => return refused(error.reason_code, ""),
+        Err(error) => return refused(error.reason_code(), ""),
     };
     let destination = crate::operated_destination(&held.binding, &credentials);
     let binding = held.binding;

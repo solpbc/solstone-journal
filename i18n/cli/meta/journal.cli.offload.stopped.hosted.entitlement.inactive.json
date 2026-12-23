@@ -1,0 +1,23 @@
+{
+  "description": "Terminal message when media offload stops because the owner has no active hosted backup.",
+  "context": "Terminal message when media offload stops because the owner has no active hosted backup.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b6f18ecf525b82e0aee3adf34d79c300e79c233c1c3c1a6a1ce24ae26ebd6d0",
+  "max_length": 87,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

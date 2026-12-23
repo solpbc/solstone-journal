@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use solstone_core_backup::archive_readback::ReadbackError;
-use solstone_core_backup_runtime::ArchiveError;
+use solstone_core_backup_runtime::{ArchiveError, HostedCredsReason};
 use solstone_core_cli_copy as copy;
 
 pub(super) fn stopped_archive(locale: &str, error: ArchiveError) -> String {
@@ -45,13 +45,21 @@ pub(super) fn stopped_archive(locale: &str, error: ArchiveError) -> String {
         ArchiveError::SnapshotIdentityInvalid => {
             "journal.cli.offload.stopped.archive.snapshot.identity.invalid"
         }
-        ArchiveError::CredentialsUnavailable { reason } | ArchiveError::ToolFailed { reason } => {
-            return copy::display_for(
-                locale,
-                "journal.cli.offload.stopped.tool.reason",
-                [("reason", &(reason))],
-            );
-        }
+        ArchiveError::CredentialsUnavailable { reason } => match reason {
+            HostedCredsReason::BrokerUnreachable => {
+                "journal.cli.offload.stopped.broker.unreachable"
+            }
+            HostedCredsReason::BrokerError => "journal.cli.offload.stopped.broker.error",
+            HostedCredsReason::EntitlementInactive => {
+                "journal.cli.offload.stopped.hosted.entitlement.inactive"
+            }
+            HostedCredsReason::BindingSuperseded => {
+                "journal.cli.offload.stopped.binding.superseded"
+            }
+            HostedCredsReason::BindingInvalid => "journal.cli.offload.stopped.binding.invalid",
+        },
+        // Its reason is a code. Only builds without this command make one.
+        ArchiveError::ToolFailed { .. } => "journal.cli.offload.stopped.readback.tool.failed",
         ArchiveError::NativeStart { status, .. } => {
             return copy::display_for(
                 locale,
@@ -100,4 +108,34 @@ pub(super) fn stopped_readback(locale: &str, error: ReadbackError) -> String {
         ReadbackError::Admission(error) => return stopped_archive(locale, error.into()),
     };
     copy::render_for(locale, id, &[])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_run_never_stops_on_a_reason_code() {
+        let services = [
+            HostedCredsReason::BrokerUnreachable,
+            HostedCredsReason::BrokerError,
+            HostedCredsReason::EntitlementInactive,
+            HostedCredsReason::BindingSuperseded,
+            HostedCredsReason::BindingInvalid,
+        ]
+        .map(|reason| {
+            (
+                ArchiveError::CredentialsUnavailable { reason },
+                reason.code(),
+            )
+        });
+        let tool = "a-code-no-sentence-holds";
+        let stops = services
+            .into_iter()
+            .chain([(ArchiveError::ToolFailed { reason: tool }, tool)]);
+        for (stop, code) in stops {
+            let said = stopped_archive(copy::ENGLISH, stop);
+            assert!(!said.contains(code), "{code} is told as {said:?}");
+        }
+    }
 }

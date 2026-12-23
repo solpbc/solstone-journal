@@ -2400,7 +2400,17 @@ journal.cli.offload.stopped.archive.tool.unavailable = offload stopped: an archi
 
 journal.cli.offload.stopped.archive.unresolved.activity = offload stopped: your journal still has unfinished backup or restore work.
 
+journal.cli.offload.stopped.binding.invalid = offload stopped: your journal's backup settings are no longer valid.
+
+journal.cli.offload.stopped.binding.superseded = offload stopped: newer backup settings replaced these.
+
+journal.cli.offload.stopped.broker.error = offload stopped: the backup service { $company } runs couldn't complete the request.
+
+journal.cli.offload.stopped.broker.unreachable = offload stopped: the backup service { $company } runs couldn't be reached.
+
 journal.cli.offload.stopped.creation = offload stopped: making proposals did not finish.
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = offload stopped: { $company } isn't running backup for you.
 
 journal.cli.offload.stopped.inputs.io = offload stopped: a file in your journal couldn't be opened or read.
 

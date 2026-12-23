@@ -176,7 +176,7 @@ pub(crate) fn confirm(
         ..grant.clone()
     };
     let creds = fetch_hosted_credentials(deps.http.as_ref(), &binding, "maintenance", deps.version)
-        .map_err(|e| e.reason_code)?;
+        .map_err(|e| e.reason_code())?;
     let destination = operated_destination(&binding, &creds);
     if creds.supports_recovery_verifier {
         solstone_core_backup_runtime::recovery_verifier::register_if_available(

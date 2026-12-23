@@ -87747,6 +87747,66 @@
       "selector": null
     },
     {
+      "id": "journal.cli.offload.stopped.binding.invalid",
+      "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964",
+      "namespace": "journal.cli.offload.stopped.binding",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.offload.stopped.binding.superseded",
+      "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564",
+      "namespace": "journal.cli.offload.stopped.binding",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.offload.stopped.broker.error",
+      "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72",
+      "namespace": "journal.cli.offload.stopped.broker",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "company",
+          "kind": "mark-word",
+          "value": "sol pbc"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.offload.stopped.broker.unreachable",
+      "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e726561636861626c65",
+      "namespace": "journal.cli.offload.stopped.broker",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "company",
+          "kind": "mark-word",
+          "value": "sol pbc"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.offload.stopped.creation",
       "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e",
       "namespace": "journal.cli.offload.stopped",
@@ -87756,6 +87816,24 @@
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.offload.stopped.hosted.entitlement.inactive",
+      "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665",
+      "namespace": "journal.cli.offload.stopped.hosted.entitlement",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "company",
+          "kind": "mark-word",
+          "value": "sol pbc"
+        }
+      ],
       "selector": null
     },
     {

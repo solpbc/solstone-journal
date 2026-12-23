@@ -11,7 +11,7 @@ use solstone_core_backup::archive_admission::{
     AdmissionError, ArchiveBudget, ArchiveCancellation, Clock,
 };
 
-use crate::hosted_runtime::{HostedCredsUnavailable, HttpError};
+use crate::hosted_runtime::{HostedCredsReason, HostedCredsUnavailable, HttpError};
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",
@@ -419,7 +419,7 @@ impl TeardownOperation {
                 .map_err(TeardownRemoteRefusal::Admission)?;
             let credentials = match decode_hosted_credentials(&response) {
                 Ok(credentials) => credentials,
-                Err(refusal) if refusal.reason_code == "binding_superseded" => {
+                Err(refusal) if refusal.reason == HostedCredsReason::BindingSuperseded => {
                     self.report.phase = RemoteTeardownPhase::BindingSuperseded;
                     return Ok(RemoteTeardownDisposition::BindingSuperseded);
                 }

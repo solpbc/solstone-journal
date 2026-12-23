@@ -8868,7 +8868,17 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e746f6f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e756e7265736f6c7665642e6163746976697479 = se detuvo el traslado: tu diario todavía tiene una copia de seguridad o restauración sin terminar.
 
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = offload stopped: your journal's backup settings are no longer valid.
+
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = offload stopped: newer backup settings replaced these.
+
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = offload stopped: the backup service { "sol pbc" } runs couldn't complete the request.
+
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e726561636861626c65 = offload stopped: the backup service { "sol pbc" } runs couldn't be reached.
+
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e = el traslado se detuvo: no terminó la creación de propuestas.
+
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665 = offload stopped: { "sol pbc" } isn't running backup for you.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e696e707574732e696f = el traslado se detuvo: no se pudo abrir o leer un archivo de tu diario.
 

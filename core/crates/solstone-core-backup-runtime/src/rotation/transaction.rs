@@ -343,7 +343,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                 services.version,
             ) {
                 Ok(creds) => creds,
-                Err(err) => return error(err.reason_code),
+                Err(err) => return error(err.reason_code()),
             };
             verifier_supported = credentials.supports_recovery_verifier;
             let expires = match solstone_core_time::parse_rfc3339(&credentials.expires_at) {

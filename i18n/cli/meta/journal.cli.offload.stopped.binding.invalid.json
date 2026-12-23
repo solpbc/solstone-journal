@@ -1,0 +1,16 @@
+{
+  "description": "Terminal message when media offload stops because the backup service no longer accepts this journal's backup settings.",
+  "context": "Terminal message when media offload stops because the backup service no longer accepts this journal's backup settings.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be72e8169412ddfa614f1bbd8ec48adcbbe3bd6affe2340ed4223bef240e49b2",
+  "max_length": 109,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -20,8 +20,8 @@ use solstone_core_backup::{
 use solstone_core_journal_io::{JournalRoot, media::ArchiveSource};
 
 use crate::hosted_runtime::{
-    HttpTransport, RuntimeResolution, UreqHttpTransport, fetch_hosted_credentials,
-    hosted_append_only_session, hosted_session, resolve_runtime,
+    HostedCredsReason, HttpTransport, RuntimeResolution, UreqHttpTransport,
+    fetch_hosted_credentials, hosted_append_only_session, hosted_session, resolve_runtime,
 };
 use crate::runner::{ToolRunner, reason_for_returncode, run_restic, select_summary};
 use crate::storage_use::{self, StorageUse, StorageUseRefusal, TURNING_OFF};
@@ -565,7 +565,7 @@ pub(crate) fn runtime(
             };
             Ok(Some(runtime))
         }
-        Err(error) => Err(error.reason_code.to_owned()),
+        Err(error) => Err(error.reason_code().to_owned()),
     }
 }
 
@@ -1620,7 +1620,7 @@ impl AdmittedCapability {
             AdmittedBackupMode::Operated { binding } => (|| {
                 let credentials =
                     fetch_hosted_credentials(services.http, &binding, "operated", services.version)
-                        .map_err(|error| error.reason_code.to_owned())?;
+                        .map_err(|error| error.reason_code().to_owned())?;
                 // iOS's operated destination is itself create-only.
                 #[cfg(target_os = "ios")]
                 let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
@@ -2152,7 +2152,7 @@ pub enum ArchiveError {
     JournalIdentityChanged,
     ToolUnavailable,
     CredentialsUnavailable {
-        reason: &'static str,
+        reason: HostedCredsReason,
     },
     InvalidCredentialExpiry,
     CredentialsExpired,
@@ -2185,7 +2185,8 @@ impl fmt::Display for ArchiveError {
             Self::ActivityUnavailable => "backup or restore work could not be prepared",
             Self::JournalIdentityChanged => "your journal could not be confirmed",
             Self::ToolUnavailable => "an archive tool is unavailable",
-            Self::CredentialsUnavailable { reason } | Self::ToolFailed { reason } => reason,
+            Self::CredentialsUnavailable { reason } => reason.code(),
+            Self::ToolFailed { reason } => reason,
             Self::NativeStart { status, .. } => {
                 return write!(formatter, "archive start refused (status {status})");
             }
@@ -2750,7 +2751,7 @@ fn capture_operated_archive_pair(
     let credentials = fetch_hosted_credentials(&http, binding, "operated", version);
     operation.revalidate()?;
     let credentials = credentials.map_err(|error| ArchiveError::CredentialsUnavailable {
-        reason: error.reason_code,
+        reason: error.reason,
     })?;
     let expiry = solstone_core_time::parse_rfc3339(&credentials.expires_at)
         .map_err(|_| ArchiveError::InvalidCredentialExpiry)?
@@ -2794,7 +2795,7 @@ fn capture_linked_operated_pair(
     let credentials = fetch_hosted_credentials(&http, binding, "operated", version);
     operation.revalidate()?;
     let credentials = credentials.map_err(|error| ArchiveError::CredentialsUnavailable {
-        reason: error.reason_code,
+        reason: error.reason,
     })?;
     let expiry = solstone_core_time::parse_rfc3339(&credentials.expires_at)
         .map_err(|_| ArchiveError::InvalidCredentialExpiry)?
@@ -2993,7 +2994,7 @@ fn capture_archive_read(
         let credentials = fetch_hosted_credentials(&http, binding, "operated", version);
         operation.revalidate()?;
         let credentials = credentials.map_err(|error| ArchiveError::CredentialsUnavailable {
-            reason: error.reason_code,
+            reason: error.reason,
         })?;
         let expiry = solstone_core_time::parse_rfc3339(&credentials.expires_at)
             .map_err(|_| ArchiveError::InvalidCredentialExpiry)?

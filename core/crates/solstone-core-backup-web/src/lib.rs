@@ -1551,7 +1551,7 @@ pub fn recover_recorded_journal_with(
         }
         let credentials =
             fetch_hosted_credentials(deps.http.as_ref(), grant, "restore", deps.version)
-                .map_err(|e| e.reason_code.to_owned())?;
+                .map_err(|e| e.reason_code().to_owned())?;
         return run_recorded(
             deps,
             operated_destination(grant, &credentials),
@@ -1872,7 +1872,7 @@ fn hosted_destination_from_binding(
 ) -> Result<(MobileRestoreIdentity, Destination), String> {
     let credentials =
         fetch_hosted_credentials(deps.http.as_ref(), binding, "maintenance", deps.version)
-            .map_err(|error| error.reason_code.to_owned())?;
+            .map_err(|error| error.reason_code().to_owned())?;
     Ok((identity, operated_destination(binding, &credentials)))
 }
 
@@ -2142,7 +2142,7 @@ fn bound_restore_hosted_inner(
     let credentials =
         match fetch_hosted_credentials(deps.http.as_ref(), &binding, "maintenance", deps.version) {
             Ok(credentials) => credentials,
-            Err(error) => return publish_restore_error(deps, error.reason_code),
+            Err(error) => return publish_restore_error(deps, error.reason_code()),
         };
     let destination = operated_destination(&binding, &credentials);
     let runner = lifetime_runner(deps);
@@ -2442,7 +2442,7 @@ pub(crate) fn consume_hosted(
         deps.version,
     ) {
         Ok(credentials) => credentials,
-        Err(error) => return Terminal::error(error.reason_code),
+        Err(error) => return Terminal::error(error.reason_code()),
     };
     let destination = operated_destination(&binding, &credentials);
     if kind == "enable_hosted" {
