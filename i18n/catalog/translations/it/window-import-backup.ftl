@@ -4223,10 +4223,6 @@ journal.window.export.sized.ago = misurata { $minutes } min fa · { $days } · {
 
 journal.window.export.check.again = controlla di nuovo
 
-journal.window.export.measure.failed = non è stato possibile finire di misurare il diario. controlla di nuovo prima di preparare una copia.
-
-journal.window.export.try.again = riprova
-
 journal.window.export.days.count = { $count ->
     [one] { $count } giorno
     [many] { $count } di giorni

@@ -1349,8 +1349,6 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] ไฟล์ { $count } ไฟล์
     }
 
-journal.window.export.measure.failed = วัดขนาด journal ไม่เสร็จ ลองตรวจสอบอีกครั้งก่อนเตรียมสำเนา
-
 journal.window.export.measuring.initial = กำลังวัดขนาด journal ของคุณ…
 
 journal.window.export.measuring.partial = กำลังวัดขนาด journal ของคุณ: นับได้ { $size } จาก { $days }…
@@ -1564,8 +1562,6 @@ journal.window.export.transfer.saving.device = กำลังบันทึก
 journal.window.export.transfer.saving.mac = กำลังบันทึกลง mac เครื่องนี้
 
 journal.window.export.transfer.verifying = กำลังตรวจสอบไฟล์ที่บันทึก…
-
-journal.window.export.try.again = ลองอีกครั้ง
 
 journal.window.handoff.sme.already.enabled.detail = เปิด solstone.me อยู่แล้ว
 

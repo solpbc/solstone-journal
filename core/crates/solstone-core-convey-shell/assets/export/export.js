@@ -1317,24 +1317,8 @@
 
     // Measuring / freshness bar.
     const isMeasuring = !estimate || estimate.status === 'measuring';
-    const isMeasureError = estimate && estimate.status === 'error';
     const breakdown = estimate && estimate.breakdown;
-    if (isMeasureError) {
-      const warn = el(doc, 'div', 'export-band is-warn');
-      warn.setAttribute('role', 'alert');
-      warn.appendChild(el(doc, 'p', null, t('journal.window.export.measure.failed')));
-      const row = el(doc, 'div', 'export-band-actions');
-      row.appendChild(
-        createButton(doc, {
-          focusKey: 'measure-retry',
-          variant: 'is-small',
-          label: t('journal.window.export.try.again'),
-          onClick: () => actions.refreshEstimate(),
-        })
-      );
-      warn.appendChild(row);
-      root.appendChild(warn);
-    } else if (isMeasuring) {
+    if (isMeasuring) {
       const progress = estimate && estimate.progress;
       const fresh = el(doc, 'div', 'export-fresh-row');
       fresh.setAttribute('role', 'status');
@@ -1513,7 +1497,7 @@
 
     const chosenFits = ui.mode === 'full' ? fullFits : lightFits;
     const stagingUnavailable = (state && state.status === 'unavailable') || (estimate && estimate.staging_available === false);
-    const canPrepare = !stagingUnavailable && (isMeasuring || isMeasureError || chosenFits) && !(state && state.other_requester_busy) && !ui.startingJob;
+    const canPrepare = !stagingUnavailable && (isMeasuring || chosenFits) && !(state && state.other_requester_busy) && !ui.startingJob;
     const actRow = el(doc, 'div', 'export-actions');
     actRow.appendChild(
       createButton(doc, {

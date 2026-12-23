@@ -1434,8 +1434,6 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } ఫైళ్లు
     }
 
-journal.window.export.measure.failed = మీ జర్నల్ పరిమాణాన్ని పూర్తిగా కొలవలేకపోయింది. కాపీ సిద్ధం చేసే ముందు మళ్ళీ తనిఖీ చేయండి.
-
 journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
 
 journal.window.export.measuring.partial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది: ఇప్పటివరకు { $days }లో { $size } లెక్కించింది…
@@ -1649,8 +1647,6 @@ journal.window.export.transfer.saving.device = ఈ పరికరంలో స�
 journal.window.export.transfer.saving.mac = ఈ macలో సేవ్ చేస్తోంది
 
 journal.window.export.transfer.verifying = సేవ్ చేసిన ఫైల్‌ను తనిఖీ చేస్తోంది…
-
-journal.window.export.try.again = మళ్ళీ ప్రయత్నించండి
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me ఇప్పటికే ఆన్‌లో ఉంది
 

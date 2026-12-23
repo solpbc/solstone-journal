@@ -239,8 +239,6 @@ journal.window.export.files.formatted =
        *[other] { $count } arquivos
     }
 
-journal.window.export.measure.failed = não foi possível terminar de medir seu diário. tente verificar de novo antes de preparar uma cópia.
-
 journal.window.export.measuring.initial = medindo seu diário…
 
 journal.window.export.measuring.partial = medindo seu diário: { $size } contados até agora em { $days }…
@@ -454,8 +452,6 @@ journal.window.export.transfer.saving.device = salvando neste dispositivo
 journal.window.export.transfer.saving.mac = salvando neste mac
 
 journal.window.export.transfer.verifying = verificando o arquivo salvo…
-
-journal.window.export.try.again = tentar novamente
 
 journal.window.health.accessible.label.active = ativo
 

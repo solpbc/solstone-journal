@@ -1388,8 +1388,6 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } फ़ाइलें
     }
 
-journal.window.export.measure.failed = जर्नल का आकार मापने का काम पूरा नहीं हो सका। कॉपी तैयार करने से पहले फिर जाँचें।
-
 journal.window.export.measuring.initial = आपके जर्नल का आकार मापा जा रहा है…
 
 journal.window.export.measuring.partial = आपके जर्नल का आकार मापा जा रहा है: { $days } में अब तक { $size } की गिनती हुई…
@@ -1603,8 +1601,6 @@ journal.window.export.transfer.saving.device = इस डिवाइस पर 
 journal.window.export.transfer.saving.mac = इस Mac पर सहेजा जा रहा है
 
 journal.window.export.transfer.verifying = सहेजी गई फ़ाइल की जाँच जारी है…
-
-journal.window.export.try.again = फिर कोशिश करें
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me पहले से चालू है
 

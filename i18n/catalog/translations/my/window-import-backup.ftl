@@ -1349,8 +1349,6 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] ဖိုင် { $count } ဖိုင်
     }
 
-journal.window.export.measure.failed = ဂျာနယ်၏ ပမာဏကို အပြီး မတိုင်းနိုင်ခဲ့ပါ။ မိတ္တူ မပြင်ဆင်မီ ပြန်စစ်ပါ။
-
 journal.window.export.measuring.initial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်…
 
 journal.window.export.measuring.partial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်။ { $days } အတွက် ယခုထိ { $size } ရှိသည်…
@@ -1564,8 +1562,6 @@ journal.window.export.transfer.saving.device = ဤစက်သို့ သိ�
 journal.window.export.transfer.saving.mac = ဤ mac သို့ သိမ်းနေသည်
 
 journal.window.export.transfer.verifying = သိမ်းထားသည့် ဖိုင်ကို စစ်နေသည်…
-
-journal.window.export.try.again = ထပ်စမ်းပါ
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me ဖွင့်ထားပြီးဖြစ်သည်
 
