@@ -10,6 +10,10 @@ const { journalContext } = require('./journal_catalog_dom.js');
 const hostJs = fs.readFileSync(path.join(__dirname, '../assets/static/journal-web-host.js'), 'utf8');
 const tilesJs = fs.readFileSync(path.join(__dirname, '../assets/tiles/tiles.js'), 'utf8');
 const workspaceHtml = fs.readFileSync(path.join(__dirname, '../assets/tiles/workspace.html'), 'utf8');
+// Reads, changes and the view's lifetime are the shell's own.
+const shellJs = ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js'].map((name) => [
+  name, fs.readFileSync(path.join(__dirname, '../assets/static', name), 'utf8'),
+]);
 
 function matches(node, sel) {
   if (!node || !node.tagName) return false;
@@ -98,8 +102,8 @@ function makeNode(tag) {
   return node;
 }
 
-function flush() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+async function flush() {
+  for (let i = 0; i < 25; i += 1) await new Promise((resolve) => setImmediate(resolve));
 }
 
 function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }) {
@@ -123,15 +127,27 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
     },
   };
 
-  let registered = null;
   const dispatchedEvents = [];
   const winListeners = {};
   const win = journalContext({
     document: doc,
     navigator: navigatorImpl || { platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', maxTouchPoints: 0 },
-    fetch: fetchImpl,
-    SolViews: { register(name, def) { registered = { name, def }; } },
-    solWindowRequest: (_url, opts) => Object.assign({}, opts, { headers: Object.assign({ 'X-Solstone-Locale': 'en-US' }, (opts && opts.headers) || {}) }),
+    fetch: (url, opts) => Promise.resolve().then(() => fetchImpl(url, opts || {})),
+    location: { origin: 'http://journal.test', pathname: '/app/tiles/', search: '', hash: '', href: 'http://journal.test/app/tiles/' },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    console: { log() {}, warn() {}, error() {} },
+    appEvents: {
+      buildChanged: () => false,
+      linkLost: () => false,
+      onLink: () => () => {},
+      verify: () => Promise.resolve(true),
+    },
+    AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams, WeakMap, Map,
+    solWindowRequest: (_url, opts) => {
+      const headers = new Headers(opts && opts.headers);
+      headers.set('X-Solstone-Locale', 'en-US');
+      return Object.assign({}, opts, { headers });
+    },
     CustomEvent: function CustomEvent(name, init) { this.type = name; this.detail = init && init.detail; },
     dispatchEvent: (ev) => { dispatchedEvents.push(ev.type); },
     addEventListener: (type, fn) => { (winListeners[type] = winListeners[type] || []).push(fn); },
@@ -145,6 +161,8 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
     },
     setTimeout,
     clearTimeout,
+    setInterval,
+    clearInterval,
     Date,
     Promise,
     TypeError,
@@ -163,27 +181,27 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
   win.top = framed ? {} : win;
   if (hostImpl) win.solstoneJournalHost = hostImpl;
 
+  for (const [name, source] of shellJs) vm.runInContext(source, win, { filename: name });
+  const readyPhases = [];
+  const register = win.SolViews.register;
+  win.SolViews.register = (name, def) => register(name, {
+    ...def,
+    mount(ctx) {
+      if (nowImpl) ctx.now = nowImpl;
+      return def.mount(ctx);
+    },
+  });
   vm.runInContext(hostJs, win);
   vm.runInContext(tilesJs, win);
-  assert.strictEqual(registered && registered.name, 'tiles');
-
-  const controller = new AbortController();
-  const readyPhases = [];
-  const ctx = {
-    disposed: false,
-    signal: controller.signal,
-    ready: (phase) => readyPhases.push(phase),
-    on: (target, type, fn) => target.addEventListener(type, fn),
-    now: nowImpl,
-  };
+  assert(win.SolViews.registered('tiles'));
 
   async function mount() {
-    registered.def.mount(ctx);
+    await win.SolViews.mount('tiles', { reportReady: (phase) => readyPhases.push(phase) });
     await win.__tilesReady;
     await flush();
   }
 
-  return { win, doc, root, modalRoot, ctx, controller, readyPhases, dispatchedEvents, mount };
+  return { win, doc, root, modalRoot, leave: () => win.SolViews.dispose(), readyPhases, dispatchedEvents, mount };
 }
 
 function sampleSuggested() {
@@ -294,11 +312,7 @@ function sampleInstalledFile() {
 }
 
 function jsonResp(status, body) {
-  return Promise.resolve({
-    ok: status >= 200 && status < 300,
-    status,
-    json: () => Promise.resolve(body),
-  });
+  return Promise.resolve(new Response(JSON.stringify(body), { status }));
 }
 
 const cases = [];
@@ -533,11 +547,7 @@ test('raw CAR upload enforces 6 MiB pre-check, sends application/vnd.ipld.car, s
       calls.push({ url, method: opts.method, headers: opts.headers, body: opts.body });
       if (url === '/app/tiles/api/list') return jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [] });
       if (mode === 'plain413') {
-        return Promise.resolve({
-          ok: false,
-          status: 413,
-          text: () => Promise.resolve('length limit exceeded'),
-        });
+        return Promise.resolve(new Response('length limit exceeded', { status: 413 }));
       }
       if (mode === 'cid') {
         return jsonResp(400, {
@@ -587,8 +597,8 @@ test('raw CAR upload enforces 6 MiB pre-check, sends application/vnd.ipld.car, s
 
   const upload = calls.find((c) => c.url === '/app/tiles/api/import/file?pin=true');
   assert(upload);
-  assert.strictEqual(upload.headers['Content-Type'], 'application/vnd.ipld.car');
-  assert.strictEqual(upload.headers['X-Tile-Filename'], 'cdbad.tile');
+  assert.strictEqual(new Headers(upload.headers).get('Content-Type'), 'application/vnd.ipld.car');
+  assert.strictEqual(new Headers(upload.headers).get('X-Tile-Filename'), 'cdbad.tile');
   assert.strictEqual(upload.body, rawFile);
   const errEl = env.modalRoot.querySelector('[data-add-error="cid_mismatch"]');
   assert(errEl);
@@ -839,11 +849,7 @@ test('details triggers update/check for ATProto and raw CAR update/file (with 6 
       if (url.endsWith('/update/check')) return jsonResp(200, { updated: false, already_current: true });
       if (url.endsWith('/update/file')) {
         if (updateMode === 'plain413') {
-          return Promise.resolve({
-            ok: false,
-            status: 413,
-            text: () => Promise.resolve('length limit exceeded'),
-          });
+          return Promise.resolve(new Response('length limit exceeded', { status: 413 }));
         }
         return jsonResp(200, { status: 'pending' });
       }
@@ -889,7 +895,7 @@ test('details triggers update/check for ATProto and raw CAR update/file (with 6 
   updInput.fire('change');
   await flush(); await flush();
   const upCall = calls.find((c) => c.url === '/app/tiles/api/tiles/tl_b20000000000000000000003/update/file' && c.body === carFile);
-  assert(upCall && upCall.headers['Content-Type'] === 'application/vnd.ipld.car');
+  assert(upCall && new Headers(upCall.headers).get('Content-Type') === 'application/vnd.ipld.car');
   assert(env.root.querySelector('[data-tiles-receipt="journal.window.tiles.update.file.loaded"]'));
 });
 
@@ -1054,7 +1060,7 @@ test('failed suggested tile action shows inline card receipt without duplicate a
   const env = makeEnv({
     fetchImpl: (url) => {
       if (url === '/app/tiles/api/list') return jsonResp(200, { pins_rev: 'r1', suggested, offers: [], installed: [] });
-      if (url.endsWith('/approve')) return jsonResp(500, { error: 'could not install right now' });
+      if (url.endsWith('/approve')) return jsonResp(507, { error: 'could not install right now', reason_code: 'library_quota_exceeded' });
       return jsonResp(200, {});
     },
   });
@@ -1072,6 +1078,289 @@ test('failed suggested tile action shows inline card receipt without duplicate a
 
   topReceipt.querySelector('.tiles-band-close').click();
   assert.strictEqual(env.root.querySelector('[data-tiles-card-receipt="tl_a10000000000000000000001"]'), null, 'dismissing top receipt clears inline card receipts');
+});
+
+// ---- changes whose reply is lost
+
+
+// A journal that keeps its library and counts what it commits. `mode` is what
+// becomes of the reply to the next change.
+function tileJournal() {
+  const offer = { id: 'gib', name: 'cat', manifest_cid: 'offered', theme_color: '#466155' };
+  const journal = {
+    mode: 'ok',
+    commits: [],
+    sent: [],
+    late: [],
+    suggested: [sampleSuggested()],
+    offers: [offer],
+    installed: [sampleInstalledAgentPending(), sampleInstalledFile()],
+  };
+  const find = (id) => journal.installed.find((tile) => tile.tile_id === id);
+
+  function commit(url, method, body) {
+    const id = url.split('/')[5];
+    journal.commits.push(`${method} ${url.replace('/app/tiles/api/', '')}`);
+    if (url.includes('/offers/')) {
+      journal.offers = journal.offers.filter((item) => item.id !== id);
+      if (body.action === 'add') {
+        journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000f', active: { ...sampleInstalledFile().active, manifest_cid: offer.manifest_cid, name: offer.name }, state: { kind: 'installed', pinned: body.pin } });
+      }
+    } else if (url.includes('/import/file')) {
+      journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000e', origin: { kind: 'owner_file', filename_hint: 'new.tile' } });
+    } else if (url.includes('/import/atproto')) {
+      journal.installed.push({ ...sampleInstalledAtproto(), tile_id: 'tl_b2000000000000000000000d' });
+    } else if (url.endsWith('/update/approve')) {
+      find(id).active = find(id).pending.package;
+      delete find(id).pending;
+    } else if (url.endsWith('/update/dismiss')) {
+      delete find(id).pending;
+    } else if (url.endsWith('/pin')) {
+      find(id).state.pinned = body.pinned;
+    } else if (method === 'DELETE') {
+      journal.installed = journal.installed.filter((tile) => tile.tile_id !== id);
+    } else {
+      const [tile] = journal.suggested.splice(0, 1);
+      if (url.endsWith('/approve')) journal.installed.push({ ...tile, state: { kind: 'installed', pinned: body.pin } });
+    }
+  }
+
+  journal.fetch = (url, opts) => {
+    const method = opts.method || 'GET';
+    if (method === 'GET') {
+      if (journal.readFails) return Promise.reject(new TypeError('Failed to fetch'));
+      return jsonResp(200, { suggested: journal.suggested, offers: journal.offers, installed: journal.installed });
+    }
+    journal.sent.push(`${method} ${url}`);
+    const body = typeof opts.body === 'string' ? JSON.parse(opts.body) : {};
+    const mode = journal.mode;
+    if (mode === 'late') journal.late.push(() => commit(url, method, body));
+    else if (mode !== 'never' && mode !== 'refuse') commit(url, method, body);
+    if (mode === 'refuse') return jsonResp(409, { error: 'the pending version changed', reason_code: 'invalid_state' });
+    if (mode === 'commit-500') return jsonResp(500, { error: 'boom' });
+    if (mode === 'commit-503' || mode === 'late') return jsonResp(503, { error: 'store', reason_code: 'store_unavailable' });
+    if (mode === 'commit-lost-body') {
+      return Promise.resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 }));
+    }
+    return Promise.reject(new TypeError('Failed to fetch'));
+  };
+  return journal;
+}
+
+const SUGGESTED = 'tl_a10000000000000000000001';
+const PENDING = 'tl_b20000000000000000000001';
+const TILE_CHANGES = {
+  pin: (env) => env.root.querySelector(`[data-action="pin"][data-tile-id="${PENDING}"]`).click(),
+  'add a suggestion': (env) => env.root.querySelector(`[data-action="approve"][data-tile-id="${SUGGESTED}"]`).click(),
+  'dismiss a suggestion': (env) => env.root.querySelector('[data-action="dismiss-suggested"]').click(),
+  'use an update': (env) => env.root.querySelector(`[data-action="update-approve"][data-tile-id="${PENDING}"]`).click(),
+  'dismiss an update': (env) => env.root.querySelector('[data-action="update-dismiss"]').click(),
+  remove: (env) => {
+    const button = () => env.root.querySelector(`[data-action="remove"][data-tile-id="${PENDING}"]`);
+    if (!button()) env.root.querySelector(`[data-action="details"][data-tile-id="${PENDING}"]`).click();
+    button().click();
+    env.modalRoot.querySelector('[data-action="confirm-remove"]').click();
+  },
+  'add a file': (env) => {
+    env.root.querySelector('[data-action="open-add"]').click();
+    const input = env.modalRoot.querySelector('#tiles-file-input');
+    input.files = [{ name: 'new.tile', size: 10 }];
+    input.fire('change');
+    env.modalRoot.querySelector('[data-action="submit-add"]').click();
+  },
+};
+
+async function tilePage() {
+  const journal = tileJournal();
+  const env = makeEnv({ fetchImpl: journal.fetch });
+  await env.mount();
+  const band = () => env.root.querySelector('[data-tiles-receipt]');
+  return { env, journal, band, said: () => band()?.textContent || env.modalRoot.textContent };
+}
+
+for (const [name, press] of Object.entries(TILE_CHANGES)) {
+  for (const mode of ['commit-500', 'commit-503', 'commit-lost-body', 'commit-no-answer']) {
+    test(`${name}, ${mode}: told as done, from what the journal holds, and sent once`, async () => {
+      const { env, journal, band } = await tilePage();
+      journal.mode = mode;
+      press(env);
+      await flush();
+      assert.strictEqual(journal.commits.length, 1);
+      assert.strictEqual(journal.sent.length, 1);
+      assert(band() && band().getAttribute('role') === 'status', 'a receipt, not an alert');
+      assert.strictEqual(env.modalRoot.querySelector('[data-modal-kind="add"]'), null);
+      env.leave();
+    });
+  }
+
+  test(`${name}, no answer and nothing to show for it: said to be unconfirmed, sent once, and free to press again`, async () => {
+    const { env, journal, said } = await tilePage();
+    journal.mode = 'never';
+    press(env);
+    await flush();
+    assert.strictEqual(journal.sent.length, 1);
+    assert(said().includes(env.win.SolWrites.unsettledText('unconfirmed')));
+    assert.strictEqual(env.root.querySelectorAll('[disabled]').length, 0);
+    env.leave();
+  });
+
+  if (name === 'pin') continue;
+  for (const yes of [false, true]) {
+    test(`${name}, pressed again after that: ${yes ? 'sent once more on a yes' : 'nothing is sent without a yes'}`, async () => {
+      const { env, journal } = await tilePage();
+      let asked = 0;
+      env.win.SolQuestion = { ask: async () => { asked += 1; return yes || null; } };
+      journal.mode = 'never';
+      press(env);
+      await flush();
+      // The add dialog is still open with its file; the others are pressed anew.
+      const submit = env.modalRoot.querySelector('[data-action="submit-add"]');
+      if (submit) submit.click();
+      else press(env);
+      await flush();
+      assert.strictEqual(asked, 1);
+      assert.strictEqual(journal.sent.length, yes ? 2 : 1);
+      env.leave();
+    });
+  }
+}
+
+test('setting a pin again after a lost one is sent without a question', async () => {
+  const { env, journal } = await tilePage();
+  env.win.SolQuestion = { ask: () => { throw new Error('asked'); } };
+  journal.mode = 'never';
+  TILE_CHANGES.pin(env);
+  await flush();
+  journal.mode = 'commit-500';
+  TILE_CHANGES.pin(env);
+  await flush();
+  assert.strictEqual(journal.sent.length, 2);
+  env.leave();
+});
+
+test('a file loaded as an update can\'t be told from another waiting version, so a lost reply is unconfirmed', async () => {
+  const { env, journal, said } = await tilePage();
+  journal.mode = 'commit-500';
+  const own = journal.installed.find((tile) => tile.origin.kind === 'owner_file').tile_id;
+  env.root.querySelector(`[data-action="details"][data-tile-id="${own}"]`).click();
+  env.root.querySelector(`[data-action="update-file"][data-tile-id="${own}"]`).click();
+  const input = env.modalRoot.querySelector('[data-tiles-update-input]');
+  input.files = [{ name: 'newer.tile', size: 10, lastModified: 1 }];
+  input.fire('change');
+  await flush();
+  assert.strictEqual(journal.sent.length, 1);
+  assert(said().includes(env.win.SolWrites.unsettledText('unconfirmed')));
+  env.leave();
+});
+
+test('a change that lands after the check is told as done by the next read', async () => {
+  let clock = 5000;
+  const journal = tileJournal();
+  const env = makeEnv({ fetchImpl: journal.fetch, nowImpl: () => clock });
+  await env.mount();
+  journal.mode = 'late';
+  TILE_CHANGES.pin(env);
+  await flush();
+  assert(env.root.querySelector('[data-tiles-receipt]').textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')));
+  journal.late.shift()();
+  clock += 2000;
+  env.win.fire('focus');
+  await flush();
+  assert.strictEqual(env.root.querySelector('[data-tiles-receipt]').getAttribute('role'), 'status');
+  assert.strictEqual(journal.sent.length, 1);
+  env.leave();
+});
+
+test('a refusal is told in the journal\'s words, and a double press sends once', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'refuse';
+  const button = env.root.querySelector(`[data-action="update-approve"][data-tile-id="${PENDING}"]`);
+  button.click();
+  button.click();
+  await flush();
+  assert.strictEqual(journal.sent.length, 1);
+  assert.strictEqual(band().getAttribute('role'), 'alert');
+  assert(band().textContent.includes('the pending version changed'));
+  env.leave();
+});
+
+test('trying again after an unconfirmed change the journal did make says it is done', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'never';
+  TILE_CHANGES['use an update'](env);
+  await flush();
+  const tile = journal.installed.find((item) => item.tile_id === PENDING);
+  tile.active = tile.pending.package;
+  delete tile.pending;
+  journal.mode = 'refuse';
+  TILE_CHANGES['use an update'](env);
+  await flush();
+  assert.strictEqual(band().getAttribute('role'), 'status');
+  env.leave();
+});
+
+test('an update another window already used is told as done, not as an error', async () => {
+  const { env, journal, band } = await tilePage();
+  const tile = journal.installed.find((item) => item.tile_id === PENDING);
+  tile.active = tile.pending.package;
+  delete tile.pending;
+  journal.mode = 'refuse';
+  TILE_CHANGES['use an update'](env);
+  await flush();
+  assert.strictEqual(journal.sent.length, 1);
+  assert.strictEqual(band().getAttribute('role'), 'status');
+  env.leave();
+});
+
+test('adding the same file again after an unconfirmed add finds the first instead of making a second', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'late';
+  TILE_CHANGES['add a file'](env);
+  await flush();
+  journal.late.shift()();
+  journal.mode = 'ok';
+  env.modalRoot.querySelector('[data-action="submit-add"]').click();
+  await flush();
+  assert.strictEqual(journal.commits.length, 1);
+  assert.strictEqual(journal.sent.length, 1);
+  assert.strictEqual(band().getAttribute('role'), 'status');
+  env.leave();
+});
+
+test('a library already on the page stays when the read after a change gets no answer', async () => {
+  const { env, journal } = await tilePage();
+  const setTimeoutNow = env.win.setTimeout;
+  env.win.setTimeout = (fn, ms, ...args) => setTimeoutNow(fn, 0, ...args);
+  const fetch = journal.fetch;
+  env.win.fetch = fetch;
+  journal.mode = 'refuse';
+  journal.readFails = true;
+  env.root.querySelector(`[data-action="update-approve"][data-tile-id="${PENDING}"]`).click();
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  await flush();
+  assert(env.root.querySelector('[data-tiles-installed]'));
+  assert.strictEqual(env.root.querySelector('[data-tiles-load-error]'), null);
+  env.leave();
+});
+
+test('a reply that redraws the page leaves an address being typed alone', async () => {
+  const { env, journal } = await tilePage();
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  const fetch = journal.fetch;
+  journal.fetch = fetch;
+  env.win.fetch = (url, opts = {}) => (opts.method === 'PUT' ? held.then(() => jsonResp(200, { tile: {} })) : fetch(url, opts));
+  TILE_CHANGES.pin(env);
+  env.root.querySelector('[data-action="open-add"]').click();
+  env.modalRoot.querySelector('[data-add-tab="address"]').click();
+  const input = env.modalRoot.querySelector('#tiles-at-input');
+  input.value = 'at://did:plc:exam';
+  input.fire('input');
+  answer();
+  await flush();
+  assert.strictEqual(env.modalRoot.querySelector('#tiles-at-input'), input, 'the same field, so its caret and focus stay');
+  assert.strictEqual(input.value, 'at://did:plc:exam');
+  env.leave();
 });
 
 (async () => {

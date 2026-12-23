@@ -289,28 +289,15 @@
     };
   }
 
-  function buildRequestOptions(url, opts) {
-    const base = Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opts || {});
-    if (typeof global.solWindowRequest === 'function') {
-      return global.solWindowRequest(url, base);
-    }
-    return base;
-  }
-
-  async function requestEnvelope(url, opts) {
-    const reqOpts = buildRequestOptions(url, opts);
-    const response = await global.fetch(url, reqOpts);
-    let body = null;
-    try {
-      body = await response.json();
-    } catch (_err) {
-      body = null;
-    }
-    return {
-      ok: Boolean(response && response.ok),
-      status: response ? Number(response.status) : 0,
-      body,
-    };
+  // Answered before the library is written. `store_unavailable` isn't one: it
+  // can follow the write itself.
+  const REFUSED_WITH_5XX = ['library_quota_exceeded', 'registry_corrupt', 'did_resolution_failed', 'pds_fetch_failed'];
+  function isRefusal(error) {
+    const status = Number(error && error.status) || 0;
+    const reason = (error && error.reasonCode) || '';
+    if (status === 405 || status === 413) return true;
+    if (!reason || reason === 'local_access_closed') return false;
+    return (status >= 400 && status < 500) || REFUSED_WITH_5XX.includes(reason);
   }
 
   function notifyBadgesRefresh() {
@@ -347,6 +334,8 @@
       copiedPrompt: -1,
       modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, duplicateId } | { kind: 'remove', tileId, busy }
       pendingUpdateFileTileId: null,
+      drawn: false, // the library has been read at least once
+      unconfirmed: null, // a change nothing has settled yet: { subject, shown, receipt }
       readySent: false,
     };
 
@@ -372,25 +361,18 @@
       return state.installed.find((item) => item && item.tile_id === tileId) || null;
     }
 
-    function applyReadOnlyIfNeeded(res) {
-      if (res && res.status === 405 && res.body && res.body.reason_code === 'read_only') {
-        state.readOnly = true;
-        return true;
-      }
-      return false;
+    function isReadOnly(error) {
+      return error.status === 405 && error.reasonCode === 'read_only';
     }
 
-    function errorTextFrom(res, fallbackKey) {
-      if (res && res.body && typeof res.body.error === 'string' && res.body.error.trim()) {
-        return res.body.error;
-      }
-      if (res && res.status === 413) {
-        return t('journal.window.tiles.add.file.too.large');
-      }
-      return t(fallbackKey || 'journal.window.tiles.load.error.fallback');
+    function errorTextFrom(error) {
+      if (error && error.explained) return error.serverMessage;
+      if (error && error.status === 413) return t('journal.window.tiles.add.file.too.large');
+      return t('journal.window.tiles.load.error.fallback');
     }
 
     function setReceipt(tone, key, args, rawText) {
+      state.unconfirmed = null;
       state.receipt = {
         tone,
         key: key || '',
@@ -398,9 +380,9 @@
       };
     }
 
-    function setCommittedReceipt(res, tone, key, args) {
+    function setCommittedReceipt(answer, tone, key, args) {
       setReceipt(tone, key, args);
-      state.receipt.cleanupPending = res.body?.cleanup_pending === true;
+      state.receipt.cleanupPending = answer?.cleanup_pending === true;
     }
 
     let listSeq = 0;
@@ -409,62 +391,119 @@
     const REFRESH_THROTTLE_MS = 1000;
     const now = () => (typeof ctx.now === 'function' ? ctx.now() : Date.now());
 
-    async function loadList(options) {
-      const showSpinner = Boolean(options && options.initial);
-      const background = Boolean(options && options.background);
+    // Reads the library into the page. Rejects as `ctx.read` does. False when
+    // a newer read, or something the owner has open, means it isn't drawn.
+    async function readList(background) {
       const seq = ++listSeq;
       inFlightCount += 1;
-      if (showSpinner) {
+      try {
+        const body = await ctx.read(API_LIST, { fresh: true });
+        if (!alive() || seq !== listSeq) return false;
+        if (!body || !Array.isArray(body.suggested) || !Array.isArray(body.installed)) throw new Error('tiles list');
+        if (background && (state.modal !== null || state.busyKeys.size > 0)) return false;
+        state.drawn = true;
+        state.loadError = null;
+        state.suggested = body.suggested;
+        state.offers = body.offers === undefined ? [] : body.offers;
+        state.installed = body.installed;
+        state.authoring = body.authoring === true;
+        if (state.expandedId && !findInstalled(state.expandedId)) state.expandedId = null;
+        if (state.modal && state.modal.tileId && !findInstalled(state.modal.tileId)) state.modal = null;
+        // One that landed after its own check.
+        const { unconfirmed } = state;
+        if (unconfirmed && unconfirmed.shown(state)) {
+          unconfirmed.receipt();
+          global.SolWrites.settled(ctx, unconfirmed.subject);
+        }
+        return true;
+      } catch (error) {
+        if (seq !== listSeq) return false;
+        throw error;
+      } finally {
+        inFlightCount = Math.max(0, inFlightCount - 1);
+        if (seq === listSeq) lastListFinishedAt = now();
+      }
+    }
+
+    async function loadList(options) {
+      const background = Boolean(options && options.background);
+      if (options && options.initial) {
         state.loading = true;
         state.loadError = null;
         render();
       }
       try {
-        const res = await requestEnvelope(API_LIST, {
-          method: 'GET',
-          signal: ctx.signal,
-        });
-        if (!alive() || seq !== listSeq) return;
-        state.loading = false;
-        if (!res.ok || !res.body || !Array.isArray(res.body.suggested) || !Array.isArray(res.body.installed)) {
-          if (background) return;
+        if (!await readList(background)) return;
+      } catch (error) {
+        if (!alive() || background) return;
+        // No answer says nothing about the library already on the page.
+        if (!state.drawn || global.readOutcome(error) !== 'transient') {
           state.loadError = {
-            reasonCode: (res.body && res.body.reason_code) || 'load_failed',
-            message: errorTextFrom(res, 'journal.window.tiles.load.error.fallback'),
+            reasonCode: (error && error.reasonCode) || (error && error.status ? 'load_failed' : 'network_error'),
+            message: errorTextFrom(error),
           };
-        } else {
-          if (background && (state.modal !== null || state.busyKeys.size > 0)) {
-            return;
-          }
-          state.loadError = null;
-          state.suggested = res.body.suggested;
-          state.offers = res.body.offers === undefined ? [] : res.body.offers;
-          state.installed = res.body.installed;
-          state.authoring = res.body.authoring === true;
-          if (state.expandedId && !findInstalled(state.expandedId)) {
-            state.expandedId = null;
-          }
-          if (state.modal && state.modal.tileId && !findInstalled(state.modal.tileId)) {
-            state.modal = null;
-          }
-        }
-      } catch (_err) {
-        if (!alive() || seq !== listSeq) return;
-        state.loading = false;
-        if (background) return;
-        state.loadError = {
-          reasonCode: 'network_error',
-          message: t('journal.window.tiles.load.error.fallback'),
-        };
-      } finally {
-        inFlightCount = Math.max(0, inFlightCount - 1);
-        if (seq === listSeq) {
-          lastListFinishedAt = now();
         }
       }
-      if (!alive() || seq !== listSeq) return;
+      state.loading = false;
       render();
       markReady();
+    }
+
+    // Sends one change and says what became of it: true once the journal
+    // holds it. `what` names it for the write helper. `shown` tells whether a
+    // library as read shows it, `receipt` says it is done, `failed` says it
+    // isn't, with the journal's reason.
+    async function change(what, url, options, { shown, receipt, failed }) {
+      // Told by a read alone, or found to be done by an earlier press.
+      async function draw(result) {
+        if (!alive() || result.state === 'dropped') return false;
+        if (result.state === 'saved') {
+          receipt(result.value);
+          if (result.value) await loadList();
+          notifyBadgesRefresh();
+          return true;
+        }
+        if (result.state === 'refused') {
+          if (isReadOnly(result.error)) {
+            state.readOnly = true;
+            return false;
+          }
+          // What the owner asked for may already be so, from another window.
+          if (shown && ['invalid_state', 'tile_not_found'].includes(result.error.reasonCode)) {
+            await loadList();
+            if (!alive()) return false;
+            if (!state.loadError && shown(state)) {
+              receipt();
+              return true;
+            }
+          }
+          failed(errorTextFrom(result.error), result.error);
+          return false;
+        }
+        if (result.state === 'denied') {
+          failed(errorTextFrom(result.error), result.error);
+          return false;
+        }
+        failed(global.SolWrites.unsettledText(result.state), result.error);
+        if (result.state === 'unconfirmed' && shown) state.unconfirmed = { subject: what.subject, shown, receipt };
+        return false;
+      }
+
+      return draw(await global.SolWrites.settle(ctx, {
+        ...what,
+        send: () => ctx.read(url, { ...options, noAuthRedirect: true }),
+        refused: isRefusal,
+        check: shown && (async () => (await readList()) && state),
+        shown: shown && ((read) => read !== false && shown(read)),
+        late: async (result) => {
+          await draw(result);
+          if (alive()) render();
+        },
+      }));
+    }
+
+    function failedReceipt(text, error) {
+      setReceipt('err', (error && error.reasonCode) || '', null, text);
     }
 
     function refreshIfIdle() {
@@ -489,6 +528,11 @@
       }
     }
 
+    const JSON_HEADERS = { 'Content-Type': 'application/json' };
+    const CAR_HEADERS = { 'Content-Type': 'application/vnd.ipld.car' };
+    const installedIn = (list, id) => list.installed.find((tile) => tile.tile_id === id);
+    const holds = (list, cid) => list.installed.some((tile) => tile.active && tile.active.manifest_cid === cid);
+
     async function chooseSuggestion(item, isOffer, action, pin) {
       const id = isOffer ? item.id : item.tile_id;
       const pkg = isOffer ? item : item.active;
@@ -498,159 +542,104 @@
       const body = { manifest_cid: pkg.manifest_cid };
       if (isOffer) body.action = action;
       if (action === 'add') body.pin = pin;
-      await runBusy(`choose:${id}`, async () => {
+      const key = `choose:${id}`;
+      const stillListed = (list) => (isOffer
+        ? !Array.isArray(list.offers) || list.offers.some((offer) => offer.id === id)
+        : list.suggested.some((tile) => tile.tile_id === id));
+      await runBusy(key, async () => {
         state.cardReceipts.delete(id);
-        try {
-          const res = await requestEnvelope(path, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          });
-          if (!alive() || applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            if (res.body?.reason_code === 'invalid_state') await loadList();
-            const msg = errorTextFrom(res);
-            state.cardReceipts.set(id, msg);
-            setReceipt('err', res.body?.reason_code || '', null, msg);
-            return;
-          }
-          if (action === 'dismiss') {
-            setCommittedReceipt(res, 'calm', isOffer
-              ? 'journal.window.tiles.offers.dismissed'
-              : 'journal.window.tiles.suggested.receipt.dismissed');
-          } else {
-            const key = pin
-              ? 'journal.window.tiles.suggested.receipt.added.pinned'
-              : 'journal.window.tiles.suggested.receipt.added';
-            setReceipt('ok', key, [['name', pkg.name]]);
-          }
-          await loadList();
-          if (!isOffer || action === 'add') notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) {
-            const msg = t('journal.window.tiles.load.error.fallback');
-            state.cardReceipts.set(id, msg);
-            setReceipt('err', 'journal.window.tiles.load.error.fallback');
-          }
-        }
+        const what = { subject: key, kind: 'choose', intent: JSON.stringify(body) };
+        await change(what, path, { method: 'POST', headers: JSON_HEADERS, body: what.intent }, {
+          shown: (list) => !stillListed(list) && holds(list, pkg.manifest_cid) === (action === 'add'),
+          receipt: (answer) => {
+            state.cardReceipts.delete(id);
+            if (action === 'dismiss') {
+              setCommittedReceipt(answer, 'calm', isOffer
+                ? 'journal.window.tiles.offers.dismissed'
+                : 'journal.window.tiles.suggested.receipt.dismissed');
+            } else {
+              setReceipt('ok', pin
+                ? 'journal.window.tiles.suggested.receipt.added.pinned'
+                : 'journal.window.tiles.suggested.receipt.added', [['name', pkg.name]]);
+            }
+          },
+          failed: (text, error) => {
+            state.cardReceipts.set(id, text);
+            failedReceipt(text, error);
+          },
+        });
       });
     }
 
     async function handleTogglePin(tile) {
       const wantPin = !(tile.state && tile.state.pinned);
       const name = tileName(tile);
-      await runBusy(`pin:${tile.tile_id}`, async () => {
-        try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/pin`,
-            {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ pinned: wantPin }),
-            },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
-          }
-          const key = wantPin
-            ? 'journal.window.tiles.receipt.pinned'
-            : 'journal.window.tiles.receipt.unpinned';
-          setReceipt('calm', key, [['name', name]]);
-          await loadList();
-        } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
-        }
-      });
+      const key = `pin:${tile.tile_id}`;
+      const what = { subject: key, repeatable: true, intent: String(wantPin) };
+      await runBusy(key, () => change(what, `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/pin`, {
+        method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ pinned: wantPin }),
+      }, {
+        shown: (list) => {
+          const held = installedIn(list, tile.tile_id);
+          return Boolean(held) && Boolean(held.state?.pinned) === wantPin;
+        },
+        receipt: () => setReceipt('calm', wantPin
+          ? 'journal.window.tiles.receipt.pinned'
+          : 'journal.window.tiles.receipt.unpinned', [['name', name]]),
+        failed: failedReceipt,
+      }));
     }
 
-    async function handleApplyUpdate(tile) {
+    async function chooseUpdate(tile, action) {
       const name = tileName(tile);
-      await runBusy(`upd-apply:${tile.tile_id}`, async () => {
-        try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/approve`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ manifest_cid: tile.pending.package.manifest_cid }),
-            },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            if (res.body?.reason_code === 'invalid_state') await loadList();
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
-          }
-          setCommittedReceipt(res, 'ok', 'journal.window.tiles.update.receipt.applied', [['name', name]]);
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
-        }
-      });
+      const cid = tile.pending.package.manifest_cid;
+      const key = `upd-${action}:${tile.tile_id}`;
+      const what = { subject: `update:${tile.tile_id}`, kind: 'update', intent: `${action} ${cid}` };
+      await runBusy(key, () => change(what, `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/${action}`, {
+        method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ manifest_cid: cid }),
+      }, {
+        shown: (list) => {
+          const held = installedIn(list, tile.tile_id);
+          return Boolean(held) && !held.pending && (held.active.manifest_cid === cid) === (action === 'approve');
+        },
+        receipt: (answer) => (action === 'approve'
+          ? setCommittedReceipt(answer, 'ok', 'journal.window.tiles.update.receipt.applied', [['name', name]])
+          : setCommittedReceipt(answer, 'calm', 'journal.window.tiles.update.receipt.dismissed', [['name', name]])),
+        failed: failedReceipt,
+      }));
     }
 
-    async function handleDismissUpdate(tile) {
-      const name = tileName(tile);
-      await runBusy(`upd-dismiss:${tile.tile_id}`, async () => {
-        try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/dismiss`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ manifest_cid: tile.pending.package.manifest_cid }),
-            },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            if (res.body?.reason_code === 'invalid_state') await loadList();
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
-          }
-          setCommittedReceipt(res, 'calm', 'journal.window.tiles.update.receipt.dismissed', [['name', name]]);
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
-        }
-      });
-    }
+    const handleApplyUpdate = (tile) => chooseUpdate(tile, 'approve');
+    const handleDismissUpdate = (tile) => chooseUpdate(tile, 'dismiss');
 
     async function handleCheckUpdate(tile) {
       const name = tileName(tile);
+      const key = `upd-check:${tile.tile_id}`;
+      const before = tile.pending ? tile.pending.package.manifest_cid : '';
       state.checkingId = tile.tile_id;
-      await runBusy(`upd-check:${tile.tile_id}`, async () => {
+      await runBusy(key, async () => {
         try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/check`,
-            { method: 'POST' },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
-          }
-          if (res.body && res.body.updated) {
-            setCommittedReceipt(res, 'calm', 'journal.window.tiles.receipt.update.found', [['name', name]]);
-          } else {
-            setReceipt('calm', 'journal.window.tiles.receipt.up.to.date', [['name', name]]);
-          }
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
+          const what = { subject: key, kind: 'check', intent: before };
+          await change(what, `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/check`, { method: 'POST' }, {
+            // A newer version waiting that wasn't there before. Only the answer
+            // itself can say there was nothing newer.
+            shown: (list) => {
+              const pending = installedIn(list, tile.tile_id)?.pending;
+              return Boolean(pending) && pending.package.manifest_cid !== before;
+            },
+            receipt: (answer) => {
+              if (answer && !answer.updated) setReceipt('calm', 'journal.window.tiles.receipt.up.to.date', [['name', name]]);
+              else setCommittedReceipt(answer, 'calm', 'journal.window.tiles.receipt.update.found', [['name', name]]);
+            },
+            failed: failedReceipt,
+          });
         } finally {
           state.checkingId = null;
         }
       });
     }
+
+    const fileIntent = (file) => `${file.name} ${file.size} ${file.lastModified}`;
 
     async function handleUploadUpdateFile(tile, file) {
       if (!tile || !file) return;
@@ -660,34 +649,18 @@
         return;
       }
       const name = tileName(tile);
-      await runBusy(`upd-file:${tile.tile_id}`, async () => {
-        try {
-          const headers = { 'Content-Type': 'application/vnd.ipld.car' };
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/file`,
-            {
-              method: 'POST',
-              headers,
-              body: file,
-            },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) return;
-          if (!res.ok) {
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
-          }
-          if (res.body && res.body.status === 'unchanged') {
-            setReceipt('calm', 'journal.window.tiles.receipt.up.to.date', [['name', name]]);
-          } else {
-            setCommittedReceipt(res, 'calm', 'journal.window.tiles.update.file.loaded', [['name', name]]);
-          }
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) setReceipt('err', 'journal.window.tiles.load.error.fallback');
-        }
-      });
+      const key = `upd-file:${tile.tile_id}`;
+      // No `shown`: a waiting version doesn't say whether it is this file.
+      const what = { subject: key, kind: 'update-file', intent: fileIntent(file) };
+      await runBusy(key, () => change(what, `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/file`, {
+        method: 'POST', headers: CAR_HEADERS, body: file,
+      }, {
+        receipt: (answer) => {
+          if (answer && answer.status === 'unchanged') setReceipt('calm', 'journal.window.tiles.receipt.up.to.date', [['name', name]]);
+          else setCommittedReceipt(answer, 'calm', 'journal.window.tiles.update.file.loaded', [['name', name]]);
+        },
+        failed: failedReceipt,
+      }));
     }
 
     async function handleConfirmRemove(tile) {
@@ -696,33 +669,19 @@
         state.modal.busy = true;
         renderModal();
       }
-      await runBusy(`remove:${tile.tile_id}`, async () => {
-        try {
-          const res = await requestEnvelope(
-            `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}`,
-            { method: 'DELETE' },
-          );
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) {
+      const key = `remove:${tile.tile_id}`;
+      await runBusy(key, async () => {
+        const what = { subject: key, kind: 'remove', intent: 'remove' };
+        await change(what, `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}`, { method: 'DELETE' }, {
+          shown: (list) => !installedIn(list, tile.tile_id),
+          receipt: (answer) => {
             state.modal = null;
-            return;
-          }
-          if (!res.ok) {
-            state.modal = null;
-            setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
-            return;
-          }
-          state.modal = null;
-          if (state.expandedId === tile.tile_id) state.expandedId = null;
-          setCommittedReceipt(res, 'calm', 'journal.window.tiles.remove.receipt', [['name', name]]);
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (alive()) {
-            state.modal = null;
-            setReceipt('err', 'journal.window.tiles.load.error.fallback');
-          }
-        }
+            if (state.expandedId === tile.tile_id) state.expandedId = null;
+            setCommittedReceipt(answer, 'calm', 'journal.window.tiles.remove.receipt', [['name', name]]);
+          },
+          failed: failedReceipt,
+        });
+        if (state.modal && state.modal.kind === 'remove') state.modal = null;
       });
     }
 
@@ -732,118 +691,72 @@
       m.error = '';
       m.errorCode = '';
       m.duplicateId = null;
+      const fail = (code, text) => {
+        m.busy = false;
+        m.error = text;
+        m.errorCode = code;
+        renderModal();
+      };
 
+      const known = new Set(state.installed.concat(state.suggested).map((tile) => tile.tile_id));
+      const pin = Boolean(m.pin);
+      let url;
+      let options;
+      let isIt;
+      let intent;
+      let fallbackName;
       if (m.tab === 'file') {
         if (!m.file) {
-          m.error = t('journal.window.tiles.add.file.missing');
-          m.errorCode = 'missing_file';
-          renderModal();
+          fail('missing_file', t('journal.window.tiles.add.file.missing'));
           return;
         }
         if (Number(m.file.size) > MAX_CAR_UPLOAD_BYTES) {
-          m.error = t('journal.window.tiles.add.file.too.large');
-          m.errorCode = 'file_too_large';
-          renderModal();
+          fail('file_too_large', t('journal.window.tiles.add.file.too.large'));
           return;
         }
-        m.busy = true;
-        renderModal();
-        try {
-          const headers = { 'Content-Type': 'application/vnd.ipld.car' };
-          const safeName = sanitizeAsciiFilename(m.file.name);
-          if (safeName) headers['X-Tile-Filename'] = safeName;
-          const url = m.pin ? `${API_IMPORT_FILE}?pin=true` : API_IMPORT_FILE;
-          const res = await requestEnvelope(url, {
-            method: 'POST',
-            headers,
-            body: m.file,
-          });
-          if (!alive()) return;
-          if (applyReadOnlyIfNeeded(res)) {
-            state.modal = null;
-            render();
-            return;
-          }
-          if (!res.ok) {
-            m.busy = false;
-            m.error = errorTextFrom(res);
-            m.errorCode = (res.body && res.body.reason_code) || 'import_failed';
-            if (res.status === 409 && res.body && res.body.meta && res.body.meta.existing_tile_id) {
-              m.duplicateId = String(res.body.meta.existing_tile_id);
-            }
-            renderModal();
-            return;
-          }
-          const rec = (res.body && res.body.tile) || res.body;
-          const addedName = tileName(rec) || safeName;
-          const pin = Boolean(m.pin);
-          state.modal = null;
-          setReceipt(
-            'ok',
-            pin ? 'journal.window.tiles.add.receipt.pinned' : 'journal.window.tiles.add.receipt',
-            [['name', addedName]],
-          );
-          await loadList();
-          notifyBadgesRefresh();
-        } catch (_err) {
-          if (!alive()) return;
-          m.busy = false;
-          m.error = t('journal.window.tiles.load.error.fallback');
-          m.errorCode = 'network_error';
-          renderModal();
+        fallbackName = sanitizeAsciiFilename(m.file.name);
+        const headers = { ...CAR_HEADERS };
+        if (fallbackName) headers['X-Tile-Filename'] = fallbackName;
+        url = pin ? `${API_IMPORT_FILE}?pin=true` : API_IMPORT_FILE;
+        options = { method: 'POST', headers, body: m.file };
+        isIt = (origin) => origin.kind === 'owner_file' && (!fallbackName || origin.filename_hint === fallbackName);
+        intent = `${fileIntent(m.file)} ${pin}`;
+      } else {
+        const uri = String(m.address || '').trim();
+        if (!isValidAtUri(uri)) {
+          fail('invalid_at_uri', t('journal.window.tiles.add.address.invalid'));
+          return;
         }
-        return;
+        fallbackName = uri;
+        url = API_IMPORT_ATPROTO;
+        options = { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ uri, pin }) };
+        isIt = (origin) => origin.kind === 'atproto_record' && origin.rkey === uri.split('/').pop();
+        intent = options.body;
       }
 
-      const uri = String(m.address || '').trim();
-      if (!isValidAtUri(uri)) {
-        m.error = t('journal.window.tiles.add.address.invalid');
-        m.errorCode = 'invalid_at_uri';
-        renderModal();
-        return;
-      }
+      // The one this added: not here before, and from the same place.
+      const added = (list = state) => list.installed.find((tile) => !known.has(tile.tile_id) && tile.origin && isIt(tile.origin));
       m.busy = true;
       renderModal();
-      try {
-        const res = await requestEnvelope(API_IMPORT_ATPROTO, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uri, pin: Boolean(m.pin) }),
-        });
-        if (!alive()) return;
-        if (applyReadOnlyIfNeeded(res)) {
-          state.modal = null;
-          render();
-          return;
-        }
-        if (!res.ok) {
-          m.busy = false;
-          m.error = errorTextFrom(res);
-          m.errorCode = (res.body && res.body.reason_code) || 'import_failed';
-          if (res.status === 409 && res.body && res.body.meta && res.body.meta.existing_tile_id) {
-            m.duplicateId = String(res.body.meta.existing_tile_id);
-          }
-          renderModal();
-          return;
-        }
-        const rec = (res.body && res.body.tile) || res.body;
-        const addedName = tileName(rec) || uri;
-        const pin = Boolean(m.pin);
-        state.modal = null;
-        setReceipt(
-          'ok',
-          pin ? 'journal.window.tiles.add.receipt.pinned' : 'journal.window.tiles.add.receipt',
-          [['name', addedName]],
-        );
-        await loadList();
-        notifyBadgesRefresh();
-      } catch (_err) {
-        if (!alive()) return;
-        m.busy = false;
-        m.error = t('journal.window.tiles.load.error.fallback');
-        m.errorCode = 'network_error';
-        renderModal();
-      }
+      await change({ subject: `add:${intent}`, kind: 'add', intent }, url, options, {
+        shown: (list) => Boolean(added(list)),
+        receipt: (answer) => {
+          const name = tileName((answer && answer.tile) || answer || added()) || fallbackName;
+          if (state.modal === m) state.modal = null;
+          setReceipt('ok', pin
+            ? 'journal.window.tiles.add.receipt.pinned'
+            : 'journal.window.tiles.add.receipt', [['name', name]]);
+        },
+        failed: (text, error) => {
+          const existing = error && error.status === 409 && error.payload && error.payload.meta && error.payload.meta.existing_tile_id;
+          if (existing) m.duplicateId = String(existing);
+          fail((error && error.reasonCode) || (error && error.status ? 'import_failed' : 'network_error'), text);
+        },
+      });
+      if (!alive()) return;
+      m.busy = false;
+      if (state.readOnly && state.modal === m) state.modal = null;
+      render();
     }
 
     async function handleOpenTile(tile) {
@@ -1360,6 +1273,7 @@
       return frag;
     }
 
+    let drawnModal = null;
     function renderModal() {
       // Preserve the hidden file update input inside modalRoot.
       while (modalRoot.firstChild) {
@@ -1368,6 +1282,7 @@
       modalRoot.appendChild(updateFileInput);
 
       const m = state.modal;
+      drawnModal = m;
       if (!m) return;
 
       const backdrop = el(doc, 'div', 'tiles-backdrop');
@@ -1840,6 +1755,9 @@
       foot.setAttribute('data-i18n-key', 'journal.window.tiles.standard.note');
       root.appendChild(foot);
 
+      // What is being typed or chosen stays in its own fields. Every change to
+      // the add dialog draws it itself.
+      if (state.modal && state.modal.kind === 'add' && state.modal === drawnModal) return;
       renderModal();
     }
 
