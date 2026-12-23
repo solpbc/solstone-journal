@@ -1,0 +1,16 @@
+{
+  "description": "Shown before local access is closed, when your journal couldn't read the list of programs that use it.",
+  "context": "Journal window, settings view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e59e0e3a2246ed0f405416cf31e26c902999e10d65498e58977dd1628afa36a7",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

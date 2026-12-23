@@ -2913,12 +2913,6 @@ journal.window.speakers.quality.progress.statements =
        *[other] { $count } लंबी बातें
     }
 
-journal.window.speakers.quality.teaching.count =
-    { $count_quantity ->
-        [one] सिखाने से { $count } बदलाव
-       *[other] सिखाने से { $count } बदलाव
-    }
-
 journal.window.speakers.sample.ordinal = नमूना { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = समीक्षा के लिए तैयार

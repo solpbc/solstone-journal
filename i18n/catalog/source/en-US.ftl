@@ -12539,7 +12539,7 @@ journal.window.map.text.loading.your.journal.s.location = loading your journal's
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = a hidden place is off the map, and what your journal writes about where you were each day leaves it out: in search, for connected agents and in activities. new daily briefings leave it out too.
 
-journal.window.map.visible.text.a.night.counts = a night counts when a visit or stay there covers at least two hours between { $from } and { $to }.
+journal.window.map.visible.text.a.night.counts = a night counts when a visit or stay at a place covers at least two hours between { $from } and { $to }.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = a place is a spot your phone reported a visit at, or stayed at, on two different dates, close enough to be one spot. approximate location never makes a place.
 
@@ -13792,7 +13792,7 @@ journal.window.speakers.copy.load.error = couldn't load this voice. try again.
 
 journal.window.speakers.copy.near.match.band = already in your journal?
 
-journal.window.speakers.copy.not.now.done = no rush. it waits quietly in unnamed voices.
+journal.window.speakers.copy.not.now.done = no rush. it's off the list, and comes back if it turns up a lot more.
 
 journal.window.speakers.copy.not.person.done = got it, not a person. this one will be left alone and will not be asked about again.
 
@@ -14036,9 +14036,9 @@ journal.window.speakers.copy.this.is.me.guidance = your voice is taught in the "
 
 journal.window.speakers.copy.this.is.me.jump = go to your voice
 
-journal.window.speakers.copy.tr.not.in.new.voices = this voice isn't in unnamed voices yet. it needs to show up a few more times.
+journal.window.speakers.copy.tr.not.in.new.voices = this voice isn't under "unnamed voices" yet. it needs to show up a few more times.
 
-journal.window.speakers.copy.undo.done = undone. this voice is back in unnamed voices.
+journal.window.speakers.copy.undo.done = undone. this voice is back under "unnamed voices".
 
 journal.window.speakers.copy.view.voice.samples = view voice samples
 
@@ -14364,14 +14364,14 @@ journal.window.speakers.quality.sentence.named = { $named_quantity ->
         }, { $named } of { $total_quantity ->
             [one] { $total } line
            *[other] { $total } lines
-        } has a name. none need a look.
+        } has a name. no suggested names need a look.
        *[other] in the last { $days_quantity ->
             [one] { $days } day
            *[other] { $days } days
         }, { $named } of { $total_quantity ->
             [one] { $total } line
            *[other] { $total } lines
-        } have a name. none need a look.
+        } have a name. no suggested names need a look.
     }
 
 journal.window.speakers.quality.sentence.none = { $days_quantity ->
@@ -14387,11 +14387,6 @@ journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
 journal.window.speakers.quality.segments.aside = { $count_quantity ->
         [one] { $count } segment is set aside for now.
        *[other] { $count } segments are set aside for now.
-    }
-
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-        [one] you made { $count } change to names.
-       *[other] you made { $count } changes to names.
     }
 
 journal.window.speakers.sample.ordinal = sample { $sample_number }
@@ -14645,8 +14640,8 @@ journal.window.stats.backlog.older.audio.count = { $quantity ->
     }
 
 journal.window.stats.backlog.older.waiting.count = { $quantity ->
-        [one] { $count } item from before the last 30 days is still waiting to be read.
-       *[other] { $count } items from before the last 30 days are still waiting to be read.
+        [one] { $count } item from before the last 30 days is still waiting to be written up.
+       *[other] { $count } items from before the last 30 days are still waiting to be written up.
     }
 
 journal.window.stats.backlog.redo.cancel = leave as is
@@ -14671,8 +14666,8 @@ journal.window.stats.backlog.unfinished.one.day = { $quantity ->
     }
 
 journal.window.stats.backlog.waiting.count = { $quantity ->
-        [one] { $count } item in your journal is still waiting to be read.
-       *[other] { $count } items in your journal are still waiting to be read.
+        [one] { $count } item in your journal is still waiting to be written up.
+       *[other] { $count } items in your journal are still waiting to be written up.
     }
 
 journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categories })
@@ -18147,7 +18142,7 @@ journal.window.settings.field.label.name = name
 
 journal.window.settings.field.label.older.than = older than
 
-journal.window.settings.field.label.open.to.this.computer = open to your journal's computer
+journal.window.settings.field.label.open.to.this.computer = open to everyone on your journal's computer
 
 journal.window.settings.field.label.operational.logs = operational logs
 
@@ -18895,6 +18890,8 @@ journal.window.settings.visible.text.copied = copied
 
 journal.window.settings.visible.text.copy = copy
 
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = couldn't check which programs have reached your journal without a browser since it started. any that have will stop working until they're updated.
+
 journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = couldn't confirm which choice is saved. reload the page to check.
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = couldn't copy. select the text and copy it.
@@ -18961,7 +18958,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = from now
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = how long things wait in the trash before they're erased. what's already in the trash keeps its date.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = how much each kind of screen matters when your journal reads your screens. select one to see or change the instruction the model follows.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = how much each kind of screen matters when the model describes your screens. select one to see or change its instruction.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } timezone identifier
 

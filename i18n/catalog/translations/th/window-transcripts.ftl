@@ -2585,10 +2585,6 @@ journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ข้อความยาว ๆ { $count } ข้อความ
     }
 
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-       *[other] การเปลี่ยนแปลงจากการสอน { $count } ครั้ง
-    }
-
 journal.window.speakers.sample.ordinal = ตัวอย่างที่ { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = พร้อมให้ตรวจทาน

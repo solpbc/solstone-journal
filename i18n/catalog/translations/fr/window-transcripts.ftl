@@ -3116,12 +3116,6 @@ journal.window.speakers.quality.progress.statements = { $count_quantity ->
    *[other] { $count } répliques plus longues
     }
 
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-    [one] { $count } correction de l’apprentissage
-    [many] { $count } de corrections de l’apprentissage
-   *[other] { $count } corrections de l’apprentissage
-    }
-
 journal.window.speakers.sample.ordinal = échantillon { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = à examiner

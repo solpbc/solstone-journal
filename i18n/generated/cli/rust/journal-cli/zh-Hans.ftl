@@ -1772,7 +1772,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }：提取输出在写入 journal 前受长度限制；异常长度已修正或截断]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = 这些文字识别自你的屏幕。其中可能有识别错误。它写的是当时可见的内容，不是你读过、输入过或做过的事。遮盖密码和其他秘密只是尽力而为；你的遮盖规则不适用。
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -12754,7 +12754,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = 说话�
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · 终端
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = 你的终端里显示的文字。它说明当时可见的内容，不是你读过、输入过或做过的事。系统会尽量遮盖密码和其他机密信息。你的遮盖规则不适用于这里。
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = 话题
 

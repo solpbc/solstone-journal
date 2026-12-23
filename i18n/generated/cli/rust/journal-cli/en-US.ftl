@@ -1782,7 +1782,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: extraction output bounded before journaling - degenerate length sanitized/truncated]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -13196,7 +13196,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = Speaker 
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · terminal
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = Topics
 

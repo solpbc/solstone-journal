@@ -2591,10 +2591,6 @@ journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ပိုရှည်သော စကား { $count } ခု
     }
 
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-       *[other] သင်ပေးမှု ပြောင်းလဲချက် { $count } ခု
-    }
-
 journal.window.speakers.sample.ordinal = နမူနာ { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = ပြန်စစ်နိုင်ပြီ

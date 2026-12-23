@@ -2856,11 +2856,6 @@ journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] { $count } längere Äußerungen
     }
 
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-        [one] { $count } Änderung beim Beibringen
-       *[other] { $count } Änderungen beim Beibringen
-    }
-
 journal.window.speakers.sample.ordinal = Probe { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = bereit zum Prüfen

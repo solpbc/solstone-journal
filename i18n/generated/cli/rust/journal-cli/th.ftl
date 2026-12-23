@@ -1772,7 +1772,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: จำกัดผลการสกัดก่อนเก็บใน journal โดยปรับหรือตัดข้อความที่มีความยาวผิดปกติ]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = ข้อความที่ระบบอ่านจากหน้าจอของคุณอาจอ่านผิดได้ ข้อความนี้บอกว่าสิ่งใดปรากฏบนหน้าจอ โดยไม่ได้บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร ระบบพยายามปิดบังรหัสผ่านและข้อมูลลับอื่นเท่าที่ทำได้ กฎการปิดบังของคุณไม่มีผลกับข้อความนี้
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -12754,7 +12754,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = ผู�
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · เทอร์มินัล
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = ข้อความที่แสดงในเทอร์มินัลของคุณ ข้อความนี้บอกสิ่งที่ปรากฏ โดยไม่บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร ระบบพยายามปิดบังรหัสผ่านและข้อมูลลับอื่น ๆ เท่าที่ทำได้ และไม่ใช้กฎการปิดบังของคุณ
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = หัวข้อ
 

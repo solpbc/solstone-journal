@@ -2585,10 +2585,6 @@ journal.window.speakers.quality.progress.statements = { $count_quantity ->
     *[other] { $count } 句较长发言
 }
 
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-    *[other] { $count } 次声音学习变更
-}
-
 journal.window.speakers.sample.ordinal = 样本 { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = 可以检查了

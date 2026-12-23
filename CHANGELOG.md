@@ -19,7 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map view, browsing a week or month is now faster on larger journals.
 - on the thinking view, opening setup or runs no longer slows down other open views.
 - on the experiences view, loading your experiences now finishes faster on larger journals and no longer slows down other open views.
-- your journal now recognizes home screens, app launchers, empty desktops and your device's own settings on your screens as "system". before, it had to call them something else, like media or browsing. they start as "low priority", so few of those screen frames are read in detail. to change that, raise or lower "system" under settings → vision. what's already in your journal stays as it is.
+- your journal now recognizes home screens, app launchers, empty desktops and your device's own settings on your screens as "system". before, it had to call them something else, like media or browsing. they start as "low", so few of those screen frames are read in detail. to change that, raise or lower "system" under settings → vision. what's already in your journal stays as it is.
 - on the settings view, a facet can now be any of 12 clearly different colors, including blue, teal, purple and rose. your facets keep the colors they have.
 - on the agents view, each request now says what the agent asked for. opening one lists what your journal released, with the day, time and kind where it has them, and each link opens the item or the view it's in. the raw record is under technical details.
 - on the agents view, if you finish in the services portal within an hour of turning solstone.me on, your journal now picks it up within seconds. before, it could take five minutes.
@@ -46,9 +46,23 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the originals view, you can now delete or keep all the originals listed from one month and device with one answer. before you confirm, it says how many move to the trash, how many are deleted without going there, and their size. each recording now also shows a few words from it, when there are any, with a link to it in transcripts.
 - on the suggestions view, two voices that sound alike now come with what each one said, with the voices heard most listed first. the explanation for suggested facets now appears once, above them, and if an answer can't be saved, the reason shows right under the buttons.
 - the wording in Telugu and Simplified Chinese now reads more clearly on your journal's views and in the terminal, and, for Telugu, in the journal apps on windows and mac too.
+- on the today view, "how this was written" now opens the run that wrote the paragraph, starting with what it read. older paragraphs still open the list of runs.
+- on the thinking view, opening a run now shows just that run, with a link to all runs for that day.
+- on your week, the line under the dots now appears only when days are missing, and says which.
+- on the tiles view in a browser, there's no longer an "open" button that couldn't open anything. the page says tiles open in the solstone app.
+- on the map view, each place now says its days, nights and months in one line, and how nights are counted is explained once.
+- on the year view, threads now lists what appears on the most days first and folds away what appears on only one day.
+- on the stats view, what's still waiting to be written up is now one line under "processing details" instead of a separate card.
+- on the speakers view, each segment takes two lines and uses the same clock as the rest of your journal. voice quality is one sentence, with the rest under "details".
+- on the speakers view, voices without a name are now called "unnamed voices", and the calendar says it counts segments to review.
+- on the agents view, an agent's page no longer repeats in a paragraph what its checkboxes already say. refused and failed requests stand out in the activity counts.
+- on the settings view, each kind of screen under vision is now one line with a menu for how much it matters. select its name to see or change its instruction.
+- on the settings view, "redaction rules" are now called "what to leave out of screen descriptions", and say first that they don't remove text read from your screens. your rules work as before.
+- on the settings view, the computer your journal lives on is now called "your journal's computer", so it's clear from any device.
 
 ### Fixed
 
+- on the settings view, if your journal can't check which programs have reached it without a browser, closing local access now says so. before, it said none had.
 - in German, French, Italian, Thai, Burmese and Simplified Chinese, times on the activities, body, stats, items and imports views and in calendar entries now use a 24-hour clock. on the activities, items and entities views and in `solstone journal talent logs`, dates now put the day and month in the order your language uses.
 - in languages other than English, the headings and statuses in the list of runs on the thinking view are now in your language, and so is the card you see after confirming a voice your journal found.
 - in languages other than English, an event from an imported calendar file now says in your language how it repeats. this applies to files you import from now on.
@@ -107,6 +121,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your backup is in your own storage and restoring it during setup was cut off, entering your recovery key to continue ended with "the restore didn't complete". now setup asks for your storage credentials too, and the restore goes on from there. in the terminal, `solstone journal recovery retry` now says how to give them.
 - if your connection dropped while your journal was checking a backup, it could say the backup may be damaged. during a restore onto a new computer, it told you to start a new journal instead. now it says the backup may be damaged only when the check finds damage. if a restore's check can't tell, it says so, and you can try again. a warning from before this update clears the next time a check passes.
 - media offload no longer stops when a check of your backup can't tell whether it's intact. it keeps preparing files for your approval for up to 14 days after the last check that passed.
+- on the stats view, a recording that runs past midnight now counts for the time it ran, not almost 24 hours. days already counted are corrected in the background, which can take about a day.
+- on the stats view, the activity heatmap now counts time once when activities or devices overlap. the time shown for each facet on the today view does the same.
+- on the stats view, all 30 days of token activity now fit on a wide screen. where they don't fit, the dates follow as you scroll.
+- on the map view, a stay over several nights now shows on every day it covers, with the same arrival, departure and place, and counts as one stay.
+- on the map view, month, week and places now show their heading and tabs right away, so you can move on while one loads. threads on the year view does the same.
+- on the more view, a pin that couldn't be saved now says so on its own card.
+- on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place.
 
 ## [2.0.118] - 2026-12-22
 

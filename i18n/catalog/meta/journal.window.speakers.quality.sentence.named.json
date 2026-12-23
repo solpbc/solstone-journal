@@ -34,7 +34,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "0975165d23e65b0e9dd93076d532ea29c1727ffb5dcbd1bf621c7f79678911c1",
+  "source_revision": "181afe1c4cc583d73b25e67a9323220e48eb1ef56efa357b2d7f921fd0f7b8b4",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -1772,7 +1772,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: ဂျာနယ်ထဲ မရေးမီ ထုတ်ယူရလဒ်ကို ကန့်သတ်ထားသည် - ပုံမှန်မဟုတ်သော အရှည်ကို ရှင်းထားသည် သို့မဟုတ် ဖြတ်ထားသည်]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = မျက်နှာပြင်များမှ ဖတ်ထုတ်ထားသော စာသားဖြစ်သည်။ မှားဖတ်ထားသည်များ ပါနိုင်သည်။ မြင်ရသောအရာကို ဖော်ပြထားသည်။ ဖတ်ခဲ့သည်၊ ရိုက်ခဲ့သည် သို့မဟုတ် လုပ်ခဲ့သည်ကို မဖော်ပြပါ။ စကားဝှက်နှင့် အခြားလျှို့ဝှက်ချက်များကို တတ်နိုင်သမျှ ဖုံးထားသည်။ သတ်မှတ်ထားသော ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ မသက်ရောက်ပါ။
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -12754,7 +12754,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = ပြ�
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · တာမီနယ်
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = တာမီနယ်တွင် ပေါ်ခဲ့သည့် စာသား။ မြင်ရသည်ကိုသာ ဖော်ပြပြီး ဖတ်ခဲ့၊ ရိုက်ထည့်ခဲ့၊ လုပ်ခဲ့သည်များကို မဖော်ပြပါ။ စကားဝှက်နှင့် အခြား လျှို့ဝှက်ချက်များကို တတ်နိုင်သမျှ ဖုံးထားပြီး ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ အကျုံးမဝင်ပါ။
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = အကြောင်းအရာများ
 

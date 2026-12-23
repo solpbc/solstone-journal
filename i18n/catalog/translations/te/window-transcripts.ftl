@@ -2854,11 +2854,6 @@ journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] { $count } పొడవైన మాటలు
     }
 
-journal.window.speakers.quality.teaching.count = { $count_quantity ->
-        [one] { $count } నేర్పు మార్పు
-       *[other] { $count } నేర్పు మార్పులు
-    }
-
 journal.window.speakers.sample.ordinal = నమూనా { $sample_number }
 
 journal.window.speakers.section.heading.ready.to.review = సమీక్షించడానికి సిద్ధంగా ఉంది

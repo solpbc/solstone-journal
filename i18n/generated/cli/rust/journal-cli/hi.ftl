@@ -1782,7 +1782,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: जर्नल में लिखने से पहले निकाली गई जानकारी की लंबाई सीमित की गई। असामान्य लंबाई को सँभाला गया या काटा गया।]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = स्क्रीन पर दिखा पहचाना गया टेक्स्ट। पहचान गलत हो सकती है। इससे पता नहीं चलता कि आपने क्या पढ़ा, टाइप किया या किया। पासवर्ड और अन्य गुप्त जानकारी जहाँ तक संभव हो छिपाई जाती है। आपके डेटा छिपाने के नियम यहाँ लागू नहीं होते।
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -13196,7 +13196,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = वक�
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · टर्मिनल
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = आपके टर्मिनल में दिखा टेक्स्ट। यह बताता है कि क्या दिखा, यह नहीं कि आपने क्या पढ़ा, टाइप किया या किया। पासवर्ड और दूसरे सीक्रेट यथासंभव छिपाए जाते हैं। जानकारी छिपाने के आपके नियम यहाँ लागू नहीं होते।
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = विषय
 
