@@ -1,12 +1,12 @@
 {
   "description": "Terminal help and usage for install models help.",
-  "context": "Terminal help and usage for install models help.",
+  "context": "Terminal help and usage for install models help. \"refetch/verify\" is ordinary prose for two steps, fetch again and then verify: translate both words.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "88fea5f93951df9f7befb12982766e3e43b4c79e43063117c44cc1fe2b859336",
+  "source_revision": "9516aca1dcb1afe709269abf4465bf21c2a24e43b479866fa9d102dc36ff8104",
   "max_length": 4032,
   "risk": "routine",
   "auto_merge": true,
@@ -108,11 +108,6 @@
       "name": "option_19",
       "value": "--force",
       "kind": "command"
-    },
-    {
-      "name": "path_20",
-      "value": "/verify",
-      "kind": "url"
     },
     {
       "name": "option_21",

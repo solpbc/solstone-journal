@@ -3307,15 +3307,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = 无法加载�
 
 journal.window.thinking.keys.checking.provider = 正在用 { $provider_name } 检查你的密钥…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
     [rejected] 未能使用这把密钥：{ $provider_name } 没有接受它。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
     [quota] 未能使用这把密钥：{ $provider_name } 表示现在配额已用完。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
     [network] 未能使用这把密钥：无法连接 { $provider_name }。检查你的网络连接。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-signed-out] 未能使用这把密钥：已退出 ChatGPT 登录。继续使用 ChatGPT 以重新登录。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-ineligible] 未能使用这把密钥：此 ChatGPT 账户不能用于处理。用 ChatGPT 重新开始以换一个账户，或另选一个提供商。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-no-model] 未能使用这把密钥：你的 ChatGPT 账户不再提供你选的模型。另选一个。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-model-missing] 未能使用这把密钥：先选择模型。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-refused] 未能使用这把密钥：无法保存该选择。过一会儿重试。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
     *[other] 未能使用这把密钥：无法检查 { $provider_name }。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
 }
 
@@ -3331,15 +3326,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } 没有为这把�
 
 journal.window.thinking.keys.model.checking = 正在用你的密钥检查 { $model_name }…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
     [rejected] 你的密钥可用，但 { $model_name } 没有应答：{ $provider_name } 没有接受它。
     [quota] 你的密钥可用，但 { $model_name } 没有应答：{ $provider_name } 表示现在配额已用完。
     [network] 你的密钥可用，但 { $model_name } 没有应答：无法连接 { $provider_name }。检查你的网络连接。
-    [chatgpt-signed-out] 你的密钥可用，但 { $model_name } 没有应答：已退出 ChatGPT 登录。继续使用 ChatGPT 以重新登录。
-    [chatgpt-ineligible] 你的密钥可用，但 { $model_name } 没有应答：此 ChatGPT 账户不能用于处理。用 ChatGPT 重新开始以换一个账户，或另选一个提供商。
-    [chatgpt-no-model] 你的密钥可用，但 { $model_name } 没有应答：你的 ChatGPT 账户不再提供你选的模型。另选一个。
-    [chatgpt-model-missing] 你的密钥可用，但 { $model_name } 没有应答：先选择模型。
-    [chatgpt-refused] 你的密钥可用，但 { $model_name } 没有应答：无法保存该选择。过一会儿重试。
     *[other] 你的密钥可用，但 { $model_name } 没有应答：无法检查 { $provider_name }。
 }
 

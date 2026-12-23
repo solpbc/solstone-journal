@@ -1602,7 +1602,7 @@ journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }' ကို အ�
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = အမှား: '{ $entity_id }' ကို မဖျက်ခဲ့ပါ: { $reason }။
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = အမှား: '{ $entity_id }' ကို မဖျက်ခဲ့ပါ: မဖျက်ခဲ့ပါ။
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = အမှား: '{ $entity_id }' ကို မဖျက်ခဲ့ပါ။
 
 journal.cli.sol.entities.detect.entity.detected.for = { $day } အတွက် မှတ်သားထားသည့် အရာ '{ $entity_name }' ကို တွေ့ရှိသည်။
 

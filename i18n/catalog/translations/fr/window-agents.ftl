@@ -3403,15 +3403,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = Impossible de 
 
 journal.window.thinking.keys.checking.provider = vérification de ta clé auprès de { $provider_name }…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
     [rejected] cette clé n’a pas fonctionné : { $provider_name } ne l’a pas acceptée. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
     [quota] cette clé n’a pas fonctionné : { $provider_name } indique que le quota est épuisé pour le moment. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
     [network] cette clé n’a pas fonctionné : impossible de joindre { $provider_name }. vérifie ta connexion. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
-    [chatgpt-signed-out] cette clé n’a pas fonctionné : session ChatGPT fermée. continue avec ChatGPT pour te reconnecter. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
-    [chatgpt-ineligible] cette clé n’a pas fonctionné : ce compte ChatGPT ne peut pas servir au traitement. recommence avec ChatGPT pour utiliser un autre compte, ou choisis un autre fournisseur. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
-    [chatgpt-no-model] cette clé n’a pas fonctionné : ton compte ChatGPT ne propose plus le modèle choisi. choisis-en un autre. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
-    [chatgpt-model-missing] cette clé n’a pas fonctionné : choisis d’abord un modèle. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
-    [chatgpt-refused] cette clé n’a pas fonctionné : impossible d’enregistrer ce choix. réessaie dans un instant. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
    *[other] cette clé n’a pas fonctionné : impossible de vérifier { $provider_name }. colle une autre clé, ou corrige-la auprès de { $provider_name } et vérifie de nouveau.
     }
 
@@ -3427,15 +3422,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } ne propose pas "{
 
 journal.window.thinking.keys.model.checking = vérification de { $model_name } avec ta clé…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
     [rejected] ta clé fonctionne, mais { $model_name } n’a pas répondu : { $provider_name } ne l’a pas accepté.
     [quota] ta clé fonctionne, mais { $model_name } n’a pas répondu : { $provider_name } indique que le quota est épuisé pour le moment.
     [network] ta clé fonctionne, mais { $model_name } n’a pas répondu : impossible de joindre { $provider_name }. vérifie ta connexion.
-    [chatgpt-signed-out] ta clé fonctionne, mais { $model_name } n’a pas répondu : session ChatGPT fermée. continue avec ChatGPT pour te reconnecter.
-    [chatgpt-ineligible] ta clé fonctionne, mais { $model_name } n’a pas répondu : ce compte ChatGPT ne peut pas servir au traitement. recommence avec ChatGPT pour utiliser un autre compte, ou choisis un autre fournisseur.
-    [chatgpt-no-model] ta clé fonctionne, mais { $model_name } n’a pas répondu : ton compte ChatGPT ne propose plus le modèle choisi. choisis-en un autre.
-    [chatgpt-model-missing] ta clé fonctionne, mais { $model_name } n’a pas répondu : choisis d’abord un modèle.
-    [chatgpt-refused] ta clé fonctionne, mais { $model_name } n’a pas répondu : impossible d’enregistrer ce choix. réessaie dans un instant.
    *[other] ta clé fonctionne, mais { $model_name } n’a pas répondu : impossible de vérifier { $provider_name }.
     }
 

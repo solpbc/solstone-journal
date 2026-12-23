@@ -1488,7 +1488,7 @@ journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }' foi apagada.
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = Erro: '{ $entity_id }' não foi excluída: { $reason }.
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Erro: '{ $entity_id }' não foi excluída: não foi excluída.
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Erro: '{ $entity_id }' não foi excluída.
 
 journal.cli.sol.entities.detect.entity.detected.for = Entidade '{ $entity_name }' detectada em { $day }.
 

@@ -3307,15 +3307,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = โหลด�
 
 journal.window.thinking.keys.checking.provider = กำลังตรวจสอบคีย์ของคุณกับ { $provider_name }…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
     [rejected] คีย์นี้ใช้ไม่ได้ เพราะ { $provider_name } ไม่ยอมรับคีย์ วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
     [quota] คีย์นี้ใช้ไม่ได้ เพราะ { $provider_name } แจ้งว่าตอนนี้โควตาหมดแล้ว วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
     [network] คีย์นี้ใช้ไม่ได้ เพราะเข้าถึง { $provider_name } ไม่ได้ ตรวจสอบการเชื่อมต่อ วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
-    [chatgpt-signed-out] คีย์นี้ใช้ไม่ได้ ลงชื่อออกจาก ChatGPT แล้ว เลือก "ดำเนินการต่อด้วย ChatGPT" เพื่อลงชื่อเข้าใช้อีกครั้ง วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
-    [chatgpt-ineligible] คีย์นี้ใช้ไม่ได้ บัญชี ChatGPT นี้ใช้ประมวลผลไม่ได้ เลือก "เริ่มใหม่ด้วย ChatGPT" เพื่อใช้บัญชีอื่นหรือเลือกผู้ให้บริการอื่น วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
-    [chatgpt-no-model] คีย์นี้ใช้ไม่ได้ บัญชี ChatGPT ของคุณไม่มีโมเดลที่เลือกไว้แล้ว ให้เลือกโมเดลอื่น วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
-    [chatgpt-model-missing] คีย์นี้ใช้ไม่ได้ เลือกโมเดลก่อน วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
-    [chatgpt-refused] คีย์นี้ใช้ไม่ได้ บันทึกตัวเลือกนี้ไม่ได้ รอสักครู่แล้วลองอีกครั้ง วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
     *[other] คีย์นี้ใช้ไม่ได้ เพราะตรวจสอบ { $provider_name } ไม่ได้ วางคีย์อื่น หรือแก้ไขกับ { $provider_name } แล้วตรวจสอบอีกครั้ง
     }
 
@@ -3331,15 +3326,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } ไม่มี "
 
 journal.window.thinking.keys.model.checking = กำลังตรวจสอบ { $model_name } ด้วยคีย์ของคุณ…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
     [rejected] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ เพราะ { $provider_name } ไม่ยอมรับคำขอ
     [quota] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ เพราะ { $provider_name } แจ้งว่าตอนนี้โควตาหมดแล้ว
     [network] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ เพราะเข้าถึง { $provider_name } ไม่ได้ ตรวจสอบการเชื่อมต่อ
-    [chatgpt-signed-out] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ ลงชื่อออกจาก ChatGPT แล้ว เลือก "ดำเนินการต่อด้วย ChatGPT" เพื่อลงชื่อเข้าใช้อีกครั้ง
-    [chatgpt-ineligible] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ บัญชี ChatGPT นี้ใช้ประมวลผลไม่ได้ เลือก "เริ่มใหม่ด้วย ChatGPT" เพื่อใช้บัญชีอื่นหรือเลือกผู้ให้บริการอื่น
-    [chatgpt-no-model] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ บัญชี ChatGPT ของคุณไม่มีโมเดลที่เลือกไว้แล้ว ให้เลือกโมเดลอื่น
-    [chatgpt-model-missing] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ เลือกโมเดลก่อน
-    [chatgpt-refused] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ บันทึกตัวเลือกนี้ไม่ได้ รอสักครู่แล้วลองอีกครั้ง
     *[other] คีย์ของคุณใช้ได้ แต่ { $model_name } ไม่ตอบ เพราะตรวจสอบ { $provider_name } ไม่ได้
     }
 

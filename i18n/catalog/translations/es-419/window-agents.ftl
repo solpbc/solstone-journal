@@ -2069,15 +2069,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = No se pudo car
 
 journal.window.thinking.keys.checking.provider = revisando tu clave con { $provider_name }…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
     [rejected] esta clave no funcionó: { $provider_name } no la aceptó. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
     [quota] esta clave no funcionó: { $provider_name } indica que por ahora se agotó el cupo. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
     [network] esta clave no funcionó: no se pudo conectar con { $provider_name }. revisa tu conexión. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
-    [chatgpt-signed-out] esta clave no funcionó: sesión cerrada en ChatGPT. continúa con ChatGPT para iniciar sesión de nuevo. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
-    [chatgpt-ineligible] esta clave no funcionó: esta cuenta de ChatGPT no se puede usar para el procesamiento. empieza de nuevo con ChatGPT para usar otra cuenta, o elige otro proveedor. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
-    [chatgpt-no-model] esta clave no funcionó: tu cuenta de ChatGPT ya no ofrece el modelo que elegiste. elige otro. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
-    [chatgpt-model-missing] esta clave no funcionó: elige un modelo primero. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
-    [chatgpt-refused] esta clave no funcionó: no se pudo guardar esa elección. vuelve a intentarlo en un momento. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
    *[other] esta clave no funcionó: no se pudo revisar { $provider_name }. pega una clave distinta, o corrígela con { $provider_name } y revisa de nuevo.
     }
 
@@ -2093,15 +2088,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } no ofrece acceso 
 
 journal.window.thinking.keys.model.checking = revisando { $model_name } con tu clave…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
     [rejected] tu clave funciona, pero { $model_name } no respondió: { $provider_name } no lo aceptó.
     [quota] tu clave funciona, pero { $model_name } no respondió: { $provider_name } indica que por ahora se agotó el cupo.
     [network] tu clave funciona, pero { $model_name } no respondió: no se pudo conectar con { $provider_name }. revisa tu conexión.
-    [chatgpt-signed-out] tu clave funciona, pero { $model_name } no respondió: sesión cerrada en ChatGPT. continúa con ChatGPT para iniciar sesión de nuevo.
-    [chatgpt-ineligible] tu clave funciona, pero { $model_name } no respondió: esta cuenta de ChatGPT no se puede usar para el procesamiento. empieza de nuevo con ChatGPT para usar otra cuenta, o elige otro proveedor.
-    [chatgpt-no-model] tu clave funciona, pero { $model_name } no respondió: tu cuenta de ChatGPT ya no ofrece el modelo que elegiste. elige otro.
-    [chatgpt-model-missing] tu clave funciona, pero { $model_name } no respondió: elige un modelo primero.
-    [chatgpt-refused] tu clave funciona, pero { $model_name } no respondió: no se pudo guardar esa elección. vuelve a intentarlo en un momento.
    *[other] tu clave funciona, pero { $model_name } no respondió: no se pudo revisar { $provider_name }.
     }
 

@@ -1,6 +1,6 @@
 {
-  "description": "Journal host output for mcp permission evaluation.",
-  "context": "Journal host output for mcp permission evaluation.",
+  "description": "One line of the details for one connection's permission.",
+  "context": "Printed by \"solstone journal mcp permission show\". \"evaluation\" shows whether the permission is in force: the value is the stored word enforce, or hold while the connection is paused. It is not a rating or an assessment.",
   "bundles": [
     "journal-cli"
   ],

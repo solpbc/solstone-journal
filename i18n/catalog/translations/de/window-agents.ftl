@@ -2679,15 +2679,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = Denkeinstellun
 
 journal.window.thinking.keys.checking.provider = dein Schlüssel wird bei { $provider_name } geprüft…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
         [rejected] dieser Schlüssel hat nicht funktioniert: { $provider_name } hat ihn nicht akzeptiert. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
         [quota] dieser Schlüssel hat nicht funktioniert: { $provider_name } sagt, das Kontingent sei gerade aufgebraucht. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
         [network] dieser Schlüssel hat nicht funktioniert: { $provider_name } war nicht erreichbar. prüfe deine Verbindung. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
-        [chatgpt-signed-out] dieser Schlüssel hat nicht funktioniert: bei ChatGPT abgemeldet. fahr mit ChatGPT fort, um dich erneut anzumelden. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
-        [chatgpt-ineligible] dieser Schlüssel hat nicht funktioniert: dieses ChatGPT-Konto ist für die Verarbeitung nicht nutzbar. fang mit ChatGPT neu an, um ein anderes Konto zu nutzen, oder wähl einen anderen Anbieter. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
-        [chatgpt-no-model] dieser Schlüssel hat nicht funktioniert: dein ChatGPT-Konto bietet das Modell, das du gewählt hast, nicht mehr an. wähl ein anderes. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
-        [chatgpt-model-missing] dieser Schlüssel hat nicht funktioniert: wähl zuerst ein Modell. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
-        [chatgpt-refused] dieser Schlüssel hat nicht funktioniert: diese Wahl konnte nicht gespeichert werden. versuch es in einem Moment noch einmal. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
        *[other] dieser Schlüssel hat nicht funktioniert: { $provider_name } konnte nicht geprüft werden. füge einen anderen Schlüssel ein, oder korrigiere ihn bei { $provider_name } und prüfe erneut.
     }
 
@@ -2703,15 +2698,10 @@ journal.window.thinking.keys.model.absent = mit diesem Schlüssel bietet { $prov
 
 journal.window.thinking.keys.model.checking = { $model_name } wird mit deinem Schlüssel geprüft…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
         [rejected] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: { $provider_name } hat es nicht akzeptiert.
         [quota] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: { $provider_name } sagt, das Kontingent sei gerade aufgebraucht.
         [network] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: { $provider_name } war nicht erreichbar. prüfe deine Verbindung.
-        [chatgpt-signed-out] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: bei ChatGPT abgemeldet. fahr mit ChatGPT fort, um dich erneut anzumelden.
-        [chatgpt-ineligible] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: dieses ChatGPT-Konto ist für die Verarbeitung nicht nutzbar. fang mit ChatGPT neu an, um ein anderes Konto zu nutzen, oder wähl einen anderen Anbieter.
-        [chatgpt-no-model] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: dein ChatGPT-Konto bietet das Modell, das du gewählt hast, nicht mehr an. wähl ein anderes.
-        [chatgpt-model-missing] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: wähl zuerst ein Modell.
-        [chatgpt-refused] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: diese Wahl konnte nicht gespeichert werden. versuch es in einem Moment noch einmal.
        *[other] dein Schlüssel funktioniert, aber { $model_name } hat nicht geantwortet: { $provider_name } konnte nicht geprüft werden.
     }
 

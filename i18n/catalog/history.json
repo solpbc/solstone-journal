@@ -236761,8 +236761,8 @@
       "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e",
       "namespace": "journal.window.thinking.keys.failed.by",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.thinking.keys.failed.by.reason.v2",
       "format_intent": "enum",
       "arguments": [
         {
@@ -236793,6 +236793,43 @@
           "chatgpt-no-model",
           "chatgpt-model-missing",
           "chatgpt-refused",
+          "other"
+        ],
+        "enum_default": "other"
+      }
+    },
+    {
+      "id": "journal.window.thinking.keys.failed.by.reason.v2",
+      "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e2e7632",
+      "namespace": "journal.window.thinking.keys.failed.by.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "reason",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "provider_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "reason",
+        "type": "string",
+        "enum_values": [
+          "rejected",
+          "quota",
+          "network",
           "other"
         ],
         "enum_default": "other"
@@ -236949,8 +236986,8 @@
       "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e",
       "namespace": "journal.window.thinking.keys.model.failed.by",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.thinking.keys.model.failed.by.reason.v2",
       "format_intent": "enum",
       "arguments": [
         {
@@ -236988,6 +237025,50 @@
           "chatgpt-no-model",
           "chatgpt-model-missing",
           "chatgpt-refused",
+          "other"
+        ],
+        "enum_default": "other"
+      }
+    },
+    {
+      "id": "journal.window.thinking.keys.model.failed.by.reason.v2",
+      "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e2e7632",
+      "namespace": "journal.window.thinking.keys.model.failed.by.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "reason",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "provider_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "model_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "reason",
+        "type": "string",
+        "enum_values": [
+          "rejected",
+          "quota",
+          "network",
           "other"
         ],
         "enum_default": "other"

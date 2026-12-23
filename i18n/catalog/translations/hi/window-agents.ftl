@@ -3355,15 +3355,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = विश्�
 
 journal.window.thinking.keys.checking.provider = { $provider_name } के साथ आपकी कुंजी की जाँच जारी है…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
         [rejected] यह कुंजी काम नहीं आई। { $provider_name } ने इसे स्वीकार नहीं किया। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
         [quota] यह कुंजी काम नहीं आई। { $provider_name } के मुताबिक अभी कोटा खत्म हो गया है। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
         [network] यह कुंजी काम नहीं आई। { $provider_name } तक पहुँच नहीं हो सकी। अपना कनेक्शन जाँचें। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
-        [chatgpt-signed-out] यह कुंजी काम नहीं आई। ChatGPT से साइन आउट हो गया। फिर साइन इन करने के लिए "ChatGPT के साथ जारी रखें" चुनें। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
-        [chatgpt-ineligible] यह कुंजी काम नहीं आई। प्रोसेसिंग के लिए इस ChatGPT खाते का इस्तेमाल नहीं किया जा सकता। दूसरे खाते के लिए ChatGPT से फिर शुरू करें, या कोई दूसरा प्रदाता चुनें। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
-        [chatgpt-no-model] यह कुंजी काम नहीं आई। आपका ChatGPT खाता अब आपका चुना मॉडल उपलब्ध नहीं कराता। दूसरा मॉडल चुनें। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
-        [chatgpt-model-missing] यह कुंजी काम नहीं आई। पहले मॉडल चुनें। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
-        [chatgpt-refused] यह कुंजी काम नहीं आई। चुना हुआ विकल्प सहेजा नहीं जा सका। थोड़ी देर में फिर कोशिश करें। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
        *[other] यह कुंजी काम नहीं आई। { $provider_name } की जाँच नहीं हो सकी। दूसरी कुंजी पेस्ट करें, या { $provider_name } के पास इसे ठीक करके फिर जाँचें।
     }
 
@@ -3379,15 +3374,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } इस कुं�
 
 journal.window.thinking.keys.model.checking = आपकी कुंजी के साथ { $model_name } की जाँच जारी है…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
         [rejected] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। { $provider_name } ने इसे स्वीकार नहीं किया।
         [quota] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। { $provider_name } के मुताबिक अभी कोटा खत्म हो गया है।
         [network] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। { $provider_name } तक पहुँच नहीं हो सकी। अपना कनेक्शन जाँचें।
-        [chatgpt-signed-out] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। ChatGPT से साइन आउट हो गया। फिर साइन इन करने के लिए "ChatGPT के साथ जारी रखें" चुनें।
-        [chatgpt-ineligible] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। प्रोसेसिंग के लिए इस ChatGPT खाते का इस्तेमाल नहीं किया जा सकता। दूसरा खाता इस्तेमाल करने के लिए ChatGPT से फिर शुरू करें, या दूसरा प्रदाता चुनें।
-        [chatgpt-no-model] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। आपका ChatGPT खाता अब आपका चुना हुआ मॉडल उपलब्ध नहीं कराता। दूसरा मॉडल चुनें।
-        [chatgpt-model-missing] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। पहले मॉडल चुनें।
-        [chatgpt-refused] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। चुना हुआ विकल्प सहेजा नहीं जा सका। थोड़ी देर में फिर कोशिश करें।
        *[other] आपकी कुंजी काम करती है, लेकिन { $model_name } ने जवाब नहीं दिया। { $provider_name } की जाँच नहीं हो सकी।
     }
 

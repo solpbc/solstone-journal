@@ -1868,7 +1868,7 @@ journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }' पूरी �
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = त्रुटि: '{ $entity_id }' हटाया नहीं गया: { $reason }।
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = त्रुटि: '{ $entity_id }' हटाया नहीं गया: उसे हटाया नहीं गया।
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = त्रुटि: '{ $entity_id }' हटाया नहीं गया।
 
 journal.cli.sol.entities.detect.entity.detected.for = { $day } के लिए इकाई '{ $entity_name }' की पहचान हुई।
 

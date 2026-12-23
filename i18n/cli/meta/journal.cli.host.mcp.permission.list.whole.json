@@ -1,6 +1,6 @@
 {
-  "description": "Journal host output for mcp permission list whole.",
-  "context": "Journal host output for mcp permission list whole.",
+  "description": "Permission list row for a connection that may read the whole journal.",
+  "context": "One row of the list printed by \"solstone journal mcp permission list\", for one app or agent connected to the journal. The parts are separated by tabs. \"generation\" is a version number that goes up by one each time what this connection may read is changed. It is not an age group or something being created. \"evaluation\" shows whether the permission is in force: the value is the stored word enforce, or hold while the connection is paused. It is not a rating or an assessment.",
   "bundles": [
     "journal-cli"
   ],

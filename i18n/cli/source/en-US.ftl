@@ -8523,7 +8523,7 @@ journal.cli.sol.entities.delete.entity.erased = Erased '{ $entity_id }'.
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = Error: '{ $entity_id }' wasn't deleted: { $reason }.
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Error: '{ $entity_id }' wasn't deleted: it wasn't deleted.
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Error: '{ $entity_id }' wasn't deleted.
 
 journal.cli.sol.entities.detect.entity.detected.for = Entity '{ $entity_name }' detected for { $day }.
 
@@ -8585,7 +8585,7 @@ journal.cli.sol.entities.list.attached.attached.entities = { $quantity ->
 
 journal.cli.sol.entities.list.detected.detected.for.entities = { $quantity ->
     [one] { $count } entity detected for { $day }:
-   *[other] { $count } detected for { $day } entities:
+   *[other] { $count } entities detected for { $day }:
     }
 
 journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } hidden ({ $entity_type }): { $description }
@@ -10152,7 +10152,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = coul
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet assets: downloading the { $model } { $literal_4 } model ({ $literal_3 }) from { $literal_2 }. see { $literal_1 }.
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }install and verify { $term }'s bundled { $argument } models (local { $argument_8 } plus bundled{ $line_break }{ $term_9 }{ $path } assets). default action checks the local { $argument_8 } artifacts and{ $line_break }fetches if missing; { $flag } re-fetches; { $flag_12 } verifies only and exits{ $line_break }nonzero on any problem.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verify bundled assets and local { $argument_8 } artifacts without{ $line_break }{ $spaces_24 }fetching.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignore readiness and refetch{ $path_20 } local { $argument_8 }{ $line_break }{ $spaces_24 }artifacts.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }install or verify only bundled models required for{ $line_break }{ $spaces_24 }journal readiness; do not fetch optional providers.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }journal variant to install or verify. { $literal } honors{ $line_break }{ $spaces_24 }{ $argument_26 } on { $literal_27 }{ $path_28 }, then { $literal }detects.{ $line_break }
+journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }install and verify { $term }'s bundled { $argument } models (local { $argument_8 } plus bundled{ $line_break }{ $term_9 }{ $path } assets). default action checks the local { $argument_8 } artifacts and{ $line_break }fetches if missing; { $flag } re-fetches; { $flag_12 } verifies only and exits{ $line_break }nonzero on any problem.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verify bundled assets and local { $argument_8 } artifacts without{ $line_break }{ $spaces_24 }fetching.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignore readiness and refetch/verify local { $argument_8 }{ $line_break }{ $spaces_24 }artifacts.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }install or verify only bundled models required for{ $line_break }{ $spaces_24 }journal readiness; do not fetch optional providers.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }journal variant to install or verify. { $literal } honors{ $line_break }{ $spaces_24 }{ $argument_26 } on { $literal_27 }{ $path_28 }, then { $literal }detects.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } install: unsupported platform { $os }/{ $arch }; skipping { $literal_1 } object-detection assets
 

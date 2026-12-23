@@ -20929,101 +20929,101 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = removed from your backups, except some older ones that still hold it from the command line, erasing what was in the way, except notes in facets no longer in your journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = removed from your backups · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = removed from your backups · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d65726173696e67 = removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d65726173696e67 = removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d657863657074 = removed from your backups · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d657863657074 = removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d626f7468 = removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d626f7468 = removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d706c61696e = removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d706c61696e = removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d65726173696e67 = removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d65726173696e67 = removed from your backups in transcripts, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d657863657074 = removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d657863657074 = removed from your backups in transcripts, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d626f7468 = removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v7472616e736372697074732d626f7468 = removed from your backups in transcripts, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d706c61696e = removed from your backups in body · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d706c61696e = removed from your backups in body · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d65726173696e67 = removed from your backups in body · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d65726173696e67 = removed from your backups in body, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d657863657074 = removed from your backups in body · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d657863657074 = removed from your backups in body, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = removed from your backups in body · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v626f64792d626f7468 = removed from your backups in body, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = removed from your backups in import · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d706c61696e = removed from your backups in import · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = removed from your backups in import · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d65726173696e67 = removed from your backups in import, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = removed from your backups in import · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d657863657074 = removed from your backups in import, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = removed from your backups in import · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v696d706f72742d626f7468 = removed from your backups in import, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = removed from your backups in entities · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d706c61696e = removed from your backups in entities · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = removed from your backups in entities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d65726173696e67 = removed from your backups in entities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = removed from your backups in entities · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d657863657074 = removed from your backups in entities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = removed from your backups in entities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v656e7469746965732d626f7468 = removed from your backups in entities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = removed from your backups in settings · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d706c61696e = removed from your backups in settings · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d65726173696e67 = removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d65726173696e67 = removed from your backups in settings, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d657863657074 = removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d657863657074 = removed from your backups in settings, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d626f7468 = removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v73657474696e67732d626f7468 = removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d706c61696e = removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d706c61696e = removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d65726173696e67 = removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d65726173696e67 = removed from your backups on the today page, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d657863657074 = removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d657863657074 = removed from your backups on the today page, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d626f7468 = removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v686f6d652d626f7468 = removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d706c61696e = removed from your backups · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d706c61696e = removed from your backups · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d65726173696e67 = removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d65726173696e67 = removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d657863657074 = removed from your backups · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d657863657074 = removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6261636b75702d626f7468 = removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = removed from your backups in agents · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d706c61696e = removed from your backups in agents · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = removed from your backups in agents · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d65726173696e67 = removed from your backups in agents, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = removed from your backups in agents · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d657863657074 = removed from your backups in agents, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = removed from your backups in agents · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6167656e74732d626f7468 = removed from your backups in agents, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = removed from your backups in activities · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d706c61696e = removed from your backups in activities · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = removed from your backups in activities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d65726173696e67 = removed from your backups in activities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = removed from your backups in activities · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d657863657074 = removed from your backups in activities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = removed from your backups in activities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v616374697669746965732d626f7468 = removed from your backups in activities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d706c61696e = removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d65726173696e67 = removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d65726173696e67 = removed from your backups in speakers, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d657863657074 = removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d657863657074 = removed from your backups in speakers, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d626f7468 = removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v737065616b6572732d626f7468 = removed from your backups in speakers, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d706c61696e = removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d706c61696e = removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d65726173696e67 = removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d65726173696e67 = removed from your backups from the command line, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d657863657074 = removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d657863657074 = removed from your backups from the command line, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = removed from your backups from the command line, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = removed from your backups, but copies may stay in storage
 
@@ -22360,8 +22360,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e737065616b6572732e636f756e74 = { $i18nCategory ->
-    [one] { $count } what your journal keeps about voices
-   *[other] { $count } what your journal keeps about voices
+    [one] { $count } thing your journal keeps about voices
+   *[other] { $count } things your journal keeps about voices
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e756e6b6e6f776e2e636f756e74 = { $i18nCategory ->
@@ -30762,23 +30762,13 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e68656164696e672e636f756c646e2e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e636865636b696e672e70726f7669646572 = checking your key with { $provider_name }…
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v72656a6563746564 = this key didn't work: { $provider_name } didn't accept it. paste a different key, or fix it with { $provider_name } and check again.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e2e7632_v72656a6563746564 = this key didn't work: { $provider_name } didn't accept it. paste a different key, or fix it with { $provider_name } and check again.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v71756f7461 = this key didn't work: { $provider_name } says it's out of quota right now. paste a different key, or fix it with { $provider_name } and check again.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e2e7632_v71756f7461 = this key didn't work: { $provider_name } says it's out of quota right now. paste a different key, or fix it with { $provider_name } and check again.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v6e6574776f726b = this key didn't work: couldn't reach { $provider_name }. check your connection. paste a different key, or fix it with { $provider_name } and check again.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e2e7632_v6e6574776f726b = this key didn't work: couldn't reach { $provider_name }. check your connection. paste a different key, or fix it with { $provider_name } and check again.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v636861746770742d7369676e65642d6f7574 = this key didn't work: signed out of ChatGPT. continue with ChatGPT to sign in again.. paste a different key, or fix it with { $provider_name } and check again.
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v636861746770742d696e656c696769626c65 = this key didn't work: this ChatGPT account can't be used for processing. start over with ChatGPT to use another account, or pick another provider.. paste a different key, or fix it with { $provider_name } and check again.
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v636861746770742d6e6f2d6d6f64656c = this key didn't work: your ChatGPT account no longer offers the model you picked. pick another.. paste a different key, or fix it with { $provider_name } and check again.
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v636861746770742d6d6f64656c2d6d697373696e67 = this key didn't work: pick a model first.. paste a different key, or fix it with { $provider_name } and check again.
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v636861746770742d72656675736564 = this key didn't work: couldn't save that choice. try again in a moment.. paste a different key, or fix it with { $provider_name } and check again.
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e_v6f74686572 = this key didn't work: { $provider_name } couldn't be checked. paste a different key, or fix it with { $provider_name } and check again.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e62792e726561736f6e2e7632_v6f74686572 = this key didn't work: { $provider_name } couldn't be checked. paste a different key, or fix it with { $provider_name } and check again.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6661696c65642e6c6567616379 = this key didn't work: { $failure_reason }. paste a different key, or fix it with { $provider_name } and check again.
 
@@ -30794,23 +30784,13 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e616273656
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e636865636b696e67 = checking { $model_name } with your key…
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v72656a6563746564 = your key works, but { $model_name } didn't answer: { $provider_name } didn't accept it.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e2e7632_v72656a6563746564 = your key works, but { $model_name } didn't answer: { $provider_name } didn't accept it.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v71756f7461 = your key works, but { $model_name } didn't answer: { $provider_name } says it's out of quota right now.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e2e7632_v71756f7461 = your key works, but { $model_name } didn't answer: { $provider_name } says it's out of quota right now.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v6e6574776f726b = your key works, but { $model_name } didn't answer: couldn't reach { $provider_name }. check your connection.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e2e7632_v6e6574776f726b = your key works, but { $model_name } didn't answer: couldn't reach { $provider_name }. check your connection.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v636861746770742d7369676e65642d6f7574 = your key works, but { $model_name } didn't answer: signed out of ChatGPT. continue with ChatGPT to sign in again..
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v636861746770742d696e656c696769626c65 = your key works, but { $model_name } didn't answer: this ChatGPT account can't be used for processing. start over with ChatGPT to use another account, or pick another provider..
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v636861746770742d6e6f2d6d6f64656c = your key works, but { $model_name } didn't answer: your ChatGPT account no longer offers the model you picked. pick another..
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v636861746770742d6d6f64656c2d6d697373696e67 = your key works, but { $model_name } didn't answer: pick a model first..
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v636861746770742d72656675736564 = your key works, but { $model_name } didn't answer: couldn't save that choice. try again in a moment..
-
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e_v6f74686572 = your key works, but { $model_name } didn't answer: { $provider_name } couldn't be checked.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e6661696c65642e62792e726561736f6e2e7632_v6f74686572 = your key works, but { $model_name } didn't answer: { $provider_name } couldn't be checked.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6b6579732e6d6f64656c2e70726f76696465722e696e737472756374696f6e73 = type the model id exactly as { $provider_name } lists it. your journal checks it with { $provider_name } before saving, and you can change it anytime.
 

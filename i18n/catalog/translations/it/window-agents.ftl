@@ -2523,15 +2523,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = Impossibile ca
 
 journal.window.thinking.keys.checking.provider = controllo della tua chiave con { $provider_name }…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
     [rejected] questa chiave non ha funzionato: { $provider_name } non l'ha accettata. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
     [quota] questa chiave non ha funzionato: { $provider_name } dice che la quota è esaurita in questo momento. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
     [network] questa chiave non ha funzionato: non è stato possibile connettersi a { $provider_name }. controlla la tua connessione. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-signed-out] questa chiave non ha funzionato: uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-ineligible] questa chiave non ha funzionato: questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-no-model] questa chiave non ha funzionato: il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-model-missing] questa chiave non ha funzionato: scegli prima un modello. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-refused] questa chiave non ha funzionato: non è stato possibile salvare quella scelta. riprova tra un momento. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
    *[other] questa chiave non ha funzionato: non è stato possibile controllare { $provider_name }. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
 }
 
@@ -2547,15 +2542,10 @@ journal.window.thinking.keys.model.absent = con questa chiave, { $provider_name 
 
 journal.window.thinking.keys.model.checking = controllo di { $model_name } con la tua chiave…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
     [rejected] la tua chiave funziona, ma { $model_name } non ha risposto: { $provider_name } non l'ha accettata.
     [quota] la tua chiave funziona, ma { $model_name } non ha risposto: { $provider_name } dice che la quota è esaurita in questo momento.
     [network] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile connettersi a { $provider_name }. controlla la tua connessione.
-    [chatgpt-signed-out] la tua chiave funziona, ma { $model_name } non ha risposto: uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo.
-    [chatgpt-ineligible] la tua chiave funziona, ma { $model_name } non ha risposto: questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore.
-    [chatgpt-no-model] la tua chiave funziona, ma { $model_name } non ha risposto: il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro.
-    [chatgpt-model-missing] la tua chiave funziona, ma { $model_name } non ha risposto: scegli prima un modello.
-    [chatgpt-refused] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile salvare quella scelta. riprova tra un momento.
    *[other] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile controllare { $provider_name }.
 }
 

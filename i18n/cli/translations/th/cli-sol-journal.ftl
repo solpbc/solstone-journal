@@ -1800,7 +1800,7 @@ journal.cli.sol.entities.delete.entity.erased = ลบ "{ $entity_id }" ถา�
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = ข้อผิดพลาด: ไม่ได้ลบ "{ $entity_id }": { $reason }
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = ข้อผิดพลาด: ไม่ได้ลบ "{ $entity_id }": ไม่ได้ลบรายการนี้
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = ข้อผิดพลาด: ไม่ได้ลบ "{ $entity_id }"
 
 journal.cli.sol.entities.detect.entity.detected.for = ตรวจพบเอนทิตี "{ $entity_name }" สำหรับวันที่ { $day }
 

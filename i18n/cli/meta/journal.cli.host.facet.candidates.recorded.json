@@ -1,6 +1,6 @@
 {
-  "description": "Native facet candidates command, facet.candidates.recorded. Preserve terminal syntax and supplied data.",
-  "context": "Native facet candidates command, facet.candidates.recorded. Preserve terminal syntax and supplied data.",
+  "description": "Result line after the facet candidates command finishes.",
+  "context": "Printed when \"solstone journal facet-candidates\" is done. A facet candidate is a possible new facet the journal noticed coming up again and again, saved for the owner to review; it is not a person applying for something. The number counts suggestions saved for the first time (\"recorded\") and ones already saved that were refreshed (\"updated\"), added together. \"Recorded\" means written to the list, not an audio recording.",
   "bundles": [
     "journal-cli"
   ],

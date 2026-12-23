@@ -2928,7 +2928,7 @@ module.exports = async function thinkingContractCases(crateDir) {
 
     const t = (id, args) => p.context.window.JournalI18n.render(id, args);
     const expectedStrip = t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]);
-    const expectedStatus = t('journal.window.thinking.keys.model.failed.by.reason', [
+    const expectedStatus = t('journal.window.thinking.keys.model.failed.by.reason.v2', [
       ['provider_name', 'Gemini'],
       ['reason', 'quota'],
       ['model_name', 'gemini-2.5-flash'],
@@ -3154,7 +3154,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     });
     await pressFrom(p2, 'byoCheckAgain', 500);
     const t2 = (id, args) => p2.context.window.JournalI18n.render(id, args);
-    const rejectedText = t2('journal.window.thinking.keys.failed.by.reason', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
+    const rejectedText = t2('journal.window.thinking.keys.failed.by.reason.v2', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
     assert.strictEqual(p2.byId('byoPastePanel').hidden, false, 'drops to paste mode');
     assert.strictEqual(focusOn(p2), 'INPUT#byoKeyInput', 'focus lands on key input when check again hides');
     assert.strictEqual(p2.byId('byoKeyStatus').textContent, rejectedText);
@@ -3187,7 +3187,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     });
     await pressFrom(p3, 'byoCheckAgain', 500);
     const t3 = (id, args) => p3.context.window.JournalI18n.render(id, args);
-    const missingText = t3('journal.window.thinking.keys.failed.by.reason', [['provider_name', 'Gemini'], ['reason', 'other']]);
+    const missingText = t3('journal.window.thinking.keys.failed.by.reason.v2', [['provider_name', 'Gemini'], ['reason', 'other']]);
     assert.strictEqual(p3.byId('byoPastePanel').hidden, false);
     assert.strictEqual(p3.byId('byoKeyStatus').textContent, missingText);
     assert.strictEqual(p3.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
@@ -3198,7 +3198,7 @@ module.exports = async function thinkingContractCases(crateDir) {
 
     p3.byId('byoKeyInput').value = 'bad-draft-key';
     await pressFrom(p3, 'byoSaveKey', 500);
-    const rejected3 = t3('journal.window.thinking.keys.failed.by.reason', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
+    const rejected3 = t3('journal.window.thinking.keys.failed.by.reason.v2', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
     assert.strictEqual(p3.byId('byoKeyStatus').textContent, rejected3);
     p3.doc.visibilityState = 'visible';
     p3.doc.dispatch(p3.doc.body, { type: 'visibilitychange' });
@@ -3328,7 +3328,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     await run(p, 1500);
     assert.strictEqual(
       p.byId('byoModelStatus').textContent,
-      t('journal.window.thinking.keys.model.failed.by.reason', [
+      t('journal.window.thinking.keys.model.failed.by.reason.v2', [
         ['provider_name', 'Gemini'],
         ['reason', 'quota'],
         ['model_name', 'gemini-2.5-flash'],

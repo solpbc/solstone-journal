@@ -1093,33 +1093,25 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return [[name + '_quantity', window.JournalI18n.cardinalQuantity(value)], [name + '_count', display]];
   }
 
+  // Only a pasted key or its model lands here. ChatGPT sign-in has its own notices.
   function byoFailureCopy(reasonCode, providerName, modelName = null) {
-    const isChatGpt = providerName === 'chatgpt' || providerName === copy.provider_labels?.chatgpt;
-    const reasonCodes = isChatGpt ? {
-      chatgpt_sign_in_required: 'chatgpt-signed-out',
-      chatgpt_not_eligible: 'chatgpt-ineligible',
-      model_not_found: 'chatgpt-no-model',
-      model_missing: 'chatgpt-model-missing',
-    } : {
+    const reasonCodes = {
       provider_key_invalid: 'rejected',
       provider_quota_exceeded: 'quota',
       network_unreachable: 'network',
       brain_refresh_timeout: 'network',
     };
-    const reason = Object.hasOwn(reasonCodes, reasonCode)
-      ? reasonCodes[reasonCode] : isChatGpt ? 'chatgpt-refused' : 'other';
+    const reason = Object.hasOwn(reasonCodes, reasonCode) ? reasonCodes[reasonCode] : 'other';
     const args = [['provider_name', providerName], ['reason', reason]];
     if (modelName === null) {
-      return window.JournalI18n.render('journal.window.thinking.keys.failed.by.reason', args);
+      return window.JournalI18n.render('journal.window.thinking.keys.failed.by.reason.v2', args);
     }
     if (reasonCode === 'model_not_found') {
-      return isChatGpt
-        ? window.JournalI18n.render('journal.window.thinking.copy.your.chatgpt.account.no.longer.offers')
-        : window.JournalI18n.render('journal.window.thinking.keys.model.absent', [
-          ['provider_name', providerName], ['model_name', modelName]
-        ]);
+      return window.JournalI18n.render('journal.window.thinking.keys.model.absent', [
+        ['provider_name', providerName], ['model_name', modelName]
+      ]);
     }
-    return window.JournalI18n.render('journal.window.thinking.keys.model.failed.by.reason', [
+    return window.JournalI18n.render('journal.window.thinking.keys.model.failed.by.reason.v2', [
       ...args, ['model_name', modelName]
     ]);
   }

@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "6b67b4302820a93796496bef7beb303b883b7efe9d725c7a904f279084c8dc99",
+  "source_revision": "ed5fbfbe038417e0c6de18f63d6da2b670d94fca52c7e60f16c6c1eb6add9680",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
@@ -29,11 +29,6 @@
       "rejected",
       "quota",
       "network",
-      "chatgpt-signed-out",
-      "chatgpt-ineligible",
-      "chatgpt-no-model",
-      "chatgpt-model-missing",
-      "chatgpt-refused",
       "other"
     ],
     "enum_default": "other"

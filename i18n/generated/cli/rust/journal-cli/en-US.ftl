@@ -3545,7 +3545,7 @@ m6a6f75726e616c2e636c692e686f73742e696d706f727465722e6465736b746f702e72756e2e726
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e636f72656d6c2e646973636c6f737572652e706172616b6565742e6173736574732e646f776e6c6f6164696e672e706172616b6565742e746474 = parakeet assets: downloading the { "parakeet-tdt-0.6b-v3" } { "Core ML" } model ({ "CC-BY-4.0" }) from { "updates.solstone.app" }. see { "THIRD_PARTY_NOTICES.md" }.
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e68656c70 = usage: { "solstone journal install-models [-h] [--check | --force]" }{ "\u000a" }{ "                              " }{ "[--required-only]" }{ "\u000a" }{ "                              " }{ "[--variant {auto,cpu,cuda,coreml}]" }{ "\u000a" }{ "\u000a" }install and verify { "solstone" }'s bundled { "ML" } models (local { "STT" } plus bundled{ "\u000a" }{ "wespeaker" }{ "/pyannote" } assets). default action checks the local { "STT" } artifacts and{ "\u000a" }fetches if missing; { "--force" } re-fetches; { "--check" } verifies only and exits{ "\u000a" }nonzero on any problem.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--check" }{ "               " }verify bundled assets and local { "STT" } artifacts without{ "\u000a" }{ "                        " }fetching.{ "\u000a" }{ "  " }{ "--force" }{ "               " }ignore readiness and refetch{ "/verify" } local { "STT" }{ "\u000a" }{ "                        " }artifacts.{ "\u000a" }{ "  " }{ "--required-only" }{ "       " }install or verify only bundled models required for{ "\u000a" }{ "                        " }journal readiness; do not fetch optional providers.{ "\u000a" }{ "  " }{ "--variant" } { "{auto,cpu,cuda,coreml}" }{ "\u000a" }{ "                        " }journal variant to install or verify. { "auto" } honors{ "\u000a" }{ "                        " }{ "JOURNAL_VARIANT" } on { "linux" }{ "/x86_64" }, then { "auto" }detects.{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e68656c702e7632 = usage: { "solstone journal install-models [-h] [--check | --force]" }{ "\u000a" }{ "                              " }{ "[--required-only]" }{ "\u000a" }{ "                              " }{ "[--variant {auto,cpu,cuda,coreml}]" }{ "\u000a" }{ "\u000a" }install and verify { "solstone" }'s bundled { "ML" } models (local { "STT" } plus bundled{ "\u000a" }{ "wespeaker" }{ "/pyannote" } assets). default action checks the local { "STT" } artifacts and{ "\u000a" }fetches if missing; { "--force" } re-fetches; { "--check" } verifies only and exits{ "\u000a" }nonzero on any problem.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--check" }{ "               " }verify bundled assets and local { "STT" } artifacts without{ "\u000a" }{ "                        " }fetching.{ "\u000a" }{ "  " }{ "--force" }{ "               " }ignore readiness and refetch/verify local { "STT" }{ "\u000a" }{ "                        " }artifacts.{ "\u000a" }{ "  " }{ "--required-only" }{ "       " }install or verify only bundled models required for{ "\u000a" }{ "                        " }journal readiness; do not fetch optional providers.{ "\u000a" }{ "  " }{ "--variant" } { "{auto,cpu,cuda,coreml}" }{ "\u000a" }{ "                        " }journal variant to install or verify. { "auto" } honors{ "\u000a" }{ "                        " }{ "JOURNAL_VARIANT" } on { "linux" }{ "/x86_64" }, then { "auto" }detects.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e72657175697265642e7266646574722e72662e646574722e696e7374616c6c2e756e737570706f727465642e706c6174666f726d = { "rf-detr" } install: unsupported platform { $os }/{ $arch }; skipping { "rf-detr" } object-detection assets
 
@@ -10173,7 +10173,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e64656c6574652e656e746974792e6
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e64656c6574652e656e746974792e6572726f722e7761736e2e742e64656c65746564 = Error: '{ $entity_id }' wasn't deleted: { $reason }.
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e64656c6574652e6661696c65642e776974686f75742e726561736f6e2e6572726f722e7761736e2e742e64656c657465642e6974 = Error: '{ $entity_id }' wasn't deleted: it wasn't deleted.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e64656c6574652e6661696c65642e776974686f75742e726561736f6e2e6572726f722e7761736e2e742e64656c657465642e6974 = Error: '{ $entity_id }' wasn't deleted.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6465746563742e656e746974792e64657465637465642e666f72 = Entity '{ $entity_name }' detected for { $day }.
 
@@ -10235,7 +10235,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e61747461636865642e6
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e64657465637465642e64657465637465642e666f722e656e746974696573 = { $i18nCategory ->
     [one] { $count } entity detected for { $day }:
-   *[other] { $count } detected for { $day } entities:
+   *[other] { $count } entities detected for { $day }:
 }
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e68696464656e2e68696464656e = { "  " }- { $name } hidden ({ $entity_type }): { $description }

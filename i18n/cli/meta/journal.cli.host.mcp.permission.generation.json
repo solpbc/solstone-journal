@@ -1,6 +1,6 @@
 {
-  "description": "Journal host output for mcp permission generation.",
-  "context": "Journal host output for mcp permission generation.",
+  "description": "One line of the details for one connection's permission.",
+  "context": "Printed by \"solstone journal mcp permission show\". \"generation\" is a version number that goes up by one each time what this connection may read is changed. It is not an age group or something being created.",
   "bundles": [
     "journal-cli"
   ],

@@ -1801,7 +1801,7 @@ journal.cli.sol.entities.delete.entity.erased = 已抹掉 '{ $entity_id }'。
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = 错误：'{ $entity_id }' 未删除：{ $reason }。
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = 错误：'{ $entity_id }' 未删除：它未删除。
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = 错误：'{ $entity_id }' 未删除。
 
 journal.cli.sol.entities.detect.entity.detected.for = 已为 { $day } 检测到实体 '{ $entity_name }'。
 

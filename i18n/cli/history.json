@@ -33761,8 +33761,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e68656c70",
       "namespace": "journal.cli.host.install.models",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.install.models.help.v2",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -33865,6 +33865,154 @@
           "name": "path_20",
           "kind": "url",
           "value": "/verify"
+        },
+        {
+          "name": "option_21",
+          "kind": "command",
+          "value": "--required-only"
+        },
+        {
+          "name": "spaces_7",
+          "kind": "whitespace",
+          "value": "       "
+        },
+        {
+          "name": "flag_23",
+          "kind": "flag",
+          "value": "--variant"
+        },
+        {
+          "name": "choices",
+          "kind": "accepted-input",
+          "value": "{auto,cpu,cuda,coreml}"
+        },
+        {
+          "name": "literal",
+          "kind": "accepted-input",
+          "value": "auto"
+        },
+        {
+          "name": "argument_26",
+          "kind": "accepted-input",
+          "value": "JOURNAL_VARIANT"
+        },
+        {
+          "name": "literal_27",
+          "kind": "accepted-input",
+          "value": "linux"
+        },
+        {
+          "name": "path_28",
+          "kind": "url",
+          "value": "/x86_64"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.install.models.help.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e68656c702e7632",
+      "namespace": "journal.cli.host.install.models.help",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "syntax",
+          "kind": "command",
+          "value": "solstone journal install-models [-h] [--check | --force]"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        },
+        {
+          "name": "spaces_30",
+          "kind": "whitespace",
+          "value": "                              "
+        },
+        {
+          "name": "syntax_4",
+          "kind": "command",
+          "value": "[--required-only]"
+        },
+        {
+          "name": "syntax_5",
+          "kind": "command",
+          "value": "[--variant {auto,cpu,cuda,coreml}]"
+        },
+        {
+          "name": "term",
+          "kind": "mark-word",
+          "value": "solstone"
+        },
+        {
+          "name": "argument",
+          "kind": "accepted-input",
+          "value": "ML"
+        },
+        {
+          "name": "argument_8",
+          "kind": "accepted-input",
+          "value": "STT"
+        },
+        {
+          "name": "term_9",
+          "kind": "mark-word",
+          "value": "wespeaker"
+        },
+        {
+          "name": "path",
+          "kind": "url",
+          "value": "/pyannote"
+        },
+        {
+          "name": "flag",
+          "kind": "flag",
+          "value": "--force"
+        },
+        {
+          "name": "flag_12",
+          "kind": "flag",
+          "value": "--check"
+        },
+        {
+          "name": "spaces_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "option",
+          "kind": "command",
+          "value": "-h, --help"
+        },
+        {
+          "name": "spaces_12",
+          "kind": "whitespace",
+          "value": "            "
+        },
+        {
+          "name": "option_16",
+          "kind": "command",
+          "value": "--check"
+        },
+        {
+          "name": "spaces_15",
+          "kind": "whitespace",
+          "value": "               "
+        },
+        {
+          "name": "spaces_24",
+          "kind": "whitespace",
+          "value": "                        "
+        },
+        {
+          "name": "option_19",
+          "kind": "command",
+          "value": "--force"
         },
         {
           "name": "option_21",

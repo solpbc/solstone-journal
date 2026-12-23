@@ -2679,15 +2679,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = ఆలోచ�
 
 journal.window.thinking.keys.checking.provider = { $provider_name } తో మీ కీని సరిచూస్తోంది…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
         [rejected] ఈ కీ పని చేయలేదు: { $provider_name } దాన్ని అంగీకరించలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [quota] ఈ కీ పని చేయలేదు: { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
         [network] ఈ కీ పని చేయలేదు: { $provider_name } తో కనెక్ట్ కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [chatgpt-signed-out] ఈ కీ పని చేయలేదు: ChatGPT నుండి సైన్ అవుట్ అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ChatGPT తో కొనసాగించండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [chatgpt-ineligible] ఈ కీ పని చేయలేదు: ఈ ChatGPT ఖాతాను ప్రాసెసింగ్‌కు వాడలేం. వేరే ఖాతా వాడడానికి ChatGPT తో మళ్ళీ మొదటి నుండి ప్రారంభించండి, లేదా వేరే ప్రొవైడర్ ఎంచుకోండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [chatgpt-no-model] ఈ కీ పని చేయలేదు: మీ ChatGPT ఖాతా మీరు ఎంచుకున్న మోడల్‌ను ఇక అందించదు. వేరేది ఎంచుకోండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [chatgpt-model-missing] ఈ కీ పని చేయలేదు: ముందు ఒక మోడల్ ఎంచుకోండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [chatgpt-refused] ఈ కీ పని చేయలేదు: ఆ ఎంపికను సేవ్ చేయలేకపోయింది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
        *[other] ఈ కీ పని చేయలేదు: { $provider_name } తో సరిచూడడం సాధ్యం కాలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
     }
 
@@ -2703,15 +2698,10 @@ journal.window.thinking.keys.model.absent = ఈ కీతో "{ $model_name }"�
 
 journal.window.thinking.keys.model.checking = { $model_name } ను మీ కీతో సరిచూస్తోంది…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
         [rejected] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } దాన్ని అంగీకరించలేదు.
         [quota] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది.
         [network] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name }ను సంప్రదించడం సాధ్యం కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి.
-        [chatgpt-signed-out] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: ChatGPT నుండి సైన్ అవుట్ అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ChatGPT తో కొనసాగించండి.
-        [chatgpt-ineligible] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: ఈ ChatGPT ఖాతాను ప్రాసెసింగ్‌కు వాడలేం. వేరే ఖాతా వాడడానికి ChatGPT తో మళ్ళీ మొదటి నుండి ప్రారంభించండి, లేదా వేరే ప్రొవైడర్ ఎంచుకోండి.
-        [chatgpt-no-model] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: మీ ChatGPT ఖాతా మీరు ఎంచుకున్న మోడల్‌ను ఇక అందించదు. వేరేది ఎంచుకోండి.
-        [chatgpt-model-missing] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: ముందు ఒక మోడల్ ఎంచుకోండి.
-        [chatgpt-refused] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: ఆ ఎంపికను సేవ్ చేయలేకపోయింది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
        *[other] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } ను సరిచూడలేకపోయింది.
     }
 

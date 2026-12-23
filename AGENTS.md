@@ -484,8 +484,10 @@ For localized copy, use `JournalI18n.render` for JavaScript text,
 `legal` and `statutory` messages in source English with `{{!journal.window.…}}`,
 `JournalI18n.renderEnglish`, `JournalI18n.renderEnglishHtml` or
 `JournalI18n.renderEnglishMarkup`. Render `consent` and `payment` messages
-through the normal localized path; their sidecars keep `auto_merge: false`, and
-translations require human review before shipping.
+through the normal localized path; their sidecars keep `auto_merge: false`. A
+translation ships only after a model from a different family than the one that
+drafted it has checked its meaning against the English, and sol pbc keeps a record
+of that check.
 
 Keep each sentence whole in one catalog message. Pass named arguments directly
 and describe them in the message's sidecar. Use Fluent cardinal selectors for

@@ -1060,7 +1060,7 @@ fn main() -> ExitCode {
                 "{}",
                 solstone_core_cli_copy::render_for(
                     locale,
-                    "journal.cli.host.install.models.help",
+                    "journal.cli.host.install.models.help.v2",
                     &[]
                 )
             );

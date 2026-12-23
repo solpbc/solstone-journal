@@ -1884,7 +1884,7 @@ journal.cli.sol.entities.delete.entity.erased = "{ $entity_id }" a été effacé
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = Erreur : "{ $entity_id }" n’a pas été supprimée : { $reason }.
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Erreur : "{ $entity_id }" n’a pas été supprimée : la suppression n’a pas eu lieu.
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Erreur : "{ $entity_id }" n’a pas été supprimée.
 
 journal.cli.sol.entities.detect.entity.detected.for = Entité "{ $entity_name }" détectée pour le { $day }.
 

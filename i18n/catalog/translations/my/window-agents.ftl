@@ -3308,15 +3308,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = စဉ်း�
 
 journal.window.thinking.keys.checking.provider = { $provider_name } ထံ ကီးကို စစ်ဆေးနေသည်…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
         [rejected] ဤကီး အလုပ်မလုပ်ပါ။ { $provider_name } က လက်မခံခဲ့ပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
         [quota] ဤကီး အလုပ်မလုပ်ပါ။ { $provider_name } က သုံးစွဲခွင့် ကုန်သွားကြောင်း ပြောသည်။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
         [network] ဤကီး အလုပ်မလုပ်ပါ။ { $provider_name } ကို ချိတ်ဆက်မရပါ။ ချိတ်ဆက်မှုကို စစ်ပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
-        [chatgpt-signed-out] ဤကီး အလုပ်မလုပ်ပါ။ ChatGPT မှ ထွက်ထားသည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ChatGPT ဖြင့် ဆက်သွားပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
-        [chatgpt-ineligible] ဤကီး အလုပ်မလုပ်ပါ။ ဤ ChatGPT အကောင့်ကို စီမံလုပ်ဆောင်ရန် သုံးမရပါ။ အခြားအကောင့် သုံးရန် ChatGPT ဖြင့် ပြန်စပါ၊ သို့မဟုတ် အခြား ဝန်ဆောင်မှုပေးသူ ရွေးပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
-        [chatgpt-no-model] ဤကီး အလုပ်မလုပ်ပါ။ ChatGPT အကောင့်က ရွေးထားသည့် မော်ဒယ်ကို မပံ့ပိုးတော့ပါ။ အခြားမော်ဒယ် ရွေးပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
-        [chatgpt-model-missing] ဤကီး အလုပ်မလုပ်ပါ။ မော်ဒယ်တစ်ခု ဦးစွာ ရွေးပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
-        [chatgpt-refused] ဤကီး အလုပ်မလုပ်ပါ။ ထိုရွေးချယ်မှုကို သိမ်း၍ မရခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
        *[other] ဤကီး အလုပ်မလုပ်ပါ။ { $provider_name } ကို စစ်ဆေး၍ မရခဲ့ပါ။ အခြားကီး ကူးထည့်ပါ၊ သို့မဟုတ် { $provider_name } ထံတွင် ပြင်ပြီး ပြန်စစ်ပါ။
     }
 
@@ -3332,15 +3327,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } က ဤကီး�
 
 journal.window.thinking.keys.model.checking = ကီးဖြင့် { $model_name } ကို စစ်ဆေးနေသည်…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
         [rejected] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ { $provider_name } က လက်မခံခဲ့ပါ။
         [quota] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ { $provider_name } က သုံးစွဲခွင့် ကုန်သွားကြောင်း ပြောသည်။
         [network] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ { $provider_name } ကို ချိတ်ဆက်မရပါ။ ချိတ်ဆက်မှုကို စစ်ပါ။
-        [chatgpt-signed-out] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ ChatGPT မှ ထွက်ထားသည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ChatGPT ဖြင့် ဆက်သွားပါ။
-        [chatgpt-ineligible] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ ဤ ChatGPT အကောင့်ကို စီမံလုပ်ဆောင်ရန် သုံးမရပါ။ အခြားအကောင့် သုံးရန် ChatGPT ဖြင့် ပြန်စပါ၊ သို့မဟုတ် အခြား ဝန်ဆောင်မှုပေးသူ ရွေးပါ။
-        [chatgpt-no-model] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ ChatGPT အကောင့်က ရွေးထားသည့် မော်ဒယ်ကို မပံ့ပိုးတော့ပါ။ အခြားမော်ဒယ် ရွေးပါ။
-        [chatgpt-model-missing] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ မော်ဒယ်တစ်ခု ဦးစွာ ရွေးပါ။
-        [chatgpt-refused] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ ထိုရွေးချယ်မှုကို သိမ်း၍ မရခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
        *[other] ကီး အလုပ်လုပ်သည်။ { $model_name } က မဖြေခဲ့ပါ။ { $provider_name } ကို စစ်ဆေး၍ မရခဲ့ပါ။
     }
 

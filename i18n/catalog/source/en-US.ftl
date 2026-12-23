@@ -5415,54 +5415,54 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
-       *[none-plain] removed from your backups · a part identical to something you kept stays, as part of what you kept.
-        [none-erasing] removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [none-except] removed from your backups · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [none-both] removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept.
-        [transcripts-erasing] removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [transcripts-except] removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [transcripts-both] removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [body-plain] removed from your backups in body · a part identical to something you kept stays, as part of what you kept.
-        [body-erasing] removed from your backups in body · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [body-except] removed from your backups in body · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [body-both] removed from your backups in body · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [import-plain] removed from your backups in import · a part identical to something you kept stays, as part of what you kept.
-        [import-erasing] removed from your backups in import · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [import-except] removed from your backups in import · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [import-both] removed from your backups in import · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [entities-plain] removed from your backups in entities · a part identical to something you kept stays, as part of what you kept.
-        [entities-erasing] removed from your backups in entities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [entities-except] removed from your backups in entities · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [entities-both] removed from your backups in entities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [settings-plain] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept.
-        [settings-erasing] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [settings-except] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [settings-both] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept.
-        [home-erasing] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [home-except] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [home-both] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [backup-plain] removed from your backups · a part identical to something you kept stays, as part of what you kept.
-        [backup-erasing] removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [backup-except] removed from your backups · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [backup-both] removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [agents-plain] removed from your backups in agents · a part identical to something you kept stays, as part of what you kept.
-        [agents-erasing] removed from your backups in agents · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [agents-except] removed from your backups in agents · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [agents-both] removed from your backups in agents · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [activities-plain] removed from your backups in activities · a part identical to something you kept stays, as part of what you kept.
-        [activities-erasing] removed from your backups in activities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [activities-except] removed from your backups in activities · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [activities-both] removed from your backups in activities · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [speakers-plain] removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept.
-        [speakers-erasing] removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [speakers-except] removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [speakers-both] removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [cli-plain] removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept.
-        [cli-erasing] removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [cli-except] removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [cli-both] removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+       *[none-plain] removed from your backups · a part identical to something you kept stays, as part of what you kept
+        [none-erasing] removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [none-except] removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [none-both] removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [transcripts-plain] removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept
+        [transcripts-erasing] removed from your backups in transcripts, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [transcripts-except] removed from your backups in transcripts, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [transcripts-both] removed from your backups in transcripts, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [body-plain] removed from your backups in body · a part identical to something you kept stays, as part of what you kept
+        [body-erasing] removed from your backups in body, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [body-except] removed from your backups in body, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [body-both] removed from your backups in body, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [import-plain] removed from your backups in import · a part identical to something you kept stays, as part of what you kept
+        [import-erasing] removed from your backups in import, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [import-except] removed from your backups in import, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [import-both] removed from your backups in import, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [entities-plain] removed from your backups in entities · a part identical to something you kept stays, as part of what you kept
+        [entities-erasing] removed from your backups in entities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [entities-except] removed from your backups in entities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [entities-both] removed from your backups in entities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [settings-plain] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept
+        [settings-erasing] removed from your backups in settings, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [settings-except] removed from your backups in settings, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [settings-both] removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [home-plain] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept
+        [home-erasing] removed from your backups on the today page, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [home-except] removed from your backups on the today page, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [home-both] removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [backup-plain] removed from your backups · a part identical to something you kept stays, as part of what you kept
+        [backup-erasing] removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [backup-except] removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [backup-both] removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [agents-plain] removed from your backups in agents · a part identical to something you kept stays, as part of what you kept
+        [agents-erasing] removed from your backups in agents, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [agents-except] removed from your backups in agents, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [agents-both] removed from your backups in agents, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [activities-plain] removed from your backups in activities · a part identical to something you kept stays, as part of what you kept
+        [activities-erasing] removed from your backups in activities, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [activities-except] removed from your backups in activities, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [activities-both] removed from your backups in activities, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [speakers-plain] removed from your backups in speakers · a part identical to something you kept stays, as part of what you kept
+        [speakers-erasing] removed from your backups in speakers, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [speakers-except] removed from your backups in speakers, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [speakers-both] removed from your backups in speakers, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [cli-plain] removed from your backups from the command line · a part identical to something you kept stays, as part of what you kept
+        [cli-erasing] removed from your backups from the command line, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [cli-except] removed from your backups from the command line, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [cli-both] removed from your backups from the command line, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
     }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
@@ -6184,8 +6184,8 @@ journal.window.settings.removal.history.group.segment.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.speakers.count = { $quantity ->
-        [one] { $count } what your journal keeps about voices
-       *[other] { $count } what your journal keeps about voices
+        [one] { $count } thing your journal keeps about voices
+       *[other] { $count } things your journal keeps about voices
     }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
@@ -15424,15 +15424,10 @@ journal.window.thinking.heading.couldn.t.load.thinking.settings = Couldn't load 
 
 journal.window.thinking.keys.checking.provider = checking your key with { $provider_name }…
 
-journal.window.thinking.keys.failed.by.reason = { $reason ->
+journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
         [rejected] this key didn't work: { $provider_name } didn't accept it. paste a different key, or fix it with { $provider_name } and check again.
         [quota] this key didn't work: { $provider_name } says it's out of quota right now. paste a different key, or fix it with { $provider_name } and check again.
         [network] this key didn't work: couldn't reach { $provider_name }. check your connection. paste a different key, or fix it with { $provider_name } and check again.
-        [chatgpt-signed-out] this key didn't work: signed out of ChatGPT. continue with ChatGPT to sign in again.. paste a different key, or fix it with { $provider_name } and check again.
-        [chatgpt-ineligible] this key didn't work: this ChatGPT account can't be used for processing. start over with ChatGPT to use another account, or pick another provider.. paste a different key, or fix it with { $provider_name } and check again.
-        [chatgpt-no-model] this key didn't work: your ChatGPT account no longer offers the model you picked. pick another.. paste a different key, or fix it with { $provider_name } and check again.
-        [chatgpt-model-missing] this key didn't work: pick a model first.. paste a different key, or fix it with { $provider_name } and check again.
-        [chatgpt-refused] this key didn't work: couldn't save that choice. try again in a moment.. paste a different key, or fix it with { $provider_name } and check again.
        *[other] this key didn't work: { $provider_name } couldn't be checked. paste a different key, or fix it with { $provider_name } and check again.
     }
 
@@ -15450,15 +15445,10 @@ journal.window.thinking.keys.model.absent = { $provider_name } doesn't offer "{ 
 
 journal.window.thinking.keys.model.checking = checking { $model_name } with your key…
 
-journal.window.thinking.keys.model.failed.by.reason = { $reason ->
+journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
         [rejected] your key works, but { $model_name } didn't answer: { $provider_name } didn't accept it.
         [quota] your key works, but { $model_name } didn't answer: { $provider_name } says it's out of quota right now.
         [network] your key works, but { $model_name } didn't answer: couldn't reach { $provider_name }. check your connection.
-        [chatgpt-signed-out] your key works, but { $model_name } didn't answer: signed out of ChatGPT. continue with ChatGPT to sign in again..
-        [chatgpt-ineligible] your key works, but { $model_name } didn't answer: this ChatGPT account can't be used for processing. start over with ChatGPT to use another account, or pick another provider..
-        [chatgpt-no-model] your key works, but { $model_name } didn't answer: your ChatGPT account no longer offers the model you picked. pick another..
-        [chatgpt-model-missing] your key works, but { $model_name } didn't answer: pick a model first..
-        [chatgpt-refused] your key works, but { $model_name } didn't answer: couldn't save that choice. try again in a moment..
        *[other] your key works, but { $model_name } didn't answer: { $provider_name } couldn't be checked.
     }
 
