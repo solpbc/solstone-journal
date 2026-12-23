@@ -33,14 +33,27 @@
     return readyReporter(activeMount, view);
   };
 
+  // A view has been drawn, or the owner has put something in. From then on the
+  // page never loads itself again because one of its files is gone.
+  let inUse = false;
+  document.addEventListener('input', () => { inUse = true; }, true);
+  window.solPageInUse = () => inUse;
+
   // The app around this page asks how its view stands, once it has settled.
   const viewSettled = [];
+  const tellSettled = (state) => viewSettled.splice(0).forEach((resolve) => resolve(state));
   window.solDashboardHost?.describeView(async () => {
     // router.js, once it is there, brings a page from another day to this one.
     await window.solRouter?.renew();
     if (activeMount?.ready) return window.SolViews?.current()?.state || activeMount.state;
     return new Promise((resolve) => viewSettled.push(resolve));
   });
+
+  // The page couldn't get as far as a view, and shows its own error.
+  window.failBeforeView = function () {
+    activeMount = { view: null, ready: true, state: 'error' };
+    tellSettled('error');
+  };
 
   function readyReporter(mount, view) {
     return function (state) {
@@ -51,7 +64,8 @@
       }
       mount.ready = true;
       mount.state = state;
-      viewSettled.splice(0).forEach((resolve) => resolve(state));
+      if (state !== 'error') inUse = true;
+      tellSettled(state);
       performance.mark('view:ready', { detail: Object.assign({ view, state }, mount.detail || {}) });
       // A fast view loads the rest of the shell here, so those bytes stay
       // out of the wait. A view still reading is caught by the boot timer.

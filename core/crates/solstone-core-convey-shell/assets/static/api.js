@@ -306,7 +306,8 @@
   // that asks for one after an upgrade gets a 404, so it reloads once to pick
   // up the new build's page. It reloads only on that answer: a journal that is
   // restarting or out of reach answers nothing, and the page waits for it
-  // rather than reloading onto nothing.
+  // rather than reloading onto nothing. A page in use (mount-workspace.js) is
+  // left alone: what needed the file fails where it is.
   const STALE_ASSET_RELOAD_STAMP_KEY = 'solstone.staleAssetReloadAt';
   const HASHED_ASSET_PATH = /^\/(?:static\/(?:vendor\/[^/]+\/)?|app\/[^/]+\/static\/)[0-9a-f]{16}\//;
 
@@ -320,7 +321,7 @@
   }
 
   async function recoverFromStaleAsset(value, options) {
-    if (!isHashedAssetUrl(value)) {
+    if (!isHashedAssetUrl(value) || window.solPageInUse?.()) {
       return false;
     }
     let response;
@@ -333,7 +334,7 @@
     } catch (_) {
       return false;
     }
-    if (response?.status !== 404) {
+    if (response?.status !== 404 || window.solPageInUse?.()) {
       return false;
     }
     return reloadOnce(STALE_ASSET_RELOAD_STAMP_KEY);
@@ -886,7 +887,14 @@
     if (!boundedFetchApplies(input, init)) {
       const send = () => {
         const stopped = stoppedChange(url, method, init?.resumes);
-        return stopped ? Promise.reject(stopped) : nativeFetch(input, init);
+        if (stopped) return Promise.reject(stopped);
+        if (!isOwnUrl(url)) return nativeFetch(input, init);
+        const sent = window.solDashboardHost?.sending();
+        return nativeFetch(input, init).then((response) => {
+          // The app is asked to restore access. The change isn't sent again.
+          if (isLoopbackRefusal(response)) window.solDashboardHost?.restoreAccess(sent);
+          return response;
+        });
       };
       const wait = isOwnUrl(url) && shown();
       return wait ? wait.then(send) : send();

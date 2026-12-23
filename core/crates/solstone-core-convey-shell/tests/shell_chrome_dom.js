@@ -656,6 +656,7 @@ function createHarness(options = {}) {
     vm.runInContext(read('report-error.js'), context, { filename: 'report-error.js' });
   }
   vm.runInContext(read('date_format.js'), context, { filename: 'date_format.js' });
+  if (options.dashboardHost) window.solDashboardHost = options.dashboardHost;
   vm.runInContext(read('mount-workspace.js'), context, { filename: 'mount-workspace.js' });
   // The bundle's read store, view contract and router, in its order: the
   // shell's boot takes an undated address's day through the router.
@@ -1444,6 +1445,25 @@ asyncCase('a message missing on the first view: try again asks for every view\'s
   await tryAgain();
   assert.deepStrictEqual(asked.slice(2), [['home', true]]);
   assert.ok(document.querySelector('[data-workspace="home"]'), 'the view is drawn in the same page');
+});
+
+asyncCase('a page that fails before it has a view tells the app so, whichever comes first', async () => {
+  for (const askedFirst of [true, false]) {
+    let describe = null;
+    const harness = createHarness({
+      boot: true, fetchResponses: bootFetches(), dashboardHost: { onScreen: true, describeView(fn) { describe = fn; } },
+    });
+    const stub = harness.window.apiJson;
+    let fails = true;
+    harness.window.apiJson = (url, opts) => (fails && url === '/api/shell' ? Promise.reject(new Error('no answer')) : stub(url, opts));
+    const said = [];
+    if (askedFirst) describe().then((state) => said.push(state));
+    await harness.boot();
+    if (!askedFirst) describe().then((state) => said.push(state));
+    await settle();
+    assert.ok(harness.document.querySelector('[data-surface-state="error"]'), 'the error state shows');
+    assert.deepStrictEqual(said, ['error'], `asked first ${askedFirst}`);
+  }
 });
 
 asyncCase('an open-day read that fails ends in the shell error state, not a mount', async () => {
@@ -3474,6 +3494,37 @@ asyncCase('screen lock supersedes a PIN receipt in flight and an earlier PIN adm
   assert.ok(h.gate.covered);
   await enter();
   assert.strictEqual(h.gate.covered, false);
+});
+
+asyncCase('the page is told once each time its PIN is needed: a lock or a grant that ran out, never a cover', async () => {
+  const enter = h => { h.pin.value = '06'; return h.form.listeners.submit[0](event('submit')); };
+  const h = dashboardLockHarness(true, { storage: mapStorage() });
+  const gate = h.window.solDashboardLock;
+  let needed = 0;
+  await gate.refresh();
+  await enter(h);
+  h.window.addEventListener('sol-dashboard-pin-needed', () => { needed += 1; });
+  // A cover is not that.
+  assert.strictEqual(await gate.beforeNavigation(), 'open');
+  assert.strictEqual(needed, 0);
+  for (let time = 1; time <= 2; time += 1) {
+    h.advance(300000);
+    gate.heartbeat(h.policy.revision);
+    assert.ok(gate.covered, 'positive control: the expired grant covers');
+    gate.heartbeat(h.policy.revision);
+    assert.strictEqual(needed, time, 'said once');
+    await enter(h);
+    assert.strictEqual(gate.covered, false);
+  }
+  h.document.dispatchEvent(event('click', { target: addStaticElement(h.document, 'button', { 'data-sol-lock-now': '' }) }));
+  assert.ok(gate.covered);
+  assert.strictEqual(needed, 3);
+  await enter(h);
+  // A move that finds it out itself loads the page the PIN opens, so nothing
+  // may end that move.
+  h.advance(300000);
+  assert.strictEqual(await gate.beforeNavigation(), 'locked');
+  assert.strictEqual(needed, 3);
 });
 
 asyncCase('lock-engaged fires on a real lock and never on a cover, an idle expiry or a policy change', async () => {

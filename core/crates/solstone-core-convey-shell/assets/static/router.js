@@ -253,8 +253,9 @@
     const route = window.history.state?.solRoute;
     const held = window.solMoves.current();
     // Back gives up a move that is still out. The browser has already gone
-    // back by then, so it returns to the view that stayed.
-    if (held && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at) && route.at !== position) {
+    // back by then, so it returns to the view that stayed. The owner never saw
+    // a new day being read, so their back goes back.
+    if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at) && route.at !== position) {
       const stays = drawn();
       held.end('cancelled');
       putBack(stays);
@@ -786,6 +787,8 @@
     }
     if (!view || move.signal.aborted) return;
     await swapWith(async () => {
+      // The owner took something in hand while the new day was being read.
+      if (!move.asked && inHand()) return;
       onPlace(() => window.installEarly(early));
       if (move.commit()) await view.place();
     });

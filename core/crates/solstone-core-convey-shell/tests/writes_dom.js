@@ -132,6 +132,8 @@ async function makePage(after = null) {
   const answers = [];
   const linkFollowers = new Set();
   const documentFollowers = new Set();
+  const hostFollowers = new Set();
+  const host = { onScreen: true, sending: () => 0, restoreAccess: async () => false };
   const notices = [];
   const stopped = [];
   let lost = false;
@@ -153,7 +155,9 @@ async function makePage(after = null) {
     ...timers,
     location, document,
     fetch: journal.fetch,
-    addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
+    addEventListener(type, fn) { if (type === 'sol-host-state') hostFollowers.add(fn); },
+    removeEventListener() {}, dispatchEvent() {},
+    solDashboardHost: host,
     sessionStorage: {
       getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -216,6 +220,11 @@ async function makePage(after = null) {
     setHidden(hidden) {
       document.hidden = hidden;
       Array.from(documentFollowers).forEach((fn) => fn());
+    },
+    // The phone app has the page off screen, which its browser doesn't know.
+    setOffScreen(off) {
+      host.onScreen = !off;
+      Array.from(hostFollowers).forEach((fn) => fn());
     },
     // One press of a control that sets the value.
     press(value, options = {}) {
@@ -562,6 +571,33 @@ test('time spent hidden doesn\'t count, and the return looks before anything is 
   await page.clock.advance(25000);
   assert.strictEqual(press.state, 'saved');
   assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('time its app has the page off screen doesn\'t count either', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-hold';
+  const press = page.press('new');
+  await page.clock.advance(10000);
+  page.setOffScreen(true);
+  await page.clock.advance(300000);
+  assert.strictEqual(press.state, null);
+  assert.strictEqual(page.journal.reads, 0, 'nothing is read off screen');
+  page.setOffScreen(false);
+  await page.clock.advance(25000);
+  assert.strictEqual(press.state, 'saved');
+  assert.strictEqual(page.journal.writes, 1);
+
+  const lost = await makePage();
+  lost.journal.next = 'hold';
+  const open = lost.press('new');
+  await lost.clock.advance(20000);
+  lost.setOffScreen(true);
+  await lost.clock.advance(600000);
+  lost.setOffScreen(false);
+  await lost.clock.advance(39000);
+  assert.strictEqual(open.state, null);
+  await lost.clock.advance(2000);
+  assert.strictEqual(open.state, 'unconfirmed');
 });
 
 test('hidden or not, the question still ends once its time on screen is used up', async () => {

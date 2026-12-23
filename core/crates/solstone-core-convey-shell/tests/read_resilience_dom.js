@@ -2693,6 +2693,18 @@ asyncCase('return: the event bus being down is not a lost link', async () => {
   assert.strictEqual(heard.runs, 0, 'and nothing has returned');
 });
 
+asyncCase('return: a page that was only locked, never hidden, returns once after the unlock', async () => {
+  const page = appPage();
+  const dashboard = lock(page);
+  const heard = counted(page);
+  dashboard.cover('sol-dashboard-pin-needed');
+  await answerReturn(page);
+  assert.strictEqual(heard.runs, 0);
+  dashboard.uncover();
+  await answerReturn(page);
+  assert.strictEqual(heard.runs, 1);
+});
+
 asyncCase('return: a real lock rests the page, and the moment\'s cover of a move does not', async () => {
   const page = appPage();
   const dashboard = lock(page);
@@ -2702,7 +2714,7 @@ asyncCase('return: a real lock rests the page, and the moment\'s cover of a move
   await answerReturn(page);
   assert.strictEqual(heard.runs, 0, 'a move is no return');
   assert.strictEqual(aboutCalls(page).length, 0, 'and asks nothing');
-  dashboard.cover('sol-dashboard-lock-engaged');
+  dashboard.cover('sol-dashboard-pin-needed');
   hide(page, true);
   hide(page, false);
   await answerReturn(page);
@@ -2715,7 +2727,7 @@ asyncCase('return: a real lock rests the page, and the moment\'s cover of a move
   hide(page, true);
   hide(page, false);
   await flush();
-  dashboard.cover('sol-dashboard-lock-engaged');
+  dashboard.cover('sol-dashboard-pin-needed');
   await answerReturn(page);
   assert.strictEqual(heard.runs, 1);
   dashboard.uncover();

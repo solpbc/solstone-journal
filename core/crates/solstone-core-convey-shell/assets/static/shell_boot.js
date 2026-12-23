@@ -129,6 +129,7 @@
     if (button) {
       button.addEventListener('click', retry, { once: true });
     }
+    window.failBeforeView?.();
   }
 
   function applyBodyState(app) {

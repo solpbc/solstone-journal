@@ -116,16 +116,20 @@
     } catch { /* Nothing was stored. */ }
   }
 
-  // A clock that stands still while the page is hidden.
+  // A clock that stands still while the page is hidden, or its app says it
+  // isn't on screen.
+  const offScreen = () => document.hidden || window.solDashboardHost?.onScreen === false;
   let hiddenMs = 0;
-  let hiddenAt = document.hidden ? Date.now() : null;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) hiddenAt ??= Date.now();
+  let hiddenAt = offScreen() ? Date.now() : null;
+  const followScreen = () => {
+    if (offScreen()) hiddenAt ??= Date.now();
     else if (hiddenAt !== null) {
       hiddenMs += Date.now() - hiddenAt;
       hiddenAt = null;
     }
-  });
+  };
+  document.addEventListener('visibilitychange', followScreen);
+  window.addEventListener('sol-host-state', followScreen);
   const onScreenMs = () => (hiddenAt ?? Date.now()) - hiddenMs;
 
   function drop(page) {
@@ -257,7 +261,7 @@
       }
       page.waiting.add(look);
       if (window.solContinuity.resting()) {
-        if (overdue && !document.hidden) unconfirmed();
+        if (overdue && !offScreen()) unconfirmed();
         return;
       }
       looking = true;
@@ -284,7 +288,7 @@
     function limit(until) {
       const left = until - onScreenMs();
       if (left > 0) {
-        later(() => limit(until), document.hidden ? Math.max(left, AGAIN_MS) : left);
+        later(() => limit(until), offScreen() ? Math.max(left, AGAIN_MS) : left);
         return;
       }
       overdue = true;

@@ -81,6 +81,8 @@
   let requests = 0;
   let restoredThrough = 0;
   let restoring = null;
+  let pinNeeded = false;
+  let movesAsking = 0;
   let describeView;
   const viewKnown = new Promise(resolve => { describeView = resolve; });
 
@@ -330,6 +332,7 @@
     // Set the class synchronously. The deferred bundle is loaded exactly once;
     // subsequent covers keep the in-progress view and its native picker alive.
     root.removeAttribute('data-dashboard-covered');
+    pinNeeded = false;
     if (screen.open) screen.close();
     window.ConveyModalLayer?.reconcile({ restore: false });
     if (title !== null) document.title = title;
@@ -438,6 +441,8 @@
       timer = setTimeout(assess, Math.max(1, Math.min(value.activity + lifetime(), checked + freshness) - time));
     } else {
       cover();
+      // A move that finds this out itself loads the page the PIN opens.
+      if (!movesAsking) needPin();
     }
   }
 
@@ -547,7 +552,17 @@
   // sol-dashboard-locked fires on every cover, navigation and page hide
   // included. Hosts that must end something only on a real lock (a native
   // tile window) listen for this one instead.
-  function engaged() { window.dispatchEvent(new Event('sol-dashboard-lock-engaged')); }
+  function engaged() {
+    window.dispatchEvent(new Event('sol-dashboard-lock-engaged'));
+    needPin();
+  }
+  // Nothing here may be seen until the PIN is entered: the page was locked, or
+  // its grant ran out. Said once each time, for this page's own code.
+  function needPin() {
+    if (pinNeeded) return;
+    pinNeeded = true;
+    window.dispatchEvent(new Event('sol-dashboard-pin-needed'));
+  }
   function lock() {
     if (deviceEnabled) {
       deviceActivity = null;
@@ -751,7 +766,12 @@
     async beforeNavigation() {
       if (!policy?.enabled && !covered()) { refresh(); return 'open'; }
       cover();
-      await refresh();
+      movesAsking += 1;
+      try {
+        await refresh();
+      } finally {
+        movesAsking -= 1;
+      }
       if (!covered()) return 'open';
       return offline || !policy ? 'unread' : 'locked';
     },

@@ -1098,6 +1098,8 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
       const src = node.getAttribute('src');
       setImmediate(() => {
         if (record.goneScripts.has(src)) {
+          // The window's capturing listeners hear it before the element's own.
+          window.dispatchEvent({ type: 'error', target: node });
           node.dispatchEvent({ type: 'error' });
           return;
         }
@@ -2681,6 +2683,63 @@ asyncCase('move: a view whose code doesn\'t load leaves the page and what is typ
   assert.deepStrictEqual([page.notice(), page.record.assigned, page.record.reloads, asked], [null, [], [], []]);
 });
 
+// A file under this build's own name that the journal doesn't have.
+const GONE = '/app/body/static/0123456789abcdef/body.js';
+function bodyCodeGone(page) {
+  page.window.__SOL_ENTRY_TABLE__.views.body.scripts = [{ src: GONE }];
+  page.server.answers.set('/app/body/workspace', page.server.html(`<div class="bd"></div><script src="${GONE}"></script>`));
+  page.record.goneScripts.add(GONE);
+  page.server.answers.set(GONE, (call) => call.respond(404));
+}
+
+asyncCase('move: a file the journal says is gone never reloads a page in use, whoever hears of it', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  bodyCodeGone(page);
+  const draft = typeInto(page, 'half a thought');
+  page.click('/app/body/');
+  await page.clock.advance(1000);
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+  // Code and styles that open late under the view, too.
+  for (const [tag, name] of [['script', 'src'], ['link', 'href']]) {
+    const late = page.document.createElement(tag);
+    late.setAttribute(name, GONE);
+    late[name] = GONE;
+    page.window.dispatchEvent({ type: 'error', target: late });
+  }
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([page.record.reloads, page.record.assigned], [[], []]);
+  assert.ok(draft.isConnected && draft.value === 'half a thought');
+
+  // Nor one where a view was only drawn.
+  const drawn = makePage();
+  drawn.answerAll();
+  await drawn.boot('home');
+  bodyCodeGone(drawn);
+  drawn.click('/app/body/');
+  await drawn.clock.advance(1000);
+  assert.deepStrictEqual([drawn.record.reloads, drawn.record.assigned], [[], []]);
+  assert.ok(drawn.view('home'));
+
+  // With nothing drawn and nothing typed, the page loads again, once. A word
+  // typed while the journal is asked stops that.
+  for (const typed of [false, true]) {
+    const first = makePage({ pathname: '/app/body/' });
+    // The page has asked for its first view already, so this answers that.
+    bodyCodeGone(first);
+    first.answerAll();
+    bodyCodeGone(first);
+    first.server.answers.set(GONE, null);
+    await first.boot('body').catch(() => {});
+    await first.clock.advance(1000);
+    if (typed) typeInto(first, 'half a');
+    first.server.pending(GONE).forEach((call) => call.respond(404));
+    await first.clock.advance(1000);
+    assert.strictEqual(first.record.reloads.length, typed ? 0 : 1, `typed ${typed}`);
+  }
+});
+
 asyncCase('move: another build asks before it takes what is typed here, and only a yes loads the page', async () => {
   const known = {
     'the stream says so': (page) => page.setBuildChanged(true),
@@ -3532,7 +3591,7 @@ asyncCase('move: a real lock ends it, and the page\'s own cover does not', async
   assert.strictEqual(covered.record.locks, 0);
 
   const locked = await heldMove();
-  locked.window.dispatchEvent({ type: 'sol-dashboard-lock-engaged' });
+  locked.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
   assert.strictEqual(locked.record.locks, 1, 'and what is unanswered is let go');
   locked.server.answers.set(DAY, dayAnswer('20260102'));
   await locked.clock.advance(20000);
@@ -3852,6 +3911,44 @@ asyncCase('new day: one that can\'t be read leaves the old one, says so, and is 
   await page.clock.advance(400);
   assert.strictEqual(page.window.__views.home.draws.at(-1).n, 3);
   assert.strictEqual(page.notice(), null);
+});
+
+asyncCase('new day: what the owner takes in hand while it is read keeps the old one, until a later return', async () => {
+  const page = await keptOvernight();
+  page.server.answers.set(PULSE, null);
+  page.setLinkLost(false);
+  await page.clock.advance(1000);
+  assert.ok(page.window.solMoves.current(), 'the new day is being read');
+  const draft = typeInto(page, 'half a');
+  page.answerAll();
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([page.window.__views.home.mounts, page.window.__views.home.disposes], [1, 0]);
+  assert.ok(draft.isConnected);
+  assert.deepStrictEqual([page.window.solMoves.current(), page.notice()], [null, null], 'it ends without a word');
+  draft.value = '';
+  page.setLinkLost(true);
+  page.setLinkLost(false);
+  await page.clock.advance(1000);
+  assert.strictEqual(page.window.__views.home.mounts, 2);
+});
+
+asyncCase('new day: a back pressed while it is read goes back, at once', async () => {
+  const page = makePage({ pathname: '/app/body/' });
+  clockAt(page, '2026-01-01T12:00:00Z');
+  page.answerAll();
+  await page.boot('body');
+  page.click('/app/home/');
+  await page.clock.advance(1000);
+  page.setLinkLost(true);
+  clockAt(page, '2026-01-02T12:00:00Z');
+  page.server.answers.set(PULSE, null);
+  page.setLinkLost(false);
+  await page.clock.advance(1000);
+  assert.ok(page.window.solMoves.current(), 'the new day is being read');
+  page.history.back();
+  await page.clock.advance(1000);
+  assert.strictEqual(page.location.pathname, '/app/body/');
+  assert.ok(page.view('body'));
 });
 
 asyncCase('new day: a link lost while it is read ends it without a word, and the return starts it again', async () => {

@@ -88,7 +88,7 @@
 
   document.addEventListener('visibilitychange', () => reconsider(false));
   window.addEventListener('sol-host-state', () => reconsider(false));
-  window.addEventListener('sol-dashboard-lock-engaged', rest);
+  window.addEventListener('sol-dashboard-pin-needed', rest);
   window.addEventListener('sol-dashboard-unlocked', () => reconsider(false));
   window.appEvents.onLink((lost) => reconsider(!lost));
 

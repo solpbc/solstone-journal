@@ -764,6 +764,19 @@ test('refusals: a change alone asks the app, and never reloads what was typed', 
   }
 });
 
+test('refusals: a change sent with plain fetch asks the app too, and is not sent again', async () => {
+  const page = makePage({ start: state(1, 'visible'), reply: restoring(true) });
+  await page.clock.advance(0);
+  const change = page.window.fetch('/app/x/api/a', { method: 'POST', body: '{}' });
+  await flush();
+  page.of('/app/x/api/a', 'POST')[0].respond(403, '', REFUSED);
+  await page.clock.advance(6000);
+  assert.strictEqual((await change).status, 403, 'the caller has its answer');
+  assert.strictEqual(page.wakes().length, 1);
+  assert.strictEqual(page.of('/app/x/api/a', 'POST').length, 1);
+  assert.deepStrictEqual(page.reloads, []);
+});
+
 test('refusals: before the PIN the lock\'s own read follows the same rules', async () => {
   const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN, reply: restoring(true) });
   await page.clock.advance(0);

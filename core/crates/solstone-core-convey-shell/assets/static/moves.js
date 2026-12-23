@@ -170,6 +170,7 @@
     const held = {
       url,
       mode,
+      asked,
       signal,
       unsent: Date.now() - stoppedAt < PRESS_MS,
       get committed() { return committed; },
@@ -286,8 +287,9 @@
     out.end('cancelled');
   }, true);
 
-  // A real lock ends the move. The cover a move itself puts up doesn't.
-  window.addEventListener('sol-dashboard-lock-engaged', () => {
+  // A lock ends the move, and so does a PIN grant that ran out. The cover a move
+  // itself puts up doesn't.
+  window.addEventListener('sol-dashboard-pin-needed', () => {
     out?.end('cancelled');
     clearNotice();
     window.SolWrites.lock();
