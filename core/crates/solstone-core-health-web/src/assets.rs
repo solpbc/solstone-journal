@@ -10,15 +10,18 @@ const SHELL: &[u8] = include_bytes!("../../solstone-core-convey-shell/assets/sta
 const WORKSPACE: &str = include_str!("../assets/workspace.html");
 include!(concat!(env!("OUT_DIR"), "/static_assets.rs"));
 
-#[cfg(unix)]
-pub(crate) const STORAGE_PRIVACY: &str = r#"<section class="dashboard-card" id="storagePrivacy" aria-labelledby="storagePrivacyTitle" hidden>
-      <h2 class="card-title" id="storagePrivacyTitle">{{journal.window.health.storage.privacy.heading}}</h2>
-      <p data-storage-privacy-message role="status" aria-live="polite"></p>
-      <button type="button" class="action-btn" data-storage-privacy-consent>{{journal.window.health.storage.privacy.accept}}</button>
-      <p data-storage-privacy-result role="status" hidden></p>
-    </section>"#;
-#[cfg(not(unix))]
-pub(crate) const STORAGE_PRIVACY: &str = "";
+/// The page this computer's journal serves. Only a Unix journal asks about its
+/// folder's privacy, so any other leaves that section out.
+pub(crate) fn page(workspace: &str, unix: bool) -> String {
+    const OPENS: &str = r#"<section class="dashboard-card" id="storagePrivacy""#;
+    const CLOSES: &str = "</section>";
+    if unix {
+        return workspace.to_owned();
+    }
+    let start = workspace.find(OPENS).expect("the folder privacy section");
+    let end = start + workspace[start..].find(CLOSES).expect("its end") + CLOSES.len();
+    format!("{}{}", &workspace[..start], &workspace[end..])
+}
 
 pub async fn shell() -> Response<Body> {
     asset_response(SHELL, "text/html; charset=utf-8")
@@ -33,7 +36,7 @@ pub async fn workspace() -> Response<Body> {
         "{{SPEECH_SETUP_APPLICABLE}}",
         if applicable { "true" } else { "false" },
     );
-    let html = html.replace("{{STORAGE_PRIVACY}}", STORAGE_PRIVACY);
+    let html = page(&html, cfg!(unix));
     Response::builder()
         .header(header::CONTENT_TYPE, "text/html; charset=utf-8")
         .body(Body::from(html))
@@ -56,4 +59,36 @@ fn asset_response(bytes: &'static [u8], content_type: &'static str) -> Response<
         .header(header::CONTENT_TYPE, content_type)
         .body(Body::from(bytes))
         .expect("embedded health asset response")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{WORKSPACE, page};
+
+    #[test]
+    fn only_a_unix_journal_asks_about_its_folders_privacy() {
+        assert_eq!(page(WORKSPACE, true), WORKSPACE);
+        let other = page(WORKSPACE, false);
+        assert!(WORKSPACE.contains("data-storage-privacy-consent"));
+        assert!(!other.contains("torage-privacy") && !other.contains("storagePrivacy"));
+        // One section fewer, and every other line as it was.
+        let sections = |html: &str| {
+            (
+                html.matches("<section").count(),
+                html.matches("</section>").count(),
+            )
+        };
+        let (opened, closed) = sections(WORKSPACE);
+        assert_eq!(sections(&other), (opened - 1, closed - 1));
+        let kept: Vec<&str> = other
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .collect();
+        let all: Vec<&str> = WORKSPACE
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .collect();
+        assert_eq!(all.len() - kept.len(), 6);
+        assert!(all.starts_with(&kept[..10]) && all.ends_with(&kept[kept.len() - 10..]));
+    }
 }

@@ -2231,7 +2231,12 @@ h2.card-title {
     </details>
   </section>
 
-  {{STORAGE_PRIVACY}}
+  <section class="dashboard-card" id="storagePrivacy" aria-labelledby="storagePrivacyTitle" hidden>
+    <h2 class="card-title" id="storagePrivacyTitle">{{journal.window.health.storage.privacy.heading}}</h2>
+    <p data-storage-privacy-message role="status" aria-live="polite"></p>
+    <button type="button" class="action-btn" data-storage-privacy-consent>{{journal.window.health.storage.privacy.accept}}</button>
+    <p data-storage-privacy-result role="status" hidden></p>
+  </section>
 
   <section class="dashboard-card" id="localPrograms" hidden>
     <h2 class="card-title">{{journal.window.health.section.heading.programs.using.the.older.local.connection}}</h2>

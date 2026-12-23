@@ -156,22 +156,17 @@ fn ac3_replays_all_captured_health_cases_through_the_shell() {
                                         .runtime_kind,
                                     Some(SttRuntimeKind::LinuxCpp | SttRuntimeKind::MacosCoreml)
                                 );
-                                wanted = Value::String(
-                                    String::from_utf8(
-                                        solstone_core_convey_shell::assets::served_from_source(
-                                            include_bytes!("../assets/workspace.html"),
-                                        ),
-                                    )
+                                let source = solstone_core_convey_shell::assets::served_from_source(
+                                    include_bytes!("../assets/workspace.html"),
+                                );
+                                let html = String::from_utf8(source)
                                     .expect("served workspace is UTF-8")
-                                        .replace(
-                                            "{{SPEECH_SETUP_APPLICABLE}}",
-                                            if applicable { "true" } else { "false" },
-                                        )
-                                        .replace(
-                                            "{{STORAGE_PRIVACY}}",
-                                            crate::assets::STORAGE_PRIVACY,
-                                        ),
-                                )
+                                    .replace(
+                                        "{{SPEECH_SETUP_APPLICABLE}}",
+                                        if applicable { "true" } else { "false" },
+                                    );
+                                wanted =
+                                    Value::String(crate::assets::page(&html, cfg!(unix)));
                             }
                             _ => {}
                         }

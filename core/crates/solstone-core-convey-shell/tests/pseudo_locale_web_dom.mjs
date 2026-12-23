@@ -352,16 +352,7 @@ for (const view of allViews) {
   }
   views.add(view);
   scenarios.add(`view.${view}.template`);
-  let templateHtml = fs.readFileSync(full, 'utf8');
-  if (view === 'health') {
-    // Health substitutes {{STORAGE_PRIVACY}} at serve time in assets.rs.
-    const healthAssets = fs.readFileSync(
-      path.join(ROOT, 'core/crates/solstone-core-health-web/src/assets.rs'),
-      'utf8',
-    );
-    const sp = healthAssets.match(/STORAGE_PRIVACY:\s*&str\s*=\s*r#"([\s\S]*?)"#;/);
-    templateHtml = templateHtml.replace('{{STORAGE_PRIVACY}}', sp ? sp[1] : '');
-  }
+  const templateHtml = fs.readFileSync(full, 'utf8');
   auditHtmlTemplate(`view:${view}`, templateHtml);
 }
 
