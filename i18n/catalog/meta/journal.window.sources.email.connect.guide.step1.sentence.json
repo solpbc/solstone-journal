@@ -1,0 +1,25 @@
+{
+  "description": "Step 1 of the Gmail set-up guide.",
+  "context": "Journal window, sources, email: the first of three numbered steps. The words between $link_start and $link_end are a link to Google's app passwords page. Put them wherever they read best in the sentence.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "link_start",
+      "type": "string"
+    },
+    {
+      "name": "link_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3088f5b301be0a9e074b29575c6c8ea931beaefec96bd4abd038968953a383b6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

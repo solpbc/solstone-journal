@@ -1,6 +1,6 @@
 {
-  "description": "Metadata line on the ready copy card.",
-  "context": "journal-window. Metadata line on the ready copy card.",
+  "description": "Details of an export that is ready, made today.",
+  "context": "Journal window, export: one line on the card for the ready copy. $mode names the kind of copy, $size reads like \"1.2 GB\", and $when is only a time, like \"2:05 PM\".",
   "bundles": [
     "journal-window"
   ],

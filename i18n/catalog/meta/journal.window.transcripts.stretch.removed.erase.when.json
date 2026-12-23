@@ -1,0 +1,35 @@
+{
+  "description": "When a segment will be erased from the trash for good.",
+  "context": "Journal window, transcripts view, shown for a segment that is in the trash. \"it\" is the segment. $erase_day is always a date, like \"tue, nov 17\" or \"Di., 17. Nov.\", with a year when it isn't this one. It is never \"today\" or \"tomorrow\": those have their own versions, so write the date version with whatever words a date needs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    },
+    {
+      "name": "erase_day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "e6311e255d78ac4d98bdfc71a29c8711cd7cd6e14e661aa725a2a6553d846cc8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "when",
+    "type": "string",
+    "enum_values": [
+      "today",
+      "tomorrow",
+      "date"
+    ],
+    "enum_default": "date"
+  }
+}

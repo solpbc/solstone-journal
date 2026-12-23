@@ -3016,10 +3016,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
     *[other] { $first_day } မှ { $last_day } အထိ ကိုယ်လက်လေ့ကျင့်ခန်း { $workout_count } ကြိမ်
 }
 
-journal.window.import.removal.receipt.erase.date.many = ပြန်လည်မရယူပါက { $scheduled_erase_day } တွင် အပြီးဖျက်မည်။
-
-journal.window.import.removal.receipt.erase.date.one = ပြန်လည်မရယူပါက { $scheduled_erase_day } တွင် အပြီးဖျက်မည်။
-
 journal.window.import.removal.receipt.erased.import = ထည့်သွင်းမှုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->

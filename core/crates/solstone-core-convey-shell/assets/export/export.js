@@ -69,11 +69,26 @@
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) return isoString;
     try {
+      const options = { hour: 'numeric', minute: '2-digit' };
+      if (global.JournalClock) return global.JournalClock.formatInstant(date, options);
       const loc = (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
-      return date.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+      return date.toLocaleTimeString(loc, options);
     } catch (_err) {
       return isoString;
     }
+  }
+
+  // A copy prepared today says its time. One from an earlier day says which
+  // day too, on the journal's own calendar.
+  function preparedArgs(isoString) {
+    const time = formatPreparedTime(isoString);
+    const date = new Date(isoString);
+    const clock = global.JournalClock;
+    if (!isoString || Number.isNaN(date.getTime()) || !clock) return { dated: false, args: [['when', time]] };
+    const key = clock.dayKey(date);
+    return key === clock.today()
+      ? { dated: false, args: [['when', time]] }
+      : { dated: true, args: [['day', global.JournalI18n.dateInSentence(global.JournalFormat.dayFull(key))], ['time', time]] };
   }
 
   function minutesSince(isoString, nowMs) {
@@ -1012,15 +1027,16 @@
       head.appendChild(el(doc, 'h1', null, t('journal.window.export.ready.title')));
       root.appendChild(head);
 
+      const prepared = preparedArgs(ready.created_at);
       root.appendChild(
         el(
           doc,
           'p',
           'export-lede',
-          t('journal.window.export.ready.meta', [
+          t(prepared.dated ? 'journal.window.export.ready.meta.dated' : 'journal.window.export.ready.meta', [
             ['mode', t(isLight ? 'journal.window.export.mode.light.label' : 'journal.window.export.mode.full.label')],
             ['size', formatBytes(ready.size_bytes)],
-            ['when', formatPreparedTime(ready.created_at)],
+            ...prepared.args,
           ])
         )
       );

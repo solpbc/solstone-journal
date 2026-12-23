@@ -2561,10 +2561,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
    *[other] { $workout_count } allenamenti da { $first_day } a { $last_day }
 }
 
-journal.window.import.removal.receipt.erase.date.many = si cancellano il { $scheduled_erase_day }, a meno che non le recuperi.
-
-journal.window.import.removal.receipt.erase.date.one = si cancella il { $scheduled_erase_day }, a meno che non la recuperi.
-
 journal.window.import.removal.receipt.erased.import = importazione cancellata dal tuo diario
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->

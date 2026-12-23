@@ -546,8 +546,6 @@ journal.window.agents.connection.permissions.heading.all = permissões de { $age
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } perde o acesso na próxima solicitação. o que ele já leu continua com ele. a atividade e as lembranças dele continuam no seu diário.
 
-journal.window.agents.connection.replay.disconnected = seu diário desconectou { $agent_name } em { $connection_route } porque o token que ele usa para continuar conectado foi usado duas vezes. conecte-o de novo com um novo código de pareamento.
-
 journal.window.agents.connection.request.more.count = { $quantity ->
         [one] e mais { $count }.
         [many] e mais { $count }.
@@ -753,8 +751,6 @@ journal.window.agents.memory.recall.count = { $quantity ->
         [many] ele pode encontrar de novo { $count } de lembranças dele.
        *[other] ele pode encontrar de novo { $count } lembranças dele.
     }
-
-journal.window.agents.memory.receipt.erase.day = será apagada ({ $erase_day }), a menos que você a recupere.
 
 journal.window.agents.memory.receipt.erase.failed = não foi possível apagar essa lembrança
 

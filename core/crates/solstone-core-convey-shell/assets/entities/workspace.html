@@ -4678,7 +4678,8 @@ function renderLinkedinConnection(entity, box, connection, removed) {
   const heading = document.createElement('h5');
   heading.textContent = window.JournalI18n.render(LINKEDIN_COPY + 'heading');
   box.appendChild(heading);
-  const day = (value) => formatDateShort(value) || value;
+  // Always a date: "connected on today" doesn't read in any language.
+  const day = (value) => window.JournalFormat.dayFull(value) || value;
   line('connected', [['day', day(connection.connected)]]);
   const { title, company } = connection;
   if (title && company) line('listed.both', [['title', title], ['company', company], ['day', day(connection.exported)]]);
@@ -9036,7 +9037,7 @@ const ENTITY_DELETE_COPY = {
     record_damaged: window.JournalI18n.render('journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2'),
   },
   receipt: {
-    moved: { title: window.JournalI18n.render('journal.window.entities.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.entities.delete.erases.unless.you.recover.it', [['erase_day', String(date ?? '')]]) },
+    moved: { title: window.JournalI18n.render('journal.window.entities.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.entities.delete.erases.when', window.JournalFormat.eraseArgs(date)) },
     recovered: { title: window.JournalI18n.render('journal.window.entities.delete.recovered.one'), message: window.JournalI18n.render('journal.window.entities.message.it.s.back.in.your.journal') },
     erased: { title: window.JournalI18n.render('journal.window.entities.delete.noun.erased.from.your.journal') },
     recoverFailed: { title: window.JournalI18n.render('journal.window.entities.delete.couldn.t.recover.that'), message: window.JournalI18n.render('journal.window.entities.message.it.s.still.in.the.trash') },
@@ -9048,7 +9049,7 @@ const ENTITY_DELETE_COPY = {
     noAnswerRecover: { title: window.JournalI18n.render('journal.window.entities.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.entities.message.it.may.already.be.back.in') },
   },
   set: {
-    moved: { title: ({ n }) => window.JournalI18n.render('journal.window.entities.delete.moved.to.the.trash', [...entityCountArgs('total', n, String(n))]), message: ({ date }) => window.JournalI18n.render('journal.window.entities.delete.they.erase.unless.you.recover', [['erase_day', String(date ?? '')]]) },
+    moved: { title: ({ n }) => window.JournalI18n.render('journal.window.entities.delete.moved.to.the.trash', [...entityCountArgs('total', n, String(n))]), message: ({ date }) => window.JournalI18n.render('journal.window.entities.delete.they.erase.when', window.JournalFormat.eraseArgs(date)) },
     partMoved: { title: ({ done, n }) => window.JournalI18n.render('journal.window.entities.delete.moved.of.to.the', [...entityCountArgs('processed', done, String(done)), ...entityCountArgs('total', n, String(n))]) },
     still: ({ k }) => window.JournalI18n.render('journal.window.entities.delete.still.many.couldn.t.be.moved.and', entityCountArgs('remaining', k, String(k))),
     marked: ({ k }) => window.JournalI18n.render('journal.window.entities.delete.marked.many.couldn.t.be.moved.and', entityCountArgs('remaining', k, String(k))),
@@ -9090,12 +9091,12 @@ function entityDeleteEl(tag, className, text) {
   return node;
 }
 
-// The erase date on the journal's own clock, worded as the trash page words it.
+// The day something erases, on the journal's own clock. `eraseArgs` words it.
 function entityEraseDate(eraseAt) {
   const instant = new Date(eraseAt);
   if (!eraseAt || Number.isNaN(instant.getTime())) return '';
   const day = window.JournalClock ? window.JournalClock.dayKey(instant) : instant.toISOString().slice(0, 10).replace(/-/g, '');
-  return /^\d{8}$/.test(day) ? window.JournalFormat.day(day).toLowerCase() : '';
+  return /^\d{8}$/.test(day) ? day : '';
 }
 
 function entityReason(reason) {
@@ -11676,7 +11677,7 @@ function createHiddenRow(entry) {
   if (/^\d{8}$/.test(entry.last_seen || '')) {
     const last = document.createElement('span');
     last.className = 'ent-hidden-last';
-    last.textContent = entityWindowText('journal.window.entities.detected.hidden.last.detected', { day: window.JournalFormat.day(entry.last_seen).toLowerCase() });
+    last.textContent = entityWindowText('journal.window.entities.detected.hidden.last.detected', { day: window.JournalI18n.dateInSentence(window.JournalFormat.day(entry.last_seen)) });
     lastCell.appendChild(last);
   }
   const unhideBtn = document.createElement('button');

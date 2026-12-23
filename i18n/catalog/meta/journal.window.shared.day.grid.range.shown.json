@@ -1,0 +1,25 @@
+{
+  "description": "Read aloud when a date range is picked.",
+  "context": "Journal window, date picker, read by screen readers. Both are always dates with their weekday, like \"Tuesday, July 14\", never \"today\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "first_day",
+      "type": "string"
+    },
+    {
+      "name": "last_day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fcb884490b6262f7539ef795fde7c7a7ef6ee3b563340974a27406dfac38e495",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

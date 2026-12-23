@@ -2039,7 +2039,19 @@ test('Bluesky sync row covers steady, multi-account, syncing, paused, off, unava
   });
   const manyRow = steadyMany.querySelector('[data-sync="bluesky"]');
   assert.strictEqual(manyRow.querySelector('.ss-pill').getAttribute('data-state'), 'on');
-  assert.ok(manyRow.textContent.includes(t('journal.window.sources.bluesky.row.steady.many', [['accounts', '2'], ['count', '13'], ['when', '5 minutes ago']])));
+  assert.ok(manyRow.textContent.includes(t('journal.window.sources.bluesky.row.steady.accounts', [['accounts', '2'], ['quantity', 13], ['count', '13'], ['when', '5 minutes ago']])));
+
+  // The plural follows the total, or what is in so far when nobody knows it.
+  for (const [target, id, args] of [
+    [5, 'of.count', [['quantity', 5], ['done', '1'], ['total', '5']]],
+    [null, 'count', [['quantity', 1], ['count', '1']]],
+  ]) {
+    const syncing = render({ clients: ok([]), bluesky: { status: 200, body: { accounts: [
+      { did: 'did:plc:1', handle: 'alice.example', phase: 'syncing', connected: true, progress: { active: true, fetched: 1, target }, counts: {} },
+    ] } } });
+    assert.ok(syncing.querySelector('[data-sync="bluesky"]').textContent.includes(
+      t(`journal.window.sources.bluesky.row.syncing.${id}`, [['account', '@alice.example'], ...args])));
+  }
 
   const attn = render({
     clients: ok([]),

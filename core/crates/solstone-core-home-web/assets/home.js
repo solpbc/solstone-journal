@@ -2807,9 +2807,8 @@
       if (!time) return '';
       const date = /^(\d{4})(\d{2})(\d{2})$/.exec(String(at.date || ''));
       if (!date) return time;
-      const day = new Date(Number(date[1]), Number(date[2]) - 1, Number(date[3]))
-        .toLocaleString(window.JournalI18n.formatLocale, { month: 'short', day: 'numeric' })
-        .toLowerCase();
+      const day = window.JournalI18n.dateInSentence(new Date(Number(date[1]), Number(date[2]) - 1, Number(date[3]))
+        .toLocaleString(window.JournalI18n.formatLocale, { month: 'short', day: 'numeric' }));
       return window.JournalI18n.render('journal.window.home.body.time.with.day', [['time', String(time)], ['day', String(day)]]);
     }
 

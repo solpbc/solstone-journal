@@ -117,6 +117,13 @@ function createHarness(opts) {
   });
   sandbox.window = sandbox;
   sandbox.top = sandbox;
+  if (opts.clock) {
+    for (const name of ['journal_clock.js', 'date_format.js']) {
+      vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/static', name), 'utf8'), sandbox, { filename: name });
+    }
+    sandbox.JournalClock.seed({ tz: opts.clock.tz, label: 'Journal' });
+    sandbox.JournalClock.setNow(() => Date.parse(opts.clock.now));
+  }
   vm.runInContext(hostJs, sandbox, { filename: 'journal-web-host.js' });
   if (opts.olderPairedHost) {
     sandbox.solstoneJournalHost = { version: 2, types: ['import.pick'], send() {} };
@@ -284,6 +291,28 @@ async function run(name, fn) {
     assert.ok(h2.root.textContent.includes("terminal on your journal's computer"));
     assert.ok(h2.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
     h2.dispose();
+  });
+
+  // A copy from an earlier day says which day, on the journal's own clock: it
+  // was still the 26th in Denver when this one was made, whatever the browser's zone.
+  await run('ready copy says its day once that day is past', async () => {
+    const lede = async (nowIso) => {
+      const ready = { export_id: 'exp_day', mode: 'full', filename: 'x.zip', size_bytes: 1000, sha256: 'ab', etag: '"ab"',
+        created_at: '2026-11-27T03:14:00Z', contents_changed_since: false, days_count: 1, files_count: 1, download_path: '/d', legacy_download_path: '/l' };
+      const h = createHarness({
+        fetch: (url) => url.includes('/estimate') ? jsonResp(200, sampleEstimate())
+          : jsonResp(200, { status: 'ready', other_requester_busy: false, active_job: null, ready }),
+        clock: { tz: 'America/Denver', now: nowIso },
+      });
+      await flush();
+      const text = h.root.querySelectorAll('.export-lede').map((node) => node.textContent).find((line) => line.includes(' · '));
+      h.dispose();
+      return text;
+    };
+    const sameDay = await lede('2026-11-27T05:00:00Z');
+    assert.ok(/8:14/.test(sameDay) && !/26/.test(sameDay), sameDay);
+    const nextDay = await lede('2026-11-27T20:00:00Z');
+    assert.ok(/8:14/.test(nextDay) && /\b26\b/.test(nextDay), nextDay);
   });
 
   // 4. Prepare -> cancel + ready card in browser + inline discard + 409 conflict

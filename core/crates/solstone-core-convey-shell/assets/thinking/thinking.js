@@ -2576,7 +2576,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function thinkingRunReadText(run) {
     const read = run.read;
     if (!read) return '';
-    const day = ['day', window.JournalFormat.day(run.day).toLowerCase()];
+    const day = ['day', window.JournalI18n.dateInSentence(window.JournalFormat.day(run.day))];
     const counted = (value) => [['quantity', window.JournalI18n.cardinalQuantity(value)], ['count', String(value)]];
     const sentences = [];
     if (read.activities > 0) {
@@ -3106,11 +3106,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function shortDate(iso) {
     if (!iso) return '';
     if (window.JournalClock?.formatInstant) {
-      return window.JournalClock.formatInstant(iso, {month: 'short', day: 'numeric'}).toLowerCase();
+      return window.JournalI18n.dateInSentence(window.JournalClock.formatInstant(iso, {month: 'short', day: 'numeric'}));
     }
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleDateString(undefined, {month: 'short', day: 'numeric'}).toLowerCase();
+    return window.JournalI18n.dateInSentence(date.toLocaleDateString(window.JournalI18n.formatLocale, {month: 'short', day: 'numeric'}));
   }
 
   function buildNotice(key, { tone = '', owner = false, holdCard = false } = {}) {
@@ -4909,7 +4909,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   function byoSetupLabel(brain) {
     if (brain.kind !== 'byo') return activeLaneLabel(brain.kind);
-    if (brain.byoKind === 'endpoint') return copy.lane_switch?.setup_endpoint || window.JournalI18n.render('journal.window.thinking.local.status.endpoint');
     return brain.providerLabel || activeLaneLabel('byo');
   }
 
@@ -4945,7 +4944,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     } else if (target === 'local') {
       setText(
         'switchNote',
-        window.JournalI18n.render('journal.window.thinking.lane.switch.local', [['current_setup', String(byoSetupLabel(brain))]]),
+        brain.kind === 'byo' && brain.byoKind === 'endpoint'
+          ? window.JournalI18n.render('journal.window.thinking.lane.switch.local.from.endpoint')
+          : window.JournalI18n.render('journal.window.thinking.lane.switch.local', [['current_setup', String(byoSetupLabel(brain))]]),
       );
     } else {
       setText('switchNote', window.JournalI18n.render('journal.window.thinking.status.text.you.can.switch.back.anytime'));
@@ -7265,13 +7266,13 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (value > 0 && value < 1) return window.JournalI18n.render('journal.window.thinking.window.state.text.under');
       return `${Math.round(value)}%`;
     };
-    const dayLabel = (day) => window.JournalFormat.day(day).toLowerCase();
+    const dayLabel = (day) => window.JournalI18n.dateInSentence(window.JournalFormat.day(day));
     const hourLabel = (start) => {
       const at = new Date(start * 1000);
       const text = window.JournalClock
         ? window.JournalClock.formatInstant(at, {hour: 'numeric'})
         : at.toLocaleString(undefined, {hour: 'numeric'});
-      return text.toLowerCase().replace(/ /g, ' ');
+      return window.JournalI18n.dateInSentence(text).replace(/ /g, ' ');
     };
     const whenLabel = (bar) => (bar.start === undefined
       ? dayLabel(bar.day)

@@ -424,8 +424,6 @@ journal.window.agents.connection.permissions.heading = ce à quoi { $agent_name 
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } perd l’accès à partir de sa prochaine requête. l’agent garde ce qu’il a déjà lu. son activité et ses souvenirs restent dans ton journal.
 
-journal.window.agents.connection.replay.disconnected = ton journal a déconnecté { $agent_name } sur { $connection_route }, car le jeton qui maintient la connexion a été utilisé deux fois. reconnecte l’agent avec un nouveau code d’association.
-
 journal.window.agents.connection.request.more.count = { $quantity ->
     [one] et { $count } de plus.
     [many] et { $count } de plus.
@@ -619,8 +617,6 @@ journal.window.agents.memory.recall.count = { $quantity ->
     [many] il peut retrouver { $count } de ses souvenirs.
    *[other] il peut retrouver ses { $count } souvenirs.
     }
-
-journal.window.agents.memory.receipt.erase.day = effacement prévu { $erase_day } sauf si tu le récupères.
 
 journal.window.agents.memory.receipt.erase.failed = impossible d’effacer ce souvenir
 

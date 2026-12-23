@@ -189,7 +189,13 @@ journal.window.agents.connection.permissions.heading = what { $agent_name } may 
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } loses access on its next request. what it already read stays with it. its activity and its memories stay in your journal.
 
-journal.window.agents.connection.replay.disconnected = your journal disconnected { $agent_name } on { $connection_route } because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+        [local] your journal disconnected { $agent_name } on your journal's computer because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+        [lan] your journal disconnected { $agent_name } on your network because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+        [relay] your journal disconnected { $agent_name } on solstone.me because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+        [byo] your journal disconnected { $agent_name } on your own domain because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+       *[other] your journal disconnected { $agent_name } because the token it uses to stay connected was used twice. connect it again with a new pairing code.
+    }
 
 journal.window.agents.connection.request.more.count = { $quantity ->
         [one] and { $count } more.
@@ -299,7 +305,11 @@ journal.window.agents.memory.recall.count = { $quantity ->
        *[other] it can recall its { $count } memories.
     }
 
-journal.window.agents.memory.receipt.erase.day = erases { $erase_day } unless you recover it.
+journal.window.agents.memory.receipt.erase.when = { $when ->
+        [today] erases today unless you recover it.
+        [tomorrow] erases tomorrow unless you recover it.
+       *[date] erases { $erase_day } unless you recover it.
+    }
 
 journal.window.agents.memory.receipt.erase.failed = couldn't erase that memory
 
@@ -1369,7 +1379,11 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava's figures: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = erases { $erase_day } unless you recover it.
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+        [today] erases today unless you recover it.
+        [tomorrow] erases tomorrow unless you recover it.
+       *[date] erases { $erase_day } unless you recover it.
+    }
 
 journal.window.chrome.console.action.clear = clear
 
@@ -1619,7 +1633,11 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     }
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = erases { $erase_day } unless you recover it.
+journal.window.entities.delete.erases.when = { $when ->
+        [today] erases today unless you recover it.
+        [tomorrow] erases tomorrow unless you recover it.
+       *[date] erases { $erase_day } unless you recover it.
+    }
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
         [one] its place and notes in { $facets } facet
@@ -1724,7 +1742,11 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
        *[other] { $remaining } couldn't be moved and are still in your journal, marked below.
     }
 
-journal.window.entities.delete.they.erase.unless.you.recover = they erase { $erase_day } unless you recover them.
+journal.window.entities.delete.they.erase.when = { $when ->
+        [today] they erase today unless you recover them.
+        [tomorrow] they erase tomorrow unless you recover them.
+       *[date] they erase { $erase_day } unless you recover them.
+    }
 
 journal.window.entities.detail.aliases.other.names = also known as: { $aliases }
 
@@ -2409,7 +2431,7 @@ journal.window.facets.activities.people.recorded.one = with { $person }
 
 journal.window.facets.activities.people.recorded.two = with { $first_person } and { $second_person }
 
-journal.window.facets.activities.place.recorded.then = { $device_name } was { $place } then
+journal.window.facets.activities.place.device.then = { $device_name } was { $place } then
 
 journal.window.facets.activities.response.detail.disallowed.fields = patch contains disallowed fields: { $field_list }
 
@@ -4503,9 +4525,17 @@ journal.window.import.removal.items.workout.span = { $quantity ->
    *[other] { $workout_count } workouts from { $first_day } to { $last_day }
 }
 
-journal.window.import.removal.receipt.erase.date.many = they erase { $scheduled_erase_day } unless you recover them.
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+        [today] they erase today unless you recover them.
+        [tomorrow] they erase tomorrow unless you recover them.
+       *[date] they erase { $erase_day } unless you recover them.
+    }
 
-journal.window.import.removal.receipt.erase.date.one = erases { $scheduled_erase_day } unless you recover it.
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+        [today] erases today unless you recover it.
+        [tomorrow] erases tomorrow unless you recover it.
+       *[date] erases { $erase_day } unless you recover it.
+    }
 
 journal.window.import.removal.receipt.erased.import = import erased from your journal
 
@@ -5325,7 +5355,11 @@ journal.window.settings.facet.mute.toast = muted "{ $facet }". past history and 
 
 journal.window.settings.facet.mute.toast.unmute = unmute
 
-journal.window.settings.facet.receipt.erase.date = erases { $erase_day } unless you recover it.
+journal.window.settings.facet.receipt.erase.when = { $when ->
+        [today] erases today unless you recover it.
+        [tomorrow] erases tomorrow unless you recover it.
+       *[date] erases { $erase_day } unless you recover it.
+    }
 
 journal.window.settings.facet.receipt.erase.failed = couldn't erase that facet
 
@@ -6611,7 +6645,11 @@ journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity 
        *[other] the { $segments } segments from it that wait in the trash on their own are erased with it.
     }
 
-journal.window.settings.trash.erase.day = erases { $erase_day }
+journal.window.settings.trash.erase.when = { $when ->
+        [today] erases today
+        [tomorrow] erases tomorrow
+       *[date] erases { $erase_day }
+    }
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
         [one] erased { $count } entity from your journal.
@@ -6931,9 +6969,11 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, rollup pending
 
-journal.window.shared.day.grid.range.anchor = finishes the range from{ $slot1 }{ $start_day }
+journal.window.shared.day.grid.range.shown = showing { $first_day } to { $last_day }
 
-journal.window.shared.day.grid.range.start = range starts{ $slot1 }{ $start_day }. pick the last day.
+journal.window.shared.day.grid.range.last = finishes the range from { $start_day }
+
+journal.window.shared.day.grid.range.first = range starts { $start_day }. pick the last day.
 
 journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
     [one] recordings with audio: { $count }
@@ -6945,6 +6985,10 @@ journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
    *[other] statements you taught: { $count }
 }
 
+journal.window.shared.gate.drawer.not.measured = n/a
+
+journal.window.shared.gate.drawer.seconds = { $seconds }s
+
 journal.window.shared.gate.drawer.statement.median.required.seconds = median statement length { $observed }s, needs { $minimum }s
 
 journal.window.shared.gate.drawer.statement.median.seconds = median statement length { $observed }s
@@ -6952,6 +6996,8 @@ journal.window.shared.gate.drawer.statement.median.seconds = median statement le
 journal.window.shared.gate.drawer.statement.median.unavailable = median statement length n/a
 
 journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = median statement length n/a, needs { $minimum }s
+
+journal.window.shared.gate.drawer.statements = statements
 
 journal.window.shared.gate.drawer.statements.observed.and.required.count = { $quantity ->
         [one] { $observed } longer statement so far, needs { $minimum_quantity ->
@@ -12449,7 +12495,7 @@ journal.window.map.list.conjunction = { $leading }{ $slot1 }and{ $slot2 }{ $last
 
 journal.window.map.month.area.around = around{ $slot1 }{ $name }
 
-journal.window.map.month.choice.trip = on the{ $slot1 }{ $date }{ $slot2 }trip
+journal.window.map.month.choice.trip.dates = on the { $date } trip
 
 journal.window.map.month.day.location.none = your journal has no location from{ $slot1 }{ $date }. location may have been paused or off, or the phone may not have reached your journal. your journal can't tell which.
 
@@ -12467,7 +12513,9 @@ journal.window.map.month.live.fit = map fitted
 
 journal.window.map.month.live.showing.choice = showing{ $slot1 }{ $name }
 
-journal.window.map.month.live.zoom.amount = zoomed{ $slot1 }{ $zoom }
+journal.window.map.month.live.zoomed.out = zoomed out
+
+journal.window.map.month.live.zoomed.in = zoomed in
 
 journal.window.map.month.map.nothing.drawn = nothing drawn here
 
@@ -13334,6 +13382,12 @@ journal.window.shared.day.grid.visible.text.pending.rollup = pending rollup
 journal.window.shared.day.grid.visible.text.yes = yes
 
 journal.window.shared.diagnostic.console.reason.code = reason code
+
+journal.window.shared.diagnostic.console.context = context
+
+journal.window.shared.diagnostic.console.reference = reference
+
+journal.window.shared.diagnostic.console.time = time
 
 journal.window.shared.diagnostic.console.server.reason = Server reason
 
@@ -15722,6 +15776,8 @@ journal.window.thinking.lane.switch.keep.current = keep using { $current_setup }
 
 journal.window.thinking.lane.switch.local = processing will run right on your journal's computer. your { $current_setup } setup stays saved. switch back anytime.
 
+journal.window.thinking.lane.switch.local.from.endpoint = processing will run right on your journal's computer. your endpoint stays saved. switch back anytime.
+
 journal.window.thinking.lane.unsupported.keep.active = your journal's computer doesn't have a supported GPU, so a local model would be too slow to use. you can still use { $active_lane }.
 
 journal.window.thinking.link.label.minimum.requirements = minimum requirements ↗
@@ -16850,7 +16906,11 @@ journal.window.transcripts.speaker.voice.only.title.uncounted = name matching li
 
 journal.window.transcripts.stretch.delete.start.label = delete a stretch of time, starting { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = it erases { $erase_date } unless you recover it.
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+        [today] it erases today unless you recover it.
+        [tomorrow] it erases tomorrow unless you recover it.
+       *[date] it erases { $erase_day } unless you recover it.
+    }
 
 journal.window.transcripts.stretch.receipt.erase.range = erased { $date_range } from your journal
 
@@ -16858,9 +16918,17 @@ journal.window.transcripts.stretch.receipt.move.range = moved { $date_range } to
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } recovered
 
-journal.window.transcripts.stretch.removed.erase.date = it erases { $erase_date } unless you recover it.
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+        [today] it erases today unless you recover it.
+        [tomorrow] it erases tomorrow unless you recover it.
+       *[date] it erases { $erase_day } unless you recover it.
+    }
 
-journal.window.transcripts.stretch.removed.range.and.date = it went with everything from { $date_range }, and it comes back only with all of it. it erases { $erase_date } unless you recover it.
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+        [today] it went with everything from { $date_range }, and it comes back only with all of it. it erases today unless you recover it.
+        [tomorrow] it went with everything from { $date_range }, and it comes back only with all of it. it erases tomorrow unless you recover it.
+       *[date] it went with everything from { $date_range }, and it comes back only with all of it. it erases { $erase_day } unless you recover it.
+    }
 
 journal.window.transcripts.timeline.day.range = day timeline ({ $start_time }–{ $end_time })
 
@@ -16931,7 +16999,11 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
        *[other] the others are still in the trash. you can try again from there.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = erases { $erase_date } unless you recover it.
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+        [today] erases today unless you recover it.
+        [tomorrow] erases tomorrow unless you recover it.
+       *[date] erases { $erase_day } unless you recover it.
+    }
 
 journal.window.transcripts.trash.receipt.segment.erase.failed = couldn't erase that segment
 
@@ -16941,7 +17013,11 @@ journal.window.transcripts.trash.receipt.segment.recovered = segment recovered
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = couldn't recover that segment
 
-journal.window.transcripts.trash.receipt.segments.erase.date = they erase { $erase_date } unless you recover them.
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+        [today] they erase today unless you recover them.
+        [tomorrow] they erase tomorrow unless you recover them.
+       *[date] they erase { $erase_day } unless you recover them.
+    }
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] erased { $segments } segment from your journal
@@ -24491,7 +24567,11 @@ journal.window.settings.garmin.runs.modal.recovery = you can recover it from the
 
 journal.window.settings.garmin.runs.receipt.moved = moved that { $garmin } sync run to trash.
 
-journal.window.settings.garmin.runs.receipt.moved.erases = moved that { $garmin } sync run to trash. it will erase on { $date } unless you recover it.
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+        [today] moved that { $garmin } sync run to trash. it will erase today unless you recover it.
+        [tomorrow] moved that { $garmin } sync run to trash. it will erase tomorrow unless you recover it.
+       *[date] moved that { $garmin } sync run to trash. it will erase on { $erase_day } unless you recover it.
+    }
 
 journal.window.settings.garmin.runs.receipt.recovered = recovered that { $garmin } sync run.
 
@@ -25989,9 +26069,27 @@ journal.window.facets.experiences.people.link.person = link someone
 
 journal.window.facets.experiences.people.people = people
 
-journal.window.facets.experiences.people.row.counts = { $sent } shared · { $got } from them
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+        [one] { $sent } shared · { $got_quantity ->
+        [one] { $got } from them
+       *[other] { $got } from them
+    }
+       *[other] { $sent } shared · { $got_quantity ->
+        [one] { $got } from them
+       *[other] { $got } from them
+    }
+    }
 
-journal.window.facets.experiences.people.row.counts.group = { $count } people · { $sent } shared
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+        [one] { $people } person · { $sent_quantity ->
+        [one] { $sent } shared
+       *[other] { $sent } shared
+    }
+       *[other] { $people } people · { $sent_quantity ->
+        [one] { $sent } shared
+       *[other] { $sent } shared
+    }
+    }
 
 journal.window.facets.experiences.people.row.invited = invited { $date }
 
@@ -26773,7 +26871,7 @@ journal.window.sources.email.connect.guide.heading = create a Google app passwor
 
 journal.window.sources.email.connect.guide.step1.link = open Google app passwords
 
-journal.window.sources.email.connect.guide.step1.after = and sign in to your Google account.
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }open Google app passwords{ $link_end } and sign in to your Google account.
 
 journal.window.sources.email.connect.guide.step2 = enter a name like "solstone" and select create.
 
@@ -27986,6 +28084,8 @@ journal.window.export.busy.other = another device is currently preparing or down
 journal.window.export.ready.title = copy ready
 
 journal.window.export.ready.meta = { $mode } · { $size } · prepared { $when }
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · prepared { $day } at { $time }
 
 journal.window.export.ready.credentials = this copy includes your settings and credentials. treat the saved file like a private key, and discard the prepared copy once you've saved it. an unused copy is removed automatically after 24 hours of inactivity.
 
@@ -31621,12 +31721,28 @@ journal.window.sources.bluesky.name = Bluesky
 journal.window.sources.bluesky.catalog.desc = public posts, replies, reactions and Standard.site articles from your Bluesky and Atmosphere accounts
 journal.window.sources.bluesky.row.ready = connect a Bluesky or Atmosphere account to bring in your public posts, articles and reactions.
 journal.window.sources.bluesky.row.setting.up = signed in as { $account }. choose what comes in before anything is saved.
-journal.window.sources.bluesky.row.syncing.known = { $account }: bringing in { $done } of { $total } items.
-journal.window.sources.bluesky.row.syncing.open = { $account }: bringing in { $done } items so far.
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+        [one] { $account }: bringing in { $done } of { $total } item.
+       *[other] { $account }: bringing in { $done } of { $total } items.
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+        [one] { $account }: bringing in { $count } item so far.
+       *[other] { $account }: bringing in { $count } items so far.
+    }
+
 journal.window.sources.bluesky.row.syncing.link = follow older history on status
 journal.window.sources.bluesky.row.empty = { $account } · 0 items · last checked { $when }
-journal.window.sources.bluesky.row.steady.one = { $account } · { $count } items in your journal · last checked { $when }
-journal.window.sources.bluesky.row.steady.many = { $accounts } accounts · { $count } items in your journal · last checked { $when }
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+        [one] { $account } · { $count } item in your journal · last checked { $when }
+       *[other] { $account } · { $count } items in your journal · last checked { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+        [one] { $accounts } accounts · { $count } item in your journal · last checked { $when }
+       *[other] { $accounts } accounts · { $count } items in your journal · last checked { $when }
+    }
+
 journal.window.sources.bluesky.row.paused = { $account } is paused. items already in your journal stay.
 journal.window.sources.bluesky.row.retrying = { $account } is waiting on the account's host and will try again automatically.
 journal.window.sources.bluesky.row.attention.one = { $account } needs attention. nothing new is coming in; items already in your journal stay.
@@ -31700,22 +31816,37 @@ journal.window.sources.bluesky.confirm.range.future = from now on only
 journal.window.sources.bluesky.confirm.range.future.sub = starts from the moment you confirm; older and backdated items stay out
 journal.window.sources.bluesky.confirm.host.limit = your account's host only holds what exists now. posts deleted before the first read, unliked items and earlier changes between checks can't be recovered.
 journal.window.sources.bluesky.confirm.est.heading = what this choice will process
-journal.window.sources.bluesky.confirm.est.segments = { $count } segments
-journal.window.sources.bluesky.confirm.est.days = { $count } days
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } thoughts
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+        [one] { $count } segment
+       *[other] { $count } segments
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+        [one] { $count } thought
+       *[other] { $count } thoughts
+    }
+
 journal.window.sources.bluesky.confirm.est.gloss.before = older history runs newest first and yields to today's journal work. you can pause it on 
 journal.window.sources.bluesky.confirm.est.gloss = older history runs newest first and yields to today's journal work. you can pause it on status.
 journal.window.sources.bluesky.confirm.est.unknown.title = estimate isn't known yet
 journal.window.sources.bluesky.confirm.est.unknown.before = your journal will count segments, days and thoughts as it reads the account's history. older history yields to today's work and can be paused on 
 journal.window.sources.bluesky.confirm.est.unknown.gloss = your journal will count segments, days and thoughts as it reads the account's history. older history yields to today's work and can be paused on status.
 journal.window.sources.bluesky.confirm.action.history = add account and bring in history
-journal.window.sources.bluesky.confirm.action.count = add account and bring in { $count } items
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+        [one] add account and bring in { $count } item
+       *[other] add account and bring in { $count } items
+    }
+
 journal.window.sources.bluesky.confirm.action.future = add account and start from now
 journal.window.sources.bluesky.confirm.action.cancel = cancel without adding
 journal.window.sources.bluesky.acct.details.summary = account details
 journal.window.sources.bluesky.acct.details.with.unsupported = account details · collections not brought in ({ $count })
 journal.window.sources.bluesky.acct.did.note = follows this permanent ID even if you rename your handle or move hosts.
-journal.window.sources.bluesky.prog.known = bringing in { $fetched } of { $target } items
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+        [one] bringing in { $fetched } of { $target } item
+       *[other] bringing in { $fetched } of { $target } items
+    }
+
 journal.window.sources.bluesky.prog.open = bringing in items ({ $fetched } so far)
 journal.window.sources.bluesky.prog.col.post = reading posts
 journal.window.sources.bluesky.prog.col.article = reading Standard.site articles
@@ -31724,9 +31855,21 @@ journal.window.sources.bluesky.prog.col.like = reading likes
 journal.window.sources.bluesky.prog.separate = fetching happens here; older-history processing runs separately and can be paused on { $status_start }status{ $status_end }. new items from today still arrive while older processing is paused.
 journal.window.sources.bluesky.state.empty = connected and up to date. this account has 0 matching items so far.
 journal.window.sources.bluesky.state.partial = some history hasn't finished arriving yet. items already in your journal are ready to read.
-journal.window.sources.bluesky.state.media.pending = { $count } media attachments are still arriving or processing.
-journal.window.sources.bluesky.state.media.missing = { $count } media attachments couldn't be retrieved from the account host. their posts stay in your journal.
-journal.window.sources.bluesky.state.unreadable = { $count } records couldn't be read and were skipped.
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+        [one] { $count } media attachment is still arriving or processing.
+       *[other] { $count } media attachments are still arriving or processing.
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+        [one] { $count } media attachment couldn't be retrieved from the account host. its post stays in your journal.
+       *[other] { $count } media attachments couldn't be retrieved from the account host. their posts stay in your journal.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+        [one] { $count } record couldn't be read and was skipped.
+       *[other] { $count } records couldn't be read and were skipped.
+    }
+
 journal.window.sources.bluesky.state.ratelimit = your account's host asked your journal to slow down. it will keep going automatically after { $when }.
 journal.window.sources.bluesky.state.ratelimit.plain = your account's host asked your journal to slow down. it will keep going automatically.
 journal.window.sources.bluesky.state.offline = couldn't reach { $pds } on the last check. your journal will try again when it's reachable.
@@ -31743,7 +31886,11 @@ journal.window.sources.bluesky.fact.bringing = bringing in
 journal.window.sources.bluesky.fact.last.check = last successful check
 journal.window.sources.bluesky.fact.last.check.none = not completed yet
 journal.window.sources.bluesky.fact.removed = deleted by you
-journal.window.sources.bluesky.fact.removed.val = { $count } items (won't come back on a later sync)
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+        [one] { $count } item (won't come back on a later sync)
+       *[other] { $count } items (won't come back on a later sync)
+    }
+
 journal.window.sources.bluesky.fact.since = since { $date }
 journal.window.sources.bluesky.action.check = check now
 journal.window.sources.bluesky.action.change = change what comes in
@@ -32219,7 +32366,11 @@ journal.window.map.place.stays.show.more = show more ({ $remaining } left)
 
 journal.window.map.time.since = from { $start }
 
+journal.window.map.time.since.day = from { $start }
+
 journal.window.map.time.until = until { $end }
+
+journal.window.map.time.until.day = until { $end }
 
 journal.window.home.week.navigation.today = today
 
@@ -33230,6 +33381,46 @@ journal.window.shared.app.label.disable = disable
 journal.window.shared.status.pane.post.failed = couldn't complete that action. try again.
 
 journal.window.agents.activity.outcome.stored = stored
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } unknown ending
+       *[other] { $number_start }{ $count }{ $number_end } unknown endings
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } couldn't complete
+       *[other] { $number_start }{ $count }{ $number_end } couldn't complete
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } refused
+       *[other] { $number_start }{ $count }{ $number_end } refused
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } nothing matched
+       *[other] { $number_start }{ $count }{ $number_end } nothing matched
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } served
+       *[other] { $number_start }{ $count }{ $number_end } served
+    }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } original deleted
+       *[other] { $number_start }{ $count }{ $number_end } originals deleted
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } already stored
+       *[other] { $number_start }{ $count }{ $number_end } already stored
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+        [one] { $number_start }{ $count }{ $number_end } stored
+       *[other] { $number_start }{ $count }{ $number_end } stored
+    }
 
 journal.window.agents.activity.outcome.served = served
 

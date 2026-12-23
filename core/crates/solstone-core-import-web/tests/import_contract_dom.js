@@ -739,6 +739,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     notifications: { show: (notice) => { notices.push(notice); return notices.length; } },
   };
   window.JournalFormat = {
+    eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]],
     day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, timestamp: (ms) => `at ${ms}`,
     segmentTime: (key) => `time ${key}`,
   };

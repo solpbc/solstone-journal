@@ -11,7 +11,7 @@
 //! a night or workout that started on a hidden day is left out, and the day
 //! says which hidden day took it.
 
-use solstone_core_convey_http::window_catalog::{response_locale, strings, text};
+use solstone_core_convey_http::window_catalog::{date_in_sentence, response_locale, strings, text};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -80,9 +80,11 @@ fn time_words(
             [
                 (
                     "date",
-                    &short_day(&solstone_core_time::day_key(local.date()), locale)
-                        .unwrap_or_default()
-                        .to_lowercase(),
+                    &date_in_sentence(
+                        &short_day(&solstone_core_time::day_key(local.date()), locale)
+                            .unwrap_or_default(),
+                        locale,
+                    ),
                 ),
                 ("time", &label),
             ],
@@ -439,4 +441,20 @@ pub(crate) fn build_day(root: &Path, day: &str, locale: &str) -> Result<Value, S
         "earlier_imports": day_lines(root, day, locale),
         "nearest": nearest(&days, day, locale),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_time_the_evening_before_keeps_german_capitals() {
+        let day = jiff::civil::date(2026, 10, 3);
+        let words =
+            |locale| time_words(Some("2026-10-02T23:10:00-06:00"), day, None, locale).unwrap();
+        let date = |locale| short_day("20261002", locale).unwrap();
+        assert!(words("de").contains(&date("de")), "{}", words("de"));
+        assert_ne!(date("de"), date("de").to_lowercase());
+        assert!(words("it").contains(&date("it").to_lowercase()));
+    }
 }

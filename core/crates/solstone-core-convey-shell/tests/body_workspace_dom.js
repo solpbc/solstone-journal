@@ -203,6 +203,7 @@ function boot(fixtures = {}) {
       return promise;
     },
     logError() {},
+    JournalFormat: { day: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', key]] },
   };
   const context = journalContext({
     window,

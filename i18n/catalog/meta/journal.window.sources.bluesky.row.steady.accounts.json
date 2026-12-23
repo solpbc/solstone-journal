@@ -1,0 +1,38 @@
+{
+  "description": "Several connected accounts, how much of them is in the journal, and when they were last checked.",
+  "context": "Journal window, sources, Bluesky: the row in the list of syncs. $accounts is always 2 or more; the plural follows the number of items. $when reads like \"5 minutes ago\" or \"today, 2:05 PM\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "accounts",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a0aba4ec87529c326c3d94147f47310ec475770e59617ad0df801a025d3566e7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -936,8 +936,6 @@ journal.window.settings.facet.mute.toast = ปิดเสียง "{ $facet }"
 
 journal.window.settings.facet.mute.toast.unmute = เปิดเสียง
 
-journal.window.settings.facet.receipt.erase.date = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
-
 journal.window.settings.facet.receipt.erase.failed = ลบ facet นั้นถาวรไม่ได้
 
 journal.window.settings.facet.receipt.erased = ลบ facet ออกจาก journal ของคุณถาวรแล้ว
@@ -1236,8 +1234,6 @@ journal.window.settings.garmin.runs.open.trash = เปิดถังขยะ
 journal.window.settings.garmin.runs.receipt.failed = ย้ายการซิงก์รอบนั้นไปถังขยะไม่ได้ ลองอีกครั้ง
 
 journal.window.settings.garmin.runs.receipt.moved = ย้ายการซิงก์ { $garmin } รอบนั้นไปถังขยะแล้ว
-
-journal.window.settings.garmin.runs.receipt.moved.erases = ย้ายการซิงก์ { $garmin } รอบนั้นไปถังขยะแล้ว ระบบจะลบถาวรวันที่ { $date } หากคุณไม่กู้คืน
 
 journal.window.settings.garmin.runs.receipt.recover.failed = กู้คืนการซิงก์รอบนั้นจากที่นี่ไม่ได้ เปิดถังขยะเพื่อลองอีกครั้ง
 
@@ -3241,8 +3237,6 @@ journal.window.settings.trash.copy.loading.loading = กำลังโหลด
 
 journal.window.settings.trash.copy.selectall.select.all = เลือกทั้งหมด
 
-journal.window.settings.trash.erase.day = จะลบถาวรวันที่ { $erase_day }
-
 journal.window.settings.trash.erase.entity.count = { $quantity ->
        *[other] ลบเอนทิตี { $count } รายการจาก journal ของคุณถาวรแล้ว
     }
@@ -4124,8 +4118,6 @@ journal.window.sources.email.connect.field.email = ที่อยู่ Gmail
 journal.window.sources.email.connect.field.password = รหัสผ่านแอป
 
 journal.window.sources.email.connect.guide.heading = สร้างรหัสผ่านแอป Google
-
-journal.window.sources.email.connect.guide.step1.after = แล้วลงชื่อเข้าใช้บัญชี Google ของคุณ
 
 journal.window.sources.email.connect.guide.step1.link = เปิดหน้ารหัสผ่านแอป Google
 
@@ -6579,17 +6571,9 @@ journal.window.sources.bluesky.catalog.desc = โพสต์สาธารณ�
 
 journal.window.sources.bluesky.row.ready = เชื่อมต่อบัญชี Bluesky หรือ Atmosphere เพื่อนำเข้าโพสต์สาธารณะ บทความ และการโต้ตอบของคุณ
 
-journal.window.sources.bluesky.row.syncing.known = { $account }: กำลังนำเข้า { $done } จาก { $total } รายการ
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: กำลังนำเข้า (ได้แล้ว { $done } รายการ)
-
 journal.window.sources.bluesky.row.syncing.link = ติดตามประวัติย้อนหลังในหน้าสถานะ
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 รายการ · ตรวจสอบล่าสุด { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · { $count } รายการใน journal ของคุณ · ตรวจสอบล่าสุด { $when }
-
-journal.window.sources.bluesky.row.steady.many = { $accounts } บัญชี · { $count } รายการใน journal ของคุณ · ตรวจสอบล่าสุด { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } พักอยู่ รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
 
@@ -6733,12 +6717,6 @@ journal.window.sources.bluesky.confirm.host.limit = โฮสต์บัญช�
 
 journal.window.sources.bluesky.confirm.est.heading = สิ่งที่จะประมวลผลตามตัวเลือกนี้
 
-journal.window.sources.bluesky.confirm.est.segments = { $count } ช่วง
-
-journal.window.sources.bluesky.confirm.est.days = { $count } วัน
-
-journal.window.sources.bluesky.confirm.est.thoughts = งานคิด { $count } งาน
-
 journal.window.sources.bluesky.confirm.est.gloss.before = ประวัติย้อนหลังจะประมวลผลจากใหม่ไปเก่าและหลีกทางให้งานของวันนี้ใน journal คุณพักไว้ได้ในหน้า 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = ยังไม่ทราบจำนวนโดยประมาณ
@@ -6746,8 +6724,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = ยังไม่ท
 journal.window.sources.bluesky.confirm.est.unknown.before = journal ของคุณจะนับช่วง วัน และงานคิดขณะอ่านประวัติของบัญชี ประวัติย้อนหลังจะหลีกทางให้งานของวันนี้และพักไว้ได้ในหน้า 
 
 journal.window.sources.bluesky.confirm.action.history = เพิ่มบัญชีและนำเข้าประวัติย้อนหลัง
-
-journal.window.sources.bluesky.confirm.action.count = เพิ่มบัญชีและนำเข้า { $count } รายการ
 
 journal.window.sources.bluesky.confirm.action.future = เพิ่มบัญชีและเริ่มนับจากนี้
 
@@ -6758,8 +6734,6 @@ journal.window.sources.bluesky.acct.details.summary = รายละเอี�
 journal.window.sources.bluesky.acct.details.with.unsupported = รายละเอียดบัญชี · คอลเลกชันที่ไม่ได้นำเข้า ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = ติดตามรหัสถาวรนี้ต่อไปแม้คุณจะเปลี่ยนแฮนเดิลหรือย้ายโฮสต์
-
-journal.window.sources.bluesky.prog.known = กำลังนำเข้า { $fetched } จาก { $target } รายการ
 
 journal.window.sources.bluesky.prog.open = กำลังนำเข้ารายการ (ได้แล้ว { $fetched } รายการ)
 
@@ -6776,12 +6750,6 @@ journal.window.sources.bluesky.prog.separate = การดึงข้อมู
 journal.window.sources.bluesky.state.empty = เชื่อมต่อและเป็นปัจจุบันแล้ว บัญชีนี้มีรายการที่ตรงเงื่อนไข 0 รายการจนถึงตอนนี้
 
 journal.window.sources.bluesky.state.partial = ประวัติย้อนหลังบางส่วนยังนำเข้าไม่เสร็จ รายการที่อยู่ใน journal ของคุณแล้วพร้อมให้อ่าน
-
-journal.window.sources.bluesky.state.media.pending = ไฟล์แนบสื่อ { $count } รายการกำลังนำเข้าหรือประมวลผลอยู่
-
-journal.window.sources.bluesky.state.media.missing = ดึงไฟล์แนบสื่อ { $count } รายการจากโฮสต์บัญชีไม่ได้ โพสต์ของรายการเหล่านั้นยังคงอยู่ใน journal ของคุณ
-
-journal.window.sources.bluesky.state.unreadable = อ่านรายการข้อมูล { $count } รายการไม่ได้จึงข้ามไป
 
 journal.window.sources.bluesky.state.ratelimit = โฮสต์บัญชีของคุณขอให้ journal ของคุณชะลอคำขอลง ระบบจะทำต่อโดยอัตโนมัติหลัง { $when }
 
@@ -6810,8 +6778,6 @@ journal.window.sources.bluesky.fact.last.check = ตรวจสอบสำเ�
 journal.window.sources.bluesky.fact.last.check.none = ยังไม่เสร็จ
 
 journal.window.sources.bluesky.fact.removed = ที่คุณลบออก
-
-journal.window.sources.bluesky.fact.removed.val = { $count } รายการ (จะไม่กลับมาเมื่อซิงก์ครั้งถัดไป)
 
 journal.window.sources.bluesky.fact.since = ตั้งแต่ { $date }
 

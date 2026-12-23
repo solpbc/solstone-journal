@@ -5,15 +5,14 @@
   'use strict';
 
   // --- owner-facing strings ---
-  // "consistency" deliberately overlaps with SPK_OVERVIEW_OWNER_COHESION_LABEL:
-  // both name intra_cosine_p25, but this static module cannot share that payload
-  // key without tripping the speakers html payload-key test.
+  // "consistency" is the word SPK_OVERVIEW_OWNER_COHESION_LABEL uses: both name
+  // intra_cosine_p25, so both read the same message.
   const copy = Object.freeze({
     drawer_label: window.JournalI18n.render('journal.window.shared.gate.drawer.open.label'),
-    na: 'n/a',
+    na: window.JournalI18n.render('journal.window.shared.gate.drawer.not.measured'),
     reasons: Object.freeze({
       too_few_stmts: Object.freeze({
-        row_label: 'statements',
+        row_label: window.JournalI18n.render('journal.window.shared.gate.drawer.statements'),
         next: window.JournalI18n.render('journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your')
       }),
       median_duration_too_short: Object.freeze({
@@ -21,7 +20,7 @@
         next: window.JournalI18n.render('journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach')
       }),
       cluster_too_diffuse: Object.freeze({
-        row_label: 'consistency',
+        row_label: window.JournalI18n.render('journal.window.speakers.copy.overview.owner.cohesion.label'),
         next: window.JournalI18n.render('journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are')
       })
     }),
@@ -56,9 +55,9 @@
     return value.toFixed(2);
   }
 
-  function formatWithUnit(value, unit) {
-    const text = formatMetric(value);
-    return text === copy.na ? text : `${text}${unit}`;
+  function formatSeconds(value) {
+    return value === null ? copy.na
+      : window.JournalI18n.render('journal.window.shared.gate.drawer.seconds', [['seconds', formatMetric(value)]]);
   }
 
   function countArgs(value) {
@@ -95,8 +94,8 @@
   function metricValueFor(reason, observed, threshold) {
     if (reason === 'median_duration_too_short') {
       return {
-        observed: formatWithUnit(observed, 's'),
-        threshold: threshold === null ? '' : formatWithUnit(threshold, 's')
+        observed: formatSeconds(observed),
+        threshold: threshold === null ? '' : formatSeconds(threshold)
       };
     }
     return {

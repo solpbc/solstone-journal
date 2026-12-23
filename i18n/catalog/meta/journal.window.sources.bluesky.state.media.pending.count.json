@@ -1,0 +1,30 @@
+{
+  "description": "How many pictures or videos are still on their way.",
+  "context": "Journal window, sources, Bluesky: a notice on an account's card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "d7e3d4b3f22556fcabe77d6cd76aab4034aa73218d6f89dcf054008ba8c2c752",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

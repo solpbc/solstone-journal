@@ -122,7 +122,7 @@
     if (/(?:Z|[+-]\d{2}:\d{2})$/.test(text)) {
       const at = new Date(text);
       if (!Number.isNaN(at.getTime())) {
-        return at.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+        return window.JournalI18n.dateInSentence(at.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }));
       }
     }
     return app.formatTimeRange(text, text);
@@ -149,7 +149,7 @@
   function dateOf(iso) {
     const at = new Date(String(iso || ''));
     if (Number.isNaN(at.getTime())) return String(iso || '');
-    return at.toLocaleDateString(window.JournalI18n.formatLocale, { month: 'long', day: 'numeric' }).toLowerCase();
+    return window.JournalI18n.dateInSentence(at.toLocaleDateString(window.JournalI18n.formatLocale, { month: 'long', day: 'numeric' }));
   }
 
   // A segment key `HHMMSS_LEN`: when it started and ended, as clock times.
@@ -1130,9 +1130,20 @@
     const sent = Number(l.sent) || 0;
     const got = Number(l.received) || 0;
     let meta;
-    if (l.kind === 'group') meta = t('people.row.counts.group', [['count', String((l.members || []).length + 1)], ['sent', String(sent)]]);
+    if (l.kind === 'group') {
+      const people = (l.members || []).length + 1;
+      meta = t('people.row.counts.members', [
+        ['people_quantity', window.JournalI18n.cardinalQuantity(people)], ['people', String(people)],
+        ['sent_quantity', window.JournalI18n.cardinalQuantity(sent)], ['sent', String(sent)],
+      ]);
+    }
     else if (l.invited_at && !sent && !got) meta = t('people.row.invited', [['date', dateOf(l.invited_at)]]);
-    else meta = t('people.row.counts', [['sent', String(sent)], ['got', String(got)]]);
+    else {
+      meta = t('people.row.counts.both', [
+        ['sent_quantity', window.JournalI18n.cardinalQuantity(sent)], ['sent', String(sent)],
+        ['got_quantity', window.JournalI18n.cardinalQuantity(got)], ['got', String(got)],
+      ]);
+    }
     const parts = l.kind === 'person' && l.handle ? [l.handle, meta] : [meta];
     return `<li><button type="button" class="exp-share-lrow${on ? ' exp-share-lrow--on' : ''}" aria-pressed="${on}" data-share-link="${app.esc(l.id)}" data-share-focus="link-${app.esc(l.id)}">`
       + avatar(l.name || l.handle)

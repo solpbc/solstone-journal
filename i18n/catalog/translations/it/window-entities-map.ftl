@@ -600,8 +600,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     }
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = viene cancellata { $erase_day } se non la recuperi.
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] il suo posto e le sue note in { $facets } faccetta
     [many] il suo posto e le sue note in { $facets } di faccette
@@ -733,8 +731,6 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
     [many] { $remaining } non si sono potute spostare e sono ancora nel tuo diario, segnate sotto.
    *[other] { $remaining } non si sono potute spostare e sono ancora nel tuo diario, segnate sotto.
     }
-
-journal.window.entities.delete.they.erase.unless.you.recover = vengono cancellate { $erase_day } se non le recuperi.
 
 journal.window.entities.detail.aliases.other.names = altri nomi: { $aliases }
 
@@ -2378,8 +2374,6 @@ journal.window.facets.activities.people.recorded.one = con { $person }
 
 journal.window.facets.activities.people.recorded.two = con { $first_person } e { $second_person }
 
-journal.window.facets.activities.place.recorded.then = posizione di { $device_name } in quel momento: { $place }
-
 journal.window.facets.activities.response.detail.disallowed.fields = il campo "patch" contiene campi non consentiti: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = non è possibile leggere la risposta sostituita da questa modifica: { $read_error }
@@ -3830,8 +3824,6 @@ journal.window.map.month.areas.show.all =
    *[other] mostra tutte le { $count } aree
     }
 
-journal.window.map.month.choice.trip = nel viaggio ({ $slot1 }{ $date }{ $slot2 })
-
 journal.window.map.month.day.location.none = nel tuo diario mancano i dati sulla posizione di{ $slot1 }{ $date }. il rilevamento forse era in pausa o disattivato, o il telefono non si è connesso al tuo diario. il tuo diario non sa perché.
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -3855,8 +3847,6 @@ journal.window.map.month.live.fit = mappa adattata
 journal.window.map.month.live.showing.choice = visualizzazione di{ $slot1 }{ $name }
 
 journal.window.map.month.live.showing.home = visualizzazione dell'area intorno a { $area }
-
-journal.window.map.month.live.zoom.amount = ingrandito{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps = { $quantity ->
     [one] nessuna posizione è stata conservata in { $count } giorno.
@@ -4795,10 +4785,6 @@ journal.window.facets.experiences.people.groups = gruppi
 journal.window.facets.experiences.people.link.person = collega una persona
 
 journal.window.facets.experiences.people.people = persone
-
-journal.window.facets.experiences.people.row.counts = { $sent } condivise · { $got } ricevute
-
-journal.window.facets.experiences.people.row.counts.group = { $count } persone · { $sent } condivise
 
 journal.window.facets.experiences.people.row.invited = invito del { $date }
 

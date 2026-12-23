@@ -242,7 +242,15 @@
     if (delta === 1) return window.JournalI18n.render('journal.window.date.tomorrow');
     // Within the week a day is its bare weekday, as every view says it.
     if (delta >= -6 && delta <= -2) return WEEKDAYS[target.getDay()];
+    return dateLabel(day, activeNow);
+  }
 
+  // Always a date ("Tuesday, July 14"), for a sentence that "today" or a bare
+  // weekday would break.
+  function dateLabel(day, now) {
+    const activeNow = now !== undefined ? now : currentNow();
+    const target = dateFromDay(day);
+    if (!target) return '';
     const otherYear = target.getFullYear() !== nowYear(activeNow);
     const local = window.JournalI18n.formatDate(target, {
       weekday: 'long', month: 'long', day: 'numeric', year: otherYear ? 'numeric' : undefined,
@@ -1610,6 +1618,7 @@
     day: DateNavDay,
     parseDayFromPath,
     headingLabel,
+    dateLabel,
     controlLabel,
     heatIntensity,
     yearTotals,

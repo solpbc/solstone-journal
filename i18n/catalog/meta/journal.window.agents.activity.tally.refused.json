@@ -1,0 +1,38 @@
+{
+  "description": "How many of the agents' requests were refused because the agent isn't allowed that.",
+  "context": "Journal window, agents view, activity: one of the counts above the list of requests, like \"5 served\". The number is bold: keep $number_start and $number_end around it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "number_start",
+      "type": "string"
+    },
+    {
+      "name": "number_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2db8f0800eb7dfd113a5625284bee8c4047f9f9a7b8c2bfbd0280e5b25462891",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

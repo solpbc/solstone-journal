@@ -1897,6 +1897,51 @@ mod tests {
     }
 
     #[test]
+    fn several_days_in_a_stored_summary_are_listed_the_readers_way() {
+        use body_summary::{Copy, KnownMetric, MetricLabel};
+
+        // A line and its receipt, as an import saved them.
+        const LINE: &str = "- heart rate: 2 not added; the journal can't tell whether they were in what you deleted from DAYS";
+        const RECEIPT: &str = r#"{"version":1,"source_sha256":"SHA","spans":[{"start":0,"end":END,"copy":{"message":"body_summary","copy":{"kind":"unsure_bullet","endpoint":{"metric_kind":"known","metric":"heartrate"},"count":2,"days":{"start":FROM,"end":END}}}}]}"#;
+
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("imports/20261123_120000/summary.md");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let read = |days: &str| {
+            let line = LINE.replace("DAYS", days);
+            let receipt = RECEIPT
+                .replace("SHA", &format!("{:x}", Sha256::digest(&line)))
+                .replace("END", &line.len().to_string())
+                .replace("FROM", &(line.len() - days.len()).to_string());
+            let mut doc = Document::default();
+            doc.push_body_summary(Copy::UnsureBullet {
+                endpoint: MetricLabel::Known {
+                    metric: KnownMetric::Heartrate,
+                },
+                count: 2,
+                days: days.into(),
+            });
+            assert_eq!(&*doc, line, "English stays as it was saved");
+            doc.save_display_receipt_private(&path).unwrap();
+            let saved = std::fs::read_to_string(display_receipt_path(&path)).unwrap();
+            assert_eq!(saved.trim(), receipt);
+            std::fs::write(&path, &line).unwrap();
+            project_talent_output(root.path(), &path, &line, "de").unwrap()
+        };
+        let days = ["2026-03-01", "2026-03-02", "2026-03-04"];
+        for (stored, days) in [
+            ("2026-03-01, 2026-03-02 and 2026-03-04", &days[..]),
+            ("2026-03-01 and 2026-03-02", &days[..2]),
+        ] {
+            let german = read(stored);
+            assert!(!german.contains(" and "), "{german}");
+            let listed = solstone_core_window_catalog::list_and("de", days);
+            assert!(german.contains(&listed), "{german}");
+        }
+        assert!(read("2026-03-01").contains("2026-03-01"));
+    }
+
+    #[test]
     fn a_stored_event_time_is_on_the_readers_clock() {
         // An event and its receipt, as an import saved them.
         const EVENT: &str = "**2026-10-27 09:00 AM – 01:15 PM** (255 min)";

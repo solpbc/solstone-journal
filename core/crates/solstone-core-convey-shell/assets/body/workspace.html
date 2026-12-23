@@ -1500,16 +1500,15 @@ a.body-day-cell:focus-visible {
   }
   function workoutDayLabel(day, sourceEnglish = false) {
     return day && window.JournalFormat && window.JournalFormat.day
-      ? window.JournalFormat.day(day, undefined, { sourceEnglish }).toLowerCase()
+      ? window.JournalI18n.dateInSentence(window.JournalFormat.day(day, undefined, { sourceEnglish }), { sourceEnglish })
       : String(day || "");
   }
   function trashEraseDate(eraseAt) {
     const instant = new Date(eraseAt);
     if (!eraseAt || Number.isNaN(instant.getTime())) return "";
-    const key = window.JournalClock && window.JournalClock.dayKey
+    return window.JournalClock && window.JournalClock.dayKey
       ? window.JournalClock.dayKey(instant)
       : `${instant.getFullYear()}${String(instant.getMonth() + 1).padStart(2, "0")}${String(instant.getDate()).padStart(2, "0")}`;
-    return workoutDayLabel(key);
   }
   function workoutReceipt(kind, fill = {}, buttons = []) {
     const copy = WORKOUT_COPY.receipt[kind];
@@ -1517,7 +1516,7 @@ a.body-day-cell:focus-visible {
     const notice = { icon: settled ? (kind === "recovered" ? "undo-2" : "trash-2") : "triangle-alert", title: copy.title, dismissible: true, buttons };
     if (copy.message) notice.message = copy.message;
     if (kind === "moved" && fill.date) {
-      notice.message = window.JournalI18n.render('journal.window.body.workout.trash.recovers.until.day', [['erase_day', fill.date]]);
+      notice.message = window.JournalI18n.render('journal.window.body.workout.trash.recovers.until.when', window.JournalFormat.eraseArgs(fill.date));
     }
     if (fill.message) notice.message = fill.message;
     // A refused or failed card stays until the owner dismisses it.

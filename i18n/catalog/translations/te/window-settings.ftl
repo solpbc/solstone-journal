@@ -1638,8 +1638,6 @@ journal.window.settings.facet.mute.toast = "{ $facet }" మ్యూట్ అ�
 
 journal.window.settings.facet.mute.toast.unmute = మ్యూట్ తీసివేయండి
 
-journal.window.settings.facet.receipt.erase.date = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
-
 journal.window.settings.facet.receipt.erase.failed = ఆ ఫాసెట్‌ను తుడిచివేయలేకపోయింది
 
 journal.window.settings.facet.receipt.erased = ఫాసెట్ మీ జర్నల్ నుండి తుడిచివేయబడింది
@@ -1950,8 +1948,6 @@ journal.window.settings.garmin.runs.open.trash = ట్రాష్ తెరవ
 journal.window.settings.garmin.runs.receipt.failed = ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.garmin.runs.receipt.moved = ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది.
-
-journal.window.settings.garmin.runs.receipt.moved.erases = ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది. మీరు రీస్టోర్ చేయకపోతే { $date }న తుడిచివేయబడుతుంది.
 
 journal.window.settings.garmin.runs.receipt.recover.failed = ఆ సింక్ రన్‌ను ఇక్కడ రీస్టోర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి ట్రాష్ తెరవండి.
 
@@ -4083,8 +4079,6 @@ journal.window.settings.trash.copy.loading.loading = లోడ్ అవుత�
 
 journal.window.settings.trash.copy.selectall.select.all = అన్నీ ఎంచుకోండి
 
-journal.window.settings.trash.erase.day = తుడిచివేసే తేదీ: { $erase_day }
-
 journal.window.settings.trash.erase.entity.count = { $quantity ->
         [one] మీ జర్నల్ నుండి { $count } ఎంటిటీ తుడిచివేయబడింది.
        *[other] మీ జర్నల్ నుండి { $count } ఎంటిటీలు తుడిచివేయబడ్డాయి.
@@ -4999,8 +4993,6 @@ journal.window.sources.email.connect.field.email = Gmail చిరునామ�
 journal.window.sources.email.connect.field.password = యాప్ పాస్‌వర్డ్
 
 journal.window.sources.email.connect.guide.heading = Google యాప్ పాస్‌వర్డ్‌ను సృష్టించండి
-
-journal.window.sources.email.connect.guide.step1.after = ఆపై మీ Google ఖాతాలో సైన్ ఇన్ చేయండి.
 
 journal.window.sources.email.connect.guide.step1.link = Google యాప్ పాస్‌వర్డ్‌లను తెరవండి
 
@@ -7674,17 +7666,9 @@ journal.window.sources.bluesky.catalog.desc = మీ Bluesky, Atmosphere ఖా�
 
 journal.window.sources.bluesky.row.ready = మీ పబ్లిక్ పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనలను తీసుకురావడానికి Bluesky లేదా Atmosphere ఖాతాను కనెక్ట్ చేయండి.
 
-journal.window.sources.bluesky.row.syncing.known = { $account }: మొత్తం { $total }లో { $done } అంశాలను తీసుకొస్తోంది.
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: ఇప్పటివరకు { $done } అంశాలను తీసుకొస్తోంది.
-
 journal.window.sources.bluesky.row.syncing.link = పాత చరిత్ర పురోగతిని స్థితిలో చూడండి
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
-
-journal.window.sources.bluesky.row.steady.many = { $accounts } ఖాతాలు · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } పాజ్ అయి ఉంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
@@ -7828,12 +7812,6 @@ journal.window.sources.bluesky.confirm.host.limit = మీ ఖాతా హో�
 
 journal.window.sources.bluesky.confirm.est.heading = ఈ ఎంపికతో ప్రాసెస్ అయ్యేవి
 
-journal.window.sources.bluesky.confirm.est.segments = { $count } సెగ్మెంట్‌లు
-
-journal.window.sources.bluesky.confirm.est.days = { $count } రోజులు
-
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } ఆలోచనలు
-
 journal.window.sources.bluesky.confirm.est.gloss.before = పాత చరిత్ర కొత్త వాటితో మొదలవుతుంది, ఈ రోజు జర్నల్ పనికి ప్రాధాన్యత ఇస్తుంది. మీరు దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = అంచనా ఇంకా తెలియదు
@@ -7841,8 +7819,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = అంచనా ఇ�
 journal.window.sources.bluesky.confirm.est.unknown.before = ఖాతా చరిత్రను చదువుతున్నప్పుడు మీ జర్నల్ సెగ్మెంట్‌లు, రోజులు, ఆలోచనలను లెక్కిస్తుంది. పాత చరిత్ర ఈ రోజు పనికి ప్రాధాన్యత ఇస్తుంది, దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: 
 
 journal.window.sources.bluesky.confirm.action.history = ఖాతాను చేర్చి చరిత్రను తీసుకురండి
-
-journal.window.sources.bluesky.confirm.action.count = ఖాతాను చేర్చి { $count } అంశాలను తీసుకురండి
 
 journal.window.sources.bluesky.confirm.action.future = ఖాతాను చేర్చి ఇప్పటి నుండి ప్రారంభించండి
 
@@ -7853,8 +7829,6 @@ journal.window.sources.bluesky.acct.details.summary = ఖాతా వివర�
 journal.window.sources.bluesky.acct.details.with.unsupported = ఖాతా వివరాలు · చేర్చని సేకరణలు ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = మీరు హ్యాండిల్ పేరు మార్చినా లేదా హోస్ట్ మారినా ఈ శాశ్వత IDని అనుసరిస్తుంది.
-
-journal.window.sources.bluesky.prog.known = మొత్తం { $target }లో { $fetched } అంశాలను తీసుకొస్తోంది
 
 journal.window.sources.bluesky.prog.open = అంశాలను తీసుకొస్తోంది (ఇప్పటివరకు { $fetched })
 
@@ -7871,12 +7845,6 @@ journal.window.sources.bluesky.prog.separate = తీసుకురావడం
 journal.window.sources.bluesky.state.empty = కనెక్ట్ అయి తాజాగా ఉంది. ఈ ఖాతాలో ఇప్పటివరకు సరిపోలే అంశాలు 0 ఉన్నాయి.
 
 journal.window.sources.bluesky.state.partial = కొంత చరిత్ర రావడం ఇంకా పూర్తి కాలేదు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు చదవడానికి సిద్ధంగా ఉన్నాయి.
-
-journal.window.sources.bluesky.state.media.pending = { $count } మీడియా జోడింపులు ఇంకా వస్తున్నాయి లేదా ప్రాసెస్ అవుతున్నాయి.
-
-journal.window.sources.bluesky.state.media.missing = ఖాతా హోస్ట్ నుండి { $count } మీడియా జోడింపులను పొందలేకపోయింది. వాటి పోస్ట్‌లు మీ జర్నల్‌లో అలాగే ఉంటాయి.
-
-journal.window.sources.bluesky.state.unreadable = { $count } రికార్డ్‌లను చదవలేకపోయింది, వాటిని దాటవేసింది.
 
 journal.window.sources.bluesky.state.ratelimit = మీ ఖాతా హోస్ట్ మీ జర్నల్‌ను వేగం తగ్గించమని కోరింది. { $when } తర్వాత అది ఆటోమేటిక్‌గా కొనసాగుతుంది.
 
@@ -7905,8 +7873,6 @@ journal.window.sources.bluesky.fact.last.check = చివరి విజయవ
 journal.window.sources.bluesky.fact.last.check.none = ఇంకా పూర్తి కాలేదు
 
 journal.window.sources.bluesky.fact.removed = మీరు తొలగించినవి
-
-journal.window.sources.bluesky.fact.removed.val = { $count } అంశాలు (తర్వాతి సింక్‌లో తిరిగి రావు)
 
 journal.window.sources.bluesky.fact.since = { $date } నుండి
 

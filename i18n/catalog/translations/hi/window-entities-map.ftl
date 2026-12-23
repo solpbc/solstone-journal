@@ -679,8 +679,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
         } में से { $processed } पूरी तरह मिटाई गईं
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = वापस लाने पर यह बच जाएगी। वरना { $erase_day } को पूरी तरह मिट जाएगी।
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] { $facets } पहलू में इसकी जगह और नोट
     *[other] { $facets } पहलुओं में इसकी जगह और नोट
@@ -786,8 +784,6 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and =
         [one] { $remaining } भेजा नहीं जा सका और अब भी आपके जर्नल में है। उस पर नीचे निशान लगा है।
        *[other] { $remaining } भेजे नहीं जा सके और अब भी आपके जर्नल में हैं। उन पर नीचे निशान लगा है।
     }
-
-journal.window.entities.delete.they.erase.unless.you.recover = वापस लाने पर ये बच जाएँगी। वरना { $erase_day } को पूरी तरह मिट जाएँगी।
 
 journal.window.entities.detail.aliases.other.names = दूसरे नाम: { $aliases }
 
@@ -2345,8 +2341,6 @@ journal.window.facets.activities.people.recorded.one = { $person } के सा
 
 journal.window.facets.activities.people.recorded.two = { $first_person } और { $second_person } के साथ
 
-journal.window.facets.activities.place.recorded.then = उस समय { $device_name } की जगह: { $place }
-
 journal.window.facets.activities.response.detail.disallowed.fields = patch में ऐसे फ़ील्ड हैं जिनकी अनुमति नहीं है: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = इस बदलाव से बदला गया जवाब पढ़ा नहीं जा सकता: { $read_error }
@@ -3612,10 +3606,6 @@ journal.window.facets.experiences.people.link.person = किसी को ज�
 
 journal.window.facets.experiences.people.people = लोग
 
-journal.window.facets.experiences.people.row.counts = { $sent } साझा किए · उनसे { $got } मिले
-
-journal.window.facets.experiences.people.row.counts.group = { $count } लोग · { $sent } साझा किए
-
 journal.window.facets.experiences.people.row.invited = { $date } को न्योता भेजा
 
 journal.window.facets.experiences.people.start.group = समूह शुरू करें
@@ -4582,8 +4572,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
     *[other] सभी { $count } इलाके दिखाएँ
     }
 
-journal.window.map.month.choice.trip = { $date }{ $slot1 }की यात्रा{ $slot2 }में
-
 journal.window.map.month.day.location.none = आपके जर्नल में{ $slot1 }{ $date } का स्थान डेटा नहीं है। हो सकता है स्थान भेजना रोका या बंद किया गया हो, या फ़ोन आपके जर्नल तक नहीं पहुँचा हो। आपका जर्नल कारण नहीं बता सकता।
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -4606,8 +4594,6 @@ journal.window.map.month.live.fit = नक्शा समायोजित क
 journal.window.map.month.live.showing.choice = { $name }{ $slot1 }दिख रहा है
 
 journal.window.map.month.live.showing.home = { $area } के आस-पास दिख रहा है
-
-journal.window.map.month.live.zoom.amount = ज़ूम{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps = { $quantity ->
     [one] { $count } दिन स्थान का डेटा नहीं रखा गया।

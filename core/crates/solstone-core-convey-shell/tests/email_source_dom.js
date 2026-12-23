@@ -97,6 +97,9 @@ class Element extends Target {
     this.childNodes.push(node);
     return node;
   }
+  append(...nodes) {
+    nodes.forEach((n) => this.appendChild(typeof n === 'string' ? new TextNode(n) : n));
+  }
   removeChild(node) {
     const i = this.childNodes.indexOf(node);
     if (i >= 0) this.childNodes.splice(i, 1);
@@ -146,6 +149,7 @@ class Element extends Target {
 function makeDoc() {
   const doc = new Target();
   doc.createElement = (tag) => new Element(doc, tag);
+  doc.createTextNode = (text) => new TextNode(text);
   doc.body = new Element(doc, 'body');
   const root = doc.createElement('main');
   root.setAttribute('id', 'sources-root');
@@ -169,6 +173,7 @@ function harness(manifestDir, handler, opts = {}) {
     document: doc,
     location: opts.location || { pathname: '/app/sources/email', href: 'http://journal.test/app/sources/email', protocol: 'http:', hostname: 'journal.test' },
     logError: () => {},
+    JournalFormat: { namedMonth: (label) => label && `shown ${label}` },
     CustomEvent: class CustomEvent {
       constructor(type, init) { this.type = type; this.detail = init ? init.detail : null; }
     },
@@ -285,6 +290,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.ok(h.root.textContent.includes("don't see app passwords in Google?"), 'help fold');
     const googleLink = h.root.querySelectorAll('a').find((a) => a.getAttribute('href') === 'https://myaccount.google.com/apppasswords');
     assert.notStrictEqual(googleLink, null, 'direct Google app passwords link');
+    const step = h.root.querySelector('.ss-guide-steps').children[0];
+    assert.strictEqual(step.textContent, journalContext({}).JournalI18n.render('journal.window.sources.email.connect.guide.step1.sentence',
+      [['link_start', ''], ['link_end', '']]), 'the first step is one sentence with its link inside');
+    assert.ok(step.querySelectorAll('a').length === 1 && googleLink.textContent.length < step.textContent.length);
 
     // Toggle password visibility
     const pwToggle = h.root.querySelector('[data-pw-toggle="email-app-password"]');
@@ -312,6 +321,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.ok(h.root.textContent.includes('scanning your mailbox headers'), 'scanning heading');
     assert.ok(h.root.textContent.includes('500 of 2,000 messages checked'), 'scan progress');
     assert.ok(h.root.textContent.includes('message bodies read'), '0 bodies read stat');
+    assert.ok(h.root.textContent.includes('shown march 2020'));
     assert.strictEqual(h.timers.size, 1, 'poll timer active while scanning');
     h.handle.dispose();
   });
@@ -378,6 +388,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
 
     assert.ok(h.root.textContent.includes('choose what comes in'));
     assert.ok(h.root.textContent.includes('IMAP folder limit'), 'folder cap advisory shown');
+    assert.ok(h.root.querySelector('[data-range="all"]').textContent.includes('shown march 2011'), "the oldest month is in the reader's language");
     assert.ok(h.root.textContent.includes('33 left out automatically'), 'left out fold');
     assert.ok(h.root.textContent.includes('~160 segments'), '30d estimate');
     assert.strictEqual(h.root.textContent.includes('$'), false, 'never mentions money');
@@ -495,6 +506,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     // Steady facts block: deleted by you hidden when 0
     assert.strictEqual(h.root.querySelector('[data-fact="deleted"]'), null, 'deleted by you hidden at 0');
     assert.ok(h.root.textContent.includes('16,443'), 'sent total');
+    assert.ok(h.root.textContent.includes('shown march 2011'));
     assert.ok(h.root.textContent.includes('1,740'), 'in journal');
     assert.ok(h.root.textContent.includes('14,670'), 'outside choice');
     assert.ok(h.root.textContent.includes('to move an email to trash, open it in transcripts and delete it.'));

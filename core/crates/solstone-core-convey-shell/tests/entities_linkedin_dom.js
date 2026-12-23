@@ -26,7 +26,7 @@ module.exports = async function (manifestDir) {
   const context = {
     document: doc,
     console: { error() {} },
-    formatDateShort: (day) => `day<${day}>`,
+    JournalFormat: { dayFull: (day) => `day<${day}>` },
     fetch: async (url, init = {}) => {
       calls.push({ url, init });
       const connection = await answer(init);

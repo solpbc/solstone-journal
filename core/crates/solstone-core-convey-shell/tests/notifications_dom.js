@@ -1154,7 +1154,7 @@ async function main() {
     const asked = [];
     const env = mountNotifications({
       fetch: async () => jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 2, total: 2, items: [makeItem(ID1), makeItem(ID2)] }),
-      extra: { JournalI18n: { render(id, args) { asked.push([id, args]); return id; }, formatDate: () => null, formatClock: () => null } },
+      extra: { JournalI18n: { render(id, args) { asked.push([id, args]); return id; }, formatDate: () => null, formatClock: () => null, dateInSentence: (text) => text } },
     });
     await flush();
     const ids = asked.map(([id]) => id);

@@ -1,6 +1,6 @@
 {
-  "description": "Open-ended time label when a departure or end time is known without an arrival or start time.",
-  "context": "Journal window, map view. Time label replacing a leading ellipsis for open-ended stays.",
+  "description": "A stay with a known end and no known start.",
+  "context": "Journal window, map view, on a stay. $end is only a time, like \"9:05 PM\" or \"21:05\".",
   "bundles": [
     "journal-window"
   ],

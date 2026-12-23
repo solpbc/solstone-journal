@@ -233,7 +233,77 @@ pub fn render(locale: &str, id: &str, arguments: &[(&str, Value<'_>)]) -> String
     if matches!(result, Err(compiled::RenderError::UnknownLocale)) {
         result = compiled::render_dotted_with_options(ENGLISH, id, arguments, false);
     }
-    result.unwrap_or_else(|error| panic!("window catalog message {id} for {locale}: {error:?}"))
+    let message = result
+        .unwrap_or_else(|error| panic!("window catalog message {id} for {locale}: {error:?}"));
+    if locale == "it" {
+        elide_italian(&message)
+    } else {
+        message
+    }
+}
+
+/// Italian shortens an article before a number that starts with a vowel when
+/// spoken: "dell'8 marzo", "dall'11", "all'80%". A translation can't know which
+/// number fills a slot, so a message writes the whole article and it is
+/// shortened here. Only right before a filled slot, which opens with an
+/// isolation mark, so an owner's own words never change. The page does the same
+/// (`convey_copy.js`).
+fn elide_italian(message: &str) -> String {
+    const ARTICLES: [(&str, &str); 12] = [
+        ("del", "dell'"),
+        ("Del", "Dell'"),
+        ("dal", "dall'"),
+        ("Dal", "Dall'"),
+        ("nel", "nell'"),
+        ("Nel", "Nell'"),
+        ("sul", "sull'"),
+        ("Sul", "Sull'"),
+        ("al", "all'"),
+        ("Al", "All'"),
+        ("il", "l'"),
+        ("Il", "L'"),
+    ];
+    let mut shown = String::with_capacity(message.len());
+    let mut rest = message;
+    while let Some(slot) = rest.find('\u{2068}') {
+        shown.push_str(&rest[..slot]);
+        rest = &rest[slot..];
+        // A slot filled with another message opens twice.
+        let filled = rest.trim_start_matches('\u{2068}');
+        if starts_with_vowel_number(filled)
+            && let Some(before) = shown.strip_suffix([' ', '\u{a0}'])
+            && let Some((kept, short)) = ARTICLES.iter().find_map(|(article, short)| {
+                let kept = before.strip_suffix(article)?;
+                (!kept.ends_with(char::is_alphanumeric)).then_some((kept.len(), short))
+            })
+        {
+            shown.truncate(kept);
+            shown.push_str(short);
+        }
+        shown.push_str(&rest[..rest.len() - filled.len()]);
+        rest = filled;
+    }
+    shown.push_str(rest);
+    shown
+}
+
+/// A date inside a sentence. Weekdays and months are lower case there in every
+/// language but German, which writes nouns with a capital. The page does the
+/// same (`convey_copy.js`).
+pub fn date_in_sentence(date: &str, locale: &str) -> String {
+    if locale == "de" {
+        date.to_owned()
+    } else {
+        date.to_lowercase()
+    }
+}
+
+/// "otto", "ottanta" and "ottocento" all start with 8; "undici" is 11 alone.
+fn starts_with_vowel_number(text: &str) -> bool {
+    text.starts_with('8')
+        || text
+            .strip_prefix("11")
+            .is_some_and(|after| !after.starts_with(char::is_numeric))
 }
 
 pub fn language_tag(locale: &str) -> &str {
@@ -268,6 +338,52 @@ mod tests {
             list("fr", &["phone", "phone", "watch"]),
             "phone, phone, watch"
         );
+    }
+
+    #[test]
+    fn italian_shortens_an_article_before_a_slot_that_starts_with_a_vowel_number() {
+        for (written, read) in [
+            (
+                "dal \u{2068}8 marzo\u{2069}",
+                "dall'\u{2068}8 marzo\u{2069}",
+            ),
+            (
+                "del\u{a0}\u{2068}\u{2068}11 marzo\u{2069}\u{2069} al \u{2068}8\u{2069}",
+                "dell'\u{2068}\u{2068}11 marzo\u{2069}\u{2069} all'\u{2068}8\u{2069}",
+            ),
+            ("Il \u{2068}8\u{2069}", "L'\u{2068}8\u{2069}"),
+            ("Dal \u{2068}8\u{2069}", "Dall'\u{2068}8\u{2069}"),
+            (
+                "pieno al \u{2068}80\u{2069}%",
+                "pieno all'\u{2068}80\u{2069}%",
+            ),
+        ] {
+            assert_eq!(elide_italian(written), read);
+        }
+        for same in [
+            "il \u{2068}1 marzo\u{2069}",
+            "il \u{2068}18 marzo\u{2069}",
+            "al \u{2068}110\u{2069}",
+            "al \u{2068}118\u{2069}",
+            "nota: \u{2068}dal 8 marzo\u{2069}",
+            "canal \u{2068}8\u{2069}",
+            "il 8 marzo",
+            "il \u{2068}",
+        ] {
+            assert_eq!(elide_italian(same), same);
+        }
+        // A filled slot opens with the mark the rule looks for.
+        let id = "journal.window.thinking.lane.switch.keep.current";
+        let shown = strings("it", id, [("current_setup", "8 marzo")]);
+        assert!(shown.contains("\u{2068}8 marzo"), "{shown}");
+    }
+
+    #[test]
+    fn a_date_in_a_sentence_keeps_its_capitals_in_german_only() {
+        assert_eq!(date_in_sentence("Mo., 14. Dez.", "de"), "Mo., 14. Dez.");
+        for locale in [ENGLISH, "it", "fr"] {
+            assert_eq!(date_in_sentence("Lun 14 Dic", locale), "lun 14 dic");
+        }
     }
 
     #[test]

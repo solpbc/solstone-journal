@@ -4443,17 +4443,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31 రో�
 
 journal.window.transcripts.stretch.delete.start.label = { $day } నుండి ఒక కాలాన్ని తొలగించండి
 
-journal.window.transcripts.stretch.receipt.erase.date = మీరు రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
-
 journal.window.transcripts.stretch.receipt.erase.range = { $date_range } మీ జర్నల్ నుండి తుడిచివేయబడింది
 
 journal.window.transcripts.stretch.receipt.move.range = { $date_range } ట్రాష్‌కు తరలించబడింది
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } రీస్టోర్ అయింది
-
-journal.window.transcripts.stretch.removed.erase.date = మీరు రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
-
-journal.window.transcripts.stretch.removed.range.and.date = ఇది { $date_range }లోని మిగతా వాటితో కలిసి తరలింది. వాటన్నిటినీ కలిపే రీస్టోర్ చేయగలరు. రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.tab.names = పేర్లు
 
@@ -4618,8 +4612,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
    *[other] మిగతావి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మీరు మళ్ళీ ప్రయత్నించవచ్చు.
 }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = మీరు రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = ఆ సెగ్మెంట్‌ను తుడిచివేయలేకపోయింది
 
 journal.window.transcripts.trash.receipt.segment.erased = సెగ్మెంట్ మీ జర్నల్ నుండి తుడిచివేయబడింది
@@ -4627,8 +4619,6 @@ journal.window.transcripts.trash.receipt.segment.erased = సెగ్మెం�
 journal.window.transcripts.trash.receipt.segment.recovered = సెగ్మెంట్ రీస్టోర్ అయింది
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = ఆ సెగ్మెంట్‌ను రీస్టోర్ చేయలేకపోయింది
-
-journal.window.transcripts.trash.receipt.segments.erase.date = మీరు రీస్టోర్ చేయకపోతే అవి { $erase_date }న తుడిచివేయబడతాయి.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] { $segments } సెగ్మెంట్ మీ జర్నల్ నుండి తుడిచివేయబడింది

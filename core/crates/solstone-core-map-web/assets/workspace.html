@@ -995,6 +995,14 @@ button.map-month-row:hover { background: var(--cream); }
     return date ? window.JournalI18n.render('journal.window.map.date.short', [['month', String(SHORT_MONTHS[date.getMonth()])], ['day', String(date.getDate())]]) : "";
   }
 
+  // Days of one month as one date or range: "may 3–8", or "3.–8. Mai".
+  function shortDays(first, last) {
+    if (first === last) return shortDay(first);
+    if (window.JournalI18n.locale === "en-US") return `${shortDay(first)}–${Number(last.slice(6, 8))}`;
+    return window.JournalI18n.formatDateRange(dayDate(first), dayDate(last), { month: "short", day: "numeric" })
+      ?? `${shortDay(first)}–${shortDay(last)}`;
+  }
+
   function shortDayWithYear(day) {
     const date = dayDate(day);
     return date ? window.JournalI18n.render('journal.window.map.date.short.year', [['month', String(SHORT_MONTHS[date.getMonth()])], ['day', String(date.getDate())], ['year', String(date.getFullYear())]]) : "";
@@ -1039,6 +1047,13 @@ button.map-month-row:hover { background: var(--cream); }
     return zone ? `${shown}\u00a0${zone}` : shown;
   }
 
+  // "since 9:05 PM", or "since may 3 9:05 PM" for a time on another day. A date
+  // and a clock take different words in many languages, so each has a message.
+  function openTime(word, slot, time, day) {
+    const id = `journal.window.map.time.${word}${time.day === day ? "" : ".day"}`;
+    return window.JournalI18n.render(id, [[slot, moment(time, day)]]);
+  }
+
   // If either endpoint needs a date, keep both dates visible.
   function rangeDay(first, last, day) {
     return first && last && first.day !== last.day ? null : day;
@@ -1047,10 +1062,10 @@ button.map-month-row:hover { background: var(--cream); }
   // A range on one other clock names it once, at its end.
   function range(first, last, day) {
     if (first && !last) {
-      return window.JournalI18n.render('journal.window.map.time.since', [['start', String(moment(first, day))]]);
+      return openTime("since", "start", first, day);
     }
     if (!first && last) {
-      return window.JournalI18n.render('journal.window.map.time.until', [['end', String(moment(last, day))]]);
+      return openTime("until", "end", last, day);
     }
     if (!first && !last) return "";
     day = rangeDay(first, last, day);
@@ -2535,10 +2550,10 @@ button.map-month-row:hover { background: var(--cream); }
       return a || b || "";
     }
     if (a && !b) {
-      return window.JournalI18n.render('journal.window.map.time.since', [['start', String(a)]]);
+      return openTime("since", "start", s.item.arrival || s.item.first, d);
     }
     if (!a && b) {
-      return window.JournalI18n.render('journal.window.map.time.until', [['end', String(b)]]);
+      return openTime("until", "end", s.item.departure || s.item.last, d);
     }
     if (!a && !b) return "";
     return `${a}–\u200b${b}`;
@@ -3035,7 +3050,7 @@ button.map-month-row:hover { background: var(--cream); }
         const topTripArea = tripAreas[0];
         const topTripStop = topTripArea ? [...topTripArea.entries].sort((a, b) => b.days.length - a.days.length || stops.indexOf(a) - stops.indexOf(b))[0] : null;
         const tripPlaceName = topTripStop?.town || cutComma(topTripStop?.label) || window.JournalI18n.render('journal.window.map.window.explanation.a.place.in.your.journal');
-        const dateLabel = r.days.length === 1 ? shortDay(r.days[0]) : `${shortDay(r.days[0])}–${parseInt(r.days[r.days.length - 1].slice(6, 8), 10)}`;
+        const dateLabel = shortDays(r.days[0], r.days[r.days.length - 1]);
 
         choices.push({
           id: `trip-${r.days[0]}`,
@@ -3586,7 +3601,7 @@ button.map-month-row:hover { background: var(--cream); }
             ].filter(Boolean);
             if (!s.onMap) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.hidden.from.the.map'));
             else if (!s.drawable) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.margin.of.error.over.m.or'));
-            else if (choiceOfStop && choiceOfStop !== activeChoice) bits.push(choiceOfStop.trip ? window.JournalI18n.render('journal.window.map.month.choice.trip', [['date', String(choiceOfStop.dateLabel)]]) : choiceOfStop.name);
+            else if (choiceOfStop && choiceOfStop !== activeChoice) bits.push(choiceOfStop.trip ? window.JournalI18n.render('journal.window.map.month.choice.trip.dates', [['date', String(choiceOfStop.dateLabel)]]) : choiceOfStop.name);
             const inner = `<span class="when">${escapeHtml(spanText(s, activeDay))}</span><span class="what">${escapeHtml(s.words)}</span><span class="meta">${escapeHtml(bits.join(" · "))}</span>`;
             return cellOfStop ? `<li><button class="map-month-row" type="button" data-cell="${cellOfStop.id}" data-choice="${choiceOfStop.id}">${inner}</button></li>` : `<li><div class="map-month-row">${inner}</div></li>`;
           });
@@ -3754,7 +3769,7 @@ button.map-month-row:hover { background: var(--cream); }
       if (nz === 1) { view.dx = 0; view.dy = 0; }
       view.z = nz;
       renderMapSvg();
-      live(nz === 1 ? window.JournalI18n.render('journal.window.map.window.explanation.map.fitted.to.these.areas') : window.JournalI18n.render('journal.window.map.month.live.zoom.amount', [['zoom', String(z)]]));
+      live(nz === 1 ? window.JournalI18n.render('journal.window.map.window.explanation.map.fitted.to.these.areas') : window.JournalI18n.render(z === "in" ? 'journal.window.map.month.live.zoomed.in' : 'journal.window.map.month.live.zoomed.out'));
     });
 
     root.querySelector("[data-map-month-areas]").addEventListener("click", (ev) => {

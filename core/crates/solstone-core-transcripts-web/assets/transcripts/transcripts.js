@@ -62,7 +62,7 @@
         eraseOther: window.JournalI18n.render('journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again'),
       },
       setReceipt: {
-        moved: { title: ({ n }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.moved', transcriptCount('segments', n)), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.erase.date', [['erase_date', String(date ?? '')]]) },
+        moved: { title: ({ n }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.moved', transcriptCount('segments', n)), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.erase.when', window.JournalFormat.eraseArgs(date)) },
         partMoved: { title: ({ done, n }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.partial.move', [...transcriptCount('processed', done), ...transcriptCount('segments', n)]) },
         still: (count) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.marked.remaining', transcriptCount('remaining', count)),
         noneMoved: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the') },
@@ -198,7 +198,7 @@
         openTrash: window.JournalI18n.render('journal.window.transcripts.trash.copy.opentrash.open.trash'),
       },
       receipt: {
-        moved: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.erase.date', [['erase_date', String(date ?? '')]]) },
+        moved: { title: window.JournalI18n.render('journal.window.transcripts.trash.copy.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.erase.when', window.JournalFormat.eraseArgs(date)) },
         recovered: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.recovered'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal') },
         erased: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.erased') },
         recoverFailed: { title: window.JournalI18n.render('journal.window.transcripts.trash.receipt.segment.recovery.failed'), message: window.JournalI18n.render('journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash') },
@@ -11236,7 +11236,7 @@
       const meta = deleteDialogElement('p', 'tr-delete-segment-meta trash-dlg-meta');
       const streamName = deleteDialogElement('strong', null, isGlowSeg ? glowHeaderTitle(seg) : (importItemLabel(seg) || humanizeStreamName(seg.stream)));
       streamName.setAttribute('title', seg.stream);
-      const dayLabel = isDateOnlyImport(seg) ? window.JournalFormat.filedDay(day) : window.JournalFormat.day(day).toLowerCase();
+      const dayLabel = isDateOnlyImport(seg) ? window.JournalFormat.filedDay(day) : window.JournalI18n.dateInSentence(window.JournalFormat.day(day));
       const dayName = deleteDialogElement('strong', null, dayLabel);
       const timeName = deleteDialogElement('strong', null, transactionTime(seg) || (isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? seg.start : `${seg.start} - ${seg.end}`));
       meta.append(streamName, deleteDialogElement('span', null, ' · '), dayName);
@@ -11463,7 +11463,7 @@
       failed: window.JournalI18n.render('journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in'),
       retry: window.JournalI18n.render('journal.window.transcripts.stretch.copy.retry.try.again'),
       receipt: {
-        moved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.date', [['erase_date', String(date ?? '')]]) },
+        moved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.when', window.JournalFormat.eraseArgs(date)) },
         partMoved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be') },
         erased: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.range', [['date_range', String(bounds ?? '')]]) },
         recovered: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.recover.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal') },
@@ -11473,8 +11473,8 @@
       },
       inTrash: {
         heading: window.JournalI18n.render('journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash'),
-        stretch: ({ bounds, date }) => window.JournalI18n.render('journal.window.transcripts.stretch.removed.range.and.date', [['date_range', String(bounds ?? '')], ['erase_date', String(date ?? '')]]),
-        alone: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.removed.erase.date', [['erase_date', String(date ?? '')]]),
+        stretch: ({ bounds, date }) => window.JournalI18n.render('journal.window.transcripts.stretch.removed.range.and.when', [['date_range', String(bounds ?? '')], ...window.JournalFormat.eraseArgs(date)]),
+        alone: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.removed.erase.when', window.JournalFormat.eraseArgs(date)),
       },
     };
     const STRETCH_KIND_ORDER = ['audio', 'screen', 'location', 'body', 'imported', 'other'];
@@ -11496,11 +11496,11 @@
     const stretchTimeFormat = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
 
     function stretchTime(at) {
-      return stretchTimeFormat.format(at.date).toLowerCase();
+      return window.JournalI18n.dateInSentence(stretchTimeFormat.format(at.date));
     }
 
     function stretchDayWord(at, sourceEnglish = false) {
-      return window.JournalFormat.day(at.day, undefined, { sourceEnglish }).toLowerCase();
+      return window.JournalI18n.dateInSentence(window.JournalFormat.day(at.day, undefined, { sourceEnglish }), { sourceEnglish });
     }
 
     // `sat nov 7, 2:05 – 3:35 pm`, or across days `sat nov 7, 11:00 pm – sun nov 8, 1:10 am`.
@@ -11510,7 +11510,7 @@
       if (!a || !b) return '';
       if (a.day === b.day) {
         const range = typeof stretchTimeFormat.formatRange === 'function'
-          ? stretchTimeFormat.formatRange(a.date, b.date).toLowerCase()
+          ? window.JournalI18n.dateInSentence(stretchTimeFormat.formatRange(a.date, b.date))
           : `${stretchTime(a)} – ${stretchTime(b)}`;
         return `${stretchDayWord(a)}, ${range}`;
       }
@@ -11929,7 +11929,7 @@
       }
       if (day) {
         const label = window.JournalI18n.render('journal.window.transcripts.stretch.delete.start.label', [
-          ['day', window.JournalFormat.day(day).toLowerCase()],
+          ['day', window.JournalI18n.dateInSentence(window.JournalFormat.day(day))],
         ]);
         button.setAttribute('aria-label', label);
       }
@@ -11975,14 +11975,13 @@
       return { label: TRASH_COPY.buttons.openTrash, onClick: goToSettingsTrash };
     }
 
-    // The erase date on the journal's own clock, worded as the trash page words it.
+    // The day something erases, on the journal's own clock. `eraseArgs` words it.
     function trashEraseDate(eraseAt) {
       const instant = new Date(eraseAt);
       if (!eraseAt || Number.isNaN(instant.getTime())) return '';
-      const key = window.JournalClock
+      return window.JournalClock
         ? window.JournalClock.dayKey(instant)
         : `${instant.getFullYear()}${String(instant.getMonth() + 1).padStart(2, '0')}${String(instant.getDate()).padStart(2, '0')}`;
-      return window.JournalFormat.day(key).toLowerCase();
     }
 
     function dropDeletedSegment(seg) {
@@ -12293,7 +12292,7 @@
       deleteSegmentModalEraseFoot.hidden = !erasing;
 
       const meta = deleteDialogElement('p', 'tr-delete-segment-meta trash-dlg-meta');
-      meta.append(deleteDialogElement('strong', null, window.JournalFormat.day(day).toLowerCase()));
+      meta.append(deleteDialogElement('strong', null, window.JournalI18n.dateInSentence(window.JournalFormat.day(day))));
       const shown = deleteDialogElement('ul', 'trash-set-list');
       segs.slice(0, 5).forEach((seg) => {
         const item = deleteDialogElement('li');

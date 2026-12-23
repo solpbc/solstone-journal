@@ -1,6 +1,6 @@
 {
-  "description": "Coverage since in the journal's more view.",
-  "context": "Journal window, more view. Coverage since.",
+  "description": "The first day a kind of record goes back to.",
+  "context": "Journal window, more view: a short label beside a kind of record. $date is always a date, like \"Nov 17\" or \"17. Nov.\", never \"yesterday\".",
   "bundles": [
     "journal-window"
   ],

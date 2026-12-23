@@ -85,10 +85,8 @@
     return new Date().getFullYear();
   }
 
-  function formatDateShort(dateString, now, { sourceEnglish = false } = {}) {
-    const parsed = parseDay(dateString);
-    if (!parsed) return dateString;
-
+  // Whole days from the journal's today to this one.
+  function dayDelta(parsed, now) {
     let today;
     if (now) {
       today = normalizeToday(now);
@@ -98,7 +96,13 @@
     } else {
       today = normalizeToday();
     }
-    const deltaDays = Math.round((parsed.getTime() - today.getTime()) / 86400000);
+    return Math.round((parsed.getTime() - today.getTime()) / 86400000);
+  }
+
+  function formatDateShort(dateString, now, { sourceEnglish = false } = {}) {
+    const parsed = parseDay(dateString);
+    if (!parsed) return dateString;
+    const deltaDays = dayDelta(parsed, now);
 
     const render = sourceEnglish ? window.JournalI18n.renderEnglish : window.JournalI18n.render;
     if (deltaDays === 0) return render('journal.window.date.today');
@@ -109,6 +113,18 @@
       return sourceEnglish ? render(WEEKDAYS_IDS[weekday]) : WEEKDAYS[weekday];
     }
     return formatAnchoredDay(parsed, sourceEnglish);
+  }
+
+  // What an erase line needs to say when something erases. "today" and
+  // "tomorrow" can't stand where a sentence expects a date, so each has its own
+  // wording in the message, and the page can tell them apart in any language.
+  function eraseArgs(dateString, now) {
+    const parsed = parseDay(dateString);
+    const deltaDays = parsed ? dayDelta(parsed, now) : null;
+    return [
+      ['when', deltaDays === 0 ? 'today' : deltaDays === 1 ? 'tomorrow' : 'date'],
+      ['erase_day', window.JournalI18n.dateInSentence(formatDateFull(dateString ?? ''))],
+    ];
   }
 
   // Always an anchored date. `formatDateShort` deliberately collapses the last
@@ -136,6 +152,18 @@
     const year = parsed.getFullYear() === currentJournalYear() ? undefined : 'numeric';
     return window.JournalI18n.formatDate(parsed, { month: 'long', year })
       || window.JournalI18n.render(MONTHS_IDS[parsed.getMonth()]) + (year ? ` ${parsed.getFullYear()}` : '');
+  }
+
+  // A month the server names in English ("march 2011"), in the reader's
+  // language and always with its year. Anything else is shown as it came.
+  const ENGLISH_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
+    'august', 'september', 'october', 'november', 'december'];
+  function formatNamedMonth(label) {
+    const match = /^([a-z]+) (\d{4})$/.exec(String(label ?? ''));
+    const month = match ? ENGLISH_MONTHS.indexOf(match[1]) : -1;
+    if (month < 0 || window.JournalI18n.locale === 'en-US') return String(label ?? '');
+    return window.JournalI18n.formatDate(Date.UTC(Number(match[2]), month, 1), { month: 'long', year: 'numeric', timeZone: 'UTC' })
+      || `${window.JournalI18n.render(MONTHS_IDS[month])} ${match[2]}`;
   }
 
   function formatAnchoredDay(parsed, sourceEnglish) {
@@ -606,7 +634,7 @@
     if (Number.isNaN(value.getTime())) return '';
     const locale = window.JournalI18n.formatLocale;
     filedDayFormat ??= new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
-    return filedDayFormat.format(value).toLocaleLowerCase(locale);
+    return window.JournalI18n.dateInSentence(filedDayFormat.format(value));
   }
 
   window.JournalFormat = {
@@ -621,6 +649,8 @@
     day: formatDateShort,
     dayFull: formatDateFull,
     month: formatMonth,
+    namedMonth: formatNamedMonth,
+    eraseArgs,
     stream: formatStreamLabel,
     streamSays: streamLabelSays,
     installStreamLabels,

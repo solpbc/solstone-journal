@@ -150,7 +150,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
         show: opts => { notifications.push(opts); },
       },
     },
-    JournalFormat: {day: key => `DAY-${key}`},
+    JournalFormat: {day: key => `DAY-${key}`, eraseArgs: key => [['when', 'date'], ['erase_day', `day-${key}`]]},
     JournalClock: journalClock,
     apiJson: async (url, options = {}) => {
       const method = options.method || 'GET';
@@ -527,6 +527,15 @@ async function test(name, body) {
     has(view, 'solstone.me');
     has(view, 'used twice');
     assert(!/intercept|attack|stolen/i.test(view.innerHTML), 'notice avoids unsupported claims');
+  });
+
+  await test('a replay notice words each stored way in, and leaves out one it does not know', async () => {
+    const notice = (route) => journalContext({}).JournalI18n.render('journal.window.agents.connection.replay.disconnected.route',
+      [['agent_name', 'Claude'], ['route', route]]);
+    for (const [door, route] of [['this computer', 'local'], ['your network', 'lan'], ['solstone.me', 'relay'], ['your own domain', 'byo'], ['a new door', 'other'], ['constructor', 'other']]) {
+      const {view} = await boot(baseState({replay_notices: [{id: 'grant-1', name: 'Claude', door, dismissed: false}]}));
+      has(view, notice(route));
+    }
   });
 
   await test('no local door, solstone.me on: connect opens agent-first, auto-mints code before address, no mark', async () => {
@@ -1036,6 +1045,13 @@ async function test(name, body) {
     const some = await boot(baseState({...door({listening: true})}), {activity: {entries, counts: {...zeros, served: 5, empty: 2}, examination_complete: true}});
     await some.click({route: 'activity'});
     assert.deepStrictEqual(tallies(some.view), ['served', 'empty']);
+    has(some.view, '<strong>5</strong> served');
+    const one = await boot(baseState({...door({listening: true})}), {activity: {entries, counts: {...zeros, deleted: 1}, examination_complete: true}});
+    await one.click({route: 'activity'});
+    const two = await boot(baseState({...door({listening: true})}), {activity: {entries, counts: {...zeros, deleted: 2}, examination_complete: true}});
+    await two.click({route: 'activity'});
+    const tallyWords = (view) => /data-tally="deleted"><strong>\d<\/strong>([^<]*)</.exec(view.innerHTML)[1];
+    assert.notStrictEqual(tallyWords(one.view), tallyWords(two.view), 'one and two take their own words');
     const refused = await boot(baseState({...door({listening: true})}), {activity: {entries, counts: {...zeros, served: 5, refused: 1, error: 1}, examination_complete: true}});
     await refused.click({route: 'activity'});
     assert.deepStrictEqual(tallies(refused.view), ['served', 'refused', 'error'], 'a refusal and a failure show when there is one');

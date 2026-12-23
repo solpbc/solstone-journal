@@ -4039,17 +4039,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = เลื�
 
 journal.window.transcripts.stretch.delete.start.label = ลบข้อมูลช่วงเวลาที่เริ่มวันที่ { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = ระบบจะลบถาวรเมื่อถึง { $erase_date } เว้นแต่คุณจะกู้คืน
-
 journal.window.transcripts.stretch.receipt.erase.range = ลบข้อมูลของ { $date_range } จาก journal ของคุณอย่างถาวรแล้ว
 
 journal.window.transcripts.stretch.receipt.move.range = ย้ายข้อมูลของ { $date_range } ไปถังขยะแล้ว
 
 journal.window.transcripts.stretch.receipt.recover.range = กู้คืนข้อมูลของ { $date_range } แล้ว
-
-journal.window.transcripts.stretch.removed.erase.date = ระบบจะลบถาวรเมื่อถึง { $erase_date } เว้นแต่คุณจะกู้คืน
-
-journal.window.transcripts.stretch.removed.range.and.date = รายการนี้ถูกย้ายไปพร้อมกับทุกอย่างใน { $date_range } และจะกู้คืนได้พร้อมกันทั้งหมดเท่านั้น ระบบจะลบถาวรเมื่อถึง { $erase_date } เว้นแต่คุณจะกู้คืน
 
 journal.window.transcripts.tab.names = ชื่อ
 
@@ -4193,8 +4187,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
     *[other] รายการที่เหลือยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = ระบบจะลบถาวรเมื่อถึง { $erase_date } เว้นแต่คุณจะกู้คืน
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = ลบช่วงนั้นถาวรไม่ได้
 
 journal.window.transcripts.trash.receipt.segment.erased = ลบช่วงออกจาก journal ของคุณอย่างถาวรแล้ว
@@ -4202,8 +4194,6 @@ journal.window.transcripts.trash.receipt.segment.erased = ลบช่วงอ�
 journal.window.transcripts.trash.receipt.segment.recovered = กู้คืนช่วงแล้ว
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = กู้คืนช่วงนั้นไม่ได้
-
-journal.window.transcripts.trash.receipt.segments.erase.date = ระบบจะลบถาวรเมื่อถึง { $erase_date } เว้นแต่คุณจะกู้คืน
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
        *[other] ลบ { $segments } ช่วงออกจาก journal ของคุณอย่างถาวรแล้ว

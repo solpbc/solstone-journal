@@ -1,0 +1,38 @@
+{
+  "description": "One connected account, how much of it is in the journal, and when it was last checked.",
+  "context": "Journal window, sources, Bluesky: the account's row in the list of syncs. $account is a handle, like \"@name.example\"; $when reads like \"5 minutes ago\" or \"today, 2:05 PM\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8cfcc7edb64738c5334c42b20cdfafdc3409535b020eeb86fd19224a676d1bdf",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

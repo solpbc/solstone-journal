@@ -294,7 +294,7 @@ function pickHarness() {
     window: {
       AppServices: { notifications: { show: (notice) => { log.receipts.push(notice); return log.receipts.length; } } },
       JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, '') },
-      JournalFormat: { day: (key) => `day:${key}` },
+      JournalFormat: { day: (key) => `day:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day:${key}`]] },
       location: { href: '' },
       SurfaceState: { loading: () => '' },
     },

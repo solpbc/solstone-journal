@@ -342,7 +342,7 @@ pub fn build_view_in(
     }
 
     let calendar = calendar_on_day(root, day);
-    let location = solstone_core_location::DayBeside::read(root, day);
+    let location = solstone_core_location::DayBeside::read_in(root, day, locale);
     // A damaged ask store reads as nothing updating; the view still shows.
     let asks = solstone_core_system::owner_ask::read(root).unwrap_or_default();
     let mut answers = super::lines::Answers::default();
@@ -561,7 +561,9 @@ pub fn build_view_in(
                 }
                 // Where a device was at its middle, as that device timed it.
                 let middle = span.0 + (span.1 - span.0) / 2;
-                if let Some(place) = solstone_core_location::place_at(root, middle, &mut places) {
+                if let Some(place) =
+                    solstone_core_location::place_at_in(root, middle, &mut places, locale)
+                {
                     item["place"] = json!({"device": place.device, "words": place.words});
                 }
             }
@@ -1117,6 +1119,112 @@ mod wall_minute_tests {
         // The day before and after clamp to the day's ends.
         assert_eq!(wall_minute(&denver, spring, 1_772_870_400), 0);
         assert_eq!(wall_minute(&denver, spring, 1_773_100_800), 1440);
+    }
+
+    /// Two visits, one inside a venue and one near one, each beside an activity.
+    #[test]
+    fn where_a_device_was_is_in_the_readers_language() {
+        use sha2::Digest;
+        use solstone_core_location as location;
+
+        const DAY: &str = "20261001";
+        let root = tempfile::tempdir().unwrap();
+        let write = |path: &str, bytes: &[u8]| {
+            let path = root.path().join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, bytes).unwrap();
+        };
+        write(
+            "config/journal.json",
+            br#"{"identity":{"timezone":"America/Denver"}}"#,
+        );
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../solstone-core-location/fixtures/accuracy");
+        let packs = ["venues.slpk", "containment.slpk"]
+            .map(|name| (name, std::fs::read(fixtures.join(name)).unwrap()));
+        let installed = location::accuracy::Installed {
+            version: "fixture".to_owned(),
+            folder: String::new(),
+            cache_generation: None,
+            files: packs
+                .iter()
+                .map(|(name, bytes)| location::accuracy::InstalledFile {
+                    file: (*name).to_owned(),
+                    sha256: format!("{:x}", sha2::Sha256::digest(bytes)),
+                    size_bytes: bytes.len() as u64,
+                })
+                .collect(),
+        };
+        let folder = installed.directory(root.path());
+        for (name, bytes) in &packs {
+            write(folder.join(name).to_str().unwrap(), bytes);
+        }
+        write(
+            "cache/location/accuracy/installed.json",
+            &serde_json::to_vec(&installed).unwrap(),
+        );
+        for (segment, arrival, departure, longitude) in [
+            ("090000_300", "15:00:00", "15:20:00", -105.000_3),
+            ("110000_300", "17:00:00", "17:20:00", -104.995_6),
+        ] {
+            write(
+                &format!("chronicle/{DAY}/phone_location/{segment}/location.jsonl"),
+                format!(
+                    concat!(
+                        r#"{{"accuracy":"full","fix_count":0,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"full"}}"#,
+                        "\n",
+                        r#"{{"arrival":"2026-10-01T{}Z","departure":"2026-10-01T{}Z","h_acc":20,"lat":39.7527,"lon":{},"schema":"solstone.location.visit/1"}}"#,
+                        "\n"
+                    ),
+                    arrival, departure, longitude
+                )
+                .as_bytes(),
+            );
+        }
+        write("facets/work/facet.json", br#"{"title":"work"}"#);
+        write(
+            &format!("facets/work/activities/{DAY}.jsonl"),
+            concat!(
+                r#"{"id":"a","title":"first","segments":["090500_300"]}"#,
+                "\n",
+                r#"{"id":"b","title":"second","segments":["110500_300"]}"#,
+                "\n"
+            )
+            .as_bytes(),
+        );
+        location::rebuild_day(
+            root.path(),
+            DAY,
+            location::area_tier().unwrap(),
+            location::accuracy::installed_packs(root.path()).as_deref(),
+            &location::places::PlaceStore::default(),
+            &location::JournalDirectory::read(root.path()),
+            &solstone_core_time::zone("America/Denver").unwrap(),
+        )
+        .unwrap();
+
+        let places = |locale| {
+            let view = super::build_view_in(root.path(), DAY, None, locale).unwrap();
+            ["a", "b"].map(|id| {
+                let items = view["items"].as_array().unwrap();
+                let item = items.iter().find(|item| item["id"] == id).unwrap();
+                ["device", "words"].map(|part| item["place"][part].as_str().unwrap().to_owned())
+            })
+        };
+        let (english, german) = (places("en-US"), places("de"));
+        for (venue, (english, german)) in ["Invented Plaza", "Distant Cafe"]
+            .iter()
+            .zip(english.iter().zip(&german))
+        {
+            assert!(english[1].contains(venue) && german[1].contains(venue));
+            for (english, german) in english.iter().zip(german) {
+                assert_ne!(english, german);
+            }
+        }
+        assert_ne!(
+            german[0][1].replace("Invented Plaza", ""),
+            german[1][1].replace("Distant Cafe", "")
+        );
     }
 
     #[test]

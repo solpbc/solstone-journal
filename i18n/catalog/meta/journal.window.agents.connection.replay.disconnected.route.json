@@ -1,0 +1,37 @@
+{
+  "description": "Notice that an agent was disconnected for safety, by the way in it used.",
+  "context": "Journal window, agents view: a notice above the list of agents. $agent_name is the agent's own name, like \"Claude\". Each version names where the agent came in: this computer, the home network, solstone.me or the owner's own domain.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent_name",
+      "type": "string"
+    },
+    {
+      "name": "route",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "c0cbc9e089201dd0c35f6f820d1ecb45045b969f16b54e4a2745cebb9844c21e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "route",
+    "type": "string",
+    "enum_values": [
+      "local",
+      "lan",
+      "relay",
+      "byo",
+      "other"
+    ],
+    "enum_default": "other"
+  }
+}

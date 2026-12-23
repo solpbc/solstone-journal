@@ -1010,8 +1010,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Zahlen von Strava: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = wird { $erase_day } endgültig gelöscht, außer du stellst es wieder her.
-
 journal.window.calendar.note.added = Kalendertermin hinzugefügt
 
 journal.window.calendar.note.added.titled = Kalendertermin hinzugefügt: { $title }
@@ -3742,11 +3740,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, Zusammenführung steht aus
 
-journal.window.shared.day.grid.range.anchor = beendet den Bereich von{ $slot1 }{ $start_day }
-
 journal.window.shared.day.grid.range.cleared = Bereich aufgehoben
-
-journal.window.shared.day.grid.range.start = Bereich beginnt{ $slot1 }{ $start_day }. wähle den letzten Tag.
 
 journal.window.shared.day.grid.visible.text.less = weniger
 

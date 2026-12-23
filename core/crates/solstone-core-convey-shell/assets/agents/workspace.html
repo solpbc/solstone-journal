@@ -111,10 +111,9 @@
   function trashEraseDate(eraseAt) {
     const instant = new Date(eraseAt);
     if (!eraseAt || Number.isNaN(instant.getTime()) || !window.JournalFormat?.day) return '';
-    const key = window.JournalClock?.dayKey
+    return window.JournalClock?.dayKey
       ? window.JournalClock.dayKey(instant)
       : `${instant.getFullYear()}${String(instant.getMonth() + 1).padStart(2, '0')}${String(instant.getDate()).padStart(2, '0')}`;
-    return window.JournalFormat.day(key).toLowerCase();
   }
   function trashReceipt(kind, fill = {}, buttons = []) {
     const copy = TRASH_COPY.receipt[kind];
@@ -122,7 +121,7 @@
     const notice = {app: 'agents', icon: settled ? (kind === 'recovered' ? 'undo-2' : 'trash-2') : 'triangle-alert', title: copy.title, dismissible: true, buttons};
     if (copy.message) notice.message = copy.message;
     if (kind === 'moved' && fill.date) {
-      notice.message = window.JournalI18n.render('journal.window.agents.memory.receipt.erase.day', [['erase_day', fill.date]]);
+      notice.message = window.JournalI18n.render('journal.window.agents.memory.receipt.erase.when', window.JournalFormat.eraseArgs(fill.date));
     }
     if (fill.message) notice.message = fill.message;
     // A refused or failed card stays until the owner dismisses it.
@@ -902,7 +901,7 @@
         const names = relayConns.map(c => c.name).join(', ');
         return `<section class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.move.byo.relay.agents.count', [['quantity', window.JournalI18n.cardinalQuantity(relayConns.length)], ['agents', String(relayConns.length)], ['agent_names', names]])} ${window.JournalI18n.renderHtml('journal.window.agents.move.byo.detail')}</p><div class="button-row">${relayConns.map(c => `<button class="btn sm" data-move-byo="${esc(c.id)}">${window.JournalI18n.renderHtml('journal.window.agents.move.byo.connect.named', [['agent_name', c.name]])}</button>`).join('')}<button class="btn sm" data-action="me-off">${window.JournalI18n.renderHtml('journal.window.agents.button.label.turn.off.solstone.me')}</button></div><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.solstone.me.address.stays.yours')}</p></section>`;
       })() : '';
-      const notices = (state.replay_notices || []).filter(notice => !notice.dismissed).map(notice => `<section class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.replay.disconnected', [['agent_name', notice.name], ['connection_route', notice.door]])}</p><button class="btn sm" data-action="dismiss-replay" data-notice="${esc(notice.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>`).join('');
+      const notices = (state.replay_notices || []).filter(notice => !notice.dismissed).map(notice => `<section class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.replay.disconnected.route', [['agent_name', notice.name], ['route', REPLAY_ROUTES[notice.door] || 'other']])}</p><button class="btn sm" data-action="dismiss-replay" data-notice="${esc(notice.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>`).join('');
       const replaced = state.sme_account?.replaced;
       const back = replaced ? `<section class="notice success" data-sme-replaced><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.solstone.me.address.returned', [['address', replaced.address], ['returned_at', formatAgentTimestamp(replaced.replaced_at)]])}</p><button class="btn sm" data-action="dismiss-sme-replaced">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>` : '';
       // When the journal can't read what it keeps about its agents, it refuses every agent rather than guess.
@@ -972,6 +971,8 @@
       if (connectWay === 'relay') return meEndpoint();
       return doorAddress();
     }
+    // The journal stores the way in as these words. The message has its own.
+    const REPLAY_ROUTES = Object.freeze({ __proto__: null, 'this computer': 'local', 'your network': 'lan', 'solstone.me': 'relay', 'your own domain': 'byo' });
     function inlineHtml(id, args, fixed, elements = {}) {
       const contents = document.createElement('span');
       contents.append(...window.JournalI18n.renderMarkup(id, args, { fixed, elements }));
@@ -1050,7 +1051,7 @@
       const close = `<button class="btn sm" style="float:right" data-close-modal>${window.JournalI18n.renderHtml('journal.window.agents.button.label.close')}</button>`;
       if (watch.phase === 'gone') return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.connect.an.agent')}" data-connect-phase="gone">${close}<h2 tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.connection.former.heading', [['agent_name', connection.name]])}</h2><p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.it.can.t.read.your.journal')}</p><div class="button-row"><button class="btn" data-close-modal>${window.JournalI18n.renderHtml('journal.window.agents.button.label.done')}</button></div></article></div>`;
       const requests = watch.requests || [];
-      const rows = requests.slice(0, 5).map(entry => `<div class="ag-row" data-first-request><span class="m"><strong>${window.JournalI18n.renderHtml('journal.window.agents.connection.request.tool', [['tool_name', entry.tool]])}</strong>${requestSummary(entry) ? `<small>${esc(requestSummary(entry))}</small>` : ''}</span><span class="outcome ${esc(entry.outcome)}">${esc(outcomeLabel[entry.outcome] || entry.outcome)}</span><time>${esc(formatAgentTime(entry.timestamp))}</time></div>`).join('');
+      const rows = requests.slice(0, 5).map(entry => `<div class="ag-row" data-first-request><span class="m"><strong>${window.JournalI18n.renderHtml('journal.window.agents.connection.request.tool', [['tool_name', toolLabel(entry.tool)]])}</strong>${requestSummary(entry) ? `<small>${esc(requestSummary(entry))}</small>` : ''}</span><span class="outcome ${esc(entry.outcome)}">${esc(outcomeLabel[entry.outcome] || entry.outcome)}</span><time>${esc(formatAgentTime(entry.timestamp))}</time></div>`).join('');
       const list = requests.length ? rows : `<div class="none"><p><span class="sdot a pulse" aria-hidden="true"></span> ${window.JournalI18n.renderHtml('journal.window.agents.connection.request.waiting', [['agent_name', connection.name]])}</p></div>`;
       const ideas = watch.phase === 'connected' && requests.length === 0 ? exampleQuestionsHtml(connection, 'dialog') : '';
       const more = requests.length > 5 ? `<p class="foot">${window.JournalI18n.renderHtml('journal.window.agents.connection.request.more.count', [['quantity', window.JournalI18n.cardinalQuantity(requests.length - 5)], ['count', String(requests.length - 5)]])}</p>` : '';
@@ -1765,6 +1766,9 @@
       return key ? inlineHtml(id, args, { agent_key: key }) : window.JournalI18n.renderHtml(id, args);
     }
     const outcomeLabel = {stored:window.JournalI18n.render('journal.window.agents.activity.outcome.stored'),replayed:window.JournalI18n.render('journal.window.agents.window.state.text.already.stored'),deleted:window.JournalI18n.render('journal.window.agents.window.state.text.original.deleted'),served:window.JournalI18n.render('journal.window.agents.activity.outcome.served'),empty:window.JournalI18n.render('journal.window.agents.window.state.text.nothing.matched'),refused:window.JournalI18n.render('journal.window.agents.activity.outcome.refused'),error:window.JournalI18n.render('journal.window.agents.window.state.text.couldn.t.complete'),uncertain:window.JournalI18n.render('journal.window.agents.window.state.text.unknown.ending')};
+    // How many requests ended this way, with the number in bold.
+    const outcomeTally = (outcome, count) => inlineHtml(`journal.window.agents.activity.tally.${outcome}`,
+      [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]], {}, { number: document.createElement('strong') });
     const safeOutcomeLabel = outcome => Object.hasOwn(outcomeLabel, outcome) ? outcomeLabel[outcome] : outcomeLabel.uncertain;
     function activityPage() {
       const entries = activity?.entries || [];
@@ -1774,7 +1778,7 @@
         ? `<p class="summary-note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.only.the.first.matching.requests.are')}</p>`
         : '';
       const back = `<a class="back" href="#" data-route="home">${window.JournalI18n.renderHtml('journal.window.agents.link.label.agents')}</a>`;
-      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key,label]) => `<span data-tally="${key}"><strong>${esc(counts[key])}</strong>${label}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
+      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key]) => `<span data-tally="${key}">${outcomeTally(key, counts[key])}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
     }
 
     function askedDay(value) {

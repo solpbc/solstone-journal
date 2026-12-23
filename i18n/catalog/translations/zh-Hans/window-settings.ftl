@@ -953,8 +953,6 @@ journal.window.settings.facet.mute.toast = 已静音“{ $facet }”。过去的
 
 journal.window.settings.facet.mute.toast.unmute = 取消静音
 
-journal.window.settings.facet.receipt.erase.date = 如果不恢复，会在 { $erase_day } 抹掉。
-
 journal.window.settings.facet.receipt.erase.failed = 未能抹掉那个分面
 
 journal.window.settings.facet.receipt.erased = 已从你的 journal 抹掉这个分面
@@ -1259,8 +1257,6 @@ journal.window.settings.garmin.runs.open.trash = 打开回收站
 journal.window.settings.garmin.runs.receipt.failed = 未能把那次同步记录移到回收站。再试一次。
 
 journal.window.settings.garmin.runs.receipt.moved = 已把那次 { $garmin } 同步记录移到回收站。
-
-journal.window.settings.garmin.runs.receipt.moved.erases = 已把那次 { $garmin } 同步记录移到回收站。除非你恢复它，否则它会在 { $date } 被抹掉。
 
 journal.window.settings.garmin.runs.receipt.recover.failed = 在这里未能恢复那次同步记录。打开回收站再试一次。
 
@@ -3353,8 +3349,6 @@ journal.window.settings.trash.copy.loading.loading = 正在加载…
 
 journal.window.settings.trash.copy.selectall.select.all = 全选
 
-journal.window.settings.trash.erase.day = 将于 { $erase_day } 抹掉
-
 journal.window.settings.trash.erase.entity.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 个实体。
 
@@ -4270,8 +4264,6 @@ journal.window.sources.email.connect.field.email = Gmail 地址
 journal.window.sources.email.connect.field.password = 应用专用密码
 
 journal.window.sources.email.connect.guide.heading = 创建 Google 应用专用密码
-
-journal.window.sources.email.connect.guide.step1.after = 并登录你的 Google 账户。
 
 journal.window.sources.email.connect.guide.step1.link = 打开 Google 应用专用密码页面
 
@@ -6781,17 +6773,9 @@ journal.window.sources.bluesky.catalog.desc = 来自你的 Bluesky 和 Atmospher
 
 journal.window.sources.bluesky.row.ready = 连接 Bluesky 或 Atmosphere 账户，导入你的公开帖子、文章和互动。
 
-journal.window.sources.bluesky.row.syncing.known = { $account }：正在导入 { $done } / { $total } 项内容。
-
-journal.window.sources.bluesky.row.syncing.open = { $account }：正在导入，目前已获取 { $done } 项内容。
-
 journal.window.sources.bluesky.row.syncing.link = 在状态中查看较早历史
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 项内容 · 上次检查：{ $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · 你的 journal 里有 { $count } 项内容 · 上次检查：{ $when }
-
-journal.window.sources.bluesky.row.steady.many = { $accounts } 个账户 · 你的 journal 里有 { $count } 项内容 · 上次检查：{ $when }
 
 journal.window.sources.bluesky.row.paused = { $account } 已暂停。已在你的 journal 中的内容会保留。
 
@@ -6935,12 +6919,6 @@ journal.window.sources.bluesky.confirm.host.limit = 托管你账户的服务器�
 
 journal.window.sources.bluesky.confirm.est.heading = 此选择将处理的内容
 
-journal.window.sources.bluesky.confirm.est.segments = { $count } 段
-
-journal.window.sources.bluesky.confirm.est.days = { $count } 天
-
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } 次思考
-
 journal.window.sources.bluesky.confirm.est.gloss.before = 较早的历史会按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以暂停，入口在 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = 暂时无法估算
@@ -6948,8 +6926,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = 暂时无法估算
 journal.window.sources.bluesky.confirm.est.unknown.before = 你的 journal 在读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以暂停，入口在 
 
 journal.window.sources.bluesky.confirm.action.history = 添加账户并导入历史内容
-
-journal.window.sources.bluesky.confirm.action.count = 添加账户并导入 { $count } 项内容
 
 journal.window.sources.bluesky.confirm.action.future = 添加账户并从现在开始
 
@@ -6960,8 +6936,6 @@ journal.window.sources.bluesky.acct.details.summary = 账户详细信息
 journal.window.sources.bluesky.acct.details.with.unsupported = 账户详细信息 · 未导入的集合（{ $count }）
 
 journal.window.sources.bluesky.acct.did.note = 即使你更改用户名或更换托管服务器，也会继续对应这个永久 ID。
-
-journal.window.sources.bluesky.prog.known = 正在导入 { $fetched } / { $target } 项内容
 
 journal.window.sources.bluesky.prog.open = 正在导入内容（目前已获取 { $fetched } 项）
 
@@ -6978,12 +6952,6 @@ journal.window.sources.bluesky.prog.separate = 获取在此进行；较早历史
 journal.window.sources.bluesky.state.empty = 已连接且已是最新。此账户目前有 0 项符合条件的内容。
 
 journal.window.sources.bluesky.state.partial = 部分历史内容尚未全部到达。已在你的 journal 中的内容现在就可以查看。
-
-journal.window.sources.bluesky.state.media.pending = 仍有 { $count } 个媒体附件正在到达或处理中。
-
-journal.window.sources.bluesky.state.media.missing = 有 { $count } 个媒体附件无法从托管账户的服务器获取。对应的帖子仍保留在你的 journal 中。
-
-journal.window.sources.bluesky.state.unreadable = 有 { $count } 条记录无法读取，已跳过。
 
 journal.window.sources.bluesky.state.ratelimit = 托管你账户的服务器要求你的 journal 降低频率。它会在 { $when } 之后自动继续。
 
@@ -7012,8 +6980,6 @@ journal.window.sources.bluesky.fact.last.check = 上次成功检查
 journal.window.sources.bluesky.fact.last.check.none = 尚未完成
 
 journal.window.sources.bluesky.fact.removed = 你已删除
-
-journal.window.sources.bluesky.fact.removed.val = { $count } 项内容（不会在之后的同步中重新出现）
 
 journal.window.sources.bluesky.fact.since = 自 { $date } 起
 

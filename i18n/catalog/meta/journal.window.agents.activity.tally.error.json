@@ -1,0 +1,38 @@
+{
+  "description": "How many of the agents' requests couldn't be completed.",
+  "context": "Journal window, agents view, activity: one of the counts above the list of requests, like \"5 served\". The number is bold: keep $number_start and $number_end around it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "number_start",
+      "type": "string"
+    },
+    {
+      "name": "number_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "b4cc74c7e4b69c4a0322579387f743ecd4c300ea0574ebdb5f48411b3f7e6e85",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

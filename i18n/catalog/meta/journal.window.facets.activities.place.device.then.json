@@ -1,0 +1,25 @@
+{
+  "description": "Where one of the owner's devices was during an activity. It links to the map.",
+  "context": "Journal window, activities view. $device_name is a whole phrase in the reader's language, like \"your iphone\", \"dein iphone\" or \"il tuo iphone\". Don't put a word like \"of\" or \"from\" before it: it can't change to fit. Make it the subject, or set it apart with a colon. $place is a phrase like \"near Golden, Colorado\" or \"in Golden, Colorado\", or only the name the owner gave a place.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    },
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2e019aea03b83da30d75ba2502f36620c6af774cff510fd23110fa85e69bb7bb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

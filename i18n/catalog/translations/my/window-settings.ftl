@@ -936,8 +936,6 @@ journal.window.settings.facet.mute.toast = "{ $facet }" ကို ရပ်န�
 
 journal.window.settings.facet.mute.toast.unmute = ပြန်ဖွင့်
 
-journal.window.settings.facet.receipt.erase.date = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
-
 journal.window.settings.facet.receipt.erase.failed = ထိုကဏ္ဍကို အပြီးဖျက်မရပါ
 
 journal.window.settings.facet.receipt.erased = ကဏ္ဍကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
@@ -1238,8 +1236,6 @@ journal.window.settings.garmin.runs.open.trash = အမှိုက်ပုံ�
 journal.window.settings.garmin.runs.receipt.failed = ထိုထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.settings.garmin.runs.receipt.moved = ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။
-
-journal.window.settings.garmin.runs.receipt.moved.erases = ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ပြန်မယူလျှင် { $date } တွင် အပြီးဖျက်မည်။
 
 journal.window.settings.garmin.runs.receipt.recover.failed = ဤနေရာမှ ထိုထပ်တူညှိမှုကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
 
@@ -3264,8 +3260,6 @@ journal.window.settings.trash.copy.loading.loading = ဖွင့်နေသည
 
 journal.window.settings.trash.copy.selectall.select.all = အားလုံး ရွေး
 
-journal.window.settings.trash.erase.day = { $erase_day } တွင် အပြီးဖျက်မည်
-
 journal.window.settings.trash.erase.entity.count = { $quantity ->
        *[other] မှတ်သားထားသည့် အရာ { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
     }
@@ -4148,8 +4142,6 @@ journal.window.sources.email.connect.field.email = Gmail လိပ်စာ
 journal.window.sources.email.connect.field.password = အက်ပ်သုံး စကားဝှက်
 
 journal.window.sources.email.connect.guide.heading = Google အက်ပ်သုံး စကားဝှက် ဖန်တီး
-
-journal.window.sources.email.connect.guide.step1.after = ပြီးလျှင် Google အကောင့်ထဲ လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.sources.email.connect.guide.step1.link = Google App passwords ကို ဖွင့်
 
@@ -6607,17 +6599,9 @@ journal.window.sources.bluesky.catalog.desc = သင့် Bluesky နှင့�
 
 journal.window.sources.bluesky.row.ready = သင့်အများမြင် ပို့စ်များ၊ ဆောင်းပါးများနှင့် တုံ့ပြန်မှုများ ထည့်သွင်းရန် Bluesky သို့မဟုတ် Atmosphere အကောင့်တစ်ခုကို ချိတ်ဆက်ပါ။
 
-journal.window.sources.bluesky.row.syncing.known = { $account }: စုစုပေါင်း { $total } ခုအနက် { $done } ခု ထည့်သွင်းနေသည်။
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: ထည့်သွင်းနေသည် (ယခုအထိ { $done } ခု)။
-
 journal.window.sources.bluesky.row.syncing.link = ယခင်မှတ်တမ်းကို အခြေအနေတွင် ဆက်ကြည့်
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · ဂျာနယ်ထဲတွင် { $count } ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
-
-journal.window.sources.bluesky.row.steady.many = အကောင့် { $accounts } ခု · ဂျာနယ်ထဲတွင် { $count } ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } ကို ခဏရပ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
 
@@ -6761,12 +6745,6 @@ journal.window.sources.bluesky.confirm.host.limit = သင့်အကောင�
 
 journal.window.sources.bluesky.confirm.est.heading = ဤရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
 
-journal.window.sources.bluesky.confirm.est.segments = အပိုင်း { $count } ခု
-
-journal.window.sources.bluesky.confirm.est.days = { $count } ရက်
-
-journal.window.sources.bluesky.confirm.est.thoughts = စဉ်းစားချက် { $count } ခု
-
 journal.window.sources.bluesky.confirm.est.gloss.before = ယခင်မှတ်တမ်းကို အသစ်ဆုံး အရင် လုပ်ဆောင်ပြီး ယနေ့ ဂျာနယ်အလုပ်ကို ဦးစားပေးသည်။ ၎င်းကို ခဏရပ်ရန် သွားရမည့်နေရာမှာ 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = ခန့်မှန်းချက် မသိရသေးပါ
@@ -6774,8 +6752,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = ခန့်မှန
 journal.window.sources.bluesky.confirm.est.unknown.before = အကောင့်၏ မှတ်တမ်းကို ဖတ်နေစဉ် ဂျာနယ်က အပိုင်းများ၊ ရက်များနှင့် စဉ်းစားချက်များကို ရေတွက်မည်။ ယခင်မှတ်တမ်းသည် ယနေ့အလုပ်ကို ဦးစားပေးပြီး ခဏရပ်ရန် သွားရမည့်နေရာမှာ 
 
 journal.window.sources.bluesky.confirm.action.history = အကောင့်ထည့်ပြီး ယခင်မှတ်တမ်း ထည့်သွင်း
-
-journal.window.sources.bluesky.confirm.action.count = အကောင့်ထည့်ပြီး { $count } ခု ထည့်သွင်း
 
 journal.window.sources.bluesky.confirm.action.future = အကောင့်ထည့်ပြီး ယခုမှ စတင်
 
@@ -6786,8 +6762,6 @@ journal.window.sources.bluesky.acct.details.summary = အကောင့် အ�
 journal.window.sources.bluesky.acct.details.with.unsupported = အကောင့် အသေးစိတ် · မထည့်သွင်းသည့် စုစည်းမှုများ ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = သုံးစွဲသူလိပ်စာ ပြောင်းလဲခြင်း သို့မဟုတ် လက်ခံစက် ပြောင်းရွှေ့ခြင်း လုပ်သော်လည်း ဤအမြဲတမ်း ID အတိုင်း ဆက်လိုက်မည်။
-
-journal.window.sources.bluesky.prog.known = စုစုပေါင်း { $target } ခုအနက် { $fetched } ခု ထည့်သွင်းနေသည်
 
 journal.window.sources.bluesky.prog.open = အရာများ ထည့်သွင်းနေသည် (ယခုအထိ { $fetched } ခု)
 
@@ -6804,12 +6778,6 @@ journal.window.sources.bluesky.prog.separate = ဒေတာရယူမှုက
 journal.window.sources.bluesky.state.empty = ချိတ်ဆက်ထားပြီး နောက်ဆုံးအခြေအနေအထိ ဖြစ်သည်။ ဤအကောင့်တွင် ယခုအထိ ကိုက်ညီသည့်အရာ 0 ခုသာ ရှိသည်။
 
 journal.window.sources.bluesky.state.partial = ယခင်မှတ်တမ်းအချို့ ရောက်ရှိမပြီးသေးပါ။ ဂျာနယ်ထဲ ရောက်ပြီးသား အရာများကို ဖတ်ရန် အဆင်သင့်ဖြစ်နေပြီ။
-
-journal.window.sources.bluesky.state.media.pending = မီဒီယာ ပူးတွဲဖိုင် { $count } ခု ရောက်ရှိနေဆဲ သို့မဟုတ် စီမံလုပ်ဆောင်နေဆဲ ဖြစ်သည်။
-
-journal.window.sources.bluesky.state.media.missing = အကောင့် လက်ခံစက်မှ မီဒီယာ ပူးတွဲဖိုင် { $count } ခုကို ရယူ၍မရခဲ့ပါ။ ၎င်းတို့၏ ပို့စ်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
-
-journal.window.sources.bluesky.state.unreadable = မှတ်တမ်း { $count } ခုကို ဖတ်၍မရသဖြင့် ကျော်သွားခဲ့သည်။
 
 journal.window.sources.bluesky.state.ratelimit = သင့်အကောင့်၏ လက်ခံစက်က ဂျာနယ်အား အရှိန်လျှော့ရန် တောင်းဆိုခဲ့သည်။ { $when } နောက်ပိုင်းတွင် အလိုအလျောက် ဆက်လုပ်မည်။
 
@@ -6838,8 +6806,6 @@ journal.window.sources.bluesky.fact.last.check = နောက်ဆုံး အ
 journal.window.sources.bluesky.fact.last.check.none = မပြီးသေးပါ
 
 journal.window.sources.bluesky.fact.removed = သင်ဖျက်ထားသည်များ
-
-journal.window.sources.bluesky.fact.removed.val = { $count } ခု (နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ)
 
 journal.window.sources.bluesky.fact.since = { $date } မှစ၍
 

@@ -1,0 +1,34 @@
+{
+  "description": "Progress while items are brought in.",
+  "context": "Journal window, sources, Bluesky: the headline while an account syncs. $fetched is how many are in so far, $target how many there are. The plural follows $target.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "fetched",
+      "type": "string"
+    },
+    {
+      "name": "target",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "39b7bb705bacab0309142d0f547a5cb8ea84b52e558abef31db37bc88323a312",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

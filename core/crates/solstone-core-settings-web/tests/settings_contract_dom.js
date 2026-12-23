@@ -676,7 +676,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     escapeHtml,
     notifications: { show: (notice) => { notices.push(notice); return notices.length; } },
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, time: (ms) => `at ${ms}`, stream: (s) => `stream ${s}`, duration: (s) => `${s} s` };
+  window.JournalFormat = { day: (key) => `day ${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], time: (ms) => `at ${ms}`, stream: (s) => `stream ${s}`, duration: (s) => `${s} s` };
   window.JournalClock = { today: () => '20261116', dayKey: () => '20261201', placeNote() {} };
   window.CONVEY_COPY = { RELOAD_HINT: 'reload to try again.' };
   window.SurfaceState = {

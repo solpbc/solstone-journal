@@ -1,0 +1,21 @@
+{
+  "description": "Read aloud when the first day of a date range is picked.",
+  "context": "Journal window, date picker, read by screen readers. $start_day is always a date with its weekday, like \"Tuesday, July 14\" or \"Dienstag, 14. Juli\", never \"today\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "start_day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3eb8ef1c341a31b8118f8aced8738eab2c93f8dc194ba6843c07c7120b515af8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

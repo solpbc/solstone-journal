@@ -623,7 +623,8 @@ pub(crate) fn extract_segment_preview(
     }
     // Location-only segments: instantiate DayBeside lazily only when reached.
     if seg.location_only {
-        let beside = lazy_beside.get_or_insert_with(|| DayBeside::read(journal_root, day));
+        let beside =
+            lazy_beside.get_or_insert_with(|| DayBeside::read_in(journal_root, day, locale));
         let span = (
             seg.start_sec.unwrap_or(0),
             seg.end_sec.unwrap_or_else(|| seg.start_sec.unwrap_or(0)),

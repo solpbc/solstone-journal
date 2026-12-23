@@ -181,7 +181,7 @@ function detailSource() {
 function loadImportDetailModule() {
   const context = makeContext({ console });
   context.window = {
-    JournalFormat: { day: (value) => String(value) },
+    JournalFormat: { day: (value) => String(value), eraseArgs: (value) => [['when', 'date'], ['erase_day', String(value)]] },
     Drawer: {
       render: (options) => `<div class="drawer"><p class="drawer-line">${options.line}</p>${options.bodyHtml}</div>`,
     },
@@ -4578,7 +4578,7 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
     addEventListener: () => {},
   };
   const window = {
-    JournalFormat: { day: (key) => `d:${key}` },
+    JournalFormat: { day: (key) => `d:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `d:${key}`]] },
     JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, '') },
     AppServices: { notifications: { show: (notice) => notices.push(notice) } },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },

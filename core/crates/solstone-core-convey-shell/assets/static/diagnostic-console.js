@@ -272,8 +272,8 @@
       lines.push(`<div>${escapeHtml(apiError.method || 'GET')} ${window.JournalI18n.renderHtml('journal.window.shared.diagnostic.console.visible.text.http')} ${escapeHtml(apiError.status || '')} ${escapeHtml(apiError.statusText || '')} · ${escapeHtml(apiError.url || '')}</div>`);
     }
     lines.push(detailRow(window.JournalI18n.render('journal.window.shared.diagnostic.console.server.reason'), apiError.rawDetail || apiError.serverMessage));
-    lines.push(detailRow('time', formatDateTime(apiError.timestamp)));
-    lines.push(detailRow('reference', apiError.correlationId));
+    lines.push(detailRow(window.JournalI18n.render('journal.window.shared.diagnostic.console.time'), formatDateTime(apiError.timestamp)));
+    lines.push(detailRow(window.JournalI18n.render('journal.window.shared.diagnostic.console.reference'), apiError.correlationId));
     lines.push(detailRow(window.JournalI18n.render('journal.window.shared.diagnostic.console.reason.code'), apiError.reasonCode));
     return lines.filter(Boolean).join('');
   }
@@ -289,7 +289,7 @@
       lines.push(detailRow(locationLabel, location));
     }
     if (detail.context && Object.keys(detail.context).length) {
-      lines.push(detailRow('context', detail.context));
+      lines.push(detailRow(window.JournalI18n.render('journal.window.shared.diagnostic.console.context'), detail.context));
     }
     if (detail.stack) {
       lines.push(`<div><span>${escapeHtml(stackLabel)}:</span><pre>${escapeHtml(detail.stack)}</pre></div>`);

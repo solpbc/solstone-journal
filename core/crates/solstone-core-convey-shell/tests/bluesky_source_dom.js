@@ -863,6 +863,15 @@ module.exports = async function blueskySourceCases(manifestDir) {
     );
     assert.strictEqual(acctFold.open, true);
     viewSync.dispose();
+
+    // The plural follows how many there are, not how many are in.
+    const envFew = makeEnv(manifestDir);
+    const fewAcct = mkAccount({ did: 'did:plc:few', handle: 'few.example', phase: 'syncing', progress: { active: true, fetched: 1, target: 2, collection: 'app.bsky.feed.post' } });
+    envFew.responders.push((url, method) => url === API && method === 'GET' ? { status: 200, body: { accounts: [fewAcct] } } : undefined);
+    const viewFew = envFew.mount(envFew.makeCtx().ctx);
+    await envFew.settle();
+    assert.ok(envFew.root.textContent.includes(envFew.t('journal.window.sources.bluesky.prog.of.count', [['quantity', 2], ['fetched', '1'], ['target', '2']])));
+    viewFew.dispose();
   });
 
   return cases;

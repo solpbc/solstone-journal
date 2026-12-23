@@ -248,8 +248,6 @@ journal.window.entities.delete.erased.of =
     }
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = si no la recuperas, se borra en la fecha indicada: { $erase_day }.
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in =
     { $facets_quantity ->
         [one] su lugar y sus notas en { $facets } faceta
@@ -398,8 +396,6 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and =
         [many] { $remaining } no se pudieron mover y siguen en tu diario, marcadas abajo.
        *[other] { $remaining } no se pudieron mover y siguen en tu diario, marcadas abajo.
     }
-
-journal.window.entities.delete.they.erase.unless.you.recover = si no las recuperas, se borran en la fecha indicada: { $erase_day }.
 
 journal.window.entities.detail.aliases.other.names = también se conoce como: { $aliases }
 
@@ -1364,8 +1360,6 @@ journal.window.facets.activities.people.recorded.more =
 journal.window.facets.activities.people.recorded.one = con { $person }
 
 journal.window.facets.activities.people.recorded.two = con { $first_person } y { $second_person }
-
-journal.window.facets.activities.place.recorded.then = ubicación de { $device_name } en ese momento: { $place }
 
 journal.window.facets.activities.response.detail.disallowed.fields = patch contiene campos no permitidos: { $field_list }
 
@@ -4196,8 +4190,6 @@ journal.window.map.list.conjunction = { $leading }{ $slot1 }y{ $slot2 }{ $last }
 
 journal.window.map.month.area.around = alrededor de{ $slot1 }{ $name }
 
-journal.window.map.month.choice.trip = en el viaje{ $slot2 }del{ $slot1 }{ $date }
-
 journal.window.map.month.day.location.none = tu diario no tiene datos de ubicación del{ $slot1 }{ $date }. la ubicación pudo estar en pausa o desactivada, o el teléfono pudo no conectarse con tu diario. tu diario no sabe la causa.
 
 journal.window.map.month.days.show.fewer = mostrar menos días
@@ -4213,8 +4205,6 @@ journal.window.map.month.live.choice.none = nada elegido
 journal.window.map.month.live.fit = mapa ajustado
 
 journal.window.map.month.live.showing.choice = mostrando{ $slot1 }{ $name }
-
-journal.window.map.month.live.zoom.amount = zoom de{ $slot1 }{ $zoom }
 
 journal.window.map.month.map.nothing.drawn = aquí no hay nada dibujado
 
@@ -4932,10 +4922,6 @@ journal.window.facets.experiences.people.groups = grupos
 journal.window.facets.experiences.people.link.person = vincular a una persona
 
 journal.window.facets.experiences.people.people = personas
-
-journal.window.facets.experiences.people.row.counts = { $sent } que compartiste · { $got } que recibiste
-
-journal.window.facets.experiences.people.row.counts.group = { $count } personas · { $sent } experiencias compartidas
 
 journal.window.facets.experiences.people.row.invited = invitación del { $date }
 

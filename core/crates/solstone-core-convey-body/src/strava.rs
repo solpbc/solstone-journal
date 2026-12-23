@@ -10,7 +10,7 @@
 //! workout goes with the day it started: when the owner hid that day, the
 //! days after it leave it out too.
 
-use solstone_core_convey_http::window_catalog::{ENGLISH, strings, text};
+use solstone_core_convey_http::window_catalog::{ENGLISH, date_in_sentence, strings, text};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -118,9 +118,11 @@ fn item(activity_id: u64, workout: &Value, day: &str, locale: &str) -> Value {
                     [
                         (
                             "date",
-                            &short_day(&solstone_core_time::day_key(local.date()), locale)
-                                .unwrap_or_default()
-                                .to_lowercase(),
+                            &date_in_sentence(
+                                &short_day(&solstone_core_time::day_key(local.date()), locale)
+                                    .unwrap_or_default(),
+                                locale,
+                            ),
                         ),
                         ("time", &label),
                     ],

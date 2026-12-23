@@ -1,6 +1,6 @@
 {
-  "description": "Home originals. receipt space after erase.",
-  "context": "Journal window. Home originals. receipt space after erase.",
+  "description": "When originals moved to the trash will be erased for good, and that their space comes back then.",
+  "context": "Journal window, home view: after moving original recordings to the trash to free space. \"it\" and \"they\" are the originals. $erase_day is always a date, like \"tue, nov 17\", never \"today\" or \"tomorrow\".",
   "bundles": [
     "journal-window"
   ],

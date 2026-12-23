@@ -1,0 +1,16 @@
+{
+  "description": "Read aloud after the map zooms in.",
+  "context": "Journal window, map view, read by screen readers after the zoom button is used.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01b52dec9f5b3903b26ac2e5d27ea0129768a14f7c0553ad84a9a4452a4513df",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

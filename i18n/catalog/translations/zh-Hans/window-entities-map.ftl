@@ -632,8 +632,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     } 个
 }
 
-journal.window.entities.delete.erases.unless.you.recover.it = 如果不恢复，会在 { $erase_day } 抹掉。
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     *[other] 它在 { $facets } 个分面中的归属和笔记
 }
@@ -711,8 +709,6 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
     *[other] 有 { $remaining } 项未能移到回收站，仍留在你的 journal 里，并已在下方标出。
 }
-
-journal.window.entities.delete.they.erase.unless.you.recover = 如果不恢复，会在 { $erase_day } 抹掉。
 
 journal.window.entities.detail.aliases.other.names = 别名：{ $aliases }
 
@@ -2116,8 +2112,6 @@ journal.window.facets.activities.people.recorded.one = 与 { $person }
 
 journal.window.facets.activities.people.recorded.two = 与 { $first_person } 和 { $second_person }
 
-journal.window.facets.activities.place.recorded.then = { $device_name } 当时在 { $place }
-
 journal.window.facets.activities.response.detail.disallowed.fields = patch 包含不允许的字段：{ $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = 这次编辑替换掉的回答无法读取：{ $read_error }
@@ -3341,10 +3335,6 @@ journal.window.facets.experiences.people.link.person = 关联一个人
 
 journal.window.facets.experiences.people.people = 人
 
-journal.window.facets.experiences.people.row.counts = { $sent } 已分享 · 来自对方 { $got }
-
-journal.window.facets.experiences.people.row.counts.group = { $count } 人 · { $sent } 已分享
-
 journal.window.facets.experiences.people.row.invited = 邀请于 { $date }
 
 journal.window.facets.experiences.people.start.group = 发起群组
@@ -4259,8 +4249,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
     *[other] 显示全部 { $count } 个区域
 }
 
-journal.window.map.month.choice.trip = 在{ $slot1 }{ $date }{ $slot2 }行程中
-
 journal.window.map.month.day.location.none = 你的 journal 没有{ $slot1 }{ $date }的位置数据。定位可能已暂停或关闭，或者手机可能没能连上你的 journal。你的 journal 无法分辨是哪一种。
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -4282,8 +4270,6 @@ journal.window.map.month.live.fit = 地图已显示完整范围
 journal.window.map.month.live.showing.choice = 正在显示{ $slot1 }{ $name }
 
 journal.window.map.month.live.showing.home = 正在显示 { $area } 周边
-
-journal.window.map.month.live.zoom.amount = 缩放比例为{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps = { $quantity ->
     *[other] 有 { $count } 天没有保留位置。

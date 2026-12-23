@@ -964,8 +964,6 @@ journal.window.settings.facet.mute.toast = "{ $facet }" em pausa. o histórico e
 
 journal.window.settings.facet.mute.toast.unmute = reativar
 
-journal.window.settings.facet.receipt.erase.date = será apagada ({ $erase_day }), a menos que você a recupere.
-
 journal.window.settings.facet.receipt.erase.failed = não foi possível apagar essa faceta
 
 journal.window.settings.facet.receipt.erased = faceta apagada do seu diário
@@ -1279,8 +1277,6 @@ journal.window.settings.garmin.runs.open.trash = abrir a lixeira
 journal.window.settings.garmin.runs.receipt.failed = não foi possível mover essa execução de sincronização para a lixeira. tente novamente.
 
 journal.window.settings.garmin.runs.receipt.moved = essa execução de sincronização da { $garmin } foi movida para a lixeira.
-
-journal.window.settings.garmin.runs.receipt.moved.erases = essa execução de sincronização da { $garmin } foi movida para a lixeira. data em que será apagada, a menos que você a recupere: { $date }.
 
 journal.window.settings.garmin.runs.receipt.recover.failed = não foi possível recuperar essa execução de sincronização aqui. abra a lixeira para tentar novamente.
 
@@ -3919,8 +3915,6 @@ journal.window.settings.trash.copy.loading.loading = carregando…
 journal.window.settings.trash.copy.selectall.select.all = selecionar tudo
 
 journal.window.settings.trash.erase.after.autosave = salva automaticamente
-
-journal.window.settings.trash.erase.day = apagamento: { $erase_day }
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
         [one] { $count } entidade apagada do seu diário.

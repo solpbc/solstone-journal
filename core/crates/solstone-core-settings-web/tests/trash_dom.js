@@ -65,7 +65,11 @@ const window = {
   // The shell's focus helpers, as the page has them.
   SolFocus: require(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'focus.js')),
   JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, ''), placeNote: () => {} },
-  JournalFormat: { day: (key) => key, stream: (stream) => `label:${stream}`, },
+  JournalFormat: {
+    day: (key) => key,
+    eraseArgs: (key) => [['when', 'date'], ['erase_day', key]],
+    stream: (stream) => `label:${stream}`,
+  },
   apiJson: async (url, options) => {
     calls.push({ url, options });
     const answer = answers[url];
@@ -118,6 +122,23 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
     stretchBounds('2026-12-22T14:05', '2026-12-22T15:35'), stretchBounds('2026-12-22T14:05', '2026-12-23T01:10'),
     trashClock('14:05'), trashBackupRetry('2026-12-22T14:05:00')]`, page);
   for (const time of shown) assert.match(time, /\b14:05\b/);
+}
+
+// What erases today or tomorrow is marked as soon in every language.
+for (const lang of ['de', 'en']) {
+  const page = journalContext({ document: { documentElement: { lang } }, TRASH_COPY: { erasingSoon: '', erasesOn: () => '' } });
+  const shell = path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static');
+  for (const file of ['journal_clock.js', 'date_format.js']) {
+    vm.runInContext(fs.readFileSync(path.join(shell, file), 'utf8'), page, { filename: file });
+  }
+  page.window.JournalClock.seed({ tz: 'America/Denver', label: 'Denver' });
+  const now = new Date('2026-10-21T04:00:00Z'); // still the 20th in Denver
+  page.window.JournalClock.setNow(() => now.getTime());
+  const from = html.indexOf('function trashEraseDate(');
+  vm.runInContext(html.slice(from, html.indexOf('\n}\n', from) + 3), page);
+  for (const [at, soon] of [['2026-10-21T05:00:00Z', true], ['2026-10-21T18:00:00Z', true], ['2026-10-22T18:00:00Z', false]]) {
+    assert.strictEqual(page.trashEraseDate(at, now).soon, soon, `${lang} ${at}`);
+  }
 }
 
 (async () => {
@@ -379,7 +400,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
     assert.strictEqual(first.children[0].className, 'trash-row-gap', 'a spacer holds the column');
     assert.strictEqual(lines(first, 'trash-stopped')[0], C.stopped.detaching);
     assert.strictEqual(lines(second, 'trash-stopped')[0], C.stopped.attaching);
-    assert.ok(!first.textContent.includes(C.erasesOn({ date: '' })), 'the sentence stands in place of the date');
+    assert.ok(!first.textContent.includes(C.erasesOn([['when', 'date'], ['erase_day', '']])), 'the sentence stands in place of the date');
     assert.strictEqual(third.children[0].tag, 'input');
     byId.trashSelectAll.fire('change');
     assert.deepStrictEqual([...api.trashSelected], ['a'], 'select all leaves stopped rows out');

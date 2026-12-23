@@ -409,8 +409,6 @@ journal.window.agents.connection.permissions.heading = was { $agent_name } sehen
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } verliert den Zugriff bei seiner nächsten Anfrage. was er schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
 
-journal.window.agents.connection.replay.disconnected = dein Journal hat { $agent_name } auf { $connection_route } getrennt, weil das Token, mit dem er verbunden bleibt, zweimal verwendet wurde. verbinde ihn erneut mit einem neuen Kopplungscode.
-
 journal.window.agents.connection.request.more.count = { $quantity ->
         [one] und { $count } mehr.
        *[other] und { $count } mehr.
@@ -598,8 +596,6 @@ journal.window.agents.memory.recall.count = { $quantity ->
         [one] er kann seine 1 Erinnerung abrufen.
        *[other] er kann seine { $count } Erinnerungen abrufen.
     }
-
-journal.window.agents.memory.receipt.erase.day = wird { $erase_day } endgültig gelöscht, außer du stellst es wieder her.
 
 journal.window.agents.memory.receipt.erase.failed = diese Erinnerung konnte nicht endgültig gelöscht werden
 

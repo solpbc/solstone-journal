@@ -1,6 +1,6 @@
 {
-  "description": "Home display first segment arrived in the journal's home view.",
-  "context": "Journal window, home view. Home display first segment arrived.",
+  "description": "The owner's first segment has arrived.",
+  "context": "Journal window, home view. $time is always a date and a time, like \"Nov 17, 2:05 PM\" or \"17. Nov., 14:05\", with a year when it isn't this one. It is never a word like \"today\".",
   "bundles": [
     "journal-window"
   ],

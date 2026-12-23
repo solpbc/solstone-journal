@@ -234,6 +234,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
   media.matches = !wide;
   media.media = '(max-width: 700px)';
   window.matchMedia = (query) => { media.query = query; return media; };
+  window.JournalFormat = { namedMonth: (label) => label };
   window.logError = (error, context) => { errors.push({ error, context }); };
   // A read the case answers: `call.answer(status, body)`, or hand the
   // response over now and the body later with `call.respond(status)`.

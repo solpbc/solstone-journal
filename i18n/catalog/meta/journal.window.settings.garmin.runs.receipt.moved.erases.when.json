@@ -1,0 +1,42 @@
+{
+  "description": "When a Garmin sync run will be erased from the trash for good.",
+  "context": "Journal window, sources: the notice after moving one Garmin sync run to the trash. \"it\" is the sync run. $erase_day is always a date, like \"tue, nov 17\" or \"Di., 17. Nov.\", with a year when it isn't this one. It is never \"today\" or \"tomorrow\": those have their own versions, so write the date version with whatever words a date needs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    },
+    {
+      "name": "erase_day",
+      "type": "string"
+    }
+  ],
+  "protected_slots": [
+    {
+      "name": "garmin",
+      "kind": "accepted-input",
+      "value": "Garmin"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "0593e4a279823e5588f55a16a64deceb1795fb53ef856f1886bff5aa88c7f8e1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "when",
+    "type": "string",
+    "enum_values": [
+      "today",
+      "tomorrow",
+      "date"
+    ],
+    "enum_default": "date"
+  }
+}

@@ -626,7 +626,7 @@
     if (!key) return '';
     if (global.JournalFormat && typeof global.JournalFormat.day === 'function') {
       try {
-        return String(global.JournalFormat.day(key)).toLowerCase();
+        return global.JournalI18n.dateInSentence(global.JournalFormat.day(key));
       } catch (_) {}
     }
     const y = Number(key.slice(0, 4));

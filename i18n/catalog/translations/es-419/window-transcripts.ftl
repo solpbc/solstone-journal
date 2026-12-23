@@ -3349,17 +3349,11 @@ journal.window.transcripts.speaker.voice.only.title.uncounted = ¿nombrar las l�
 
 journal.window.transcripts.stretch.delete.start.label = eliminar un tramo de tiempo a partir de { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = se borra el { $erase_date }, a menos que lo recuperes.
-
 journal.window.transcripts.stretch.receipt.erase.range = se borró { $date_range } de tu diario
 
 journal.window.transcripts.stretch.receipt.move.range = se movió { $date_range } a la papelera
 
 journal.window.transcripts.stretch.receipt.recover.range = se recuperó { $date_range }
-
-journal.window.transcripts.stretch.removed.erase.date = se borra: { $erase_date }, a menos que lo recuperes.
-
-journal.window.transcripts.stretch.removed.range.and.date = se fue con todo lo de { $date_range }, y solo vuelve junto con todo eso. se borra: { $erase_date }, a menos que lo recuperes.
 
 journal.window.transcripts.timeline.day.range = línea de tiempo del día ({ $start_time }–{ $end_time })
 
@@ -3466,8 +3460,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help =
        *[other] los otros siguen en la papelera. puedes volver a intentarlo desde ahí.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = se borra el { $erase_date }, a menos que lo recuperes.
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = no se pudo borrar ese segmento
 
 journal.window.transcripts.trash.receipt.segment.erased = se borró un segmento de tu diario
@@ -3475,8 +3467,6 @@ journal.window.transcripts.trash.receipt.segment.erased = se borró un segmento 
 journal.window.transcripts.trash.receipt.segment.recovered = segmento recuperado
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = no se pudo recuperar ese segmento
-
-journal.window.transcripts.trash.receipt.segments.erase.date = se borran el { $erase_date }, a menos que los recuperes.
 
 journal.window.transcripts.trash.receipt.segments.erased =
     { $segments_quantity ->

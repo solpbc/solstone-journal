@@ -409,8 +409,6 @@ journal.window.agents.connection.permissions.heading = { $agent_name } क्य
 
 journal.window.agents.connection.permissions.revoked = अगले अनुरोध पर { $agent_name } की पहुँच वापस ले ली जाएगी। इसने जो पहले पढ़ा है, वह इसके पास रहेगा। इसकी गतिविधि और इसकी यादें आपके जर्नल में रहेंगी।
 
-journal.window.agents.connection.replay.disconnected = आपके जर्नल ने { $connection_route } पर { $agent_name } का कनेक्शन हटा दिया, क्योंकि कनेक्शन बनाए रखने वाला टोकन दो बार इस्तेमाल हुआ। नए जोड़ी कोड से इसे फिर कनेक्ट करें।
-
 journal.window.agents.connection.request.more.count = { $quantity ->
         [one] और { $count }।
        *[other] और { $count }।
@@ -598,8 +596,6 @@ journal.window.agents.memory.recall.count = { $quantity ->
         [one] यह अपनी 1 याद फिर ढूँढ सकता है।
        *[other] यह अपनी { $count } यादें फिर ढूँढ सकता है।
     }
-
-journal.window.agents.memory.receipt.erase.day = अगर आप इसे वापस नहीं लाते, तो यह { $erase_day } को पूरी तरह मिट जाएगी।
 
 journal.window.agents.memory.receipt.erase.failed = वह याद मिटाई नहीं जा सकी
 

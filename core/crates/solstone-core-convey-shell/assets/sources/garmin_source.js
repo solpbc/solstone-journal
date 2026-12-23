@@ -518,9 +518,9 @@
           state.trashingRun = null;
           if (delRes.ok && delRes.body) {
             const trashId = (delRes.body.trash && delRes.body.trash.id) || null;
-            const eraseDay = instantDayText(delRes.body.trash && delRes.body.trash.erase_at);
-            const msg = eraseDay
-              ? t('journal.window.settings.garmin.runs.receipt.moved.erases', [['date', eraseDay]])
+            const eraseAt = new Date((delRes.body.trash && delRes.body.trash.erase_at) || NaN);
+            const msg = !Number.isNaN(eraseAt.getTime()) && global.JournalClock
+              ? t('journal.window.settings.garmin.runs.receipt.moved.erases.when', global.JournalFormat.eraseArgs(global.JournalClock.dayKey(eraseAt)))
               : t('journal.window.settings.garmin.runs.receipt.moved');
             state.receipt = { message: msg, trashId, showTrashLink: true };
           } else {

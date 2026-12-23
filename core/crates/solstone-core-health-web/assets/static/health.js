@@ -1717,7 +1717,7 @@
       reach.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.journal.has.not.finished.checking');
     } else {
       const fmtDay = (day) => (typeof day === 'string' && /^\d{8}$/.test(day) && typeof window.JournalFormat?.day === 'function')
-        ? window.JournalFormat.day(day).toLowerCase()
+        ? window.JournalI18n.dateInSentence(window.JournalFormat.day(day))
         : day;
       const range = inventory.oldest_day
         ? `${fmtDay(inventory.oldest_day)}–${fmtDay(inventory.newest_day)}`
@@ -1788,7 +1788,7 @@
     if (progress && !caughtUp) {
       const count = value => Number(value).toLocaleString();
       const day = key => (typeof key === 'string' && /^\d{8}$/.test(key) && typeof window.JournalFormat?.day === 'function')
-        ? window.JournalFormat.day(key).toLowerCase()
+        ? window.JournalI18n.dateInSentence(window.JournalFormat.day(key))
         : new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)))
           .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
       const range = progress.caught_up_since
@@ -2165,7 +2165,7 @@
   function formatIntegrityDay(day) {
     if (typeof day !== 'string' || !/^\d{8}$/.test(day)) return '';
     if (window.JournalFormat && typeof window.JournalFormat.day === 'function') {
-      return window.JournalFormat.day(day).toLowerCase();
+      return window.JournalI18n.dateInSentence(window.JournalFormat.day(day));
     }
     return day;
   }
@@ -6305,7 +6305,7 @@
     // Info fields
     const thinkDay = d.day
       ? ((typeof d.day === 'string' && /^\d{8}$/.test(d.day) && typeof window.JournalFormat?.day === 'function')
-          ? window.JournalFormat.day(d.day).toLowerCase()
+          ? window.JournalI18n.dateInSentence(window.JournalFormat.day(d.day))
           : d.day)
       : null;
     renderInfoItems(elements.thinkInfo, [

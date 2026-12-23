@@ -3084,7 +3084,7 @@ solstone-linux setup &lt; pairing-link.txt
         factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.device.fact.paired')}</dt><dd>${escapeHtml(pairedDate)}</dd></div>`);
       }
       const lastAddedText = client.last_accepted_ingest_at
-        ? window.JournalFormat.timestamp(client.last_accepted_ingest_at).toLocaleLowerCase(window.JournalI18n?.formatLocale)
+        ? window.JournalI18n.dateInSentence(window.JournalFormat.timestamp(client.last_accepted_ingest_at))
         : window.JournalI18n.render('journal.window.network.window.state.text.nothing.yet');
       factsRows.push(`<div class="device-detail-fact-row"><dt>${window.JournalI18n.renderHtml('journal.window.network.visible.text.last.added')}</dt><dd>${escapeHtml(lastAddedText)}</dd></div>`);
       const checkIn = window.NetworkRender.checkInLabel(client);

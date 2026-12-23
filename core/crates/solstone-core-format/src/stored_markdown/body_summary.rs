@@ -375,6 +375,22 @@ fn named_scopes(stored: &str, locale: &str) -> String {
     list_and(locale, &names)
 }
 
+/// Days are stored as one English phrase, `2026-03-01, 2026-03-02 and
+/// 2026-03-04`. Another language joins the same days its own way; English, and
+/// a phrase in another form, is shown as stored.
+fn named_days(stored: &str, locale: &str) -> String {
+    let days = match stored.rsplit_once(" and ") {
+        Some((leading, last)) if locale != ENGLISH => {
+            leading.split(", ").chain([last]).collect::<Vec<_>>()
+        }
+        _ => return stored.to_owned(),
+    };
+    if days.iter().any(|day| day.contains(' ')) {
+        return stored.to_owned();
+    }
+    list_and(locale, &days)
+}
+
 impl OuraRefusalCopy {
     fn render(&self, locale: &str) -> String {
         match self {
@@ -1176,7 +1192,7 @@ impl Copy {
                     *count,
                     &[
                         ("endpoint", endpoint_text.as_str()),
-                        ("days", days.as_str()),
+                        ("days", &named_days(days, locale)),
                     ],
                 )
             }

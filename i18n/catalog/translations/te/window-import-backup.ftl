@@ -3258,10 +3258,6 @@ journal.window.import.removal.items.workout.span =
        *[other] { $first_day } నుండి { $last_day } వరకు { $workout_count } వ్యాయామాలు
     }
 
-journal.window.import.removal.receipt.erase.date.many = మీరు వాటిని రీస్టోర్ చేయకపోతే అవి { $scheduled_erase_day } నాడు తుడిచివేయబడతాయి.
-
-journal.window.import.removal.receipt.erase.date.one = మీరు దీన్ని రీస్టోర్ చేయకపోతే { $scheduled_erase_day }న ఇది తుడిచివేయబడుతుంది.
-
 journal.window.import.removal.receipt.erased.import = దిగుమతి మీ జర్నల్ నుండి తుడిచివేయబడింది
 
 journal.window.import.removal.receipt.erased.imports =

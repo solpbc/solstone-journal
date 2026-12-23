@@ -970,8 +970,6 @@ journal.window.settings.facet.mute.toast = "{ $facet }" म्यूट कि�
 
 journal.window.settings.facet.mute.toast.unmute = म्यूट हटाएँ
 
-journal.window.settings.facet.receipt.erase.date = अगर इसे वापस नहीं पाया, तो { $erase_day } को पूरी तरह मिट जाएगा।
-
 journal.window.settings.facet.receipt.erase.failed = वह पहलू पूरी तरह मिटाया नहीं जा सका
 
 journal.window.settings.facet.receipt.erased = आपके जर्नल से पहलू पूरी तरह मिटा दिया गया
@@ -1282,8 +1280,6 @@ journal.window.settings.garmin.runs.open.trash = ट्रैश खोलें
 journal.window.settings.garmin.runs.receipt.failed = वह सिंक रन ट्रैश में नहीं भेजा जा सका। फिर कोशिश करें।
 
 journal.window.settings.garmin.runs.receipt.moved = वह { $garmin } सिंक रन ट्रैश में भेजा गया।
-
-journal.window.settings.garmin.runs.receipt.moved.erases = वह { $garmin } सिंक रन ट्रैश में भेजा गया। अगर उसे वापस नहीं पाया, तो { $date } को पूरी तरह मिट जाएगा।
 
 journal.window.settings.garmin.runs.receipt.recover.failed = वह सिंक रन यहाँ से वापस नहीं पाया जा सका। फिर कोशिश करने के लिए ट्रैश खोलें।
 
@@ -3479,8 +3475,6 @@ journal.window.settings.trash.copy.loading.loading = लोड हो रहा 
 
 journal.window.settings.trash.copy.selectall.select.all = सभी चुनें
 
-journal.window.settings.trash.erase.day = { $erase_day } को पूरी तरह मिट जाएगा
-
 journal.window.settings.trash.erase.entity.count =
     { $quantity ->
         [one] आपके जर्नल से { $count } पहचानी गई इकाई पूरी तरह मिटा दी गई।
@@ -4447,8 +4441,6 @@ journal.window.sources.email.connect.field.email = Gmail का पता
 journal.window.sources.email.connect.field.password = ऐप पासवर्ड
 
 journal.window.sources.email.connect.guide.heading = Google का ऐप पासवर्ड बनाएँ
-
-journal.window.sources.email.connect.guide.step1.after = और अपने Google खाते में साइन इन करें।
 
 journal.window.sources.email.connect.guide.step1.link = Google के ऐप पासवर्ड वाला पेज खोलें
 
@@ -7057,17 +7049,9 @@ journal.window.sources.bluesky.catalog.desc = आपके Bluesky और Atmosp
 
 journal.window.sources.bluesky.row.ready = अपनी सार्वजनिक पोस्ट, लेख और प्रतिक्रियाएँ लाने के लिए Bluesky या Atmosphere खाता कनेक्ट करें।
 
-journal.window.sources.bluesky.row.syncing.known = { $account }: { $total } में से { $done } आइटम लाए जा रहे हैं।
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: आइटम लाए जा रहे हैं (अब तक { $done })।
-
 journal.window.sources.bluesky.row.syncing.link = स्थिति में पुराने इतिहास की प्रगति देखें
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 आइटम · आखिरी जाँच { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · आपके जर्नल में { $count } आइटम · आखिरी जाँच { $when }
-
-journal.window.sources.bluesky.row.steady.many = { $accounts } खाते · आपके जर्नल में { $count } आइटम · आखिरी जाँच { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } रुका है। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
 
@@ -7211,12 +7195,6 @@ journal.window.sources.bluesky.confirm.host.limit = आपके खाते �
 
 journal.window.sources.bluesky.confirm.est.heading = इस विकल्प से किसकी प्रोसेसिंग होगी
 
-journal.window.sources.bluesky.confirm.est.segments = { $count } खंड
-
-journal.window.sources.bluesky.confirm.est.days = { $count } दिन
-
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } विचार
-
 journal.window.sources.bluesky.confirm.est.gloss.before = पुराने इतिहास की प्रोसेसिंग सबसे नए से शुरू होती है और आज के जर्नल के काम को प्राथमिकता देती है। इसे रोकने के लिए देखें: 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = अनुमान अभी ज्ञात नहीं है
@@ -7224,8 +7202,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = अनुमान �
 journal.window.sources.bluesky.confirm.est.unknown.before = खाते का इतिहास पढ़ते समय आपका जर्नल खंड, दिन और विचार गिनेगा। पुराना इतिहास आज के काम को प्राथमिकता देता है। इसे रोकने के लिए देखें: 
 
 journal.window.sources.bluesky.confirm.action.history = खाता जोड़ें और इतिहास लाएँ
-
-journal.window.sources.bluesky.confirm.action.count = खाता जोड़ें और { $count } आइटम लाएँ
 
 journal.window.sources.bluesky.confirm.action.future = खाता जोड़ें और अभी से शुरू करें
 
@@ -7236,8 +7212,6 @@ journal.window.sources.bluesky.acct.details.summary = खाते का वि
 journal.window.sources.bluesky.acct.details.with.unsupported = खाते का विवरण · शामिल न किए गए संग्रह ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = हैंडल या होस्ट बदलने पर भी यह इसी स्थायी ID से जुड़ा रहता है।
-
-journal.window.sources.bluesky.prog.known = { $target } में से { $fetched } आइटम लाए जा रहे हैं
 
 journal.window.sources.bluesky.prog.open = आइटम लाए जा रहे हैं (अब तक { $fetched })
 
@@ -7254,12 +7228,6 @@ journal.window.sources.bluesky.prog.separate = आइटम यहाँ ला�
 journal.window.sources.bluesky.state.empty = कनेक्ट है और पूरी तरह अपडेट है। इस खाते में अब तक 0 मेल खाने वाले आइटम हैं।
 
 journal.window.sources.bluesky.state.partial = कुछ इतिहास अभी पूरी तरह नहीं आया है। आपके जर्नल में पहले से मौजूद आइटम पढ़ने के लिए तैयार हैं।
-
-journal.window.sources.bluesky.state.media.pending = { $count } मीडिया अटैचमेंट अभी आ रहे हैं या प्रोसेस हो रहे हैं।
-
-journal.window.sources.bluesky.state.media.missing = खाते के होस्ट से { $count } मीडिया अटैचमेंट नहीं लाए जा सके। उनकी पोस्ट आपके जर्नल में बनी रहती हैं।
-
-journal.window.sources.bluesky.state.unreadable = { $count } रिकॉर्ड पढ़े नहीं जा सके और छोड़ दिए गए।
 
 journal.window.sources.bluesky.state.ratelimit = आपके खाते के होस्ट ने आपके जर्नल से रफ़्तार कम करने को कहा। यह { $when } के बाद अपने आप आगे बढ़ेगा।
 
@@ -7288,8 +7256,6 @@ journal.window.sources.bluesky.fact.last.check = आखिरी सफल ज�
 journal.window.sources.bluesky.fact.last.check.none = अभी पूरा नहीं हुआ
 
 journal.window.sources.bluesky.fact.removed = आपने मिटाए
-
-journal.window.sources.bluesky.fact.removed.val = { $count } आइटम (बाद के सिंक में वापस नहीं आएँगे)
 
 journal.window.sources.bluesky.fact.since = { $date } से
 

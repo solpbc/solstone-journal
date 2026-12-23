@@ -1012,8 +1012,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava సంఖ్యలు: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
-
 journal.window.calendar.note.added = క్యాలెండర్ ఈవెంట్ చేర్చబడింది
 
 journal.window.calendar.note.added.titled = క్యాలెండర్ ఈవెంట్ చేర్చబడింది: { $title }
@@ -3746,11 +3744,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, లెక్క ఇంకా ఖరారు కాలేదు
 
-journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 }నుండి పరిధిని పూర్తి చేస్తుంది
-
 journal.window.shared.day.grid.range.cleared = ఎంచుకున్న పరిధి తీసివేయబడింది
-
-journal.window.shared.day.grid.range.start = { $start_day }{ $slot1 } నుండి పరిధి మొదలవుతుంది. చివరి రోజును ఎంచుకోండి.
 
 journal.window.shared.day.grid.visible.text.less = తక్కువ
 

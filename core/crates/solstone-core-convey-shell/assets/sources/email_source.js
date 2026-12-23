@@ -2528,7 +2528,7 @@
       const covered = (preview && Array.isArray(preview.covered_ranges))
         ? preview.covered_ranges
         : (snap && snap.choice && Array.isArray(snap.choice.covered_ranges) ? snap.choice.covered_ranges : []);
-      const earliest = (preview && preview.earliest_month) || (snap && snap.scan && snap.scan.earliest_month) || '';
+      const earliest = global.JournalFormat.namedMonth((preview && preview.earliest_month) || (snap && snap.scan && snap.scan.earliest_month) || '');
       const ranges = (preview && preview.ranges) || { '30d': 0, '6m': 0, '1y': 0, all: 0, none: 0 };
       const rangeDeltas = (preview && preview.range_deltas) || ranges;
 
@@ -3748,14 +3748,10 @@
         guide.appendChild(frame.text(doc, 'h2', null, t('journal.window.sources.email.connect.guide.heading')));
         const steps = frame.el(doc, 'ol', 'ss-guide-steps');
         const step1 = frame.el(doc, 'li', null);
-        step1.appendChild(frame.link(
-          doc,
-          'ss-inline-link',
-          t('journal.window.sources.email.connect.guide.step1.link'),
-          GOOGLE_APP_PASSWORDS_URL,
-          { target: '_blank', rel: 'noopener noreferrer' }
-        ));
-        step1.appendChild(frame.text(doc, 'span', null, ' ' + t('journal.window.sources.email.connect.guide.step1.after')));
+        const googleLink = frame.link(doc, 'ss-inline-link', '', GOOGLE_APP_PASSWORDS_URL, { target: '_blank', rel: 'noopener noreferrer' });
+        step1.append(...global.JournalI18n.renderMarkup('journal.window.sources.email.connect.guide.step1.sentence', [], {
+          elements: { link: googleLink },
+        }));
         steps.appendChild(step1);
         steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step2')));
         steps.appendChild(frame.text(doc, 'li', null, t('journal.window.sources.email.connect.guide.step3')));
@@ -4060,7 +4056,7 @@
       const checked = Number(scan.checked || 0);
       const total = Number(scan.total || 0);
       const sentFound = Number(scan.sent_found || 0);
-      const earliest = scan.earliest_month || '\u2014';
+      const earliest = global.JournalFormat.namedMonth(scan.earliest_month || '\u2014');
 
       body.appendChild(frame.text(doc, 'h2', 'ss-section-heading', t('journal.window.sources.email.scan.heading')));
       body.appendChild(frame.renderProgress(doc, {
@@ -4137,7 +4133,7 @@
       const lo = (state.preview && state.preview.left_out) || acc.left_out || { total: 0 };
       const scannedCount = frame.formatCount(scan.checked || scan.total || 0);
       const eligibleCount = Number(scan.eligible_sent || 0);
-      const earliest = (state.preview && state.preview.earliest_month) || scan.earliest_month || '';
+      const earliest = global.JournalFormat.namedMonth((state.preview && state.preview.earliest_month) || scan.earliest_month || '');
 
       body.appendChild(frame.text(doc, 'h2', 'ss-section-heading', t('journal.window.sources.email.choose.heading')));
 
@@ -4325,7 +4321,7 @@
           label: t('journal.window.sources.email.steady.fact.sent'),
           value: frame.formatCount(acc.sent_total || 0),
           sub: scan.earliest_month
-            ? t('journal.window.sources.email.steady.fact.sent.span', [['earliest', scan.earliest_month]])
+            ? t('journal.window.sources.email.steady.fact.sent.span', [['earliest', global.JournalFormat.namedMonth(scan.earliest_month)]])
             : '',
         },
         {

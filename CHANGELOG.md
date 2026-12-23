@@ -74,6 +74,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - lines that offer the body view now say "body view", so they can't be read as your own body.
 - on the status page, "trash erase" is now "erasing expired trash", because it only erases what has waited its full time in the trash.
 - in Spanish and Italian, links to the status page now say it's a page.
+- in languages other than English, fewer of your journal's own labels and lines are still in English: where you were during an activity, what an agent asked for, the details under an error, and what a screen reader says after you pick a range of days in the calendar.
+- in languages other than English, a date in the middle of a sentence now reads right, such as the day something in the trash will be erased. weekdays and months keep their capitals in German, and in Italian the word before "8 marzo" or "11 marzo" is shortened, as in "dall'8 marzo".
+- in the trash, what will be erased today or tomorrow now stands out in every language, not only in English.
+- on the export view, a copy you prepared on an earlier day now shows the day, not only the time.
+- on the sources view, Bluesky lines that count only one thing now read right, such as "1 item". on the experiences view, a group of one now says "1 person".
+- on the thinking view, the line about switching away from your own endpoint no longer says "your" twice.
 
 ## [2.0.119] - 2026-12-23
 

@@ -992,8 +992,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava के आँकड़े: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = अगर आप इसे वापस नहीं लाते, तो यह { $erase_day } को पूरी तरह मिट जाएगी।
-
 journal.window.calendar.note.added = कैलेंडर इवेंट जोड़ा गया
 
 journal.window.calendar.note.added.titled = कैलेंडर इवेंट जोड़ा गया: { $title }
@@ -3715,11 +3713,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, कुल निकालना बाकी
 
-journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 }से शुरू हुई सीमा यहाँ पूरी होगी
-
 journal.window.shared.day.grid.range.cleared = सीमा हटा दी गई
-
-journal.window.shared.day.grid.range.start = सीमा { $start_day }{ $slot1 }से शुरू होती है। आखिरी दिन चुनें।
 
 journal.window.shared.day.grid.visible.text.less = कम
 

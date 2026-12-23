@@ -106,13 +106,14 @@
       : amount.toFixed(1) + ' ' + unit;
   }
 
-  // The day the trash erases what moved there, as the trash page's receipts
-  // write it (`tomorrow`, `tue nov 17`): the journal's day. Empty when it can't
-  // be read, and the sentence leaves the date out.
+  // The day the trash erases what moved there: always a date (`tue nov 17`),
+  // because the sentence counts what it erases and can't also change for
+  // "tomorrow". The journal's day. Empty when it can't be read, and the
+  // sentence leaves the date out.
   function eraseDate(eraseAt) {
     const instant = new Date(eraseAt);
     if (!eraseAt || Number.isNaN(instant.getTime()) || !window.JournalClock) return '';
-    return window.JournalFormat.day(window.JournalClock.dayKey(instant)).toLowerCase();
+    return window.JournalI18n.dateInSentence(window.JournalFormat.dayFull(window.JournalClock.dayKey(instant)));
   }
 
   function streamLabel(stream, { sourceEnglish = false } = {}) {

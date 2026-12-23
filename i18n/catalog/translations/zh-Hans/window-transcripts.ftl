@@ -4039,17 +4039,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 选择不�
 
 journal.window.transcripts.stretch.delete.start.label = 删除一段时间，起始于 { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = 除非你恢复它，否则它将在 { $erase_date } 被抹掉。
-
 journal.window.transcripts.stretch.receipt.erase.range = 已从你的 journal 抹掉 { $date_range }
 
 journal.window.transcripts.stretch.receipt.move.range = 已将 { $date_range } 移到回收站
 
 journal.window.transcripts.stretch.receipt.recover.range = 已恢复 { $date_range }
-
-journal.window.transcripts.stretch.removed.erase.date = 除非你恢复它，否则它将在 { $erase_date } 被抹掉。
-
-journal.window.transcripts.stretch.removed.range.and.date = 这项内容与 { $date_range } 的其他内容一起移到了回收站，只能一起恢复。到 { $erase_date } 仍未恢复，就会被抹掉。
 
 journal.window.transcripts.tab.names = 名称
 
@@ -4193,8 +4187,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
     *[other] 其余的仍在回收站里。你可以从那里重试。
 }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = 除非你恢复它，否则将在 { $erase_date } 被抹掉。
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = 无法抹掉那个段
 
 journal.window.transcripts.trash.receipt.segment.erased = 已从你的 journal 抹掉该段
@@ -4202,8 +4194,6 @@ journal.window.transcripts.trash.receipt.segment.erased = 已从你的 journal �
 journal.window.transcripts.trash.receipt.segment.recovered = 已恢复该段
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = 无法恢复那个段
-
-journal.window.transcripts.trash.receipt.segments.erase.date = 除非你恢复它们，否则它们将在 { $erase_date } 被抹掉。
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
     *[other] 已从你的 journal 抹掉 { $segments } 段

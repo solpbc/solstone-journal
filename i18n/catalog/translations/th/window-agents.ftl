@@ -394,8 +394,6 @@ journal.window.agents.connection.permissions.heading = ข้อมูลที�
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } จะเสียสิทธิ์เข้าถึงเมื่อส่งคำขอครั้งถัดไป สิ่งที่อ่านไปแล้วยังคงอยู่กับเอเจนต์ กิจกรรมและความทรงจำของเอเจนต์ยังอยู่ใน journal ของคุณ
 
-journal.window.agents.connection.replay.disconnected = journal ของคุณยกเลิกการเชื่อมต่อ { $agent_name } ทาง { $connection_route } เพราะโทเค็นที่ใช้รักษาการเชื่อมต่อถูกใช้สองครั้ง ให้เชื่อมต่ออีกครั้งด้วยรหัสจับคู่ใหม่
-
 journal.window.agents.connection.request.more.count = { $quantity ->
     *[other] และอีก { $count } รายการ
     }
@@ -577,8 +575,6 @@ journal.window.agents.memory.label.count = { $quantity ->
 journal.window.agents.memory.recall.count = { $quantity ->
     *[other] เอเจนต์ย้อนดูความทรงจำของตัวเองได้ { $count } รายการ
     }
-
-journal.window.agents.memory.receipt.erase.day = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
 
 journal.window.agents.memory.receipt.erase.failed = ลบความทรงจำนั้นถาวรไม่ได้
 

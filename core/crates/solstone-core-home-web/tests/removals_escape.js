@@ -1797,7 +1797,7 @@ async function asyncReceiving(source) {
       assert(op.includes('chronicle/&lt;a&gt;.flac') && !op.includes('chronicle/<a>.flac'), 'the names it moved are escaped');
       const which = n === 1 ? 'one' : 'many';
       const space = item.eraseAt && item.clock
-        ? rendered(copy, `done.space_${which}`, { erase: card.window.JournalFormat.day(item.clock.dayKey()).toLowerCase() })
+        ? rendered(copy, `done.space_${which}`, { erase: card.window.JournalFormat.dayFull(item.clock.dayKey()).toLowerCase() })
         : copy[`done.space_${which}_nodate`];
       const spaceAt = op.indexOf(space);
       assert(spaceAt > trashedAt, 'the space line follows what moved');

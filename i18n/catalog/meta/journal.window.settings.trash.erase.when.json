@@ -1,0 +1,35 @@
+{
+  "description": "When something in the trash will be erased from the trash for good.",
+  "context": "Journal window, settings, trash: a short label at the end of each row, for whatever the row holds. $erase_day is always a date, like \"tue, nov 17\" or \"Di., 17. Nov.\", with a year when it isn't this one. It is never \"today\" or \"tomorrow\": those have their own versions, so write the date version with whatever words a date needs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    },
+    {
+      "name": "erase_day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "6345c671d186656a675aa53d3971bda25b37cf9c82eb47f8faf6c5bbf196e355",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "when",
+    "type": "string",
+    "enum_values": [
+      "today",
+      "tomorrow",
+      "date"
+    ],
+    "enum_default": "date"
+  }
+}

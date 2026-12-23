@@ -639,7 +639,7 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   window.clearInterval = clock.clearInterval;
   window.requestAnimationFrame = (fn) => clock.setTimeout(fn, 16);
   window.matchMedia = () => ({ matches: false });
-  window.JournalFormat = { day: (key) => `day ${key}` };
+  window.JournalFormat = { day: (key) => `day ${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]] };
   window.AppServices = {
     escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
     visibleInterval(fn, ms) {

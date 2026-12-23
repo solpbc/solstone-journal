@@ -922,8 +922,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava ၏ ကိန်းဂဏန်းများ — { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
-
 journal.window.calendar.note.added = ပြက္ခဒိန် အစီအစဉ် ထည့်ထားသည်
 
 journal.window.calendar.note.added.titled = ပြက္ခဒိန် အစီအစဉ် ထည့်ထားသည် — { $title }
@@ -3490,11 +3488,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label } — { $quant
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label } — { $quantity_label }၊ စုစည်းရန် စောင့်နေသည်
 
-journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 }မှ စသည့် ရက်အပိုင်းအခြားကို အဆုံးသတ်သည်
-
 journal.window.shared.day.grid.range.cleared = ရက်အပိုင်းအခြားကို ရှင်းပြီး
-
-journal.window.shared.day.grid.range.start = { $start_day }{ $slot1 }မှ စသည်။ နောက်ဆုံးရက် ရွေးပါ။
 
 journal.window.shared.day.grid.visible.text.less = လျှော့ပြ
 

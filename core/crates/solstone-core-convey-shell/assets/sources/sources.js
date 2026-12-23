@@ -2051,14 +2051,16 @@
       const total = typeof prog.target === 'number' && prog.target > 0 ? prog.target : null;
       const acctLabel = blueskyAccountLabel(syncingAcct);
       const statusText = total !== null
-        ? t('journal.window.sources.bluesky.row.syncing.known', [
+        ? t('journal.window.sources.bluesky.row.syncing.of.count', [
           ['account', acctLabel],
+          ['quantity', global.JournalI18n.cardinalQuantity(total)],
           ['done', f.formatCount(done)],
           ['total', f.formatCount(total)],
         ])
-        : t('journal.window.sources.bluesky.row.syncing.open', [
+        : t('journal.window.sources.bluesky.row.syncing.count', [
           ['account', acctLabel],
-          ['done', f.formatCount(done)],
+          ['quantity', global.JournalI18n.cardinalQuantity(done)],
+          ['count', f.formatCount(done)],
         ]);
       return f.renderSyncRow(doc, {
         id: 'bluesky',
@@ -2105,8 +2107,9 @@
       : t('journal.window.sources.bluesky.fact.last.check.none');
     let statusText;
     if (connected.length > 1) {
-      statusText = t('journal.window.sources.bluesky.row.steady.many', [
+      statusText = t('journal.window.sources.bluesky.row.steady.accounts', [
         ['accounts', f.formatCount(connected.length)],
+        ['quantity', global.JournalI18n.cardinalQuantity(total)],
         ['count', f.formatCount(total)],
         ['when', when],
       ]);
@@ -2116,8 +2119,9 @@
         ['when', when],
       ]);
     } else {
-      statusText = t('journal.window.sources.bluesky.row.steady.one', [
+      statusText = t('journal.window.sources.bluesky.row.steady.account', [
         ['account', blueskyAccountLabel(connected[0])],
+        ['quantity', global.JournalI18n.cardinalQuantity(total)],
         ['count', f.formatCount(total)],
         ['when', when],
       ]);

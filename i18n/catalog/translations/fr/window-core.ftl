@@ -1066,8 +1066,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = chiffres de Strava : { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = effacement prévu { $erase_day } si tu ne le récupères pas.
-
 journal.window.calendar.note.added = Évènement de calendrier ajouté
 
 journal.window.calendar.note.added.titled = Évènement de calendrier ajouté : { $title }
@@ -3764,11 +3762,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label } : { $quanti
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label } : { $quantity_label }, récapitulatif en attente
 
-journal.window.shared.day.grid.range.anchor = termine la période (début :{ $slot1 }{ $start_day })
-
 journal.window.shared.day.grid.range.cleared = période effacée
-
-journal.window.shared.day.grid.range.start = début de la période :{ $slot1 }{ $start_day }. choisis le dernier jour.
 
 journal.window.shared.day.grid.visible.text.less = moins
 

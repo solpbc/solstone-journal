@@ -394,8 +394,6 @@ journal.window.agents.connection.permissions.heading = { $agent_name } ကြည
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } က နောက်တစ်ကြိမ် တောင်းဆိုချိန်တွင် အသုံးပြုခွင့် ဆုံးရှုံးမည်။ ဖတ်ပြီးသည့် အချက်အလက်များက ၎င်းထံတွင် ဆက်ရှိမည်။ ၎င်း၏ လုပ်ဆောင်ချက်များနှင့် အမှတ်တရများက ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
-journal.window.agents.connection.replay.disconnected = ချိတ်ဆက်ထားရန် သုံးသည့် တိုကင်ကို နှစ်ကြိမ်အသုံးပြုခဲ့သဖြင့် ဂျာနယ်က { $connection_route } ပေါ်ရှိ { $agent_name } ၏ ချိတ်ဆက်မှုကို ဖြတ်လိုက်သည်။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
-
 journal.window.agents.connection.request.more.count = { $quantity ->
        *[other] နောက်ထပ် { $count } ခု။
     }
@@ -578,8 +576,6 @@ journal.window.agents.memory.label.count = { $quantity ->
 journal.window.agents.memory.recall.count = { $quantity ->
        *[other] ၎င်း၏ အမှတ်တရ { $count } ခုကို ပြန်ရှာနိုင်သည်။
     }
-
-journal.window.agents.memory.receipt.erase.day = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
 journal.window.agents.memory.receipt.erase.failed = ဤအမှတ်တရကို အပြီးဖျက်၍ မရခဲ့ပါ
 

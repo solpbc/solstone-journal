@@ -442,4 +442,93 @@ if (!isReverse) {
   assert.strictEqual(frame.relativeTime(now - 5 * 60000, now, 'America/Denver'), minutes);
 }
 
+// Dates set into sentences, in the reader's language.
+{
+  const asset = (...parts) => fs.readFileSync(path.join(crateDir, 'assets', ...parts), 'utf8');
+  const inLanguage = (lang) => {
+    const context = createBaseContext(undefined, lang);
+    context.window.JournalClock.seed({ tz: 'America/Denver', label: 'Denver' });
+    context.window.JournalClock.setNow(() => Date.parse('2026-10-21T04:00:00.000Z')); // still the 20th in Denver
+    vm.runInContext(asset('static', 'date_format.js'), context, { filename: 'date_format.js' });
+    for (const file of ['date-nav.js', 'device_card.js']) vm.runInContext(asset('static', file), context, { filename: file });
+    return context.window;
+  };
+
+  // German keeps a weekday's capital; every other language is lower case there.
+  for (const lang of ['de', 'it', 'fr', 'en']) {
+    const { JournalI18n, JournalFormat } = inLanguage(lang);
+    const friday = JournalI18n.render('journal.window.date.weekdays.friday');
+    assert.strictEqual(JournalI18n.dateInSentence(JournalFormat.day('20261016')),
+      lang === 'de' ? friday : friday.toLowerCase(), lang);
+  }
+
+  // So does the day a device was paired.
+  for (const lang of ['de', 'fr']) {
+    const day = new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2026, 9, 2));
+    assert.strictEqual(inLanguage(lang).SolDeviceCard.formatExplicitDate('2026-10-02T12:00:00Z', 'UTC'), lang === 'de' ? day : day.toLowerCase());
+  }
+
+  // What erases says which kind of day it is, and always carries a real date.
+  for (const lang of ['de', 'en']) {
+    const { JournalI18n, JournalFormat } = inLanguage(lang);
+    for (const [day, when] of [['20261020', 'today'], ['20261021', 'tomorrow'], ['20261022', 'date'], ['20261019', 'date']]) {
+      const args = Object.fromEntries(JournalFormat.eraseArgs(day));
+      assert.deepStrictEqual(args, { when, erase_day: JournalI18n.dateInSentence(JournalFormat.dayFull(day)) }, `${lang} ${day}`);
+      assert.match(args.erase_day, new RegExp(`\\b${Number(day.slice(6))}\\b`));
+    }
+  }
+
+  // The date picker's range has a date at each end, today included.
+  for (const lang of ['de', 'en']) {
+    const { DateNav } = inLanguage(lang);
+    assert.notStrictEqual(DateNav.dateLabel('20261020'), DateNav.headingLabel('20261020'), lang);
+    assert.match(DateNav.dateLabel('20261020'), /\b20\b/);
+  }
+
+  // A stored "march 2011" reads in the reader's language; English and any
+  // other text stay as they are.
+  const march = new Intl.DateTimeFormat('de', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2011, 2, 1));
+  assert.strictEqual(inLanguage('de').JournalFormat.namedMonth('march 2011'), march);
+  assert.strictEqual(inLanguage('en').JournalFormat.namedMonth('march 2011'), 'march 2011');
+  assert.strictEqual(inLanguage('de').JournalFormat.namedMonth('some time ago'), 'some time ago');
+
+  // A range follows the language's order. English is the view's own.
+  const range = (lang) => inLanguage(lang).JournalI18n.formatDateRange(
+    new Date(2026, 4, 3), new Date(2026, 4, 8), { month: 'short', day: 'numeric' });
+  assert.strictEqual(range('en'), null);
+  assert.strictEqual(range('de'), new Intl.DateTimeFormat('de', { month: 'short', day: 'numeric' })
+    .formatRange(new Date(2026, 4, 3), new Date(2026, 4, 8)));
+  assert.ok(!/0\d/.test(range('it')), range('it'));
+
+  // Italian shortens an article before a slot whose number starts with a
+  // vowel, and changes nothing the slot holds.
+  const italian = createBaseContext(undefined, 'it');
+  const shown = italian.window.JournalI18n.render('journal.window.thinking.lane.switch.keep.current', [['current_setup', '8 marzo']]);
+  assert.ok(shown.includes('\u20688 marzo\u2069'), 'a filled slot opens with an isolation mark');
+  // A space a message protects is a filled slot of its own.
+  assert.ok(inLanguage('de').DateNav.weekControlLabel('20261008').includes('\u2068 \u2069'));
+  const bundleAsIs = { messageIds: [], render: (_locale, message) => message };
+  const elided = (lang, message) => {
+    const context = createBaseContext(undefined, lang);
+    context.SolstoneI18nBundles = { ...context.SolstoneI18nBundles, 'journal-window': bundleAsIs };
+    vm.runInContext(copySrc, context, { filename: 'convey_copy.js' });
+    return context.window.JournalI18n.render(message);
+  };
+  const slot = (value) => `\u2068${value}\u2069`;
+  for (const [written, read] of [
+    [`dal ${slot('8 marzo')}`, `dall'${slot('8 marzo')}`],
+    [`del\u00a0${slot(slot('11 marzo'))}`, `dell'${slot(slot('11 marzo'))}`],
+    [`Il ${slot('8')}`, `L'${slot('8')}`],
+    [`del${slot(' ')}${slot('8')}`, `dell'${slot('8')}`],
+    [`pieno al ${slot('80')}%`, `pieno all'${slot('80')}%`],
+  ]) {
+    assert.strictEqual(elided('it', written), read);
+    assert.strictEqual(elided('de', written), written);
+  }
+  for (const same of [
+    ...['1', '7', '18', '110', '118'].map((day) => `il ${slot(`${day} marzo`)}`),
+    `del${slot(' ')}${slot('18')}`, `nota: ${slot('dal 8 marzo')}`, `canal ${slot('8')}`, 'il 8 marzo',
+  ]) assert.strictEqual(elided('it', same), same);
+}
+
 console.log(`CLOCK CASES: ${passedCases} passed`);

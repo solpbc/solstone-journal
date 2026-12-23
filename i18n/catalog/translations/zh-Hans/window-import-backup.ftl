@@ -3003,10 +3003,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
    *[other] { $workout_count } 次体能训练，从 { $first_day } 到 { $last_day }
     }
 
-journal.window.import.removal.receipt.erase.date.many = 如果不恢复，这些内容会在 { $scheduled_erase_day } 抹掉。
-
-journal.window.import.removal.receipt.erase.date.one = 如果不恢复，这项内容会在 { $scheduled_erase_day } 抹掉。
-
 journal.window.import.removal.receipt.erased.import = 导入已从你的 journal 抹掉
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->

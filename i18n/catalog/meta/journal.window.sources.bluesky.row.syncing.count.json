@@ -1,0 +1,34 @@
+{
+  "description": "One account's progress while items are brought in and nobody knows how many there are.",
+  "context": "Journal window, sources, Bluesky: the account's row in the list of syncs. $account is a handle, like \"@name.example\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a1857f31162e9c18c8f4037d5cdd9c2bc6ec39e8131d5c1fb94c7ff5e41f607e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

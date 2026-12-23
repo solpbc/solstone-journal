@@ -3150,10 +3150,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
    *[other] { $first_day } से { $last_day } तक की { $workout_count } कसरतें
     }
 
-journal.window.import.removal.receipt.erase.date.many = वापस न लाने पर ये { $scheduled_erase_day } को पूरी तरह मिट जाएँगे।
-
-journal.window.import.removal.receipt.erase.date.one = वापस न लाने पर यह { $scheduled_erase_day } को पूरी तरह मिट जाएगा।
-
 journal.window.import.removal.receipt.erased.import = आपके जर्नल से इंपोर्ट पूरी तरह मिट गया
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->

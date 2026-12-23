@@ -4832,17 +4832,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = choisis 31
 
 journal.window.transcripts.stretch.delete.start.label = supprimer une période à partir de cette date : { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = effacement prévu { $erase_date } si tu ne récupères pas cet élément.
-
 journal.window.transcripts.stretch.receipt.erase.range = période effacée de ton journal : { $date_range }
 
 journal.window.transcripts.stretch.receipt.move.range = période déplacée dans la corbeille : { $date_range }
 
 journal.window.transcripts.stretch.receipt.recover.range = période récupérée : { $date_range }
-
-journal.window.transcripts.stretch.removed.erase.date = effacement prévu { $erase_date } si tu ne récupères pas cet élément.
-
-journal.window.transcripts.stretch.removed.range.and.date = il a été déplacé avec tout ce qui relève de la période { $date_range }. tu ne peux le récupérer qu’avec tout le reste. effacement prévu { $erase_date } si tu ne le récupères pas.
 
 journal.window.transcripts.tab.names = noms
 
@@ -5034,8 +5028,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
    *[other] les autres sont toujours dans la corbeille. tu peux réessayer de là.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = effacement prévu { $erase_date } si tu ne récupères pas le segment.
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = impossible d’effacer ce segment
 
 journal.window.transcripts.trash.receipt.segment.erased = segment effacé de ton journal
@@ -5043,8 +5035,6 @@ journal.window.transcripts.trash.receipt.segment.erased = segment effacé de ton
 journal.window.transcripts.trash.receipt.segment.recovered = segment récupéré
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = impossible de récupérer ce segment
-
-journal.window.transcripts.trash.receipt.segments.erase.date = effacement prévu { $erase_date } si tu ne récupères pas ces segments.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
     [one] { $segments } segment effacé de ton journal

@@ -922,8 +922,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = ตัวเลขจาก Strava: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
-
 journal.window.calendar.note.added = เพิ่มกิจกรรมในปฏิทินแล้ว
 
 journal.window.calendar.note.added.titled = เพิ่มกิจกรรมในปฏิทินแล้ว: { $title }
@@ -3487,11 +3485,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label } รอสรุปยอด
 
-journal.window.shared.day.grid.range.anchor = เลือกเป็นวันสุดท้ายของช่วงที่เริ่มวันที่{ $slot1 }{ $start_day }
-
 journal.window.shared.day.grid.range.cleared = ล้างช่วงที่เลือกแล้ว
-
-journal.window.shared.day.grid.range.start = ช่วงเริ่มวันที่{ $slot1 }{ $start_day } เลือกวันสุดท้าย
 
 journal.window.shared.day.grid.visible.text.less = น้อยลง
 

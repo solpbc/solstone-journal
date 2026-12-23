@@ -3154,10 +3154,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
        *[other] { $workout_count } Trainings von { $first_day } bis { $last_day }
     }
 
-journal.window.import.removal.receipt.erase.date.many = sie werden am { $scheduled_erase_day } endgültig gelöscht, wenn du sie nicht wiederherstellst.
-
-journal.window.import.removal.receipt.erase.date.one = wird am { $scheduled_erase_day } endgültig gelöscht, wenn du ihn nicht wiederherstellst.
-
 journal.window.import.removal.receipt.erased.import = Import aus deinem Journal endgültig gelöscht
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->

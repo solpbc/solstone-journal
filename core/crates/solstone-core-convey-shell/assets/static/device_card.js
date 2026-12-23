@@ -379,7 +379,7 @@
       const locale = formatLocale();
       const opts = { month: 'short', day: 'numeric', year: 'numeric' };
       if (timeZone) opts.timeZone = timeZone;
-      return new Intl.DateTimeFormat(locale, opts).format(new Date(ms)).toLocaleLowerCase(locale);
+      return global.JournalI18n.dateInSentence(new Intl.DateTimeFormat(locale, opts).format(new Date(ms)));
     } catch (_) {
       return new Date(ms).toISOString().slice(0, 10);
     }

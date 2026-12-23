@@ -1,6 +1,6 @@
 {
-  "description": "External link text opening Google's app passwords page.",
-  "context": "Journal window, /app/sources/email connect guide and password replacement form.",
+  "description": "A link that opens Google's app passwords page.",
+  "context": "Journal window, sources, email. It stands alone, as its own link beside a password box or a notice, so write it as a full instruction to open the page.",
   "bundles": [
     "journal-window"
   ],

@@ -1,0 +1,30 @@
+{
+  "description": "How many thoughts processing an import would take.",
+  "context": "Journal window, sources, Bluesky: one item in the estimate shown before bringing in an account. A thought is one request to the model.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "0bfd4495b155dac2d0154cecda79cb18b1ee0c4d30527fcfbe211bd15fcb5005",
+  "max_length": 192,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

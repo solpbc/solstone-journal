@@ -1,0 +1,35 @@
+{
+  "description": "When several imports will be erased from the trash for good.",
+  "context": "Journal window, import view: the line under \"moved to the trash\". \"they\" are imports. $erase_day is always a date, like \"tue, nov 17\" or \"Di., 17. Nov.\", with a year when it isn't this one. It is never \"today\" or \"tomorrow\": those have their own versions, so write the date version with whatever words a date needs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    },
+    {
+      "name": "erase_day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "c3a681c259359bfa9cc33ebbad0e6f6087f63be360fba8bd15bfed23730859ac",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "when",
+    "type": "string",
+    "enum_values": [
+      "today",
+      "tomorrow",
+      "date"
+    ],
+    "enum_default": "date"
+  }
+}

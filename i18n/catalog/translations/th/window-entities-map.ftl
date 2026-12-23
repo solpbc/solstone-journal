@@ -632,8 +632,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     } รายการ
 }
 
-journal.window.entities.delete.erases.unless.you.recover.it = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     *[other] ตำแหน่งและโน้ตใน facet { $facets } รายการ
 }
@@ -711,8 +709,6 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
     *[other] ย้าย { $remaining } รายการไม่ได้ จึงยังอยู่ใน journal ของคุณ มีเครื่องหมายกำกับด้านล่าง
 }
-
-journal.window.entities.delete.they.erase.unless.you.recover = รายการจะถูกลบถาวร { $erase_day } หากคุณไม่ได้กู้คืน
 
 journal.window.entities.detail.aliases.other.names = ชื่ออื่น: { $aliases }
 
@@ -2116,8 +2112,6 @@ journal.window.facets.activities.people.recorded.one = กับ { $person }
 
 journal.window.facets.activities.people.recorded.two = กับ { $first_person } และ { $second_person }
 
-journal.window.facets.activities.place.recorded.then = ตอนนั้น { $device_name } อยู่ที่ { $place }
-
 journal.window.facets.activities.response.detail.disallowed.fields = แพตช์มีฟิลด์ที่แก้ไม่ได้: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = อ่านคำตอบที่การแก้ไขนี้แทนที่ไม่ได้: { $read_error }
@@ -3341,10 +3335,6 @@ journal.window.facets.experiences.people.link.person = เชื่อมโย�
 
 journal.window.facets.experiences.people.people = ผู้คน
 
-journal.window.facets.experiences.people.row.counts = แชร์ไป { $sent } รายการ · ได้รับ { $got } รายการ
-
-journal.window.facets.experiences.people.row.counts.group = { $count } คน · แชร์ไป { $sent } รายการ
-
 journal.window.facets.experiences.people.row.invited = เชิญเมื่อ { $date }
 
 journal.window.facets.experiences.people.start.group = สร้างกลุ่ม
@@ -4259,8 +4249,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
     *[other] แสดงทั้ง { $count } พื้นที่
 }
 
-journal.window.map.month.choice.trip = ในการเดินทางวันที่{ $slot1 }{ $date }{ $slot2 }นั้น
-
 journal.window.map.month.day.location.none = journal ของคุณไม่มีข้อมูลตำแหน่งของวันที่{ $slot1 }{ $date } การระบุตำแหน่งอาจพักอยู่หรือปิดอยู่ หรือโทรศัพท์อาจเชื่อมต่อกับ journal ของคุณไม่ได้ journal ของคุณระบุไม่ได้ว่าเป็นกรณีใด
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -4282,8 +4270,6 @@ journal.window.map.month.live.fit = ปรับแผนที่ให้พ�
 journal.window.map.month.live.showing.choice = กำลังแสดง{ $slot1 }{ $name }
 
 journal.window.map.month.live.showing.home = กำลังแสดงพื้นที่รอบ { $area }
-
-journal.window.map.month.live.zoom.amount = ซูมแล้ว{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps = { $quantity ->
     *[other] ไม่ได้เก็บข้อมูลตำแหน่งเป็นเวลา { $count } วัน

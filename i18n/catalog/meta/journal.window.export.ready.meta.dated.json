@@ -1,0 +1,33 @@
+{
+  "description": "Details of an export that is ready, made on an earlier day.",
+  "context": "Journal window, export: one line on the card for the ready copy. $mode names the kind of copy, $size reads like \"1.2 GB\", $day is a date like \"tue, nov 17\", $time a time like \"2:05 PM\". A copy made today uses another message with only the time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "mode",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b6d8cd72d5988ebe2179c78a0de6593728781dfdeff778cb807c33b8f6ed6119",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

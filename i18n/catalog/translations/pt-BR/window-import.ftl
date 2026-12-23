@@ -884,8 +884,6 @@ journal.window.body.workout.strava.additional.count =
 
 journal.window.body.workout.strava.figures = números do Strava: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = será apagado ({ $erase_day }), a menos que você o recupere.
-
 journal.window.import.accessible.label.notebook = caderno
 
 journal.window.import.accessible.name.choose.file.to.upload = escolher arquivo para enviar
@@ -2583,10 +2581,6 @@ journal.window.import.removal.items.workout.span =
         [many] { $workout_count } de treinos de { $first_day } a { $last_day }
        *[other] { $workout_count } treinos de { $first_day } a { $last_day }
     }
-
-journal.window.import.removal.receipt.erase.date.many = serão apagadas { $scheduled_erase_day }, a menos que você as recupere.
-
-journal.window.import.removal.receipt.erase.date.one = será apagada { $scheduled_erase_day }, a menos que você a recupere.
 
 journal.window.import.removal.receipt.erased.import = importação apagada do seu diário
 

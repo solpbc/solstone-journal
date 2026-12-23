@@ -1,0 +1,21 @@
+{
+  "description": "Names the trip that is chosen on the month map.",
+  "context": "Journal window, map view: one part of a line that says what is chosen. $date is one day, like \"May 3\" or \"3. Mai\", or several, like \"May 3–8\" or \"3.–8. Mai\". Pick words that fit both, or set it apart, for example in parentheses.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bf3041a7b6b50fdd58eeede5fe3a4e2f58ee6c6e179ad78b837841c66e9d47cc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

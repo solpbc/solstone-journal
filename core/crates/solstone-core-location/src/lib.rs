@@ -52,7 +52,7 @@ use std::path::{Path, PathBuf};
 pub use across::settled as settled_stays;
 pub use area::{AreaName, AreaTier, Boundary, Bounds, TownPoint};
 pub use asset::area_tier;
-pub use beside::{Beside, DayBeside, left_behind, location_beside, place_at};
+pub use beside::{Beside, DayBeside, left_behind, location_beside, place_at, place_at_in};
 pub use day::{DayLocation, DeviceDirectory, Entry, SegmentContext, SourceRef};
 pub use projection::{Reconciler, rebuild_day};
 

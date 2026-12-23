@@ -981,8 +981,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava 的数值：{ $figures }
 
-journal.window.body.workout.trash.recovers.until.day = 如果未恢复，这次体能训练会在 { $erase_day } 被抹掉。
-
 journal.window.calendar.note.added = 已添加日程
 
 journal.window.calendar.note.added.titled = 已添加日程：{ $title }
@@ -3629,11 +3627,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }：{ $quantit
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }：{ $quantity_label }，汇总待完成
 
-journal.window.shared.day.grid.range.anchor = 结束从{ $slot1 }{ $start_day }开始的范围
-
 journal.window.shared.day.grid.range.cleared = 范围已清除
-
-journal.window.shared.day.grid.range.start = 范围从{ $slot1 }{ $start_day }开始。选择最后一天。
 
 journal.window.shared.day.grid.visible.text.less = 更少
 

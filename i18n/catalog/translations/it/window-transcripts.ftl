@@ -3919,17 +3919,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = scegli 31 
 
 journal.window.transcripts.stretch.delete.start.label = elimina un intervallo di tempo, a partire da { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
-
 journal.window.transcripts.stretch.receipt.erase.range = cancellato { $date_range } dal tuo diario
 
 journal.window.transcripts.stretch.receipt.move.range = spostato { $date_range } nel cestino
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } ripristinato
-
-journal.window.transcripts.stretch.removed.erase.date = cancellazione prevista: { $erase_date }, se non lo ripristini.
-
-journal.window.transcripts.stretch.removed.range.and.date = è stato spostato insieme a tutto il periodo { $date_range }, e si può ripristinare solo tutto insieme. cancellazione prevista: { $erase_date }, se non lo ripristini.
 
 journal.window.transcripts.tab.names = nomi
 
@@ -4121,8 +4115,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
        *[other] gli altri sono ancora nel cestino. puoi riprovare da lì.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = non è stato possibile cancellare quel segmento
 
 journal.window.transcripts.trash.receipt.segment.erased = segmento cancellato dal tuo diario
@@ -4130,8 +4122,6 @@ journal.window.transcripts.trash.receipt.segment.erased = segmento cancellato da
 journal.window.transcripts.trash.receipt.segment.recovered = segmento ripristinato
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = non è stato possibile ripristinare quel segmento
-
-journal.window.transcripts.trash.receipt.segments.erase.date = verranno cancellati il { $erase_date } se non li ripristini.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] cancellato { $segments } segmento dal tuo diario

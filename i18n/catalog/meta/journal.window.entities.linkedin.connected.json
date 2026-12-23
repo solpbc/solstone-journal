@@ -1,6 +1,6 @@
 {
-  "description": "What a LinkedIn import says about a person, on their page.",
-  "context": "Shown on a person's page, apart from the journal's own notes. LinkedIn is a brand name.",
+  "description": "What a LinkedIn import says about when the owner connected with a person.",
+  "context": "Journal window, a person's page, apart from the journal's own notes. $day is always a date, like \"tue, Nov 17\" or \"Di., 17. Nov.\", with a year when it isn't this one. It is never \"today\" or \"yesterday\". LinkedIn is a brand name.",
   "bundles": [
     "journal-window"
   ],

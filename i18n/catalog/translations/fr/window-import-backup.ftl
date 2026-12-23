@@ -3277,10 +3277,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
     *[other] { $workout_count } entraînements ({ $first_day } – { $last_day })
     }
 
-journal.window.import.removal.receipt.erase.date.many = effacement prévu { $scheduled_erase_day } si tu ne les récupères pas.
-
-journal.window.import.removal.receipt.erase.date.one = effacement prévu { $scheduled_erase_day } si tu ne récupères pas l’importation.
-
 journal.window.import.removal.receipt.erased.import = importation effacée de ton journal
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->

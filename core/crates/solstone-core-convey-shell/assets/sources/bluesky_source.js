@@ -38,6 +38,10 @@
     return global.JournalI18n.render(key, args || []);
   }
 
+  function counted(value) {
+    return [['quantity', global.JournalI18n.cardinalQuantity(Number(value))], ['count', new Intl.NumberFormat(global.JournalI18n.formatLocale, { numberingSystem: 'latn' }).format(Number(value))]];
+  }
+
   function parseJsonSafe(res) {
     if (!res || typeof res.json !== 'function') return Promise.resolve(null);
     return res.json().catch(() => null);
@@ -1217,9 +1221,9 @@
           heading: t('journal.window.sources.bluesky.confirm.est.heading'),
           isZero: false,
           units: [
-            t('journal.window.sources.bluesky.confirm.est.segments', [['count', frame.formatCount(est.segments)]]),
-            t('journal.window.sources.bluesky.confirm.est.days', [['count', frame.formatCount(est.days || 0)]]),
-            t('journal.window.sources.bluesky.confirm.est.thoughts', [['count', frame.formatCount(est.thoughts || 0)]]),
+            t('journal.window.sources.bluesky.confirm.est.segment.count', counted(est.segments)),
+            t('journal.window.sources.selective.estimate.days', counted(est.days || 0)),
+            t('journal.window.sources.bluesky.confirm.est.thought.count', counted(est.thoughts || 0)),
           ],
           glossNodes: [frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.bluesky.confirm.est.gloss'))],
         }));
@@ -1243,7 +1247,7 @@
         const sum = KIND_ORDER
           .filter((k) => state.chosenKinds.has(k))
           .reduce((acc, k) => acc + Number(v.counts[k] || 0), 0);
-        confirmLabel = t('journal.window.sources.bluesky.confirm.action.count', [['count', frame.formatCount(sum)]]);
+        confirmLabel = t('journal.window.sources.bluesky.confirm.action.item.count', counted(sum));
       } else {
         confirmLabel = t('journal.window.sources.bluesky.confirm.action.history');
       }
@@ -1339,7 +1343,10 @@
         const colKind = mapCollectionKind(prog.collection);
         const colLabel = colKind ? ' · ' + t('journal.window.sources.bluesky.prog.col.' + colKind) : '';
         const headline = target !== null
-          ? t('journal.window.sources.bluesky.prog.known', [['fetched', frame.formatCount(fetched)], ['target', frame.formatCount(target)]]) + colLabel
+          ? t('journal.window.sources.bluesky.prog.of.count', [
+            ['quantity', global.JournalI18n.cardinalQuantity(target)],
+            ['fetched', frame.formatCount(fetched)], ['target', frame.formatCount(target)],
+          ]) + colLabel
           : t('journal.window.sources.bluesky.prog.open', [['fetched', frame.formatCount(fetched)]]) + colLabel;
         card.appendChild(frame.renderProgress(doc, {
           value: target !== null ? fetched : 1,
@@ -1356,13 +1363,13 @@
       // Secondary partial-degradation counts (media pending / missing / unreadable)
       const extras = [];
       if (Number(counts.media_pending || 0) > 0) {
-        extras.push(t('journal.window.sources.bluesky.state.media.pending', [['count', frame.formatCount(counts.media_pending)]]));
+        extras.push(t('journal.window.sources.bluesky.state.media.pending.count', counted(counts.media_pending)));
       }
       if (Number(counts.media_missing || 0) > 0) {
-        extras.push(t('journal.window.sources.bluesky.state.media.missing', [['count', frame.formatCount(counts.media_missing)]]));
+        extras.push(t('journal.window.sources.bluesky.state.media.missing.count', counted(counts.media_missing)));
       }
       if (Number(counts.unreadable || 0) > 0) {
-        extras.push(t('journal.window.sources.bluesky.state.unreadable', [['count', frame.formatCount(counts.unreadable)]]));
+        extras.push(t('journal.window.sources.bluesky.state.unreadable.count', counted(counts.unreadable)));
       }
       if (extras.length > 0 && acct.connected) {
         card.appendChild(frame.renderNotice(doc, { tone: '', text: extras.join(' ') }));
@@ -1387,7 +1394,7 @@
         facts.push({
           key: 'removed',
           label: t('journal.window.sources.bluesky.fact.removed'),
-          value: t('journal.window.sources.bluesky.fact.removed.val', [['count', frame.formatCount(counts.removed_by_owner)]]),
+          value: t('journal.window.sources.bluesky.fact.removed.count', counted(counts.removed_by_owner)),
         });
       }
       card.appendChild(frame.renderFactsList(doc, facts));

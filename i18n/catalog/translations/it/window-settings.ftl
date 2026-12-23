@@ -1312,8 +1312,6 @@ journal.window.settings.facet.mute = silenzia
 
 journal.window.settings.facet.mute.name = silenzia{ $slot1 }{ $title }
 
-journal.window.settings.facet.receipt.erase.date = si cancella { $erase_day } se non la ripristini.
-
 journal.window.settings.facet.receipt.erase.failed = non è stato possibile cancellare quella faccetta
 
 journal.window.settings.facet.receipt.erased = faccetta cancellata dal tuo diario
@@ -3421,8 +3419,6 @@ journal.window.settings.trash.copy.loading.loading = caricamento…
 
 journal.window.settings.trash.copy.selectall.select.all = seleziona tutto
 
-journal.window.settings.trash.erase.day = data di cancellazione: { $erase_day }
-
 journal.window.settings.trash.erase.entity.count = { $quantity ->
     [one] { $count } entità cancellata dal tuo diario.
     [many] { $count } di entità cancellate dal tuo diario.
@@ -4848,8 +4844,6 @@ journal.window.settings.garmin.runs.modal.recovery = puoi recuperarla dal cestin
 
 journal.window.settings.garmin.runs.receipt.moved = sincronizzazione di { $garmin } spostata nel cestino.
 
-journal.window.settings.garmin.runs.receipt.moved.erases = sincronizzazione di { $garmin } spostata nel cestino. verrà cancellata il { $date } se non la recuperi.
-
 journal.window.settings.garmin.runs.receipt.recovered = sincronizzazione di { $garmin } recuperata.
 
 journal.window.settings.garmin.runs.receipt.recover.failed = non è stato possibile recuperare la sincronizzazione da qui. apri il cestino per riprovare.
@@ -5250,8 +5244,6 @@ journal.window.sources.email.connect.trust.bullet4 = puoi revocare la password p
 journal.window.sources.email.connect.guide.heading = crea una password per le app Google
 
 journal.window.sources.email.connect.guide.step1.link = apri Password per le app di Google
-
-journal.window.sources.email.connect.guide.step1.after = e accedi al tuo account Google.
 
 journal.window.sources.email.connect.guide.step2 = inserisci un nome come "solstone" e seleziona crea.
 
@@ -7868,17 +7860,9 @@ journal.window.sources.bluesky.catalog.desc = post pubblici, risposte, reazioni 
 
 journal.window.sources.bluesky.row.ready = collega un account Bluesky o Atmosphere per importare i tuoi post pubblici, articoli e reazioni.
 
-journal.window.sources.bluesky.row.syncing.known = { $account }: importazione di { $done } su { $total } elementi.
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: importazione in corso ({ $done } elementi finora).
-
 journal.window.sources.bluesky.row.syncing.link = segui la cronologia meno recente nella pagina stato
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 elementi · ultimo controllo { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · { $count } elementi nel tuo diario · ultimo controllo { $when }
-
-journal.window.sources.bluesky.row.steady.many = { $accounts } account · { $count } elementi nel tuo diario · ultimo controllo { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } è in pausa. gli elementi già nel tuo diario restano.
 
@@ -8022,12 +8006,6 @@ journal.window.sources.bluesky.confirm.host.limit = l'host dell'account conserva
 
 journal.window.sources.bluesky.confirm.est.heading = cosa verrà elaborato con questa scelta
 
-journal.window.sources.bluesky.confirm.est.segments = { $count } segmenti
-
-journal.window.sources.bluesky.confirm.est.days = { $count } giorni
-
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } ragionamenti
-
 journal.window.sources.bluesky.confirm.est.gloss.before = la cronologia meno recente viene elaborata dalla più recente e lascia la precedenza al lavoro di oggi del diario. puoi metterla in pausa in 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = la stima non è ancora disponibile
@@ -8035,8 +8013,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = la stima non è ancor
 journal.window.sources.bluesky.confirm.est.unknown.before = il tuo diario conterà segmenti, giorni e ragionamenti man mano che legge la cronologia dell'account. la cronologia meno recente lascia la precedenza al lavoro di oggi e può essere messa in pausa in 
 
 journal.window.sources.bluesky.confirm.action.history = aggiungi l'account e importa la cronologia
-
-journal.window.sources.bluesky.confirm.action.count = aggiungi l'account e importa { $count } elementi
 
 journal.window.sources.bluesky.confirm.action.future = aggiungi l'account e inizia da ora
 
@@ -8047,8 +8023,6 @@ journal.window.sources.bluesky.acct.details.summary = dettagli dell'account
 journal.window.sources.bluesky.acct.details.with.unsupported = dettagli dell’account · raccolte non incluse ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = segue questo ID permanente anche se cambi handle o host.
-
-journal.window.sources.bluesky.prog.known = importazione di { $fetched } su { $target } elementi
 
 journal.window.sources.bluesky.prog.open = importazione degli elementi ({ $fetched } finora)
 
@@ -8065,12 +8039,6 @@ journal.window.sources.bluesky.prog.separate = il recupero avviene qui; l'elabor
 journal.window.sources.bluesky.state.empty = collegato e aggiornato. finora questo account ha 0 elementi corrispondenti.
 
 journal.window.sources.bluesky.state.partial = una parte della cronologia non ha ancora finito di arrivare. gli elementi già nel tuo diario sono pronti da leggere.
-
-journal.window.sources.bluesky.state.media.pending = { $count } allegati multimediali stanno ancora arrivando o sono in elaborazione.
-
-journal.window.sources.bluesky.state.media.missing = non è stato possibile recuperare { $count } allegati multimediali dall'host dell'account. i relativi post restano nel tuo diario.
-
-journal.window.sources.bluesky.state.unreadable = non è stato possibile leggere { $count } record, che sono stati saltati.
 
 journal.window.sources.bluesky.state.ratelimit = l'host dell'account ha chiesto al tuo diario di rallentare. riprenderà automaticamente dopo { $when }.
 
@@ -8099,8 +8067,6 @@ journal.window.sources.bluesky.fact.last.check = ultimo controllo riuscito
 journal.window.sources.bluesky.fact.last.check.none = non ancora completato
 
 journal.window.sources.bluesky.fact.removed = eliminati da te
-
-journal.window.sources.bluesky.fact.removed.val = { $count } elementi (non tornano con una sincronizzazione successiva)
 
 journal.window.sources.bluesky.fact.since = dal { $date }
 

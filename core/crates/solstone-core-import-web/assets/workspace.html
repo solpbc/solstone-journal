@@ -2072,7 +2072,7 @@
         eraseOther: window.JournalI18n.render('journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again'),
       },
       receipt: {
-        moved: { title: window.JournalI18n.render('journal.window.import.import.delete.copy.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.import.removal.receipt.erase.date.one', [['scheduled_erase_day', String(date)]]) },
+        moved: { title: window.JournalI18n.render('journal.window.import.import.delete.copy.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.import.removal.receipt.erase.when.one', window.JournalFormat.eraseArgs(date)) },
         recovered: { title: window.JournalI18n.render('journal.window.import.removal.receipt.recovered.import'), message: window.JournalI18n.render('journal.window.import.import.delete.copy.message.it.s.back.in.your.journal') },
         erased: { title: window.JournalI18n.render('journal.window.import.removal.receipt.erased.import') },
         recoverFailed: { title: window.JournalI18n.render('journal.window.import.removal.receipt.import.recover.failed'), message: window.JournalI18n.render('journal.window.import.import.delete.copy.message.it.s.still.in.the.trash') },
@@ -2084,7 +2084,7 @@
         noAnswerRecover: { title: window.JournalI18n.render('journal.window.import.import.delete.copy.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.import.import.delete.copy.message.it.may.already.be.back.in') },
       },
       set: {
-        moved: { title: ({ n }) => window.JournalI18n.render('journal.window.import.removal.receipt.moved.imports', [['quantity', window.JournalI18n.cardinalQuantity(n)], ['import_count', String(n)]]), message: ({ date }) => window.JournalI18n.render('journal.window.import.removal.receipt.erase.date.many', [['scheduled_erase_day', String(date)]]) },
+        moved: { title: ({ n }) => window.JournalI18n.render('journal.window.import.removal.receipt.moved.imports', [['quantity', window.JournalI18n.cardinalQuantity(n)], ['import_count', String(n)]]), message: ({ date }) => window.JournalI18n.render('journal.window.import.removal.receipt.erase.when.many', window.JournalFormat.eraseArgs(date)) },
         partMoved: { title: ({ n, done }) => window.JournalI18n.render('journal.window.import.removal.receipt.partial.move', [['quantity', window.JournalI18n.cardinalQuantity(n)], ['import_count', String(n)], ['completed_quantity', window.JournalI18n.cardinalQuantity(done)], ['completed_count', String(done)]]) },
         still: ({ k }) => window.JournalI18n.render('journal.window.import.removal.receipt.still', [['quantity', window.JournalI18n.cardinalQuantity(k)], ['still_listed', String(k)]]),
         marked: ({ k }) => window.JournalI18n.render('journal.window.import.removal.receipt.marked', [['quantity', window.JournalI18n.cardinalQuantity(k)], ['marked_count', String(k)]]),
@@ -4034,7 +4034,7 @@ function importDeleteEl(tag, className, text) {
 
 function importDeleteDay(key) {
   const day = String(key || '').slice(0, 8);
-  return /^\d{8}$/.test(day) ? window.JournalFormat.day(day).toLowerCase() : '';
+  return /^\d{8}$/.test(day) ? window.JournalI18n.dateInSentence(window.JournalFormat.day(day)) : '';
 }
 
 function importDeleteSize(bytes) {
@@ -4046,11 +4046,11 @@ function importDeleteSize(bytes) {
   return `${(size / 1e9).toFixed(2)} GB`;
 }
 
-// The erase date on the journal's own clock, worded as the trash page words it.
+// The day something erases, on the journal's own clock. `eraseArgs` words it.
 function importEraseDate(eraseAt) {
   const instant = new Date(eraseAt);
   if (!eraseAt || Number.isNaN(instant.getTime())) return '';
-  return importDeleteDay(window.JournalClock ? window.JournalClock.dayKey(instant) : instant.toISOString().slice(0, 10).replace(/-/g, ''));
+  return window.JournalClock ? window.JournalClock.dayKey(instant) : instant.toISOString().slice(0, 10).replace(/-/g, '');
 }
 
 // The Import page's name for a source, or nothing for one it doesn't know.

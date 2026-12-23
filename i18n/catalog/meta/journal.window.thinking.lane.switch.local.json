@@ -1,6 +1,6 @@
 {
-  "description": "Thinking view. lane switch local.",
-  "context": "Journal window. Thinking view. lane switch local.",
+  "description": "What happens when the owner switches from a model provider to the model on their journal's computer.",
+  "context": "Journal window, thinking view: shown before the switch. $current_setup is the name of a model provider, like \"OpenAI\" or \"Anthropic\".",
   "bundles": [
     "journal-window"
   ],

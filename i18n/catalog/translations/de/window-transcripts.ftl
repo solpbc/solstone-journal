@@ -4445,17 +4445,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = wähle 31 
 
 journal.window.transcripts.stretch.delete.start.label = Zeitspanne löschen, ab { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = es wird { $erase_date } endgültig gelöscht, außer du stellst es wieder her.
-
 journal.window.transcripts.stretch.receipt.erase.range = { $date_range } aus deinem Journal endgültig gelöscht
 
 journal.window.transcripts.stretch.receipt.move.range = { $date_range } in den Papierkorb verschoben
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } wiederhergestellt
-
-journal.window.transcripts.stretch.removed.erase.date = es wird { $erase_date } endgültig gelöscht, außer du stellst es wieder her.
-
-journal.window.transcripts.stretch.removed.range.and.date = es ist mit allem aus { $date_range } mitgegangen, und es kommt nur mit allem davon zurück. es wird { $erase_date } endgültig gelöscht, außer du stellst es wieder her.
 
 journal.window.transcripts.tab.names = Namen
 
@@ -4620,8 +4614,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
        *[other] die anderen sind noch im Papierkorb. du kannst sie von dort noch einmal versuchen.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = wird { $erase_date } endgültig gelöscht, außer du stellst es wieder her.
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = dieses Segment konnte nicht endgültig gelöscht werden
 
 journal.window.transcripts.trash.receipt.segment.erased = Segment aus deinem Journal endgültig gelöscht
@@ -4629,8 +4621,6 @@ journal.window.transcripts.trash.receipt.segment.erased = Segment aus deinem Jou
 journal.window.transcripts.trash.receipt.segment.recovered = Segment wiederhergestellt
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = dieses Segment konnte nicht wiederhergestellt werden
-
-journal.window.transcripts.trash.receipt.segments.erase.date = sie werden { $erase_date } endgültig gelöscht, außer du stellst sie wieder her.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] { $segments } Segment aus deinem Journal endgültig gelöscht

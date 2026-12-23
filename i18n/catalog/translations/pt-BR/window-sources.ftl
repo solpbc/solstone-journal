@@ -238,8 +238,6 @@ journal.window.sources.bluesky.catalog.desc = publicações públicas, respostas
 
 journal.window.sources.bluesky.confirm.action.cancel = cancelar sem adicionar
 
-journal.window.sources.bluesky.confirm.action.count = adicionar conta e importar { $count } itens
-
 journal.window.sources.bluesky.confirm.action.future = adicionar conta e começar a partir de agora
 
 journal.window.sources.bluesky.confirm.action.history = adicionar conta e importar o histórico
@@ -248,17 +246,11 @@ journal.window.sources.bluesky.confirm.count.found = { $count } encontrados
 
 journal.window.sources.bluesky.confirm.count.unknown = número disponível após a primeira leitura
 
-journal.window.sources.bluesky.confirm.est.days = { $count } dias
-
 journal.window.sources.bluesky.confirm.est.gloss = o histórico mais antigo vai do mais recente para o mais antigo e cede a vez ao trabalho de hoje do diário. você pode pausar na página de estado.
 
 journal.window.sources.bluesky.confirm.est.gloss.before = o histórico mais antigo vai do mais recente para o mais antigo e cede a vez ao trabalho de hoje do diário. você pode pausar na página de
 
 journal.window.sources.bluesky.confirm.est.heading = o que esta escolha vai processar
-
-journal.window.sources.bluesky.confirm.est.segments = { $count } segmentos
-
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } pensamentos
 
 journal.window.sources.bluesky.confirm.est.unknown.before = seu diário vai contar segmentos, dias e pensamentos conforme lê o histórico da conta. o histórico mais antigo cede a vez ao trabalho de hoje e pode ser pausado na página de
 
@@ -370,8 +362,6 @@ journal.window.sources.bluesky.fact.last.check.none = ainda não concluída
 
 journal.window.sources.bluesky.fact.removed = excluídos por você
 
-journal.window.sources.bluesky.fact.removed.val = { $count } itens (não voltam numa sincronização futura)
-
 journal.window.sources.bluesky.fact.since = desde { $date }
 
 journal.window.sources.bluesky.footer.edits = edições em uma publicação ou artigo que já está no seu diário atualizam o item aqui. itens excluídos ou desfeitos no Bluesky ou no servidor da sua conta continuam no seu diário depois de importados.
@@ -402,8 +392,6 @@ journal.window.sources.bluesky.prog.col.post = lendo publicações
 
 journal.window.sources.bluesky.prog.col.repost = lendo reposts
 
-journal.window.sources.bluesky.prog.known = importando { $fetched } de { $target } itens
-
 journal.window.sources.bluesky.prog.open = importando itens ({ $fetched } até agora)
 
 journal.window.sources.bluesky.prog.separate = a busca acontece aqui; o processamento do histórico mais antigo roda à parte e pode ser pausado na página de { $status_start }estado{ $status_end }. itens novos de hoje continuam chegando enquanto o processamento mais antigo está em pausa.
@@ -432,15 +420,7 @@ journal.window.sources.bluesky.row.retrying = { $account } está aguardando o se
 
 journal.window.sources.bluesky.row.setting.up = acesso feito como { $account }. escolha o que entra antes de qualquer coisa ser salva.
 
-journal.window.sources.bluesky.row.steady.many = { $accounts } contas · { $count } itens no seu diário · última verificação { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · { $count } itens no seu diário · última verificação { $when }
-
-journal.window.sources.bluesky.row.syncing.known = { $account }: importando { $done } de { $total } itens.
-
 journal.window.sources.bluesky.row.syncing.link = acompanhar o histórico mais antigo na página de estado
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: importando { $done } itens até agora.
 
 journal.window.sources.bluesky.state.attn.account = não foi possível ler os registros públicos de { $account } no servidor dela. verifique se a conta está ativa e acessível no servidor atual, ou verifique a conta de novo. os itens que já estão no seu diário continuam lá.
 
@@ -456,10 +436,6 @@ journal.window.sources.bluesky.state.attn.storage.short = não foi possível sal
 
 journal.window.sources.bluesky.state.empty = conectada e em dia. esta conta tem 0 item correspondente até agora.
 
-journal.window.sources.bluesky.state.media.missing = não foi possível obter { $count } anexos de mídia do servidor da conta. as publicações deles continuam no seu diário.
-
-journal.window.sources.bluesky.state.media.pending = { $count } anexos de mídia ainda estão chegando ou sendo processados.
-
 journal.window.sources.bluesky.state.offline = não foi possível conectar a { $pds } na última verificação. seu diário vai tentar novamente quando o servidor estiver acessível.
 
 journal.window.sources.bluesky.state.partial = parte do histórico ainda não terminou de chegar. os itens que já estão no seu diário estão prontos para ler.
@@ -469,8 +445,6 @@ journal.window.sources.bluesky.state.paused = esta conta está em pausa. nada no
 journal.window.sources.bluesky.state.ratelimit = o servidor da sua conta pediu que seu diário fosse mais devagar. ele vai continuar sozinho depois de { $when }.
 
 journal.window.sources.bluesky.state.ratelimit.plain = o servidor da sua conta pediu que seu diário fosse mais devagar. ele vai continuar sozinho.
-
-journal.window.sources.bluesky.state.unreadable = não foi possível ler { $count } registros, que foram pulados.
 
 journal.window.sources.bluesky.trust.b1 = seu diário pede só o acesso de identidade para verificar que você controla a conta; o token de acesso não é guardado para a sincronização.
 
@@ -747,8 +721,6 @@ journal.window.sources.email.connect.field.email = endereço do Gmail
 journal.window.sources.email.connect.field.password = senha de app
 
 journal.window.sources.email.connect.guide.heading = crie uma senha de app do Google
-
-journal.window.sources.email.connect.guide.step1.after = e entre na sua Conta do Google.
 
 journal.window.sources.email.connect.guide.step1.link = abrir as senhas de app do Google
 

@@ -1638,8 +1638,6 @@ journal.window.settings.facet.mute.toast = "{ $facet }" stummgeschaltet. bisheri
 
 journal.window.settings.facet.mute.toast.unmute = Stummschaltung aufheben
 
-journal.window.settings.facet.receipt.erase.date = wird { $erase_day } endgültig gelöscht, wenn du die Facette nicht wiederherstellst.
-
 journal.window.settings.facet.receipt.erase.failed = diese Facette konnte nicht endgültig gelöscht werden
 
 journal.window.settings.facet.receipt.erased = Facette aus deinem Journal endgültig gelöscht
@@ -1950,8 +1948,6 @@ journal.window.settings.garmin.runs.open.trash = Papierkorb öffnen
 journal.window.settings.garmin.runs.receipt.failed = dieser Abgleich konnte nicht in den Papierkorb verschoben werden. versuch es erneut.
 
 journal.window.settings.garmin.runs.receipt.moved = dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben.
-
-journal.window.settings.garmin.runs.receipt.moved.erases = dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben. er wird am { $date } endgültig gelöscht, wenn du ihn nicht wiederherstellst.
 
 journal.window.settings.garmin.runs.receipt.recover.failed = dieser Abgleich konnte hier nicht wiederhergestellt werden. öffne den Papierkorb, um es erneut zu versuchen.
 
@@ -4067,8 +4063,6 @@ journal.window.settings.trash.copy.loading.loading = wird geladen…
 
 journal.window.settings.trash.copy.selectall.select.all = alle auswählen
 
-journal.window.settings.trash.erase.day = endgültiges Löschen: { $erase_day }
-
 journal.window.settings.trash.erase.entity.count = { $quantity ->
         [one] { $count } Entität aus deinem Journal endgültig gelöscht.
        *[other] { $count } Entitäten aus deinem Journal endgültig gelöscht.
@@ -5005,8 +4999,6 @@ journal.window.sources.email.connect.field.email = Gmail-Adresse
 journal.window.sources.email.connect.field.password = App-Passwort
 
 journal.window.sources.email.connect.guide.heading = Google-App-Passwort erstellen
-
-journal.window.sources.email.connect.guide.step1.after = und melde dich bei deinem Google-Konto an.
 
 journal.window.sources.email.connect.guide.step1.link = Google-App-Passwörter öffnen
 
@@ -7661,17 +7653,9 @@ journal.window.sources.bluesky.catalog.desc = öffentliche Beiträge, Antworten,
 
 journal.window.sources.bluesky.row.ready = verbinde ein Bluesky- oder Atmosphere-Konto, um deine öffentlichen Beiträge, Artikel und Reaktionen zu übernehmen.
 
-journal.window.sources.bluesky.row.syncing.known = { $account }: { $done } von { $total } Einträgen werden übernommen.
-
-journal.window.sources.bluesky.row.syncing.open = { $account }: Einträge werden übernommen, bisher { $done }.
-
 journal.window.sources.bluesky.row.syncing.link = älteren Verlauf unter Status verfolgen
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 Einträge · zuletzt geprüft { $when }
-
-journal.window.sources.bluesky.row.steady.one = { $account } · { $count } Einträge in deinem Journal · zuletzt geprüft { $when }
-
-journal.window.sources.bluesky.row.steady.many = { $accounts } Konten · { $count } Einträge in deinem Journal · zuletzt geprüft { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } ist pausiert. Einträge, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -7815,12 +7799,6 @@ journal.window.sources.bluesky.confirm.host.limit = der Host deines Kontos speic
 
 journal.window.sources.bluesky.confirm.est.heading = was mit dieser Auswahl verarbeitet wird
 
-journal.window.sources.bluesky.confirm.est.segments = { $count } Segmente
-
-journal.window.sources.bluesky.confirm.est.days = { $count } Tage
-
-journal.window.sources.bluesky.confirm.est.thoughts = { $count } Gedanken
-
 journal.window.sources.bluesky.confirm.est.gloss.before = der ältere Verlauf wird von neu nach alt verarbeitet und lässt den heutigen Aufgaben deines Journals den Vortritt. du kannst ihn pausieren unter 
 
 journal.window.sources.bluesky.confirm.est.unknown.title = Schätzung noch nicht bekannt
@@ -7828,8 +7806,6 @@ journal.window.sources.bluesky.confirm.est.unknown.title = Schätzung noch nicht
 journal.window.sources.bluesky.confirm.est.unknown.before = dein Journal zählt Segmente, Tage und Gedanken, während es den Verlauf des Kontos liest. der ältere Verlauf lässt der heutigen Arbeit den Vortritt und lässt sich pausieren unter 
 
 journal.window.sources.bluesky.confirm.action.history = Konto hinzufügen und Verlauf übernehmen
-
-journal.window.sources.bluesky.confirm.action.count = Konto hinzufügen und { $count } Einträge übernehmen
 
 journal.window.sources.bluesky.confirm.action.future = Konto hinzufügen und ab jetzt starten
 
@@ -7840,8 +7816,6 @@ journal.window.sources.bluesky.acct.details.summary = Kontodetails
 journal.window.sources.bluesky.acct.details.with.unsupported = Kontodetails · nicht übernommene Sammlungen ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = folgt dieser dauerhaften ID, auch wenn du deinen Handle änderst oder den Host wechselst.
-
-journal.window.sources.bluesky.prog.known = { $fetched } von { $target } Einträgen werden übernommen
 
 journal.window.sources.bluesky.prog.open = Einträge werden übernommen (bisher { $fetched })
 
@@ -7858,12 +7832,6 @@ journal.window.sources.bluesky.prog.separate = das Abrufen läuft hier; die Vera
 journal.window.sources.bluesky.state.empty = verbunden und auf dem neuesten Stand. dieses Konto hat bisher 0 passende Einträge.
 
 journal.window.sources.bluesky.state.partial = ein Teil des Verlaufs ist noch nicht vollständig angekommen. Einträge, die schon in deinem Journal sind, kannst du bereits lesen.
-
-journal.window.sources.bluesky.state.media.pending = { $count } Medienanhänge treffen noch ein oder werden noch verarbeitet.
-
-journal.window.sources.bluesky.state.media.missing = { $count } Medienanhänge konnten nicht vom Konto-Host abgerufen werden. die zugehörigen Beiträge bleiben in deinem Journal.
-
-journal.window.sources.bluesky.state.unreadable = { $count } Datensätze konnten nicht gelesen werden und wurden übersprungen.
 
 journal.window.sources.bluesky.state.ratelimit = der Host deines Kontos hat dein Journal gebeten, langsamer zu machen. es geht nach { $when } automatisch weiter.
 
@@ -7892,8 +7860,6 @@ journal.window.sources.bluesky.fact.last.check = letzte erfolgreiche Prüfung
 journal.window.sources.bluesky.fact.last.check.none = noch nicht abgeschlossen
 
 journal.window.sources.bluesky.fact.removed = von dir gelöscht
-
-journal.window.sources.bluesky.fact.removed.val = { $count } Einträge (kommen bei einem späteren Abgleich nicht zurück)
 
 journal.window.sources.bluesky.fact.since = seit { $date }
 

@@ -4571,11 +4571,11 @@ const FACET_DELETE_COPY = {
 
 const FACET_RECEIPT_LIFE = 10000;
 
-// The erase date on the journal's own clock, worded as the trash page words it.
+// The day something erases, on the journal's own clock. `eraseArgs` words it.
 function facetEraseDate(eraseAt) {
   const instant = new Date(eraseAt);
   if (!eraseAt || Number.isNaN(instant.getTime()) || !window.JournalClock) return '';
-  return window.JournalFormat.day(window.JournalClock.dayKey(instant)).toLowerCase();
+  return window.JournalClock.dayKey(instant);
 }
 
   function settingsOpenTrash() {
@@ -4617,7 +4617,7 @@ function showFacetReceipt(outcome, erase, clause = '') {
       facetReceipt(R.moved, [
         { label: FACET_DELETE_COPY.buttons.recover, onClick: () => recoverFacet(outcome.trashId) },
         facetOpenTrashButton(),
-      ], { settled: true, message: date ? window.JournalI18n.render('journal.window.settings.facet.receipt.erase.date', [['erase_day', date]]) : '' });
+      ], { settled: true, message: date ? window.JournalI18n.render('journal.window.settings.facet.receipt.erase.when', window.JournalFormat.eraseArgs(date)) : '' });
       return;
     }
     case 'erased':
@@ -9134,7 +9134,7 @@ function renderLogDay(data, isFirst) {
 }
 
 function formatLogDay(day) {
-  return window.JournalFormat.day(day).toLowerCase();
+  return window.JournalI18n.dateInSentence(window.JournalFormat.day(day));
 }
 
 document.getElementById('logMoreBtn').onclick = (event) => {
@@ -14650,7 +14650,7 @@ function removalEl(tag, cls, text) {
 }
 
 function removalDay(key) {
-  return window.JournalFormat.day(key).toLowerCase();
+  return window.JournalI18n.dateInSentence(window.JournalFormat.day(key));
 }
 
 // A segment key is a time of day on the recording's own clock, never an instant.
@@ -14660,7 +14660,7 @@ function removalSegmentTime(key) {
   const start = new Date(2000, 0, 1, Number(match[1]), Number(match[2]), Number(match[3]));
   const end = new Date(start.getTime() + Number(match[4]) * 1000);
   const format = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
-  return (format.formatRange ? format.formatRange(start, end) : format.format(start)).toLowerCase();
+  return window.JournalI18n.dateInSentence(format.formatRange ? format.formatRange(start, end) : format.format(start));
 }
 
 // A stretch of time's bounds: `sat nov 7, 2:05 – 3:35 pm`, or across days
@@ -14677,9 +14677,9 @@ function stretchBounds(from, to) {
   const b = stretchWall(to);
   if (!a || !b) return '';
   const format = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
-  const time = at => format.format(at.date).toLowerCase();
+  const time = at => window.JournalI18n.dateInSentence(format.format(at.date));
   if (a.day === b.day) {
-    const range = format.formatRange ? format.formatRange(a.date, b.date).toLowerCase() : `${time(a)} – ${time(b)}`;
+    const range = format.formatRange ? window.JournalI18n.dateInSentence(format.formatRange(a.date, b.date)) : `${time(a)} – ${time(b)}`;
     return `${removalDay(a.day)}, ${range}`;
   }
   return `${removalDay(a.day)}, ${time(a)} – ${removalDay(b.day)}, ${time(b)}`;
@@ -14962,7 +14962,7 @@ const TRASH_COPY = {
   recover: window.JournalI18n.render('journal.window.settings.consent.trash.copy.recover.recover'),
   eraseNow: window.JournalI18n.render('journal.window.settings.consent.trash.copy.erasenow.erase.now'),
   cancel: window.JournalI18n.render('journal.window.settings.consent.trash.copy.cancel.cancel'),
-  erasesOn: ({ date: erase_day }) => window.JournalI18n.render('journal.window.settings.trash.erase.day', [['erase_day', String(erase_day)]]),
+  erasesOn: (args) => window.JournalI18n.render('journal.window.settings.trash.erase.when', args),
   erasingSoon: window.JournalI18n.render('journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon'),
   returned: window.JournalI18n.render('journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in'),
   returnedImport: window.JournalI18n.render('journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in'),
@@ -15128,8 +15128,8 @@ function trashEraseDate(eraseAt, now) {
   const instant = new Date(eraseAt);
   if (Number.isNaN(instant.getTime())) return { text: TRASH_COPY.erasingSoon, soon: true };
   if (instant <= now) return { text: TRASH_COPY.erasingSoon, soon: true };
-  const day = removalDay(window.JournalClock.dayKey(instant));
-  return { text: TRASH_COPY.erasesOn({ date: day }), soon: day === 'today' || day === 'tomorrow' };
+  const args = window.JournalFormat.eraseArgs(window.JournalClock.dayKey(instant));
+  return { text: TRASH_COPY.erasesOn(args), soon: args[0][1] !== 'date' };
 }
 
 const TRASH_BODY_SOURCES = new Set(['strava', 'apple_health', 'oura', 'garmin']);
@@ -15479,7 +15479,7 @@ function trashBackupRetry(at) {
   if (!instant || Number.isNaN(instant.getTime())) {
     return window.JournalI18n.render('journal.window.settings.trash.backup.retry.later');
   }
-  const time = instant.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  const time = window.JournalI18n.dateInSentence(instant.toLocaleTimeString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }));
   return window.JournalI18n.render('journal.window.settings.trash.backup.retry.clock', [['time', time]]);
 }
 

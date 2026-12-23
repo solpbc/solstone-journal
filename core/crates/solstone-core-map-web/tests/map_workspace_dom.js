@@ -530,7 +530,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null, journalFormat = null }) {
+async function run({ pathname, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null, journalFormat = null, lang, intl = Intl }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -589,7 +589,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
     getElementById: (id) => elements[id] || null,
     body: new DOMNode('body'),
     activeElement: null,
-    documentElement: {},
+    documentElement: { lang },
     createElement: (tag = 'div') => new DOMNode(tag),
     createTextNode: (value) => ({ nodeType: 3, text: String(value) }),
     addEventListener: (type, handler) => documentListeners.add(type, handler),
@@ -619,6 +619,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
     String,
     Array,
     Date,
+    Intl: intl,
     Promise,
     ResizeObserver,
     setTimeout,
@@ -885,6 +886,16 @@ test('overnight records, visit details and device summaries date both endpoints'
     assert.ok(text.includes(workspace.moment(departure, null)), text);
   }
   assert.ok(!workspace.entryTime({ ...visit, arrival: null }, day.day).includes(workspace.moment(departure, null)));
+
+  // With one end known, a time and a date are worded apart in any language.
+  for (const lang of ['en', 'de']) {
+    const page = await run({ pathname: '/app/map/20261002', lang, responses: { '/app/map/api/day/20261002': data } });
+    const { entryTime, moment } = page.workspace;
+    const text = (id, slot, time, on = day.day) => page.page.JournalI18n.render(`journal.window.map.time.${id}`, [[slot, moment(time, on)]]);
+    assert.strictEqual(entryTime({ ...visit, departure: null }, day.day), text('since.day', 'start', arrival), lang);
+    assert.strictEqual(entryTime({ ...visit, arrival: null }, day.day), text('until', 'end', departure), lang);
+    assert.strictEqual(entryTime({ ...visit, departure: null }, arrival.day), text('since', 'start', arrival, arrival.day), lang);
+  }
 });
 
 test('a visit with no known ends shows neither end', async () => {
@@ -1555,6 +1566,16 @@ test('run of far drawable days is one trip; hidden far stop makes no trip', asyn
   assert.strictEqual(m1.choices.length, 2);
   assert.strictEqual(m1.choices[1].trip, true);
   assert.deepEqual(m1.choices[1].days, ['20261002', '20261003']);
+  assert.strictEqual(m1.choices[1].dateLabel, 'Oct 2–3');
+  const german = await run({ pathname: '/app/map/month/202610', responses: {}, lang: 'de' });
+  assert.strictEqual(german.workspace.monthModel(p1).choices[1].dateLabel, new Intl.DateTimeFormat('de', { month: 'short', day: 'numeric' })
+    .formatRange(new Date(2026, 9, 2), new Date(2026, 9, 3)));
+  // A browser without the language's dates gives the two dates apart.
+  const undated = await run({ pathname: '/app/map/month/202610', responses: {}, lang: 'de', intl: Object.create(Intl, {
+    DateTimeFormat: { value: class extends Intl.DateTimeFormat { static supportedLocalesOf() { return []; } } },
+  }) });
+  const [first, last] = undated.workspace.monthModel(p1).choices[1].dateLabel.split('–');
+  assert.ok(/\b2\b/.test(first) && /\b3\b/.test(last), `${first}–${last}`);
 
   const p2 = makeMonth({
     '20261001': { items: [{ kind: 'visit', device: 0, arrival: { utc: '2026-10-01T10:00:00Z', clock: '10:00', day: '20261001' }, departure: { utc: '2026-10-01T11:00:00Z', clock: '11:00', day: '20261001' }, point: [39.75, -105.0, 40] }] },

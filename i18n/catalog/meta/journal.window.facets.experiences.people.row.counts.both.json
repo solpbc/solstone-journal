@@ -1,0 +1,39 @@
+{
+  "description": "How many experiences the owner shared with a person, and how many came from them.",
+  "context": "Journal window, sharing, people and groups: the line under a person's name. Both numbers count experiences.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sent_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "sent",
+      "type": "string"
+    },
+    {
+      "name": "got_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "got",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "5b1c5df147f1a710ce4d74c1b3073d72b6b29db5e29e2f862e419083ae64ecfc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "sent_quantity",
+    "type": "cardinal"
+  }
+}

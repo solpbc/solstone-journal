@@ -731,8 +731,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
    *[other] mostrar todas as { $count } áreas
 }
 
-journal.window.map.month.choice.trip = na viagem de{ $slot1 }{ $date }{ $slot2 }
-
 journal.window.map.month.day.location.none = o seu diário não tem localização de{ $slot1 }{ $date }. a localização pode ter sido pausada ou desativada, ou o celular pode não ter conseguido se conectar ao seu diário. o seu diário não sabe dizer qual foi o caso.
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -756,8 +754,6 @@ journal.window.map.month.live.fit = mapa ajustado
 journal.window.map.month.live.showing.choice = mostrando{ $slot1 }{ $name }
 
 journal.window.map.month.live.showing.home = mostrando ao redor de { $area }
-
-journal.window.map.month.live.zoom.amount = zoom{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps = { $quantity ->
     [one] nenhuma localização foi guardada em { $count } dia.
@@ -3447,17 +3443,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = escolha 31
 
 journal.window.transcripts.stretch.delete.start.label = excluir um período, começando em { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = ele será apagado ({ $erase_date }), a menos que você o recupere.
-
 journal.window.transcripts.stretch.receipt.erase.range = apagado do seu diário: { $date_range }
 
 journal.window.transcripts.stretch.receipt.move.range = movido para a lixeira: { $date_range }
 
 journal.window.transcripts.stretch.receipt.recover.range = recuperado: { $date_range }
-
-journal.window.transcripts.stretch.removed.erase.date = ele será apagado ({ $erase_date }), a menos que você o recupere.
-
-journal.window.transcripts.stretch.removed.range.and.date = ele foi junto com tudo de { $date_range } e só volta junto com tudo. será apagado ({ $erase_date }), a menos que você o recupere.
 
 journal.window.transcripts.tab.names = nomes
 
@@ -3663,8 +3653,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
    *[other] os outros continuam na lixeira. de lá você pode tentar novamente.
 }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = será apagado ({ $erase_date }), a menos que você o recupere.
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = não foi possível apagar esse segmento
 
 journal.window.transcripts.trash.receipt.segment.erased = segmento apagado do seu diário
@@ -3672,8 +3660,6 @@ journal.window.transcripts.trash.receipt.segment.erased = segmento apagado do se
 journal.window.transcripts.trash.receipt.segment.recovered = segmento recuperado
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = não foi possível recuperar esse segmento
-
-journal.window.transcripts.trash.receipt.segments.erase.date = eles serão apagados ({ $erase_date }), a menos que você os recupere.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
     [one] { $segments } segmento apagado do seu diário

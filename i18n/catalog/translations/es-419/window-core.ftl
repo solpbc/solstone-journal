@@ -160,8 +160,6 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = cifras de Strava: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = si no lo recuperas, se borra en la fecha indicada: { $erase_day }.
-
 journal.window.chrome.console.action.clear = limpiar
 
 journal.window.chrome.console.action.close = cerrar
@@ -1164,10 +1162,6 @@ journal.window.shared.day.grid.calendar.year = calendario{ $slot1 }{ $year }
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, consolidación pendiente
-
-journal.window.shared.day.grid.range.anchor = completa el rango (inicio:{ $slot1 }{ $start_day })
-
-journal.window.shared.day.grid.range.start = primer día del rango:{ $slot1 }{ $start_day }. elige el último día.
 
 journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
         [one] grabación con audio: { $count }

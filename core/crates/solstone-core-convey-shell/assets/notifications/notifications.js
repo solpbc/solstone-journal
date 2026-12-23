@@ -53,7 +53,7 @@
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
     const loc = locale || (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
-    return new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(date).toLocaleLowerCase(loc);
+    return global.JournalI18n.dateInSentence(new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(date));
   }
 
   // Kind is the source name. A word is shown as itself. weekly uses the
@@ -95,7 +95,7 @@
     const date = new Date(iso || '');
     if (Number.isNaN(date.getTime())) return '';
     const locale = (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date).toLocaleLowerCase(locale);
+    return global.JournalI18n.dateInSentence(new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date));
   }
 
   // A notice whose cause is gone says so, rather than still asking for the fix.

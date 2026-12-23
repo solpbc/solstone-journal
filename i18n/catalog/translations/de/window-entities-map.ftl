@@ -682,8 +682,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     } endgültig gelöscht
 }
 
-journal.window.entities.delete.erases.unless.you.recover.it = wird { $erase_day } endgültig gelöscht, außer du stellst es wieder her.
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] ihr Platz und ihre Notizen in { $facets } Facette
    *[other] ihr Platz und ihre Notizen in { $facets } Facetten
@@ -786,8 +784,6 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
         [one] { $remaining } konnte nicht verschoben werden und ist noch in deinem Journal, unten markiert.
        *[other] { $remaining } konnten nicht verschoben werden und sind noch in deinem Journal, unten markiert.
     }
-
-journal.window.entities.delete.they.erase.unless.you.recover = sie werden { $erase_day } endgültig gelöscht, außer du stellst sie wieder her.
 
 journal.window.entities.detail.aliases.other.names = auch bekannt als: { $aliases }
 
@@ -2351,8 +2347,6 @@ journal.window.facets.activities.people.recorded.one = mit { $person }
 
 journal.window.facets.activities.people.recorded.two = mit { $first_person } und { $second_person }
 
-journal.window.facets.activities.place.recorded.then = Standort von { $device_name } zu dieser Zeit: { $place }
-
 journal.window.facets.activities.response.detail.disallowed.fields = "patch" enthält unzulässige Felder: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = die durch diese Bearbeitung ersetzte Antwort kann nicht gelesen werden: { $read_error }
@@ -3626,10 +3620,6 @@ journal.window.facets.experiences.people.link.person = Person verknüpfen
 
 journal.window.facets.experiences.people.people = Personen
 
-journal.window.facets.experiences.people.row.counts = { $sent } geteilt · { $got } erhalten
-
-journal.window.facets.experiences.people.row.counts.group = { $count } Personen · { $sent } geteilt
-
 journal.window.facets.experiences.people.row.invited = eingeladen: { $date }
 
 journal.window.facets.experiences.people.start.group = Gruppe erstellen
@@ -4630,8 +4620,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
    *[other] alle { $count } Bereiche anzeigen
 }
 
-journal.window.map.month.choice.trip = auf der Reise{ $slot2 }am{ $slot1 }{ $date }
-
 journal.window.map.month.day.location.none = dein Journal hat keine Ortsdaten für den{ $slot1 }{ $date }. die Ortung war vielleicht pausiert oder aus. vielleicht hat das Telefon dein Journal nicht erreicht. dein Journal kann das nicht unterscheiden.
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -4654,8 +4642,6 @@ journal.window.map.month.live.fit = Karte eingepasst
 journal.window.map.month.live.showing.choice = { $name }{ $slot1 }wird angezeigt
 
 journal.window.map.month.live.showing.home = rund um { $area } wird angezeigt
-
-journal.window.map.month.live.zoom.amount = gezoomt{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps =
     { $quantity ->

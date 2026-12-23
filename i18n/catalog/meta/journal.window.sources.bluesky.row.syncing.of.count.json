@@ -1,0 +1,38 @@
+{
+  "description": "One account's progress while items are brought in.",
+  "context": "Journal window, sources, Bluesky: the account's row in the list of syncs. $account is a handle, like \"@name.example\". $done is how many are in so far, $total how many there are. The plural follows $total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "9266a9097ecebfdda39ed13febeeb3577e6efd2ecb63323c4dcdb89f7829559a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

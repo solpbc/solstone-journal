@@ -1,0 +1,21 @@
+{
+  "description": "Read aloud on a day that would end the date range.",
+  "context": "Journal window, date picker, read by screen readers after the name of the day in focus. $start_day is always a date with its weekday, like \"Tuesday, July 14\" or \"Dienstag, 14. Juli\", never \"today\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "start_day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6162446f127c6c97477a926c091e65815aab9c936442e55dfaa3d19bcb436afb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

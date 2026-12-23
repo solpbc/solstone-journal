@@ -1,0 +1,39 @@
+{
+  "description": "How many people are in a group, and how many experiences were shared with it.",
+  "context": "Journal window, sharing, people and groups: the line under a group's name. The things shared are experiences.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "people_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "people",
+      "type": "string"
+    },
+    {
+      "name": "sent_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "sent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "dd757a68fcc3710c3c84eef26b3d5919696ef0eb34a4ded0e0a162f1b0cee285",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "people_quantity",
+    "type": "cardinal"
+  }
+}

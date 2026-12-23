@@ -394,8 +394,6 @@ journal.window.agents.connection.permissions.heading = { $agent_name } 可以查
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } 下次发出请求时将失去访问权限。它已读取的内容仍留在它那边。它的活动和记忆仍保存在你的 journal 中。
 
-journal.window.agents.connection.replay.disconnected = 你的 journal 在 { $connection_route } 上断开了 { $agent_name }，因为它用来保持连接的令牌被用了两次。用新的配对码再次连接它。
-
 journal.window.agents.connection.request.more.count = { $quantity ->
     *[other] 还有 { $count } 个。
 }
@@ -577,8 +575,6 @@ journal.window.agents.memory.label.count = { $quantity ->
 journal.window.agents.memory.recall.count = { $quantity ->
     *[other] 它能找回自己的 { $count } 条记忆。
 }
-
-journal.window.agents.memory.receipt.erase.day = 如果不恢复，会在 { $erase_day } 抹掉。
 
 journal.window.agents.memory.receipt.erase.failed = 无法抹掉那条记忆
 

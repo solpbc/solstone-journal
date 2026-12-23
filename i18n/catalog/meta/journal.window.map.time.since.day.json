@@ -1,0 +1,21 @@
+{
+  "description": "A stay that began on another day, with no known end.",
+  "context": "Journal window, map view, on a stay. $start is a date with a time, like \"May 3 9:05 PM\" or \"3. Mai 21:05\". A stay that began the same day uses another message with only the time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "start",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b00a2d87ed62543aa0dc701bbb73482f19ab4cf542a22820f7fa9d8a6a32fbd2",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

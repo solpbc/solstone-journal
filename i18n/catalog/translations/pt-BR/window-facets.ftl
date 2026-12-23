@@ -916,8 +916,6 @@ journal.window.facets.activities.people.recorded.one = com { $person }
 
 journal.window.facets.activities.people.recorded.two = com { $first_person } e { $second_person }
 
-journal.window.facets.activities.place.recorded.then = { $device_name } estava { $place } naquele momento
-
 journal.window.facets.activities.response.detail.disallowed.fields = o patch contém campos não permitidos: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = não é possível ler a resposta que esta edição substituiu: { $read_error }
@@ -2270,10 +2268,6 @@ journal.window.facets.experiences.people.link.person = associar alguém
 
 journal.window.facets.experiences.people.people = pessoas
 
-journal.window.facets.experiences.people.row.counts = { $sent } compartilhadas · { $got } da pessoa
-
-journal.window.facets.experiences.people.row.counts.group = { $count } pessoas · { $sent } compartilhadas
-
 journal.window.facets.experiences.people.row.invited = convite em { $date }
 
 journal.window.facets.experiences.people.signin.required = entre com Atmosphere acima para associar alguém ou começar um grupo.
@@ -2940,11 +2934,7 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, consolidação pendente
 
-journal.window.shared.day.grid.range.anchor = conclui o intervalo que começa em{ $slot1 }{ $start_day }
-
 journal.window.shared.day.grid.range.cleared = intervalo limpo
-
-journal.window.shared.day.grid.range.start = o intervalo começa em{ $slot1 }{ $start_day }. escolha o último dia.
 
 journal.window.shared.day.grid.visible.text.less = menos
 

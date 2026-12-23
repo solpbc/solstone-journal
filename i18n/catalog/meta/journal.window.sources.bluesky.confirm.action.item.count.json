@@ -1,0 +1,30 @@
+{
+  "description": "Button that adds an account and brings in a known number of items.",
+  "context": "Journal window, sources, Bluesky: the button that confirms adding an account. An item is a post, article, repost or like.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "464f9e8926875c2d656e242bb984f8dadc706340b1aa9b1bd97e4ff582644538",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -632,8 +632,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
         } ခုအနက် { $processed } ခု အပြီးဖျက်ပြီး
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     *[other] ကဏ္ဍ { $facets } ခုတွင် ရှိသည့် ၎င်း၏နေရာနှင့် မှတ်စုများ
     }
@@ -711,8 +709,6 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
     *[other] { $remaining } ခု ရွှေ့မရဘဲ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ အောက်တွင် အမှတ်ပြထားသည်။
     }
-
-journal.window.entities.delete.they.erase.unless.you.recover = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
 journal.window.entities.detail.aliases.other.names = အခြားခေါ်အမည်: { $aliases }
 
@@ -2118,8 +2114,6 @@ journal.window.facets.activities.people.recorded.one = { $person } နှင့�
 
 journal.window.facets.activities.people.recorded.two = { $first_person } နှင့် { $second_person } တို့နှင့်အတူ
 
-journal.window.facets.activities.place.recorded.then = ထိုအချိန်က { $device_name } သည် { $place } တွင် ရှိခဲ့သည်
-
 journal.window.facets.activities.response.detail.disallowed.fields = ပြင်ဆင်ချက်တွင် ခွင့်မပြုသည့် အကွက်များ ပါသည် — { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = ဤပြင်ဆင်ချက်ဖြင့် အစားထိုးခဲ့သည့် အဖြေကို ဖတ်မရပါ — { $read_error }
@@ -3344,10 +3338,6 @@ journal.window.facets.experiences.people.link.person = လူတစ်ဦးန�
 
 journal.window.facets.experiences.people.people = လူများ
 
-journal.window.facets.experiences.people.row.counts = { $sent } ခု မျှဝေထားသည် · ထိုသူထံမှ { $got } ခု ရထားသည်
-
-journal.window.facets.experiences.people.row.counts.group = လူ { $count } ဦး · { $sent } ခု မျှဝေထားသည်
-
 journal.window.facets.experiences.people.row.invited = { $date } တွင် ဖိတ်ကြားခဲ့သည်
 
 journal.window.facets.experiences.people.start.group = အုပ်စု စတင်
@@ -4262,8 +4252,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
     *[other] ဒေသ { $count } ခုလုံး ပြ
     }
 
-journal.window.map.month.choice.trip = { $date }{ $slot1 }ခရီးစဉ်{ $slot2 }အတွင်း
-
 journal.window.map.month.day.location.none = { $date }{ $slot1 }မှ တည်နေရာကို ဂျာနယ်တွင် မတွေ့ပါ။ တည်နေရာ ရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်း ချိတ်ဆက်မရခြင်း ဖြစ်နိုင်ပြီး ဂျာနယ်က မခွဲခြားနိုင်ပါ။
 
 journal.window.map.month.day.stay.readings = { $quantity ->
@@ -4285,8 +4273,6 @@ journal.window.map.month.live.fit = မြေပုံကို အံဝင်�
 journal.window.map.month.live.showing.choice = { $name }{ $slot1 }ကို ပြနေသည်
 
 journal.window.map.month.live.showing.home = { $area } ပတ်ဝန်းကျင်ကို ပြနေသည်
-
-journal.window.map.month.live.zoom.amount = မြေပုံ ချဲ့/ချုံ့ပြီး{ $slot1 }({ $zoom })
 
 journal.window.map.month.location.gaps = { $quantity ->
     *[other] { $count } ရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ။

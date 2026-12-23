@@ -1,0 +1,21 @@
+{
+  "description": "A stay that ended on another day, with no known start.",
+  "context": "Journal window, map view, on a stay. $end is a date with a time, like \"May 3 9:05 PM\" or \"3. Mai 21:05\". A stay that ended the same day uses another message with only the time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f881f5a3a7c631668f9d2bcafdfe4bebae182dba8cecdfa32c160d51c3bbe99f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

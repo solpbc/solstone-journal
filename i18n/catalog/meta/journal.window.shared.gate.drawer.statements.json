@@ -1,0 +1,16 @@
+{
+  "description": "Label for how many statements the voice check has.",
+  "context": "Journal window, speakers: a row label in the panel that shows what a voice still needs. The value beside it is a count, like \"12\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "09fe6b9b84de9d3828b77489fed8e9e6ac042d5ebc4847e6e4b86c415c55bf7f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

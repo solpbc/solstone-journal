@@ -4047,17 +4047,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31 ရက�
 
 journal.window.transcripts.stretch.delete.start.label = { $day } မှ စသည့် အချိန်ပိုင်းတစ်ခု ဖျက်
 
-journal.window.transcripts.stretch.receipt.erase.date = ပြန်လည်မရယူလျှင် { $erase_date } တွင် အပြီးဖျက်မည်။
-
 journal.window.transcripts.stretch.receipt.erase.range = { $date_range } အတွင်းက အရာများကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
 
 journal.window.transcripts.stretch.receipt.move.range = { $date_range } အတွင်းက အရာများကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } အတွင်းက အရာများကို ပြန်လည်ရယူပြီး
-
-journal.window.transcripts.stretch.removed.erase.date = ပြန်လည်မရယူလျှင် { $erase_date } တွင် အပြီးဖျက်မည်။
-
-journal.window.transcripts.stretch.removed.range.and.date = { $date_range } အတွင်းက အရာအားလုံးနှင့်အတူ ရွှေ့ခဲ့ပြီး အားလုံးနှင့်အတူသာ ပြန်လည်ရယူနိုင်သည်။ ပြန်လည်မရယူလျှင် { $erase_date } တွင် အပြီးဖျက်မည်။
 
 journal.window.transcripts.tab.names = အမည်များ
 
@@ -4201,8 +4195,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
        *[other] ကျန်သည်များ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = ပြန်လည်မရယူလျှင် { $erase_date } တွင် အပြီးဖျက်မည်။
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = ထိုအပိုင်းကို အပြီးဖျက်၍မရပါ
 
 journal.window.transcripts.trash.receipt.segment.erased = အပိုင်းကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
@@ -4210,8 +4202,6 @@ journal.window.transcripts.trash.receipt.segment.erased = အပိုင်း�
 journal.window.transcripts.trash.receipt.segment.recovered = အပိုင်းကို ပြန်လည်ရယူပြီး
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = ထိုအပိုင်းကို ပြန်လည်ရယူ၍မရပါ
-
-journal.window.transcripts.trash.receipt.segments.erase.date = ပြန်လည်မရယူလျှင် { $erase_date } တွင် အပြီးဖျက်မည်။
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
        *[other] အပိုင်း { $segments } ပိုင်းကို ဂျာနယ်မှ အပြီးဖျက်ပြီး

@@ -555,10 +555,13 @@ const viewRuntimeSource = ['store.js', 'views.js', 'focus.js']
 const scriptSource = loadTranscriptsScript();
 
 // Resolve the page's own copy factory for the table assertions.
+// The arguments an erase line takes for a day, kept plain so a test can say which
+// day reached the message.
+const eraseArgs = (key) => [['when', 'date'], ['erase_day', `day-${key}`]];
 const TRASH_COPY = vm.runInContext(
   scriptSource.slice(scriptSource.indexOf('  function transcriptCount('), scriptSource.indexOf('  function plainSegment('))
     + '\ntranscriptTrashCopy()',
-  journalContext({}),
+  journalContext({ window: { JournalFormat: { eraseArgs } } }),
 );
 
 function receiptButton(notice, label) {
@@ -886,6 +889,7 @@ async function createEnvironment(
       stream: (s) => String(s ?? ''),
       streamSays: () => ({ what: null, imported: false }),
       day: (key) => `DAY-${key}`,
+      eraseArgs,
     },
     JournalClock: options.journalClock,
     ApiError: class ApiError extends Error {
@@ -3377,7 +3381,7 @@ test('receipt: moved, with recover and open trash, dated on the journal clock', 
   });
   assert.strictEqual(getZoomPills(env.doc).length, 2, 'the row leaves at once');
   const moved = env.notifications.at(-1);
-  assertReceipt(moved, 'moved', { settled: true, date: 'DAY-20200123'.toLowerCase(), buttons: [TRASH_COPY.buttons.recover, TRASH_COPY.buttons.openTrash] });
+  assertReceipt(moved, 'moved', { settled: true, date: '20200123', buttons: [TRASH_COPY.buttons.recover, TRASH_COPY.buttons.openTrash] });
   receiptButton(moved, TRASH_COPY.buttons.openTrash).onClick();
   assert.strictEqual(env.window.location.pathname + env.window.location.hash, '/app/settings#trash');
 });

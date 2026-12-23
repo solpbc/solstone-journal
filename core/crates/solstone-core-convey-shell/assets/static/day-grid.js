@@ -186,6 +186,11 @@
     return today ? dateNav().headingLabel(day, today) : dateNav().headingLabel(day);
   }
 
+  // A range's ends are dates in every sentence, never "today" or a weekday.
+  function rangeDay(day, today) {
+    return today ? dateNav().dateLabel(day, today) : dateNav().dateLabel(day);
+  }
+
   function rangeFor(first, second) {
     return first <= second
       ? { from: first, to: second }
@@ -696,7 +701,7 @@
       previewDay = day;
       selectedRange = null;
       syncRangeClasses();
-      announce(window.JournalI18n.render('journal.window.shared.day.grid.range.start', [['start_day', String(displayDay(day, config.today))]]));
+      announce(window.JournalI18n.render('journal.window.shared.day.grid.range.first', [['start_day', rangeDay(day, config.today)]]));
     }
 
     function commitRange(range) {
@@ -704,7 +709,9 @@
       previewDay = null;
       selectedRange = range;
       syncRangeClasses();
-      announce(`showing ${displayDay(range.from, config.today)} to ${displayDay(range.to, config.today)}`);
+      announce(window.JournalI18n.render('journal.window.shared.day.grid.range.shown', [
+        ['first_day', rangeDay(range.from, config.today)], ['last_day', rangeDay(range.to, config.today)],
+      ]));
       if (config.onRange) config.onRange({ ...range });
     }
 
@@ -770,7 +777,7 @@
       if (config.mode === 'select' && selectionAnchor) {
         const hint = document.createElement('span');
         hint.className = 'daygrid-peek-hint';
-        hint.textContent = window.JournalI18n.render('journal.window.shared.day.grid.range.anchor', [['start_day', String(displayDay(selectionAnchor, config.today))]]);
+        hint.textContent = window.JournalI18n.render('journal.window.shared.day.grid.range.last', [['start_day', rangeDay(selectionAnchor, config.today)]]);
         peek.appendChild(hint);
       }
       if (cell.matches('a[href]')) {

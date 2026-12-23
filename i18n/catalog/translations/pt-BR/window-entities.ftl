@@ -967,8 +967,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
             }
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = será apagada ({ $erase_day }), a menos que você a recupere.
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
         [one] o lugar dela e as notas em { $facets } faceta
         [many] o lugar dela e as notas em { $facets } de facetas
@@ -1100,8 +1098,6 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
         [many] não foi possível mover { $remaining }, que continuam no seu diário, marcadas abaixo.
        *[other] não foi possível mover { $remaining }, que continuam no seu diário, marcadas abaixo.
     }
-
-journal.window.entities.delete.they.erase.unless.you.recover = apagamento definitivo: { $erase_day }, a menos que você as recupere.
 
 journal.window.entities.detail.aliases.more = { $more_quantity ->
         [one] e mais { $more }

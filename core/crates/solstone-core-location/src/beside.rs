@@ -8,6 +8,7 @@
 use std::path::Path;
 
 use jiff::civil::{Date, Time};
+use solstone_core_window_catalog::{ENGLISH, strings};
 
 use crate::day::{DayLocation, Entry, LocalTime, Point};
 use crate::places::PlaceStore;
@@ -23,7 +24,8 @@ type Ranked = (u8, std::cmp::Reverse<i64>);
 pub struct Beside {
     /// "your iphone", "your watch".
     pub device: String,
-    /// "near Golden, Colorado", "at home".
+    /// "near Golden, Colorado", "at home". In another language a place the
+    /// owner named is its name alone, as the map shows it.
     pub words: String,
     /// The place the spot belongs to, when the journal has worked one out.
     pub place_id: Option<String>,
@@ -39,16 +41,24 @@ pub struct Beside {
 pub struct DayBeside {
     day: Option<DayLocation>,
     store: PlaceStore,
+    locale: String,
 }
 
 impl DayBeside {
     /// A places store that can't be read leaves nothing beside any activity:
     /// what the owner hid can't be told apart from what they didn't.
     pub fn read(journal: &Path, day: &str) -> Self {
+        Self::read_in(journal, day, ENGLISH)
+    }
+
+    /// The same, with its words in `locale`.
+    pub fn read_in(journal: &Path, day: &str, locale: &str) -> Self {
+        let locale = locale.to_owned();
         let Ok(store) = PlaceStore::read_strict(journal) else {
             return Self {
                 day: None,
                 store: PlaceStore::default(),
+                locale,
             };
         };
         let located = crate::projection::read_build_record(journal, day)
@@ -56,6 +66,7 @@ impl DayBeside {
         Self {
             day: located,
             store,
+            locale,
         }
     }
 
@@ -63,7 +74,7 @@ impl DayBeside {
     /// recording device's clock, as its segment keys are written; `stream`
     /// is the activity's stream.
     pub fn beside(&self, span: (u32, u32), stream: Option<&str>) -> Option<Beside> {
-        location_beside(self.day.as_ref()?, &self.store, span, stream)
+        beside_in(self.day.as_ref()?, &self.store, span, stream, &self.locale)
     }
 
     /// The entry covering `instant`, as each entry's device timed it, ranked
@@ -85,7 +96,7 @@ impl DayBeside {
         // hidden place never gives way to a weaker one beside it.
         Some((
             (rank(entry), std::cmp::Reverse(length)),
-            describe(day, &self.store, entry, Some(instant), None),
+            describe(day, &self.store, entry, Some(instant), None, &self.locale),
         ))
     }
 }
@@ -98,6 +109,16 @@ pub fn place_at(
     instant: i64,
     days: &mut std::collections::BTreeMap<String, DayBeside>,
 ) -> Option<Beside> {
+    place_at_in(journal, instant, days, ENGLISH)
+}
+
+/// The same, with its words in `locale`. One `days` holds one language.
+pub fn place_at_in(
+    journal: &Path,
+    instant: i64,
+    days: &mut std::collections::BTreeMap<String, DayBeside>,
+    locale: &str,
+) -> Option<Beside> {
     let owner = solstone_core_journal_config::owner_zone(journal);
     let date = jiff::Timestamp::new(instant, 0)
         .ok()?
@@ -109,7 +130,7 @@ pub fn place_at(
         .filter_map(|date| {
             let on = solstone_core_time::day_key(date);
             days.entry(on.clone())
-                .or_insert_with(|| DayBeside::read(journal, &on))
+                .or_insert_with(|| DayBeside::read_in(journal, &on, locale))
                 .at_instant(instant)
         })
         .max_by_key(|(rank, _)| *rank)
@@ -204,6 +225,16 @@ pub fn location_beside(
     span: (u32, u32),
     stream: Option<&str>,
 ) -> Option<Beside> {
+    beside_in(day, store, span, stream, ENGLISH)
+}
+
+fn beside_in(
+    day: &DayLocation,
+    store: &PlaceStore,
+    span: (u32, u32),
+    stream: Option<&str>,
+    locale: &str,
+) -> Option<Beside> {
     let middle = span.0 + span.1.saturating_sub(span.0) / 2;
     let same_stream = |entry: &Entry| {
         stream.is_some_and(|stream| entry.sources().iter().any(|source| source.stream == stream))
@@ -216,7 +247,7 @@ pub fn location_beside(
             (start <= middle && middle <= end).then_some((entry, end - start))
         })
         .max_by_key(|(entry, length)| (same_stream(entry), rank(entry), std::cmp::Reverse(*length)))
-        .and_then(|(entry, _)| describe(day, store, entry, None, Some(middle)))
+        .and_then(|(entry, _)| describe(day, store, entry, None, Some(middle), locale))
 }
 
 fn rank(entry: &Entry) -> u8 {
@@ -277,6 +308,7 @@ fn describe(
     entry: &Entry,
     instant: Option<i64>,
     middle_sec: Option<u32>,
+    locale: &str,
 ) -> Option<Beside> {
     if crate::projection::hidden_reach(store, entry) != crate::projection::Reach::Clear {
         return None;
@@ -290,7 +322,7 @@ fn describe(
             ..
         } => {
             let point = nearest_reading_point(day, points, times, instant, middle_sec);
-            (*device, area.label()?, None, point)
+            (*device, area.label_in(locale)?, None, point)
         }
         Entry::Visit {
             device,
@@ -309,17 +341,37 @@ fn describe(
             let known = crate::accuracy::margin_m(point.accuracy_m)
                 .and_then(|margin| store.place_for(point.latitude, point.longitude, margin));
             let words = known
-                .and_then(crate::places::Place::owner_name)
-                .map(|name| format!("at {name}"))
+                .and_then(|place| place.owner_name_in(locale))
+                .map(|name| {
+                    if locale == ENGLISH {
+                        format!("at {name}")
+                    } else {
+                        name
+                    }
+                })
                 .or_else(|| {
                     let place = place.as_ref()?;
+                    let at = |name: &str| {
+                        strings(
+                            locale,
+                            "journal.window.map.area.label.at.place",
+                            [("name", name)],
+                        )
+                    };
+                    let near = |name: &str| {
+                        strings(
+                            locale,
+                            "journal.window.map.area.label.near.place",
+                            [("name", name)],
+                        )
+                    };
                     place
                         .at
                         .as_ref()
-                        .map(|at| format!("at {}", at.name))
-                        .or_else(|| place.near.first().map(|near| format!("near {}", near.name)))
+                        .map(|place| at(&place.name))
+                        .or_else(|| place.near.first().map(|place| near(&place.name)))
                 })
-                .or_else(|| area.label())?;
+                .or_else(|| area.label_in(locale))?;
             (
                 *device,
                 words,
@@ -330,7 +382,7 @@ fn describe(
         Entry::Unreadable { .. } => return None,
     };
     Some(Beside {
-        device: day.device_phrase(device),
+        device: day.device_phrase_in(device, locale),
         words,
         place_id,
         point,
@@ -529,6 +581,78 @@ mod tests {
         let named = location_beside(&day, &store, span, None).unwrap();
         assert_eq!(named.words, "at the office");
         assert_eq!(named.place_id.as_deref(), Some("office"));
+    }
+
+    #[test]
+    fn the_device_and_the_place_are_worded_in_the_readers_language() {
+        use solstone_core_window_catalog::text;
+
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir(root.path().join("config")).unwrap();
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"timezone":"America/Denver"}}"#,
+        )
+        .unwrap();
+        seed(root.path());
+        crate::projection::rebuild_day(
+            root.path(),
+            DAY,
+            tier(),
+            None,
+            &PlaceStore::default(),
+            &directory(),
+            &solstone_core_time::zone("America/Denver").unwrap(),
+        )
+        .unwrap();
+        let span = (at(14, 0), at(14, 4));
+        let instant = "2026-10-01T20:02:00Z"
+            .parse::<jiff::Timestamp>()
+            .unwrap()
+            .as_second();
+        let read = |locale| {
+            let beside = DayBeside::read_in(root.path(), DAY, locale)
+                .beside(span, None)
+                .unwrap();
+            let mut days = std::collections::BTreeMap::new();
+            let place = place_at_in(root.path(), instant, &mut days, locale).unwrap();
+            assert_eq!(
+                (&place.device, &place.words),
+                (&beside.device, &beside.words)
+            );
+            beside
+        };
+        let (english, german) = (read(ENGLISH), read("de"));
+        assert_eq!(english.device, "your iphone");
+        assert_ne!(german.device, english.device);
+        assert!(!german.device.contains("your"), "{german:?}");
+        assert!(german.words.contains("Golden"), "{german:?}");
+        assert!(!german.words.contains("near"), "{german:?}");
+
+        // A place the owner named has no word for "at" in front of it: "home"
+        // and "the office" would each need their own.
+        let day = day(root.path());
+        let mut store = PlaceStore {
+            version: 1,
+            places: vec![Place {
+                id: "home".to_owned(),
+                latitude: 39.7527,
+                longitude: -105.0001,
+                name: None,
+                alias: Some(crate::places::Alias::Home),
+                hidden: false,
+                days: Vec::new(),
+                dormant: false,
+            }],
+        };
+        let span = (at(15, 10), at(16, 0));
+        let named = |store: &PlaceStore| beside_in(&day, store, span, None, "de").unwrap().words;
+        assert_eq!(
+            named(&store),
+            text("de", "journal.window.map.option.label.home")
+        );
+        store.places[0].name = Some("the office".to_owned());
+        assert_eq!(named(&store), "the office");
     }
 
     #[test]

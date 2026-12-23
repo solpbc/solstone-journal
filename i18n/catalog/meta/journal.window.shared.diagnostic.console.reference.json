@@ -1,0 +1,16 @@
+{
+  "description": "Label for a short code the owner can give to support.",
+  "context": "Journal window, diagnostic console: a row label in the details of one entry; the value beside it is a code of letters and numbers.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "02dfe0a7e18c076a4548a93b2434221a7fa16e5c708aedf88d96ac88ea0137c6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

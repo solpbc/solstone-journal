@@ -4549,17 +4549,11 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31 दि�
 
 journal.window.transcripts.stretch.delete.start.label = { $day } से शुरू होने वाली समयावधि का डेटा मिटाएँ
 
-journal.window.transcripts.stretch.receipt.erase.date = अगर इसे वापस नहीं लाते, तो यह { $erase_date } को पूरी तरह मिट जाएगा।
-
 journal.window.transcripts.stretch.receipt.erase.range = आपके जर्नल से { $date_range } का डेटा पूरी तरह मिटा दिया गया
 
 journal.window.transcripts.stretch.receipt.move.range = { $date_range } का डेटा ट्रैश में भेज दिया गया
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } का डेटा वापस आ गया
-
-journal.window.transcripts.stretch.removed.erase.date = अगर इसे वापस नहीं लाते, तो यह { $erase_date } को पूरी तरह मिट जाएगा।
-
-journal.window.transcripts.stretch.removed.range.and.date = यह { $date_range } की सारी सामग्री के साथ ट्रैश में गया था और उसी पूरी सामग्री के साथ वापस आएगा। अगर इसे वापस नहीं लाते, तो यह { $erase_date } को पूरी तरह मिट जाएगा।
 
 journal.window.transcripts.tab.names = नाम
 
@@ -4731,8 +4725,6 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
    *[other] बाकी अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = अगर इसे वापस नहीं लाते, तो यह { $erase_date } को पूरी तरह मिट जाएगा।
-
 journal.window.transcripts.trash.receipt.segment.erase.failed = वह खंड नहीं मिट सका
 
 journal.window.transcripts.trash.receipt.segment.erased = खंड आपके जर्नल से पूरी तरह मिटा दिया गया
@@ -4740,8 +4732,6 @@ journal.window.transcripts.trash.receipt.segment.erased = खंड आपके
 journal.window.transcripts.trash.receipt.segment.recovered = खंड वापस आ गया
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = वह खंड वापस नहीं आ सका
-
-journal.window.transcripts.trash.receipt.segments.erase.date = अगर इन्हें वापस नहीं लाते, तो ये { $erase_date } को पूरी तरह मिट जाएँगे।
 
 journal.window.transcripts.trash.receipt.segments.erased =
     { $segments_quantity ->

@@ -409,8 +409,6 @@ journal.window.agents.connection.permissions.heading = { $agent_name } ఏమి
 
 journal.window.agents.connection.permissions.revoked = { $agent_name } తర్వాతి అభ్యర్థన నుండి యాక్సెస్ కోల్పోతుంది. అది ఇప్పటికే చదివింది దాని దగ్గరే ఉంటుంది. దాని కార్యకలాపం, దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
 
-journal.window.agents.connection.replay.disconnected = కనెక్ట్ అయి ఉండటానికి అది వాడే టోకెన్ రెండుసార్లు వాడబడింది కాబట్టి, మీ జర్నల్ { $connection_route } మీద { $agent_name } డిస్‌కనెక్ట్ చేసింది. కొత్త పెయిరింగ్ కోడ్‌తో దాన్ని మళ్ళీ కనెక్ట్ చేయండి.
-
 journal.window.agents.connection.request.more.count = { $quantity ->
         [one] మరో { $count }.
        *[other] మరో { $count }.
@@ -598,8 +596,6 @@ journal.window.agents.memory.recall.count = { $quantity ->
         [one] అది తన 1 జ్ఞాపకాన్ని గుర్తు చేసుకోగలదు.
        *[other] అది తన { $count } జ్ఞాపకాలను గుర్తు చేసుకోగలదు.
     }
-
-journal.window.agents.memory.receipt.erase.day = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
 
 journal.window.agents.memory.receipt.erase.failed = ఆ జ్ఞాపకం తుడిచివేయలేకపోయింది
 

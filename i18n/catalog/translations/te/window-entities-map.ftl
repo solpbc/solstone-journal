@@ -682,8 +682,6 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     } లో { $processed } తుడిచివేయబడ్డాయి
 }
 
-journal.window.entities.delete.erases.unless.you.recover.it = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
-
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] { $facets } ఫాసెట్‌లో దాని స్థానం, నోట్‌లు
    *[other] { $facets } ఫాసెట్‌లలో దాని స్థానం, నోట్‌లు
@@ -786,8 +784,6 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
     [one] { $remaining } ఎంటిటీని తరలించలేకపోయాం, ఇంకా మీ జర్నల్‌లో ఉంది, కింద గుర్తు పెట్టాం.
    *[other] { $remaining } ఎంటిటీలను తరలించలేకపోయాం, ఇంకా మీ జర్నల్‌లో ఉన్నాయి, కింద గుర్తు పెట్టాం.
 }
-
-journal.window.entities.delete.they.erase.unless.you.recover = వాటిని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడతాయి.
 
 journal.window.entities.detail.aliases.other.names = ఇతర పేర్లు: { $aliases }
 
@@ -2351,8 +2347,6 @@ journal.window.facets.activities.people.recorded.one = { $person } తో
 
 journal.window.facets.activities.people.recorded.two = { $first_person } మరియు { $second_person } తో
 
-journal.window.facets.activities.place.recorded.then = అప్పటి { $device_name } స్థానం: { $place }
-
 journal.window.facets.activities.response.detail.disallowed.fields = ప్యాచ్ ("patch")లో అనుమతి లేని ఫీల్డ్‌లు ఉన్నాయి: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = ఈ సవరణకు ముందు ఉన్న సమాధానం చదవడం సాధ్యం కాలేదు: { $read_error }
@@ -3624,10 +3618,6 @@ journal.window.facets.experiences.people.link.person = ఒకరితో లి
 
 journal.window.facets.experiences.people.people = వ్యక్తులు
 
-journal.window.facets.experiences.people.row.counts = పంచుకున్నవి { $sent } · వారి నుండి { $got }
-
-journal.window.facets.experiences.people.row.counts.group = { $count } వ్యక్తులు · పంచుకున్నవి { $sent }
-
 journal.window.facets.experiences.people.row.invited = ఆహ్వానించిన తేదీ { $date }
 
 journal.window.facets.experiences.people.start.group = ఒక సమూహాన్ని ప్రారంభించండి
@@ -4629,8 +4619,6 @@ journal.window.map.month.areas.show.all = { $quantity ->
    *[other] { $count } ప్రాంతాలు అన్నీ చూపండి
 }
 
-journal.window.map.month.choice.trip = { $date }{ $slot1 }ప్రయాణంలో{ $slot2 }
-
 journal.window.map.month.day.location.none = { $date }{ $slot1 }నాటి లొకేషన్ మీ జర్నల్‌లో లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు. లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. కారణమేదో మీ జర్నల్‌కు తెలియదు.
 
 journal.window.map.month.day.stay.readings =
@@ -4654,8 +4642,6 @@ journal.window.map.month.live.fit = మ్యాప్ అమర్చబడి�
 journal.window.map.month.live.showing.choice = { $name }{ $slot1 }చూపిస్తోంది
 
 journal.window.map.month.live.showing.home = { $area } చుట్టూ చూపిస్తోంది
-
-journal.window.map.month.live.zoom.amount = జూమ్{ $slot1 }{ $zoom }
 
 journal.window.map.month.location.gaps =
     { $quantity ->

@@ -573,7 +573,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, timestamp: (ts) => String(ts) };
+  window.JournalFormat = { day: (key) => `day ${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts) };
   window.AppServices = { notifications: { show: (notice) => { notices.push(notice); return notices.length; }, dismiss() {} }, escapeHtml: (s) => String(s) };
   window.logError = (error, context) => { errors.push({ error, context }); };
   // The modal layer reconciles a frame after a dialog opens or closes; the

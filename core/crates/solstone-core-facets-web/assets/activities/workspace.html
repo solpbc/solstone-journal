@@ -2761,7 +2761,7 @@
         phtml += `<div class="act-panel-calendar" data-copy-key="${key}">${esc(parts.join(' · '))}</div>`;
       }
       if (item.place) {
-        const words = activityText('place.recorded.then', [['device_name', String(item.place.device ?? '{device}')], ['place', String(item.place.words ?? '{words}')]]);
+        const words = activityText('place.device.then', [['device_name', String(item.place.device ?? '{device}')], ['place', String(item.place.words ?? '{words}')]]);
         phtml += `<div class="act-panel-calendar"><a class="act-panel-place-link" href="${esc(item.place.href)}" data-copy-key="place-then">${esc(words)}</a></div>`;
       }
       phtml += '</div>';

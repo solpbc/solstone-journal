@@ -75,9 +75,8 @@
   function clockLabel(hhmm) {
     const match = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
     if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return '';
-    return new Date(2000, 0, 1, Number(match[1]), Number(match[2]))
-      .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' })
-      .toLowerCase();
+    return window.JournalI18n.dateInSentence(new Date(2000, 0, 1, Number(match[1]), Number(match[2]))
+      .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' }));
   }
 
   function isoTimeRange(startedAt, endedAt) {

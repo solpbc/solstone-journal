@@ -1,0 +1,16 @@
+{
+  "description": "What happens when the owner switches from their own endpoint to the model on their journal's computer.",
+  "context": "Journal window, thinking view: shown before the switch. An endpoint is the address of a model server the owner runs or rents.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fbc9a1bb57a77abc38d7f46fd2d9a272983c6c9e724d512f6fb8fd03be004221",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

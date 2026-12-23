@@ -2169,6 +2169,20 @@ async function main() {
   thinking.renderMainLanes();
   assert.strictEqual(laneLine.textContent, thinking.localUnreadyCopy(), 'installed and waiting keeps the waiting line');
   assert.strictEqual(Object.values(blocked).includes(laneLine.textContent), false, 'and does not read as blocked');
+  // Leaving an endpoint names it as such; leaving a key names its provider.
+  thinking.state.pendingSwitchTarget = 'local';
+  for (const provider of ['local', 'anthropic']) {
+    thinking.state.providers = {
+      active_lane: {lane: 'byo'},
+      active: {provider},
+      local_override: {enabled: provider === 'local', endpoint_url: 'http://127.0.0.1:41999', served_model_id: 'example'},
+      provider_status: {[provider]: {configured: true, generate_ready: true, issues: []}},
+    };
+    thinking.renderLaneSwitch();
+    const endpointNote = window.JournalI18n.render('journal.window.thinking.lane.switch.local.from.endpoint');
+    assert.strictEqual(nodes.get('switchNote').textContent === endpointNote, provider === 'local', provider);
+  }
+  thinking.state.pendingSwitchTarget = '';
   // Confidential processing writes a managed local_override; sibling cards and
   // sub-views must not treat it as a user-configured custom endpoint.
   thinking.state.providers = {

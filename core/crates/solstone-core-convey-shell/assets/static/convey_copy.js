@@ -10,7 +10,21 @@
   const dynamicMessages = new Set(['view.document.title', 'view.status.document.title', 'zone.time', 'day.zones.part', 'day.zones.all']);
 
   function renderMessage(selected, id, args = []) {
-    return bundle.render(selected, id, args, { useIsolating: selected !== sourceLocale });
+    const message = bundle.render(selected, id, args, { useIsolating: selected !== sourceLocale });
+    return selected === 'it' ? elideItalian(message) : message;
+  }
+
+  // Italian shortens an article before a number that starts with a vowel when
+  // spoken: "dell'8 marzo", "dall'11", "all'80%". A translation can't know
+  // which number fills a slot, so a message writes the whole article and it is
+  // shortened here. Only right before a filled slot, which opens with an
+  // isolation mark, so an owner's own words never change. The space between the
+  // two can be a filled slot too.
+  // The server does the same (solstone-core-window-catalog).
+  function elideItalian(message) {
+    return message.replace(/(^|[^\p{L}\p{N}])(il|del|dal|al|nel|sul)(?:[ \u00a0]|\u2068[ \u00a0]\u2069)(?=\u2068+(?:8|11(?!\p{N})))/giu,
+      (_, before, article) => before + (article.toLowerCase() === 'il'
+        ? `${article[0] === 'I' ? 'L' : 'l'}'` : `${article}l'`));
   }
 
   function render(id, args) {
@@ -38,6 +52,21 @@
   function formatDate(date, options) {
     return hasLocalDates ? new Intl.DateTimeFormat(language,
       { calendar: 'gregory', numberingSystem: 'latn', ...options }).format(date) : null;
+  }
+
+  // Two dates as one range, such as "3.–8. Mai", or null where formatDate is.
+  function formatDateRange(first, last, options) {
+    if (!hasLocalDates) return null;
+    // Some languages pad a range's days ("03–08 mag"), though not a single day.
+    return new Intl.DateTimeFormat(language, { calendar: 'gregory', numberingSystem: 'latn', ...options })
+      .formatRangeToParts(first, last)
+      .map(({ type, value }) => type === 'day' && options.day === 'numeric' ? value.replace(/^0/, '') : value).join('');
+  }
+
+  // A date inside a sentence. Weekdays and months are lower case there in every
+  // language but German, which writes nouns with a capital.
+  function dateInSentence(text, { sourceEnglish = false } = {}) {
+    return language === 'de' && !sourceEnglish ? String(text) : String(text).toLowerCase();
   }
 
   // A time of day on the reader's own clock, or null in English, where the
@@ -147,6 +176,8 @@
     renderEnglish,
     list,
     formatDate,
+    formatDateRange,
+    dateInSentence,
     formatClock,
     clock24,
     renderMarkup,

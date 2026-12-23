@@ -3003,10 +3003,6 @@ journal.window.import.removal.items.workout.span = { $quantity ->
        *[other] การออกกำลังกาย { $workout_count } ครั้งจาก { $first_day } ถึง { $last_day }
     }
 
-journal.window.import.removal.receipt.erase.date.many = รายการเหล่านี้จะถูกลบถาวร { $scheduled_erase_day } หากคุณไม่กู้คืน
-
-journal.window.import.removal.receipt.erase.date.one = รายการนี้จะถูกลบถาวร { $scheduled_erase_day } หากคุณไม่กู้คืน
-
 journal.window.import.removal.receipt.erased.import = ลบการนำเข้าออกจาก journal ของคุณถาวรแล้ว
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->
