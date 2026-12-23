@@ -1672,8 +1672,10 @@ module.exports = async function speakersWritesCases(manifestDir) {
       player.play();
       player.currentTime = 3;
       pick(p, 3, 'ada');
-      row(p, 3).querySelector('.spk-apply-btn').focus();
+      const line = row(p, 3);
+      line.querySelector('.spk-apply-btn').focus();
       await locked(p, () => { if (changed) p.j.lines['080000_300:2'] = 'ada'; });
+      assert.strictEqual(row(p, 3) === line, !changed, 'the lines are drawn again only when one changed');
       assert.ok(p.byId('spkAudio') === player && player.currentTime === 3);
       assert.strictEqual(row(p, 3).querySelector('select').value, 'ada');
       assert.ok(p.doc.activeElement === row(p, 3).querySelector('.spk-apply-btn'), 'the focus stays on its button');
