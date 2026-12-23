@@ -20,7 +20,7 @@ use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use zip::ZipArchive;
 use zip::result::ZipError;
 
-use super::archive::{Export, Member};
+use super::archive::{Export, Member, safe_path};
 use super::invalid;
 use crate::attachment::MAX_FILE_BYTES;
 use crate::nofollow_open::open_regular_file;
@@ -93,6 +93,13 @@ fn is_video(uri: &str) -> bool {
 /// How many of these are pictures, going by their names.
 pub(super) fn named(media: &[String]) -> usize {
     media.iter().filter(|uri| !is_video(uri)).count()
+}
+
+/// The path of a picture that another ZIP of the same export could hold. Web
+/// addresses and "Failed to download media" are no such path, and an encrypted
+/// chat's `./media/` paths repeat between downloads.
+pub(super) fn elsewhere(uri: &str) -> Option<&str> {
+    (uri.contains('/') && !uri.contains("://") && !is_video(uri) && safe_path(uri)).then_some(uri)
 }
 
 /// The kind of still picture these bytes begin, if it is one the reader takes.
@@ -267,10 +274,10 @@ fn private_directory(path: &Path) -> io::Result<()> {
 }
 
 /// Left free after the pictures are copied.
-const SPARE_BYTES: u64 = 256 * 1024 * 1024;
+pub(super) const SPARE_BYTES: u64 = 256 * 1024 * 1024;
 
 #[cfg(unix)]
-fn available_bytes(path: &Path) -> io::Result<u64> {
+pub(super) fn available_bytes(path: &Path) -> io::Result<u64> {
     let stat = nix::sys::statvfs::statvfs(path).map_err(io::Error::from)?;
     #[allow(
         clippy::unnecessary_cast,
@@ -286,7 +293,7 @@ fn available_bytes(path: &Path) -> io::Result<u64> {
 }
 
 #[cfg(windows)]
-fn available_bytes(path: &Path) -> io::Result<u64> {
+pub(super) fn available_bytes(path: &Path) -> io::Result<u64> {
     solstone_core_journal_io::windows_available_disk_bytes(path)
 }
 

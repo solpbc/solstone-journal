@@ -226,6 +226,9 @@ pub(super) struct Chats {
     pub unreadable: Vec<String>,
     /// Encrypted chats left alone, because they are not offered.
     pub held: usize,
+    /// Every picture a main export's message names, with when it was sent, from
+    /// both copies of a chat that is there twice.
+    pub named: Vec<(i64, String)>,
 }
 
 /// Read every chat. `latest` is the last millisecond that can have happened.
@@ -285,6 +288,11 @@ pub(super) fn read(export: &mut Export, latest: i64, encrypted: bool) -> Chats {
                 }
             };
             let (words, pictures) = messages(rows, &mut chat, latest, &path);
+            if !encrypted {
+                let sent = words.iter().chain(&pictures);
+                out.named
+                    .extend(sent.flat_map(|m| m.media.iter().map(|uri| (m.at, uri.clone()))));
+            }
             found.extend(words);
             pictured.extend(pictures);
         }

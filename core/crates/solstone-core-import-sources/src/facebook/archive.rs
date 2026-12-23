@@ -18,9 +18,9 @@ use super::invalid;
 use super::records::Shape;
 use crate::nofollow_open::open_regular_file;
 
-const MAX_ARCHIVE: u64 = 4 * 1024 * 1024 * 1024;
-const MAX_EXPANDED: u64 = 8 * 1024 * 1024 * 1024;
-const MAX_MEMBERS: usize = 100_000;
+pub(super) const MAX_ARCHIVE: u64 = 4 * 1024 * 1024 * 1024;
+pub(super) const MAX_EXPANDED: u64 = 8 * 1024 * 1024 * 1024;
+pub(super) const MAX_MEMBERS: usize = 100_000;
 const MAX_JSON: u64 = 256 * 1024 * 1024;
 /// The most read from an unknown ZIP to tell what it is.
 const MAX_PEEK: u64 = 16 * 1024 * 1024;
@@ -141,7 +141,7 @@ pub struct Export {
     refusal: Option<Refusal>,
 }
 
-fn safe_path(name: &str) -> bool {
+pub(super) fn safe_path(name: &str) -> bool {
     let bytes = name.as_bytes();
     let drive = bytes.first().is_some_and(u8::is_ascii_alphabetic) && bytes.get(1) == Some(&b':');
     !drive
@@ -213,6 +213,21 @@ fn chat_part(relative: &str, flat: bool) -> Option<(Option<String>, u64)> {
         return None;
     }
     Some((folder.map(str::to_owned), part.parse().ok()?))
+}
+
+/// Whether this is a file the importer reads records from, in any folder.
+pub(super) fn holds_records(name: &str) -> bool {
+    std::iter::once(0)
+        .chain(name.match_indices('/').map(|(at, _)| at + 1))
+        .any(|at| {
+            let relative = &name[at..];
+            chat_part(relative, false).is_some()
+                || stem(relative).is_some_and(|(stem, extension, _)| {
+                    extension == "json"
+                        && (PROFILES.contains(&stem.as_str())
+                            || FILES.iter().any(|(known, _)| *known == stem))
+                })
+        })
 }
 
 /// The folder of a separate encrypted-chat download, which has no activity root
@@ -411,6 +426,16 @@ impl Export {
             media,
             refusal,
         }))
+    }
+
+    /// The folder that paths written in the export start from.
+    pub(super) fn folder(&self) -> &str {
+        &self.folder
+    }
+
+    /// How many files and folders the ZIP holds.
+    pub(super) fn len(&self) -> usize {
+        self.zip.len()
     }
 
     pub fn refusal(&self) -> Option<Refusal> {
