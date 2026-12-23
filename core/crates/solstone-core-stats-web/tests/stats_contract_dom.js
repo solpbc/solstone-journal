@@ -1327,6 +1327,30 @@ module.exports = async function statsContractCases(crateDir) {
     }
   });
 
+  await test('a refused request leaves nothing to ask about, and a lost one after a taken one asks once', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    const press = async () => { p.press(pick()); await settle(); };
+    const answer = async (body, status) => { answerHeld(p, isWrite, body, status); await settle(); };
+    const agree = async () => { answerQuestion(p); await settle(); };
+    await press();
+    await answer({ error: 'no', reason_code: 'reprocess_past_only' }, 400);
+    await press();
+    assert.ok(p.writes().length === 2, 'nothing is asked');
+    await answer({ status: 'queued' });
+    p.leave();
+    await p.arrive();
+    await press();
+    await agree();
+    assert.ok(p.writes().length === 3);
+    await answer({ error: 'no' }, 500);
+    await press();
+    assert.ok(p.writes().length === 3);
+    await agree();
+    assert.ok(p.writes().length === 4, 'asked once');
+  });
+
   await test('a day the journal took still asks first after the view was left, until the page goes; nothing is stored', async () => {
     for (const [status, late] of [['queued', false], ['queued', true], ['saved', false]]) {
       const p = await boot(env);

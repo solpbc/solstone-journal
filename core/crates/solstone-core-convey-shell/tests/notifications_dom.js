@@ -1029,6 +1029,22 @@ async function main() {
     }
   });
 
+  await runner.test('one of several refused as a conflict, and read by its own address only: the next press starts from what that says', async () => {
+    const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
+    let down = false;
+    const asked = strict(journal);
+    const env = await openFirst({
+      fetch: (url, init) => (down && url.startsWith('/api/notifications?') ? Promise.reject(new Error('no answer')) : asked.fetch(url, init)),
+    });
+    journal.rows[0].attention_revision = 3;
+    down = true;
+    await press(env, 'mark-shown');
+    assert.strictEqual(noteOf(env, 'batch'), 'unconfirmed');
+    await press(env, 'read');
+    assert.ok(journal.rows[0].read);
+    assert.strictEqual(noteOf(env, 'write'), '');
+  });
+
   await runner.test('several marked again after a doubt repeat the same operation, and what the journal answers is drawn', async () => {
     const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'kept500');
     const env = mountNotifications(strict(journal));
@@ -1102,7 +1118,7 @@ async function main() {
   });
 
   await runner.test('behind a lock nothing is told in the page; the unlock tells it, also once the view has gone', async () => {
-    for (const gone of [false, true]) {
+    for (const left of ['never', 'before the reply', 'after it']) {
       const said = [];
       const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'never');
       const hold = holding(journal, (url) => url.includes(ID1));
@@ -1110,13 +1126,14 @@ async function main() {
       await press(env, 'read');
       rowOf(env, ID2).click();
       await flush();
-      if (gone) env.ctx.dispose();
+      if (left === 'before the reply') env.ctx.dispose();
       env.window.solDashboardLock.covered = true;
       await hold.give();
+      if (left === 'after it') env.ctx.dispose();
       assert.strictEqual(said.length, 0);
       env.window.solDashboardLock.covered = false;
       env.window.dispatchEvent('sol-dashboard-unlocked');
-      assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), [[words(env, UNCONFIRMED), makeItem(ID1).title]]);
+      assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), [[words(env, UNCONFIRMED), makeItem(ID1).title]], left);
     }
   });
 
@@ -1230,14 +1247,14 @@ async function main() {
       journal.revision = 40;
       env.ctx.back();
       await flush();
-      assert.strictEqual(rowOf(env, ID1), null);
+      assert.ok(!rowOf(env, ID1));
       assert.strictEqual(noteOf(env, 'batch'), 'unconfirmed', 'a row that is not there proves nothing');
       if (ends === 'read') Object.assign(journal.rows[0], { read: true, attention_revision: 2 });
       else journal.rows = [];
       env.ctx.back();
       await flush();
       assert.strictEqual(noteOf(env, 'batch'), '');
-      assert.strictEqual(rowOf(env, ID1), null, 'asking about it doesn\'t draw it');
+      assert.ok(!rowOf(env, ID1), 'asking about it doesn\'t draw it');
     }
   });
 
@@ -1255,7 +1272,7 @@ async function main() {
     await press(env, 'filter');
     await press(env, 'mark-shown');
     assert.ok(journal.rows[0].read);
-    assert.strictEqual(rowOf(env, ID1), null);
+    assert.ok(!rowOf(env, ID1));
     assert.strictEqual(noteOf(env, 'batch'), '');
   });
 
@@ -1276,7 +1293,7 @@ async function main() {
       env.ctx.back();
       await flush();
       assert.strictEqual(noteOf(env, 'write'), '');
-      assert.strictEqual(rowOf(env, ID1), null);
+      assert.ok(!rowOf(env, ID1));
     }
   });
 
@@ -1321,7 +1338,7 @@ async function main() {
       assert.strictEqual(rowOf(env, ID1).getAttribute('data-unread'), mode === 'never' ? 'true' : 'false');
       journal.mode = 'ok';
       await hold.give();
-      assert.strictEqual(rowOf(env, ID1), null, mode);
+      assert.ok(!rowOf(env, ID1), mode);
       assert.strictEqual(noteOf(env, 'write'), '');
       assert.strictEqual(said.length, 0);
     }

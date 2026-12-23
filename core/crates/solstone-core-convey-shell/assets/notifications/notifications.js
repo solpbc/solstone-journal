@@ -871,7 +871,6 @@
 
     function closeDeletedOpen(id) {
       items = items.filter((row) => row.id !== id);
-      forget(id);
       if (closed || openId !== id) return;
       navStamp += 1;
       weekTicket += 1;
