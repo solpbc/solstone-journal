@@ -2,8 +2,8 @@
 // Copyright (c) 2026 sol pbc
 
 // Agents on the view contract, under plain Node: the real fragment's mount
-// through the real view contract, read store and router, in a stand-in page
-// with events, focus, a history and a clock the cases move by hand.
+// through the shell's real requests, reads, changes, view contract and router,
+// in a stand-in page with events, focus, a history and a clock the cases move by hand.
 // agents_workspace_dom.js runs these after its own cases. Every compare is of
 // plain values, ids or tag names: never an element.
 
@@ -166,6 +166,7 @@ class Element extends Target {
   get value() { return this._value ?? this.getAttribute('value') ?? ''; }
   set value(v) { this._value = String(v ?? ''); this._caret = null; }
   get defaultValue() { return this.getAttribute('value') ?? ''; }
+    get defaultChecked() { return this.hasAttribute('checked'); }
   get selectionStart() { return this._caret ? this._caret[0] : this.value.length; }
   get selectionEnd() { return this._caret ? this._caret[1] : this.value.length; }
   get selectionDirection() { return this._caret ? this._caret[2] : 'none'; }
@@ -415,6 +416,7 @@ function makeDocument(location) {
   doc.location = location;
   doc.title = 'agents - journal';
   doc.readyState = 'complete';
+  doc.hidden = false;
   doc.createElement = (tag) => new Element(doc, tag);
   doc.createTextNode = (t) => new TextNode(t);
   doc.createDocumentFragment = () => {
@@ -500,15 +502,6 @@ function abortError() {
   error.name = 'AbortError';
   return error;
 }
-
-function apiError(status, body) {
-  const error = new Error(body?.detail || body?.error || `HTTP ${status}`);
-  error.status = status;
-  error.payload = body;
-  error.reasonCode = body?.reason_code;
-  return error;
-}
-
 
 // ---- the journal the page reads
 
@@ -600,10 +593,15 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   const doc = makeDocument(location);
   doc.loads = loads;
   const clock = makeClock();
+  // The page's own time moves only with that clock.
+  const startedAt = Date.now();
   const calls = [];
   const errors = [];
   const notices = [];
   const opened = [];
+  const moves = [];
+  const linkHears = new Set();
+  let linkLost = false;
   const visible = new Set();
   let reconciles = 0;
   const window = new Target();
@@ -640,44 +638,57 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   window.clearInterval = clock.clearInterval;
   window.requestAnimationFrame = (fn) => clock.setTimeout(fn, 16);
   window.matchMedia = () => ({ matches: false });
+  const kept = new Map();
+  window.sessionStorage = {
+    getItem: (key) => (kept.has(key) ? kept.get(key) : null),
+    setItem: (key, value) => { kept.set(key, String(value)); },
+    removeItem: (key) => { kept.delete(key); },
+  };
   window.JournalFormat = { day: (key) => `day ${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]] };
   window.AppServices = {
     escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
+    // As the shell's own: it rests with the page, and runs once on the return.
     visibleInterval(fn, ms) {
-      const id = clock.setInterval(fn, ms);
+      const id = clock.setInterval(() => { if (!window.solContinuity.resting()) fn(); }, ms);
+      const stopReturn = window.solContinuity.onReturn(() => fn());
       visible.add(id);
-      return () => { clock.clearInterval(id); visible.delete(id); };
+      return () => { clock.clearInterval(id); stopReturn(); visible.delete(id); };
     },
     notifications: { show(notice) { notices.push(notice); } },
   };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.solstoneOutside = { openDelayed: (url) => opened.push(url) };
   window.ConveyModalLayer = { reconcile() { reconciles += 1; } };
-  window.appEvents = { buildChanged: () => false, onConnectionState: () => () => {}, listen: () => () => {} };
+  window.appEvents = {
+    buildChanged: () => false,
+    onConnectionState: () => () => {},
+    linkLost: () => linkLost,
+    onLink(fn) { linkHears.add(fn); return () => linkHears.delete(fn); },
+    verify: async () => !linkLost,
+    listen: () => () => {},
+  };
   window.__SOL_ENTRY_TABLE__ = { views: { agents: { contract: true, fragment: '/app/agents/workspace', scripts: [], styles: [] } } };
   window.solShellData = { apps: [{ name: 'agents', label: 'agents', workspace_url: '/app/agents/workspace' }] };
 
   const serve = answers || journal();
-  const ask = (url, opts, kind) => new Promise((resolve, reject) => {
+  const ask = (url, opts = {}) => new Promise((resolve, reject) => {
     const u = new URL(url, current.href);
     const call = {
       url: u.pathname + u.search,
       method: String(opts?.method || 'GET').toUpperCase(),
-      kind, aborted: false, settled: false,
+      body: opts?.body,
+      window: page,
+      aborted: false, settled: false,
       answer(body, status = 200) {
         if (call.settled) return;
         call.settled = true;
-        if (status >= 400) {
-          const payload = body && typeof body === 'object' ? body : null;
-          const serverMessage = payload?.error ?? payload?.message ?? `HTTP ${status}`;
-          const error = new Error(serverMessage);
-          error.status = status;
-          error.serverMessage = serverMessage;
-          error.reasonCode = payload?.reason_code ?? null;
-          error.rawDetail = payload?.detail ?? null;
-          error.payload = payload;
-          reject(error);
-        } else resolve(body);
+        resolve(new Response(status === 204 ? null : JSON.stringify(body), { status }));
+      },
+      // The status arrived, and the link went before the body did.
+      cut(status = 200) {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status }));
       },
       fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
     };
@@ -687,17 +698,19 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
       else opts.signal.addEventListener('abort', onAbort, { once: true });
     }
     calls.push(call);
-    const value = page.hold(call) ? undefined : serve(url, opts);
+    if (linkLost) { Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch'))); return; }
+    const value = page.hold(call) ? undefined : serve(url, opts, call);
     if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
-  window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
+  window.fetch = ask;
 
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/">home</a><a href="/app/agents/">agents</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
   const main = doc.getElementById('main-content');
 
   const page = {
-    env, window, doc, main, clock, calls, errors, notices, opened, loads,
+    env, window, doc, main, clock, calls, errors, notices, opened, loads, moves,
+    // The link goes, or comes back, as the live stream finds out.
+    setLink(lost) { linkLost = lost; [...linkHears].forEach((fn) => fn(lost)); },
     holds: [],
     statuses: [],
     hold(call) { return page.holds.some((test) => test(call)); },
@@ -750,7 +763,13 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   const context = journalContext({
     window, document: doc, location, history: window.history,
     URL, URLSearchParams, AbortController, AbortSignal, DOMException, WeakMap, Map, Set, Promise, TextEncoder,
-    console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
+    // The page's waits vary a little by chance; here they are always the same.
+    console, Math: Object.create(Math, { random: { value: () => 0.5 } }), Number, String, Object, Array, Boolean, Date: class extends Date {
+      constructor(...args) { super(...(args.length ? args : [startedAt + clock.now()])); }
+      static now() { return startedAt + clock.now(); }
+    }, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
+    Headers, Response, ReadableStream, TextDecoder,
+    sessionStorage: window.sessionStorage,
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
     performance: { mark() {}, clearMarks() {} },
@@ -761,16 +780,18 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   });
   context.self = window;
   const shell = path.join(env.manifestDir, 'assets/static');
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   context.window.JournalClock ??= { today: () => '20260101' };
-  loadMoves(context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js']) {
+    if (name === 'views.js') loadMoves(context);
+    vm.runInContext(fs.readFileSync(path.join(shell, name), 'utf8'), context, { filename: name });
+  }
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
   // The page's router is on, as it is once a contract view has mounted: it owns the history's ids.
   window.solRouter.start('agents');
+  // Opening another page is the router's; the cases only ask where to.
+  window.solRouter = { ...window.solRouter, navigate: (url) => { moves.push(url); return true; } };
   page.context = context;
   return page;
 }
@@ -781,6 +802,15 @@ function flush() {
 
 async function settle() {
   for (let i = 0; i < 12; i += 1) await flush();
+}
+
+// Time on the page, a second at a time, with what each one starts let finish:
+// a read that got no answer is asked again after a while.
+async function pass(p, ms) {
+  for (let left = ms; left > 0; left -= 1000) {
+    p.clock.advance(Math.min(1000, left));
+    await settle();
+  }
 }
 
 async function boot(env, address, options) {
@@ -939,6 +969,9 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.loadScript();
     p.place();
     const keys = p.windowKeys();
+    // The page's first change sets up what counts cut-off changes, once for the
+    // life of the page: that is no view's to take down.
+    await p.window.apiJson('/api/none', { method: 'POST' }).catch(() => {});
     const counts = [p.window.listenerCount(), p.doc.listenerCount()];
     const timers = p.clock.live();
     await p.mount();
@@ -1024,7 +1057,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     const p = makePage(env);
     p.loadScript();
     p.place();
-    p.statuses.push([(call) => call.url === '/app/agents/api/state', 503]);
+    p.statuses.push([(call) => call.url === '/app/agents/api/state', 500]);
     await p.mount();
     assert.deepStrictEqual(p.ready, ['error']);
     assert.ok(p.find('button', 'try again'), 'the error page offers to try again');
@@ -1082,7 +1115,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     }
   });
 
-  await test('a write that fails after the owner left says nothing, and one that answers draws nothing into the gone markup', async () => {
+  await test('a write nobody can speak for after the owner left says so, and one that answers draws nothing into the gone markup', async () => {
     const byo = { hostname: 'journal.example.com', enabled: false, account_uri: 'https://acme.example/acct/1', caa_record: '0 issue "x"', dns_verdict: 'unchecked', socket_listening: false, certificate_active: false, socket_path: '/tmp/x.sock', next_action: 'publish_caa' };
     const answers = journal({ 'GET /app/agents/api/state': agentsState({ byo }), 'GET /app/agents/api/byo/relay/commands': { setup: 'lab', remove: 'lab' } });
     const p = await boot(env, '/app/agents/', { answers });
@@ -1109,7 +1142,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     q.leave();
     door.answer({ detail: 'refused' }, 409);
     await settle();
-    assert.ok(q.notices.length === 0, 'no notice for a view that has gone');
+    assert.ok(q.notices.length === 1 && q.notices[0].title === q.window.SolWrites.unsettledText('unconfirmed'), 'a door that may or may not be off is told of, once');
   });
 
   await test('the receipt and its recover hold nothing of the gone view', async () => {
@@ -1619,7 +1652,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       const input = p.q(`input[name="category"][value="${kind.word}"]`);
       assert.equal(input.hasAttribute('checked'), kind.checked_by_default, kind.word);
     }
-    assert.equal(p.q('input[name="category"][value="video"]'), null);
+    assert.ok(p.q('input[name="category"][value="video"]') === null);
     await keyPress(p, p.q('[data-save-permission="oauth:g1"]'));
     lands(p, row(p, 'oauth:g1'), 'save: its row');
     await goTo(p, 'bearer:k1');
@@ -1706,7 +1739,8 @@ module.exports = async function agentsContractCases(manifestDir) {
     const { box, answers } = living({}, {});
     const take = (u) => { const seg = u.pathname.split('/').pop(); box.memories = box.memories.filter((m) => m.segment !== decodeURIComponent(seg)); return { trash: { id: 'trash-1', erase_at: '2026-11-21T12:00:00Z' } }; };
     const served = journal();
-    const all = (u, opts) => (String(opts?.method).toUpperCase() === 'DELETE' && u.pathname.startsWith('/app/transcripts/api/segment/') ? take(u) : answers(u.href, opts));
+    let held = true;
+    const all = (u, opts) => (String(opts?.method).toUpperCase() === 'DELETE' && u.pathname.startsWith('/app/transcripts/api/segment/') ? (held ? { reason_code: 'segment_delete_held', error: 'held' } : take(u)) : answers(u.href, opts));
     const p = await boot(env, '/app/agents/', { answers: (url, opts) => all(new URL(url, ORIGIN), opts) });
     assert.ok(served);
     await goTo(p, 'oauth:g1');
@@ -1715,6 +1749,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     await keyPress(p, p.q('[role="dialog"] [data-memory-confirm]'));
     lands(p, p.q(`[data-memory-delete="${at(MEMORY)}"]`), 'a refused delete: its own "delete"');
     p.statuses.length = 0;
+    held = false;
     await keyPress(p, p.q(`[data-memory-delete="${at(MEMORY)}"]`));
     await keyPress(p, p.q('[role="dialog"] [data-memory-confirm]'));
     assert.ok(p.q(`[data-memory-delete="${at(MEMORY)}"]`) === null, 'the memory is gone');
@@ -1812,7 +1847,7 @@ module.exports = async function agentsContractCases(manifestDir) {
   await test('a read with the same state after an error draws the page again, and a copied button reads "copy" again at the next draw', async () => {
     const down = { enabled: true, listening: false, reason: 'not_running', address: 'http://127.0.0.1:7659/mcp' };
     const p = await boot(env, '/app/agents/', { answers: living({ local_door: down }).answers });
-    p.statuses.push([(call) => call.url === '/app/agents/api/state', 503]);
+    p.statuses.push([(call) => call.url === '/app/agents/api/state', 500]);
     p.clock.advance(20000);
     await settle();
     assert.ok(p.q('[data-action="reload"]'), 'the poll\'s failed read drew the error');
@@ -2272,13 +2307,13 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.press(p.q('[role="dialog"] [data-agent="claude-code"]'));
     await settle();
     assert.ok(p.q('[data-minting-code]'), 'shows in-flight making-a-code status while POST is held');
-    assert.strictEqual(p.q('[data-action="new-code"]'), null, 'no duplicate new-code button while auto-mint is in flight');
+    assert.ok(p.q('[data-action="new-code"]') === null, 'no duplicate new-code button while auto-mint is in flight');
     const heldPost = p.calls.find((c) => c.method === 'POST' && c.url === '/app/agents/api/pairing' && !c.settled);
     assert.ok(heldPost, 'POST /api/pairing is held in flight');
     await keyPress(p, p.q('[role="dialog"] [data-close-modal]'));
     heldPost.answer({ code: 'LATECODE', expires_at: '2026-11-14T12:10:00Z', now: '2026-11-14T12:00:00Z', generation: 9, door: 'local' });
     await settle();
-    assert.strictEqual(p.q('.modal'), null, 'late auto-mint response does not reopen dialog');
+    assert.ok(p.q('.modal') === null, 'late auto-mint response does not reopen dialog');
     assert.strictEqual(p.clock.live(), baselineTimers, 'late auto-mint response starts no watch or countdown timer');
   });
 
@@ -2340,7 +2375,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       });
       const pOff = await boot(env, '/app/agents/', { answers });
       await goTo(pOff, 'oauth:g1');
-      assert.strictEqual(pOff.q('input[name="category"][value="glows"]'), null, 'glows checkbox absent when glow-dev is off');
+      assert.ok(pOff.q('input[name="category"][value="glows"]') === null, 'glows checkbox absent when glow-dev is off');
       pOff.press(pOff.q('[data-perm-preset="everything"]'));
       await settle();
       await keyPress(pOff, pOff.q('[data-save-permission="oauth:g1"]'));
@@ -2488,8 +2523,8 @@ module.exports = async function agentsContractCases(manifestDir) {
     // 2. Fresh key details: tiles checkbox starts unchecked, outside .kind-checks, no switch, no suggestions card.
     await goTo(p, 'bearer:b-none');
     assert.ok(p.q('[data-tiles-permission-group]'), 'tiles permission group rendered');
-    assert.strictEqual(p.q('[data-tile-suggestions-switch]'), null, 'old switch removed');
-    assert.strictEqual(p.q('[data-tile-suggestions-card]'), null, 'suggestions card hidden when 0 pending');
+    assert.ok(p.q('[data-tile-suggestions-switch]') === null, 'old switch removed');
+    assert.ok(p.q('[data-tile-suggestions-card]') === null, 'suggestions card hidden when 0 pending');
     const freshTiles = p.q('input[name="tiles"]');
     assert.strictEqual(freshTiles.checked, false, 'fresh key tiles starts unchecked');
     assert.strictEqual(p.qa('.kind-checks input[name="tiles"]').length, 0, 'tiles checkbox is outside journal kind-checks');
@@ -2517,7 +2552,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     // 4. Both + 1 pending suggestion: suggestions card renders without switch; everything preset checks tiles.
     await goTo(p, 'oauth:o-both');
     assert.ok(p.q('[data-tile-suggestions-card]'), 'suggestions card renders when pending > 0');
-    assert.strictEqual(p.q('[data-tile-suggestions-switch]'), null, 'suggestions card has no switch');
+    assert.ok(p.q('[data-tile-suggestions-switch]') === null, 'suggestions card has no switch');
     p.q('input[name="tiles"]').checked = false;
     p.press(p.q('[data-perm-preset="everything"]'));
     await settle();
@@ -2543,10 +2578,864 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(pOff.q('[data-connection="bearer:b-off"]').textContent.includes(nothingText), 'off build ignores tiles in summary');
     assert.ok(!pOff.q('[data-connection="bearer:b-off"]').textContent.includes(tilesSummary));
     await goTo(pOff, 'bearer:b-off');
-    assert.strictEqual(pOff.q('[data-tiles-permission-group]'), null);
-    assert.strictEqual(pOff.q('input[name="tiles"]'), null);
-    assert.strictEqual(pOff.q('[data-tile-suggestions-card]'), null);
+    assert.ok(pOff.q('[data-tiles-permission-group]') === null);
+    assert.ok(pOff.q('input[name="tiles"]') === null);
+    assert.ok(pOff.q('[data-tile-suggestions-card]') === null);
     assert.ok(accessLabel.length > 0);
+  });
+
+  // ---- changes whose reply is lost
+
+  const said = (p, id, values) => p.window.JournalI18n.render(id, values);
+  const unsettled = (p, state = 'unconfirmed') => p.window.SolWrites.unsettledText(state);
+  const told = (p) => p.notices.map((notice) => notice.message || notice.title);
+
+  // How the journal ends the change under test. `commit` makes it, and gives
+  // the body of an ordinary answer.
+  const ENDINGS = {
+    ok: (call, commit) => call.answer(commit()),
+    'commit-500': (call, commit) => { commit(); call.answer({ reason_code: 'internal_error', error: 'later work failed' }, 500); },
+    'commit-503': (call, commit) => { commit(); call.answer({ error: 'later work failed' }, 503); },
+    'commit-lost-body': (call, commit) => { commit(); call.cut(200); },
+    'commit-no-answer': (call, commit) => { commit(); call.fail(new TypeError('Failed to fetch')); },
+    never: (call) => call.fail(new TypeError('Failed to fetch')),
+    ended: (call) => call.answer({ reason_code: 'pl_revoked', error: 'journal says no' }, 403),
+    held: () => {},
+  };
+  const AFTER_COMMIT = Object.keys(ENDINGS).filter((name) => name.startsWith('commit-'));
+  const ADDRESS_ME = 'abcd1234.solstone.me';
+
+  // A journal that keeps what it is told, and counts how often it was changed.
+  function keeping(start = {}) {
+    const access = (id) => ({ connection: id, schema: 1, generation: 1, evaluation: 'enforce', read: { categories: ['transcripts', 'notes'], scope: { kind: 'whole_journal' } } });
+    const j = {
+      me: false, address: ADDRESS_ME, status: null, operation: null, local: true, lan: false, byo: null, sme: null, notices: [], tiles: false,
+      agents: [CLAUDE, PAUSED, KEY].map((row) => ({ ...row, permission: access(row.key) })),
+      memories: [MEMORY, SECOND], trash: [], code: null, generation: 4, accounts: 1,
+      ending: 'ok', commits: 0, changes: [], ...start,
+    };
+    const status = () => j.status || (j.me ? 'on' : 'off');
+    const state = () => agentsState({
+      enabled: j.me, status: status(), owner_state: j.address ? { address: j.address, status: status() } : null,
+      local_door: { ...DOOR_ON, enabled: j.local, listening: j.local }, lan_door: j.lan ? LAN_ON : LAN_OFF,
+      connections: j.agents, replay_notices: j.notices, pairing: j.code, sme_account: j.sme, tiles_enabled: j.tiles,
+      facets: [{ id: 'f1', name: 'work', title: 'work' }, { id: 'f2', name: 'home', title: 'home' }],
+      ...(j.byo ? { byo: j.byo } : {}),
+    });
+    const agent = (path) => { const [kind, id] = path.split('/').slice(5, 7).map(decodeURIComponent); return j.agents.find((row) => row.kind === kind && row.id === id); };
+    const set = (path, fields) => { j.agents = j.agents.map((row) => (row === agent(path) ? { ...row, ...fields } : row)); };
+    const byo = (fields) => { j.byo = { ...j.byo, ...fields }; return state(); };
+    const base = journal({
+      'GET /app/agents/api/state': state,
+      'GET /app/agents/api/enable': () => ({ operation: j.operation }),
+      'GET /app/agents/api/pairing': () => ({ now: '2026-11-14T12:00:00Z', today: '20261114', pairing: j.code, connections: j.agents.filter((row) => row.kind === 'oauth') }),
+      'GET /app/agents/api/byo/relay/commands': { setup: 'echo setup', remove: 'echo remove' },
+      [`GET /app/agents/api/memories/${SOURCE}`]: (u) => {
+        const before = [u.searchParams.get('before_day'), u.searchParams.get('before_segment')];
+        const under = (row) => before[0] === null || row.day < before[0] || (row.day === before[0] && row.segment < before[1]);
+        const rows = j.memories.filter(under).sort((a, b) => (`${b.day}${b.segment}` < `${a.day}${a.segment}` ? -1 : 1));
+        const page = rows.slice(0, j.pageSize || 30);
+        const last = page.at(-1);
+        return { memories: page, next: rows.length > page.length ? { day: last.day, segment: last.segment } : null, complete: true };
+      },
+    });
+    const changes = [
+      ['PUT', /\/api\/capability$/, (_path, body) => { j.me = body.enabled; return { enabled: j.me }; }],
+      ['POST', /\/api\/enable$/, () => { j.operation = { phase: 'waiting', portal_url: 'https://services.example/consent' }; return { operation: j.operation }; }],
+      ['PUT', /\/api\/local-door$/, (_path, body) => { j.local = body.enabled; return {}; }],
+      ['PUT', /\/api\/lan-door$/, (_path, body) => { j.lan = body.enabled; return {}; }],
+      ['PUT', /\/api\/byo$/, (_path, body) => byo(body.hostname ? { ...BYO, hostname: body.hostname.toLowerCase(), enabled: body.enabled, account_uri: null, next_action: 'register_account' } : { enabled: body.enabled })],
+      ['DELETE', /\/api\/byo$/, () => { j.byo = { hostname: null, enabled: false }; return state(); }],
+      ['PUT', /\/api\/byo\/relay$/, (_path, body) => byo({ relay: { ...body, state: 'connecting' } })],
+      ['POST', /\/trust-again$/, () => { byo({ relay: { ...j.byo.relay, state: 'connected' } }); return { ok: true }; }],
+      ['POST', /\/api\/byo\/account(\/replace)?$/, () => { j.accounts += 1; return byo({ account_uri: `https://acme.example.test/acct/${j.accounts}`, next_action: 'publish_caa', enabled: false }); }],
+      ['POST', /\/account\/replace$/, () => { j.sme = { ...j.sme, replace_pending: true }; return state(); }],
+      ['POST', /\/account\/notice\/dismiss$/, () => { j.sme = null; return {}; }],
+      ['POST', /\/replay-notices\/[^/]+\/dismiss$/, (path) => { const id = path.split('/').at(-2); j.notices = j.notices.filter((row) => row.id !== id); return {}; }],
+      ['PUT', /\/suggestions$/, (path, body) => { set(path, { suggestions_enabled: body.enabled }); return { enabled: body.enabled }; }],
+      ['PUT', /\/pause$/, (path, body) => { set(path, { paused: body.paused ? { by: 'owner', since: '2026-11-14T12:00:00Z' } : null, paused_attempts: { count: 0, last_at: null } }); return { ok: true }; }],
+      ['PUT', /\/permission$/, (path, body) => {
+        const categories = [...body.categories];
+        if (categories.includes('entities') && !categories.includes('profile_pics')) categories.push('no_profile_pics');
+        if (categories.includes('places')) categories.push(`places_${body.places_precision || 'full'}`);
+        const scope = body.scope === 'facets' ? { kind: 'facets', ids: body.facets.map((name) => ({ work: 'f1', home: 'f2' })[name]) } : { kind: 'whole_journal' };
+        set(path, { permission: { ...agent(path).permission, read: { categories, scope } } });
+        return { permission: agent(path).permission };
+      }],
+      ['PATCH', /\/connections\/bearer\/[^/]+$/, (path, body) => { set(path, { name: body.name.replace(/ +/g, ' ').trim() }); return { name: body.name }; }],
+      ['DELETE', /\/api\/connections\/[^/]+\/[^/]+$/, (path) => { const gone = agent(path); j.agents = j.agents.filter((row) => row !== gone); return null; }],
+      ['POST', /\/api\/pairing$/, (_path, body) => {
+        j.generation += 1;
+        j.code = { expires_at: '2026-11-14T12:10:00Z', generation: j.generation, locked: false, door: body.door };
+        return { code: `CODE000${j.generation}`, now: '2026-11-14T12:00:00Z', ...j.code };
+      }],
+      ['DELETE', /\/api\/segment\//, (path, body) => {
+        const gone = j.memories.find((row) => row.segment === decodeURIComponent(path.split('/').at(-1)));
+        j.memories = j.memories.filter((row) => row !== gone);
+        if (body.erase) return { erased: true };
+        j.trash.push(gone);
+        return { trash: { id: 'trash-1', erase_at: '2026-11-21T12:00:00Z' } };
+      }],
+      ['POST', /\/trash\/recover$/, (_path, body) => { j.memories = [...j.memories, ...j.trash.splice(0)]; return { done: body.ids, failed: [] }; }],
+    ];
+    j.answers = (url, opts, call) => {
+      const { pathname } = new URL(url, ORIGIN);
+      const body = opts?.body ? JSON.parse(opts.body) : {};
+      const hit = changes.find(([method, path]) => method === call.method && path.test(pathname));
+      if (!hit) return base(url, opts);
+      j.changes.push(call);
+      const commit = () => { j.commits += 1; return hit[2](pathname, body); };
+      const ending = typeof j.ending === 'function' ? j.ending : ENDINGS[j.ending];
+      ending(call, commit);
+      return undefined;
+    };
+    // Makes a change that is out, as the journal would once it gets to it.
+    j.make = (call) => {
+      const { pathname } = new URL(call.url, ORIGIN);
+      j.commits += 1;
+      return changes.find(([method, path]) => method === call.method && path.test(pathname))[2](pathname, call.body ? JSON.parse(call.body) : {});
+    };
+    return j;
+  }
+
+  async function keepingPage(start, address = '/app/agents/') {
+    const j = keeping(start);
+    const p = await boot(env, address, { answers: j.answers });
+    return { p, j };
+  }
+
+  const LANE = (id) => async (p) => { p.press(p.q(`[data-lane="${id}"]`)); await settle(); };
+  const act = (action) => (p) => p.press(p.qa(`[data-action="${action}"]`).at(-1));
+  const agentPage = (key) => async (p) => { p.press(p.q(`[data-connection="${key}"]`)); await settle(); };
+  // Each switch, by what a press on it does while it is on, and while it is off.
+  const POWER = { 'solstone.me': ['me-off', 'turn-on'], network: ['lan-off', 'lan-on'], device: ['own-off', 'own-on'] };
+  const power = (p, name) => POWER[name].map((action) => p.q(`[role="switch"][data-action="${action}"]`)).find(Boolean);
+  const onOff = (p, name) => power(p, name)?.getAttribute('aria-checked');
+  const dialogOpen = (p) => Boolean(p.q('.modal'));
+  const listed = (p, key) => Boolean(p.q(`.ag-row[data-connection="${key}"]`));
+  const asked = (selector) => (p) => { p.press(p.q(selector)); answerQuestion(p); };
+  const tick = (p, word, on) => { const box = p.q(`input[name="category"][value="${word}"]`); box.checked = on; p.doc.dispatch(box, { type: 'change' }); };
+  const ticked = (p, word) => Boolean(p.q(`input[name="category"][value="${word}"]`)?.checked);
+  const place = (memory) => `${memory.day}/${memory.stream}/${memory.segment}`;
+  const recoverIn = (p) => p.notices.flatMap((notice) => notice.buttons || []).filter((button) => button.label === said(p, 'journal.window.agents.trash.copy.recover.recover')).at(-1);
+
+  // `done` is what the owner sees of a change that was made, `typed` what has
+  // to outlive a bad ending, and `about` whom a notice names once the owner
+  // has gone somewhere else.
+  const CHANGES = {
+    'solstone.me off': {
+      start: { me: true }, before: async (p) => { await LANE('me')(p); p.press(power(p, 'solstone.me')); },
+      act: act('turn-off'), done: (p) => onOff(p, 'solstone.me') === 'false' && !dialogOpen(p), repeatable: true,
+    },
+    'solstone.me on': {
+      before: LANE('me'), act: act('turn-on'), done: (p) => onOff(p, 'solstone.me') === 'true', repeatable: true,
+      refusal: ['agents_config_invalid', 409],
+    },
+    'solstone.me, asking for approval': {
+      start: { address: null }, before: LANE('me'), act: act('turn-on'), done: (p) => Boolean(p.q('a[data-solstone-outside]')), follows: true,
+    },
+    'your network on': {
+      before: (p) => p.press(power(p, 'network')), act: act('lan-door-on'), done: (p) => onOff(p, 'network') === 'true' && !dialogOpen(p), repeatable: true,
+    },
+    'your network off': {
+      start: { lan: true }, before: (p) => p.press(power(p, 'network')), act: act('lan-door-off'), done: (p) => onOff(p, 'network') === 'false' && !dialogOpen(p), repeatable: true,
+    },
+    'this device on': { start: { local: false }, act: act('own-on'), done: (p) => onOff(p, 'device') === 'true', repeatable: true },
+    'this device off': { before: (p) => p.press(power(p, 'device')), act: act('door-off'), done: (p) => onOff(p, 'device') === 'false' && !dialogOpen(p), repeatable: true },
+    'disconnect an agent': {
+      before: agentPage('oauth:g1'), act: asked('[data-revoke]'), done: (p) => Boolean(p.q('[data-agents-heading]')) && !listed(p, 'oauth:g1') && listed(p, 'oauth:g2'),
+      about: CLAUDE.name, asks: true,
+    },
+    'revoke a key': {
+      before: agentPage('bearer:k1'), act: asked('[data-revoke]'), done: (p) => Boolean(p.q('[data-agents-heading]')) && !listed(p, 'bearer:k1') && listed(p, 'oauth:g2'),
+      about: KEY.name, asks: true,
+    },
+    'what an agent may see': {
+      before: async (p) => { await agentPage('oauth:g1')(p); tick(p, 'places', true); tick(p, 'notes', false); },
+      act: (p) => p.press(p.q('[data-save-permission]')),
+      done: (p, j) => listed(p, 'oauth:g1') && j.agents[0].permission.read.categories.includes('places') && !j.agents[0].permission.read.categories.includes('notes'),
+      typed: (p) => ticked(p, 'places') && !ticked(p, 'notes') && ticked(p, 'transcripts'), about: CLAUDE.name, repeatable: true,
+      refusal: ['permission_conflict', 409],
+    },
+    'a key\'s name': {
+      before: agentPage('bearer:k1'), act: (p) => { p.press(p.q('[data-rename]')); answerQuestion(p, 'my  script'); },
+      done: (p) => listed(p, 'bearer:k1') && p.q('.ag-row[data-connection="bearer:k1"]').textContent.includes('my script'), about: KEY.name, repeatable: true,
+      refusal: ['connection_rename_unsupported', 409],
+    },
+    pause: {
+      before: agentPage('oauth:g1'), act: (p) => p.press(p.q('[data-pause]')), done: (p) => Boolean(p.q('[data-paused="owner"]')), about: CLAUDE.name, repeatable: true,
+      refusal: ['connection_store_unavailable', 503],
+    },
+    resume: { before: agentPage('oauth:g2'), act: (p) => p.press(p.q('[data-pause]')), done: (p) => !p.q('[data-paused]') && Boolean(p.q('[data-pause]')), about: PAUSED.name, repeatable: true },
+    suggestions: {
+      before: agentPage('oauth:g1'), act: (p) => p.press(p.q('[data-suggestions-switch]')), done: (p) => p.q('[data-suggestions-switch]')?.getAttribute('aria-checked') === 'false',
+      about: CLAUDE.name, repeatable: true, refusal: ['not_found', 404],
+    },
+    'your domain on': { start: { byo: BYO }, before: LANE('byo'), act: act('byo-on'), done: (p) => Boolean(p.q('[data-action="byo-off"]')), repeatable: true, refusal: ['byo_transition_failed', 409] },
+    'your domain off': { start: { byo: { ...BYO, enabled: true } }, before: LANE('byo'), act: act('byo-off'), done: (p) => Boolean(p.q('[data-action="byo-on"]')), repeatable: true },
+    'your domain removed': {
+      start: { byo: BYO }, before: LANE('byo'), act: asked('[data-action="byo-remove"]'), done: (p) => Boolean(p.q('[data-byo-removed]')) && !p.q('[data-action="byo-remove"]'),
+      asks: true, refusal: ['byo_transition_failed', 409],
+    },
+    'your domain registered': {
+      start: { byo: { ...BYO, account_uri: null, next_action: 'register_account' } }, before: LANE('byo'), act: act('byo-register'), done: (p) => Boolean(p.q('[data-byo-step="dns"]')),
+      refusal: ['account_state_corrupt', 409],
+    },
+    'the certificate registration replaced': {
+      start: { byo: { ...BYO, next_action: 'account_key_lost' } }, before: LANE('byo'), act: asked('[data-action="byo-replace"]'), done: (p) => !p.q('[data-action="byo-replace"]'),
+      asks: true, refusal: ['account_dir_failed', 500],
+    },
+    'your server': {
+      start: { byo: BYO }, before: async (p) => { await LANE('byo')(p); p.byId('byo-relay-address').value = '203.0.113.99'; p.byId('byo-relay-port').value = '2222'; },
+      act: act('byo-relay-save'), done: (p, j) => j.byo.relay.address === '203.0.113.99' && p.byId('byo-relay-address').defaultValue === '203.0.113.99',
+      typed: (p) => p.byId('byo-relay-address').value === '203.0.113.99' && p.byId('byo-relay-port').value === '2222', repeatable: true, refusal: ['byo_relay_mutation_failed', 409],
+    },
+    'the server trusted again': {
+      start: { byo: { ...BYO, enabled: true, socket_listening: true, relay: { ...BYO.relay, state: 'host_key_changed' } } }, before: LANE('byo'), act: act('byo-relay-trust-again'),
+      done: (p) => !p.q('[data-action="byo-relay-trust-again"]'),
+    },
+    'the address brought back': {
+      start: { me: true, status: 'account_changed', sme: { replace_pending: false } }, before: LANE('me'), act: act('sme-account-replace'), done: (p) => !p.q('[data-action="sme-account-replace"]'),
+    },
+    'the notice of an address brought back': {
+      start: { me: true, sme: { replaced: { address: ADDRESS_ME, replaced_at: '2026-11-13T12:00:00Z' } } }, act: act('dismiss-sme-replaced'), done: (p) => !p.q('[data-sme-replaced]'), repeatable: true,
+    },
+    'a replay notice': {
+      start: { notices: [{ id: 'n1', name: 'Claude', door: 'local', dismissed: false }] }, act: act('dismiss-replay'), done: (p) => !p.q('[data-action="dismiss-replay"]'), repeatable: true,
+    },
+    'a memory moved to the trash': {
+      before: agentPage('oauth:g1'), act: (p) => { p.press(p.q(`[data-memory-delete="${place(MEMORY)}"]`)); p.press(p.q('[data-memory-confirm]')); },
+      done: (p) => Boolean(p.q('[data-memory-delete]')) && !p.q(`[data-memory-delete="${place(MEMORY)}"]`), refusal: ['segment_delete_held', 409],
+    },
+    'a memory erased': {
+      before: agentPage('oauth:g1'), act: (p) => { p.press(p.q(`[data-memory-delete="${place(MEMORY)}"]`)); p.press(p.q('[data-memory-erase-step]')); p.press(p.q('[data-memory-erase]')); },
+      done: (p) => Boolean(p.q('[data-memory-delete]')) && !p.q(`[data-memory-delete="${place(MEMORY)}"]`), refusal: ['segment_delete_held', 409],
+    },
+    'a memory recovered': {
+      before: async (p) => { await agentPage('oauth:g1')(p); p.press(p.q(`[data-memory-delete="${place(MEMORY)}"]`)); p.press(p.q('[data-memory-confirm]')); await settle(); },
+      made: 1, act: (p) => { void recoverIn(p).onClick(); }, done: (p) => Boolean(p.q(`[data-memory-delete="${place(MEMORY)}"]`)), quiet: true,
+    },
+  };
+
+  const stuck = (p) => p.main.querySelectorAll('[aria-busy="true"], [aria-disabled="true"]').length;
+  async function pressed(change, ending) {
+    const { p, j } = await keepingPage(change.start);
+    await change.before?.(p, j);
+    await settle();
+    // What `before` did is behind it.
+    j.changes.length = j.commits = 0;
+    const quiet = stuck(p);
+    j.ending = ending;
+    change.act(p);
+    await settle();
+    return { p, j, busy: () => stuck(p) - quiet };
+  }
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    await test(`${name}: made, and the reply lost, it ends as made, sent once`, async () => {
+      for (const ending of ['ok', ...AFTER_COMMIT]) {
+        const { p, j, busy } = await pressed(change, ending);
+        await pass(p, 1000);
+        assert.ok(j.changes.length === 1 && j.commits === 1, `${ending}: ${j.changes.length} sent, ${j.commits} made`);
+        assert.ok(change.done(p, j), `${ending}: shown as made (says "${told(p)}")`);
+        assert.ok(!told(p).includes(unsettled(p)) && !told(p).includes('later work failed'), `${ending}: and no doubt left (says "${told(p)}")`);
+        assert.ok(busy() <= 0, `${ending}: nothing stays busy`);
+      }
+    });
+
+    await test(`${name}: made while the link goes, it is shown as made on the return`, async () => {
+      const { p, j } = await pressed(change, (call, commit) => { commit(); call.window.setLink(true); call.fail(new TypeError('Failed to fetch')); });
+      assert.ok(!change.done(p, j), 'not shown as made before anyone knows');
+      p.setLink(false);
+      await pass(p, 6000);
+      assert.ok(j.changes.length === 1 && j.commits === 1, `${j.changes.length} sent, ${j.commits} made`);
+      assert.ok(change.done(p, j), `shown as made (says "${told(p)}")`);
+    });
+
+    await test(`${name}: not made, and no answer, it says it can't tell and never shows it as made`, async () => {
+      const { p, j, busy } = await pressed(change, 'never');
+      await pass(p, 1000);
+      assert.ok(j.changes.length === 1 && j.commits === 0, 'sent once');
+      assert.ok(!change.done(p, j), 'not shown as made');
+      assert.ok(told(p).at(-1) === unsettled(p), `the page says so (says "${told(p)}")`);
+      assert.ok(busy() <= 0, 'and the control works at once');
+      if (change.typed) assert.ok(change.typed(p), 'what was picked or typed stays');
+      // The same press again.
+      j.ending = 'ok';
+      change.act(p);
+      await settle();
+      if (change.repeatable) {
+        await pass(p, 1000);
+        assert.ok(j.changes.length === 2 && j.commits === 1 && change.done(p, j), `it goes again and is made (${j.changes.length} sent, says "${told(p)}")`);
+        return;
+      }
+      assert.ok(j.changes.length === 1, 'nothing goes again by itself');
+      assert.ok(Boolean(p.q('.convey-question')), 'the owner is asked first');
+      answerQuestion(p, null);
+      await settle();
+      assert.ok(j.changes.length === 1 && !change.done(p, j), 'and a no sends nothing');
+    });
+
+    await test(`${name}: made after the page gave up waiting, the late reply shows it`, async () => {
+      const { p, j, busy } = await pressed(change, 'held');
+      assert.ok(change.quiet || busy() > 0 || !p.q('.modal'), 'busy while it is out');
+      await pass(p, 125000);
+      assert.ok(j.changes.length === 1 && told(p).at(-1) === unsettled(p), `it says it can't tell (says "${told(p)}")`);
+      const held = j.changes[0];
+      held.answer(j.make(held));
+      await pass(p, 1000);
+      assert.ok(change.done(p, j), `shown as made (says "${told(p)}")`);
+    });
+
+    await test(`${name}: an answer that access has ended is that, and nothing was removed or changed`, async () => {
+      const { p, j } = await pressed(change, 'ended');
+      assert.ok(j.changes.length === 1 && !change.done(p, j), 'not shown as made');
+      assert.ok(told(p).at(-1) === 'journal says no', `the journal's own words (says "${told(p)}")`);
+      assert.ok(p.reads('/api/shell').length === 1, 'and access is checked');
+    });
+
+    if (change.refusal) {
+      await test(`${name}: a refusal shows the journal's reason`, async () => {
+        const [reason, status] = change.refusal;
+        const { p, j, busy } = await pressed(change, (call) => call.answer({ reason_code: reason, error: 'journal says no' }, status));
+        assert.ok(j.changes.length === 1 && !change.done(p, j), 'sent once, and not shown as made');
+        assert.ok(told(p).at(-1) === 'journal says no', `says "${told(p)}"`);
+        assert.ok(busy() <= 0, 'nothing stays busy');
+        if (change.typed) assert.ok(change.typed(p), 'what was picked or typed stays');
+      });
+    }
+
+    if (change.about) {
+      await test(`${name}: ending somewhere else, it leaves that page alone and names whom it was about`, async () => {
+        for (const ending of ['commit-500', 'never']) {
+          const { p, j } = await pressed(change, 'held');
+          // Back to the list, with the change still out, and to another agent.
+          p.press(p.q('[data-route="home"]'));
+          await settle();
+          const other = change.about === CLAUDE.name ? 'oauth:g2' : 'oauth:g1';
+          await agentPage(other)(p);
+          const heading = p.q('h1').textContent;
+          const call = j.changes[0];
+          ENDINGS[ending](call, () => j.make(call));
+          await pass(p, 1000);
+          assert.ok(p.q('h1').textContent === heading && p.window.location.hash === `#agent/${other.replace(':', '/')}`, `${ending}: the owner stays where they went (${p.q('h1').textContent})`);
+          if (ending === 'never') assert.ok(p.notices.length === 1 && p.notices[0].title === change.about && p.notices[0].message === unsettled(p), `it says whom (${p.notices.map((notice) => notice.title)})`);
+          else assert.ok(p.notices.length === 0, `nothing to tell (${told(p)})`);
+        }
+      });
+    }
+  }
+
+  // ---- a code that only its own reply ever shows
+
+  // The connect dialog with an agent picked, which asks for a code by itself.
+  async function connecting(ending, start) {
+    const { p, j } = await keepingPage(start);
+    j.ending = ending;
+    p.press(p.q('[data-action="connect"]'));
+    await settle();
+    p.press(p.q('[data-agent="codex"]'));
+    await settle();
+    return { p, j };
+  }
+  const codeShown = (p) => p.q('.copy-code')?.textContent.replace(/\s/g, '') || '';
+  const openKind = (p) => p.q('[data-open-pairing]')?.getAttribute('data-open-pairing');
+  const minting = (p) => Boolean(p.q('[data-minting-code]'));
+
+  await test('a code whose reply is lost is asked for once: the dialog says one is open, and nothing says it failed', async () => {
+    for (const ending of AFTER_COMMIT) {
+      const { p, j } = await connecting(ending);
+      await pass(p, 1000);
+      assert.ok(j.changes.length === 1 && j.commits === 1, `${ending}: ${j.changes.length} sent`);
+      assert.ok(codeShown(p) === '' && !minting(p) && openKind(p) === 'same', `${ending}: it says a code is open (${openKind(p)})`);
+      assert.ok(p.notices.length === 0, `${ending}: nothing claims it failed (${told(p)})`);
+      // Neither another agent, nor the dialog opened again, asks for a second one.
+      p.press(p.q('[data-agent="claude-code"]') || p.q('[data-agent]'));
+      await settle();
+      p.press(p.q('button[data-close-modal]'));
+      await settle();
+      p.press(p.q('[data-action="connect"]'));
+      await settle();
+      p.press(p.q('[data-agent="codex"]'));
+      await pass(p, 30000);
+      assert.ok(j.changes.length === 1 && openKind(p) === 'same', `${ending}: still one (${j.changes.length})`);
+      // The owner's own press does, and shows it.
+      j.ending = 'ok';
+      p.press(p.q('[data-action="new-code"]'));
+      await settle();
+      assert.ok(j.changes.length === 2 && codeShown(p) === `CODE000${j.generation}`, `${ending}: the new one is shown (${codeShown(p)})`);
+    }
+  });
+
+  await test('a code nobody could confirm: the page says so, and only the owner\'s yes asks for another', async () => {
+    const { p, j } = await connecting('never');
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 1 && told(p).join() === unsettled(p), `says it can't tell (${told(p)})`);
+    assert.ok(!minting(p) && Boolean(p.q('[data-action="new-code"]')), 'and the dialog works on');
+    j.ending = 'ok';
+    p.press(p.q('button[data-close-modal]'));
+    await settle();
+    p.press(p.q('[data-action="connect"]'));
+    await settle();
+    p.press(p.q('[data-agent="codex"]'));
+    await settle();
+    assert.ok(j.changes.length === 1 && !p.q('.convey-question'), 'picking an agent asks for none by itself');
+    p.press(p.q('[data-action="new-code"]'));
+    await settle();
+    assert.ok(j.changes.length === 1 && Boolean(p.q('.convey-question')), 'the button asks the owner first');
+    answerQuestion(p, null);
+    await settle();
+    assert.ok(j.changes.length === 1 && codeShown(p) === '', 'a no asks for none');
+    p.press(p.q('[data-action="new-code"]'));
+    await settle();
+    answerQuestion(p);
+    await settle();
+    assert.ok(j.changes.length === 2 && codeShown(p) !== '', 'a yes asks for one, and shows it');
+  });
+
+  await test('a code that comes late is shown while its dialog is still open, and only then', async () => {
+    for (const closed of [false, true]) {
+      const { p, j } = await connecting('held');
+      assert.ok(minting(p), 'the dialog says it is being made');
+      await pass(p, 65000);
+      assert.ok(!minting(p) && told(p).join() === unsettled(p), 'then that nobody can tell');
+      if (closed) { p.press(p.q('button[data-close-modal]')); await settle(); }
+      j.changes[0].answer(j.make(j.changes[0]));
+      await settle();
+      assert.ok(j.changes.length === 1 && codeShown(p) === (closed ? '' : 'CODE0005'), `${closed}: ${codeShown(p)}`);
+      assert.ok(dialogOpen(p) !== closed, 'and no dialog opens by itself');
+    }
+  });
+
+  await test('a code refused says why, one asked for as access ended says that, and one that can\'t be asked for was never sent', async () => {
+    const refused = await connecting((call) => call.answer({ reason_code: 'pairing_create_failed', error: 'journal says no' }, 400));
+    assert.ok(told(refused.p).join() === 'journal says no' && !minting(refused.p), told(refused.p).join());
+    // The same code with a 500 is a write that went wrong, and can have made one.
+    const broken = await connecting((call, commit) => { commit(); call.answer({ reason_code: 'pairing_create_failed', error: 'journal says no' }, 500); });
+    assert.ok(broken.p.notices.length === 0 && openKind(broken.p) === 'same', told(broken.p).join());
+    const ended = await connecting('ended');
+    assert.ok(told(ended.p).join() === 'journal says no' && ended.p.reads('/api/shell').length === 1, 'access is checked');
+    const { p, j } = await keepingPage();
+    p.press(p.q('[data-action="connect"]'));
+    p.setLink(true);
+    p.press(p.q('[data-agent="codex"]'));
+    await pass(p, 6000);
+    assert.ok(j.changes.length === 0 && told(p).join() === unsettled(p, 'not_sent') && !minting(p), `not sent (${told(p)})`);
+  });
+
+  await test('a late code for one way in is never shown for another', async () => {
+    const { p, j } = await connecting('held', { lan: true });
+    const ways = () => p.qa('[data-way]').map((node) => node.getAttribute('data-way'));
+    await pass(p, 65000);
+    const other = ways().find((way) => way !== JSON.parse(j.changes[0].body).door);
+    assert.ok(Boolean(other), `there is another way (${ways()})`);
+    p.press(p.q(`[data-way="${other}"]`));
+    await settle();
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    assert.ok(j.changes.length === 1 && dialogOpen(p) && codeShown(p) === '', `no code under the other way (${codeShown(p)})`);
+  });
+
+  await test('a new code that nobody could confirm isn\'t taken for the one that was open before', async () => {
+    const { p, j } = await connecting('ok');
+    j.ending = 'never';
+    p.press(p.q('[data-action="new-code"]'));
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 2 && told(p).join() === unsettled(p), `it can't tell (${told(p)})`);
+  });
+
+  await test('a new code whose reply is lost takes the old one off the page, since it no longer works', async () => {
+    const { p, j } = await connecting('ok');
+    assert.ok(codeShown(p) === 'CODE0005');
+    j.ending = 'commit-no-answer';
+    p.press(p.q('[data-action="new-code"]'));
+    await pass(p, 1000);
+    assert.ok(j.changes.length === 2 && codeShown(p) === '' && openKind(p) === 'same', `no dead code is left (${codeShown(p)})`);
+  });
+
+  // ---- what a read or a redraw may not take away
+
+  const noAnswer = (p, prefix, status = 503) => p.statuses.push([(call) => call.method === 'GET' && call.url.startsWith(prefix), status]);
+
+  await test('a re-read with no answer leaves the page as it was, what was typed included, and the next one is taken', async () => {
+    const { p, j } = await keepingPage({ byo: { ...BYO, enabled: true } });
+    await LANE('byo')(p);
+    p.byId('byo-relay-address').value = '198.51.100.7';
+    noAnswer(p, '/app/agents/api/state');
+    await pass(p, 30000);
+    assert.ok(p.reads('/app/agents/api/state').length > 1, 'it was asked');
+    assert.ok(Boolean(p.q('[data-action="byo-off"]')) && p.byId('byo-relay-address').value === '198.51.100.7', 'the page and the typing stay');
+    p.statuses.length = 0;
+    j.byo = { ...j.byo, enabled: false };
+    await pass(p, 21000);
+    assert.ok(Boolean(p.q('[data-action="byo-on"]')) && p.byId('byo-relay-address').value === '198.51.100.7', 'the next answer is drawn');
+  });
+
+  await test('an older state never takes the place of a newer one', async () => {
+    const { p, j } = await keepingPage({ me: true, status: 'offline' });
+    p.holds.push((call) => call.url === '/app/agents/api/state');
+    p.clock.advance(20000);
+    await settle();
+    const older = p.calls.filter((call) => call.url === '/app/agents/api/state').at(-1);
+    p.holds.length = 0;
+    const before = agentsState({ connections: j.agents });
+    p.press(power(p, 'device'));
+    p.press(p.q('[data-action="door-off"]'));
+    await settle();
+    assert.ok(onOff(p, 'device') === 'false', 'the switch shows the change');
+    older.answer(before);
+    await settle();
+    assert.ok(onOff(p, 'device') === 'false', 'and keeps showing it');
+  });
+
+  await test('a change that was made is shown as made when the read after it gets no answer', async () => {
+    for (const name of ['solstone.me off', 'disconnect an agent', 'pause', 'suggestions', 'your domain off', 'a key\'s name']) {
+      const change = CHANGES[name];
+      const { p, j } = await keepingPage(change.start);
+      await change.before(p, j);
+      await settle();
+      noAnswer(p, '/app/agents/api/state', 500);
+      change.act(p);
+      await pass(p, 6000);
+      assert.ok(j.changes.length === 1 && change.done(p, j), `${name}: shown as made`);
+      assert.ok(!told(p).includes(unsettled(p)), `${name}: no doubt (${told(p)})`);
+    }
+  });
+
+  await test('a door turned off is shown as off only once the journal says it has closed', async () => {
+    for (const [name, door, which] of [['your network off', 'lan_door', 'network'], ['this device off', 'local_door', 'device']]) {
+      const change = CHANGES[name];
+      // Saved, and the read after it has no answer.
+      const { p, j } = await keepingPage(change.start);
+      await change.before(p, j);
+      await settle();
+      noAnswer(p, '/app/agents/api/state', 500);
+      change.act(p);
+      await pass(p, 6000);
+      assert.ok(j.changes.length === 1 && !dialogOpen(p) && onOff(p, which) === 'true', `${name}: not off on a guess`);
+      assert.ok(told(p).join() === unsettled(p), `${name}: and it says it can't tell (${told(p)})`);
+      p.statuses.length = 0;
+      await pass(p, 21000);
+      assert.ok(onOff(p, which) === 'false', `${name}: the next read shows it`);
+      // Saved, and still open when the journal answers.
+      let open = true;
+      const slow = keeping(change.start);
+      const answers = (url, opts, call) => {
+        const answer = slow.answers(url, opts, call);
+        const off = answer?.[door] && !answer[door].enabled && open;
+        return off ? { ...answer, [door]: { ...answer[door], listening: true } } : answer;
+      };
+      const q = await boot(env, '/app/agents/', { answers });
+      await change.before(q, slow);
+      await settle();
+      change.act(q);
+      await settle();
+      assert.ok(onOff(q, which) === 'true', `${name}: still open, and shown so`);
+      open = false;
+      await pass(q, 21000);
+      assert.ok(onOff(q, which) === 'false' && slow.changes.length === 1, `${name}: closed, once it has`);
+    }
+  });
+
+  await test('ticks not saved yet outlive a redraw, and give way to a change of the journal\'s own', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    tick(p, 'places', true);
+    tick(p, 'transcripts', false);
+    p.q('input[name="places_precision"][value="approx"]') && (p.q('input[name="places_precision"][value="approx"]').checked = true);
+    // Somebody took the notes away meanwhile.
+    j.agents = j.agents.map((item) => (item.id === 'g1' ? { ...item, permission: { ...item.permission, read: { ...item.permission.read, categories: ['transcripts'] } } } : item));
+    p.press(p.q('[data-suggestions-switch]'));
+    await settle();
+    assert.ok(p.q('[data-suggestions-switch]').getAttribute('aria-checked') === 'false', 'the page was drawn again');
+    assert.ok(ticked(p, 'places') && !ticked(p, 'transcripts'), 'the owner\'s own ticks stay');
+    assert.ok(!ticked(p, 'notes'), 'the journal\'s change shows');
+    // Another agent's page starts from its own access.
+    p.press(p.q('[data-route="home"]'));
+    await settle();
+    await agentPage('oauth:g2')(p);
+    assert.ok(!ticked(p, 'places') && ticked(p, 'transcripts'), 'and none of it is on another agent\'s page');
+  });
+
+  await test('a key\'s name asked for again starts from what was typed, and a name the journal can\'t take says so', async () => {
+    const { p, j } = await pressed(CHANGES['a key\'s name'], 'never');
+    await pass(p, 1000);
+    p.press(p.q('[data-rename]'));
+    assert.ok(p.q('.convey-question input').value === 'my  script', p.q('.convey-question input').value);
+    j.ending = (call) => call.answer({ reason_code: 'connection_rename_failed', error: 'journal says no' }, 400);
+    answerQuestion(p, 'what?');
+    await settle();
+    // The first name may still be saved, so the owner is asked before another goes.
+    answerQuestion(p);
+    await settle();
+    assert.ok(told(p).at(-1) === 'journal says no', told(p).at(-1));
+    // The same code for a name it could take can be a write that went wrong.
+    p.press(p.q('[data-rename]'));
+    answerQuestion(p, 'fine');
+    await settle();
+    assert.ok(told(p).at(-1) === unsettled(p), told(p).at(-1));
+  });
+
+  await test('memories already read stay while nothing answers, with the way to older ones', async () => {
+    const { p } = await keepingPage({ pageSize: 1, memories: [MEMORY, SECOND, { ...SECOND, segment: '080000_1' }] });
+    await agentPage('oauth:g1')(p);
+    p.press(p.q('[data-memories]'));
+    await settle();
+    const rows = () => p.qa('[data-memory-delete]').length;
+    p.press(p.q('[data-memories-older]'));
+    await settle();
+    assert.ok(rows() === 2, `two are read (${rows()})`);
+    noAnswer(p, '/app/agents/api/memories');
+    p.press(p.q('[data-memories-older]'));
+    await pass(p, 6000);
+    assert.ok(rows() === 2 && Boolean(p.q('[data-memories-failed]')) && Boolean(p.q('[data-memories-older]')), `they stay, and it says the rest couldn't be read (${rows()})`);
+    p.statuses.length = 0;
+    p.press(p.q('[data-memories-retry]'));
+    await settle();
+    assert.ok(rows() === 3 && !p.q('[data-memories-failed]'), `trying again goes on from there (${rows()})`);
+    // The count on the agent's row stays as well.
+    p.press(p.q('a.back'));
+    await settle();
+    p.press(p.q('[data-route="home"]'));
+    await settle();
+    const drawn = p.q('.ag-row[data-connection="oauth:g1"]').textContent;
+    noAnswer(p, '/app/agents/api/memories');
+    await agentPage('oauth:g1')(p);
+    await pass(p, 6000);
+    assert.ok(p.qa('[data-memory-delete]').length > 0 && !p.q('[data-memories-failed]'), 'its memories stay on its page');
+    p.press(p.q('[data-route="home"]'));
+    await pass(p, 6000);
+    assert.ok(p.q('.ag-row[data-connection="oauth:g1"]').textContent === drawn, 'and its count');
+  });
+
+  await test('a link to one memory stops looking when older ones can\'t be read, and doesn\'t say it is gone', async () => {
+    const j = keeping({ pageSize: 1 });
+    const answers = (url, opts, call) => (url.includes('before_day') ? undefined : j.answers(url, opts, call));
+    const p = makePage(env, `/app/agents/#memories/${SOURCE}/${SECOND.day}/${SECOND.segment}`, { answers });
+    p.loadScript();
+    p.place();
+    p.view = p.window.SolViews.mount('agents', {});
+    await settle();
+    for (let i = 0; i < 4; i += 1) {
+      p.calls.filter((call) => call.url.includes('before_day') && !call.settled).forEach((call) => call.answer({ error: 'no' }, 500));
+      await settle();
+    }
+    assert.ok(p.reads(`/app/agents/api/memories/${SOURCE}?before_day`).length === 1, 'asked once');
+    assert.ok(Boolean(p.q('[data-memories-failed]')) && !p.q('[data-memory-gone]'), 'it says the rest couldn\'t be read');
+  });
+
+  // ---- where the owner is
+
+  await test('activity that answers after the owner went elsewhere, or asked for other activity, is dropped', async () => {
+    const { p } = await keepingPage();
+    p.holds.push((call) => call.url.startsWith('/app/agents/api/activity'));
+    p.press(p.q('[data-route="activity"]'));
+    await settle();
+    await agentPage('oauth:g2')(p);
+    const heading = p.q('h1').textContent;
+    p.calls.at(-1).answer({ entries: [ENTRY], counts: {} });
+    p.calls.filter((call) => call.url.startsWith('/app/agents/api/activity')).forEach((call) => call.answer({ entries: [ENTRY], counts: {} }));
+    await settle();
+    assert.ok(p.q('h1').textContent === heading && p.window.location.hash === '#agent/oauth/g2', `${p.q('h1').textContent}`);
+  });
+
+  await test('an agent the journal no longer lists has no page left, and a change to it says so', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    j.agents = j.agents.filter((item) => item.id !== 'g1');
+    j.ending = (call) => call.answer({ reason_code: 'connection_not_found', error: 'journal says no' }, 404);
+    p.press(p.q('[data-pause]'));
+    await settle();
+    assert.ok(told(p).join() === 'journal says no' && Boolean(p.q('[data-agents-heading]')) && !listed(p, 'oauth:g1'), 'the list without it is shown');
+  });
+
+  await test('a pause is never shown as lifted because the journal can\'t read what it keeps', async () => {
+    const held = (item) => ({ ...item, paused: null, permission: { ...item.permission, evaluation: 'hold' } });
+    for (const seen of [
+      (j) => ({ ...agentsState({ connections: j.agents.map((item) => ({ ...item, paused: null })) }), agent_state_unreadable: true }),
+      (j) => agentsState({ connections: j.agents.map(held) }),
+    ]) {
+      const { p, j } = await keepingPage();
+      await agentPage('oauth:g2')(p);
+      j.ending = 'commit-500';
+      p.holds.push((call) => call.url === '/app/agents/api/state');
+      p.press(p.q('[data-pause]'));
+      await settle();
+      p.calls.filter((call) => call.url === '/app/agents/api/state' && !call.settled).forEach((call) => call.answer(seen(j)));
+      await settle();
+      assert.ok(told(p).at(-1) === unsettled(p), `it can't tell (${told(p)})`);
+    }
+  });
+
+  await test('a removal nobody could confirm is settled by the next list without the agent', async () => {
+    const { p, j } = await pressed({ ...CHANGES['disconnect an agent'], start: { me: true, status: 'offline' } }, 'never');
+    await pass(p, 1000);
+    const marks = () => p.window.sessionStorage.getItem('solstone.openWrites');
+    assert.ok(marks() !== null && listed(p, 'oauth:g1') === false, 'it is open, on the agent\'s own page');
+    p.press(p.q('[data-route="home"]'));
+    await settle();
+    assert.ok(listed(p, 'oauth:g1'), 'still listed, since the journal lists it');
+    j.agents = j.agents.filter((item) => item.id !== 'g1');
+    await pass(p, 21000);
+    assert.ok(!listed(p, 'oauth:g1') && marks() === null, `gone from the list, and settled (${marks()})`);
+  });
+
+  // ---- the owner's own domain, in steps
+
+  await test('a domain\'s address and its registration are two changes, and the second waits for the first', async () => {
+    const start = { byo: { hostname: null, enabled: false, relay: null, next_action: 'set_hostname' } };
+    const typed = async (ending) => {
+      const { p, j } = await keepingPage(start);
+      await LANE('byo')(p);
+      if (p.q('[data-action="byo-setup"]')) { p.press(p.q('[data-action="byo-setup"]')); await settle(); }
+      p.byId('byo-hostname').value = 'Journal.example.test';
+      j.ending = ending;
+      p.press(p.q('[data-action="byo-save"]'));
+      await pass(p, 1000);
+      return { p, j };
+    };
+    const lost = await typed('never');
+    assert.ok(lost.j.changes.length === 1 && told(lost.p).join() === unsettled(lost.p), `the first alone (${lost.j.changes.length})`);
+    assert.ok(lost.p.byId('byo-hostname').value === 'Journal.example.test', 'the name stays');
+    const done = await typed('commit-no-answer');
+    assert.ok(done.j.changes.length === 2, `both, once each (${done.j.changes.length})`);
+    const half = await typed((call, commit) => (call.method === 'PUT' ? call.answer(commit()) : call.answer({ reason_code: 'key_generation_failed', error: 'journal says no' }, 500)));
+    assert.ok(told(half.p).join() === 'journal says no' && Boolean(half.p.q('[data-action="byo-remove"]')), 'the address is saved, and the page says what isn\'t');
+    half.j.ending = 'ok';
+    half.p.press(half.p.q('[data-action="byo-register"]'));
+    await settle();
+    assert.ok(half.j.changes.length === 3 && half.j.changes[2].url === '/app/agents/api/byo/account' && Boolean(half.p.q('[data-byo-step="dns"]')), 'the rest goes on from there');
+  });
+
+  await test('the undo of a domain turned off says how it ended, also from another view', async () => {
+    for (const away of [false, true]) {
+      for (const [ending, words] of [
+        ['commit-500', (p) => ''],
+        ['never', (p) => unsettled(p)],
+        [(call) => call.answer({ reason_code: 'byo_transition_failed', error: 'journal says no' }, 409), () => 'journal says no'],
+      ]) {
+        const { p, j } = await keepingPage({ byo: { ...BYO, enabled: true } });
+        await LANE('byo')(p);
+        p.press(p.q('[data-action="byo-off"]'));
+        await settle();
+        const undo = p.notices.at(-1).buttons[0];
+        p.notices.length = 0;
+        if (away) p.leave();
+        j.ending = ending;
+        undo.onClick();
+        await pass(p, 2000);
+        assert.ok(j.changes.length === 2 && told(p).join() === words(p), `${away}: says "${told(p)}"`);
+        assert.ok(j.byo.enabled === (ending === 'commit-500'));
+        if (!away) assert.ok(Boolean(p.q('[data-action="byo-off"]')) === j.byo.enabled, 'and the page shows what the journal has');
+      }
+    }
+  });
+
+  await test('a turn-on that is running already is shown, not called a failure', async () => {
+    const { p, j } = await keepingPage({ address: null });
+    await LANE('me')(p);
+    j.operation = { phase: 'waiting', portal_url: 'https://services.example/consent' };
+    j.ending = (call) => call.answer({ reason_code: 'service_busy', error: 'journal says no' }, 503);
+    act('turn-on')(p);
+    await settle();
+    assert.ok(Boolean(p.q('a[data-solstone-outside]')) && p.notices.length === 0 && p.opened.length === 0, `the way on is shown (${told(p)})`);
+  });
+
+  await test('the way to approval opens by itself for the press alone, never for a late answer', async () => {
+    const change = CHANGES['solstone.me, asking for approval'];
+    const quick = await pressed(change, 'ok');
+    assert.ok(quick.p.opened.length === 1, 'the press opens it');
+    const { p, j } = await pressed(change, 'held');
+    await pass(p, 65000);
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    assert.ok(change.done(p) && p.opened.length === 0, 'late, the page only shows it');
+  });
+
+  await test('a refused turn-off can have called off a waiting approval, so it isn\'t told as nothing changed', async () => {
+    const { p, j } = await pressed(CHANGES['solstone.me off'], (call) => call.answer({ reason_code: 'agents_config_invalid', error: 'journal says no' }, 409));
+    assert.ok(j.changes.length === 1 && told(p).join() === unsettled(p) && onOff(p, 'solstone.me') === 'true', `it can't tell (${told(p)})`);
+  });
+
+  // ---- a memory's receipts
+
+  await test('a delete known only from the list claims no more than that, and an item already back counts as recovered', async () => {
+    const title = (kind) => said(kind.p, kind.id);
+    const moved = await pressed(CHANGES['a memory moved to the trash'], 'commit-500');
+    const labels = (notice) => (notice.buttons || []).map((button) => button.label);
+    const [recover, openTrash] = ['journal.window.agents.trash.copy.recover.recover', 'journal.window.agents.trash.copy.open.trash.open.trash'].map((id) => said(moved.p, id));
+    assert.ok(moved.p.notices.at(-1).title === title({ p: moved.p, id: 'journal.window.agents.title.moved.to.the.trash' }) && labels(moved.p.notices.at(-1)).join() === openTrash, labels(moved.p.notices.at(-1)).join());
+    moved.p.notices.at(-1).buttons[0].onClick();
+    assert.ok(moved.p.moves.join() === '/app/settings#trash' && moved.p.loads.length === 0, 'the trash opens through the router');
+    const erased = await pressed(CHANGES['a memory erased'], 'commit-500');
+    assert.ok(erased.p.notices.at(-1).title === said(erased.p, 'journal.window.agents.title.your.journal.didn.t.answer'), 'it may be erased or in the trash');
+    // Deleted from another window before.
+    const gone = await pressed(CHANGES['a memory moved to the trash'], (call, commit) => { commit(); call.answer({ reason_code: 'invalid_segment_or_stream', error: 'journal says no' }, 404); });
+    assert.ok(CHANGES['a memory moved to the trash'].done(gone.p) && !told(gone.p).includes('journal says no'));
+    // Recovered from the trash page before this press.
+    const back = await pressed(CHANGES['a memory recovered'], (call, commit) => { commit(); call.answer({ done: [], failed: [{ id: 'trash-1', reason: 'journal says no' }] }); });
+    assert.ok(back.p.notices.at(-1).title === said(back.p, 'journal.window.agents.memory.receipt.recovered'), back.p.notices.at(-1).title);
+    const left = await pressed(CHANGES['a memory recovered'], (call) => call.answer({ done: [], failed: [{ id: 'trash-1', reason: 'journal says no' }] }));
+    assert.ok(told(left.p).at(-1) === 'journal says no' && labels(left.p.notices.at(-1)).join() === openTrash && recover !== openTrash, told(left.p).at(-1));
+  });
+
+  // ---- what follows a running step
+
+  await test('the code\'s watch and the turn-on\'s rest with the page, look once on the return, and outlast a look with no answer', async () => {
+    const watched = await connecting('ok');
+    const running = await keepingPage({ address: null, operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } });
+    for (const [{ p }, url, every] of [[watched, '/app/agents/api/pairing', 2000], [running, '/app/agents/api/enable', 1500]]) {
+      const looks = () => p.reads(url).length;
+      let before = looks();
+      await pass(p, every * 2);
+      assert.ok(looks() > before, `${url} is followed`);
+      noAnswer(p, url);
+      await pass(p, 8000);
+      p.statuses.length = 0;
+      before = looks();
+      await pass(p, 8000);
+      assert.ok(looks() > before, `${url}: a look with no answer doesn't end it`);
+      p.setLink(true);
+      await pass(p, 1000);
+      before = looks();
+      await pass(p, 30000);
+      assert.ok(looks() === before, `${url}: nothing is asked while the link is lost (${looks() - before})`);
+      p.setLink(false);
+      await settle();
+      assert.ok(looks() === before + 1, `${url}: one look on the return (${looks() - before})`);
+      await pass(p, every * 3);
+      assert.ok(looks() > before + 1, `${url}: and it goes on`);
+    }
+  });
+
+  await test('what the view needs before it opens is what mounting it asks for, by the address being opened', async () => {
+    const STATE = '/app/agents/api/state';
+    for (const [address, wanted] of [
+      ['/app/agents/', [STATE]],
+      ['/app/agents/?highlight=x#agent/oauth/g1', [STATE]],
+      [`/app/agents/${MEMORY_HASH}`, [STATE, `/app/agents/api/memories/${SOURCE}`]],
+      [`/app/agents/#memories/${SOURCE}`, [STATE, `/app/agents/api/memories/${SOURCE}`]],
+      ['/app/agents/#activity', [STATE, '/app/agents/api/activity']],
+      ['/app/agents/#activity/oauth%3Ag1', [STATE, '/app/agents/api/activity?connection=oauth%3Ag1']],
+      ['/app/agents/#activity/%', [STATE, '/app/agents/api/activity?connection=%25']],
+    ]) {
+      const p = makePage(env, address);
+      let definition = null;
+      const { register } = p.window.SolViews;
+      p.window.SolViews.register = (name, given) => { definition = given; register(name, given); };
+      p.loadScript();
+      const wants = [];
+      const { pathname, search, hash } = new URL(address, ORIGIN);
+      // The page is still the old view's while this runs.
+      p.window.location.set('/app/home/');
+      await definition.needs({ view: 'agents', pathname, search, hash }, async (url) => { wants.push(url); return {}; });
+      p.window.location.set(address);
+      assert.deepStrictEqual(wants, wanted, address);
+      p.place();
+      await p.mount();
+      for (const url of wants) assert.ok(p.calls.some((call) => call.method === 'GET' && call.url === url), `${address} asks for ${url}`);
+      await assert.rejects(definition.needs({ pathname, search, hash }, async () => { throw new Error('no answer'); }));
+    }
   });
 
   return cases;

@@ -102,9 +102,9 @@
       moveRefused: {title: window.JournalI18n.render('journal.window.agents.title.couldn.t.move.that.to.the'), message: window.JournalI18n.render('journal.window.agents.message.it.s.still.in.your.journal')},
       eraseRefused: {title: window.JournalI18n.render('journal.window.agents.memory.receipt.erase.failed'), message: window.JournalI18n.render('journal.window.agents.message.it.s.still.in.your.journal')},
       eraseFailed: {title: window.JournalI18n.render('journal.window.agents.memory.receipt.erase.failed'), message: window.JournalI18n.render('journal.window.agents.message.it.s.in.the.trash.you')},
-      noAnswerMove: {title: window.JournalI18n.render('journal.window.agents.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.agents.message.it.may.already.be.in.the')},
+      noAnswerMove: {title: window.JournalI18n.render('journal.window.agents.title.your.journal.didn.t.answer')},
       noAnswerErase: {title: window.JournalI18n.render('journal.window.agents.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.agents.message.it.may.already.be.erased.reload')},
-      noAnswerRecover: {title: window.JournalI18n.render('journal.window.agents.title.your.journal.didn.t.answer'), message: window.JournalI18n.render('journal.window.agents.message.it.may.already.be.back.in')},
+      noAnswerRecover: {title: window.JournalI18n.render('journal.window.agents.title.your.journal.didn.t.answer')},
     },
   };
   const TRASH_PAGE = '/app/settings#trash';
@@ -128,32 +128,68 @@
     if (settled) notice.autoDismiss = 10000;
     window.AppServices?.notifications?.show?.(notice);
   }
-  function openTrashButton() { return {label: TRASH_COPY.buttons.openTrash, onClick: () => { window.location.href = TRASH_PAGE; }}; }
-  // A refusal answers with a status and changes nothing; no answer, or one that can't be read, may have.
-  function unanswered(error) { return !error?.status || error.cause === 'parse'; }
-  // A receipt outlives the view that showed it, so its buttons hold only what they name, never the
-  // mount. While agents is on the page its recover reads the memories again there; from any other
-  // view it asks the journal itself and says how it went in a card of its own.
-  let agentsHooks = null;
-  function recoverClick(trashId, source) {
-    return async function () {
-      if (agentsHooks) { await agentsHooks.recoverMemory(trashId, source); return; }
-      await recoverMemoryAway(trashId);
-    };
+  function openTrashButton() { return {label: TRASH_COPY.buttons.openTrash, onClick: () => { window.solRouter.navigate(TRASH_PAGE); }}; }
+  const STATE_URL = '/app/agents/api/state';
+  const PAIRING_URL = '/app/agents/api/pairing';
+  const ENABLE_URL = '/app/agents/api/enable';
+  function memoriesUrl(source, before) {
+    const cursor = before ? `?${new URLSearchParams({before_day: before.day, before_segment: before.segment})}` : '';
+    return `/app/agents/api/memories/${encodeURIComponent(source)}${cursor}`;
   }
-  async function recoverMemoryAway(trashId) {
-    let answer;
-    try {
-      answer = await window.apiJson('/app/settings/api/trash/recover', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({ids: [trashId], page: 'agents'})});
-    } catch (error) {
-      trashReceipt(unanswered(error) ? 'noAnswerRecover' : 'recoverFailed', {}, unanswered(error) ? [] : [openTrashButton()]);
-      return;
+  function activityUrl(filters) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params.set(key === 'agent' ? 'connection' : key, key === 'from' || key === 'to' ? value.replaceAll('-', '') : value);
     }
-    if (!(Array.isArray(answer?.done) && answer.done.includes(trashId))) {
-      trashReceipt('recoverFailed', {}, [openTrashButton()]);
-      return;
-    }
-    trashReceipt('recovered');
+    return `/app/agents/api/activity${params.size ? `?${params}` : ''}`;
+  }
+  const memoriesHash = hash => String(hash || '').match(/^#memories\/([0-9a-f]{64})(?:\/(\d{8})\/(\d{6}_\d+))?$/);
+  // The agent whose activity a hash names, '' for every agent's, null for another page.
+  function activityHash(hash) {
+    const match = String(hash || '').match(/^#activity(?:\/(.+))?$/);
+    if (!match) return null;
+    try { return decodeURIComponent(match[1] || ''); } catch (_) { return match[1]; }
+  }
+  function jsonOptions(method, body) { return {method, headers:{'content-type':'application/json'}, body:JSON.stringify(body)}; }
+
+  // Whether the journal lists one memory. The list is newest first, so it's read from just above its place.
+  async function readMemoryAt({source, day, segment}) {
+    const list = await window.SolWrites.page().read(memoriesUrl(source, {day, segment: `${segment}0`}));
+    const listed = (list.memories || []).some(memory => memory.day === day && memory.segment === segment);
+    return {listed, gone: !listed && list.complete !== false};
+  }
+  // A receipt outlives the view that showed it, so its buttons hold only what they name, never the
+  // mount, and recovering is the whole page's change. While agents is on the page its memories are
+  // read again there.
+  let agentsHooks = null;
+  function recoverClick(trashId, place) { return () => recoverMemory(trashId, place); }
+  async function recoverMemory(trashId, place) {
+    const draw = async ({state, value, error}) => {
+      if (state === 'dropped') return;
+      // The journal answers for each thing it was given, and one it couldn't bring back may be back already.
+      let back = state === 'saved';
+      if (back && value && !(Array.isArray(value.done) && value.done.includes(trashId))) {
+        back = await readMemoryAt(place).then(at => at.listed, () => false);
+      }
+      if (back) {
+        await agentsHooks?.memoryBack(place.source);
+        trashReceipt('recovered');
+      } else if (state === 'not_sent' || state === 'unconfirmed') {
+        trashReceipt('noAnswerRecover', {message: window.SolWrites.unsettledText(state)}, [openTrashButton()]);
+      } else {
+        const left = value?.failed?.find?.(row => row.id === trashId);
+        trashReceipt('recoverFailed', {message: error?.serverMessage || (left && !left.detail && left.reason)}, [openTrashButton()]);
+      }
+    };
+    await draw(await window.SolWrites.settle(window.SolWrites.page(), {
+      subject: `trash ${trashId}`,
+      kind: 'recover-memory',
+      intent: 'recover',
+      send: () => window.SolWrites.page().read('/app/settings/api/trash/recover', {...jsonOptions('POST', {ids: [trashId], page: 'agents'}), noAuthRedirect: true}),
+      check: () => readMemoryAt(place),
+      shown: at => at.listed,
+      late: draw,
+    }));
   }
 
   function mountAgents(ctx) {
@@ -282,19 +318,79 @@
     // Reads belong to the mount and end with it; writes go out unchanged. Every read but the first
     // load's two asks of its own, as each did before.
     async function api(path, options) { return ctx.read(path, options || {fresh: true}); }
-    function jsonOptions(method, body) { return {method, headers:{'content-type':'application/json'}, body:JSON.stringify(body)}; }
     function ownerOptions(method) { return {method}; }
-    function notify(message) { if (!ctx.disposed) window.AppServices?.notifications?.show?.({title:window.JournalI18n.render('journal.window.view.agents.label'), message}); }
+    function say(message, title = '') { window.AppServices?.notifications?.show?.({title: title || window.JournalI18n.render('journal.window.view.agents.label'), message}); }
+    function notify(message, title) { if (!ctx.disposed) say(message, title); }
     function apiErrorMessage(err, fallbackKey) {
       return window.SurfaceState?.serverMessageFrom?.(err)
         || (typeof err?.serverMessage === 'string' && err.serverMessage.trim())
         || window.JournalI18n.render(fallbackKey);
+    }
+    function connectionAt(kind, id) { return (state?.connections || []).find(item => item.kind === kind && item.id === id); }
+    // The journal's state, read now. A slow answer never takes the place of one asked for after it.
+    let stateAsked = 0;
+    let stateTaken = 0;
+    async function readState(first = false) {
+      const asked = ++stateAsked;
+      const read = await (first === true ? ctx.read(STATE_URL) : api(STATE_URL));
+      if (asked > stateTaken) {
+        stateTaken = asked;
+        state = read;
+        if (route.name === 'connection') route.connection = connectionAt(route.connection?.kind, route.connection?.id) || route.connection;
+        for (const [subject, shown] of doubts) if (shown(read) === true) { window.SolWrites.settled(ctx, subject); doubts.delete(subject); }
+      }
+      return read;
+    }
+    // Changes nobody could speak for yet, each with what shows that it was made.
+    const doubts = new Map();
+    function request(path, method, body) {
+      const options = body === undefined ? ownerOptions(method) : jsonOptions(method, body);
+      return {intent: `${method} ${path} ${options.body || ''}`, send: () => ctx.read(path, {...options, noAuthRedirect: true})};
+    }
+    // Why a change isn't known to be saved, in the journal's own words where it gave any.
+    function unsavedText({state: ended, error}, fallbackKey) {
+      return window.SolWrites.unsettledText(ended) || apiErrorMessage(error, fallbackKey);
+    }
+    // Makes one change, once, and draws how it ended, in time or later. Answers true when it's saved.
+    //   apply(state, value)  what it did to the state, for when the read after it gets no answer;
+    //                        false when only that read could tell
+    //   landed(result, late) moves the page on, so it runs only where the owner still is
+    //   made(result)         what else to do about a change that was made
+    //   refused(result)      answers true when it has said why itself
+    //   about                what it was to, for an owner who is somewhere else by then
+    async function change({apply = null, ...options}, {landed = null, made = null, refused = null, about = '', failed = 'journal.window.agents.status.text.that.change.did.not.finish'} = {}) {
+      const from = routeKey();
+      const box = dialog;
+      const draw = async (result, late = false) => {
+        if (ctx.disposed || result.state === 'dropped') return false;
+        const here = routeKey() === from && dialog === box;
+        if (result.state === 'saved') {
+          if (here) landed?.(result, late);
+          if (!(await reload(true, true)) && !ctx.disposed) {
+            const known = apply?.(state, result.value);
+            render();
+            if (known === false) notify(window.SolWrites.unsettledText('unconfirmed'), here ? '' : about);
+          }
+          made?.(result);
+          return true;
+        }
+        if (result.state === 'unconfirmed' && options.shown) doubts.set(options.subject, options.shown);
+        if (result.state === 'refused' && here && await refused?.(result)) return false;
+        notify(unsavedText(result, failed), here ? '' : about);
+        // What the journal has now takes the place of what the page last knew.
+        if (result.state !== 'denied') void reload(true, true);
+        return false;
+      };
+      doubts.delete(options.subject);
+      return draw(await window.SolWrites.settle(ctx, {check: readState, late: result => draw(result, true), ...options}));
     }
     // A journal that serves agents on this device reports local_door; one that doesn't, doesn't.
     function isRemoteViewer() { return state?.viewer_on_journal_computer === false; }
     function hasRemoteLanes() { return relayAvailable() || Boolean(state?.byo); }
     function ownPortConflict() { return ownState() === 'port' || (hasLan() && (lanState() === 'port' || lanTaken().length > 0)); }
     function hasDoor() { return Boolean(state?.local_door); }
+    // Turned off, and last seen open: the journal saves the choice before the door has closed.
+    function closing(door) { return Boolean(door && door.enabled === false && door.listening); }
     function doorAddress() { return state?.local_door?.address || LOCAL_DOOR_ADDRESS; }
     // A journal that serves agents on your network reports lan_door; one that doesn't, doesn't.
     function hasLan() { return Boolean(state?.lan_door); }
@@ -703,7 +799,7 @@
 
       // 1 · your journal's address
       const step1 = host
-        ? `<p class="onlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.s.address')}</p><p><code>${esc(host)}</code> <button class="btn sm danger" data-action="byo-remove">${window.JournalI18n.renderHtml('journal.window.agents.button.label.remove')}</button></p>`
+        ? `<p class="onlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.s.address')}</p><p><code>${esc(host)}</code> <button class="btn sm danger" data-action="byo-remove">${window.JournalI18n.renderHtml('journal.window.agents.button.label.remove')}</button></p>${b.next_action === 'register_account' ? `<div class="button-row"><button class="btn primary" data-action="byo-register">${window.JournalI18n.renderHtml('journal.window.agents.button.label.next')}</button></div>` : ''}`
         : `<div class="field"><label for="byo-hostname">${window.JournalI18n.renderHtml('journal.window.agents.field.label.your.journal.s.address')}</label><input id="byo-hostname" autocomplete="off" spellcheck="false" placeholder="journal.example.com" value=""></div><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.this.address.goes.into.public.certificate')}</p><div class="button-row"><button class="btn primary" data-action="byo-save">${window.JournalI18n.renderHtml('journal.window.agents.button.label.next')}</button></div>`;
       if (!host) return `<div class="lane-body byo-setup">${removed}${step1}</div>`;
 
@@ -1148,6 +1244,14 @@
       const rem = pairingRemainingMs(pairingCode);
       return rem === null || rem > 0;
     }
+    function pairedAt(connections) { return new Map((connections || []).map(connection => [connection.key, connection.paired_at || connection.created_at])); }
+    async function readPairing() {
+      const seen = await api(PAIRING_URL);
+      if (state) state.pairing = seen.pairing || null;
+      return seen;
+    }
+    // Set while a code may have been made that nobody could confirm: only the owner's press makes another.
+    let codeInDoubt = false;
     async function maybeAutoMint(door) {
       if (!door || dialog !== 'connect' || connectWay !== door) return;
       if (!connectWays().some(([id]) => id === door)) return;
@@ -1155,46 +1259,64 @@
       const seq = ++mintSeq;
       mintingDoor = door;
       render();
-      let known;
-      let livePairing;
+      let seen;
       try {
-        const seen = await api('/app/agents/api/pairing');
-        if (ctx.disposed || dialog !== 'connect' || seq !== mintSeq || connectWay !== door) return;
-        known = new Map((seen.connections || []).map(connection => [connection.key, connection.paired_at || connection.created_at]));
-        livePairing = seen.pairing || null;
-        state.pairing = livePairing;
+        seen = await readPairing();
       } catch (error) {
         if (ctx.disposed || seq !== mintSeq) return;
         mintingDoor = null;
-        notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish'));
+        notify(window.readOutcome(error) === 'transient' ? window.SolWrites.unsettledText('not_sent') : apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish'));
         render();
         return;
       }
-      if (livePairing && !livePairing.locked && livePairing.door) {
+      if (ctx.disposed || dialog !== 'connect' || seq !== mintSeq || connectWay !== door) return;
+      const open = seen.pairing;
+      if (codeInDoubt || (open && !open.locked && open.door)) {
         mintingDoor = null;
         render();
         return;
       }
-      try {
-        const res = await api('/app/agents/api/pairing', jsonOptions('POST', againTarget ? {door, agent: againTarget.agent} : {door}));
-        if (ctx.disposed || seq !== mintSeq) return;
-        mintingDoor = null;
-        if (dialog !== 'connect' || connectWay !== door) {
-          state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
+      await mint(door, seq, pairedAt(seen.connections), open?.generation ?? null);
+    }
+    // Asks for one code. Only the reply holds it, so when that is lost there may be an open code nobody
+    // can read. The dialog then says one is open, and nothing here asks for another by itself.
+    async function mint(door, seq, known, before) {
+      const draw = result => {
+        if (ctx.disposed || result.state === 'dropped') return;
+        const {state: ended, value: made} = result;
+        const here = seq === mintSeq && dialog === 'connect' && connectWay === door;
+        if (seq === mintSeq) mintingDoor = null;
+        if (ended !== 'not_sent') codeInDoubt = ended === 'unconfirmed';
+        if (ended === 'saved') {
+          if (made && !(state.pairing?.generation > made.generation)) {
+            state.pairing = {expires_at: made.expires_at, generation: made.generation, locked: false, door: made.door};
+          }
+          if (!here) return;
+          if (made) {
+            const serverNow = made.now ? Date.parse(made.now) : NaN;
+            pairingCode = {...made, _receivedAt: Date.now(), _serverNow: Number.isFinite(serverNow) ? serverNow : null};
+          } else {
+            pairingCode = null;
+          }
+          stopWatch();
+          render();
+          if (made) startWatch(made, known);
           return;
         }
-        const serverNow = res.now ? Date.parse(res.now) : NaN;
-        pairingCode = {...res, _receivedAt: Date.now(), _serverNow: Number.isFinite(serverNow) ? serverNow : null};
-        state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
-        stopWatch();
-        render();
-        startWatch(res, known);
-      } catch (error) {
-        if (ctx.disposed || seq !== mintSeq) return;
-        mintingDoor = null;
-        notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish'));
-        render();
-      }
+        notify(unsavedText(result, 'journal.window.agents.status.text.that.change.did.not.finish'));
+        if (here) render();
+      };
+      draw(await window.SolWrites.settle(ctx, {
+        subject: 'pairing',
+        kind: 'pairing',
+        ...request(PAIRING_URL, 'POST', againTarget ? {door, agent: againTarget.agent} : {door}),
+        check: readPairing,
+        shown: seen => Boolean(seen.pairing && seen.pairing.generation !== before && seen.pairing.door === door),
+        // The journal has one code for a door it won't make a code for, answered 400, and for a write that went wrong.
+        refused: error => ['agent_state_unavailable', 'tokens_unavailable', 'oauth_store_unavailable'].includes(error.reasonCode)
+          || (error.status === 400 && error.reasonCode === 'pairing_create_failed'),
+        late: draw,
+      }));
     }
     function connectDialog() {
       if (watch && (watch.phase === 'connected' || watch.phase === 'gone')) return connectedDialog();
@@ -1542,19 +1664,22 @@
       const again = connection ? '' : `<section class="card pad section"><h2>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.connect.it.again')}</h2><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.memory.again.instructions', [['agent_name', name]])}</p><div class="button-row"><button class="btn primary" data-again="source:${esc(source)}">${window.JournalI18n.renderHtml('journal.window.agents.connection.again.action', [['agent_name', name]])}</button></div></section>`;
       return frame(window.JournalI18n.render('journal.window.agents.memories.agent.heading', [['agent_name', String(name)]]), lead, `${again}${gone ? `<div class="notice" data-memory-gone><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.that.memory.isn.t.in.your')}</p></div>` : ''}${memoriesTrouble(page)}${none}${list}${older}`, '', back);
     }
+    // Answers whether the rows were read. Those already drawn stay while nothing answers.
     async function loadMemories(source, {more = false} = {}) {
       const existing = memoryPages.get(source);
-      const cursor = more && existing?.next ? `?${new URLSearchParams({before_day: existing.next.day, before_segment: existing.next.segment})}` : '';
       try {
-        const page = await api(`/app/agents/api/memories/${encodeURIComponent(source)}${cursor}`);
+        const page = await api(memoriesUrl(source, more ? existing?.next : null));
         memoryPages.set(source, {memories: more ? [...(existing?.memories || []), ...page.memories] : page.memories, next: page.next, complete: page.complete});
-      } catch (_) {
-        memoryPages.set(source, {memories: existing?.memories || [], next: null, complete: false, failed: true});
+        return true;
+      } catch (error) {
+        if (!more && existing && !existing.failed && window.readOutcome(error) === 'transient') return false;
+        memoryPages.set(source, {memories: existing?.memories || [], next: existing?.next || null, complete: false, failed: more ? 'more' : true});
+        return false;
       }
     }
     async function loadMemorySummary(first = false) {
       try { memorySummary = await (first ? ctx.read('/app/agents/api/memories') : api('/app/agents/api/memories')); }
-      catch (_) { memorySummary = null; }
+      catch (error) { if (window.readOutcome(error) !== 'transient') memorySummary = null; }
     }
     function routeHashFor(nextRoute) {
       if (!nextRoute || nextRoute.name === 'home') return '';
@@ -1588,7 +1713,8 @@
       writeRouteHistory(route, history);
       await loadMemories(source);
       // A link to one memory reads on until it reaches that memory or runs out.
-      while (target && memoryPages.get(source)?.next && !memoryPages.get(source).memories.some(memory => memory.day === target.day && memory.segment === target.segment)) await loadMemories(source, {more: true});
+      const reached = page => !page?.next || page.failed || page.memories.some(memory => memory.day === target.day && memory.segment === target.segment);
+      while (target && !reached(memoryPages.get(source))) await loadMemories(source, {more: true});
       if (target) { landing = ['.mem.here']; if (followLink) landing.followed = true; }
       followLink = false;
       render();
@@ -1605,7 +1731,7 @@
     async function openRouteFromAddress({fromPop = false} = {}) {
       if (ctx.disposed || !state) return;
       const hash = String(window.location?.hash || '');
-      const memMatch = hash.match(/^#memories\/([0-9a-f]{64})(?:\/(\d{8})\/(\d{6}_\d+))?$/);
+      const memMatch = memoriesHash(hash);
       if (memMatch) {
         if (!fromPop) {
           ctx.history.replace(`${window.location.pathname || ''}${window.location.search || ''}`);
@@ -1623,10 +1749,9 @@
           return;
         }
       }
-      const actMatch = hash.match(/^#activity(?:\/(.+))?$/);
-      if (actMatch) {
-        const conn = actMatch[1] ? decodeURIComponent(actMatch[1]) : '';
-        await loadActivity(conn, {history: 'none'});
+      const activityOf = activityHash(hash);
+      if (activityOf !== null) {
+        await loadActivity(activityOf, {history: 'none'});
         return;
       }
       if (route.name !== 'home') {
@@ -1672,63 +1797,63 @@
     async function deleteMemory(memory, erase, around = []) {
       const place = memoryPlace(memory);
       const source = sourceOf(memory);
+      const at = {source, day: memory.day, segment: memory.segment};
       const url = `/app/transcripts/api/segment/${encodeURIComponent(memory.day)}/${encodeURIComponent(memory.stream)}/${encodeURIComponent(memory.segment)}`;
-      let answer;
-      let clause = '';
-      try {
-        const backups = Boolean(erase && window.BackupErase?.chosenIn(memoryChoiceBox));
-        clause = erase && window.BackupErase ? window.BackupErase.receiptIn(memoryChoiceBox, 1) : '';
-        answer = await api(url, erase ? jsonOptions('DELETE', {erase: true, backups}) : ownerOptions('DELETE'));
-      } catch (error) {
-        trashReceipt(unanswered(error) ? (erase ? 'noAnswerErase' : 'noAnswerMove') : (erase ? 'eraseRefused' : 'moveRefused'));
-        landing = [deleteKey(place)];
+      const backups = Boolean(erase && window.BackupErase?.chosenIn(memoryChoiceBox));
+      const clause = erase && window.BackupErase ? window.BackupErase.receiptIn(memoryChoiceBox, 1) : '';
+      // It's the whole page's change: how it ended is said even if the owner has left the view meanwhile.
+      const page = window.SolWrites.page();
+      const draw = async (result, late = false) => {
+        const {state: ended, value: answer, error} = result;
+        if (ended === 'dropped') return;
+        if (ended !== 'saved') {
+          const lost = window.SolWrites.unsettledText(ended);
+          if (lost) trashReceipt(erase ? 'noAnswerErase' : 'noAnswerMove', {message: lost}, [openTrashButton()]);
+          else trashReceipt(erase ? 'eraseRefused' : 'moveRefused', {message: error?.serverMessage});
+          if (!late) landing = [deleteKey(place)];
+          render();
+          return;
+        }
+        let receipted = false;
+        const receipt = () => {
+          if (receipted) return;
+          receipted = true;
+          if (answer?.erased === true) { trashReceipt('erased', clause ? {message: clause} : {}); return; }
+          if (answer?.erase_failed === true) { trashReceipt('eraseFailed', {}, [openTrashButton()]); return; }
+          // It has left the journal, and only the reply said whether it was erased or is in the trash.
+          if (erase && !answer) { trashReceipt('noAnswerErase', {}, [openTrashButton()]); return; }
+          const trashId = answer?.trash?.id;
+          trashReceipt('moved', {date: trashEraseDate(answer?.trash?.erase_at)}, [
+            ...(trashId ? [{label: TRASH_COPY.buttons.recover, onClick: recoverClick(trashId, at)}] : []),
+            openTrashButton(),
+          ]);
+        };
+        ctx.onDispose(receipt);
+        if (ctx.disposed) return;
+        // The row leaves the list at once.
+        const listed = memoryPages.get(source);
+        if (listed) listed.memories = listed.memories.filter(item => memoryPlace(item) !== place);
+        await loadMemorySummary();
+        if (!late) landing = [...around.map(deleteKey), '[data-memories-none]'];
         render();
-        return;
-      }
-      // The receipt says what happened even if the owner has left the page meanwhile.
-      let receipted = false;
-      const receipt = () => {
-        if (receipted) return;
-        receipted = true;
-        if (answer?.erased === true) { trashReceipt('erased', clause ? {message: clause} : {}); return; }
-        if (answer?.erase_failed === true) { trashReceipt('eraseFailed', {}, [openTrashButton()]); return; }
-        const trashId = answer?.trash?.id;
-        trashReceipt('moved', {date: trashEraseDate(answer?.trash?.erase_at)}, [
-          {label: TRASH_COPY.buttons.recover, onClick: recoverClick(trashId, source)},
-          openTrashButton(),
-        ]);
+        receipt();
       };
-      ctx.onDispose(receipt);
-      if (ctx.disposed) return;
-      // The row leaves the list at once.
-      const page = memoryPages.get(source);
-      if (page) page.memories = page.memories.filter(item => memoryPlace(item) !== place);
-      await loadMemorySummary();
-      landing = [...around.map(deleteKey), '[data-memories-none]'];
-      render();
-      receipt();
+      await draw(await window.SolWrites.settle(page, {
+        subject: `memory ${place}`,
+        kind: 'delete-memory',
+        intent: JSON.stringify({erase, backups}),
+        send: () => page.read(url, {...(erase ? jsonOptions('DELETE', {erase: true, backups}) : ownerOptions('DELETE')), noAuthRedirect: true}),
+        check: () => readMemoryAt(at),
+        shown: read => read.gone,
+        refused: error => error.reasonCode === 'segment_delete_held' || error.status === 400,
+        late: result => draw(result, true),
+      }));
     }
-    // The receipt's recover is the trash page's recover; the memory's page is read again after it.
-    async function recoverMemory(trashId, source) {
-      let answer;
-      try {
-        answer = await api('/app/settings/api/trash/recover', jsonOptions('POST', {ids: [trashId], page: 'agents'}));
-      } catch (error) {
-        trashReceipt(unanswered(error) ? 'noAnswerRecover' : 'recoverFailed', {}, unanswered(error) ? [] : [openTrashButton()]);
-        return;
-      }
-      if (!(Array.isArray(answer?.done) && answer.done.includes(trashId))) {
-        trashReceipt('recoverFailed', {}, [openTrashButton()]);
-        return;
-      }
-      let receipted = false;
-      const receipt = () => { if (!receipted) { receipted = true; trashReceipt('recovered'); } };
-      ctx.onDispose(receipt);
-      if (ctx.disposed) return;
+    // A memory came back from the trash.
+    async function memoryBack(source) {
       await loadMemories(source);
       await loadMemorySummary();
       render();
-      receipt();
     }
 
 
@@ -1910,18 +2035,21 @@
     // A code that was used, or looked expired, is followed a while longer: its agent can still finish
     // signing in after the code stops being open. A replaced or locked code opens nothing more.
     const FOLLOW_AFTER_EXPIRY_MS = 10 * 60 * 1000;
+    function watching() { return dialog === 'connect' && Boolean(watch) && !watch.done && ['waiting', 'entered', 'expired', 'connected'].includes(watch.phase); }
     function scheduleWatch() {
       ctx.clearTimeout(watchTimer);
-      if (dialog !== 'connect' || !watch || watch.done || !['waiting', 'entered', 'expired', 'connected'].includes(watch.phase)) return;
+      if (!watching()) return;
       watchTimer = ctx.setTimeout(pollWatch, {connected: 3000, expired: 5000}[watch.phase] || 2000);
     }
     // Follow the code the dialog made. A grant that appears at its door once the code has stopped being
     // open is the connection it made: a code opens exactly one sign-in, and only while it is open.
     async function pollWatch() {
       const current = watch;
-      if (!current || dialog !== 'connect') return;
+      // It rests with the page, which looks again on the return.
+      if (!current || dialog !== 'connect' || current.looking || window.solContinuity.resting()) return;
+      current.looking = true;
       try {
-        const seen = await api('/app/agents/api/pairing');
+        const seen = await api(PAIRING_URL);
         if (watch !== current) return;
         const parsedNow = Date.parse(seen.now);
         if (Number.isFinite(parsedNow)) {
@@ -1961,13 +2089,13 @@
           if (el) el.textContent = pairingExpiryText(pairingCode);
         }
       } catch (_) {}
+      finally { current.looking = false; }
       scheduleWatch();
     }
     // The agents already paired, read before the code is made, so none of them can pass for the one it connects.
     async function pairedBefore() {
-      const seen = connections => new Map(connections.map(connection => [connection.key, connection.paired_at || connection.created_at]));
-      try { return seen((await api('/app/agents/api/pairing')).connections || []); }
-      catch (_) { return seen((state.connections || []).filter(connection => connection.kind === 'oauth')); }
+      try { return pairedAt((await readPairing()).connections); }
+      catch (_) { return pairedAt((state.connections || []).filter(connection => connection.kind === 'oauth')); }
     }
     function startWatch(created, known) {
       stopWatch();
@@ -2057,9 +2185,16 @@
     // Text fields the owner has typed in, by id: what they hold, what the journal drew there,
     // and the caret of the one with focus.
     const TYPED = /^(text|search|url|tel|email|number|password|textarea)$/;
+    const boxKey = el => `${el.id}|${el.getAttribute('name')}|${el.value}`;
     function typedFields() {
       const active = document.activeElement;
       const typed = [];
+      // The boxes and choices picked and not saved yet, which belong to this page alone.
+      if (routeKey() === drawnRoute) {
+        for (const el of view.querySelectorAll('input')) {
+          if (/^(checkbox|radio)$/.test(el.type) && el.checked !== el.defaultChecked) typed.push({box: boxKey(el), checked: el.checked, open: null});
+        }
+      }
       for (const el of [...view.querySelectorAll('input'), ...view.querySelectorAll('textarea')]) {
         if (!el.id || !TYPED.test(el.type || 'text') || el.value === el.defaultValue) continue;
         let caret = null;
@@ -2077,6 +2212,10 @@
       const open = new Set(typed.map(entry => entry.open).filter(text => text !== null));
       if (open.size) for (const details of view.querySelectorAll('details')) if (open.has(details.querySelector('summary')?.textContent ?? null)) details.open = true;
       for (const entry of typed) {
+        if (entry.box) {
+          const box = [...view.querySelectorAll('input')].find(el => boxKey(el) === entry.box);
+          if (box) box.checked = entry.checked;
+        }
         if (!entry.id) continue;
         const el = document.getElementById(entry.id);
         if (el && el !== entry.node && view.contains(el) && el.defaultValue === entry.was) el.value = entry.value;
@@ -2191,7 +2330,7 @@
       );
     }
     function syncTurningPoll() {
-      if (!shouldFastPollTurning() || document.hidden) {
+      if (!shouldFastPollTurning() || window.solContinuity.resting()) {
         ctx.clearTimeout(turningPollTimer);
         turningPollTimer = null;
         return;
@@ -2201,7 +2340,7 @@
     }
     async function pollTurning() {
       turningPollTimer = null;
-      if (!shouldFastPollTurning() || document.hidden) return;
+      if (!shouldFastPollTurning() || window.solContinuity.resting()) return;
       turningPollBusy = true;
       try { await reload(true); }
       finally {
@@ -2209,28 +2348,40 @@
         syncTurningPoll();
       }
     }
+    // A look that got no answer is followed by the next one; the running turn-on doesn't stop for it.
+    let enableLooking = false;
     async function pollEnable() {
+      if (enableLooking || window.solContinuity.resting()) return;
+      enableLooking = true;
       try {
-        const res = await api('/app/agents/api/enable');
+        const res = await api(ENABLE_URL);
         enableOp = res?.operation;
         if (!enableOp || enableOp.phase === 'enabled') { enableOp = null; lastEnableView = ''; await reload(true); return; }
         const shown = enableViewKey(enableOp);
         if (shown !== lastEnableView) { lastEnableView = shown; render(); }
-        if (pending()) scheduleEnablePoll();
       } catch (_) {}
+      finally { enableLooking = false; }
+      if (pending()) scheduleEnablePoll();
     }
     async function checkEnableOp() {
       try {
-        const res = await api('/app/agents/api/enable');
+        const res = await api(ENABLE_URL);
         if (res?.operation && res.operation.phase !== 'enabled') { enableOp = res.operation; if (pending()) scheduleEnablePoll(); }
       } catch (_) {}
     }
-    async function reload(quiet = false) {
+    // Set when a read again got no answer, so that the next chance takes it.
+    let unread = false;
+    // Answers whether the state was read. `keep` leaves the page as it is on any failure, for the read
+    // after a change, whose own end is told already.
+    async function reload(quiet = false, keep = false) {
       if (!quiet || !state) view.innerHTML = `<p class="lead">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.loading.agents')}</p>`;
       // The first load asks for the state and the memory summary together; the page draws once both answer.
       const summary = quiet ? null : loadMemorySummary(true);
       try {
-        state = await (quiet ? api('/app/agents/api/state') : ctx.read('/app/agents/api/state'));
+        await readState(!quiet);
+        unread = false;
+        // An agent the journal no longer lists has no page of its own.
+        if (route.name === 'connection' && !dialog && !connectionAt(route.connection?.kind, route.connection?.id)) { route = {name: 'home'}; writeRouteHistory(route, 'replace'); }
         if (summary) await summary;
         else if (!memorySummary) await loadMemorySummary();
         if (state?.byo?.hostname && !byoCommands) {
@@ -2250,15 +2401,23 @@
         agentsLoadedOk = true;
         render();
         reportAgentsReady('content');
+        return true;
       }
-      catch (error) { errorPage(apiErrorMessage(error, 'journal.window.agents.status.text.the.journal.did.not.return.its')); reportAgentsReady('error'); }
+      catch (error) {
+        unread = true;
+        // What's drawn stays while nothing answers.
+        if (quiet && state && agentsLoadedOk && (keep || window.readOutcome(error) === 'transient')) return false;
+        errorPage(apiErrorMessage(error, 'journal.window.agents.status.text.the.journal.did.not.return.its')); reportAgentsReady('error');
+        return false;
+      }
     }
+    let activityAsked = 0;
     async function applyActivityFilters(filters, {history = 'replace'} = {}) {
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(filters)) {
-        if (value) params.set(key === 'agent' ? 'connection' : key, key === 'from' || key === 'to' ? value.replaceAll('-', '') : value);
-      }
-      const result = await api(`/app/agents/api/activity${params.size ? `?${params}` : ''}`);
+      const asked = ++activityAsked;
+      const from = routeKey();
+      const result = await api(activityUrl(filters));
+      // The owner went somewhere else, or asked for other activity since.
+      if (asked !== activityAsked || routeKey() !== from) return;
       activity = result;
       activityFilters = filters;
       route = {name: 'activity'};
@@ -2272,25 +2431,109 @@
     async function turnOn() {
       lane = 'me';
       const meNext = ['A|data-solstone-outside|', 'switch|solstone.me'];
-      if (!usesConsentFlow()) { await api('/app/agents/api/capability', jsonOptions('PUT', {enabled:true})); landing = meNext; await reload(true); return; }
-      try {
-        const start = await api('/app/agents/api/enable', jsonOptions('POST', {}));
-        if (ctx.disposed) return;
-        enableOp = start?.operation;
-        if (enableOp?.phase === 'enabled') { enableOp = null; landing = meNext; await reload(true); return; }
-        if (enableOp?.portal_url) {
-          window.solstoneOutside.openDelayed(enableOp.portal_url, 'noopener,noreferrer');
-        }
-        lastEnableView = enableViewKey(enableOp);
-        landing = meNext;
-        render();
-        if (pending()) scheduleEnablePoll();
-      } catch (e) {
-        if (ctx.disposed) return;
-        await checkEnableOp();
-        if (enableOp) { lastEnableView = enableViewKey(enableOp); landing = meNext; render(); }
-        else notify(apiErrorMessage(e, 'journal.window.agents.status.text.couldn.t.start.turning.on.solstone'));
-      }
+      if (!usesConsentFlow()) { await setMe(true, {landed: () => { landing = meNext; }}); return; }
+      await change({
+        subject: 'solstone.me',
+        kind: 'solstone.me-consent',
+        ...request(ENABLE_URL, 'POST', {}),
+        check: readMe,
+        shown: me => me.enabled === true || ['waiting', 'starting'].includes(me.operation?.phase),
+        refused: ['service_busy'],
+      }, {
+        failed: 'journal.window.agents.status.text.couldn.t.start.turning.on.solstone',
+        landed: ({value}, late) => {
+          landing = meNext;
+          if (!value?.operation) return;
+          enableOp = value.operation.phase === 'enabled' ? null : value.operation;
+          lastEnableView = enableViewKey(enableOp);
+          // An answer that comes late opens nothing by itself: the page shows the way on.
+          if (enableOp?.portal_url && !late) window.solstoneOutside.openDelayed(enableOp.portal_url, 'noopener,noreferrer');
+          if (pending()) scheduleEnablePoll();
+        },
+        // Busy with a turn-on already running, which the page can show and follow.
+        refused: async () => {
+          await checkEnableOp();
+          if (!enableOp || ctx.disposed) return false;
+          lastEnableView = enableViewKey(enableOp);
+          landing = meNext;
+          render();
+          return true;
+        },
+      });
+    }
+    const connectionUrl = (kind, id) => `/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
+    function agentIn(read, kind, id) { return (read.connections || []).find(item => item.kind === kind && item.id === id); }
+    function goHome() { route = {name: 'home'}; writeRouteHistory(route, 'push'); }
+    // The name last typed for a key, until it's saved.
+    const namesTyped = new Map();
+    const same = (left, right) => left.length === right.length && left.every(item => right.includes(item));
+    // Whether an agent's access, as the journal lists it, is what was picked.
+    function allows(connection, picked, facets) {
+      if (!connection || (picked.tiles !== undefined && connection.tiles !== picked.tiles)) return false;
+      const read = connection.permission?.read;
+      if (!read || !picked.categories.length) return !read && !picked.categories.length;
+      const ids = picked.facets.map(name => (facets || []).find(facet => facet.name === name)?.id);
+      return same(grantedWords(read), picked.categories)
+        && (!picked.places_precision || placesPrecision(read) === picked.places_precision)
+        && (picked.scope === 'facets' ? read.scope?.kind === 'facets' && same(read.scope.ids || [], ids) : read.scope?.kind === 'whole_journal');
+    }
+    const BYO_URL = '/app/agents/api/byo';
+    const BYO_REFUSALS = ['invalid_hostname', 'byo_transition_failed'];
+    // Registering with the certificate authority goes out over the internet.
+    const REGISTRATION_MS = 120000;
+    function byoPower(on) {
+      return {
+        subject: 'byo',
+        kind: 'byo',
+        repeatable: true,
+        ...request(BYO_URL, 'PUT', {enabled: on}),
+        shown: at => at.byo?.enabled === on,
+        refused: BYO_REFUSALS,
+        apply: at => { at.byo = {...at.byo, enabled: on}; },
+      };
+    }
+    // The receipt outlives the view, so its undo is the whole page's.
+    async function undoByoOff() {
+      const page = window.SolWrites.page();
+      const draw = result => {
+        if (result.state === 'dropped') return;
+        if (result.state !== 'saved') say(unsavedText(result, 'journal.window.agents.status.text.that.change.did.not.finish'));
+        if (!ctx.disposed) void reload(true, true);
+      };
+      draw(await window.SolWrites.settle(page, {
+        ...byoPower(true),
+        send: () => page.read(BYO_URL, {...jsonOptions('PUT', {enabled: true}), noAuthRedirect: true}),
+        check: () => page.read(STATE_URL),
+        late: draw,
+      }));
+    }
+    function registerByo() {
+      return change({
+        subject: 'byo-account',
+        kind: 'byo-account',
+        ...request('/app/agents/api/byo/account', 'POST'),
+        shown: at => Boolean(at.byo?.account_uri),
+        refused: ['config_read_failed', 'no_byo_hostname', 'journal_root_failed', 'byo_dir_failed', 'account_dir_failed', 'account_state_corrupt', 'key_generation_failed'],
+        limitMs: REGISTRATION_MS,
+      });
+    }
+    // The state together with a turn-on that is running.
+    async function readMe() {
+      const [read, running] = await Promise.all([readState(), api(ENABLE_URL)]);
+      return {...read, operation: running?.operation || null};
+    }
+    function setMe(on, ends) {
+      return change({
+        subject: 'solstone.me',
+        kind: 'solstone.me',
+        repeatable: true,
+        ...request('/app/agents/api/capability', 'PUT', {enabled: on}),
+        check: readMe,
+        shown: me => me.enabled === on,
+        // Turning off first calls off a turn-on that waits, so only a refused "on" changed nothing.
+        refused: on ? ['agents_config_invalid'] : [],
+        apply: at => { at.enabled = on; at.status = on ? 'turning_on' : 'off'; },
+      }, ends);
     }
 
     view.addEventListener('keydown', event => {
@@ -2376,7 +2619,7 @@
       }
       if (target.dataset.route) { event.preventDefault(); if (target.dataset.route === 'activity') await loadActivity(); else { route = {name: target.dataset.route}; writeRouteHistory(route, 'push'); if (route.name === 'home') await loadMemorySummary(); render(); } return; }
       if (target.dataset.memories) { await openMemories(target.dataset.memories); return; }
-      if (target.dataset.memoriesRetry !== undefined) { const source = target.dataset.memoriesRetry || route.connection?.memory_source; if (source) await loadMemories(source); render(); return; }
+      if (target.dataset.memoriesRetry !== undefined) { const source = target.dataset.memoriesRetry || route.connection?.memory_source; if (source) await loadMemories(source, {more: memoryPages.get(source)?.failed === 'more'}); render(); return; }
       if (target.dataset.memoriesOlder) { await loadMemories(route.source, {more: true}); render(); return; }
       if (target.dataset.memoryOpen) { memoryOpen.add(target.dataset.memoryOpen); landing = [deleteKey(target.dataset.memoryOpen)]; render(); return; }
       if (target.dataset.memoryDelete) { memoryToDelete = memoryAt(target.dataset.memoryDelete); if (memoryToDelete) { dialogOpener = keyOf(target); openMemoryDeleteStep('move', '[data-memory-confirm]'); } return; }
@@ -2457,89 +2700,219 @@
           render();
           if (connectWay) await maybeAutoMint(connectWay);
         }
-        else if (target.dataset.suggestionsSwitch) { const [kind, id] = target.dataset.suggestionsSwitch.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/suggestions`, jsonOptions('PUT', {enabled: target.getAttribute('aria-checked') !== 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
-        else if (target.dataset.pause) { const [kind, id] = target.dataset.pause.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/pause`, jsonOptions('PUT', {paused: target.dataset.pausedTo === 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
+        else if (target.dataset.suggestionsSwitch) {
+          const [kind, id] = target.dataset.suggestionsSwitch.split(':');
+          const on = target.getAttribute('aria-checked') !== 'true';
+          await change({
+            subject: `suggestions ${kind}:${id}`,
+            repeatable: true,
+            ...request(`${connectionUrl(kind, id)}/suggestions`, 'PUT', {enabled: on}),
+            shown: at => agentIn(at, kind, id)?.suggestions_enabled === on,
+            refused: ['invalid_kind', 'not_found'],
+            apply: () => { const found = connectionAt(kind, id); if (found) found.suggestions_enabled = on; },
+          }, {about: connectionAt(kind, id)?.name});
+        }
+        else if (target.dataset.pause) {
+          const [kind, id] = target.dataset.pause.split(':');
+          const on = target.dataset.pausedTo === 'true';
+          await change({
+            subject: `pause ${kind}:${id}`,
+            repeatable: true,
+            ...request(`${connectionUrl(kind, id)}/pause`, 'PUT', {paused: on}),
+            // Its access is held apart from the pause, and an unreadable store reports no pause at all.
+            shown: at => {
+              const found = agentIn(at, kind, id);
+              if (!found || at.agent_state_unreadable) return false;
+              return on ? found.paused?.by === 'owner' : !found.paused && found.permission?.evaluation !== 'hold';
+            },
+            refused: ['connection_kind_invalid', 'connection_not_found', 'connection_store_unavailable'],
+            apply: () => { const found = connectionAt(kind, id); if (found) found.paused = on ? {by: 'owner', since: new Date().toISOString()} : null; },
+          }, {about: connectionAt(kind, id)?.name});
+        }
         else if (action === 'open-connection' || action === 'open-activity') { const key = watch?.connection?.key; stopWatch(); pairingCode = null; dialog = null; await reload(true); if (action === 'open-activity') await loadActivity(key); else { const found = state.connections.find(item => item.key === key); route = found ? {name: 'connection', connection: found} : {name: 'home'}; writeRouteHistory(route, 'push'); render(); } }
         else if (action === 'lan-on') { if (!lanCanEnable()) return; dialogOpener = keyOf(target); dialog = action; render(); }
         else if (action === 'me-off' || action === 'own-off' || action === 'lan-off') { dialogOpener = keyOf(target); dialog = action; render(); }
         else if (action === 'lan-door-on' || action === 'lan-door-off') {
           if (action === 'lan-door-on' && !lanCanEnable()) return;
-          try {
-            await api('/app/agents/api/lan-door', jsonOptions('PUT', {enabled: action === 'lan-door-on'}));
-            dialog = null;
-            landing = [dialogOpener, 'switch|network', '.lanes [data-lane="own"]', '[data-own-minimized] > summary', '[data-agents-heading]'];
-            await reload(true);
-          } catch (error) {
-            if (action === 'lan-door-on' && (error?.reasonCode === 'local_network_closed' || error?.payload?.reason_code === 'local_network_closed')) {
+          const on = action === 'lan-door-on';
+          await change({
+            subject: 'lan-door',
+            kind: 'lan-door',
+            repeatable: true,
+            ...request('/app/agents/api/lan-door', 'PUT', {enabled: on}),
+            shown: at => at.lan_door?.enabled === on,
+            refused: ['local_network_closed'],
+            apply: at => { at.lan_door = {...at.lan_door, enabled: on}; return !closing(at.lan_door); },
+          }, {
+            landed: () => {
+              dialog = null;
+              landing = [dialogOpener, 'switch|network', '.lanes [data-lane="own"]', '[data-own-minimized] > summary', '[data-agents-heading]'];
+            },
+            refused: ({error}) => {
+              if (!on || error?.reasonCode !== 'local_network_closed') return false;
               dialog = null;
               landing = ['.lanes [data-lane="own"]', '[data-own-minimized] > summary', '[data-agents-heading]'];
-              notify(error?.rawDetail || window.JournalI18n.render('journal.window.agents.error.local.network.closed'));
-              await reload(true);
-              return;
-            }
-            throw error;
-          }
+              notify(error.rawDetail || window.JournalI18n.render('journal.window.agents.error.local.network.closed'));
+              return reload(true, true).then(() => true);
+            },
+          });
         }
-        else if (action === 'own-on' || action === 'door-off') { await api('/app/agents/api/local-door', jsonOptions('PUT', {enabled: action === 'own-on'})); dialog = null; if (action === 'door-off') landing = [dialogOpener, 'switch|device']; await reload(true); }
+        else if (action === 'own-on' || action === 'door-off') {
+          const on = action === 'own-on';
+          await change({
+            subject: 'local-door',
+            kind: 'local-door',
+            repeatable: true,
+            ...request('/app/agents/api/local-door', 'PUT', {enabled: on}),
+            shown: at => at.local_door?.enabled === on,
+            apply: at => { at.local_door = {...at.local_door, enabled: on}; return !closing(at.local_door); },
+          }, {landed: () => { dialog = null; if (!on) landing = [dialogOpener, 'switch|device']; }});
+        }
         else if (action === 'byo-setup') { byoSetupOpen = true; render(); }
-        else if (action === 'byo-save') { const hostname = document.getElementById('byo-hostname').value.trim(); if (!hostname) { notify(window.JournalI18n.render('journal.window.agents.status.text.enter.your.journal.s.address.first')); return; } if (state.byo?.hostname && state.byo.hostname !== hostname && !(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.changing.your.journal.s.address.disconnects'), action: window.JournalI18n.render('journal.window.agents.window.state.text.change.address'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return; await api('/app/agents/api/byo', jsonOptions('PUT', {hostname, enabled:false})); await api('/app/agents/api/byo/account', ownerOptions('POST')); await reload(true); }
-        else if (action === 'byo-relay-save') { const address = document.getElementById('byo-relay-address').value.trim(); const port = parseInt(document.getElementById('byo-relay-port').value.trim(), 10) || 22; await api('/app/agents/api/byo/relay', jsonOptions('PUT', {address, port})); byoRelayCheck = null; await loadByoCommands(); await reload(true); }
+        else if (action === 'byo-save') {
+          const hostname = document.getElementById('byo-hostname').value.trim();
+          if (!hostname) { notify(window.JournalI18n.render('journal.window.agents.status.text.enter.your.journal.s.address.first')); return; }
+          if (state.byo?.hostname && state.byo.hostname !== hostname && !(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.changing.your.journal.s.address.disconnects'), action: window.JournalI18n.render('journal.window.agents.window.state.text.change.address'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return;
+          const saved = await change({
+            subject: 'byo',
+            kind: 'byo',
+            repeatable: true,
+            ...request(BYO_URL, 'PUT', {hostname, enabled: false}),
+            shown: at => at.byo?.hostname === hostname.toLowerCase() && at.byo.enabled === false,
+            refused: BYO_REFUSALS,
+          });
+          if (saved && !ctx.disposed) await registerByo();
+        }
+        else if (action === 'byo-register') await registerByo();
+        else if (action === 'byo-relay-save') {
+          const address = document.getElementById('byo-relay-address').value.trim();
+          const port = parseInt(document.getElementById('byo-relay-port').value.trim(), 10) || 22;
+          await change({
+            subject: 'byo-relay',
+            kind: 'byo-relay',
+            repeatable: true,
+            ...request('/app/agents/api/byo/relay', 'PUT', {address, port}),
+            shown: at => at.byo?.relay?.address === address && at.byo.relay.port === port,
+            refused: error => ['relay_invalid', 'relay_address_not_public', 'relay_port_invalid'].includes(error.reasonCode)
+              || (error.status === 409 && error.reasonCode === 'byo_relay_mutation_failed'),
+            apply: at => { at.byo = {...at.byo, relay: {...at.byo?.relay, address, port}}; },
+          }, {made: () => { byoRelayCheck = null; render(); void loadByoCommands(); }});
+        }
         else if (action === 'byo-relay-check') { const res = await api('/app/agents/api/byo/relay/check', ownerOptions('POST')); byoRelayCheck = res?.code || null; render(); }
-        else if (action === 'byo-relay-trust-again') { await api('/app/agents/api/byo/relay/trust-again', ownerOptions('POST')); byoRelayCheck = null; await reload(true); }
+        else if (action === 'byo-relay-trust-again') {
+          // It forgets the key the server had, so a second one could forget a newer key. Only a
+          // connection that had stopped for that key shows whether it was made.
+          const stopped = state.byo?.relay?.state === 'host_key_changed';
+          await change({
+            subject: 'byo-relay-key',
+            kind: 'byo-relay-key',
+            ...request('/app/agents/api/byo/relay/trust-again', 'POST'),
+            ...(stopped ? {shown: at => Boolean(at.byo?.relay?.state) && !['none', 'host_key_changed'].includes(at.byo.relay.state)} : {check: null}),
+          }, {made: () => { byoRelayCheck = null; render(); }});
+        }
         else if (action === 'byo-dns-check') { byoDnsResult = await api('/app/agents/api/byo/dns-check', ownerOptions('POST')); render(); }
         else if (action === 'byo-outside-check') { const res = await api('/app/agents/api/byo/outside-check', ownerOptions('POST')); byoOutsideResult = res?.code || null; render(); }
         else if (action === 'byo-on' || action === 'byo-off') {
-          await api('/app/agents/api/byo', jsonOptions('PUT', {enabled:action === 'byo-on'}));
-          await reload(true);
-          if (action === 'byo-off' && !ctx.disposed) {
-            window.AppServices?.notifications?.show?.({
-              app: 'agents',
-              title: window.JournalI18n.render('journal.window.agents.byo.off.receipt'),
-              dismissible: true,
-              autoDismiss: 10000,
-              buttons: [{
-                label: window.JournalI18n.render('journal.window.agents.byo.off.receipt.undo'),
-                onClick: async () => {
-                  await api('/app/agents/api/byo', jsonOptions('PUT', {enabled: true}));
-                  if (!ctx.disposed) await reload(true);
-                },
-              }],
-            });
-          }
+          const on = action === 'byo-on';
+          await change(byoPower(on), {
+            made: () => {
+              if (on) return;
+              window.AppServices?.notifications?.show?.({
+                app: 'agents',
+                title: window.JournalI18n.render('journal.window.agents.byo.off.receipt'),
+                dismissible: true,
+                autoDismiss: 10000,
+                buttons: [{
+                  label: window.JournalI18n.render('journal.window.agents.byo.off.receipt.undo'),
+                  onClick: undoByoOff,
+                }],
+              });
+            },
+          });
         }
-        else if (action === 'byo-remove') { if (!(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.remove.your.journal.s.address.agents'), action: window.JournalI18n.render('journal.window.agents.window.state.text.remove.address'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return; await api('/app/agents/api/byo', ownerOptions('DELETE')); byoRemovedMessage = window.JournalI18n.render('journal.window.agents.window.explanation.delete.the.a.record.at.your'); byoRelayCheck = null; byoDnsResult = null; byoOutsideResult = null; byoSetupOpen = false; landing = ['[data-byo-removed]']; await reload(true); }
-        else if (action === 'byo-replace') { if (!(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.replace.this.journal.s.certificate.registration'), action: window.JournalI18n.render('journal.window.agents.window.state.text.replace.registration'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return; await api('/app/agents/api/byo/account/replace', ownerOptions('POST')); landing = ['[data-byo-step="dns"]']; await reload(true); }
+        else if (action === 'byo-remove') {
+          if (!(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.remove.your.journal.s.address.agents'), action: window.JournalI18n.render('journal.window.agents.window.state.text.remove.address'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return;
+          await change({
+            subject: 'byo',
+            kind: 'byo-remove',
+            ...request(BYO_URL, 'DELETE'),
+            shown: at => Boolean(at.byo) && !at.byo.hostname,
+            refused: BYO_REFUSALS,
+            apply: at => { at.byo = {...at.byo, hostname: null, enabled: false}; },
+          }, {
+            landed: () => {
+              byoRemovedMessage = window.JournalI18n.render('journal.window.agents.window.explanation.delete.the.a.record.at.your');
+              byoRelayCheck = null; byoDnsResult = null; byoOutsideResult = null; byoSetupOpen = false;
+              landing = ['[data-byo-removed]'];
+            },
+          });
+        }
+        else if (action === 'byo-replace') {
+          if (!(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.replace.this.journal.s.certificate.registration'), action: window.JournalI18n.render('journal.window.agents.window.state.text.replace.registration'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return;
+          const before = state.byo?.account_uri;
+          await change({
+            subject: 'byo-account',
+            kind: 'byo-replace',
+            ...request('/app/agents/api/byo/account/replace', 'POST'),
+            shown: at => Boolean(at.byo?.account_uri) && at.byo.account_uri !== before,
+            refused: ['config_read_failed', 'no_byo_hostname', 'journal_root_failed', 'byo_dir_failed', 'account_dir_failed', 'byo_transition_failed'],
+            limitMs: REGISTRATION_MS,
+          }, {landed: () => { landing = ['[data-byo-step="dns"]']; }});
+        }
         else if (action === 'turn-on') await turnOn();
         else if (action === 'turn-off') {
-          await api('/app/agents/api/capability', jsonOptions('PUT', {enabled:false}));
-          dialog = null;
-          landing = [dialogOpener, 'switch|solstone.me'];
-          await reload(true);
-          if (!ctx.disposed) {
-            window.AppServices?.notifications?.show?.({
-              app: 'agents',
-              title: window.JournalI18n.render('journal.window.agents.me.off.receipt'),
-              dismissible: true,
-              autoDismiss: 10000,
-              buttons: [{
-                label: window.JournalI18n.render('journal.window.agents.link.label.open.the.services.portal'),
-                onClick: () => {
-                  const targetUrl = window.solstoneOutside?.portalUrl ? window.solstoneOutside.portalUrl(PORTAL) : PORTAL;
-                  window.open?.(targetUrl, '_blank', 'noopener,noreferrer');
-                },
-              }],
-            });
-          }
+          await setMe(false, {
+            landed: () => { dialog = null; landing = [dialogOpener, 'switch|solstone.me']; },
+            made: () => {
+              window.AppServices?.notifications?.show?.({
+                app: 'agents',
+                title: window.JournalI18n.render('journal.window.agents.me.off.receipt'),
+                dismissible: true,
+                autoDismiss: 10000,
+                buttons: [{
+                  label: window.JournalI18n.render('journal.window.agents.link.label.open.the.services.portal'),
+                  onClick: () => {
+                    const targetUrl = window.solstoneOutside?.portalUrl ? window.solstoneOutside.portalUrl(PORTAL) : PORTAL;
+                    window.open?.(targetUrl, '_blank', 'noopener,noreferrer');
+                  },
+                }],
+              });
+            },
+          });
         }
         else if (action === 'dismiss-enable') { ctx.clearTimeout(enablePollTimer); enableOp = null; lastEnableView = ''; render(); }
-        else if (action === 'sme-account-replace') { await api('/app/agents/api/solstone-me/account/replace', ownerOptions('POST')); await reload(true); }
-        else if (action === 'dismiss-sme-replaced') { await api('/app/agents/api/solstone-me/account/notice/dismiss', ownerOptions('POST')); await reload(true); }
+        else if (action === 'sme-account-replace') {
+          await change({
+            subject: 'address-back',
+            kind: 'address-back',
+            ...request('/app/agents/api/solstone-me/account/replace', 'POST'),
+            // The journal's "no longer needed" is an answer the state shows too.
+            shown: at => Boolean(at.sme_account?.replace_pending) || at.status !== 'account_changed',
+            apply: at => { at.sme_account = {...at.sme_account, replace_pending: true}; },
+          });
+        }
+        else if (action === 'dismiss-sme-replaced') {
+          await change({
+            subject: 'address-back-notice',
+            kind: 'address-back-notice',
+            repeatable: true,
+            ...request('/app/agents/api/solstone-me/account/notice/dismiss', 'POST'),
+            shown: at => !at.sme_account?.replaced,
+            apply: at => { at.sme_account = {...at.sme_account, replaced: null}; },
+          });
+        }
         else if (action === 'dismiss-replay') {
           const notices = (state.replay_notices || []).filter(notice => !notice.dismissed).map(notice => `BUTTON|data-action|dismiss-replay|${notice.id}`);
           const at = notices.indexOf(busy);
-          await api('/app/agents/api/replay-notices/' + encodeURIComponent(target.dataset.notice) + '/dismiss', ownerOptions('POST'));
-          landing = [notices[at + 1], notices[at - 1], '[data-agents-heading]'];
-          await reload(true);
+          const id = target.dataset.notice;
+          const without = list => (list || []).filter(notice => String(notice.id) !== id || notice.dismissed);
+          await change({
+            subject: `replay-notice ${id}`,
+            repeatable: true,
+            ...request(`/app/agents/api/replay-notices/${encodeURIComponent(id)}/dismiss`, 'POST'),
+            shown: now => without(now.replay_notices).length === (now.replay_notices || []).length,
+            apply: now => { now.replay_notices = without(now.replay_notices); },
+          }, {landed: () => { landing = [notices[at + 1], notices[at - 1], '[data-agents-heading]']; }});
         }
         else if (action === 'new-code') {
           if (connectWay && connectWays().some(([id]) => id === connectWay)) {
@@ -2548,24 +2921,71 @@
             mintingDoor = null;
             const known = await pairedBefore();
             if (ctx.disposed || dialog !== 'connect' || seq !== mintSeq || connectWay !== door) return;
-            const res = await api('/app/agents/api/pairing', jsonOptions('POST', againTarget ? {door, agent: againTarget.agent} : {door}));
-            if (ctx.disposed || seq !== mintSeq) return;
-            if (dialog !== 'connect' || connectWay !== door) {
-              state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
-              return;
-            }
-            const serverNow = res.now ? Date.parse(res.now) : NaN;
-            pairingCode = {...res, _receivedAt: Date.now(), _serverNow: Number.isFinite(serverNow) ? serverNow : null};
-            state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
-            stopWatch();
-            render();
-            startWatch(res, known);
+            await mint(door, seq, known, state.pairing?.generation ?? null);
           }
         }
-        else if (action === 'filter-activity') { const filters = Object.fromEntries(Object.keys(activityFilters).map(key => [key, document.getElementById(`a-${key}`).value])); await applyActivityFilters(filters); }
-        else if (target.dataset.savePermission) { const [kind,id] = target.dataset.savePermission.split(':'); const categories = [...document.querySelectorAll('input[name=category]:checked')].filter(node => !node.disabled).map(node => node.value); const scope = document.getElementById('all-facets')?.checked ? 'whole_journal' : 'facets'; const facets = [...document.querySelectorAll('input[name=facet]:checked')].map(node => node.value); const places_precision = categories.includes('places') ? (document.querySelectorAll('input[name=places_precision]:checked')[0]?.value || 'full') : undefined; const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets}; const tilesBox = view.querySelector?.('input[name=tiles]') || document.querySelector?.('input[name=tiles]'); if (tilesBox && !tilesBox.disabled) payload.tiles = Boolean(tilesBox.checked); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/permission`, jsonOptions('PUT', payload)); route = {name:'home'}; writeRouteHistory(route, 'push'); await reload(true); }
-        else if (target.dataset.revoke) { const [kind,id] = target.dataset.revoke.split(':'); if (await window.SolQuestion.ask({ message: window.JournalI18n.render(kind === 'bearer' ? 'journal.window.agents.connection.revoke.key.confirmation' : 'journal.window.agents.connection.disconnect.agent.confirmation'), action: kind === 'bearer' ? window.JournalI18n.render('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.render('journal.window.agents.window.state.text.disconnect.agent'), signal: ctx.signal, opener: () => findKey(view, busy) }) && !ctx.disposed) { const order = state.connections.map(item => rowKey(item.kind, item.id)); const at = order.indexOf(rowKey(kind, id)); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, ownerOptions('DELETE')); landing = [order[at + 1], order[at - 1], '[data-agents-heading]']; route = {name:'home'}; writeRouteHistory(route, 'push'); await reload(true); } }
-        else if (target.dataset.rename) { const id = target.dataset.rename; const name = await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.name.this.key'), action: window.JournalI18n.render('journal.window.agents.window.state.text.save.name'), value: route.connection.name, signal: ctx.signal, opener: () => findKey(view, busy) }); if (name && !ctx.disposed) { await api(`/app/agents/api/connections/bearer/${encodeURIComponent(id)}`, jsonOptions('PATCH', {name})); route = {name:'home'}; writeRouteHistory(route, 'push'); await reload(true); } }
+        else if (action === 'filter-activity') {
+          const filters = Object.fromEntries(Object.keys(activityFilters).map(key => [key, document.getElementById(`a-${key}`).value]));
+          try { await applyActivityFilters(filters); }
+          catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.activity.could.not.be.read')); }
+        }
+        else if (target.dataset.savePermission) {
+          const [kind,id] = target.dataset.savePermission.split(':');
+          const categories = [...document.querySelectorAll('input[name=category]:checked')].filter(node => !node.disabled).map(node => node.value);
+          const scope = document.getElementById('all-facets')?.checked ? 'whole_journal' : 'facets';
+          const facets = [...document.querySelectorAll('input[name=facet]:checked')].map(node => node.value);
+          const places_precision = categories.includes('places') ? (document.querySelectorAll('input[name=places_precision]:checked')[0]?.value || 'full') : undefined;
+          const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets};
+          const tilesBox = view.querySelector?.('input[name=tiles]') || document.querySelector?.('input[name=tiles]');
+          if (tilesBox && !tilesBox.disabled) payload.tiles = Boolean(tilesBox.checked);
+          await change({
+            subject: `permission ${kind}:${id}`,
+            repeatable: true,
+            ...request(`${connectionUrl(kind, id)}/permission`, 'PUT', payload),
+            shown: at => allows(agentIn(at, kind, id), payload, at.facets),
+            refused: ['connection_kind_invalid', 'permission_tiles_unavailable', 'permission_categories_invalid', 'permission_facets_invalid',
+              'permission_scope_invalid', 'permission_places_precision_invalid', 'connection_not_found', 'connection_store_unavailable', 'permission_conflict'],
+            apply: (_at, value) => {
+              const found = connectionAt(kind, id);
+              if (found && value?.permission) found.permission = value.permission;
+              if (found && typeof value?.tiles === 'boolean') found.tiles = value.tiles;
+            },
+          }, {about: connectionAt(kind, id)?.name, landed: goHome});
+        }
+        else if (target.dataset.revoke) {
+          const [kind,id] = target.dataset.revoke.split(':');
+          if (!(await window.SolQuestion.ask({ message: window.JournalI18n.render(kind === 'bearer' ? 'journal.window.agents.connection.revoke.key.confirmation' : 'journal.window.agents.connection.disconnect.agent.confirmation'), action: kind === 'bearer' ? window.JournalI18n.render('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.render('journal.window.agents.window.state.text.disconnect.agent'), signal: ctx.signal, opener: () => findKey(view, busy) })) || ctx.disposed) return;
+          const order = state.connections.map(item => rowKey(item.kind, item.id));
+          const at = order.indexOf(rowKey(kind, id));
+          await change({
+            subject: `connection ${kind}:${id}`,
+            kind: 'remove-connection',
+            ...request(connectionUrl(kind, id), 'DELETE'),
+            // Only the journal's own list without it says that it's gone; its "not found" is read back too.
+            shown: now => Array.isArray(now.connections) && !agentIn(now, kind, id),
+            refused: ['connection_kind_invalid'],
+            apply: now => { now.connections = now.connections.filter(item => item.kind !== kind || item.id !== id); },
+          }, {about: connectionAt(kind, id)?.name, landed: () => { landing = [order[at + 1], order[at - 1], '[data-agents-heading]']; goHome(); }});
+        }
+        else if (target.dataset.rename) {
+          const id = target.dataset.rename;
+          const name = await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.name.this.key'), action: window.JournalI18n.render('journal.window.agents.window.state.text.save.name'), value: namesTyped.get(id) ?? route.connection.name, signal: ctx.signal, opener: () => findKey(view, busy) });
+          if (!name || ctx.disposed) return;
+          const kept = name.replace(/ +/g, ' ').trim();
+          // Asked again after a bad ending, it starts from what was typed.
+          namesTyped.set(id, name);
+          await change({
+            subject: `name bearer:${id}`,
+            repeatable: true,
+            ...request(connectionUrl('bearer', id), 'PATCH', {name}),
+            shown: at => agentIn(at, 'bearer', id)?.name === kept,
+            // The journal has one code for a name it can't take and for a write that went wrong.
+            refused: error => ['connection_rename_unsupported', 'connection_not_found'].includes(error.reasonCode)
+              || (error.reasonCode === 'connection_rename_failed' && (!/^[A-Za-z0-9 ._-]{1,64}$/.test(kept)
+                || state.connections.some(item => item.kind === 'bearer' && item.id !== id && item.name.toLowerCase() === kept.toLowerCase()))),
+            apply: () => { const found = connectionAt('bearer', id); if (found) found.name = kept; },
+          }, {about: connectionAt('bearer', id)?.name, landed: goHome, made: () => { namesTyped.delete(id); }});
+        }
       } catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish')); }
       finally { markBusy(busy, target, false); }
     });
@@ -2589,12 +3009,18 @@
       if (held || SolFocus.focusLost(document)) document.getElementById('main-content')?.focus?.({preventScroll: true});
     }
     const ownPath = ctx.route?.pathname || window.location.pathname;
+    // Whatever follows a running step looks once on the return.
+    ctx.onReturn(() => {
+      if (watching()) { ctx.clearTimeout(watchTimer); void pollWatch(); }
+      if (pending()) { ctx.clearTimeout(enablePollTimer); void pollEnable(); }
+      if (unread && (route.name !== 'home' || dialog)) void reload(true);
+    });
     ctx.on(window, 'popstate', () => {
       if (window.location.pathname !== ownPath) return;
       closeDialogsForMove();
       void openRouteFromAddress({fromPop: true});
     });
-    agentsHooks = {recoverMemory};
+    agentsHooks = {memoryBack};
     ctx.onDispose(() => {
       ++mintSeq;
       mintingDoor = null;
@@ -2602,7 +3028,7 @@
       clearCopyResetTimers();
       ctx.clearTimeout(turningPollTimer);
       turningPollTimer = null;
-      if (agentsHooks?.recoverMemory === recoverMemory) agentsHooks = null;
+      if (agentsHooks?.memoryBack === memoryBack) agentsHooks = null;
       // A dialog may have held the rest of the page inert.
       window.ConveyModalLayer?.reconcile?.();
     });
@@ -2641,10 +3067,21 @@
         api('/app/agents/api/byo/dns-check', ownerOptions('POST')).then(res => { byoDnsResult = res; if (lane === 'byo' && !dialog) render(); }).catch(() => {});
       }
       if (pending()) pollEnable();
-      else if (!turningPollBusy && ((state?.enabled && state?.status !== 'on') || (state?.local_door && !state.local_door.listening) || state?.lan_door?.enabled || state?.byo?.enabled)) reload(true);
+      else if (!turningPollBusy && (unread || (state?.enabled && state?.status !== 'on') || (state?.local_door && !state.local_door.listening) || closing(state?.local_door) || closing(state?.lan_door) || state?.lan_door?.enabled || state?.byo?.enabled)) reload(true);
     }, 20000);
   }
 
-  window.SolViews.register('agents', { mount: mountAgents });
+  // The memories and the activity are pages of their own here, named by the hash.
+  async function needsAgents(route, read) {
+    const memories = memoriesHash(route.hash);
+    const activity = activityHash(route.hash);
+    await Promise.all([
+      STATE_URL,
+      memories && memoriesUrl(memories[1]),
+      activity !== null && activityUrl({agent: activity}),
+    ].filter(Boolean).map(url => read(url)));
+  }
+
+  window.SolViews.register('agents', { needs: needsAgents, mount: mountAgents });
 })();
 </script>
