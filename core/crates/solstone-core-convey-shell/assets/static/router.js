@@ -623,6 +623,11 @@
     if (!before.has(field)) before.set(field, picks(field) ? String(!field.checked) : null);
   }
 
+  // A search the page's address carries comes back with that address, and an
+  // empty one is nothing to lose.
+  const carried = (field) => field.type === 'search'
+    && ['', ...here().searchParams.values()].some((words) => words.trim() === field.value.trim());
+
   // Something here would be lost with the page: a dialog is open, a field no
   // longer holds what it did before the owner changed it, or it holds text its
   // markup doesn't, as a draft the view put back does. Read from the fields as
@@ -630,8 +635,8 @@
   function edited() {
     return !!document.querySelector('[data-convey-active-dialog]')
       || Array.from(document.getElementById('main-content').querySelectorAll(FIELDS))
-        .some((field) => (before.has(field) && holds(field) !== before.get(field))
-          || (TYPED.test(field.type) && !field.readOnly && !field.disabled && field.value.trim() !== '' && field.value !== field.defaultValue));
+        .some((field) => !carried(field) && ((before.has(field) && holds(field) !== before.get(field))
+          || (TYPED.test(field.type) && !field.readOnly && !field.disabled && field.value.trim() !== '' && field.value !== field.defaultValue)));
   }
 
   // The journal is another build, so only a new page can show the address, and

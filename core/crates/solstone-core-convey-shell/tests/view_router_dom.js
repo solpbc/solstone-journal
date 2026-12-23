@@ -2454,6 +2454,48 @@ asyncCase('move: what would be lost is read from the fields as the page is about
   }
 });
 
+asyncCase('move: a search is a draft only while the page\'s address doesn\'t carry it', async () => {
+  const search = (page, words) => typeInto(page, words, fieldOn(page, { type: 'search', defaultValue: 'old', value: 'old' }));
+  const at = (page, address) => page.window.SolViews.current().ctx.history.replace(address);
+  const held = {
+    'sent, so the address has it': [false, (page) => { search(page, 'half a thought '); at(page, '/app/home/?view=list&q=half+a+thought'); }],
+    'cleared': [false, (page) => { search(page, ''); at(page, '/app/home/'); }],
+    'put back from the address by the view': [false, (page) => { at(page, '/app/home/?q=glow'); fieldOn(page, { type: 'search', value: 'glow' }); }],
+    'typed on after it was sent': [true, (page) => { search(page, 'half a thought'); at(page, '/app/home/?q=half+a'); }],
+    'the same words in a field that isn\'t a search': [true, (page) => { typeInto(page, 'glow'); at(page, '/app/home/?q=glow'); }]
+  };
+  for (const [what, [asks, hold]] of Object.entries(held)) {
+    const page = makePage();
+    page.answerAll();
+    await page.boot('home');
+    hold(page);
+    const asked = answering(page, null);
+    page.setBuildChanged(true);
+    page.click('/app/body/');
+    await page.clock.advance(1000);
+    assert.deepStrictEqual([asked.length, page.record.assigned.length], asks ? [1, 0] : [0, 1], what);
+  }
+});
+
+asyncCase('move: on a back, the address that counts is the one the page is drawn at', async () => {
+  // The browser has gone to the other entry by the time this is asked.
+  for (const [drawnAt, goesTo, asks] of [['/app/body/?q=glow', '/app/home/', 0], ['/app/body/', '/app/home/?q=glow', 1]]) {
+    const page = makePage();
+    page.answerAll();
+    await page.boot('home');
+    page.window.SolViews.current().ctx.history.replace(goesTo);
+    page.click('/app/body/');
+    await page.clock.advance(1000);
+    page.window.SolViews.current().ctx.history.replace(drawnAt);
+    fieldOn(page, { type: 'search', value: 'glow' });
+    const asked = answering(page, null);
+    page.setBuildChanged(true);
+    page.history.back();
+    await page.clock.advance(1000);
+    assert.deepStrictEqual([asked.length, page.record.reloads.length], [asks, 1 - asks], drawnAt);
+  }
+});
+
 asyncCase('move: words typed while the page waits for the journal, or after a yes, are asked about', async () => {
   const page = makePage();
   page.answerAll();
