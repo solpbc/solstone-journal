@@ -19884,10 +19884,6 @@ m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e68656164696
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e666163657473 = solo le faccette che scegli
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e61667465722e636f6465 = le sceglierai quando il tuo codice corrisponde. solo le faccette che scegli, ora e man mano che crescono. le faccette che crei dopo non sono incluse.
-
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e64657461696c = solo le faccette che scegli, ora e man mano che crescono. le faccette che crei dopo non sono incluse.
-
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e68656164696e67 = cosa può vedere { $client_name }
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6b696e6473 = quali tipi di materiale

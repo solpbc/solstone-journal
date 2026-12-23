@@ -2191,10 +2191,6 @@ journal.window.oauth.scope.choose.heading = 连接 { $client_name }？
 
 journal.window.oauth.scope.facets = 只有你选择的分面
 
-journal.window.oauth.scope.facets.after.code = 配对码匹配后再选择。智能体只能读取你选定的分面，包括其中现有和以后添加的内容。以后新建的分面不在范围内。
-
-journal.window.oauth.scope.facets.detail = 智能体只能读取你选定的分面，包括其中现有和以后添加的内容。以后新建的分面不在范围内。
-
 journal.window.oauth.scope.heading = { $client_name } 可以看见的内容
 
 journal.window.oauth.scope.kinds = 哪些种类的内容

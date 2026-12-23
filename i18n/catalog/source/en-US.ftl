@@ -22060,10 +22060,6 @@ journal.window.oauth.scope.choose.heading = connect { $client_name }?
 
 journal.window.oauth.scope.facets = only the facets you choose
 
-journal.window.oauth.scope.facets.after.code = you'll choose them once your code matches. just the facets you pick, now and as they grow. facets you create later are not included.
-
-journal.window.oauth.scope.facets.detail = just the facets you pick, now and as they grow. facets you create later are not included.
-
 journal.window.oauth.scope.heading = what { $client_name } may see
 
 journal.window.oauth.scope.kinds = what kinds of material

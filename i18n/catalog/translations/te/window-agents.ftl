@@ -1561,10 +1561,6 @@ journal.window.oauth.scope.choose.heading = { $client_name } కనెక్ట�
 
 journal.window.oauth.scope.facets = మీరు ఎంచుకునే ఫాసెట్‌లు మాత్రమే
 
-journal.window.oauth.scope.facets.after.code = మీ కోడ్ సరిపోగానే మీరు వాటిని ఎంచుకుంటారు. మీరు ఎంచుకునే ఫాసెట్‌లు మాత్రమే, ఇప్పుడు, అవి పెరిగేకొద్దీ కూడా. మీరు తర్వాత సృష్టించే ఫాసెట్‌లు చేర్చబడవు.
-
-journal.window.oauth.scope.facets.detail = మీరు ఎంచుకునే ఫాసెట్‌లు మాత్రమే, ఇప్పుడు, అవి పెరిగేకొద్దీ కూడా. మీరు తర్వాత సృష్టించే ఫాసెట్‌లు చేర్చబడవు.
-
 journal.window.oauth.scope.heading = { $client_name } ఏమి చూడవచ్చు
 
 journal.window.oauth.scope.kinds = ఏ రకాల సమాచారం

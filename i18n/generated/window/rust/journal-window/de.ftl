@@ -18707,10 +18707,6 @@ m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e68656164696
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e666163657473 = nur die Facetten, die du wählst
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e61667465722e636f6465 = du wählst sie, sobald dein Code übereinstimmt. nur die Facetten, die du wählst, mit ihrem jetzigen und künftigen Inhalt. Facetten, die du später erstellst, sind nicht enthalten.
-
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e64657461696c = nur die Facetten, die du wählst, mit ihrem jetzigen und künftigen Inhalt. Facetten, die du später erstellst, sind nicht enthalten.
-
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e68656164696e67 = was { $client_name } sehen darf
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6b696e6473 = welche Arten von Material

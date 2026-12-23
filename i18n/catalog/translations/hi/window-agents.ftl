@@ -2229,10 +2229,6 @@ journal.window.oauth.scope.choose.heading = { $client_name } कनेक्ट 
 
 journal.window.oauth.scope.facets = सिर्फ़ आपके चुने पहलू
 
-journal.window.oauth.scope.facets.after.code = कोड मेल खाने के बाद आप पहलू चुनेंगे। सिर्फ़ आपके चुने पहलू शामिल होंगे, उनकी मौजूदा और बाद में जुड़ने वाली सामग्री के साथ। आपके बाद में बनाए पहलू शामिल नहीं होंगे।
-
-journal.window.oauth.scope.facets.detail = सिर्फ़ आपके चुने पहलू, उनकी मौजूदा और बाद में जुड़ने वाली सामग्री के साथ। आपके बाद में बनाए पहलू शामिल नहीं होंगे।
-
 journal.window.oauth.scope.heading = { $client_name } क्या देख सकता है
 
 journal.window.oauth.scope.kinds = किस तरह की सामग्री

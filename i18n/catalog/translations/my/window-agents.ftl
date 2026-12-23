@@ -2192,10 +2192,6 @@ journal.window.oauth.scope.choose.heading = { $client_name } ကို ချိ
 
 journal.window.oauth.scope.facets = ရွေးထားသည့် ကဏ္ဍများသာ
 
-journal.window.oauth.scope.facets.after.code = ကုဒ်ကိုက်ညီပြီးမှ ရွေးနိုင်မည်။ ရွေးထားသည့် ကဏ္ဍများသာ ပါမည်။ ထိုကဏ္ဍများထဲတွင် နောက်မှ ဝင်လာမည့် အကြောင်းအရာများပါ အကျုံးဝင်သည်။ နောက်မှ ဖန်တီးမည့် ကဏ္ဍများ မပါပါ။
-
-journal.window.oauth.scope.facets.detail = ရွေးထားသည့် ကဏ္ဍများသာ ပါမည်။ ထိုကဏ္ဍများထဲတွင် နောက်မှ ဝင်လာမည့် အကြောင်းအရာများပါ အကျုံးဝင်သည်။ နောက်မှ ဖန်တီးမည့် ကဏ္ဍများ မပါပါ။
-
 journal.window.oauth.scope.heading = { $client_name } ကြည့်နိုင်သည့်အရာ
 
 journal.window.oauth.scope.kinds = မည်သည့် အချက်အလက် အမျိုးအစားများနည်း

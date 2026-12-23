@@ -2267,10 +2267,6 @@ journal.window.oauth.scope.choose.heading = connecter { $client_name } ?
 
 journal.window.oauth.scope.facets = uniquement les facettes que tu choisis
 
-journal.window.oauth.scope.facets.after.code = tu les choisiras une fois que ton code correspondra. l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
-
-journal.window.oauth.scope.facets.detail = l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
-
 journal.window.oauth.scope.heading = ce à quoi { $client_name } peut accéder
 
 journal.window.oauth.scope.kinds = quels types de contenu

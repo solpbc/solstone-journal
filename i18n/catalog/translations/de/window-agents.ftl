@@ -1561,10 +1561,6 @@ journal.window.oauth.scope.choose.heading = { $client_name } verbinden?
 
 journal.window.oauth.scope.facets = nur die Facetten, die du wählst
 
-journal.window.oauth.scope.facets.after.code = du wählst sie, sobald dein Code übereinstimmt. nur die Facetten, die du wählst, mit ihrem jetzigen und künftigen Inhalt. Facetten, die du später erstellst, sind nicht enthalten.
-
-journal.window.oauth.scope.facets.detail = nur die Facetten, die du wählst, mit ihrem jetzigen und künftigen Inhalt. Facetten, die du später erstellst, sind nicht enthalten.
-
 journal.window.oauth.scope.heading = was { $client_name } sehen darf
 
 journal.window.oauth.scope.kinds = welche Arten von Material

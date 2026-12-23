@@ -19884,10 +19884,6 @@ m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e68656164696
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e666163657473 = uniquement les facettes que tu choisis
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e61667465722e636f6465 = tu les choisiras une fois que ton code correspondra. l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
-
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e64657461696c = l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
-
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e68656164696e67 = ce à quoi { $client_name } peut accéder
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6b696e6473 = quels types de contenu

@@ -2191,10 +2191,6 @@ journal.window.oauth.scope.choose.heading = เชื่อมต่อ { $clien
 
 journal.window.oauth.scope.facets = เฉพาะ facet ที่คุณเลือก
 
-journal.window.oauth.scope.facets.after.code = คุณจะเลือกได้เมื่อรหัสตรงกัน สิทธิ์ครอบคลุมเฉพาะ facet ที่เลือกและข้อมูลที่จะเพิ่มใน facet เหล่านั้น ไม่รวม facet ที่สร้างภายหลัง
-
-journal.window.oauth.scope.facets.detail = เฉพาะ facet ที่คุณเลือก รวมข้อมูลที่จะเพิ่มใน facet เหล่านั้นด้วย ไม่รวม facet ที่สร้างภายหลัง
-
 journal.window.oauth.scope.heading = ข้อมูลที่ { $client_name } เข้าถึงได้
 
 journal.window.oauth.scope.kinds = ข้อมูลประเภทใด

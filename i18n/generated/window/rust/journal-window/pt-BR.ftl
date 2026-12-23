@@ -19881,10 +19881,6 @@ m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e68656164696
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e666163657473 = apenas as facetas que você escolher
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e61667465722e636f6465 = você vai escolhê-las quando o código conferir. apenas as facetas que você escolher, agora e à medida que crescerem. facetas que você criar depois não são incluídas.
-
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6661636574732e64657461696c = apenas as facetas que você escolher, agora e à medida que crescerem. facetas que você criar depois não são incluídas.
-
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e68656164696e67 = o que { $client_name } pode ver
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6b696e6473 = que tipos de material
