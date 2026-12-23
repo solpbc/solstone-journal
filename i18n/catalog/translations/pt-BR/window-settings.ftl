@@ -1116,7 +1116,7 @@ journal.window.settings.field.placeholder.facet.description.example = ex.: traba
 
 journal.window.settings.field.placeholder.paste.emoji = cole um emoji
 
-journal.window.settings.field.placeholder.search.by.name.or.tag = buscar por nome ou tag
+journal.window.settings.field.placeholder.search.by.name.or.tag = buscar por nome ou etiqueta
 
 journal.window.settings.field.placeholder.search.emoji.by.keyword = buscar emoji por palavra-chave...
 
@@ -1207,18 +1207,18 @@ journal.window.settings.garmin.paste.access = { $slot1 } recusou essa chave. con
 journal.window.settings.garmin.paste.key = { $slot1 } não aceitou essa chave. copie-a novamente do { $slot2 }, ou crie uma nova.
 
 journal.window.settings.garmin.progress.days = { $quantity ->
-        [one] trazendo seus dados da { $garmin }. { $days } dia no seu diário até agora.
-        [many] trazendo seus dados da { $garmin }. { $days } de dias no seu diário até agora.
-       *[other] trazendo seus dados da { $garmin }. { $days } dias no seu diário até agora.
+        [one] importando seus dados da { $garmin }. { $days } dia no seu diário até agora.
+        [many] importando seus dados da { $garmin }. { $days } de dias no seu diário até agora.
+       *[other] importando seus dados da { $garmin }. { $days } dias no seu diário até agora.
     }
 
-journal.window.settings.garmin.progress.earlier = trazendo o histórico mais antigo da { $garmin }.
+journal.window.settings.garmin.progress.earlier = importando o histórico mais antigo da { $garmin }.
 
-journal.window.settings.garmin.progress.queued = seu diário vai começar a trazer seus dados da { $garmin } em breve.
+journal.window.settings.garmin.progress.queued = seu diário vai começar a importar seus dados da { $garmin } em breve.
 
-journal.window.settings.garmin.progress.reached = trazendo o histórico mais antigo da { $garmin }. já chegou até: { $day }.
+journal.window.settings.garmin.progress.reached = importando o histórico mais antigo da { $garmin }. já chegou até: { $day }.
 
-journal.window.settings.garmin.progress.starting = trazendo seus dados da { $garmin }, começando pelas semanas mais recentes.
+journal.window.settings.garmin.progress.starting = importando seus dados da { $garmin }, começando pelas semanas mais recentes.
 
 journal.window.settings.garmin.replace.note = seus dados da { $garmin } permanecem no seu diário enquanto você troca de chave.
 
@@ -1230,7 +1230,7 @@ journal.window.settings.garmin.response.invalidexpiry = informe uma data de venc
 
 journal.window.settings.garmin.response.invalidkey = essa não é uma chave de API pessoal completa do { $slot1 }. ela começa com { $slot2 }.
 
-journal.window.settings.garmin.response.invalidrange = informe um período válido que termine hoje ou antes.
+journal.window.settings.garmin.response.invalidrange = informe um intervalo de datas válido que termine hoje ou antes.
 
 journal.window.settings.garmin.response.key = { $slot1 } não aceita mais esta chave. ela pode ter expirado, sido revogada ou substituída por uma chave mais nova. adicione uma chave nova para continuar.
 
@@ -1260,19 +1260,19 @@ journal.window.settings.garmin.run.notfound = essa execução de sincronização
 
 journal.window.settings.garmin.runs.modal.recovery = você pode recuperá-la da lixeira nas configurações até que seja apagada. as verificações regulares de hora em hora não trazem de volta por conta própria esses itens removidos.
 
-journal.window.settings.garmin.runs.modal.scope = isto move para a lixeira apenas o que esta execução de sincronização trouxe sozinha. o que outra execução de sincronização ou outra fonte trouxe permanece no seu diário.
+journal.window.settings.garmin.runs.modal.scope = isto move para a lixeira apenas o que esta execução de sincronização importou sozinha. o que outra execução de sincronização ou outra fonte importou permanece no seu diário.
 
 journal.window.settings.garmin.runs.modal.shared = { $quantity ->
-        [one] { $count } dia deste período também tem dados de outra execução de sincronização da { $garmin }; esses outros dados permanecem.
-        [many] { $count } de dias deste período também têm dados de outra execução de sincronização da { $garmin }; esses outros dados permanecem.
-       *[other] { $count } dias deste período também têm dados de outra execução de sincronização da { $garmin }; esses outros dados permanecem.
+        [one] { $count } dia deste intervalo também tem dados de outra execução de sincronização da { $garmin }; esses outros dados permanecem.
+        [many] { $count } de dias deste intervalo também têm dados de outra execução de sincronização da { $garmin }; esses outros dados permanecem.
+       *[other] { $count } dias deste intervalo também têm dados de outra execução de sincronização da { $garmin }; esses outros dados permanecem.
     }
 
 journal.window.settings.garmin.runs.modal.title = mover esta execução de sincronização para a lixeira?
 
 journal.window.settings.garmin.runs.move.to.trash = mover para a lixeira
 
-journal.window.settings.garmin.runs.note = cada linha é uma execução de sincronização que adicionou ou atualizou dados da { $garmin }. mover uma execução para a lixeira remove apenas o que essa execução trouxe sozinha.
+journal.window.settings.garmin.runs.note = cada linha é uma execução de sincronização que adicionou ou atualizou dados da { $garmin }. mover uma execução para a lixeira remove apenas o que essa execução importou sozinha.
 
 journal.window.settings.garmin.runs.open.trash = abrir a lixeira
 
@@ -1287,9 +1287,9 @@ journal.window.settings.garmin.runs.receipt.recover.failed = não foi possível 
 journal.window.settings.garmin.runs.receipt.recovered = essa execução de sincronização da { $garmin } foi recuperada.
 
 journal.window.settings.garmin.runs.rows = { $quantity ->
-        [one] { $count } registro
-        [many] { $count } de registros
-       *[other] { $count } registros
+        [one] { $count } item
+        [many] { $count } de itens
+       *[other] { $count } itens
     }
 
 journal.window.settings.garmin.runs.summary = { $quantity ->
@@ -1352,7 +1352,7 @@ journal.window.settings.granola.paste.access = { $slot1 } recusou essa chave. o 
 
 journal.window.settings.granola.paste.key = { $slot1 } não aceitou essa chave. copie-a novamente do { $slot2 }, ou crie uma nova.
 
-journal.window.settings.granola.progress.intro = trazendo suas reuniões do { $source }.
+journal.window.settings.granola.progress.intro = importando suas reuniões do { $source }.
 
 journal.window.settings.granola.progress.meeting.count = { $quantity ->
         [one] { $meetings } reunião até agora.
@@ -1382,9 +1382,9 @@ journal.window.settings.granola.response.unavailable = não foi possível conect
 
 journal.window.settings.granola.state.words.attention.needs.attention = precisa de atenção
 
-journal.window.settings.granola.state.words.off.off = desligado
+journal.window.settings.granola.state.words.off.off = desativado
 
-journal.window.settings.granola.state.words.on.on = ligado
+journal.window.settings.granola.state.words.on.on = ativado
 
 journal.window.settings.granola.state.words.ready.ready.to.set.up = pronto para configurar
 
@@ -1700,7 +1700,7 @@ journal.window.settings.ocr.packs.state.offline.manual.zero.saved = em pausa: o 
 
 journal.window.settings.ocr.packs.state.offline.zero.saved = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app. ele vai tentar novamente de forma automática.
 
-journal.window.settings.ocr.packs.state.ready = pronto no computador do seu diário ({ $disk_used }). funciona off-line para textos de tela e PDFs digitalizados em { $language }.
+journal.window.settings.ocr.packs.state.ready = pronto no computador do seu diário ({ $disk_used }). funciona offline para textos de tela e PDFs digitalizados em { $language }.
 
 journal.window.settings.ocr.packs.state.removed = os arquivos de texto de telas e PDFs em { $language } foram desativados neste diário.
 
@@ -1878,7 +1878,7 @@ journal.window.settings.plaud.disconnect.failed = não foi possível desconectar
 
 journal.window.settings.plaud.disconnect.note = ao desconectar, as verificações futuras param e seu login é apagado deste diário. as gravações já importadas permanecem no seu diário.
 
-journal.window.settings.plaud.disconnected.reconnect = entre novamente para trazer gravações novas; nada entra duas vezes.
+journal.window.settings.plaud.disconnected.reconnect = entre novamente para importar gravações novas; nada entra duas vezes.
 
 journal.window.settings.plaud.disconnected.recordings = { $quantity ->
         [one] { $count } gravação do { $provider } permanece no seu diário.
@@ -3148,7 +3148,7 @@ journal.window.settings.settings.feedback.add.a.facet.variant2 = + adicionar uma
 
 journal.window.settings.settings.feedback.add.failed = falha ao adicionar
 
-journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = trazendo suas reuniões do { $slot1 }…
+journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = importando suas reuniões do { $slot1 }…
 
 journal.window.settings.settings.feedback.check.now = verificar agora
 
@@ -3160,9 +3160,9 @@ journal.window.settings.settings.feedback.cleanup.failed = falha na limpeza
 
 journal.window.settings.settings.feedback.connect = conectar
 
-journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = não foi possível confirmar a alteração. a opção armazenada está sendo mostrada.
+journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = não foi possível confirmar a alteração. a escolha armazenada está sendo mostrada.
 
-journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = não foi possível carregar a opção armazenada. recarregue as configurações para tentar novamente.
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = não foi possível carregar a escolha armazenada. recarregue as configurações para tentar novamente.
 
 journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = não foi possível atualizar as configurações de armazenamento. mostrando o último estado conhecido.
 
@@ -3220,7 +3220,7 @@ journal.window.settings.settings.feedback.use.this.key = usar esta chave
 
 journal.window.settings.settings.feedback.validation.error = erro de validação
 
-journal.window.settings.settings.feedback.your.journal.will.bring.in.your = seu diário vai trazer suas reuniões do { $slot1 } em até uma hora.
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = seu diário vai importar suas reuniões do { $slot1 } em até uma hora.
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
         [one] fala deixada de fora hoje: { $duration } em { $recordings } gravação
@@ -3240,7 +3240,7 @@ journal.window.settings.speech.packs.action.install = instalar { $language }
 
 journal.window.settings.speech.packs.action.notices = atribuição e licenças
 
-journal.window.settings.speech.packs.action.preinstall = baixar para uso off-line
+journal.window.settings.speech.packs.action.preinstall = baixar para uso offline
 
 journal.window.settings.speech.packs.action.remove = remover
 
@@ -3284,7 +3284,7 @@ journal.window.settings.speech.packs.metered.active = conexão limitada detectad
 
 journal.window.settings.speech.packs.metered.unknown = o computador do seu diário não consegue saber se a conexão dele é limitada. desative os downloads automáticos se essa conexão tiver limite de dados.
 
-journal.window.settings.speech.packs.policy.auto.help = quando ativado, o computador do seu diário baixa um pacote de fala opcional na primeira vez que uma gravação precisa dele. quando desativado, as gravações que precisam de um pacote esperam até você instalá-lo aqui. os pacotes instalados continuam funcionando off-line.
+journal.window.settings.speech.packs.policy.auto.help = quando ativado, o computador do seu diário baixa um pacote de fala opcional na primeira vez que uma gravação precisa dele. quando desativado, as gravações que precisam de um pacote esperam até você instalá-lo aqui. os pacotes instalados continuam funcionando offline.
 
 journal.window.settings.speech.packs.policy.auto.label = baixar pacotes de fala automaticamente
 
@@ -3362,17 +3362,17 @@ journal.window.settings.speech.packs.state.downloading.received.only = baixando 
 
 journal.window.settings.speech.packs.state.failed = não foi possível concluir a configuração · tente novamente para reparar
 
-journal.window.settings.speech.packs.state.installed = instalado · { $disk_used } no computador do seu diário · funciona off-line
+journal.window.settings.speech.packs.state.installed = instalado · { $disk_used } no computador do seu diário · funciona offline
 
-journal.window.settings.speech.packs.state.installed.update.failed = instalado · { $disk_used } no computador do seu diário · funciona off-line (não foi possível concluir a atualização; tente novamente quando quiser)
+journal.window.settings.speech.packs.state.installed.update.failed = instalado · { $disk_used } no computador do seu diário · funciona offline (não foi possível concluir a atualização; tente novamente quando quiser)
 
-journal.window.settings.speech.packs.state.installed.update.metered = instalado · { $disk_used } no computador do seu diário · funciona off-line (atualização em pausa por causa de conexão limitada)
+journal.window.settings.speech.packs.state.installed.update.metered = instalado · { $disk_used } no computador do seu diário · funciona offline (atualização em pausa por causa de conexão limitada)
 
-journal.window.settings.speech.packs.state.installed.updating = instalado · { $disk_used } no computador do seu diário · funciona off-line (baixando atualização · { $received } de { $total })
+journal.window.settings.speech.packs.state.installed.updating = instalado · { $disk_used } no computador do seu diário · funciona offline (baixando atualização · { $received } de { $total })
 
-journal.window.settings.speech.packs.state.installed.updating.received.only = instalado · { $disk_used } no computador do seu diário · funciona off-line (baixando atualização · { $received } baixados)
+journal.window.settings.speech.packs.state.installed.updating.received.only = instalado · { $disk_used } no computador do seu diário · funciona offline (baixando atualização · { $received } baixados)
 
-journal.window.settings.speech.packs.state.installed.verifying = instalado · { $disk_used } no computador do seu diário · funciona off-line (verificando atualização…)
+journal.window.settings.speech.packs.state.installed.verifying = instalado · { $disk_used } no computador do seu diário · funciona offline (verificando atualização…)
 
 journal.window.settings.speech.packs.state.low.disk = espaço em disco insuficiente · precisa de cerca de { $required } livres ({ $free } livres agora)
 
@@ -3474,11 +3474,11 @@ journal.window.settings.spoken.readiness.route.local.pack = a transcrição em {
 
 journal.window.settings.spoken.readiness.suppressed = os arquivos de fala em { $language } foram desativados neste diário. mudar o idioma falado não os instala. para reativar { $language }, instale o idioma em pacotes de fala, abaixo.
 
-journal.window.settings.spoken.readiness.target.unsupported = o computador do seu diário não consegue transcrever { $language } localmente. a opção que você salvou continua intacta, e as gravações com o idioma definido como { $language } vão esperar.
+journal.window.settings.spoken.readiness.target.unsupported = o computador do seu diário não consegue transcrever { $language } localmente. a escolha que você salvou continua intacta, e as gravações com o idioma definido como { $language } vão esperar.
 
 journal.window.settings.spoken.readiness.unknown = não foi possível verificar agora se os arquivos de fala em { $language } estão prontos no computador do seu diário.
 
-journal.window.settings.spoken.readiness.unsupported.language = a transcrição em { $language } não está disponível nesta versão. a opção que você salvou continua intacta, e as gravações com o idioma definido como { $language } vão esperar.
+journal.window.settings.spoken.readiness.unsupported.language = a transcrição em { $language } não está disponível nesta versão. a escolha que você salvou continua intacta, e as gravações com o idioma definido como { $language } vão esperar.
 
 journal.window.settings.spoken.readiness.unsupported.language.follow.dark = a transcrição em { $language } não está disponível nesta versão, então as transcrições de fala em { $language } não vão ser legíveis.
 
@@ -3494,17 +3494,17 @@ journal.window.settings.spoken.readiness.waiting.count = { $count ->
 
 journal.window.settings.state.local.endpoint.disclosure = a inferência roda no endpoint que você configurou; suas solicitações, inclusive o conteúdo da tela para a visão, são enviadas para lá.
 
-journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } de memória livre detectados nesta máquina.
+journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } de memória livre detectados neste computador.
 
-journal.window.settings.state.stt.detected.memory.unknown = não foi possível detectar a memória livre nesta máquina.
+journal.window.settings.state.stt.detected.memory.unknown = não foi possível detectar a memória livre neste computador.
 
-journal.window.settings.state.stt.explicit.local.low.template = a memória livre está abaixo de { $slot1 } { $slot2 }. a transcrição local ainda pode rodar, mas esta máquina pode ficar lenta ou instável enquanto isso.
+journal.window.settings.state.stt.explicit.local.low.template = a memória livre está abaixo de { $slot1 } { $slot2 }. a transcrição local ainda pode rodar, mas este computador pode ficar lento ou instável enquanto isso.
 
 journal.window.settings.state.stt.local.requirements.template = a transcrição local precisa de cerca de { $slot1 } { $slot2 } de memória livre para o modelo no dispositivo (transcrição, rótulos de quem falou e detecção de falas sobrepostas).
 
 journal.window.settings.state.stt.local.unsupported = a transcrição local não está disponível nesta plataforma.
 
-journal.window.settings.state.stt.no.local.stt.recovery = libere memória nesta máquina ou use uma plataforma compatível para transcrever localmente. com o processamento confidencial ativado, a transcrição roda no serviço.
+journal.window.settings.state.stt.no.local.stt.recovery = libere memória neste computador ou use uma plataforma compatível para transcrever localmente. com o processamento confidencial ativado, a transcrição roda no serviço.
 
 journal.window.settings.storage.day = dia
 
@@ -3720,11 +3720,11 @@ journal.window.settings.transcribe.languages.detail.summary = quais idiomas
 
 journal.window.settings.transcribe.languages.tell = conte para nós como a transcrição funciona no seu idioma, para o bem ou para o mal, com "fazer um relato" em suporte.
 
-journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } de memória livre detectados nesta máquina.
+journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } de memória livre detectados neste computador.
 
 journal.window.settings.transcribe.memory.requirement = a transcrição local precisa de cerca de{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } de memória livre.
 
-journal.window.settings.transcribe.memory.unknown = não foi possível detectar a memória livre nesta máquina.
+journal.window.settings.transcribe.memory.unknown = não foi possível detectar a memória livre neste computador.
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
@@ -4298,7 +4298,7 @@ journal.window.settings.visible.text.copied = copiado
 
 journal.window.settings.visible.text.copy = copiar
 
-journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = não foi possível confirmar qual opção está salva. recarregue a página para verificar.
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = não foi possível confirmar qual escolha está salva. recarregue a página para verificar.
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = não foi possível copiar. selecione o texto e copie-o.
 
@@ -4366,7 +4366,7 @@ journal.window.settings.visible.text.faces.photos.description = seu diário proc
 
 journal.window.settings.visible.text.faces.photos.how.agents = os agentes que você conecta ao seu diário podem receber a foto de perfil de uma pessoa, e uma foto sugerida chega marcada como sugerida. você pode desativar as fotos de perfil para cada agente. um agente conectado que só pode ver algumas facetas só recebe uma foto quando ela veio de uma reunião ou foto em uma delas.
 
-journal.window.settings.visible.text.faces.photos.how.matching = em reuniões, ele só associa um rosto a uma pessoa quando o rosto está ao lado do nome dela ou sozinho no quadro de vídeo dela. em fotos, ele só compara com pessoas que seu diário já conhece das reuniões. quando as fotos estão ativadas, isto também verifica fotos salvas ou compartilhadas que outras pessoas tiraram perto dos seus momentos, para decidir se deve trazê-las. uma foto só é da pessoa depois que você a escolhe.
+journal.window.settings.visible.text.faces.photos.how.matching = em reuniões, ele só associa um rosto a uma pessoa quando o rosto está ao lado do nome dela ou sozinho no quadro de vídeo dela. em fotos, ele só compara com pessoas que seu diário já conhece das reuniões. quando as fotos estão ativadas, isto também verifica fotos salvas ou compartilhadas que outras pessoas tiraram perto dos seus momentos, para decidir se deve importá-las. uma foto só é da pessoa depois que você a escolhe.
 
 journal.window.settings.visible.text.faces.photos.how.pace = suas gravações de reuniões anteriores são lidas aos poucos em segundo plano enquanto ainda estão no seu diário, e as fotos são verificadas conforme chegam.
 
