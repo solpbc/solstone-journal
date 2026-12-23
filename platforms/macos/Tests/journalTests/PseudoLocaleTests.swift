@@ -409,14 +409,18 @@ struct PseudoLocaleTests {
             ("errorMessage", updatesCopy.errorMessage()),
             ("unavailableSubtitle", updatesCopy.unavailableSubtitle),
             ("actionCheckNow", updatesCopy.actionCheckNow),
+            ("privacyFootnote", updatesCopy.privacyFootnote),
+        ] {
+            report.record("updates.\(label)", value)
+        }
+        for (label, value) in [
             ("actionInstall", updatesCopy.actionInstall),
             ("actionRelaunchToInstall", updatesCopy.actionRelaunchToInstall),
             ("updateAvailableSubtitle", updatesCopy.updateAvailableSubtitle(version: "9.9.9")),
             ("readyToInstallSubtitle", updatesCopy.readyToInstallSubtitle),
             ("stagedReadySubtitle", updatesCopy.stagedReadySubtitle),
-            ("privacyFootnote", updatesCopy.privacyFootnote),
         ] {
-            report.record("updates.\(label)", value)
+            report.record("updates.\(label)", value, scope: "app_name")
         }
 
         for (label, value) in [

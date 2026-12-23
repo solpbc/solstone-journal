@@ -153,6 +153,10 @@ ALLOWED_TOKENS = frozenset({
 })
 
 SCOPED_ALLOWED_TOKENS = {
+    # This app's own name, which its update lines show untranslated.
+    "app_name": frozenset({
+        "journal",
+    }),
     "about_tech": frozenset({
         "macos",
         "linux",

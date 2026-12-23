@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - in Spanish, French, German and Italian, some wording in setup, settings and devices is corrected.
+- in Spanish, Italian, Hindi, Telugu and Burmese, lines about updates now call the journal app "journal", the name your mac shows for it, instead of translating it.
 
 ## [2.0.119 (build 172)] - 2026-12-23
 
