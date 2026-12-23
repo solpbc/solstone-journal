@@ -642,21 +642,30 @@
     const connected = !!state?.connected;
     if (connected && !wasConnected) connectSerial += 1;
     wasConnected = connected;
-    if (!connected || !active || navigation) return;
+    if (!connected || rereadConnect === connectSerial) return;
+    if (rereadFailed()) rereadConnect = connectSerial;
+  }
+
+  // True when the failed view is being mounted again. A link that came back
+  // is told twice, by the stream and as the page's return, and is one mount.
+  let rereading = false;
+  function rereadFailed() {
+    if (!active || navigation || rereading) return false;
     const view = window.SolViews?.current();
     // The view on the page, or the one whose mount itself failed (its
     // fragment or code never arrived).
     const name = view ? view.name : viewOf(window.location.pathname);
     const failed = view ? view.state === 'error' && !view.rereadsItself : isPilot(name);
-    if (!failed || rereadConnect === connectSerial) return;
+    if (!failed) return false;
     const app = knownApp(name);
-    if (!app) return;
-    rereadConnect = connectSerial;
+    if (!app) return false;
+    rereading = true;
     performance.mark('router:reread', { detail: { view: name } });
     window.mountWorkspaceFragment(app.workspace_url, {
       appName: name,
       fragmentText: fragments.get(name)?.text
-    }).catch(() => {});
+    }).catch(() => {}).then(() => { rereading = false; });
+    return true;
   }
 
   // Turned on once the page's first view is a pilot view and mounted.
@@ -677,6 +686,7 @@
     window.addEventListener('pointercancel', onRelease, { capture: true, passive: true });
     window.addEventListener('mousedown', onRootMouseDown, { capture: true });
     window.appEvents?.onConnectionState?.(onConnection);
+    window.solContinuity.onReturn(rereadFailed);
   }
 
   // The fragment a mount used, kept for the next move to that view: it is

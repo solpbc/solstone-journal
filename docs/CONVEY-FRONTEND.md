@@ -168,6 +168,7 @@ taken back when the view goes: `ctx.on(target, type, fn, options)` for the
 document, the window or any other target that outlives the markup;
 `ctx.setTimeout`/`setInterval`/`visibleInterval`; `ctx.observe(observer)`;
 `ctx.listen` and `ctx.onConnectionState` for the live stream;
+`ctx.onReturn(fn)` for the page's return to use (see below);
 `ctx.global(name, value)`; `ctx.bodyClass(name, on)`; `ctx.title(text)`;
 `ctx.history.push/replace(url)` for the view's own entries;
 `ctx.onDispose(fn)`. `ctx.signal` aborts when the view goes. A mount that
@@ -374,7 +375,32 @@ in the view's own code. A read the view aborted with its own `signal` also
 answers `failed`, so check that signal first. Never guess the outcome from the
 error's type or status. `readOutcome` can't tell a brief `503` from a lasting
 one, so a view that keeps its content through a `transient` read must still say
-so when the failure lasts. The today view does this in `home.js`.
+so when the failure lasts. The today view does this in `home.js`. An error that
+`fetch` or its body rejected with is told the same way; an error answer that
+`fetch` returned is the caller's to read.
+
+**What a failed write means is told by `window.writeOutcome(error, { refused })`.**
+`refused` lists the statuses and reason codes that the endpoint answers with
+before it changes anything, or is a function of the error. The answers are
+`refused`, `denied`, `not_sent` (the change never reached the journal) and
+`unknown`. A `500` is `unknown`, because the journal can save a change and then
+fail. So is a lost reply, and any status you didn't list. A bare status from 500
+up never counts as listed, because a gateway can send it. Don't tell the owner
+that an `unknown` change failed, and don't send it again.
+
+**The page rests, and returns once** (`static/continuity.js`). It rests while it
+is hidden, while its link is lost, and while the dashboard is locked. It has
+returned when none of those holds and the journal has answered since. Several
+that end together are one return.
+- `ctx.onReturn(fn)` runs `fn` once per return. Read again what is on screen. A
+  return during `fn`'s promise runs it once more afterwards. A view whose first
+  load failed is mounted again instead.
+- `ctx.visibleInterval(fn, ms)` stops at a rest, and runs once on the return.
+  Don't use both for the same read. `AppServices.visibleInterval` takes
+  `{ local: true }` for something drawn from what the page already has.
+- `appEvents.linkLost()` is the one test for a lost link: something was asked
+  and nothing answered. `onConnectionState` also reports the event bus, which can
+  be down while the journal still answers.
 
 **`/sse/events` wire contract.** Changes to it are additive only: the phone
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.

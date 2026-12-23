@@ -113,6 +113,19 @@
         return stop || (() => {});
       },
 
+      // Once each time the page has returned to use (continuity.js): read again
+      // what is on screen. A view whose first load failed is mounted again
+      // instead, unless it reads again by itself.
+      onReturn(fn) {
+        if (disposed) return () => {};
+        const stop = window.solContinuity.onReturn(() => {
+          const failed = current?.ctx === ctx && current.state === 'error' && !current.rereadsItself;
+          return failed ? undefined : fn();
+        });
+        undo.push(stop);
+        return stop;
+      },
+
       // An observer the view created; it is disconnected with the view.
       observe(observer) {
         if (!observer) return observer;
@@ -261,6 +274,23 @@
     instance.ctx.teardown();
   }
 
+  // What a mounted view says about its first load, or the load of a step. A
+  // view that failed and later drew what it was asked for has not failed any
+  // more, so nothing mounts it again over what it shows.
+  function reporter(instance, report) {
+    return (state) => {
+      if (['content', 'empty', 'error'].includes(state)) {
+        if (instance.state === null) {
+          instance.state = state;
+          instance.readyWaiters.splice(0).forEach((resolve) => resolve(state));
+        } else if (instance.state === 'error') {
+          instance.state = state;
+        }
+      }
+      report(state);
+    };
+  }
+
   // Ends the view on the page, if any.
   function dispose() {
     const instance = current;
@@ -290,14 +320,7 @@
       ownsSubpaths: !!definition.ownsSubpaths,
       readyWaiters: []
     };
-    const report = options.reportReady || (() => {});
-    ctx.reportReady = (state) => {
-      if (instance.state === null && ['content', 'empty', 'error'].includes(state)) {
-        instance.state = state;
-        instance.readyWaiters.splice(0).forEach((resolve) => resolve(state));
-      }
-      report(state);
-    };
+    ctx.reportReady = reporter(instance, options.reportReady || (() => {}));
     current = instance;
     try {
       const result = await definition.mount(ctx);
@@ -318,16 +341,7 @@
     if (!instance || typeof instance.handle?.update !== 'function') return false;
     instance.ctx.route = routeOf(options.location || window.location);
     instance.state = null;
-    if (options.reportReady) {
-      const report = options.reportReady;
-      instance.ctx.reportReady = (state) => {
-        if (instance.state === null && ['content', 'empty', 'error'].includes(state)) {
-          instance.state = state;
-          instance.readyWaiters.splice(0).forEach((resolve) => resolve(state));
-        }
-        report(state);
-      };
-    }
+    if (options.reportReady) instance.ctx.reportReady = reporter(instance, options.reportReady);
     instance.handle.update(params);
     return true;
   }

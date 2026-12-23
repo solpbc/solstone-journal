@@ -758,6 +758,7 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.confirm = () => { throw new Error("browser confirm is forbidden"); };
   loadWindowCatalog(context);
   const shell = env.shellDir;
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);

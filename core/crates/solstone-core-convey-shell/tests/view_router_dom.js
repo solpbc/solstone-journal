@@ -1074,8 +1074,16 @@ function makePage({ pathname = '/app/home/', transitions = false } = {}) {
   const connectionHandlers = new Set();
   let connected = false;
   let built = false;
+  let lost = false;
+  const linkHandlers = new Set();
   const appEvents = {
     buildChanged: () => built,
+    linkLost: () => lost,
+    onLink(fn) {
+      linkHandlers.add(fn);
+      return () => linkHandlers.delete(fn);
+    },
+    verify: () => Promise.resolve(!lost),
     listen(tract, fn) {
       const list = eventListeners.get(tract) || new Set();
       list.add(fn);
@@ -1146,7 +1154,7 @@ function makePage({ pathname = '/app/home/', transitions = false } = {}) {
   });
   journalContext(window);
   vm.runInContext(headScript(), window, { filename: 'shell.html' });
-  for (const name of ['api.js', 'store.js', 'views.js', 'mount-workspace.js', 'router.js']) {
+  for (const name of ['continuity.js', 'api.js', 'store.js', 'views.js', 'mount-workspace.js', 'router.js']) {
     vm.runInContext(staticSource(name), window, { filename: name });
   }
   const view = (name) => window.SolViews.current()?.name === name;
@@ -1164,6 +1172,11 @@ function makePage({ pathname = '/app/home/', transitions = false } = {}) {
     setConnected(next) {
       connected = next;
       connectionHandlers.forEach((fn) => fn({ connected }));
+    },
+    // The link lost, and back.
+    setLinkLost(next) {
+      lost = next;
+      linkHandlers.forEach((fn) => fn(lost));
     },
     setBuildChanged(next) { built = next; },
     view,
@@ -2602,6 +2615,56 @@ asyncCase('store: a view whose first read failed reads again on the stream\'s co
   page.setConnected(true);
   await page.clock.advance(5000);
   assert.ok(page.server.of('/app/transcripts/api/day/20260102').length > stepped, 'a failed day step reads again on the connect');
+});
+
+asyncCase('return: a view hears one return, and stops hearing when it goes', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  await page.boot('home');
+  await page.clock.advance(1000);
+  const { ctx } = page.window.SolViews.current();
+  let heard = 0;
+  ctx.onReturn(() => { heard += 1; });
+  page.setLinkLost(true);
+  page.setLinkLost(false);
+  await page.clock.advance(100);
+  assert.strictEqual(heard, 1);
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(1000);
+  page.setLinkLost(true);
+  page.setLinkLost(false);
+  await page.clock.advance(100);
+  assert.strictEqual(heard, 1);
+});
+
+asyncCase('return: a view that failed is mounted again once, and one that recovered is left alone', async () => {
+  const page = makePage({ pathname: '/app/transcripts/20260101' });
+  page.answerAll();
+  let down = true;
+  page.server.answers.set('/app/transcripts/api/day/20260101', (call) => (down ? call.respond(500, '{}', { 'content-type': 'application/json' }) : dayAnswer('20260101')(call)));
+  await page.boot('transcripts');
+  await page.clock.advance(5000);
+  const views = page.window.__views.transcripts;
+  assert.strictEqual(page.window.SolViews.current().state, 'error');
+  let heard = 0;
+  page.window.SolViews.current().ctx.onReturn(() => { heard += 1; });
+  // The stream and the page's return both tell of the same link.
+  page.setLinkLost(true);
+  page.setConnected(false);
+  page.setConnected(true);
+  page.setLinkLost(false);
+  await page.clock.advance(5000);
+  assert.strictEqual(views.mounts, 2, 'mounted again, once');
+  assert.strictEqual(heard, 0, 'a view that is being mounted again reads nothing itself');
+  // It draws what it was asked for by itself, so nothing mounts it again.
+  assert.strictEqual(page.window.SolViews.current().state, 'error');
+  page.window.SolViews.current().ctx.ready('content');
+  down = false;
+  page.setConnected(false);
+  page.setConnected(true);
+  await page.clock.advance(5000);
+  assert.strictEqual(views.mounts, 2, 'what it shows stays');
 });
 
 // ---- what a screen reader hears

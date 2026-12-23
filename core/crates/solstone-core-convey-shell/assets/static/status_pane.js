@@ -259,7 +259,7 @@ window.whenShellReady(() => {
     if (paneTickRunning) return;
     paneTickRunning = true;
     if (window.AppServices?.visibleInterval) {
-      window.AppServices.visibleInterval(updateStatusPane, 1000);
+      window.AppServices.visibleInterval(updateStatusPane, 1000, { local: true });
     } else {
       window.setInterval(updateStatusPane, 1000);
     }

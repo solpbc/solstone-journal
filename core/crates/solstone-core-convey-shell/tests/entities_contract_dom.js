@@ -636,6 +636,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
   // The window's own names, and the view's code sees the page's names.
   Object.keys(window).forEach(() => {});
   const shell = path.join(env.manifestDir, 'assets/static');
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);

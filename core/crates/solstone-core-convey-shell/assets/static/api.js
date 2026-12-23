@@ -688,7 +688,9 @@
           controller.enqueue(value);
         } catch (error) {
           attempt.finish();
-          controller.error(stalled() || error);
+          const reason = stalled() || error;
+          attempt.unanswered(reason);
+          controller.error(reason);
         }
       },
       cancel(reason) {
@@ -741,6 +743,12 @@
         controller.abort(failure);
       }, delay);
     };
+    // A read that ended with no whole answer, which `readOutcome` tells. One
+    // its caller stopped says nothing about the journal.
+    const unanswered = (reason) => {
+      if (callerSignal?.aborted || reason === null || typeof reason !== 'object') return;
+      outcomes.set(reason, 'transient');
+    };
     const ask = () => {
       arm('first-byte', bounds.firstByteMs);
       return fetchImpl(input, { ...(init || {}), signal: controller.signal });
@@ -760,13 +768,16 @@
           response,
           discard: finish,
           finish,
+          unanswered,
           progress: () => arm('stall', bounds.stallMs),
           stalled: () => failure
         });
       },
       (error) => {
         finish();
-        throw failure || error;
+        const reason = failure || error;
+        unanswered(reason);
+        throw reason;
       }
     );
   }
@@ -805,6 +816,27 @@
     return outcomes.get(error) || 'failed';
   }
 
+  // What a failed write says about the change. Only two things can be told
+  // from here. `denied`: the journal refused this page. `not_sent`: the change
+  // never reached the journal, because the phone app's proxy refused it.
+  // `refused` needs the caller to know the endpoint: `refused` lists the
+  // statuses and reason codes it answers with before it changes anything, or
+  // is a function of the error. Everything else is `unknown`, a 500 included:
+  // the journal can save a change and then fail, and a gateway's answer says
+  // nothing about it. So a bare status from 500 up is never a refusal.
+  const writeFailures = new WeakMap();
+
+  function writeOutcome(error, { refused = [] } = {}) {
+    if (error instanceof ApiError) {
+      const listed = typeof refused === 'function' ? refused(error) === true
+        : refused.some((entry) => (typeof entry === 'number'
+          ? entry === error.status && entry < 500
+          : entry === error.reasonCode));
+      if (listed) return 'refused';
+    }
+    return writeFailures.get(error) || 'unknown';
+  }
+
   function statusOutcome(status, reasonCode) {
     if (status === 401 || status === 403) return 'denied';
     // How a closed local port answers every read once the browser's access ends.
@@ -823,7 +855,11 @@
     // Nor on a bare value, which a map can't hold: the caller still gets it.
     const noted = (error, outcome) => {
       const holds = error !== null && typeof error === 'object';
-      if (holds && method === 'GET' && !callerSignal?.aborted) outcomes.set(error, outcome);
+      if (!holds || callerSignal?.aborted) return error;
+      if (method === 'GET') outcomes.set(error, outcome);
+      else if (outcome === 'denied') {
+        writeFailures.set(error, error.cause === 'loopback_refused' ? 'not_sent' : 'denied');
+      }
       return error;
     };
     // Writes take no deadline: abandoning one would leave its outcome unknown.
@@ -1039,6 +1075,7 @@
   window.READ_BOUNDS = { read: READ_BOUNDS, coalesced: COALESCED_READ_BOUNDS };
   window.apiJson = apiJson;
   window.readOutcome = readOutcome;
+  window.writeOutcome = writeOutcome;
   window.isLoopbackRefusal = isLoopbackRefusal;
   window.recoverFromLoopbackRefusal = recoverFromLoopbackRefusal;
   window.recoverFromStaleAsset = recoverFromStaleAsset;

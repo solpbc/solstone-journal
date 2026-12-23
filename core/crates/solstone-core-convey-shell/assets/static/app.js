@@ -1139,16 +1139,18 @@ window.AppServices = {
   },
 
   /**
-   * Run fn every ms while the page is in view. It stops while the page is
-   * hidden, runs once when the page comes back, and carries on from there.
-   * Returns a function that stops it for good.
+   * Run fn every ms while the page is in use. It stops while the page is
+   * hidden or locked and while its link is known to be lost, runs once when
+   * the page has returned (continuity.js), and carries on from there.
+   * `local: true` is for something drawn from what the page already has: only
+   * hiding the page stops that. Returns a function that stops it for good.
    */
-  visibleInterval(fn, ms) {
+  visibleInterval(fn, ms, { local = false } = {}) {
     let timer = null;
     let stopped = false;
-    const tick = () => {
+    const tick = async () => {
       try {
-        fn();
+        await fn();
       } catch (error) {
         console.error('[AppServices] visible interval failed:', error);
       }
@@ -1162,6 +1164,18 @@ window.AppServices = {
         timer = null;
       }
     };
+    if (!local) {
+      const stopReturn = window.solContinuity.onReturn(() => {
+        start();
+        return tick();
+      }, { onRest: pause });
+      if (!window.solContinuity.resting()) start();
+      return () => {
+        stopped = true;
+        pause();
+        stopReturn();
+      };
+    }
     const onVisibility = () => {
       if (stopped) return;
       if (document.hidden) {

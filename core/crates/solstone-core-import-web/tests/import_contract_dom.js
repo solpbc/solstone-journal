@@ -916,6 +916,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   context.self = window;
   const shell = env.shellDir;
   loadWindowCatalog(context);
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   for (const name of ['store.js', 'views.js', 'router.js', 'focus.js']) {
     vm.runInContext(fs.readFileSync(path.join(shell, name), 'utf8'), context);
   }

@@ -323,6 +323,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
   const shell = path.join(env.manifestDir, 'assets/static');
   // The real read bounds and early-read adoption, where a case asks for them.
   if (withApi) vm.runInContext(fs.readFileSync(path.join(shell, 'api.js'), 'utf8'), context);
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   if (withRouter) vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);

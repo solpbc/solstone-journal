@@ -760,6 +760,7 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   });
   context.self = window;
   const shell = path.join(env.manifestDir, 'assets/static');
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);

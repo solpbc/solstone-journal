@@ -788,6 +788,47 @@
     lastEventAt = Date.now();
     window.clearTimeout(probeTimer);
     probeTimer = null;
+    settleVerify(true);
+  }
+
+  // Whether the journal answers now, for a page that was out of use. A frame
+  // on the stream says so, and so does one small question of its own, so a
+  // quiet stream doesn't hold the page up. No answer to that question decides
+  // nothing: the stream's own watch finds a lost link.
+  const verifying = new Set();
+  let verifyAsked = false;
+
+  function settleVerify(answers) {
+    const waiting = Array.from(verifying);
+    verifying.clear();
+    waiting.forEach((resolve) => resolve(answers));
+  }
+
+  function verify() {
+    if (transportLost || stoppedForExit) return Promise.resolve(false);
+    const verified = new Promise((resolve) => verifying.add(resolve));
+    if (!verifyAsked) {
+      verifyAsked = true;
+      askOnce()
+        .then((request) => {
+          request.discard?.();
+          if (leaveIfRefused(request.response)) return;
+          if (request.response.ok) settleVerify(true);
+        }, () => {})
+        .then(() => { verifyAsked = false; });
+    }
+    return verified;
+  }
+
+  // Lost and back, for what must rest in between. A journal that answers while
+  // its event bus is down is not a lost link.
+  const linkHandlers = new Set();
+
+  function setTransportLost(lost) {
+    if (transportLost === lost) return;
+    transportLost = lost;
+    if (lost) settleVerify(false);
+    linkHandlers.forEach((fn) => fn(lost));
   }
 
   // The marks a lost link can show are fetched while the link is still up,
@@ -819,7 +860,6 @@
       window.clearTimeout(disconnectLongOutageTimerId);
       disconnectLongOutageTimerId = null;
     }
-    transportLost = false;
     firstDisconnectAt = null;
     reconnectLongOutage = false;
     reconnectAttemptCount = 0;
@@ -830,6 +870,7 @@
     manualProbeConnecting = false;
     reconnectPhase = 'trying';
     closeReconnectModal(announceRecovered);
+    setTransportLost(false);
   }
 
   function linkLost() {
@@ -839,7 +880,7 @@
     connectedAt = null;
     lastMessageAt = null;
     manualProbeConnecting = false;
-    transportLost = true;
+    setTransportLost(true);
     updateStatusIcon('disconnected');
     if (!document.hidden || reconnectModalOpen) {
       armDisconnectTimers(DISCONNECT_FIRST_PHASE_MS);
@@ -941,22 +982,7 @@
       else scheduleProbe();
       return;
     }
-    if (window.isLoopbackRefusal?.(response)) {
-      stopWatching();
-      window.recoverFromLoopbackRefusal?.();
-      return;
-    }
-    if (response.status === 401 || response.status === 403) {
-      // The sign-in is gone; a new stream would be refused the same way.
-      stopWatching();
-      window.location.href = '/';
-      return;
-    }
-    if (response.redirected && /^\/init(\/|$)/.test(new URL(response.url).pathname)) {
-      stopWatching();
-      window.location.href = response.url;
-      return;
-    }
+    if (leaveIfRefused(response)) return;
     if (!response.ok) {
       if (connectionState !== 'disconnected' || firstDisconnectAt === null) linkLost();
       scheduleProbe();
@@ -965,6 +991,28 @@
     // The journal answers, so the stream alone is dead: open a new one.
     manualProbeConnecting = isBrowserOffline();
     connect();
+  }
+
+  // An answer that says this page has no place here: the phone app's proxy
+  // refused it, the sign-in is gone (a new stream would be refused the same
+  // way), or setup comes first.
+  function leaveIfRefused(response) {
+    if (window.isLoopbackRefusal?.(response)) {
+      stopWatching();
+      window.recoverFromLoopbackRefusal?.();
+      return true;
+    }
+    if (response.status === 401 || response.status === 403) {
+      stopWatching();
+      window.location.href = '/';
+      return true;
+    }
+    if (response.redirected && /^\/init(\/|$)/.test(new URL(response.url).pathname)) {
+      stopWatching();
+      window.location.href = response.url;
+      return true;
+    }
+    return false;
   }
 
   // The page is leaving for sign-in or setup: nothing more to ask.
@@ -1311,6 +1359,18 @@
     serverBuild() {
       return serverBuild;
     },
+
+    // The link is known to be lost: something was asked and nothing answered.
+    linkLost() {
+      return transportLost;
+    },
+
+    onLink(fn) {
+      linkHandlers.add(fn);
+      return () => { linkHandlers.delete(fn); };
+    },
+
+    verify,
 
     latestStatus(tract) {
       if (!busConnected) return null;

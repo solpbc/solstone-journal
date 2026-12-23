@@ -671,6 +671,65 @@ asyncCase('outcomes: a rejection that is not an object reaches the caller as it 
   }
 });
 
+asyncCase('outcomes: a plain fetch tells a lost answer too, before the body or during it', async () => {
+  const page = makePage({ scripts: ['api.js', 'store.js'] });
+  const mount = page.window.SolStore.createAbort();
+  const reads = page.window.SolStore.scope(mount.signal);
+  const before = settledState(reads.fetch('/app/home/api/pulse'));
+  await flush();
+  page.server.last().failTransport();
+  await flush();
+  assert.strictEqual(page.window.readOutcome(before.error), 'transient');
+  const during = settledState(reads.fetch('/app/home/api/pulse').then((response) => response.json()));
+  await flush();
+  cutBody(200)(page.server.last());
+  await flush();
+  assert.ok(during.error, 'the body ended early');
+  assert.strictEqual(page.window.readOutcome(during.error), 'transient');
+  const controller = page.window.SolStore.createAbort();
+  const stopped = settledState(reads.fetch('/app/home/api/pulse', { signal: controller.signal }));
+  await flush();
+  controller.abort();
+  await flush();
+  assert.strictEqual(page.window.readOutcome(stopped.error), 'failed', 'a read its caller stopped says nothing');
+});
+
+// The journal can save a change and then answer 500, or lose the reply, so
+// only a refusal the caller vouches for, or an answer from in front of the
+// journal, proves anything.
+asyncCase('outcomes: a failed write is unknown unless something proves otherwise', async () => {
+  const listed = [409, 'pin_required', 503, 500];
+  const ends = {
+    'reply lost': [(call) => call.failTransport(), 'unknown'],
+    'body cut': [cutBody(200), 'unknown'],
+    '500 after it was saved': [(call) => call.respond(500, '{}', JSON_TYPE), 'unknown'],
+    '503 from a gateway': [(call) => call.respond(503, '', {}), 'unknown'],
+    '200 that is not json': [(call) => call.respond(200, '<html>', JSON_TYPE), 'unknown'],
+    'an unlisted 422': [(call) => call.respond(422, '{}', JSON_TYPE), 'unknown'],
+    'a listed status': [(call) => call.respond(409, '{}', JSON_TYPE), 'refused'],
+    'a listed reason with a 503': [(call) => call.respond(503, '{"reason_code":"pin_required"}', JSON_TYPE), 'refused'],
+    'a listed reason with a 403': [(call) => call.respond(403, '{"reason_code":"pin_required"}', JSON_TYPE), 'refused'],
+    '401': [(call) => call.respond(401, '{}', JSON_TYPE), 'denied'],
+    'pairing removed': [(call) => call.respond(403, '{"reason_code":"pl_revoked"}', JSON_TYPE), 'denied'],
+    'the phone\'s proxy': [(call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': 'x' }), 'not_sent'],
+  };
+  for (const [name, [end, expected]] of Object.entries(ends)) {
+    const page = makePage({ scripts: ['api.js', 'store.js'] });
+    const write = settledState(page.window.apiJson('/app/home/api/approve', { method: 'POST', body: '{}', noAuthRedirect: true }));
+    await flush();
+    end(page.server.last());
+    await page.clock.advance(20000);
+    assert.strictEqual(page.server.calls.length, 1, `${name}: sent once`);
+    assert.strictEqual(page.window.writeOutcome(write.error, { refused: listed }), expected, name);
+    assert.strictEqual(page.window.writeOutcome(write.error, { refused: () => false }), expected === 'refused' ? (name.endsWith('403') ? 'denied' : 'unknown') : expected, `${name}, nothing listed`);
+    assert.strictEqual(page.window.readOutcome(write.error), 'failed', name);
+  }
+  const page = makePage({ scripts: ['api.js'] });
+  for (const error of [new TypeError('x'), null, undefined, 'gone', { status: 409, reasonCode: 'pin_required' }]) {
+    assert.strictEqual(page.window.writeOutcome(error, { refused: listed }), 'unknown');
+  }
+});
+
 asyncCase('outcomes: a view\'s read through the store says the same', async () => {
   const page = makePage({ scripts: ['api.js', 'store.js'] });
   const reads = page.window.SolStore.scope(page.window.SolStore.createAbort().signal);
@@ -1939,8 +1998,10 @@ asyncCase('reconnect modal: online/visibilitychange during active connect does n
 
 // ---- hidden pages
 
+// A page whose stream is up, with the services that poll.
 function appPage() {
-  const page = makePage({ scripts: ['api.js'] });
+  const page = makePage({ scripts: ['api.js', 'websocket.js', 'continuity.js'] });
+  openStream(page.eventSources[0]);
   page.window.ConveyIcons = { svg: () => '' };
   page.window.CONVEY_COPY = {};
   page.document.body = page.document.createElement('body');
@@ -1954,20 +2015,263 @@ function hide(page, hidden) {
   page.document.dispatchEvent({ type: 'visibilitychange' });
 }
 
-asyncCase('hidden: a visible-only poll stops while hidden and reads once on return', async () => {
+// Time passes with the stream alive.
+async function alive(page, ms) {
+  for (let t = 0; t < ms; t += 5000) {
+    await page.clock.advance(5000);
+    beat(page.eventSources[page.eventSources.length - 1]);
+  }
+  await flush();
+}
+
+// The link goes, known at once, and comes back on a new stream.
+async function drop(page) {
+  page.eventSources[page.eventSources.length - 1].error(true);
+  await flush();
+  for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+  await flush();
+}
+async function restore(page) {
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  for (const call of aboutCalls(page)) if (!call.settled) call.respond(200, '{}');
+  await flush();
+  openStream(page.eventSources[page.eventSources.length - 1]);
+  await flush();
+}
+
+function lock(page) {
+  let covered = false;
+  page.window.solDashboardLock = { refresh() {}, heartbeat() {}, get covered() { return covered; } };
+  return {
+    cover(type) { covered = true; if (type) page.window.dispatchEvent({ type }); },
+    uncover() { covered = false; page.window.dispatchEvent({ type: 'sol-dashboard-unlocked' }); },
+  };
+}
+
+function counted(page, options) {
+  const heard = { runs: 0 };
+  heard.stop = page.window.solContinuity.onReturn(() => { heard.runs += 1; }, options);
+  return heard;
+}
+
+asyncCase('hidden: a poll stops while hidden and reads once when the journal answers again', async () => {
   const page = appPage();
   let runs = 0;
   page.window.AppServices.visibleInterval(() => { runs += 1; }, 15000);
-  await page.clock.advance(30000);
+  await alive(page, 30000);
   assert.strictEqual(runs, 2);
   hide(page, true);
-  await page.clock.advance(5 * 60 * 1000);
+  await alive(page, 5 * 60 * 1000);
   assert.strictEqual(runs, 2, 'nothing runs while hidden');
   hide(page, false);
   await flush();
+  assert.strictEqual(runs, 2, 'not before the journal has answered');
+  assert.strictEqual(aboutCalls(page).length, 1, 'one small question');
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
   assert.strictEqual(runs, 3, 'one read on return');
-  await page.clock.advance(15000);
+  await alive(page, 15000);
   assert.strictEqual(runs, 4, 'then the cadence carries on');
+});
+
+asyncCase('return: a frame on the stream is an answer too, and the two are one return', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  assert.strictEqual(heard.runs, 0);
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+});
+
+asyncCase('return: a poll and a listener rest while the link is lost, and hear one return', async () => {
+  const page = appPage();
+  let polls = 0;
+  let rests = 0;
+  page.window.AppServices.visibleInterval(() => { polls += 1; }, 1000);
+  const heard = counted(page, { onRest: () => { rests += 1; } });
+  await drop(page);
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  assert.strictEqual(rests, 1);
+  await page.clock.advance(1500);
+  assert.strictEqual(polls, 0, 'no poll on a lost link');
+  // Hidden and shown again while it is lost, then back: still one return.
+  hide(page, true);
+  hide(page, false);
+  await restore(page);
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+  assert.strictEqual(heard.runs, 1);
+  assert.strictEqual(polls, 1);
+  assert.strictEqual(rests, 1);
+});
+
+asyncCase('return: a link that comes back while the page is hidden is told when it is seen', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  await drop(page);
+  hide(page, true);
+  await restore(page);
+  await alive(page, 10000);
+  assert.strictEqual(heard.runs, 0);
+  hide(page, false);
+  beat(page.eventSources[page.eventSources.length - 1]);
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+});
+
+asyncCase('return: a link that turns out to be lost tells nobody until it is back', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  await drop(page);
+  assert.strictEqual(heard.runs, 0);
+  await restore(page);
+  assert.strictEqual(heard.runs, 1);
+});
+
+asyncCase('return: the event bus being down is not a lost link', async () => {
+  const page = appPage();
+  let polls = 0;
+  const heard = counted(page);
+  page.window.AppServices.visibleInterval(() => { polls += 1; }, 5000);
+  page.eventSources[0].send('continuity', { state: 'unavailable' });
+  assert.strictEqual(page.window.appEvents.getMetrics().connected, false);
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+  await alive(page, 10000);
+  assert.strictEqual(polls, 2, 'polls carry on');
+  assert.strictEqual(heard.runs, 0, 'and nothing has returned');
+});
+
+asyncCase('return: a real lock rests the page, and the moment\'s cover of a move does not', async () => {
+  const page = appPage();
+  const dashboard = lock(page);
+  const heard = counted(page);
+  dashboard.cover('sol-dashboard-locked');
+  dashboard.uncover();
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(heard.runs, 0, 'a move is no return');
+  assert.strictEqual(aboutCalls(page).length, 0, 'and asks nothing');
+  dashboard.cover('sol-dashboard-lock-engaged');
+  hide(page, true);
+  hide(page, false);
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(heard.runs, 0, 'nothing returns behind the lock');
+  assert.strictEqual(aboutCalls(page).length, 0, 'and a locked page asks nothing');
+  dashboard.uncover();
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+  // The lock comes down between the question and its answer.
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  dashboard.cover('sol-dashboard-lock-engaged');
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(heard.runs, 1);
+  dashboard.uncover();
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(heard.runs, 2);
+});
+
+asyncCase('return: a poll that starts while the page rests waits for the return', async () => {
+  const page = appPage();
+  let polls = 0;
+  hide(page, true);
+  page.window.AppServices.visibleInterval(() => { polls += 1; }, 5000);
+  await alive(page, 20000);
+  assert.strictEqual(polls, 0);
+  hide(page, false);
+  beat(page.eventSources[0]);
+  await flush();
+  assert.strictEqual(polls, 1);
+});
+
+asyncCase('return: one that lands during a read runs it once more, never on top', async () => {
+  const page = appPage();
+  const reads = [];
+  page.window.solContinuity.onReturn(() => new Promise((resolve) => reads.push(resolve)));
+  const comeBack = async () => {
+    hide(page, true);
+    hide(page, false);
+    beat(page.eventSources[0]);
+    await flush();
+  };
+  await comeBack();
+  assert.strictEqual(reads.length, 1);
+  await comeBack();
+  await comeBack();
+  assert.strictEqual(reads.length, 1, 'not stacked');
+  reads[0]();
+  await flush();
+  assert.strictEqual(reads.length, 2, 'once more for both');
+  reads[1]();
+  await flush();
+  assert.strictEqual(reads.length, 2);
+  // One that fails doesn't end the listening.
+  page.window.solContinuity.onReturn(() => Promise.reject(new Error('no')));
+  await comeBack();
+  reads[2]();
+  await comeBack();
+  assert.strictEqual(reads.length, 4);
+});
+
+asyncCase('return: what starts after the page is back has read already and is owed nothing', async () => {
+  const page = appPage();
+  hide(page, true);
+  const early = counted(page);
+  hide(page, false);
+  const late = counted(page);
+  let polls = 0;
+  page.window.AppServices.visibleInterval(() => { polls += 1; }, 5000);
+  early.stop();
+  const kept = counted(page);
+  await flush();
+  beat(page.eventSources[0]);
+  await flush();
+  assert.deepStrictEqual([early.runs, late.runs, kept.runs, polls], [0, 0, 0, 0]);
+  await alive(page, 5000);
+  assert.strictEqual(polls, 1, 'its cadence started with it');
+  hide(page, true);
+  hide(page, false);
+  beat(page.eventSources[0]);
+  await flush();
+  assert.deepStrictEqual([late.runs, kept.runs, polls], [1, 1, 2]);
+});
+
+asyncCase('return: something drawn from what the page has keeps time while the link is lost', async () => {
+  const page = appPage();
+  let draws = 0;
+  page.window.AppServices.visibleInterval(() => { draws += 1; }, 1000, { local: true });
+  await drop(page);
+  await page.clock.advance(1500);
+  assert.strictEqual(draws, 1);
+  hide(page, true);
+  await page.clock.advance(3000);
+  assert.strictEqual(draws, 1);
+});
+
+asyncCase('return: an answer that refuses the page is not a return', async () => {
+  const page = appPage();
+  const heard = counted(page);
+  hide(page, true);
+  hide(page, false);
+  await flush();
+  aboutCalls(page)[0].respond(401, '');
+  await flush();
+  assert.strictEqual(heard.runs, 0);
+  assert.deepStrictEqual(page.assigned, ['/']);
 });
 
 asyncCase('hidden: a wait for the page to be seen runs once, when it is', async () => {

@@ -665,6 +665,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   const named = window.JournalFormat;
   vm.runInContext(fs.readFileSync(path.join(shell, 'date_format.js'), 'utf8'), context);
   window.JournalFormat = { ...window.JournalFormat, ...named };
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);

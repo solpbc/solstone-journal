@@ -900,6 +900,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   });
   context.self = window;
   const shell = env.shellDir;
+  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
