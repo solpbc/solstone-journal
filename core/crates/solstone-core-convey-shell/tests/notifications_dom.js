@@ -893,6 +893,16 @@ async function main() {
     return { fetch, waiting, give: async () => { waiting.shift()(); await flush(); } };
   };
 
+  // As the journal does with a change that starts from what no longer stands.
+  const strict = (journal) => ({
+    fetch: async (url, init) => {
+      const body = init?.body && JSON.parse(init.body);
+      const row = journal.rows.find((held) => url.includes(held.id));
+      if (row && body && !url.endsWith('/view') && !journal.seen.has(body.operation_id) && body.attention_revision !== row.attention_revision) return jsonResponse(409, {});
+      return journal.fetch(url, init);
+    },
+  });
+
   await runner.test('a read change answered 200 with its body lost is told by what the journal holds', async () => {
     for (const kept of [true, false]) {
       const journal = noticeJournal([makeItem(ID1)], kept ? 'ok' : 'never');
@@ -1021,15 +1031,7 @@ async function main() {
 
   await runner.test('several marked again after a doubt repeat the same operation, and what the journal answers is drawn', async () => {
     const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'kept500');
-    const env = mountNotifications({
-      fetch: async (url, init) => {
-        const body = init?.body && JSON.parse(init.body);
-        const row = journal.rows.find((held) => url === `/api/notifications/${held.id}/read`);
-        // As the journal does with an operation it hasn't seen.
-        if (row && !journal.seen.has(body.operation_id) && body.attention_revision !== row.attention_revision) return jsonResponse(409, {});
-        return journal.fetch(url, init);
-      },
-    });
+    const env = mountNotifications(strict(journal));
     await flush();
     journal.down = true;
     await press(env, 'mark-shown');
@@ -1304,7 +1306,66 @@ async function main() {
     }
   });
 
-  await runner.test('a second press of a change that is still out sends nothing more, and a different one goes', async () => {
+  await runner.test('a different change of the same notice waits for the one before it, and starts from what that left', async () => {
+    for (const mode of ['ok', 'lost', 'never']) {
+      const said = [];
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], mode);
+      const hold = holding(strict(journal), (url) => url.includes(ID1));
+      const env = await openFirst(hold, withPage(said));
+      await press(env, 'read');
+      await press(env, 'remove-ask');
+      await press(env, 'remove');
+      assert.strictEqual(hold.waiting.length, 1, 'only the first is out');
+      await hold.give();
+      assert.strictEqual(hold.waiting.length, 1, 'now the second is');
+      assert.strictEqual(rowOf(env, ID1).getAttribute('data-unread'), mode === 'never' ? 'true' : 'false');
+      journal.mode = 'ok';
+      await hold.give();
+      assert.strictEqual(rowOf(env, ID1), null, mode);
+      assert.strictEqual(noteOf(env, 'write'), '');
+      assert.strictEqual(said.length, 0);
+    }
+  });
+
+  await runner.test('a change that waits for the one before it is not sent once the view has gone or is locked, and that is told', async () => {
+    for (const away of ['left', 'locked']) {
+      const said = [];
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], 'never');
+      const hold = holding(journal, (url) => url.includes(ID1));
+      const env = await openFirst(hold, withPage(said));
+      await press(env, 'read');
+      await press(env, 'remove-ask');
+      await press(env, 'remove');
+      if (away === 'left') env.ctx.dispose();
+      else env.window.solDashboardLock.covered = true;
+      await hold.give();
+      assert.strictEqual(hold.waiting.length, 0, away);
+      assert.strictEqual(manual(journal).length, 1);
+      const name = makeItem(ID1).title;
+      assert.deepStrictEqual(said.map((shown) => [shown.title, shown.message]), away === 'left' ? [[words(env, UNCONFIRMED), name], [words(env, NOT_SENT), name]] : []);
+      if (away === 'locked') assert.strictEqual(noteOf(env, 'write'), 'unsent');
+    }
+  });
+
+  await runner.test('a change refused as a conflict while its notice is open is told, unless the notice shows what was asked for', async () => {
+    for (const [stands, note] of [['unread', 'rejected'], ['read', ''], ['gone', '']]) {
+      const said = [];
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
+      const env = await openFirst(strict(journal), withPage(said));
+      if (stands === 'gone') journal.rows.shift();
+      else Object.assign(journal.rows[0], { read: stands === 'read', attention_revision: 3 });
+      journal.revision += 1;
+      await press(env, 'read');
+      assert.strictEqual(noteOf(env, 'write'), note, stands);
+      assert.strictEqual(said.length, 0);
+      if (stands !== 'unread') continue;
+      await press(env, 'read');
+      assert.strictEqual(noteOf(env, 'write'), '');
+      assert.ok(journal.rows[0].read, 'the next press starts from what stands');
+    }
+  });
+
+  await runner.test('a second press of a change that is still out sends nothing more', async () => {
     for (const [ask, action] of [[null, 'read'], ['remove-ask', 'remove']]) {
       const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
       const hold = holding(journal, (url) => url.includes(ID1));
@@ -1313,17 +1374,8 @@ async function main() {
       await press(env, action);
       await press(env, action);
       assert.strictEqual(hold.waiting.length, 1);
-      if (action === 'read') {
-        await press(env, 'remove-ask');
-        await press(env, 'remove');
-        assert.strictEqual(hold.waiting.length, 2, 'a removal is another change');
-        journal.mode = 'never';
-        await hold.give();
-        assert.strictEqual(noteOf(env, 'write'), '', 'and now speaks for this notice');
-        continue;
-      }
       await hold.give();
-      assert.strictEqual(rowOf(env, ID1), null);
+      assert.strictEqual(rowOf(env, ID1)?.getAttribute('data-unread'), action === 'read' ? 'false' : undefined);
       rowOf(env, ID2).click();
       await flush();
       await press(env, 'read');

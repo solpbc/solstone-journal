@@ -1200,13 +1200,13 @@
     'reprocess_past_only', 'reprocess_no_thinking_engine'
   ];
 
-  // The days whose request the journal took, which it may still be working on:
-  // another one asks first. In memory only, so it goes with the page, as it does
-  // when access ends. The value is the flavor of one the owner was told was
-  // unconfirmed. The shared code still has its answer, and gives it to the next
-  // press of the same.
+  // The days with a request the journal may still be working on: another one asks
+  // first. In memory only, so it goes with the page, as it does when access ends.
+  // The value is the flavor of one that is still out, or whose answer the owner
+  // hasn't seen. The shared code gives that to the next press of the same.
   const taken = new Map();
-  const took = value => value?.ok !== false && ['queued', 'saved'].includes(value?.status);
+  // Any other answer than these leaves something to be done.
+  const isOver = value => ['already_complete', 'current_degraded', 'held_by_backoff'].includes(value?.status);
 
   function mountStats(ctx) {
     const root = document.querySelector('.dashboard[data-stats-url]');
@@ -1317,9 +1317,7 @@
       const tell = result => {
         if (ctx.disposed || result.state === 'dropped') return;
         doubted = result.state === 'unconfirmed';
-        if (took(result.value)) taken.set(day, null);
-        // In doubt, the shared code asks. Another answer says where the day stands.
-        else if (doubted || result.state === 'saved') taken.delete(day);
+        if (result.state === 'saved' && !isOver(result.value)) taken.set(day, null);
         writes.set(day, reprocessed(result));
         applyWrite(day);
       };
@@ -1328,16 +1326,25 @@
         kind: 'reprocess',
         intent: flavor,
         refused: REPROCESS_REFUSED,
-        send: () => ctx.read('/app/health/api/reprocess', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({day, flavor}),
-          noAuthRedirect: true
-        }).then(value => {
-          // Also when the view has gone.
-          if (took(value)) taken.set(day, doubted ? flavor : null);
-          return value;
-        }),
+        send: () => {
+          if (!taken.has(day)) taken.set(day, flavor);
+          // Both are kept up when the view has gone, too.
+          return ctx.read('/app/health/api/reprocess', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({day, flavor}),
+            noAuthRedirect: true
+          }).then(value => {
+            if (isOver(value)) taken.delete(day);
+            else taken.set(day, doubted ? flavor : null);
+            return value;
+          }, error => {
+            // About one that was lost the shared code asks by itself.
+            const lost = window.writeOutcome(error, {refused: REPROCESS_REFUSED}) === 'unknown';
+            if (lost || taken.get(day) === flavor) taken.delete(day);
+            throw error;
+          });
+        },
         late: tell
       }));
     }

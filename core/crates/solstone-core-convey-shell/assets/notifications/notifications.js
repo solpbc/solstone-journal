@@ -1112,7 +1112,7 @@
     }
 
     async function write(op, readFlag) {
-      const item = findItem(openId);
+      let item = findItem(openId);
       if (!item) return;
       // The same change is on its way, and its ending is this press's too.
       const out = acts.get(item.id);
@@ -1126,10 +1126,24 @@
         skipAutoViewId = null;
       }
       const intent = { id: item.id, op, read: readFlag, at: Date.now() };
+      let ended;
+      intent.over = new Promise((resolve) => { ended = resolve; });
       ownerIntent = intent;
       acts.set(item.id, intent);
       if (op === 'read' || op === 'delete') holdLocal(item.id);
+      // Another press on this notice speaks for it now.
+      const passed = () => !closed && acts.get(intent.id) !== intent;
       try {
+        if (out) {
+          // The journal refuses a change that doesn't know of the one before it.
+          await out.over;
+          if (passed()) return;
+          if (closed || notice.covered(doc, pageWin)) {
+            say('unsent', item, intent);
+            return;
+          }
+          item = findItem(item.id) || item;
+        }
         const row = asSent({
           id: item.id,
           op,
@@ -1141,13 +1155,16 @@
         forget(item.id);
         const result = await send(row);
         const pending = { ...row, operation_id: result.operationId };
-        // Another press on this notice speaks for it now.
-        if (acts.get(item.id) !== intent) return;
+        if (passed()) {
+          // It starts from what this one left.
+          if (await landed(item.id, op, readFlag) !== 'unknown') paint();
+          return;
+        }
         let status = result.status;
         if (unknown(result, op)) {
           if (!closed) noticeStore.setPending(pending);
           const now = await landed(item.id, op, readFlag);
-          if (acts.get(item.id) !== intent) return;
+          if (passed()) return;
           if (now === 'unknown') {
             say('unconfirmed', item, pending);
             return;
@@ -1159,7 +1176,7 @@
           }
           status = 404;
         }
-        acts.delete(item.id);
+        if (acts.get(item.id) === intent) acts.delete(item.id);
         if (closed) {
           // With no read to show what stands, a conflict is in doubt as well.
           if (status === 409) say('unconfirmed', item, intent);
@@ -1174,17 +1191,14 @@
         }
         if (status === 409 && (op === 'read' || op === 'delete')) {
           noticeStore.setPending(null);
-          if (openId === item.id) {
-            removeAsk = false;
-            await loadDetail(item.id, { focus: false, view: false });
-            return;
-          }
           // Refused because the notice had changed, maybe to what was asked for.
-          // The list says, or its own address when the list leaves it out.
-          await Promise.race([refreshList(), gone]);
-          const listed = findItem(item.id);
-          if (listed ? op === 'read' && listed.read === readFlag : await landed(item.id, op, readFlag) !== 'unknown') return;
-          // Another press on this notice speaks for it now.
+          // Read while it is open, it says so itself. Else the list says, or its
+          // own address when the list leaves it out.
+          const here = openId === item.id;
+          if (here) removeAsk = false;
+          await Promise.race([here ? loadDetail(item.id, { focus: false, view: false }) : refreshList(), gone]);
+          const held = findItem(item.id);
+          if (held ? op === 'read' && held.read === readFlag : here || await landed(item.id, op, readFlag) !== 'unknown') return;
           if (!acts.has(item.id)) say(closed || stale ? 'unconfirmed' : 'rejected', item, intent);
           return;
         }
@@ -1228,6 +1242,7 @@
       } finally {
         if (acts.get(item.id) === intent) acts.delete(item.id);
         if (op === 'read' || op === 'delete') releaseLocal(item.id);
+        ended();
       }
     }
 
@@ -1312,9 +1327,9 @@
       if (typeof history.push === 'function') history.push(weekUrl);
     }
 
-    // A refusal is over once the owner has left its notice. A doubt isn't.
+    // What was not made is over once the owner has left its notice. A doubt isn't.
     function leaveNote() {
-      if (notes.get(openId)?.note === 'rejected') notes.delete(openId);
+      if (notes.get(openId)?.note !== 'unconfirmed') notes.delete(openId);
     }
 
     async function open(id, fromPath) {

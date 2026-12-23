@@ -1271,6 +1271,62 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.writes().length === 4);
   });
 
+  await test('the answer to the request before comes while the owner is asked about it: "no" sends nothing, and the next press asks as well', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    p.press(pick());
+    await settle();
+    p.lock();
+    p.unlock();
+    await settle();
+    assert.ok(said() === p.window.SolWrites.unsettledText('unconfirmed'));
+    p.press(pick());
+    await settle();
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    answerQuestion(p, null);
+    await settle();
+    assert.ok(p.writes().length === 1);
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'the journal took it');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+  });
+
+  await test('a request still out when the view was left: the other flavor asks first, the same one waits for its answer', async () => {
+    for (const other of [true, false]) {
+      const p = await boot(env);
+      p.holds.push(isWrite);
+      const pick = (flavor) => p.q(`[data-backlog-day="20261110"][data-backlog-flavor="${flavor}"]`);
+      p.press(pick('process-now'));
+      await settle();
+      p.leave();
+      await p.arrive();
+      await settle();
+      if (!other) {
+        p.press(pick('process-now'));
+        await settle();
+        answerHeld(p, isWrite, { status: 'queued' });
+        await settle();
+        assert.ok(p.writes().length === 1 && pick('process-now').getAttribute('aria-disabled') === 'true');
+        continue;
+      }
+      p.press(pick('from-scratch'));
+      answerQuestion(p);
+      await settle();
+      answerHeld(p, isWrite, { status: 'queued' });
+      await settle();
+      assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers for the one before');
+      answerQuestion(p);
+      await settle();
+      assert.ok(p.writes().length === 2);
+    }
+  });
+
   await test('a day the journal took still asks first after the view was left, until the page goes; nothing is stored', async () => {
     for (const [status, late] of [['queued', false], ['queued', true], ['saved', false]]) {
       const p = await boot(env);
