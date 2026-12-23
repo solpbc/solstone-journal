@@ -70,6 +70,11 @@ class Element {
     return this.children;
   }
 
+  replaceChildren(...children) {
+    this.children = [];
+    this.append(...children);
+  }
+
   append(...children) {
     children.forEach((child) => this.appendChild(child));
   }
@@ -374,6 +379,7 @@ async function facetDetachSetCases(workspace) {
       function appendDetailAffordance() {}
       function groupEntitiesByType(items) { return [{ label: 'people', items: items.slice() }]; }
       function facetTitle(name) { return 'title-' + name; }
+      function facetAddNameLink() { return document.createElement('a'); }
       function navigateToEntity(id) { __log.navigated.push(id); }
       var ENT_COPY = { ENT_CARDS_EMPTY: 'empty' };
       var currentFacet = 'work';
@@ -870,6 +876,7 @@ async function detectedHideCases(workspace, copy) {
       ${workspace.slice(workspace.indexOf('function entityWindowArgs('), workspace.indexOf('// Every entities refusal'))}
       function renderDetectedPagination() {}
       function attachDetectedEntity() {}
+      function renderEntityCards() {}
       function renderEntities(term) { renderDetectedTable(term); }
       function showInlineError(id, text) { __log.errors.push(text); }
       function hideInlineError() {}
@@ -1338,6 +1345,7 @@ async function main() {
   emptyView.append(
     new Element(document, 'facet-entities-empty-title'),
     new Element(document, 'facet-entities-empty-body'),
+    new Element(document, 'facet-entities-empty-add'),
     new Element(document, 'facet-entities-empty-action'),
   );
 
@@ -1407,6 +1415,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     window.__entities = {
       setRoster(value) { facetRoster = value; },
       setJournal(summary) { adoptJournalSummary(summary); },
+      setRead(facet, read = {}) { entitiesData = {facet, attached: [], detected: [], hidden: [], ...read}; },
       restore: restoreEntityScopeFromLocation,
       render: renderScopeControl,
       showList: showListView,
@@ -1464,6 +1473,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
 
   setLocation(window, '/app/entities/?facet=personal');
   entities.restore();
+  entities.setRead('personal');
   entities.showList();
   check(document.getElementById('facet-entities-empty-view').style.display === 'block', 'zero-entity facets use the page-level empty state');
   check(

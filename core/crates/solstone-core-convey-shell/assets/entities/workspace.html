@@ -1094,6 +1094,11 @@ tr:hover .entity-delete-btn {
   font-style: italic;
 }
 
+.no-entities p { margin: 0; }
+.no-entities .btn { margin-top: 1em; font-style: normal; }
+.no-entities a.btn,
+.entities-scope-empty a.btn { text-decoration: none; }
+
 .entity-search-input {
   max-width: 250px;
   padding: 6px 12px;
@@ -1302,6 +1307,9 @@ tr:hover .entity-delete-btn {
   margin: 0 auto 1.25rem;
   color: var(--ink-faint);
 }
+
+.entities-scope-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#facet-entities-empty-add { display: contents; }
 
 @media (max-width: 700px) {
   .entities-scope-layer:not([hidden]) {
@@ -3412,7 +3420,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   <section id="facet-entities-empty-view" class="entities-scope-empty" style="display: none;">
     <h2 id="facet-entities-empty-title"></h2>
     <p id="facet-entities-empty-body"></p>
-    <button type="button" class="btn btn-secondary" id="facet-entities-empty-action"></button>
+    <div class="entities-scope-empty-actions">
+      <span id="facet-entities-empty-add"></span>
+      <button type="button" class="btn btn-secondary" id="facet-entities-empty-action"></button>
+    </div>
   </section>
 
   <!-- Journal-wide entities view (all-facet mode) -->
@@ -6920,8 +6931,24 @@ function restoreEntityScopeFromLocation() {
   renderScopeControl();
 }
 
+// A facet is empty when its own read came back with nothing to show. The
+// summary's count covers attached entities only: a name detected or hidden
+// in the facet still needs the list.
 function hasEmptySelectedFacet() {
-  return Boolean(currentFacet) && facetCount(currentFacet) === 0 && !location.hash;
+  if (!currentFacet || location.hash || entitiesData?.facet !== currentFacet) return false;
+  return !entitiesData.attached.length
+    && !entitiesData.detected.length
+    && !entitiesData.hidden.length
+    && !entitiesData.hiddenUnreadable;
+}
+
+// A typed name is added on the facet's clues tab.
+function facetAddNameLink() {
+  const link = document.createElement('a');
+  link.className = 'btn btn-secondary';
+  link.href = `/app/settings/facets/${encodeURIComponent(currentFacet)}?add=name#clues`;
+  link.textContent = window.JournalI18n.render('journal.window.settings.clues.add.button');
+  return link;
 }
 
 function renderFacetEmptyView() {
@@ -6929,6 +6956,7 @@ function renderFacetEmptyView() {
   const emptyView = document.getElementById('facet-entities-empty-view');
   document.getElementById('facet-entities-empty-title').textContent = entityWindowText('journal.window.entities.facet.empty.heading', { facet_name: facet?.title || currentFacet || '' });
   document.getElementById('facet-entities-empty-body').textContent = ENT_COPY.ENT_SCOPE_EMPTY_BODY || '';
+  document.getElementById('facet-entities-empty-add').replaceChildren(facetAddNameLink());
   const action = document.getElementById('facet-entities-empty-action');
   action.textContent = ENT_COPY.ENT_SCOPE_EMPTY_ACTION || '';
   action.onclick = () => selectEntityScope(null);
@@ -10001,6 +10029,11 @@ async function loadFacetCluesBridge(slug) {
       textKey = 'journal.window.entities.curation.browse.bridge.shared';
       textArgs = [['facet_name', String(title)]];
       linkKey = 'journal.window.entities.curation.browse.bridge.why';
+    } else if (!entitiesData?.attached?.length) {
+      // The empty state below says so, and has the way to add one.
+      el.hidden = true;
+      el.replaceChildren();
+      return;
     } else {
       textKey = 'journal.window.entities.curation.browse.bridge.empty';
       textArgs = [['facet_name', String(title)]];
@@ -10841,17 +10874,14 @@ async function loadEntities() {
     return loadJournalEntities();
   }
 
-  if (hasEmptySelectedFacet()) {
-    document.getElementById('entities-loading').style.display = 'none';
-    showListView();
-    reportEntitiesReady('empty');
-    return;
-  }
-
   // Facet-specific mode
+  const facet = currentFacet;
   try {
-    const data = await apiJson(`/app/entities/api/${encodeURIComponent(currentFacet)}`);
+    const data = await apiJson(`/app/entities/api/${encodeURIComponent(facet)}`);
+    // The owner moved to another facet while this one was read.
+    if (facet !== currentFacet) return;
     entitiesData = {
+      facet,
       attached: data.attached || [],
       detected: data.detected || [],
       hidden: data.hidden || [],
@@ -10871,6 +10901,7 @@ async function loadEntities() {
     renderEntities();
     reportEntitiesReady(entitiesData.attached.length || entitiesData.detected.length ? 'content' : 'empty');
   } catch (err) {
+    if (facet !== currentFacet) return;
     window.logError(err, { context: 'entities: loadEntities failed' });
     window.SurfaceState.replaceLoading('entities-loading', window.SurfaceState.error({
       heading: window.JournalI18n.render('journal.window.entities.heading.couldn.t.load.entities'),
@@ -11327,7 +11358,12 @@ function renderEntityCards(searchTerm = '') {
   const term = searchTerm.toLowerCase();
 
   if (attached.length === 0) {
-    noEntities.textContent = ENT_COPY.ENT_CARDS_EMPTY;
+    // "star anything below" needs something below to star.
+    const line = document.createElement('p');
+    line.textContent = (entitiesData.detected || []).length
+      ? ENT_COPY.ENT_CARDS_EMPTY
+      : entityWindowText('journal.window.entities.facet.empty.heading', { facet_name: facetTitle(currentFacet) });
+    noEntities.replaceChildren(line, facetAddNameLink());
     noEntities.style.display = 'block';
     countEl.style.display = 'none';
     noMatchEl.style.display = 'none';
@@ -11700,7 +11736,9 @@ async function postDetectedName(verb, name) {
 
 // Read the facet's lists again, without leaving the page.
 async function reloadDetectedLists() {
-  const data = await apiJson(`/app/entities/api/${encodeURIComponent(currentFacet)}`);
+  const facet = currentFacet;
+  const data = await apiJson(`/app/entities/api/${encodeURIComponent(facet)}`);
+  if (facet !== currentFacet) return;
   entitiesData = {
     ...entitiesData,
     attached: data.attached || [],
@@ -11738,6 +11776,8 @@ async function hideDetectedName(entity, button) {
     entitiesData.hidden = [...hidden, { name, type: entity.type || null, count: count || null, last_seen: last }];
   }
   renderDetectedTable(detectedSearchValue());
+  // With nothing attached, the cards line says whether there is one to star.
+  if (!entitiesData.attached.length) renderEntityCards();
   focusAfterHide(position);
   showHideReceipt(entity, answer && answer.search_queued !== false);
 }

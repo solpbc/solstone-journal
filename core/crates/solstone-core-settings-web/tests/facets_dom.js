@@ -522,6 +522,7 @@ function createHarness() {
     HTMLTextAreaElement,
     Headers,
     console,
+    URLSearchParams,
     URL,
     fetch: fetchMock,
     setTimeout,
@@ -2124,6 +2125,15 @@ async function testCase(name, fn) {
     assert.strictEqual(h.document.getElementById('facetDetailClues').hidden, false);
     assert.strictEqual(h.document.querySelectorAll('#facetCluesListed .clues-row').length, 1);
     assert.strictEqual(h.document.querySelectorAll('#facetCluesShared .clues-row').length, 1);
+    assert.strictEqual(h.document.getElementById('facetCluesAddPanel').hidden, true, 'the add panel waits for its button');
+
+    // The entities view's add link opens the panel, with its field ready to type in.
+    h.window.location.search = '?add=name';
+    await run(h, 'initSettingsWorkspace()');
+    await settle();
+    assert.strictEqual(h.document.getElementById('facetCluesAddPanel').hidden, false);
+    assert.strictEqual(h.document.activeElement.id, 'facetCluesAddInput');
+    h.window.location.search = '';
 
     // 4. Move modal submits leave_detached: true and merge: true via /app/entities/api/move.
     await run(h, `openFacetCluesMoveModal('work-life', [facetCluesRoster.facets[0].listed[0]], null)`);
