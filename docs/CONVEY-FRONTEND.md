@@ -446,11 +446,12 @@ before it changes anything, or is a function of the error. The answers are
 `refused`, `denied` (a `401` or `403` from the journal), `not_sent` (the change
 never reached the journal) and `unknown`. A `500` is `unknown`, because the
 journal can save a change and then fail. So is a lost reply, any other status
-you didn't list, and a refusal by the phone's proxy if the page was hidden or the
-link lost while the change was on its way: the browser may have sent it twice. A bare status from 500 up never counts as listed, because a
-gateway can send it. Don't tell the owner that an `unknown` change failed, and
-don't send it again. The journal can still finish a change after the connection
-goes, so a read that doesn't show it yet doesn't mean it failed.
+you didn't list, and a refusal by the phone's proxy if the page was hidden or
+the link lost while the change was on its way: the browser may have sent it
+twice. A bare status from 500 up never counts as listed, because a gateway can
+send it. Don't tell the owner that an `unknown` change failed, and don't send it
+again. The journal can still finish a change after the connection goes, so a
+read that doesn't show it yet doesn't mean it failed.
 
 **A change is sent once** (`static/writes.js`). `SolWrites.settle(ctx, …)` sends
 it, reads the saved state when the reply is lost, and says what became of it. Its
@@ -563,7 +564,8 @@ runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
   or any recorded asset changes. The shell page carries the name of the build
   that served it (`data-build`), so a page also knows when the first stream it
   opens is another build's. The owner's next move then loads the whole page.
-- Every 5 s: `event: heartbeat` with `data: {"at":<unix ms>}`, in the same
+- Every 5 s: `event: heartbeat` with
+  `data: {"at":<unix ms>,"dashboard_lock_revision":<string or null>}`, in the same
   frame as a `: heartbeat` comment. The 15 s keep-alive comment also stays.
 - No `id:`. The stream has no replay, so it doesn't promise a resume.
 
@@ -582,7 +584,8 @@ something that needs the journal, and goes when the journal answers or the owner
 cancels. It uses no file or web font, because it opens when neither can be loaded.
 `appEvents.want(cancel)` is how a press asks for it; moves do that themselves.
 `appEvents.checkLink()` asks whether the journal answers now. On a link already
-known lost it answers false without asking.
+known lost it answers false without asking. It answers `null` if the page was
+hidden or shown meanwhile, because then nothing is known.
 
 The `online` event, or the page coming back into view, asks at once when the
 stream is already known lost. Otherwise a page coming back into view gives
