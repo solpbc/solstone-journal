@@ -58,10 +58,11 @@
 //
 // A lock covers the view and leaves it there, with whatever waits for an answer.
 // Nothing is told behind it. At the unlock, before the view's own return, every
-// change that was open gets the answer it still can: `not_sent` if it never was,
-// `saved` without a `value` if the journal said so meanwhile and there is a
-// `check`, or else `unconfirmed`. What the change was is gone by then, so the
-// next press of its kind asks.
+// change that was open gets its answer: `not_sent` if it never was, or else
+// `unconfirmed`, also when a reply came meanwhile. What the change was is gone by
+// then, and what the reply said of it with it, so the next press of its kind asks.
+// One that nobody waits for any more reaches the owner as a notice, as without a
+// lock, but in the shell's words.
 //
 // `page()` is the context of a page that isn't a view, and of a change that has
 // to outlive the view it was made in.
@@ -107,6 +108,8 @@
   const sealed = new Set();
   // From a lock until the unlock. Nothing is stored, told or sent meanwhile.
   let locked = false;
+  // Those of `sealed` whose reply came, or was lost, behind the lock.
+  const behind = new Set();
 
   const marksOf = (list) => Array.from(list).filter((sent) => !sent.done).map((sent) => sent.mark);
   const guarded = (mark) => carried.has(mark) || marksOf(sealed).includes(mark);
@@ -154,21 +157,33 @@
     Array.from(page.acts.values()).forEach((act) => page.owed.push(act.close()));
   }
 
+  // Answers with the changes it told of.
   function tell(page) {
-    page.owed.splice(0).forEach(({ finish, sent, checked }) => {
-      let state = 'unconfirmed';
-      if (!sent || sent.answered === 'not_sent') state = 'not_sent';
-      else if (sent.answered === 'saved' && checked) state = 'saved';
-      else sent.doubted = true;
-      finish({ state });
+    return page.owed.splice(0).map(({ finish, sent }) => {
+      const gone = Boolean(sent) && sent.answered !== 'not_sent';
+      if (gone) sent.doubted = true;
+      finish({ state: gone ? 'unconfirmed' : 'not_sent' });
+      return sent;
     });
+  }
+
+  // What became of a change from before a lock that no control waits for.
+  function report(sent) {
+    const view = sent.mark.split(' ')[0].replace('page:', '');
+    let state = '';
+    if (sent.answered === 'refused' || sent.answered === 'not_sent') state = 'not_sent';
+    else if (sent.answered === 'unknown' && !sent.doubted) {
+      state = 'unconfirmed';
+      sent.doubted = true;
+    }
+    notice(unsettledText(state), `/app/${view}/`);
   }
 
   // Lets go of a change from before a lock once it can't land any more, unless
   // the owner was told it may have been made: the same press again would make a
   // second one.
   function unseal(sent) {
-    if (!sent.answered || sent.loose) return;
+    if (!sent.answered || sent.answered === 'unknown' || sent.loose) return;
     if (sent.answered === 'saved' && sent.doubted && !sent.repeatable) return;
     if (sealed.delete(sent)) store();
   }
@@ -233,6 +248,7 @@
     let looking = false;
     let failure = null;
     let change = null; // this change, or the same one sent by an earlier press
+    let doubted = null; // the same change, sent earlier, that this press asks about
     let asked = null; // the change whose reply this act is waiting for
     const ended = window.SolStore.createAbort();
     const timers = new Set();
@@ -265,7 +281,7 @@
       asked?.asking.delete(act);
       if (page.acts.get(subject) === act) page.acts.delete(subject);
       ended.abort();
-      return { finish, sent: change, checked: Boolean(check) };
+      return { finish, sent: change || doubted };
     };
 
     function unconfirmed() {
@@ -354,8 +370,14 @@
         }
       })().then((answer) => {
         if (answer.state === 'denied') checkAccess();
-        if (answer.state !== 'unknown') sent.answered = answer.state;
-        if (!locked) unseal(sent);
+        sent.answered = answer.state;
+        if (sealed.has(sent)) {
+          if (locked) behind.add(sent);
+          else {
+            report(sent);
+            unseal(sent);
+          }
+        }
         const untold = !sent.asking.size;
         if (answer.state === 'unknown') {
           sent.lostAt = Date.now();
@@ -431,6 +453,7 @@
     // Ends the act when it may not.
     async function mayGo(last) {
       const same = last?.intent === intent;
+      doubted = same ? last : null;
       if (last ? last.lostAt !== null || (same && last.done && !repeatable) : false) {
         if (window.appEvents.linkLost()) {
           held(last);
@@ -542,17 +565,18 @@
   }
 
   function forgetAll() {
-    [unsettled, sealed, carried, vouched].forEach((held) => held.clear());
+    [unsettled, sealed, behind, carried, vouched].forEach((held) => held.clear());
     forget();
   }
 
   // The first to hear of an unlock (continuity.js asks the journal before a view
   // returns), so a control is free by the time its view reads again. A cover that
-  // was no lock changes nothing.
+  // was no lock left nothing to tell.
   window.addEventListener('sol-dashboard-unlocked', () => {
-    if (!locked) return;
     locked = false;
-    pages.forEach(tell);
+    const told = new Set(Array.from(pages.values()).flatMap(tell));
+    behind.forEach((sent) => { if (!told.has(sent)) report(sent); });
+    behind.clear();
     sealed.forEach(unseal);
     store();
   });

@@ -15,6 +15,7 @@
   const tab = Math.random().toString(36).slice(2);
   const freshness = 15000;
   let policy = null;
+  let journal = null; // whose page this is, once it has said
   let checked = 0;
   let lastClock = Date.now();
   let sequence = 0;
@@ -458,7 +459,11 @@
       node('forgot').open = false;
     }
     // Another journal answers here now. writes.js comes with the dashboard.
-    if (policy?.journal_id && next.journal_id && policy.journal_id !== next.journal_id) window.SolWrites?.otherJournal();
+    // It has no name while its identity can't be read, and that is no other one.
+    if (next.journal_id && next.journal_id !== 'unmarked') {
+      if (journal && journal !== next.journal_id) window.SolWrites?.otherJournal();
+      journal = next.journal_id;
+    }
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
@@ -501,13 +506,20 @@
     cover(); clearEntry(); render();
     if (invalid) { node('forgot').open = true; node('offline').hidden = true; }
   }
-  function refresh() {
+  // `heard`: the journal itself has just been heard from, or the owner asks.
+  function refresh(heard = false) {
     if (bootFailed) return;
     if (policyWrite && !covered() && !suspended) {
       policyWrite.recheck = true;
       return;
     }
     if (verifying) return;
+    // The app says the journal can't be reached. That is the answer a read would
+    // get, so none goes out. The app's next word asks again.
+    if (hostState?.availability === 'unavailable' && !heard) {
+      if (!offline && (policy?.enabled || covered())) failed(false);
+      return;
+    }
     const showing = hostState?.sequence;
     if (pending && pendingFor === showing) return pending;
     pendingFor = showing;
@@ -559,7 +571,7 @@
   // Nothing here may be seen until the PIN is entered: the page was locked, or
   // its grant ran out. Said once each time, for this page's own code.
   function needPin() {
-    if (pinNeeded) return;
+    if (pinNeeded || !covered()) return;
     pinNeeded = true;
     window.dispatchEvent(new Event('sol-dashboard-pin-needed'));
   }
@@ -628,12 +640,14 @@
     pending = null;
     verifying = true; setFormEnabled(false);
     const value = pin.value; pin.value = '';
+    let heard = false;
     try {
       const { status, data } = await request('/verify', { pin: value, revision: policy.revision });
+      heard = true;
       if (ticket !== sequence || document.hidden || suspended) return;
       if (status === 429) { cooldown(data.retry_after); return; }
       if (status === 401) { error.textContent = error.dataset.wrong; return; }
-      if (status === 409) { clearEntry(); await refresh(); return; }
+      if (status === 409) { clearEntry(); await refresh(heard); return; }
       if (status !== 200 || data.revision !== policy.revision || data.journal_id !== policy.journal_id) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
       accept(data); clearEntry();
       pinRequiredHere = false;
@@ -645,7 +659,7 @@
       if (ticket === sequence && cooldownTimer === null) {
         verifying = false; setFormEnabled(true);
         if (covered() && !offline) pin.focus({ preventScroll: true });
-        if (whenProved) refresh();
+        if (whenProved) refresh(heard);
       }
     }
   });
@@ -662,7 +676,7 @@
   });
   node('retry').addEventListener('click', () => {
     if (bootFailed) window.solPageAnswers().then(answers => { if (answers) location.reload(); });
-    else refresh();
+    else refresh(true);
   });
   screen.addEventListener('cancel', event => event.preventDefault());
   screen.addEventListener('keydown', event => event.stopPropagation());
@@ -786,7 +800,7 @@
       if (revision === 'off' && !policy && !covered() && !deviceHost()) return;
       if (typeof revision !== 'string' || revision !== policy?.revision || offline) {
         if (policy?.enabled || (revision && revision !== 'off')) cover();
-        refresh(); return;
+        refresh(true); return;
       }
       checked = now(); publishPolicy(); assess();
     }

@@ -173,6 +173,7 @@
       asked,
       signal,
       unsent: Date.now() - stoppedAt < PRESS_MS,
+      pastLock: false,
       get committed() { return committed; },
       end(result) {
         if (ended) return;
@@ -214,6 +215,8 @@
       get committed() { return committed; },
       attempt: (ask) => attempt(held, ask),
       linkReady: () => linkReady(held),
+      // From here it only loads the page that asks for the PIN at its address.
+      passLock() { held.pastLock = true; },
       read: (address, options) => attempt(held, (asked) => window.apiJson(address, Object.assign({}, options, {
         signal: window.SolStore.eitherSignal(options?.signal || null, asked)
       }))),
@@ -288,10 +291,13 @@
   }, true);
 
   // A lock ends the move, and so does a PIN grant that ran out. The cover a move
-  // itself puts up doesn't.
+  // itself puts up doesn't, nor does the lock one is on its way to the page of.
+  // That a change went nowhere is still so after the unlock.
   window.addEventListener('sol-dashboard-pin-needed', () => {
-    out?.end('cancelled');
-    clearNotice();
+    if (!out?.pastLock) {
+      out?.end('cancelled');
+      if (notice?.kind !== 'unsaved') clearNotice();
+    }
     window.SolWrites.lock();
   });
 

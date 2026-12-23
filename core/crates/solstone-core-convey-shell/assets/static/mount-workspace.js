@@ -49,8 +49,10 @@
     return new Promise((resolve) => viewSettled.push(resolve));
   });
 
-  // The page couldn't get as far as a view, and shows its own error.
+  // The page couldn't get as far as a view, and shows its own error. A view that
+  // was started speaks for itself, and may have been started again by now.
   window.failBeforeView = function () {
+    if (activeMount) return;
     activeMount = { view: null, ready: true, state: 'error' };
     tellSettled('error');
   };

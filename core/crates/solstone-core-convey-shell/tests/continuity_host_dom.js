@@ -321,6 +321,102 @@ test('lock: an answer from another journal lets go of every unanswered change, a
   assert.strictEqual(told, 1);
 });
 
+const policyReads = (page) => page.of('/api/dashboard-lock').length;
+
+test('away: while the app says the journal can\'t be reached no policy is read, PIN or none, and one is as it returns', async () => {
+  for (const options of [{}, { pin: true, grant: true }]) {
+    const page = makePage({ start: state(1, 'visible'), ...options });
+    await page.clock.advance(0);
+    assert.strictEqual(page.covered(), false);
+    const before = policyReads(page);
+    page.says(state(2, 'visible', 'unavailable'));
+    await page.clock.advance(60000);
+    assert.strictEqual(policyReads(page), before, 'nothing is asked of a journal that is known to be away');
+    assert.strictEqual(page.covered(), !!options.pin, 'a page with a PIN closes as it does when a read fails');
+    assert.deepStrictEqual(page.settled().slice(1).map((message) => [message.answers, message.state]), [[2, 'unverified']], 'said once');
+    page.says(state(3, 'visible'));
+    await page.clock.advance(0);
+    assert.strictEqual(policyReads(page), before + 1);
+    assert.strictEqual(page.covered(), false);
+    assert.deepStrictEqual(page.settled().slice(2).map((message) => [message.answers, message.state]), [[3, 'content']]);
+  }
+});
+
+test('away: a page shown while the journal is away stays closed, and before the PIN too', async () => {
+  const shown = makePage({ start: state(1, 'visible'), pin: true, grant: true });
+  await shown.clock.advance(0);
+  shown.says(state(2, 'hidden'));
+  const before = policyReads(shown);
+  shown.says(state(3, 'visible', 'unavailable'));
+  await shown.clock.advance(60000);
+  assert.strictEqual(shown.covered(), true);
+  assert.strictEqual(policyReads(shown), before);
+  // PIN on another device meanwhile: nothing is shown on the old word.
+  Object.assign(shown.policy, { revision: 'r2' });
+  shown.says(state(4, 'visible'));
+  await shown.clock.advance(0);
+  assert.strictEqual(policyReads(shown), before + 1);
+  assert.strictEqual(shown.covered(), true);
+  assert.strictEqual(shown.settled().at(-1).state, 'locked');
+
+  const cold = makePage({ start: state(1, 'visible', 'unavailable'), pin: true, grant: true, scripts: BEFORE_PIN });
+  await cold.clock.advance(60000);
+  assert.strictEqual(policyReads(cold), 0);
+  assert.strictEqual(cold.booted(), 0);
+  cold.says(state(2, 'visible'));
+  await cold.clock.advance(0);
+  assert.strictEqual(cold.booted(), 1);
+});
+
+test('away: "try again" on the lock screen asks, whatever the app says', async () => {
+  const page = makePage({ start: state(1, 'visible', 'unavailable'), pin: true, scripts: BEFORE_PIN });
+  await page.clock.advance(10000);
+  assert.strictEqual(policyReads(page), 0);
+  page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click' });
+  await page.clock.advance(0);
+  assert.strictEqual(policyReads(page), 1);
+});
+
+test('away: a heartbeat outranks the app\'s word, which can be old', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, grant: true });
+  await page.clock.advance(0);
+  page.says(state(2, 'visible', 'unavailable'));
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), true);
+  const before = policyReads(page);
+  page.window.solDashboardLock.heartbeat('r1');
+  await page.clock.advance(0);
+  assert.strictEqual(policyReads(page), before + 1);
+  assert.strictEqual(page.covered(), false);
+});
+
+test('lock: a lock said late, once the page is open again, stops nothing', async () => {
+  const page = makePage({ pin: true, grant: true });
+  const heard = [];
+  page.window.SolWrites = { otherJournal() {}, lock() { heard.push('lock'); } };
+  page.window.addEventListener('sol-dashboard-pin-needed', () => heard.push('needed'));
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), false);
+  const granted = page.window.localStorage.getItem('solstone:dashboard-grant:one');
+  page.window.localStorage.setItem('solstone:dashboard-policy', JSON.stringify({ journal: 'one', revision: 'r1', action: 'lock', event: 1 }));
+  page.window.dispatchEvent({ type: 'storage', key: 'solstone:dashboard-policy' });
+  assert.ok(granted);
+  assert.strictEqual(page.covered(), false, 'the grant is good again');
+  assert.ok(!heard.includes('needed'), 'nothing waits for an unlock that isn\'t coming');
+});
+
+test('lock: a journal that has no name yet is no other journal', async () => {
+  const page = makePage({ pin: true, grant: true });
+  let told = 0;
+  page.window.SolWrites = { otherJournal() { told += 1; }, lock() {} };
+  await page.clock.advance(0);
+  for (const [journal, count] of [['unmarked', 0], ['one', 0], ['unmarked', 0], ['two', 1]]) {
+    Object.assign(page.policy, { journal_id: journal, revision: `${journal}${count}` });
+    await page.window.solDashboardLock.refresh();
+    assert.strictEqual(told, count, journal);
+  }
+});
+
 test('settled: a policy that can\'t be read is said once, then answered when a later read proves it', async () => {
   for (const [name, end, wait] of [['failed', (call) => call.fail(), 0], ['refused', (call) => call.respond(500), 0], ['no answer', () => {}, 5000]]) {
     const page = makePage({ start: state(1, 'visible') });

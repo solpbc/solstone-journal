@@ -34,6 +34,8 @@ function makeClock() {
   };
   return {
     now: () => now,
+    // Time that passes with the page too busy for its timers.
+    skip(ms) { now += ms; },
     setTimeout: (fn, ms, ...args) => add(() => fn(...args), ms, false),
     setInterval: (fn, ms, ...args) => add(() => fn(...args), ms, true),
     clearTimeout: (id) => timers.delete(id),
@@ -48,7 +50,7 @@ function makeClock() {
         }
         if (!next) break;
         const [id, timer] = next;
-        now = timer.at;
+        now = Math.max(now, timer.at);
         if (timer.every) timer.at += timer.every;
         else timers.delete(id);
         timer.fn();
@@ -612,6 +614,34 @@ test('time spent hidden doesn\'t count, and the return looks before anything is 
   assert.deepStrictEqual(page.journal.commits, ['new']);
 });
 
+test('a change whose time was up as the page went off screen looks on the return before anything is said', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const press = page.press('new');
+  await page.clock.advance(59000);
+  page.clock.skip(2000);
+  page.setOffScreen(true);
+  await page.clock.advance(1000);
+  assert.strictEqual(press.state, null);
+  page.journal.value = 'new';
+  page.setOffScreen(false);
+  await page.clock.advance(1000);
+  assert.strictEqual(press.state, 'saved');
+});
+
+test('off screen, the time a change has left isn\'t asked about again and again', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('new');
+  await page.clock.advance(59990);
+  page.setOffScreen(true);
+  let timers = 0;
+  const { setTimeout } = page.window;
+  page.window.setTimeout = (...args) => { timers += 1; return setTimeout(...args); };
+  await page.clock.advance(10000);
+  assert.ok(timers <= 10, `${timers} timers in ten seconds`);
+});
+
 test('time its app has the page off screen doesn\'t count either', async () => {
   const page = await makePage();
   page.journal.next = 'commit-hold';
@@ -912,7 +942,8 @@ for (const [name, end] of Object.entries(ENDINGS)) {
     const again = page.add('new');
     end(page);
     await flush();
-    assert.strictEqual(again.state, name === 'a lock' ? 'not_sent' : 'dropped');
+    // Asked about the earlier one, which may have been made.
+    assert.strictEqual(again.state, name === 'a lock' ? 'unconfirmed' : 'dropped');
     assert.deepStrictEqual(page.journal.commits, name === 'another intent' ? ['other'] : []);
     // The earlier one may still land, so its kind is kept for a reload.
     if (name === 'a lock' || name === 'ended access') assert.strictEqual(page.storage.size, name === 'a lock' ? 1 : 0);
@@ -945,7 +976,7 @@ for (const [name, end] of Object.entries(ENDINGS).filter(([name]) => name !== 'a
     const third = page.press('new');
     end(page);
     await flush();
-    assert.strictEqual(third.state, name === 'a lock' ? 'not_sent' : 'dropped');
+    assert.strictEqual(third.state, name === 'a lock' ? 'unconfirmed' : 'dropped');
     assert.strictEqual(page.journal.writes, 2);
   });
 }
@@ -1110,7 +1141,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     assert.strictEqual(page.storage.size, 1);
   });
 
-  test(`a lock stores nothing while it lasts, and an answer behind it settles the ${name}`, async () => {
+  test(`a lock stores nothing while it lasts, and one ${name} answered behind it may be asked about again`, async () => {
     const page = await makePage();
     page.journal.next = 'hold';
     page[press]('new');
@@ -1121,11 +1152,13 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     assert.strictEqual(page.storage.size, 0);
     page.unlock();
     page.journal.next = 'ok';
+    page.answers.push(true);
     page[press]('other');
     await flush();
-    assert.strictEqual(page.questions.length, 0);
+    assert.strictEqual(page.questions.length, press === 'add' ? 1 : 0);
     assert.strictEqual(page.journal.writes, 2);
-    assert.strictEqual(page.storage.size, 0);
+    // Told that the add couldn't be confirmed, the owner is asked after a reload too.
+    assert.strictEqual(page.storage.size, press === 'add' ? 1 : 0);
   });
 
   test(`with two out behind a lock, one ${name} answered stores nothing of the other`, async () => {
@@ -1572,7 +1605,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     }
   });
 
-  test(`an ${name} answered behind the lock is saved at the unlock, and the next one doesn't ask`, async () => {
+  test(`an ${name} answered behind the lock can't be confirmed at the unlock: the answer may have said it did only part`, async () => {
     const page = await makePage();
     page.journal.next = 'hold';
     const open = page[press]('new');
@@ -1583,14 +1616,58 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     assert.strictEqual(open.state, null);
     page.unlock();
     await flush();
-    assert.strictEqual(open.state, 'saved');
+    assert.strictEqual(open.state, 'unconfirmed');
     assert.strictEqual(open.result.value, undefined, 'the answer itself is gone');
+    assert.strictEqual(page.notices.length, 0, 'the view says it');
     page.journal.next = 'ok';
     page[press]('other');
     await flush();
-    assert.strictEqual(page.questions.length, 0);
-    assert.strictEqual(page.journal.writes, 2);
+    // Made twice, it would be there twice. A value may be set again.
+    assert.strictEqual(page.questions.length, press === 'add' ? 1 : 0);
+    assert.strictEqual(page.journal.writes, press === 'add' ? 1 : 2);
   });
+}
+
+for (const [mode, state] of [['ok', 'unconfirmed'], ['refuse', 'unconfirmed'], ['no-answer', 'unconfirmed'], ['proxy-refused', 'not_sent']]) {
+  test(`answered ${mode} behind the lock with its view still there: the view says it, and no notice does`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    const open = page.add('new');
+    await flush();
+    page.lock();
+    page.journal.waiting.shift()(mode);
+    await flush();
+    page.unlock();
+    await flush();
+    assert.strictEqual(open.state, state);
+    assert.strictEqual(page.notices.length, 0);
+  });
+}
+
+for (const [mode, text] of [['refuse', 'not_sent'], ['no-answer', 'unconfirmed'], ['proxy-refused', 'not_sent'], ['ok', null]]) {
+  for (const when of ['behind the lock', 'after the unlock']) {
+    test(`left, then a lock, then answered ${mode} ${when}: ${text ? 'said in a notice, once, in the shell\'s words' : 'nothing is said'}`, async () => {
+      const page = await makePage();
+      page.journal.next = 'hold';
+      page.add('new');
+      await flush();
+      page.leave();
+      page.lock();
+      if (when === 'after the unlock') page.unlock();
+      page.journal.waiting.shift()(mode);
+      await flush();
+      if (when === 'behind the lock') {
+        assert.strictEqual(page.notices.length, 0, 'nothing is said behind the lock');
+        page.unlock();
+        await flush();
+      }
+      page.lock();
+      page.unlock();
+      await flush();
+      assert.deepStrictEqual(page.notices.map(({ title, action }) => [title, action]),
+        text ? [[page.window.SolWrites.unsettledText(text), '/app/things/']] : []);
+    });
+  }
 }
 
 test('answered behind the lock, and nothing to read it from: it can\'t be confirmed, and the next one asks', async () => {
@@ -1628,7 +1705,7 @@ test('refused behind the lock: the next one doesn\'t ask', async () => {
   assert.strictEqual(page.journal.writes, 2);
 });
 
-test('one that was waiting for an older one, or for the owner\'s yes, wasn\'t sent', async () => {
+test('one that was waiting for an older one wasn\'t sent, and one asking about the same one from before can\'t be confirmed', async () => {
   const { page, newer } = await overlapped();
   page.lock();
   page.unlock();
@@ -1646,8 +1723,20 @@ test('one that was waiting for an older one, or for the owner\'s yes, wasn\'t se
   assert.ok(other.questions[0].aborted, 'the question goes with the lock');
   other.unlock();
   await flush();
-  assert.strictEqual(asking.state, 'not_sent');
+  assert.strictEqual(asking.state, 'unconfirmed', 'the first may have been made');
   assert.strictEqual(other.journal.writes, 1);
+
+  const different = await makePage();
+  different.journal.next = 'no-answer';
+  different.add('new');
+  await flush();
+  const second = different.add('another');
+  await flush();
+  different.lock();
+  different.unlock();
+  await flush();
+  assert.strictEqual(second.state, 'not_sent', 'this one was never sent');
+  assert.strictEqual(different.journal.writes, 1);
 });
 
 test('a press that gets here behind the lock is never sent, and is told so at the unlock', async () => {
