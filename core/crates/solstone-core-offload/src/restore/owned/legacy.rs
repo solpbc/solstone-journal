@@ -21,37 +21,21 @@ use solstone_core_retention::{Mark, RemovalClass, Target, review_context};
 use std::collections::BTreeSet;
 use std::io;
 
-mod preview;
-pub use preview::{
-    prepare_legacy_restore, prepare_owned_legacy_restore,
-    prepare_owned_legacy_restore_with_recovery,
-};
-mod finish;
-pub use finish::{
-    HeldLegacyRestoreFinish, OwnedLegacyRestoreFinishHold, SettledLegacyRestoreReport,
-};
 mod combined;
+mod preview;
 pub(super) use combined::continue_with_legacy;
 
 /// Selectors only; fresh catalog and native admission determine the selected values.
-pub struct LegacyRestoreSelection {
-    pub target: Target,
-    pub layout: SegmentLayout,
-    pub manifest_id: String,
-    pub names: Vec<String>,
+struct LegacyRestoreSelection {
+    target: Target,
+    layout: SegmentLayout,
+    manifest_id: String,
+    names: Vec<String>,
 }
 
-pub struct LegacyRestoreRefusal {
+struct LegacyRestoreRefusal {
     reason: &'static str,
     readback: Option<ReadbackError>,
-}
-impl LegacyRestoreRefusal {
-    pub fn reason(&self) -> &'static str {
-        self.reason
-    }
-    pub fn readback(&self) -> Option<ReadbackError> {
-        self.readback
-    }
 }
 fn refuse(reason: &'static str) -> LegacyRestoreRefusal {
     LegacyRestoreRefusal {
@@ -94,28 +78,6 @@ enum ProbeOwner {
     Prepared(PreparedMedia),
     ReadyTarget(OwnedMediaTarget),
 }
-impl ProbeOwner {
-    fn source(&self) -> Option<&io::Error> {
-        match self {
-            Self::Creation(error) => Some(&error.error),
-            Self::Target(error) => Some(&error.error),
-            Self::Stage(stage) => {
-                let _ = stage.diagnostic_path();
-                None
-            }
-            Self::ReadyTarget(target) => {
-                let _ = target.journal_root();
-                None
-            }
-            Self::Prepared(media) => {
-                let _ = media.identity();
-                None
-            }
-            Self::Readback(_) => None,
-        }
-    }
-}
-
 /// A refused review removes its own scratch probe by identity once no writer can
 /// still be using it: never launched, or a qualified dump that simply did not
 /// match the record. The probe is an unpublished copy of backup bytes, never
@@ -151,16 +113,6 @@ fn release_probe(owner: &mut Option<ProbeOwner>, probes: &mut [ProbeRecord]) {
     }
 }
 
-pub(super) struct LegacyEvidence {
-    pub(super) binding: LegacyRestoreBinding,
-    probes: Vec<ProbeRecord>,
-    write: LedgerWriteReceipt,
-}
-impl LegacyEvidence {
-    fn ledger(&self) -> LedgerFacts {
-        ledger_facts(&self.write)
-    }
-}
 fn ledger_facts(write: &LedgerWriteReceipt) -> LedgerFacts {
     LedgerFacts {
         effect: Some(match write.effect() {
@@ -178,9 +130,8 @@ fn confirmed(write: &LedgerWriteReceipt) -> bool {
 }
 
 #[must_use = "retain the original read, immutable review and all uncertain probe/write owners"]
-pub struct LegacyRestoreReview<R> {
+struct LegacyRestoreReview<R> {
     operation: R,
-    recovery_binding: Option<QualifiedArchiveRecoveryBinding>,
     selection: LegacyRestoreSelection,
     destination: Option<PreparedRestore>,
     manifest: Option<ArchiveManifest>,
@@ -194,47 +145,12 @@ pub struct LegacyRestoreReview<R> {
     refusal: Option<LegacyRestoreRefusal>,
 }
 
-pub type LegacyRestoreReviewOutcome<'clock> = LegacyRestoreReview<ReadOperation<'clock>>;
-pub type OwnedLegacyRestoreReviewOutcome = LegacyRestoreReview<OwnedReadOperation>;
-pub type OwnedLegacyRestoreReviewHold =
-    LegacyRestoreReview<solstone_core_backup::archive_readback::OwnedDirectReadHold>;
-
 impl<R> LegacyRestoreReview<R> {
-    pub fn candidate(&self) -> Option<&LegacyRestoreBinding> {
+    fn candidate(&self) -> Option<&LegacyRestoreBinding> {
         self.refusal
             .is_none()
             .then_some(self.candidate.as_ref())
             .flatten()
-    }
-    pub fn selected(&self) -> &[ArchiveWitness] {
-        &self.selected
-    }
-    pub fn refusal(&self) -> Option<&LegacyRestoreRefusal> {
-        self.refusal.as_ref()
-    }
-    pub fn probes(&self) -> impl ExactSizeIterator<Item = LegacyProbeFacts<'_>> {
-        self.probes.iter().map(probe_facts)
-    }
-    pub fn retained_probe(&self) -> bool {
-        self.probe_owner.is_some()
-    }
-    pub fn probe_source(&self) -> Option<&io::Error> {
-        self.probe_owner.as_ref().and_then(ProbeOwner::source)
-    }
-    pub fn probe_readback(&self) -> Option<&ReadbackFailure> {
-        match &self.probe_owner {
-            Some(ProbeOwner::Readback(error)) => Some(error),
-            _ => None,
-        }
-    }
-    pub fn binding_write(&self) -> Option<LedgerFacts> {
-        self.binding_write
-            .as_ref()
-            .and_then(|write| write.as_ref().ok())
-            .map(ledger_facts)
-    }
-    pub fn binding_refused(&self) -> bool {
-        self.binding_write.as_ref().is_some_and(Result::is_err)
     }
     /// The original subset is immutable; approval cannot supply a replacement selection.
     fn approve_inner<'clock>(
@@ -291,16 +207,11 @@ impl<R> LegacyRestoreReview<R> {
                 return Err(Box::new(self));
             }
         };
-        let (binding, write) = match (self.candidate.take(), self.binding_write.take()) {
-            (Some(binding), Some(Ok(write))) => (binding, write),
-            (binding, write) => {
-                self.candidate = binding;
-                self.binding_write = write;
-                self.refusal = Some(refuse("legacy_review_incomplete"));
-                return Err(Box::new(self));
-            }
+        let Some(binding) = self.candidate.take() else {
+            self.refusal = Some(refuse("legacy_review_incomplete"));
+            return Err(Box::new(self));
         };
-        Ok(self.execute(time, segment, binding, write))
+        Ok(self.execute(time, segment, binding))
     }
 
     fn catalog<'clock>(&self) -> Result<JournalCatalog, LegacyRestoreRefusal>
@@ -319,8 +230,6 @@ impl<R> LegacyRestoreReview<R> {
     where
         R: RestoreRead<'clock>,
     {
-        check_recovery(&self.operation, self.recovery_binding.as_ref())
-            .map_err(|_| refuse("legacy_recovery_binding_changed"))?;
         self.operation
             .as_read()
             .revalidate_admission()
@@ -424,7 +333,6 @@ impl<R> LegacyRestoreReview<R> {
         time: u64,
         segment: String,
         binding: LegacyRestoreBinding,
-        write: LedgerWriteReceipt,
     ) -> LegacyRestoreExecution<R>
     where
         R: RestoreRead<'clock>,
@@ -490,7 +398,6 @@ impl<R> LegacyRestoreReview<R> {
                 file.witness.clone(),
                 self.required_capacity,
                 binding.clone(),
-                self.recovery_binding.as_ref(),
             ) {
                 Err(failure) => {
                     file.reason = Some("restore_held");
@@ -517,15 +424,10 @@ impl<R> LegacyRestoreReview<R> {
             inner: RestoreExecution {
                 report,
                 _operation: self.operation,
-                _binding: self.recovery_binding,
                 files,
                 legacy: Vec::new(),
             },
-            evidence: LegacyEvidence {
-                binding,
-                probes: self.probes,
-                write,
-            },
+            binding,
         }
     }
 }
@@ -628,94 +530,9 @@ fn selected_mark<'a>(
 }
 
 #[must_use = "retain legacy review receipts alongside the complete native outcome"]
-pub struct LegacyRestoreExecution<R> {
+struct LegacyRestoreExecution<R> {
     inner: RestoreExecution<R>,
-    evidence: LegacyEvidence,
+    binding: LegacyRestoreBinding,
 }
-pub type LegacyRestoreOutcome<'clock> = LegacyRestoreExecution<ReadOperation<'clock>>;
-pub type OwnedLegacyRestoreOutcome = LegacyRestoreExecution<OwnedReadOperation>;
-
-impl<R> LegacyRestoreExecution<R> {
-    pub fn report(&self) -> &RestoreResult {
-        self.inner.report()
-    }
-    pub fn files(&self) -> impl ExactSizeIterator<Item = RestoreFileFacts<'_>> {
-        self.inner.files()
-    }
-    pub fn binding(&self) -> &LegacyRestoreBinding {
-        &self.evidence.binding
-    }
-    pub fn probes(&self) -> impl ExactSizeIterator<Item = LegacyProbeFacts<'_>> {
-        self.evidence.probes.iter().map(probe_facts)
-    }
-    pub fn binding_write(&self) -> LedgerFacts {
-        self.evidence.ledger()
-    }
-}
-
-impl<'clock> LegacyRestoreReviewOutcome<'clock> {
-    pub fn carrier(&self) -> &Arc<solstone_core_journal_io::media::RootActivityCarrier> {
-        self.operation.carrier()
-    }
-    pub fn approve(
-        self,
-        adoption_id: &str,
-        revision: &str,
-        time: u64,
-    ) -> Result<LegacyRestoreOutcome<'clock>, Box<Self>> {
-        self.approve_inner(adoption_id, revision, time)
-    }
-}
-impl OwnedLegacyRestoreReviewOutcome {
-    pub fn carrier(&self) -> &Arc<solstone_core_journal_io::media::RootActivityCarrier> {
-        self.operation.carrier()
-    }
-    pub fn approve(
-        self,
-        adoption_id: &str,
-        revision: &str,
-        time: u64,
-    ) -> Result<OwnedLegacyRestoreOutcome, Box<Self>> {
-        self.approve_inner(adoption_id, revision, time)
-    }
-    pub fn into_owned_hold(self) -> OwnedLegacyRestoreReviewHold {
-        let Self {
-            operation,
-            recovery_binding,
-            selection,
-            destination,
-            manifest,
-            selected,
-            expected_marks,
-            required_capacity,
-            candidate,
-            probes,
-            probe_owner,
-            binding_write,
-            refusal,
-        } = self;
-        LegacyRestoreReview {
-            operation: operation.into_owned_hold(),
-            recovery_binding,
-            selection,
-            destination,
-            manifest,
-            selected,
-            expected_marks,
-            required_capacity,
-            candidate,
-            probes,
-            probe_owner,
-            binding_write,
-            refusal,
-        }
-    }
-}
-impl OwnedLegacyRestoreReviewHold {
-    pub fn carrier(&self) -> &Arc<solstone_core_journal_io::media::RootActivityCarrier> {
-        self.operation.carrier()
-    }
-}
-
 #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
 mod tests;

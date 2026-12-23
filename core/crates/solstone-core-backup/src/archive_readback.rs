@@ -81,35 +81,6 @@ use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::media::MediaDigest;
 use solstone_core_journal_io::media::{ArchiveSource, Cleanup, OwnedMediaTarget, PreparedMedia};
 
-pub enum ArchiveRecoveryReadRefusal {
-    Qualification(ReadbackError),
-    CapturedOriginUnavailable,
-    Observation(solstone_core_journal_io::archive_recovery::RecoveryBindingObservationError),
-}
-impl fmt::Debug for ArchiveRecoveryReadRefusal {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(self, f)
-    }
-}
-impl fmt::Display for ArchiveRecoveryReadRefusal {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Qualification(_) => "archive read qualification refused recovery observation",
-            Self::CapturedOriginUnavailable => "original archive origin unavailable",
-            Self::Observation(_) => "original archive recovery observation failed",
-        })
-    }
-}
-impl std::error::Error for ArchiveRecoveryReadRefusal {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            Self::Observation(error) => Some(error),
-            Self::Qualification(error) => Some(error),
-            Self::CapturedOriginUnavailable => None,
-        }
-    }
-}
-
 use crate::Destination;
 use crate::archive_activity::{
     ArchiveOperationClock, OwnedPreparedArchiveHold, OwnedPreparedArchiveOperation,
@@ -1232,14 +1203,6 @@ impl OwnedReadOperation {
     pub fn as_read(&self) -> &ReadOperation<'static> {
         &self.read
     }
-    pub fn observe_recovery_binding(
-        &self,
-    ) -> Result<
-        solstone_core_journal_io::archive_recovery::ArchiveRecoveryBinding,
-        ArchiveRecoveryReadRefusal,
-    > {
-        self.read.observe_recovery_binding()
-    }
     pub fn archive_origin_failure(
         &self,
     ) -> Option<&solstone_core_journal_io::archive_origin::OriginObservationFailure> {
@@ -1978,28 +1941,6 @@ impl<'a> ReadOperation<'a> {
 
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         self.operation.carrier()
-    }
-    /// Forward DATA from this read's original owners. No work is settled or released.
-    pub fn observe_recovery_binding(
-        &self,
-    ) -> Result<
-        solstone_core_journal_io::archive_recovery::ArchiveRecoveryBinding,
-        ArchiveRecoveryReadRefusal,
-    > {
-        self.qualify_direct()
-            .map_err(ArchiveRecoveryReadRefusal::Qualification)?;
-        let origin = self
-            .operation
-            .activity
-            .origin()
-            .map_err(|_| ArchiveRecoveryReadRefusal::CapturedOriginUnavailable)?;
-        let binding = self
-            .carrier()
-            .observe_recovery_binding(origin, self.repository_id())
-            .map_err(ArchiveRecoveryReadRefusal::Observation)?;
-        self.qualify_direct()
-            .map_err(ArchiveRecoveryReadRefusal::Qualification)?;
-        Ok(binding)
     }
     pub fn archive_origin_failure(
         &self,

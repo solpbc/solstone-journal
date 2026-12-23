@@ -17,9 +17,10 @@ mod unix_tests {
     };
 
     use super::super::native::{Hooks, NativePublication, Point};
-    use crate::recovery::{RecoveryObligation, observe_obligations};
     use crate::test_restore_intent::fixture;
-    use solstone_core_journal_io::activity_obligations::MAX_INTENT_BYTES;
+    use solstone_core_journal_io::activity_obligations::{
+        MAX_INTENT_BYTES, NativeObligation, observe_obligations,
+    };
     use solstone_core_retention::restore_intent::Obligation;
 
     struct Fixture {
@@ -88,7 +89,7 @@ mod unix_tests {
         assert_eq!(census.entries().len(), 1); // persistent sibling lock is not an intent
         assert!(matches!(
             census.entries()[0],
-            RecoveryObligation::Intent { .. }
+            NativeObligation::Intent { .. }
         ));
         assert!(!f.temp.path().join("chronicle").exists());
         assert!(!f.temp.path().join("health/offload/20261009.jsonl").exists());
@@ -651,7 +652,7 @@ fn windows_store_persists_intents_and_excludes_a_second_writer() {
     assert_eq!(busy.problem, StoreProblem::Busy);
     drop(busy);
     drop(written);
-    let reopened = RestoreIntentStore::open_existing(activity)
+    let reopened = RestoreIntentStore::create(activity)
         .unwrap_or_else(|failure| panic!("{:?}", failure.problem));
     assert_eq!(
         reopened

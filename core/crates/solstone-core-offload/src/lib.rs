@@ -10,13 +10,8 @@ pub mod creator_recovery;
 pub mod ledger;
 pub mod measurement;
 pub mod pruning_audit;
-pub mod recovery;
 pub mod restore;
-pub mod restore_recovered;
-// Private, uncalled coordination while durable intent publication is held.
-#[allow(dead_code)]
 mod restore_intent_store;
-#[allow(dead_code)]
 mod restore_prepared;
 pub mod run;
 pub mod run_record;

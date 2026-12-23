@@ -5,7 +5,6 @@
 
 use std::io;
 
-use serde::{Serialize, Serializer};
 use serde_json::{Value, json};
 use solstone_core_journal_io::ExistingParentLockError;
 #[cfg(unix)]
@@ -16,44 +15,13 @@ use solstone_core_offload::restore::RestoreResult;
 use solstone_core_offload::restore::owned::IntentPublication;
 use solstone_core_offload::restore::owned::{
     FileEvidence, LedgerEffect, LedgerFacts, OwnedRestoreFinishHold, OwnedRestoreRunOutcome,
-    RestoreFileFacts, RestoreRegisterRefusal, RestoreRunOutcome, SettledRestoreReport,
-    TransactionFacts,
+    RestoreFileFacts, RestoreRegisterRefusal, SettledRestoreReport, TransactionFacts,
 };
 use solstone_core_retention::archive_catalog::LegacyRestoreBinding;
 use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, RestoredMarkRefusal,
 };
 use solstone_core_retention::review_context::ReviewRefusal;
-
-/// Borrow the complete owner while serializing its effects and obligations.
-///
-/// ```
-/// use serde::Serialize;
-/// use solstone_core_backup_web::restore_report::owned;
-/// use solstone_core_offload::restore::owned::RestoreRunOutcome;
-/// fn view<'a, 'clock: 'a>(owner: &'a RestoreRunOutcome<'clock>) -> impl Serialize + 'a {
-///     owned(owner)
-/// }
-/// ```
-/// ```compile_fail,E0515
-/// use serde::Serialize;
-/// use solstone_core_backup_web::restore_report::owned;
-/// use solstone_core_offload::restore::owned::RestoreRunOutcome;
-/// fn escape<'a, 'clock: 'a>(owner: RestoreRunOutcome<'clock>) -> impl Serialize + 'a {
-///     owned(&owner)
-/// }
-/// ```
-pub fn owned<'a, 'clock>(owner: &'a RestoreRunOutcome<'clock>) -> impl Serialize + 'a {
-    View(owner)
-}
-
-struct View<'a, 'clock>(&'a RestoreRunOutcome<'clock>);
-
-impl Serialize for View<'_, '_> {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        complete(self.0.report(), self.0.files()).serialize(serializer)
-    }
-}
 
 pub(crate) fn active(owner: &OwnedRestoreRunOutcome) -> Value {
     with_legacy(
@@ -388,9 +356,6 @@ fn restored_mutation_error(error: &RestoredMarkRefusal) -> Value {
             json!({"kind":"bound", "detail":mutation_error(error)})
         }
         RestoredMarkRefusal::Intent(_) => json!({"kind":"intent", "detail":unavailable_detail()}),
-        RestoredMarkRefusal::Recovery(_) => {
-            json!({"kind":"recovery", "detail":unavailable_detail()})
-        }
     }
 }
 

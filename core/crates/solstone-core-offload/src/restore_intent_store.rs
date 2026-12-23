@@ -11,12 +11,11 @@ use solstone_core_journal_io::media::{Durability, MediaRead};
 
 use solstone_core_retention::restore_intent::{RepairHold, RestoreIntent};
 
-mod adoption;
-pub(crate) mod recovered;
 pub(crate) mod transaction;
 
 #[derive(Debug, PartialEq, Eq)]
 enum StoreProblem {
+    #[cfg(not(any(unix, windows)))]
     Unsupported,
     Busy,
     Changed,
@@ -118,23 +117,6 @@ impl RestoreIntentStore {
         }
     }
 
-    fn open_existing(activity: Arc<ActivityLease>) -> Result<Self, StoreAdmissionFailure> {
-        let owner = Self::unprepared(activity);
-        #[cfg(any(unix, windows))]
-        let mut owner = owner;
-        #[cfg(any(unix, windows))]
-        let result = owner.prepare_existing(&mut native::NativeHooks);
-        #[cfg(not(any(unix, windows)))]
-        let result = Err(StoreProblem::Unsupported);
-        match result {
-            Ok(()) => Ok(owner),
-            Err(problem) => Err(StoreAdmissionFailure {
-                owner: Box::new(owner),
-                problem,
-            }),
-        }
-    }
-
     pub(super) fn preparation_durability(&self) -> [Durability; 4] {
         self.preparation.durability
     }
@@ -206,17 +188,14 @@ mod native {
     use solstone_core_journal_io::errors::ExistingParentLockError;
     #[cfg(unix)]
     use solstone_core_journal_io::flat_directory::{
-        FlatDirectory, create_or_open_flat_directory_bound, open_flat_directory_bound,
+        FlatDirectory, create_or_open_flat_directory_bound,
     };
-    use solstone_core_journal_io::locking::{
-        acquire_existing_parent_lock_bound, open_existing_parent_lock_bound,
-    };
+    use solstone_core_journal_io::locking::acquire_existing_parent_lock_bound;
     use solstone_core_journal_io::media::MediaDirectory;
     use solstone_core_journal_io::observation::FileObservation;
     #[cfg(windows)]
     use solstone_core_journal_io::windows_sync_dir::{
         WindowsFlatDirectory as FlatDirectory, create_or_open_windows_flat_directory_bound,
-        open_windows_flat_directory_bound,
     };
 
     use solstone_core_journal_io::activity_obligations::{MAX_INTENT_BYTES, intent_filename};
@@ -327,28 +306,13 @@ mod native {
         intent_filename(operation).ok_or(StoreProblem::Invalid(RepairHold::InvalidIntent))
     }
 
-    #[derive(Clone, Copy)]
-    enum StoreMode {
-        Create,
-        Existing,
-    }
-
     #[cfg(unix)]
     fn open_parent(
         parent: &impl AsFd,
         leaf: &OsStr,
         diagnostic: &Path,
-        mode: StoreMode,
     ) -> Result<FlatDirectory, StoreProblem> {
-        match mode {
-            StoreMode::Create => {
-                create_or_open_flat_directory_bound(parent, leaf, 0o700, diagnostic)
-                    .map_err(io_problem)
-            }
-            StoreMode::Existing => open_flat_directory_bound(parent, leaf, diagnostic)
-                .map_err(io_problem)?
-                .ok_or(StoreProblem::Changed),
-        }
+        create_or_open_flat_directory_bound(parent, leaf, 0o700, diagnostic).map_err(io_problem)
     }
 
     #[cfg(windows)]
@@ -356,17 +320,8 @@ mod native {
         parent: &impl AsHandle,
         leaf: &OsStr,
         diagnostic: &Path,
-        mode: StoreMode,
     ) -> Result<FlatDirectory, StoreProblem> {
-        match mode {
-            StoreMode::Create => {
-                create_or_open_windows_flat_directory_bound(parent, leaf, diagnostic)
-                    .map_err(io_problem)
-            }
-            StoreMode::Existing => open_windows_flat_directory_bound(parent, leaf, diagnostic)
-                .map_err(io_problem)?
-                .ok_or(StoreProblem::Changed),
-        }
+        create_or_open_windows_flat_directory_bound(parent, leaf, diagnostic).map_err(io_problem)
     }
 
     fn flat_identity(
@@ -384,21 +339,6 @@ mod native {
 
     impl RestoreIntentStore {
         pub(super) fn prepare(&mut self, hooks: &mut impl Hooks) -> Result<(), StoreProblem> {
-            self.prepare_mode(hooks, StoreMode::Create)
-        }
-
-        pub(super) fn prepare_existing(
-            &mut self,
-            hooks: &mut impl Hooks,
-        ) -> Result<(), StoreProblem> {
-            self.prepare_mode(hooks, StoreMode::Existing)
-        }
-
-        fn prepare_mode(
-            &mut self,
-            hooks: &mut impl Hooks,
-            mode: StoreMode,
-        ) -> Result<(), StoreProblem> {
             self.activity.revalidate().map_err(io_problem)?;
             for (index, relative) in PARENTS.into_iter().enumerate() {
                 self.activity.revalidate().map_err(io_problem)?;
@@ -417,14 +357,9 @@ mod native {
                 let parent = Path::new(relative).parent().ok_or(StoreProblem::Changed)?;
                 let diagnostic = self.activity.journal_root().canonical_path().join(parent);
                 let flat = if index == 0 {
-                    open_parent(
-                        self.activity.journal_root().as_ref(),
-                        leaf,
-                        &diagnostic,
-                        mode,
-                    )
+                    open_parent(self.activity.journal_root().as_ref(), leaf, &diagnostic)
                 } else {
-                    open_parent(&self.chain[index - 1].flat, leaf, &diagnostic, mode)
+                    open_parent(&self.chain[index - 1].flat, leaf, &diagnostic)
                 }?;
                 // Preserve the just-opened parent even if its independent named
                 // admission fails; the preparation result owns all prior effects.
@@ -448,30 +383,12 @@ mod native {
                     return Err(StoreProblem::Changed);
                 }
             }
-            let lock = match mode {
-                StoreMode::Create => acquire_existing_parent_lock_bound(
-                    &self.chain[1].flat,
-                    OsStr::new(LOCK),
-                    Duration::ZERO,
-                    Duration::ZERO,
-                ),
-                StoreMode::Existing => open_existing_parent_lock_bound(
-                    &self.chain[1].flat,
-                    OsStr::new(LOCK),
-                    Duration::ZERO,
-                    Duration::ZERO,
-                )
-                .and_then(|lock| {
-                    lock.ok_or_else(|| ExistingParentLockError::NamespaceChanged {
-                        path: self
-                            .activity
-                            .journal_root()
-                            .canonical_path()
-                            .join("health/offload")
-                            .join(LOCK),
-                    })
-                }),
-            }
+            let lock = acquire_existing_parent_lock_bound(
+                &self.chain[1].flat,
+                OsStr::new(LOCK),
+                Duration::ZERO,
+                Duration::ZERO,
+            )
             .map_err(|error| match error {
                 ExistingParentLockError::Timeout(_) => StoreProblem::Busy,
                 other => io_problem(other),

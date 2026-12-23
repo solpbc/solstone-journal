@@ -350,19 +350,6 @@ impl OriginObservationFailure {
 }
 
 impl LocalArchiveOrigin {
-    #[cfg(target_os = "linux")]
-    pub(crate) fn revalidate_reboot_of(
-        &self,
-        old: &ArchiveOriginEvidence,
-    ) -> Result<(), OriginError> {
-        self.revalidate()?;
-        compare_reboot(old, self.evidence())?;
-        self.revalidate()
-    }
-    #[cfg(target_os = "linux")]
-    pub(crate) fn root(&self) -> &Arc<JournalRoot> {
-        &self.root
-    }
     pub fn evidence(&self) -> &ArchiveOriginEvidence {
         &self.evidence
     }
@@ -377,34 +364,6 @@ impl LocalArchiveOrigin {
             Err(OriginError::Unsupported(OriginUnsupported::Platform))
         }
     }
-}
-
-// Current-only mount IDs and retained sysfs inodes are deliberately absent
-// from this cross-boot relation. Within-operation validation is unchanged.
-#[cfg(any(target_os = "linux", test))]
-fn compare_reboot(
-    old: &ArchiveOriginEvidence,
-    current: &ArchiveOriginEvidence,
-) -> Result<(), OriginError> {
-    validate_evidence(&old.0).map_err(|_| OriginError::Malformed(OriginInput::Evidence))?;
-    validate_evidence(&current.0).map_err(|_| OriginError::Malformed(OriginInput::Evidence))?;
-    if old.0.boot_id == current.0.boot_id {
-        return Err(OriginError::Changed(OriginRelation::Boot));
-    }
-    if old.0.machine_app_id_sha256 != current.0.machine_app_id_sha256 {
-        return Err(OriginError::Changed(OriginRelation::Machine));
-    }
-    if old.0.root_identity != current.0.root_identity
-        || old.0.canonical_chain != current.0.canonical_chain
-    {
-        return Err(OriginError::Changed(OriginRelation::CanonicalChain));
-    }
-    let mut stable = current.0.clone();
-    stable.boot_id.clone_from(&old.0.boot_id);
-    if stable != old.0 {
-        return Err(OriginError::Changed(OriginRelation::Topology));
-    }
-    Ok(())
 }
 
 pub fn observe_archive_origin(
@@ -1221,41 +1180,6 @@ mod tests {
     }
 
     #[test]
-    fn cross_boot_relation_checks_all_stable_evidence_without_weakening_current_comparison() {
-        let old = evidence();
-        let mut current = old.clone();
-        current.0.boot_id = "22222222-2222-2222-2222-222222222222".into();
-        assert!(compare_reboot(&old, &current).is_ok());
-        assert!(matches!(
-            compare_reboot(&old, &old),
-            Err(OriginError::Changed(OriginRelation::Boot))
-        ));
-        for cut in 0..8 {
-            let mut changed = current.clone();
-            match cut {
-                0 => changed.0.machine_app_id_sha256 = "b".repeat(64),
-                1 => {
-                    changed.0.root_identity =
-                        "native-root-v1:unix:0000000000010306:0000000000000003".into();
-                    changed.0.canonical_chain[1]
-                        .identity
-                        .clone_from(&changed.0.root_identity);
-                }
-                2 => {
-                    changed.0.canonical_chain[0].identity =
-                        "native-root-v1:unix:0000000000010306:0000000000000004".into()
-                }
-                3 => changed.0.canonical_chain[1].name = b"moved".to_vec(),
-                4 => changed.0.namespace_device.minor = 1,
-                5 => changed.0.partition = Some(2),
-                6 => changed.0.filesystem = "other".into(),
-                _ => changed.0.storage_topology = "other".into(),
-            }
-            assert!(compare_reboot(&old, &changed).is_err(), "cut {cut}");
-        }
-    }
-
-    #[test]
     fn strict_origin_data_and_identifier_parsers_reject_invalid_inputs() {
         let original = evidence();
         let bytes = serde_json::to_vec(&original).unwrap();
@@ -1338,60 +1262,6 @@ mod tests {
             root.identity().observation_id()
         );
         origin.revalidate().unwrap();
-        let lease = crate::activity::ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
-        let carrier = crate::media::RootActivityCarrier::prepare(Arc::clone(&lease)).unwrap();
-        let lock_path = path.join("backup-activity.lock");
-        let lock_bytes = std::fs::read(&lock_path).unwrap();
-        let binding = carrier
-            .observe_recovery_binding(&origin, &"a".repeat(64))
-            .unwrap();
-        assert_eq!(binding.origin(), origin.evidence());
-        assert_eq!(binding.repository_id(), "a".repeat(64));
-        carrier.revalidate().unwrap();
-        assert_eq!(std::fs::read(&lock_path).unwrap(), lock_bytes);
-        let reopened = Arc::new(JournalRoot::open(&path).unwrap());
-        let other_origin = observe_archive_origin(reopened).unwrap();
-        assert!(
-            carrier
-                .observe_recovery_binding(&other_origin, &"a".repeat(64))
-                .is_err()
-        );
-        let alias = path.join("lock-alias");
-        std::fs::hard_link(&lock_path, &alias).unwrap();
-        lease.revalidate().unwrap();
-        assert!(
-            carrier
-                .observe_recovery_binding(&origin, &"a".repeat(64))
-                .is_err()
-        );
-        std::fs::remove_file(alias).unwrap();
-        carrier
-            .observe_recovery_binding(&origin, &"a".repeat(64))
-            .unwrap();
-        let payload = carrier.diagnostic_path().join("unexpected");
-        std::fs::write(&payload, b"held").unwrap();
-        assert!(
-            carrier
-                .observe_recovery_binding(&origin, &"a".repeat(64))
-                .is_err()
-        );
-        std::fs::remove_file(payload).unwrap();
-        let displaced_lock = path.join("old-lock");
-        std::fs::rename(&lock_path, &displaced_lock).unwrap();
-        use std::os::unix::fs::OpenOptionsExt;
-        std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&lock_path)
-            .unwrap();
-        assert!(
-            carrier
-                .observe_recovery_binding(&origin, &"a".repeat(64))
-                .is_err()
-        );
-        std::fs::remove_file(&lock_path).unwrap();
-        std::fs::rename(displaced_lock, &lock_path).unwrap();
         let json = serde_json::to_vec(origin.evidence()).unwrap();
         assert_eq!(
             ArchiveOriginEvidence::from_json(&json).unwrap(),

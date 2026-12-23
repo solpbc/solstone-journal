@@ -776,37 +776,6 @@ impl BoundParentLock {
             })
     }
 
-    #[cfg(target_os = "linux")]
-    pub(crate) fn recovery_observation(
-        &self,
-        parent: &impl AsFd,
-        name: &OsStr,
-    ) -> Result<crate::archive_recovery::RecoveryLockObservation, ExistingParentLockError> {
-        use std::os::unix::fs::MetadataExt;
-        self.revalidate_bound(parent, name)?;
-        let metadata = self
-            ._guard
-            .metadata()
-            .map_err(|source| ExistingParentLockError::Io {
-                operation: "observe retained activity lock",
-                path: PathBuf::from(name),
-                source,
-            })?;
-        let observation = crate::archive_recovery::RecoveryLockObservation {
-            device: metadata.dev(),
-            inode: metadata.ino(),
-            size: metadata.len(),
-            modified_seconds: metadata.mtime(),
-            modified_nanoseconds: metadata.mtime_nsec(),
-            changed_seconds: metadata.ctime(),
-            changed_nanoseconds: metadata.ctime_nsec(),
-            mode: metadata.mode(),
-            links: metadata.nlink(),
-        };
-        self.revalidate_bound(parent, name)?;
-        Ok(observation)
-    }
-
     /// Recheck the held persistent lock against its exact name in the retained
     /// parent. The caller separately validates that parent's journal binding.
     pub fn revalidate_bound(
@@ -965,9 +934,9 @@ pub fn open_existing_parent_lock_bound(
 
 /// Custody on a refused existing-only acquisition. No guard is synthesized.
 #[cfg(unix)]
-pub(crate) struct BoundLockAcquisitionFailure {
-    pub(crate) guard: Option<BoundParentLock>,
-    pub(crate) error: ExistingParentLockError,
+struct BoundLockAcquisitionFailure {
+    guard: Option<BoundParentLock>,
+    error: ExistingParentLockError,
 }
 
 #[cfg(unix)]
@@ -978,7 +947,7 @@ impl From<ExistingParentLockError> for BoundLockAcquisitionFailure {
 }
 
 #[cfg(unix)]
-pub(crate) fn open_existing_parent_lock_retained(
+fn open_existing_parent_lock_retained(
     parent: &impl AsFd,
     name: &OsStr,
     timeout: Duration,

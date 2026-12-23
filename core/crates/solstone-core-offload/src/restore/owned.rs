@@ -10,7 +10,7 @@ use solstone_core_journal_io::paths::SegmentLayout;
 use std::sync::Arc;
 use std::time::Duration;
 
-use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadOperation, ReadbackFailure};
+use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackFailure};
 use solstone_core_journal_io::media::{
     Cleanup, Durability, MediaDirectory, PublicationReceipt, RemovalReceipt,
 };
@@ -30,8 +30,7 @@ use crate::restore_intent_store::transaction::{
 use crate::restore_prepared::PreparedRestore;
 
 pub(crate) mod read;
-use read::{RestoreRead, check_recovery};
-use solstone_core_backup_runtime::engine::QualifiedArchiveRecoveryBinding;
+use read::RestoreRead;
 
 #[cfg(unix)]
 pub enum IntentPublication<'a> {
@@ -204,12 +203,10 @@ impl FileRecord {
 pub struct RestoreExecution<R> {
     report: RestoreResult,
     _operation: R,
-    _binding: Option<QualifiedArchiveRecoveryBinding>,
     files: Vec<FileRecord>,
-    legacy: Vec<legacy::LegacyEvidence>,
+    legacy: Vec<LegacyRestoreBinding>,
 }
 
-pub type RestoreRunOutcome<'clock> = RestoreExecution<ReadOperation<'clock>>;
 /// Active execution remains worker-local; its consuming finish closes every normal return.
 pub type OwnedRestoreRunOutcome = RestoreExecution<OwnedReadOperation>;
 
@@ -241,32 +238,8 @@ impl<R> RestoreExecution<R> {
 
     /// Historical bindings this execution confirmed in the ledger before reading.
     pub fn legacy_bindings(&self) -> impl ExactSizeIterator<Item = &LegacyRestoreBinding> {
-        self.legacy.iter().map(|evidence| &evidence.binding)
+        self.legacy.iter()
     }
-}
-
-pub fn restore_bound_day<'clock>(
-    operation: ReadOperation<'clock>,
-    day: &str,
-    time: u64,
-) -> RestoreRunOutcome<'clock> {
-    run(operation, None, "day", Some(day), time)
-}
-
-pub fn restore_bound_all(operation: ReadOperation<'_>, time: u64) -> RestoreRunOutcome<'_> {
-    run(operation, None, "all", None, time)
-}
-
-pub fn restore_owned_bound_day(
-    operation: OwnedReadOperation,
-    day: &str,
-    time: u64,
-) -> OwnedRestoreRunOutcome {
-    run(operation, None, "day", Some(day), time)
-}
-
-pub fn restore_owned_bound_all(operation: OwnedReadOperation, time: u64) -> OwnedRestoreRunOutcome {
-    run(operation, None, "all", None, time)
 }
 
 /// Restores bound files, then reviews each historical manifest in the selection
@@ -276,29 +249,11 @@ pub fn restore_owned_day(
     day: &str,
     time: u64,
 ) -> OwnedRestoreRunOutcome {
-    legacy::continue_with_legacy(run(operation, None, "day", Some(day), time), time)
+    legacy::continue_with_legacy(run(operation, "day", Some(day), time), time)
 }
 
 pub fn restore_owned_all(operation: OwnedReadOperation, time: u64) -> OwnedRestoreRunOutcome {
-    legacy::continue_with_legacy(run(operation, None, "all", None, time), time)
-}
-
-/// Retains the actual original recovery owner through execution and consuming finish.
-pub fn restore_owned_bound_day_with_recovery(
-    operation: OwnedReadOperation,
-    binding: QualifiedArchiveRecoveryBinding,
-    day: &str,
-    time: u64,
-) -> OwnedRestoreRunOutcome {
-    run(operation, Some(binding), "day", Some(day), time)
-}
-
-pub fn restore_owned_bound_all_with_recovery(
-    operation: OwnedReadOperation,
-    binding: QualifiedArchiveRecoveryBinding,
-    time: u64,
-) -> OwnedRestoreRunOutcome {
-    run(operation, Some(binding), "all", None, time)
+    legacy::continue_with_legacy(run(operation, "all", None, time), time)
 }
 
 fn metadata_allowance() -> Option<u64> {
@@ -313,28 +268,16 @@ fn metadata_allowance() -> Option<u64> {
 
 fn run<'clock, R: RestoreRead<'clock>>(
     operation: R,
-    binding: Option<QualifiedArchiveRecoveryBinding>,
     scope: &str,
     day: Option<&str>,
     time: u64,
 ) -> RestoreExecution<R> {
-    if let Err(error) = check_recovery(&operation, binding.as_ref()) {
-        return RestoreExecution {
-            report: base("refused", Some("restore_held"), scope, day)
-                .with_reason_detail(error.to_string()),
-            _operation: operation,
-            _binding: binding,
-            files: Vec::new(),
-            legacy: Vec::new(),
-        };
-    }
     let (mut report, mut files) = match select(operation.as_read().journal_root(), scope, day) {
         Ok(selected) => selected,
         Err(report) => {
             return RestoreExecution {
                 report: *report,
                 _operation: operation,
-                _binding: binding,
                 files: Vec::new(),
                 legacy: Vec::new(),
             };
@@ -344,7 +287,6 @@ fn run<'clock, R: RestoreRead<'clock>>(
         return RestoreExecution {
             report,
             _operation: operation,
-            _binding: binding,
             files,
             legacy: Vec::new(),
         };
@@ -354,7 +296,6 @@ fn run<'clock, R: RestoreRead<'clock>>(
         return RestoreExecution {
             report,
             _operation: operation,
-            _binding: binding,
             files,
             legacy: Vec::new(),
         };
@@ -368,7 +309,7 @@ fn run<'clock, R: RestoreRead<'clock>>(
                 .map_err(|error| error.to_string())
         });
     match required {
-        Ok(required) => execute(operation, binding, report, files, time, required),
+        Ok(required) => execute(operation, report, files, time, required),
         Err(error) => {
             for file in &mut files {
                 file.reason.get_or_insert("restore_held");
@@ -378,7 +319,6 @@ fn run<'clock, R: RestoreRead<'clock>>(
             RestoreExecution {
                 report,
                 _operation: operation,
-                _binding: binding,
                 files,
                 legacy: Vec::new(),
             }
@@ -607,7 +547,6 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
 // retained configuration. It is repeated on the actual stage before any WAN.
 fn execute<'clock, R: RestoreRead<'clock>>(
     mut operation: R,
-    binding: Option<QualifiedArchiveRecoveryBinding>,
     mut report: RestoreResult,
     mut files: Vec<FileRecord>,
     time: u64,
@@ -652,12 +591,11 @@ fn execute<'clock, R: RestoreRead<'clock>>(
                 continue;
             }
         };
-        match StagedRestore::read_with_recovery(
+        match StagedRestore::read(
             destination,
             &mut operation,
             file.witness.clone(),
             required_capacity,
-            binding.as_ref(),
         ) {
             Err(failure) => {
                 file.reason = Some("restore_held");
@@ -678,7 +616,6 @@ fn execute<'clock, R: RestoreRead<'clock>>(
     RestoreExecution {
         report,
         _operation: operation,
-        _binding: binding,
         files,
         legacy: Vec::new(),
     }
@@ -689,6 +626,4 @@ pub(crate) mod tests;
 
 mod finish;
 pub mod legacy;
-pub use finish::{
-    HeldRestoreFinish, OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport,
-};
+pub use finish::{OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport};

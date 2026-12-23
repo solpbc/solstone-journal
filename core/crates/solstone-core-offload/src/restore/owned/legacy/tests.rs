@@ -51,10 +51,12 @@ fn write_event(path: &Path, event: &Event, append: bool) {
     file.sync_all().unwrap();
 }
 
-fn probes(review: &OwnedLegacyRestoreReviewOutcome) -> serde_json::Value {
+fn probes(review: &LegacyRestoreReview<OwnedReadOperation>) -> serde_json::Value {
     serde_json::Value::Array(
         review
-            .probes()
+            .probes
+            .iter()
+            .map(probe_facts)
             .map(|probe| {
                 serde_json::json!({
                     "name":probe.name,"capacity":probe.capacity.and_then(|v|v.as_ref().ok()),
@@ -182,19 +184,19 @@ fn packaged_legacy_restore_review_entry() {
         let (review, fired) = run_with_media_hook(
             MediaPrimitive::CapacityQuery,
             || Err(io::Error::other("synthetic retained capacity failure")),
-            || prepare_owned_legacy_restore(read, selection),
+            || preview::prepare(read, selection),
         );
         assert!(fired);
         review
     } else {
-        prepare_owned_legacy_restore(read, selection)
+        preview::prepare(read, selection)
     };
     let probe_facts = probes(&review);
     let result = if matches!(
         input.mode.as_str(),
         "changed_nonselected" | "capacity_query" | "capacity_short"
     ) {
-        let reason = review.refusal().unwrap().reason();
+        let reason = review.refusal.as_ref().unwrap().reason;
         assert_eq!(
             reason,
             match input.mode.as_str() {
@@ -205,21 +207,18 @@ fn packaged_legacy_restore_review_entry() {
         );
         assert!(review.candidate().is_none());
         // Each refusal's writer is known finished, so its scratch probe is removed.
-        assert!(!review.retained_probe());
+        assert!(review.probe_owner.is_none());
         assert!(
             review
-                .probes()
+                .probes
                 .last()
                 .is_some_and(|probe| probe.cleanup == Some(Cleanup::Complete))
         );
         assert_eq!(scratch_residue(segment.parent().unwrap()), 0);
-        let held = review.into_owned_hold();
         let unknown = finish.into_unknown();
-        let custody = std::thread::spawn(move || (held, unknown)).join().unwrap();
-        assert_eq!(custody.0.refusal().unwrap().reason(), reason);
-        assert_eq!(custody.1.state(), DirectReadFinishState::Unknown);
+        assert_eq!(unknown.state(), DirectReadFinishState::Unknown);
         assert!(Arc::ptr_eq(
-            custody.0.carrier(),
+            review.operation.carrier(),
             &carrier.upgrade().unwrap()
         ));
         assert!(matches!(
@@ -232,16 +231,16 @@ fn packaged_legacy_restore_review_entry() {
                 .is_empty()
         );
         assert_eq!(fs::read(&mark_path).unwrap(), original_mark);
-        serde_json::json!({"state":"ReviewHeld","reason":reason,"closed_transfer":true})
+        serde_json::json!({"state":"ReviewHeld","reason":reason})
     } else {
         assert!(
-            review.refusal().is_none(),
+            review.refusal.is_none(),
             "{:?}",
-            review.refusal().map(|v| v.reason())
+            review.refusal.as_ref().map(|v| v.reason)
         );
         let binding = review.candidate().unwrap().clone();
         assert_eq!(binding.files.len(), 3);
-        assert_eq!(review.selected().len(), 2);
+        assert_eq!(review.selected.len(), 2);
         assert_eq!(binding.repository_id, input.repository_id);
         assert_eq!(binding.snapshot_id, input.snapshot_id);
         assert!(
@@ -256,10 +255,11 @@ fn packaged_legacy_restore_review_entry() {
                     && w.layout.is_none()
                     && w.segment_dir.is_none())
         );
-        assert!(!review.retained_probe());
+        assert!(review.probe_owner.is_none());
         assert!(
             review
-                .probes()
+                .probes
+                .iter()
                 .all(|p| p.cleanup == Some(Cleanup::Complete))
         );
         match input.mode.as_str() {
@@ -303,12 +303,12 @@ fn packaged_legacy_restore_review_entry() {
                         .push_str(" changed during reread");
                     fs::write(&changed_path, serde_json::to_vec(&changed).unwrap())
                 },
-                || review.approve(&binding.adoption_id, &revision, 2),
+                || review.approve_inner(&binding.adoption_id, &revision, 2),
             );
             assert!(fired);
             outcome
         } else {
-            review.approve(&binding.adoption_id, &revision, 2)
+            review.approve_inner(&binding.adoption_id, &revision, 2)
         };
         match outcome {
             Err(review) => {
@@ -316,11 +316,9 @@ fn packaged_legacy_restore_review_entry() {
                     input.mode.as_str(),
                     "wrong_review" | "stale_config" | "stale_catalog" | "unknown_stage"
                 ));
-                let reason = review.refusal().unwrap().reason();
-                let held = review.into_owned_hold();
+                let reason = review.refusal.as_ref().unwrap().reason;
                 let unknown = finish.into_unknown();
-                let custody = std::thread::spawn(move || (held, unknown)).join().unwrap();
-                assert_eq!(custody.0.refusal().unwrap().reason(), reason);
+                assert_eq!(unknown.state(), DirectReadFinishState::Unknown);
                 assert!(matches!(
                     ActivityLease::try_acquire(Arc::clone(&root)),
                     Err(ActivityAdmissionError::Busy)
@@ -330,10 +328,13 @@ fn packaged_legacy_restore_review_entry() {
                     assert!(read_complete_catalog(&root).is_err());
                 }
                 assert_eq!(fs::read(&mark_path).unwrap(), original_mark);
-                serde_json::json!({"state":"ReviewHeld","reason":reason,"closed_transfer":true})
+                serde_json::json!({"state":"ReviewHeld","reason":reason})
             }
-            Ok(outcome) => {
-                assert_eq!(outcome.binding(), &binding);
+            Ok(LegacyRestoreExecution {
+                inner: outcome,
+                binding: restored,
+            }) => {
+                assert_eq!(restored, binding);
                 let expected_files = if input.mode == "complete" {
                     2
                 } else if input.mode == "conflict" {

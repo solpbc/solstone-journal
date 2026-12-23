@@ -14,10 +14,10 @@ use std::time::{Duration, Instant};
 
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity::{ActivityLease, TeardownLease};
+use solstone_core_journal_io::activity_obligations::{NativeObligation, observe_obligations};
 use solstone_core_journal_io::media::{
     ActivityCarrierRetirementEffect, Confirmation, Durability, RootActivityCarrier,
 };
-use solstone_core_offload::recovery::{RecoveryObligation, observe_obligations};
 use solstone_core_system::process::{
     InspectResult, InstanceVerdict, ProcessInstanceSource, SystemProcessInstanceSource,
 };
@@ -215,10 +215,7 @@ fn control(kill_coordinator: bool) {
             let fresh_root = Arc::new(JournalRoot::open(&root_path).unwrap());
             let teardown = TeardownLease::try_acquire(fresh_root.clone()).unwrap();
             let census = observe_obligations(&fresh_root).unwrap();
-            assert!(matches!(
-                census.entries(),
-                [RecoveryObligation::Stage { .. }]
-            ));
+            assert!(matches!(census.entries(), [NativeObligation::Stage { .. }]));
             teardown.revalidate().unwrap();
             assert!(matches!(
                 SystemProcessInstanceSource.observe(&writer),
@@ -245,7 +242,7 @@ fn control(kill_coordinator: bool) {
         let fresh_root = Arc::new(JournalRoot::open(&root_path).unwrap());
         assert!(matches!(
             observe_obligations(&fresh_root).unwrap().entries(),
-            [RecoveryObligation::Stage { .. }]
+            [NativeObligation::Stage { .. }]
         ));
         println!("CARRIER_DISCOVERED_RESERVATION_STILL_HELD_AFTER_WRITER_EXIT");
     } else {
