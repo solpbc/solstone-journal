@@ -1301,34 +1301,14 @@ fn resolve_setup_language<'a>(
 fn resolve_local_provider_update(
     config: &Map<String, Value>,
 ) -> Result<(), (&'static str, &'static str, StatusCode)> {
-    let endpoint_configured = config
-        .get("providers")
-        .and_then(Value::as_object)
-        .and_then(|p| p.get("local"))
-        .and_then(Value::as_object)
-        .is_some_and(|local| {
-            local
-                .get("endpoint_url")
-                .and_then(Value::as_str)
-                .is_some_and(|v| !v.trim().is_empty())
-                && local
-                    .get("served_model_id")
-                    .and_then(Value::as_str)
-                    .is_some_and(|v| !v.trim().is_empty())
-        });
-    let confidential_provisioned = config
-        .get("services")
-        .and_then(Value::as_object)
-        .and_then(|s| s.get("confidential"))
-        .is_some_and(Value::is_object);
-    if confidential_provisioned {
+    if solstone_core_local::endpoint::confidential_provisioned(config) {
         return Err((
             "invalid_operation_for_state",
             "journal.window.thinking.status.text.turn.off.confidential.processing.first.then",
             StatusCode::BAD_REQUEST,
         ));
     }
-    if endpoint_configured {
+    if solstone_core_local::endpoint::endpoint_configured(config) {
         return Err((
             "invalid_operation_for_state",
             "journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model",
@@ -2750,6 +2730,89 @@ mod access_tests {
         assert!(!is_local(&AccessBasis::PairingPeer {
             carrier: Carrier::Direct,
         }));
+    }
+}
+
+#[cfg(test)]
+mod bundled_choice_tests {
+    use super::*;
+
+    fn config(value: Value) -> Map<String, Value> {
+        value.as_object().unwrap().clone()
+    }
+
+    const TURN_OFF_CONFIDENTIAL: &str =
+        "journal.window.thinking.status.text.turn.off.confidential.processing.first.then";
+    const CLEAR_ENDPOINT: &str =
+        "journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model";
+
+    #[test]
+    fn setup_refuses_the_bundled_model_over_what_is_already_saved() {
+        let endpoint = json!({"endpoint_url": "http://127.0.0.1:9", "served_model_id": "served"});
+        let blank = json!({"endpoint_url": "http://127.0.0.1:9", "served_model_id": " "});
+        let empty = json!({"endpoint_url": "", "served_model_id": ""});
+        for (name, local, services, refusal) in [
+            (
+                "both",
+                &endpoint,
+                json!({"confidential": {}}),
+                Some(TURN_OFF_CONFIDENTIAL),
+            ),
+            (
+                "confidential beside a blank model",
+                &blank,
+                json!({"confidential": {}}),
+                Some(TURN_OFF_CONFIDENTIAL),
+            ),
+            ("an endpoint", &endpoint, json!({}), Some(CLEAR_ENDPOINT)),
+            ("a blank model", &blank, json!({}), None),
+            ("empty fields", &empty, json!({}), None),
+        ] {
+            let expected = refusal.map(|message| {
+                (
+                    "invalid_operation_for_state",
+                    message,
+                    StatusCode::BAD_REQUEST,
+                )
+            });
+
+            // A first choice of the bundled model.
+            let before = config(json!({"providers": {"local": local}, "services": services}));
+            let mut after = before.clone();
+            let chosen = transition_thinking_choice(&mut after, "local", true);
+            // `(true, true)` is a new choice that starts setup, not a replay.
+            assert_eq!(
+                chosen,
+                expected.map_or(Ok((true, true)), Err),
+                "{name}: choose"
+            );
+            assert_eq!(after == before, expected.is_some(), "{name}: choose");
+
+            // Trying again asks in two places: once when the bundled model is
+            // already selected, and once before it selects it.
+            let selection = local_provider_val();
+            for saved in [false, true] {
+                let mut before = before.clone();
+                object_mut(&mut before, "setup").insert("thinking_choice".into(), json!("local"));
+                if saved {
+                    object_mut(&mut before, "providers").insert("active".into(), selection.clone());
+                    object_mut(&mut before, "setup")
+                        .insert("thinking_selection".into(), selection.clone());
+                }
+                let mut after = before.clone();
+                let retried = admit_thinking_retry(&mut after);
+                assert_eq!(
+                    retried,
+                    expected.map_or(Ok(!saved), Err),
+                    "{name}: retry, saved {saved}"
+                );
+                assert_eq!(
+                    after == before,
+                    saved || expected.is_some(),
+                    "{name}: retry, saved {saved}"
+                );
+            }
+        }
     }
 }
 
