@@ -138,9 +138,10 @@
     clone.addEventListener('error', late);
   }
 
-  // `place` is where the script runs, when that isn't where it stands.
-  function runScript(script, chain, place) {
-    const at = place || script;
+  // `place` is where the script runs, when that isn't where it stands. `failed`
+  // is the element whose load failed before this one.
+  function runScript(script, chain, place, failed) {
+    const at = failed || place || script;
     return new Promise((resolve, reject) => {
       const clone = cloneScript(script);
       if (place) clone.setAttribute('data-view-code', '');
@@ -160,6 +161,13 @@
         };
         const onError = () => {
           settle();
+          // The browser can give this element an earlier preload's failure
+          // without asking the journal, so a file that is back would still fail
+          // here. The next element asks.
+          if (!failed) {
+            runScript(script, chain, place, clone).then(resolve, reject);
+            return;
+          }
           // A view script from an older build: reload once for the new one.
           // A second failure stays on this view's error state. A move leaves
           // the page as it is, and "try again" asks for the file again.
@@ -208,9 +216,8 @@
 
   // Every script starts downloading now, together. They still run one at a
   // time, each waiting for the one before it (replayScripts), so a failed
-  // script stops the ones after it exactly as it always has. A preload that
-  // fails is ignored: the script element makes its own request and reports
-  // its own error.
+  // script stops the ones after it exactly as it always has. A script
+  // element can take the answer of a preload that failed (see `runScript`).
   function preloadScripts(fragment) {
     const links = [];
     for (const script of fragment.querySelectorAll('script[src]')) {

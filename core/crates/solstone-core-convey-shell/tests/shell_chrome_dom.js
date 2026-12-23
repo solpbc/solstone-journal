@@ -2250,9 +2250,12 @@ function staleHarness(storage, staleAnswer = { status: 404 }) {
   const mount = async () => {
     const mounted = h.window.mountWorkspaceFragment('/app/home/workspace', { appName: 'home' }).catch(() => {});
     await settle();
-    const script = h.document.getElementById('main-content').querySelector('script');
-    assert.ok(script && script.src === STALE, 'the hashed view script is inserted');
-    script.dispatchEvent({ type: 'error' });
+    // The journal is asked for a failed script a second time, by a new element.
+    for (let ask = 0; ask < 2; ask += 1) {
+      const script = h.document.getElementById('main-content').querySelector('script');
+      assert.ok(script && script.src === STALE, 'the hashed view script is inserted');
+      script.dispatchEvent({ type: 'error' });
+    }
     await mounted;
     for (let i = 0; i < 5; i += 1) await settle();
   };
@@ -2432,13 +2435,32 @@ asyncCase('one failing script rejects the mount and nothing after it runs', asyn
   inserted(h)[0].dispatchEvent({ type: 'load' });
   await settle();
   inserted(h)[1].dispatchEvent({ type: 'error' });
+  assert.deepStrictEqual(stale, [], 'an earlier preload can be what failed, so the script is asked for again');
+  inserted(h)[2].dispatchEvent({ type: 'error' });
   await assert.rejects(mounted, /Failed to load script \/b\.js/);
-  assert.deepStrictEqual(inserted(h).map((s) => s.src), ['/a.js', '/b.js'], 'the third never runs');
+  assert.deepStrictEqual(inserted(h).map((s) => s.src), ['/a.js', '/b.js', '/b.js'], 'the third never runs');
   assert.deepStrictEqual(stale, ['/b.js'], 'the failure goes through stale-asset recovery');
   assert.strictEqual(h.surfaceCalls.filter((call) => call.kind === 'error').length, 1, 'the error state shows');
   assert.strictEqual(headLinks(h, 'preload').length, 0, 'a failed chain leaves no preloads');
   const ready = h.marks.filter((entry) => entry.name === 'view:ready');
   assert.strictEqual(ready[ready.length - 1].detail.state, 'error');
+});
+
+asyncCase('a script that is back loads in one try, though its preload had failed', async () => {
+  const h = srcReadable(createHarness({ boot: true, api: true, fetchResponses: {
+    '/app/home/workspace': { status: 200, body: threeScripts },
+  }}));
+  const stale = [];
+  h.window.recoverFromStaleAsset = (url) => { stale.push(url); };
+  const mounted = h.window.mountWorkspaceFragment('/app/home/workspace', { appName: 'home' });
+  for (const type of ['error', 'load', 'error', 'load', 'error', 'load']) {
+    await settle();
+    inserted(h).at(-1).dispatchEvent({ type });
+  }
+  await mounted;
+  assert.deepStrictEqual(inserted(h).map((s) => s.src), ['/a.js', '/a.js', '/b.js', '/b.js', '/c.js', '/c.js']);
+  assert.deepStrictEqual(stale, []);
+  assert.strictEqual(h.surfaceCalls.filter((call) => call.kind === 'error').length, 0);
 });
 
 asyncCase('a first view whose script gets no answer shows its error and stays, on or off the view contract', async () => {
@@ -2454,8 +2476,11 @@ asyncCase('a first view whose script gets no answer shows its error and stays, o
     const mounted = h.window.mountWorkspaceFragment('/app/home/workspace', { appName: 'home' });
     const refused = assert.rejects(mounted, /Failed to load script \/a\.js/);
     await settle();
-    const [script] = h.document.querySelectorAll('script').filter((node) => node.src === '/a.js');
-    script.dispatchEvent({ type: 'error' });
+    // The first element can have an earlier preload's failure, so it is asked for twice.
+    for (let tries = 0; tries < 2; tries += 1) {
+      h.document.querySelectorAll('script').filter((node) => node.src === '/a.js').at(-1).dispatchEvent({ type: 'error' });
+      await settle();
+    }
     await refused;
     assert.deepStrictEqual(reloads, [], `contract ${contract}: a reload would find nothing there`);
     assert.strictEqual(h.surfaceCalls.filter((call) => call.kind === 'error').length, 1, `contract ${contract}: the error state shows`);
@@ -3040,6 +3065,188 @@ asyncCase('home rail badge ignores SSE-only disconnect and quietNotifs, while ke
   assert.strictEqual(harness.chrome.getBadge('home')?.tone, 'warn');
 });
 
+// A page whose own script never arrived: only what is inline in it runs.
+// `answers` is what each question gets, in order: the journal's status, a phone
+// app's proxy refusing, 0 for no answer, or a promise of one.
+function coldPage(answers, options = {}) {
+  const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
+  const script = page.match(/<script>(\s*\/\/ The page's own files[\s\S]*?)<\/script>/)[1];
+  const document = new Document();
+  document.readyState = 'complete';
+  if (options.covered) document.documentElement.setAttribute('data-dashboard-covered', '');
+  parseHtml(page.match(/<dialog id="dashboard-lock-screen"[\s\S]*?<\/dialog>/)[0], addStaticElement(document, 'section'));
+  const main = addStaticElement(document, 'main', {
+    id: 'main-content', 'data-boot-error-heading': 'no luck', 'data-boot-error-desc': 'load it again', 'data-boot-error-retry': 'try again',
+  });
+  main.innerHTML = '<div class="surface-state surface-state--loading"><span id="shell-first-paint-loading"></span></div>';
+  const listeners = {};
+  const asked = [];
+  let reloads = 0;
+  const window = {
+    location: { href: 'http://journal.test/app/home/', reload() { reloads += 1; } },
+    addEventListener(type, listener, capture) { if (capture) (listeners[type] ||= []).push(listener); },
+  };
+  const context = vm.createContext({
+    window, document, AbortController, setTimeout, clearTimeout,
+    performance: { getEntriesByType: () => [{ type: options.navigation || 'navigate' }] },
+    fetch: async (url, request) => {
+      asked.push([request.method, request.cache, url]);
+      const next = await answers.shift();
+      if (!next) throw new TypeError('no answer');
+      const { status = next, proxy = false } = next;
+      return { status, headers: { has: (name) => proxy && name === 'X-SPL-Loopback-Refused' } };
+    },
+  });
+  Object.defineProperty(context, 'sessionStorage', { get() {
+    if (options.storage === null) throw new Error('storage is off');
+    return options.storage;
+  } });
+  vm.runInContext(script, context);
+  const fail = async (src, fields = {}) => {
+    listeners.error.forEach((listener) => listener({ target: { tagName: 'SCRIPT', defer: true, src, ...fields } }));
+    await settle();
+  };
+  const press = async (button) => {
+    const [listener] = button.listeners.click.splice(0);
+    listener({ currentTarget: button });
+    await settle();
+  };
+  const touch = (type) => listeners[type].forEach((listener) => listener({ type }));
+  return { document, main, asked, fail, press, touch, reloads: () => reloads, retry: () => main.querySelector('.surface-state-retry') };
+}
+const SHELL_SCRIPT = 'http://journal.test/static/0123456789abcdef/shell.js';
+const STALE_STAMP = 'solstone.staleAssetReloadAt';
+
+asyncCase('a page whose own script is gone loads again once, then offers to try again', async () => {
+  const storage = mapStorage();
+  const first = coldPage([404], { storage });
+  await first.fail(SHELL_SCRIPT);
+  assert.deepStrictEqual(first.asked, [['HEAD', 'no-store', SHELL_SCRIPT]]);
+  assert.strictEqual(first.reloads(), 1);
+  assert.strictEqual(first.retry(), null, 'the page is leaving, so nothing is said');
+  assert.ok(Date.now() - Number(storage.getItem(STALE_STAMP)) < 5000, 'under the stamp the page\'s other files use');
+
+  const second = coldPage([404, 200], { storage });
+  await second.fail(SHELL_SCRIPT);
+  assert.strictEqual(second.reloads(), 0);
+  assert.deepStrictEqual(second.main.children[0].children.map((el) => el.textContent), ['no luck', 'load it again', 'try again']);
+  assert.strictEqual(second.main.querySelector('.surface-state--loading'), null);
+  await second.press(second.retry());
+  assert.strictEqual(second.reloads(), 1, 'a press loads the page once the journal answers');
+
+  // A slow page can outlast the stamp, and still doesn't go round.
+  storage.setItem(STALE_STAMP, String(Date.now() - 60000));
+  const later = coldPage([404], { storage, navigation: 'reload' });
+  await later.fail(SHELL_SCRIPT);
+  assert.strictEqual(later.reloads(), 0);
+  assert.ok(later.retry());
+});
+
+asyncCase('only a file the journal says is gone reloads the page by itself', async () => {
+  for (const status of [0, 200, 401, 403, 500, 503]) {
+    const h = coldPage([status], { storage: mapStorage() });
+    await h.fail(SHELL_SCRIPT);
+    assert.strictEqual(h.reloads(), 0, `${status}`);
+    assert.ok(h.retry(), `${status} offers to try again`);
+  }
+  const bare = coldPage([404], { storage: null });
+  await bare.fail(SHELL_SCRIPT);
+  assert.strictEqual(bare.reloads(), 0, 'without storage it could go round, so it only offers');
+  assert.ok(bare.retry());
+});
+
+asyncCase('while the journal is away, try again keeps the page and its offer', async () => {
+  // The phone app's own proxy refuses with a 403, and its page has no way back.
+  const h = coldPage([0, 0, 503, { status: 403, proxy: true }, 200], { storage: mapStorage() });
+  await h.fail(SHELL_SCRIPT);
+  const button = h.retry();
+  for (const answer of ['none', 503, 'proxy']) {
+    await h.press(button);
+    assert.strictEqual(h.reloads(), 0, `${answer}`);
+    assert.strictEqual(button.disabled, false);
+    assert.strictEqual(button.listeners.click.length, 1);
+  }
+  await h.press(button);
+  assert.strictEqual(h.reloads(), 1);
+  assert.deepStrictEqual(h.asked.slice(1).map(([, , url]) => url), Array(4).fill('http://journal.test/app/home/'));
+  // The journal's own refusals say what to do, on the page a load gets: with
+  // local access closed a question like this one is a 409, and a load says how
+  // to open it.
+  for (const answer of [401, 403, 404, 409]) {
+    const other = coldPage([0, answer], { storage: mapStorage() });
+    await other.fail(SHELL_SCRIPT);
+    await other.press(other.retry());
+    assert.strictEqual(other.reloads(), 1);
+  }
+});
+
+const SHELL_STYLE = { tagName: 'LINK', src: undefined, href: 'http://journal.test/static/0123456789abcdef/shell.css' };
+
+asyncCase('a page whose stylesheet alone is gone loads again once, before anything is drawn or typed', async () => {
+  const storage = mapStorage();
+  const h = coldPage([404], { storage });
+  await h.fail('', SHELL_STYLE);
+  assert.deepStrictEqual(h.asked.map(([, , url]) => url), [SHELL_STYLE.href]);
+  assert.strictEqual(h.reloads(), 1);
+
+  // Its code runs, so the page is never replaced by an offer.
+  const again = coldPage([404], { storage });
+  await again.fail('', SHELL_STYLE);
+  const away = coldPage([0], { storage: mapStorage() });
+  await away.fail('', SHELL_STYLE);
+  for (const page of [again, away]) {
+    assert.strictEqual(page.reloads(), 0);
+    assert.strictEqual(page.retry(), null);
+  }
+
+  // The page goes on working while the journal is asked, so its answer can come
+  // after a view is drawn, or a PIN digit, a key or a press.
+  const draws = (page) => { page.main.innerHTML = '<textarea>half a thought</textarea><div class="surface-state surface-state--loading"></div>'; };
+  for (const change of [draws, ...['pointerdown', 'keydown', 'input', 'click'].map((type) => (page) => page.touch(type))]) {
+    let answer;
+    const late = coldPage([new Promise((resolve) => { answer = resolve; })], { storage: mapStorage() });
+    await late.fail('', SHELL_STYLE);
+    change(late);
+    const before = late.main.children.slice();
+    answer(404);
+    await settle();
+    assert.strictEqual(late.reloads(), 0, String(change));
+    assert.deepStrictEqual(late.main.children, before, 'what is on the page stays');
+  }
+
+  // And it does go on working: a closed dialog the stylesheet would hide is
+  // hidden without it, or the modal layer would hold the page for it.
+  const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
+  const own = page.slice(0, page.indexOf('rel="stylesheet"')).match(/<style>[\s\S]*?<\/style>/g).join('');
+  const dialog = page.match(/<div id="errorModal" class="([^"]*)"/)[1];
+  assert.match(own, new RegExp(`\\.${dialog} \\{ display:none \\}`));
+
+  // With the code gone too, there is one reload and nothing said on the way out.
+  const both = coldPage([404, 404], { storage: mapStorage() });
+  await both.fail('', SHELL_STYLE);
+  await both.fail(SHELL_SCRIPT);
+  assert.strictEqual(both.reloads(), 1);
+  assert.strictEqual(both.retry(), null);
+});
+
+asyncCase('a PIN page without its lock stays covered and says so, and a file the lock loads is the lock\'s', async () => {
+  const h = coldPage([503, 200], { storage: mapStorage(), covered: true });
+  await h.fail('http://journal.test/static/0123456789abcdef/dashboard-lock.js');
+  assert.ok(h.document.documentElement.hasAttribute('data-dashboard-covered'));
+  assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
+  assert.strictEqual(h.document.getElementById('dashboard-lock-form').hidden, true);
+  assert.strictEqual(h.retry(), null, 'nothing is drawn behind the cover');
+  await h.press(h.document.getElementById('dashboard-lock-retry'));
+  assert.strictEqual(h.reloads(), 1);
+
+  const admitted = coldPage([], { storage: mapStorage() });
+  await admitted.fail(SHELL_SCRIPT, { defer: false });
+  await admitted.fail('http://journal.test/app/home/static/0123456789abcdef/home.js');
+  await admitted.fail('http://journal.test/a.png', { tagName: 'IMG' });
+  assert.deepStrictEqual(admitted.asked, []);
+  assert.strictEqual(admitted.reloads(), 0);
+});
+
 function dashboardLockHarness(cold = false, options = {}) {
   const timers = new Map();
   let clockId = 0;
@@ -3062,6 +3269,7 @@ function dashboardLockHarness(cold = false, options = {}) {
   const policy = { enabled: true, journal_id: 'one', revision: 'new', timeout_seconds: 300 };
   Object.assign(policy, options.policy);
   window.solstoneJournalHost = options.host;
+  window.solPageAnswers = options.pageAnswers || (async () => true);
   document.hidden = !!options.hidden;
   let clock = Date.now();
   context.Date = class extends Date { static now() { return clock; } };
@@ -3603,7 +3811,8 @@ asyncCase('protected reveal preloads shell.js and waits for all data-dashboard-b
     '/static/0123456789abcdef/journal-catalog/my.js',
     '/static/0123456789abcdef/journal-catalog.js',
   ];
-  const h = dashboardLockHarness(true, { bootBefore: beforeUrls });
+  let away = true;
+  const h = dashboardLockHarness(true, { bootBefore: beforeUrls, pageAnswers: async () => !away });
   await h.window.solDashboardLock.refresh();
   h.pin.value = '06';
   await h.form.listeners.submit[0](event('submit'));
@@ -3644,7 +3853,14 @@ asyncCase('protected reveal preloads shell.js and waits for all data-dashboard-b
   assert.strictEqual(h.window.solDashboardLock.covered, true);
   assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
   const fetchesBeforeRetry = h.requests.length;
-  h.document.getElementById('dashboard-lock-retry').dispatchEvent(event('click'));
+  const retry = h.document.getElementById('dashboard-lock-retry');
+  retry.dispatchEvent(event('click'));
+  await settle();
+  assert.strictEqual(h.reloads(), 0, 'while the journal is away the lock keeps its page and its offer');
+  assert.strictEqual(h.window.solDashboardLock.covered, true);
+  away = false;
+  retry.dispatchEvent(event('click'));
+  await settle();
   assert.strictEqual(h.reloads(), 1);
   assert.strictEqual(h.requests.length, fetchesBeforeRetry, 'retry after boot failure reloads instead of refreshing');
 });
@@ -3763,6 +3979,7 @@ asyncCase('protected boot-before failure aborts shell.js, moves focus off hidden
   // Clicking retry invokes location.reload() without issuing another fetch.
   const fetchesBefore = h.requests.length;
   h.document.getElementById('dashboard-lock-retry').dispatchEvent(event('click'));
+  await settle();
   assert.strictEqual(h.reloads(), 1);
   assert.strictEqual(h.requests.length, fetchesBefore);
 });

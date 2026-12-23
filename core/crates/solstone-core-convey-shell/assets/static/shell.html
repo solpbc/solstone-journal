@@ -14,6 +14,106 @@
   }
 </script>
   <script>
+    // The page's own files have the build in their addresses. When the journal
+    // is updated or rolled back between this page and those files, they are
+    // gone, and the code that would say so is in them. So it is said here. A
+    // file the journal answers it doesn't have loads the page again, once, with
+    // the stamp api.js keeps too. Anything else offers to try again. Nothing
+    // was drawn or typed yet, because that code never ran. After a PIN the lock
+    // loads the files itself and says when one is missing, so those are its own.
+    // The code can also be there, from the browser's cache, and the stylesheet
+    // gone. That page works, so it is left alone once a view is drawn or the
+    // owner has touched anything, however late the journal's answer is.
+    (function () {
+      var leaving = false;
+      var touched = false;
+      ['pointerdown', 'keydown', 'input', 'click'].forEach(function (name) {
+        window.addEventListener(name, function () { touched = true; }, true);
+      });
+      function answer(url, ms) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, ms);
+        return fetch(url, {
+          method: 'HEAD', cache: 'no-store', credentials: 'same-origin', signal: controller.signal
+        }).catch(function () { return {}; })
+          .then(function (response) { clearTimeout(timer); return response; });
+      }
+      function reloadOnce() {
+        try {
+          if (performance.getEntriesByType('navigation')[0].type === 'reload') return false;
+          var key = 'solstone.staleAssetReloadAt';
+          if (Date.now() - (Number(sessionStorage.getItem(key)) || 0) < 10000) return false;
+          sessionStorage.setItem(key, String(Date.now()));
+        } catch (_) {
+          return false;
+        }
+        leaving = true;
+        window.location.reload();
+        return true;
+      }
+      function untouched() {
+        return !touched
+          && (document.readyState === 'loading' || !!document.getElementById('shell-first-paint-loading'));
+      }
+      // Whether the journal itself has something to show for this page. Its own
+      // refusals count: they say what to do next, and only to a page load. With
+      // no answer, a 5xx or a refusal by a phone app's proxy (api.js), a load
+      // would only replace this page and its offer.
+      window.solPageAnswers = function () {
+        return answer(window.location.href, 10000).then(function (response) {
+          return response.status > 0 && response.status < 500 && !response.headers.has('X-SPL-Loopback-Refused');
+        });
+      };
+      window.solLoadPageAgain = function (event) {
+        var button = event.currentTarget;
+        button.disabled = true;
+        window.solPageAnswers().then(function (answers) {
+          if (answers) {
+            window.location.reload();
+            return;
+          }
+          button.disabled = false;
+          button.addEventListener('click', window.solLoadPageAgain, { once: true });
+          button.focus();
+        });
+      };
+      function offer() {
+        var button;
+        if (document.documentElement.hasAttribute('data-dashboard-covered')) {
+          document.getElementById('dashboard-lock-offline').hidden = false;
+          button = document.getElementById('dashboard-lock-retry');
+        } else {
+          var main = document.getElementById('main-content');
+          var state = document.createElement('div');
+          state.className = 'surface-state surface-state--error';
+          state.setAttribute('role', 'alert');
+          [['h2', 'heading'], ['p', 'desc'], ['button', 'retry']].forEach(function (part) {
+            var el = document.createElement(part[0]);
+            el.className = 'surface-state-' + part[1];
+            el.textContent = main.getAttribute('data-boot-error-' + part[1]);
+            state.appendChild(el);
+            button = el;
+          });
+          main.replaceChildren(state);
+          // The rest of the page needs the missing code, and maybe the styles.
+          document.body.replaceChildren(main);
+        }
+        button.addEventListener('click', window.solLoadPageAgain, { once: true });
+      }
+      window.addEventListener('error', function (event) {
+        var file = event.target;
+        var code = file && file.tagName === 'SCRIPT' && file.defer && /\/(shell|dashboard-lock)\.js$/.test(file.src);
+        var style = file && file.tagName === 'LINK' && /\/shell\.css$/.test(file.href);
+        if (!code && !style) return;
+        answer(file.src || file.href, 3000).then(function (response) {
+          if (leaving || (response.status === 404 && (code || untouched()) && reloadOnce()) || !code) return;
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offer);
+          else offer();
+        });
+      }, true);
+    })();
+  </script>
+  <script>
     // The journal's front door shows the home view, so everything below reads
     // the address it would have after a redirect, which keeps only the hash.
     if (window.location.pathname === '/') {
@@ -161,6 +261,9 @@
     html[data-dashboard-covered]::view-transition-group(*) { display:none !important }
     html[data-dashboard-covered] #dashboard-lock-screen { display:grid }
     #dashboard-lock-screen, #dashboard-lock-now { display:none }
+    /* Without the stylesheet a closed dialog would show, and count as open:
+       the rest of the page would take no press and no key. */
+    .modal { display:none }
   </style>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>

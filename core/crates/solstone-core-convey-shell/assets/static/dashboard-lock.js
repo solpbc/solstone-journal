@@ -646,7 +646,7 @@
     if (event.target.closest?.('#dashboard-lock-now, [data-sol-lock-now]')) lock();
   });
   node('retry').addEventListener('click', () => {
-    if (bootFailed) location.reload();
+    if (bootFailed) window.solPageAnswers().then(answers => { if (answers) location.reload(); });
     else refresh();
   });
   screen.addEventListener('cancel', event => event.preventDefault());

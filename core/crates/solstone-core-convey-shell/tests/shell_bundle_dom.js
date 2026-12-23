@@ -525,6 +525,7 @@ async function partialCatalogRecoveryCases() {
     const debugLogs = [];
     let settleEarlyCalls = 0;
     let reloads = 0;
+    let pageRetries = 0;
     let retryHandler = null;
     const restHolder = { getAttribute: (name) => (name === 'data-src' ? '/static/0123456789abcdef/shell-rest.js' : null) };
     const catalogNodes = catalogUrls.map((src) => ({
@@ -578,6 +579,8 @@ async function partialCatalogRecoveryCases() {
       },
       addEventListener() {},
       settleEarly() { settleEarlyCalls += 1; },
+      // The shell page's own inline script has this ready before any file runs.
+      solLoadPageAgain() { pageRetries += 1; },
       fetch: fetchImpl || (async () => { throw new Error('offline'); }),
       document: {
         readyState: 'complete',
@@ -612,6 +615,7 @@ async function partialCatalogRecoveryCases() {
       debugLogs,
       main,
       reloads: () => reloads,
+      pageRetries: () => pageRetries,
       settleEarlyCalls: () => settleEarlyCalls,
       clickRetry: () => { if (retryHandler) retryHandler(); },
       fireAllTimers: () => {
@@ -667,7 +671,7 @@ async function partialCatalogRecoveryCases() {
     assert(env.main.innerHTML.includes('localized heading'), `${scenario.label}: used server-localized heading`);
     assert(env.main.innerHTML.includes('localized retry'), `${scenario.label}: used server-localized retry`);
     env.clickRetry();
-    assert.strictEqual(env.reloads(), 1, `${scenario.label}: retry button reloads`);
+    assert.deepStrictEqual([env.pageRetries(), env.reloads()], [1, 0], `${scenario.label}: the retry is the page's own`);
     env.fireAllTimers();
     assert.strictEqual(env.createdScripts.length, 0, `${scenario.label}: shell-rest.js never appended`);
   }
@@ -729,7 +733,7 @@ async function partialCatalogRecoveryCases() {
     assert(env.main.innerHTML.includes('surface-state--error'), 'renders error after 3 s deadline');
     assert.strictEqual(env.createdScripts.length, 0, 'shell-rest.js never appended');
     env.clickRetry();
-    assert.strictEqual(env.reloads(), 1, 'retry button triggers reload');
+    assert.deepStrictEqual([env.pageRetries(), env.reloads()], [1, 0], 'the retry is the page\'s own');
   }
   passed += 1;
 }

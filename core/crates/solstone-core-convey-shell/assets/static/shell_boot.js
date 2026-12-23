@@ -729,7 +729,7 @@
       if (await probeStaleCatalogAssets()) {
         return;
       }
-      showShellError(() => window.location.reload(), new Error('Catalog unavailable'));
+      showShellError(window.solLoadPageAgain, new Error('Catalog unavailable'));
       return;
     }
     const startedAt = Date.now();
