@@ -68,6 +68,7 @@ pub(crate) fn deny_top_level(name: &str) -> DenyAction {
     if PRUNED_ROOTS.contains(&name) {
         DenyAction::TreePrune
     } else if solstone_core_journal::is_trash_root_name(std::ffi::OsStr::new(original_name))
+        || is_server_staging_root(name)
         || portable_copy_excluded(original_name)
     {
         DenyAction::Skip
@@ -94,6 +95,9 @@ pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {
     // pruned root would be named to the owner.
     let first = member.split('/').next().unwrap_or(member);
     if solstone_core_journal::is_trash_root_name(std::ffi::OsStr::new(first)) {
+        return true;
+    }
+    if is_server_staging_root(first) || is_running_talent_log(member) {
         return true;
     }
     // Faceprint inputs are private derived evidence, never portable export data.
@@ -147,6 +151,34 @@ pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {
         return true;
     }
     false
+}
+
+/// A server being adopted is unpacked, decrypted, at the journal root under this
+/// name before it moves to `pds`. One cut short leaves its folder behind.
+fn is_server_staging_root(name: &str) -> bool {
+    let prefix = ".pds-restore-";
+    name.get(..prefix.len()).is_some_and(|head| {
+        if cfg!(windows) {
+            head.eq_ignore_ascii_case(prefix)
+        } else {
+            head == prefix
+        }
+    })
+}
+
+/// The log of a thinking run that hasn't ended: `talents/<name>/<id>_active.jsonl`.
+/// Its run renames it to `<id>.jsonl` when it ends, and that one is exported.
+fn is_running_talent_log(member: &str) -> bool {
+    let parts = member.split('/').collect::<Vec<_>>();
+    let [root, _, leaf] = parts.as_slice() else {
+        return false;
+    };
+    let suffix = "_active.jsonl";
+    if cfg!(windows) {
+        root.eq_ignore_ascii_case("talents") && leaf.to_ascii_lowercase().ends_with(suffix)
+    } else {
+        *root == "talents" && leaf.ends_with(suffix)
+    }
 }
 
 /// Known legacy Solstone-managed symlinks left in older journals (top-level
@@ -372,6 +404,38 @@ mod tests {
             true
         ));
         assert!(!deny_member("chronicle/20261108/.trash", false));
+    }
+
+    #[test]
+    fn a_server_being_adopted_is_never_exported_and_never_named() {
+        assert_eq!(deny_top_level(".pds-restore-a1b2"), DenyAction::Skip);
+        assert!(deny_member(".pds-restore-a1b2", false));
+        assert!(deny_member(".pds-restore-a1b2/live/signing.key", true));
+        // Only the journal root holds one.
+        assert!(!deny_member("imports/item/.pds-restore-a1b2", false));
+        assert!(!deny_member(
+            "imports/item/.pds-restore-a1b2/note.txt",
+            true
+        ));
+        assert_eq!(deny_top_level("pds-restore-notes"), DenyAction::Include);
+    }
+
+    #[test]
+    fn only_a_running_talent_log_is_left_out() {
+        for known_regular in [true, false] {
+            assert!(deny_member(
+                "talents/planning/1767268800000_active.jsonl",
+                known_regular
+            ));
+        }
+        for kept in [
+            "talents/planning/1767268800000.jsonl",
+            "talents/20261222.jsonl",
+            "chronicle/20261222/talents/planning/1_active.jsonl",
+            "notes/talents/planning/1_active.jsonl",
+        ] {
+            assert!(!deny_member(kept, true), "{kept}");
+        }
     }
 
     #[test]

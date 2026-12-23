@@ -71,6 +71,9 @@ pub(crate) fn is_live_snapshottable_metadata(member: &str) -> bool {
             | "health/notifications.json"
             | "health/access-notice-facts.json"
             | "health/maintenance/daily_schedule.json"
+            // The registry names blobs, so it's read right after they are listed.
+            | "tiles/registry.json"
+            | "tiles/dismissed.json"
     ) {
         return true;
     }
@@ -117,9 +120,13 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
     match parts.as_slice() {
         [
             "awareness" | "health" | "streams" | "config" | "link" | "backup" | "solstone"
-            | "entities" | "facets" | "speakers",
+            | "entities" | "facets" | "speakers" | "mcp-endpoint",
             ..,
         ] => true,
+        // A week is written again when its corrections ask for it.
+        ["reflections", "weekly", _] => true,
+        // A tile's blobs and manifests are named by their content and never rewritten.
+        ["tiles", "stores", leaf] if leaf.ends_with(".json") => true,
         ["imports", .., leaf] if leaf.ends_with(".json") => true,
         ["chronicle", day, "health", ..] if is_eight_digit_day(day) => true,
         ["chronicle", day, .., leaf]
@@ -128,7 +135,27 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
         {
             true
         }
-        ["chronicle", day, _, _, "talents", ..] if is_eight_digit_day(day) => true,
+        // What a day's, or a recording's, talents wrote: with or without a stream.
+        ["chronicle", day, "talents", ..]
+        | ["chronicle", day, _, "talents", ..]
+        | ["chronicle", day, _, _, "talents", ..]
+            if is_eight_digit_day(day) =>
+        {
+            true
+        }
+        _ => false,
+    }
+}
+
+/// `.jsonl` files a writer reads, changes and replaces whole: a row's edit, or
+/// even a new row, leaves a different file under the same name.
+fn is_live_replaced_jsonl(parts: &[&str]) -> bool {
+    match parts {
+        ["chronicle", day, "talents", _] => is_eight_digit_day(day),
+        ["facets", _, "activities" | "experiences", _]
+        | ["entities" | "speakers", "review-candidates.jsonl"]
+        | ["entities", "ambiguities.jsonl"]
+        | ["speakers", "candidate-pair-review-candidates.jsonl"] => true,
         _ => false,
     }
 }
@@ -145,12 +172,17 @@ pub(crate) fn is_live_append_only_jsonl(member: &str) -> bool {
         return true;
     }
     let parts: Vec<&str> = m.split('/').collect();
+    if is_live_replaced_jsonl(&parts) {
+        return false;
+    }
     match parts.as_slice() {
-        ["awareness" | "tokens" | "logs" | "speakers", _] => true,
+        // `talents/<day>.jsonl` gains a row as each run ends. A run's own log,
+        // one folder down, is finished and stays as listed.
+        ["awareness" | "tokens" | "logs" | "speakers" | "talents", _] => true,
         ["config", "actions", _] => true,
         ["health", ..] => true,
         ["chronicle", day, ..] if is_eight_digit_day(day) => true,
-        ["facets", _, "activities" | "experiences" | "logs", _] => true,
+        ["facets", _, "logs", _] => true,
         ["entities", ..] => true,
         _ => false,
     }
@@ -621,5 +653,324 @@ mod tests {
             source.revalidate(),
             Err(ArchiveError::SourceChanged { .. })
         ));
+    }
+
+    const DAY_INDEX: &str = "talents/20261222.jsonl";
+    const FINISHED_RUN: &str = "talents/planning/1767268800000.jsonl";
+    const RUNNING: &str = "1767268900000";
+
+    /// A journal with one finished run, one still going, and one owner note.
+    fn thinking_journal(work: &TempDir) -> (PathBuf, impl FnOnce()) {
+        use solstone_core_journal_io::cortex_use::{
+            admit_active_use, complete_active_use, create_or_admit_cortex_namespace,
+        };
+        let root = work.path().join("journal");
+        write_all(
+            &root,
+            &[
+                ("notes/important.txt", b"original-bytes".as_slice()),
+                (DAY_INDEX, b"{\"use_id\":\"1767268800000\"}\n"),
+                (
+                    FINISHED_RUN,
+                    b"{\"event\":\"request\"}\n{\"event\":\"finish\"}\n",
+                ),
+            ],
+        );
+        let authority = create_or_admit_cortex_namespace(
+            solstone_core_journal_io::JournalRoot::open(&root).unwrap(),
+        )
+        .unwrap();
+        let running = admit_active_use(&authority, "planning", RUNNING, b"{\"event\":\"request\"}")
+            .unwrap()
+            .identity();
+        let active = root.join(format!("talents/planning/{RUNNING}_active.jsonl"));
+        assert!(active.is_file());
+        let index = root.join(DAY_INDEX);
+        // What a run does as it goes on and ends.
+        let finish = move || {
+            solstone_core_journal_io::append::append_lines_to_existing(
+                &active,
+                b"{\"event\":\"finish\"}\n",
+            )
+            .unwrap();
+            complete_active_use(&authority, "planning", RUNNING, running).unwrap();
+            assert!(!active.exists());
+            solstone_core_journal_io::append_jsonl(&index, &serde_json::json!({"use_id": RUNNING}))
+                .unwrap();
+        };
+        (root, finish)
+    }
+
+    fn write_all(root: &Path, files: &[(&str, &[u8])]) {
+        for (rel, bytes) in files {
+            let full = root.join(rel);
+            fs::create_dir_all(full.parent().unwrap()).unwrap();
+            fs::write(full, bytes).unwrap();
+        }
+    }
+
+    fn archived(path: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+        let mut archive = ZipArchive::new(fs::File::open(path).unwrap()).unwrap();
+        (0..archive.len())
+            .map(|index| {
+                let mut member = archive.by_index(index).unwrap();
+                let mut bytes = Vec::new();
+                member.read_to_end(&mut bytes).unwrap();
+                (member.name().unwrap().into_owned(), bytes)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn live_journal_tolerates_a_thinking_run_finishing_after_it_was_packed() {
+        let work = TempDir::new("thinking-packed");
+        let (root, finish) = thinking_journal(&work);
+        let source = ArchiveSource::open_live(&root).unwrap();
+        encode_live(&source, &work.path().join("packed.zip")).unwrap();
+        finish();
+        source
+            .revalidate()
+            .expect("a run that ends late does not undo the export");
+    }
+
+    #[test]
+    fn live_journal_tolerates_thinking_saving_its_rows_during_export() {
+        use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, write_jsonl};
+        // Each of these is saved by reading every row and replacing the file.
+        let saved_whole = [
+            "chronicle/20261222/talents/pulse.jsonl",
+            "facets/work/activities/20261222.jsonl",
+            "facets/work/experiences/20261222.jsonl",
+            "entities/ambiguities.jsonl",
+            "entities/review-candidates.jsonl",
+            "speakers/review-candidates.jsonl",
+            "speakers/candidate-pair-review-candidates.jsonl",
+        ];
+        let documents = [
+            "chronicle/20261222/talents/morning_briefing.md",
+            "chronicle/20261222/talents/pulse.jsonl.display",
+            "chronicle/20261222/120000_60/talents/story.md",
+            "chronicle/20261222/camera/120000_60/talents/story.md",
+            "reflections/weekly/20261220.md",
+            "reflections/weekly/20261220.json",
+        ];
+        let work = TempDir::new("thinking-rows");
+        let root = work.path().join("journal");
+        let save = |rows: &[u32], text: &[u8]| {
+            for member in saved_whole {
+                let path = root.join(member);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                let rows = rows.iter().map(|row| serde_json::json!({"row": row}));
+                write_jsonl(&path, rows, AtomicWriteOptions::default()).unwrap();
+            }
+            for member in documents {
+                let path = root.join(member);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                atomic_replace(&path, text, AtomicWriteOptions::default()).unwrap();
+            }
+        };
+        save(&[1, 2], b"first draft");
+        let source = ArchiveSource::open_live(&root).unwrap();
+        save(&[1, 2, 3], b"second");
+
+        let out_path = work.path().join("rows.zip");
+        encode_live(&source, &out_path).expect("rows saved during an export do not abort it");
+        let members = archived(&out_path);
+        for member in saved_whole {
+            assert_eq!(
+                members[member],
+                b"{\"row\":1}\n{\"row\":2}\n{\"row\":3}\n".to_vec(),
+                "{member} is one complete version"
+            );
+        }
+        for member in documents {
+            assert_eq!(members[member], b"second".to_vec(), "{member}");
+        }
+        // An edit can leave fewer bytes; it's still a complete version.
+        save(&[4], b"3");
+        source.revalidate().expect("saves after packing are fine");
+
+        for member in saved_whole.into_iter().chain(documents) {
+            let source = ArchiveSource::open_live(&root).unwrap();
+            fs::remove_file(root.join(member)).unwrap();
+            let error = source.revalidate().expect_err("a lost file still fails");
+            assert!(
+                matches!(
+                    error,
+                    ArchiveError::SourceChanged { member: Some(ref lost) } if lost.as_str() == member
+                ),
+                "{member}: {error:?}"
+            );
+            save(&[1, 2], b"again");
+        }
+    }
+
+    #[test]
+    fn live_journal_tolerates_a_thinking_run_finishing_during_export() {
+        let work = TempDir::new("thinking");
+        let (root, finish) = thinking_journal(&work);
+
+        let source = ArchiveSource::open_live(&root).expect("open live source");
+        finish();
+
+        let out_path = work.path().join("thinking.zip");
+        encode_live(&source, &out_path).expect("a finished run does not abort the export");
+        let members = archived(&out_path);
+        assert_eq!(
+            members[DAY_INDEX],
+            b"{\"use_id\":\"1767268800000\"}\n".to_vec(),
+            "the day's runs as they were at the start"
+        );
+        assert!(members.contains_key(FINISHED_RUN));
+        assert!(members.contains_key("notes/important.txt"));
+        assert!(!members.keys().any(|name| name.contains(RUNNING)));
+
+        // The next export carries it.
+        let source = ArchiveSource::open_live(&root).unwrap();
+        let out_path = work.path().join("after.zip");
+        encode_live(&source, &out_path).unwrap();
+        let members = archived(&out_path);
+        assert!(members.contains_key(&format!("talents/planning/{RUNNING}.jsonl")));
+    }
+
+    #[test]
+    fn live_journal_still_fails_when_thinking_history_is_lost_during_export() {
+        type Damage = fn(&Path);
+        let cases: [(&str, Damage); 4] = [
+            (FINISHED_RUN, |path| fs::remove_file(path).unwrap()),
+            (FINISHED_RUN, |path| {
+                fs::write(path, b"{\"event\":\"request\"}\n").unwrap()
+            }),
+            (DAY_INDEX, |path| fs::write(path, b"").unwrap()),
+            ("notes/important.txt", |path| fs::remove_file(path).unwrap()),
+        ];
+        for (index, (lost, damage)) in cases.into_iter().enumerate() {
+            let work = TempDir::new("thinking-lost");
+            let (root, finish) = thinking_journal(&work);
+            let source = ArchiveSource::open_live(&root).unwrap();
+            finish();
+            damage(&root.join(lost));
+            let error = encode_live(&source, &work.path().join("lost.zip"))
+                .expect_err("lost history fails the export");
+            assert!(
+                matches!(
+                    error,
+                    EncodeArchiveError::Source(ArchiveError::SourceChanged { member: Some(ref member) })
+                        if member.as_str() == lost
+                ),
+                "case {index}: {error:?}"
+            );
+        }
+    }
+
+    const TILE_BLOB: &str = "tiles/blobs/bafkreiblob";
+    const TILE_STORE: &str = "tiles/stores/tl_000000000000000000000001.json";
+    const AGENT_TOKENS: &str = "mcp-endpoint/tokens.json";
+
+    fn journal_with_connections_and_tiles(work: &TempDir) -> PathBuf {
+        let root = work.path().join("journal");
+        write_all(
+            &root,
+            &[
+                (AGENT_TOKENS, b"{\"tokens\":1}".as_slice()),
+                ("tiles/registry.json", b"{\"schema\":1,\"tiles\":[]}"),
+                (TILE_BLOB, b"blob-bytes"),
+                (TILE_STORE, b"{\"entries\":{}}"),
+            ],
+        );
+        root
+    }
+
+    fn replace(root: &Path, rel: &str, bytes: &[u8]) {
+        let next = root.join(format!("{rel}.next"));
+        fs::write(&next, bytes).unwrap();
+        fs::rename(next, root.join(rel)).unwrap();
+    }
+
+    #[test]
+    fn live_journal_tolerates_agents_and_tiles_saving_during_export() {
+        let work = TempDir::new("agents-tiles");
+        let root = journal_with_connections_and_tiles(&work);
+        let source = ArchiveSource::open_live(&root).unwrap();
+        replace(&root, AGENT_TOKENS, b"{\"tokens\":[1,2,3]}");
+        replace(&root, TILE_STORE, b"{\"entries\":{\"a\":\"b\"}}");
+        replace(
+            &root,
+            "tiles/registry.json",
+            b"{\"schema\":1,\"tiles\":[\"new\"]}",
+        );
+
+        let out_path = work.path().join("agents-tiles.zip");
+        encode_live(&source, &out_path).expect("saves during an export do not abort it");
+        let members = archived(&out_path);
+        assert_eq!(members[AGENT_TOKENS], b"{\"tokens\":[1,2,3]}".to_vec());
+        assert_eq!(
+            members["tiles/registry.json"],
+            b"{\"schema\":1,\"tiles\":[]}".to_vec(),
+            "the registry goes with the blobs that were listed"
+        );
+    }
+
+    #[test]
+    fn live_journal_still_fails_when_an_agent_or_tile_file_is_lost_during_export() {
+        type Damage = fn(&Path);
+        let cases: [(&str, Damage); 3] = [
+            (AGENT_TOKENS, |path| fs::remove_file(path).unwrap()),
+            (TILE_STORE, |path| fs::remove_file(path).unwrap()),
+            (TILE_BLOB, |path| fs::write(path, b"cut").unwrap()),
+        ];
+        for (lost, damage) in cases {
+            let work = TempDir::new("agents-tiles-lost");
+            let root = journal_with_connections_and_tiles(&work);
+            let source = ArchiveSource::open_live(&root).unwrap();
+            damage(&root.join(lost));
+            let error = encode_live(&source, &work.path().join("lost.zip"))
+                .expect_err("a lost file fails the export");
+            assert!(
+                matches!(
+                    error,
+                    EncodeArchiveError::Source(ArchiveError::SourceChanged { member: Some(ref member) })
+                        if member.as_str() == lost
+                ),
+                "{lost}: {error:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_server_being_adopted_stays_out_of_every_export() {
+        let work = TempDir::new("server-staging");
+        let root = work.path().join("journal");
+        write_all(
+            &root,
+            &[
+                ("notes/important.txt", b"original-bytes".as_slice()),
+                (".pds-restore-a1b2/live/signing.key", b"decrypted"),
+                ("imports/item/.pds-restore-a1b2/note.txt", b"owner's own"),
+            ],
+        );
+        let strict = ArchiveSource::open(&root).unwrap();
+        let live = ArchiveSource::open_live(&root).unwrap();
+        for (name, source) in [("strict", &strict), ("live", &live)] {
+            if name == "live" {
+                // The adoption finishes during the export and its folder goes.
+                fs::remove_dir_all(root.join(".pds-restore-a1b2")).unwrap();
+            }
+            assert!(source.inventory().skipped_root_names().is_empty(), "{name}");
+            let out_path = work.path().join(format!("{name}.zip"));
+            encode_live(source, &out_path).unwrap();
+            let members = archived(&out_path);
+            assert!(
+                !members
+                    .keys()
+                    .any(|member| member.starts_with(".pds-restore-")),
+                "{name}"
+            );
+            assert!(members.contains_key("notes/important.txt"), "{name}");
+            assert!(
+                members.contains_key("imports/item/.pds-restore-a1b2/note.txt"),
+                "{name}"
+            );
+        }
     }
 }

@@ -1375,6 +1375,9 @@ mod tests {
             &vec![b'J'; 1500],
         );
         journal.write("imports/20261125_120000/original.pdf", &vec![b'D'; 1000]);
+        // Neither walk counts a running log or a server being adopted.
+        journal.write("talents/planning/1767268900000_active.jsonl", b"{}\n");
+        journal.write(".pds-restore-a1b2/live/signing.key", &[b'K'; 700]);
 
         let source = ArchiveSource::open(journal.path()).expect("open source");
         let expected =

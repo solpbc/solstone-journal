@@ -1296,6 +1296,38 @@ mod tests {
     }
 
     #[test]
+    fn open_live_tolerates_a_run_or_an_adoption_ending_while_it_lists() {
+        for (anchor, gone) in [
+            (
+                "talents/planning/1767268800000.jsonl",
+                "talents/planning/1767268900000_active.jsonl",
+            ),
+            ("-first.txt", ".pds-restore-a1b2"),
+        ] {
+            let temporary = TempDir::new("live-vanished-work");
+            let root = temporary.path.join("journal");
+            fs::create_dir_all(root.join("talents/planning")).expect("create talent dir");
+            fs::write(root.join(anchor), b"{}\n").expect("write anchor");
+            fs::write(root.join(gone), b"{}\n").expect("write what ends");
+            let vanishing = root.join(gone);
+            let (result, trace) = trace_descendants(
+                None,
+                Some(DescendantBarrier {
+                    primitive: DescendantPrimitive::Metadata,
+                    member: Some(anchor.to_owned()),
+                    ordinal: 1,
+                    callback: Box::new(move || {
+                        fs::remove_file(&vanishing).expect("end the work");
+                    }),
+                }),
+                || ArchiveSource::open_live(&root),
+            );
+            assert!(trace.barrier_fired, "{gone}");
+            result.unwrap_or_else(|error| panic!("{gone}: {error:?}"));
+        }
+    }
+
+    #[test]
     fn open_live_skips_vanished_excluded_temp_while_strict_and_included_refuse() {
         let temporary = TempDir::new("live-vanished-temp");
         let root = temporary.path.join("journal");
