@@ -4031,8 +4031,6 @@ journal.window.settings.visible.text.thinking = ragionamento
 
 journal.window.settings.visible.text.this.computer = computer del diario
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = questo dispositivo non ha comunicato le versioni.
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = vengono cancellati i volti trovati dal diario nelle registrazioni delle tue riunioni, le foto del profilo che hai scelto, le tue risposte sui volti e le proposte di unione basate sui volti, comprese le copie nel cestino. non si può annullare.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = avviene dopo che l'audio arriva nel tuo diario. dopo aver elaborato una registrazione, il diario ne elimina l'audio originale, anche le parti con la tua voce. l'audio elaborato prima dell'attivazione e i backup esistenti restano invariati. un backup precedente all'elaborazione può ancora contenere l'audio originale.

@@ -5015,5 +5015,27 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('about lists devices with a version, and folds the ones that sent none under a line that counts them', async () => {
+    const device = (label, reported, extra = {}) => ({ display_label: label, cid_short: 'bbbb111122223333', reported, ...extra });
+    const boots = (clients) => boot(env, '/app/settings/#about', { answers: journal({ '/app/network/api/clients': { clients } }) });
+    let p = await boots([
+      device('bare', {}),
+      device('desk', { app_id: 'solstone-linux', app_version: '3.1.0', platform: 'linux' }),
+      device('platform only', { platform: 'android' }),
+      device('needs an update', {}, { security_advisory: { fixed_in: '3.2.0' } }),
+    ]);
+    const list = p.byId('settingsAboutDevices');
+    const rows = list.children.map((el) => el.querySelectorAll('a').map((a) => a.textContent));
+    assert.deepStrictEqual(rows, [['desk'], ['needs an update'], ['bare', 'platform only']]);
+    const fold = list.children[2];
+    assert.strictEqual(fold.tagName, 'DETAILS');
+    assert.ok(!fold.hasAttribute('open'));
+    assert.ok(/\b2\b/.test(fold.querySelector('summary').textContent));
+    p.leave();
+    p = await boots([device('desk', { app_version: '3.1.0' })]);
+    assert.ok(!p.byId('settingsAboutDevices').querySelector('details'), 'no line when every device has a version');
+    p.leave();
+  });
+
   return cases;
 };

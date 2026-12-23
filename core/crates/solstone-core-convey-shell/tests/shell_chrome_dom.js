@@ -1751,7 +1751,7 @@ asyncCase('about copies only reported facts and handles null and partial rows', 
   await new Promise(resolve => setImmediate(resolve));
   assert.strictEqual(h.copies[0], journal);
   const rows = h.document.getElementById('settingsAboutDevices').children;
-  assert.strictEqual(rows.length, 3);
+  assert.strictEqual(rows.length, 2, 'the two that sent no version share a line');
   assert.strictEqual(rows[0].children[0].textContent, 'PRIVATE DEVICE', 'positive control: identity is present in its separate orientation label');
   rows[0].children[2].dispatchEvent(event('click'));
   await new Promise(resolve => setImmediate(resolve));
@@ -1761,8 +1761,10 @@ asyncCase('about copies only reported facts and handles null and partial rows', 
   assert.strictEqual(rows[0].children[1].textContent, facts);
   assert.strictEqual(h.copies[1], facts);
   assert.ok(h.copies.every(text => !text.includes('PRIVATE')), 'populated forbidden inputs stay out of copy');
-  assert.strictEqual(rows[1].children.length, 2, 'missing facts have no copy button');
-  assert.strictEqual(rows[2].children[1].textContent, 'android');
+  const unversioned = rows[1].children[1].children;
+  assert.strictEqual(unversioned.length, 2);
+  assert.ok(!unversioned[0].querySelector('button'), 'missing facts have no copy button');
+  assert.strictEqual(unversioned[1].children[1].textContent, 'android');
 });
 
 asyncCase('about and devices fail independently, retry recovers, failed copy stays honest', async () => {

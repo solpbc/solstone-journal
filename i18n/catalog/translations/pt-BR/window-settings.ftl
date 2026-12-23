@@ -4558,8 +4558,6 @@ journal.window.settings.visible.text.thinking = pensamento
 
 journal.window.settings.visible.text.this.computer = computador do diário
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = este dispositivo não informou as versões.
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = isto apaga todos os rostos que seu diário encontrou nas suas gravações de reuniões, as fotos de perfil que você escolheu para as pessoas, suas respostas sobre rostos e as sugestões de mesclagem que vieram de rostos, inclusive as cópias que estiverem na lixeira. não é possível desfazer.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = isto acontece depois que o áudio chega ao seu diário. quando uma gravação é processada, seu diário exclui o áudio original dela, inclusive as partes com a sua voz. o áudio processado antes de você ativar isto e os backups existentes não mudam. um backup feito antes do processamento ainda pode conter o áudio original.

@@ -4663,8 +4663,6 @@ journal.window.settings.visible.text.thinking = Denken
 
 journal.window.settings.visible.text.this.computer = Journal-Computer
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = dieses Gerät hat keine Versionen gemeldet.
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = das löscht endgültig jedes Gesicht, das dein Journal in deinen Besprechungsaufnahmen gefunden hat, deine gewählten Profilbilder, deine Antworten zu Gesichtern, Zusammenführungsvorschläge aus Gesichtern und Kopien im Papierkorb. das lässt sich nicht rückgängig machen.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = das läuft, nachdem Audio in deinem Journal ankommt. ist eine Aufnahme verarbeitet, löscht dein Journal ihr Originalaudio, auch die Teile mit deiner Stimme. Audio, das vor dem Einschalten verarbeitet wurde, und vorhandene Sicherungen bleiben unverändert. eine Sicherung von vor der Verarbeitung kann das Originalaudio noch halten.

@@ -4679,8 +4679,6 @@ journal.window.settings.visible.text.thinking = ఆలోచన
 
 journal.window.settings.visible.text.this.computer = జర్నల్ కంప్యూటర్
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ఈ పరికరం వెర్షన్‌లను నివేదించలేదు.
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = ఇది మీ సమావేశ రికార్డింగ్‌లలో మీ జర్నల్ కనుగొన్న ప్రతి ముఖాన్ని, వ్యక్తులకు మీరు ఎంచుకున్న ప్రొఫైల్ చిత్రాలను, ముఖాల గురించి మీ సమాధానాలను, ముఖాల నుండి వచ్చిన జత సూచనలను తుడిచివేస్తుంది, ట్రాష్‌లోని కాపీలతో సహా. దీన్ని వెనక్కి తీసుకోలేరు.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ఆడియో మీ జర్నల్‌లోకి వచ్చిన తర్వాత ఇది నడుస్తుంది. ఒక రికార్డింగ్ ప్రాసెస్ అయిన తర్వాత, మీ గొంతు ఉన్న భాగాలతో సహా, మీ జర్నల్ దాని అసలు ఆడియోను తొలగిస్తుంది. మీరు దీన్ని ఆన్ చేయడానికి ముందు ప్రాసెస్ అయిన ఆడియో, ఉన్న బ్యాకప్‌లు మారవు. ప్రాసెసింగ్‌కు ముందు చేసిన బ్యాకప్ అసలు ఆడియోను ఇంకా ఉంచుకోవచ్చు.

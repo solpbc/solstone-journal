@@ -3789,8 +3789,6 @@ journal.window.settings.visible.text.thinking = การคิด
 
 journal.window.settings.visible.text.this.computer = คอมพิวเตอร์ของ journal
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = อุปกรณ์นี้ยังไม่ได้รายงานเวอร์ชัน
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = ระบบจะลบข้อมูลทุกใบหน้าที่ journal ของคุณพบในไฟล์บันทึกการประชุม รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วยอย่างถาวร การลบนี้ย้อนกลับไม่ได้
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = โหมดนี้ทำงานหลังเสียงมาถึง journal ของคุณ เมื่อประมวลผลไฟล์เสร็จ journal จะลบเสียงต้นฉบับรวมถึงส่วนที่มีเสียงคุณ เสียงที่ประมวลผลก่อนเปิดโหมดและข้อมูลสำรองที่มีอยู่จะคงเดิม ข้อมูลสำรองที่สร้างก่อนประมวลผลอาจยังมีเสียงต้นฉบับ

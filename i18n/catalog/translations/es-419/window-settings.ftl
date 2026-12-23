@@ -4324,8 +4324,6 @@ journal.window.settings.visible.text.thinking = razonamiento
 
 journal.window.settings.visible.text.this.computer = computadora del diario
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = este dispositivo no ha reportado versiones.
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = esto borra todas las caras que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste, tus respuestas sobre las caras y las sugerencias de fusión basadas en ellas. incluye las copias en la papelera. no se puede deshacer.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = esto ocurre después de que el audio llega a tu diario. al procesar una grabación, tu diario elimina el audio original, incluso las partes con tu voz. el audio procesado antes de activar esto y las copias de seguridad existentes quedan igual. una copia anterior al procesamiento todavía puede guardar el audio original.

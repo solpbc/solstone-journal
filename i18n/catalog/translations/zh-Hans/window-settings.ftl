@@ -3932,8 +3932,6 @@ journal.window.settings.visible.text.thinking = 思考
 
 journal.window.settings.visible.text.this.computer = journal 电脑
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = 这台设备尚未报告版本。
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = 这会抹掉 journal 在会议录制内容中找出的人脸数据、你为人物选择的头像、你对人脸的回答，以及根据人脸生成的合并建议，包括回收站中的任何副本。此操作无法撤销。
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 音频进入 journal 后才会进行这项处理。每段录制内容处理完毕后，journal 会删除原始音频，包括有你声音的部分。开启前已处理的音频和现有备份保持原样。处理前创建的备份可能仍保留原始音频。

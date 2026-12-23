@@ -4105,8 +4105,6 @@ journal.window.settings.visible.text.thinking = विश्लेषण
 
 journal.window.settings.visible.text.this.computer = जर्नल कंप्यूटर
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = इस डिवाइस ने वर्शन की जानकारी नहीं भेजी है।
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = इससे मीटिंग की रिकॉर्डिंग में जर्नल को मिले सभी चेहरे, लोगों के लिए आपकी चुनी प्रोफ़ाइल फ़ोटो, चेहरों के बारे में आपके जवाब, और चेहरों से आए मिलाने के सुझाव पूरी तरह मिटते हैं। ट्रैश की प्रतियाँ भी मिटती हैं। इसे वापस नहीं कर सकते।
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ऑडियो आपके जर्नल में आने के बाद यह चलता है। रिकॉर्डिंग की प्रोसेसिंग के बाद जर्नल मूल ऑडियो मिटाता है, आपकी आवाज़ वाले हिस्सों समेत। इसे चालू करने से पहले प्रोसेस किया गया ऑडियो और मौजूद बैकअप नहीं बदलते। प्रोसेसिंग से पहले बने बैकअप में मूल ऑडियो अब भी हो सकता है।

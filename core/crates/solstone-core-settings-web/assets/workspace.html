@@ -2897,11 +2897,19 @@ button:focus:not(:focus-visible) {
   }
 }
 .settings-about-block { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; user-select: text; }
-.settings-about-device { border-top: 1px solid var(--hairline); padding: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.settings-about-device > p, .settings-about-device > pre { flex: 0 0 100%; margin: 0 0 4px; }
-.settings-about-device a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hairline-2); text-underline-offset: 3px; }
-.settings-about-device a:hover { color: var(--orange-text-aa); text-decoration-color: currentColor; }
-.settings-about-device a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.settings-device-row { border-top: 1px solid var(--hairline); padding: 6px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.settings-device-row p, .settings-device-row pre { margin: 0; }
+.settings-device-row > p, .settings-device-row > pre { flex: 0 0 100%; }
+:is(.settings-device-row, .settings-devices-unversioned) a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hairline-2); text-underline-offset: 3px; overflow-wrap: anywhere; }
+:is(.settings-device-row, .settings-devices-unversioned) a:hover { color: var(--orange-text-aa); text-decoration-color: currentColor; }
+:is(.settings-device-row, .settings-devices-unversioned) a:focus-visible, .settings-devices-unversioned > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.settings-device-list { list-style: none; margin: 0; padding: 0; }
+.settings-device-text { flex: 1 1 16rem; min-width: 0; line-height: 1.5; }
+.settings-device-this { color: var(--ink-faint); font-size: .9em; margin-left: .5em; }
+.settings-devices-unversioned { border-top: 1px solid var(--hairline); }
+.settings-devices-unversioned > summary { box-sizing: border-box; min-height: 44px; padding: 12px 0; line-height: 20px; cursor: pointer; }
+.settings-devices-unversioned > ul { list-style: none; margin: 0; padding: 0 0 6px 1.25em; }
+.settings-devices-unversioned li > span { color: var(--ink-soft); margin-left: .5em; }
 
 /* The memory note above ends without a gap of its own. */
 #ownerVoiceField { margin-top: 1.5em; }
@@ -5096,12 +5104,15 @@ async function loadAbout() {
       const response = await settingsApi('/app/network/api/clients');
       if (!Array.isArray(response.clients)) throw new Error('invalid clients response');
       devices.replaceChildren();
+      const unversioned = [];
       deviceFeedback.textContent = response.clients.length ? '' : window.JournalI18n.render('journal.window.settings.visible.text.no.paired.devices');
       for (const row of response.clients) {
         const facts = reportedAbout(row);
-        const wrapper = document.createElement('div');
-        wrapper.className = 'settings-about-device';
-        const label = document.createElement('p');
+        const flagged = typeof row?.security_advisory?.fixed_in === 'string' && row.security_advisory.fixed_in.trim() !== '';
+        // A device that has sent no version folds away, unless it needs an update.
+        const folds = !row?.reported?.app_version && !flagged;
+        const wrapper = document.createElement(folds ? 'li' : 'div');
+        const label = folds ? wrapper : document.createElement('p');
         const deviceName = (typeof row?.disambiguated_label === 'string' && row.disambiguated_label.trim())
           || (typeof row?.display_label === 'string' && row.display_label.trim())
           || window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
@@ -5114,7 +5125,17 @@ async function loadAbout() {
         } else {
           label.textContent = deviceName;
         }
-        if (row?.security_advisory && typeof row.security_advisory.fixed_in === 'string' && row.security_advisory.fixed_in.trim()) {
+        if (folds) {
+          if (facts) {
+            const known = document.createElement('span');
+            known.textContent = facts;
+            wrapper.appendChild(known);
+          }
+          unversioned.push(wrapper);
+          continue;
+        }
+        wrapper.className = 'settings-device-row';
+        if (flagged) {
           const pill = document.createElement('span');
           pill.className = 'sol-device-pill sol-device-pill--danger';
           pill.style.marginLeft = '8px';
@@ -5123,14 +5144,27 @@ async function loadAbout() {
         }
         const text = document.createElement('pre');
         text.className = 'settings-about-block';
-        text.textContent = facts || window.JournalI18n.render('journal.window.settings.visible.text.this.device.hasn.t.reported.versions');
+        text.textContent = facts;
         const copy = document.createElement('button');
         copy.type = 'button'; copy.className = 'btn-secondary'; copy.textContent = window.JournalI18n.render('journal.window.settings.visible.text.copy');
         const feedback = document.createElement('span'); feedback.setAttribute('role', 'status');
         copy.addEventListener('click', () => copyAbout(facts, feedback));
-        wrapper.append(label, text);
-        if (facts) wrapper.append(copy, feedback);
+        wrapper.append(label);
+        if (facts) wrapper.append(text, copy, feedback);
         devices.append(wrapper);
+      }
+      if (unversioned.length) {
+        const fold = document.createElement('details');
+        fold.className = 'settings-devices-unversioned';
+        const summary = document.createElement('summary');
+        summary.textContent = window.JournalI18n.render('journal.window.settings.about.devices.unversioned', [
+          ['quantity', window.JournalI18n.cardinalQuantity(unversioned.length)],
+          ['count', String(unversioned.length)],
+        ]);
+        const names = document.createElement('ul');
+        names.append(...unversioned);
+        fold.append(summary, names);
+        devices.append(fold);
       }
     } catch (error) {
       deviceFeedback.textContent = window.JournalI18n.render('journal.window.settings.visible.text.couldn.t.load.devices.try.again');
@@ -5199,8 +5233,13 @@ function renderPairedAlertDevices(container, payload) {
     return 'empty';
   }
   const list = doc.createElement('ul');
+  list.className = 'settings-device-list';
   payload.items.forEach((item) => {
     const row = doc.createElement('li');
+    row.className = 'settings-device-row';
+    const about = doc.createElement('div');
+    about.className = 'settings-device-text';
+    row.appendChild(about);
     const name = doc.createElement('p');
     const itemLabel = item && typeof item.label === 'string' ? item.label : '';
     const itemSlug = item && typeof item.cid_short === 'string' ? item.cid_short.trim().toLowerCase() : '';
@@ -5212,18 +5251,19 @@ function renderPairedAlertDevices(container, payload) {
     } else {
       name.textContent = itemLabel;
     }
-    row.appendChild(name);
+    about.appendChild(name);
     if (item && item.this_device === true) {
-      const mark = doc.createElement('p');
+      const mark = doc.createElement('span');
+      mark.className = 'settings-device-this';
       mark.setAttribute('data-notice-this-device', 'true');
       mark.textContent = noticeText('journal.window.notifications.settings.devices.this');
-      row.appendChild(mark);
+      name.appendChild(mark);
     }
     const when = doc.createElement('p');
     when.textContent = noticeText('journal.window.notifications.settings.devices.registered', [
       ['time', noticeRegisteredLabel(item && item.registered_at)],
     ]);
-    row.appendChild(when);
+    about.appendChild(when);
     const handle = item && noticeHexId(item.handle) ? item.handle : '';
     const paused = item ? item.paused : null;
     if (handle && typeof paused === 'boolean') {
@@ -5232,8 +5272,8 @@ function renderPairedAlertDevices(container, payload) {
         state.textContent = noticeText('journal.window.notifications.settings.devices.paused');
         const note = doc.createElement('p');
         note.textContent = noticeText('journal.window.notifications.settings.devices.paused.note');
-        row.appendChild(state);
-        row.appendChild(note);
+        about.appendChild(state);
+        about.appendChild(note);
       }
       const button = doc.createElement('button');
       button.setAttribute('type', 'button');
@@ -5250,8 +5290,8 @@ function renderPairedAlertDevices(container, payload) {
       ambiguous.textContent = noticeText('journal.window.notifications.settings.devices.ambiguous');
       const note = doc.createElement('p');
       note.textContent = noticeText('journal.window.notifications.settings.devices.ambiguous.note');
-      row.appendChild(ambiguous);
-      row.appendChild(note);
+      about.appendChild(ambiguous);
+      about.appendChild(note);
     }
     list.appendChild(row);
   });
@@ -5259,6 +5299,7 @@ function renderPairedAlertDevices(container, payload) {
   const unpair = doc.createElement('p');
   unpair.textContent = noticeText('journal.window.notifications.settings.devices.unpair');
   const link = doc.createElement('a');
+  link.className = 'speech-inline-link';
   link.setAttribute('href', '/app/network');
   link.textContent = noticeText('journal.window.notifications.settings.devices.network');
   container.appendChild(unpair);

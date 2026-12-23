@@ -17480,6 +17480,11 @@ journal.window.settings.activities.detail.invalid.priority = invalid priority
 
 journal.window.settings.activities.detail.name.is.required.for.custom.activities = name is required for custom activities
 
+journal.window.settings.about.devices.unversioned = { $quantity ->
+        [one] 1 device hasn't sent a version
+       *[other] { $count } devices haven't sent a version
+    }
+
 journal.window.settings.activity.default.add = click to add
 
 journal.window.settings.activity.default.ai.conversation.description = Conversations with AI assistants like ChatGPT, Claude, and Gemini
@@ -19113,8 +19118,6 @@ journal.window.settings.visible.text.things.you.delete.wait.here.until = things 
 journal.window.settings.visible.text.thinking = thinking
 
 journal.window.settings.visible.text.this.computer = journal computer
-
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = this device hasn't reported versions.
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = this erases every face your journal found in your meeting recordings, the profile pics you chose for people and your answers about faces, and the merge suggestions that came from faces, including any copies in the trash. it can't be undone.
 
@@ -32350,7 +32353,7 @@ journal.window.notifications.settings.browser.granted = alerts are on in this br
 
 journal.window.notifications.settings.browser.turn.on = turn on browser alerts
 
-journal.window.notifications.settings.devices.title = paired devices registered for alerts
+journal.window.notifications.settings.devices.title = devices that get alerts
 
 journal.window.notifications.settings.browser.test = send test alert
 

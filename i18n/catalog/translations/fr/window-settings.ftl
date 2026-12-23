@@ -4325,8 +4325,6 @@ journal.window.settings.visible.text.thinking = réflexion
 
 journal.window.settings.visible.text.this.computer = ordinateur du journal
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = cet appareil n’a communiqué aucune version.
-
 journal.window.settings.visible.text.this.erases.every.face.your.journal = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = cela se fait après l’arrivée de l’audio dans ton journal. après traitement, ton journal efface l’audio d’origine, y compris ta voix. l’audio traité avant l’activation et les sauvegardes existantes restent tels quels. une sauvegarde créée avant le traitement peut encore contenir l’audio d’origine.
