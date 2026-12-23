@@ -435,7 +435,7 @@ journal.window.entities.copy.conn.ambiguous = isto pode corresponder a mais de u
 
 journal.window.entities.copy.conn.calendar.only = só do calendário
 
-journal.window.entities.copy.conn.empty = nenhuma conexão registrada ainda. elas aparecem quando esta entidade surge junto de alguém ou de algo.
+journal.window.entities.copy.conn.empty = nenhum vínculo registrado ainda. eles aparecem quando esta entidade surge junto de alguém ou de algo.
 
 journal.window.entities.copy.conn.events.only = só eventos
 
@@ -447,15 +447,15 @@ journal.window.entities.copy.conn.evidence.more = mostrando { $slot1 } de { $slo
 
 journal.window.entities.copy.conn.evidence.view.entity = ver entidade →
 
-journal.window.entities.copy.conn.horizon = as conexões por tempo no mesmo lugar só vão até { $slot1 }. os { $slot2 } dias anteriores continuam no seu diário; essas conexões ainda não foram criadas.
+journal.window.entities.copy.conn.horizon = os vínculos por tempo no mesmo lugar só vão até { $slot1 }. os { $slot2 } dias anteriores continuam no seu diário; esses vínculos ainda não foram criados.
 
-journal.window.entities.copy.conn.horizon.one = as conexões por tempo no mesmo lugar só vão até { $slot1 }. um dia anterior continua no seu diário; essas conexões ainda não foram criadas.
+journal.window.entities.copy.conn.horizon.one = os vínculos por tempo no mesmo lugar só vão até { $slot1 }. um dia anterior continua no seu diário; esses vínculos ainda não foram criados.
 
 journal.window.entities.copy.conn.index.action = verificar o estado do sistema →
 
 journal.window.entities.copy.conn.index.status.action = verificar o estado do diário →
 
-journal.window.entities.copy.conn.index.unavailable = as conexões não estão disponíveis agora.
+journal.window.entities.copy.conn.index.unavailable = os vínculos não estão disponíveis agora.
 
 journal.window.entities.copy.conn.kind.chip.words.mentioned = menções
 
@@ -495,7 +495,7 @@ journal.window.entities.copy.conn.label.fallbacks.mentioned = surgiu em uma conv
 
 journal.window.entities.copy.conn.label.fallbacks.spoke.with = uma conversa
 
-journal.window.entities.copy.conn.load.failed = não foi possível carregar as conexões. tente novamente.
+journal.window.entities.copy.conn.load.failed = não foi possível carregar os vínculos. tente novamente.
 
 journal.window.entities.copy.conn.row.meta = { $slot1 } momentos · { $slot2 }
 
@@ -1179,7 +1179,7 @@ journal.window.entities.detected.unhide.failed = não foi possível mostrar { $e
 
 journal.window.entities.edit.type.leave.person.warning = deixar de ser pessoa desativa a correspondência automática de quem falou e a correspondência de rostos para fotos de perfil nesta entrada. as amostras salvas continuam no seu diário se você voltar atrás.
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = se o seu diário encontrar de novo mais tarde, entra como uma nova entidade.
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = se o seu diário encontrar de novo mais tarde, é adicionada como uma nova entidade.
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = qualquer uma delas que o seu diário encontrar de novo depois é adicionada como uma nova entidade.
 
@@ -1879,7 +1879,7 @@ journal.window.entities.observation.latest.day = dia mais recente: { $day }
 
 journal.window.entities.observation.none.with.entity = nada com { $entity_name } ainda.
 
-journal.window.entities.observation.none.with.entity.shared = nenhum momento direto com { $entity_name } aqui ainda. as conexões acima vêm de eventos em comum.
+journal.window.entities.observation.none.with.entity.shared = nenhum momento direto com { $entity_name } aqui ainda. os vínculos acima vêm de eventos em comum.
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -1975,7 +1975,7 @@ journal.window.entities.response.detail.day.is.required = o dia é obrigatório
 
 journal.window.entities.response.detail.description.is.required = a descrição é obrigatória
 
-journal.window.entities.response.detail.detected.entity.activity.is.unavailable = a atividade da entidade detectada não está disponível
+journal.window.entities.response.detail.detected.entity.activity.is.unavailable = a atividade da entidade detectada está indisponível
 
 journal.window.entities.response.detail.detected.entity.not.found = entidade detectada não encontrada
 
@@ -2027,7 +2027,7 @@ journal.window.entities.response.detail.entity.search.index.is.busy = o índice 
 
 journal.window.entities.response.detail.entity.search.index.is.stale = o índice de busca de entidades está desatualizado
 
-journal.window.entities.response.detail.entity.search.index.is.unavailable = o índice de busca de entidades não está disponível
+journal.window.entities.response.detail.entity.search.index.is.unavailable = o índice de busca de entidades está indisponível
 
 journal.window.entities.response.detail.entity.update.failed = falha ao atualizar a entidade
 
@@ -2135,7 +2135,7 @@ journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since dev
 
 journal.window.entities.response.detail.sort.must.be.activity.or.name = { $slot1 } deve ser { $slot2 } ou { $slot3 }
 
-journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = a origem e o alvo correspondem à mesma entidade.
+journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = a origem e o alvo resolvem para a mesma entidade.
 
 journal.window.entities.response.detail.source.is.required = a origem é obrigatória
 
@@ -2479,7 +2479,7 @@ journal.window.entities.visible.text.clear.selection = limpar seleção
 
 journal.window.entities.visible.text.comma.separated.list.of.alternative.names = lista de outros nomes, separados por vírgula, para a transcrição de áudio
 
-journal.window.entities.visible.text.connections = conexões
+journal.window.entities.visible.text.connections = vínculos
 
 journal.window.entities.visible.text.couldn.t.load.that.page.of = não foi possível carregar essa página de entidades.
 
@@ -2501,7 +2501,7 @@ journal.window.entities.visible.text.entities = entidades
 
 journal.window.entities.visible.text.facets = facetas
 
-journal.window.entities.visible.text.failed.to.save.changes = falha ao salvar as alterações
+journal.window.entities.visible.text.failed.to.save.changes = não foi possível salvar as alterações
 
 journal.window.entities.visible.text.found.by.ai.in.the.last = encontradas pela IA nos últimos 30 dias. marque com estrela para adicionar ao seu diário
 
@@ -2627,7 +2627,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = não fo
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = não foi possível buscar um alvo de mesclagem.
 
-journal.window.entities.window.explanation.failed.to.load.observations = falha ao carregar as observações
+journal.window.entities.window.explanation.failed.to.load.observations = não foi possível carregar as observações
 
 journal.window.entities.window.explanation.look.like.an.id = parecem IDs
 
@@ -2645,15 +2645,15 @@ journal.window.entities.window.state.text.couldn.t.save.description = não foi p
 
 journal.window.entities.window.state.text.couldn.t.unhide.entity = não foi possível mostrar a entidade de novo
 
-journal.window.entities.window.state.text.failed.to.attach = Falha ao associar
+journal.window.entities.window.state.text.failed.to.attach = Não foi possível associar
 
-journal.window.entities.window.state.text.failed.to.attach.variant2 = falha ao associar
+journal.window.entities.window.state.text.failed.to.attach.variant2 = não foi possível associar
 
-journal.window.entities.window.state.text.failed.to.detach = Falha ao desassociar
+journal.window.entities.window.state.text.failed.to.detach = Não foi possível desassociar
 
-journal.window.entities.window.state.text.failed.to.re.attach = Falha ao reassociar
+journal.window.entities.window.state.text.failed.to.re.attach = Não foi possível reassociar
 
-journal.window.entities.window.state.text.failed.to.save = Falha ao salvar
+journal.window.entities.window.state.text.failed.to.save = Não foi possível salvar
 
 journal.window.entities.window.state.text.finding.entities = buscando entidades…
 
@@ -2910,7 +2910,7 @@ journal.window.network.error.pairing.request.invalid.pairing.request.must.be.an 
 
 journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.carrier = o pareamento exige um portador de pareamento
 
-journal.window.network.error.relay.access.is.unavailable = o acesso ao retransmissor não está disponível
+journal.window.network.error.relay.access.is.unavailable = o acesso ao retransmissor está indisponível
 
 journal.window.network.error.relay.service.configuration.changed = a configuração do serviço de retransmissão mudou
 
@@ -3004,11 +3004,11 @@ journal.window.network.identity.id.copy.success.toast = id do diário copiado
 
 journal.window.network.identity.id.label = id do diário
 
-journal.window.network.local.network.agents.closes.note = ele fecha para eles quando você desliga isso em agentes.
+journal.window.network.local.network.agents.closes.note = ele fecha para eles quando você desativa isso em agentes.
 
-journal.window.network.local.network.agents.note = o seu diário permanece aberto para dispositivos na sua rede enquanto "agentes na sua rede" estiver ligado.
+journal.window.network.local.network.agents.note = o seu diário permanece aberto para dispositivos na sua rede enquanto "agentes na sua rede" estiver ativado.
 
-journal.window.network.local.network.agents.on = o seu diário permanece aberto para dispositivos na sua rede enquanto "agentes na sua rede" estiver ligado. ele fecha para eles quando você desliga isso em agentes.
+journal.window.network.local.network.agents.on = o seu diário permanece aberto para dispositivos na sua rede enquanto "agentes na sua rede" estiver ativado. ele fecha para eles quando você desativa isso em agentes.
 
 journal.window.network.local.network.close.confirm = fechar o seu diário para dispositivos na sua rede? qualquer dispositivo conectado pela sua rede agora vai se desconectar.
 
@@ -3158,7 +3158,7 @@ journal.window.network.phone.step.two = ou aponte a câmera do celular para ele 
 
 journal.window.network.private.link.disable.confirm = desativar a sua rede privada? os seus dispositivos só vão se conectar ao seu diário pelo seu próprio Wi-Fi ou VPN até você ativá-la de novo. os seus dispositivos continuam pareados. desativar isto aqui não altera nada no portal de serviços.
 
-journal.window.network.private.link.disable.confirm.closed = desativar a sua rede privada? os seus outros dispositivos não vão se conectar ao seu diário de jeito nenhum enquanto o acesso pela rede local estiver desligado. os seus dispositivos continuam pareados, e desativar isto aqui não altera nada no portal de serviços.
+journal.window.network.private.link.disable.confirm.closed = desativar a sua rede privada? os seus outros dispositivos não vão se conectar ao seu diário de jeito nenhum enquanto o acesso pela rede local estiver desativado. os seus dispositivos continuam pareados, e desativar isto aqui não altera nada no portal de serviços.
 
 journal.window.network.private.link.disable.cta = desativar rede privada
 
@@ -4074,7 +4074,7 @@ journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may
 
 journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = o estado do reparo não está claro agora
 
-journal.window.system.health.backlog.day.repairing.itself.check.back.soon = consertando-se sozinho. volte daqui a pouco
+journal.window.system.health.backlog.day.repairing.itself.check.back.soon = reparando-se sozinho. volte daqui a pouco
 
 journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = você saiu do ChatGPT. entre de novo na página de pensamento
 
@@ -4088,7 +4088,7 @@ journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.
 
 journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = o conteúdo restante deste dia ainda não cabe no modelo no próprio dispositivo, mesmo depois de reduzido. vai continuar tentando
 
-journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = aguardando para tentar de novo automaticamente. nenhuma ação necessária por enquanto
+journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = aguardando para tentar de novo automaticamente. ainda não é preciso fazer nada
 
 journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = o seu provedor de IA recusou a sua chave. confira na página de pensamento
 
