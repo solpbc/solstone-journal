@@ -1753,7 +1753,7 @@ mod tests {
 
     #[test]
     fn only_the_two_leftover_folders_are_counted_by_activity() {
-        let dir = TempDir::new().unwrap();
+        let dir = tempfile::tempdir().unwrap();
         let day = |facet: &str, day: &str, rows: &[&str]| {
             let folder = dir.path().join("facets").join(facet).join("activities");
             fs::create_dir_all(&folder).unwrap();
