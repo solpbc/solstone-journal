@@ -70,7 +70,7 @@ journal.mac.devices.model.last.seen.unknown = visto pela última vez: desconheci
 
 journal.mac.devices.model.never.connected = nunca se conectou
 
-journal.mac.devices.model.status = status { $status }
+journal.mac.devices.model.status = estado { $status }
 
 journal.mac.devices.network.home = este mac
 
