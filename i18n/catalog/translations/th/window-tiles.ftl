@@ -148,15 +148,7 @@ journal.window.tiles.origin.file = เพิ่มจากไฟล์
 
 journal.window.tiles.origin.file.named = เพิ่มจาก { $filename }
 
-journal.window.tiles.placeholder.browser.body = คุณยังดูไทล์ ปักหมุดหรือเลิกปักหมุดที่หน้าหลัก หรือนำออกได้ที่นี่
-
-journal.window.tiles.placeholder.browser.heading = ไทล์ทำงานในแอป solstone ไม่ใช่ในเว็บเบราว์เซอร์
-
 journal.window.tiles.placeholder.browser.open.mac = เปิดในแอป solstone
-
-journal.window.tiles.placeholder.browser.why.body = เว็บเบราว์เซอร์ทั่วไปไม่มีมุมมองที่ล็อกไว้แบบที่แอป solstone ใช้กับไทล์
-
-journal.window.tiles.placeholder.browser.why.summary = ทำไมจึงไม่ทำงานที่นี่?
 
 journal.window.tiles.placeholder.offline.body = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้ เชื่อมต่อใหม่เพื่อเปิดไทล์นี้
 

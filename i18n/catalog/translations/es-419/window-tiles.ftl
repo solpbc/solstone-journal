@@ -158,15 +158,7 @@ journal.window.tiles.origin.file = agregado desde un archivo
 
 journal.window.tiles.origin.file.named = agregado desde { $filename }
 
-journal.window.tiles.placeholder.browser.body = todavía puedes ver tus mosaicos, anclarlos o desanclarlos en inicio, o quitarlos aquí.
-
-journal.window.tiles.placeholder.browser.heading = los mosaicos se ejecutan en la app de solstone, no en un navegador web.
-
 journal.window.tiles.placeholder.browser.open.mac = abrir en la app de solstone
-
-journal.window.tiles.placeholder.browser.why.body = un navegador web común no tiene la vista aislada que la app de solstone usa para los mosaicos.
-
-journal.window.tiles.placeholder.browser.why.summary = ¿por qué esto no se ejecuta aquí?
 
 journal.window.tiles.placeholder.offline.body = ahora mismo no se puede conectar con tu diario. vuelve a conectar para abrir este mosaico.
 

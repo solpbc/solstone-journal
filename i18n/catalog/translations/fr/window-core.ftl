@@ -4943,15 +4943,7 @@ journal.window.tiles.origin.file = ajoutée depuis un fichier
 
 journal.window.tiles.origin.file.named = ajoutée depuis { $filename }
 
-journal.window.tiles.placeholder.browser.body = tu peux encore voir tes tuiles, les épingler ou les désépingler sur l’accueil, ou les retirer depuis ici.
-
-journal.window.tiles.placeholder.browser.heading = les tuiles s’exécutent dans l’app solstone, pas dans un navigateur web.
-
 journal.window.tiles.placeholder.browser.open.mac = ouvrir dans l’app solstone
-
-journal.window.tiles.placeholder.browser.why.body = un simple navigateur web n’a pas la vue verrouillée que l’app solstone utilise pour les tuiles.
-
-journal.window.tiles.placeholder.browser.why.summary = pourquoi ça ne s’exécute pas ici ?
 
 journal.window.tiles.placeholder.offline.body = ton journal n’est pas joignable pour l’instant. reconnecte-toi pour ouvrir cette tuile.
 

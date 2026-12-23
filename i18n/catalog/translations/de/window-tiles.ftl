@@ -153,15 +153,7 @@ journal.window.tiles.origin.file = aus einer Datei hinzugefügt
 
 journal.window.tiles.origin.file.named = aus { $filename } hinzugefügt
 
-journal.window.tiles.placeholder.browser.body = du siehst deine Kacheln weiter und kannst sie auf Start anheften, davon lösen oder hier entfernen.
-
-journal.window.tiles.placeholder.browser.heading = Kacheln laufen in der solstone-App, nicht in einem Webbrowser.
-
 journal.window.tiles.placeholder.browser.open.mac = in der solstone-App öffnen
-
-journal.window.tiles.placeholder.browser.why.body = ein normaler Webbrowser hat die abgeschottete Ansicht nicht, die die solstone-App für Kacheln nutzt.
-
-journal.window.tiles.placeholder.browser.why.summary = warum läuft das hier nicht?
 
 journal.window.tiles.placeholder.offline.body = dein Journal ist gerade nicht erreichbar. verbinde dich erneut, um diese Kachel zu öffnen.
 

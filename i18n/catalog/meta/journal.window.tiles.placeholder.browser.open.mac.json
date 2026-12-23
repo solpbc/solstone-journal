@@ -1,6 +1,6 @@
 {
-  "description": "Primary link button on macOS browsers opening the tile via solstone:// link.",
-  "context": "Journal window. Primary link button on macOS browsers opening the tile via solstone:// link.",
+  "description": "Link that asks the solstone app to open a tile.",
+  "context": "Journal window, tiles, in a tile's details. Shown only in a web browser on a Mac.",
   "bundles": [
     "journal-window"
   ],

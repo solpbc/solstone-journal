@@ -219,6 +219,13 @@
     return `solstone://tile/${tileId}`;
   }
 
+  // The app's side of the window. A web browser has none, and can't open a tile.
+  function tileHost() {
+    const contract = global.solstoneTileContract || null;
+    const host = global[(contract && contract.capability) || 'solstoneJournalHost'];
+    return host && typeof host.send === 'function' ? host : null;
+  }
+
   function originDisplay(origin) {
     if (!origin || typeof origin !== 'object') {
       return { key: 'journal.window.tiles.origin.file', text: t('journal.window.tiles.origin.file') };
@@ -842,16 +849,10 @@
     async function handleOpenTile(tile) {
       if (!tile || state.readOnly) return;
       const contract = global.solstoneTileContract || null;
-      const capName = (contract && contract.capability) || 'solstoneJournalHost';
-      const host = global[capName];
-      const hasHost = Boolean(host && typeof host.send === 'function');
+      const host = tileHost();
       const framed = Boolean(contract && contract.topFrameOnly && global.top && global.self && global.top !== global.self);
 
-      if (!hasHost) {
-        state.modal = { kind: 'placeholder', tileId: tile.tile_id, variant: 'browser' };
-        renderModal();
-        return;
-      }
+      if (!host) return;
 
       const openType = (contract && contract.open) || 'tile.open';
       const resultType = (contract && contract.result) || 'tile.result';
@@ -931,6 +932,22 @@
       hint.appendChild(iconEl(doc, 'triangle-alert', 14));
       hint.appendChild(el(doc, 'span', null, t(key)));
       return hint;
+    }
+
+    // In a browser on a Mac, the app can be asked to open the tile.
+    function renderMacOpenLink(tile) {
+      if (tileHost() || !isMacDesktopBrowser(global.navigator)) return null;
+      const href = macDeepLinkFor(tile.tile_id);
+      if (!href) return null;
+      // Intentionally omits data-solstone-outside because external-navigation
+      // only admits http: and https: URLs.
+      const link = el(doc, 'a', 'tiles-btn is-compact');
+      link.setAttribute('href', href);
+      link.setAttribute('data-mac-open-link', href);
+      link.setAttribute('data-i18n-key', 'journal.window.tiles.placeholder.browser.open.mac');
+      link.appendChild(iconEl(doc, 'arrow-up-right', 16));
+      link.appendChild(el(doc, 'span', null, t('journal.window.tiles.placeholder.browser.open.mac')));
+      return link;
     }
 
     function renderButton(opts) {
@@ -1094,14 +1111,16 @@
         main.appendChild(left);
 
         const actions = el(doc, 'div', 'tiles-actions');
-        actions.appendChild(renderButton({
-          variant: 'is-compact is-grow',
-          label: t('journal.window.tiles.action.open'),
-          key: 'journal.window.tiles.action.open',
-          dataAttr: { 'data-action': 'open', 'data-tile-id': tile.tile_id },
-          disabled: state.readOnly || state.busyKeys.has(`open:${tile.tile_id}`),
-          onClick: () => handleOpenTile(tile),
-        }));
+        if (tileHost()) {
+          actions.appendChild(renderButton({
+            variant: 'is-compact is-grow',
+            label: t('journal.window.tiles.action.open'),
+            key: 'journal.window.tiles.action.open',
+            dataAttr: { 'data-action': 'open', 'data-tile-id': tile.tile_id },
+            disabled: state.readOnly || state.busyKeys.has(`open:${tile.tile_id}`),
+            onClick: () => handleOpenTile(tile),
+          }));
+        }
         const pinKey = pinned ? 'journal.window.tiles.action.pinned' : 'journal.window.tiles.action.pin';
         const pinAriaKey = pinned ? 'journal.window.tiles.action.unpin.aria' : 'journal.window.tiles.action.pin.aria';
         actions.appendChild(renderButton({
@@ -1207,6 +1226,8 @@
 
           const dActions = el(doc, 'div', 'tiles-detail-actions');
           const dLeft = el(doc, 'div', 'tiles-detail-actions-left');
+          const macLink = renderMacOpenLink(tile);
+          if (macLink) dLeft.appendChild(macLink);
           if (tile.origin && tile.origin.kind === 'atproto_record') {
             const checking = state.checkingId === tile.tile_id;
             const chkKey = checking
@@ -1379,26 +1400,21 @@
         const tile = findInstalled(m.tileId);
         if (!tile) { state.modal = null; return; }
         const pinned = Boolean(tile.state && tile.state.pinned);
-        const variant = m.variant || 'browser';
+        const variant = m.variant;
         card.setAttribute('data-placeholder-variant', variant);
         card.setAttribute('aria-labelledby', 'tiles-ph-heading');
 
-        let headKey = 'journal.window.tiles.placeholder.browser.heading';
-        let bodyKey = 'journal.window.tiles.placeholder.browser.body';
-        let headArgs = [];
+        let headKey = 'journal.window.tiles.placeholder.unavailable.heading';
+        let headArgs = [['name', tileName(tile)]];
+        let bodyKey = 'journal.window.tiles.placeholder.unavailable.body';
         let bodyArgs = [];
         if (variant === 'unsupported') {
           headKey = 'journal.window.tiles.placeholder.unsupported.heading';
+          headArgs = [];
           bodyKey = 'journal.window.tiles.placeholder.unsupported.body';
           bodyArgs = [['name', tileName(tile)]];
         } else if (variant === 'offline') {
-          headKey = 'journal.window.tiles.placeholder.unavailable.heading';
-          headArgs = [['name', tileName(tile)]];
           bodyKey = 'journal.window.tiles.placeholder.offline.body';
-        } else if (variant === 'unavailable') {
-          headKey = 'journal.window.tiles.placeholder.unavailable.heading';
-          headArgs = [['name', tileName(tile)]];
-          bodyKey = 'journal.window.tiles.placeholder.unavailable.body';
         }
 
         const head = el(doc, 'div', 'tiles-modal-head');
@@ -1421,22 +1437,7 @@
         bodyEl.setAttribute('data-i18n-key', bodyKey);
         card.appendChild(bodyEl);
 
-        if (variant === 'browser' && isMacDesktopBrowser(global.navigator)) {
-          const href = macDeepLinkFor(tile.tile_id);
-          if (href) {
-            const pActions = el(doc, 'div', 'tiles-modal-actions');
-            // Intentionally omits data-solstone-outside because external-navigation
-            // only admits http: and https: URLs.
-            const link = el(doc, 'a', 'tiles-btn is-primary');
-            link.setAttribute('href', href);
-            link.setAttribute('data-mac-open-link', href);
-            link.setAttribute('data-i18n-key', 'journal.window.tiles.placeholder.browser.open.mac');
-            link.appendChild(iconEl(doc, 'arrow-up-right', 16));
-            link.appendChild(el(doc, 'span', null, t('journal.window.tiles.placeholder.browser.open.mac')));
-            pActions.appendChild(link);
-            card.appendChild(pActions);
-          }
-        } else if (variant === 'unavailable' || variant === 'offline') {
+        if (variant === 'unavailable' || variant === 'offline') {
           const pActions = el(doc, 'div', 'tiles-modal-actions');
           pActions.appendChild(renderButton({
             variant: 'is-primary',
@@ -1447,17 +1448,6 @@
             onClick: () => handleOpenTile(tile),
           }));
           card.appendChild(pActions);
-        }
-
-        if (variant === 'browser') {
-          const details = el(doc, 'details', 'tiles-fold');
-          const summary = el(doc, 'summary', null, t('journal.window.tiles.placeholder.browser.why.summary'));
-          summary.setAttribute('data-i18n-key', 'journal.window.tiles.placeholder.browser.why.summary');
-          const foldBody = el(doc, 'div', 'tiles-fold-body', t('journal.window.tiles.placeholder.browser.why.body'));
-          foldBody.setAttribute('data-i18n-key', 'journal.window.tiles.placeholder.browser.why.body');
-          details.appendChild(summary);
-          details.appendChild(foldBody);
-          card.appendChild(details);
         }
 
         const spread = el(doc, 'div', 'tiles-modal-spread');
@@ -1752,8 +1742,9 @@
       const h1 = el(doc, 'h1', null, t('journal.window.tiles.heading'));
       h1.setAttribute('data-i18n-key', 'journal.window.tiles.heading');
       headText.appendChild(h1);
-      const lede = el(doc, 'p', 'tiles-lede', t('journal.window.tiles.lede'));
-      lede.setAttribute('data-i18n-key', 'journal.window.tiles.lede');
+      const ledeKey = tileHost() ? 'journal.window.tiles.lede' : 'journal.window.tiles.lede.browser';
+      const lede = el(doc, 'p', 'tiles-lede', t(ledeKey));
+      lede.setAttribute('data-i18n-key', ledeKey);
       headText.appendChild(lede);
       head.appendChild(headText);
       head.appendChild(renderButton({

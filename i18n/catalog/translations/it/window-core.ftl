@@ -5118,15 +5118,7 @@ journal.window.tiles.origin.file = aggiunto da un file
 
 journal.window.tiles.origin.file.named = aggiunto da { $filename }
 
-journal.window.tiles.placeholder.browser.body = puoi ancora vedere i tuoi riquadri, fissarli o toglierli da inizio oppure rimuoverli qui.
-
-journal.window.tiles.placeholder.browser.heading = i riquadri vengono eseguiti nell'app di solstone, non in un browser web.
-
 journal.window.tiles.placeholder.browser.open.mac = apri nell'app di solstone
-
-journal.window.tiles.placeholder.browser.why.body = un normale browser web non ha la vista isolata che l'app di solstone usa per i riquadri.
-
-journal.window.tiles.placeholder.browser.why.summary = perché non viene eseguito qui?
 
 journal.window.tiles.placeholder.offline.body = il tuo diario non è raggiungibile in questo momento. riconnettiti per aprire questo riquadro.
 

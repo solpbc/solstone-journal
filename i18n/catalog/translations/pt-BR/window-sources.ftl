@@ -3348,15 +3348,7 @@ journal.window.tiles.origin.file = adicionado de um arquivo
 
 journal.window.tiles.origin.file.named = adicionado a partir de { $filename }
 
-journal.window.tiles.placeholder.browser.body = você ainda pode ver seus tiles, fixar ou desafixar no início, ou remover os tiles aqui.
-
-journal.window.tiles.placeholder.browser.heading = os tiles rodam no app solstone, não em um navegador da web.
-
 journal.window.tiles.placeholder.browser.open.mac = abrir no app solstone
-
-journal.window.tiles.placeholder.browser.why.body = um navegador comum não tem a visualização restrita que o app solstone usa para os tiles.
-
-journal.window.tiles.placeholder.browser.why.summary = por que isto não roda aqui?
 
 journal.window.tiles.placeholder.offline.body = seu diário não está acessível agora. reconecte para abrir este tile.
 

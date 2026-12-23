@@ -148,15 +148,7 @@ journal.window.tiles.origin.file = ဖိုင်မှ ထည့်ထား�
 
 journal.window.tiles.origin.file.named = { $filename } မှ ထည့်ထားသည်
 
-journal.window.tiles.placeholder.browser.body = tiles ကို ဆက်ကြည့်နိုင်ပြီး ပင်မတွင် တွယ်ထားခြင်း၊ ပြန်ဖြုတ်ခြင်း သို့မဟုတ် ဤနေရာတွင် ဖယ်ရှားခြင်း လုပ်နိုင်သည်။
-
-journal.window.tiles.placeholder.browser.heading = tiles သည် solstone အက်ပ်တွင် လည်ပတ်ပြီး ဝက်ဘ်ဘရောက်ဇာတွင် မလည်ပတ်ပါ။
-
 journal.window.tiles.placeholder.browser.open.mac = solstone အက်ပ်တွင် ဖွင့်
-
-journal.window.tiles.placeholder.browser.why.body = ရိုးရိုး ဝက်ဘ်ဘရောက်ဇာတွင် solstone အက်ပ်က tiles အတွက် သုံးသည့် ကန့်သတ်ထားသော မြင်ကွင်း မရှိပါ။
-
-journal.window.tiles.placeholder.browser.why.summary = အဘယ်ကြောင့် ဤနေရာတွင် မလည်ပတ်ပါသနည်း။
 
 journal.window.tiles.placeholder.offline.body = ဂျာနယ်ကို ယခု မရောက်နိုင်ပါ။ ဤ tile ကို ဖွင့်ရန် ပြန်ချိတ်ဆက်ပါ။
 

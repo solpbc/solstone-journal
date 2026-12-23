@@ -148,15 +148,7 @@ journal.window.tiles.origin.file = 从文件添加
 
 journal.window.tiles.origin.file.named = 从 { $filename } 添加
 
-journal.window.tiles.placeholder.browser.body = 你仍可以在这里查看卡片、在主页上固定或取消固定，或移除它们。
-
-journal.window.tiles.placeholder.browser.heading = 卡片在 solstone 应用中运行，不在网页浏览器中运行。
-
 journal.window.tiles.placeholder.browser.open.mac = 在 solstone 应用中打开
-
-journal.window.tiles.placeholder.browser.why.body = 普通网页浏览器没有 solstone 应用用来运行卡片的受限视图。
-
-journal.window.tiles.placeholder.browser.why.summary = 为什么不能在这里运行？
 
 journal.window.tiles.placeholder.offline.body = 现在连不上你的 journal。重新连接后即可打开这张卡片。
 

@@ -158,15 +158,7 @@ journal.window.tiles.origin.file = एक फ़ाइल से जोड़ी
 
 journal.window.tiles.origin.file.named = { $filename } से जोड़ी गई
 
-journal.window.tiles.placeholder.browser.body = आप फिर भी अपनी टाइलें देख सकते हैं, होम पर पिन कर सकते हैं या होम से पिन हटा सकते हैं, या यहाँ से हटा सकते हैं।
-
-journal.window.tiles.placeholder.browser.heading = टाइलें वेब ब्राउज़र में नहीं, solstone ऐप में चलती हैं।
-
 journal.window.tiles.placeholder.browser.open.mac = solstone ऐप में खोलें
-
-journal.window.tiles.placeholder.browser.why.body = साधारण वेब ब्राउज़र में वह लॉक किया हुआ व्यू नहीं होता, जिसे solstone ऐप टाइलों के लिए इस्तेमाल करता है।
-
-journal.window.tiles.placeholder.browser.why.summary = यह यहाँ क्यों नहीं चलता?
 
 journal.window.tiles.placeholder.offline.body = आपके जर्नल से अभी कनेक्शन नहीं बन सकता। यह टाइल खोलने के लिए फिर कनेक्ट करें।
 

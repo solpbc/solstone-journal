@@ -441,7 +441,7 @@ test('offer load failure preserves installed tiles and retries independently', a
     fetchImpl: () => jsonResp(200, { offers, suggested: [], installed: [sampleInstalledFile()] }),
   });
   await env.mount();
-  assert(env.root.querySelector('[data-action="open"]'));
+  assert(env.root.querySelector('[data-tiles-installed]'));
   offers = [{ id: 'gib', name: 'cat', manifest_cid: 'local' }];
   env.root.querySelector('[data-action="retry-offers"]').click();
   await flush();
@@ -734,53 +734,74 @@ test('native host without tile.open in types shows unsupported modal without cal
   assert(env.modalRoot.querySelector('[data-placeholder-variant="unsupported"]'));
 });
 
-test('plain browser placeholder offers solstone://tile/<id> on Mac only and keeps pin and remove live', async () => {
+test("a tile the app can't open can still be pinned and removed from its explanation", async () => {
   const tile = sampleInstalledAtproto();
-  const calls = [];
-  const macEnv = makeEnv({
-    navigatorImpl: { platform: 'MacIntel', maxTouchPoints: 0 },
+  const env = makeEnv({
+    hostImpl: { version: 2, types: ['import.pick'], send: () => {} },
     fetchImpl: (url, opts) => {
-      calls.push({ url, method: opts.method, body: opts.body });
-      if (url === '/app/tiles/api/list') return jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [tile] });
       if (url.endsWith('/pin')) {
         tile.state.pinned = JSON.parse(opts.body).pinned;
         return jsonResp(200, { tile });
       }
-      return jsonResp(200, {});
+      return jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [tile] });
     },
   });
-  await macEnv.mount();
-  macEnv.root.querySelector('[data-action="open"]').click();
-  const link = macEnv.modalRoot.querySelector('[data-mac-open-link]');
-  assert(link);
+  await env.mount();
+  env.root.querySelector('[data-action="open"]').click();
+  await flush();
+  const pin = () => env.modalRoot.querySelector('[data-action="placeholder-pin"]');
+  const before = pin().getAttribute('aria-pressed');
+  pin().click();
+  await flush(); await flush();
+  assert.notStrictEqual(pin().getAttribute('aria-pressed'), before);
+  assert.strictEqual(pin().getAttribute('aria-pressed'), String(tile.state.pinned));
+  env.modalRoot.querySelector('[data-action="placeholder-remove"]').click();
+  assert(env.modalRoot.querySelector('[data-modal-kind="remove"]'));
+});
+
+test('a web browser offers no open button and says where tiles open; the app is unchanged', async () => {
+  const listImpl = () => jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [sampleInstalledAtproto()] });
+  const browser = makeEnv({ fetchImpl: listImpl });
+  await browser.mount();
+  assert.strictEqual(browser.root.querySelector('[data-action="open"]'), null);
+  assert(browser.root.querySelector('[data-action="pin"]'));
+  assert(browser.root.querySelector('[data-i18n-key="journal.window.tiles.lede.browser"]'));
+
+  const app = makeEnv({
+    fetchImpl: listImpl,
+    hostImpl: { version: 2, types: ['tile.open'], send: () => {} },
+  });
+  await app.mount();
+  assert(app.root.querySelector('[data-action="open"]'));
+  assert(app.root.querySelector('[data-i18n-key="journal.window.tiles.lede"]'));
+});
+
+test("a tile's details link to solstone://tile/<id> in a browser on a Mac only", async () => {
+  const tile = sampleInstalledAtproto();
+  const macLink = async (options) => {
+    const env = makeEnv({
+      fetchImpl: () => jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [tile] }),
+      ...options,
+    });
+    await env.mount();
+    env.root.querySelector('[data-action="details"]').click();
+    assert(env.root.querySelector('[data-tile-details]'));
+    return env.root.querySelector('[data-mac-open-link]');
+  };
+  const mac = { platform: 'MacIntel', maxTouchPoints: 0 };
+  const link = await macLink({ navigatorImpl: mac });
   assert.strictEqual(link.getAttribute('href'), `solstone://tile/${tile.tile_id}`);
   assert.strictEqual(link.hasAttribute('data-solstone-outside'), false);
-
-  // Pin stays live inside placeholder.
-  macEnv.modalRoot.querySelector('[data-action="placeholder-pin"]').click();
-  await flush(); await flush();
-  assert.strictEqual(tile.state.pinned, true);
-  assert.strictEqual(
-    macEnv.modalRoot.querySelector('[data-action="placeholder-pin"]').getAttribute('aria-pressed'),
-    'true',
-  );
-  // Remove button opens the 3-beat remove confirm modal.
-  macEnv.modalRoot.querySelector('[data-action="placeholder-remove"]').click();
-  assert(macEnv.modalRoot.querySelector('[data-modal-kind="remove"]'));
-
-  // Non-Mac browser omits the Mac deep-link anchor.
-  const linuxEnv = makeEnv({
-    navigatorImpl: { platform: 'Linux x86_64', maxTouchPoints: 0 },
-    fetchImpl: () => jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [sampleInstalledAtproto()] }),
-  });
-  await linuxEnv.mount();
-  linuxEnv.root.querySelector('[data-action="open"]').click();
-  assert(linuxEnv.modalRoot.querySelector('[data-placeholder-variant="browser"]'));
-  assert.strictEqual(linuxEnv.modalRoot.querySelector('[data-mac-open-link]'), null);
+  assert.strictEqual(await macLink({ navigatorImpl: { platform: 'Linux x86_64', maxTouchPoints: 0 } }), null);
+  assert.strictEqual(await macLink({
+    navigatorImpl: mac,
+    hostImpl: { version: 2, types: ['tile.open'], send: () => {} },
+  }), null);
 });
 
 test('read-only 405 disables mutating controls and open; corrupt registry renders alert with retry', async () => {
   const roEnv = makeEnv({
+    hostImpl: { version: 2, types: ['tile.open'], send: () => {} },
     fetchImpl: (url, opts) => {
       if (url === '/app/tiles/api/list') return jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [sampleInstalledAtproto()] });
       if (opts.method === 'PUT') return jsonResp(405, { reason_code: 'read_only', error: 'read only' });

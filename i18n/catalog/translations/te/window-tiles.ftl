@@ -153,15 +153,7 @@ journal.window.tiles.origin.file = ఫైల్ నుండి చేర్చ�
 
 journal.window.tiles.origin.file.named = { $filename } నుండి చేర్చాం
 
-journal.window.tiles.placeholder.browser.body = మీరు ఇప్పటికీ మీ టైల్‌లను చూడవచ్చు, హోమ్‌లో పిన్ లేదా అన్‌పిన్ చేయవచ్చు, లేదా ఇక్కడ వాటిని తీసివేయవచ్చు.
-
-journal.window.tiles.placeholder.browser.heading = టైల్‌లు solstone యాప్‌లో నడుస్తాయి, వెబ్ బ్రౌజర్‌లో కాదు.
-
 journal.window.tiles.placeholder.browser.open.mac = solstone యాప్‌లో తెరవండి
-
-journal.window.tiles.placeholder.browser.why.body = సాధారణ వెబ్ బ్రౌజర్‌కు, టైల్‌ల కోసం solstone యాప్ వాడే పరిమిత వ్యూ లేదు.
-
-journal.window.tiles.placeholder.browser.why.summary = ఇది ఇక్కడ ఎందుకు నడవదు?
 
 journal.window.tiles.placeholder.offline.body = మీ జర్నల్‌తో ప్రస్తుతం కనెక్ట్ కాలేదు. ఈ టైల్ తెరవడానికి మళ్ళీ కనెక్ట్ చేయండి.
 

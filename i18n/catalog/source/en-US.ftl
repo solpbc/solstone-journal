@@ -29957,6 +29957,8 @@ journal.window.tiles.heading = tiles
 
 journal.window.tiles.lede = open a tile from your journal or pin it on home in the solstone app.
 
+journal.window.tiles.lede.browser = tiles open in the solstone app. you can add, pin and remove them here.
+
 journal.window.tiles.standard.note = tiles are built on Web Tiles, an open standard.
 
 journal.window.tiles.action.add = add tile
@@ -30148,15 +30150,7 @@ journal.window.tiles.remove.keep = keep tile
 
 journal.window.tiles.remove.receipt = removed { $name }. your memories weren't touched.
 
-journal.window.tiles.placeholder.browser.heading = tiles run in the solstone app, not in a web browser.
-
-journal.window.tiles.placeholder.browser.body = you can still see your tiles, pin or unpin them on home, or remove them here.
-
 journal.window.tiles.placeholder.browser.open.mac = open in the solstone app
-
-journal.window.tiles.placeholder.browser.why.summary = why doesn't this run here?
-
-journal.window.tiles.placeholder.browser.why.body = a plain web browser doesn't have the locked-down view the solstone app uses for tiles.
 
 journal.window.tiles.placeholder.unsupported.heading = this device or app version can't open tiles yet.
 

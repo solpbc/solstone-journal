@@ -1,0 +1,16 @@
+{
+  "description": "Subtitle beneath the main heading on the tiles page in a web browser, where tiles can't be opened.",
+  "context": "Journal window, tiles, in a web browser. The solstone app shows journal.window.tiles.lede instead.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "469c080b91318dfdbefe5c2766ec99c568812128d261bcf0b0805d269be8d836",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
