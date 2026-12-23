@@ -1476,7 +1476,7 @@ asyncCase('the look for one pin is answered after another was saved: both stay s
 asyncCase('one of two pins is settled before the owner leaves: the page they return to shows the other', async () => {
   const harness = createHarness({ pinned: ['search'] });
   renderChrome(harness, 'more');
-  pinJournal(harness, 'ok');
+  const journal = pinJournal(harness, 'ok');
   const { apiJson } = harness.window;
   const give = {};
   harness.window.apiJson = async (url, options) => {
@@ -1497,6 +1497,26 @@ asyncCase('one of two pins is settled before the owner leaves: the page they ret
   give.body();
   await painted;
   assert.deepStrictEqual(drawnPins(harness, root), ['map', 'body']);
+  assert.strictEqual(journal.reads, 0, 'a pin that was answered is looked up');
+});
+
+asyncCase('a pin nobody could confirm, and the page they return to can\'t look it up: it is drawn all the same', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'more');
+  pinJournal(harness, 'never');
+  const { apiJson } = harness.window;
+  let silent = false;
+  harness.window.apiJson = (url, options) => (url === '/api/shell' && silent ? new Promise(() => {}) : apiJson(url, options));
+  const root = await paintMore(harness);
+  silent = true;
+  pressPin(root, 'map');
+  await settle();
+  harness.window.SolViews.dispose();
+  root.innerHTML = '';
+  let timer;
+  await Promise.race([paintMore(harness, { timeout: 30 }), new Promise((resolve) => { timer = setTimeout(resolve, 4000); })]);
+  clearTimeout(timer);
+  assert.ok(root.querySelector('[data-pin-view="map"]'), 'the page still waits');
 });
 
 asyncCase('a pin nothing has answered yet doesn\'t hold the page back, and is shown once it is', async () => {

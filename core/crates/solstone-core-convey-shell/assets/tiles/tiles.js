@@ -610,7 +610,7 @@
                 ? 'journal.window.tiles.offers.dismissed'
                 : 'journal.window.tiles.suggested.receipt.dismissed');
             } else {
-              setReceipt('ok', (answer ? pin : isPinned(holding(state, pkg.manifest_cid)))
+              setReceipt('ok', pin
                 ? 'journal.window.tiles.suggested.receipt.added.pinned'
                 : 'journal.window.tiles.suggested.receipt.added', [['name', pkg.name]]);
             }
@@ -854,11 +854,9 @@
         },
       });
       if (!alive()) return;
-      const undrawn = m.busy;
       m.busy = false;
       if (state.readOnly && state.modal === m) state.modal = null;
       render();
-      if (undrawn && state.modal === m) renderModal();
     }
 
     async function handleOpenTile(tile) {
