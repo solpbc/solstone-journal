@@ -44,6 +44,7 @@ nix = { workspace = true, features = ["fs"] }
 solstone-core-system = { workspace = true, features = ["test-hooks"] }
 
 [dev-dependencies]
+solstone-core-backup = { workspace = true, features = ["test-support"] }
 solstone-core-offload = { path = "../solstone-core-offload", features = ["test-support"] }
 tempfile = "3.24.0"
 tokio = { workspace = true, features = ["macros", "rt", "sync"] }

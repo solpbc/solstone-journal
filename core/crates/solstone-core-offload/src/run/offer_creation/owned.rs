@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+#[cfg(all(test, unix, feature = "full-tests"))]
 use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
 use solstone_core_backup::archive_readback::{
     OwnedDirectReadHold, OwnedReadOperation, OwnedSettledDirectRead,
@@ -37,10 +38,6 @@ impl OwnedOffloadInputs {
     pub fn observed(&self) -> &ObservedOffloadOffers {
         self.resources.observed.as_ref().expect("captured inputs")
     }
-    /// Nothing was copied, archived or recorded from these inputs.
-    pub fn unstaged(&self) -> bool {
-        self.resources.unstaged()
-    }
     pub(super) fn refuse(mut self, reason: OffloadCreationRefusal) -> OwnedOffloadInputFailure {
         self.resources.reason = Some(reason);
         OwnedOffloadInputFailure {
@@ -68,14 +65,11 @@ impl OwnedOffloadInputFailure {
     pub fn reason(&self) -> &OffloadCreationRefusal {
         self.resources.reason.as_ref().expect("refused preparation")
     }
-    /// Nothing was copied, archived or recorded before this refusal.
-    pub fn unstaged(&self) -> bool {
-        self.resources.unstaged()
-    }
 }
 
 /// Capture and check capacity before the caller admits the original creator.
-pub fn prepare_owned_offload_inputs(
+#[cfg(all(test, unix, feature = "full-tests"))]
+pub(crate) fn prepare_owned_offload_inputs(
     original: &OwnedPreparedArchiveOperation,
     selections: &[OffloadOfferSelection],
     today: Date,
@@ -573,7 +567,7 @@ fn fail(
 
 /// Consume only the original installed creator and its captured input value.
 /// The caller keeps the SAME outside runtime finish owner across actor unwind.
-pub fn create_owned_offload_offers(
+pub(crate) fn create_owned_offload_offers(
     mut admitted: OwnedAdmittedArchive,
     inputs: OwnedOffloadInputs,
     today: Date,
@@ -630,11 +624,7 @@ pub fn create_owned_offload_offers(
                 reason,
             );
         }
-        let plan = match native::archive_groups(
-            native::ArchiveBorrow::Owned(&mut admitted),
-            &mut resources,
-            &catalog,
-        ) {
+        let plan = match native::archive_groups(&mut admitted, &mut resources, &catalog) {
             Ok(plan) => plan,
             Err(reason) => {
                 return fail(
@@ -657,11 +647,7 @@ pub fn create_owned_offload_offers(
                 );
             }
         };
-        let (proofs, writes) = match native::discover_proofs(
-            native::ReadBorrow::Owned(&mut read),
-            &mut resources,
-            plan,
-        ) {
+        let (proofs, writes) = match native::discover_proofs(&mut read, &mut resources, plan) {
             Ok(discovered) => discovered,
             Err(reason) => {
                 return fail(

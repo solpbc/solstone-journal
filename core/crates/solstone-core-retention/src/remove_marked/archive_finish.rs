@@ -5,9 +5,7 @@
 
 use super::*;
 use crate::archive_approval::{ArchiveApprovalError, OwnedArchiveApproval};
-use solstone_core_backup::archive_readback::{
-    ExactArchiveFile, ReadbackError, RefusedDirectRead, SettledDirectRead,
-};
+use solstone_core_backup::archive_readback::{ExactArchiveFile, ReadbackError, RefusedDirectRead};
 #[cfg(any(unix, windows))]
 use solstone_core_journal_io::activity_obligations::{
     RecoveryObservationError, RecoveryObservationFailure as Failure,
@@ -311,97 +309,6 @@ impl ReviewedArchiveReport {
     }
 }
 
-/// The actual lower settled read still needs its outside runtime finish owner.
-#[must_use]
-pub struct SettledReviewedArchiveRemoval<'clock> {
-    read: SettledDirectRead<'clock>,
-    report: ReviewedArchiveReport,
-}
-impl<'clock> SettledReviewedArchiveRemoval<'clock> {
-    pub fn report(&self) -> &ReviewedArchiveReport {
-        &self.report
-    }
-    pub fn into_parts(self) -> (SettledDirectRead<'clock>, ReviewedArchiveReport) {
-        (self.read, self.report)
-    }
-}
-
-#[must_use]
-pub enum ReviewedArchiveFinish<'clock> {
-    Settled(Box<SettledReviewedArchiveRemoval<'clock>>),
-    Held(Box<OwnedReviewedArchiveRemoval>),
-}
-
-fn close_review<'clock>(
-    owner: ArchiveReviewOwner<'clock>,
-) -> Result<ClosedReview, ArchiveReviewOwner<'clock>> {
-    match owner {
-        ArchiveReviewOwner::Pending { _read: read } => read
-            .into_owned_hold()
-            .map(|read| ClosedReview::Pending(Box::new(read)))
-            .map_err(|read| ArchiveReviewOwner::Pending { _read: read }),
-        ArchiveReviewOwner::Approval(Ok(batch)) => batch
-            .into_owned_hold()
-            .map(|owner| ClosedReview::Approval(Box::new(owner)))
-            .map_err(|batch| ArchiveReviewOwner::Approval(Ok(batch))),
-        ArchiveReviewOwner::Approval(Err(failure)) => failure
-            .into_owned_hold()
-            .map(|owner| ClosedReview::Approval(Box::new(owner)))
-            .map_err(|failure| ArchiveReviewOwner::Approval(Err(failure))),
-        ArchiveReviewOwner::Finishing(owner) => owner
-            .into_owned_hold()
-            .map(|owner| ClosedReview::Approval(Box::new(owner)))
-            .map_err(|owner| ArchiveReviewOwner::Finishing(Box::new(owner))),
-    }
-}
-
-impl<'clock> ReviewedArchiveRemoval<'clock> {
-    pub fn into_owned_hold(self) -> Result<OwnedReviewedArchiveRemoval, Box<Self>> {
-        let Self {
-            checked,
-            execution,
-            approval,
-        } = self;
-        match close_review(approval) {
-            Ok(approval) => Ok(OwnedReviewedArchiveRemoval {
-                checked,
-                execution,
-                approval,
-                finish_refusal: None,
-            }),
-            Err(approval) => Err(Box::new(Self {
-                checked,
-                execution,
-                approval,
-            })),
-        }
-    }
-    fn hold(
-        self,
-        reason: ReviewedArchiveFinishRefusal,
-    ) -> Result<ReviewedArchiveFinish<'clock>, Box<Self>> {
-        self.into_owned_hold().map(|mut held| {
-            held.finish_refusal = Some(reason);
-            ReviewedArchiveFinish::Held(Box::new(held))
-        })
-    }
-    pub fn finish(self) -> Result<ReviewedArchiveFinish<'clock>, Box<Self>> {
-        let ArchiveReviewOwner::Approval(Ok(batch)) = &self.approval else {
-            return self.hold(ReviewedArchiveFinishRefusal::IncompleteSelection);
-        };
-        if !batch.has_owned_clock() {
-            return Err(Box::new(self));
-        }
-        if !complete_selection(&self.checked, &self.execution) {
-            return self.hold(ReviewedArchiveFinishRefusal::IncompleteSelection);
-        }
-        if !batch.ready_for_finish() {
-            return self.hold(ReviewedArchiveFinishRefusal::ActorResources);
-        }
-        self.finish_complete()
-    }
-}
-
 #[cfg(any(unix, windows))]
 fn complete_selection(
     checked: &crate::review_context::CheckedReviewContext,
@@ -482,58 +389,6 @@ fn complete_selection(
     _: &ReviewedExecution,
 ) -> bool {
     false
-}
-
-impl<'clock> ReviewedArchiveRemoval<'clock> {
-    #[cfg(not(any(unix, windows)))]
-    fn finish_complete(self) -> Result<ReviewedArchiveFinish<'clock>, Box<Self>> {
-        self.hold(ReviewedArchiveFinishRefusal::IncompleteSelection)
-    }
-    #[cfg(any(unix, windows))]
-    fn finish_complete(self) -> Result<ReviewedArchiveFinish<'clock>, Box<Self>> {
-        let Self {
-            checked,
-            mut execution,
-            approval,
-        } = self;
-        let ArchiveReviewOwner::Approval(Ok(batch)) = approval else {
-            return Self {
-                checked,
-                execution,
-                approval,
-            }
-            .hold(ReviewedArchiveFinishRefusal::IncompleteSelection);
-        };
-        let owner = batch.settle();
-        let refusal = owner
-            .readback_error()
-            .copied()
-            .map(ReviewedArchiveFinishRefusal::Readback)
-            .or_else(|| finish_native(&mut execution, owner.carrier()).err());
-        if let Some(reason) = refusal {
-            return Self {
-                checked,
-                execution,
-                approval: ArchiveReviewOwner::Finishing(Box::new(owner)),
-            }
-            .hold(reason);
-        }
-        let (read, reads) = match owner.release() {
-            Ok(parts) => parts,
-            Err(owner) => {
-                return Self {
-                    checked,
-                    execution,
-                    approval: ArchiveReviewOwner::Finishing(Box::new(owner)),
-                }
-                .hold(ReviewedArchiveFinishRefusal::ActorResources);
-            }
-        };
-        let report = release_report(checked, execution, reads);
-        Ok(ReviewedArchiveFinish::Settled(Box::new(
-            SettledReviewedArchiveRemoval { read, report },
-        )))
-    }
 }
 
 #[cfg(any(unix, windows))]
@@ -658,12 +513,33 @@ pub fn remove_reviewed_with_owned_archive(
     now: Timestamp,
 ) -> OwnedReviewedArchiveRun {
     #[cfg(any(unix, windows))]
-    let selected = preflight_archive_review(&checked, read.as_read());
+    {
+        remove_reviewed_with_owned_archive_at(checked, read, today, now, |_, _| {})
+    }
     #[cfg(not(any(unix, windows)))]
-    let selected: Result<Vec<Mark>, ReviewedRemovalRefusal> =
-        Err(ReviewedRemovalRefusal::Unsupported);
+    {
+        let _parameters = (today, now);
+        let mut execution = ReviewedExecution::new();
+        finish_archive_execution(&mut execution, Err(ReviewedRemovalRefusal::Unsupported));
+        OwnedReviewedArchiveRun {
+            checked,
+            execution,
+            approval: OwnedArchiveReviewOwner::Pending(Box::new(read)),
+        }
+    }
+}
+
+/// The same, calling `checkpoint` before and after each effect. Only tests pass one.
+#[cfg(any(unix, windows))]
+pub(crate) fn remove_reviewed_with_owned_archive_at(
+    checked: crate::review_context::CheckedReviewContext,
+    read: solstone_core_backup::archive_readback::OwnedReadOperation,
+    today: Date,
+    now: Timestamp,
+    checkpoint: impl FnMut(ReviewedCheckpoint, &Path),
+) -> OwnedReviewedArchiveRun {
     let mut execution = ReviewedExecution::new();
-    let selected = match selected {
+    let selected = match preflight_archive_review(&checked, read.as_read()) {
         Ok(selected) => selected,
         Err(reason) => {
             finish_archive_execution(&mut execution, Err(reason));
@@ -675,22 +551,16 @@ pub fn remove_reviewed_with_owned_archive(
         }
     };
     let approval = crate::archive_approval::create_owned_archive_approval_batch(read, &selected);
-    #[cfg(any(unix, windows))]
     let result = match &approval {
         Ok(batch) => execute_reviewed_mode(
             &checked,
             today,
             now,
             &mut execution,
-            Some(batch.view()),
-            |_, _| {},
+            Some(batch),
+            checkpoint,
         ),
         Err(_) => Err(ReviewedRemovalRefusal::ArchiveApproval),
-    };
-    #[cfg(not(any(unix, windows)))]
-    let result = {
-        let _parameters = (today, now);
-        Err(ReviewedRemovalRefusal::Unsupported)
     };
     finish_archive_execution(&mut execution, result);
     OwnedReviewedArchiveRun {
@@ -736,7 +606,7 @@ impl OwnedReviewedArchiveRun {
     pub fn archive_journal_root(&self) -> &std::sync::Arc<solstone_core_journal_io::JournalRoot> {
         match &self.approval {
             OwnedArchiveReviewOwner::Pending(read) => read.journal_root(),
-            OwnedArchiveReviewOwner::Approval(Ok(batch)) => batch.view().journal_root(),
+            OwnedArchiveReviewOwner::Approval(Ok(batch)) => batch.journal_root(),
             OwnedArchiveReviewOwner::Approval(Err(failure)) => failure.journal_root(),
         }
     }
@@ -745,14 +615,14 @@ impl OwnedReviewedArchiveRun {
     ) -> &std::sync::Arc<solstone_core_journal_io::activity::ActivityLease> {
         match &self.approval {
             OwnedArchiveReviewOwner::Pending(read) => read.activity(),
-            OwnedArchiveReviewOwner::Approval(Ok(batch)) => batch.view().activity(),
+            OwnedArchiveReviewOwner::Approval(Ok(batch)) => batch.activity(),
             OwnedArchiveReviewOwner::Approval(Err(failure)) => failure.activity(),
         }
     }
     pub fn archive_expected_marks(&self) -> Option<&[Mark]> {
         match &self.approval {
             OwnedArchiveReviewOwner::Pending(_) => None,
-            OwnedArchiveReviewOwner::Approval(Ok(batch)) => Some(batch.view().expected_marks()),
+            OwnedArchiveReviewOwner::Approval(Ok(batch)) => Some(batch.expected_marks()),
             OwnedArchiveReviewOwner::Approval(Err(failure)) => Some(failure.expected_marks()),
         }
     }

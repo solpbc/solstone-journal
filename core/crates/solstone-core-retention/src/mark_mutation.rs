@@ -929,14 +929,14 @@ fn check_restored_catalog(
 
 /// One short phase under the existing register protocol. Never spans bookkeeping.
 #[cfg(any(unix, windows))]
-pub(crate) struct CheckedMarkGuard<'a, 'op> {
+pub(crate) struct CheckedMarkGuard<'a> {
     checked: &'a CheckedReviewContext,
     lock: BoundParentLock,
-    archive: Option<crate::archive_approval::ArchiveApprovalRef<'a, 'op>>,
+    archive: Option<&'a crate::archive_approval::OwnedArchiveApprovalBatch>,
 }
 
 #[cfg(any(unix, windows))]
-impl<'a, 'op> CheckedMarkGuard<'a, 'op> {
+impl<'a> CheckedMarkGuard<'a> {
     pub(crate) fn acquire(checked: &'a CheckedReviewContext) -> Result<Self, BoundMutationRefusal> {
         let (lock, register) = begin_bound_read(checked.root(), checked.health())?;
         check_marks(
@@ -953,7 +953,7 @@ impl<'a, 'op> CheckedMarkGuard<'a, 'op> {
 
     pub(crate) fn acquire_archive(
         checked: &'a CheckedReviewContext,
-        archive: crate::archive_approval::ArchiveApprovalRef<'a, 'op>,
+        archive: &'a crate::archive_approval::OwnedArchiveApprovalBatch,
     ) -> Result<Self, BoundMutationRefusal> {
         Self::check_archive(checked, archive)?;
         let (lock, register) = begin_bound_read(checked.root(), checked.health())?;
@@ -971,7 +971,7 @@ impl<'a, 'op> CheckedMarkGuard<'a, 'op> {
 
     fn check_archive(
         checked: &CheckedReviewContext,
-        archive: crate::archive_approval::ArchiveApprovalRef<'_, '_>,
+        archive: &crate::archive_approval::OwnedArchiveApprovalBatch,
     ) -> Result<(), BoundMutationRefusal> {
         if !std::sync::Arc::ptr_eq(checked.root_arc(), archive.journal_root())
             || checked

@@ -3,10 +3,12 @@
 
 use super::*;
 use crate::{archive_worker::begin_owned, operation};
-use jiff::tz::Offset;
+use jiff::{Timestamp, tz::Offset};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_backup::archive_admission::Clock;
+use solstone_core_backup::archive_readback::scripted::ScriptedRestic;
+use solstone_core_backup::{record_backup_result, record_verification_result};
 use solstone_core_journal_io::{
     activity::{ActivityLease, TeardownLease},
     atomic::{BoundPublicationPrimitive, run_with_bound_publication_fault},
@@ -17,6 +19,7 @@ use solstone_core_journal_io::{
 use solstone_core_retention::{
     Target,
     archive_catalog::codec,
+    archive_offer::OffloadOfferSelection,
     archive_proof::{AcceptedProcessingObservation, ArchiveFileProof, OffloadOffer, OffloadProof},
     marks::{Mark, MarkId, MarkState, Proposal, Register, RemovalClass},
 };
@@ -224,7 +227,7 @@ fn seed_offer(
 
 #[test]
 fn offload_preflight_and_ready_admission_refusals_release_without_effects() {
-    for case in ["selected", "planner_floor", "ready_cancel"] {
+    for case in ["planner_floor", "ready_cancel"] {
         for fault in [
             None,
             Some(MediaPrimitive::CarrierRetirementRootSync),
@@ -241,23 +244,19 @@ fn offload_preflight_and_ready_admission_refusals_release_without_effects() {
             );
             let root = Arc::new(JournalRoot::open(dir.path()).unwrap());
             let config_before = fs::read(dir.path().join("config/journal.json")).unwrap();
-            let id = if case != "selected" {
-                let segment = dir.path().join("chronicle/20261009/120000_60_fixture");
-                fs::create_dir_all(&segment).unwrap();
-                fs::write(segment.join("empty.flac"), b"empty").unwrap();
-                fs::write(segment.join("empty.jsonl"),format!("{}\n",json!({"_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"empty","reason_code":"no_decodable_audio","input_size":5,"attempted_at":"2026-10-09T00:00:00Z"}}))).unwrap();
-                Some(seed_offer(
-                    &root,
-                    dir.path(),
-                    &["empty.flac".into()],
-                    &"a".repeat(64),
-                    &"b".repeat(64),
-                    &["/owned/empty.flac".into()],
-                    true,
-                ))
-            } else {
-                None
-            };
+            let segment = dir.path().join("chronicle/20261009/120000_60_fixture");
+            fs::create_dir_all(&segment).unwrap();
+            fs::write(segment.join("empty.flac"), b"empty").unwrap();
+            fs::write(segment.join("empty.jsonl"),format!("{}\n",json!({"_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"empty","reason_code":"no_decodable_audio","input_size":5,"attempted_at":"2026-10-09T00:00:00Z"}}))).unwrap();
+            let id = seed_offer(
+                &root,
+                dir.path(),
+                &["empty.flac".into()],
+                &"a".repeat(64),
+                &"b".repeat(64),
+                &["/owned/empty.flac".into()],
+                true,
+            );
             let slot = operation::new_slot();
             let clock = clock();
             let begin =
@@ -268,23 +267,12 @@ fn offload_preflight_and_ready_admission_refusals_release_without_effects() {
                     if case == "ready_cancel" {
                         CUT.with(|cut| cut.set(Cut::CancelAfterPreflight));
                     }
-                    if case == "selected" {
-                        create_selected(
-                            &worker_slot,
-                            begin,
-                            vec![],
-                            Offset::UTC.to_datetime(Timestamp::now()).date(),
-                            Timestamp::now(),
-                            Path::new("/must-not-open/restic"),
-                        );
-                    } else {
-                        create_planned(
-                            &worker_slot,
-                            begin,
-                            solstone_core_time::at_offset(Timestamp::now(), Offset::UTC),
-                            Path::new("/must-not-open/restic"),
-                        );
-                    }
+                    create_planned(
+                        &worker_slot,
+                        begin,
+                        solstone_core_time::at_offset(Timestamp::now(), Offset::UTC),
+                        Path::new("/must-not-open/restic"),
+                    );
                 };
                 if let Some(fault) = fault {
                     run_with_media_hook(
@@ -349,31 +337,176 @@ fn offload_preflight_and_ready_admission_refusals_release_without_effects() {
             released(&slot, &root, &clock);
             let report = view.report.unwrap();
             match case {
-                "selected" | "planner_floor" => assert!(report.get("admission").is_none()),
+                "planner_floor" => assert!(report.get("admission").is_none()),
                 "ready_cancel" => assert!(report.get("admission").is_some()),
                 _ => unreachable!(),
             }
-            if let Some(id) = id {
-                let register =
-                    solstone_core_retention::review_context::load_at_root(&root).unwrap();
-                assert!(!register.marks.contains_key(&id));
-                let groups = report["planning"]["reconciliation"]["groups"]
-                    .as_array()
-                    .unwrap();
-                assert!(
-                    groups
-                        .iter()
-                        .any(|group| group["disposition"]["publication"]["effect"] == "published")
+            let register = solstone_core_retention::review_context::load_at_root(&root).unwrap();
+            assert!(!register.marks.contains_key(&id));
+            let groups = report["planning"]["reconciliation"]["groups"]
+                .as_array()
+                .unwrap();
+            assert!(
+                groups
+                    .iter()
+                    .any(|group| group["disposition"]["publication"]["effect"] == "published")
+            );
+            assert_eq!(
+                fs::read(
+                    dir.path()
+                        .join("chronicle/20261009/120000_60_fixture/empty.flac")
+                )
+                .unwrap(),
+                b"empty"
+            );
+        }
+    }
+}
+
+/// How a run that uploaded and offered both files ended.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Created {
+    Settled,
+    OfferSaveUnsure,
+    ActorPanicked,
+}
+
+/// The worker lets go of the backup only when everything it did is known to
+/// have settled. Anything less keeps the slot and the journal, and says so.
+#[test]
+fn a_run_that_offered_lets_go_only_when_all_of_it_settled() {
+    for case in [
+        Created::Settled,
+        Created::OfferSaveUnsure,
+        Created::ActorPanicked,
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = tempfile::tempdir().unwrap();
+        let restic = ScriptedRestic::place(folder.path()).unwrap();
+        config(dir.path(), Some(1));
+        let now = json!(Timestamp::now().as_second());
+        record_backup_result(
+            dir.path(),
+            "ok",
+            now.clone(),
+            json!("ready"),
+            serde_json::Value::Null,
+            None,
+            None,
+        )
+        .unwrap();
+        record_verification_result(
+            dir.path(),
+            "ok",
+            now,
+            serde_json::Value::Null,
+            json!("1/52"),
+        )
+        .unwrap();
+        let segment = dir.path().join("chronicle/20261009/120000_60_fixture");
+        fs::create_dir_all(&segment).unwrap();
+        for name in ["file1.flac", "file2.flac"] {
+            fs::write(segment.join(name), name).unwrap();
+            let header = json!({"_solstone_processing":{
+                "schema":"solstone.processing.v1","handler":"transcribe","state":"analyzed",
+                "reason_code":"ok","input_size":name.len(),"attempted_at":"2026-10-09T00:00:00Z"
+            }});
+            fs::write(
+                segment.join(name).with_extension("jsonl"),
+                format!("{header}\n{{\"start\":0,\"text\":\"synthetic\"}}\n"),
+            )
+            .unwrap();
+        }
+        let root = Arc::new(JournalRoot::open(dir.path()).unwrap());
+        let clock = clock();
+        let slot = operation::new_slot();
+        let begin = begin_owned(&slot, "offload", Arc::clone(&root), Arc::clone(&clock)).unwrap();
+        let worker_slot = Arc::clone(&slot);
+        let program = restic.program().to_owned();
+        thread::spawn(move || {
+            if case == Created::ActorPanicked {
+                CUT.with(|cut| cut.set(Cut::ActorPanic));
+            }
+            let run = || {
+                create_planned(
+                    &worker_slot,
+                    begin,
+                    solstone_core_time::at_offset(Timestamp::now(), Offset::UTC),
+                    &program,
                 );
+            };
+            if case == Created::OfferSaveUnsure {
+                // Nothing needed reconciling, so the first save is the offer's.
+                let (_, fired) = run_with_bound_publication_fault(
+                    BoundPublicationPrimitive::ParentSync,
+                    1,
+                    13,
+                    run,
+                );
+                assert!(fired);
+            } else {
+                run();
+            }
+        })
+        .join()
+        .unwrap();
+        let view = operation::current(&slot).unwrap();
+        let report = view.report.unwrap();
+        assert_eq!(restic.ran("backup"), 1, "{case:?}: {report}");
+        assert_eq!(restic.ran("dump"), 2);
+        assert_eq!(report["planning"]["reconciliation"]["groups"], json!([]));
+        let creation = &report["creation"];
+        assert_eq!(creation["source_copies"].as_array().unwrap().len(), 2);
+        assert_eq!(
+            creation["offers"]["archive_reads"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        let effect = &creation["offers"]["publication"]["effect"];
+        if case == Created::Settled {
+            assert_eq!(view.phase, "done", "{report}");
+            assert_eq!(effect, "published");
+            assert_eq!(report["settlement"]["state"], "settled");
+            assert_eq!(report["runtime"]["state"], "completed");
+            assert!(
+                creation["source_copies"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|copy| copy["cleanup"] == "complete")
+            );
+            assert!(slot.lock().unwrap().archive.reservation.is_none());
+            released(&slot, &root, &clock);
+        } else {
+            assert_ne!(view.phase, "done", "{case:?}");
+            let state = slot.lock().unwrap();
+            let [retained] = state.archive.retained.as_slice() else {
+                panic!("{case:?}: the run is not held")
+            };
+            assert!(retained.custody().is_some());
+            let ArchivePayload::Offload(owner) = retained.payload() else {
+                panic!("actual offload owner")
+            };
+            if case == Created::OfferSaveUnsure {
+                assert_eq!(effect, "published_uncertain");
+                assert_eq!(report["settlement"]["state"], "held");
+                assert!(owner.runtime().is_none());
+            } else {
+                assert_eq!(effect, "published");
+                assert_eq!(report["settlement"]["state"], "unknown");
                 assert_eq!(
-                    fs::read(
-                        dir.path()
-                            .join("chronicle/20261009/120000_60_fixture/empty.flac")
-                    )
-                    .unwrap(),
-                    b"empty"
+                    owner.runtime().unwrap().state(),
+                    DirectReadFinishState::Unknown
                 );
             }
+            drop(state);
+            blocked(&slot, &root, &clock);
+        }
+        // Whatever the run came to, the originals are the owner's to delete.
+        for name in ["file1.flac", "file2.flac"] {
+            assert_eq!(fs::read(segment.join(name)).unwrap(), name.as_bytes());
         }
     }
 }
@@ -382,15 +515,11 @@ fn offload_preflight_and_ready_admission_refusals_release_without_effects() {
 fn closed_offload_returns_are_send_static() {
     fn check<T: Send + 'static>() {}
     check::<OffloadReturn>();
-    check::<SettledReport>();
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 enum InstalledCut {
-    SelectedComplete,
-    SelectedUncertain,
-    SelectedActorPanic,
     PlannedComplete,
     PlannedFinishPanic,
 }
@@ -413,22 +542,15 @@ fn packaged_owned_offload_worker() {
     )
     .unwrap();
     let root = Arc::new(JournalRoot::open(&input.journal).unwrap());
-    let planned = matches!(
-        input.case,
-        InstalledCut::PlannedComplete | InstalledCut::PlannedFinishPanic
+    seed_offer(
+        &root,
+        &input.journal,
+        &["file1.flac".into(), "file2.flac".into()],
+        &input.repository_id,
+        &input.snapshot_id,
+        &input.archive_paths,
+        false,
     );
-    let names = vec!["file1.flac".into(), "file2.flac".into()];
-    if planned {
-        seed_offer(
-            &root,
-            &input.journal,
-            &names,
-            &input.repository_id,
-            &input.snapshot_id,
-            &input.archive_paths,
-            false,
-        );
-    }
     let clock = clock();
     let slot = operation::new_slot();
     let begin = begin_owned(&slot, "offload", Arc::clone(&root), Arc::clone(&clock)).unwrap();
@@ -444,33 +566,15 @@ fn packaged_owned_offload_worker() {
             .set_write_timeout(Some(std::time::Duration::from_secs(30)))
             .unwrap();
         CONTROL.with(|control| *control.borrow_mut() = Some(stream));
-        if mode == InstalledCut::SelectedActorPanic {
-            CUT.with(|cut| cut.set(Cut::ActorPanic));
-        }
         let run = || {
-            if planned {
-                create_planned(
-                    &worker_slot,
-                    begin,
-                    solstone_core_time::at_offset(Timestamp::now(), Offset::UTC),
-                    &restic,
-                );
-            } else {
-                create_selected(
-                    &worker_slot,
-                    begin,
-                    vec![selection(names)],
-                    jiff::civil::date(2026, 10, 10),
-                    Timestamp::now(),
-                    &restic,
-                );
-            }
+            create_planned(
+                &worker_slot,
+                begin,
+                solstone_core_time::at_offset(Timestamp::now(), Offset::UTC),
+                &restic,
+            );
         };
-        if mode == InstalledCut::SelectedUncertain {
-            let (_, fired) =
-                run_with_bound_publication_fault(BoundPublicationPrimitive::ParentSync, 1, 13, run);
-            assert!(fired);
-        } else if mode == InstalledCut::PlannedFinishPanic {
+        if mode == InstalledCut::PlannedFinishPanic {
             let (_, fired) = run_with_media_hook(
                 MediaPrimitive::CarrierRetirementRootSync,
                 || panic!("actual consuming Runtime finish cut"),
@@ -488,10 +592,7 @@ fn packaged_owned_offload_worker() {
     let current = state.current.as_ref().unwrap();
     let view = current.view.clone();
     assert!(!current.worker_active);
-    let complete = matches!(
-        mode,
-        InstalledCut::SelectedComplete | InstalledCut::PlannedComplete
-    );
+    let complete = mode == InstalledCut::PlannedComplete;
     let report = view.report.as_ref().unwrap();
     if complete {
         assert_eq!(view.phase, "done", "actual report={report}");
@@ -505,64 +606,22 @@ fn packaged_owned_offload_worker() {
         let ArchivePayload::Offload(owner) = retained.payload() else {
             panic!("actual offload owner")
         };
-        match mode {
-            InstalledCut::SelectedUncertain => {
-                let hold = owner.creation_hold().unwrap();
-                assert!(hold.offers().unwrap().publication().is_some());
-                assert_eq!(
-                    report["offers"]["publication"]["effect"],
-                    "published_uncertain"
-                );
-                assert_eq!(report["source_copies"].as_array().unwrap().len(), 2);
-                assert_eq!(
-                    report["offers"]["archive_reads"].as_array().unwrap().len(),
-                    2
-                );
-            }
-            InstalledCut::SelectedActorPanic => {
-                assert_eq!(
-                    owner.runtime().unwrap().state(),
-                    DirectReadFinishState::Unknown
-                );
-                assert_eq!(report["offers"]["publication"]["effect"], "published");
-                assert_eq!(report["source_copies"].as_array().unwrap().len(), 2);
-                assert_eq!(report["settlement"]["state"], "unknown");
-            }
-            InstalledCut::PlannedFinishPanic => {
-                assert!(owner.plan_report().is_some());
-                assert!(owner.runtime().is_none());
-                assert_eq!(report["runtime"]["state"], "unknown");
-                assert_eq!(report["settlement"]["state"], "settled");
-            }
-            _ => unreachable!(),
-        }
+        assert!(owner.plan_report().is_some());
+        assert!(owner.runtime().is_none());
+        assert_eq!(report["runtime"]["state"], "unknown");
+        assert_eq!(report["settlement"]["state"], "settled");
     }
-    if planned {
-        assert_eq!(report["planning"]["phase"], "already_satisfied");
-        assert!(report["creation"].is_null());
-        assert_eq!(report["planning"]["local"]["total"]["total_bytes"], 4194324);
-        assert_eq!(
-            report["planning"]["initial_projection"]["eligible_bytes"],
-            4194324
-        );
-        assert_eq!(
-            report["planning"]["initial_projection"]["projected_local_bytes"],
-            0
-        );
-    } else if complete {
-        assert_eq!(report["source_copies"].as_array().unwrap().len(), 2);
-        assert!(
-            report["source_copies"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .all(|copy| copy["cleanup"] == "complete")
-        );
-        assert_eq!(
-            report["offers"]["archive_reads"].as_array().unwrap().len(),
-            2
-        );
-    }
+    assert_eq!(report["planning"]["phase"], "already_satisfied");
+    assert!(report["creation"].is_null());
+    assert_eq!(report["planning"]["local"]["total"]["total_bytes"], 4194324);
+    assert_eq!(
+        report["planning"]["initial_projection"]["eligible_bytes"],
+        4194324
+    );
+    assert_eq!(
+        report["planning"]["initial_projection"]["projected_local_bytes"],
+        0
+    );
     let facts = json!({"case":mode,"harness_pid":std::process::id(),"report":report,"complete":complete,"retained":state.archive.retained.len(),"original_guard":!complete});
     drop(state);
     if complete {

@@ -71,120 +71,6 @@ impl From<std::io::Error> for OffloadOfferRefusal {
     }
 }
 
-enum OfferArchiveOwner<'clock> {
-    Pending(Box<ReadOperation<'clock>>),
-    Failed(crate::archive_approval::ArchiveApprovalFailure<'clock>),
-}
-
-/// Failed verification keeps the original read, inputs and attempted targets.
-#[must_use]
-pub struct OffloadOfferFailure<'clock> {
-    observed: Box<ObservedOffloadOffers>,
-    owner: OfferArchiveOwner<'clock>,
-    reason: OffloadOfferRefusal,
-}
-
-impl OffloadOfferFailure<'_> {
-    pub fn reason(&self) -> &OffloadOfferRefusal {
-        &self.reason
-    }
-    pub fn observed(&self) -> &ObservedOffloadOffers {
-        &self.observed
-    }
-    pub fn journal_root(&self) -> &Arc<JournalRoot> {
-        match &self.owner {
-            OfferArchiveOwner::Pending(read) => read.journal_root(),
-            OfferArchiveOwner::Failed(failure) => failure.journal_root(),
-        }
-    }
-    pub fn activity(&self) -> &Arc<ActivityLease> {
-        match &self.owner {
-            OfferArchiveOwner::Pending(read) => read.activity(),
-            OfferArchiveOwner::Failed(failure) => failure.activity(),
-        }
-    }
-    pub fn archive_reads(
-        &self,
-    ) -> impl Iterator<Item = crate::remove_marked::ArchiveReadState<'_>> {
-        match &self.owner {
-            OfferArchiveOwner::Pending(_) => crate::archive_approval::ArchiveReadStates::empty(),
-            OfferArchiveOwner::Failed(failure) => failure.read_states(),
-        }
-    }
-    pub fn readback_error(&self) -> Option<ReadbackError> {
-        match &self.owner {
-            OfferArchiveOwner::Failed(failure) => match failure.reason() {
-                crate::archive_approval::ArchiveApprovalError::Readback(error) => Some(*error),
-                _ => None,
-            },
-            OfferArchiveOwner::Pending(_) => None,
-        }
-    }
-    pub fn cleanup(&self) -> Option<solstone_core_journal_io::media::Cleanup> {
-        match &self.owner {
-            OfferArchiveOwner::Failed(failure) => match failure.reason() {
-                crate::archive_approval::ArchiveApprovalError::Cleanup(cleanup) => Some(*cleanup),
-                _ => None,
-            },
-            OfferArchiveOwner::Pending(_) => None,
-        }
-    }
-    pub fn native_error(&self) -> Option<&std::io::Error> {
-        match &self.owner {
-            OfferArchiveOwner::Failed(failure) => match failure.reason() {
-                crate::archive_approval::ArchiveApprovalError::Native(error) => Some(error),
-                _ => None,
-            },
-            OfferArchiveOwner::Pending(_) => None,
-        }
-    }
-}
-
-/// Actual archive confirmation; no public constructor or removal authority.
-#[must_use]
-pub struct VerifiedOffloadOffers<'clock> {
-    observed: Box<ObservedOffloadOffers>,
-    approval: crate::archive_approval::ArchiveApprovalBatch<'clock>,
-}
-
-impl VerifiedOffloadOffers<'_> {
-    pub fn observed(&self) -> &ObservedOffloadOffers {
-        &self.observed
-    }
-    pub fn marks(&self) -> &[crate::marks::Mark] {
-        self.approval.expected_marks()
-    }
-    pub fn journal_root(&self) -> &Arc<JournalRoot> {
-        self.approval.journal_root()
-    }
-    pub fn activity(&self) -> &Arc<ActivityLease> {
-        self.approval.activity()
-    }
-    pub fn archive_reads(
-        &self,
-    ) -> impl Iterator<Item = crate::remove_marked::ArchiveReadState<'_>> {
-        self.approval.read_states()
-    }
-}
-
-/// Publication facts and all original verification owners remain together.
-#[must_use]
-pub struct OffloadOfferOutcome<'clock> {
-    verified: VerifiedOffloadOffers<'clock>,
-    publication: Result<crate::mark_mutation::BoundMutationOutcome, OffloadOfferRefusal>,
-}
-
-impl OffloadOfferOutcome<'_> {
-    pub fn verified(&self) -> &VerifiedOffloadOffers<'_> {
-        &self.verified
-    }
-    pub fn publication(
-        &self,
-    ) -> &Result<crate::mark_mutation::BoundMutationOutcome, OffloadOfferRefusal> {
-        &self.publication
-    }
-}
-
 /// Actual retained bytes and accepted processing observed under writer claims.
 pub struct ObservedOffloadFile {
     name: String,
@@ -913,48 +799,6 @@ fn preflight_verification(
         .map_err(OffloadOfferRefusal::Readback)
 }
 
-/// Verify captured inputs through actual sequential archive readback. All short
-/// locks end before helper work; every result retains the original read owners.
-/// Runtime cooperation/settlement remains a prerequisite for invocation.
-pub fn verify_offload_offers<'clock>(
-    read: ReadOperation<'clock>,
-    observed: ObservedOffloadOffers,
-    proofs: Vec<OffloadProof>,
-    today: Date,
-    now: Timestamp,
-) -> Result<VerifiedOffloadOffers<'clock>, OffloadOfferFailure<'clock>> {
-    let observed = Box::new(observed);
-    #[cfg(any(unix, windows))]
-    let candidates = candidate_marks(&observed, &read, proofs, now).and_then(|marks| {
-        preflight_verification(&read, &observed, &marks, today, now)?;
-        Ok(marks)
-    });
-    #[cfg(not(any(unix, windows)))]
-    let candidates: Result<Vec<crate::marks::Mark>, OffloadOfferRefusal> = {
-        let _parameters = (proofs, today, now);
-        Err(OffloadOfferRefusal::Unsupported)
-    };
-    let marks = match candidates {
-        Ok(marks) => marks,
-        Err(reason) => {
-            return Err(OffloadOfferFailure {
-                observed,
-                owner: OfferArchiveOwner::Pending(Box::new(read)),
-                reason,
-            });
-        }
-    };
-    let carrier = Arc::clone(read.carrier());
-    match crate::archive_approval::create_archive_approval_batch(read, carrier, &marks) {
-        Ok(approval) => Ok(VerifiedOffloadOffers { observed, approval }),
-        Err(failure) => Err(OffloadOfferFailure {
-            observed,
-            owner: OfferArchiveOwner::Failed(failure),
-            reason: OffloadOfferRefusal::Approval,
-        }),
-    }
-}
-
 #[cfg(any(unix, windows))]
 fn check_active_witnesses(
     root: &Arc<JournalRoot>,
@@ -1002,7 +846,7 @@ fn check_active_witnesses(
 #[cfg(any(unix, windows))]
 fn publish_with_approval(
     observed: &ObservedOffloadOffers,
-    approval: crate::archive_approval::ArchiveApprovalRef<'_, '_>,
+    approval: &crate::archive_approval::OwnedArchiveApprovalBatch,
     today: Date,
     now: Timestamp,
 ) -> Result<crate::mark_mutation::BoundMutationOutcome, OffloadOfferRefusal> {
@@ -1064,29 +908,6 @@ fn publish_with_approval(
     guard
         .publish()
         .map_err(|error| OffloadOfferRefusal::Register(Box::new(error)))
-}
-
-/// Publish only after the private orchestrator retains confirmed, fully synced
-/// witness-write receipts. This entry checks fresh current identity, not append
-/// durability; readable history alone cannot satisfy the caller's receipt gate.
-/// The returned outcome retains all verification and native owners on failure.
-pub fn publish_offload_offers<'clock>(
-    verified: VerifiedOffloadOffers<'clock>,
-    today: Date,
-    now: Timestamp,
-) -> OffloadOfferOutcome<'clock> {
-    #[cfg(any(unix, windows))]
-    let publication =
-        publish_with_approval(&verified.observed, verified.approval.view(), today, now);
-    #[cfg(not(any(unix, windows)))]
-    let publication = {
-        let _parameters = (today, now);
-        Err(OffloadOfferRefusal::Unsupported)
-    };
-    OffloadOfferOutcome {
-        verified,
-        publication,
-    }
 }
 
 #[cfg(all(test, unix))]

@@ -567,6 +567,8 @@ mod plan {
     }
 }
 
+#[cfg(all(test, unix, feature = "full-tests"))]
+pub(crate) use unix::FileSyncUncertainty;
 #[cfg(unix)]
 mod unix {
     use std::ffi::OsStr;
@@ -656,11 +658,11 @@ mod unix {
 
     /// Thread-bound fixture state only; Drop never disposes any native owner.
     #[cfg(all(test, feature = "full-tests"))]
-    pub(super) struct FileSyncUncertainty(std::rc::Rc<FileSyncState>);
+    pub(crate) struct FileSyncUncertainty(std::rc::Rc<FileSyncState>);
 
     #[cfg(all(test, feature = "full-tests"))]
     impl FileSyncUncertainty {
-        pub(super) fn arm() -> io::Result<Self> {
+        pub(crate) fn arm() -> io::Result<Self> {
             FILE_SYNC_FAULT.with(|cell| {
                 let mut slot = cell.borrow_mut();
                 if slot.is_some() {
@@ -674,7 +676,7 @@ mod unix {
                 Ok(Self(state))
             })
         }
-        pub(super) fn observations(&self) -> (usize, bool) {
+        pub(crate) fn observations(&self) -> (usize, bool) {
             (self.0.calls.get(), self.0.consumed.get())
         }
     }

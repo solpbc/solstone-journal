@@ -82,13 +82,13 @@ impl OwnedVerifiedOffloadOffers {
         &self.observed
     }
     pub fn marks(&self) -> &[Mark] {
-        self.approval.view().expected_marks()
+        self.approval.expected_marks()
     }
     pub fn journal_root(&self) -> &Arc<JournalRoot> {
-        self.approval.view().journal_root()
+        self.approval.journal_root()
     }
     pub fn activity(&self) -> &Arc<ActivityLease> {
-        self.approval.view().activity()
+        self.approval.activity()
     }
     pub fn archive_reads(&self) -> impl Iterator<Item = ArchiveReadState<'_>> {
         self.approval.read_states()
@@ -138,7 +138,7 @@ impl OwnedOffloadOfferOutcome {
             publication,
         } = self;
         let OwnedVerifiedOffloadOffers { observed, approval } = verified;
-        let marks = approval.view().expected_marks().to_vec();
+        let marks = approval.expected_marks().to_vec();
         match approval.settle().release() {
             Ok((read, reads)) => Ok(OwnedSettledOffloadOffers {
                 observed,
@@ -326,8 +326,7 @@ pub fn publish_owned_offload_offers(
     now: Timestamp,
 ) -> OwnedOffloadOfferOutcome {
     #[cfg(any(unix, windows))]
-    let publication =
-        publish_with_approval(&verified.observed, verified.approval.view(), today, now);
+    let publication = publish_with_approval(&verified.observed, &verified.approval, today, now);
     #[cfg(not(any(unix, windows)))]
     let publication = {
         let _parameters = (today, now);

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Finite creation and planning workers retain their original admission owners.
+//! The finite planning worker retains its original admission owners.
 
 use std::{
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Arc,
 };
 
-use jiff::{Timestamp, ZonedDateTime, civil::Date};
+use jiff::ZonedDateTime;
 use serde_json::json;
 use solstone_core_backup::archive_activity::{
     ArchivePreparationCustody, OwnedArchivePreparationInput, OwnedPreparedArchiveHold,
@@ -18,16 +18,13 @@ use solstone_core_backup_runtime::{
     OwnedArchiveAdmissionFailure, OwnedDirectReadFinish, UreqHttpTransport,
     admit_prepared_archive_owned_creator_installed, resolve_rclone_member,
 };
-use solstone_core_journal_io::media::RootActivityCarrier;
 use solstone_core_offload::run::{
-    self, OwnedOffloadCreationFinish, OwnedOffloadCreationHold, OwnedOffloadInputFailure,
-    OwnedOffloadInputs, OwnedOffloadPlanFinish, OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure,
-    OwnedOffloadPlanInputs, SettledOffloadCreationReport, SettledOffloadPlanReport,
+    self, OwnedOffloadPlanFinish, OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure,
+    OwnedOffloadPlanInputs, SettledOffloadPlanReport,
 };
 use solstone_core_offload::run_record::{
     RunEnd, RunRecord, refused_admission, refused_by_archive, refused_plan,
 };
-use solstone_core_retention::archive_offer::OffloadOfferSelection;
 
 use super::{
     ArchivePayload, ArchiveTicket, OwnedArchiveBegin, Reservation, entry_current, return_owned,
@@ -38,102 +35,36 @@ use crate::{
     operation::{SharedOperationSlot, Terminal},
 };
 
-enum Request {
-    Selected {
-        selections: Vec<OffloadOfferSelection>,
-        today: Date,
-        now: Timestamp,
-    },
-    Planned(ZonedDateTime),
-}
-
-enum Inputs {
-    Selected {
-        ready: Box<OwnedOffloadInputs>,
-        today: Date,
-        now: Timestamp,
-    },
-    Planned(Box<OwnedOffloadPlanInputs>),
-}
-impl Inputs {
-    fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        match self {
-            Self::Selected { ready, .. } => ready.carrier(),
-            Self::Planned(ready) => ready.carrier(),
-        }
-    }
-    fn facts(&self) -> serde_json::Value {
-        match self {
-            Self::Selected { ready, .. } => offload_report::selected_inputs(ready),
-            Self::Planned(ready) => offload_report::planned_inputs(ready),
-        }
-    }
-}
-enum InputFailure {
-    Selected(OwnedOffloadInputFailure),
-    Planned(OwnedOffloadPlanInputFailure),
-}
-impl InputFailure {
-    fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        match self {
-            Self::Selected(failure) => failure.carrier(),
-            Self::Planned(failure) => failure.carrier(),
-        }
-    }
-    fn facts(&self) -> serde_json::Value {
-        match self {
-            Self::Selected(failure) => offload_report::selected_input_failure(failure),
-            Self::Planned(failure) => offload_report::planned_input_failure(failure),
-        }
-    }
-}
-enum ActorHold {
-    Selected(Box<OwnedOffloadCreationHold>),
-    Planned(Box<OwnedOffloadPlanHold>),
-}
-impl ActorHold {
-    fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        match self {
-            Self::Selected(hold) => hold.carrier(),
-            Self::Planned(hold) => hold.carrier(),
-        }
-    }
-}
-enum SettledReport {
-    Selected(Box<SettledOffloadCreationReport>),
-    Planned(Box<SettledOffloadPlanReport>),
-}
-
 enum ReturnState {
     UnusedRetirement(Box<solstone_core_backup::archive_activity::OwnedUnusedArchiveRetirement>),
     AdmissionClosed(OwnedArchiveAdmissionFailure),
     Refused(OwnedDirectReadFinish),
     Preflight {
         prepared: Box<OwnedPreparedArchiveHold>,
-        failure: InputFailure,
+        failure: OwnedOffloadPlanInputFailure,
     },
     Admission {
-        input: Inputs,
+        input: Box<OwnedOffloadPlanInputs>,
         failure: OwnedArchiveAdmissionFailure,
     },
     Entry {
-        input: Inputs,
+        input: Box<OwnedOffloadPlanInputs>,
         admitted: Box<OwnedAdmittedArchiveHold>,
         outside: DirectReadFinishOwner,
     },
     Held {
-        actor: ActorHold,
+        actor: Box<OwnedOffloadPlanHold>,
         outside: DirectReadFinishOwner,
     },
     Finished {
-        report: SettledReport,
+        report: Box<SettledOffloadPlanReport>,
         runtime: OwnedDirectReadFinish,
     },
     ActorUnknown {
         runtime: OwnedDirectReadFinish,
     },
     FinishUnknown {
-        report: SettledReport,
+        report: Box<SettledOffloadPlanReport>,
     },
 }
 
@@ -143,15 +74,6 @@ pub struct OffloadReturn {
     state: ReturnState,
 }
 
-impl Inputs {
-    fn unstaged(&self) -> bool {
-        match self {
-            Self::Selected { ready, .. } => ready.unstaged(),
-            Self::Planned(_) => true,
-        }
-    }
-}
-
 impl OffloadReturn {
     /// End a creation refused before any archive writer, copy or record: the
     /// preflight, admission and entry refusals. Every later state holds.
@@ -159,11 +81,7 @@ impl OffloadReturn {
         let held = |state| Err(Box::new(Self { state }));
         match self.state {
             ReturnState::Preflight { prepared, failure } => {
-                let unstaged = match &failure {
-                    InputFailure::Selected(failure) => failure.unstaged(),
-                    InputFailure::Planned(_) => true,
-                };
-                if !unstaged || !Arc::ptr_eq(prepared.carrier(), failure.carrier()) {
+                if !Arc::ptr_eq(prepared.carrier(), failure.carrier()) {
                     return held(ReturnState::Preflight { prepared, failure });
                 }
                 drop(failure);
@@ -173,15 +91,15 @@ impl OffloadReturn {
                     })
                 })
             }
-            ReturnState::Admission { input, failure } if input.unstaged() => {
+            ReturnState::Admission { input, failure } => {
                 if !failure
                     .carrier()
                     .is_some_and(|carrier| Arc::ptr_eq(input.carrier(), carrier))
                 {
                     return held(ReturnState::Admission { input, failure });
                 }
-                // Unstaged planning inputs hold only a shared carrier. Drop
-                // them before the actual admission owner attempts retirement.
+                // Planning inputs hold only a shared carrier. Drop them before
+                // the actual admission owner attempts retirement.
                 drop(input);
                 match failure.release() {
                     Ok(()) => Ok(()),
@@ -192,7 +110,7 @@ impl OffloadReturn {
                 input,
                 admitted,
                 outside,
-            } if input.unstaged() => {
+            } => {
                 if !Arc::ptr_eq(input.carrier(), admitted.carrier())
                     || !Arc::ptr_eq(admitted.carrier(), outside.carrier())
                     || !Arc::ptr_eq(admitted.owned_clock(), outside.owned_clock())
@@ -251,89 +169,29 @@ impl OffloadReturn {
             _ => None,
         }
     }
-    pub fn selected_input_failure(&self) -> Option<&OwnedOffloadInputFailure> {
-        match &self.state {
-            ReturnState::Preflight {
-                failure: InputFailure::Selected(failure),
-                ..
-            } => Some(failure),
-            _ => None,
-        }
-    }
     pub fn planned_input_failure(&self) -> Option<&OwnedOffloadPlanInputFailure> {
         match &self.state {
-            ReturnState::Preflight {
-                failure: InputFailure::Planned(failure),
-                ..
-            } => Some(failure),
-            _ => None,
-        }
-    }
-    pub fn selected_ready(&self) -> Option<&OwnedOffloadInputs> {
-        match &self.state {
-            ReturnState::Admission {
-                input: Inputs::Selected { ready, .. },
-                ..
-            }
-            | ReturnState::Entry {
-                input: Inputs::Selected { ready, .. },
-                ..
-            } => Some(ready),
+            ReturnState::Preflight { failure, .. } => Some(failure),
             _ => None,
         }
     }
     pub fn planned_ready(&self) -> Option<&OwnedOffloadPlanInputs> {
         match &self.state {
-            ReturnState::Admission {
-                input: Inputs::Planned(ready),
-                ..
-            }
-            | ReturnState::Entry {
-                input: Inputs::Planned(ready),
-                ..
-            } => Some(ready),
-            _ => None,
-        }
-    }
-    pub fn creation_hold(&self) -> Option<&OwnedOffloadCreationHold> {
-        match &self.state {
-            ReturnState::Held {
-                actor: ActorHold::Selected(hold),
-                ..
-            } => Some(hold),
+            ReturnState::Admission { input, .. } | ReturnState::Entry { input, .. } => Some(input),
             _ => None,
         }
     }
     pub fn plan_hold(&self) -> Option<&OwnedOffloadPlanHold> {
         match &self.state {
-            ReturnState::Held {
-                actor: ActorHold::Planned(hold),
-                ..
-            } => Some(hold),
-            _ => None,
-        }
-    }
-    pub fn creation_report(&self) -> Option<&SettledOffloadCreationReport> {
-        match &self.state {
-            ReturnState::Finished {
-                report: SettledReport::Selected(report),
-                ..
-            }
-            | ReturnState::FinishUnknown {
-                report: SettledReport::Selected(report),
-            } => Some(report),
+            ReturnState::Held { actor, .. } => Some(actor),
             _ => None,
         }
     }
     pub fn plan_report(&self) -> Option<&SettledOffloadPlanReport> {
         match &self.state {
-            ReturnState::Finished {
-                report: SettledReport::Planned(report),
-                ..
+            ReturnState::Finished { report, .. } | ReturnState::FinishUnknown { report } => {
+                Some(report)
             }
-            | ReturnState::FinishUnknown {
-                report: SettledReport::Planned(report),
-            } => Some(report),
             _ => None,
         }
     }
@@ -400,28 +258,6 @@ impl OffloadReturn {
     }
 }
 
-/// Execute selected creation synchronously on the original reserved worker.
-pub fn create_selected<'a>(
-    slot: &SharedOperationSlot,
-    begin: OwnedArchiveBegin,
-    selections: Vec<OffloadOfferSelection>,
-    today: Date,
-    now: Timestamp,
-    restic: impl Into<solstone_core_backup_runtime::ResticInvocation<'a>>,
-) {
-    execute(
-        slot,
-        begin,
-        Request::Selected {
-            selections,
-            today,
-            now,
-        },
-        restic.into(),
-        &mut PlannedRun::default(),
-    );
-}
-
 /// What a planned run leaves to be recorded, kept apart from its owners.
 pub struct PlannedRun {
     pub record: RunRecord,
@@ -446,13 +282,7 @@ pub fn create_planned<'a>(
 ) -> PlannedRun {
     let mut planned = PlannedRun::default();
     let cancellation = begin.budget.cancellation().cloned();
-    execute(
-        slot,
-        begin,
-        Request::Planned(at),
-        restic.into(),
-        &mut planned,
-    );
+    execute(slot, begin, at, restic.into(), &mut planned);
     // Not every refusal along the way says that it was a stop that caused it.
     if cancellation.is_some_and(|stop| stop.is_cancelled())
         && matches!(planned.end, RunEnd::Stalled(_))
@@ -465,7 +295,7 @@ pub fn create_planned<'a>(
 fn execute(
     slot: &SharedOperationSlot,
     begin: OwnedArchiveBegin,
-    request: Request,
+    at: ZonedDateTime,
     restic: solstone_core_backup_runtime::ResticInvocation<'_>,
     planned: &mut PlannedRun,
 ) {
@@ -508,28 +338,11 @@ fn execute(
         #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
         tests::prepared();
         phase = "preflight";
-        let ready = match match request {
-            Request::Selected {
-                selections,
-                today,
-                now,
-            } => run::prepare_owned_offload_inputs(&prepared, &selections, today, now)
-                .map(|ready| Inputs::Selected {
-                    ready: Box::new(ready),
-                    today,
-                    now,
-                })
-                .map_err(InputFailure::Selected),
-            Request::Planned(at) => run::prepare_owned_offload_plan(&prepared, at)
-                .map(|ready| Inputs::Planned(Box::new(ready)))
-                .map_err(InputFailure::Planned),
-        } {
-            Ok(ready) => ready,
+        let ready = match run::prepare_owned_offload_plan(&prepared, at) {
+            Ok(ready) => Box::new(ready),
             Err(failure) => {
-                if let InputFailure::Planned(failure) = &failure {
-                    planned.end = refused_plan(Some(failure.reason()), failure.planning());
-                }
-                terminal.report = Some(failure.facts());
+                planned.end = refused_plan(Some(failure.reason()), failure.planning());
+                terminal.report = Some(offload_report::planned_input_failure(&failure));
                 return Err(ArchivePayload::Offload(Box::new(OffloadReturn {
                     state: ReturnState::Preflight {
                         prepared: Box::new(prepared.into_owned_hold()),
@@ -538,7 +351,7 @@ fn execute(
                 })));
             }
         };
-        terminal.report = Some(ready.facts());
+        terminal.report = Some(offload_report::planned_inputs(&ready));
         #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
         tests::after_preflight(slot);
         phase = "admission";
@@ -627,42 +440,23 @@ fn execute(
     #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
     tests::admitted();
     // The outside finish owner survives actor and owning-settlement unwind.
-    let actor = catch_unwind(AssertUnwindSafe(|| match ready {
-        Inputs::Selected { ready, today, now } => {
-            let actor = run::create_owned_offload_offers(admitted, *ready, today, now);
-            project(&mut terminal, offload_report::creation(&actor));
-            #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
-            tests::after_actor();
-            match actor.finish() {
-                OwnedOffloadCreationFinish::Held(hold) => {
-                    terminal.report = Some(offload_report::creation_hold(&hold));
-                    Err(ActorHold::Selected(hold))
-                }
-                OwnedOffloadCreationFinish::Settled(settled) => {
-                    let (read, report) = settled.into_parts();
-                    terminal.report = Some(offload_report::creation_settled(&report));
-                    Ok((read, SettledReport::Selected(Box::new(report))))
-                }
+    let actor = catch_unwind(AssertUnwindSafe(|| {
+        let actor = run::create_owned_planned_offload_offers(admitted, *ready);
+        project(&mut terminal, offload_report::plan(&actor));
+        #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
+        tests::after_actor();
+        match actor.finish() {
+            OwnedOffloadPlanFinish::Held(hold) => {
+                planned.record.held(&hold);
+                planned.end = refused_plan(hold.reason(), hold.planning());
+                terminal.report = Some(offload_report::plan_hold(&hold));
+                Err(hold)
             }
-        }
-        Inputs::Planned(ready) => {
-            let actor = run::create_owned_planned_offload_offers(admitted, *ready);
-            project(&mut terminal, offload_report::plan(&actor));
-            #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
-            tests::after_actor();
-            match actor.finish() {
-                OwnedOffloadPlanFinish::Held(hold) => {
-                    planned.record.held(&hold);
-                    planned.end = refused_plan(hold.reason(), hold.planning());
-                    terminal.report = Some(offload_report::plan_hold(&hold));
-                    Err(ActorHold::Planned(hold))
-                }
-                OwnedOffloadPlanFinish::Settled(settled) => {
-                    let (read, report) = settled.into_parts();
-                    planned.record.settled(&report);
-                    terminal.report = Some(offload_report::plan_settled(&report));
-                    Ok((read, SettledReport::Planned(Box::new(report))))
-                }
+            OwnedOffloadPlanFinish::Settled(settled) => {
+                let (read, report) = settled.into_parts();
+                planned.record.settled(&report);
+                terminal.report = Some(offload_report::plan_settled(&report));
+                Ok((read, Box::new(report)))
             }
         }
     }));
@@ -683,9 +477,7 @@ fn execute(
                     if runtime.state() == DirectReadFinishState::Completed {
                         terminal.phase = "done".into();
                         terminal.reason_code = None;
-                        if let SettledReport::Planned(report) = &report {
-                            planned.end = planned.record.done(report.planning());
-                        }
+                        planned.end = planned.record.done(report.planning());
                     }
                     ReturnState::Finished { report, runtime }
                 }
@@ -713,6 +505,7 @@ fn execute(
     );
 }
 
+/// What is known so far, kept should the finish that follows never return.
 fn project(terminal: &mut Terminal, report: serde_json::Value) {
     terminal.report = Some(report);
 }

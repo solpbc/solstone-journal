@@ -270,3 +270,6 @@ fn valid_offers_require_exact_source_repository_for_every_row() -> TestResult {
 #[cfg(unix)]
 #[cfg(all(test, feature = "full-tests"))]
 mod packaged;
+
+#[cfg(all(any(target_os = "linux", target_os = "macos"), feature = "full-tests"))]
+mod running;

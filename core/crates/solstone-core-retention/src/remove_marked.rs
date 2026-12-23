@@ -616,11 +616,16 @@ pub fn remove_reviewed(
 }
 
 mod archive_finish;
+#[cfg(all(
+    test,
+    any(target_os = "linux", target_os = "macos"),
+    feature = "full-tests"
+))]
+pub(crate) use archive_finish::remove_reviewed_with_owned_archive_at;
 pub use archive_finish::{
     OwnedReviewedArchiveFinish, OwnedReviewedArchiveRemoval, OwnedReviewedArchiveRun,
-    OwnedSettledReviewedArchiveRemoval, ReviewedArchiveFinish, ReviewedArchiveFinishRefusal,
-    ReviewedArchiveReadReport, ReviewedArchiveReport, ReviewedRemovalFileReport,
-    SettledReviewedArchiveRemoval, remove_reviewed_with_owned_archive,
+    OwnedSettledReviewedArchiveRemoval, ReviewedArchiveFinishRefusal, ReviewedArchiveReadReport,
+    ReviewedArchiveReport, ReviewedRemovalFileReport, remove_reviewed_with_owned_archive,
 };
 mod interrupted;
 pub use interrupted::{InterruptedRemoval, recover_interrupted_removals};
@@ -629,27 +634,6 @@ pub use ordinary_finish::{
     OwnedReviewedRemoval, ReviewedRemovalFinish, ReviewedRemovalFinishRefusal,
     ReviewedRemovalReport,
 };
-
-/// Retains exact archive confirmation and all effects through caller settlement.
-#[must_use]
-pub struct ReviewedArchiveRemoval<'a> {
-    checked: crate::review_context::CheckedReviewContext,
-    approval: ArchiveReviewOwner<'a>,
-    execution: ReviewedExecution,
-}
-
-enum ArchiveReviewOwner<'a> {
-    Finishing(Box<crate::archive_approval::ArchiveApprovalFinishing<'a>>),
-    Pending {
-        _read: Box<solstone_core_backup::archive_readback::ReadOperation<'a>>,
-    },
-    Approval(
-        Result<
-            crate::archive_approval::ArchiveApprovalBatch<'a>,
-            crate::archive_approval::ArchiveApprovalFailure<'a>,
-        >,
-    ),
-}
 
 /// Borrowed retained resources and observed facts, without cleanup authority.
 pub enum ArchiveReadState<'a> {
@@ -667,141 +651,6 @@ pub enum ArchiveReadState<'a> {
         failure: &'a solstone_core_backup::archive_readback::ReadbackFailure,
         cleanup: solstone_core_journal_io::media::Cleanup,
     },
-}
-
-impl ReviewedArchiveRemoval<'_> {
-    pub fn outcome(&self) -> &Outcome {
-        &self.execution.outcome
-    }
-    pub fn refusal(&self) -> Option<&ReviewedRemovalRefusal> {
-        self.execution.refusal.as_ref()
-    }
-    pub fn attempts(&self) -> &[ReviewedFileRemoval] {
-        &self.execution.attempts
-    }
-    pub fn stage_failures(
-        &self,
-    ) -> &[solstone_core_journal_io::media::OwnedMediaFailure<
-        Option<solstone_core_journal_io::media::MediaStage>,
-    >] {
-        &self.execution.stage_failures
-    }
-    pub fn mutation(
-        &self,
-    ) -> Option<
-        &Result<
-            crate::mark_mutation::BoundMutationOutcome,
-            crate::mark_mutation::BoundMutationRefusal,
-        >,
-    > {
-        self.execution.mutation.as_ref()
-    }
-    pub fn journal_root(&self) -> &solstone_core_journal_io::JournalRoot {
-        self.checked.root()
-    }
-    pub fn approval_readback_error(
-        &self,
-    ) -> Option<&solstone_core_backup::archive_readback::ReadbackError> {
-        if let Some(ReviewedRemovalRefusal::Readback(error)) = self.refusal() {
-            return Some(error);
-        }
-        if let ArchiveReviewOwner::Finishing(owner) = &self.approval {
-            return owner.readback_error();
-        }
-        let ArchiveReviewOwner::Approval(approval) = &self.approval else {
-            return None;
-        };
-        match approval.as_ref().err()?.reason() {
-            crate::archive_approval::ArchiveApprovalError::Readback(error) => Some(error),
-            _ => None,
-        }
-    }
-    pub fn approval_cleanup(&self) -> Option<solstone_core_journal_io::media::Cleanup> {
-        let ArchiveReviewOwner::Approval(approval) = &self.approval else {
-            return None;
-        };
-        match approval.as_ref().err()?.reason() {
-            crate::archive_approval::ArchiveApprovalError::Cleanup(cleanup) => Some(*cleanup),
-            _ => None,
-        }
-    }
-    pub fn approval_native_error(&self) -> Option<&std::io::Error> {
-        let ArchiveReviewOwner::Approval(approval) = &self.approval else {
-            return None;
-        };
-        match approval.as_ref().err()?.reason() {
-            crate::archive_approval::ArchiveApprovalError::Native(error) => Some(error),
-            _ => None,
-        }
-    }
-    pub fn archive_journal_root(&self) -> &std::sync::Arc<solstone_core_journal_io::JournalRoot> {
-        match &self.approval {
-            ArchiveReviewOwner::Finishing(owner) => owner.carrier().journal_root(),
-            ArchiveReviewOwner::Pending { _read: read } => read.journal_root(),
-            ArchiveReviewOwner::Approval(Ok(batch)) => batch.journal_root(),
-            ArchiveReviewOwner::Approval(Err(failure)) => failure.journal_root(),
-        }
-    }
-    pub fn archive_activity(
-        &self,
-    ) -> &std::sync::Arc<solstone_core_journal_io::activity::ActivityLease> {
-        match &self.approval {
-            ArchiveReviewOwner::Finishing(owner) => owner.carrier().activity(),
-            ArchiveReviewOwner::Pending { _read: read } => read.activity(),
-            ArchiveReviewOwner::Approval(Ok(batch)) => batch.activity(),
-            ArchiveReviewOwner::Approval(Err(failure)) => failure.activity(),
-        }
-    }
-    pub fn archive_expected_marks(&self) -> Option<&[Mark]> {
-        match &self.approval {
-            ArchiveReviewOwner::Finishing(owner) => Some(owner.expected_marks()),
-            ArchiveReviewOwner::Pending { .. } => None,
-            ArchiveReviewOwner::Approval(Ok(batch)) => Some(batch.expected_marks()),
-            ArchiveReviewOwner::Approval(Err(failure)) => Some(failure.expected_marks()),
-        }
-    }
-    pub fn archive_reads(&self) -> impl Iterator<Item = ArchiveReadState<'_>> {
-        match &self.approval {
-            ArchiveReviewOwner::Finishing(owner) => owner.read_states(),
-            ArchiveReviewOwner::Pending { .. } => {
-                crate::archive_approval::ArchiveReadStates::empty()
-            }
-            ArchiveReviewOwner::Approval(Ok(batch)) => batch.read_states(),
-            ArchiveReviewOwner::Approval(Err(failure)) => failure.read_states(),
-        }
-    }
-}
-
-/// Confirm the selected typed offers using the original admitted archive operation.
-/// Refusal retains that operation; successful readback remains subject to fresh
-/// processing, catalog, consent and native checks at the removal door.
-pub fn remove_reviewed_with_archive<'a>(
-    checked: crate::review_context::CheckedReviewContext,
-    read: solstone_core_backup::archive_readback::ReadOperation<'a>,
-    today: Date,
-    now: Timestamp,
-) -> ReviewedArchiveRemoval<'a> {
-    #[cfg(any(unix, windows))]
-    let selected = preflight_archive_review(&checked, &read);
-    #[cfg(not(any(unix, windows)))]
-    let selected: Result<Vec<Mark>, ReviewedRemovalRefusal> =
-        Err(ReviewedRemovalRefusal::Unsupported);
-    let selected = match selected {
-        Ok(selected) => selected,
-        Err(reason) => {
-            return finish_archive_review_owner(
-                checked,
-                ArchiveReviewOwner::Pending {
-                    _read: Box::new(read),
-                },
-                ReviewedExecution::new(),
-                Err(reason),
-            );
-        }
-    };
-    let carrier = std::sync::Arc::clone(read.carrier());
-    let approval = crate::archive_approval::create_archive_approval_batch(read, carrier, &selected);
-    remove_reviewed_approved(checked, approval, today, now)
 }
 
 #[cfg(any(unix, windows))]
@@ -897,102 +746,6 @@ fn preflight_archive_review(
     revalidate_health(checked.root(), checked.health())
         .map_err(crate::mark_mutation::BoundMutationRefusal::from)?;
     Ok(selected)
-}
-
-pub(crate) fn remove_reviewed_approved<'a>(
-    checked: crate::review_context::CheckedReviewContext,
-    approval: Result<
-        crate::archive_approval::ArchiveApprovalBatch<'a>,
-        crate::archive_approval::ArchiveApprovalFailure<'a>,
-    >,
-    today: Date,
-    now: Timestamp,
-) -> ReviewedArchiveRemoval<'a> {
-    #[cfg(any(unix, windows))]
-    {
-        remove_reviewed_approved_with(checked, approval, today, now, |_, _| {})
-    }
-    #[cfg(not(any(unix, windows)))]
-    {
-        let _parameters = (today, now);
-        finish_archive_review(
-            checked,
-            approval,
-            ReviewedExecution::new(),
-            Err(ReviewedRemovalRefusal::Unsupported),
-        )
-    }
-}
-
-#[cfg(any(unix, windows))]
-fn remove_reviewed_approved_with<'a>(
-    checked: crate::review_context::CheckedReviewContext,
-    approval: Result<
-        crate::archive_approval::ArchiveApprovalBatch<'a>,
-        crate::archive_approval::ArchiveApprovalFailure<'a>,
-    >,
-    today: Date,
-    now: Timestamp,
-    checkpoint: impl FnMut(ReviewedCheckpoint, &Path),
-) -> ReviewedArchiveRemoval<'a> {
-    let mut execution = ReviewedExecution::new();
-    let result = match &approval {
-        Ok(batch) => execute_reviewed_mode(
-            &checked,
-            today,
-            now,
-            &mut execution,
-            Some(batch.view()),
-            checkpoint,
-        ),
-        Err(_) => Err(ReviewedRemovalRefusal::ArchiveApproval),
-    };
-    finish_archive_review(checked, approval, execution, result)
-}
-
-#[cfg(all(test, unix, feature = "full-tests"))]
-pub(crate) fn remove_reviewed_approved_with_test_hook<'a>(
-    checked: crate::review_context::CheckedReviewContext,
-    approval: Result<
-        crate::archive_approval::ArchiveApprovalBatch<'a>,
-        crate::archive_approval::ArchiveApprovalFailure<'a>,
-    >,
-    today: Date,
-    now: Timestamp,
-    checkpoint: impl FnMut(ReviewedCheckpoint, &Path),
-) -> ReviewedArchiveRemoval<'a> {
-    remove_reviewed_approved_with(checked, approval, today, now, checkpoint)
-}
-
-fn finish_archive_review<'a>(
-    checked: crate::review_context::CheckedReviewContext,
-    approval: Result<
-        crate::archive_approval::ArchiveApprovalBatch<'a>,
-        crate::archive_approval::ArchiveApprovalFailure<'a>,
-    >,
-    execution: ReviewedExecution,
-    result: Result<(), ReviewedRemovalRefusal>,
-) -> ReviewedArchiveRemoval<'a> {
-    finish_archive_review_owner(
-        checked,
-        ArchiveReviewOwner::Approval(approval),
-        execution,
-        result,
-    )
-}
-
-fn finish_archive_review_owner<'a>(
-    checked: crate::review_context::CheckedReviewContext,
-    approval: ArchiveReviewOwner<'a>,
-    mut execution: ReviewedExecution,
-    result: Result<(), ReviewedRemovalRefusal>,
-) -> ReviewedArchiveRemoval<'a> {
-    finish_archive_execution(&mut execution, result);
-    ReviewedArchiveRemoval {
-        checked,
-        approval,
-        execution,
-    }
 }
 
 fn finish_archive_execution(
@@ -1375,7 +1128,7 @@ fn valid_reviewed_selection(marks: &[Mark]) -> bool {
 
 #[cfg(any(unix, windows))]
 fn reviewed_admission(
-    archive: Option<crate::archive_approval::ArchiveApprovalRef<'_, '_>>,
+    archive: Option<&crate::archive_approval::OwnedArchiveApprovalBatch>,
     execution: &ReviewedExecution,
 ) -> Result<(), ReviewedRemovalRefusal> {
     if let Some(archive) = archive {
@@ -1394,7 +1147,7 @@ fn reviewed_admission(
 
 #[cfg(any(unix, windows))]
 fn reviewed_archive_processing<'a>(
-    archive: crate::archive_approval::ArchiveApprovalRef<'_, '_>,
+    archive: &crate::archive_approval::OwnedArchiveApprovalBatch,
     mark: &'a Mark,
     group: &ReviewedGroup,
     name: &str,
@@ -1443,7 +1196,7 @@ fn reviewed_archive_processing<'a>(
 
 #[cfg(any(unix, windows))]
 fn reviewed_archive_file(
-    archive: crate::archive_approval::ArchiveApprovalRef<'_, '_>,
+    archive: &crate::archive_approval::OwnedArchiveApprovalBatch,
     mark: &Mark,
     group: &ReviewedGroup,
     name: &str,
@@ -1473,9 +1226,9 @@ fn reviewed_archive_file(
 
 /// Only the retained current verifier can mint the ordinary-age exception.
 #[cfg(any(unix, windows))]
-pub(crate) struct ArchiveRelease<'a, 'op> {
-    archive: crate::archive_approval::ArchiveApprovalRef<'a, 'op>,
-    register: &'a crate::mark_mutation::CheckedMarkGuard<'a, 'op>,
+pub(crate) struct ArchiveRelease<'a> {
+    archive: &'a crate::archive_approval::OwnedArchiveApprovalBatch,
+    register: &'a crate::mark_mutation::CheckedMarkGuard<'a>,
     policy: &'a ReviewedPolicy,
     group: &'a ReviewedGroup,
     mark: &'a Mark,
@@ -1485,7 +1238,7 @@ pub(crate) struct ArchiveRelease<'a, 'op> {
 }
 
 #[cfg(any(unix, windows))]
-impl ArchiveRelease<'_, '_> {
+impl ArchiveRelease<'_> {
     pub(crate) fn revalidate(&self) -> Result<(), ReviewedRemovalRefusal> {
         self.register.revalidate()?;
         self.policy.revalidate()?;
@@ -1588,7 +1341,7 @@ fn execute_reviewed_mode(
     today: Date,
     now: Timestamp,
     execution: &mut ReviewedExecution,
-    archive: Option<crate::archive_approval::ArchiveApprovalRef<'_, '_>>,
+    archive: Option<&crate::archive_approval::OwnedArchiveApprovalBatch>,
     mut checkpoint: impl FnMut(ReviewedCheckpoint, &Path),
 ) -> Result<(), ReviewedRemovalRefusal> {
     use crate::mark_mutation::CheckedMarkGuard;
