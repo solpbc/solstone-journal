@@ -1,0 +1,16 @@
+{
+  "description": "Message shown after hiding an experience that has no activity left showing in search or to connected agents.",
+  "context": "Journal window. Message shown after hiding an experience that has no activity left showing in search or to connected agents.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c3bdcea4ef05587e22977771c5351072f8ae8496044b3d1a4f8b9f42ccdf4ba3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

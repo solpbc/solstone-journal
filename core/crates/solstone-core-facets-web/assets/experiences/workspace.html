@@ -359,7 +359,7 @@
   user-select: none;
 }
 
-/* Inline hide receipt */
+/* What hiding an experience did, with its undo */
 .exp-receipt {
   margin: 0.85rem 1.5rem 0;
   padding: 0.75rem 1rem;
@@ -649,10 +649,6 @@
   background: var(--orange-wash);
 }
 
-.exp-status-banner--hidden {
-  border-left: 3px solid var(--ink-faint);
-}
-
 .exp-summary {
   margin: 0;
   font-size: 0.94rem;
@@ -765,11 +761,31 @@
 .exp-provenance-summary {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+  list-style: none;
   min-height: var(--touch-min, 44px);
   cursor: pointer;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink);
+}
+
+/* A flex summary draws no marker of its own. */
+.exp-provenance-summary::-webkit-details-marker {
+  display: none;
+}
+
+.exp-provenance-summary::before {
+  content: '';
+  flex: none;
+  border-style: solid;
+  border-width: 0.3em 0 0.3em 0.45em;
+  border-color: transparent transparent transparent currentColor;
+  transition: transform 0.15s ease;
+}
+
+.exp-provenance[open] > .exp-provenance-summary::before {
+  transform: rotate(90deg);
 }
 
 .exp-provenance-body {
@@ -852,7 +868,7 @@
   font-weight: 500;
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: var(--touch-min, 44px);
 }
 
 .exp-inline-link:hover {
@@ -1459,7 +1475,7 @@
     updatingKind: null, // 'create' | 'holds' | 'plain'
     updatingBaseline: null,
     updatingPolls: 0,
-    receipt: null, // { facet, anchor_day, id, title }
+    receipt: null, // the experience just hidden
     // Each form is an object of its own, with its error and whether it is being
     // saved, so an answer goes back to the form it is for and to no other.
     editDraft: null,
@@ -1474,6 +1490,7 @@
     listboxOpen: false,
     listSeq: 0,
     detailSeq: 0,
+    provFor: null, // the experience the three below are about
     provOpen: false,
     segOpen: new Set(),
     provHighlight: null,
@@ -1835,9 +1852,19 @@
       el.innerHTML = '';
       return;
     }
+    // Hiding an experience hides nothing in it, so say what still shows.
+    const shown = (state.receipt.hydrated?.activities || []).filter((act) => !act.hidden && !act.missing);
+    const link = t('hide.activities.link', [['quantity', window.JournalI18n.cardinalQuantity(shown.length)]]);
     el.hidden = false;
-    el.innerHTML = `<span>${esc(t('hide.receipt'))}</span>`
+    el.innerHTML = `<span>${esc(shown.length ? t('hide.activities.shown', countArgs(shown.length)) : t('hide.activities.none'))}</span>`
+      + (shown.length === 1 ? `<a class="exp-inline-link" data-exp-receipt-activities href="${esc(activityHref(shown[0], state.receipt))}">${esc(link)}</a>` : '')
+      + (shown.length > 1 ? `<button type="button" class="exp-link-btn" data-exp-receipt-activities>${esc(link)}</button>` : '')
       + `<button type="button" class="exp-btn exp-btn--sm" data-exp-receipt-undo>${esc(t('action.undo'))}</button>`;
+  }
+
+  function activityHref(act, exp) {
+    const facet = act.facet || exp.primary_facet;
+    return `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(facet)}#${encodeURIComponent(facet)}/${encodeURIComponent(act.ref?.id || '')}`;
   }
 
   function cardMetaSummary(exp) {
@@ -2054,12 +2081,21 @@
   }
 
   function resetProvenance() {
+    state.provFor = null;
     state.provOpen = false;
     state.segOpen = new Set();
     state.provHighlight = null;
   }
 
   function renderDetailReadHtml(exp) {
+    const moments = Array.isArray(exp.moments) ? exp.moments : [];
+    const hasStory = Boolean(exp.summary || moments.length);
+    if (state.provFor !== expKey(exp)) {
+      resetProvenance();
+      state.provFor = expKey(exp);
+      // With no story to read, what it is based on is what there is.
+      state.provOpen = !hasStory;
+    }
     const timeRange = formatTimeRange(exp.started_at, exp.ended_at);
     const metaParts = [facetTitle(exp.primary_facet), formatDayHeading(exp.anchor_day), timeRange].filter(Boolean);
     const people = (exp.hydrated?.people || []).map((p) => p.name).filter(Boolean);
@@ -2072,6 +2108,7 @@
     html += `<div class="exp-detail-head">`
       + `<div class="exp-detail-meta">${facetMarkHtml(exp.primary_facet)}<span>${esc(metaParts.join(' · '))}</span>`
       + (hasAnyHold(exp) ? `<span class="exp-cue">${esc(t('cue.edited'))}</span>` : '')
+      + (exp.hidden ? `<span class="exp-cue exp-cue--muted">${esc(t('cue.hidden'))}</span>` : '')
       + `</div>`
       + `<h2 class="exp-detail-title">${esc(exp.title || facetTitle(exp.primary_facet))}</h2>`;
 
@@ -2082,15 +2119,12 @@
       html += '</div>';
     }
 
-    const receiptShowsThisExp = Boolean(
-      state.receipt
-      && state.receipt.id === exp.id
-      && state.receipt.primary_facet === exp.primary_facet
-    );
     html += `<div class="exp-detail-actions">`
       + sharingHtml('detailActionsHtml', exp)
       + `<button type="button" class="exp-btn exp-btn--sm" data-exp-edit>${esc(t('action.edit'))}</button>`
-      + (exp.hidden ? '' : `<button type="button" class="exp-btn exp-btn--sm" data-exp-hide>${esc(t('action.hide'))}</button>`)
+      + (exp.hidden
+        ? `<button type="button" class="exp-btn exp-btn--sm" data-exp-unhide>${esc(t('action.unhide'))}</button>`
+        : `<button type="button" class="exp-btn exp-btn--sm" data-exp-hide>${esc(t('action.hide'))}</button>`)
       + `</div>`
       + `</div>`;
 
@@ -2098,18 +2132,14 @@
       html += `<p class="exp-error" role="alert">${esc(state.detailError)}</p>`;
     }
 
-    if (exp.hidden) {
-      html += `<div class="exp-status-banner exp-status-banner--hidden" role="status">`
-        + `<span>${esc(t('hidden.banner'))}</span>`
-        + (receiptShowsThisExp ? '' : `<button type="button" class="exp-btn exp-btn--sm" data-exp-unhide>${esc(t('action.unhide'))}</button>`)
-        + `</div>`;
-    }
-
     if (state.updatingKey === expKey(exp)) {
       const msgKey = state.updatingKind === 'create'
         ? 'updating.create'
         : (state.updatingKind === 'holds' ? 'updating.with.holds' : 'updating.plain');
       html += `<div class="exp-status-banner exp-status-banner--updating" role="status">${esc(t(msgKey))}</div>`;
+    } else if (!hasStory) {
+      const story = exp.story_pending ? 'waiting' : 'none';
+      html += `<p class="exp-helper" data-exp-story="${story}">${esc(t(`story.${story}`))}</p>`;
     }
 
     if (exp.summary) {
@@ -2121,7 +2151,6 @@
     const actIndexFor = (ref) => hydratedActs.findIndex((act) => sameActivity(act.ref, ref, exp.primary_facet));
 
     // Moments
-    const moments = Array.isArray(exp.moments) ? exp.moments : [];
     if (moments.length) {
       html += `<section class="exp-section">`
         + `<h3 class="exp-section-heading">${esc(t('heading.moments'))}</h3>`
@@ -2149,7 +2178,7 @@
       const actFacet = act.facet || exp.primary_facet;
       const actTime = formatTimeRange(act.started_at, act.ended_at);
       const actStream = formatStream(act.stream || act.ref?.stream);
-      const actHref = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(actFacet)}#${encodeURIComponent(actFacet)}/${encodeURIComponent(act.ref?.id || '')}`;
+      const actHref = activityHref(act, exp);
       const highlighted = state.provHighlight === actIdx;
       html += `<div class="exp-prov-card${highlighted ? ' exp-prov-card--hl' : ''}" data-exp-prov-card="${actIdx}" tabindex="-1">`
         + `<div class="exp-prov-top">${facetMarkHtml(actFacet)}<span>${esc([facetTitle(actFacet), actTime, actStream].filter(Boolean).join(' · '))}</span></div>`
@@ -3106,12 +3135,7 @@
       shown: (now) => Boolean(now.hidden) === hide,
       saved: (now) => {
         if (hide) {
-          state.receipt = {
-            anchor_day: exp.anchor_day,
-            primary_facet: exp.primary_facet,
-            id: exp.id,
-            title: exp.title || '',
-          };
+          state.receipt = now || { ...exp, hidden: true };
         } else if (state.receipt && expKey(state.receipt) === expKey(exp)) {
           state.receipt = null;
         }
@@ -3317,6 +3341,23 @@
       // Receipt undo
       if (target.closest('[data-exp-receipt-undo]') && state.receipt) {
         handleHideToggle(state.receipt, false);
+        return;
+      }
+
+      if (target.closest('button[data-exp-receipt-activities]') && state.receipt) {
+        const exp = state.receipt;
+        state.mode = 'read';
+        state.editDraft = null;
+        state.detailError = null;
+        state.includeCrossFacet = false;
+        state.selectedDay = exp.anchor_day;
+        state.selectedFacet = exp.primary_facet;
+        state.selectedId = exp.id;
+        state.detail = exp;
+        syncUrlHash(exp);
+        renderStream();
+        renderDetail();
+        showProvenanceActivity((exp.hydrated?.activities || []).findIndex((act) => !act.hidden && !act.missing));
         return;
       }
 

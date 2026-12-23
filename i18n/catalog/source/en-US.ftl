@@ -25884,8 +25884,6 @@ journal.window.facets.experiences.heading = experiences
 
 journal.window.facets.experiences.heading.moments = moments
 
-journal.window.facets.experiences.hidden.banner = you hid this experience. it stays out of search and connected agents until you unhide it.
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
         [one] 1 hidden
        *[other] { $count } hidden
@@ -25898,7 +25896,17 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
 
 journal.window.facets.experiences.hide.error = couldn't hide this experience. nothing changed.
 
-journal.window.facets.experiences.hide.receipt = hidden from your views, search, and connected agents. your underlying activities stay as they are, and you can unhide this experience anytime.
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+        [one] this experience is hidden. 1 activity in it still shows in search and to connected agents. you can hide that too.
+       *[other] this experience is hidden. { $count } activities in it still show in search and to connected agents. you can hide those too.
+    }
+
+journal.window.facets.experiences.hide.activities.none = this experience is hidden.
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+        [one] see the activity
+       *[other] see the activities
+    }
 
 journal.window.facets.experiences.hold.kept = kept as you wrote it
 
@@ -25952,6 +25960,10 @@ journal.window.facets.experiences.scope.all = all facets
 journal.window.facets.experiences.scope.facet = showing { $facet_name }
 
 journal.window.facets.experiences.source.unknown = an unknown source
+
+journal.window.facets.experiences.story.none = there's no story here.
+
+journal.window.facets.experiences.story.waiting = your journal hasn't written this story yet.
 
 journal.window.facets.experiences.tip.body = an experience brings together one or more activities from a notable conversation, outing, or stretch of work. other activities stay in activities, or you can group any of them into an experience yourself.
 
