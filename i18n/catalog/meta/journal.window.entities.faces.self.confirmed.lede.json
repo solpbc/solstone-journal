@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Description beside the owner's chosen profile pic on their own page.",
+  "context": "Journal window. Entities view. Owner's own page, confirmed panel lede.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b2d356958fdff68193cbee931068c0d988ab0544e4cee5dbba29799c4a08efa7",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

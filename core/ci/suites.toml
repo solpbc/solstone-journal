@@ -692,7 +692,7 @@ prerequisites = ["cargo-cache"]
 timeout = "slow"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-entity"
@@ -704,7 +704,7 @@ prerequisites = ["cargo-cache"]
 timeout = "slow"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-entity-matching"
@@ -927,7 +927,7 @@ timeout = "standard"
 default_full = true
 runtime = "none"
 test_threads = 4
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-import-web"

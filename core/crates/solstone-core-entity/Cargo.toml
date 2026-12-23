@@ -11,6 +11,7 @@ publish = false
 
 [features]
 full-tests = []
+glow-dev = ["solstone-core-segment/glow-dev"]
 test-hooks = []
 
 [dependencies]
@@ -39,6 +40,7 @@ solstone-core-journal-config.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 tempfile = "3.24.0"
 
 [lints]

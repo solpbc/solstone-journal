@@ -6885,7 +6885,14 @@ mod tests {
                 .iter()
                 .any(|f| f.metadata.source == Source::Photo)
         );
-        let p = panel::panel(&archive.faces, &state, false, None, None);
+        let p = panel::panel(
+            &archive.faces,
+            &state,
+            false,
+            None,
+            None,
+            panel::OwnerBootstrap::MeetingsOnly,
+        );
         assert_eq!(p.state, panel::State::Possible);
         assert_eq!(p.looks, 3);
         assert_eq!(p.default, None);
@@ -6903,6 +6910,121 @@ mod tests {
         faceprints::choose(journal.path(), "ent-alice", &photo_key).unwrap();
         let confirmed = faceprints::confirmed_photo(journal.path(), "ent-alice").unwrap();
         assert_eq!(confirmed, Some(distinct_jpeg(55)));
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn glow_seeded_photo_pass_unlocks_owner_possible_panel_and_hides_on_glow_removal() {
+        use solstone_core_entity::faceprints::{self, Encoder, Source, panel, photo_match};
+
+        let journal = tempfile::tempdir().unwrap();
+        let owner_dir = journal.path().join("entities/ent-owner");
+        fs::create_dir_all(&owner_dir).unwrap();
+        fs::write(
+            owner_dir.join("entity.json"),
+            r#"{"id":"ent-owner","name":"Owner","type":"Person","is_principal":true}"#,
+        )
+        .unwrap();
+
+        let encoder = Encoder {
+            id: "sface-test".to_owned(),
+            sha256: "b".repeat(64),
+            width: faceprints::WIDTH,
+        };
+        let glow_frame =
+            solstone_core_segment::glow::fixture_camera(journal.path(), "front", b"selfie-bytes");
+        faceprints::glow::record(
+            journal.path(),
+            &glow_frame,
+            true,
+            encoder.clone(),
+            &[photo_match::PhotoFaceCandidate {
+                face_idx: 0,
+                bbox: [20.0, 20.0, 80.0, 80.0],
+                det_score: 0.96,
+                sharpness: 300.0,
+                quality: 0.9,
+                embedding: unit_face_vec(0),
+                crop_jpeg: None,
+            }],
+        )
+        .unwrap();
+
+        let day = "20261120";
+        let segment = "150000_0";
+        let seg_dir = journal
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join(IMPORT_STREAM)
+            .join(segment);
+        fs::create_dir_all(&seg_dir).unwrap();
+        fs::write(seg_dir.join("portrait.jpg"), distinct_jpeg(9)).unwrap();
+
+        let detector = MockPhotoFaceDetector {
+            encoder: encoder.clone(),
+            faces: vec![photo_match::PhotoFaceCandidate {
+                face_idx: 0,
+                bbox: [80.0, 60.0, 96.0, 96.0],
+                det_score: 0.95,
+                sharpness: 350.0,
+                quality: 0.88,
+                embedding: unit_face_vec(0),
+                crop_jpeg: Some(distinct_jpeg(77)),
+            }],
+        };
+
+        let outcome = crate::photo_faces::apply_photo_face_pass(
+            journal.path(),
+            &seg_dir,
+            day,
+            IMPORT_STREAM,
+            segment,
+            "portrait.jpg",
+            &detector,
+        )
+        .unwrap();
+        assert!(outcome.checked);
+        assert_eq!(outcome.links.len(), 1);
+        assert_eq!(outcome.links[0].entity_id, "ent-owner");
+
+        let (archive, state) = faceprints::load(journal.path(), "ent-owner").unwrap();
+        let archive = archive.unwrap();
+        assert_eq!(archive.faces.len(), 1);
+        assert_eq!(archive.faces[0].metadata.source, Source::Photo);
+        assert!(faceprints::glow::owner_faceprint_active(
+            journal.path(),
+            &archive.envelope.encoder
+        ));
+
+        let unlocked = panel::panel(
+            &archive.faces,
+            &state,
+            true,
+            None,
+            None,
+            panel::OwnerBootstrap::GlowVerified,
+        );
+        assert_eq!(unlocked.state, panel::State::Possible);
+        assert_eq!(unlocked.default, None);
+        assert_eq!(unlocked.faces, vec![archive.faces[0].metadata.key.clone()]);
+
+        // Removing the Glow segment deactivates Glow bootstrap and hides the unconfirmed panel.
+        let glow_dir = glow_frame.parent().unwrap();
+        fs::rename(glow_dir, journal.path().join("removed-glow")).unwrap();
+        assert!(!faceprints::glow::owner_faceprint_active(
+            journal.path(),
+            &archive.envelope.encoder
+        ));
+        let hidden = panel::panel(
+            &archive.faces,
+            &state,
+            true,
+            None,
+            None,
+            panel::OwnerBootstrap::MeetingsOnly,
+        );
+        assert_eq!(hidden.state, panel::State::Hidden);
     }
 
     #[test]

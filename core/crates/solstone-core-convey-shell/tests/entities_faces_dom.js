@@ -387,6 +387,203 @@ module.exports = async function facesCases(manifestDir) {
     check(unconfirmedImg && unconfirmedImg.alt === mMerge.api.facesCopy('ENT_FACES_UNCONFIRMED_ALT_PHOTOS', {name: 'A'}), 'unconfirmed merge preview uses widened alt when photo matching is on');
   }
 
+  // Principal (owner's own page): every third-person slot uses the independent
+  // self catalog key, never interpolates the owner's name, avoids flashing the
+  // meeting-only lede before /faces loads, preserves isPrincipal across retries
+  // and actions, and resets cleanly when switching to a non-principal entity.
+  {
+    const photoFace = face(9, {
+      source: 'photo',
+      key: {day: '20261105', stream: 'photos', stream_layout: 'named', segment_key: '141200_0', source_name: 'original.jpg', frame_id: 0, face_idx: 0},
+    });
+    const anchoredFace = face(2, {source: 'anchored'});
+    const boxFace = face(1, {source: 'box'});
+    const dayMeeting = (m) => m.api.facesDayText(anchoredFace.day);
+    const dayPhoto = (m) => m.api.facesDayText(photoFace.day);
+    const selfRender = (m, id, args = []) => m.context.window.JournalI18n.render(id, args);
+
+    // 1. Two-phase no-flash twin + photo-only Glow-unlocked possible panel.
+    {
+      const m = mount(() => ({
+        state: 'possible',
+        photo_match_enabled: true,
+        faces: [photoFace],
+        default: null,
+        looks: 0,
+        last_action: null,
+      }));
+      m.context.currentDetailEntity = {id: 'ada', name: 'Ada', is_principal: true};
+      m.api.openFacesPanel({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'possible'});
+      // Synchronously before /faces resolves: hidden, zero lede or grid flash.
+      check(m.section.hidden, 'principal panel stays hidden before /faces resolves');
+      check(m.section.all((node) => node.className === 'entity-faces-lede').length === 0, 'no lede flashes before /faces resolves');
+      check(m.section.all((node) => node.className === 'entity-face-grid').length === 0, 'no empty grid flashes before /faces resolves');
+      await settle();
+      check(m.calls.length === 1 && m.calls[0].url.endsWith('/faces'), 'one /faces read completes');
+      check(!m.section.hidden && m.section.dataset.facesState === 'possible', 'photo-only principal panel renders possible after load');
+      const title = m.section.all((node) => node.className === 'entity-faces-title')[0];
+      const lede = m.section.all((node) => node.className === 'entity-faces-lede')[0];
+      const rejectBtn = m.section.action('reject')[0];
+      const img = m.section.all((node) => node.tagName === 'IMG')[0];
+      check(title && title.textContent === selfRender(m, 'journal.window.entities.faces.self.possible.title'), 'principal possible title uses self key');
+      check(lede && lede.textContent === selfRender(m, 'journal.window.entities.faces.self.possible.lede.photos.only'), 'photo-only principal possible lede uses photos-only self key');
+      check(rejectBtn && rejectBtn.textContent === selfRender(m, 'journal.window.entities.faces.self.not.them'), 'principal tile reject uses self key');
+      check(img && img.alt === selfRender(m, 'journal.window.entities.faces.self.photo.alt', [['day', dayPhoto(m)]]), 'principal photo alt uses self key');
+      check(!m.section.textContent.includes('Ada') && !img.alt.includes('Ada'), 'photo-only principal panel never interpolates owner name');
+    }
+
+    // 2. Principal possible (meeting-only vs mixed) + meeting provenance + alt.
+    {
+      const mMeet = mount(() => ({
+        state: 'possible',
+        photo_match_enabled: false,
+        faces: [anchoredFace, boxFace],
+        default: null,
+        looks: 3,
+        last_action: null,
+      }));
+      mMeet.context.currentDetailEntity = {id: 'ada', name: 'Ada', is_principal: true};
+      mMeet.api.openFacesPanel({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'possible'});
+      await settle();
+      const lede = mMeet.section.all((node) => node.className === 'entity-faces-lede')[0];
+      const captions = mMeet.section.all((node) => node.className === 'entity-face-caption');
+      const imgs = mMeet.section.all((node) => node.tagName === 'IMG');
+      check(lede && lede.textContent === selfRender(mMeet, 'journal.window.entities.faces.self.possible.lede'), 'meeting-only principal possible lede uses self key');
+      check(captions[0].textContent.includes(selfRender(mMeet, 'journal.window.entities.faces.self.source.anchored')), 'anchored provenance uses second person');
+      check(captions[1].textContent.includes(selfRender(mMeet, 'journal.window.entities.faces.self.source.box')), 'box provenance uses second person');
+      check(imgs[0].alt === selfRender(mMeet, 'journal.window.entities.faces.self.meeting.alt', [['day', dayMeeting(mMeet)]]), 'principal meeting alt uses self key');
+      check(!mMeet.section.textContent.includes('Ada'), 'meeting-only principal panel never interpolates owner name');
+
+      const mMix = mount(() => ({
+        state: 'possible',
+        photo_match_enabled: true,
+        faces: [anchoredFace, photoFace],
+        default: null,
+        looks: 3,
+        last_action: null,
+      }));
+      mMix.context.currentDetailEntity = {id: 'ada', name: 'Ada', is_principal: true};
+      mMix.api.openFacesPanel({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'possible'});
+      await settle();
+      const mixLede = mMix.section.all((node) => node.className === 'entity-faces-lede')[0];
+      const mixImgs = mMix.section.all((node) => node.tagName === 'IMG');
+      check(mixLede && mixLede.textContent === selfRender(mMix, 'journal.window.entities.faces.self.possible.lede.photos'), 'mixed principal possible lede uses self photos key');
+      check(mixImgs[0].alt === selfRender(mMix, 'journal.window.entities.faces.self.meeting.alt', [['day', dayMeeting(mMix)]]), 'mixed principal meeting alt uses self key');
+      check(!mMix.section.textContent.includes('Ada'), 'mixed principal panel never interpolates owner name');
+    }
+
+    // 3. Principal suggested, confirmed, dismissed, action statuses, retry preservation, and reset on switch.
+    {
+      let reads = 0;
+      const m = mount((url, init) => {
+        if (init.method === 'POST') return {token: 'tok-self'};
+        reads += 1;
+        if (reads === 1) return refused('faces_read_failed', 500);
+        return {
+          state: 'suggested',
+          photo_match_enabled: true,
+          faces: [anchoredFace, photoFace],
+          default: anchoredFace.key,
+          looks: 5,
+          last_action: null,
+        };
+      });
+      m.context.currentDetailEntity = {id: 'ada', name: 'Ada', is_principal: true};
+      m.api.openFacesPanel({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'suggested'});
+      await settle();
+      const errLine = m.section.all((node) => node.dataset.facesLine === 'error')[0];
+      check(Boolean(errLine), 'initial read error shows retry');
+      await errLine.children.find((node) => node.dataset.facesAction === 'retry').click();
+      await settle();
+      check(m.api.facesPanel.isPrincipal === true, 'retry preserves isPrincipal');
+      const title = m.section.all((node) => node.className === 'entity-faces-title')[0];
+      const rejectBtn = m.section.action('reject')[0];
+      const heroImg = m.section.all((node) => node.tagName === 'IMG')[0];
+      check(title && title.textContent === selfRender(m, 'journal.window.entities.faces.self.suggested.title'), 'principal suggested title uses self key');
+      check(rejectBtn && rejectBtn.textContent === selfRender(m, 'journal.window.entities.faces.self.not.them'), 'principal suggested reject uses self key');
+      check(heroImg && heroImg.alt === selfRender(m, 'journal.window.entities.faces.self.meeting.alt', [['day', dayMeeting(m)]]), 'principal suggested hero alt uses self key');
+      check(!m.section.textContent.includes('Ada') && !heroImg.alt.includes('Ada'), 'principal suggested panel never interpolates owner name');
+
+      // Choose, reject, and dismiss action statuses preserve second-person copy.
+      await m.section.action('choose')[0].click();
+      await settle();
+      const chosenStatus = m.section.all((node) => node.dataset.facesLine === 'status')[0];
+      check(chosenStatus && chosenStatus.textContent.includes(selfRender(m, 'journal.window.entities.faces.self.done.chosen')), 'principal chosen status uses self key');
+      check(!chosenStatus.textContent.includes('Ada'), 'principal chosen status omits owner name');
+
+      await m.section.action('reject')[0].click();
+      await settle();
+      const rejectedStatus = m.section.all((node) => node.dataset.facesLine === 'status')[0];
+      check(rejectedStatus && rejectedStatus.textContent.includes(selfRender(m, 'journal.window.entities.faces.self.done.rejected')), 'principal rejected status uses self key');
+      check(!rejectedStatus.textContent.includes('Ada'), 'principal rejected status omits owner name');
+
+      await m.section.action('dismiss')[0].click();
+      await settle();
+      const dismissedStatus = m.section.all((node) => node.dataset.facesLine === 'status')[0];
+      check(dismissedStatus && dismissedStatus.textContent.includes(selfRender(m, 'journal.window.entities.faces.self.done.dismissed')), 'principal dismissed status uses self key');
+      check(!dismissedStatus.textContent.includes('Ada'), 'principal dismissed status omits owner name');
+
+      // Switching from principal to a non-principal entity resets isPrincipal and restores third-person copy.
+      m.context.currentDetailEntity = {id: 'grace', name: 'Grace', is_principal: false};
+      m.api.openFacesPanel({id: 'grace', name: 'Grace', is_principal: false, photo_state: 'suggested'});
+      await settle();
+      check(m.api.facesPanel.isPrincipal === false, 'switching to non-principal resets isPrincipal');
+      const peerTitle = m.section.all((node) => node.className === 'entity-faces-title')[0];
+      check(peerTitle && peerTitle.textContent === selfRender(m, 'journal.window.entities.faces.suggested.title', [['entity_name', 'Grace']]), 'non-principal restores third-person suggested title');
+    }
+
+    // 4. Principal confirmed and dismissed panels.
+    {
+      const mConf = mount(() => ({
+        state: 'confirmed',
+        faces: [anchoredFace, photoFace],
+        default: anchoredFace.key,
+        looks: 5,
+        last_action: 'tok-c',
+      }));
+      mConf.context.currentDetailEntity = {id: 'ada', name: 'Ada', is_principal: true};
+      mConf.api.openFacesPanel({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'confirmed'});
+      await settle();
+      const confLede = mConf.section.all((node) => node.className === 'entity-faces-lede')[0];
+      const confImg = mConf.section.all((node) => node.tagName === 'IMG')[0];
+      check(confLede && confLede.textContent === selfRender(mConf, 'journal.window.entities.faces.self.confirmed.lede'), 'principal confirmed lede uses self key');
+      check(confImg && confImg.alt === selfRender(mConf, 'journal.window.entities.faces.self.chosen.alt'), 'principal chosen alt uses self key');
+      check(!mConf.section.textContent.includes('Ada') && !confImg.alt.includes('Ada'), 'principal confirmed panel omits owner name');
+
+      const mDis = mount(() => ({
+        state: 'dismissed',
+        faces: [],
+        default: null,
+        looks: 0,
+        last_action: 'tok-d',
+      }));
+      mDis.context.currentDetailEntity = {id: 'ada', name: 'Ada', is_principal: true};
+      mDis.api.openFacesPanel({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'dismissed'});
+      await settle();
+      const disLede = mDis.section.all((node) => node.className === 'entity-faces-lede')[0];
+      check(disLede && disLede.textContent === selfRender(mDis, 'journal.window.entities.faces.self.dismissed.lede'), 'principal dismissed lede uses self key');
+      check(!mDis.section.textContent.includes('Ada'), 'principal dismissed panel omits owner name');
+    }
+
+    // 5. Facet detail hint uses self key for principal and third-person key for non-principal.
+    {
+      const m = mount(() => ({}));
+      const indicators = new Node(m.doc, 'div');
+      const header = new Node(m.doc, 'div');
+      header.append(indicators);
+      m.doc.nodes.set('detail-indicators', indicators);
+      m.api.renderFacetPhotoHint({id: 'ada', name: 'Ada', is_principal: true, photo_state: 'possible', has_photo: false});
+      const hint = header.children.find((node) => node.id === 'detail-photo-hint');
+      m.doc.nodes.set('detail-photo-hint', hint);
+      const selfLink = hint.all((node) => node.dataset.facesLabel === 'choose')[0];
+      check(selfLink && selfLink.textContent === selfRender(m, 'journal.window.entities.faces.self.facet.hint'), 'principal facet hint uses self key');
+      check(!selfLink.textContent.includes('Ada'), 'principal facet hint omits owner name');
+      m.api.renderFacetPhotoHint({id: 'grace', name: 'Grace', is_principal: false, photo_state: 'possible', has_photo: false});
+      const peerLink = hint.all((node) => node.dataset.facesLabel === 'choose')[0];
+      check(peerLink && peerLink.textContent === selfRender(m, 'journal.window.entities.faces.facet.hint', [['entity_name', 'Grace']]), 'non-principal facet hint keeps third-person key');
+    }
+  }
+
   return cases;
 };
 

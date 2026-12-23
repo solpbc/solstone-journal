@@ -210,7 +210,7 @@ workspace = true
 [features]
 # Managed desktop listener, enabled by shipped journals.
 spl2 = ["host", "dep:zeroize"]
-glow-dev = ["solstone-core-ingest/glow-dev"]
+glow-dev = ["solstone-core-ingest/glow-dev", "solstone-core-entities/glow-dev"]
 journal-pds = ["solstone-core-journal-cli/journal-pds"]
 full-tests = ["solstone-core-thinking/test-hooks", "solstone-core-sol-link/test-hooks"]
 runtime-fetch-test = ["solstone-core-system/runtime-fetch-test"]

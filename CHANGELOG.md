@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the entities view, once a glow with the front camera has taught your journal your face, you can pick your own profile pic from photos matched after that even without video meetings. profile pic prompts on your own page now address you directly instead of using your name.
 - on the today view, "how this was written" now opens the run that wrote the paragraph, starting with what it read. older paragraphs still open the list of runs.
 - on the thinking view, opening a run now shows just that run, with a link to all runs for that day.
 - on your week, the line under the dots now appears only when days are missing, and says which.

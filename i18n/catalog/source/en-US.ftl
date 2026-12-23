@@ -33522,3 +33522,37 @@ journal.window.thinking.runs.group.running.model = { $runs_quantity ->
     [one] { $runs_count } { $talent_name } run still running on { $model_name }.
    *[other] { $runs_count } { $talent_name } runs still running on { $model_name }.
 }
+
+journal.window.entities.faces.self.suggested.title = is this you?
+
+journal.window.entities.faces.self.not.them = not me
+
+journal.window.entities.faces.self.possible.title = choose your profile pic
+
+journal.window.entities.faces.self.possible.lede = these profile pics from your meetings might be you. none is used until you pick one.
+
+journal.window.entities.faces.self.possible.lede.photos = these profile pics from your meetings or photos might be you. none is used until you pick one.
+
+journal.window.entities.faces.self.possible.lede.photos.only = these profile pics from your photos might be you. none is used until you pick one.
+
+journal.window.entities.faces.self.confirmed.lede = you chose this as your profile pic.
+
+journal.window.entities.faces.self.dismissed.lede = you chose no profile pic for yourself. if other profile pics that might be you turn up, they may show here.
+
+journal.window.entities.faces.self.source.anchored = beside your name
+
+journal.window.entities.faces.self.source.box = in your video tile
+
+journal.window.entities.faces.self.meeting.alt = a profile pic from a meeting on { $day } that might be you
+
+journal.window.entities.faces.self.photo.alt = a profile pic from a photo on { $day } that might be you
+
+journal.window.entities.faces.self.chosen.alt = your profile pic
+
+journal.window.entities.faces.self.done.chosen = your profile pic is saved.
+
+journal.window.entities.faces.self.done.rejected = ok, that one isn't you.
+
+journal.window.entities.faces.self.done.dismissed = no profile pic saved for you.
+
+journal.window.entities.faces.self.facet.hint = choose your profile pic

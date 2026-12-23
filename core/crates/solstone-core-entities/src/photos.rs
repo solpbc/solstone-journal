@@ -115,12 +115,26 @@ fn context_for_resolved(
     principal_id: Option<&str>,
 ) -> Result<Context, Error> {
     let (archive, state) = fp::load(journal, &id)?;
+    let principal = principal_id == Some(id.as_str());
     let owner = if let Some(owner) = principal_id.filter(|owner| *owner != id) {
         fp::load(journal, owner)?
             .0
             .and_then(|a| fp::panel::owner_centroid(&a.faces))
     } else {
         None
+    };
+    let owner_bootstrap = if principal
+        && let Some(archive) = archive.as_ref()
+        && archive.faces.iter().any(|f| {
+            !f.metadata.rejected
+                && f.metadata.source == fp::Source::Photo
+                && f.metadata.crop.is_some()
+        })
+        && fp::glow::owner_faceprint_active(journal, &archive.envelope.encoder)
+    {
+        fp::panel::OwnerBootstrap::GlowVerified
+    } else {
+        fp::panel::OwnerBootstrap::MeetingsOnly
     };
     let faces = archive
         .as_ref()
@@ -130,9 +144,10 @@ fn context_for_resolved(
     let panel = fp::panel::panel(
         faces,
         &state,
-        principal_id == Some(id.as_str()),
+        principal,
         owner.as_deref(),
         Some(cross),
+        owner_bootstrap,
     );
     Ok(Context {
         id,

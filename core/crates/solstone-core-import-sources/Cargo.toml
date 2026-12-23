@@ -80,6 +80,7 @@ solstone-core-system.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-journal-archive.workspace = true
+solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 serde_json.workspace = true
 solstone-core-format.workspace = true
 solstone-core-indexer-store.workspace = true
@@ -90,3 +91,4 @@ nix = { workspace = true, features = ["process", "signal"] }
 [features]
 local-attachment-ocr = []
 full-tests = []
+glow-dev = ["solstone-core-entity/glow-dev"]

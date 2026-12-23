@@ -49533,6 +49533,226 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.faces.self.chosen.alt",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e63686f73656e2e616c74",
+      "namespace": "journal.window.entities.faces.self.chosen",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.confirmed.lede",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e636f6e6669726d65642e6c656465",
+      "namespace": "journal.window.entities.faces.self.confirmed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.dismissed.lede",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6469736d69737365642e6c656465",
+      "namespace": "journal.window.entities.faces.self.dismissed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.done.chosen",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e63686f73656e",
+      "namespace": "journal.window.entities.faces.self.done",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.done.dismissed",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e6469736d6973736564",
+      "namespace": "journal.window.entities.faces.self.done",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.done.rejected",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e72656a6563746564",
+      "namespace": "journal.window.entities.faces.self.done",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.facet.hint",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e66616365742e68696e74",
+      "namespace": "journal.window.entities.faces.self.facet",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.meeting.alt",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74",
+      "namespace": "journal.window.entities.faces.self.meeting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.not.them",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6e6f742e7468656d",
+      "namespace": "journal.window.entities.faces.self.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.photo.alt",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74",
+      "namespace": "journal.window.entities.faces.self.photo",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.possible.lede",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c656465",
+      "namespace": "journal.window.entities.faces.self.possible",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.possible.lede.photos",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c6564652e70686f746f73",
+      "namespace": "journal.window.entities.faces.self.possible.lede",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.possible.lede.photos.only",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c6564652e70686f746f732e6f6e6c79",
+      "namespace": "journal.window.entities.faces.self.possible.lede.photos",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.possible.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e7469746c65",
+      "namespace": "journal.window.entities.faces.self.possible",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.source.anchored",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e736f757263652e616e63686f726564",
+      "namespace": "journal.window.entities.faces.self.source",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.source.box",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e736f757263652e626f78",
+      "namespace": "journal.window.entities.faces.self.source",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.faces.self.suggested.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e7375676765737465642e7469746c65",
+      "namespace": "journal.window.entities.faces.self.suggested",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.faces.suggested.title",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e7375676765737465642e7469746c65",
       "namespace": "journal.window.entities.faces.suggested",
