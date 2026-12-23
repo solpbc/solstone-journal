@@ -88,6 +88,8 @@ function makeJournal() {
     if (mode === 'commit-lost-body') { commit(value); resolve(lostBody()); return; }
     if (mode === 'commit-no-answer') { commit(value); reject(new TypeError('Failed to fetch')); return; }
     if (mode === 'no-answer') { reject(new TypeError('Failed to fetch')); return; }
+    // The phone app gave the request up: the page is told no more than that.
+    if (mode === 'cancelled') { reject(new DOMException('Fetch is aborted', 'AbortError')); return; }
     if (mode === 'late-lost') { journal.waiting.push(() => commit(value)); reject(new TypeError('Failed to fetch')); return; }
     if (mode === 'late-500') { journal.waiting.push(() => commit(value)); resolve(json(500, {})); return; }
     if (mode === 'refuse') { resolve(json(409, { error: 'no', reason_code: 'taken' })); return; }
@@ -598,6 +600,42 @@ test('time its app has the page off screen doesn\'t count either', async () => {
   assert.strictEqual(open.state, null);
   await lost.clock.advance(2000);
   assert.strictEqual(open.state, 'unconfirmed');
+});
+
+for (const made of [true, false]) {
+  test(`a change the app cancelled in the background, ${made ? 'made' : 'not seen to be made'}: sent once, and never said not to be sent`, async () => {
+    const page = await makePage();
+    page.journal.next = made ? 'commit-hold' : 'hold';
+    const press = page.add('one');
+    await page.clock.advance(100);
+    page.setHidden(true);
+    page.setLink(false);
+    await page.clock.advance(5000);
+    page.journal.waiting.shift()('cancelled');
+    await page.clock.advance(600000);
+    assert.strictEqual(press.state, null);
+    assert.strictEqual(page.journal.reads, 0);
+    page.setLink(true);
+    page.setHidden(false);
+    await page.clock.advance(1000);
+    assert.strictEqual(press.state, made ? 'saved' : 'unconfirmed');
+    assert.strictEqual(page.journal.writes, 1);
+    // The same again is the owner's to say, not the page's.
+    if (made) return;
+    page.add('one');
+    await page.clock.advance(1000);
+    assert.strictEqual(page.questions.length, 1);
+    assert.strictEqual(page.journal.writes, 1);
+  });
+}
+
+test('a change the app cancelled, with nothing to read, is unconfirmed', async () => {
+  const page = await makePage();
+  page.journal.next = 'cancelled';
+  const press = page.add('one', { check: undefined, shown: undefined });
+  await page.clock.advance(1000);
+  assert.strictEqual(press.state, 'unconfirmed');
+  assert.strictEqual(page.journal.writes, 1);
 });
 
 test('hidden or not, the question still ends once its time on screen is used up', async () => {
