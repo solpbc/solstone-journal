@@ -1689,11 +1689,41 @@
     }
 
     function needsState() {
-      return !ui.state || ui.stateUnread || ui.state.other_requester_busy || ['preparing', 'ready'].includes(ui.state.status);
+      return !ui.state || ui.stateUnread || inDoubt.has('prepared-copy') || ui.state.other_requester_busy
+        || ['preparing', 'ready'].includes(ui.state.status);
+    }
+
+    // What the page shows is read once each time it is back in use, and not
+    // while a change is out. Until then that read is owed, unless the change
+    // makes it itself.
+    let changesOut = 0;
+    const owed = { estimate: false, state: false };
+    function readReturned() {
+      if (changesOut) {
+        owed.estimate = true;
+        owed.state = true;
+        return undefined;
+      }
+      return reread(true, true);
+    }
+    function readOwed() {
+      return changesOut || !(owed.estimate || owed.state) ? undefined : reread(owed.estimate, owed.state);
+    }
+
+    // The changes nobody could confirm, and how a read shows each.
+    const inDoubt = new Map();
+    function lookFor(of, read) {
+      inDoubt.forEach((doubt, subject) => {
+        if (doubt.of !== of || !doubt.shown(read)) return;
+        inDoubt.delete(subject);
+        global.SolWrites.settled(ctx, subject);
+        ui.notice = '';
+        doubt.landed?.(read);
+      });
     }
 
     function reread(estimate, state) {
-      if (ctx.disposed || ui.refreshingCopy) return undefined;
+      if (ctx.disposed || (changesOut && (ui.refreshingCopy || owed.state))) return undefined;
       return Promise.all([estimate && loadEstimate(), state && loadState()]).then((applied) => {
         if (ctx.disposed) return;
         if (applied.some(Boolean)) draw();
@@ -1711,6 +1741,7 @@
 
     function loadEstimate(opts) {
       const seq = ++estimateReqSeq;
+      if (!changesOut) owed.estimate = false;
       if (opts && opts.authoritative) {
         minAcceptedEstimateSeq = seq;
       }
@@ -1721,6 +1752,7 @@
           latestAppliedEstimateSeq = seq;
           ui.estimate = data;
           ui.estimateUnread = false;
+          lookFor('estimate', data);
           return true;
         })
         .catch(() => {
@@ -1729,12 +1761,18 @@
         });
     }
 
+    // Answered also when the view is gone, so what waits for it can end.
+    function readNow(url) {
+      return global.SolWrites.page().read(url, { fresh: true, scope: 'shell' });
+    }
+
     function readState() {
-      return ctx.read(API_STATE, { fresh: true });
+      return readNow(API_STATE);
     }
 
     function loadState(opts) {
       const seq = ++stateReqSeq;
+      if (!changesOut) owed.state = false;
       if (opts && opts.authoritative) {
         minAcceptedStateSeq = seq;
       }
@@ -1767,6 +1805,7 @@
               ui.browserStarted = false;
             }
           }
+          lookFor('state', data);
           return true;
         })
         .catch(() => {
@@ -1775,14 +1814,59 @@
         });
     }
 
-    function change(subject, url, init, options) {
-      return global.SolWrites.settle(ctx, {
+    // `ended` draws what became of the change, also when that comes late.
+    //
+    // `first` is for what is made anew each time. It reads what is there right
+    // before the change goes, since the owner may have had a question to answer,
+    // and gives the ending when the change isn't to be sent.
+    // `of` is the read that shows the change, and `landed` draws what that read
+    // can't, when it shows one that nobody could confirm.
+    async function change(subject, url, init, { first, ended, of = 'state', landed, ...options }) {
+      const where = global.location.pathname;
+      let unsent = false;
+      let closed = false;
+      const tell = (result) => {
+        if (ctx.disposed) return undefined;
+        const end = unsent ? { state: 'not_sent' } : result.value?.instead || result;
+        if (end.state === 'unconfirmed') inDoubt.set(subject, { of, shown: options.shown, landed });
+        else if (end.state !== 'not_sent') inDoubt.delete(subject);
+        return ended(end);
+      };
+      const settle = () => global.SolWrites.settle(ctx, {
         subject,
         intent: JSON.stringify([init.method, url, init.body ?? null]),
-        send: () => ctx.read(url, { ...init, noAuthRedirect: true }),
-        late: () => reload(loadState({ authoritative: true })),
+        send: async () => {
+          if (first) {
+            unsent = true;
+            const instead = await first();
+            if (ctx.disposed) {
+              const title = global.SolWrites.unsettledText('not_sent');
+              global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action: where });
+              return { instead: { state: 'not_sent' } };
+            }
+            // Nothing is sent from behind the lock, or once the owner was told.
+            if (closed || global.solDashboardLock?.covered === true) return { instead: { state: 'not_sent' } };
+            unsent = false;
+            if (instead) return { instead };
+          }
+          return ctx.read(url, { ...init, noAuthRedirect: true });
+        },
+        late: tell,
         ...options,
       });
+      changesOut += 1;
+      let result = await settle();
+      // An older press was made after all, and this one sent nothing yet.
+      if (first && result.earlier && !ctx.disposed) result = await settle();
+      closed = true;
+      changesOut -= 1;
+      await tell(result);
+      await readOwed();
+    }
+
+    // What the owner is told of a change that isn't known to be made.
+    function unsaved(result) {
+      return global.SolWrites.unsettledText(result.state) || (result.state === 'denied' && result.error.serverMessage) || '';
     }
 
     // The journal gives these codes only before it changes anything.
@@ -1805,73 +1889,84 @@
         const seq = ++estimateReqSeq;
         minAcceptedEstimateSeq = seq;
         const before = ui.estimate;
+        let was = null;
         ui.notice = '';
         ui.estimate = Object.assign({}, before || {}, { status: 'measuring' });
         draw();
-        const result = await change('estimate', API_ESTIMATE_REFRESH, { method: 'POST' }, {
+        await change('estimate', API_ESTIMATE_REFRESH, { method: 'POST' }, {
           kind: 'measure',
+          of: 'estimate',
           repeatable: true,
-          check: () => ctx.read(API_ESTIMATE, { fresh: true }),
-          shown: (estimate) => estimate.status === 'measuring' || estimate.measured_at !== before?.measured_at,
-          late: undefined,
+          first: async () => {
+            was = await readNow(API_ESTIMATE).catch(() => null);
+            return was ? null : { state: 'not_sent' };
+          },
+          check: () => readNow(API_ESTIMATE),
+          shown: (estimate) => Boolean(was) && (estimate.status === 'measuring' || estimate.measured_at !== was.measured_at),
+          ended: async (result) => {
+            if (result.state === 'dropped') return;
+            ui.notice = '';
+            if (result.state !== 'saved') {
+              ui.estimate = was || before;
+              ui.notice = unsaved(result);
+            } else if (!result.value) {
+              await loadEstimate({ authoritative: true });
+            } else if (seq >= latestAppliedEstimateSeq && seq >= minAcceptedEstimateSeq) {
+              latestAppliedEstimateSeq = seq;
+              ui.estimate = result.value;
+            }
+            await reload();
+          },
         });
-        if (ctx.disposed || result.state === 'dropped') return;
-        if (result.state !== 'saved') {
-          ui.estimate = before;
-          ui.notice = global.SolWrites.unsettledText(result.state);
-        } else if (!result.value) {
-          await loadEstimate({ authoritative: true });
-        } else if (seq >= latestAppliedEstimateSeq && seq >= minAcceptedEstimateSeq) {
-          latestAppliedEstimateSeq = seq;
-          ui.estimate = result.value;
-        }
-        await reload();
       },
       async startPrepare() {
         if (ui.startingJob) return;
         const mode = ui.mode;
+        let was = null;
+        const shown = (state) => Boolean(was) && (state.ready?.mode === mode
+          || (state.active_job?.mode === mode && (state.status === 'preparing' || state.active_job.job_id !== was.active_job?.job_id)));
         ui.startingJob = true;
         ui.startError = null;
         ui.notice = '';
         ui.discardedBytes = null;
         ui.dismissedTerminal = true;
         draw();
-        // Making a copy deletes the one that is ready. One this page doesn't
-        // know of, from an earlier press or another page, is shown instead.
-        const known = await loadState({ authoritative: true });
-        if (ctx.disposed) return;
-        if (!known || ['preparing', 'ready'].includes(ui.state.status)) {
-          ui.startingJob = false;
-          if (!known) ui.notice = global.SolWrites.unsettledText('not_sent');
-          await reload();
-          return;
-        }
-        const lastJob = ui.state.active_job?.job_id;
-        const result = await change('prepared-copy', API_JOBS, {
+        await change('prepared-copy', API_JOBS, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ mode, replace: false }),
         }, {
           kind: 'prepare',
           refused: refusedWith('export_busy', 'active_download_in_progress', 'insufficient_journal_space', 'export_staging_unavailable', 'prepare_failed'),
+          // Making a copy deletes the one that is ready. One this page doesn't
+          // know of, from an earlier press or another page, is shown instead.
+          first: async () => {
+            if (!await loadState({ authoritative: true })) return { state: 'not_sent' };
+            if (['preparing', 'ready'].includes(ui.state.status)) return { state: 'saved', there: true };
+            was = ui.state;
+            ui.dismissedTerminal = true;
+            return null;
+          },
           check: readState,
-          shown: (state) => state.ready?.mode === mode
-            || (state.active_job?.mode === mode && (state.status === 'preparing' || state.active_job.job_id !== lastJob)),
+          shown,
+          ended: async (result) => {
+            ui.startingJob = false;
+            ui.notice = '';
+            if (result.state === 'saved') {
+              // Under way whatever becomes of the next read.
+              if (result.value?.status === 'preparing') {
+                ui.state = Object.assign({}, ui.state, { status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
+              }
+            } else if (result.state !== 'refused') {
+              ui.notice = unsaved(result);
+            }
+            const again = ['saved', 'refused'].includes(result.state) && !result.there;
+            const read = again && await loadState({ authoritative: true });
+            // The browser can send it twice, and the second is refused for the first's sake.
+            if (result.state === 'refused' && !(read && shown(ui.state))) ui.startError = { code: result.error.payload.code };
+            await reload();
+          },
         });
-        if (ctx.disposed) return;
-        ui.startingJob = false;
-        if (result.state === 'saved') {
-          // Under way whatever becomes of the next read.
-          if (result.value?.status === 'preparing') {
-            ui.state = Object.assign({}, ui.state, { status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
-          }
-        } else if (result.state === 'refused') {
-          ui.startError = { code: result.error.payload.code };
-        } else {
-          ui.notice = global.SolWrites.unsettledText(result.state);
-        }
-        if (['saved', 'refused'].includes(result.state)) await reload(loadState({ authoritative: true }));
-        else await reload();
       },
       async cancelPrepare(jobId) {
         if (ui.cancellingPrep) return;
@@ -1879,7 +1974,7 @@
         ui.notice = '';
         draw();
         const running = (state) => state.status === 'preparing' && state.active_job?.job_id === jobId;
-        const result = await change(`job:${jobId}`, `${API_JOBS}/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' }, {
+        await change(`job:${jobId}`, `${API_JOBS}/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' }, {
           kind: 'cancel',
           // Not found is a copy that is no longer being made.
           refused: [404],
@@ -1893,15 +1988,17 @@
             return state;
           },
           shown: (state) => !running(state),
+          ended: async (result) => {
+            ui.notice = '';
+            if (['saved', 'refused'].includes(result.state)) {
+              await reload(loadState({ authoritative: true }));
+              return;
+            }
+            ui.cancellingPrep = false;
+            ui.notice = unsaved(result);
+            await reload();
+          },
         });
-        if (ctx.disposed) return;
-        if (['saved', 'refused'].includes(result.state)) {
-          await reload(loadState({ authoritative: true }));
-          return;
-        }
-        ui.cancellingPrep = false;
-        ui.notice = global.SolWrites.unsettledText(result.state);
-        await reload();
       },
       openDiscardConfirm() {
         ui.confirmDiscard = true;
@@ -1919,37 +2016,52 @@
         if (ready.export_id !== targetId) return;
         const sizeBytes = typeof expectedSizeBytes === 'number' ? expectedSizeBytes : ready.size_bytes;
         ui.notice = '';
-        const result = await change(`copy:${targetId}`, `/app/export/api/ready/${encodeURIComponent(targetId)}`, { method: 'DELETE' }, {
+        let read = null;
+        const shown = (state) => state.ready?.export_id !== targetId;
+        const discarded = (state) => {
+          ui.confirmDiscard = false;
+          ui.discardConflict = false;
+          ui.nativeState = null;
+          // A discarded copy leaves nothing behind. One that expired, or was
+          // replaced, is gone too, and the journal says which.
+          if (!state || !shown(state) || state.status === 'idle') ui.discardedBytes = sizeBytes;
+        };
+        await change(`copy:${targetId}`, `/app/export/api/ready/${encodeURIComponent(targetId)}`, { method: 'DELETE' }, {
           kind: 'discard',
           refused: refusedWith('export_not_found', 'active_download_in_progress', 'export_staging_unavailable'),
-          check: readState,
-          shown: (state) => state.ready?.export_id !== targetId,
+          check: async () => (read = await readState()),
+          shown,
+          landed: discarded,
+          ended: async (result) => {
+            if (result.state === 'dropped') return;
+            ui.notice = '';
+            // The browser can send it twice, and the second finds no copy.
+            const missing = result.error?.payload?.code === 'export_not_found' && await readState().catch(() => null);
+            if (missing && shown(missing)) {
+              discarded(missing);
+            } else if (result.state === 'refused') {
+              ui.confirmDiscard = false;
+              if (result.error.payload.code === 'active_download_in_progress') {
+                ui.discardConflict = true;
+                draw();
+                return;
+              }
+              await reload(loadState({ authoritative: true }));
+              return;
+            } else if (result.state !== 'saved') {
+              ui.notice = unsaved(result);
+              await reload();
+              return;
+            } else {
+              discarded(read);
+            }
+            // Gone whatever becomes of the next read.
+            if (ui.state?.ready?.export_id === targetId) {
+              ui.state = Object.assign({}, ui.state, { status: 'idle', active_job: null, ready: null });
+            }
+            await reload(loadState({ authoritative: true }), loadEstimate({ authoritative: true }));
+          },
         });
-        if (ctx.disposed || result.state === 'dropped') return;
-        if (result.state === 'refused') {
-          ui.confirmDiscard = false;
-          if (result.error.payload.code === 'active_download_in_progress') {
-            ui.discardConflict = true;
-            draw();
-            return;
-          }
-          await reload(loadState({ authoritative: true }));
-          return;
-        }
-        if (result.state !== 'saved') {
-          ui.notice = global.SolWrites.unsettledText(result.state);
-          await reload();
-          return;
-        }
-        ui.confirmDiscard = false;
-        ui.discardConflict = false;
-        ui.discardedBytes = sizeBytes;
-        ui.nativeState = null;
-        // Gone whatever becomes of the next read.
-        if (ui.state?.ready?.export_id === targetId) {
-          ui.state = Object.assign({}, ui.state, { status: 'idle', active_job: null, ready: null });
-        }
-        await reload(loadState({ authoritative: true }), loadEstimate({ authoritative: true }));
       },
       dismissSavedCleanup() {
         ui.dismissedSavedCleanup = true;
@@ -2016,8 +2128,10 @@
         if (ui.refreshingCopy) return;
         endPoll();
         ui.refreshingCopy = true;
+        changesOut += 1;
         draw();
         Promise.all([loadState({ authoritative: true }), loadEstimate({ authoritative: true })])
+          .finally(() => { changesOut -= 1; })
           .then(([stateOk]) => {
             if (ctx.disposed) return;
             ui.refreshingCopy = false;
@@ -2028,6 +2142,7 @@
             }
             draw();
             schedulePoll();
+            readOwed();
           })
           .catch(() => {
             if (ctx.disposed) return;
@@ -2093,7 +2208,7 @@
       }
     }
 
-    ctx.onReturn(() => (stopPoll ? undefined : reread(true, true)));
+    ctx.onReturn(readReturned);
 
     function load() {
       return Promise.all([loadEstimate(), loadState()]).then(([estimate, state]) => {

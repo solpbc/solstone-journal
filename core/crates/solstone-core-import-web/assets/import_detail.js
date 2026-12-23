@@ -1458,8 +1458,7 @@
       flow.facetPending = true;
       flow.error = '';
       draw();
-      try {
-        const result = await bodyFacetApi.answer(answer, flow.facetState.offer, hint);
+      const told = async result => {
         if (!current() || result.state === 'dropped') return;
         const res = result.value;
         if (result.state !== 'saved') {
@@ -1475,6 +1474,12 @@
             await updateMetaAndRepreview({ body_facet: chosen });
           }
         }
+      };
+      try {
+        await told(await bodyFacetApi.answer(answer, flow.facetState.offer, hint, async result => {
+          await told(result);
+          draw();
+        }));
       } finally {
         flow.facetPending = false;
         draw();
@@ -1504,10 +1509,7 @@
         path: metadata.file_path,
         ...patch,
       };
-      try {
-        const write = () => saves.meta(importRef, metaBody);
-        flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
-        const result = await flow.pendingMeta;
+      const told = async result => {
         if (!current()) return;
         if (result.state !== 'saved') {
           if (metaRev !== flow.metaRevision) return;
@@ -1530,6 +1532,11 @@
         flow.binding = savedBinding(flow.data);
         flow.phase = 'idle';
         await runPreview();
+      };
+      try {
+        const write = () => saves.meta(importRef, metaBody, told);
+        flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
+        await told(await flow.pendingMeta);
       } catch (err) {
         if (!current() || metaRev !== flow.metaRevision) return;
         flow.error = errorTextFrom(err, strings.preview_failed);
@@ -1594,29 +1601,37 @@
       flow.controller?.abort?.();
       flow.controller = null;
       renderDiscardBox();
-      try {
-        const result = await saves.discard(id);
-        if (!current() || result.state === 'dropped') return;
+      const told = async result => {
         const status = result.state === 'refused' ? result.error.status : null;
-        if (result.state === 'saved' || status === 404) {
-          flow.discardOpen = false;
-          flow.revoked = true;
-          savedFlows.delete(id);
-          if (onDiscard) onDiscard(id);
-          else await flow.refresh();
-          return;
+        // A page that was read again since shows it gone, and is left all the same.
+        if (result.state === 'dropped' || (!current() && !(result.state === 'saved' && onDiscard))) return;
+        try {
+          if (result.state === 'saved' || status === 404) {
+            flow.discardOpen = false;
+            flow.revoked = true;
+            savedFlows.delete(id);
+            if (onDiscard) onDiscard(id);
+            else await flow.refresh();
+            return;
+          }
+          if (status === 409) {
+            flow.discardOpen = false;
+            flow.discardError = '';
+            flow.revoked = true;
+            if (!result.drawn) await flow.refresh();
+            return;
+          }
+          flow[flow.discardOpen ? 'discardError' : 'error'] = unsavedText(result, strings.discard_failed);
+        } catch (_) {
+          // Only the read after it can fail here.
+          if (current()) flow.error = strings.status_failed;
         }
-        if (status === 409) {
-          flow.discardOpen = false;
-          flow.discardError = '';
-          flow.revoked = true;
-          await flow.refresh();
-          return;
-        }
-        flow.discardError = unsavedText(result, strings.discard_failed);
-      } catch (_) {
-        // Only the read after it can fail here.
-        if (current()) flow.error = strings.status_failed;
+      };
+      try {
+        await told(await saves.discard(id, async result => {
+          await told(result);
+          draw();
+        }));
       } finally {
         flow.discardInFlight = false;
         if (current() && flow.discardOpen) renderDiscardBox();
@@ -1803,6 +1818,8 @@
         }
         metadata.notebook = notebook;
         flow.binding = savedBinding(flow.data);
+        // Pressed before the owner was away: the start takes another press.
+        if (result.drawn && !result.value) { draw(); return; }
       }
       // If context note changed without blur/change firing yet, save & re-preview first so /start never hits 409 SourceChanged.
       if (!isBodySource && !isEvernote && flow.settingDraft.trim() !== String(metadata.setting || '')) {
@@ -1825,8 +1842,7 @@
       flow.phase = 'starting';
       flow.error = '';
       draw();
-      try {
-        const result = await saves.start(importRef, payload);
+      const told = async result => {
         if (revision !== flow.revision || !current() || result.state === 'dropped') return;
         if (result.state === 'not_sent') {
           flow.phase = 'ready';
@@ -1834,16 +1850,22 @@
           return;
         }
         flow.token = null;
-        if (result.state === 'refused') {
+        if (result.state === 'refused' || result.state === 'denied') {
           flow.phase = 'failed';
           flow.error = errorTextFrom(result.error, strings.start_unconfirmed);
           return;
         }
         flow.phase = 'unknown';
         if (result.state !== 'saved' || result.value.import_id !== id) flow.error = strings.start_unconfirmed;
-        if (result.state !== 'saved') return;
+        if (result.state !== 'saved' || result.drawn) return;
         try { await flow.refresh(); }
         catch (_) { flow.error = strings.status_failed; }
+      };
+      try {
+        await told(await saves.start(importRef, payload, async result => {
+          await told(result);
+          draw();
+        }));
       } finally {
         flow.inFlight = false;
         if (flow.phase === 'starting') flow.phase = 'unknown';

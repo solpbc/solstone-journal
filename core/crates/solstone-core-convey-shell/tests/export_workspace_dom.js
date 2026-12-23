@@ -77,13 +77,20 @@ function createHarness(opts) {
   root.setAttribute('id', 'export-root');
   const winListeners = {};
   const timers = [];
-  // The shell's own short waits pass at once; its limits never come.
-  const soon = (fn, ms) => (ms <= 5000 ? setImmediate(fn) : null);
-  const returns = [];
-  const link = { lost: false };
+  // The shell's own short waits pass at once; its limits only when asked for.
+  const limits = [];
+  const soon = (fn, ms) => {
+    if (ms <= 5000) return setImmediate(fn);
+    if (ms > 31000) limits.push(fn);
+    return null;
+  };
+  const notices = [];
+  const link = { lost: false, listeners: [] };
+  const heard = {};
   const doc = {
     activeElement: null,
-    addEventListener() {},
+    hidden: false,
+    addEventListener(type, fn) { (heard[type] = heard[type] || []).push(fn); },
     createElement: (tag) => makeNode(tag),
     getElementById: (id) => (id === 'export-root' ? root : null),
   };
@@ -105,10 +112,11 @@ function createHarness(opts) {
     location: { pathname: '/app/export/', href: 'http://localhost/app/export/', origin: 'http://localhost' },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, performance,
-    appEvents: { linkLost: () => link.lost, onLink: () => () => {}, verify: async () => true },
-    solContinuity: { resting: () => link.lost, onReturn: () => () => {} },
+    crypto: require('node:crypto').webcrypto,
+    appEvents: { linkLost: () => link.lost, onLink(fn) { link.listeners.push(fn); return () => {}; }, verify: async () => true },
     SolQuestion: { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } },
     SurfaceState: { error: () => '<p class="surface-error"></p>' },
+    AppServices: { notifications: { show: (notice) => { notices.push(notice.title); return 1; } } },
     logError(error) { throw error; },
     addEventListener(type, fn) {
       (winListeners[type] = winListeners[type] || []).push(fn);
@@ -131,7 +139,7 @@ function createHarness(opts) {
     sandbox.JournalClock.seed({ tz: opts.clock.tz, label: 'Journal' });
     sandbox.JournalClock.setNow(() => Date.parse(opts.clock.now));
   }
-  for (const name of ['api.js', 'store.js', 'writes.js']) {
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/static', name), 'utf8'), sandbox, { filename: name });
   }
   vm.runInContext(hostJs, sandbox, { filename: 'journal-web-host.js' });
@@ -145,20 +153,29 @@ function createHarness(opts) {
   assert.ok(registeredView, 'export view registered');
 
   const disposers = [];
+  const { solContinuity } = sandbox;
+  const reads = sandbox.SolStore.scope(sandbox.SolStore.createAbort().signal);
+  const fire = (type) => (winListeners[type] || []).forEach((fn) => fn({ type }));
   let readyState = null;
   const ctx = {
     view: 'export',
     disposed: false,
-    read: (url, options) => sandbox.apiJson(url, options),
+    read: reads.read,
     setTimeout: soon,
     clearTimeout: (id) => clearImmediate(id),
     visibleInterval(fn, ms) {
       const timer = { id: timers.length + 1, fn, ms, cleared: false };
       timers.push(timer);
-      disposers.push(() => { timer.cleared = true; });
-      return () => { timer.cleared = true; };
+      const stopReturn = solContinuity.onReturn(fn);
+      const stop = () => { timer.cleared = true; stopReturn(); };
+      disposers.push(stop);
+      return stop;
     },
-    onReturn(fn) { returns.push(fn); return () => {}; },
+    onReturn(fn) {
+      const stop = solContinuity.onReturn(fn);
+      disposers.push(stop);
+      return stop;
+    },
     now: () => opts.nowMs || Date.parse('2026-11-26T17:15:00Z'),
     ready(kind) { readyState = kind; },
     on(target, type, fn) {
@@ -176,9 +193,42 @@ function createHarness(opts) {
     clipboardWrites,
     timers,
     link,
+    notices,
+    // A minute later on the page's clock.
+    async passLimit() {
+      vm.runInContext('{ const at = Date.now() + 61000; Date.now = () => at; }', sandbox);
+      limits.splice(0).forEach((fn) => fn());
+      await flush();
+    },
     poll: () => timers.find((timer) => !timer.cleared),
-    // Back in use: each poll reads once, and so does the view without one.
-    comeBack() { link.lost = false; timers.filter((timer) => !timer.cleared).forEach((timer) => timer.fn()); returns.forEach((fn) => fn()); },
+    // The link goes and comes back.
+    comeBack() {
+      for (const lost of [true, false]) {
+        link.lost = lost;
+        link.listeners.forEach((fn) => fn(lost));
+      }
+    },
+    // As the shell does it: "lock now", the time limit or an expired PIN.
+    async lock() {
+      sandbox.solDashboardLock = { covered: true };
+      fire('sol-dashboard-pin-needed');
+      fire('sol-dashboard-lock-engaged');
+      sandbox.SolWrites.lock();
+      await flush();
+    },
+    async unlock() {
+      sandbox.solDashboardLock.covered = false;
+      fire('sol-dashboard-unlocked');
+      await flush();
+    },
+    // Another tab, and back.
+    async away() {
+      for (const hidden of [true, false]) {
+        doc.hidden = hidden;
+        heard.visibilitychange.forEach((fn) => fn());
+        await flush();
+      }
+    },
     getReady: () => readyState,
     emitNative(detail) {
       const evName = sandbox.solstoneExportContract.event;
@@ -187,6 +237,7 @@ function createHarness(opts) {
     dispose() {
       ctx.disposed = true;
       disposers.forEach((fn) => fn());
+      sandbox.beginViewGeneration();
     },
   };
 }
@@ -1129,6 +1180,7 @@ async function run(name, fn) {
     j.mode = 'denied';
     await h.press('#exportPrepareBtn');
     assert.ok(!failed(h) && !h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+    assert.ok(h.notice() !== '' && h.notice() !== h.unsettled(), 'refused, and said so');
     h.dispose();
   });
 
@@ -1208,10 +1260,12 @@ async function run(name, fn) {
     const h2 = await open(half);
     assert.strictEqual(h2.getReady(), 'content');
     assert.ok(!h2.root.querySelector('.export-prog-track'), 'nothing is said to be measured');
+    const says = h2.sandbox.JournalI18n.render('journal.window.shared.app.window.explanation.couldn.t.load.this.section');
+    assert.ok(h2.root.textContent.includes(says));
     lost = false;
     h2.poll().fn();
     await flush();
-    assert.ok(h2.root.querySelector('#exportRecheckBtn'));
+    assert.ok(h2.root.querySelector('#exportRecheckBtn') && !h2.root.textContent.includes(says));
     h2.dispose();
   });
 
@@ -1232,6 +1286,199 @@ async function run(name, fn) {
     }
   });
 
+  const jobFailed = (id) => ({ ...idle, status: 'failed', active_job: { job_id: id, mode: 'full', error_code: 'source_changed' } });
+  const again = (h) => h.root.querySelectorAll('button').find((button) => button.attrs['data-export-focus'] === 'err-retry');
+  const selectLight = (h) => h.root.querySelector('[value="without_processed_media"]').fire('change');
+  // Holds the answer to the next change until it is given.
+  function heldChange(h, j) {
+    const fetch = j.fetch;
+    let give;
+    h.sandbox.fetch = (url, init) => (init?.method && init.method !== 'GET' && !give
+      ? new Promise((resolve) => {
+        give = (answer, code) => {
+          if (answer?.status) resolve(jsonResp(answer.status, answer.body));
+          else {
+            const made = fetch(url, init);
+            resolve(answer === 'lost' ? noAnswer() : answer === 'twice' ? jsonResp(409, { code }) : made);
+          }
+        };
+      })
+      : fetch(url, init));
+    return (answer, code) => { give(answer, code); return flush(); };
+  }
+
+  for (const found of [readyState('full', 'exp_full'), preparing('full', 'job-9')]) {
+    await run(`a copy ${found.status} by the time the owner says yes is shown, not replaced`, async () => {
+      const j = exportJournal();
+      const h = await open(j);
+      j.mode = 'never';
+      await h.press('#exportPrepareBtn');
+      j.mode = 'ok';
+      selectLight(h);
+      h.sandbox.SolQuestion.ask = async () => { j.state = found; return true; };
+      await h.press('#exportPrepareBtn');
+      assert.deepStrictEqual([j.sent.length, j.deleted], [1, []]);
+      assert.ok(h.root.querySelector(found.ready ? '#exportPrimaryDownloadLink' : '#exportCancelPrepBtn') && h.notice() === '');
+      h.dispose();
+    });
+  }
+
+  await run("a start isn't sent when the journal can't be read after the question", async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = 'never';
+    await h.press('#exportPrepareBtn');
+    j.mode = 'ok';
+    selectLight(h);
+    const fetch = j.fetch;
+    let reads = 0;
+    h.sandbox.SolQuestion.ask = async () => {
+      h.sandbox.fetch = (url, init) => (init?.method ? fetch(url, init) : (reads += 1) > 1 ? noAnswer() : fetch(url, init));
+      return true;
+    };
+    await h.press('#exportPrepareBtn');
+    assert.deepStrictEqual([j.sent.length, h.notice()], [1, h.unsettled('not_sent')]);
+    h.dispose();
+  });
+
+  for (const seen of [true, false]) {
+    await run(`a start that landed and failed, ${seen ? 'and was shown so' : 'unseen'}: prepare again starts one`, async () => {
+      const j = exportJournal();
+      const h = await open(j);
+      j.mode = 'never';
+      await h.press('#exportPrepareBtn');
+      j.mode = 'ok';
+      j.state = jobFailed('job-9');
+      if (seen) {
+        h.comeBack();
+        await flush();
+        assert.ok(failed(h));
+        again(h).click();
+        await flush();
+      } else {
+        await h.press('#exportPrepareBtn');
+      }
+      assert.deepStrictEqual([j.sent.length, h.sandbox.SolQuestion.asked], [2, 0]);
+      assert.ok(h.root.querySelector('#exportCancelPrepBtn') && !failed(h));
+      h.dispose();
+    });
+  }
+
+  await run("a job that failed before a start doesn't speak for it", async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.state = jobFailed('job-9');
+    j.mode = 'never';
+    await h.press('#exportPrepareBtn');
+    assert.strictEqual(h.notice(), h.unsettled());
+    h.dispose();
+  });
+
+  await run('a start nobody confirmed is followed, and shown once it is there', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    j.mode = 'never';
+    await h.press('#exportPrepareBtn');
+    assert.ok(h.poll(), 'the state is read again');
+    j.state = preparing('full', 'job-9');
+    h.poll().fn();
+    await flush();
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn') && h.notice() === '');
+    j.state = idle;
+    h.poll().fn();
+    await flush();
+    j.mode = 'ok';
+    await h.press('#exportPrepareBtn');
+    assert.deepStrictEqual([j.sent.length, h.sandbox.SolQuestion.asked], [2, 0], 'nothing is left to ask about');
+    h.dispose();
+  });
+
+  await run('leaving while the journal is read before a start: not sent, and said so', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    h.root.querySelector('#exportPrepareBtn').click();
+    h.dispose();
+    await flush();
+    assert.deepStrictEqual([j.sent, h.notices], [[], [h.unsettled('not_sent')]]);
+  });
+
+  await run('a start answered late is drawn as one answered in time', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    let answer = heldChange(h, j);
+    await h.press('#exportPrepareBtn');
+    await h.passLimit();
+    assert.strictEqual(h.notice(), h.unsettled());
+    await answer({ status: 409, body: { code: 'insufficient_journal_space' } });
+    assert.ok(h.root.querySelector('[data-export-error="insufficient_journal_space"]') && h.notice() === '');
+    h.sandbox.fetch = j.fetch;
+    answer = heldChange(h, j);
+    await h.press('#exportPrepareBtn');
+    await h.passLimit();
+    assert.strictEqual(h.notice(), h.unsettled());
+    await answer();
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn') && h.notice() === '' && !failed(h));
+    h.dispose();
+  });
+
+  await run('a cancel, a discard or a count answered late clears what was said', async () => {
+    const j = exportJournal(preparing('full', 'job-1'));
+    const h = await open(j);
+    let answer = heldChange(h, j);
+    await h.press('#exportCancelPrepBtn');
+    await h.passLimit();
+    assert.strictEqual(h.notice(), h.unsettled());
+    // Taken, and the job takes a moment to stop.
+    await answer({ status: 202, body: {} });
+    assert.strictEqual(h.notice(), '');
+    j.state = readyState('full', 'exp_1');
+    h.sandbox.fetch = j.fetch;
+    h.poll().fn();
+    await flush();
+    answer = heldChange(h, j);
+    await h.press('#exportDiscardOpenBtn');
+    await h.press('#exportDiscardConfirmBtn');
+    await h.passLimit();
+    assert.strictEqual(h.notice(), h.unsettled());
+    await answer();
+    assert.ok(h.root.querySelector('[data-export-discarded="1"]') && h.notice() === '');
+    h.sandbox.fetch = j.fetch;
+    answer = heldChange(h, j);
+    await h.press('#exportRecheckBtn');
+    await h.passLimit();
+    assert.strictEqual(h.notice(), h.unsettled());
+    await answer();
+    assert.deepStrictEqual([h.notice(), h.poll().ms], ['', 1000]);
+    h.dispose();
+  });
+
+  await run('a copy that expired is not called discarded', async () => {
+    const j = exportJournal(readyState('full', 'exp_1'));
+    const h = await open(j);
+    j.mode = 'never';
+    j.state = { ...idle, status: 'expired', error_code: 'export_expired' };
+    await h.press('#exportDiscardOpenBtn');
+    await h.press('#exportDiscardConfirmBtn');
+    assert.ok(!h.root.querySelector('[data-export-discarded="1"]') && failed(h));
+    h.dispose();
+  });
+
+  await run("a count is new only against the one there when it was asked for, and a later press counts again", async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    // Counted since this page drew it.
+    j.estimate = sampleEstimate({ measured_at: '2026-11-26T18:00:00Z' });
+    j.mode = 'never';
+    await h.press('#exportRecheckBtn');
+    assert.strictEqual(h.notice(), h.unsettled());
+    // It had landed, and is done.
+    j.estimate = sampleEstimate({ measured_at: '2026-11-26T19:00:00Z' });
+    j.mode = 'ok';
+    await h.press('#exportRecheckBtn');
+    assert.deepStrictEqual([j.sent.length, h.notice(), h.poll().ms], [2, '', 1000]);
+    h.dispose();
+  });
+
   await run('a page at rest is read once when it is back in use', async () => {
     const j = exportJournal();
     const h = await open(j);
@@ -1244,7 +1491,7 @@ async function run(name, fn) {
     assert.ok(h.root.querySelector('#exportPrimaryDownloadLink'), 'a copy made elsewhere is shown');
     h.comeBack();
     await flush();
-    assert.strictEqual(j.reads, reads + 3, 'a poll reads for itself');
+    assert.strictEqual(j.reads, reads + 4, 'a poll and the view share their read');
     h.dispose();
   });
 
@@ -1260,6 +1507,123 @@ async function run(name, fn) {
     h.emitNative({ phase: 'cancelled', export_id: 'exp_1' });
     assert.ok(!h.root.querySelector('#exportPrimarySaveBtn').hasAttribute('disabled'), 'the app has said how it stands');
     h.dispose();
+  });
+
+  // ---- a lock, and a return with a change out
+
+  const CHANGES = {
+    'a start': { from: () => idle, press: (h) => h.press('#exportPrepareBtn'),
+      done: (h) => Boolean(h.root.querySelector('#exportCancelPrepBtn')) && !failed(h) },
+    'a cancel': { from: () => preparing('full', 'job-1'), press: (h) => h.press('#exportCancelPrepBtn'),
+      done: (h) => Boolean(h.root.querySelector('#exportPrepareBtn')) },
+    'a discard': { from: () => readyState('full', 'exp_1'), press: async (h) => {
+      await h.press('#exportDiscardOpenBtn');
+      await h.press('#exportDiscardConfirmBtn');
+    }, done: (h) => Boolean(h.root.querySelector('[data-export-discarded="1"]')) },
+    'a new count': { from: () => idle, press: (h) => h.press('#exportRecheckBtn'), done: (h) => h.poll()?.ms === 1000 },
+  };
+  // One press with its answer still to come, and how often the page was read.
+  const pressed = async (change) => {
+    const j = exportJournal(change.from());
+    const h = await open(j);
+    const answer = heldChange(h, j);
+    await change.press(h);
+    assert.strictEqual(j.sent.length, 0, 'the change is out');
+    const seen = { state: 0, estimate: 0 };
+    const fetch = h.sandbox.fetch;
+    h.sandbox.fetch = (url, init) => {
+      if ((init?.method || 'GET') === 'GET') seen[url.endsWith('/estimate') ? 'estimate' : 'state'] += 1;
+      return fetch(url, init);
+    };
+    return { j, h, answer, seen, counts: () => [seen.state, seen.estimate].join() };
+  };
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    for (const answered of [false, true]) {
+      await run(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
+        const { j, h, answer, counts } = await pressed(change);
+        await h.lock();
+        const drawn = h.root.textContent;
+        await answer(answered ? undefined : 'lost');
+        assert.ok(counts() === '0,0' && h.root.textContent === drawn, 'nothing is read or drawn behind the lock');
+        await h.unlock();
+        assert.ok(change.done(h) && h.notice() === '', 'shown as done');
+        assert.strictEqual(counts(), '1,1', 'one read');
+        assert.strictEqual(j.sent.length, 1, 'sent once');
+        h.dispose();
+      });
+    }
+
+    await run(`a lock: ${name}, made only after it`, async () => {
+      const { j, h, answer, seen, counts } = await pressed(change);
+      await h.lock();
+      await h.unlock();
+      assert.strictEqual(h.notice(), h.unsettled());
+      assert.strictEqual(counts(), '1,1', 'one read');
+      await answer();
+      assert.strictEqual(h.notice(), h.unsettled(), 'the late answer tells nothing');
+      Object.assign(seen, { state: 0, estimate: 0 });
+      await h.away();
+      assert.ok(change.done(h) && h.notice() === '', 'the next return shows it');
+      assert.strictEqual(counts(), '1,1', 'one read');
+      assert.strictEqual(j.sent.length, 1);
+      h.dispose();
+    });
+
+    await run(`another tab while ${name} is out: the page is read when it has ended`, async () => {
+      const { h, answer, seen, counts } = await pressed(change);
+      await h.away();
+      assert.strictEqual(counts(), '0,0', 'not under the change');
+      await answer();
+      assert.ok(change.done(h), 'done');
+      assert.ok(seen.state === 1 && seen.estimate <= 1, counts());
+      h.dispose();
+    });
+  }
+
+  await run('a lock with nothing out: one read, and the choice and the question stay', async () => {
+    const j = exportJournal(readyState('full', 'exp_1'));
+    const h = await open(j);
+    await h.press('#exportDiscardOpenBtn');
+    const { reads } = j;
+    await h.lock();
+    assert.strictEqual(j.reads, reads);
+    await h.unlock();
+    assert.strictEqual(j.reads, reads + 2, 'the state and the sizes, once each');
+    await h.press('#exportDiscardConfirmBtn');
+    assert.ok(h.root.querySelector('[data-export-discarded="1"]'));
+    h.dispose();
+  });
+
+  await run('a start whose first read crosses a lock is not sent, from behind it or after it', async () => {
+    for (const answered of ['behind it', 'after it']) {
+      const j = exportJournal();
+      const h = await open(j);
+      let go = null;
+      h.sandbox.fetch = (url, init) => new Promise((resolve) => { go = () => resolve(j.fetch(url, init)); });
+      await h.press('#exportPrepareBtn');
+      await h.lock();
+      h.sandbox.fetch = j.fetch;
+      if (answered === 'behind it') go();
+      await flush();
+      await h.unlock();
+      go();
+      await flush();
+      assert.strictEqual(j.sent.length, 0, answered);
+      assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+      assert.strictEqual(h.notice(), h.unsettled('not_sent'), answered);
+      h.dispose();
+    }
+  });
+
+  await run("the browser's second copy of a start or a discard, refused for the first's sake, is no failure", async () => {
+    for (const [name, code] of [['a start', 'export_busy'], ['a discard', 'export_not_found']]) {
+      const { j, h, answer } = await pressed(CHANGES[name]);
+      await answer('twice', code);
+      assert.ok(CHANGES[name].done(h) && h.notice() === '', name);
+      assert.strictEqual(j.commits, 1);
+      h.dispose();
+    }
   });
 
   console.log(`DOM CASES: ${passed} passed`);

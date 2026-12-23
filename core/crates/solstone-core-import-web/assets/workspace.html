@@ -2187,42 +2187,74 @@
     const R = copy.receipt;
     const S = copy.set;
     const page = window.SolWrites.page();
+    // Answered also when the page has moved on.
+    const read = (url, options) => page.read(url, { ...options, scope: 'shell' });
     // Out of the trash alone could also be erased.
     const isBack = async () => {
-      const trash = await importTrash(page.read);
+      const trash = await importTrash(read);
       if (trash.items.some(item => ids.includes(item.id))) return false;
-      return importIsHere(page.read, items[0].id);
+      for (const item of items) if (!(await importIsHere(read, item.id))) return false;
+      return true;
+    };
+    const subject = `recover:${ids.join(',')}`;
+    let looked = false;
+    let endLook = null;
+    const told = async result => {
+      if (result.state === 'dropped') return;
+      endLook?.();
+      // Not waited for: with import gone, the list never answers.
+      if (typeof reload === 'function') reload(result);
+      const answered = result.state === 'refused' || result.state === 'denied' || Array.isArray(result.value?.done);
+      let done = answered ? ids.filter(id => result.value?.done?.includes(id)) : result.state === 'saved' && !result.value ? ids : [];
+      // Another window's recover makes this one fail with the import already back,
+      // and one that a lock ended hasn't been looked for.
+      if (result.state !== 'not_sent' && !looked && done.length < ids.length && await isBack().catch(() => false)) {
+        done = ids;
+        window.SolWrites.settled(page, subject);
+      }
+      if (!answered && !done.length) {
+        if (result.state === 'not_sent') {
+          importNotice({ title: window.SolWrites.unsettledText('not_sent') });
+          return;
+        }
+        importNotice(one ? R.noAnswerRecover : S.noAnswerRecover);
+        endLook = page.onReturn(async () => {
+          endLook();
+          if (await isBack().catch(() => false)) {
+            window.SolWrites.settled(page, subject);
+            told({ state: 'saved', drawn: true });
+          }
+        });
+        return;
+      }
+      if (done.length && done.length === ids.length) {
+        importNotice(one ? R.recovered : S.recovered, { n: ids.length }, [], { settled: true, icon: 'undo-2' });
+      } else if (done.length) {
+        const others = ids.length - done.length;
+        importNotice(S.partRecovered, { done: done.length, n: ids.length }, [importNoticeTrash(copy)], { message: importCopyText(S.partRecoveredNote, { n: others }) });
+      } else {
+        importNotice(one ? R.recoverFailed : S.recoverFailed, {}, [importNoticeTrash(copy)]);
+      }
     };
     const body = JSON.stringify({ ids, page: 'import' });
-    const result = await window.SolWrites.settle(page, {
-      subject: `recover:${ids.join(',')}`,
+    await told(await window.SolWrites.settle(page, {
+      subject,
       intent: body,
       kind: 'recover',
       send: () => page.read('/app/settings/api/trash/recover', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body, noAuthRedirect: true,
       }),
       refused: [400],
-      check: isBack,
-    });
-    if (result.state === 'dropped') return;
-    const answered = result.state === 'refused' || result.state === 'denied' || Array.isArray(result.value?.done);
-    let done = answered ? ids.filter(id => result.value?.done?.includes(id)) : result.state === 'saved' && !result.value ? ids : [];
-    // Another window's recover makes this one fail with the import already back.
-    if (answered && done.length < ids.length && await isBack().catch(() => false)) done = ids;
-    if (typeof reload === 'function') await reload();
-    if (!answered && !done.length) {
-      if (result.state === 'not_sent') importNotice({ title: window.SolWrites.unsettledText('not_sent') });
-      else importNotice(one ? R.noAnswerRecover : S.noAnswerRecover);
-      return;
-    }
-    if (done.length && done.length === ids.length) {
-      importNotice(one ? R.recovered : S.recovered, { n: ids.length }, [], { settled: true, icon: 'undo-2' });
-    } else if (done.length) {
-      const others = ids.length - done.length;
-      importNotice(S.partRecovered, { done: done.length, n: ids.length }, [importNoticeTrash(copy)], { message: importCopyText(S.partRecoveredNote, { n: others }) });
-    } else {
-      importNotice(one ? R.recoverFailed : S.recoverFailed, {}, [importNoticeTrash(copy)]);
-    }
+      check: async () => {
+        const back = await isBack();
+        looked = true;
+        return back;
+      },
+      late: result => {
+        looked = false;
+        return told(result);
+      },
+    }));
   }
   // ========== END IMPORT RECEIPTS ==========
 
@@ -2447,7 +2479,8 @@ let pendingFileUploads = 0;
 function importWrite(url, init = {}, options = {}) {
   if (ctx.disposed) return never();
   const signal = options.upload ? window.SolStore.eitherSignal(init.signal || null, ctx.signal) : init.signal;
-  let request = window.fetch(url, signal ? { ...init, signal } : init);
+  const ask = options.json ? ctx.read : window.fetch;
+  let request = ask(url, { ...init, ...(signal && { signal }), ...(options.json && { noAuthRedirect: true }) });
   if (options.fileUpload) {
     const status = document.getElementById('importUploadStatus');
     pendingFileUploads += 1;
@@ -2462,15 +2495,87 @@ function importWrite(url, init = {}, options = {}) {
     error => (ctx.disposed ? never() : Promise.reject(error)),
   );
 }
+// What the page shows is read once each time it is back in use, after a lock
+// too, and not while a change is out. Until then that read is owed, and
+// whatever else would read the same leaves it to that one. A change that nobody
+// could confirm is looked for along with it.
+let returnOwed = false;
+let returned = false;
+let returnRead = null;
+let changesOut = 0;
+const returnReads = new Set();
+const openChanges = new Map();
+ctx.onDispose(window.solContinuity.onReturn(() => undefined, { onRest() { returnOwed = true; returned = false; } }));
+ctx.onReturn(() => { returned = true; return readReturned(); });
+function readReturned() {
+  if (returnOwed && returned && !changesOut) {
+    returnOwed = false;
+    returnRead = readPageAgain();
+  }
+  return returnRead;
+}
+async function readPageAgain() {
+  // The looks go first: the page's read of the same address shares theirs.
+  const looked = Array.from(openChanges, async ([subject, open]) => [subject, open, await open.look().catch(() => false)]);
+  await Promise.all(Array.from(returnReads, read => read()));
+  for (const [subject, open, found] of await Promise.all(looked)) {
+    if (openChanges.get(subject) !== open) continue;
+    if (found) {
+      openChanges.delete(subject);
+      window.SolWrites.settled(ctx, subject);
+      open.tell({ state: 'saved', drawn: true });
+    } else {
+      open.missed?.({ state: 'unconfirmed', drawn: true });
+    }
+  }
+}
 // One change, sent once. Its own page's read tells what became of it when the
-// reply is lost. Once import has gone, nothing after it runs.
-async function importChange(subject, url, init, options) {
-  const result = await window.SolWrites.settle(ctx, {
+// reply is lost. Once import has gone, nothing after it runs. `drawn` in what
+// it answers: the read the page owed is made, so there is no need for another.
+async function importChange(subject, url, init, {
+  check, shown, late = null, intent = JSON.stringify([init.method, url, init.body ?? null]), ...options
+}) {
+  const shows = read => (shown ? shown(read) : read) === true;
+  const look = async () => shows(await check());
+  // Pressed again after nobody could confirm it: it can be done by now.
+  if (openChanges.get(subject)?.intent === intent && await look().catch(() => false)) {
+    openChanges.delete(subject);
+    window.SolWrites.settled(ctx, subject);
+    return ctx.disposed ? never() : { state: 'saved' };
+  }
+  // The browser can send one request twice, and the second copy is refused for
+  // what the first has done.
+  const readBack = async result => (result.state === 'refused' && await look().catch(() => false) ? { state: 'saved' } : result);
+  const tell = result => {
+    openChanges.delete(subject);
+    return late?.(result);
+  };
+  changesOut += 1;
+  let result = await window.SolWrites.settle(ctx, {
     subject,
-    intent: JSON.stringify([init.method, url, init.body ?? null]),
+    intent,
     send: () => ctx.read(url, { ...init, noAuthRedirect: true }),
+    check,
+    shown: shows,
+    late: late && (async answer => tell(await readBack(answer))),
     ...options,
   });
+  if (ctx.disposed) return never();
+  result = await readBack(result);
+  changesOut -= 1;
+  if (returnOwed && result.state === 'unconfirmed' && !window.solContinuity.resting()) {
+    // The page is about to be read again, as after a lock. That read knows more.
+    result = await new Promise(resolve => {
+      openChanges.set(subject, { look, tell: resolve, missed: resolve });
+      ctx.setTimeout(() => resolve({ state: 'unconfirmed' }), 5000);
+      readReturned();
+    });
+  } else if (returnOwed && returned && !changesOut) {
+    readReturned();
+    result = { ...result, drawn: true };
+  }
+  if (result.state === 'unconfirmed') openChanges.set(subject, { intent, look, tell });
+  else if (!['not_sent', 'dropped'].includes(result.state)) openChanges.delete(subject);
   return ctx.disposed ? never() : result;
 }
 function importJson(method, body) {
@@ -2491,20 +2596,20 @@ function importFailureText(error, fallback) {
   return error?.name === 'Error' && error.message ? error.message : fallback;
 }
 // The import an upload with this item id became, or null.
-async function importOfItem(clientItemId) {
+async function importOfItem(clientItemId, read = ctx.read) {
   if (!clientItemId) return null;
-  const list = await ctx.read(`/app/import/api/list?client_item_id=${encodeURIComponent(clientItemId)}`, { fresh: true });
+  const list = await read(`/app/import/api/list?client_item_id=${encodeURIComponent(clientItemId)}`, { fresh: true });
   const rows = (list.imports || []).filter(row => row.client_item_id === clientItemId);
-  return rows.length === 1 ? ctx.read(`/app/import/api/${encodeURIComponent(rows[0].timestamp)}`, { fresh: true }) : null;
+  return rows.length === 1 ? read(`/app/import/api/${encodeURIComponent(rows[0].timestamp)}`, { fresh: true }) : null;
 }
 // A staged import as it is now. A start with the owner's own date moves it to
 // another id, where only its item id still finds it.
-async function stagedImport(saved) {
+async function stagedImport(saved, read = ctx.read) {
   try {
-    return await ctx.read(`/app/import/api/${encodeURIComponent(saved.timestamp)}`, { fresh: true });
+    return await read(`/app/import/api/${encodeURIComponent(saved.timestamp)}`, { fresh: true });
   } catch (error) {
     if (error?.reasonCode !== 'import_not_found') throw error;
-    return importOfItem(saved.client_item_id);
+    return importOfItem(saved.client_item_id, read);
   }
 }
 function importHasStarted(detail) {
@@ -2519,7 +2624,7 @@ function importSameSetting(one, other) {
 }
 // Settings of a staged import, set before it starts. Every refusal comes
 // before the write.
-function saveImportMeta(saved, body) {
+function saveImportMeta(saved, body, late) {
   const { path, import_id: _id, ...settings } = body;
   const holds = held => Object.keys(settings).every(key => importSameSetting(held[key], settings[key]));
   return importChange(`meta:${saved.timestamp}`, '/app/import/api/meta', importJson('POST', body), {
@@ -2527,43 +2632,61 @@ function saveImportMeta(saved, body) {
     refused: importRefused(400, 404),
     check: () => stagedImport(saved),
     shown: detail => Boolean(detail?.import_json) && holds(detail.import_json),
+    late,
   });
 }
-// Starts a staged import. Only these answers come before anything of it is
-// written: its other refusals can follow the start itself.
-async function startSavedImport(saved, body) {
+// Starts a staged import. Only the answers named here come before anything of
+// it is written: its other refusals can follow the start itself.
+async function startSavedImport(saved, body, late) {
+  const url = '/app/import/api/start';
+  const init = importJson('POST', body);
+  // Answered also when import has gone.
+  const anywhere = (path, options) => window.SolWrites.page().read(path, { ...options, scope: 'shell' });
   let read = null;
-  const result = await importChange(`start:${saved.timestamp}`, '/app/import/api/start', importJson('POST', body), {
+  const result = await importChange(`start:${saved.timestamp}`, url, init, {
     kind: 'start',
-    refused: error => ['body_space', 'body_already_ran'].includes(error.reasonCode)
+    // An import starts once, whatever it was started with.
+    intent: 'start',
+    send: async () => {
+      try {
+        return await ctx.read(url, { ...init, noAuthRedirect: true });
+      } catch (error) {
+        // Every start that gets under way uses up the import's first one, before
+        // anything else. An answer that left it unused started nothing.
+        const now = error.status < 500 && await stagedImport(saved, anywhere).catch(() => null);
+        error.startedNothing = now?.saved_start?.state === 'eligible';
+        throw error;
+      }
+    },
+    refused: error => error.startedNothing || ['body_space', 'body_already_ran'].includes(error.reasonCode)
       || (error.status === 409 && ['confirmation_required', 'body_confirmation_required'].includes(error.payload?.kind)),
     check: async () => { read = await stagedImport(saved); return read; },
     shown: importHasStarted,
-    late: () => loadImports(),
+    late,
     limitMs: 300000,
   });
-  // Every start that gets under way uses up the import's first one, before
-  // anything else. An answer that left it unused started nothing.
-  if (result.state === 'unconfirmed' && result.error?.status < 500 && read?.saved_start?.state === 'eligible') {
-    window.SolWrites.settled(ctx, `start:${saved.timestamp}`);
-    return { state: 'refused', error: result.error };
-  }
   // One found running is shown by the journal's own status, as a replayed start is.
   if (result.state === 'saved' && !result.value) result.value = { import_id: read?.timestamp || saved.timestamp, replay: true };
   return result;
 }
+// A start answered after its owner was told that nobody knows.
+function importStartedLate(result) {
+  loadImports(result);
+  if (result.state !== 'saved') window.showError?.(importStepError(result, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import')).message);
+}
 // Discards a staged import that never started.
-function discardStagedImport(id) {
+function discardStagedImport(id, late) {
   return importChange(`discard:${id}`, `/app/import/api/${encodeURIComponent(id)}/discard`, importJson('POST', {}), {
     kind: 'discard',
     refused: importRefused(404, 409),
     check: async () => !(await importIsHere(ctx.read, id)),
+    late,
   });
 }
 // What a start ends in when one of its steps isn't known to be saved. The
 // preview still stands unless the journal answered: it may be what was wrong.
 function importStepError(result, fallback) {
-  return Object.assign(new Error(importUnsaved(result, fallback)), { previewStands: !result.error?.status });
+  return Object.assign(new Error(importUnsaved(result, fallback)), { previewStands: !result.error?.status, drawn: result.drawn });
 }
 let importReadyReported = false;
 function reportImportReady(state) {
@@ -3178,19 +3301,8 @@ async function overrideDropSource(idx, nextSlug) {
   entry.busy = true;
   entry.overrideError = '';
   renderDropResults();
-  {
-    let read = null;
-    // Not repeatable: a source read in bulk starts a check of the file too.
-    const result = await importChange(`meta:${entry.saved.timestamp}`, '/app/import/api/meta', importJson('POST', {
-      path: entry.saved.path,
-      source_hint: nextSlug,
-      override_source: true,
-    }), {
-      kind: 'source',
-      refused: importRefused(400, 404),
-      check: async () => { read = await stagedImport(entry.saved); return read; },
-      shown: detail => detail?.import_json?.source_hint === nextSlug,
-    });
+  let read = null;
+  const ended = result => {
     if (dropResults[idx] !== entry) return;
     if (result.state !== 'saved') {
       entry.detectedSource = previousSource;
@@ -3217,7 +3329,19 @@ async function overrideDropSource(idx, nextSlug) {
     if (entry.requiresReview) {
       loadImports().catch(() => {});
     }
-  }
+  };
+  // Not repeatable: a source read in bulk starts a check of the file too.
+  ended(await importChange(`meta:${entry.saved.timestamp}`, '/app/import/api/meta', importJson('POST', {
+    path: entry.saved.path,
+    source_hint: nextSlug,
+    override_source: true,
+  }), {
+    kind: 'source',
+    refused: importRefused(400, 404),
+    check: async () => { read = await stagedImport(entry.saved); return read; },
+    shown: detail => detail?.import_json?.source_hint === nextSlug,
+    late: ended,
+  }));
 }
 
 async function continueFromDrop(idx) {
@@ -3514,17 +3638,18 @@ async function showImportOriginals(host, source) {
     checkbox.disabled = true;
     status.textContent = '';
     host.dataset.originalsPending = "true";
-    const result = await importChange(`originals:${source}`, endpoint, importJson('PUT', { source, keep: next }), {
+    const ended = result => {
+      checkbox.checked = result.state === 'saved' ? next : !next;
+      const fallback = window.JournalI18n.render('journal.window.import.visible.text.couldn.t.save.this.choice.try');
+      status.textContent = result.state === 'saved' ? '' : window.SolWrites.unsettledText(result.state) || fallback;
+    };
+    ended(await importChange(`originals:${source}`, endpoint, importJson('PUT', { source, keep: next }), {
       repeatable: true,
       refused: [400],
       check: () => ctx.read(endpoint, { fresh: true }),
       shown: data => data.keep_originals?.[source] === next,
-    });
-    if (result.state !== 'saved') {
-      checkbox.checked = !next;
-      const fallback = window.JournalI18n.render('journal.window.import.visible.text.couldn.t.save.this.choice.try');
-      status.textContent = window.SolWrites.unsettledText(result.state) || fallback;
-    }
+      late: ended,
+    }));
     checkbox.disabled = false;
     delete host.dataset.originalsPending;
   });
@@ -4512,41 +4637,45 @@ function importNoteKey(key, erase) {
 
 // Where a deleted import is: still in the journal, in the trash, or in neither.
 async function importWhereabouts(id) {
-  const trash = await importTrash(ctx.read);
-  const here = await importIsHere(ctx.read, id);
+  const [here, trash] = await Promise.all([importIsHere(ctx.read, id), importTrash(ctx.read)]);
   const item = trash.items.find(entry => entry.kind === 'import' && entry.import_id === id) || null;
   return { here, item, moving: Boolean(trash.unfinished) || (trash.stopped || []).some(entry => entry.import_id === id) };
 }
 
 // Moves one import to the trash, or erases it now. Only an answer that gives
 // its reason means nothing changed; without one, the journal is asked where
-// the import is.
-async function deleteOneImport(item, erase) {
+// the import is. `late` hears of an answer that came after that.
+async function deleteOneImport(item, erase, late) {
   let where = null;
   const check = async () => { where = await importWhereabouts(item.id); return where; };
-  const shown = erase
-    ? read => !read.here && !read.item && !read.moving
-    : read => !read.here && Boolean(read.item);
   const { clause, chosen } = importEraseBackups;
-  const result = await importChange(`delete:${item.id}`, `/app/import/api/imports/${encodeURIComponent(item.id)}`,
+  const isGone = read => !read.here && !read.item && !read.moving;
+  // Gone doesn't say whether the backups go too: another erase leaves the same.
+  const shown = erase ? read => isGone(read) && !chosen : read => !read.here && Boolean(read.item);
+  const kindOf = result => {
+    if (result.state === 'saved' && !result.value) {
+      return erase ? { kind: 'erased', clause } : { kind: 'moved', id: item.id, trashId: where.item.id, eraseAt: where.item.erase_at };
+    }
+    // Gone, though not by this answer, and nothing says what the backups keep.
+    if (result.error?.status === 404 && where && isGone(where)) return { kind: 'noAnswer' };
+    if (result.state === 'dropped') return { kind: 'dropped' };
+    if (result.state === 'not_sent') return { kind: 'notSent' };
+    if (result.state === 'refused' || result.state === 'denied') return { kind: 'refused', key: result.error?.payload?.key || 'other' };
+    const data = result.value;
+    if (!data || data.success !== true) return { kind: 'noAnswer' };
+    if (data.erased === true) return { kind: 'erased', clause };
+    if (data.erase_failed === true) return { kind: 'eraseFailed' };
+    return { kind: 'moved', id: item.id, trashId: data.trash?.id, eraseAt: data.trash?.erase_at };
+  };
+  const outcomeOf = result => ({ ...kindOf(result), drawn: result.drawn });
+  return outcomeOf(await importChange(`delete:${item.id}`, `/app/import/api/imports/${encodeURIComponent(item.id)}`,
     erase ? importJson('DELETE', { erase: true, backups: chosen }) : { method: 'DELETE' }, {
       kind: 'delete',
       refused: importRefused(400, 404, 409),
       check,
       shown,
-    });
-  const gone = result.state === 'refused' && result.error.status === 404 && shown(await check().catch(() => ({ here: true })));
-  if (gone || (result.state === 'saved' && !result.value)) {
-    return erase ? { kind: 'erased', clause } : { kind: 'moved', id: item.id, trashId: where.item.id, eraseAt: where.item.erase_at };
-  }
-  if (result.state === 'dropped') return { kind: 'dropped' };
-  if (result.state === 'not_sent') return { kind: 'notSent' };
-  if (result.state === 'refused' || result.state === 'denied') return { kind: 'refused', key: result.error?.payload?.key || 'other' };
-  const data = result.value;
-  if (!data || data.success !== true) return { kind: 'noAnswer' };
-  if (data.erased === true) return { kind: 'erased', clause };
-  if (data.erase_failed === true) return { kind: 'eraseFailed' };
-  return { kind: 'moved', id: item.id, trashId: data.trash?.id, eraseAt: data.trash?.erase_at };
+      late: result => late(outcomeOf(result)),
+    }));
 }
 
 function showImportOneReceipt(outcome, erase, reload) {
@@ -4592,7 +4721,7 @@ function importSetOutcome(erase, ids, answer, listed) {
   if (!answer || !Array.isArray(answer.done) || !Array.isArray(answer.failed)) {
     return {
       receipt: erase ? S.noAnswerErase : S.noAnswerMove, fill: {}, buttons: [], settled: false,
-      keep: listed ? ids.filter(id => listed.has(id)).map(id => [id, null]) : [], moved: [],
+      keep: ids.filter(id => !listed || listed.has(id)).map(id => [id, null]), moved: [],
     };
   }
   const done = answer.done.filter(entry => entry && ids.includes(entry.id));
@@ -4790,14 +4919,17 @@ function importDeleteLanding(ids) {
 }
 // The list's redraw lands focus there while a delete is answered.
 let importListLanding = null;
-async function landedLoad(landing) {
+async function landedLoad(landing, after) {
   importListLanding = landing;
-  try { return await loadImports(); } finally { importListLanding = null; }
+  try { return await loadImports(after); } finally { importListLanding = null; }
 }
 
 async function deleteOneFromList(item, erase) {
   const landing = importDeleteLanding([item.id]);
-  const outcome = await deleteOneImport(item, erase);
+  const outcome = await deleteOneImport(item, erase, async late => {
+    await loadImports(late);
+    showImportOneReceipt(late, erase, loadImports);
+  });
   if (outcome.kind === 'refused') {
     importPick.notes.set(item.id, importNoteKey(outcome.key, erase));
     paintImportPick();
@@ -4807,7 +4939,7 @@ async function deleteOneFromList(item, erase) {
       importPick.ids.clear();
       importPick.notes.clear();
     }
-    await landedLoad(landing);
+    await landedLoad(landing, outcome);
   }
   showImportOneReceipt(outcome, erase, loadImports);
 }
@@ -4816,12 +4948,43 @@ async function deleteSetFromList(items, erase) {
   const ids = items.map(item => item.id);
   const landing = importDeleteLanding(ids);
   const opener = document.getElementById('importPickDelete');
+  const { clause, chosen } = importEraseBackups;
   let shownAs = null;
-  const result = await importChange(`delete:${ids.join(',')}`, '/app/import/api/imports/delete',
-    importJson('POST', erase ? { ids, erase: true, backups: importEraseBackups.chosen } : { ids }), {
+  const told = async (result, late = false) => {
+    if (result.state === 'dropped') return;
+    const answer = result.state === 'refused' || result.state === 'denied'
+      ? { done: [], failed: ids.map(id => ({ id, key: 'other' })) }
+      : result.value || (result.state === 'saved' ? shownAs : null);
+    const loaded = await loadImports(result);
+    const listed = loaded ? new Set(importsCache.map(imp => imp.timestamp)) : null;
+    const outcome = importSetOutcome(erase, ids, answer, listed);
+    // What is chosen by the time of a late answer is the owner's next choice.
+    if (!late) {
+      importPick.on = outcome.keep.length > 0;
+      importPick.ids = new Set(outcome.keep.map(([id]) => id));
+      importPick.notes = new Map(outcome.keep.filter(([, note]) => note));
+      applyImportPickMode();
+      // With every chosen import gone the bar goes too, and the delete lands.
+      if (!importPick.on) importLand(opener, document.getElementById('importListContent'), landing());
+    }
+    const buttons = outcome.buttons.map(name => (name === 'recover'
+      ? importNoticeRecover(outcome.moved, IMPORT_DELETE_COPY)
+      : importOpenTrashButton()));
+    const allErased = erase && outcome.settled && clause;
+    if (result.state === 'not_sent') outcome.receipt = { title: window.SolWrites.unsettledText('not_sent') };
+    importReceipt(outcome.receipt, outcome.fill, buttons, {
+      settled: outcome.settled,
+      icon: outcome.settled ? 'trash-2' : 'triangle-alert',
+      message: allErased ? clause : outcome.message,
+    });
+  };
+  await told(await importChange(`delete:${ids.join(',')}`, '/app/import/api/imports/delete',
+    importJson('POST', erase ? { ids, erase: true, backups: chosen } : { ids }), {
       kind: 'delete',
       refused: importRefused(400),
       check: async () => {
+        // Gone doesn't say whether the backups go too.
+        if (erase && chosen) return null;
         const trash = await importTrash(ctx.read);
         const items = new Map(trash.items.filter(entry => entry.kind === 'import').map(entry => [entry.import_id, entry]));
         const done = ids.filter(id => items.has(id));
@@ -4831,46 +4994,26 @@ async function deleteSetFromList(items, erase) {
         return shownAs;
       },
       shown: read => read !== null,
-    });
-  if (result.state === 'dropped') return;
-  const answer = result.state === 'refused' || result.state === 'denied'
-    ? { done: [], failed: ids.map(id => ({ id, key: 'other' })) }
-    : result.value || (result.state === 'saved' ? shownAs : null);
-  const loaded = await loadImports();
-  const listed = loaded ? new Set(importsCache.map(imp => imp.timestamp)) : null;
-  const outcome = importSetOutcome(erase, ids, answer, listed);
-  importPick.on = outcome.keep.length > 0;
-  importPick.ids = new Set(outcome.keep.map(([id]) => id));
-  importPick.notes = new Map(outcome.keep.filter(([, note]) => note));
-  applyImportPickMode();
-  // With every chosen import gone the bar goes too, and the delete lands.
-  if (!importPick.on) importLand(opener, document.getElementById('importListContent'), landing());
-  const buttons = outcome.buttons.map(name => (name === 'recover'
-    ? importNoticeRecover(outcome.moved, IMPORT_DELETE_COPY)
-    : importOpenTrashButton()));
-  const allErased = erase && outcome.settled && importEraseBackups.clause;
-  if (result.state === 'not_sent') outcome.receipt = { title: window.SolWrites.unsettledText('not_sent') };
-  importReceipt(outcome.receipt, outcome.fill, buttons, {
-    settled: outcome.settled,
-    icon: outcome.settled ? 'trash-2' : 'triangle-alert',
-    message: allErased ? importEraseBackups.clause : outcome.message,
-  });
+      late: result => told(result, true),
+    }));
 }
 
 // From an import's own page: after a move or an erase the page goes back to
 // the import list, which shows the receipt.
 function deleteImportFromPage(item) {
   openImportDeleteDialog(importOneSpec(item, async erase => {
-    const outcome = await deleteOneImport(item, erase);
-    if (['moved', 'erased', 'eraseFailed'].includes(outcome.kind)) {
-      try {
-        window.sessionStorage.setItem(IMPORT_RECEIPT_KEY, JSON.stringify({ at: Date.now(), erase, outcome }));
-      } catch (_) { /* the receipt is a courtesy; the list still reloads */ }
-      importMove('/app/import/');
-      return;
-    }
-    showImportOneReceipt(outcome, erase);
-    importDetailHooks?.reread();
+    const told = outcome => {
+      if (['moved', 'erased', 'eraseFailed'].includes(outcome.kind)) {
+        try {
+          window.sessionStorage.setItem(IMPORT_RECEIPT_KEY, JSON.stringify({ at: Date.now(), erase, outcome }));
+        } catch (_) { /* the receipt is a courtesy; the list still reloads */ }
+        importMove('/app/import/');
+        return;
+      }
+      showImportOneReceipt(outcome, erase);
+      if (!outcome.drawn) importDetailHooks?.reread();
+    };
+    told(await deleteOneImport(item, erase, told));
   }));
 }
 
@@ -4896,7 +5039,13 @@ function scrollToGrid() {
   }
 }
 
-async function loadImports() {
+// `after`: what became of a change, when that is why.
+async function loadImports(after = null) {
+  if (after?.drawn) {
+    await returnRead;
+    return true;
+  }
+  if (returnOwed) return false;
   const generation = ++historyRequestGeneration;
   historyLoading = true;
   loadingMoreGeneration = null;
@@ -5628,8 +5777,9 @@ function renderStravaFacet() {
 
 // The owner's answer to a source's facet question. It names the question it
 // answers, so one that has changed since is refused.
-async function answerBodyFacet(answer, offer, source) {
+async function answerBodyFacet(answer, offer, source, late) {
   let read = null;
+  const drawnFrom = after => (after.state === 'saved' && !after.value ? { ...after, value: read } : after);
   const result = await importChange(`body-facet:${source}`, '/app/import/api/body-facet', importJson('POST', { answer, offer, source }), {
     kind: 'answer',
     refused: [400, 'body_facet_offer_changed'],
@@ -5637,10 +5787,11 @@ async function answerBodyFacet(answer, offer, source) {
       read = await ctx.read(source === 'apple_health' ? '/app/import/api/body-facet?source=apple_health' : '/app/import/api/body-facet', { fresh: true });
       return read;
     },
-    shown: data => Boolean(data?.offer) && !String(data.offer.state).startsWith('ask_'),
+    shown: data => (answer === 'yes' ? data?.offer?.state === 'chosen' && data.offer.facet === offer.facet
+      : data?.offer?.state === 'declined'),
+    late: late && (after => late(drawnFrom(after))),
   });
-  if (result.state === 'saved') result.value ||= read;
-  return result;
+  return drawnFrom(result);
 }
 
 // The pressed answer is busy and its pair held while the answer is out.
@@ -5655,27 +5806,28 @@ async function answerStravaFacet(answer, pressed = null) {
   });
   const slot = document.getElementById('guidedFacet');
   const asked = stravaFacet;
-  try {
-    const result = await answerBodyFacet(answer, asked && asked.offer, asked && asked.source);
+  const told = async (result, landed = pressed) => {
     // Another source's guide is up by now, and asks its own question.
     if (document.getElementById('guidedFacet') !== slot) return;
     if (result.state === 'refused' && result.error.reasonCode === 'body_facet_offer_changed') {
       if (window.showError) showError(result.error.payload.error || stravaFacetText('offer_changed'));
       await loadStravaFacet(asked && asked.source);
       // The question was drawn again: the same answer in it, else its first control.
-      if (pressed) importLand(pressed, slot);
+      if (landed) importLand(landed, slot);
       return;
     }
-    if (result.state !== 'saved') throw new Error(window.SolWrites.unsettledText(result.state) || stravaFacetText('answer_failed'));
-    if (!result.value || !result.value.offer) throw new Error(stravaFacetText('answer_failed'));
+    if (result.state !== 'saved' || !result.value?.offer) {
+      buttons.forEach((button) => { window.SolFocus.setBusy(button, false); });
+      window.showError?.(window.SolWrites.unsettledText(result.state) || stravaFacetText('answer_failed'));
+      return;
+    }
     stravaFacet = { ...result.value, source: asked && asked.source };
     invalidateImportPreview('guided');
     renderStravaFacet();
-    const select = document.getElementById('guidedFacetSelect');
-    if (select) select.focus();
-  } catch (err) {
-    buttons.forEach((button) => { window.SolFocus.setBusy(button, false); });
-    if (window.showError) showError(err instanceof Error && err.message ? err.message : stravaFacetText('answer_failed'));
+    if (landed) document.getElementById('guidedFacetSelect')?.focus();
+  };
+  try {
+    await told(await answerBodyFacet(answer, asked && asked.offer, asked && asked.source, result => told(result, null)));
   } finally {
     facetAnswering = false;
   }
@@ -6112,17 +6264,24 @@ async function cancelTransferItem(clientItemId, pressedBtn = null) {
     const result = await importChange(`upload:${uploadId}`, `/app/import/api/uploads/${encodeURIComponent(uploadId)}`, { method: 'DELETE' }, {
       kind: 'cancel',
       refused: ['upload_not_found', 'journal_busy'],
-      check: () => ctx.read('/app/import/api/list?page=1&per_page=1&source=', { fresh: true }),
-      shown: list => Array.isArray(list.active_uploads) && !list.active_uploads.some(upload => upload.upload_id === uploadId),
+      check: async () => ({
+        list: await ctx.read('/app/import/api/list?page=1&per_page=1&source=', { fresh: true }),
+        arrived: await importOfItem(clientItemId),
+      }),
+      // One that had arrived in full is gone from there too, as an import.
+      shown: ({ list, arrived }) => !arrived && Array.isArray(list.active_uploads)
+        && !list.active_uploads.some(upload => upload.upload_id === uploadId),
     });
     if (result.state !== 'saved' && result.error?.reasonCode !== 'upload_not_found') {
       // It is still arriving as far as anyone knows: its row stays, or comes back.
       entry.cancelling = false;
       if (pressedBtn) window.SolFocus.setBusy(pressedBtn, false);
       if (window.showError) showError(importUnsaved(result, window.JournalI18n.render('journal.window.import.response.error.your.journal.couldn.t.finish.that')));
-      loadImports();
+      loadImports(result);
       return;
     }
+    // It became an import first.
+    if (result.state !== 'saved') loadImports(result);
   }
   clearTransferPauseTimer(clientItemId);
   transferStripItems.delete(clientItemId);
@@ -6830,7 +6989,7 @@ function setupQuickImportForm() {
     } catch (_err) {
       window.SolFocus.setBusy(validateBtn, false);
       validateBtn.textContent = window.JournalI18n.render('journal.window.import.visible.text.validate');
-      await loadImports();
+      await loadImports(_err);
       if (_err?.cancelled || ctx.disposed || revision !== previewRevisions.quick) return;
       if (window.showError) {
         showError(importFailureText(_err, window.JournalI18n.render('journal.window.import.status.text.validation.failed')));
@@ -7071,22 +7230,36 @@ async function resyncBrowserUploadStatus(uploadId, file, hasher, currentOffset, 
 }
 
 // A save sent again with the same item id is answered from what is already
-// staged. One whose reply was lost is read from there, and nothing is sent.
-async function savedReply(clientItemId, request) {
-  let response = null;
-  try {
-    response = await request;
-    const data = await response.json();
-    if (response.ok || (response.status < 500 && data?.reason_code)) return { response, data };
-  } catch (_) { /* Lost, or cut off. */ }
-  if (response?.status === 413) return { response, data: {} };
-  const data = await savedUpload(clientItemId);
-  if (data) return { response: { ok: true, status: 200 }, data };
-  throw new Error(window.SolWrites.unsettledText('unconfirmed'));
+// staged. One that was sent before is looked for first, so that nothing goes
+// twice, and a refusal of the browser's own second copy isn't taken for one.
+const saveIdsSent = new Set();
+async function savedReply(clientItemId, url, init, options) {
+  let read = null;
+  const check = async () => (read = await savedUpload(clientItemId));
+  const result = await importChange(`save:${clientItemId}`, url, init, {
+    intent: clientItemId,
+    kind: 'save',
+    repeatable: true,
+    limitMs: 1800000,
+    send: async () => {
+      const there = saveIdsSent.has(clientItemId) && await check();
+      saveIdsSent.add(clientItemId);
+      return there || importWrite(url, init, { ...options, json: true });
+    },
+    refused: error => error.status === 413 || (error.status < 500 && Boolean(error.reasonCode || error.payload?.kind)),
+    check,
+    shown: Boolean,
+  });
+  if (result.state === 'saved') return { response: { ok: true, status: 200 }, data: result.value || read };
+  if (result.state === 'refused' || result.state === 'denied') {
+    return { response: { ok: false, status: result.error.status }, data: result.error.payload || {} };
+  }
+  if (result.state === 'dropped') throw { cancelled: true };
+  throw importStepError(result, '');
 }
 // What a save's own reply would have said, or null with nothing to show for it.
 async function savedUpload(clientItemId) {
-  const detail = await importOfItem(clientItemId).catch(() => null);
+  const detail = await importOfItem(clientItemId);
   const held = detail?.import_json;
   if (!held || held.client_item_id !== clientItemId || typeof held.file_path !== 'string' || !held.file_path) return null;
   return {
@@ -7155,7 +7328,7 @@ async function saveBrowserForm(form, kind) {
       }
     }
     const { response, data } = await savedReply(form.get('client_item_id'),
-      importWrite('/app/import/api/save', { method: 'POST', body: form }, { upload: true, fileUpload: Boolean(file) }));
+      '/app/import/api/save', { method: 'POST', body: form }, { upload: true, fileUpload: Boolean(file) });
     if (response.status === 413 && file) {
       checkSelection();
       if (!canResume || file.size > resumableUploadConfig.maxFileBytes) {
@@ -7506,7 +7679,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
     if (!commitResp?.ok || !commitData) {
       // The upload may be in all the same: a reply that was lost, or a commit
       // whose upload is gone because an earlier one went through.
-      const saved = commitResp?.status === 422 ? null : await savedUpload(clientItemId);
+      const saved = commitResp?.status === 422 ? null : await savedUpload(clientItemId).catch(() => null);
       if (ctlRecord.cancelled) throw { cancelled: true };
       if (!saved) {
         if (commitResp?.status === 422 || commitResp?.status === 404) {
@@ -7755,7 +7928,7 @@ async function saveGuidedPath(source) {
   }
 
   const { response, data } = await savedReply(payload.client_item_id,
-    importWrite('/app/import/api/save-path', importJson('POST', payload)));
+    '/app/import/api/save-path', importJson('POST', payload));
   if (!response.ok) {
     throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.import.view.path.not.found')));
   }
@@ -8070,6 +8243,8 @@ async function startGuidedImport(source, options) {
 
     const meta = await saveImportMeta(saved, metaBody);
     if (revision !== previewRevisions.guided || meta.state === 'dropped') return;
+    // Pressed before the owner was away: a start takes another press.
+    if (meta.state === 'saved' && meta.drawn && !meta.value) return;
     if (meta.state !== 'saved') {
       // A start whose reply was lost leaves the import running, and its settings refused.
       const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
@@ -8098,12 +8273,12 @@ async function startGuidedImport(source, options) {
     const startBody = { ...payload, preview_token: previewToken };
     // The Apple Health card's go-ahead is the preview its owner saw.
     if (source.name === 'apple_health') startBody.body_confirmed = previewToken;
-    const start = await startSavedImport(saved, startBody);
+    const start = await startSavedImport(saved, startBody, importStartedLate);
     if (start.state === 'dropped') return;
     if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
     const started = start.value;
     // It runs; the owner has moved on to another file or guide.
-    if (revision !== previewRevisions.guided) { loadImports(); return; }
+    if (revision !== previewRevisions.guided) { loadImports(start); return; }
     const importId = started.import_id || saved.timestamp;
     // A replayed start found the import already started or finished, so the progress view
     // shows the journal's own status for it instead of a fresh start.
@@ -8118,7 +8293,7 @@ async function startGuidedImport(source, options) {
         ...(importEvents[importId] || {})
       };
     }
-    loadImports();
+    loadImports(start);
     await navigateTo(`progress/${importId}`);
     if (source.name === 'apple_health') {
       const note = document.querySelector('.import-thinking-progress');
@@ -8126,7 +8301,7 @@ async function startGuidedImport(source, options) {
     }
   } catch (err) {
     if (!err?.previewStands) invalidateImportPreview('guided');
-    await loadImports();
+    await loadImports(err);
     if (err && err.cancelled === true) return;
     if (window.showError && err instanceof Error) {
       showError(importFailureText(err, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import')));
@@ -8468,6 +8643,8 @@ startBtn.addEventListener('click', async () => {
     const saved = importDraft.quickSaved || { timestamp: ts };
     const meta = await saveImportMeta(saved, { path, setting, import_id: importDraft.quickSaved?.timestamp });
     if (revision !== previewRevisions.quick || meta.state === 'dropped') return;
+    // Pressed before the owner was away: a start takes another press.
+    if (meta.state === 'saved' && meta.drawn && !meta.value) return;
     if (meta.state !== 'saved') {
       const running = meta.state === 'refused' ? await stagedImport(saved).catch(() => null) : null;
       if (!importHasStarted(running)) throw importStepError(meta, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'));
@@ -8483,11 +8660,11 @@ startBtn.addEventListener('click', async () => {
     const previewToken = await prepareImportPreview('quick', payload, setting, startBtn);
     preparedPreview = !previewToken && revision === previewRevisions.quick && Boolean(importPreviews.quick?.ready);
     if (!previewToken || revision !== previewRevisions.quick) return;
-    const start = await startSavedImport(saved, { ...payload, preview_token: previewToken });
+    const start = await startSavedImport(saved, { ...payload, preview_token: previewToken }, importStartedLate);
     if (start.state === 'dropped') return;
     if (start.state !== 'saved') throw importStepError(start, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import'));
     const started = start.value;
-    if (revision !== previewRevisions.quick) { loadImports(); return; }
+    if (revision !== previewRevisions.quick) { loadImports(start); return; }
     const importId = started.import_id || importDraft.quickSaved?.timestamp || ts;
     restoreImportButton('quick', startBtn);
     // The dialog and the guide behind it go; the progress panel takes their place.
@@ -8506,11 +8683,11 @@ startBtn.addEventListener('click', async () => {
         ...(importEvents[importId] || {})
       };
     }
-    loadImports();
+    loadImports(start);
     navigateTo(`progress/${importId}`, { held: startBtn });
   } catch (err) {
     if (!err?.previewStands) invalidateImportPreview('quick');
-    loadImports();
+    loadImports(err);
     restoreImportButton('quick', startBtn);
     if (window.showError && err instanceof Error) {
       showError(importFailureText(err, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.start.import')));
@@ -8539,13 +8716,14 @@ let thinkingProgressTimer = null;
 function scheduleThinkingProgress() {
   if (thinkingProgressTimer !== null) ctx.clearTimeout(thinkingProgressTimer);
   const hash = window.location.hash.slice(1);
-  if (!hash.startsWith('progress/') || document.visibilityState === 'hidden') { thinkingProgressTimer = null; return; }
+  if (!hash.startsWith('progress/') || window.solContinuity.resting()) { thinkingProgressTimer = null; return; }
   const id = hash.split('/')[1];
   const archive = importEvents[id]?.source_type === 'audio_archive';
   const activeArchive = archive && !['success', 'failed', 'unavailable', 'unconfirmed'].includes(importEvents[id]?.status);
   thinkingProgressTimer = ctx.setTimeout(async () => {
     thinkingProgressTimer = null;
-    if (window.location.hash.slice(1) !== `progress/${id}`) return;
+    // The page's return starts it again.
+    if (window.location.hash.slice(1) !== `progress/${id}` || window.solContinuity.resting()) return;
     try {
       const res = await ctx.read(importDetailUrl(id));
       if (window.location.hash.slice(1) === `progress/${id}`) {
@@ -8880,16 +9058,14 @@ function handleImporterEvent(eventData) {
 }
 
 function bindImportReturnRead() {
-  const returned = () => {
-    if (importDraft.quickClientItemId || importDraft.guidedClientItemId || importDraft.dropClientItemId) loadImports();
+  returnReads.add(async () => {
     const source = sourceMetadataByName[currentGuideSource];
     if (window.JournalOwnerFolders && source) reconcileGuidedFolder(source);
     const view = window.location.hash.slice(1);
     if (view.startsWith('progress/')) reconcileImportState(view.split('/')[1]);
     scheduleThinkingProgress();
-  };
-  ctx.on(window, 'pageshow', returned);
-  ctx.on(window.document, 'visibilitychange', () => { if (document.visibilityState === 'visible') returned(); else scheduleThinkingProgress(); });
+    await loadImports();
+  });
 }
 
 function initImportWorkspace() {
@@ -8942,7 +9118,13 @@ function initImportWorkspace() {
   ctx.on(window, 'pagehide', teardown);
   if (typeof syncCatalogFacetEdges === 'function') ctx.on(window, 'resize', syncCatalogFacetEdges);
   // A receipt's recover, pressed while this list is showing, reloads it.
-  importListHooks = { ctx, recover: ids => recoverImports(ids, loadImports) };
+  const recover = async moved => {
+    changesOut += 1;
+    await recoverImports(moved, loadImports);
+    changesOut -= 1;
+    readReturned();
+  };
+  importListHooks = { ctx, recover };
 
   // The progress panel renders from the import list, so the list has to be in
   // hand before the hash is acted on: a reload straight onto #progress/<id> was
@@ -9302,6 +9484,7 @@ function navigateAfterDiscard() {
 }
 
 function loadImportDetail(keepSavedStart = false) {
+  if (returnOwed && !keepSavedStart) return Promise.resolve();
   const request = ++importDetailRequest;
   return ctx.read(importDetailUrl(importDetailTimestamp))
     .then(data => {
@@ -9381,8 +9564,7 @@ function initImportDetail() {
   if (heading) heading.textContent = window.JournalI18n.render('journal.window.import.detail.heading.timestamp', [['date', String(window.JournalFormat.day(importDetailTimestamp.slice(0, 8)))], ['clock_time', String(window.JournalFormat.segmentTime(importDetailTimestamp.slice(9)))]]);
 
   loadImportDetail();
-  // A running import's poll reads on a return by itself.
-  ctx.onReturn(() => (stopDetailInterval ? undefined : loadImportDetail()));
+  returnReads.add(() => loadImportDetail());
 
   const detailEventsCleanup = ctx.listen('importer', { correlationKey: 'import_id' }, eventData => {
     if (eventData.import_id !== importDetailTimestamp) return;

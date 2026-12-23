@@ -1701,9 +1701,13 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     const second = held();
     j.fate = second.fate;
     await CHANGES.widen.press(h);
-    first.answer({ status: 200, body: { ...j.snap, state: 'paused', substate: 'paused' } });
+    const old = j.snap;
+    j.snap = { ...j.snap, state: 'paused', substate: 'paused' };
+    const before = h.requests.filter((one) => one.url.endsWith('/api/state')).length;
+    first.answer({ status: 200, body: old });
     await settle();
-    assert.strictEqual(status(h), 'paused');
+    assert.strictEqual(status(h), 'paused', 'what the journal has by now');
+    assert.strictEqual(h.requests.filter((one) => one.url.endsWith('/api/state')).length - before, 1, 'one new read');
     assert.ok(h.root.querySelector('[data-action="turn-off"]').disabled, 'the other change is still on its way');
     second.answer({ status: 400, body: { error: 'Bad Request', reason_code: 'invalid_request' } });
     await settle();
@@ -1917,6 +1921,55 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     const again = poll.h.root.querySelector('[data-action="pause"]');
     assert.ok(again !== button && poll.h.doc.activeElement === again);
     poll.h.dispose();
+  });
+
+  await test('a late reply ends the doubt, and leaves what is newer as it is', async () => {
+    const inDoubt = async (name) => {
+      const box = await open(CHANGES[name]);
+      let answer = null;
+      box.j.fate = new Promise((resolve) => { answer = resolve; });
+      await CHANGES[name].press(box.h);
+      await box.h.shell.wait(61000);
+      assert.ok(says(box.h, UNSURE), name);
+      box.j.fate = null;
+      return { ...box, async reply(body) { answer({ status: 200, body }); await settle(); } };
+    };
+
+    const { h, j, reply } = await inDoubt('widen');
+    await press(h, '[data-action="pause"]');
+    assert.strictEqual(status(h), 'paused');
+    await reply({ ...j.snap, state: 'on', substate: 'bringing_in', choice: { range: '1y', range_start_at: null, can_widen: true } });
+    assert.strictEqual(status(h), 'paused');
+    j.fate = 'gone';
+    await CHANGES.resume.press(h);
+    assert.ok(says(h, UNSURE));
+    h.dispose();
+
+    // The words are about the newest press.
+    const two = await inDoubt('pause');
+    two.j.fate = 'gone';
+    await CHANGES.turnOff.press(two.h);
+    assert.ok(says(two.h, UNSURE));
+    await two.reply(two.j.snap);
+    assert.ok(says(two.h, UNSURE), 'the newer one is still in doubt');
+    two.h.dispose();
+
+    // Chosen, and widened in another window since. The owner has the editor open.
+    const first = await inDoubt('choose');
+    first.j.snap = { ...first.j.snap, ...STEADY, choice: { range: '1y', range_start_at: null, can_widen: true } };
+    await first.h.shell.show(false);
+    await first.h.shell.show(true);
+    await press(first.h, '[data-action="open-widen"]');
+    await first.reply({ ...first.j.snap, substate: 'bringing_in', choice: { range: '6m', range_start_at: null, can_widen: true } });
+    assert.strictEqual(status(first.h), 'steady');
+    assert.ok(first.h.root.querySelector('[data-action="widen-confirm"]'), 'it stays open');
+    first.h.dispose();
+
+    const moved = await inDoubt('trash');
+    moved.j.photos = moved.j.photos.filter((one) => one.segment === 'b');
+    await moved.reply({ moved: 2, failed: 0, trash_ids: [] });
+    assert.ok(CHANGES.trash.made(moved.h) && !says(moved.h, UNSURE));
+    moved.h.dispose();
   });
 
   return cases;

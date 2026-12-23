@@ -637,13 +637,15 @@
           close(false);
           if (s.activeModal && s.activeModal.close === close) s.activeModal = null;
         },
-        saved(answer) {
+        saved(answer, { newest, stands, read }) {
           if (typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
           const now = onPage(s);
           if (now !== state) return;
-          now.errorMsg = '';
-          if (now === s) done();
-          if (answer === now.snap || (now === s && gen === s.reqGen && typeof answer.state === 'string')) {
+          if (newest) now.errorMsg = '';
+          if (now === s && stands) done();
+          if (read) {
+            repaint();
+          } else if (answer === now.snap || (now === s && gen === s.reqGen && typeof answer.state === 'string')) {
             applyStatus(answer, { forceReviewReload: true });
           } else {
             now.behind = true;
@@ -706,7 +708,6 @@
           && Boolean(snap.keep_originals) === keep,
         done() {
           clearChooseDraft(s);
-          s.widenOpen = false;
           s.reviewFeedback = '';
         },
       });
@@ -791,6 +792,7 @@
 
     function askTurnOff() {
       const s = state;
+      if (s.busy) return;
       closeModal();
       const dash = dashboardOf(s.snap);
       const dev = resolvedDeviceLabel(s.snap, s.deviceCid);

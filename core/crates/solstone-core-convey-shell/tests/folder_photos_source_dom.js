@@ -1876,5 +1876,64 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     late.h.dispose();
   });
 
+  await test('a late reply ends the doubt with one new read, and leaves what is newer as it is', async () => {
+    const readsOf = (h) => h.requests.filter((one) => one.method === 'GET' && one.url.includes('/photos/status')).length;
+    const inDoubt = async (name) => {
+      const box = await open(CHANGES[name].snap);
+      let answer = null;
+      box.j.fate = new Promise((resolve) => { answer = resolve; });
+      await CHANGES[name].press(box.h);
+      await box.h.shell.wait(61000);
+      assert.ok(says(box.h, UNSURE), name);
+      box.j.fate = null;
+      return { ...box, async reply(body) { answer({ status: 200, body }); await settle(); } };
+    };
+
+    const { h, j, reply } = await inDoubt('widen');
+    const before = readsOf(h);
+    j.snap = { ...j.snap, state: 'paused', substate: 'paused' };
+    await reply({ ...j.snap, ...STEADY, dashboard: { chosen_range: '1y' } });
+    assert.strictEqual(pill(h), 'paused');
+    assert.ok(!says(h, UNSURE));
+    assert.strictEqual(readsOf(h) - before, 1, 'one new read');
+    h.dispose();
+
+    const two = await inDoubt('pause');
+    two.j.fate = 'gone';
+    await tick(two.h, '[data-keep-originals="steady"]');
+    await two.reply(two.j.snap);
+    assert.ok(says(two.h, UNSURE), 'the newer one is still in doubt');
+    two.h.dispose();
+
+    // It was turned back since, in another window.
+    const kept = await inDoubt('originals');
+    await kept.reply({ ...kept.j.snap, keep_originals: true });
+    assert.ok(!says(kept.h, 'journal.window.sources.folders.photos.originals.saved') && !says(kept.h, UNSURE));
+    kept.h.dispose();
+
+    // Chosen, and widened in another window since. The owner has the editor open.
+    const first = await inDoubt('choose');
+    first.j.snap = baseSnap({ ...STEADY, dashboard: { chosen_range: '1y' } });
+    await comeBack(first.h);
+    await press(first.h, '[data-action="widen-open"]');
+    first.j.snap = baseSnap({ ...STEADY, dashboard: { chosen_range: '6m' }, interpretation: first.j.snap.interpretation, keep_originals: true });
+    await first.reply(first.j.snap);
+    assert.ok(first.h.root.querySelector('[data-widen-panel]'), 'it stays open');
+    first.h.dispose();
+  });
+
+  await test('turning a folder off isn’t asked about while another change is on its way', async () => {
+    const { h, j } = await open(STEADY);
+    j.fate = 'slow';
+    await CHANGES.pause.press(h);
+    await press(h, '[data-action="turn-off"]');
+    assert.ok(!h.root.querySelector('[data-modal-confirm]'));
+    j.answer();
+    await settle();
+    await press(h, '[data-action="turn-off"]');
+    assert.ok(h.root.querySelector('[data-modal-confirm]'));
+    h.dispose();
+  });
+
   return cases;
 };

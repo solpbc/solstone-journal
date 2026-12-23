@@ -5,9 +5,12 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { webcrypto } = require('node:crypto');
 const { journalContext, markupNode } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 // A finished import's stage label, as the catalog words it.
 const IMPORT_SAVED = journalContext({}).JournalI18n.render('journal.window.import.import.view.recordings.saved');
+
+const getRandomValues = webcrypto.getRandomValues.bind(webcrypto);
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
@@ -54,17 +57,20 @@ var ctx = globalThis.ctx || {
   onDispose() {},
 };
 var importSegment = globalThis.importSegment ?? null;
+var returnOwed = false;
 globalThis.importListHooks = globalThis.importListHooks ?? null;
 var importDetailHooks = globalThis.importDetailHooks ?? null;
 var importOwns = globalThis.importOwns || (() => true);
 var importWrite = globalThis.importWrite || ((url, init) => fetch(url, init));
+var saveIdsSent = new Set();
 // A change as the write helper would settle it, over this file's own fetch:
 // one send, then the caller's own read. import_contract_dom.js runs the real one.
 var importChange = globalThis.importChange || (async (subject, url, init, { refused = [], check, shown = Boolean }) => {
   let error = {};
   try {
     const response = await importWrite(url, init);
-    const payload = await response.json();
+    // Not every refusal says why, or in JSON.
+    const payload = await response.json().catch((failure) => { if (response.ok) throw failure; return null; });
     if (response.ok) return { state: 'saved', value: payload };
     error = { status: response.status, reasonCode: payload?.reason_code ?? null, payload };
     const listed = typeof refused === 'function' ? refused(error) : refused.some(entry => entry === error.status || entry === error.reasonCode);
@@ -92,7 +98,7 @@ var importDraft = globalThis.importDraft || {
 const SOL_FOCUS = require(path.resolve(crateDir, '../solstone-core-convey-shell/assets/static/focus.js'));
 // The mount's own helpers around a change, as they are in the page.
 const CHANGE_HELPERS = ['importTrash', 'importIsHere', 'importJson', 'importRefused', 'importUnsaved', 'importFailureText',
-  'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'importStepError',
+  'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'importStartedLate', 'importStepError',
   'discardStagedImport', 'savedReply', 'savedUpload', 'answerBodyFacet'];
 const UNSETTLED = {
   unsettledText: (state) => (state === 'unconfirmed' || state === 'not_sent' ? `unsettled: ${state}` : ''),
@@ -485,7 +491,7 @@ function makeHarness(ids) {
     window,
     document,
     FormData: CapturedFormData,
-    crypto: { randomUUID: () => 'test-client-item' },
+    crypto: { randomUUID: () => 'test-client-item', getRandomValues },
     fetch,
     Error,
     console,
@@ -2130,7 +2136,7 @@ async function runNavigateToDropsTheFlagWhenTheFragmentDoesNotChange() {
   const context = makeContext({ console, Promise });
   const location = new QueuedHashLocation('');
   const seen = [];
-  context.window = { location };
+  context.window = { location, solContinuity: { resting: () => false } };
   context.document = { getElementById: () => null, querySelector: () => null };
   context.currentGuideSource = null;
   context.navigatingHash = false;
@@ -2169,7 +2175,7 @@ async function runNavigateToDropsTheFlagWhenTheFragmentDoesNotChange() {
     const runs = [];
     const scoped = makeContext({ console, Promise });
     const scopedLocation = new QueuedHashLocation('');
-    scoped.window = { location: scopedLocation };
+    scoped.window = { location: scopedLocation, solContinuity: { resting: () => false } };
     scoped.document = { getElementById: () => null, querySelector: () => null };
     scoped.currentGuideSource = null;
     scoped.navigatingHash = false;
@@ -4036,7 +4042,7 @@ async function runThinkingRefreshKeepsControlsAndFocus() {
     clearTimeout: () => {},
     importEvents: { id: {} },
     document: { activeElement: control, querySelector: () => panel, createElement: markupNode, createTextNode: value => String(value) },
-    window: { createViewReady: () => () => {}, location: { hash: '#progress/id' }, apiJson: async () => ({ thinking: { status: 'current', recordings: 3, ready: 1, waiting: 1, held: 1, unreadable: 0 } }) },
+    window: { createViewReady: () => () => {}, location: { hash: '#progress/id' }, solContinuity: { resting: () => false }, apiJson: async () => ({ thinking: { status: 'current', recordings: 3, ready: 1, waiting: 1, held: 1, unreadable: 0 } }) },
   });
   context.importPage = context.document;
   installRealEscapeHtml(context);
@@ -4187,7 +4193,7 @@ function dualInputHarness() {
   const context=makeContext({
     document:{getElementById:id=>fields[id]||null},
     window:{_guidedClientItemId:'prior-file'},
-    crypto:{randomUUID:()=>`choice-${++sequence}`},
+    crypto:{randomUUID:()=>`choice-${++sequence}`,getRandomValues},
     sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
     loadImports:async()=>{},
   });
@@ -4343,7 +4349,7 @@ async function runNativeFolderSelectionAndReturnRead() {
     let selected, resolve;
     const context = makeContext({ console, Promise,
       document: { getElementById: id => ({ guidedFolderBtn: choose, guidedFolderStatus: status, guidedStartBtn: start }[id]), addEventListener() {} },
-      crypto: { randomUUID: () => 'selected-reference' },
+      crypto: { randomUUID: () => 'selected-reference', getRandomValues },
       sessionStorage: { getItem: key => storage.get(key), setItem: (key,value) => storage.set(key,value) },
       loadImports: async () => {},
       window: { createViewReady: () => () => {}, JournalOwnerFolders: { choose(source,reference,phase) {
@@ -4535,7 +4541,8 @@ async function runArchiveProgressTimerPausesInBackground() {
   context.document={visibilityState:'visible',querySelector:()=>null};
   context.importEvents={'20261027_043425':{source_type:'audio_archive',status:'pending'}};
   const response={source_type:'audio_archive',status:'pending',thinking:{status:'not_published'}};
-  context.window={location:{hash:'#progress/20261027_043425'},apiJson:async()=>{reads++;return response;}};
+  context.window={location:{hash:'#progress/20261027_043425'},apiJson:async()=>{reads++;return response;},
+    solContinuity:{resting:()=>context.document.visibilityState==='hidden'}};
   context.reconcileImportState=async(id,options)=>{observed=options.observed;};
   context.scheduleThinkingProgress();
   assert.equal(delay,5000);
@@ -4673,7 +4680,7 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
   vm.runInContext(importReceiptsBlock(), context);
   window.SolWrites = {
     ...UNSETTLED,
-    page: () => ({ read: async (url, options) => (await fetch(url, options)).json() }),
+    page: () => ({ read: async (url, options) => (await fetch(url, options)).json(), onReturn: () => () => {} }),
     settle: (_page, { send }) => send().then(value => ({ state: 'saved', value }), error => ({ state: 'unconfirmed', error })),
   };
   for (const name of ['importJson', 'importRefused']) vm.runInContext(functionSource(workspace, name), context);

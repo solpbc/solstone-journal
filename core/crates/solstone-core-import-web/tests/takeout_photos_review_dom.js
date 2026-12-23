@@ -135,9 +135,13 @@ function makeHarness(fetchImpl) {
   const calls = [];
   const timers = new Map();
   let nextTimerId = 1;
+  const heard = new Map();
+  const listen = (type, fn) => heard.set(type, [...(heard.get(type) || []), fn]);
+  const fire = (type) => (heard.get(type) || []).forEach((fn) => fn({ type }));
   const doc = {
     documentElement: { lang: 'en-US' },
-    addEventListener() {},
+    hidden: false,
+    addEventListener: listen,
     createElement(tag) {
       return createElement(tag, doc);
     },
@@ -152,8 +156,15 @@ function makeHarness(fetchImpl) {
     assert.strictEqual(selector, 'input[name="takeout-photos-range"]:checked');
     return byTag(root, 'input').find((el) => el.checked) || null;
   };
-  // The shell's own short waits pass at once; its limits never come.
-  const soon = (fn, ms) => (ms <= 5000 ? setImmediate(fn) : null);
+  // The shell's own short waits pass at once; its limits come when a case says so.
+  const limits = new Set();
+  let ahead = 0;
+  const soon = (fn, ms) => {
+    if (ms <= 5000) return setImmediate(fn);
+    limits.add(fn);
+    return fn;
+  };
+  const notices = [];
   const ctx = {
     view: 'import',
     disposed: false,
@@ -165,7 +176,11 @@ function makeHarness(fetchImpl) {
       this.disposed = true;
       for (const fn of this._disposeFns) fn();
     },
-    onReturn: () => () => {},
+    onReturn(fn) {
+      const stop = context.window.solContinuity.onReturn(fn);
+      this._disposeFns.push(stop);
+      return stop;
+    },
     read: (url, options) => context.window.apiJson(url, options),
     fetch(url, init) {
       calls.push({
@@ -176,11 +191,14 @@ function makeHarness(fetchImpl) {
       return fetchImpl(url, { method: 'GET', ...init }, calls.length);
     },
     setTimeout: soon,
-    clearTimeout: (id) => clearImmediate(id),
+    clearTimeout: (id) => limits.delete(id) || clearImmediate(id),
     visibleInterval(fn, ms) {
       const id = nextTimerId++;
-      timers.set(id, { fn, ms });
-      const stop = () => timers.delete(id);
+      const start = () => timers.set(id, { fn, ms });
+      const pause = () => timers.delete(id);
+      const stopReturn = context.window.solContinuity.onReturn(() => { start(); return fn(); }, { onRest: pause });
+      if (!context.window.solContinuity.resting()) start();
+      const stop = () => { stopReturn(); pause(); };
       this._disposeFns.push(stop);
       return stop;
     },
@@ -190,20 +208,22 @@ function makeHarness(fetchImpl) {
     console,
     URL,
     Intl,
+    Date: class extends Date { static now() { return Date.now() + ahead; } },
+    AppServices: { notifications: { show(notice) { notices.push(notice); } } },
     setTimeout: soon,
     clearTimeout: ctx.clearTimeout,
     URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, performance,
+    crypto: require('node:crypto').webcrypto,
     location: { pathname: '/app/import/', href: 'http://localhost/app/import/', origin: 'http://localhost' },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    addEventListener() {},
+    addEventListener: listen,
     fetch: (url, init) => ctx.fetch(url, init),
     appEvents: { linkLost: () => false, onLink: () => () => {}, verify: async () => true },
-    solContinuity: { resting: () => false, onReturn: () => () => {} },
     solRouter: { moves: [], navigate(url) { this.moves.push(url); return true; } },
     SolQuestion: { asked: 0, async ask() { this.asked += 1; return null; } },
     logError(error) { throw error; },
   });
-  for (const name of ['api.js', 'store.js', 'writes.js']) {
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
     vm.runInContext(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'), context, { filename: name });
   }
   vm.runInContext(reviewSource, context);
@@ -226,7 +246,32 @@ function makeHarness(fetchImpl) {
     ctx,
     calls,
     timers,
+    notices,
     flush,
+    // As the shell does it: "lock now", the time limit or an expired PIN.
+    async lock() {
+      context.window.solDashboardLock = { covered: true };
+      fire('sol-dashboard-pin-needed');
+      fire('sol-dashboard-lock-engaged');
+      context.window.SolWrites.lock();
+      await flush();
+    },
+    async unlock() {
+      context.window.solDashboardLock.covered = false;
+      fire('sol-dashboard-unlocked');
+      await flush();
+    },
+    // Another tab for a while.
+    async away(hidden) {
+      doc.hidden = hidden;
+      fire('visibilitychange');
+      await flush();
+    },
+    async passLimit() {
+      ahead += 61000;
+      for (const fn of [...limits]) if (limits.delete(fn)) fn();
+      await flush();
+    },
     async fireNextTimer() {
       const next = timers.entries().next();
       assert.ok(!next.done, 'expected a scheduled timer');
@@ -753,6 +798,95 @@ function sampleSelectionReady(overrides = {}) {
     cases += 1;
   }
 
+  const confirm = (h) => byAttr(h.root, 'data-tp-action', 'confirm')[0].click();
+  const errorSaid = (h) => byAttr(h.root, 'data-tp-notice', 'error')[0]?.textContent || '';
+  const confirmed = (extra) => ({ kind: 'confirmed', review_id: VALID_REVIEW_ID, import_id: '20261211_140000', ...extra });
+
+  // An answer that comes after the owner was told that nobody knows.
+  for (const [status, body] of [[200, confirmed()], [400, { error: 'x' }]]) {
+    let answer;
+    const h = makeHarness(async (_url, init) => (init.method === 'POST'
+      ? new Promise((resolve) => { answer = () => resolve(jsonResponse(status, body)); })
+      : jsonResponse(200, sampleSelectionReady())));
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    confirm(h);
+    await h.passLimit();
+    const doubt = h.window.SolWrites.unsettledText('unconfirmed');
+    assert.strictEqual(errorSaid(h), doubt);
+    answer();
+    await h.flush();
+    assert.strictEqual(h.root.getAttribute('data-tp-view'), status === 200 ? 'confirmed' : 'selection_ready');
+    assert.strictEqual(errorSaid(h), status === 200 ? '' : h.i18n.render('journal.window.import.takeoutphotos.updateerror'));
+    assert.strictEqual(h.timers.size, 0, 'and nothing is looked for any more');
+    cases += 1;
+  }
+
+  // One that lands with nobody to say so is found, and followed like any other.
+  {
+    let kept = () => jsonResponse(200, sampleSelectionReady());
+    const h = makeHarness(async (_url, init) => (init.method === 'POST' ? noAnswer() : kept()));
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    confirm(h);
+    await h.flush();
+    const doubt = errorSaid(h);
+    assert.ok(doubt !== '');
+    kept = noAnswer;
+    await h.fireNextTimer();
+    kept = () => jsonResponse(200, sampleSelectionReady());
+    await h.fireNextTimer();
+    assert.strictEqual(errorSaid(h), doubt, 'it stays said while no read shows it');
+    // Another press that isn't sent leaves the first one open.
+    h.window.appEvents.linkLost = () => true;
+    byTag(byAttr(h.root, 'data-tp-range', '1y')[0], 'input')[0].dispatchEvent({ type: 'change' });
+    await h.flush();
+    assert.strictEqual(errorSaid(h), h.window.SolWrites.unsettledText('not_sent'));
+    h.window.appEvents.linkLost = () => false;
+    kept = () => jsonResponse(200, confirmed({ import_id: null }));
+    await h.fireNextTimer();
+    assert.strictEqual(h.root.getAttribute('data-tp-view'), 'confirmed');
+    kept = () => jsonResponse(200, confirmed());
+    await h.fireNextTimer();
+    assert.strictEqual(byAttr(h.root, 'data-tp-action', 'view-import').length, 1);
+    assert.strictEqual(h.timers.size, 0);
+    assert.strictEqual(h.calls.filter((c) => c.method === 'POST').length, 1);
+    cases += 1;
+  }
+
+  // Leaving the review ends the looking.
+  {
+    const h = makeHarness(async (_url, init) => (init.method === 'POST' ? noAnswer() : jsonResponse(200, sampleSelectionReady())));
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    confirm(h);
+    await h.flush();
+    assert.strictEqual(h.timers.size, 1);
+    h.api.unmount();
+    assert.strictEqual(h.timers.size, 0);
+    cases += 1;
+  }
+
+  // An owner who has gone back to the sources is still told what wasn't done.
+  for (const [reply, text] of [[noAnswer, (h) => h.window.SolWrites.unsettledText('unconfirmed')],
+    [() => jsonResponse(400, { error: 'x' }), (h) => h.i18n.render('journal.window.import.takeoutphotos.updateerror')],
+    [() => jsonResponse(200, confirmed()), () => undefined]]) {
+    let answer;
+    const h = makeHarness(async (_url, init) => {
+      if (init.method === 'POST') await new Promise((resolve) => { answer = resolve; });
+      return init.method === 'POST' ? reply() : jsonResponse(200, sampleSelectionReady());
+    });
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    confirm(h);
+    h.api.unmount();
+    answer();
+    await h.flush();
+    assert.strictEqual(h.notices[0]?.title, text(h));
+    assert.strictEqual(h.timers.size, 0);
+    cases += 1;
+  }
+
   // Back, where the page gave no way of its own, is a move the router makes.
   {
     const h = makeHarness(async () => jsonResponse(410, { error: 'expired' }));
@@ -776,6 +910,152 @@ function sampleSelectionReady(overrides = {}) {
     await h.fireNextTimer();
     assert.strictEqual(byAttr(h.root, 'data-tp-action', 'view-import').length, 1);
     assert.strictEqual(h.timers.size, 0);
+    cases += 1;
+  }
+
+  // 17. A lock, over every press the review has.
+  const presses = [
+    ['confirm', (h) => byAttr(h.root, 'data-tp-action', 'confirm')[0].click(), { kind: 'confirmed', import_id: '20261211_153000' }, 'confirmed'],
+    ['cancel', (h) => byAttr(h.root, 'data-tp-action', 'cancel')[0].click(), { kind: 'cancelled' }, 'cancelled'],
+    ['range', (h) => {
+      const radio = byTag(h.root, 'input').find((input) => input.getAttribute('value') === '1y');
+      radio.checked = true;
+      radio.dispatchEvent({ type: 'change' });
+    }, sampleSelectionReady({ run_id: 'run-2', selected_range: '1y', selected_count: 42 }), 'selection_ready'],
+  ];
+  // A journal whose answer to a press waits until the case lets it go.
+  const heldJournal = async () => {
+    const j = { now: sampleSelectionReady(), answer: null };
+    j.h = makeHarness((url, init) => (init.method === 'GET' ? Promise.resolve(jsonResponse(200, j.now))
+      : new Promise((resolve) => { j.answer = (status, body) => resolve(jsonResponse(status, body)); })));
+    j.reads = () => j.h.calls.filter((call) => call.method === 'GET').length;
+    j.sent = () => j.h.calls.filter((call) => call.method === 'POST').length;
+    j.error = () => byAttr(j.h.root, 'data-tp-notice', 'error').map((node) => node.textContent).join();
+    j.view = () => j.h.root.getAttribute('data-tp-view');
+    j.range = () => byAttr(j.h.root, 'data-tp-range').find((row) => row.className.includes('is-selected'))?.getAttribute('data-tp-range');
+    j.h.api.mount(j.h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: j.h.ctx });
+    await j.h.flush();
+    return j;
+  };
+  for (const [name, press, made, view] of presses) {
+    const drawn = (j) => j.view() === view && (name !== 'range' || j.range() === '1y');
+    // Nothing out: one read, and the next press works.
+    {
+      const j = await heldJournal();
+      byTag(j.h.root, 'details')[0].open = true;
+      await j.h.lock();
+      j.now = sampleSelectionReady({ selected_count: 121 });
+      const before = j.reads();
+      await j.h.unlock();
+      assert.strictEqual(j.reads() - before, 1, `${name}: one read after the unlock`);
+      assert.ok(byAttr(j.h.root, 'data-tp-summary')[0].textContent.includes('121'), `${name}: the review is current`);
+      assert.strictEqual(byTag(j.h.root, 'details')[0].open, true, `${name}: what was open still is`);
+      press(j.h);
+      await j.h.flush();
+      j.answer(200, made);
+      await j.h.flush();
+      assert.ok(drawn(j), `${name}: the next press works`);
+      cases += 1;
+    }
+    // Made, and the answer is lost behind the lock or comes there.
+    for (const answered of [false, true]) {
+      const j = await heldJournal();
+      press(j.h);
+      await j.h.flush();
+      await j.h.lock();
+      j.now = made;
+      if (answered) j.answer(200, made);
+      await j.h.flush();
+      assert.strictEqual(j.view(), 'selection_ready', `${name}: nothing is drawn behind the lock`);
+      const before = j.reads();
+      await j.h.unlock();
+      assert.strictEqual(j.reads() - before, 1, `${name}: one read after the unlock`);
+      assert.ok(drawn(j), `${name}: shown as done`);
+      assert.strictEqual(j.error(), '');
+      assert.strictEqual(j.sent(), 1, `${name}: sent once`);
+      cases += 1;
+    }
+    // It lands after the unlock.
+    {
+      const j = await heldJournal();
+      press(j.h);
+      await j.h.flush();
+      await j.h.lock();
+      await j.h.unlock();
+      const unconfirmed = j.h.window.SolWrites.unsettledText('unconfirmed');
+      assert.strictEqual(j.error(), unconfirmed, `${name}: nobody knows yet`);
+      assert.strictEqual(byAttr(j.h.root, 'data-tp-action', 'cancel')[0].disabled, false, `${name}: the controls are free`);
+      j.now = made;
+      j.answer(200, made);
+      await j.h.flush();
+      assert.strictEqual(j.error(), unconfirmed, `${name}: the late answer tells nothing`);
+      await j.h.away(true);
+      const before = j.reads();
+      await j.h.away(false);
+      assert.strictEqual(j.reads() - before, 1, `${name}: one read on the next return`);
+      assert.ok(drawn(j), `${name}: the next return shows it`);
+      assert.strictEqual(j.error(), '');
+      assert.strictEqual(j.h.timers.size, 0, `${name}: nothing is looked for any more`);
+      assert.strictEqual(j.sent(), 1);
+      cases += 1;
+    }
+    // A return with the press still out waits for it, and leaves what it said.
+    {
+      const j = await heldJournal();
+      press(j.h);
+      await j.h.flush();
+      await j.h.away(true);
+      const before = j.reads();
+      await j.h.away(false);
+      assert.strictEqual(j.reads(), before, `${name}: no read under a press`);
+      j.answer(400, { error: 'invalid' });
+      await j.h.flush();
+      assert.strictEqual(j.reads() - before, 1, `${name}: the owed read is made once`);
+      assert.ok(j.error() !== '', `${name}: the refusal stays`);
+      cases += 1;
+    }
+    // The browser sent it twice, and the second copy's conflict is the answer.
+    {
+      const j = await heldJournal();
+      press(j.h);
+      await j.h.flush();
+      j.now = made;
+      j.answer(409, { error: 'conflict' });
+      await j.h.flush();
+      assert.ok(drawn(j), `${name}: done by the first copy`);
+      assert.strictEqual(byAttr(j.h.root, 'data-tp-notice').length, 0, `${name}: and no word of a review that changed`);
+      cases += 1;
+    }
+  }
+  // One that waits for its import's id is polled, and read once after a lock.
+  {
+    const j = await heldJournal();
+    j.now = { kind: 'confirmed', review_id: VALID_REVIEW_ID, import_id: null };
+    presses[0][1](j.h);
+    await j.h.flush();
+    j.answer(200, j.now);
+    await j.h.flush();
+    assert.strictEqual(byAttr(j.h.root, 'data-tp-waiting-claim').length, 1);
+    await j.h.lock();
+    j.now = { ...j.now, import_id: '20261211_153000' };
+    const before = j.reads();
+    await j.h.unlock();
+    assert.strictEqual(j.reads() - before, 1);
+    assert.strictEqual(byAttr(j.h.root, 'data-tp-action', 'view-import').length, 1);
+    cases += 1;
+  }
+
+  // 18. A first read that fails after a return still ends the loading.
+  {
+    let fail = null;
+    const h = makeHarness(() => new Promise((_, reject) => { fail = () => reject(new TypeError('Failed to fetch')); }));
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    await h.away(true);
+    await h.away(false);
+    fail();
+    await h.flush();
+    assert.strictEqual(h.root.getAttribute('data-tp-view'), 'load_error');
     cases += 1;
   }
 

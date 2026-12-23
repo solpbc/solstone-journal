@@ -450,9 +450,9 @@
           state.stateSeq += 1;
           applyState(snap);
         },
-        saved(answer) {
-          state.errorMsg = '';
-          done(answer);
+        saved(answer, { newest, stands }) {
+          if (newest) state.errorMsg = '';
+          if (stands) done();
           repaint();
         },
         failed(text, error) {
@@ -483,7 +483,6 @@
         shown: (snap) => Boolean(snap.choice) && snap.choice.range === range,
         done() {
           clearDraftRange();
-          state.widenOpen = false;
           state.trashReceiptCount = 0;
         },
       });
@@ -633,7 +632,7 @@
             refused: ['photos_library_disabled'],
             check,
             shown: (read) => read.left.length === 0,
-            async saved(answer) {
+            async saved(answer, { newest }) {
               // It can have moved only some, or none. It also counts those that
               // were gone already as failed.
               let gone = answer.moved === undefined ? count : Number(answer.moved || 0);
@@ -647,8 +646,8 @@
                 }
               }
               if (ended()) return;
-              state.trashReceiptCount = gone;
-              state.errorMsg = kept.length > 0 ? t('journal.window.sources.photos.error.action') : '';
+              if (newest || !state.trashReceiptCount) state.trashReceiptCount = gone;
+              if (newest) state.errorMsg = kept.length > 0 ? t('journal.window.sources.photos.error.action') : '';
               dropPhotos(keys.filter((key) => !kept.includes(key)));
               repaint();
               fetchPhotosPage(false);
