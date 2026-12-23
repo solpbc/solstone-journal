@@ -300,7 +300,7 @@ journal.window.health.device.upload.unknown.source.since = { $source }：自 { $
 
 journal.window.health.disclosure.label.inspection.details = 检查详细信息
 
-journal.window.health.disclosure.label.review.items.on.hold = 检查暂留的项目
+journal.window.health.disclosure.label.review.items.on.hold = 检查暂留项
 
 journal.window.health.errors.advice.import = 导入失败。检查源文件并重试，或{ $log_link_start }查看文件导入器日志{ $log_link_end }。
 
@@ -2831,7 +2831,7 @@ journal.window.transcripts.accessible.name.copy.stream.id = 复制数据流 ID
 
 journal.window.transcripts.accessible.name.day.timeline = 当日时间线
 
-journal.window.transcripts.accessible.name.items = 项目
+journal.window.transcripts.accessible.name.items = 条目
 
 journal.window.transcripts.also.at.this.time = 同一时间还有：
 

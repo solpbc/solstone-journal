@@ -1151,7 +1151,7 @@ journal.window.chrome.unknown.error = ఏదో తప్పు జరిగి�
 
 journal.window.chrome.view.status.document.title =
     { $view ->
-        [agents] ఏజెంట్లు - journal
+        [agents] ఏజెంట్‌లు - journal
         [activities] కార్యకలాపాలు - journal
         [backup] బ్యాకప్ - journal
         [body] శరీరం - journal
@@ -3063,7 +3063,7 @@ journal.window.more.page.heading.more = మరిన్ని
 
 journal.window.more.pin.status.action.pin =
     { $view ->
-        [agents] సైడ్‌బార్‌కు ఏజెంట్లను పిన్ చేయండి
+        [agents] సైడ్‌బార్‌కు ఏజెంట్‌లను పిన్ చేయండి
         [activities] సైడ్‌బార్‌కు కార్యకలాపాలను పిన్ చేయండి
         [backup] సైడ్‌బార్‌కు బ్యాకప్‌ను పిన్ చేయండి
         [body] సైడ్‌బార్‌కు శరీరాన్ని పిన్ చేయండి
@@ -3089,7 +3089,7 @@ journal.window.more.pin.status.action.pin =
 
 journal.window.more.pin.status.action.unpin =
     { $view ->
-        [agents] సైడ్‌బార్ నుండి ఏజెంట్ల పిన్‌ను తీసివేయండి
+        [agents] సైడ్‌బార్ నుండి ఏజెంట్‌ల పిన్‌ను తీసివేయండి
         [activities] సైడ్‌బార్ నుండి కార్యకలాపాల పిన్‌ను తీసివేయండి
         [backup] సైడ్‌బార్ నుండి బ్యాకప్ పిన్‌ను తీసివేయండి
         [body] సైడ్‌బార్ నుండి శరీరం పిన్‌ను తీసివేయండి

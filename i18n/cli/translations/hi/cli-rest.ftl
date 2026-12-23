@@ -1663,7 +1663,7 @@ journal.cli.reprocess.source.utf8 = दैनिक स्रोत पाथ { 
 
 journal.cli.reprocess.submitted.from.scratch = रीप्रोसेस (from-scratch) { $day } के लिए भेजा गया
 
-journal.cli.reprocess.submitted.mark.updated = दिन { $day } के लिए reprocess (mark-updated) भेजा गया
+journal.cli.reprocess.submitted.mark.updated = रीप्रोसेस (mark-updated) { $day } के लिए भेजा गया
 
 journal.cli.reprocess.submitted.process.now = रीप्रोसेस (process-now) { $day } के लिए भेजा गया
 

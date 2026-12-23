@@ -37,15 +37,15 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e6e6574776f726b</key>
 	<string>⁨%1$@⁩ · ⁨%2$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e6e6574776f726b2e706169726564</key>
-	<string>⁨%1$@⁩ · ⁨%2$@⁩ · gekoppelt ⁨%3$@⁩</string>
+	<string>⁨%1$@⁩ · ⁨%2$@⁩ · gekoppelt am ⁨%3$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e706169726564</key>
-	<string>⁨%1$@⁩ · gekoppelt ⁨%2$@⁩</string>
+	<string>⁨%1$@⁩ · gekoppelt am ⁨%2$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e656d7074792e626f6479</key>
 	<string>kopple ein Gerät, dann ist es mit deinem Journal verbunden.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e656d7074792e7469746c65</key>
 	<string>noch keine Geräte</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e657870697265732e696e</key>
-	<string>läuft ab in ⁨%1$@⁩:⁨%2$@⁩</string>
+	<string>läuft in ⁨%1$@⁩:⁨%2$@⁩ ab</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c696e6b2e657870697265642e626f6479</key>
 	<string>öffne einen neuen Link, um ein Gerät zu koppeln.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c696e6b2e657870697265642e7469746c65</key>
@@ -232,7 +232,7 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d</key>
 	<string>die Ersteinrichtung stoppt.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265</key>
-	<string>wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und dieses sichert nicht mehr, bis du sie wieder einschaltest.</string>
+	<string>wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und das bisherige Journal sichert nicht mehr, bis du sie wieder einschaltest.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6f746865722e6a6f75726e616c73</key>
 	<string>andere Journale auf diesem Mac</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73616d652e6d61726b2e74656d706c617465</key>
@@ -266,7 +266,7 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6661696c6564</key>
 	<string>die Dashboard-PIN konnte nicht gelöscht werden. versuch es noch einmal.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6f6666</key>
-	<string>Dashboard-PIN ist aus.</string>
+	<string>die Dashboard-PIN ist aus.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e7469746c65</key>
 	<string>Dashboard-PIN löschen?</string>
 	<key>m6a6f75726e616c2e6d61632e726573746172742e6a6f75726e616c2e706174682e756e7265616461626c65</key>
@@ -330,7 +330,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6c61756e63682e7468652e6a6f75726e616c2e7768656e2e796f752e6c6f672e696e</key>
 	<string>Journal bei der Anmeldung starten</string>
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6c6f636174696f6e</key>
-	<string>Ort</string>
+	<string>Speicherort</string>
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6f70656e2e6261636b7570</key>
 	<string>Sicherung öffnen</string>
 	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6f70656e2e796f75722e6a6f75726e616c</key>
@@ -422,13 +422,13 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
 	<string>gib den Namen ein, den dein Journal verwenden soll.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
-	<string>dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern.</string>
+	<string>dein Journal verwendet ihn in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst ihn jederzeit in den Einstellungen ändern.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
 	<string>dein Name</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>lass uns dein Journal auf diesem Mac erstellen</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
-	<string>Vorname oder Name, mit dem man dich nennt</string>
+	<string>Vorname oder wie du genannt wirst</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>auf diesem Mac</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>
@@ -462,7 +462,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e67</key>
 	<string>Denken</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e672e6465736372697074696f6e</key>
-	<string>hilft deinem Journal zu verstehen, was es behält. du wählst während der Ersteinrichtung oder später, wo.</string>
+	<string>hilft deinem Journal zu verstehen, was es behält. wo das geschieht, wählst du während der Ersteinrichtung oder später.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e672e6661696c6564</key>
 	<string>dieser Schritt konnte nicht abgeschlossen werden. versuch es noch einmal.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e7472792e616761696e</key>
@@ -498,7 +498,7 @@
 	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6a6f75726e616c</key>
 	<string>journal</string>
 	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6c6f636174696f6e</key>
-	<string>Ort</string>
+	<string>Speicherort</string>
 	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6e6f742e736574</key>
 	<string>nicht festgelegt</string>
 	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e72756e2e7374617465</key>

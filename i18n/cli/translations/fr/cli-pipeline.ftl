@@ -56,25 +56,25 @@ journal.cli.backup.destination.backend.prefix = Le dépôt doit commencer par { 
 
 journal.cli.backup.destination.hosted = { $company } exploite le stockage de ta sauvegarde. tu ne peux donc pas changer la destination ici. gère ce stockage dans le portail des services.
 
-journal.cli.backup.destination.refused.auth.failed = la destination a refusé les identifiants. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.auth.failed = la destination a refusé les identifiants. rien n’a été enregistré.
 
-journal.cli.backup.destination.refused.bucket.not.found = ces identifiants ne permettent pas d’ouvrir un compartiment de ce nom. Vérifie son nom dans le dépôt. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.bucket.not.found = ces identifiants ne permettent pas d’ouvrir un compartiment de ce nom. vérifie son nom dans le dépôt. rien n’a été enregistré.
 
-journal.cli.backup.destination.refused.locked = la sauvegarde à cette destination est occupée. Réessaie dans un instant. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.locked = la sauvegarde à cette destination est occupée. réessaie dans un instant. rien n’a été enregistré.
 
-journal.cli.backup.destination.refused.other = impossible d’ouvrir la destination. Vérifie le dépôt et les identifiants, puis réessaie. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.other = impossible d’ouvrir la destination. vérifie le dépôt et les identifiants, puis réessaie. rien n’a été enregistré.
 
-journal.cli.backup.destination.refused.repo.missing = aucune sauvegarde n’a été trouvée à cette destination avec ces identifiants. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.repo.missing = aucune sauvegarde n’a été trouvée à cette destination avec ces identifiants. rien n’a été enregistré.
 
-journal.cli.backup.destination.refused.repository.key.refused = il y a déjà une sauvegarde à cette destination que ta clé de récupération ne peut pas ouvrir. Choisis une autre destination. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.repository.key.refused = il y a déjà une sauvegarde à cette destination que ta clé de récupération ne peut pas ouvrir. choisis une autre destination. rien n’a été enregistré.
 
-journal.cli.backup.destination.refused.timeout = la destination n’a pas répondu à temps. Vérifie le dépôt et les identifiants, puis réessaie. Rien n’a été enregistré.
+journal.cli.backup.destination.refused.timeout = la destination n’a pas répondu à temps. vérifie le dépôt et les identifiants, puis réessaie. rien n’a été enregistré.
 
-journal.cli.backup.destination.setup.failed = impossible de configurer une sauvegarde à cette destination ({ $reason }). Rien n’a été enregistré.
+journal.cli.backup.destination.setup.failed = impossible de configurer une sauvegarde à cette destination ({ $reason }). rien n’a été enregistré.
 
 journal.cli.backup.destination.switch.confirm = pour changer de dépôt, relance la commande avec { $confirm_new_repository_flag }.
 
-journal.cli.backup.destination.switch.lead = c’est un autre dépôt. Ta sauvegarde actuelle reste intacte à sa destination. Ton journal ne l’utilisera pas pour sauvegarder ni pour restaurer.
+journal.cli.backup.destination.switch.lead = c’est un autre dépôt. ta sauvegarde actuelle reste intacte à sa destination. ton journal ne l’utilisera pas pour sauvegarder ni pour restaurer.
 
 journal.cli.backup.enable.complete = Sauvegarde activée.
 
@@ -118,7 +118,7 @@ journal.cli.backup.offload.media.byte.overflow = dépassement de capacité du to
 
 journal.cli.backup.offload.media.file.overflow = dépassement de capacité du total de fichiers multimédias
 
-journal.cli.backup.offload.preview.held = impossible de prévisualiser en lecture seule la libération d’espace. Aucune libération d’espace n’a commencé.
+journal.cli.backup.offload.preview.held = impossible de prévisualiser en lecture seule la libération d’espace. aucune libération d’espace n’a commencé.
 
 journal.cli.backup.offload.restore.day.invalid = Jour non valide.
 
@@ -140,11 +140,11 @@ journal.cli.backup.offload.restore.reason.insufficient.free.space = il n’y a p
 
 journal.cli.backup.offload.restore.reason.ledger.degraded = le registre des fichiers déplacés pour libérer de l’espace est endommagé et ne permet pas la restauration
 
-journal.cli.backup.offload.restore.reason.legacy.read.failed = impossible de lire la copie de sauvegarde des médias déplacés pour libérer de l’espace par une version antérieure de ton journal. Ils n’ont pas été restaurés
+journal.cli.backup.offload.restore.reason.legacy.read.failed = impossible de lire la copie de sauvegarde des médias déplacés pour libérer de l’espace par une version antérieure de ton journal. ils n’ont pas été restaurés
 
-journal.cli.backup.offload.restore.reason.legacy.review.held = impossible de vérifier dans ta sauvegarde les médias déplacés pour libérer de l’espace par une version antérieure de ton journal. Ils n’ont pas été restaurés
+journal.cli.backup.offload.restore.reason.legacy.review.held = impossible de vérifier dans ta sauvegarde les médias déplacés pour libérer de l’espace par une version antérieure de ton journal. ils n’ont pas été restaurés
 
-journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copie de sauvegarde des médias déplacés pour libérer de l’espace par une version antérieure de ton journal ne correspondait pas à son registre. Les médias n’ont pas été restaurés
+journal.cli.backup.offload.restore.reason.legacy.verification.failed = la copie de sauvegarde des médias déplacés pour libérer de l’espace par une version antérieure de ton journal ne correspondait pas à son registre. les médias n’ont pas été restaurés
 
 journal.cli.backup.offload.restore.reason.locked = la sauvegarde à cette destination est verrouillée, généralement par une opération en cours ou interrompue
 
@@ -158,11 +158,11 @@ journal.cli.backup.offload.restore.reason.repo.missing = il n’y a pas encore d
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = le programme de sauvegarde { $restic_program } est indisponible
 
-journal.cli.backup.offload.restore.reason.restore.conflict = un autre fichier occupait déjà l’emplacement d’au moins un fichier à restaurer. Le fichier en place a été conservé et la copie de sauvegarde n’a pas été restaurée
+journal.cli.backup.offload.restore.reason.restore.conflict = un autre fichier occupait déjà l’emplacement d’au moins un fichier à restaurer. le fichier en place a été conservé et la copie de sauvegarde n’a pas été restaurée
 
 journal.cli.backup.offload.restore.reason.restore.held = la restauration des fichiers déplacés pour libérer de l’espace est temporairement indisponible
 
-journal.cli.backup.offload.restore.reason.restore.not.published = impossible de remettre au moins un fichier dans ton journal cette fois-ci. Rien n’a été mis à sa place. Réessaie plus tard
+journal.cli.backup.offload.restore.reason.restore.not.published = impossible de remettre au moins un fichier dans ton journal cette fois-ci. rien n’a été mis à sa place. réessaie plus tard
 
 journal.cli.backup.offload.restore.reason.segment.identity = impossible de vérifier un des enregistrements de ton journal à partir de sa fiche d’identité
 
@@ -174,9 +174,9 @@ journal.cli.backup.offload.restore.reason.timeout = l’opération a pris trop d
 
 journal.cli.backup.offload.restore.reason.unknown.code = arrêt sans raison indiquée ({ $code })
 
-journal.cli.backup.offload.restore.reason.verification.failed = un fichier restauré ne correspond pas au fichier attendu. Il est peut-être endommagé
+journal.cli.backup.offload.restore.reason.verification.failed = un fichier restauré ne correspond pas au fichier attendu. il est peut-être endommagé
 
-journal.cli.backup.offload.restore.unfinished = la restauration ne s’est pas terminée correctement. Réessaie plus tard.
+journal.cli.backup.offload.restore.unfinished = la restauration ne s’est pas terminée correctement. réessaie plus tard.
 
 journal.cli.backup.offload.status.heading = libération d’espace par la sauvegarde :
 
@@ -190,9 +190,9 @@ journal.cli.backup.output.json = impossible de produire la sortie { $json_format
 
 journal.cli.backup.pause.already = la sauvegarde est déjà en pause.
 
-journal.cli.backup.pause.complete = sauvegarde en pause. Lance `{ $command_resume }` pour la reprendre.
+journal.cli.backup.pause.complete = sauvegarde en pause. lance `{ $command_resume }` pour la reprendre.
 
-journal.cli.backup.pause.off = la sauvegarde est désactivée. Il n’y a rien à mettre en pause.
+journal.cli.backup.pause.off = la sauvegarde est désactivée. il n’y a rien à mettre en pause.
 
 journal.cli.backup.payload.backend = Type de stockage manquant.
 
@@ -206,7 +206,7 @@ journal.cli.backup.payload.repository = Dépôt manquant.
 
 journal.cli.backup.payload.unsupported = Type de stockage non pris en charge.
 
-journal.cli.backup.prune.complete = Purge de rétention terminée.
+journal.cli.backup.prune.complete = Purge de conservation terminée.
 
 journal.cli.backup.prune.detail.failure.rclone.unavailable = Échec de la purge : le programme { $rclone_program } est indisponible. { $detail_field }{ $detail }
 
@@ -254,7 +254,7 @@ journal.cli.backup.prune.skipped = Purge ignorée (non activée ou non configur�
 
 journal.cli.backup.recovery.key.missing = Aucune clé de récupération définie.
 
-journal.cli.backup.restore.already.set.up = impossible de démarrer la restauration : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. pour utiliser une sauvegarde, crée un journal et choisis la restauration pendant la configuration.
+journal.cli.backup.restore.already.set.up = impossible de démarrer la restauration : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. pour utiliser une sauvegarde, crée un nouveau journal et choisis la restauration pendant la configuration.
 
 journal.cli.backup.restore.complete = restauration terminée : { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
@@ -288,7 +288,7 @@ journal.cli.backup.restore.failure.integrity.unverified = échec de la restaurat
 
 journal.cli.backup.restore.failure.invalid.key = échec de la restauration : la clé de récupération saisie ne correspond pas à cette sauvegarde ; { $counters }.
 
-journal.cli.backup.restore.failure.journal.already.set.up = échec de la restauration : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. pour utiliser une sauvegarde, crée un journal et choisis la restauration pendant la configuration ; { $counters }.
+journal.cli.backup.restore.failure.journal.already.set.up = échec de la restauration : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. pour utiliser une sauvegarde, crée un nouveau journal et choisis la restauration pendant la configuration ; { $counters }.
 
 journal.cli.backup.restore.failure.journal.snapshot.not.found = échec de la restauration : aucune sauvegarde de ton journal trouvée ; { $counters }.
 
@@ -348,9 +348,9 @@ journal.cli.backup.restore.hosted.error.portal.url = ton journal a renvoyé une 
 
 journal.cli.backup.restore.hosted.error.recovery.mismatch = l’instantané ou le sous-arbre demandé ne correspond pas à la récupération en attente ({ $snapshot }, { $subtree }).
 
-journal.cli.backup.restore.hosted.error.recovery.not.hosted = ton journal est en pause en cours de récupération depuis ton propre stockage, pas depuis une sauvegarde chiffrée exploitée par { $company }. exécute plutôt { $cmd }.
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = ton journal est en pause pendant une récupération depuis ton propre stockage, pas depuis une sauvegarde chiffrée exploitée par { $company }. exécute plutôt { $cmd }.
 
-journal.cli.backup.restore.hosted.error.recovery.state = ton journal est en pause en récupération ({ $state }) et ne peut pas démarrer la restauration d’une sauvegarde chiffrée exploitée par { $company } pour l’instant. exécute { $cmd } pour vérifier.
+journal.cli.backup.restore.hosted.error.recovery.state = ton journal est en pause pour récupération ({ $state }) et ne peut pas démarrer la restauration d’une sauvegarde chiffrée exploitée par { $company } pour l’instant. exécute { $cmd } pour vérifier.
 
 journal.cli.backup.restore.hosted.error.refused = la restauration a été refusée.
 
@@ -392,7 +392,7 @@ journal.cli.backup.restore.recording.failure.integrity.unverified = L’enregist
 
 journal.cli.backup.restore.recording.failure.invalid.key = L’enregistrement du résultat a aussi échoué : la clé de récupération saisie ne correspond pas à cette sauvegarde.
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = L’enregistrement du résultat a aussi échoué : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. Pour utiliser une sauvegarde, crée un journal et choisis la restauration pendant la configuration.
+journal.cli.backup.restore.recording.failure.journal.already.set.up = L’enregistrement du résultat a aussi échoué : ton journal est déjà configuré et ne peut pas être remplacé par la restauration. Pour utiliser une sauvegarde, crée un nouveau journal et choisis la restauration pendant la configuration.
 
 journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = L’enregistrement du résultat a aussi échoué : aucune sauvegarde de ton journal trouvée.
 
@@ -540,7 +540,7 @@ journal.cli.backup.run.partial.unconfirmed.unmeasured = Sauvegarde partielle. im
 
 journal.cli.backup.run.skipped = Sauvegarde ignorée (non activée ou non configurée).
 
-journal.cli.backup.teardown.backup.only.held = ta sauvegarde contient la seule copie de certains de tes médias. aucun changement n’a été apporté à la sauvegarde. restaure tout depuis la page de sauvegarde, puis réessaie.
+journal.cli.backup.teardown.backup.only.held = ta sauvegarde contient la seule copie de certains de tes médias. aucun changement n’a donc été apporté à la sauvegarde. restaure tout depuis la page de sauvegarde, puis réessaie.
 
 journal.cli.backup.teardown.confirm = Refus de démanteler la sauvegarde sans { $yes_flag }. Cette opération oublie tous les instantanés.
 
@@ -824,7 +824,7 @@ journal.cli.importer.audio.archive.changed = l’archive a changé depuis l’ap
 
 journal.cli.importer.audio.archive.complete.line1 = archive audio : { $run_id } ({ $operation })
 
-journal.cli.importer.audio.archive.complete.line2 = enregistrement de { $parts } dans { $tiles } ; { $pending } en attente de traitement, { $processed } traitées, { $unavailable } indisponibles, { $rejected } refusées
+journal.cli.importer.audio.archive.complete.line2 = enregistré { $parts } dans { $tiles } ; { $pending } en attente de traitement, { $processed } traitées, { $unavailable } indisponibles, { $rejected } refusées
 
 journal.cli.importer.audio.archive.dry.run.resume = utilise --audio-archive-status pour examiner une importation admise
 
@@ -1037,9 +1037,9 @@ journal.cli.importer.connect.oura.scopes = autorisations demandées : { $scopes
 journal.cli.importer.connect.unknown.backend = Source inconnue pour la connexion : { $backend }
 
 journal.cli.importer.count.attendee = { $quantity ->
-    [one] { $count } personne invitée distincte
-    [many] { $count } de personnes invitées distinctes
-   *[other] { $count } personnes invitées distinctes
+    [one] { $count } personne participante distincte
+    [many] { $count } de personnes participantes distinctes
+   *[other] { $count } personnes participantes distinctes
 }
 
 journal.cli.importer.count.calendar.event = { $quantity ->
@@ -1210,15 +1210,15 @@ journal.cli.importer.facebook.already = déjà importés auparavant : { $value 
 
 journal.cli.importer.facebook.archived = publication Facebook archivée
 
-journal.cli.importer.facebook.chatpicturesadded = photos incluses avec tes discussions : { $value }
+journal.cli.importer.facebook.chatpicturesadded = photos incluses avec tes discussions : { $value }
 
-journal.cli.importer.facebook.chatpicturesheld = photos de discussions non ajoutées car elles ou leurs messages ont déjà été importés : { $value }
+journal.cli.importer.facebook.chatpicturesheld = photos de discussions non ajoutées car elles ou leurs messages ont déjà été importés : { $value }
 
-journal.cli.importer.facebook.chatpicturesleft = photos de discussions laissées de côté car ton journal ne sait pas avec certitude de quelle discussion ou de quel message elles viennent : { $value }
+journal.cli.importer.facebook.chatpicturesleft = photos de discussions laissées de côté car ton journal ne sait pas avec certitude de quelle discussion ou de quel message elles viennent : { $value }
 
-journal.cli.importer.facebook.chatpicturesover = photos laissées de côté car seules 20 peuvent être importées par tranche de cinq minutes d’une discussion : { $value }
+journal.cli.importer.facebook.chatpicturesover = photos laissées de côté car seules 20 peuvent être importées par tranche de cinq minutes d’une discussion : { $value }
 
-journal.cli.importer.facebook.chats = discussions Messenger, non importées : { $value }
+journal.cli.importer.facebook.chats = discussions Messenger, non importées : { $value }
 
 journal.cli.importer.facebook.comment = commentaire Facebook
 
@@ -1244,17 +1244,17 @@ journal.cli.importer.facebook.groupjoin = groupe Facebook rejoint
 
 journal.cli.importer.facebook.grouppost = publication dans un groupe Facebook
 
-journal.cli.importer.facebook.held = est-ce une discussion déjà importée, ou une autre discussion de cet export ? { $value }
+journal.cli.importer.facebook.held = est-ce une discussion déjà importée, ou une autre discussion de cet export ? { $value }
 
 journal.cli.importer.facebook.heldchoose = pas de réponse, la laisser de côté
 
-journal.cli.importer.facebook.heldlater = autres discussions à vérifier avec toi, laissées de côté : { $value }. réimporte cet export pour répondre à leur sujet.
+journal.cli.importer.facebook.heldlater = autres discussions à vérifier avec toi, laissées de côté : { $value }. réimporte cet export pour répondre à leur sujet.
 
 journal.cli.importer.facebook.heldseparate = non, une discussion distincte
 
 journal.cli.importer.facebook.heldthat = oui, la même discussion que { $value }
 
-journal.cli.importer.facebook.heldwaiting = discussions laissées de côté en attendant ta réponse : { $value }
+journal.cli.importer.facebook.heldwaiting = discussions laissées de côté en attendant ta réponse : { $value }
 
 journal.cli.importer.facebook.hosted = tu as organisé cet évènement
 
@@ -1264,23 +1264,23 @@ journal.cli.importer.facebook.media = photos, vidéos et fichiers audio, non imp
 
 journal.cli.importer.facebook.mediaonly = cette partie de l’export ne contient que des photos et des vidéos. choisis une autre partie.
 
-journal.cli.importer.facebook.messages = messages à ajouter : { $value }
+journal.cli.importer.facebook.messages = messages à ajouter : { $value }
 
-journal.cli.importer.facebook.messagesadded = messages ajoutés : { $value }
+journal.cli.importer.facebook.messagesadded = messages ajoutés : { $value }
 
-journal.cli.importer.facebook.messagesalready = messages déjà importés auparavant : { $value }
+journal.cli.importer.facebook.messagesalready = messages déjà importés auparavant : { $value }
 
-journal.cli.importer.facebook.messagesedited = messages modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
+journal.cli.importer.facebook.messagesedited = messages modifiés depuis leur première importation, gardés tels qu’ils étaient : { $value }
 
-journal.cli.importer.facebook.messagesundated = messages laissés de côté, faute de date exploitable : { $value }
+journal.cli.importer.facebook.messagesundated = messages laissés de côté, faute de date exploitable : { $value }
 
-journal.cli.importer.facebook.newchats = discussions Messenger avec des messages à ajouter : { $value }
+journal.cli.importer.facebook.newchats = discussions Messenger avec des messages à ajouter : { $value }
 
 journal.cli.importer.facebook.nothing = cet export ne contient aucune publication, aucun commentaire, aucun évènement ni aucune discussion à importer.
 
 journal.cli.importer.facebook.nothing.posts = cet export ne contient aucune publication, aucun commentaire ni aucun évènement à importer.
 
-journal.cli.importer.facebook.notyours = discussions où tu n’as jamais écrit, laissées de côté : { $value }
+journal.cli.importer.facebook.notyours = discussions où tu n’as jamais écrit, laissées de côté : { $value }
 
 journal.cli.importer.facebook.otherpage = publication Facebook sur une autre page ou un autre profil
 
@@ -1294,25 +1294,25 @@ journal.cli.importer.facebook.picturechoicechats = photos de cet export
 
 journal.cli.importer.facebook.pictures = photos et vidéos non importées : { $value }
 
-journal.cli.importer.facebook.picturesadded = photos incluses avec tes publications : { $value }
+journal.cli.importer.facebook.picturesadded = photos incluses avec tes publications : { $value }
 
-journal.cli.importer.facebook.picturesheld = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
+journal.cli.importer.facebook.picturesheld = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
 
 journal.cli.importer.facebook.picturesinchats = importer de petites copies des photos de tes publications et des discussions que tu importes
 
-journal.cli.importer.facebook.picturesmissing = photos ignorées, car elles ne sont pas dans ce ZIP : { $value }
+journal.cli.importer.facebook.picturesmissing = photos ignorées, car elles ne sont pas dans ce ZIP : { $value }
 
 journal.cli.importer.facebook.picturesnone = ne pas les importer
 
-journal.cli.importer.facebook.picturesnoroom = l'ordinateur de ton journal n'a pas assez d'espace libre pour ces photos. libère de l'espace ou n'importe pas les photos.
+journal.cli.importer.facebook.picturesnoroom = l’ordinateur de ton journal n’a pas assez d’espace libre pour ces photos. libère de l’espace ou n’importe pas les photos.
 
 journal.cli.importer.facebook.picturesonposts = importer de petites copies des photos de tes publications
 
-journal.cli.importer.facebook.picturesover = photos ignorées, car cinq minutes de publications sont limitées à 20 photos : { $value }
+journal.cli.importer.facebook.picturesover = photos ignorées, car cinq minutes de publications sont limitées à 20 photos : { $value }
 
 journal.cli.importer.facebook.picturesposts = importer de petites copies
 
-journal.cli.importer.facebook.picturesunusable = photos ignorées, car trop grandes, animées ou illisibles : { $value }
+journal.cli.importer.facebook.picturesunusable = photos ignorées, car trop grandes, animées ou illisibles : { $value }
 
 journal.cli.importer.facebook.place = lieu : { $value }
 
@@ -1348,7 +1348,7 @@ journal.cli.importer.facebook.story = story Facebook
 
 journal.cli.importer.facebook.trash = publications dans ta corbeille Facebook, laissées de côté : { $value }
 
-journal.cli.importer.facebook.twoyou = discussion laissée de côté, car deux personnes y portent ton nom : { $value }
+journal.cli.importer.facebook.twoyou = discussion laissée de côté, car deux personnes y portent ton nom : { $value }
 
 journal.cli.importer.facebook.undated = éléments laissés de côté, faute de date exploitable : { $value }
 
@@ -1358,21 +1358,21 @@ journal.cli.importer.facebook.unreadable = impossible de lire ces fichiers : { 
 
 journal.cli.importer.facebook.unrecognized = éléments laissés de côté, car le journal ne sait pas encore les lire : { $value }
 
-journal.cli.importer.facebook.unsent = messages retirés, laissés de côté : { $value }
+journal.cli.importer.facebook.unsent = messages retirés, laissés de côté : { $value }
 
 journal.cli.importer.facebook.upcoming = évènements à venir, laissés de côté : { $value }. importe un export plus récent pour les ajouter.
 
-journal.cli.importer.facebook.who = quel est ton nom dans ces discussions ?
+journal.cli.importer.facebook.who = quel est ton nom dans ces discussions ?
 
 journal.cli.importer.facebook.whochoose = choisis ton nom
 
 journal.cli.importer.facebook.whosure = { $value } (dans toutes les discussions)
 
-journal.cli.importer.facebook.with = avec identification de : { $value }
+journal.cli.importer.facebook.with = personnes identifiées : { $value }
 
-journal.cli.importer.facebook.wordless = messages sans texte, comme les photos et les autocollants, laissés de côté : { $value }
+journal.cli.importer.facebook.wordless = messages sans texte, comme les photos et les autocollants, laissés de côté : { $value }
 
-journal.cli.importer.facebook.yourname = ton nom dans ces discussions : { $value }
+journal.cli.importer.facebook.yourname = ton nom dans ces discussions : { $value }
 
 journal.cli.importer.force.day.notice = remarque : ce fichier date du { $fresh } et une importation précédente a utilisé le { $stored }. cette importation avec --force utilisera le { $planned }. les segments existants ne sont pas déplacés.
 
@@ -1658,33 +1658,33 @@ journal.cli.importer.linkedin.vote = vote à un sondage LinkedIn
 
 journal.cli.importer.mem.description = importer tes notes et images depuis un export Mem
 
-journal.cli.importer.mem.nothing = ça ne ressemble pas au ZIP que Mem crée quand tu exportes vers ton ordinateur. dans Mem, lance un nouvel export, choisis « My Computer » et importe ce ZIP tel quel.
+journal.cli.importer.mem.nothing = ça ne ressemble pas au ZIP que Mem crée quand tu exportes vers ton ordinateur. dans Mem, lance un nouvel export, choisis "My Computer" et importe ce ZIP tel quel.
 
-journal.cli.importer.mem.added = notes ajoutées : { $value }
+journal.cli.importer.mem.added = notes ajoutées : { $value }
 
-journal.cli.importer.mem.span = dates de ces notes : { $value }
+journal.cli.importer.mem.span = dates de ces notes : { $value }
 
 journal.cli.importer.mem.incomplete = Mem n’a pas pu tout mettre dans cet export. si le ZIP contient un fichier export-report.md, il indique ce qui manque.
 
-journal.cli.importer.mem.already = notes déjà dans ton journal : { $value }
+journal.cli.importer.mem.already = notes déjà dans ton journal : { $value }
 
-journal.cli.importer.mem.undated = notes laissées de côté, faute de date exploitable : { $value }
+journal.cli.importer.mem.undated = notes laissées de côté, faute de date exploitable : { $value }
 
-journal.cli.importer.mem.unread = notes laissées de côté, car impossibles à lire : { $value }
+journal.cli.importer.mem.unread = notes laissées de côté, car impossibles à lire : { $value }
 
-journal.cli.importer.mem.recordings = enregistrements audio et vidéo laissés de côté : { $value }
+journal.cli.importer.mem.recordings = enregistrements audio et vidéo laissés de côté : { $value }
 
-journal.cli.importer.mem.files = autres fichiers laissés de côté : { $value }
+journal.cli.importer.mem.files = autres fichiers laissés de côté : { $value }
 
-journal.cli.importer.mem.absent = fichiers liés dans tes notes mais absents du ZIP : { $value }
+journal.cli.importer.mem.absent = fichiers liés dans tes notes mais absents du ZIP : { $value }
 
 journal.cli.importer.mem.untitled = note sans titre
 
-journal.cli.importer.mem.linked = depuis le fichier lié { $value } :
+journal.cli.importer.mem.linked = depuis le fichier lié { $value } :
 
-journal.cli.importer.mem.collections = collections : { $value }
+journal.cli.importer.mem.collections = collections : { $value }
 
-journal.cli.importer.mem.texts = fichiers texte laissés de côté, car aucune note n’y renvoie : { $value }
+journal.cli.importer.mem.texts = fichiers texte laissés de côté, car aucune note n’y renvoie : { $value }
 
 journal.cli.importer.list.desc.apple.health = Prévisualiser les données du fichier export.xml d’Apple Health sans écrire dans le journal
 
@@ -1704,7 +1704,7 @@ journal.cli.importer.list.desc.evernote = Notes d’un export Evernote
 
 journal.cli.importer.list.desc.gemini = Importer des conversations depuis un export Gemini ou Bard de Google Takeout
 
-journal.cli.importer.list.desc.ics = Importer les évènements de calendriers ICS ou d’une archive ZIP exportée de Google Calendar
+journal.cli.importer.list.desc.ics = Importer les évènements de calendriers ICS ou d’une archive ZIP exportée de Google Agenda
 
 journal.cli.importer.list.desc.image = Importer une image et décrire son contenu avec un modèle visuel
 
@@ -1996,23 +1996,23 @@ journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] lanceur : { 
 
 journal.cli.setup.clean.journal.line = journal : { $path }
 
-journal.cli.setup.clean.no.binding = désinstallation complète refusée : aucune identité d’installation adoptée
+journal.cli.setup.clean.no.binding = désinstallation propre refusée : aucune identité d’installation adoptée
 
-journal.cli.setup.clean.no.owned.path = aucun chemin sous contrôle
+journal.cli.setup.clean.no.owned.path = aucun chemin de l’installation
 
-journal.cli.setup.clean.outcome.already.complete = la désinstallation complète est déjà terminée
+journal.cli.setup.clean.outcome.already.complete = la désinstallation propre est déjà terminée
 
 journal.cli.setup.clean.outcome.cancelled = annulé
 
-journal.cli.setup.clean.outcome.complete = désinstallation complète terminée : { $removed } supprimés, { $already_absent } déjà absents, { $preserved } conservés, { $skipped } ignorés, { $failed } en échec
+journal.cli.setup.clean.outcome.complete = désinstallation propre terminée : { $removed } supprimés, { $already_absent } déjà absents, { $preserved } conservés, { $skipped } ignorés, { $failed } en échec
 
-journal.cli.setup.clean.outcome.no.eligible = aucun fichier de configuration admissible à la suppression
+journal.cli.setup.clean.outcome.no.eligible = aucun fichier de la configuration initiale admissible à la suppression
 
 journal.cli.setup.clean.outcome.not.tty = aucun terminal tty ; relance avec --yes pour continuer sans interaction (annulé)
 
 journal.cli.setup.clean.outcome.service.unavailable = emplacement du service indisponible : { $error }
 
-journal.cli.setup.clean.outcome.stopped.failed = la désinstallation complète s’est arrêtée après l’échec d’une étape
+journal.cli.setup.clean.outcome.stopped.failed = la désinstallation propre s’est arrêtée après l’échec d’une étape
 
 journal.cli.setup.clean.preflight.census.error = inventaire des identités d’installation illisible : { $error }
 
@@ -2020,7 +2020,7 @@ journal.cli.setup.clean.preflight.census.unreadable = l’inventaire des identit
 
 journal.cli.setup.clean.preflight.config.mismatch = le journal déclaré dans la configuration ne correspond pas à l’identité d’installation
 
-journal.cli.setup.clean.preflight.failed = échec des vérifications avant désinstallation complète : { $error }
+journal.cli.setup.clean.preflight.failed = échec des vérifications avant désinstallation propre : { $error }
 
 journal.cli.setup.clean.preflight.overlap = le stockage des identités chevauche un journal protégé
 
@@ -2030,9 +2030,9 @@ journal.cli.setup.clean.readmit.failed = impossible d’admettre à nouveau l’
 
 journal.cli.setup.clean.reason.manifest.preserved = le manifeste du journal est conservé
 
-journal.cli.setup.clean.reason.no.owned.path.known = aucun chemin sous contrôle connu
+journal.cli.setup.clean.reason.no.owned.path.known = aucun chemin de l’installation n’est connu
 
-journal.cli.setup.clean.reason.no.owned.path.platform = aucun chemin sous contrôle sur cette plateforme
+journal.cli.setup.clean.reason.no.owned.path.platform = aucun chemin de l’installation sur cette plateforme
 
 journal.cli.setup.clean.reason.preserved.mark = conservé : { $mark }
 
@@ -2042,7 +2042,7 @@ journal.cli.setup.clean.reason.preserved.symlink = lien symbolique conservé
 
 journal.cli.setup.clean.reason.service.guard.mismatch = le garde-fou du service ou du lanceur ne correspond pas à cette installation. non retiré
 
-journal.cli.setup.clean.reason.skill.foreign = la cible du lien symbolique n’est pas la compétence fournie avec cette installation
+journal.cli.setup.clean.reason.skill.foreign = la cible du lien symbolique n’est pas le skill fourni avec cette installation
 
 journal.cli.setup.clean.reason.skill.preserved = le contenu de tes propres skills est conservé
 
@@ -2066,7 +2066,7 @@ journal.cli.setup.clean.refusal.incompatible = --clean-uninstall ne peut pas êt
 
 journal.cli.setup.clean.refusal.jsonl = La sortie JSONL n’est pas prise en charge pour --clean-uninstall dans cette version.
 
-journal.cli.setup.clean.refused = désinstallation complète refusée : { $reason }
+journal.cli.setup.clean.refused = désinstallation propre refusée : { $reason }
 
 journal.cli.setup.clean.step.running = [étape { $step }/{ $total }] désinstallation de { $name } en cours...
 
@@ -2076,9 +2076,9 @@ journal.cli.setup.error.refused.before.mutation = solstone journal setup : refu
 
 journal.cli.setup.error.sign.in.windows.only = solstone journal setup : --initial-start-at-sign-in est disponible uniquement sous Windows
 
-journal.cli.setup.host.journal.binding.changed = l’association du journal a changé
+journal.cli.setup.host.journal.binding.changed = la liaison du journal a changé
 
-journal.cli.setup.host.packaged.speech.unavailable = justificatif de parole fourni indisponible
+journal.cli.setup.host.packaged.speech.unavailable = preuve de la parole incluse indisponible
 
 journal.cli.setup.identity.adopted.no.marker = l’entrée adoptée n’a pas de marqueur d’adoption
 
@@ -2090,7 +2090,7 @@ journal.cli.setup.identity.finish.recovery.first = termine la configuration ou l
 
 journal.cli.setup.identity.finish.setup.first = termine la configuration du journal avant de changer son dossier
 
-journal.cli.setup.identity.foreign.artifacts = les artefacts existants du lanceur ou du service sont associés à une autre installation
+journal.cli.setup.identity.foreign.artifacts = les artefacts existants du lanceur ou du service sont liés à une autre installation
 
 journal.cli.setup.identity.generation.decimal = la génération n’est pas au format décimal canonique
 
@@ -2100,15 +2100,15 @@ journal.cli.setup.identity.generation.overflow = dépassement de capacité de la
 
 journal.cli.setup.identity.generation.range = la génération est hors plage
 
-journal.cli.setup.identity.guard.duplicate = champ de protection de l’identité { $field } en double
+journal.cli.setup.identity.guard.duplicate = contrôle d’identité { $field } en double
 
 journal.cli.setup.identity.guard.incomplete = le garde-fou de l’artefact n’est pas une identité correspondante complète
 
-journal.cli.setup.identity.guard.invalid = champ de protection de l’identité { $field } non valide
+journal.cli.setup.identity.guard.invalid = contrôle d’identité { $field } non valide
 
 journal.cli.setup.identity.guard.mismatch = le garde-fou de l’artefact ne correspond pas à l’identité
 
-journal.cli.setup.identity.guard.missing = les champs de protection de l’identité sont incomplets
+journal.cli.setup.identity.guard.missing = champs du contrôle d’identité incomplets
 
 journal.cli.setup.identity.guard.root.mismatch = le garde-fou de l’artefact ne correspond pas à la racine admise
 
@@ -2146,7 +2146,7 @@ journal.cli.setup.identity.root.unavailable = la racine de l’installation est 
 
 journal.cli.setup.identity.tombstoned.no.marker = l’entrée marquée comme supprimée n’a pas de marqueur d’adoption
 
-journal.cli.setup.identity.uncertain.artifacts = l’association de l’artefact est mal formée ou ambiguë
+journal.cli.setup.identity.uncertain.artifacts = la liaison de l’artefact est mal formée ou ambiguë
 
 journal.cli.setup.identity.windows.path.odd = le chemin Windows a un nombre impair d’octets
 
@@ -2170,7 +2170,7 @@ journal.cli.setup.narrate.close.skip.service.unix = une fois ton journal démarr
 
 journal.cli.setup.narrate.close.skip.service.url = une fois ton journal démarré, ouvre-le à l’adresse { $url }
 
-journal.cli.setup.narrate.complete.counts = { $skipped } étapes déjà terminées sur { $total } ; { $ran } exécutées
+journal.cli.setup.narrate.complete.counts = étapes déjà terminées : { $skipped } sur { $total } ; étapes exécutées : { $ran }
 
 journal.cli.setup.narrate.complete.installed = solstone est installé.
 
@@ -2282,7 +2282,7 @@ journal.cli.setup.prompt.proceed = continuer ? [y/N] :
 
 journal.cli.setup.retarget.config.unreadable = impossible de lire les paramètres de journal enregistrés : { $error }
 
-journal.cli.setup.retarget.rollback.failed = la configuration a échoué et n’a pas pu restaurer l’association de journal enregistrée précédente : { $error }
+journal.cli.setup.retarget.rollback.failed = la configuration a échoué et n’a pas pu restaurer la liaison de journal enregistrée précédente : { $error }
 
 journal.cli.setup.service.restart.exited = redémarrage du service terminé avec le code { $code }
 
@@ -3248,7 +3248,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.is.not.executable.path = le 
 
 journal.cli.transcribe.error.coreml.parakeet.helper.timed.out = délai dépassé pour le programme auxiliaire { $code_parakeet }
 
-journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = délai dépassé pour le programme auxiliaire { $code_parakeet } après { $seconds }s
+journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = délai dépassé pour le programme auxiliaire { $code_parakeet } après { $seconds } s
 
 journal.cli.transcribe.error.coreml.publication.busy = verrou de publication { $code_parakeet } { $code_coreml } occupé
 
@@ -3272,7 +3272,7 @@ journal.cli.transcribe.error.input.inspect = impossible d’examiner l’entrée
 
 journal.cli.transcribe.error.orphan = impossible de supprimer le fichier { $code_npz } orphelin { $path } : { $detail }
 
-journal.cli.transcribe.error.payload.parent = la destination de la transcription n’a pas de parent
+journal.cli.transcribe.error.payload.parent = la destination de la transcription n’a pas de répertoire parent
 
 journal.cli.transcribe.error.process.admission = échec de l’admission au lancement hébergé : { $reason }
 
@@ -3382,7 +3382,7 @@ journal.cli.transcribe.error.vad.wait.failed = impossible d’attendre le progra
 
 journal.cli.transcribe.error.vad.write = impossible d’écrire l’entrée { $code_vad } : { $detail }
 
-journal.cli.transcribe.error.voice.wait = la transcription de la voix seule est en attente : { $detail }
+journal.cli.transcribe.error.voice.wait = la transcription limitée à la voix du propriétaire est en attente : { $detail }
 
 journal.cli.transcribe.error.windows.admission.deadline.exceeded = l’admission du programme auxiliaire à limites imposées n’a pas abouti avant son échéance
 
@@ -3418,7 +3418,7 @@ journal.cli.transcribe.error.windows.input.write.failed = échec de l’écritur
 
 journal.cli.transcribe.error.windows.io.worker.start.failed = impossible de démarrer le fil d’exécution { $code_i_o } pour { $stream } du programme auxiliaire à limites imposées
 
-journal.cli.transcribe.error.windows.job.not.quiescent = la fin du programme auxiliaire à limites imposées n’a pas établi le repos du Job
+journal.cli.transcribe.error.windows.job.not.quiescent = le programme auxiliaire à limites imposées s’est terminé sans confirmer que le Job n’avait plus de processus
 
 journal.cli.transcribe.error.windows.launch.failed = le programme auxiliaire à limites imposées a échoué avant que l’identité du processus enfant sous contrôle soit disponible
 
@@ -3494,11 +3494,11 @@ journal.cli.transcribe.error.writer.npz.members = les membres de { $code_npz } n
 
 journal.cli.transcribe.error.writer.npz.missing = le membre { $name } manque dans { $code_npz }
 
-journal.cli.transcribe.error.writer.npz.parent = la destination npz n’a pas de parent
+journal.cli.transcribe.error.writer.npz.parent = la destination npz n’a pas de répertoire parent
 
 journal.cli.transcribe.error.writer.npz.readback = le membre { $name } de { $code_npz } a changé après écriture et relecture
 
-journal.cli.transcribe.error.writer.output.path.has.no.parent = le chemin de sortie n’a pas de parent
+journal.cli.transcribe.error.writer.output.path.has.no.parent = le chemin de sortie n’a pas de répertoire parent
 
 journal.cli.transcribe.error.writer.output.paths.must.be.nonempty = les chemins de sortie ne peuvent pas être vides
 
@@ -3638,17 +3638,17 @@ journal.cli.transcribe.error.writer.zip.unreadable = archive ZIP illisible : { 
 
 journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = noms de membres ZIP en conflit : { $name }
 
-journal.cli.transcribe.feed.failure = impossible d’alimenter le groupe de personnes candidates pour { $path } : { $detail }
+journal.cli.transcribe.feed.failure = impossible d’alimenter l’ensemble de voix candidates pour { $path } : { $detail }
 
 journal.cli.transcribe.feed.parse = impossible d’analyser la transcription : { $detail }
 
-journal.cli.transcribe.feed.pool.lock = échec du verrouillage du groupe de personnes candidates : { $detail }
+journal.cli.transcribe.feed.pool.lock = échec du verrouillage de l’ensemble de voix candidates : { $detail }
 
-journal.cli.transcribe.feed.pool.read = impossible de lire le groupe de personnes candidates : { $detail }
+journal.cli.transcribe.feed.pool.read = impossible de lire l’ensemble de voix candidates : { $detail }
 
 journal.cli.transcribe.feed.pool.width = la largeur du centroïde de l’ensemble de voix candidates ne correspond pas
 
-journal.cli.transcribe.feed.pool.write = impossible d’écrire le groupe de personnes candidates : { $detail }
+journal.cli.transcribe.feed.pool.write = impossible d’écrire l’ensemble de voix candidates : { $detail }
 
 journal.cli.transcribe.feed.read = impossible de lire la transcription : { $detail }
 
@@ -3766,7 +3766,7 @@ journal.cli.transcribe.sound.windows.root = { $variable } n’est pas défini
 
 journal.cli.transcribe.sound.windows.signed = CED sous Windows exige le programme auxiliaire du paquet signé et sa commande déclarée
 
-journal.cli.transcribe.stage.confidential.cap = l’audio dure { $seconds }s et son envoi représenterait { $bytes } octets ; le STT confidentiel accepte au plus { $limit } octets
+journal.cli.transcribe.stage.confidential.cap = l’audio dure { $seconds } s et son envoi représenterait { $bytes } octets ; le STT confidentiel accepte au plus { $limit } octets
 
 journal.cli.transcribe.stage.confidential.verification.clear = impossible d’effacer la vérification de la transcription confidentielle pour { $path } : { $error }
 
@@ -3780,15 +3780,15 @@ journal.cli.transcribe.stage.embedded.scratch = impossible de créer l’espace 
 
 journal.cli.transcribe.stage.output.parent = le chemin de transcription n’a pas de parent
 
-journal.cli.transcribe.stage.owner.deleted.unrecorded = l’original de la voix seule a été supprimé, mais l’évènement de suppression n’a pas été enregistré
+journal.cli.transcribe.stage.owner.deleted.unrecorded = l’original a été supprimé après le filtrage des voix, mais l’évènement de suppression n’a pas été enregistré
 
-journal.cli.transcribe.stage.owner.helper.outdated = l’analyse des locuteurs précède les intervalles de chevauchement ou les tours de parole
+journal.cli.transcribe.stage.owner.helper.outdated = l’utilitaire d’analyse des locuteurs est trop ancien pour les intervalles de chevauchement ou les tours de parole
 
-journal.cli.transcribe.stage.owner.not.deleted = l’original de la voix seule n’a pas été supprimé cette fois : { $outcome }
+journal.cli.transcribe.stage.owner.not.deleted = l’original de l’enregistrement filtré n’a pas été supprimé cette fois : { $outcome }
 
-journal.cli.transcribe.stage.owner.save.or.disable = enregistre une voix dans Speakers ou désactive { $setting }
+journal.cli.transcribe.stage.owner.save.or.disable = enregistre une voix dans "intervenants" ou désactive { $setting }
 
-journal.cli.transcribe.stage.owner.save.to.finish = enregistre une voix dans Speakers pour terminer cet enregistrement filtré
+journal.cli.transcribe.stage.owner.save.to.finish = enregistre une voix dans "intervenants" pour terminer cet enregistrement filtré
 
 journal.cli.transcribe.summary = { $processed } traités, { $skipped } ignorés (déjà transcrits)
 

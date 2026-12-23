@@ -2534,7 +2534,7 @@ journal.cli.maintenance.description.backup.run = ఎన్‌క్రిప్�
 
 journal.cli.maintenance.description.backup.verify = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తిరిగి చదివి ధృవీకరించండి.
 
-journal.cli.maintenance.description.faces.backfill = సమావేశాల నుండి, గత సమావేశాలతో సహా, ప్రొఫైల్ చిత్రం సూచనలను రిఫ్రెష్ చేయండి.
+journal.cli.maintenance.description.faces.backfill = సమావేశాల నుండి, గత సమావేశాలతో సహా, ప్రొఫైల్ చిత్ర సూచనలను రిఫ్రెష్ చేయండి.
 
 journal.cli.maintenance.description.health.mark.raw = తీసివేయడానికి సిద్ధంగా ఉన్న అసలు మీడియాను జాబితా చేయండి.
 

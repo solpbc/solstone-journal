@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = gib darauf etwas Speicherplatz frei.
 
 journal.window.host.disk.low.title = der Speicherplatz auf der Festplatte deines Journals wird knapp
 
-journal.window.local.access.consent.needed = mit lokalem Zugriff können jedes Konto auf dem Computer deines Journals und jedes Programm, das dort läuft, dein Journal ohne Rückfrage öffnen. bestätige, um ihn einzuschalten.
+journal.window.local.access.consent.needed = mit lokalem Zugriff kann jedes Konto auf dem Computer deines Journals und jedes Programm, das dort läuft, dein Journal ohne Rückfrage öffnen. bestätige, um ihn einzuschalten.
 
 journal.window.local.access.heading = dein Journal öffnen
 
@@ -72,7 +72,7 @@ journal.window.mcp.owner.diagnostic.oauth.permission = die gewählte Berechtigun
 
 journal.window.mcp.owner.diagnostic.oauth.quota = { $literal_oauth }-Speicherkontingent erreicht
 
-journal.window.mcp.owner.diagnostic.oauth.randomness = vollständiger { $literal_oauth }-Zufall konnte nicht beschafft werden
+journal.window.mcp.owner.diagnostic.oauth.randomness = die vollständigen Zufallsdaten für { $literal_oauth } konnten nicht beschafft werden
 
 journal.window.mcp.owner.diagnostic.oauth.read = der Speicher für { $literal_mcp } { $literal_oauth } konnte nicht gelesen werden
 
@@ -122,7 +122,7 @@ journal.window.mcp.owner.diagnostic.token.malformed = der Token-Speicher für { 
 
 journal.window.mcp.owner.diagnostic.token.not.found = für die Beschriftung { $label } gibt es kein Bearer-Token
 
-journal.window.mcp.owner.diagnostic.token.randomness = vollständiger Zufall für das Bearer-Token konnte nicht beschafft werden
+journal.window.mcp.owner.diagnostic.token.randomness = die vollständigen Zufallsdaten für das Bearer-Token konnten nicht beschafft werden
 
 journal.window.mcp.owner.diagnostic.token.read = { $path } konnte nicht gelesen werden: { $error }
 
@@ -294,7 +294,7 @@ journal.window.network.error.linked.device.revoked.or.unlisted = Gerätezugriff 
 
 journal.window.network.error.local.network.closed.your.journal.is.closed.to = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne es, um ein anderes Gerät direkt zu koppeln, oder schalte dein privates Netzwerk ein, um über das Relay zu koppeln.
 
-journal.window.network.error.missing.required.field.fingerprint.or.device.label.is = Fingerabdruck oder device_label ist erforderlich
+journal.window.network.error.missing.required.field.fingerprint.or.device.label.is = fingerprint oder device_label ist erforderlich
 
 journal.window.network.error.missing.required.field.nonce.is.required = Nonce ist erforderlich
 
@@ -304,7 +304,7 @@ journal.window.network.error.pair.window.manager.unavailable = Verwaltung der Ko
 
 journal.window.network.error.paired.device.not.found.paired.device.not.found = gekoppeltes Gerät nicht gefunden
 
-journal.window.network.error.pairing.request.invalid.owner.access.is.required = dein Zugriff ist erforderlich
+journal.window.network.error.pairing.request.invalid.owner.access.is.required = Eigentümerzugriff ist erforderlich
 
 journal.window.network.error.pairing.request.invalid.pairing.nonce.does.not.match = die Kopplungs-Nonce passt nicht zum Kopplungskanal
 
@@ -318,7 +318,7 @@ journal.window.network.error.relay.access.is.unavailable = der Relay-Zugriff ist
 
 journal.window.network.error.relay.service.configuration.changed = die Relay-Dienstkonfiguration hat sich geändert
 
-journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = auf dem Computer, auf dem dein Journal liegt, ist keine Kopplung möglich
+journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = eine Kopplung auf demselben Computer ist dort, wo dein Journal liegt, nicht möglich
 
 journal.window.network.error.service.operation.failed.couldn.t.save.your.journal = die Adresse deines Journals konnte nicht gespeichert werden
 
@@ -374,7 +374,7 @@ journal.window.network.local.network.open.cta = für Geräte in deinem Netzwerk 
 
 journal.window.network.local.network.open.note = Geräte im selben Netzwerk können sich direkt mit deinem Journal koppeln.
 
-journal.window.network.local.network.other.devices.note = Geräte können über dein privates Netzwerk koppeln, wenn es an ist. öffne dein Journal für Geräte in deinem Netzwerk, um direkt zu koppeln.
+journal.window.network.local.network.other.devices.note = Geräte lassen sich über dein privates Netzwerk koppeln, wenn es an ist. öffne dein Journal für Geräte in deinem Netzwerk, um direkt zu koppeln.
 
 journal.window.network.local.network.paired.change.note = du kannst den Zugriff über das lokale Netzwerk auf dem Computer ändern, auf dem dein Journal läuft.
 
@@ -382,7 +382,7 @@ journal.window.network.local.network.paired.closed.note = Geräte lassen sich ü
 
 journal.window.network.local.network.this.pc = für Geräte in deinem Netzwerk geschlossen
 
-journal.window.network.local.network.this.pc.note = die solstone-App auf diesem Computer kann weiterhin von "Gerät koppeln" aus koppeln, und ein anderes Gerät auch, sobald dein privates Netzwerk an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
+journal.window.network.local.network.this.pc.note = die solstone-App auf diesem Computer lässt sich weiterhin über "Gerät koppeln" koppeln, und ein anderes Gerät auch, sobald dein privates Netzwerk an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
 
 journal.window.network.local.network.windows.asks.note = Windows fragt dann vielleicht, ob journal das Netzwerk verwenden darf, und bei einem Standardkonto muss jemand mit Administratorrechten journal erlauben.
 
@@ -418,7 +418,7 @@ journal.window.network.pair.link.copy.success.toast = Kopplungslink kopiert
 
 journal.window.network.pair.link.field.label = Kopplungslink
 
-journal.window.network.pair.local.network.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb kann ein Telefon oder ein anderer Computer es zum Koppeln noch nicht erreichen. wenn du es öffnest, können Geräte im selben WLAN oder VPN direkt mit deinem Journal koppeln. du kannst auch die solstone-App auf diesem Computer koppeln oder das Relay einrichten, das { $company } betreibt, um von überall zu koppeln.
+journal.window.network.pair.local.network.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb kann ein Telefon oder ein anderer Computer es zum Koppeln noch nicht erreichen. wenn du es öffnest, können sich Geräte im selben WLAN oder VPN direkt mit deinem Journal koppeln. du kannst auch die solstone-App auf diesem Computer koppeln oder das Relay einrichten, das { $company } betreibt, um von überall zu koppeln.
 
 journal.window.network.pair.local.network.closed.paired.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne den Zugriff über das lokale Netzwerk auf dem Computer, auf dem dein Journal läuft, um Geräte im selben WLAN oder VPN zu koppeln, oder richte das von { $company } betriebene Relay ein, um von überall zu koppeln.
 
@@ -446,7 +446,7 @@ journal.window.network.pair.type.phone = ein Telefon
 
 journal.window.network.pair.type.prompt = welches Gerät möchtest du koppeln?
 
-journal.window.network.paired.day = gekoppelt{ $slot1 }{ $date }
+journal.window.network.paired.day = gekoppelt am{ $slot1 }{ $date }
 
 journal.window.network.pairing.refusal.address.unavailable = keine nutzbare lokale Adresse ist für die Kopplung verfügbar
 
@@ -488,7 +488,7 @@ journal.window.network.private.link.needs.subscription.detail = deine Einwilligu
 
 journal.window.network.private.link.needs.subscription.headline = privates Netzwerk ist noch nicht an
 
-journal.window.network.private.link.portal.cta = fortfahren zum Genehmigen →
+journal.window.network.private.link.portal.cta = zum Genehmigen fortfahren →
 
 journal.window.network.private.link.retry.cta = erneut versuchen
 
@@ -568,7 +568,7 @@ journal.window.network.status.spl.online = dein Journal ist von überall erreich
 
 journal.window.network.status.text.checking.your.journal = dein Journal wird geprüft…
 
-journal.window.network.status.text.continue.to.approve = fortfahren zum Genehmigen →
+journal.window.network.status.text.continue.to.approve = zum Genehmigen fortfahren →
 
 journal.window.network.status.text.couldn.t.copy.journal.id = das Kopieren der Journal-ID ist nicht gelungen
 
@@ -608,7 +608,7 @@ journal.window.network.unpair.action = Gerät entkoppeln
 
 journal.window.network.unpair.body = dieses Gerät verliert sofort den Zugriff. der Abgleich der Fotomediathek und Mitteilungen für dieses Gerät setzen aus, bis du es wieder koppelst. was noch nicht in deinem Journal angekommen ist, bleibt nur auf dem Gerät. Erinnerungen, die schon in deinem Journal sind, bleiben sicher.
 
-journal.window.network.unpair.body.named = { $device_name } verliert sofort den Zugriff. Der Abgleich der Fotomediathek und Benachrichtigungen für dieses Gerät stoppen, bis du es erneut koppelst. Was dein Journal noch nicht erreicht hat, bleibt nur auf dem Gerät. Erinnerungen, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.network.unpair.body.named = { $device_name } verliert sofort den Zugriff. der Abgleich der Fotomediathek und Benachrichtigungen für dieses Gerät stoppen, bis du es erneut koppelst. was dein Journal noch nicht erreicht hat, bleibt nur auf dem Gerät. Erinnerungen, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.network.unpair.cancel = gekoppelt lassen
 
@@ -632,7 +632,7 @@ journal.window.network.visible.text.last.check.in = letzte Meldung
 
 journal.window.network.visible.text.last.journal.segment = letztes Journal-Segment
 
-journal.window.network.visible.text.leave.blank.to.use.the.device = lass das Feld leer, wenn du den vom Gerät gemeldeten Namen verwenden möchtest.
+journal.window.network.visible.text.leave.blank.to.use.the.device = lass das Feld leer, um den vom Gerät gemeldeten Namen zu verwenden, falls vorhanden.
 
 journal.window.network.visible.text.loading.devices = Geräte werden geladen…
 
@@ -650,7 +650,7 @@ journal.window.network.window.closed.button = Kopplungsfenster geschlossen. ein 
 
 journal.window.network.window.explanation.a.device.can.add.material.without = ein Gerät kann Material hinzufügen, ohne sich erneut zu melden. die beiden Zeitangaben können abweichen.
 
-journal.window.network.window.explanation.couldn.t.confirm.the.save.check = Speichern nicht bestätigt. prüfe den aktuellen Namen und versuch es erneut.
+journal.window.network.window.explanation.couldn.t.confirm.the.save.check = Speichern nicht bestätigt. prüfe den aktuellen Namen, bevor du es erneut versuchst.
 
 journal.window.network.window.explanation.couldn.t.finish.setting.up.your = Einrichtung deines privaten Netzwerks nicht abgeschlossen.
 
@@ -710,7 +710,7 @@ journal.window.security.notice.restart.title = neu starten, um eine Sicherheitsa
 
 journal.window.settings.accessible.name.close = schließen
 
-journal.window.settings.accessible.name.close.add.custom.activity = Dialog für neue angepasste Aktivität schließen
+journal.window.settings.accessible.name.close.add.custom.activity = Dialog für neue eigene Aktivität schließen
 
 journal.window.settings.accessible.name.close.add.facet = Dialog für neue Facette schließen
 
@@ -728,7 +728,7 @@ journal.window.settings.activities.detail.icon.must.be.a.lucide.name = das Symbo
 
 journal.window.settings.activities.detail.invalid.priority = ungültige Priorität
 
-journal.window.settings.activities.detail.name.is.required.for.custom.activities = Name ist für angepasste Aktivitäten erforderlich
+journal.window.settings.activities.detail.name.is.required.for.custom.activities = Name ist für eigene Aktivitäten erforderlich
 
 journal.window.settings.activity.default.add = zum Hinzufügen klicken
 
@@ -818,7 +818,7 @@ journal.window.settings.activity.default.reminder.name = Erinnerung
 
 journal.window.settings.activity.default.social.description = Surfen in sozialen Medien und Interaktion
 
-journal.window.settings.activity.default.social.name = soziale Medien
+journal.window.settings.activity.default.social.name = Soziale Medien
 
 journal.window.settings.activity.default.terminal.description = Befehlszeile und Shell-Sitzungen
 
@@ -848,7 +848,7 @@ journal.window.settings.button.label.add = + hinzufügen
 
 journal.window.settings.button.label.add.activity = Aktivität hinzufügen
 
-journal.window.settings.button.label.add.custom.activity = + angepasste Aktivität hinzufügen
+journal.window.settings.button.label.add.custom.activity = + eigene Aktivität hinzufügen
 
 journal.window.settings.button.label.add.variant2 = hinzufügen
 
@@ -926,7 +926,7 @@ journal.window.settings.button.label.use.a.new.key = einen neuen Schlüssel verw
 
 journal.window.settings.button.label.use.emoji.instead = stattdessen Emoji verwenden
 
-journal.window.settings.button.label.vision = Sehen
+journal.window.settings.button.label.vision = Bildanalyse
 
 journal.window.settings.clues.add.add.back = wieder hinzufügen
 
@@ -1000,7 +1000,7 @@ journal.window.settings.clues.banner.neighbor =
        *[other] { $count } Namen erscheinen jetzt in den Hinweisen für { $other_facet }.
     }
 
-journal.window.settings.clues.banner.partial = { $done } von { $total } in { $facet_name } aktualisiert. { $failed } konnten nicht geändert werden und bleiben ausgewählt, damit du es erneut versuchen kannst.
+journal.window.settings.clues.banner.partial = { $done } von { $total } in { $facet_name } aktualisiert. nicht geändert: { $failed }. was nicht geändert werden konnte, bleibt ausgewählt, damit du es erneut versuchen kannst.
 
 journal.window.settings.clues.banner.review = { $facet_name } prüfen
 
@@ -1018,7 +1018,7 @@ journal.window.settings.clues.card.meta.listed =
        *[other] { $listed } von { $cap } Hinweisen
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } von { $cap } Hinweisen · { $waiting } in der Warteliste
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } von { $cap } Hinweisen · { $waiting } auf der Warteliste
 
 journal.window.settings.clues.card.meta.none.shared = 0 von { $cap } Hinweisen · { $shared } in mehreren Facetten
 
@@ -1040,7 +1040,7 @@ journal.window.settings.clues.keepout.body.many.none = die Namen bleiben in dein
 
 journal.window.settings.clues.keepout.body.many.notes =
     { $quantity ->
-        [one] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } erscheint weder in { $facet_name } noch in ihren Hinweisen. sie bleibt gespeichert, falls du den Namen später wieder hinzufügst.
+        [one] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } erscheint weder in { $facet_name } noch in ihren Hinweisen. sie bleibt gespeichert, falls du die Namen später wieder hinzufügst.
        *[other] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $notes } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
     }
 
@@ -1049,7 +1049,7 @@ journal.window.settings.clues.keepout.body.one.none = { $entity_name } bleibt in
 journal.window.settings.clues.keepout.body.one.notes =
     { $quantity ->
         [one] { $entity_name } bleibt in deinem Journal und wird nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } erscheint weder in { $facet_name } noch in ihren Hinweisen. sie bleibt gespeichert, falls du den Namen später wieder hinzufügst.
-       *[other] { $entity_name } bleibt in deinem Journal und wird nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $count } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
+       *[other] { $entity_name } bleibt in deinem Journal und wird nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $count } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du den Namen später wieder hinzufügst.
     }
 
 journal.window.settings.clues.keepout.heading.many = { $count } Namen aus { $facet_name } ausschließen?
@@ -1094,7 +1094,7 @@ journal.window.settings.clues.move.submit = nach { $to_facet } verschieben
 
 journal.window.settings.clues.overview.heading = wie dein Journal deine Facetten unterscheidet
 
-journal.window.settings.clues.overview.intro = wenn dein Journal Momente Facetten zuordnet, liest es die Beschreibung jeder aktiven Facette und bis zu 20 Namen, die überwiegend zu ihr gehören. Namen ohne klare Zuordnung bleiben außen vor, damit gemeinsame Werkzeuge und Personen Momente nicht in die falsche Facette lenken.
+journal.window.settings.clues.overview.intro = wenn dein Journal Momente Facetten zuordnet, liest es die Beschreibung jeder aktiven Facette und bis zu 20 Namen, die überwiegend zu ihr gehören. auf mehrere Facetten verteilte Namen ohne klare Zuordnung werden ausgelassen, damit gemeinsame Werkzeuge und Personen Momente nicht in die falsche Facette lenken.
 
 journal.window.settings.clues.owner.footnote = dein eigener Name wird hier nie aufgeführt, weil er nicht dabei hilft, Facetten zu unterscheiden.
 
@@ -1108,9 +1108,9 @@ journal.window.settings.clues.ripple.hint.many = wenn hier Namen nicht zu { $oth
 
 journal.window.settings.clues.ripple.hint.one = wenn der Name nicht zu { $other_facet } gehört, kannst du { $other_facet } direkt danach prüfen.
 
-journal.window.settings.clues.ripple.leaves = fällt aus den ersten { $cap } in { $facet_name }: { $names }
+journal.window.settings.clues.ripple.leaves = nicht mehr unter den ersten { $cap } in { $facet_name }: { $names }
 
-journal.window.settings.clues.ripple.moves.up = rückt unter die ersten { $cap } in { $facet_name } auf: { $names }
+journal.window.settings.clues.ripple.moves.up = aufgerückt unter die ersten { $cap } in { $facet_name }: { $names }
 
 journal.window.settings.clues.ripple.none = die ersten { $cap } Hinweise bleiben in jeder Facette gleich.
 
@@ -1120,7 +1120,7 @@ journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } bleibt
 
 journal.window.settings.clues.ripple.reason.only.note = in { $other_facet } liegt dann die einzige Notiz zu diesem Namen in den verbleibenden aktiven Facetten
 
-journal.window.settings.clues.ripple.waiting = kommen in { $other_facet } auf die Warteliste (nach Platz { $cap }): { $names }
+journal.window.settings.clues.ripple.waiting = neu auf der Warteliste in { $other_facet } (nach Platz { $cap }): { $names }
 
 journal.window.settings.clues.row.hide.split = Verteilung ausblenden
 
@@ -1152,7 +1152,7 @@ journal.window.settings.clues.rules.multi = in mehreren aktiven Facetten: wird n
 
 journal.window.settings.clues.rules.mute = sollen keine neuen Momente mehr in eine Facette kommen? schalte sie stumm. ihr Verlauf bleibt erhalten, neue Momente werden ihr nicht zugeordnet und ihre Notizen halten gemeinsame Namen in anderen aktiven Facetten nicht mehr zurück.
 
-journal.window.settings.clues.rules.order = Reihenfolge: zuerst nach Anzahl der gespeicherten Notizen in dieser Facette, dann nach Aktualität der letzten Notiz, dann nach Name. nur die ersten 20 werden aufgeführt. die übrigen werden mitgezählt.
+journal.window.settings.clues.rules.order = Reihenfolge: zuerst nach Anzahl der gespeicherten Notizen in dieser Facette, dann nach Aktualität der letzten Notiz, dann nach Name. nur die ersten 20 werden aufgeführt. die übrigen werden nur gezählt.
 
 journal.window.settings.clues.rules.single = nur in einer aktiven Facette: kommt immer infrage, auch ohne bisherige Notizen.
 
@@ -1188,8 +1188,8 @@ journal.window.settings.clues.shared.open = { $other_facet } öffnen
 
 journal.window.settings.clues.shared.summary =
     { $quantity ->
-        [one] 1 Name in { $facet_name }, dient hier nicht als Hinweis
-       *[other] { $count } Namen in { $facet_name }, dienen hier nicht als Hinweis
+        [one] 1 Name in { $facet_name }, der hier nicht als Hinweis dient
+       *[other] { $count } Namen in { $facet_name }, die hier nicht als Hinweise dienen
     }
 
 journal.window.settings.clues.shared.tied = in mehreren Facetten ({ $facets }) · dient nirgends als Hinweis
@@ -1224,7 +1224,7 @@ journal.window.settings.clues.tab.telling.apart = Facetten unterscheiden
 
 journal.window.settings.clues.tab.your.facets = deine Facetten
 
-journal.window.settings.clues.waiting.next = rückt nach, wenn oben Platz frei wird: { $names }
+journal.window.settings.clues.waiting.next = als Nächstes dran, wenn oben Platz frei wird: { $names }
 
 journal.window.settings.clues.waiting.note = dein Journal liest nur die ersten { $cap } Namen als Hinweise. verschiebe oder schließe hier falsch zugeordnete Namen aus, damit sie nicht nachrücken, wenn du die ersten { $cap } aufräumst.
 
@@ -1234,7 +1234,7 @@ journal.window.settings.clues.waiting.summary =
        *[other] und { $count } weitere Namen nach Platz { $cap }
     }
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = endgültig Gelöschtes auch aus Backups entfernen: an oder aus
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = endgültig Gelöschtes auch aus Sicherungen entfernen: an oder aus
 
 journal.window.settings.config.detail.backend = Ungültiges Backend:{ $slot1 }{ $backend }. Erlaubt:{ $slot2 }{ $allowed }
 
@@ -1244,7 +1244,7 @@ journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.en
 
 journal.window.settings.config.detail.home.timezone.must.be.a.name = Zeitzone fürs Zuhause: verwende einen Namen wie { $slot1 }
 
-journal.window.settings.config.detail.macos.backend = Ungültiges Backend: { $slot1 } läuft nicht auf einem Mac. verwende { $slot2 }.
+journal.window.settings.config.detail.macos.backend = Ungültiges Backend: { $slot1 } läuft nicht auf einem Mac. Verwende { $slot2 }.
 
 journal.window.settings.config.detail.no.section.specified = Kein Abschnitt angegeben
 
@@ -1340,7 +1340,7 @@ journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.n
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = wiederherstellen
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = nach der Wiederherstellung fehlen der Facette neue Inhalte aus der Zeit im Papierkorb. ein mit einer anderen Facette geteiltes Segment kommt möglicherweise nicht zurück.
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = nach der Wiederherstellung fehlen der Facette neue Inhalte aus der Zeit im Papierkorb. ein mit einer anderen Facette geteiltes Segment kommt möglicherweise nicht zu ihr zurück.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ihr zugeordnete Segmente und verknüpfte Entitäten bleiben in deinem Journal. andere Zusammenfassungen dort bleiben erhalten und können die Facette weiter erwähnen.
 
@@ -1402,7 +1402,7 @@ journal.window.settings.consent.trash.copy.entityhidden.hidden = ausgeblendet
 
 journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = nach dem Wiederherstellen bleibt die Entität ausgeblendet.
 
-journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = eine andere Entität mit diesem Namen ist jetzt in deinem Journal. die Wiederherstellung setzt diese daneben zurück.
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = eine andere Entität mit diesem Namen ist jetzt in deinem Journal. beim Wiederherstellen kommt diese zusätzlich zurück.
 
 journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = endgültiges Löschen fehlgeschlagen. sie sind noch im Papierkorb. versuch es erneut.
 
@@ -1442,9 +1442,9 @@ journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from =
 
 journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = einiges, was anderswo in deinem Journal daraus erstellt wurde, kann es noch erwähnen.
 
-journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = alles anderswo in deinem Journal, das sie erwähnt, wird nicht endgültig gelöscht.
+journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = was sie anderswo in deinem Journal erwähnt, wird nicht endgültig gelöscht.
 
-journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = alles anderswo in deinem Journal, das es erwähnt, wird nicht endgültig gelöscht.
+journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = was es anderswo in deinem Journal erwähnt, wird nicht endgültig gelöscht.
 
 journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = die Facette, in die diese zusammengeführt wurden, ist nicht mehr in deinem Journal, also können sie nicht wiederhergestellt werden.
 
@@ -1488,13 +1488,13 @@ journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 
 
 journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = in deinem Journal gibt es jetzt eine Facette mit diesem Namen. wenn du diese hier wiederherstellst, löschst du die andere samt Inhalt endgültig.
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 1 Facette, die du ausgewählt hast, hat jetzt eine andere mit demselben Namen in deinem Journal. die Wiederherstellung löscht jene endgültig, mit allem darin, und setzt diese zurück.
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = für 1 Facette, die du ausgewählt hast, gibt es in deinem Journal jetzt eine andere mit demselben Namen. die Wiederherstellung löscht jene endgültig, mit allem darin, und bringt diese zurück.
 
 journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = wiederherstellen und ersetzen?
 
 journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = dasselbe Segment ist wieder in deinem Journal. die Wiederherstellung ersetzt diese Kopie.
 
-journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = einiges von dem, was es mitgebracht hat, ist wieder in deinem Journal. die Wiederherstellung ersetzt diese Kopien.
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = einiges von dem, was dieser Import mitgebracht hat, ist wieder in deinem Journal. die Wiederherstellung ersetzt diese Kopien.
 
 journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = dasselbe Training ist wieder in deinem Journal. die Wiederherstellung ersetzt diese Kopie.
 
@@ -1516,17 +1516,17 @@ journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.w
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = das umfasst die Sicherungen an dem Ort, an dem deine Sicherung jetzt liegt, einschließlich der Sicherungen, die behalten wurden, bevor du dieses Journal wiederhergestellt hast, und der Medienarchive. ein Medienarchiv behält die Medien, die du noch hast.
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = jetzt endgültig löschen zeigt die Auswahl jedes Mal nicht angehakt. was der Papierkorb an seinem Datum endgültig löscht, bleibt in deinen Sicherungen.
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = bei "jetzt endgültig löschen" ist die Auswahl jedes Mal nicht angehakt. was der Papierkorb an seinem Datum endgültig löscht, bleibt in deinen Sicherungen.
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = jetzt endgültig löschen startet angehakt, und was der Papierkorb an seinem Datum endgültig löscht, wird auch aus deinen Sicherungen entfernt.
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = bei "jetzt endgültig löschen" ist die Auswahl von Anfang an angehakt, und was der Papierkorb an seinem Datum endgültig löscht, wird auch aus deinen Sicherungen entfernt.
 
 journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = Segmente, die in sie einsortiert sind, bleiben in deinem Journal.
 
-journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = Segmente, die darein einsortiert sind, bleiben in deinem Journal.
+journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = Segmente, die in sie einsortiert sind, bleiben in deinem Journal.
 
 journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = Personen und Segmente im Papierkorb behielten beim Entfernen der Stimmendaten ihre eigenen Daten.
 
-journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = die Wiederherstellung setzt zurück, was geleert wurde, und ersetzt, was seitdem für dieselben Segmente und Personen neu gemacht wurde, einschließlich sprechender Personen, die du benannt hast.
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = die Wiederherstellung bringt zurück, was geleert wurde, und ersetzt, was seitdem für dieselben Segmente und Personen neu gemacht wurde, einschließlich sprechender Personen, die du benannt hast.
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = Zusammenfassungen, die anderswo in deinem Journal aus ihnen erstellt wurden, werden nicht endgültig gelöscht und können sie noch erwähnen.
 
@@ -1546,7 +1546,7 @@ journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.wa
 
 journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = es enthält auch einen Import.
 
-journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = stelle zuerst den Import aus dem Papierkorb wieder her, aus dem ein Teil davon stammt.
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = stelle zuerst den Import wieder her, aus dem ein Teil davon stammt. er ist im Papierkorb.
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = das kann nicht wiederhergestellt werden, weil eine andere Entität in deinem Journal an seiner Stelle ist.
 
@@ -1580,9 +1580,9 @@ journal.window.settings.disclosure.label.how.to.get.your.key = wie du deinen Sch
 
 journal.window.settings.disclosure.label.installation.and.licenses = Installation und Lizenzen
 
-journal.window.settings.faces.state.off.note = Profilbilder sind ausgeblendet, und neue Gesichter werden nicht gesucht. Es wurde nichts gelöscht. Du kannst die Option jederzeit wieder einschalten, um sie wieder anzuzeigen.
+journal.window.settings.faces.state.off.note = Profilbilder sind ausgeblendet, und neue Gesichter werden nicht gesucht. es wurde nichts gelöscht. du kannst die Option jederzeit wieder einschalten, um die Bilder wieder anzuzeigen.
 
-journal.window.settings.faces.state.on.note = das Ausschalten blendet ausgewählte Profilbilder in deinem ganzen Journal aus und stoppt die Suche nach neuen Gesichtern. Es wird nichts gelöscht.
+journal.window.settings.faces.state.on.note = das Ausschalten blendet ausgewählte Profilbilder in deinem ganzen Journal aus und stoppt die Suche nach neuen Gesichtern. es wird nichts gelöscht.
 
 journal.window.settings.facet.action.labels.activity.add.added.an.activity = eine Aktivität hinzugefügt
 
@@ -1596,7 +1596,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = eine Entität angehängt
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = eine Entität abgehängt
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = eine Entität von der Facette gelöst
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = eine Entität aktualisiert
 
@@ -1632,19 +1632,19 @@ journal.window.settings.facet.mute = stummschalten
 
 journal.window.settings.facet.mute.name = stummschalten{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = bisheriger Verlauf und Notizen bleiben erhalten. Neue Momente werden dieser Facette nicht mehr zugeordnet, und sie wird in Standardansichten und Hinweisen ausgeblendet.
+journal.window.settings.facet.mute.scope.note = bisheriger Verlauf und Notizen bleiben erhalten. neue Momente werden dieser Facette nicht mehr zugeordnet, und sie wird in Standardansichten und Hinweisen ausgeblendet.
 
-journal.window.settings.facet.mute.toast = "{ $facet }" stummgeschaltet. Bisheriger Verlauf und Notizen bleiben erhalten. Neue Momente werden hier nicht zugeordnet.
+journal.window.settings.facet.mute.toast = "{ $facet }" stummgeschaltet. bisheriger Verlauf und Notizen bleiben erhalten. neue Momente werden hier nicht zugeordnet.
 
 journal.window.settings.facet.mute.toast.unmute = Stummschaltung aufheben
 
 journal.window.settings.facet.receipt.erase.date = wird { $erase_day } endgültig gelöscht, wenn du die Facette nicht wiederherstellst.
 
-journal.window.settings.facet.receipt.erase.failed = das endgültige Löschen dieser Facette ist nicht gelungen
+journal.window.settings.facet.receipt.erase.failed = diese Facette konnte nicht endgültig gelöscht werden
 
 journal.window.settings.facet.receipt.erased = Facette aus deinem Journal endgültig gelöscht
 
-journal.window.settings.facet.receipt.recover.failed = das Wiederherstellen dieser Facette ist nicht gelungen
+journal.window.settings.facet.receipt.recover.failed = diese Facette konnte nicht wiederhergestellt werden
 
 journal.window.settings.facet.receipt.recovered = Facette wiederhergestellt
 
@@ -1685,7 +1685,7 @@ journal.window.settings.field.label.bio = Bio
 
 journal.window.settings.field.label.color = Farbe
 
-journal.window.settings.field.label.custom.color = angepasste Farbe:
+journal.window.settings.field.label.custom.color = eigene Farbe:
 
 journal.window.settings.field.label.description = Beschreibung
 
@@ -1805,29 +1805,29 @@ journal.window.settings.garmin.attention.kept.days =
 
 journal.window.settings.garmin.attention.kept.none = in deinem Journal wurde nichts geändert.
 
-journal.window.settings.garmin.attention.key.hint = Schlüssel von { $garmin } laufen nach 30, 90 oder 180 Tagen oder nach einem Jahr ab. Sie funktionieren auch dann nicht mehr, wenn du anderswo einen neuen erstellst, weil { $garmin } pro Konto nur einen aktiven Schlüssel erlaubt.
+journal.window.settings.garmin.attention.key.hint = Schlüssel von { $garmin } laufen nach 30, 90 oder 180 Tagen oder nach einem Jahr ab. sie funktionieren auch dann nicht mehr, wenn du anderswo einen neuen erstellst, weil { $garmin } pro Konto nur einen aktiven Schlüssel erlaubt.
 
 journal.window.settings.garmin.description = deine Trainings, Schlafdaten, Herzfrequenzvariabilität, Herzfrequenz, { $body_battery }, Stress, SpO2, Gewicht, Schritte und Einträge zu Flüssigkeitszufuhr, Zyklus und Ernährung aus { $garmin_connect } kommen mit deinem eigenen Personal-API-Schlüssel automatisch in dein Journal.
 
-journal.window.settings.garmin.disconnect.failed = die Verbindung zu { $garmin } konnte nicht getrennt werden. Versuch es erneut.
+journal.window.settings.garmin.disconnect.failed = die Verbindung zu { $garmin } konnte nicht getrennt werden. versuch es erneut.
 
-journal.window.settings.garmin.disconnect.note = wenn du die Verbindung trennst, kommen keine neuen Daten von { $garmin } mehr hinzu. Was schon in deinem Journal ist, bleibt dort.
+journal.window.settings.garmin.disconnect.note = wenn du die Verbindung trennst, kommen keine neuen Daten von { $garmin } mehr hinzu. was schon in deinem Journal ist, bleibt dort.
 
 journal.window.settings.garmin.disconnected.days =
     { $quantity ->
-        [one] Verbindung getrennt. Daten von { $garmin } für { $days } Tag bleiben in deinem Journal. Verbinde erneut, um den Abgleich fortzusetzen. Nichts kommt doppelt hinzu.
-       *[other] Verbindung getrennt. Daten von { $garmin } für { $days } Tage bleiben in deinem Journal. Verbinde erneut, um den Abgleich fortzusetzen. Nichts kommt doppelt hinzu.
+        [one] Verbindung getrennt. Daten von { $garmin } für { $days } Tag bleiben in deinem Journal. verbinde erneut, um den Abgleich fortzusetzen. nichts kommt doppelt hinzu.
+       *[other] Verbindung getrennt. Daten von { $garmin } für { $days } Tage bleiben in deinem Journal. verbinde erneut, um den Abgleich fortzusetzen. nichts kommt doppelt hinzu.
     }
 
 journal.window.settings.garmin.expires.label = läuft ab am
 
 journal.window.settings.garmin.expires.note = wenn du das bei { $garmin_connect } gewählte Datum eingibst, zeigt dein Journal hier und unter Quellen eine Woche vorher einen Hinweis. Andernfalls zeigt es den Hinweis noch in den letzten 24 Stunden.
 
-journal.window.settings.garmin.expiring.on = dein Personal-API-Schlüssel für { $garmin } läuft am { $date } ab. Erstelle bei { $link } einen neuen Schlüssel und wähle unten "neuen Schlüssel verwenden", bevor der Abgleich pausiert.
+journal.window.settings.garmin.expiring.on = dein Personal-API-Schlüssel für { $garmin } läuft am { $date } ab. erstelle bei { $link } einen neuen Schlüssel und wähle unten "neuen Schlüssel verwenden", bevor der Abgleich pausiert.
 
-journal.window.settings.garmin.expiring.soon = dein Personal-API-Schlüssel für { $garmin } läuft bald ab. Erstelle bei { $link } einen neuen Schlüssel und wähle unten "neuen Schlüssel verwenden", bevor der Abgleich pausiert.
+journal.window.settings.garmin.expiring.soon = dein Personal-API-Schlüssel für { $garmin } läuft bald ab. erstelle bei { $link } einen neuen Schlüssel und wähle unten "neuen Schlüssel verwenden", bevor der Abgleich pausiert.
 
-journal.window.settings.garmin.facet.one.time.note = einmalige Auswahl. Sie legt die Standardfacette für künftige Körperdaten von Garmin und andere Körperimporte fest. Danach kannst du sie in den Einstellungen nicht mehr ändern. Wählst du keine Facette, bleiben neue Körperdaten auf Suche und Körper beschränkt. Sie erscheinen weder unter Aktivitäten noch für Agenten mit Zugriff auf bestimmte Facetten.
+journal.window.settings.garmin.facet.one.time.note = einmalige Auswahl. sie legt die Standardfacette für künftige Körperdaten von Garmin und andere Körperimporte fest. danach kannst du sie in den Einstellungen nicht mehr ändern. wählst du keine Facette, bleiben neue Körperdaten auf Suche und Körper beschränkt. sie erscheinen weder unter Aktivitäten noch für Agenten mit Zugriff auf bestimmte Facetten.
 
 journal.window.settings.garmin.facet.use.named = Facette "{ $facet }" verwenden
 
@@ -1853,107 +1853,107 @@ journal.window.settings.garmin.facts.workouts =
        *[other] { $workouts } Trainings
     }
 
-journal.window.settings.garmin.guide.intro = bei { $garmin } kannst du pro Konto einen aktiven Personal-API-Schlüssel erstellen. Wenn du woanders einen neuen Schlüssel erstellst, funktioniert der hier hinterlegte nicht mehr. { $garmin } zeigt den Schlüssel nur einmal an. Er läuft nach 30, 90 oder 180 Tagen oder nach einem Jahr ab.
+journal.window.settings.garmin.guide.intro = bei { $garmin } kannst du pro Konto einen aktiven Personal-API-Schlüssel erstellen. wenn du woanders einen neuen Schlüssel erstellst, funktioniert der hier hinterlegte nicht mehr. { $garmin } zeigt den Schlüssel nur einmal an. er läuft nach 30, 90 oder 180 Tagen oder nach einem Jahr ab.
 
 journal.window.settings.garmin.guide.link.label = Personal-API-Einstellungen von { $garmin_connect }
 
-journal.window.settings.garmin.guide.scope.note = die Personal API von { $garmin } enthält weder Trainingsbereitschaft noch Trainingsstatus noch Hauttemperatur. Dein Journal lädt auch keine FIT-Rohdateien herunter. Diese Daten kommen daher nicht in dein Journal.
+journal.window.settings.garmin.guide.scope.note = die Personal API von { $garmin } enthält weder Trainingsbereitschaft noch Trainingsstatus noch Hauttemperatur. dein Journal lädt auch keine FIT-Rohdateien herunter. diese Daten kommen daher nicht in dein Journal.
 
 journal.window.settings.garmin.guide.step.create = akzeptiere die Bedingungen für die Personal API von { $garmin }, wähle eine Laufzeit bis zu einem Jahr und erstelle deinen Schlüssel.
 
 journal.window.settings.garmin.guide.step.open = öffne { $link } und melde dich bei deinem Konto bei { $garmin_connect } an.
 
-journal.window.settings.garmin.guide.step.paste = kopiere den Schlüssel sofort. Er beginnt mit { $key_prefix }. Füge ihn unten ein.
+journal.window.settings.garmin.guide.step.paste = kopiere den Schlüssel sofort. er beginnt mit { $key_prefix }. füge ihn unten ein.
 
 journal.window.settings.garmin.key.empty = füge zuerst deinen Personal-API-Schlüssel aus { $garmin_connect } ein.
 
 journal.window.settings.garmin.key.note = dein Journal behält den Schlüssel und verbindet sich direkt mit { $garmin_connect }.
 
-journal.window.settings.garmin.key.save.failed = der Schlüssel konnte nicht gespeichert werden. Versuch es erneut.
+journal.window.settings.garmin.key.save.failed = der Schlüssel konnte nicht gespeichert werden. versuch es erneut.
 
 journal.window.settings.garmin.load.failed = { $garmin } konnte nicht geladen werden. Öffne Abgleich erneut, um es noch einmal zu versuchen.
 
-journal.window.settings.garmin.paste.access = { $slot1 } hat diesen Schlüssel abgewiesen. Prüfe deinen Personal-API-Schlüssel in { $slot2 } oder erstelle einen neuen.
+journal.window.settings.garmin.paste.access = { $slot1 } hat diesen Schlüssel abgewiesen. prüfe deinen Personal-API-Schlüssel in { $slot2 } oder erstelle einen neuen.
 
-journal.window.settings.garmin.paste.key = { $slot1 } hat diesen Schlüssel nicht akzeptiert. Kopiere ihn erneut aus { $slot2 } oder erstelle einen neuen.
+journal.window.settings.garmin.paste.key = { $slot1 } hat diesen Schlüssel nicht akzeptiert. kopiere ihn erneut aus { $slot2 } oder erstelle einen neuen.
 
 journal.window.settings.garmin.progress.days =
     { $quantity ->
-        [one] deine Daten von { $garmin } werden übernommen. Bisher ist { $days } Tag in deinem Journal.
-       *[other] deine Daten von { $garmin } werden übernommen. Bisher sind { $days } Tage in deinem Journal.
+        [one] deine Daten von { $garmin } werden übernommen. bisher ist { $days } Tag in deinem Journal.
+       *[other] deine Daten von { $garmin } werden übernommen. bisher sind { $days } Tage in deinem Journal.
     }
 
 journal.window.settings.garmin.progress.earlier = älterer Verlauf von { $garmin } wird übernommen.
 
 journal.window.settings.garmin.progress.queued = dein Journal beginnt in Kürze damit, deine Daten von { $garmin } zu übernehmen.
 
-journal.window.settings.garmin.progress.reached = älterer Verlauf von { $garmin } wird bis { $day } übernommen.
+journal.window.settings.garmin.progress.reached = älterer Verlauf von { $garmin } wird übernommen, zurück bis { $day }.
 
 journal.window.settings.garmin.progress.starting = deine Daten von { $garmin } werden übernommen, beginnend mit den letzten Wochen.
 
 journal.window.settings.garmin.replace.note = deine Daten von { $garmin } bleiben in deinem Journal, während du den Schlüssel wechselst.
 
-journal.window.settings.garmin.response.access = { $slot1 } hat diesen Schlüssel abgewiesen. Prüfe ihn in { $slot2 } oder füge einen neuen hinzu, um fortzufahren.
+journal.window.settings.garmin.response.access = { $slot1 } hat diesen Schlüssel abgewiesen. prüfe ihn in { $slot2 } oder füge einen neuen hinzu, um fortzufahren.
 
-journal.window.settings.garmin.response.busy = dein Journal prüft { $slot1 } bereits. Versuchs erneut, wenn es fertig ist.
+journal.window.settings.garmin.response.busy = dein Journal prüft { $slot1 } bereits. versuch es noch einmal, wenn es fertig ist.
 
 journal.window.settings.garmin.response.invalidexpiry = gib ein Ablaufdatum im Format { $slot1 } ein oder lass das Feld leer.
 
-journal.window.settings.garmin.response.invalidkey = das ist kein vollständiger Personal-API-Schlüssel für { $slot1 }. Er beginnt mit { $slot2 }.
+journal.window.settings.garmin.response.invalidkey = das ist kein vollständiger Personal-API-Schlüssel für { $slot1 }. er beginnt mit { $slot2 }.
 
 journal.window.settings.garmin.response.invalidrange = gib einen gültigen Datumsbereich ein, der spätestens heute endet.
 
-journal.window.settings.garmin.response.key = { $slot1 } akzeptiert diesen Schlüssel nicht mehr. Er ist möglicherweise abgelaufen, wurde widerrufen oder durch einen neueren ersetzt. Füge einen neuen Schlüssel hinzu, um fortzufahren.
+journal.window.settings.garmin.response.key = { $slot1 } akzeptiert diesen Schlüssel nicht mehr. er ist möglicherweise abgelaufen, wurde widerrufen oder durch einen neueren ersetzt. füge einen neuen Schlüssel hinzu, um fortzufahren.
 
-journal.window.settings.garmin.response.keyexpiring = dein Schlüssel für { $slot1 } läuft bald ab. Erstelle in { $slot2 } einen neuen Schlüssel und füge ihn hier hinzu, damit der Abgleich ohne Unterbrechung weitergeht.
+journal.window.settings.garmin.response.keyexpiring = dein Schlüssel für { $slot1 } läuft bald ab. erstelle in { $slot2 } einen neuen Schlüssel und füge ihn hier hinzu, damit der Abgleich ohne Unterbrechung weitergeht.
 
-journal.window.settings.garmin.response.limited = { $slot1 } hat dein Journal gebeten, seltener anzufragen. Es versucht es bei der nächsten Prüfung erneut.
+journal.window.settings.garmin.response.limited = { $slot1 } hat dein Journal gebeten, seltener anzufragen. es versucht es bei der nächsten Prüfung erneut.
 
 journal.window.settings.garmin.response.mobileunavailable = der Abgleich mit { $slot1 } läuft auf einem Computer und ist auf dem Telefon nicht verfügbar.
 
 journal.window.settings.garmin.response.notconnected = { $slot1 } ist nicht verbunden.
 
-journal.window.settings.garmin.response.response = { $slot1 } hat etwas gesendet, das dein Journal nicht lesen konnte. Es versucht es bei der nächsten Prüfung erneut.
+journal.window.settings.garmin.response.response = { $slot1 } hat etwas gesendet, das dein Journal nicht lesen konnte. es versucht es bei der nächsten Prüfung erneut.
 
-journal.window.settings.garmin.response.stopped = die Prüfung wurde vor dem Abschluss gestoppt. Dein Journal setzt sie bei der nächsten Prüfung fort.
+journal.window.settings.garmin.response.stopped = die Prüfung wurde vor dem Abschluss gestoppt. dein Journal setzt sie bei der nächsten Prüfung fort.
 
 journal.window.settings.garmin.response.storage = dein Journal konnte nicht speichern, was von { $slot1 } kam. prüfe, ob auf dem Computer deines Journals Speicherplatz frei ist.
 
-journal.window.settings.garmin.response.unavailable = { $slot1 } war nicht erreichbar. Dein Journal versucht es bei der nächsten Prüfung erneut.
+journal.window.settings.garmin.response.unavailable = { $slot1 } war nicht erreichbar. dein Journal versucht es bei der nächsten Prüfung erneut.
 
 journal.window.settings.garmin.run.deletefailed = dein Journal konnte diesen Abgleich nicht in den Papierkorb verschieben.
 
-journal.window.settings.garmin.run.deleteheld = dieser Abgleich konnte gerade nicht in den Papierkorb verschoben werden. Versuch es erneut, sobald laufende Prüfungen oder Entfernungen abgeschlossen sind.
+journal.window.settings.garmin.run.deleteheld = dieser Abgleich konnte gerade nicht in den Papierkorb verschoben werden. versuch es erneut, sobald laufende Prüfungen oder Entfernungen abgeschlossen sind.
 
-journal.window.settings.garmin.run.invalidrequest = dieser Abgleich konnte nicht in den Papierkorb verschoben werden. Lade die Seite neu und versuch es erneut.
+journal.window.settings.garmin.run.invalidrequest = dieser Abgleich konnte nicht in den Papierkorb verschoben werden. lade die Seite neu und versuch es erneut.
 
 journal.window.settings.garmin.run.notfound = dieser Abgleich mit { $slot1 } ist nicht in deinem Journal.
 
-journal.window.settings.garmin.runs.modal.recovery = du kannst ihn in den Einstellungen aus dem Papierkorb wiederherstellen, bis er endgültig gelöscht wird. Die regelmäßigen stündlichen Prüfungen bringen entfernte Elemente nicht automatisch zurück.
+journal.window.settings.garmin.runs.modal.recovery = du kannst ihn in den Einstellungen aus dem Papierkorb wiederherstellen, bis er endgültig gelöscht wird. die regelmäßigen stündlichen Prüfungen bringen entfernte Elemente nicht automatisch zurück.
 
-journal.window.settings.garmin.runs.modal.scope = nur was allein durch diesen Abgleich hinzugekommen ist, wird in den Papierkorb verschoben. Was über einen anderen Abgleich oder eine andere Quelle hinzugekommen ist, bleibt in deinem Journal.
+journal.window.settings.garmin.runs.modal.scope = nur was allein durch diesen Abgleich hinzugekommen ist, wird in den Papierkorb verschoben. was über einen anderen Abgleich oder eine andere Quelle hinzugekommen ist, bleibt in deinem Journal.
 
 journal.window.settings.garmin.runs.modal.shared =
     { $quantity ->
-        [one] { $count } Tag in diesem Zeitraum enthält auch Daten aus einem anderen Abgleich mit { $garmin }. Diese Daten bleiben erhalten.
-       *[other] { $count } Tage in diesem Zeitraum enthalten auch Daten aus einem anderen Abgleich mit { $garmin }. Diese Daten bleiben erhalten.
+        [one] { $count } Tag in diesem Zeitraum enthält auch Daten aus einem anderen Abgleich mit { $garmin }. diese Daten bleiben erhalten.
+       *[other] { $count } Tage in diesem Zeitraum enthalten auch Daten aus einem anderen Abgleich mit { $garmin }. diese Daten bleiben erhalten.
     }
 
 journal.window.settings.garmin.runs.modal.title = diesen Abgleich in den Papierkorb verschieben?
 
 journal.window.settings.garmin.runs.move.to.trash = in den Papierkorb verschieben
 
-journal.window.settings.garmin.runs.note = jede Zeile steht für einen Abgleich, der Daten von { $garmin } hinzugefügt oder aktualisiert hat. Wenn du einen Abgleich in den Papierkorb verschiebst, wird nur entfernt, was allein durch ihn hinzugekommen ist.
+journal.window.settings.garmin.runs.note = jede Zeile steht für einen Abgleich, der Daten von { $garmin } hinzugefügt oder aktualisiert hat. wenn du einen Abgleich in den Papierkorb verschiebst, wird nur entfernt, was allein durch ihn hinzugekommen ist.
 
 journal.window.settings.garmin.runs.open.trash = Papierkorb öffnen
 
-journal.window.settings.garmin.runs.receipt.failed = dieser Abgleich konnte nicht in den Papierkorb verschoben werden. Versuch es erneut.
+journal.window.settings.garmin.runs.receipt.failed = dieser Abgleich konnte nicht in den Papierkorb verschoben werden. versuch es erneut.
 
 journal.window.settings.garmin.runs.receipt.moved = dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben.
 
-journal.window.settings.garmin.runs.receipt.moved.erases = dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben. Er wird am { $date } endgültig gelöscht, wenn du ihn nicht wiederherstellst.
+journal.window.settings.garmin.runs.receipt.moved.erases = dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben. er wird am { $date } endgültig gelöscht, wenn du ihn nicht wiederherstellst.
 
-journal.window.settings.garmin.runs.receipt.recover.failed = dieser Abgleich konnte hier nicht wiederhergestellt werden. Öffne den Papierkorb, um es erneut zu versuchen.
+journal.window.settings.garmin.runs.receipt.recover.failed = dieser Abgleich konnte hier nicht wiederhergestellt werden. öffne den Papierkorb, um es erneut zu versuchen.
 
 journal.window.settings.garmin.runs.receipt.recovered = dieser Abgleich mit { $garmin } wurde wiederhergestellt.
 
@@ -2088,9 +2088,9 @@ journal.window.settings.http.config.busy.settings.configuration.is.busy = die Ko
 
 journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = die Einstellungen waren belegt und ließen sich gerade nicht speichern. versuch es gleich noch einmal.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = da ist etwas schiefgelaufen. versuch es noch einmal, und falls es bleibt, prüfe Zustand.
+journal.window.settings.http.detail.something.went.wrong.try.again.and = da ist etwas schiefgelaufen. versuch es noch einmal, und falls es bleibt, prüfe den Status.
 
-journal.window.settings.http.detail.status = etwas ist schiefgegangen. Versuch es erneut. Wenn es wieder passiert, prüfe den Status deines Journals.
+journal.window.settings.http.detail.status = etwas ist schiefgegangen. versuch es erneut. wenn es wieder passiert, prüfe den Status deines Journals.
 
 journal.window.settings.http.facet.not.found.facet.not.found = Facette nicht gefunden
 
@@ -2295,7 +2295,7 @@ journal.window.settings.option.label.use.global.default = globalen Standard verw
 
 journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
-journal.window.settings.option.label.vision = Sehen
+journal.window.settings.option.label.vision = Bildanalyse
 
 journal.window.settings.pin.boundary = diese Sperre fügt keine Verschlüsselung hinzu. was du teilst, gelangt weiter in dein Journal. gekoppelte Geräte gleichen weiter ab, und verbundene Agenten arbeiten weiter.
 
@@ -2341,7 +2341,7 @@ journal.window.settings.pin.new = neue PIN
 
 journal.window.settings.pin.off = PIN ist aus. dein Dashboard öffnet sich ohne PIN.
 
-journal.window.settings.pin.oldtab = wenn ein Dashboard vor der Aktualisierung geöffnet war, die PINs hinzugefügt hat, lade es auf dem Gerät einmal neu.
+journal.window.settings.pin.oldtab = war vor der Aktualisierung, mit der PINs dazukamen, schon ein Dashboard geöffnet, lade es auf diesem Gerät einmal neu.
 
 journal.window.settings.pin.on = PIN ist an. dein Dashboard fragt in Browsern und Apps nach einer PIN.
 
@@ -2363,7 +2363,7 @@ journal.window.settings.pin.timedesc = gib deine aktuelle PIN ein, damit das Das
 
 journal.window.settings.pin.timetitle = Sperrzeit ändern
 
-journal.window.settings.pin.timing = der Timer läuft, wenn du das Dashboard verlässt oder nicht mehr nutzt. bei "sofort" sperrt es beim Verlassen oder nach einer Minute ohne Aktivität hier.
+journal.window.settings.pin.timing = der Timer läuft, wenn du das Dashboard verlässt oder nicht mehr nutzt. bei "sofort" sperrt es sich beim Verlassen oder nach einer Minute ohne Aktivität hier.
 
 journal.window.settings.pin.title = Dashboard-Sperre
 
@@ -2394,13 +2394,13 @@ journal.window.settings.plaud.attention.recordings = { $quantity ->
        *[other] die { $count } Aufnahmen, die schon in deinem Journal sind, bleiben.
     }
 
-journal.window.settings.plaud.check.failed = das Starten einer { $provider }-Prüfung ist nicht gelungen. versuch es noch einmal.
+journal.window.settings.plaud.check.failed = die { $provider }-Prüfung konnte nicht gestartet werden. versuch es noch einmal.
 
 journal.window.settings.plaud.check.started = { $provider } wird auf neue Aufnahmen geprüft...
 
 journal.window.settings.plaud.description = deine Aufnahmen von { $provider } kommen als Audio zum ursprünglichen Aufnahmezeitpunkt in dein Journal. ist der stündliche Abgleich an, folgen neue Aufnahmen innerhalb einer Stunde.
 
-journal.window.settings.plaud.disconnect.failed = das Trennen von { $provider } ist nicht gelungen. versuch es noch einmal.
+journal.window.settings.plaud.disconnect.failed = { $provider } konnte nicht getrennt werden. versuch es noch einmal.
 
 journal.window.settings.plaud.disconnect.note = das Trennen stoppt künftige Prüfungen und entfernt deine Anmeldung aus diesem Journal. schon importierte Aufnahmen bleiben in deinem Journal.
 
@@ -2415,7 +2415,7 @@ journal.window.settings.plaud.fact.account = Konto
 
 journal.window.settings.plaud.fact.recordings = Aufnahmen
 
-journal.window.settings.plaud.load.failed = das Laden von { $provider } ist nicht gelungen. öffne die Abgleicheinstellungen erneut, um es noch einmal zu versuchen.
+journal.window.settings.plaud.load.failed = { $provider } konnte nicht geladen werden. öffne die Abgleicheinstellungen erneut, um es noch einmal zu versuchen.
 
 journal.window.settings.plaud.recordings.in.journal = { $count } in deinem Journal
 
@@ -2433,13 +2433,13 @@ journal.window.settings.plaud.response.callback.invalid = das war nicht die Anme
 
 journal.window.settings.plaud.response.credentials.unreadable = dein Journal konnte deine gespeicherte { $provider }-Anmeldung nicht lesen. melde dich erneut an oder prüfe den Speicher deines Journals.
 
-journal.window.settings.plaud.response.download = das Herunterladen einer Aufnahme von { $provider } ist nicht gelungen. prüfe später erneut, oder dein Journal wird es erneut versuchen, wenn der stündliche Abgleich an ist.
+journal.window.settings.plaud.response.download = eine Aufnahme von { $provider } konnte nicht heruntergeladen werden. prüfe später erneut, oder dein Journal wird es erneut versuchen, wenn der stündliche Abgleich an ist.
 
 journal.window.settings.plaud.response.not.connected = melde dich mit { $provider } an, bevor du nach Aufnahmen prüfst.
 
 journal.window.settings.plaud.response.signin.denied = { $provider } hat die Anmeldung nicht genehmigt. versuch es noch einmal.
 
-journal.window.settings.plaud.response.signin.unavailable = das Starten der { $provider }-Anmeldung ist gerade nicht gelungen. prüfe deine Internetverbindung und versuch es noch einmal.
+journal.window.settings.plaud.response.signin.unavailable = die { $provider }-Anmeldung konnte gerade nicht gestartet werden. prüfe deine Internetverbindung und versuch es noch einmal.
 
 journal.window.settings.plaud.response.storage = dein Journal konnte nicht speichern, was von { $provider } kam. prüfe, ob auf dem Computer deines Journals Speicherplatz frei ist.
 
@@ -2532,53 +2532,53 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
        *[none-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [none-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
-        [transcripts-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
-        [transcripts-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
-        [transcripts-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
-        [body-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es im Körper weiterhin.
-        [body-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es im Körper weiterhin.
-        [body-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Körper weiterhin.
-        [body-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Körper weiterhin.
-        [import-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es im Import weiterhin.
-        [import-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es im Import weiterhin.
-        [import-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Import weiterhin.
-        [import-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Import weiterhin.
-        [entities-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
-        [entities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
-        [entities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
-        [entities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
-        [settings-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
-        [settings-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
-        [settings-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
-        [settings-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
-        [home-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
-        [home-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
-        [home-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
-        [home-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
+        [none-both] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [body-plain] in der Ansicht Körper aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [body-erasing] in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [body-except] in der Ansicht Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [body-both] in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [import-plain] in der Ansicht Import aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [import-erasing] in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [import-except] in der Ansicht Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [import-both] in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [entities-plain] in Entitäten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [entities-erasing] in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [entities-except] in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [entities-both] in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [settings-plain] in den Einstellungen aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [settings-both] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [backup-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [backup-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [backup-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [agents-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Agenten weiterhin.
-        [agents-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Agenten weiterhin.
-        [agents-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Agenten weiterhin.
-        [agents-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Agenten weiterhin.
-        [activities-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
-        [activities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
-        [activities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
-        [activities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
-        [speakers-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
-        [speakers-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
-        [speakers-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
-        [speakers-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
-        [cli-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
-        [cli-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
-        [cli-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
-        [cli-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
+        [backup-both] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [agents-plain] in der Ansicht Agenten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [agents-erasing] in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [agents-except] in der Ansicht Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [agents-both] in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [activities-plain] in Aktivitäten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [activities-erasing] in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [activities-except] in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [activities-both] in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [speakers-plain] in der Ansicht Sprecher aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [speakers-erasing] in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [speakers-except] in der Ansicht Sprecher aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [speakers-both] in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [cli-plain] über die Befehlszeile aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [cli-erasing] über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [cli-except] über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [cli-both] über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
@@ -2634,53 +2634,53 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
        *[none-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [none-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [transcripts-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Transkripten bleiben.
-        [transcripts-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Transkripten bleiben.
-        [transcripts-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Transkripten bleiben.
-        [transcripts-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Transkripten bleiben.
-        [body-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher im Körper bleiben.
-        [body-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher im Körper bleiben.
-        [body-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Körper bleiben.
-        [body-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Körper bleiben.
-        [import-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher im Import bleiben.
-        [import-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher im Import bleiben.
-        [import-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Import bleiben.
-        [import-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Import bleiben.
-        [entities-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Entitäten bleiben.
-        [entities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Entitäten bleiben.
-        [entities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Entitäten bleiben.
-        [entities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Entitäten bleiben.
-        [settings-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in den Einstellungen bleiben.
-        [settings-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in den Einstellungen bleiben.
-        [settings-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in den Einstellungen bleiben.
-        [settings-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in den Einstellungen bleiben.
-        [home-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher auf der Seite Heute bleiben.
-        [home-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher auf der Seite Heute bleiben.
-        [home-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher auf der Seite Heute bleiben.
-        [home-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher auf der Seite Heute bleiben.
+        [none-both] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [body-plain] in der Ansicht Körper aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [body-erasing] in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [body-except] in der Ansicht Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [body-both] in der Ansicht Körper aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [import-plain] in der Ansicht Import aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [import-erasing] in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [import-except] in der Ansicht Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [import-both] in der Ansicht Import aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [entities-plain] in Entitäten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [entities-erasing] in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [entities-except] in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [entities-both] in Entitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [settings-plain] in den Einstellungen aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [settings-both] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [backup-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [backup-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [backup-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [agents-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Agenten bleiben.
-        [agents-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Agenten bleiben.
-        [agents-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Agenten bleiben.
-        [agents-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Agenten bleiben.
-        [activities-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Aktivitäten bleiben.
-        [activities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Aktivitäten bleiben.
-        [activities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Aktivitäten bleiben.
-        [activities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Aktivitäten bleiben.
-        [speakers-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bei Sprechern bleiben.
-        [speakers-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher bei Sprechern bleiben.
-        [speakers-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bei Sprechern bleiben.
-        [speakers-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bei Sprechern bleiben.
-        [cli-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher über die Befehlszeile bleiben.
-        [cli-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher über die Befehlszeile bleiben.
-        [cli-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher über die Befehlszeile bleiben.
-        [cli-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher über die Befehlszeile bleiben.
+        [backup-both] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [agents-plain] in der Ansicht Agenten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [agents-erasing] in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [agents-except] in der Ansicht Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [agents-both] in der Ansicht Agenten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [activities-plain] in Aktivitäten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [activities-erasing] in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [activities-except] in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [activities-both] in Aktivitäten aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [speakers-plain] in der Ansicht Sprecher aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [speakers-erasing] in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [speakers-except] in der Ansicht Sprecher aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [speakers-both] in der Ansicht Sprecher aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [cli-plain] über die Befehlszeile aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [cli-erasing] über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [cli-except] über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [cli-both] über die Befehlszeile aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
     }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
@@ -3201,53 +3201,53 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
        *[none-plain] wiederhergestellt
-        [none-erasing] wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [none-erasing] wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [none-except] wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [none-both] wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [none-both] wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [transcripts-plain] in Transkripten wiederhergestellt
-        [transcripts-erasing] in Transkripten wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [transcripts-erasing] in Transkripten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [transcripts-except] in Transkripten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-plain] im Körper wiederhergestellt
-        [body-erasing] im Körper wiederhergestellt, wobei gelöscht wird, was im Weg war
-        [body-except] im Körper wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-both] im Körper wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-plain] im Import wiederhergestellt
-        [import-erasing] im Import wiederhergestellt, wobei gelöscht wird, was im Weg war
-        [import-except] im Import wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-both] im Import wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in Transkripten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-plain] in der Ansicht Körper wiederhergestellt
+        [body-erasing] in der Ansicht Körper wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
+        [body-except] in der Ansicht Körper wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-both] in der Ansicht Körper wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-plain] in der Ansicht Import wiederhergestellt
+        [import-erasing] in der Ansicht Import wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
+        [import-except] in der Ansicht Import wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-both] in der Ansicht Import wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [entities-plain] in Entitäten wiederhergestellt
-        [entities-erasing] in Entitäten wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [entities-erasing] in Entitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [entities-except] in Entitäten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-both] in Entitäten wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-both] in Entitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-plain] in den Einstellungen wiederhergestellt
-        [settings-erasing] in den Einstellungen wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [settings-erasing] in den Einstellungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [settings-except] in den Einstellungen wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-both] in den Einstellungen wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-both] in den Einstellungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [home-plain] auf der Seite Heute wiederhergestellt
-        [home-erasing] auf der Seite Heute wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [home-erasing] auf der Seite Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [home-except] auf der Seite Heute wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung wiederhergestellt
-        [backup-erasing] in der Sicherung wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [backup-erasing] in der Sicherung wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [backup-except] in der Sicherung wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-both] in der Sicherung wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-plain] in Agenten wiederhergestellt
-        [agents-erasing] in Agenten wiederhergestellt, wobei gelöscht wird, was im Weg war
-        [agents-except] in Agenten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-both] in Agenten wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-both] in der Sicherung wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-plain] in der Ansicht Agenten wiederhergestellt
+        [agents-erasing] in der Ansicht Agenten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
+        [agents-except] in der Ansicht Agenten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-both] in der Ansicht Agenten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [activities-plain] in Aktivitäten wiederhergestellt
-        [activities-erasing] in Aktivitäten wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [activities-erasing] in Aktivitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [activities-except] in Aktivitäten wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-both] in Aktivitäten wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-plain] bei Sprechern wiederhergestellt
-        [speakers-erasing] bei Sprechern wiederhergestellt, wobei gelöscht wird, was im Weg war
-        [speakers-except] bei Sprechern wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-both] bei Sprechern wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-both] in Aktivitäten wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-plain] in der Ansicht Sprecher wiederhergestellt
+        [speakers-erasing] in der Ansicht Sprecher wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
+        [speakers-except] in der Ansicht Sprecher wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-both] in der Ansicht Sprecher wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [cli-plain] über die Befehlszeile wiederhergestellt
-        [cli-erasing] über die Befehlszeile wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [cli-erasing] über die Befehlszeile wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [cli-except] über die Befehlszeile wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-both] über die Befehlszeile wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-both] über die Befehlszeile wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
     }
 
 journal.window.settings.removal.history.event.trashed = { $presentation ->
@@ -3499,7 +3499,7 @@ journal.window.settings.retention.executor.no.stderr = { $slot1 }kein { $slot2 }
 
 journal.window.settings.retention.executor.override = { $variable }{ $slot1 }verweist auf{ $slot2 }{ $path }. diese Datei ist nicht ausführbar
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }ist nicht in { $slot2 }. Jede Entfernung deiner Medien läuft darüber, deshalb wird daran vorbei nichts gelöscht. Installiere die Kernprogramme, oder setze{ $slot3 }{ $variable }{ $slot4 }auf einen absoluten Pfad.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }ist nicht in { $slot2 }. Jede Entfernung von Medien der Person, der das Journal gehört, läuft darüber, deshalb wird daran vorbei nichts gelöscht. Installiere die Kernprogramme, oder setze{ $slot3 }{ $variable }{ $slot4 }auf einen absoluten Pfad.
 
 journal.window.settings.retention.executor.receipt.not.object = der Beleg des Aufbewahrungswerkzeugs war kein Objekt.
 
@@ -3548,7 +3548,7 @@ journal.window.settings.section.heading.activity.log = Aktivitätsprotokoll
 
 journal.window.settings.section.heading.add.a.facet = Facette hinzufügen
 
-journal.window.settings.section.heading.add.custom.activity = angepasste Aktivität hinzufügen
+journal.window.settings.section.heading.add.custom.activity = eigene Aktivität hinzufügen
 
 journal.window.settings.section.heading.appearance = Darstellung
 
@@ -3586,7 +3586,7 @@ journal.window.settings.section.heading.trash = Papierkorb
 
 journal.window.settings.section.heading.turn.on.leave.out.other.voices = "andere Stimmen auslassen" einschalten?
 
-journal.window.settings.section.heading.vision = Sehen
+journal.window.settings.section.heading.vision = Bildanalyse
 
 journal.window.settings.section.heading.your.original.media.audio.video.screen = Originalmedien (Audio, Video, Bildschirmbilder)
 
@@ -3737,7 +3737,7 @@ journal.window.settings.state.stt.detected.memory.unknown = der freie Arbeitsspe
 
 journal.window.settings.state.stt.explicit.local.low.template = der freie Arbeitsspeicher liegt unter { $slot1 } { $slot2 }. lokale Transkription kann weiter laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
 
-journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher fürs Gerätemodell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
+journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher für das lokale Modell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
 
 journal.window.settings.state.stt.local.unsupported = lokale Transkription ist auf dieser Plattform nicht verfügbar.
 
@@ -3825,7 +3825,7 @@ journal.window.settings.storage.originals.zero.byte.note =
 
 journal.window.settings.storage.retention.keep.all = alles behalten
 
-journal.window.settings.storage.retention.safe.note = Transkripte, Bildschirmbeschreibungen, Aktivitäten, Zusammenfassungen und Erinnerungen bleiben erhalten. Vom Computer deines Journals wird nichts entfernt, bis du es in der Ansicht Originale genehmigst.
+journal.window.settings.storage.retention.safe.note = Transkripte, Bildschirmbeschreibungen, Aktivitäten, Zusammenfassungen und Erinnerungen bleiben erhalten. vom Computer deines Journals wird nichts entfernt, bis du es in der Ansicht Originale genehmigst.
 
 journal.window.settings.storage.storage.config = Speichereinstellungen konnten nicht gelesen werden.
 
@@ -3861,9 +3861,9 @@ journal.window.settings.timezone.save.action = Zeitzone speichern
 
 journal.window.settings.timezone.saved.receipt = Zeitzone für zu Hause auf { $tz } eingestellt. Kalenderdaten und Suchzeiten werden im Hintergrund aktualisiert.
 
-journal.window.settings.timezone.scope.generic = beim Speichern werden die Daten von Kalenderereignissen in deinem Journal und die Suchzeiten an die gewählte Zeitzone angepasst. Auch die Uhrzeit der täglichen Wartung verschiebt sich. Es wird nichts entfernt.
+journal.window.settings.timezone.scope.generic = beim Speichern werden die Datumsangaben der Kalenderereignisse in deinem Journal und die Suchzeiten an die gewählte Zeitzone angepasst. auch die Uhrzeit der täglichen Wartung verschiebt sich. es wird nichts entfernt.
 
-journal.window.settings.timezone.scope.named = beim Speichern werden die Daten von Kalenderereignissen in deinem Journal und die Suchzeiten an { $tz } angepasst. Auch die Uhrzeit der täglichen Wartung verschiebt sich. Es wird nichts entfernt.
+journal.window.settings.timezone.scope.named = beim Speichern werden die Datumsangaben der Kalenderereignisse in deinem Journal und die Suchzeiten an { $tz } angepasst. auch die Uhrzeit der täglichen Wartung verschiebt sich. es wird nichts entfernt.
 
 journal.window.settings.tooltip.double.click.to.edit = zum Bearbeiten auswählen
 
@@ -3875,9 +3875,9 @@ journal.window.settings.tooltip.show.token = Token anzeigen
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Spracherkennung auf dem Gerät über { $slot1 }: ein { $slot2 }-Hilfsprogramm auf dem Mac, das mitgelieferte { $slot3 }-Hilfsprogramm unter Linux und Windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Spracherkennung auf dem Gerät über das { $slot1 }-Hilfsprogramm (mudler/{ $slot2 }), unter Linux und Windows mitgeliefert. `{ $slot3 }` lädt das Sprachmodell unter Linux herunter; unter Windows kommt es mit dem Journal.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Spracherkennung auf dem Gerät über das { $slot1 }-Hilfsprogramm (mudler/{ $slot2 }), unter Linux und Windows mitgeliefert. `{ $slot3 }` lädt das Spracherkennungsmodell unter Linux herunter; unter Windows kommt es mit dem Journal.
 
-journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } läuft auf diesem Gerät mit dem Sprachmodell, das in der App enthalten ist.
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } läuft auf diesem Gerät mit dem Spracherkennungsmodell, das in der App enthalten ist.
 
 journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = lokal auf dem Computer deines Journals (Linux und Windows)
 
@@ -3907,7 +3907,7 @@ journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $sl
 
 journal.window.settings.transcribe.runtime.macos.coreml.helper = { $slot1 } { $slot2 }-Hilfsprogramm
 
-journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = auf dem Gerät { $slot1 }
+journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = { $slot1 } auf dem Gerät
 
 journal.window.settings.transcribe.runtime.unsupported = nicht unterstützt
 
@@ -4042,22 +4042,22 @@ journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
-        [one] der { $imports } Import darin und die Dateien, die behalten wurden, werden damit endgültig gelöscht.
+        [one] { $imports } Import darin und die Dateien, die behalten wurden, werden damit endgültig gelöscht.
        *[other] die { $imports } Importe darin und die Dateien, die behalten wurden, werden damit endgültig gelöscht.
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
-        [one] der { $imports } Import darin wird damit endgültig gelöscht.
+        [one] { $imports } Import darin wird damit endgültig gelöscht.
        *[other] die { $imports } Importe darin werden damit endgültig gelöscht.
     }
 
 journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
-        [one] das { $segments } Segment aus diesen Importen, das separat im Papierkorb liegt, wird mit ihnen endgültig gelöscht.
+        [one] { $segments } Segment aus diesen Importen, das separat im Papierkorb liegt, wird mit ihnen endgültig gelöscht.
        *[other] die { $segments } Segmente aus diesen Importen, die separat im Papierkorb liegen, werden mit ihnen endgültig gelöscht.
     }
 
 journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
-        [one] das { $segments } Segment aus diesem Import, das separat im Papierkorb liegt, wird damit endgültig gelöscht.
+        [one] { $segments } Segment aus diesem Import, das separat im Papierkorb liegt, wird damit endgültig gelöscht.
        *[other] die { $segments } Segmente aus diesem Import, die separat im Papierkorb liegen, werden damit endgültig gelöscht.
     }
 
@@ -4321,7 +4321,7 @@ journal.window.settings.visible.text.action.log = Aktionsprotokoll
 
 journal.window.settings.visible.text.add.activity = Aktivität hinzufügen
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = verbundene Agenten können Profilbilder erhalten. Vorschläge sind als solche markiert. du kannst Profilbilder je Agent ausschalten. darf ein Agent nur bestimmte Facetten sehen, bekommt er ein Bild nur aus einer Besprechung in einer dieser Facetten.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = Agenten, die du mit deinem Journal verbindest, können das Profilbild einer Person erhalten. ein vorgeschlagenes Profilbild wird als solches gekennzeichnet übermittelt. du kannst Profilbilder für jeden Agenten ausschalten. ein verbundener Agent, der nur bestimmte Facetten sehen darf, erhält ein Profilbild nur, wenn es aus einer Besprechung in einer dieser Facetten stammt.
 
 journal.window.settings.visible.text.ai = KI
 
@@ -4449,15 +4449,15 @@ journal.window.settings.visible.text.errors = Fehler
 
 journal.window.settings.visible.text.export = Export
 
-journal.window.settings.visible.text.faces.photos.clear.body = dadurch werden alle Gesichtsdaten endgültig gelöscht, die dein Journal in Besprechungsaufnahmen und Fotos gefunden hat. Dazu gehören die gewählten Profilbilder, deine Antworten zu Gesichtern und Vorschläge zum Zusammenführen, die aus Gesichtern entstanden sind, einschließlich aller Kopien im Papierkorb. Das lässt sich nicht rückgängig machen.
+journal.window.settings.visible.text.faces.photos.clear.body = dadurch werden alle Gesichtsdaten endgültig gelöscht, die dein Journal in Besprechungsaufnahmen und Fotos gefunden hat. dazu gehören die gewählten Profilbilder, deine Antworten zu Gesichtern und Vorschläge zum Zusammenführen, die aus Gesichtern entstanden sind, einschließlich aller Kopien im Papierkorb. das lässt sich nicht rückgängig machen.
 
-journal.window.settings.visible.text.faces.photos.clear.stays = deine Personen, ihre Namen, deine Aufnahmen und deine Fotos bleiben erhalten. Eine frühere Sicherung kann noch Gesichtsdaten enthalten.
+journal.window.settings.visible.text.faces.photos.clear.stays = deine Personen, ihre Namen, deine Aufnahmen und deine Fotos bleiben erhalten. eine frühere Sicherung kann noch Gesichtsdaten enthalten.
 
-journal.window.settings.visible.text.faces.photos.description = dein Journal sucht nach Gesichtern in deinen Besprechungsaufnahmen und Fotos. Es verknüpft Personen, die es aus Besprechungen erkennt, mit diesen Fotos und schlägt ihnen Profilbilder vor. Du wählst ein Bild oder keines.
+journal.window.settings.visible.text.faces.photos.description = dein Journal sucht nach Gesichtern in deinen Besprechungsaufnahmen und Fotos. es verknüpft Personen, die es aus Besprechungen erkennt, mit diesen Fotos und schlägt ihnen Profilbilder vor. du wählst ein Bild oder keines.
 
-journal.window.settings.visible.text.faces.photos.how.agents = Agenten, die du mit deinem Journal verbindest, können das Profilbild einer Person erhalten. Ein vorgeschlagenes Bild wird als Vorschlag gekennzeichnet. Du kannst Profilbilder für jeden Agenten ausschalten. Ein Agent mit Zugriff auf bestimmte Facetten bekommt ein Bild nur, wenn es aus einer Besprechung oder einem Foto in einer dieser Facetten stammt.
+journal.window.settings.visible.text.faces.photos.how.agents = Agenten, die du mit deinem Journal verbindest, können das Profilbild einer Person erhalten. ein vorgeschlagenes Bild wird als Vorschlag gekennzeichnet. du kannst Profilbilder für jeden Agenten ausschalten. ein Agent, der nur bestimmte Facetten sehen darf, bekommt ein Bild nur, wenn es aus einer Besprechung oder einem Foto in einer dieser Facetten stammt.
 
-journal.window.settings.visible.text.faces.photos.how.matching = in Besprechungen ordnet dein Journal ein Gesicht nur dann einer Person zu, wenn es neben ihrem Namen oder allein in ihrer Videokachel erscheint. In Fotos gleicht es Gesichter nur mit Personen ab, die es schon aus Besprechungen kennt. Wenn die Quelle Fotos eingeschaltet ist, prüft es auch gespeicherte oder geteilte Fotos, die andere zeitnah zu deinen Momenten gemacht haben, um zu entscheiden, ob es sie übernimmt. Ein Bild wird erst zu ihrem Profilbild, wenn du es auswählst.
+journal.window.settings.visible.text.faces.photos.how.matching = in Besprechungen ordnet dein Journal ein Gesicht nur dann einer Person zu, wenn es neben ihrem Namen oder allein in ihrer Videokachel erscheint. in Fotos gleicht es Gesichter nur mit Personen ab, die es schon aus Besprechungen kennt. wenn die Quelle Fotos eingeschaltet ist, prüft es auch gespeicherte oder geteilte Fotos, die andere zeitnah zu deinen Momenten gemacht haben, um zu entscheiden, ob es sie übernimmt. ein Bild wird erst zu ihrem Profilbild, wenn du es auswählst.
 
 journal.window.settings.visible.text.faces.photos.how.pace = frühere Besprechungsaufnahmen werden nach und nach im Hintergrund gelesen, solange sie noch in deinem Journal sind. Fotos werden geprüft, sobald sie ankommen.
 
@@ -4595,15 +4595,15 @@ journal.window.settings.visible.text.optional = (optional)
 
 journal.window.settings.visible.text.overview = Überblick
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } und sein Sprachmodell werden mit dem Journal geliefert und laufen auf dem Prozessor im Computer{ $slot2 }{ $slot3 }deines Journals, es ist also nichts zu installieren. siehe { $slot4 }.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } und sein Spracherkennungsmodell werden mit dem Journal geliefert und laufen auf dem Prozessor im Computer{ $slot2 }{ $slot3 }deines Journals, es ist also nichts zu installieren. siehe { $slot4 }.
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf dem Computer deines Journals zu transkribieren.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Sprachmodell ({ $slot2 }) von { $slot3 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $slot4 }. installiere es mit
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Spracherkennungsmodell ({ $slot2 }) von { $slot3 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $slot4 }. installiere es mit
 
-journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } läuft auf diesem Gerät. sein Sprachmodell wird mit der App geliefert.
+journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } läuft auf diesem Gerät. sein Spracherkennungsmodell wird mit der App geliefert.
 
-journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Persönliche Notizen" umfasst eigene und mit dir geteilte Notizen. bei { $slot1 } muss ein Admin den API-Zugriff eventuell erst erlauben.
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" umfasst eigene und mit dir geteilte Notizen. bei { $slot1 } muss ein Admin den API-Zugriff eventuell erst erlauben.
 
 journal.window.settings.visible.text.platform.default = Plattformstandard:
 
@@ -4739,7 +4739,7 @@ journal.window.settings.vision.category.label.productivity = Produktivität
 
 journal.window.settings.vision.category.label.reading = Lesen
 
-journal.window.settings.vision.category.label.social = sozial
+journal.window.settings.vision.category.label.social = soziale Medien
 
 journal.window.settings.vision.category.label.system = System
 
@@ -4749,7 +4749,7 @@ journal.window.settings.vision.category.many = { $count }{ $slot1 }Kategorien
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }Kategorie
 
-journal.window.settings.vision.category.reset = zurücksetzen{ $slot1 }{ $label }{ $slot2 }auf den Standard
+journal.window.settings.vision.category.reset = { $label }{ $slot1 }auf den Standard{ $slot2 }zurücksetzen
 
 journal.window.settings.vision.detail.categories.must.be.an.object = categories muss ein Objekt sein
 
@@ -5014,9 +5014,9 @@ journal.window.sources.email.connect.guide.step2 = gib einen Namen wie "solstone
 
 journal.window.sources.email.connect.guide.step3 = kopiere das Passwort mit 16 Zeichen und füge es unten ein. Leerzeichen sind in Ordnung.
 
-journal.window.sources.email.connect.help.body = Google verlangt die Bestätigung in zwei Schritten, bevor du ein App-Passwort erstellen kannst. Google schaltet App-Passwörter außerdem für Konten aus, die nur Sicherheitsschlüssel verwenden, am erweiterten Sicherheitsprogramm teilnehmen oder bestimmte von Google Workspace verwaltete Arbeits- oder Schulkonten sind. Um Gmail über IMAP zu verbinden, brauchst du ein App-Passwort.
+journal.window.sources.email.connect.help.body = Google verlangt die 2-Faktor-Authentifizierung, bevor du ein App-Passwort erstellen kannst. Google schaltet App-Passwörter außerdem für Konten aus, die nur Sicherheitsschlüssel verwenden oder am erweiterten Sicherheitsprogramm teilnehmen, sowie für manche von Google Workspace verwalteten Arbeits- oder Schulkonten. um Gmail über IMAP zu verbinden, brauchst du ein App-Passwort.
 
-journal.window.sources.email.connect.help.body.offer = Google verlangt die Bestätigung in zwei Schritten, bevor du ein App-Passwort erstellen kannst. Google schaltet App-Passwörter außerdem für Konten aus, die nur Sicherheitsschlüssel verwenden, am erweiterten Sicherheitsprogramm teilnehmen oder bestimmte von Google Workspace verwaltete Arbeits- oder Schulkonten sind. Für IMAP brauchst du ein App-Passwort. Versuchs stattdessen oben mit "mit Google anmelden". Das erweiterte Sicherheitsprogramm und manche Google-Workspace-Konten können Drittanbieter-Apps weiterhin blockieren.
+journal.window.sources.email.connect.help.body.offer = Google verlangt die 2-Faktor-Authentifizierung, bevor du ein App-Passwort erstellen kannst. Google schaltet App-Passwörter außerdem für Konten aus, die nur Sicherheitsschlüssel verwenden oder am erweiterten Sicherheitsprogramm teilnehmen, sowie für manche von Google Workspace verwalteten Arbeits- oder Schulkonten. für IMAP brauchst du ein App-Passwort. versuch es stattdessen oben mit "mit Google anmelden". das erweiterte Sicherheitsprogramm und manche Google-Workspace-Konten können Drittanbieter-Apps weiterhin blockieren.
 
 journal.window.sources.email.connect.help.summary = du siehst bei Google keine App-Passwörter?
 
@@ -5070,7 +5070,7 @@ journal.window.sources.email.connect.imap.trust.bullet4 = wenn dein Anbieter App
 
 journal.window.sources.email.connect.imap.trust.surface = ein IMAP-Passwort oder App-Passwort erlaubt in der Regel vollen Zugriff auf dein Postfach, auch zum Senden und Löschen von E-Mails. dein Journal liest E-Mails nur. es sendet, verschiebt oder löscht keine E-Mails und markiert sie auch nie als gelesen. dein Journal verbindet sich direkt mit deinem E-Mail-Server. sol pbc ist weder an der Anmeldung noch am Abgleich beteiligt.
 
-journal.window.sources.email.connect.lede = übernimm E-Mails, die du geschrieben hast, und die Nachricht, auf die du jeweils geantwortet hast. Dein Journal prüft zuerst dein Postfach. Dann wählst du, was übernommen wird, bevor der Abgleich beginnt.
+journal.window.sources.email.connect.lede = übernimm E-Mails, die du geschrieben hast, und die Nachricht, auf die du jeweils geantwortet hast. dein Journal prüft zuerst dein Postfach. dann wählst du, was übernommen wird, bevor der Abgleich beginnt.
 
 journal.window.sources.email.connect.placeholder.email = you@gmail.com
 
@@ -5086,15 +5086,15 @@ journal.window.sources.email.connect.submit = verbinden und Kopfzeilen prüfen
 
 journal.window.sources.email.connect.submitting = wird verbunden…
 
-journal.window.sources.email.connect.trust.bullet1 = dein Journal prüft zuerst die Kopfzeilen mit lesenden IMAP-Befehlen. Danach liest es nur die Nachrichten, die du auswählst.
+journal.window.sources.email.connect.trust.bullet1 = dein Journal prüft zuerst die Kopfzeilen mit lesenden IMAP-Befehlen. danach liest es nur die Nachrichten, die du auswählst.
 
-journal.window.sources.email.connect.trust.bullet2 = es behält deine geschriebenen Worte, die Nachricht, auf die du geantwortet hast, den Text einer weitergeleiteten Nachricht (jeweils bis zu einer Größengrenze) und die Namen der Anhänge. Dazu kommt, was es aus den zur Übernahme ausgewählten Anhängen liest, und die Originaldateien nur, wenn du das einschaltest. Es behält weder Rohnachrichten noch vollständige Kopfzeilen noch HTML.
+journal.window.sources.email.connect.trust.bullet2 = es behält deine geschriebenen Worte, die Nachricht, auf die du geantwortet hast, den Text einer weitergeleiteten Nachricht (jeweils bis zu einer Größengrenze) und die Namen der Anhänge. dazu kommt, was es aus den zur Übernahme ausgewählten Anhängen liest, und die Originaldateien nur, wenn du das einschaltest. es behält weder Rohnachrichten noch vollständige Kopfzeilen noch HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du die Verbindung trennst, stoppt der Abgleich, und dein App-Passwort und der Index der Kopfzeilen werden entfernt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.connect.trust.bullet3 = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du die Verbindung trennst, stoppt der Abgleich, und dein App-Passwort und der Index der Kopfzeilen werden entfernt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.connect.trust.bullet4 = du kannst dieses App-Passwort jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
+journal.window.sources.email.connect.trust.bullet4 = du kannst dieses App-Passwort jederzeit in deinem Google-Konto widerrufen. wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
-journal.window.sources.email.connect.use.surface = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Agenten können sie nur dort lesen, wo du ihnen Zugriff gibst. Optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
+journal.window.sources.email.connect.use.surface = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Agenten können sie nur dort lesen, wo du ihnen Zugriff gibst. optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
 
 journal.window.sources.email.connect.trust.summary = wie das funktioniert und wie du den Zugriff widerrufst
 
@@ -5204,11 +5204,11 @@ journal.window.sources.email.error.action = das konnte gerade nicht abgeschlosse
 
 journal.window.sources.email.error.app.password.required = für IMAP verlangt dieser Anbieter ein App-Passwort. erstelle eines in den Einstellungen deines E-Mail-Anbieters und versuche es erneut. dein normales Kontopasswort funktioniert hier nicht.
 
-journal.window.sources.email.error.auth = Gmail hat diese E-Mail-Adresse und dieses App-Passwort abgelehnt. prüfe, ob du ein 16-stelliges App-Passwort eingegeben hast und versuche es erneut. dein normales Google-Passwort funktioniert hier nicht.
+journal.window.sources.email.error.auth = Gmail hat diese E-Mail-Adresse und dieses App-Passwort abgelehnt. prüfe, ob du ein 16-stelliges App-Passwort eingegeben hast, und versuche es erneut. dein normales Google-Passwort funktioniert hier nicht.
 
 journal.window.sources.email.error.busy = E-Mails werden bereits geprüft oder abgeglichen. warte einen Moment und versuche es erneut.
 
-journal.window.sources.email.error.imap = "Alle Nachrichten" konnte nicht über IMAP gelesen werden. aktiviere in den Gmail-Einstellungen unter "Labels" die Option "In IMAP anzeigen" für "Alle Nachrichten". Ist IMAP deaktiviert, wende dich an die Administration von Google Workspace. versuche es dann erneut.
+journal.window.sources.email.error.imap = "Alle Nachrichten" konnte nicht über IMAP gelesen werden. aktiviere in den Gmail-Einstellungen unter "Labels" die Option "In IMAP anzeigen" für "Alle Nachrichten". ist IMAP deaktiviert, wende dich an die Administration von Google Workspace. versuche es dann erneut.
 
 journal.window.sources.email.error.imap.auth = dein E-Mail-Server hat diese Anmeldung abgelehnt. prüfe deine Adresse, deinen Anmeldenamen und dein Passwort oder App-Passwort. versuche es dann erneut.
 
@@ -5316,7 +5316,7 @@ journal.window.sources.email.files.found =
        *[other] { $count } Dateianhänge, bis zu { $size }
     }
 
-journal.window.sources.email.files.found.note = Dateien im Nachrichtentext oder Dateien, die für die automatische Übernahme zu groß sind, kannst du direkt aus der Nachricht übernehmen. ist eine Datei zu groß zum Lesen, bleibt nur ihr Name. die Anzahl stammt aus den Kopfzeilen, bevor die Dateien gelesen werden. tatsächlich können andere Dateien übernommen werden.
+journal.window.sources.email.files.found.note = Dateien im Nachrichtentext oder Dateien, die für die automatische Übernahme zu groß sind, kannst du direkt aus der Nachricht übernehmen. ist eine Datei zu groß zum Lesen, bleibt nur ihr Name. die Anzahl stammt aus den Kopfzeilen, bevor die Dateien gelesen werden. was tatsächlich übernommen wird, kann abweichen.
 
 journal.window.sources.email.files.heading = Dateianhänge
 
@@ -5358,27 +5358,27 @@ journal.window.sources.email.gmail.error.denied = die Anmeldung mit Google konnt
 
 journal.window.sources.email.gmail.error.exchange = die Anmeldung mit Google konnte nicht abgeschlossen werden. versuch es noch einmal.
 
-journal.window.sources.email.gmail.error.expired = dieser Versuch, dich bei Google anzumelden, ist abgelaufen. Versuch, dich erneut anzumelden.
+journal.window.sources.email.gmail.error.expired = dieser Versuch, dich bei Google anzumelden, ist abgelaufen. versuch, dich erneut anzumelden.
 
 journal.window.sources.email.gmail.error.network = dein Journal konnte die Prüfung bei Google nicht abschließen. versuch es später noch einmal.
 
-journal.window.sources.email.gmail.error.scope = Google hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. Deshalb hat dein Journal die Anmeldung nicht behalten. Versuchs erneut und erlaube nur Lesezugriff oder verwende unten ein Google-App-Passwort.
+journal.window.sources.email.gmail.error.scope = Google hat eine andere Berechtigung als reinen Lesezugriff auf E-Mails erteilt. deshalb hat dein Journal die Anmeldung nicht behalten. versuch es erneut und erlaube nur Lesezugriff oder verwende unten ein Google-App-Passwort.
 
 journal.window.sources.email.gmail.error.unavailable = die Google-Anmeldung ist hier nicht verfügbar. du kannst stattdessen ein Google-App-Passwort verwenden.
 
-journal.window.sources.email.gmail.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
+journal.window.sources.email.gmail.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. wenn du die Verbindung trennst oder die Anmeldung nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind, erhalten. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
 journal.window.sources.email.gmail.fold.provider = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
 journal.window.sources.email.gmail.fold.revoke = wenn du die Verbindung trennst, wird der E-Mail-Abgleich gestoppt und deine gespeicherte Google-Anmeldung entfernt. wenn möglich, bittet dein Journal Google, den Zugriff auf deine E-Mails zu entfernen. du kannst den Zugriff von solstone auch in deinem Google-Konto entfernen.
 
-journal.window.sources.email.gmail.fold.scan = dein Journal prüft dein Postfach über die Mail-Schnittstelle von Google und indiziert zuerst die Kopfzeilen. Es speichert nur die Nachrichten, die du auswählst. Vor deiner Auswahl gelangt nichts in dein Journal.
+journal.window.sources.email.gmail.fold.scan = dein Journal prüft dein Postfach über die Mail-Schnittstelle von Google und indiziert zuerst die Kopfzeilen. es speichert nur die Nachrichten, die du auswählst. vor deiner Auswahl gelangt nichts in dein Journal.
 
-journal.window.sources.email.gmail.fold.storage.hardware = deine Google-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. Sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. Wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
+journal.window.sources.email.gmail.fold.storage.hardware = deine Google-Anmeldung ist mit einem Schlüssel versiegelt, der im Computer deines Journals eingebaut ist. sie lässt sich nur dort öffnen und wird nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, meldest du dich erneut an. E-Mails, die schon in deinem Journal sind, gehen dabei nicht verloren.
 
 journal.window.sources.email.gmail.fold.storage.memory = Google verlangt eine geschützte Speicherung. dein Journal behält diese Anmeldung im Arbeitsspeicher, bis es sie sicher speichern kann oder dein Journal neu startet.
 
-journal.window.sources.email.gmail.fold.storage.osstore = deine Google-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. Wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden. E-Mails, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.gmail.fold.storage.osstore = deine Google-Anmeldung wird mit dem Kontoschutz deines Betriebssystems gespeichert und nicht in Sicherungen aufgenommen. wenn du dein Journal umziehst oder wiederherstellst, musst du dich möglicherweise erneut anmelden. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
 journal.window.sources.email.gmail.needed.alert = melde dich erneut mit Google an, um den Abgleich fortzusetzen. E-Mails, die schon in deinem Journal sind, bleiben dort.
 
@@ -5386,7 +5386,7 @@ journal.window.sources.email.gmail.needed.alert.nooffer = verbinde das Postfach 
 
 
 
-journal.window.sources.email.gmail.needed.memory.password.intro = ein App-Passwort wird in den Einstellungen deines Journals gespeichert und funktioniert auch nach einem Neustart. Deine Nachrichten und deine Auswahl bleiben unverändert.
+journal.window.sources.email.gmail.needed.memory.password.intro = ein App-Passwort wird in den Einstellungen deines Journals gespeichert und funktioniert auch nach einem Neustart. deine Nachrichten und deine Auswahl bleiben unverändert.
 
 
 
@@ -5394,11 +5394,11 @@ journal.window.sources.email.gmail.needed.row = melde dich erneut mit Google an,
 
 journal.window.sources.email.gmail.needed.row.nooffer = verbinde das Postfach mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
 
-journal.window.sources.email.gmail.password.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. Wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. Wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind. beim Trennen wird auch der Index der Kopfzeilen entfernt.
+journal.window.sources.email.gmail.password.fold.index = dein Journal behält einen lokalen Index der Kopfzeilen, damit die Prüfung schnell bleibt. wenn du in Gmail eine E-Mail löschst, wird sie beim Abgleich deines Postfachs aus deinem Journal entfernt. wenn du die Verbindung trennst oder das App-Passwort nicht mehr funktioniert, bleiben die Nachrichten, die bereits in deinem Journal sind, erhalten. beim Trennen wird auch der Index der Kopfzeilen entfernt.
 
-journal.window.sources.email.gmail.password.fold.revoke = wenn du die Verbindung trennst, wird dein App-Passwort entfernt und der Abgleich stoppt. Du kannst dieses App-Passwort auch jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
+journal.window.sources.email.gmail.password.fold.revoke = wenn du die Verbindung trennst, wird dein App-Passwort entfernt und der Abgleich stoppt. du kannst dieses App-Passwort auch jederzeit in deinem Google-Konto widerrufen. wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
-journal.window.sources.email.gmail.password.fold.scan = dein Journal prüft zuerst die Kopfzeilen mit lesenden IMAP-Befehlen. Danach liest es nur die Nachrichten, die du auswählst.
+journal.window.sources.email.gmail.password.fold.scan = dein Journal prüft zuerst die Kopfzeilen mit lesenden IMAP-Befehlen. danach liest es nur die Nachrichten, die du auswählst.
 
 journal.window.sources.email.gmail.password.fold.summary = wie ein App-Passwort funktioniert und wie du es widerrufst
 
@@ -5406,16 +5406,16 @@ journal.window.sources.email.gmail.password.route = stattdessen ein Google-App-P
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
-journal.window.sources.email.gmail.reassure = öffnet Google in deinem Browser. Es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
+journal.window.sources.email.gmail.reassure = öffnet Google in deinem Browser. es wird nichts abgeglichen, bis du die Funde geprüft und ausgewählt hast, was übernommen wird.
 
 
-journal.window.sources.email.gmail.reconnect.error.account = du hast dich bei { $actual } statt bei { $expected } angemeldet. Melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
+journal.window.sources.email.gmail.reconnect.error.account = du hast dich bei { $actual } statt bei { $expected } angemeldet. melde dich mit { $expected } an, um dieses Postfach weiter abzugleichen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
 
 journal.window.sources.email.gmail.recover.heading = oder mit einem Google-App-Passwort verbinden
 
 journal.window.sources.email.gmail.recover.heading.nooffer = mit einem Google-App-Passwort verbinden
 
-journal.window.sources.email.gmail.recover.intro = wenn Google die Anmeldung nicht zulässt, kannst du den Abgleich mit einem App-Passwort fortsetzen. Deine Nachrichten und deine Auswahl bleiben unverändert.
+journal.window.sources.email.gmail.recover.intro = wenn Google die Anmeldung nicht zulässt, kannst du den Abgleich mit einem App-Passwort fortsetzen. deine Nachrichten und deine Auswahl bleiben unverändert.
 
 journal.window.sources.email.gmail.recover.intro.nooffer = deine Nachrichten und deine Auswahl bleiben unverändert.
 
@@ -5435,17 +5435,17 @@ journal.window.sources.email.gmail.signout.warning = wenn möglich, bittet dein 
 
 journal.window.sources.email.gmail.stopped.alert = diese Google-Anmeldung funktioniert nicht mehr. Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an, um den Abgleich fortzusetzen.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
+journal.window.sources.email.gmail.stopped.alert.nooffer = diese Google-Anmeldung funktioniert nicht mehr. deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
 
-journal.window.sources.email.gmail.stopped.row = diese Google-Anmeldung funktioniert nicht mehr. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
+journal.window.sources.email.gmail.stopped.row = diese Google-Anmeldung funktioniert nicht mehr. es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. melde dich erneut an oder verwende ein App-Passwort.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = diese Google-Anmeldung funktioniert nicht mehr. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
+journal.window.sources.email.gmail.stopped.row.nooffer = diese Google-Anmeldung funktioniert nicht mehr. es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. verbinde das Postfach mit einem App-Passwort.
 
 journal.window.sources.email.gmail.stopped.signin = erneut mit Google anmelden
 
 journal.window.sources.email.gmail.switch.action = zu "mit Google anmelden" wechseln
 
-journal.window.sources.email.gmail.switch.body = stelle { $account } von einem App-Passwort auf eine Google-Anmeldung mit reinem Lesezugriff um. Dein Journal entfernt das gespeicherte App-Passwort. Nachrichten, die schon in deinem Journal sind, und deine aktuelle Auswahl bleiben unverändert.
+journal.window.sources.email.gmail.switch.body = stelle { $account } von einem App-Passwort auf eine Google-Anmeldung mit reinem Lesezugriff um. dein Journal entfernt das gespeicherte App-Passwort. Nachrichten, die schon in deinem Journal sind, und deine aktuelle Auswahl bleiben unverändert.
 
 journal.window.sources.email.gmail.switch.error.account = du hast dich mit { $actual } angemeldet. melde dich mit { $expected } an, um dieses Postfach umzustellen.
 
@@ -5457,9 +5457,9 @@ journal.window.sources.email.gmail.switch.error.scope = dein Journal braucht rei
 
 journal.window.sources.email.gmail.switch.heading = zu "mit Google anmelden" wechseln
 
-journal.window.sources.email.gmail.switch.receipt = zu "mit Google anmelden" gewechselt. Dein App-Passwort wurde aus deinem Journal entfernt. Deine E-Mails und deine Auswahl blieben unverändert. Du kannst das alte App-Passwort bei Google löschen, wenn du es nicht mehr brauchst.
+journal.window.sources.email.gmail.switch.receipt = zu "mit Google anmelden" gewechselt. dein App-Passwort wurde aus deinem Journal entfernt. deine E-Mails und deine Auswahl blieben unverändert. du kannst das alte App-Passwort bei Google löschen, wenn du es nicht mehr brauchst.
 
-journal.window.sources.email.gmail.trust.surface = dein Journal bittet Google nur um Lesezugriff auf deine E-Mails und Einstellungen. Es sendet, ändert oder löscht nie etwas in Gmail. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
+journal.window.sources.email.gmail.trust.surface = dein Journal bittet Google nur um Lesezugriff auf deine E-Mails und Einstellungen. es sendet, ändert oder löscht nie etwas in Gmail. es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
 journal.window.sources.email.imap.attention.password.alert = dein E-Mail-Server akzeptiert dieses Passwort nicht mehr. aktualisiere das Passwort in den Einstellungen deines E-Mail-Anbieters oder erstelle dort ein neues. speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -5496,8 +5496,8 @@ journal.window.sources.email.imap.row.attention.unreachable = dein E-Mail-Server
 
 journal.window.sources.email.imap.runs.modal.body =
     { $quantity ->
-        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. Auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
-       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. Auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. auf deinem E-Mail-Server ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
 
 journal.window.sources.email.imap.steady.boundary1 = wenn du eine E-Mail auf deinem E-Mail-Server löschst, die schon in deinem Journal ist, verschwindet sie beim Abgleich aus dem Journal, ohne in dessen Papierkorb zu landen. solange sie auf deinem Server noch vorhanden ist, kannst du sie dort wiederherstellen und so zurückholen.
@@ -5567,15 +5567,15 @@ journal.window.sources.email.reason.drafts = Entwürfe
 
 journal.window.sources.email.row.attention.general = Gmail braucht deine Aufmerksamkeit, bevor der Abgleich weitergehen kann. es werden keine neuen Nachrichten übernommen.
 
-journal.window.sources.email.row.attention.imap = Gmail lässt dein Journal "Alle E-Mails" nicht über IMAP lesen. Es kommt nichts Neues hinzu.
+journal.window.sources.email.row.attention.imap = Gmail lässt dein Journal "Alle E-Mails" nicht über IMAP lesen. es kommt nichts Neues hinzu.
 
-journal.window.sources.email.row.attention.incomplete = die letzten E-Mail-Abgleiche wurden nicht abgeschlossen. Dein Journal versucht es weiter.
+journal.window.sources.email.row.attention.incomplete = die letzten E-Mail-Abgleiche wurden nicht abgeschlossen. dein Journal versucht es weiter.
 
-journal.window.sources.email.row.attention.password = Gmail akzeptiert dieses App-Passwort nicht mehr. Es kommt nichts Neues hinzu.
+journal.window.sources.email.row.attention.password = Gmail akzeptiert dieses App-Passwort nicht mehr. es kommt nichts Neues hinzu.
 
 journal.window.sources.email.row.attention.storage = neue E-Mails konnten nicht gespeichert werden. prüfe, ob dein Journal freien Speicherplatz hat.
 
-journal.window.sources.email.row.attention.unreachable = Gmail war gerade nicht erreichbar. Es kommt nichts Neues hinzu.
+journal.window.sources.email.row.attention.unreachable = Gmail war gerade nicht erreichbar. es kommt nichts Neues hinzu.
 
 journal.window.sources.email.row.bringing.in = { $done } von { $total } Nachrichten werden übernommen
 
@@ -5621,8 +5621,8 @@ journal.window.sources.email.row.scanning.empty = Kopfzeilen werden geprüft. Na
 
 journal.window.sources.email.runs.modal.body =
     { $quantity ->
-        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. In Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
-       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. In Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+        [one] dadurch kommt 1 E-Mail aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
+       *[other] dadurch kommen { $count } E-Mails aus dem Abgleich vom { $date } in den Papierkorb deines Journals. in Gmail ändert sich nichts. Nachrichten bleiben im Papierkorb, bis sie endgültig gelöscht werden. bis dahin kannst du sie wiederherstellen. gelöschte Nachrichten kommen bei einem späteren Abgleich nicht zurück.
     }
 
 journal.window.sources.email.runs.modal.confirm =
@@ -5779,8 +5779,8 @@ journal.window.sources.folders.heading = Ordner
 
 journal.window.sources.folders.items =
     { $quantity ->
-        [one] 1 Objekt
-       *[other] { $count } Objekte
+        [one] 1 Element
+       *[other] { $count } Elemente
     }
 
 journal.window.sources.folders.kind.documents = Dokumente
@@ -6297,7 +6297,7 @@ journal.window.sources.photos.picker.month.label = Monat
 
 journal.window.sources.photos.picker.open.day = Tag öffnen
 
-journal.window.sources.photos.picker.select.aria = Foto von { $when } auswählen
+journal.window.sources.photos.picker.select.aria = Foto vom { $when } auswählen
 
 journal.window.sources.photos.ready.lede = schalte Fotos in der solstone-App auf einem iPhone, iPad oder Mac ein, um deine Fotomediathek zu prüfen. erst wenn du hierher zurückkehrst und den Zeitraum auswählst, werden Fotos aus deiner Mediathek übernommen.
 
@@ -6700,7 +6700,7 @@ journal.window.support.report.automatic.disclosure = das Journal sendet von sich
 
 journal.window.support.report.open = einen Bericht erstellen
 
-journal.window.support.report.review.disclosure = erstelle hier einen Bericht oder verwende "das hier melden" neben einem Fehler. du prüfst alles, bevor das Journal die Support-Website öffnet.
+journal.window.support.report.review.disclosure = erstelle hier einen Bericht oder verwende "dies melden" neben einem Fehler. du prüfst alles, bevor das Journal die Support-Website öffnet.
 
 journal.window.support.requests.link = Anfragen verfolgen
 
@@ -6747,7 +6747,7 @@ journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.aga
 
 journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = dieses ChatGPT-Konto kann nicht fürs Denken verwendet werden. wähl auf der Seite Denken einen anderen Anbieter
 
-journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = der verbleibende Inhalt dieses Tags passt nach dem Kürzen immer noch nicht ins Modell auf dem Gerät. es versucht es weiter
+journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = der verbleibende Inhalt dieses Tags passt nach dem Kürzen immer noch nicht ins Modell auf dem Gerät. es wird weiter versucht
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = wartet auf den automatischen erneuten Versuch. noch ist keine Aktion nötig
 
@@ -6813,7 +6813,7 @@ journal.window.system.health.index.failed.deletions = manche entfernten Einträg
 
 journal.window.system.health.index.failed.files = manche Journalaktualisierungen konnten der Suche nicht hinzugefügt werden.
 
-journal.window.system.health.index.newer.generation = eine neuere solstone-Version hat die Suche zuletzt aktualisiert, deshalb fügt diese ihr keine neuen Änderungen hinzu.
+journal.window.system.health.index.newer.generation = eine neuere solstone-Version hat die Suche zuletzt aktualisiert, deshalb fügt die hier laufende Version ihr keine neuen Änderungen hinzu.
 
 journal.window.system.health.index.ok = die Suche ist mit deinem Journal auf dem neuesten Stand.
 
@@ -6899,11 +6899,11 @@ journal.window.settings.spoken.readiness.ready.baseline.local = auf dem Computer
 
 journal.window.settings.spoken.readiness.ready.baseline.confidential = über die vertrauliche Verarbeitung bereit. kein zusätzlicher Sprachdownload nötig.
 
-journal.window.settings.spoken.readiness.auto.model.only = der Computer deines Journals lädt bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $model_size } an Sprachmodelldateien für { $language } sowie das lokale Sprach-Hilfsprogramm herunter. auf andere Geräte, auf denen du dein Journal ansiehst, wird nichts heruntergeladen, und du musst diese Seite nicht offen lassen.
+journal.window.settings.spoken.readiness.auto.model.only = der Computer deines Journals lädt bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $model_size } an Spracherkennungsmodelldateien für { $language } sowie das lokale Sprach-Hilfsprogramm herunter. auf andere Geräte, auf denen du dein Journal ansiehst, wird nichts heruntergeladen, und du musst diese Seite nicht offen lassen.
 
 journal.window.settings.spoken.readiness.auto.total = der Computer deines Journals lädt bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $total_size } an Sprachdateien für { $language } herunter. auf andere Geräte, auf denen du dein Journal ansiehst, wird nichts heruntergeladen, und du musst diese Seite nicht offen lassen.
 
-journal.window.settings.spoken.readiness.auto.zero.extra = { $language } nutzt Sprachmodelldateien mit, die bereits auf dem Computer deines Journals liegen, daher ist kein zusätzlicher Modelldownload nötig.
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } nutzt Spracherkennungsmodelldateien mit, die bereits auf dem Computer deines Journals liegen, daher ist kein zusätzlicher Modelldownload nötig.
 
 journal.window.settings.spoken.readiness.manual = automatische Sprachpaket-Downloads sind für dein Journal ausgeschaltet. Aufnahmen, die auf { $language } eingestellt sind, warten, bis du { $language } unten unter Sprachpakete installierst.
 
@@ -6968,9 +6968,9 @@ journal.window.settings.speech.packs.metered.unknown = der Computer deines Journ
 
 journal.window.settings.speech.packs.tier.pilot = lokale Pilotversion
 
-journal.window.settings.speech.packs.state.not.installed.auto.model.only = nicht installiert · lädt bei Bedarf automatisch herunter (etwa { $model_size } Modelldateien + Sprach-Hilfsprogramm)
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = nicht installiert · wird bei Bedarf automatisch heruntergeladen (etwa { $model_size } Modelldateien + Sprach-Hilfsprogramm)
 
-journal.window.settings.speech.packs.state.not.installed.auto.total = nicht installiert · lädt bei Bedarf automatisch herunter (etwa { $total_size })
+journal.window.settings.speech.packs.state.not.installed.auto.total = nicht installiert · wird bei Bedarf automatisch heruntergeladen (etwa { $total_size })
 
 journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = nicht installiert · verwendet bei Bedarf Sprachdateien, die schon auf dem Computer deines Journals liegen (kein zusätzlicher Download)
 
@@ -7679,7 +7679,7 @@ journal.window.sources.bluesky.row.retrying = { $account } wartet auf den Konto-
 
 journal.window.sources.bluesky.row.attention.one = { $account } braucht Aufmerksamkeit. es kommt nichts Neues hinzu; Einträge, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.bluesky.row.attention.many = { $attention } von { $total } Konten brauchen Aufmerksamkeit.
+journal.window.sources.bluesky.row.attention.many = Konten, die Aufmerksamkeit brauchen: { $attention } von { $total }.
 
 journal.window.sources.bluesky.row.off = Verbindung getrennt. Einträge, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -7723,7 +7723,7 @@ journal.window.sources.bluesky.connect.field.hint = funktioniert mit Bluesky-Han
 
 journal.window.sources.bluesky.connect.action = Konto im Browser bestätigen
 
-journal.window.sources.bluesky.waiting.heading = warte auf Anmeldung
+journal.window.sources.bluesky.waiting.heading = wartet auf Anmeldung
 
 journal.window.sources.bluesky.waiting.body = schließe die Anmeldung für { $handle } im Browser ab und kehre dann hierher zurück. es wird nichts gespeichert, bis du deine Auswahl bestätigst.
 
@@ -7733,7 +7733,7 @@ journal.window.sources.bluesky.waiting.cancel = Anmeldung abbrechen
 
 journal.window.sources.bluesky.waiting.fallback.summary = du wurdest nach der Anmeldung nicht automatisch zurückgeleitet?
 
-journal.window.sources.bluesky.waiting.fallback.body = füge die vollständige Webadresse ein, zu der dein Browser nach der Anmeldung weitergeleitet hat.
+journal.window.sources.bluesky.waiting.fallback.body = füge die vollständige Webadresse ein, zu der dein Browser nach der Anmeldung weitergeleitet wurde.
 
 journal.window.sources.bluesky.waiting.fallback.label = Webadresse der Weiterleitung
 
@@ -7799,7 +7799,7 @@ journal.window.sources.bluesky.confirm.zero.note = eine ausgewählte Art mit der
 
 journal.window.sources.bluesky.confirm.kinds.err = wähle mindestens eine Art aus, die übernommen werden soll.
 
-journal.window.sources.bluesky.confirm.unsupported.summary = Weitere nicht übernommene Sammlungen ({ $count })
+journal.window.sources.bluesky.confirm.unsupported.summary = weitere nicht übernommene Sammlungen ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = dein Journal ignoriert diese Sammlungen, ohne sie zu speichern:
 
@@ -8298,7 +8298,7 @@ journal.window.atmosphere.handle.opt.default.desc = kein zusätzlicher Name nöt
 journal.window.atmosphere.handle.opt.default.title = @{ $default_handle } behalten
 journal.window.atmosphere.handle.opt.domain.desc = nutze eine Domain, die dir schon gehört, etwa alice.example. deine Website, E-Mail und dein Domain-Zertifikat bleiben unberührt.
 journal.window.atmosphere.handle.opt.domain.title = eigene Domain nutzen
-journal.window.atmosphere.handle.opt.sme.desc = wer zuerst kommt, mahlt zuerst – in deinem eigenen Schriftsystem. wird auch im DNS aufgelöst, solange dein Journal offline ist.
+journal.window.atmosphere.handle.opt.sme.desc = wer zuerst kommt, mahlt zuerst – in deinem eigenen Schriftsystem. wird im DNS auch dann aufgelöst, wenn dein Journal offline ist.
 journal.window.atmosphere.handle.opt.sme.title = @name.solstone.me wählen
 journal.window.atmosphere.handle.review.cta = Prüfung anfordern
 journal.window.atmosphere.handle.state.available = @{ $handle } ist verfügbar. nichts wird reserviert oder veröffentlicht, bis du im Prüfschritt bestätigst.
@@ -8335,7 +8335,7 @@ journal.window.atmosphere.overview.endpoint.lapsed.cta = Diensteportal öffnen
 journal.window.atmosphere.overview.endpoint.lapsed.detail = die Live-Erreichbarkeit pausiert, solange solstone.me nicht aktiv ist. deine Serveradresse bleibt reserviert, jeder Handle-DNS-Eintrag bleibt bestehen (ein Standard-Handle pausiert die Abfrage, solange die Erreichbarkeit pausiert), und du kannst deine Identität jederzeit zu einem anderen Host umziehen. öffne das Diensteportal, um die Erreichbarkeit fortzusetzen.
 journal.window.atmosphere.overview.handle.domain.lost = DNS-Eintrag stimmt nicht überein
 journal.window.atmosphere.overview.handle.verified = im DNS bestätigt
-journal.window.atmosphere.overview.handle.verified.cached.detail = zuletzt bestätigt: { $last_verified_at }. wird auch im DNS aufgelöst, solange dein Journal offline ist.
+journal.window.atmosphere.overview.handle.verified.cached.detail = zuletzt bestätigt: { $last_verified_at }. wird im DNS auch dann aufgelöst, wenn dein Journal offline ist.
 journal.window.atmosphere.overview.handle.verified.default.cached.detail = zuletzt bestätigt: { $last_verified_at }. das Standard-Handle antwortet, solange dein Journal online ist; wechsle jederzeit zu einem eigenen Handle, damit es auch offline im DNS aufgelöst wird.
 journal.window.atmosphere.page.lede = eine übertragbare Identität über Bluesky, private Spaces und offene Atmosphere-Apps hinweg. dein Journal ist dein persönlicher Datenserver, sodass deine Beiträge und deine soziale Identität auf deinem eigenen Computer liegen statt in einer fremden Cloud.
 journal.window.atmosphere.page.primer.p1.body = melde dich bei Bluesky an, teile private Spaces aus deinem Journal und nutze andere Atmosphere-Apps mit einem einzigen Handle. wenn du Bluesky schon nutzt, hast du schon ein Atmosphere-Konto.
@@ -8380,7 +8380,7 @@ journal.window.atmosphere.running = dein Server läuft in deinem Journal.
 journal.window.atmosphere.saved = verschlüsselte Serversicherung in deinem Journal als { $file } gespeichert. kopiere sie an einen sicheren Ort.
 journal.window.atmosphere.signin.appview.note = Relays empfangen deine öffentlichen Beiträge, solange dein Journal online ist. App-Indizes von Drittanbietern entscheiden selbst, ob und wann sie Beiträge von neu selbst betriebenen Servern anzeigen.
 journal.window.atmosphere.signin.handle.label = Handle
-journal.window.atmosphere.signin.section.intro = wenn eine App nach deinem Hosting-Anbieter fragt, wähle "eigener Server" und gib unten die Serveradresse deines Journals ein.
+journal.window.atmosphere.signin.section.intro = wenn eine App nach deinem Hosting-Anbieter fragt, wähle "eigener Server" und gib die unten angezeigte Serveradresse deines Journals ein.
 journal.window.atmosphere.signin.section.title = bei Bluesky und Atmosphere-Apps anmelden
 journal.window.atmosphere.signin.sharing.cta = für das Teilen aus dem Journal nutzen
 journal.window.atmosphere.start.button = Bereitstellung starten
@@ -8447,15 +8447,15 @@ journal.window.network.reach.bar.closed = für andere Geräte in deinem Netzwerk
 journal.window.network.reach.bar.hosted = von überall erreichbar · privates Netzwerk
 journal.window.network.reach.bar.local = in deinem eigenen Netzwerk erreichbar
 journal.window.network.reach.bar.settings = Verbindungseinstellungen
-journal.window.sources.bluesky.confirm.est.gloss = älterer Verlauf wird von neu nach alt verarbeitet und lässt der heutigen Journal-Arbeit den Vortritt. du kannst ihn unter Zustand pausieren.
-journal.window.sources.bluesky.confirm.est.unknown.gloss = dein Journal zählt Segmente, Tage und Gedanken, während es den Verlauf des Kontos liest. älterer Verlauf lässt der heutigen Arbeit den Vortritt und kann unter Zustand pausiert werden.
+journal.window.sources.bluesky.confirm.est.gloss = älterer Verlauf wird von neu nach alt verarbeitet und lässt der heutigen Journal-Arbeit den Vortritt. du kannst ihn unter Status pausieren.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = dein Journal zählt Segmente, Tage und Gedanken, während es den Verlauf des Kontos liest. älterer Verlauf lässt der heutigen Arbeit den Vortritt und kann unter Status pausiert werden.
 journal.window.sources.bluesky.err.storage = das konnte nicht in deinem Journal gespeichert werden. prüfe, ob dein Journal freien Speicherplatz hat, und versuch es noch einmal.
 journal.window.sources.bluesky.row.action.choose = auswählen, was hereinkommt
 journal.window.sources.bluesky.row.setting.up = angemeldet als { $account }. wähle aus, was hereinkommt, bevor etwas gespeichert wird.
-journal.window.sources.email.choose.estimate.gloss2 = ältere E-Mails werden von neu nach alt hinter der heutigen Aktivität verarbeitet. du kannst sie jederzeit unter Zustand pausieren oder fortsetzen.
-journal.window.sources.folders.photos.estimate.gloss.two = ältere Tage werden von neu nach alt hinter den letzten Tagen verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.email.choose.estimate.gloss2 = ältere E-Mails werden von neu nach alt hinter der heutigen Aktivität verarbeitet. du kannst sie jederzeit unter Status pausieren oder fortsetzen.
+journal.window.sources.folders.photos.estimate.gloss.two = ältere Tage werden von neu nach alt hinter den letzten Tagen verarbeitet. älteren Verlauf kannst du jederzeit unter Status pausieren oder fortsetzen.
 journal.window.sources.lunchmoney.back = Konten ändern
-journal.window.sources.lunchmoney.backfill.incomplete = älterer Verlauf wartet noch darauf, hereingenommen zu werden. dein Journal macht bei der nächsten Prüfung dort weiter, wo es aufgehört hat, oder du kannst jetzt prüfen.
+journal.window.sources.lunchmoney.backfill.incomplete = älterer Verlauf wartet noch darauf, hereinzukommen. dein Journal macht bei der nächsten Prüfung dort weiter, wo es aufgehört hat, oder du kannst jetzt prüfen.
 journal.window.sources.lunchmoney.developers.link = Entwicklerseite in Lunch Money öffnen
 journal.window.sources.lunchmoney.error.expired = für diese Einrichtungssitzung ist die Zeit abgelaufen. gib dein Token erneut ein, um fortzufahren.
 journal.window.sources.lunchmoney.error.timeout = Lunch Money hat zu lange für eine Antwort gebraucht. versuch es in einem Moment noch einmal.
@@ -8465,7 +8465,7 @@ journal.window.sources.lunchmoney.estimate.count = { $quantity ->
    *[other] { $count } Transaktionen
 }
 journal.window.sources.lunchmoney.estimate.gloss = ältere Transaktionen werden von neu nach alt hinter der heutigen Aktivität verarbeitet. älteren Verlauf kannst du jederzeit pausieren oder fortsetzen unter
-journal.window.sources.lunchmoney.estimate.gloss.plain = ältere Transaktionen werden von neu nach alt hinter der heutigen Aktivität verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.lunchmoney.estimate.gloss.plain = ältere Transaktionen werden nach der heutigen Aktivität verarbeitet, die neuesten zuerst. älteren Verlauf kannst du jederzeit unter Status pausieren oder fortsetzen.
 journal.window.sources.lunchmoney.estimate.span = { $quantity ->
     [one] 1 Transaktion ({ $oldest } bis { $newest })
    *[other] { $count } Transaktionen ({ $oldest } bis { $newest })
@@ -8484,7 +8484,7 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
     [one] { $year } wird hereingeholt (bisher 1 Transaktion)...
    *[other] { $year } wird hereingeholt (bisher { $count } Transaktionen)...
 }
-journal.window.sources.photos.estimate.gloss2 = ältere Tage werden von neu nach alt hinter den letzten Tagen verarbeitet. älteren Verlauf kannst du jederzeit unter Zustand pausieren oder fortsetzen.
+journal.window.sources.photos.estimate.gloss2 = ältere Tage werden nach den letzten Tagen verarbeitet, die neuesten zuerst. älteren Verlauf kannst du jederzeit unter Status pausieren oder fortsetzen.
 journal.window.sources.source.or.date.unit.label.other = andere Quellen
 
 journal.window.network.free.relay.sees = { $company } sieht, dass eine Verbindung bestand.

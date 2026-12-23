@@ -68,7 +68,7 @@ journal.window.items.empty.kind = pas encore de { $kind } dans ton journal.
 
 journal.window.items.empty.scope.kind = pas encore de { $kind } provenant de { $scope }.
 
-journal.window.items.empty.sub = rien dans { $sub } pour l’instant.
+journal.window.items.empty.sub = rien dans "{ $sub }" pour l’instant.
 
 journal.window.items.error.item = impossible de charger cet élément.
 
@@ -384,7 +384,7 @@ journal.window.settings.button.label.copy = copier
 
 journal.window.settings.button.label.delete.logs = effacer les anciens logs
 
-journal.window.settings.button.label.disconnect = se déconnecter
+journal.window.settings.button.label.disconnect = déconnecter
 
 journal.window.settings.button.label.done = terminé
 
@@ -508,7 +508,7 @@ journal.window.settings.clues.banner.neighbor = { $quantity ->
        *[other] { $count } noms figurent maintenant parmi les indices de { $other_facet }.
     }
 
-journal.window.settings.clues.banner.partial = { $done } sur { $total } ont été modifiés dans { $facet_name }. { $failed } n’ont pas pu être modifiés et restent sélectionnés pour que tu puisses réessayer.
+journal.window.settings.clues.banner.partial = { $done } sur { $total } mis à jour dans { $facet_name }. ce qui n’a pas pu être modifié ({ $failed }) reste sélectionné pour que tu puisses réessayer.
 
 journal.window.settings.clues.banner.review = vérifier { $facet_name }
 
@@ -746,7 +746,7 @@ journal.window.settings.config.detail.also.removing.erased.things.from.backups =
 
 journal.window.settings.config.detail.backend = Moteur non valide :{ $slot1 }{ $backend }. Valeurs possibles :{ $slot2 }{ $allowed }
 
-journal.window.settings.config.detail.erase.window.days = jours avant que la corbeille n’efface : un entier de{ $slot1 }{ $min }{ $slot2 }à{ $slot3 }{ $max }
+journal.window.settings.config.detail.erase.window.days = jours avant que la corbeille n’efface : un entier de{ $slot1 }{ $min }{ $slot2 }à{ $slot3 }{ $max }
 
 journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled doit être un booléen
 
@@ -876,7 +876,7 @@ journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.
 
 journal.window.settings.consent.settings.feedback.yes.open.it = oui, ouvrir l’accès
 
-journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = ce qu’un agent a déjà lu reste de leur côté.
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = ce qu’un agent a déjà lu reste de son côté.
 
 journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = ce qu’un agent a déjà lu reste de son côté.
 
@@ -940,7 +940,7 @@ journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from
 
 journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = son import est dans la corbeille. récupère d’abord l’import, puis récupère cet élément.
 
-journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = ton journal conserve les médias archivés avant de noter où se trouve chaque fichier, car il ne peut pas les retirer de cette archive de façon sûre.
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = les médias que ton journal a archivés avant de noter où se trouve chaque fichier ne peuvent pas être retirés de cette archive de façon sûre. l’archive les conserve donc.
 
 journal.window.settings.consent.trash.copy.location.location = localisation
 
@@ -1018,11 +1018,11 @@ journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = si tu as gardé quelque chose d’identique à ce que tu as effacé, comme une copie du même fichier, cette partie reste dans ce que tu as gardé.
 
-journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = cela ne touche ni un ancien lieu de sauvegarde, ni les sauvegardes faites quand ton journal était dans un autre dossier, ni les médias archivés avant que chaque fichier ait un lieu noté, ni les copies faites par tes autres appareils, ni ce qui a été effacé avant que ton journal le puisse.
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = cela ne touche ni un ancien lieu de sauvegarde, ni les sauvegardes faites quand ton journal était dans un autre dossier, ni les médias que ton journal a archivés avant de noter l’emplacement de chaque fichier, ni les copies faites par tes autres appareils, ni ce qui a été effacé avant que ton journal le puisse.
 
 journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = ce que ton journal a écrit à son sujet dans ce que tu gardes, comme la fiche d’une personne, peut rester dans les sauvegardes d’avant l’effacement.
 
-journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = cela couvre les sauvegardes à l’emplacement actuel, y compris celles gardées avant de restaurer ce journal, ainsi que les archives de médias. une archive de médias conserve les médias que tu as encore.
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = cela couvre les sauvegardes à l’emplacement actuel, y compris celles conservées d’avant la restauration de ce journal, ainsi que les archives de médias. une archive de médias conserve les médias que tu as encore.
 
 journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = dans "effacer maintenant", la case est décochée chaque fois. les éléments effacés à la date prévue restent dans tes sauvegardes.
 
@@ -1032,7 +1032,7 @@ journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = les segments qui y ont été classés restent dans ton journal.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = les personnes et segments qui étaient dans la corbeille lors du vidage ont gardé leurs données vocales.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = les personnes et segments qui étaient dans la corbeille lors de l’effacement des données vocales ont gardé les leurs.
 
 journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = récupérer remet les données effacées et remplace ce qui a été refait depuis pour les mêmes segments et personnes, y compris les personnes que tu as nommées.
 
@@ -1146,7 +1146,7 @@ journal.window.settings.facet.mute.toast = "{ $facet }" est en pause. son histor
 
 journal.window.settings.facet.mute.toast.unmute = réactiver
 
-journal.window.settings.facet.receipt.erase.date = effacement le { $erase_day } si tu ne la récupères pas.
+journal.window.settings.facet.receipt.erase.date = effacement prévu { $erase_day } si tu ne la récupères pas.
 
 journal.window.settings.facet.receipt.erase.failed = impossible d’effacer cette facette
 
@@ -1407,7 +1407,7 @@ journal.window.settings.garmin.response.busy = ton journal vérifie déjà { $sl
 
 journal.window.settings.garmin.response.invalidexpiry = saisis une date d’expiration au format { $slot1 } ou laisse le champ vide.
 
-journal.window.settings.garmin.response.invalidkey = cette clé API personnelle { $slot1 } est incomplète. elle commence par { $slot2 }.
+journal.window.settings.garmin.response.invalidkey = ce n’est pas une clé d’API personnelle { $slot1 } complète. elle commence par { $slot2 }.
 
 journal.window.settings.garmin.response.invalidrange = saisis une période valide qui se termine aujourd’hui ou avant.
 
@@ -1477,7 +1477,7 @@ journal.window.settings.garmin.runs.summary = { $quantity ->
        *[other] synchronisations ({ $count })
     }
 
-journal.window.settings.garmin.runs.synced.on = synchronisation du { $day }
+journal.window.settings.garmin.runs.synced.on = synchronisation : { $day }
 
 journal.window.settings.granola.attention.meeting.count = { $quantity ->
         [one] la réunion déjà dans ton journal y reste.
@@ -1527,7 +1527,7 @@ journal.window.settings.granola.meetings.in.journal = { $count }{ $slot1 }dans t
 
 journal.window.settings.granola.meetings.none = rien pour l’instant
 
-journal.window.settings.granola.paste.access = { $slot1 } a refusé la clé. l’accès à l’API exige { $slot2 } ou Enterprise. Avec Enterprise, il faut parfois qu’un administrateur l’autorise.
+journal.window.settings.granola.paste.access = { $slot1 } a refusé la clé. l’accès à l’API exige { $slot2 } ou Enterprise. avec Enterprise, il faut parfois qu’un administrateur l’autorise.
 
 journal.window.settings.granola.paste.key = { $slot1 } n’a pas accepté la clé. copie-la de nouveau depuis { $slot2 } ou crée-en une nouvelle.
 
@@ -1539,11 +1539,11 @@ journal.window.settings.granola.progress.meeting.count = { $quantity ->
        *[other] { $meetings } réunions pour l’instant.
     }
 
-journal.window.settings.granola.response.access = { $slot1 } a refusé la clé. l’accès à l’API exige { $slot2 } ou Enterprise. Avec Enterprise, un administrateur peut le désactiver.
+journal.window.settings.granola.response.access = { $slot1 } a refusé la clé. l’accès à l’API exige { $slot2 } ou Enterprise. avec Enterprise, un administrateur peut le désactiver.
 
 journal.window.settings.granola.response.busy = ton journal vérifie déjà { $slot1 }. réessaie à la fin de la vérification.
 
-journal.window.settings.granola.response.invalidkey = cette clé API personnelle { $slot1 } est incomplète. elle commence par { $slot2 }.
+journal.window.settings.granola.response.invalidkey = ce n’est pas une clé d’API personnelle { $slot1 } complète. elle commence par { $slot2 }.
 
 journal.window.settings.granola.response.key = { $slot1 } n’accepte plus cette clé. elle est peut-être révoquée ou expirée. ajoute une nouvelle clé pour continuer.
 
@@ -1775,7 +1775,7 @@ journal.window.settings.option.label.about = à propos
 
 journal.window.settings.option.label.all.streams = tous les flux de données
 
-journal.window.settings.option.label.auto.detect.best.available.runtime = auto - détecter le meilleur moteur disponible
+journal.window.settings.option.label.auto.detect.best.available.runtime = auto - détecter le meilleur environnement d’exécution disponible
 
 journal.window.settings.option.label.auto.use.gpu.if.available.else = auto - utiliser le { $slot1 } si disponible, sinon le { $slot2 }
 
@@ -1783,7 +1783,7 @@ journal.window.settings.option.label.confidential.processing = traitement confid
 
 journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - processeur uniquement
 
-journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - forcer le moteur { $slot2 }
+journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - forcer l’environnement d’exécution { $slot2 }
 
 journal.window.settings.option.label.facets = facettes
 
@@ -2938,9 +2938,9 @@ journal.window.settings.removal.history.group.segment.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.speakers.count = { $quantity ->
-        [one] { $count } élément de ce que ton journal conserve sur les voix
-        [many] { $count } d’éléments de ce que ton journal conserve sur les voix
-       *[other] { $count } éléments de ce que ton journal conserve sur les voix
+        [one] { $count } élément que ton journal conserve sur les voix
+        [many] { $count } d’éléments que ton journal conserve sur les voix
+       *[other] { $count } éléments que ton journal conserve sur les voix
     }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
@@ -2955,7 +2955,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
        *[other] { $count } entraînements
     }
 
-journal.window.settings.removal.history.imported.day = importé le { $imported_day }
+journal.window.settings.removal.history.imported.day = importé : { $imported_day }
 
 journal.window.settings.removal.history.visible.count = affichage des { $shown } derniers sur { $total }.
 
@@ -3249,7 +3249,7 @@ journal.window.settings.settings.feedback.maximum.of.rules.allowed = 50 règles 
 
 journal.window.settings.settings.feedback.name.is.required = le nom est requis
 
-journal.window.settings.settings.feedback.new.personal.api.key = nouvelle clé API personnelle
+journal.window.settings.settings.feedback.new.personal.api.key = nouvelle clé d’API personnelle
 
 journal.window.settings.settings.feedback.no.emoji.available = aucun emoji disponible
 
@@ -3263,9 +3263,9 @@ journal.window.settings.settings.feedback.not.one.emoji = il faut un seul emoji.
 
 journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = rien n’a changé dans ton journal.
 
-journal.window.settings.settings.feedback.paste.your.personal.api.key.from = colle d’abord ta clé API personnelle de { $slot1 }.
+journal.window.settings.settings.feedback.paste.your.personal.api.key.from = colle d’abord ta clé d’API personnelle de { $slot1 }.
 
-journal.window.settings.settings.feedback.personal.api.key = clé API personnelle
+journal.window.settings.settings.feedback.personal.api.key = clé d’API personnelle
 
 journal.window.settings.settings.feedback.remove.failed = échec du retrait
 
@@ -3545,50 +3545,50 @@ journal.window.settings.trash.body.span = du { $first_day } au { $last_day }
 
 journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
         [one] { $count } entité ne pourra plus être récupérée.
-        [many] impossible de récupérer ensuite { $count } d’entités.
-       *[other] impossible de récupérer ensuite { $count } entités.
+        [many] { $count } d’entités ne pourront plus être récupérées.
+       *[other] { $count } entités ne pourront plus être récupérées.
     }
 
 journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
         [one] { $count } facette ne pourra plus être récupérée.
-        [many] impossible de récupérer ensuite { $count } de facettes.
-       *[other] impossible de récupérer ensuite { $count } facettes.
+        [many] { $count } de facettes ne pourront plus être récupérées.
+       *[other] { $count } facettes ne pourront plus être récupérées.
     }
 
 journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
         [one] { $count } élément ne pourra plus être récupéré.
-        [many] impossible de récupérer ensuite { $count } d’éléments.
-       *[other] impossible de récupérer ensuite { $count } éléments.
+        [many] { $count } d’éléments ne pourront plus être récupérés.
+       *[other] { $count } éléments ne pourront plus être récupérés.
     }
 
 journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
         [one] { $count } import ne pourra plus être récupéré.
-        [many] impossible de récupérer ensuite { $count } d’imports.
-       *[other] impossible de récupérer ensuite { $count } imports.
+        [many] { $count } d’imports ne pourront plus être récupérés.
+       *[other] { $count } imports ne pourront plus être récupérés.
     }
 
 journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
         [one] { $count } souvenir ne pourra plus être récupéré.
-        [many] impossible de récupérer ensuite { $count } de souvenirs.
-       *[other] impossible de récupérer ensuite { $count } souvenirs.
+        [many] { $count } de souvenirs ne pourront plus être récupérés.
+       *[other] { $count } souvenirs ne pourront plus être récupérés.
     }
 
 journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
         [one] { $count } segment ne pourra plus être récupéré.
-        [many] impossible de récupérer ensuite { $count } de segments.
-       *[other] impossible de récupérer ensuite { $count } segments.
+        [many] { $count } de segments ne pourront plus être récupérés.
+       *[other] { $count } segments ne pourront plus être récupérés.
     }
 
 journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
         [one] { $count } période ne pourra plus être récupérée.
-        [many] impossible de récupérer ensuite { $count } de périodes.
-       *[other] impossible de récupérer ensuite { $count } périodes.
+        [many] { $count } de périodes ne pourront plus être récupérées.
+       *[other] { $count } périodes ne pourront plus être récupérées.
     }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
         [one] { $count } entraînement ne pourra plus être récupéré.
-        [many] impossible de récupérer ensuite { $count } d’entraînements.
-       *[other] impossible de récupérer ensuite { $count } entraînements.
+        [many] { $count } d’entraînements ne pourront plus être récupérés.
+       *[other] { $count } entraînements ne pourront plus être récupérés.
     }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
@@ -3675,54 +3675,54 @@ journal.window.settings.trash.copy.loading.loading = chargement en cours…
 
 journal.window.settings.trash.copy.selectall.select.all = tout sélectionner
 
-journal.window.settings.trash.erase.day = effacement le { $erase_day }
+journal.window.settings.trash.erase.day = effacement prévu { $erase_day }
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
-        [one] effacement de { $count } entité dans ton journal.
-        [many] effacement de { $count } d’entités dans ton journal.
-       *[other] effacement de { $count } entités dans ton journal.
+        [one] { $count } entité effacée de ton journal.
+        [many] { $count } d’entités effacées de ton journal.
+       *[other] { $count } entités effacées de ton journal.
     }
 
 journal.window.settings.trash.erase.facet.count = { $quantity ->
-        [one] effacement de { $count } facette dans ton journal.
-        [many] effacement de { $count } de facettes dans ton journal.
-       *[other] effacement de { $count } facettes dans ton journal.
+        [one] { $count } facette effacée de ton journal.
+        [many] { $count } de facettes effacées de ton journal.
+       *[other] { $count } facettes effacées de ton journal.
     }
 
 journal.window.settings.trash.erase.generic.count = { $quantity ->
-        [one] effacement de { $count } élément dans ton journal.
-        [many] effacement de { $count } d’éléments dans ton journal.
-       *[other] effacement de { $count } éléments dans ton journal.
+        [one] { $count } élément effacé de ton journal.
+        [many] { $count } d’éléments effacés de ton journal.
+       *[other] { $count } éléments effacés de ton journal.
     }
 
 journal.window.settings.trash.erase.import.count = { $quantity ->
-        [one] effacement de { $count } import dans ton journal.
-        [many] effacement de { $count } d’imports dans ton journal.
-       *[other] effacement de { $count } imports dans ton journal.
+        [one] { $count } import effacé de ton journal.
+        [many] { $count } d’imports effacés de ton journal.
+       *[other] { $count } imports effacés de ton journal.
     }
 
 journal.window.settings.trash.erase.memory.count = { $quantity ->
-        [one] effacement de { $count } souvenir dans ton journal.
-        [many] effacement de { $count } de souvenirs dans ton journal.
-       *[other] effacement de { $count } souvenirs dans ton journal.
+        [one] { $count } souvenir effacé de ton journal.
+        [many] { $count } de souvenirs effacés de ton journal.
+       *[other] { $count } souvenirs effacés de ton journal.
     }
 
 journal.window.settings.trash.erase.segment.count = { $quantity ->
-        [one] effacement de { $count } segment dans ton journal.
-        [many] effacement de { $count } de segments dans ton journal.
-       *[other] effacement de { $count } segments dans ton journal.
+        [one] { $count } segment effacé de ton journal.
+        [many] { $count } de segments effacés de ton journal.
+       *[other] { $count } segments effacés de ton journal.
     }
 
 journal.window.settings.trash.erase.stretch.count = { $quantity ->
-        [one] effacement de { $count } période dans ton journal.
-        [many] effacement de { $count } de périodes dans ton journal.
-       *[other] effacement de { $count } périodes dans ton journal.
+        [one] { $count } période effacée de ton journal.
+        [many] { $count } de périodes effacées de ton journal.
+       *[other] { $count } périodes effacées de ton journal.
     }
 
 journal.window.settings.trash.erase.workout.count = { $quantity ->
-        [one] effacement de { $count } entraînement dans ton journal.
-        [many] effacement de { $count } d’entraînements dans ton journal.
-       *[other] effacement de { $count } entraînements dans ton journal.
+        [one] { $count } entraînement effacé de ton journal.
+        [many] { $count } d’entraînements effacés de ton journal.
+       *[other] { $count } entraînements effacés de ton journal.
     }
 
 journal.window.settings.trash.kind.label.entity.entity = entité
@@ -3754,39 +3754,39 @@ journal.window.settings.trash.kind.label.stretch.stretch.of.time = période
 journal.window.settings.trash.kind.label.workout.workout = entraînement
 
 journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
-        [one] effacement de { $erased } sur { $selected_quantity ->
+        [one] { $erased } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. les autres éléments n’ont pas pu être effacés et sont toujours dans la corbeille.
-        [many] effacement de { $erased } sur { $selected_quantity ->
+    } effacé. les autres éléments n’ont pas pu être effacés et sont toujours dans la corbeille.
+        [many] { $erased } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. les autres éléments n’ont pas pu être effacés et sont toujours dans la corbeille.
-       *[other] effacement de { $erased } sur { $selected_quantity ->
+    } effacés. les autres éléments n’ont pas pu être effacés et sont toujours dans la corbeille.
+       *[other] { $erased } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. les autres éléments n’ont pas pu être effacés et sont toujours dans la corbeille.
+    } effacés. les autres éléments n’ont pas pu être effacés et sont toujours dans la corbeille.
     }
 
 journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
-        [one] effacement de { $erased } sur { $selected_quantity ->
+        [one] { $erased } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. l’autre élément n’a pas pu être effacé et est toujours dans la corbeille.
-        [many] effacement de { $erased } sur { $selected_quantity ->
+    } effacé. l’autre élément n’a pas pu être effacé et est toujours dans la corbeille.
+        [many] { $erased } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. l’autre élément n’a pas pu être effacé et est toujours dans la corbeille.
-       *[other] effacement de { $erased } sur { $selected_quantity ->
+    } effacés. l’autre élément n’a pas pu être effacé et est toujours dans la corbeille.
+       *[other] { $erased } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. l’autre élément n’a pas pu être effacé et est toujours dans la corbeille.
+    } effacés. l’autre élément n’a pas pu être effacé et est toujours dans la corbeille.
     }
 
 journal.window.settings.trash.receipt.gone.additional = { $quantity ->
@@ -3796,87 +3796,87 @@ journal.window.settings.trash.receipt.gone.additional = { $quantity ->
     }
 
 journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
-        [one] récupération de { $recovered } sur { $selected_quantity ->
+        [one] { $recovered } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. les autres éléments n’ont pas pu être récupérés et sont toujours dans la corbeille.
-        [many] récupération de { $recovered } sur { $selected_quantity ->
+    } récupéré. les autres éléments n’ont pas pu être récupérés et sont toujours dans la corbeille.
+        [many] { $recovered } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. les autres éléments n’ont pas pu être récupérés et sont toujours dans la corbeille.
-       *[other] récupération de { $recovered } sur { $selected_quantity ->
+    } récupérés. les autres éléments n’ont pas pu être récupérés et sont toujours dans la corbeille.
+       *[other] { $recovered } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. les autres éléments n’ont pas pu être récupérés et sont toujours dans la corbeille.
+    } récupérés. les autres éléments n’ont pas pu être récupérés et sont toujours dans la corbeille.
     }
 
 journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
-        [one] récupération de { $recovered } sur { $selected_quantity ->
+        [one] { $recovered } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. l’autre élément n’a pas pu être récupéré et est toujours dans la corbeille.
-        [many] récupération de { $recovered } sur { $selected_quantity ->
+    } récupéré. l’autre élément n’a pas pu être récupéré et est toujours dans la corbeille.
+        [many] { $recovered } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. l’autre élément n’a pas pu être récupéré et est toujours dans la corbeille.
-       *[other] récupération de { $recovered } sur { $selected_quantity ->
+    } récupérés. l’autre élément n’a pas pu être récupéré et est toujours dans la corbeille.
+       *[other] { $recovered } sur { $selected_quantity ->
         [one] { $selected }
         [many] { $selected }
        *[other] { $selected }
-    }. l’autre élément n’a pas pu être récupéré et est toujours dans la corbeille.
+    } récupérés. l’autre élément n’a pas pu être récupéré et est toujours dans la corbeille.
     }
 
 journal.window.settings.trash.recover.entity.count = { $quantity ->
-        [one] récupération de { $count } entité.
-        [many] récupération de { $count } d’entités.
-       *[other] récupération de { $count } entités.
+        [one] { $count } entité récupérée.
+        [many] { $count } d’entités récupérées.
+       *[other] { $count } entités récupérées.
     }
 
 journal.window.settings.trash.recover.facet.count = { $quantity ->
-        [one] récupération de { $count } facette.
-        [many] récupération de { $count } de facettes.
-       *[other] récupération de { $count } facettes.
+        [one] { $count } facette récupérée.
+        [many] { $count } de facettes récupérées.
+       *[other] { $count } facettes récupérées.
     }
 
 journal.window.settings.trash.recover.generic.count = { $quantity ->
-        [one] récupération de { $count } élément.
-        [many] récupération de { $count } d’éléments.
-       *[other] récupération de { $count } éléments.
+        [one] { $count } élément récupéré.
+        [many] { $count } d’éléments récupérés.
+       *[other] { $count } éléments récupérés.
     }
 
 journal.window.settings.trash.recover.import.count = { $quantity ->
-        [one] récupération de { $count } import.
-        [many] récupération de { $count } d’imports.
-       *[other] récupération de { $count } imports.
+        [one] { $count } import récupéré.
+        [many] { $count } d’imports récupérés.
+       *[other] { $count } imports récupérés.
     }
 
 journal.window.settings.trash.recover.memory.count = { $quantity ->
-        [one] récupération de { $count } souvenir.
-        [many] récupération de { $count } de souvenirs.
-       *[other] récupération de { $count } souvenirs.
+        [one] { $count } souvenir récupéré.
+        [many] { $count } de souvenirs récupérés.
+       *[other] { $count } souvenirs récupérés.
     }
 
 journal.window.settings.trash.recover.segment.count = { $quantity ->
-        [one] récupération de { $count } segment.
-        [many] récupération de { $count } de segments.
-       *[other] récupération de { $count } segments.
+        [one] { $count } segment récupéré.
+        [many] { $count } de segments récupérés.
+       *[other] { $count } segments récupérés.
     }
 
 journal.window.settings.trash.recover.stretch.count = { $quantity ->
-        [one] récupération de { $count } période.
-        [many] récupération de { $count } de périodes.
-       *[other] récupération de { $count } périodes.
+        [one] { $count } période récupérée.
+        [many] { $count } de périodes récupérées.
+       *[other] { $count } périodes récupérées.
     }
 
 journal.window.settings.trash.recover.workout.count = { $quantity ->
-        [one] récupération de { $count } entraînement.
-        [many] récupération de { $count } d’entraînements.
-       *[other] récupération de { $count } entraînements.
+        [one] { $count } entraînement récupéré.
+        [many] { $count } d’entraînements récupérés.
+       *[other] { $count } entraînements récupérés.
     }
 
 journal.window.settings.trash.refusal.facets.named = récupère d’abord { $facet_name } dans la corbeille, puis récupère cet élément.
@@ -3975,7 +3975,7 @@ journal.window.settings.validation.invalid = non valide
 
 journal.window.settings.visible.text.a.line.when.you.remove.something = une ligne quand tu retires un élément, puis une autre s’il revient de la corbeille ou s’il est effacé : quoi, quand et où. cet historique ne conserve jamais ce que l’élément contenait.
 
-journal.window.settings.visible.text.abort.parakeet.model.work.if.it = arrête le modèle { $slot1 } s’il dépasse ce délai
+journal.window.settings.visible.text.abort.parakeet.model.work.if.it = interrompre le traitement du modèle { $slot1 } s’il dépasse ce délai
 
 journal.window.settings.visible.text.about.this.many.for.each.screen = environ ce nombre d’images par écran pour chaque enregistrement de 5 minutes. plus d’images, plus de détails et de jetons.
 
@@ -3983,13 +3983,13 @@ journal.window.settings.visible.text.action.log = historique des actions
 
 journal.window.settings.visible.text.add.activity = ajouter une activité
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = les agents connectés à ton journal peuvent recevoir une photo de profil. une suggestion est signalée comme telle. tu peux désactiver les photos de profil par agent. un agent limité à certaines facettes ne reçoit une photo que si elle vient d’une réunion dans l’une de ces facettes.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = les agents que tu connectes à ton journal peuvent recevoir la photo de profil d’une personne. si une photo est suggérée, elle est signalée comme telle à la réception. tu peux désactiver les photos de profil pour chaque agent. un agent connecté qui ne peut voir que certaines facettes ne reçoit une photo que si elle provient d’une réunion dans l’une de ces facettes.
 
 journal.window.settings.visible.text.ai = IA
 
 journal.window.settings.visible.text.all.default.activities.attached = toutes les activités par défaut sont associées
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = toute personne qui utilise l’ordinateur de ton journal, et tout programme qui y tourne, pourra ouvrir ton journal, le lire et le modifier, sans lien de ta part.
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = toute personne qui utilise l’ordinateur de ton journal, et tout programme qui y tourne, pourra ouvrir ton journal, le lire et le modifier sans que tu lui donnes de lien.
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = L’accès à l’API est inclus dans { $slot1 } et Enterprise. { $slot2 } ne l’inclut pas.
 
@@ -4041,7 +4041,7 @@ journal.window.settings.visible.text.comma.separated.alternative.names.that.may 
 
 journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = adresses e-mail séparées par des virgules, pour identifier qui a participé
 
-journal.window.settings.visible.text.confidential.processing.needs = le traitement confidentiel exige
+journal.window.settings.visible.text.confidential.processing.needs = le traitement confidentiel exige une
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = configure la synchronisation automatique du contenu depuis les appareils externes.
 
@@ -4061,7 +4061,7 @@ journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = imp
 
 journal.window.settings.visible.text.couldn.t.load.devices.try.again = impossible de charger les appareils. réessaie.
 
-journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = impossible de charger { $slot1 }. rouvre la synchronisation pour réessayer.
+journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = impossible de charger { $slot1 }. rouvre les paramètres de synchronisation pour réessayer.
 
 journal.window.settings.visible.text.couldn.t.load.your.versions.try = impossible de charger tes versions. réessaie.
 
@@ -4111,7 +4111,7 @@ journal.window.settings.visible.text.errors = erreurs
 
 journal.window.settings.visible.text.export = exportation
 
-journal.window.settings.visible.text.faces.photos.clear.body = cela efface toutes les données des visages que ton journal a trouvés dans tes enregistrements de réunions et tes photos, les photos de profil que tu as choisies, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. cette action est irréversible.
+journal.window.settings.visible.text.faces.photos.clear.body = cela efface toutes les données de visage que ton journal a trouvées dans tes enregistrements de réunions et tes photos, les photos de profil que tu as choisies pour des personnes, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. cette action est irréversible.
 
 journal.window.settings.visible.text.faces.photos.clear.stays = tes fiches de personnes, leurs noms, tes enregistrements et tes photos restent. une sauvegarde antérieure peut encore contenir des données des visages.
 
@@ -4289,7 +4289,7 @@ journal.window.settings.visible.text.retry = réessayer
 
 journal.window.settings.visible.text.runtime.preference.for.local.helper = matériel à utiliser pour la transcription locale sur l’ordinateur de ton journal
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = moteur à privilégier pour { $slot1 } sur l’ordinateur de ton journal
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = environnement d’exécution à privilégier pour { $slot1 } sur l’ordinateur de ton journal
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = moteur à privilégier pour le programme auxiliaire { $slot1 } sur cet ordinateur
 
@@ -4313,7 +4313,7 @@ journal.window.settings.visible.text.system = { $slot1 }(système)
 
 journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = emporte une copie de ton journal ou déplace-le sur un autre ordinateur
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = les détails des visages utilisés pour distinguer les personnes restent dans ton journal. les agents que tu connectes ne peuvent recevoir que la photo de profil.
+journal.window.settings.visible.text.the.face.details.it.uses.to = les détails des visages utilisés pour distinguer les personnes restent dans ton journal. ils ne sont jamais envoyés aux agents que tu connectes ; seule une photo de profil l’est.
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = les mots sont enregistrés, mais l’audio d’origine n’a pas encore été effacé. ton journal réessaiera.
 
@@ -4325,9 +4325,9 @@ journal.window.settings.visible.text.thinking = réflexion
 
 journal.window.settings.visible.text.this.computer = ordinateur du journal
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies pour des personnes, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = cela se fait après l’arrivée de l’audio dans ton journal. après traitement, ton journal efface l’audio d’origine, y compris ta voix. l’audio traité avant l’activation et les sauvegardes existantes restent tels quels. une sauvegarde créée avant le traitement peut encore contenir l’audio d’origine.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = cela se fait après l’arrivée de l’audio dans ton journal. après traitement, ton journal supprime l’audio d’origine, y compris les passages avec ta voix. l’audio traité avant l’activation et les sauvegardes existantes restent tels quels. une sauvegarde créée avant le traitement peut encore contenir l’audio d’origine.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = impossible de lire ce paramètre. réessaie dans un instant.
 
@@ -4355,7 +4355,7 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = ce que l
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = si un audio ne contient pas de parole, ce réglage décide s’il est gardé ou listé pour retrait après traitement. il prend le pas sur tes choix pour les médias d’origine, y compris les dérogations par flux. rien n’est supprimé sans ta confirmation.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = si d’autres comptes et programmes sur l’ordinateur de ton journal peuvent ouvrir ton journal sans lien de ta part.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = si d’autres comptes et programmes sur l’ordinateur de ton journal peuvent ouvrir ton journal sans que tu leur donnes de lien.
 
 journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = si d’autres comptes et programmes sur l’ordinateur de ton journal peuvent ouvrir ton journal.
 
@@ -4601,13 +4601,13 @@ journal.window.sources.discovery.importers.show.all = tous les outils d’import
 
 journal.window.sources.discovery.importers.show.fewer = afficher les plus courants
 
-journal.window.sources.discovery.lede = connecte une synchronisation, dépose un fichier ou parcours les outils d’importation.
+journal.window.sources.discovery.lede = connecte une synchronisation, dépose un fichier ou parcours les outils d’importation ponctuels.
 
 journal.window.sources.discovery.load.failed = impossible de charger tout le catalogue des sources pour l’instant.
 
 journal.window.sources.discovery.reset = tout afficher
 
-journal.window.sources.discovery.search.aria = rechercher des sources
+journal.window.sources.discovery.search.aria = rechercher des sources à ajouter
 
 journal.window.sources.discovery.search.placeholder = rechercher synchronisations, outils d’importation, appareils…
 
@@ -4731,7 +4731,7 @@ journal.window.sources.email.connect.imap.trust.bullet3 = ton journal conserve u
 
 journal.window.sources.email.connect.imap.trust.bullet4 = si ton fournisseur accepte les mots de passe d’application, crée-en un pour ton journal. tu pourras le révoquer à tout moment dans les paramètres de ton compte de messagerie.
 
-journal.window.sources.email.connect.imap.trust.surface = un mot de passe IMAP ou d’application donne généralement un accès complet à ta boîte mail, y compris l’envoi et la suppression. ton journal lit seulement les e-mails. il n’en envoie pas, ne les marque pas comme lus et ne les déplace ni ne les supprime. il se connecte directement à ton serveur de messagerie. sol pbc n’intervient ni dans la connexion ni dans la synchronisation.
+journal.window.sources.email.connect.imap.trust.surface = un mot de passe IMAP ou d’application donne généralement un accès complet à ta boîte mail, y compris l’envoi et la suppression. ton journal ne fait que lire les e-mails. il n’en envoie jamais, ne les marque jamais comme lus et ne les déplace ni ne les supprime jamais. il se connecte directement à ton serveur de messagerie. sol pbc n’intervient ni dans la connexion ni dans la synchronisation.
 
 journal.window.sources.email.connect.lede = reçois les e-mails que tu as écrits et les messages auxquels tu as répondu. ton journal analyse d’abord ta boîte mail, puis te laisse choisir ce qui arrive avant la synchronisation.
 
@@ -4761,7 +4761,7 @@ journal.window.sources.email.connect.use.surface = ton journal utilise les e-mai
 
 journal.window.sources.email.connect.trust.summary = comment ça marche et comment révoquer le mot de passe
 
-journal.window.sources.email.connect.trust.surface = un mot de passe d’application Google peut aussi permettre à une app d’envoyer et de supprimer des e-mails. ton journal lit seulement les e-mails. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation.
+journal.window.sources.email.connect.trust.surface = un mot de passe d’application Google peut aussi permettre à une app d’envoyer et de supprimer des e-mails. ton journal ne fait que lire les e-mails. il n’en envoie jamais, ne les marque jamais comme lus, ne les étiquette jamais, ne les déplace jamais et ne les supprime jamais. il se connecte directement à Google. sol pbc n’intervient ni dans la connexion ni dans la synchronisation.
 
 journal.window.sources.email.disconnect.modal.body = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent. ton journal retire aussi son index des en-têtes et ton choix enregistré, donc une reconnexion plus tard implique d’analyser à nouveau ta boîte mail et de choisir ce qui entre.
 
@@ -4857,7 +4857,7 @@ journal.window.sources.email.discover.unsupported.microsoft = Microsoft a suppri
 
 journal.window.sources.email.discover.unsupported.rediffmail = les boîtes Rediffmail gratuites n’incluent pas l’accès IMAP. Si tu utilises Rediffmail Pro, saisis les paramètres du serveur ci-dessous.
 
-journal.window.sources.email.discover.unsupported.rogers = Rogers a supprimé les mots de passe pour les apps IMAP tierces. Cette boîte ne peut donc pas se connecter par IMAP.
+journal.window.sources.email.discover.unsupported.rogers = Rogers a supprimé les mots de passe d’application pour les apps IMAP tierces. Cette boîte ne peut donc pas se connecter par IMAP.
 
 journal.window.sources.email.discover.unsupported.spectrum = Le serveur IMAP de Spectrum utilise une configuration TLS ancienne que ton journal refuse pour des raisons de sécurité. Cette boîte ne peut donc pas se connecter directement.
 
@@ -4941,11 +4941,11 @@ journal.window.sources.email.file.state.partial = seule une partie de ce fichier
 
 journal.window.sources.email.file.state.pending = en attente de lecture
 
-journal.window.sources.email.file.state.pending.pdf = enregistré, en attente que ton journal puisse lire les PDF
+journal.window.sources.email.file.state.pending.pdf = enregistré, en attendant que ton journal puisse lire les PDF
 
-journal.window.sources.email.file.state.pending.reader = enregistré, en attente que ton journal puisse lire ce type de fichier
+journal.window.sources.email.file.state.pending.reader = enregistré, en attendant que ton journal puisse lire ce type de fichier
 
-journal.window.sources.email.file.state.pending.thinking = enregistré, en attente que la réflexion soit activée
+journal.window.sources.email.file.state.pending.thinking = enregistré, en attendant que la réflexion soit activée
 
 journal.window.sources.email.file.state.reader.unavailable = seul le nom est conservé jusqu’à ce que ton journal puisse lire les PDF
 
@@ -4979,7 +4979,7 @@ journal.window.sources.email.files.found = { $quantity ->
        *[other] { $count } pièces jointes, jusqu’à { $size }
     }
 
-journal.window.sources.email.files.found.note = un fichier dans le message même, ou trop gros pour entrer seul, peut venir de son message. trop gros à lire pour ton journal, il reste un nom. compté dans les en-têtes avant lecture : ce qui arrive peut différer.
+journal.window.sources.email.files.found.note = un fichier inclus dans le message lui-même ou trop volumineux pour être importé automatiquement peut être importé depuis ce message. si ton journal ne peut pas le lire à cause de sa taille, seul son nom apparaît. le décompte se fait à partir des en-têtes, avant toute lecture : les fichiers importés peuvent donc différer.
 
 journal.window.sources.email.files.heading = pièces jointes
 
@@ -5029,7 +5029,7 @@ journal.window.sources.email.gmail.error.scope = Google a accordé une autorisat
 
 journal.window.sources.email.gmail.error.unavailable = la connexion Google n’est pas disponible ici. tu peux plutôt utiliser un mot de passe d’application Google.
 
-journal.window.sources.email.gmail.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
+journal.window.sources.email.gmail.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu déconnectes ta boîte mail ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.gmail.fold.provider = si tu as choisi un fournisseur de modèle externe pour ton journal, ses conditions s’appliquent à ce que ton journal lui envoie.
 
@@ -5041,7 +5041,7 @@ journal.window.sources.email.gmail.fold.storage.hardware = ta connexion Google e
 
 journal.window.sources.email.gmail.fold.storage.memory = Google exige un stockage protégé. ton journal garde cette connexion en mémoire vive jusqu’à ce qu’il puisse l’enregistrer de façon sécurisée ou que ton journal redémarre.
 
-journal.window.sources.email.gmail.fold.storage.osstore = ta connexion Google est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà présents restent.
+journal.window.sources.email.gmail.fold.storage.osstore = ta connexion Google est enregistrée avec la protection de ton compte fournie par ton système d’exploitation. elle reste exclue des sauvegardes. si tu déplaces ou restaures ton journal, tu devras peut-être te reconnecter. les e-mails déjà dans ton journal y restent.
 
 journal.window.sources.email.gmail.needed.alert = reconnecte-toi avec Google pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
@@ -5057,7 +5057,7 @@ journal.window.sources.email.gmail.needed.row = reconnecte-toi avec Google pour 
 
 journal.window.sources.email.gmail.needed.row.nooffer = connecte-toi avec un mot de passe d’application Google pour reprendre la synchronisation.
 
-journal.window.sources.email.gmail.password.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu te déconnectes ou si le mot de passe d’application cesse de fonctionner, les messages déjà présents restent. la déconnexion retire aussi l’index des en-têtes.
+journal.window.sources.email.gmail.password.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Gmail, la synchronisation le retire de ton journal. si tu déconnectes ta boîte mail ou si le mot de passe d’application cesse de fonctionner, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.gmail.password.fold.revoke = la déconnexion retire ton mot de passe d’application et arrête la synchronisation. tu peux aussi le révoquer à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
@@ -5122,7 +5122,7 @@ journal.window.sources.email.gmail.switch.heading = passer à la connexion avec 
 
 journal.window.sources.email.gmail.switch.receipt = connexion avec Google activée. ton mot de passe d’application a été retiré de ton journal. tes e-mails et ton choix restent tels quels. tu peux supprimer l’ancien mot de passe d’application dans Google si tu n’en as plus besoin.
 
-journal.window.sources.email.gmail.trust.surface = ton journal demande à Google seulement de consulter tes messages et paramètres de messagerie. il n’envoie, ne modifie ni ne supprime rien dans Gmail. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation.
+journal.window.sources.email.gmail.trust.surface = ton journal demande à Google uniquement l’autorisation de consulter tes messages et paramètres de messagerie. il n’envoie, ne modifie ni ne supprime jamais rien dans Gmail. il se connecte directement à Google. sol pbc n’intervient ni dans la connexion ni dans la synchronisation.
 
 journal.window.sources.email.imap.attention.password.alert = ton serveur de messagerie n’accepte plus ce mot de passe. modifie-le ou crée-en un dans les paramètres de ton fournisseur, puis enregistre-le ici pour reprendre la synchronisation. les messages déjà dans ton journal y restent.
 
@@ -5212,7 +5212,7 @@ journal.window.sources.email.oauth.waiting = termine la connexion avec { $provid
 
 journal.window.sources.email.provider.auth.kind = mot de passe d’application
 
-journal.window.sources.email.provider.auth.kind.offer = Connexion Google ou mot de passe d’application
+journal.window.sources.email.provider.auth.kind.offer = connexion Google ou mot de passe d’application
 
 journal.window.sources.email.provider.gmail = Gmail
 
@@ -5228,7 +5228,7 @@ journal.window.sources.email.reason.calendar = réponses aux invitations du cale
 
 journal.window.sources.email.reason.drafts = brouillons
 
-journal.window.sources.email.row.attention.general = Vérifie Gmail pour reprendre la synchronisation. aucun nouveau message n’arrive.
+journal.window.sources.email.row.attention.general = Gmail est à vérifier avant que la synchronisation puisse reprendre. aucun nouveau message n’arrive.
 
 journal.window.sources.email.row.attention.imap = Gmail ne laisse pas ton journal lire "Tous les messages" par IMAP. Aucun nouveau message n’arrive.
 
@@ -5262,7 +5262,7 @@ journal.window.sources.email.row.in.journal = { $count } dans ton journal
 
 journal.window.sources.email.row.left.out.note = le contenu des e-mails exclus n’est pas conservé.
 
-journal.window.sources.email.row.left.out.summary = { $count } exclus
+journal.window.sources.email.row.left.out.summary = exclus : { $count }
 
 journal.window.sources.email.row.manage = gérer la messagerie
 
@@ -5398,7 +5398,7 @@ journal.window.sources.email.steady.fact.outside.thirty.days = plus anciens que 
 
 journal.window.sources.email.steady.fact.sent = messages envoyés trouvés
 
-journal.window.sources.email.steady.fact.sent.span = du { $earliest } à aujourd’hui
+journal.window.sources.email.steady.fact.sent.span = depuis { $earliest } jusqu’à aujourd’hui
 
 journal.window.sources.email.switch.banner = boîte aux lettres actuelle : { $account }. le changement ne la remplace qu’une fois que tu as fini de connecter une nouvelle boîte aux lettres.
 
@@ -5740,7 +5740,7 @@ journal.window.sources.photos.boundary.stays = une photo déjà dans ton journal
 
 journal.window.sources.photos.bringing.heading = réception des photos choisies
 
-journal.window.sources.photos.bringing.honesty = les photos arrivent dans ton journal quand l’app solstone est ouverte. les grands ensembles arrivent donc au fur et à mesure que tu ouvres l’app.
+journal.window.sources.photos.bringing.honesty = les photos arrivent dans ton journal quand l’app solstone est ouverte. s’il y en a beaucoup, elles arrivent donc au fur et à mesure que tu ouvres l’app.
 
 journal.window.sources.photos.bringing.icloud = { $quantity ->
         [one] { $count } photo attend son téléchargement depuis iCloud sur { $device }.
@@ -5786,11 +5786,11 @@ journal.window.sources.photos.bringing.status.active = les jours anciens sont tr
 
 journal.window.sources.photos.bringing.status.active.link = suivre ou mettre en pause l’historique plus ancien dans l’état du journal
 
-journal.window.sources.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause dans état. les photos de l’appareil { $device } prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
+journal.window.sources.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause sur la page d’état. les photos de l’appareil { $device } prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
 
 journal.window.sources.photos.bringing.status.paused.link = ouvrir la page d’état
 
-journal.window.sources.photos.bringing.status.paused.nodevice = le traitement de l’historique plus ancien est en pause dans état. les photos prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
+journal.window.sources.photos.bringing.status.paused.nodevice = le traitement de l’historique plus ancien est en pause sur la page d’état. les photos prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
         [one] recevoir { $count } photo
@@ -5872,7 +5872,7 @@ journal.window.sources.photos.fact.last.scan = dernière analyse de la photothè
 
 journal.window.sources.photos.fact.range = période
 
-journal.window.sources.photos.fact.range.since = de { $start } à aujourd’hui
+journal.window.sources.photos.fact.range.since = du { $start } à aujourd’hui
 
 journal.window.sources.photos.fact.range.today = depuis le démarrage
 
@@ -5960,7 +5960,7 @@ journal.window.sources.photos.picker.month.label = mois
 
 journal.window.sources.photos.picker.open.day = ouvrir la journée
 
-journal.window.sources.photos.picker.select.aria = sélectionner la photo de { $when }
+journal.window.sources.photos.picker.select.aria = sélectionner la photo du { $when }
 
 journal.window.sources.photos.ready.lede = active les photos dans l’app solstone sur un iphone, un ipad ou un mac pour analyser ta photothèque. aucune photo de ta photothèque n’arrive avant que tu reviennes ici choisir la période.
 
@@ -6006,7 +6006,7 @@ journal.window.sources.photos.row.last.scan = dernière analyse { $when }
 
 journal.window.sources.photos.row.left.out.note = le contenu des photos exclues n’est pas conservé.
 
-journal.window.sources.photos.row.left.out.summary = { $count } exclus
+journal.window.sources.photos.row.left.out.summary = exclus : { $count }
 
 journal.window.sources.photos.row.manage = gérer les photos
 
@@ -6080,7 +6080,7 @@ journal.window.sources.photos.scan.stat.brought.zero = 0 (détails seulement)
 
 journal.window.sources.photos.scan.stat.checked = éléments vérifiés
 
-journal.window.sources.photos.scan.stat.earliest = élément vérifié le plus ancien
+journal.window.sources.photos.scan.stat.earliest = élément le plus ancien vérifié pour l’instant
 
 journal.window.sources.photos.title = photos
 
@@ -6091,9 +6091,9 @@ journal.window.sources.photos.transfer.pending = en attente d’une décision de
 journal.window.sources.photos.transfer.received = copies reçues par ton journal pour les dates choisies
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-        [one] cette photo quitte ton journal et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là. la photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de cette photo cessent de l’inclure, et les résumés de son jour et de sa semaine quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner la photo. rien ne change dans ta photothèque. une photo supprimée ne revient pas lors d’une synchronisation ultérieure.
-        [many] ces photos quittent ton journal et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
-       *[other] ces photos quittent ton journal et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
+        [one] cette photo quitte ton journal dès maintenant et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là. la photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de cette photo cessent dès maintenant de l’inclure, et les résumés de son jour et de sa semaine quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner la photo. rien ne change dans ta photothèque. une photo supprimée ne revient pas lors d’une synchronisation ultérieure.
+        [many] ces photos quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
+       *[other] ces photos quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
     }
 
 journal.window.sources.photos.trash.modal.confirm = mettre à la corbeille
@@ -6572,13 +6572,13 @@ journal.window.settings.spoken.language.saved.follow = enregistré. les nouveaux
 
 journal.window.settings.spoken.readiness.ready = prêt sur l’ordinateur de ton journal.
 
-journal.window.settings.spoken.readiness.ready.shared = prêt sur l’ordinateur de ton journal. utilise les fichiers vocaux déjà installés dessus, sans téléchargement supplémentaire.
+journal.window.settings.spoken.readiness.ready.shared = prêt sur l’ordinateur de ton journal. se sert des fichiers vocaux déjà installés dessus, sans téléchargement supplémentaire.
 
 journal.window.settings.spoken.readiness.ready.update.failed = prêt sur l’ordinateur de ton journal (avec les fichiers vocaux en { $language } déjà installés). une mise à jour n’a pas abouti ; réessaie dans les packs vocaux ci-dessous.
 
 journal.window.settings.spoken.readiness.ready.baseline.local = prêt sur l’ordinateur de ton journal. aucun téléchargement de langue supplémentaire n’est nécessaire.
 
-journal.window.settings.spoken.readiness.ready.baseline.confidential = prêt sur le traitement confidentiel. aucun téléchargement de langue supplémentaire n’est nécessaire.
+journal.window.settings.spoken.readiness.ready.baseline.confidential = prêt avec le traitement confidentiel. aucun téléchargement de langue supplémentaire n’est nécessaire.
 
 journal.window.settings.spoken.readiness.auto.model.only = l’ordinateur de ton journal téléchargera environ { $model_size } de fichiers de modèle vocal en { $language } ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }. rien n’est téléchargé sur les autres appareils depuis lesquels tu consultes ton journal, et tu n’as pas besoin de garder cette page ouverte.
 
@@ -6654,13 +6654,13 @@ journal.window.settings.speech.packs.state.not.installed.auto.model.only = non i
 
 journal.window.settings.speech.packs.state.not.installed.auto.total = non installé · se télécharge automatiquement au besoin (environ { $total_size })
 
-journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = non installé · utilise au besoin les fichiers vocaux déjà présents sur l’ordinateur de ton journal (aucun téléchargement supplémentaire)
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = non installé · se sert au besoin des fichiers vocaux déjà présents sur l’ordinateur de ton journal (aucun téléchargement supplémentaire)
 
 journal.window.settings.speech.packs.state.not.installed.manual.model.only = non installé · environ { $model_size } de fichiers de modèle + auxiliaire vocal
 
 journal.window.settings.speech.packs.state.not.installed.manual.total = non installé · environ { $total_size }
 
-journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = non installé · utilise les fichiers vocaux déjà présents sur l’ordinateur de ton journal (aucun téléchargement supplémentaire)
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = non installé · se sert des fichiers vocaux déjà présents sur l’ordinateur de ton journal (aucun téléchargement supplémentaire)
 
 journal.window.settings.speech.packs.state.downloading = téléchargement en cours · { $received } sur { $total }
 
@@ -6698,7 +6698,7 @@ journal.window.settings.speech.packs.state.low.disk = espace disque insuffisant 
 
 journal.window.settings.speech.packs.state.failed = la configuration n’a pas abouti · réessaie pour réparer
 
-journal.window.settings.speech.packs.shared.languages = partage { $family_size } de fichiers de modèle avec { $other_languages }, sans téléchargement de modèle supplémentaire.
+journal.window.settings.speech.packs.shared.languages = { $family_size } de fichiers de modèle en commun avec { $other_languages }, sans téléchargement de modèle supplémentaire.
 
 journal.window.settings.speech.packs.shared.other.journal = ces fichiers de modèle sont aussi utilisés par un autre journal sur l’ordinateur de ton journal.
 
@@ -6742,15 +6742,15 @@ journal.window.settings.speech.packs.remove.confirm.title = retirer les fichiers
 
 journal.window.settings.speech.packs.remove.confirm.safe = tes enregistrements et tes transcriptions existantes restent intacts.
 
-journal.window.settings.speech.packs.remove.confirm.frees = retire les fichiers vocaux en { $language } et libère environ { $reclaimable } sur l’ordinateur de ton journal.
+journal.window.settings.speech.packs.remove.confirm.frees = cette action retire les fichiers vocaux en { $language } et libère environ { $reclaimable } sur l’ordinateur de ton journal.
 
 journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
-    [one] désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilise encore.
-    [many] désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilisent encore.
-   *[other] désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilisent encore.
+    [one] cette action désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilise encore.
+    [many] cette action désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilisent encore.
+   *[other] cette action désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilisent encore.
 }
 
-journal.window.settings.speech.packs.remove.confirm.shared.journal = désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car un autre journal sur l’ordinateur de ton journal les utilise encore.
+journal.window.settings.speech.packs.remove.confirm.shared.journal = cette action désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car un autre journal sur l’ordinateur de ton journal les utilise encore.
 
 journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
     [one] { $count } enregistrement en attente ne sera pas transcrit tant que tu n’auras pas réinstallé { $language } ici.
@@ -6823,7 +6823,7 @@ journal.window.sources.photos.choose.rules.imports = les photos importées depui
 
 journal.window.sources.photos.choose.range.helper.mac = une fois que tu as démarré, les nouvelles photos qui correspondent arrivent depuis ton mac tant qu’il n’est pas en veille. tu peux élargir cette période plus tard.
 
-journal.window.sources.photos.bringing.honesty.mac = les photos arrivent depuis ton mac tant qu’il n’est pas en veille, et depuis tes autres appareils pendant que l’app solstone y est ouverte. les grands ensembles peuvent donc prendre du temps.
+journal.window.sources.photos.bringing.honesty.mac = les photos arrivent depuis ton mac tant qu’il n’est pas en veille, et depuis tes autres appareils pendant que l’app solstone y est ouverte. quand il y en a beaucoup, cela peut donc prendre du temps.
 
 journal.window.sources.photos.attention.access.mac = l’accès aux photos sur { $device } est désactivé, aucune nouvelle photo n’en arrive donc. active solstone dans Réglages Système sur { $device }. les photos déjà dans ton journal y restent.
 
@@ -7523,7 +7523,7 @@ journal.window.sources.bluesky.state.ratelimit = l’hébergeur de ton compte a 
 
 journal.window.sources.bluesky.state.ratelimit.plain = l’hébergeur de ton compte a demandé à ton journal de ralentir. il continuera automatiquement.
 
-journal.window.sources.bluesky.state.offline = impossible de joindre { $pds } lors de la dernière vérification. ton journal réessaiera dès qu’il sera joignable.
+journal.window.sources.bluesky.state.offline = impossible de joindre { $pds } lors de la dernière vérification. ton journal réessaiera dès que l’hébergeur sera joignable.
 
 journal.window.sources.bluesky.state.paused = ce compte est en pause. rien de nouveau n’arrive ; les éléments déjà dans ton journal y restent.
 
@@ -7601,11 +7601,11 @@ journal.window.sources.email.discover.microsoft.switch = utiliser la configurati
 
 journal.window.sources.email.discover.unsupported.microsoft.work = les boîtes professionnelles et scolaires Microsoft 365 ne sont pas encore prises en charge ici. Microsoft a supprimé les mots de passe IMAP pour ces boîtes, et la connexion Outlook fonctionne ici uniquement avec les comptes personnels Outlook.com, Hotmail, Live et MSN.
 
-journal.window.sources.email.microsoft.trust.surface = ton journal demande à Microsoft seulement de lire tes e-mails. il n’envoie, ne modifie ni ne supprime rien dans Outlook. il se connecte directement à Microsoft, avec sol pbc hors de la connexion et de la synchronisation.
+journal.window.sources.email.microsoft.trust.surface = ton journal demande à Microsoft uniquement l’autorisation de lire tes e-mails. il n’envoie, ne modifie ni ne supprime jamais rien dans Outlook. il se connecte directement à Microsoft. sol pbc n’intervient ni dans la connexion ni dans la synchronisation.
 
 journal.window.sources.email.microsoft.fold.scan = ton journal lit d’abord les en-têtes via l’interface de messagerie de Microsoft, puis lit et conserve uniquement les messages que tu choisis. rien n’arrive dans ton journal avant ton choix.
 
-journal.window.sources.email.microsoft.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu te déconnectes ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
+journal.window.sources.email.microsoft.fold.index = ton journal conserve un index local des en-têtes pour accélérer les analyses. quand tu supprimes un e-mail dans Outlook, la synchronisation le retire de ton journal. si tu déconnectes la boîte mail ou si la connexion s’arrête, les messages déjà dans ton journal y restent. la déconnexion retire aussi l’index des en-têtes.
 
 journal.window.sources.email.microsoft.fold.services = si tu actives des services facultatifs exploités par sol pbc, les e-mails que tu fais entrer suivent les règles de chaque service. la sauvegarde chiffrée conserve une copie chiffrée que personne d’autre que toi ne peut lire. le traitement confidentiel utilise du matériel de traitement confidentiel exploité par sol pbc ; le service ne conserve aucun contenu, personne ne l’examine et rien ne sert à l’entraînement. le réseau privé connecte tes appareils et ton journal via un relais qui ne peut pas lire le trafic. solstone.me est une adresse et un relais qui ne peut pas lire le trafic, pour les agents auxquels tu donnes accès dans l’app agents.
 
@@ -7683,7 +7683,7 @@ journal.window.sources.email.microsoft.row.attention.general = vérifie Outlook 
 
 journal.window.sources.email.microsoft.stopped.alert = Microsoft a mis fin à cette connexion, donc aucun nouveau message n’arrive. cela peut arriver si tu as retiré solstone dans ton compte Microsoft, changé ton mot de passe Microsoft ou si Microsoft a cessé d’autoriser la connexion pour solstone. les messages déjà dans ton journal y restent.
 
-journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft a mis fin à cette connexion, donc aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou te déconnecter pour connecter une autre boîte.
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft a mis fin à cette connexion, donc aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. la connexion Microsoft n’est pas disponible dans cette version de ton journal ; tu peux garder ce qui est dans ton journal ou déconnecter cette boîte pour en connecter une autre.
 
 journal.window.sources.email.microsoft.needed.alert = reconnecte-toi avec Microsoft pour reprendre la synchronisation. les e-mails déjà dans ton journal y restent.
 
@@ -7828,7 +7828,7 @@ journal.window.settings.ocr.packs.state.offline = en pause : l’ordinateur de 
 journal.window.settings.ocr.packs.state.offline.manual = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app ({ $saved } enregistrés). réessaie quand l’ordinateur de ton journal sera de nouveau en ligne.
 journal.window.settings.ocr.packs.state.offline.manual.zero.saved = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. réessaie quand l’ordinateur de ton journal sera de nouveau en ligne.
 journal.window.settings.ocr.packs.state.offline.zero.saved = en pause : l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. il réessaiera automatiquement.
-journal.window.settings.ocr.packs.state.ready = prêts sur l’ordinateur de ton journal ({ $disk_used }). fonctionne hors ligne pour le texte à l’écran et les PDF numérisés en { $language }.
+journal.window.settings.ocr.packs.state.ready = prêts sur l’ordinateur de ton journal ({ $disk_used }). fonctionnent hors ligne pour le texte à l’écran et les PDF numérisés en { $language }.
 journal.window.settings.ocr.packs.state.removed = les fichiers de texte d’écran et de PDF en { $language } ont été désactivés pour ce journal.
 journal.window.settings.ocr.packs.state.unknown = impossible de vérifier les fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal pour le moment.
 journal.window.settings.ocr.packs.state.verifying = vérification des fichiers de texte d’écran et de PDF en { $language } sur l’ordinateur de ton journal…
@@ -7893,8 +7893,8 @@ journal.window.atmosphere.confirm.card4.details.p2 = sol pbc publie un épinglag
 journal.window.atmosphere.confirm.card4.details.p3 = pour un pseudo @name.solstone.me choisi, sol pbc publie un enregistrement DNS TXT public liant ce nom à ton identifiant permanent. sol pbc retire un pseudo solstone.me uniquement pour violation des règles de nommage, abus vérifié, tromperie ou atteinte à des droits, ou procédure légale, avec préavis et possibilité de recours lorsque la loi le permet, et ne le transfère jamais à quelqu’un d’autre. sur ton propre domaine, c’est toi qui publies et retires cet enregistrement TXT chez ton hébergeur DNS.
 journal.window.atmosphere.confirm.card4.details.p4 = ton serveur de données personnelles s’exécute dans ton journal comme un processus géré séparé avec son propre stockage et ses propres clés. les souvenirs ordinaires de ton journal restent séparés et ne lui sont pas accessibles. les Espaces privés sont lisibles par les hôtes participants qui les reçoivent.
 journal.window.atmosphere.confirm.card4.details.summary = comment cela est protégé
-journal.window.atmosphere.confirm.card4.surface.sme = ton journal conserve sa propre clé TLS et exécute le serveur en local. le relais solstone.me transmet des octets chiffrés qu’il ne peut pas lire. sol pbc voit qu’une connexion chiffrée a eu lieu, et conserve le lien entre ta connexion, cette adresse serveur et tout pseudo solstone.me.
-journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbc n’est pas sur le trajet. ton tunnel achemine le trafic Atmosphere pour https://{ $tunnel_host } vers ton journal, et ton journal ne traite que les requêtes Atmosphere sur cet écouteur.
+journal.window.atmosphere.confirm.card4.surface.sme = ton journal conserve sa propre clé TLS et exécute le serveur en local. le relais solstone.me transmet des octets chiffrés qu’il ne peut pas lire. sol pbc voit qu’une connexion réseau chiffrée a eu lieu, et conserve le lien entre ta connexion, cette adresse serveur et tout pseudo solstone.me.
+journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbc n’est pas sur le trajet. ton tunnel achemine le trafic Atmosphere pour https://{ $tunnel_host } vers ton journal, et ton journal ne traite que les requêtes Atmosphere sur cette adresse d’écoute.
 journal.window.atmosphere.confirm.card4.title.sme = ce que sol pbc voit
 journal.window.atmosphere.confirm.card4.title.tunnel = ton propre tunnel
 journal.window.atmosphere.confirm.cta.back = retour
@@ -7967,7 +7967,7 @@ journal.window.atmosphere.handle.state.unavailable = @{ $handle } n’est pas di
 journal.window.atmosphere.handle.title = choisis ton pseudo
 journal.window.atmosphere.inactive = ton compte Atmosphere n’est pas actif sur ce serveur. vérifie ton transfert avant de recommencer.
 journal.window.atmosphere.invalid.domain = saisis un domaine que tu possèdes, comme alice.example.
-journal.window.atmosphere.loading = vérification d’Atmosphere…
+journal.window.atmosphere.loading = vérification d’Atmosphere en cours…
 journal.window.atmosphere.migrate.in.awaiting.activation = le basculement vers https://{ $server_host } a été signé, et ton serveur Atmosphere doit encore être activé pour terminer. ne publie pas de nouvelles publications sur ton ancien hébergeur. termine le basculement dans ton journal.
 journal.window.atmosphere.migrate.in.complete = transfert terminé. ton identifiant permanent n’a pas changé. connecte-toi à nouveau à https://{ $server_host } dans Bluesky et les autres apps Atmosphere, et configure des mots de passe d’application ou des clés d’accès si besoin (ils ne sont pas transférés depuis ton ancien hébergeur).
 journal.window.atmosphere.migrate.in.cta.activate = terminer le basculement
@@ -7996,7 +7996,7 @@ journal.window.atmosphere.overview.handle.verified.cached.detail = dernière vé
 journal.window.atmosphere.overview.handle.verified.default.cached.detail = dernière vérification { $last_verified_at }. le pseudo par défaut répond tant que ton journal est en ligne ; passe à un pseudo personnalisé quand tu veux pour qu’il soit résolu dans le DNS même hors ligne.
 journal.window.atmosphere.page.lede = une identité portable sur Bluesky, les Espaces privés et les apps Atmosphere ouvertes. ton journal est ton serveur de données personnelles ; tes publications et ton identité sociale vivent donc sur ton propre ordinateur plutôt que dans le cloud de quelqu’un d’autre.
 journal.window.atmosphere.page.primer.p1.body = connecte-toi à Bluesky, partage des Espaces privés depuis ton journal et utilise d’autres apps Atmosphere avec un seul pseudo. si tu utilises déjà Bluesky, tu as déjà un compte Atmosphere.
-journal.window.atmosphere.page.primer.p1.title = une identité sur toutes les apps
+journal.window.atmosphere.page.primer.p1.title = une seule identité d’une app à l’autre
 journal.window.atmosphere.page.primer.p2.body = au lieu de garder ton compte social sur le serveur de quelqu’un d’autre, ton journal le conserve sur ton propre ordinateur. les souvenirs ordinaires de ton journal restent privés et n’entrent jamais dans ton serveur de données personnelles, sauf si tu les publies ou les partages.
 journal.window.atmosphere.page.primer.p2.title = ton journal conserve ton identité
 journal.window.atmosphere.page.primer.p3.body = ton identifiant permanent t’appartient. tu peux déplacer ton identité et tes données vers un autre hébergeur Atmosphere qui l’accepte quand tu le souhaites.
@@ -8037,7 +8037,7 @@ journal.window.atmosphere.running = ton serveur est en cours d’exécution dans
 journal.window.atmosphere.saved = sauvegarde chiffrée du serveur enregistrée dans ton journal sous { $file }. copie-la en lieu sûr.
 journal.window.atmosphere.signin.appview.note = les relais reçoivent tes publications publiques tant que ton journal est en ligne. les index d’apps tierces décident eux-mêmes s’ils affichent les publications de nouveaux serveurs auto-hébergés et à quel moment.
 journal.window.atmosphere.signin.handle.label = pseudo
-journal.window.atmosphere.signin.section.intro = quand une app te demande ton hébergeur, choisis serveur personnalisé et saisis l’adresse serveur de ton journal ci-dessous.
+journal.window.atmosphere.signin.section.intro = quand une app te demande ton hébergeur, choisis serveur personnalisé et saisis l’adresse serveur de ton journal indiquée ci-dessous.
 journal.window.atmosphere.signin.section.title = se connecter à Bluesky et aux apps Atmosphere
 journal.window.atmosphere.signin.sharing.cta = utiliser pour le partage du journal
 journal.window.atmosphere.start.button = démarrer le service
@@ -8079,7 +8079,7 @@ journal.window.network.device.delivery.attention.source = { $source } : ton jou
 journal.window.network.device.details.heading = détails
 journal.window.network.device.fact.paired = associé
 journal.window.network.device.fact.type = type
-journal.window.network.device.forgetting = dissociation en cours…
+journal.window.network.device.forgetting = oubli de l’appareil en cours…
 journal.window.network.device.label.saved = enregistré.
 journal.window.network.device.label.saving = enregistrement…
 journal.window.network.device.name.heading = nom
@@ -8112,7 +8112,7 @@ journal.window.sources.bluesky.row.setting.up = connexion active : { $account }
 journal.window.sources.email.choose.estimate.gloss2 = les e-mails plus anciens sont traités du plus récent au plus ancien, après l’activité d’aujourd’hui. tu peux mettre ce traitement en pause ou le reprendre à tout moment dans l’état du système.
 journal.window.sources.folders.photos.estimate.gloss.two = les jours plus anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre l’historique plus ancien en pause ou le reprendre à tout moment dans l’état du système.
 journal.window.sources.lunchmoney.back = changer les comptes
-journal.window.sources.lunchmoney.backfill.incomplete = l’historique antérieur attend encore d’entrer. ton journal reprendra là où il s’est arrêté lors de la prochaine vérification, ou tu peux vérifier maintenant.
+journal.window.sources.lunchmoney.backfill.incomplete = il reste de l’historique antérieur à importer. ton journal reprendra là où il s’est arrêté lors de la prochaine vérification, ou tu peux vérifier maintenant.
 journal.window.sources.lunchmoney.developers.link = ouvrir la page développeurs dans Lunch Money
 journal.window.sources.lunchmoney.error.expired = cette session de configuration a expiré. saisis de nouveau ton jeton pour continuer.
 journal.window.sources.lunchmoney.error.timeout = Lunch Money a mis trop de temps à répondre. réessaie dans un instant.

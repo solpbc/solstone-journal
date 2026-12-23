@@ -5465,17 +5465,17 @@ journal.window.sources.photos.leftout.none.body.faces = 以下内容会自动排
 
 journal.window.sources.photos.leftout.none.body.nofaces = 以下内容会自动排除：视频、截图、近似重复照片、同一时刻拍摄的多余照片，以及你没有标记的已保存或共享图片。
 
-journal.window.sources.photos.leftout.none.footer = 已隐藏的照片绝不会被读取。对于已排除的项目，journal 不会保留照片内容。
+journal.window.sources.photos.leftout.none.footer = 已隐藏的照片绝不会被读取。对于已排除的任何项，journal 都不会保留照片内容。
 
 journal.window.sources.photos.leftout.none.summary = 自动排除的内容
 
-journal.window.sources.photos.leftout.note.choose.faces = 已保存或共享的图片：未由你标记的图片默认排除。开始后，journal 会检查在你的时刻前后拍摄的图片，只有其中出现从会议中认出的人物时才会保留。截图：截图有单独的来源。已隐藏的照片绝不会被读取。对于排除的项目，journal 不会保留照片内容。
+journal.window.sources.photos.leftout.note.choose.faces = 已保存或共享的图片：未由你标记的图片默认排除。开始后，journal 会检查在你的时刻前后拍摄的图片，只有其中出现从会议中认出的人物时才会保留。截图：截图有单独的来源。已隐藏的照片绝不会被读取。对于已排除的任何项，journal 都不会保留照片内容。
 
-journal.window.sources.photos.leftout.note.choose.nofaces = 已保存或共享的图片：未由你标记的图片会被排除。截图：截图有单独的来源。已隐藏的照片绝不会被读取。对于排除的项目，journal 不会保留照片内容。
+journal.window.sources.photos.leftout.note.choose.nofaces = 已保存或共享的图片：未由你标记的图片会被排除。截图：截图有单独的来源。已隐藏的照片绝不会被读取。对于已排除的任何项，journal 都不会保留照片内容。
 
-journal.window.sources.photos.leftout.note.steady.faces = 已保存或共享的图片：未由你标记的图片会被排除，在你的时刻前后拍摄且包含 journal 从会议中认出的人物的照片除外。截图：截图有单独的来源。无效照片：描述照片时，会排除模糊、误拍或空白的画面。对于排除的项目，journal 不会保留照片内容。已隐藏的照片绝不会被读取。
+journal.window.sources.photos.leftout.note.steady.faces = 已保存或共享的图片：未由你标记的图片会被排除，在你的时刻前后拍摄且包含 journal 从会议中认出的人物的图片除外。截图：截图有单独的来源。无效照片：描述照片时，会排除模糊、误拍或空白的画面。对于已排除的任何项，journal 都不会保留照片内容。已隐藏的照片绝不会被读取。
 
-journal.window.sources.photos.leftout.note.steady.nofaces = 已保存或共享的图片：未由你标记的图片会被排除。截图：截图有单独的来源。无效照片：描述照片时，会排除模糊、误拍或空白的画面。对于排除的项目，journal 不会保留照片内容。已隐藏的照片绝不会被读取。
+journal.window.sources.photos.leftout.note.steady.nofaces = 已保存或共享的图片：未由你标记的图片会被排除。截图：截图有单独的来源。无效照片：描述照片时，会排除模糊、误拍或空白的画面。对于已排除的任何项，journal 都不会保留照片内容。已隐藏的照片绝不会被读取。
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
     *[other] 已排除 { $count } 项
@@ -5569,7 +5569,7 @@ journal.window.sources.photos.row.in.journal = { $quantity ->
 
 journal.window.sources.photos.row.last.scan = 上次扫描于 { $when }
 
-journal.window.sources.photos.row.left.out.note = 对于已排除的项目，journal 不会保留照片内容。
+journal.window.sources.photos.row.left.out.note = 对于已排除的任何项，journal 都不会保留照片内容。
 
 journal.window.sources.photos.row.left.out.summary = 已排除 { $count } 项
 
@@ -6517,7 +6517,7 @@ journal.window.sources.folders.photos.leftout.summary = { $quantity ->
     *[other] 已排除 { $count } 项
     }
 
-journal.window.sources.folders.photos.leftout.note = 已排除的项目不会保留照片内容。下方列出暂放待检查的照片时，你可以按需纳入。
+journal.window.sources.folders.photos.leftout.note = 对于已排除的任何项，journal 都不会保留照片内容。下方列出暂放待检查的照片时，你可以按需纳入。
 
 journal.window.sources.folders.photos.reason.undated = 没有拍摄日期
 

@@ -2959,9 +2959,9 @@ journal.cli.install.fit.disk.insufficient = 磁盘空间不足，无法完成 { 
 
 journal.cli.install.fit.disk.insufficient.named = 磁盘空间不足，无法完成 { $requirement }（需要 { $required } GB，剩余 { $available } GB）：{ $known }
 
-journal.cli.install.fit.disk.insufficient.named.unknown = 磁盘空间不足，无法完成 { $requirement }（需要 { $required } GB，剩余 { $available } GB）：{ $known }；这些项目的下载大小未知：{ $unknown }
+journal.cli.install.fit.disk.insufficient.named.unknown = 磁盘空间不足，无法完成 { $requirement }（需要 { $required } GB，剩余 { $available } GB）：{ $known }；以下各项的下载大小未知：{ $unknown }
 
-journal.cli.install.fit.disk.insufficient.unknown = 磁盘空间不足，无法完成 { $requirement }（需要 { $required } GB，剩余 { $available } GB）；这些项目的下载大小未知：{ $unknown }
+journal.cli.install.fit.disk.insufficient.unknown = 磁盘空间不足，无法完成 { $requirement }（需要 { $required } GB，剩余 { $available } GB）；以下各项的下载大小未知：{ $unknown }
 
 journal.cli.install.fit.disk.item.cuda.tarball = CUDA llama-server 压缩包
 
@@ -2981,7 +2981,7 @@ journal.cli.install.fit.disk.item.rfdetr.model = rf-detr GGUF 模型
 
 journal.cli.install.fit.disk.ok = 可用空间 { $available } GB，满足 { $requirement } 所需的 { $required } GB
 
-journal.cli.install.fit.disk.ok.unknown = { $available } GB 可用；{ $requirement } 需要 { $required } GB；这些项目的下载大小未知：{ $unknown }
+journal.cli.install.fit.disk.ok.unknown = { $available } GB 可用；{ $requirement } 需要 { $required } GB；以下各项的下载大小未知：{ $unknown }
 
 journal.cli.install.fit.disk.overflow = 可用磁盘空间数值溢出
 
@@ -2991,7 +2991,7 @@ journal.cli.install.fit.disk.requirement.downloads = 已知的下载
 
 journal.cli.install.fit.disk.unavailable = 无法核实 { $path } 的可用磁盘空间：{ $error }
 
-journal.cli.install.fit.disk.unavailable.unknown = 无法核实 { $path } 的可用磁盘空间：{ $error }；这些项目的下载大小未知：{ $unknown }
+journal.cli.install.fit.disk.unavailable.unknown = 无法核实 { $path } 的可用磁盘空间：{ $error }；以下各项的下载大小未知：{ $unknown }
 
 journal.cli.install.fit.disk.unsupported = 此平台不支持磁盘空间检查
 

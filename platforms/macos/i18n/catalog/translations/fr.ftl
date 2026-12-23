@@ -50,7 +50,7 @@ journal.mac.devices.local.network.closed.note = des appareils peuvent toujours s
 
 journal.mac.devices.local.network.closing.note = ton journal se ferme aux appareils de ton réseau. rouvre-le ici si tu veux que les appareils sur le même réseau s’associent directement.
 
-journal.mac.devices.local.network.failed = impossible de changer si ton journal est ouvert aux appareils de ton réseau. réessaie.
+journal.mac.devices.local.network.failed = impossible d’ouvrir ou de fermer ton journal aux appareils de ton réseau. réessaie.
 
 journal.mac.devices.local.network.not.reachable = les appareils ne peuvent pas joindre ton journal pour l’instant.
 
@@ -81,7 +81,7 @@ journal.mac.devices.open.fresh.link = ouvrir un nouveau lien
 
 journal.mac.devices.paired.done = terminé
 
-journal.mac.devices.paired.heading = "{ $label }" peut maintenant accéder à ton journal
+journal.mac.devices.paired.heading = "{ $label }" peut maintenant joindre ton journal
 
 journal.mac.devices.paired.heading.unnamed = un nouvel appareil peut maintenant joindre ton journal
 
@@ -103,7 +103,7 @@ journal.mac.devices.pairing.instructions = scanne ce code ou ouvre le lien sur l
 
 journal.mac.devices.pairing.link.label = lien d’association
 
-journal.mac.devices.pairing.local.network.closed.body = ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer de n’importe où.
+journal.mac.devices.pairing.local.network.closed.body = ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer un appareil de n’importe où.
 
 journal.mac.devices.pairing.local.network.closed.title = fermé aux appareils de ton réseau
 
@@ -225,11 +225,11 @@ journal.mac.location.cancel = annuler
 
 journal.mac.location.leave.setup.confirm = la configuration s’arrête.
 
-journal.mac.location.new.journal.hosted.share = si tu y restaures la sauvegarde de ce journal, le nouveau journal prend le relais. celui-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
+journal.mac.location.new.journal.hosted.share = si tu y restaures la sauvegarde de ce journal, le nouveau journal la reprend, et ce journal-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
 
 journal.mac.location.other.journals = autres journaux sur ce mac
 
-journal.mac.location.same.mark.template = ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution.
+journal.mac.location.same.mark.template = ils ont la même marque. tes appareils joignent celui qui est en cours d’exécution.
 
 journal.mac.location.shared.hosted.template = le journal dans { $path } partage cette sauvegarde chiffrée exploitée par { $company }. un seul journal peut l’utiliser. si ce journal cesse d’effectuer des sauvegardes, réactive-les dans le panneau de sauvegarde.
 
@@ -484,11 +484,11 @@ journal.mac.window.model.stopped = arrêté
 journal.mac.window.model.unknown = inconnu
 
 journal.mac.window.model.updates = mises à jour
-journal.mac.setup.handoff.choice = pour changer de journal, termine la configuration dans l’app { $product } ou passe cette étape. tu pourras associer l’app plus tard dans les appareils.
+journal.mac.setup.handoff.choice = pour changer de journal, termine la configuration dans l’app { $product } ou passe cette étape. tu pourras associer l’app plus tard dans la section appareils.
 journal.mac.setup.handoff.claimed = la configuration a déjà commencé dans l’app { $product }. ouvre-la pour terminer.
 journal.mac.setup.handoff.dismiss = passer la configuration de l’app
 journal.mac.setup.handoff.dismiss.failed = impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration.
-journal.mac.setup.handoff.later = tu pourras associer l’app { $product } plus tard dans les appareils.
+journal.mac.setup.handoff.later = tu pourras associer l’app { $product } plus tard dans la section appareils.
 journal.mac.setup.handoff.locked = termine la configuration dans l’app { $product } avant de changer de journal.
 
 journal.mac.admin.terminal.failure.body = impossible d’ouvrir Terminal. réessaie.
@@ -499,6 +499,6 @@ journal.mac.setup.name.error.invalid = saisis ton nom en texte brut.
 journal.mac.setup.name.error.required = saisis le nom que tu veux que ton journal utilise.
 journal.mac.setup.name.help = ton journal l’utilise dans les résumés et les transcriptions, et pour reconnaître ta voix. tu peux le modifier à tout moment dans les paramètres.
 journal.mac.setup.name.label = ton nom
-journal.mac.setup.name.placeholder = prénom, ou nom d’usage
+journal.mac.setup.name.placeholder = prénom, ou comment on t’appelle
 
 journal.mac.setup.runner.failed = impossible de terminer la configuration de ton journal. réessaie.

@@ -26,7 +26,7 @@ journal.window.more.tiles.state.counts = { $quantity ->
        *[other] { $count } mosaicos
     }
 
-journal.window.more.tiles.state.empty = aún ninguno
+journal.window.more.tiles.state.empty = todavía ninguno
 
 journal.window.more.tiles.state.suggested = { $quantity ->
         [one] 1 en espera

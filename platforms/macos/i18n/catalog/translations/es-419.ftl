@@ -28,9 +28,9 @@ journal.mac.devices.copy.link = copiar enlace
 
 journal.mac.devices.detail.network = { $network } · { $activity }
 
-journal.mac.devices.detail.network.paired = { $network } · { $activity } · vinculado { $date }
+journal.mac.devices.detail.network.paired = { $network } · { $activity } · vinculado el { $date }
 
-journal.mac.devices.detail.paired = { $activity } · vinculado { $date }
+journal.mac.devices.detail.paired = { $activity } · vinculado el { $date }
 
 journal.mac.devices.empty.body = vincula un dispositivo y se une a tu diario.
 
@@ -123,9 +123,9 @@ journal.mac.events.doctor.started = doctor iniciado
 journal.mac.events.doctor.status = doctor: { $status }
 
 journal.mac.events.doctor.summary = { $total ->
-    [one] doctor: { $total } revisión ({ $failed } fallos, { $warnings } avisos, { $skipped } omisiones)
-    [many] doctor: { $total } revisiones ({ $failed } fallos, { $warnings } avisos, { $skipped } omisiones)
-   *[other] doctor: { $total } revisiones ({ $failed } fallos, { $warnings } avisos, { $skipped } omisiones)
+    [one] doctor: { $total } revisión (fallidas: { $failed }, avisos: { $warnings }, omitidas: { $skipped })
+    [many] doctor: { $total } revisiones (fallidas: { $failed }, avisos: { $warnings }, omitidas: { $skipped })
+   *[other] doctor: { $total } revisiones (fallidas: { $failed }, avisos: { $warnings }, omitidas: { $skipped })
 }
 
 journal.mac.events.done = paso { $step } listo ({ $outcome })
@@ -206,7 +206,7 @@ journal.mac.location.cancel = cancelar
 
 journal.mac.location.leave.setup.confirm = la configuración inicial se detiene.
 
-journal.mac.location.new.journal.hosted.share = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este deja de hacer la copia de seguridad hasta que la vuelvas a activar.
+journal.mac.location.new.journal.hosted.share = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este diario deja de hacer la copia de seguridad hasta que la vuelvas a activar.
 
 journal.mac.location.other.journals = otros diarios en esta mac
 

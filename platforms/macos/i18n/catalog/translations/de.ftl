@@ -28,15 +28,15 @@ journal.mac.devices.copy.link = Link kopieren
 
 journal.mac.devices.detail.network = { $network } · { $activity }
 
-journal.mac.devices.detail.network.paired = { $network } · { $activity } · gekoppelt { $date }
+journal.mac.devices.detail.network.paired = { $network } · { $activity } · gekoppelt am { $date }
 
-journal.mac.devices.detail.paired = { $activity } · gekoppelt { $date }
+journal.mac.devices.detail.paired = { $activity } · gekoppelt am { $date }
 
 journal.mac.devices.empty.body = kopple ein Gerät, dann ist es mit deinem Journal verbunden.
 
 journal.mac.devices.empty.title = noch keine Geräte
 
-journal.mac.devices.expires.in = läuft ab in { $minutes }:{ $seconds }
+journal.mac.devices.expires.in = läuft in { $minutes }:{ $seconds } ab
 
 journal.mac.devices.link.expired.body = öffne einen neuen Link, um ein Gerät zu koppeln.
 
@@ -224,7 +224,7 @@ journal.mac.location.cancel = abbrechen
 
 journal.mac.location.leave.setup.confirm = die Ersteinrichtung stoppt.
 
-journal.mac.location.new.journal.hosted.share = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und dieses sichert nicht mehr, bis du sie wieder einschaltest.
+journal.mac.location.new.journal.hosted.share = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und das bisherige Journal sichert nicht mehr, bis du sie wieder einschaltest.
 
 journal.mac.location.other.journals = andere Journale auf diesem Mac
 
@@ -258,7 +258,7 @@ journal.mac.lock.clear = PIN löschen
 
 journal.mac.lock.failed = die Dashboard-PIN konnte nicht gelöscht werden. versuch es noch einmal.
 
-journal.mac.lock.off = Dashboard-PIN ist aus.
+journal.mac.lock.off = die Dashboard-PIN ist aus.
 
 journal.mac.lock.title = Dashboard-PIN löschen?
 
@@ -322,7 +322,7 @@ journal.mac.settings.health = Status
 
 journal.mac.settings.launch.the.journal.when.you.log.in = Journal bei der Anmeldung starten
 
-journal.mac.settings.location = Ort
+journal.mac.settings.location = Speicherort
 
 journal.mac.settings.open.backup = Sicherung öffnen
 
@@ -430,7 +430,7 @@ journal.mac.setup.the.solstone.app.description = läuft auf diesem Mac. dein Mik
 
 journal.mac.setup.thinking = Denken
 
-journal.mac.setup.thinking.description = hilft deinem Journal zu verstehen, was es behält. du wählst während der Ersteinrichtung oder später, wo.
+journal.mac.setup.thinking.description = hilft deinem Journal zu verstehen, was es behält. wo das geschieht, wählst du während der Ersteinrichtung oder später.
 
 journal.mac.setup.thinking.failed = dieser Schritt konnte nicht abgeschlossen werden. versuch es noch einmal.
 
@@ -466,7 +466,7 @@ journal.mac.window.model.home = Start
 
 journal.mac.window.model.journal = journal
 
-journal.mac.window.model.location = Ort
+journal.mac.window.model.location = Speicherort
 
 journal.mac.window.model.not.set = nicht festgelegt
 
@@ -496,8 +496,8 @@ journal.mac.devices.network.home = dieser Mac
 journal.mac.devices.network.local = lokales Netzwerk
 journal.mac.setup.name.error.invalid = gib deinen Namen als Klartext ein.
 journal.mac.setup.name.error.required = gib den Namen ein, den dein Journal verwenden soll.
-journal.mac.setup.name.help = dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern.
+journal.mac.setup.name.help = dein Journal verwendet ihn in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst ihn jederzeit in den Einstellungen ändern.
 journal.mac.setup.name.label = dein Name
-journal.mac.setup.name.placeholder = Vorname oder Name, mit dem man dich nennt
+journal.mac.setup.name.placeholder = Vorname oder wie du genannt wirst
 
 journal.mac.setup.runner.failed = die Ersteinrichtung deines Journals konnte nicht abgeschlossen werden. versuch es noch einmal.

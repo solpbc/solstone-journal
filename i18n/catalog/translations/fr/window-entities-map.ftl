@@ -538,9 +538,9 @@ journal.window.entities.copy.trust.preview.counts = voix : { $slot1 } échantil
 
 journal.window.entities.copy.trust.preview.summary = alias ajoutés : { $slot1 } · adresses e-mail ajoutées : { $slot2 }
 
-journal.window.entities.copy.trust.restore.action = rétablir cette version
+journal.window.entities.copy.trust.restore.action = restaurer cette version
 
-journal.window.entities.copy.trust.restore.confirm = rétablir l’identité de cette version ? l’identité actuelle restera dans l’historique.
+journal.window.entities.copy.trust.restore.confirm = restaurer l’identité de cette version ? l’identité actuelle restera dans l’historique.
 
 journal.window.entities.copy.trust.suggestion.summary = { $slot1 } → { $slot2 } · { $slot3 }
 
@@ -632,7 +632,7 @@ journal.window.entities.curation.facets.subtitle = les facettes de ton journal q
 
 journal.window.entities.curation.lifecycle.delete.button = supprimer
 
-journal.window.entities.curation.lifecycle.delete.desc = déplace { $entity_name } et ses notes dans la corbeille. tu peux les récupérer jusqu’à leur effacement. si { $entity_name } réapparaît un autre jour, ton journal peut détecter ce nom à nouveau. masque-la plutôt pour la garder hors de ton journal.
+journal.window.entities.curation.lifecycle.delete.desc = déplace { $entity_name } et ses notes dans la corbeille. tu peux les récupérer jusqu’à leur effacement. si { $entity_name } réapparaît un autre jour, ton journal peut détecter l’entité à nouveau. masque-la plutôt pour la garder hors de ton journal.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = masquer à la place
 
@@ -736,7 +736,7 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
         } effacées
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = effacement le { $erase_day } si tu ne la récupères pas.
+journal.window.entities.delete.erases.unless.you.recover.it = effacement prévu { $erase_day } si tu ne la récupères pas.
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
         [one] sa place et ses notes dans { $facets } facette
@@ -870,7 +870,7 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
        *[other] impossible de déplacer { $remaining } entités. elles restent dans ton journal et figurent ci-dessous.
     }
 
-journal.window.entities.delete.they.erase.unless.you.recover = effacement le { $erase_day } si tu ne les récupères pas.
+journal.window.entities.delete.they.erase.unless.you.recover = effacement prévu { $erase_day } si tu ne les récupères pas.
 
 journal.window.entities.detail.aliases.other.names = autres noms : { $aliases }
 
@@ -900,7 +900,7 @@ journal.window.entities.detected.hidden.in.facet = { $hidden_quantity ->
        *[other] { $hidden } noms masqués dans { $facet_name }
     }
 
-journal.window.entities.detected.hidden.last.detected = dernière détection le { $day }
+journal.window.entities.detected.hidden.last.detected = dernière détection : { $day }
 
 journal.window.entities.detected.hidden.reappeared = { $entity_name } correspond toujours à { $matched_name }, une entité masquée.
 
@@ -966,9 +966,9 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = l’entité n’a pas été déplacée. réessaie.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = efface les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de sa voix, s’il y en a.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = cette action efface les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de sa voix, s’il y en a.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = déplace les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de sa voix, s’il y en a.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = cette action déplace les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de sa voix, s’il y en a.
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = c’est toi, donc la suppression est impossible.
 
@@ -1318,7 +1318,7 @@ journal.window.entities.link.label.in.all.facets = dans toutes les facettes →
 
 journal.window.entities.list.heading.facet = entités dans { $facet_name }
 
-journal.window.entities.list.last.mentioned.short.day = dernière mention le { $day }
+journal.window.entities.list.last.mentioned.short.day = dernière mention : { $day }
 
 journal.window.entities.list.page.range = { $first }–{ $last } sur { $total }
 
@@ -1708,7 +1708,7 @@ journal.window.entities.response.detail.entity.busy = entité occupée
 
 journal.window.entities.response.detail.entity.create.failed = impossible de créer l’entité
 
-journal.window.entities.response.detail.entity.data.directory.not.found.in.source.facet = Dossier de données introuvable dans la facette d’origine.
+journal.window.entities.response.detail.entity.data.directory.not.found.in.source.facet = Dossier de données de l’entité introuvable dans la facette d’origine.
 
 journal.window.entities.response.detail.entity.description.update.failed = impossible de mettre à jour la description de l’entité
 
@@ -1732,7 +1732,7 @@ journal.window.entities.response.detail.entity.not.found.variant2 = Entité intr
 
 journal.window.entities.response.detail.entity.read.failed = impossible de lire l’entité
 
-journal.window.entities.response.detail.entity.restore.failed = impossible de rétablir l’entité
+journal.window.entities.response.detail.entity.restore.failed = impossible de restaurer l’entité
 
 journal.window.entities.response.detail.entity.search.index.is.busy = l’index de recherche des entités est occupé
 
@@ -1880,7 +1880,7 @@ journal.window.entities.response.detail.version.id.is.required = le champ { $slo
 
 journal.window.entities.response.entity.exists = L’entité "{ $entity_name }" existe déjà
 
-journal.window.entities.response.entity.merged.permanent = "{ $merged_id }" a été fusionnée dans "{ $survivor_id }". la fusion est irréversible, donc tu ne peux pas ajouter ce nom comme nouvelle entité. utilise "{ $survivor_id }" à la place.
+journal.window.entities.response.entity.merged.permanent = "{ $merged_id }" a été fusionnée dans "{ $survivor_id }". La fusion est irréversible, donc tu ne peux pas ajouter ce nom comme nouvelle entité. Utilise "{ $survivor_id }" à la place.
 
 journal.window.entities.response.entity.missing = Entité "{ $entity_id }" introuvable
 
@@ -2196,7 +2196,7 @@ journal.window.entities.visible.text.description = description
 
 journal.window.entities.visible.text.detach = dissocier
 
-journal.window.entities.visible.text.detached = dissociation terminée
+journal.window.entities.visible.text.detached = dissociée
 
 journal.window.entities.visible.text.detected.entities = entités détectées
 
@@ -2212,7 +2212,7 @@ journal.window.entities.visible.text.facets = facettes
 
 journal.window.entities.visible.text.failed.to.save.changes = impossible d’enregistrer les modifications
 
-journal.window.entities.visible.text.found.by.ai.in.the.last = trouvées par l’IA ces 30 derniers jours. marque-les d’une étoile pour les ajouter
+journal.window.entities.visible.text.found.by.ai.in.the.last = trouvées par l’IA ces 30 derniers jours. marque-les d’une étoile pour les ajouter à ton journal
 
 journal.window.entities.visible.text.has.voiceprint = A une empreinte vocale
 
@@ -2576,7 +2576,7 @@ journal.window.facets.activities.history.undo.receipt.body = modification annul�
 
 journal.window.facets.activities.history.undo.subline = rétablit aussi les activités qui se chevauchent.
 
-journal.window.facets.activities.line.correction.help = ta réponse concerne les répliques que tu coches, pas les voix. pour apprendre une voix à ton journal ou faire le tri parmi les voix qu’il connaît, ouvre la page { $speakers_start }personnes qui parlent{ $speakers_end }.
+journal.window.facets.activities.line.correction.help = ta réponse concerne les répliques que tu coches, pas les voix. pour apprendre une voix à ton journal ou faire le tri parmi les voix qu’il connaît, ouvre la page { $speakers_start }intervenants{ $speakers_end }.
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
         [one] { $count } réplique
@@ -2626,7 +2626,7 @@ journal.window.facets.activities.people.recorded.one = avec { $person }
 
 journal.window.facets.activities.people.recorded.two = avec { $first_person } et { $second_person }
 
-journal.window.facets.activities.place.recorded.then = { $device_name } se trouvait { $place } à ce moment-là
+journal.window.facets.activities.place.recorded.then = position de { $device_name } à ce moment-là : { $place }
 
 journal.window.facets.activities.response.detail.disallowed.fields = la modification contient des champs non autorisés : { $field_list }
 
@@ -3121,7 +3121,7 @@ journal.window.facets.curation.response.copy.review.restore.action = remettre à
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" et "{ $slot2 }" pourraient être la même personne qui parle. les fusionner ?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = deux voix se ressemblent dans ton journal. les fusionner ?
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = deux voix se ressemblent dans ton journal. les regrouper ?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = garder à part
 
@@ -3849,7 +3849,7 @@ journal.window.facets.experiences.link.shared.list = ce que tu as partagé ici
 
 journal.window.facets.experiences.link.shared.none = rien pour l’instant.
 
-journal.window.facets.experiences.link.title = se lier à quelqu’un
+journal.window.facets.experiences.link.title = lier quelqu’un
 
 journal.window.facets.experiences.link.unlink = supprimer le lien avec { $name }
 
@@ -3903,11 +3903,11 @@ journal.window.facets.experiences.moment.move.down = déplacer le moment vers le
 
 journal.window.facets.experiences.moment.move.up = déplacer le moment vers le haut
 
-journal.window.facets.experiences.moment.photo.attach = associer
+journal.window.facets.experiences.moment.photo.attach = joindre
 
-journal.window.facets.experiences.moment.photo.attached = associée
+journal.window.facets.experiences.moment.photo.attached = jointe
 
-journal.window.facets.experiences.moment.photos.empty = aucune photo associée aux activités de cette expérience.
+journal.window.facets.experiences.moment.photos.empty = aucune photo jointe aux activités de cette expérience.
 
 journal.window.facets.experiences.moment.photos.label = photos de ce moment
 
@@ -3919,7 +3919,7 @@ journal.window.facets.experiences.people.account.none = le partage utilise ton c
 
 journal.window.facets.experiences.people.account.renew = reconnecte-toi au plus tard le { $date } pour continuer à partager.
 
-journal.window.facets.experiences.people.account.signed = connexion avec { $handle }
+journal.window.facets.experiences.people.account.signed = connexion active : { $handle }
 
 journal.window.facets.experiences.people.account.signin = se connecter avec Atmosphere
 
@@ -3937,7 +3937,7 @@ journal.window.facets.experiences.people.groups = groupes
 
 journal.window.facets.experiences.people.join.invite = rejoindre depuis une invitation
 
-journal.window.facets.experiences.people.link.person = se lier à quelqu’un
+journal.window.facets.experiences.people.link.person = lier quelqu’un
 
 journal.window.facets.experiences.people.people = personnes
 
@@ -3945,7 +3945,7 @@ journal.window.facets.experiences.people.row.counts = { $sent } partagées · { 
 
 journal.window.facets.experiences.people.row.counts.group = { $count } personnes · { $sent } partagées
 
-journal.window.facets.experiences.people.row.invited = invitation le { $date }
+journal.window.facets.experiences.people.row.invited = invitation du { $date }
 
 journal.window.facets.experiences.people.start.group = créer un groupe
 
@@ -4063,7 +4063,7 @@ journal.window.facets.experiences.shared.action.review = vérifier
 
 journal.window.facets.experiences.shared.action.unshare = retirer le partage
 
-journal.window.facets.experiences.shared.heading = partagé avec
+journal.window.facets.experiences.shared.heading = partagée avec
 
 journal.window.facets.experiences.shared.left.out = { $quantity ->
         [one] { $count } élément exclu
@@ -4117,7 +4117,7 @@ journal.window.facets.experiences.sheet.action.retry = réessayer
 
 journal.window.facets.experiences.sheet.custody = l’expérience passe de ton journal à ton compte Atmosphere, dans un espace pour les personnes à qui tu donnes accès. sol pbc ne la voit jamais.
 
-journal.window.facets.experiences.sheet.custody.hosts = les espaces ne sont pas chiffrés de bout en bout. la personne qui exploite l’hébergeur de ton compte Atmosphere, et les hébergeurs des personnes avec qui tu partages, peuvent lire ce qui y est stocké, comme c’est le cas pour tes publications.
+journal.window.facets.experiences.sheet.custody.hosts = les espaces ne sont pas chiffrés de bout en bout. l’hébergeur de ton compte Atmosphere, et les hébergeurs des personnes avec qui tu partages, peuvent lire ce qui y est stocké, comme c’est le cas pour tes publications.
 
 journal.window.facets.experiences.sheet.custody.more = comment ça marche
 
@@ -4221,7 +4221,7 @@ journal.window.facets.experiences.sheet.whats.in.help = tout ce que tu exclus re
 
 journal.window.facets.experiences.sheet.with = avec
 
-journal.window.facets.experiences.sheet.with.already = déjà partagé
+journal.window.facets.experiences.sheet.with.already = déjà partagée
 
 journal.window.facets.experiences.sheet.with.empty = tu n’as encore établi aucun lien. lie une personne ou crée un groupe, puis partage ici avec cette personne ou ce groupe.
 
@@ -4287,11 +4287,11 @@ journal.window.facets.experiences.unshare.keep = continuer le partage
 
 journal.window.facets.experiences.unshare.title = retirer le partage avec { $name } ?
 
-journal.window.facets.experiences.updating.create = rédaction d’une première version à partir des activités que tu as choisies.
+journal.window.facets.experiences.updating.create = rédaction en cours d’une première version à partir des activités que tu as choisies.
 
-journal.window.facets.experiences.updating.plain = mise à jour de cette expérience à partir de ses activités.
+journal.window.facets.experiences.updating.plain = mise à jour en cours de cette expérience à partir de ses activités.
 
-journal.window.facets.experiences.updating.with.holds = mise à jour des parties non modifiées à partir des activités. tes modifications restent tant que leurs activités sont là.
+journal.window.facets.experiences.updating.with.holds = mise à jour en cours des parties non modifiées à partir des activités. tes modifications restent tant que leurs activités sont là.
 
 journal.window.facets.experiences.where.activity = une activité
 
@@ -4303,7 +4303,7 @@ journal.window.facets.experiences.where.title = le titre
 
 journal.window.location.day.area.unnamed = sans ville nommée à proximité ({ $area })
 
-journal.window.location.day.checkin = un check-in { $location }, publié : { $time }.
+journal.window.location.day.checkin = un check-in { $location }, publié : { $time }.
 
 journal.window.location.day.empty = données de localisation conservées, mais aucun relevé n’a pu recevoir un nom.
 
@@ -4313,13 +4313,13 @@ journal.window.location.day.instant = à { $time }
 
 journal.window.location.day.moment = { $date } à { $clock }
 
-journal.window.location.day.nearby.list = près de { $leading } et { $last }
+journal.window.location.day.nearby.list = près de { $leading } et de { $last }
 
 journal.window.location.day.place.context = { $specific } ; { $broader }
 
 journal.window.location.day.place.inside = à { $place } dans { $inside }
 
-journal.window.location.day.place.named = à { $owner_name } (un lieu que tu as nommé) ; { $location }
+journal.window.location.day.place.named = à l’endroit "{ $owner_name }" (un nom que tu as donné) ; { $location }
 
 journal.window.location.day.readings.area = { $quantity ->
         [one] relevés { $area }, { $when } : { $count } relevé de { $device }.
@@ -4377,7 +4377,7 @@ journal.window.map.accuracy.download.button = télécharger { $size }
 
 journal.window.map.accuracy.download.explanation = le fichier de{ $slot1 }{ $size }{ $slot2 }sur { $slot3 } est le même pour tout le monde. le télécharger ne révèle rien de tes déplacements. ton ordinateur recherche les noms.
 
-journal.window.map.accuracy.download.progress = précision de localisation :{ $slot1 }{ $received }{ $slot2 }sur{ $slot3 }{ $total }. ton journal reste utilisable pendant le téléchargement.
+journal.window.map.accuracy.download.progress = téléchargement de la précision de localisation :{ $slot1 }{ $received }{ $slot2 }sur{ $slot3 }{ $total }. ton journal reste utilisable pendant le téléchargement.
 
 journal.window.map.accuracy.explanation.names = une visite signalée par ton téléphone porte le nom des lieux compris dans sa marge d’erreur, comme "près de { $slot1 }".
 
@@ -4451,7 +4451,7 @@ journal.window.map.calendar.day.name.selected = { $state ->
        *[unknown] { $date }, { $state_label }, avec un arrêt dans la zone choisie
     }
 
-journal.window.map.calendar.group.accessible.name = jours de{ $slot1 }{ $month }. utilise les touches fléchées pour changer de jour.
+journal.window.map.calendar.group.accessible.name = jours du mois :{ $slot1 }{ $month }. utilise les touches fléchées pour changer de jour.
 
 journal.window.map.calendar.location.kept = données de localisation conservées
 
@@ -4770,9 +4770,9 @@ journal.window.map.entry.stay.recorded.device = un séjour déduit par ton journ
 
 journal.window.map.entry.stay.within = tous ces relevés, marges d’erreur comprises, se trouvent dans { $area }.
 
-journal.window.map.entry.time.arrival = arrivée à{ $slot1 }{ $time }
+journal.window.map.entry.time.arrival = arrivée :{ $slot1 }{ $time }
 
-journal.window.map.entry.time.departure = départ à{ $slot1 }{ $time }
+journal.window.map.entry.time.departure = départ :{ $slot1 }{ $time }
 
 journal.window.map.entry.time.missing.arrival = arrivée inconnue
 
@@ -4838,7 +4838,7 @@ journal.window.map.list.conjunction = { $leading }{ $slot1 }et{ $slot2 }{ $last 
 
 journal.window.map.month.area.around = aux alentours de{ $slot1 }{ $name }
 
-journal.window.map.month.area.clipped = seule la partie comprise dans { $month } compte.
+journal.window.map.month.area.clipped = seule la partie située en { $month } compte.
 
 journal.window.map.month.area.days.in.month = { $quantity ->
         [one] { $count } jour ce mois-ci
@@ -4899,7 +4899,7 @@ journal.window.map.month.area.open.stops = { $quantity ->
        *[other] { $count } visites n’ont pas d’heure d’arrivée ou de départ. leur durée ne compte donc pas dans les heures ni les nuits. leurs jours comptent quand même.
     }
 
-journal.window.map.month.area.size = une zone de { $size } de large
+journal.window.map.month.area.size = une zone, { $size } de large
 
 journal.window.map.month.areas.list.region = { $quantity ->
         [one] { $count } zone { $area }, par nombre de jours décroissant.
@@ -4973,7 +4973,7 @@ journal.window.map.month.day.stay.readings = { $quantity ->
 
 journal.window.map.month.days.show.fewer = afficher moins de jours
 
-journal.window.map.month.explanation.midnight = seul le temps en{ $slot1 }{ $month }{ $slot2 }compte. visite du{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }compte dès minuit.
+journal.window.map.month.explanation.midnight = seul le temps en{ $slot1 }{ $month }{ $slot2 }compte. une visite commencée le{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }compte dès minuit.
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
@@ -4996,50 +4996,50 @@ journal.window.map.month.location.gaps = { $quantity ->
     }
 
 journal.window.map.month.map.area.summary = { $shaded_quantity ->
-        [one] carte de { $area } : { $shaded_areas } zone ombrée de { $size } de large. la même zone figure dans "zones ce mois-ci".
-        [many] carte de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
-       *[other] carte de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
+        [one] carte de { $area } : { $shaded_areas } zone ombrée, { $size } de large. la même zone figure dans "zones ce mois-ci".
+        [many] carte de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
+       *[other] carte de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
     }
 
 journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
-        [one] carte des alentours de { $area } : { $shaded_areas } zone ombrée de { $size } de large. la même zone figure dans "zones ce mois-ci".
-        [many] carte des alentours de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
-       *[other] carte des alentours de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
+        [one] carte des alentours de { $area } : { $shaded_areas } zone ombrée, { $size } de large. la même zone figure dans "zones ce mois-ci".
+        [many] carte des alentours de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
+       *[other] carte des alentours de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune. les mêmes zones figurent dans "zones ce mois-ci".
     }
 
 journal.window.map.month.map.group.summary = { $shaded_quantity ->
         [one] { $area_quantity ->
-            [one] carte de { $area } : { $shaded_areas } zone ombrée de { $size } de large qui contient la zone recensée dans "zones ce mois-ci" ({ $areas }).
-            [many] carte de { $area } : { $shaded_areas } zone ombrée de { $size } de large qui contient les { $areas } de zones recensées dans "zones ce mois-ci".
-           *[other] carte de { $area } : { $shaded_areas } zone ombrée de { $size } de large qui contient les { $areas } zones recensées dans "zones ce mois-ci".
+            [one] carte de { $area } : { $shaded_areas } zone ombrée, { $size } de large, qui contient la zone recensée dans "zones ce mois-ci" ({ $areas }).
+            [many] carte de { $area } : { $shaded_areas } zone ombrée, { $size } de large, qui contient les { $areas } de zones recensées dans "zones ce mois-ci".
+           *[other] carte de { $area } : { $shaded_areas } zone ombrée, { $size } de large, qui contient les { $areas } zones recensées dans "zones ce mois-ci".
         }
         [many] { $area_quantity ->
-            [one] carte de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
-            [many] carte de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
-           *[other] carte de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
+            [one] carte de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
+            [many] carte de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
+           *[other] carte de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
         }
        *[other] { $area_quantity ->
-            [one] carte de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
-            [many] carte de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
-           *[other] carte de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
+            [one] carte de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
+            [many] carte de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
+           *[other] carte de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
         }
     }
 
 journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
         [one] { $area_quantity ->
-            [one] carte des alentours de { $area } : { $shaded_areas } zone ombrée de { $size } de large qui contient la zone recensée dans "zones ce mois-ci" ({ $areas }).
-            [many] carte des alentours de { $area } : { $shaded_areas } zone ombrée de { $size } de large qui contient les { $areas } de zones recensées dans "zones ce mois-ci".
-           *[other] carte des alentours de { $area } : { $shaded_areas } zone ombrée de { $size } de large qui contient les { $areas } zones recensées dans "zones ce mois-ci".
+            [one] carte des alentours de { $area } : { $shaded_areas } zone ombrée, { $size } de large, qui contient la zone recensée dans "zones ce mois-ci" ({ $areas }).
+            [many] carte des alentours de { $area } : { $shaded_areas } zone ombrée, { $size } de large, qui contient les { $areas } de zones recensées dans "zones ce mois-ci".
+           *[other] carte des alentours de { $area } : { $shaded_areas } zone ombrée, { $size } de large, qui contient les { $areas } zones recensées dans "zones ce mois-ci".
         }
         [many] { $area_quantity ->
-            [one] carte des alentours de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
-            [many] carte des alentours de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
-           *[other] carte des alentours de { $area } : { $shaded_areas } de zones ombrées de { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
+            [one] carte des alentours de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
+            [many] carte des alentours de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
+           *[other] carte des alentours de { $area } : { $shaded_areas } de zones ombrées, { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
         }
        *[other] { $area_quantity ->
-            [one] carte des alentours de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
-            [many] carte des alentours de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
-           *[other] carte des alentours de { $area } : { $shaded_areas } zones ombrées de { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
+            [one] carte des alentours de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune, qui contiennent la zone recensée dans "zones ce mois-ci" ({ $areas }).
+            [many] carte des alentours de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune, qui contiennent les { $areas } de zones recensées dans "zones ce mois-ci".
+           *[other] carte des alentours de { $area } : { $shaded_areas } zones ombrées, { $size } de large chacune, qui contiennent les { $areas } zones recensées dans "zones ce mois-ci".
         }
     }
 
@@ -5227,7 +5227,7 @@ journal.window.map.visible.text.a.place.is.a.spot.your = un lieu est un endroit 
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = un lieu dure tant qu’il reste un segment dont il est issu. supprime ces segments dans les transcriptions et le lieu disparaît, avec son nom.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = un lieu naît de visites ou séjours à deux dates ou plus, à 50 m au plus les uns des autres et à plus de 100 m de tout autre lieu. les suivants à 50 m au plus s’y ajoutent. au-delà de 50 m de marge d’erreur, aucun ne crée ni ne rejoint un lieu.
+journal.window.map.visible.text.a.place.starts.from.visits.or = un lieu naît de visites ou séjours à deux dates ou plus, à 50 m au plus les uns des autres et à plus de 100 m de tout autre lieu. les suivants à 50 m au plus s’y ajoutent. un séjour ou une visite avec plus de 50 m de marge d’erreur ne crée ni ne rejoint jamais un lieu.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = un lieu masqué n’apparaît pas sur la carte. ses visites restent dans la liste de chaque jour.
 
@@ -5319,7 +5319,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = sans cette précis
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = sans la précision de localisation, chaque relevé porte le nom de la ville qui représente le mieux sa zone. ce n’est pas toujours la ville où tu étais. d’où la mention "près de".
 
-journal.window.map.visible.text.you.can.name.a.place.call = tu peux nommer un lieu, le définir comme domicile ou travail, ou le masquer. si tu le masques, rien à 50 m au plus de ce lieu n’apparaît sur la carte. ce que ton journal écrit sur tes journées omet ce lieu. la liste du jour continue de l’afficher.
+journal.window.map.visible.text.you.can.name.a.place.call = tu peux nommer un lieu, le définir comme domicile ou travail, ou le masquer. si tu le masques, rien à 50 m au plus de ce lieu n’apparaît sur la carte. ton journal omet ce lieu de ce qu’il écrit sur l’endroit où tu étais chaque jour. la liste du jour continue de l’afficher.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = ton journal n’a pas pu lire les données de localisation conservées ce jour-là.
 
@@ -5380,7 +5380,7 @@ journal.window.map.window.explanation.open.it.in.transcripts.to.see = ouvre l’
 
 journal.window.map.window.explanation.the.area.with.the.most.days = la zone avec le plus de jours
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = zone la plus fréquentée de ce voyage
+journal.window.map.window.explanation.this.trip.s.busiest.area = la zone la plus fréquentée de ce voyage
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = aucun téléchargement de précision de localisation dans cette version de ton journal.
 
@@ -5404,11 +5404,11 @@ journal.window.entities.detail.hero.hidden.title = { $entity_name } est masqué
 
 journal.window.entities.detail.hero.hidden.body = ses notes et ses détections dans ses facettes restent hors de la recherche, et les agents connectés n’y ont pas accès. le réafficher les remet en place.
 
-journal.window.entities.detail.hero.id.title = ce nom ressemble à un ID
+journal.window.entities.detail.hero.id.title = ce nom ressemble à un identifiant
 
 journal.window.entities.detail.hero.id.body = il n’a pas encore de notes. masque-le, ou
 
-journal.window.entities.detail.hero.duplicate.title = doublon possible : { $other_name }
+journal.window.entities.detail.hero.duplicate.title = doublon possible : { $other_name }
 
 journal.window.entities.detail.hero.duplicate.review = examiner la fusion
 
@@ -5590,7 +5590,7 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
     [many] { $resolved } de choix enregistrés comme { $candidate_name }.
    *[other] { $resolved } choix enregistrés comme { $candidate_name }.
 }
-journal.window.facets.curation.set.aside.subtitle = traités ou mis de côté automatiquement ; exclus du nombre ci-dessus.
+journal.window.facets.curation.set.aside.subtitle = traitées ou mises de côté automatiquement ; exclues du nombre ci-dessus.
 
 journal.window.entities.connections.showing.count = { $shown_quantity ->
     [one] affichage de { $shown } sur { $total_quantity ->
@@ -5622,9 +5622,9 @@ journal.window.entities.linkedin.failed = impossible de modifier ça. réessaie.
 
 journal.window.entities.linkedin.heading = de ton importation LinkedIn
 
-journal.window.entities.linkedin.listed.both = LinkedIn indiquait { $title } chez { $company } au { $day }
+journal.window.entities.linkedin.listed.both = LinkedIn indiquait { $title } chez { $company } : { $day }
 
-journal.window.entities.linkedin.listed.one = LinkedIn indiquait { $value } au { $day }
+journal.window.entities.linkedin.listed.one = LinkedIn indiquait { $value } : { $day }
 
 journal.window.entities.linkedin.not.them = ce n’est pas cette personne
 

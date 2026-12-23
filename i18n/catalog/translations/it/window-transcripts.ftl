@@ -22,9 +22,9 @@ journal.window.date.months.short.oct = Ott
 
 journal.window.date.months.short.sep = Set
 
-journal.window.date.today = Oggi
+journal.window.date.today = oggi
 
-journal.window.date.tomorrow = Domani
+journal.window.date.tomorrow = domani
 
 journal.window.date.weekdays.friday = Venerdì
 
@@ -54,7 +54,7 @@ journal.window.date.weekdays.tuesday = Martedì
 
 journal.window.date.weekdays.wednesday = Mercoledì
 
-journal.window.date.yesterday = Ieri
+journal.window.date.yesterday = ieri
 
 journal.window.health.accessible.label.active = attivo
 
@@ -247,9 +247,9 @@ journal.window.health.device.activity.last.reported = segnalato l'ultima volta {
 journal.window.health.device.activity.paired = abbinato { $age }
 
 journal.window.health.device.capture.idle = { $seconds_quantity ->
-    [one] inattivo: { $seconds }s
-    [many] inattivo: { $seconds }s
-   *[other] inattivo: { $seconds }s
+    [one] inattivo: { $seconds } s
+    [many] inattivo: { $seconds } s
+   *[other] inattivo: { $seconds } s
 }
 
 journal.window.health.device.capture.offline.adding = { $device } sta aggiungendo dati al tuo diario. al momento non invia dettagli in tempo reale.
@@ -359,9 +359,9 @@ journal.window.health.errors.filter.today = mostra gli errori di oggi
 journal.window.health.errors.filter.today.talent = mostra gli errori di oggi per { $talent }
 
 journal.window.health.glance.catching.up = { $quantity ->
-    [one] si sta aggiornando in secondo piano su { $count } compito. ultimo aggiornamento { $age }.
-    [many] si sta aggiornando in secondo piano su { $count } di compiti. ultimo aggiornamento { $age }.
-   *[other] si sta aggiornando in secondo piano su { $count } compiti. ultimo aggiornamento { $age }.
+    [one] si sta aggiornando: { $count } compito in secondo piano. ultimo aggiornamento { $age }.
+    [many] si sta aggiornando: { $count } di compiti in secondo piano. ultimo aggiornamento { $age }.
+   *[other] si sta aggiornando: { $count } compiti in secondo piano. ultimo aggiornamento { $age }.
 }
 
 journal.window.health.glance.checkin.stale = un'esecuzione del diario su { $run } ha smesso di segnalarsi al tuo diario.
@@ -561,9 +561,9 @@ journal.window.health.logs.that.file.isn.t.available = quel file non è disponib
 
 journal.window.health.logs.that.path.couldn.t.be.used = non è stato possibile usare quel percorso.
 
-journal.window.health.observe.local.reporting = il computer del tuo diario non segnala ancora. mostra { $stream }.
+journal.window.health.observe.local.reporting = il computer del tuo diario non segnala ancora. in visualizzazione: { $stream }.
 
-journal.window.health.observe.unknown.reporting = non è ancora possibile identificare il computer del tuo diario. mostra { $stream }.
+journal.window.health.observe.unknown.reporting = non è ancora possibile identificare il computer del tuo diario. in visualizzazione: { $stream }.
 
 journal.window.health.option.label.all.services = tutti i servizi
 
@@ -765,9 +765,9 @@ journal.window.health.speech.setup.copy.explanation.setup.hasn.t.started.yet = l
 
 journal.window.health.speech.setup.copy.explanation.setup.was.cancelled = la configurazione iniziale è stata annullata.
 
-journal.window.health.speech.setup.copy.explanation.speech.recognition.setup.couldn.t.be = impossibile controllare la configurazione del riconoscimento vocale.
+journal.window.health.speech.setup.copy.explanation.speech.recognition.setup.couldn.t.be = non è stato possibile controllare la configurazione del riconoscimento vocale.
 
-journal.window.health.speech.setup.copy.state.checking.the.download = controllo del download
+journal.window.health.speech.setup.copy.state.checking.the.download = controllo del download in corso
 
 journal.window.health.speech.setup.copy.state.downloading = scaricamento in corso
 
@@ -821,9 +821,9 @@ journal.window.health.status.due.now = da eseguire ora
 
 journal.window.health.status.facet = faccetta
 
-journal.window.health.status.finishing.activities = completamento delle attività
+journal.window.health.status.finishing.activities = completamento delle attività in corso
 
-journal.window.health.status.finishing.older.days = completamento dei giorni più vecchi
+journal.window.health.status.finishing.older.days = completamento dei giorni più vecchi in corso
 
 journal.window.health.status.idle = inattivo
 
@@ -923,7 +923,7 @@ journal.window.health.talent.names.screen.screen.descriptions = descrizioni dell
 
 journal.window.health.text.checking.backup.status = controllo dello stato del backup in corso…
 
-journal.window.health.thinking.brain.checked = { $lane }, controllato { $age }
+journal.window.health.thinking.brain.checked = { $lane }, ultimo controllo { $age }
 
 journal.window.health.thinking.brain.reason = { $lane }: { $reason }
 
@@ -947,9 +947,9 @@ journal.window.health.thinking.tokens.today = { $quantity ->
 *[other] { $count } token usati oggi
 }
 
-journal.window.health.visible.text.active.imports = Importazioni attive
+journal.window.health.visible.text.active.imports = importazioni attive
 
-journal.window.health.visible.text.active.runs = Esecuzioni attive
+journal.window.health.visible.text.active.runs = esecuzioni attive
 
 journal.window.health.visible.text.all.services.running = tutti i servizi in esecuzione
 
@@ -989,7 +989,7 @@ journal.window.health.visible.text.errors.today = errori oggi
 
 journal.window.health.visible.text.everything.is.idle = tutto è inattivo
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = per finire segmenti meno recenti e aggiornamenti del giorno si usa il modello scelto. il tuo fornitore può addebitarti costi. il lavoro di oggi ha priorità.
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = per finire segmenti meno recenti e aggiornamenti giornalieri si usa il modello scelto. il tuo fornitore può addebitarti costi. il lavoro di oggi ha priorità.
 
 journal.window.health.visible.text.health = stato
 
@@ -1090,7 +1090,7 @@ journal.window.health.visible.text.thinking = ragionamento
 
 journal.window.health.visible.text.this.list.could.not.be.read = non è stato possibile leggere questo elenco. riprova tra poco.
 
-journal.window.health.visible.text.this.work.could.not.be.retried = non è stato possibile rieseguire queste operazioni.
+journal.window.health.visible.text.this.work.could.not.be.retried = non è stato possibile rieseguire questo lavoro.
 
 journal.window.health.visible.text.try.again = riprova
 
@@ -1120,7 +1120,7 @@ journal.window.health.visible.text.your.devices = i tuoi dispositivi
 
 journal.window.health.visible.text.your.request.is.saved = la tua richiesta è salvata.
 
-journal.window.health.vitals.connection.quiet.since = nessun aggiornamento in { $duration }
+journal.window.health.vitals.connection.quiet.since = nessun aggiornamento da { $duration }
 
 journal.window.health.vitals.connection.updated = aggiornato { $age }
 
@@ -1148,11 +1148,11 @@ journal.window.health.vitals.schedules.count = { $quantity ->
        *[other] { $count } in programma
     }
 
-journal.window.health.vitals.service.active = { $service }: attivo
+journal.window.health.vitals.service.active = { $service }: in funzione
 
 journal.window.health.vitals.service.crashed = { $service }: arresto anomalo
 
-journal.window.health.vitals.service.retrying = { $service }: in nuovo tentativo (in nuovo tentativo)
+journal.window.health.vitals.service.retrying = { $service }: nuovo tentativo in corso (nuovo tentativo in corso)
 
 journal.window.health.vitals.service.retrying.label = { $service } (sta riprovando)
 
@@ -1218,7 +1218,7 @@ journal.window.health.window.explanation.reload.to.try.again = ricarica per ripr
 
 journal.window.health.window.explanation.the.model.repeatedly.returned.an.unusable = il modello ha restituito ripetutamente un risultato inutilizzabile.
 
-journal.window.health.window.explanation.the.recording.could.not.be.read = non è stato possibile leggere la registrazione. sostituisci la sua origine prima di riprovare.
+journal.window.health.window.explanation.the.recording.could.not.be.read = non è stato possibile leggere la registrazione. sostituisci la sua fonte prima di riprovare.
 
 journal.window.health.window.explanation.the.recording.has.no.audio.stream = la registrazione non ha un flusso audio.
 
@@ -1243,9 +1243,9 @@ journal.window.health.work.band.activities = { $quantity ->
 }
 
 journal.window.health.work.band.owner.requests = { $quantity ->
-[one] { $count } richiesta di ripetere un giorno
-[many] { $count } di richieste di ripetere un giorno
-*[other] { $count } richieste di ripetere un giorno
+    [one] { $count } richiesta di rielaborare un giorno
+    [many] { $count } di richieste di rielaborare un giorno
+    *[other] { $count } richieste di rielaborare un giorno
 }
 
 journal.window.health.work.band.permission = { $quantity ->
@@ -1255,86 +1255,86 @@ journal.window.health.work.band.permission = { $quantity ->
 }
 
 journal.window.health.work.band.progress = { $recordings_ready_quantity ->
-[one] { $band }: { $recordings_ready } segmento pronto, { $recordings_left_quantity ->
-[one] { $recordings_left } rimanente
-[many] { $recordings_left } rimanenti
-*[other] { $recordings_left } rimanenti
+    [one] { $band }: { $recordings_ready } segmento pronto, { $recordings_left_quantity ->
+    [one] { $recordings_left } rimanente
+    [many] { $recordings_left } rimanenti
+    *[other] { $recordings_left } rimanenti
 }; { $outputs_ready_quantity ->
-[one] { $outputs_ready } risultato del giorno pronto
-[many] { $outputs_ready } di risultati del giorno pronti
-*[other] { $outputs_ready } risultati del giorno pronti
+    [one] { $outputs_ready } risultato giornaliero pronto
+    [many] { $outputs_ready } di risultati giornalieri pronti
+    *[other] { $outputs_ready } risultati giornalieri pronti
 }, { $outputs_left_quantity ->
-[one] { $outputs_left } rimanente
-[many] { $outputs_left } rimanenti
-*[other] { $outputs_left } rimanenti
+    [one] { $outputs_left } rimanente
+    [many] { $outputs_left } rimanenti
+    *[other] { $outputs_left } rimanenti
 }.
-[many] { $band }: { $recordings_ready } di segmenti pronti, { $recordings_left_quantity ->
-[one] { $recordings_left } rimanente
-[many] { $recordings_left } rimanenti
-*[other] { $recordings_left } rimanenti
+    [many] { $band }: { $recordings_ready } di segmenti pronti, { $recordings_left_quantity ->
+    [one] { $recordings_left } rimanente
+    [many] { $recordings_left } rimanenti
+    *[other] { $recordings_left } rimanenti
 }; { $outputs_ready_quantity ->
-[one] { $outputs_ready } risultato del giorno pronto
-[many] { $outputs_ready } di risultati del giorno pronti
-*[other] { $outputs_ready } risultati del giorno pronti
+    [one] { $outputs_ready } risultato giornaliero pronto
+    [many] { $outputs_ready } di risultati giornalieri pronti
+    *[other] { $outputs_ready } risultati giornalieri pronti
 }, { $outputs_left_quantity ->
-[one] { $outputs_left } rimanente
-[many] { $outputs_left } rimanenti
-*[other] { $outputs_left } rimanenti
+    [one] { $outputs_left } rimanente
+    [many] { $outputs_left } rimanenti
+    *[other] { $outputs_left } rimanenti
 }.
-*[other] { $band }: { $recordings_ready } segmenti pronti, { $recordings_left_quantity ->
-[one] { $recordings_left } rimanente
-[many] { $recordings_left } rimanenti
-*[other] { $recordings_left } rimanenti
+    *[other] { $band }: { $recordings_ready } segmenti pronti, { $recordings_left_quantity ->
+    [one] { $recordings_left } rimanente
+    [many] { $recordings_left } rimanenti
+    *[other] { $recordings_left } rimanenti
 }; { $outputs_ready_quantity ->
-[one] { $outputs_ready } risultato del giorno pronto
-[many] { $outputs_ready } di risultati del giorno pronti
-*[other] { $outputs_ready } risultati del giorno pronti
+    [one] { $outputs_ready } risultato giornaliero pronto
+    [many] { $outputs_ready } di risultati giornalieri pronti
+    *[other] { $outputs_ready } risultati giornalieri pronti
 }, { $outputs_left_quantity ->
-[one] { $outputs_left } rimanente
-[many] { $outputs_left } rimanenti
-*[other] { $outputs_left } rimanenti
+    [one] { $outputs_left } rimanente
+    [many] { $outputs_left } rimanenti
+    *[other] { $outputs_left } rimanenti
 }.
 }
 
 journal.window.health.work.band.progress.details = { $recordings_ready_quantity ->
-[one] { $band }: { $recordings_ready } segmento pronto, { $recordings_left_quantity ->
-[one] { $recordings_left } rimanente
-[many] { $recordings_left } rimanenti
-*[other] { $recordings_left } rimanenti
+    [one] { $band }: { $recordings_ready } segmento pronto, { $recordings_left_quantity ->
+    [one] { $recordings_left } rimanente
+    [many] { $recordings_left } rimanenti
+    *[other] { $recordings_left } rimanenti
 }; { $outputs_ready_quantity ->
-[one] { $outputs_ready } risultato del giorno pronto
-[many] { $outputs_ready } di risultati del giorno pronti
-*[other] { $outputs_ready } risultati del giorno pronti
+    [one] { $outputs_ready } risultato giornaliero pronto
+    [many] { $outputs_ready } di risultati giornalieri pronti
+    *[other] { $outputs_ready } risultati giornalieri pronti
 }, { $outputs_left_quantity ->
-[one] { $outputs_left } rimanente
-[many] { $outputs_left } rimanenti
-*[other] { $outputs_left } rimanenti
+    [one] { $outputs_left } rimanente
+    [many] { $outputs_left } rimanenti
+    *[other] { $outputs_left } rimanenti
 }; { $details }.
-[many] { $band }: { $recordings_ready } di segmenti pronti, { $recordings_left_quantity ->
-[one] { $recordings_left } rimanente
-[many] { $recordings_left } rimanenti
-*[other] { $recordings_left } rimanenti
+    [many] { $band }: { $recordings_ready } di segmenti pronti, { $recordings_left_quantity ->
+    [one] { $recordings_left } rimanente
+    [many] { $recordings_left } rimanenti
+    *[other] { $recordings_left } rimanenti
 }; { $outputs_ready_quantity ->
-[one] { $outputs_ready } risultato del giorno pronto
-[many] { $outputs_ready } di risultati del giorno pronti
-*[other] { $outputs_ready } risultati del giorno pronti
+    [one] { $outputs_ready } risultato giornaliero pronto
+    [many] { $outputs_ready } di risultati giornalieri pronti
+    *[other] { $outputs_ready } risultati giornalieri pronti
 }, { $outputs_left_quantity ->
-[one] { $outputs_left } rimanente
-[many] { $outputs_left } rimanenti
-*[other] { $outputs_left } rimanenti
+    [one] { $outputs_left } rimanente
+    [many] { $outputs_left } rimanenti
+    *[other] { $outputs_left } rimanenti
 }; { $details }.
-*[other] { $band }: { $recordings_ready } segmenti pronti, { $recordings_left_quantity ->
-[one] { $recordings_left } rimanente
-[many] { $recordings_left } rimanenti
-*[other] { $recordings_left } rimanenti
+    *[other] { $band }: { $recordings_ready } segmenti pronti, { $recordings_left_quantity ->
+    [one] { $recordings_left } rimanente
+    [many] { $recordings_left } rimanenti
+    *[other] { $recordings_left } rimanenti
 }; { $outputs_ready_quantity ->
-[one] { $outputs_ready } risultato del giorno pronto
-[many] { $outputs_ready } di risultati del giorno pronti
-*[other] { $outputs_ready } risultati del giorno pronti
+    [one] { $outputs_ready } risultato giornaliero pronto
+    [many] { $outputs_ready } di risultati giornalieri pronti
+    *[other] { $outputs_ready } risultati giornalieri pronti
 }, { $outputs_left_quantity ->
-[one] { $outputs_left } rimanente
-[many] { $outputs_left } rimanenti
-*[other] { $outputs_left } rimanenti
+    [one] { $outputs_left } rimanente
+    [many] { $outputs_left } rimanenti
+    *[other] { $outputs_left } rimanenti
 }; { $details }.
 }
 
@@ -1648,7 +1648,7 @@ journal.window.notifications.settings.history.title = cronologia delle notifiche
 
 journal.window.notifications.stale = il conteggio potrebbe non essere aggiornato
 
-journal.window.notifications.stale.saved = vengono mostrate le notifiche salvate di { $time }. il conteggio delle notifiche non lette potrebbe non essere aggiornato.
+journal.window.notifications.stale.saved = vengono mostrate le notifiche salvate ({ $time }). il conteggio delle notifiche non lette potrebbe non essere aggiornato.
 
 journal.window.notifications.state.resolved = risolta
 
@@ -1930,7 +1930,7 @@ journal.window.speakers.copy.overview.owner.build.from.tags.label = salva la mia
 
 journal.window.speakers.copy.overview.owner.built.prefix = creata
 
-journal.window.speakers.copy.overview.owner.built.unknown = sconosciuto
+journal.window.speakers.copy.overview.owner.built.unknown = sconosciuta
 
 journal.window.speakers.copy.overview.owner.cohesion.label = coerenza
 
@@ -1948,7 +1948,7 @@ journal.window.speakers.copy.overview.owner.status.error = non è stato possibil
 
 journal.window.speakers.copy.overview.owner.streams.label = dove compare questa voce
 
-journal.window.speakers.copy.overview.owner.streams.unknown = non ancora chiarito
+journal.window.speakers.copy.overview.owner.streams.unknown = non ancora determinato
 
 journal.window.speakers.copy.overview.quality.error.heading = non è stato possibile caricare la qualità della voce
 
@@ -2056,7 +2056,7 @@ journal.window.speakers.copy.owner.undo.confirm.body = questo rimuove definitiva
 
 journal.window.speakers.copy.owner.undo.confirm.label = rimuovi la voce salvata
 
-journal.window.speakers.copy.owner.undo.confirm.title = rimuovi la tua voce salvata?
+journal.window.speakers.copy.owner.undo.confirm.title = rimuovere la tua voce salvata?
 
 journal.window.speakers.copy.owner.undo.done = la voce salvata è stata rimossa. insegna ora la tua voce e il diario aggiornerà automaticamente le etichette delle righe che corrispondono alla tua voce, in tutti i mesi.
 
@@ -2196,7 +2196,7 @@ journal.window.speakers.error.owner.confirm.identity.invalid = non è stato poss
 
 journal.window.speakers.error.owner.confirm.review.required = Conferma la voce proposta nella pagina dei parlanti del browser.
 
-journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = impossibile caricare la qualità del riconoscimento perché l'identità configurata va controllata.
+journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la qualità del riconoscimento perché l'identità configurata va controllata.
 
 journal.window.speakers.error.status.owner.identity.invalid = non è stato possibile caricare lo stato del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
 
@@ -2305,7 +2305,7 @@ journal.window.speakers.owner.line.labels.error.owner.not.admitted = l'identità
 
 journal.window.speakers.owner.line.labels.error.person.hidden = la persona { $id } è nascosta
 
-journal.window.speakers.owner.line.labels.error.person.merged = unione di { $id } in { $successor }
+journal.window.speakers.owner.line.labels.error.person.merged = la persona { $id } è confluita in { $successor }
 
 journal.window.speakers.owner.line.labels.error.person.not.found = la persona { $id } non è stata trovata
 
@@ -2688,17 +2688,17 @@ journal.window.speakers.who.keep.separate.heading = diversa da { $person_name }?
 journal.window.speakers.who.keep.separate.reason = { $person_name } è già nel tuo diario. se è un'altra persona, resterà separata e le due non verranno mai confuse.
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
-        [one] { $statements } frase su { $conversations_quantity ->
+        [one] { $statements } frase in { $conversations_quantity ->
         [one] { $conversations } conversazione
        [many] { $conversations } di conversazioni
        *[other] { $conversations } conversazioni
     }, tutta nel tuo diario. puoi annullarlo.
-       [many] { $statements } di frasi su { $conversations_quantity ->
+       [many] { $statements } di frasi in { $conversations_quantity ->
         [one] { $conversations } conversazione
        [many] { $conversations } di conversazioni
        *[other] { $conversations } conversazioni
     }, tutte nel tuo diario. puoi annullarlo.
-       *[other] { $statements } frasi su { $conversations_quantity ->
+       *[other] { $statements } frasi in { $conversations_quantity ->
         [one] { $conversations } conversazione
        [many] { $conversations } di conversazioni
        *[other] { $conversations } conversazioni
@@ -2785,7 +2785,7 @@ journal.window.speakers.window.state.text.you.identified = hai identificato
 
 journal.window.speakers.wipe.error.not.utf8 = un nome nel tuo diario non si può leggere: { $path }
 
-journal.window.speakers.wipe.error.path = impossibile risolvere il percorso dell'artefatto: { $error }
+journal.window.speakers.wipe.error.path = non è stato possibile risolvere il percorso dell'artefatto: { $error }
 
 journal.window.speakers.wipe.error.read = lettura della directory dell'artefatto non riuscita in { $path }: { $source }
 
@@ -2861,7 +2861,7 @@ journal.window.transcripts.analysis.failed.screen = schermo · analisi non riusc
 
 journal.window.transcripts.analysis.pending.audio = audio · analisi in attesa
 
-journal.window.transcripts.analysis.pending.image = foto · analisi in sospeso
+journal.window.transcripts.analysis.pending.image = foto · analisi in attesa
 
 journal.window.transcripts.analysis.pending.other = { $modality } · analisi in attesa
 
@@ -2997,9 +2997,9 @@ journal.window.transcripts.consent.stretch.copy.screen.screen = schermo
 
 journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal = questi restano nel tuo diario:
 
-journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time = elimina un intervallo?
+journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time = eliminare un intervallo di tempo?
 
-journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = cancella questo intervallo ora?
+journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = cancellare questo intervallo ora?
 
 journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = dati del corpo dell'intera giornata, come il punteggio del sonno o di prontezza, nei giorni che l'intervallo copre solo in parte
 
@@ -3101,9 +3101,9 @@ journal.window.transcripts.consent.trash.copy.screenshot.screenshot = screenshot
 
 journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = le attività derivate perdono il riferimento al segmento. i resoconti del giorno e della settimana escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
-journal.window.transcripts.consent.trash.copy.title.delete.segment = elimina il segmento?
+journal.window.transcripts.consent.trash.copy.title.delete.segment = eliminare il segmento?
 
-journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = cancella questo segmento ora?
+journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = cancellare questo segmento ora?
 
 journal.window.transcripts.consent.trash.copy.transcript.transcript = trascrizione
 
@@ -3188,9 +3188,9 @@ journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } r
 journal.window.transcripts.consent.trash.media.size = dimensione attuale dei contenuti grezzi: { $media_size }
 
 journal.window.transcripts.consent.trash.selection.erase.title = { $segments_quantity ->
-[one] cancella { $segments } segmento ora?
-[many] cancella { $segments } di segmenti ora?
-*[other] cancella { $segments } segmenti ora?
+    [one] cancellare { $segments } segmento ora?
+    [many] cancellare { $segments } di segmenti ora?
+    *[other] cancellare { $segments } segmenti ora?
 }
 
 journal.window.transcripts.consent.trash.selection.more = { $segments_quantity ->
@@ -3200,9 +3200,9 @@ journal.window.transcripts.consent.trash.selection.more = { $segments_quantity -
 }
 
 journal.window.transcripts.consent.trash.selection.move.title = { $segments_quantity ->
-[one] elimina { $segments } segmento?
-[many] elimina { $segments } di segmenti?
-*[other] elimina { $segments } segmenti?
+    [one] eliminare { $segments } segmento?
+    [many] eliminare { $segments } di segmenti?
+    *[other] eliminare { $segments } segmenti?
 }
 
 journal.window.transcripts.conversation.reason.insufficient.evidence = il file di origine non indica se la conversazione fosse a voce o per iscritto.
@@ -3245,7 +3245,7 @@ journal.window.transcripts.date.yesterday = ieri
 
 journal.window.transcripts.day.latest = ultimo da { $device } alle { $time }
 
-journal.window.transcripts.day.load.error.status = dati del giorno non riusciti:{ $slot1 }{ $status }
+journal.window.transcripts.day.load.error.status = non è stato possibile caricare i dati del giorno:{ $slot1 }{ $status }
 
 journal.window.transcripts.day.load.retry = Riprova
 
@@ -3281,7 +3281,7 @@ journal.window.transcripts.entries.shown = { $shown_quantity ->
 } mostrati
 }
 
-journal.window.transcripts.entry.play.from.time = riproduci da { $time }
+journal.window.transcripts.entry.play.from.time = riproduci dalle { $time }
 
 journal.window.transcripts.entry.possible.name = (possibile nome: { $entity_name })
 
@@ -3419,7 +3419,7 @@ journal.window.transcripts.media.original.audio = l'audio originale di questo se
 
 journal.window.transcripts.media.original.audio.waiting = l'audio originale di questo segmento è nel cestino
 
-journal.window.transcripts.media.original.screen = contenuti originali dello schermo del segmento
+journal.window.transcripts.media.original.screen = il contenuto originale dello schermo del segmento
 
 journal.window.transcripts.media.original.screen.waiting = i contenuti originali dello schermo del segmento sono nel cestino
 
@@ -3694,9 +3694,9 @@ journal.window.transcripts.show.everything = tutto
 journal.window.transcripts.show.label = mostra
 
 journal.window.transcripts.show.left.out = { $conversations_quantity ->
-        [one] { $conversations } conversazione compare solo in { $everything_start }tutto{ $everything_end }: il tuo diario non può capire se è stata parlata o scritta.
-        [many] { $conversations } di conversazioni compaiono solo in { $everything_start }tutto{ $everything_end }: il tuo diario non può capire se sono state parlate o scritte.
-       *[other] { $conversations } conversazioni compaiono solo in { $everything_start }tutto{ $everything_end }: il tuo diario non può capire se sono state parlate o scritte.
+        [one] { $conversations } conversazione compare solo nella vista { $everything_start }tutto{ $everything_end }: il tuo diario non può capire se è stata parlata o scritta.
+        [many] { $conversations } di conversazioni compaiono solo nella vista { $everything_start }tutto{ $everything_end }: il tuo diario non può capire se sono state parlate o scritte.
+       *[other] { $conversations } conversazioni compaiono solo nella vista { $everything_start }tutto{ $everything_end }: il tuo diario non può capire se sono state parlate o scritte.
     }
 
 journal.window.transcripts.show.messages = messaggi
@@ -3883,13 +3883,13 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = la f
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = elimina un intervallo di tempo
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = verifica di cosa c'è nel tuo diario per quel periodo…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = controllo di cosa c'è nel tuo diario per quel periodo…
 
 journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = niente di quel momento può andare nel cestino.
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = il tuo diario non ha niente di quel momento.
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = non è stato possibile verificare cosa c'è nel tuo diario per quel periodo.
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = non è stato possibile controllare cosa c'è nel tuo diario per quel periodo.
 
 journal.window.transcripts.stretch.copy.from.from = da
 
@@ -3927,9 +3927,9 @@ journal.window.transcripts.stretch.receipt.move.range = spostato { $date_range }
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } ripristinato
 
-journal.window.transcripts.stretch.removed.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
+journal.window.transcripts.stretch.removed.erase.date = cancellazione prevista: { $erase_date }, se non lo ripristini.
 
-journal.window.transcripts.stretch.removed.range.and.date = è stato spostato insieme a tutto il periodo { $date_range }. puoi ripristinare solo l'intero gruppo, altrimenti verrà cancellato il { $erase_date }.
+journal.window.transcripts.stretch.removed.range.and.date = è stato spostato insieme a tutto il periodo { $date_range }, e si può ripristinare solo tutto insieme. cancellazione prevista: { $erase_date }, se non lo ripristini.
 
 journal.window.transcripts.tab.names = nomi
 
@@ -4254,24 +4254,24 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = foto e
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = questo segmento tiene solo la posizione.
 
 journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
-    [one] elabora { $recordings } segmento meno recente e { $output_quantity ->
-        [one] { $day_outputs } resoconto giornaliero con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
-        [many] { $day_outputs } di resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
-       *[other] { $day_outputs } resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+    [one] { $recordings } segmento meno recente e { $output_quantity ->
+        [one] { $day_outputs } resoconto giornaliero vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
+        [many] { $day_outputs } di resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
+       *[other] { $day_outputs } resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
         }
-    [many] elabora { $recordings } di segmenti meno recenti e { $output_quantity ->
-        [one] { $day_outputs } resoconto giornaliero con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
-        [many] { $day_outputs } di resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
-       *[other] { $day_outputs } resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+    [many] { $recordings } di segmenti meno recenti e { $output_quantity ->
+        [one] { $day_outputs } resoconto giornaliero vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
+        [many] { $day_outputs } di resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
+       *[other] { $day_outputs } resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
         }
-   *[other] elabora { $recordings } segmenti meno recenti e { $output_quantity ->
-        [one] { $day_outputs } resoconto giornaliero con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
-        [many] { $day_outputs } di resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
-       *[other] { $day_outputs } resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+   *[other] { $recordings } segmenti meno recenti e { $output_quantity ->
+        [one] { $day_outputs } resoconto giornaliero vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
+        [many] { $day_outputs } di resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
+       *[other] { $day_outputs } resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
         }
     }
 
-journal.window.health.work.allow.confirm.body.generic = elabora i segmenti meno recenti e i resoconti giornalieri con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non te lo chiederemo di nuovo.
+journal.window.health.work.allow.confirm.body.generic = i segmenti meno recenti e i resoconti giornalieri vengono elaborati con il modello che hai scelto. il fornitore potrebbe applicare altri addebiti. il lavoro di oggi ha la precedenza. non ti verrà chiesto di nuovo.
 
 journal.window.health.work.allow.confirm.cancel = continua ad aspettare
 
@@ -4281,7 +4281,7 @@ journal.window.speakers.copy.owner.choose.heading = c'è qualcosa che non va nel
 
 journal.window.speakers.copy.owner.confirmed.summary = il diario usa la voce salvata per assegnare un'etichetta alle tue battute nelle conversazioni passate e nuove.
 
-journal.window.speakers.copy.owner.redo.refused.quality = le righe che hai mostrato non hanno superato il controllo di qualità per sostituire la voce salvata, quindi il diario l'ha mantenuta. riprova con più righe, più lunghe, in cui parli solo tu.
+journal.window.speakers.copy.owner.redo.refused.quality = le righe che hai usato per insegnare la tua voce non hanno superato il controllo di qualità per sostituire la voce salvata, quindi il diario l'ha mantenuta. riprova con più righe, più lunghe, in cui parli solo tu.
 
 journal.window.speakers.copy.owner.redo.refused.title = la voce salvata non è cambiata
 
@@ -4390,14 +4390,14 @@ journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
 journal.window.transcripts.speaker.voice.only.action.uncounted = assegna un nome alle righe corrispondenti
 
 journal.window.transcripts.speaker.voice.only.body.counted = { $recordings_quantity ->
-    [one] non puoi annullare l'operazione. assegna "{ $person_name }" a { $lines_count } righe senza nome e salva la voce per le prossime registrazioni.
-    [many] non puoi annullare l'operazione. assegna "{ $person_name }" a { $lines_count } righe senza nome in { $recordings_count } di registrazioni e salva la voce per le prossime registrazioni.
-   *[other] non puoi annullare l'operazione. assegna "{ $person_name }" a { $lines_count } righe senza nome in { $recordings_count } registrazioni e salva la voce per le prossime registrazioni.
+    [one] non puoi annullare l'operazione. il nome "{ $person_name }" verrà assegnato a { $lines_count } righe senza nome e la voce sarà salvata per le prossime registrazioni.
+    [many] non puoi annullare l'operazione. il nome "{ $person_name }" verrà assegnato a { $lines_count } righe senza nome in { $recordings_count } di registrazioni e la voce sarà salvata per le prossime registrazioni.
+   *[other] non puoi annullare l'operazione. il nome "{ $person_name }" verrà assegnato a { $lines_count } righe senza nome in { $recordings_count } registrazioni e la voce sarà salvata per le prossime registrazioni.
     }
 
-journal.window.transcripts.speaker.voice.only.body.one.line = non puoi annullare l'operazione. assegna "{ $person_name }" a 1 riga senza nome e salva la voce per le prossime registrazioni.
+journal.window.transcripts.speaker.voice.only.body.one.line = non puoi annullare l'operazione. il nome "{ $person_name }" verrà assegnato a 1 riga senza nome e la voce sarà salvata per le prossime registrazioni.
 
-journal.window.transcripts.speaker.voice.only.body.uncounted = non puoi annullare l'operazione. assegna "{ $person_name }" alle righe senza nome che corrispondono a questa voce e la salva per le prossime registrazioni.
+journal.window.transcripts.speaker.voice.only.body.uncounted = non puoi annullare l'operazione. il nome "{ $person_name }" verrà assegnato alle righe senza nome che corrispondono a questa voce e la voce sarà salvata per le prossime registrazioni.
 
 journal.window.transcripts.speaker.voice.only.cancel = annulla
 
@@ -4417,14 +4417,14 @@ journal.window.health.accessible.name.status.loading = stato: caricamento
 
 journal.window.health.accessible.name.status.summary.metrics = riepilogo delle misure di stato
 
-journal.window.health.heading.status.state.couldn.t.be.loaded = impossibile caricare lo stato
+journal.window.health.heading.status.state.couldn.t.be.loaded = non è stato possibile caricare lo stato
 
 journal.window.health.visible.text.status = stato
 
 journal.window.transcripts.damaged.headline = { $damaged_quantity ->
-    [one] impossibile leggere 1 riga danneggiata
-    [many] impossibile leggere { $damaged } di righe danneggiate
-   *[other] impossibile leggere { $damaged } righe danneggiate
+    [one] non è stato possibile leggere 1 riga danneggiata
+    [many] non è stato possibile leggere { $damaged } di righe danneggiate
+   *[other] non è stato possibile leggere { $damaged } righe danneggiate
     }
 
 journal.window.transcripts.damaged.body.kept = { $valid_quantity ->
@@ -4591,7 +4591,7 @@ journal.window.transcripts.media.removal.missing.unrecorded.screen = il contenut
 
 journal.window.health.backlog.media.error = al momento non è stato possibile controllare i contenuti multimediali in attesa.
 
-journal.window.health.importer.open.import = apri importa
+journal.window.health.importer.open.import = apri importazione
 
 journal.window.health.work.hold.open.transcripts = apri in trascrizioni
 
@@ -4615,13 +4615,13 @@ journal.window.health.glance.integrity.attention = { $quantity ->
 
 journal.window.health.glance.integrity.incomplete = l'ultimo controllo di integrità del diario non è terminato.
 
-journal.window.health.glance.integrity.unavailable = impossibile leggere l'ultimo controllo di integrità del diario.
+journal.window.health.glance.integrity.unavailable = non è stato possibile leggere l'ultimo controllo di integrità del diario.
 
 journal.window.health.glance.integrity.action = rivedi l'integrità
 
 journal.window.health.integrity.heading = integrità del diario
 
-journal.window.health.integrity.loading = controllo dell'integrità del diario…
+journal.window.health.integrity.loading = controllo dell'integrità del diario in corso…
 
 journal.window.health.integrity.badge.ok = ok
 
@@ -4647,9 +4647,9 @@ journal.window.health.integrity.action.checking = controllo in corso…
 
 journal.window.health.integrity.action.verify.originals = verifica i file originali
 
-journal.window.health.integrity.action.verifying.originals = verifica dei file originali…
+journal.window.health.integrity.action.verifying.originals = verifica dei file originali in corso…
 
-journal.window.health.integrity.action.working = ancora in corso…
+journal.window.health.integrity.action.working = in corso…
 
 journal.window.health.integrity.action.failed = al momento non è stato possibile completare l'azione. riprova.
 
@@ -4667,7 +4667,7 @@ journal.window.health.integrity.headline.incomplete = il controllo di integrità
 
 journal.window.health.integrity.headline.not.checked = non è ancora stato eseguito alcun controllo di integrità.
 
-journal.window.health.integrity.headline.unavailable = impossibile leggere l'ultimo controllo di integrità.
+journal.window.health.integrity.headline.unavailable = non è stato possibile leggere l'ultimo controllo di integrità.
 
 journal.window.health.integrity.headline.needs.attention = { $quantity ->
     [one] 1 problema di integrità richiede la tua attenzione.
@@ -4695,19 +4695,19 @@ journal.window.health.integrity.headline.needs.attention.incomplete = { $quantit
 
 journal.window.health.integrity.headline.needs.attention.unreadable = { $quantity ->
     [one] rilevato 1 problema di integrità. { $unreadable_quantity ->
-        [one] impossibile leggere 1 giorno.
-        [many] impossibile leggere { $unreadable } di giorni.
-       *[other] impossibile leggere { $unreadable } giorni.
+        [one] non è stato possibile leggere 1 giorno.
+        [many] non è stato possibile leggere { $unreadable } di giorni.
+       *[other] non è stato possibile leggere { $unreadable } giorni.
         }
     [many] rilevati { $count } di problemi di integrità. { $unreadable_quantity ->
-        [one] impossibile leggere 1 giorno.
-        [many] impossibile leggere { $unreadable } di giorni.
-       *[other] impossibile leggere { $unreadable } giorni.
+        [one] non è stato possibile leggere 1 giorno.
+        [many] non è stato possibile leggere { $unreadable } di giorni.
+       *[other] non è stato possibile leggere { $unreadable } giorni.
         }
    *[other] rilevati { $count } problemi di integrità. { $unreadable_quantity ->
-        [one] impossibile leggere 1 giorno.
-        [many] impossibile leggere { $unreadable } di giorni.
-       *[other] impossibile leggere { $unreadable } giorni.
+        [one] non è stato possibile leggere 1 giorno.
+        [many] non è stato possibile leggere { $unreadable } di giorni.
+       *[other] non è stato possibile leggere { $unreadable } giorni.
         }
     }
 
@@ -4747,37 +4747,37 @@ journal.window.health.integrity.meta.incomplete.budget = { $total_quantity ->
 
 journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity ->
     [one] controllato { $checked } giorno su { $total }. { $quantity ->
-        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
-        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
-       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        [one] non è stato possibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] non è stato possibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] non è stato possibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
         }
     [many] controllati { $checked } giorni su { $total }. { $quantity ->
-        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
-        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
-       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        [one] non è stato possibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] non è stato possibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] non è stato possibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
         }
    *[other] controllati { $checked } giorni su { $total }. { $quantity ->
-        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
-        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
-       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        [one] non è stato possibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] non è stato possibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] non è stato possibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
         }
     }
 
 journal.window.health.integrity.meta.incomplete.both = { $total_quantity ->
     [one] controllato { $checked } giorno su { $total } prima di fermarsi. { $quantity ->
-        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
-        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
-       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        [one] non è stato possibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] non è stato possibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] non è stato possibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
         }
     [many] controllati { $checked } giorni su { $total } prima di fermarsi. { $quantity ->
-        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
-        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
-       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        [one] non è stato possibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] non è stato possibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] non è stato possibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
         }
    *[other] controllati { $checked } giorni su { $total } prima di fermarsi. { $quantity ->
-        [one] impossibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
-        [many] impossibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
-       *[other] impossibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
+        [one] non è stato possibile leggere { $unreadable } giorno per un errore del disco o dei permessi.
+        [many] non è stato possibile leggere { $unreadable } di giorni per un errore del disco o dei permessi.
+       *[other] non è stato possibile leggere { $unreadable } giorni per un errore del disco o dei permessi.
         }
     }
 
@@ -4841,7 +4841,7 @@ journal.window.health.integrity.link.open.storage = apri le impostazioni di arch
 
 journal.window.health.integrity.link.open.facets = apri le impostazioni delle faccette
 
-journal.window.health.integrity.link.open.import = apri importa
+journal.window.health.integrity.link.open.import = apri importazione
 
 journal.window.health.integrity.finding.damaged.transcript.title = { $quantity ->
     [one] 1 riga danneggiata in un file di trascrizione o di registro salvato
@@ -4961,7 +4961,7 @@ journal.window.health.integrity.finding.quarantined.ingest.confirm.body = sposta
 
 journal.window.health.integrity.finding.quarantined.ingest.done = file messo da parte spostato nel cestino.
 
-journal.window.health.integrity.finding.damaged.core.title = impossibile leggere un file dei registri del diario
+journal.window.health.integrity.finding.damaged.core.title = non è stato possibile leggere un file dei registri del diario
 
 journal.window.health.integrity.finding.damaged.core.body.config = non è stato possibile leggere correttamente il file principale delle impostazioni del diario. ripristinalo da un backup se ce l'hai.
 
@@ -4989,7 +4989,7 @@ journal.window.health.integrity.finding.search.body.prune.guarded = molti giorni
 
 journal.window.health.integrity.finding.search.action.clear.removed = rimuovi le voci eliminate dalla ricerca
 
-journal.window.health.integrity.finding.search.title.edges.failed = impossibile completare l'aggiornamento dei collegamenti per la ricerca
+journal.window.health.integrity.finding.search.title.edges.failed = non è stato possibile completare l'aggiornamento dei collegamenti per la ricerca
 
 journal.window.health.integrity.finding.search.body.edges.failed = la ricerca a testo integrale funziona ancora, ma l'aggiornamento dei collegamenti è fallito più volte.
 
@@ -5220,7 +5220,7 @@ journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = l'elab
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = la trascrizione del parlato non è attiva
 
-journal.window.transcripts.speech.wait.lane.disabled.body = questa registrazione resta nel tuo diario. controlla le impostazioni di trascrizione o il ragionamento per scegliere come viene trascritto l'audio.
+journal.window.transcripts.speech.wait.lane.disabled.body = questa registrazione resta nel tuo diario. controlla le impostazioni di trascrizione o la pagina di ragionamento per scegliere come viene trascritto l'audio.
 
 journal.window.transcripts.speech.wait.target.unsupported.heading = il computer del tuo diario non può trascrivere in { $language } in locale
 
@@ -5319,7 +5319,7 @@ journal.window.speakers.known.samples.loading = caricamento dei campioni di voce
 
 journal.window.speakers.known.samples.empty = nessun campione di voce salvato trovato.
 
-journal.window.speakers.known.samples.error = impossibile caricare i campioni di voce.
+journal.window.speakers.known.samples.error = non è stato possibile caricare i campioni di voce.
 
 journal.window.health.work.retry.wait = il ragionamento non è riuscito più volte. il tuo diario aspetta qualche minuto prima di riprovare.
 

@@ -1094,7 +1094,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · gekoppelt ⁨%3$@⁩"
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · gekoppelt am ⁨%3$@⁩"
           }
         },
         "en-US": {
@@ -1106,7 +1106,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · vinculado ⁨%3$@⁩"
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · vinculado el ⁨%3$@⁩"
           }
         },
         "fr": {
@@ -1158,7 +1158,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "⁨%1$@⁩ · gekoppelt ⁨%2$@⁩"
+            "value": "⁨%1$@⁩ · gekoppelt am ⁨%2$@⁩"
           }
         },
         "en-US": {
@@ -1170,7 +1170,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "⁨%1$@⁩ · vinculado ⁨%2$@⁩"
+            "value": "⁨%1$@⁩ · vinculado el ⁨%2$@⁩"
           }
         },
         "fr": {
@@ -1350,7 +1350,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "läuft ab in ⁨%1$@⁩:⁨%2$@⁩"
+            "value": "läuft in ⁨%1$@⁩:⁨%2$@⁩ ab"
           }
         },
         "en-US": {
@@ -1816,7 +1816,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "impossible de changer si ton journal est ouvert aux appareils de ton réseau. réessaie."
+            "value": "impossible d’ouvrir ou de fermer ton journal aux appareils de ton réseau. réessaie."
           }
         },
         "hi": {
@@ -2904,7 +2904,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"⁨%1$@⁩\" peut maintenant accéder à ton journal"
+            "value": "\"⁨%1$@⁩\" peut maintenant joindre ton journal"
           }
         },
         "hi": {
@@ -3608,7 +3608,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer de n’importe où."
+            "value": "ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer un appareil de n’importe où."
           }
         },
         "hi": {
@@ -4196,7 +4196,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "rimuovi ⁨%1$@⁩?"
+            "value": "rimuovere ⁨%1$@⁩?"
           }
         },
         "my": {
@@ -4873,19 +4873,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "doctor: ⁨%5$@⁩ revisiones (⁨%2$@⁩ fallos, ⁨%3$@⁩ avisos, ⁨%4$@⁩ omisiones)"
+                      "value": "doctor: ⁨%5$@⁩ revisiones (fallidas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, omitidas: ⁨%4$@⁩)"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "doctor: ⁨%5$@⁩ revisión (⁨%2$@⁩ fallos, ⁨%3$@⁩ avisos, ⁨%4$@⁩ omisiones)"
+                      "value": "doctor: ⁨%5$@⁩ revisión (fallidas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, omitidas: ⁨%4$@⁩)"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "doctor: ⁨%5$@⁩ revisiones (⁨%2$@⁩ fallos, ⁨%3$@⁩ avisos, ⁨%4$@⁩ omisiones)"
+                      "value": "doctor: ⁨%5$@⁩ revisiones (fallidas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, omitidas: ⁨%4$@⁩)"
                     }
                   }
                 }
@@ -5376,7 +5376,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "configurazione iniziale non riuscita a ⁨%1$@⁩"
+            "value": "configurazione iniziale non riuscita al passo ⁨%1$@⁩"
           }
         },
         "my": {
@@ -7586,7 +7586,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und dieses sichert nicht mehr, bis du sie wieder einschaltest."
+            "value": "wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und das bisherige Journal sichert nicht mehr, bis du sie wieder einschaltest."
           }
         },
         "en-US": {
@@ -7598,13 +7598,13 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este deja de hacer la copia de seguridad hasta que la vuelvas a activar."
+            "value": "si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este diario deja de hacer la copia de seguridad hasta que la vuelvas a activar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "si tu y restaures la sauvegarde de ce journal, le nouveau journal prend le relais. celui-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives."
+            "value": "si tu y restaures la sauvegarde de ce journal, le nouveau journal la reprend, et ce journal-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives."
           }
         },
         "hi": {
@@ -7732,7 +7732,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution."
+            "value": "ils ont la même marque. tes appareils joignent celui qui est en cours d’exécution."
           }
         },
         "hi": {
@@ -8064,7 +8064,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "avvia un nuovo diario?"
+            "value": "avviare un nuovo diario?"
           }
         },
         "my": {
@@ -8320,7 +8320,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "passa al diario in ⁨%1$@⁩?"
+            "value": "passare al diario in ⁨%1$@⁩?"
           }
         },
         "my": {
@@ -8674,7 +8674,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dashboard-PIN ist aus."
+            "value": "die Dashboard-PIN ist aus."
           }
         },
         "en-US": {
@@ -10722,7 +10722,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ort"
+            "value": "Speicherort"
           }
         },
         "en-US": {
@@ -12660,7 +12660,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans les appareils."
+            "value": "pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans la section appareils."
           }
         },
         "hi": {
@@ -13044,7 +13044,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tu pourras associer l’app solstone plus tard dans les appareils."
+            "value": "tu pourras associer l’app solstone plus tard dans la section appareils."
           }
         },
         "hi": {
@@ -13666,7 +13666,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern."
+            "value": "dein Journal verwendet ihn in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst ihn jederzeit in den Einstellungen ändern."
           }
         },
         "en-US": {
@@ -13858,7 +13858,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vorname oder Name, mit dem man dich nennt"
+            "value": "Vorname oder wie du genannt wirst"
           }
         },
         "en-US": {
@@ -13876,7 +13876,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "prénom, ou nom d’usage"
+            "value": "prénom, ou comment on t’appelle"
           }
         },
         "hi": {
@@ -14592,7 +14592,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "avvia automaticamente dopo che accedi a questo mac."
+            "value": "si avvia automaticamente dopo che accedi a questo mac."
           }
         },
         "my": {
@@ -14946,7 +14946,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "hilft deinem Journal zu verstehen, was es behält. du wählst während der Ersteinrichtung oder später, wo."
+            "value": "hilft deinem Journal zu verstehen, was es behält. wo das geschieht, wählst du während der Ersteinrichtung oder später."
           }
         },
         "en-US": {
@@ -16098,7 +16098,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ort"
+            "value": "Speicherort"
           }
         },
         "en-US": {

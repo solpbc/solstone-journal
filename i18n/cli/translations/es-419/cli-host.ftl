@@ -1,6 +1,6 @@
 journal.cli.doctor.context.failed = doctor no pudo resolver el contexto: { $error }
 
-journal.cli.doctor.help = uso: { $syntax }{ $line_break }{ $line_break }Ejecuta los diagnósticos de { $brand }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent }{ $help_option }{ $help_gap }mostrar este mensaje de ayuda y salir{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }imprimir el resultado de cada revisión{ $line_break }{ $indent }{ $json_option }{ $json_gap }emitir JSON en lugar de texto{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }emitir eventos de un JSON por línea en lugar de texto{ $line_break }{ $indent }{ $port_option }{ $port_gap }puerto a sondear (predeterminado: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }ejecutar la batería de preparación de la configuración inicial{ $line_break }{ $line_break }Si '{ $command }' no está disponible, compila el doctor nativo desde esta copia de trabajo:{ $line_break }{ $build_command }
+journal.cli.doctor.help = uso: { $syntax }{ $line_break }{ $line_break }Ejecuta los diagnósticos de { $brand }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent }{ $help_option }{ $help_gap }mostrar este mensaje de ayuda y salir{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }imprimir el resultado de cada revisión{ $line_break }{ $indent }{ $json_option }{ $json_gap }emitir JSON en lugar de texto{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }emitir eventos de un JSON por línea en lugar de texto{ $line_break }{ $indent }{ $port_option }{ $port_gap }puerto a sondear (predeterminado: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }ejecutar las revisiones de preparación de la configuración inicial{ $line_break }{ $line_break }Si '{ $command }' no está disponible, compila el doctor nativo desde esta copia de trabajo:{ $line_break }{ $build_command }
 
 journal.cli.doctor.usage.argument = uso: { $syntax }{ $line_break }{ $command }: error: argumento inesperado
 
@@ -30,7 +30,7 @@ journal.cli.doctor.capture.health.active = { $rollup }; la app de { $brand } en 
 
 journal.cli.doctor.capture.health.no.senders = { $rollup }; la app de { $brand } todavía no agregó nada a tu diario
 
-journal.cli.doctor.capture.health.quiet = { $rollup }; no hay subidas rechazadas registradas; mira los dispositivos para ver las últimas entregas
+journal.cli.doctor.capture.health.quiet = { $rollup }; no hay subidas rechazadas registradas; mira los dispositivos para ver la hora de las últimas entregas
 
 journal.cli.doctor.capture.health.data.unavailable = { $rollup }; la actividad del dispositivo no está disponible
 
@@ -42,7 +42,7 @@ journal.cli.doctor.client.delivery.stall.activity.unavailable = la actividad del
 
 journal.cli.doctor.client.delivery.stall.list.unavailable = la lista de dispositivos no está disponible
 
-journal.cli.doctor.client.delivery.stall.quiet = no hay subidas rechazadas registradas; mira los dispositivos para ver las últimas entregas
+journal.cli.doctor.client.delivery.stall.quiet = no hay subidas rechazadas registradas; mira los dispositivos para ver la hora de las últimas entregas
 
 journal.cli.doctor.client.delivery.stall.inspect = abre { $health_path } para revisar la subida rechazada
 
@@ -60,15 +60,15 @@ journal.cli.doctor.client.transport.refusal.repair = esta conexión está ocupad
 
 journal.cli.doctor.config.dir.readable.owner.unavailable = no se pudo encontrar el directorio base de la cuenta: { $error }
 
-journal.cli.doctor.config.dir.readable.config.writable = el directorio personal y el directorio de configuración del servicio se pueden escribir ({ $path })
+journal.cli.doctor.config.dir.readable.config.writable = se puede escribir en el directorio personal y en el directorio de configuración del servicio ({ $path })
 
 journal.cli.doctor.config.dir.readable.home.missing = el directorio personal no existe: { $path }
 
-journal.cli.doctor.config.dir.readable.home.unusable = el directorio personal no se puede leer ni escribir: { $path }
+journal.cli.doctor.config.dir.readable.home.unusable = el directorio personal no permite lectura y escritura: { $path }
 
-journal.cli.doctor.config.dir.readable.config.will.create = el directorio personal se puede escribir; la instalación creará { $path }
+journal.cli.doctor.config.dir.readable.config.will.create = se puede escribir en el directorio personal; la instalación creará { $path }
 
-journal.cli.doctor.config.dir.readable.config.unwritable = el directorio de configuración del servicio no se puede escribir: { $path }
+journal.cli.doctor.config.dir.readable.config.unwritable = no se puede escribir en el directorio de configuración del servicio: { $path }
 
 journal.cli.doctor.config.dir.readable.owner.windows = el directorio base de la cuenta de Windows solo se puede leer en Windows
 
@@ -156,11 +156,11 @@ journal.cli.doctor.journal.caught.up.inventory.unavailable = la inspección de t
 
 journal.cli.doctor.journal.dir.writable.parent.unwritable = no existe el directorio del diario y no se puede escribir en el directorio superior existente más cercano: { $path }
 
-journal.cli.doctor.journal.dir.writable.parent.writable = el directorio del diario no está; el directorio padre { $path } se puede escribir
+journal.cli.doctor.journal.dir.writable.parent.writable = el directorio del diario no está; se puede escribir en el directorio padre { $path }
 
-journal.cli.doctor.journal.dir.writable.unwritable = el directorio del diario no se puede escribir: { $path }
+journal.cli.doctor.journal.dir.writable.unwritable = no se puede escribir en el directorio del diario: { $path }
 
-journal.cli.doctor.journal.dir.writable.writable = el directorio del diario se puede escribir: { $path }
+journal.cli.doctor.journal.dir.writable.writable = se puede escribir en el directorio del diario: { $path }
 
 journal.cli.doctor.journal.dir.writable.not.directory = la ruta del diario existe, pero no es un directorio: { $path }
 
@@ -208,7 +208,7 @@ journal.cli.doctor.local.bin.solstone.reachable.path.repair = pon { $bin_dir } a
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.repair = reinstala el diario para restaurar { $executable }
 
-journal.cli.doctor.local.bin.solstone.reachable.wrapper.install = ejecuta { $setup_command } para instalar el envoltorio administrado de { $brand }
+journal.cli.doctor.local.bin.solstone.reachable.wrapper.install = ejecuta { $setup_command } para instalar el wrapper administrado de { $brand }
 
 journal.cli.doctor.local.bin.solstone.reachable.path.absent = { $brand } no está en { $path_variable }
 
@@ -439,7 +439,7 @@ journal.cli.doctor.summary = { $total_quantity ->
         [one] aviso
         [many] avisos
        *[other] avisos
-    }, { $skipped } omitidas, { $errors } { $error_quantity ->
+    }, omitidas: { $skipped }, { $errors } { $error_quantity ->
         [one] error
         [many] errores
        *[other] errores
@@ -448,7 +448,7 @@ journal.cli.doctor.summary = { $total_quantity ->
         [one] aviso
         [many] avisos
        *[other] avisos
-    }, { $skipped } omitidas, { $errors } { $error_quantity ->
+    }, omitidas: { $skipped }, { $errors } { $error_quantity ->
         [one] error
         [many] errores
        *[other] errores
@@ -457,7 +457,7 @@ journal.cli.doctor.summary = { $total_quantity ->
         [one] aviso
         [many] avisos
        *[other] avisos
-    }, { $skipped } omitidas, { $errors } { $error_quantity ->
+    }, omitidas: { $skipped }, { $errors } { $error_quantity ->
         [one] error
         [many] errores
        *[other] errores
@@ -667,51 +667,51 @@ journal.cli.doctor.backlog.exhausted.reason = { $name } se detuvo en { $location
 journal.cli.doctor.backlog.hold.retry = { $day }: { $reason } (reintento { $unit })
 
 journal.cli.doctor.backlog.inventory.partial.current = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.partial.current.clear = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
 }
 
 journal.cli.doctor.backlog.inventory.partial.last = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.partial.last.clear = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
 }
 
 journal.cli.doctor.backlog.inventory.whole.current = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.whole.current.clear = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
 }
 
 journal.cli.doctor.backlog.inventory.whole.last = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.whole.last.clear = { $quantity ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
 }
 
 journal.cli.doctor.backlog.pending.counts = { $pending_count ->
@@ -852,7 +852,7 @@ journal.cli.doctor.backup.history.unknown = se desconoce la última copia exitos
 
 journal.cli.doctor.backup.invalid.history = copia de seguridad activada; el estado registrado no está disponible; { $history }
 
-journal.cli.doctor.backup.paused.history = pusiste la copia de seguridad en pausa desde { $date }; { $history }
+journal.cli.doctor.backup.paused.history = tienes la copia de seguridad en pausa desde el { $date }; { $history }
 
 journal.cli.doctor.backup.snapshot.unknown = desconocida
 
@@ -893,18 +893,18 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron
-    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron
-   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron
+    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron; la computadora se había reiniciado desde entonces
-    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron; la computadora se había reiniciado desde entonces
-   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron; la computadora se había reiniciado desde entonces
+    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
 }
 
-journal.cli.doctor.durability.heading.aside = contabilidad apartada ({ $count }):
+journal.cli.doctor.durability.heading.aside = registros internos apartados ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = ejecuciones cerradas por un inicio posterior ({ $count }):
 
@@ -1044,9 +1044,9 @@ journal.cli.doctor.vad.repair.install = reinstala el diario y luego vuelve a eje
 
 journal.cli.doctor.vad.repair.install.app = reinstala la app del diario y luego vuelve a ejecutar { $doctor_command }
 
-journal.cli.doctor.vad.repair.restart = reinicia el diario y luego vuelve a ejecutar { $doctor_command }; si sigue agotando el tiempo, reinstala el diario
+journal.cli.doctor.vad.repair.restart = reinicia el diario y luego vuelve a ejecutar { $doctor_command }; si se vuelve a agotar el tiempo de espera, reinstala el diario
 
-journal.cli.doctor.vad.repair.restart.app = reinicia la app del diario y luego vuelve a ejecutar { $doctor_command }; si sigue agotando el tiempo, reinstala la app del diario
+journal.cli.doctor.vad.repair.restart.app = reinicia la app del diario y luego vuelve a ejecutar { $doctor_command }; si se vuelve a agotar el tiempo de espera, reinstala la app del diario
 
 journal.cli.doctor.vad.spawn = no se pudo ejecutar el auxiliar de { $vad }: { $cause }
 
@@ -1068,9 +1068,9 @@ journal.cli.doctor.sync.entry.unsafe.bytes = Instalación: necesita atención{ $
 
 journal.cli.doctor.sync.entry.vanished = la entrada del directorio plano desapareció al listar: { $path }
 
-journal.cli.doctor.sync.file.required = la entrada del directorio plano no es un archivo normal: { $path }
+journal.cli.doctor.sync.file.required = la entrada del directorio plano no es un archivo regular: { $path }
 
-journal.cli.doctor.sync.folder.full = Instalación: necesita atención{ $newline }tu diario tiene demasiados elementos para revisarlos con seguridad.{ $newline }revisa los elementos en `{ $sync_folder }` de tu diario. mueve solo los que sabes que no van ahí hasta que queden 256 o menos y vuelve a intentarlo.{ $newline }{ $newline }detalles:{ $newline }carpeta: { $folder }{ $newline }elementos encontrados: más de 256{ $newline }límite de revisión: 256
+journal.cli.doctor.sync.folder.full = Instalación: necesita atención{ $newline }tu diario tiene demasiados elementos para revisarlos con seguridad.{ $newline }revisa los elementos de la carpeta `{ $sync_folder }` de tu diario. mueve solo los que sabes que no van ahí hasta que queden 256 o menos y vuelve a intentarlo.{ $newline }{ $newline }detalles:{ $newline }carpeta: { $folder }{ $newline }elementos encontrados: más de 256{ $newline }límite de revisión: 256
 
 journal.cli.doctor.sync.folder.unsafe = Instalación: necesita atención{ $newline }una parte de tu diario no se puede revisar con seguridad.{ $newline }revisa la ruta indicada en los detalles. tiene que ser una carpeta común dentro de tu diario que puedas abrir antes de volver a intentarlo.{ $newline }{ $newline }detalles:{ $newline }ruta: { $path }{ $newline }motivo: { $reason }
 
@@ -1092,7 +1092,7 @@ journal.cli.doctor.sync.kind.other = otro objeto del sistema de archivos
 
 journal.cli.doctor.sync.kind.regularfile = archivo regular
 
-journal.cli.doctor.sync.kind.socket = Socket de Unix
+journal.cli.doctor.sync.kind.socket = socket de Unix
 
 journal.cli.doctor.sync.kind.symlink = enlace simbólico
 
@@ -1100,9 +1100,9 @@ journal.cli.doctor.sync.path.invalid = ruta de directorio plano no válida { $pa
 
 journal.cli.doctor.sync.reason.disappeared = la entrada desapareció durante la observación
 
-journal.cli.doctor.sync.reason.nonregular = no es un archivo normal ({ $kind })
+journal.cli.doctor.sync.reason.nonregular = no es un archivo regular ({ $kind })
 
-journal.cli.doctor.sync.reason.oversized = el archivo normal tiene { $size } bytes, el límite es { $limit }
+journal.cli.doctor.sync.reason.oversized = el archivo regular tiene { $size } bytes, el límite es { $limit }
 
 journal.cli.doctor.sync.reason.read = no se pudo leer el archivo observado
 
@@ -1124,7 +1124,7 @@ journal.cli.doctor.package.missing = a la raíz de instalación { $root } le fal
 
 journal.cli.doctor.package.none = ninguno
 
-journal.cli.doctor.package.target = { $newline }directorio target de Cargo { $target } está fuera de cualquier copia de trabajo: un binario compilado ahí no encuentra la carga útil, mantén { $target_env } dentro de la copia de trabajo
+journal.cli.doctor.package.target = { $newline }el directorio target de Cargo { $target } está fuera de cualquier copia de trabajo: un binario compilado ahí no encuentra la carga útil, así que mantén { $target_env } dentro de la copia de trabajo
 
 journal.cli.doctor.package.unavailable = no se pudieron localizar las raíces de talentos empaquetados desde el directorio del ejecutable { $directory }
 
@@ -1142,7 +1142,7 @@ journal.cli.doctor.windows.parakeet.member = la carga útil de la app firmada { 
 
 journal.cli.doctor.windows.parakeet.parent = el ejecutable del diario en ejecución no tiene un directorio contenedor: { $path }
 
-journal.cli.doctor.windows.parakeet.platform = La verificación del paquete { $parakeet_name } de Windows requiere entorno de ejecución Windows
+journal.cli.doctor.windows.parakeet.platform = La verificación del paquete { $parakeet_name } de Windows requiere un entorno de ejecución de Windows
 
 journal.cli.doctor.windows.parakeet.root = el directorio bin del paquete no tiene una raíz de paquete: { $path }
 
@@ -1242,7 +1242,7 @@ journal.cli.host.windows.service.switch.returned.stopped = el diario en { $targe
 
 journal.cli.host.windows.service.switch.stayed = tu diario sigue configurado en { $target }. si quieres regresar a { $previous }, espera unos minutos y vuelve a intentar el cambio.
 
-journal.cli.host.windows.service.switch.restart = el diario en { $target } aún no se ha detenido. reinicia tu computadora antes de cambiar de carpeta.
+journal.cli.host.windows.service.switch.restart = el diario en { $target } todavía no se ha detenido. reinicia tu computadora antes de cambiar de carpeta.
 
 journal.cli.host.windows.service.switch.check.folder = no se pudo confirmar el cambio de { $previous } a { $target }. revisa qué carpeta quieres usar e intenta seleccionarla de nuevo. si no puedes, contacta a soporte.
 journal.cli.host.windows.service.switch.changed = la configuración de la carpeta de tu diario se modificó durante el cambio. revisa qué carpeta quieres usar antes de volver a intentarlo.
@@ -1539,23 +1539,23 @@ journal.cli.host.backfill.facets.applied = { $scanned_quantity ->
 
 journal.cli.host.backfill.facets.dry = { $scanned_quantity ->
     [one] { $backfilled_quantity ->
-        [one] Simulación: se examinó { $scanned } faceta; { $backfilled } faceta requiere un id (usa { $literal_commit } para aplicar los cambios).
-        [many] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren id (usa { $literal_commit } para aplicar los cambios).
-        *[other] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren id (usa { $literal_commit } para aplicar los cambios).
+        [one] Simulación: se examinó { $scanned } faceta; { $backfilled } faceta requiere un ID (usa { $literal_commit } para aplicar los cambios).
+        [many] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren ID (usa { $literal_commit } para aplicar los cambios).
+        *[other] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren ID (usa { $literal_commit } para aplicar los cambios).
         }
     [many] { $backfilled_quantity ->
-        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un id (usa { $literal_commit } para aplicar los cambios).
-        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { $literal_commit } para aplicar los cambios).
-        *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { $literal_commit } para aplicar los cambios).
+        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un ID (usa { $literal_commit } para aplicar los cambios).
+        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { $literal_commit } para aplicar los cambios).
+        *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { $literal_commit } para aplicar los cambios).
         }
     *[other] { $backfilled_quantity ->
-        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un id (usa { $literal_commit } para aplicar los cambios).
-        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { $literal_commit } para aplicar los cambios).
-        *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { $literal_commit } para aplicar los cambios).
+        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un ID (usa { $literal_commit } para aplicar los cambios).
+        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { $literal_commit } para aplicar los cambios).
+        *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { $literal_commit } para aplicar los cambios).
         }
     }
 
-journal.cli.host.check.help = uso: { $syntax }{ $line_break }{ $line_break }Comprueba si esta computadora puede ejecutar los modelos locales incluidos con el diario.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }muestra el resultado en { $term } para los agentes{ $line_break }
+journal.cli.host.check.help = uso: { $syntax }{ $line_break }{ $line_break }Revisa si esta computadora puede ejecutar los modelos locales incluidos con el diario.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }muestra el resultado en { $term } para los agentes{ $line_break }
 
 journal.cli.host.check.usage = uso: { $syntax }{ $line_break }
 
@@ -1587,7 +1587,7 @@ journal.cli.host.config.identity.root.from.current.executable = solstone journal
 
 journal.cli.host.config.journal.path.contains.shell.active.character = solstone journal config: rechazado: la ruta del diario contiene un carácter activo en el shell: { $path }
 
-journal.cli.host.config.journal.path.source.tree.fallback.path = solstone journal config: rechazado: { $path } es la ruta de respaldo del árbol de código, pero esto no es una copia de trabajo del código
+journal.cli.host.config.journal.path.source.tree.fallback.path = solstone journal config: rechazado: { $path } es la ruta alternativa del árbol de código, pero esto no es una copia de trabajo del código
 
 journal.cli.host.config.maybe.restart.current.service.could.not.restart.service.at = no se pudo reiniciar el servicio en la carpeta original del diario
 
@@ -1653,9 +1653,9 @@ journal.cli.host.config.run.move.wrapper.updated.target.but.service = se actuali
 
 journal.cli.host.config.run.switch.cannot.create.path.e = solstone journal config: rechazado: no se puede crear { $path }: { $e }
 
-journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone journal config: rechazado: no se pueden inspeccionar los wrappers administrados: { $error }
+journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone journal config: rechazado: no se pueden inspeccionar los envoltorios administrados: { $error }
 
-journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: rechazado: no se pueden bloquear los wrappers administrados: { $error }
+journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: rechazado: no se pueden bloquear los envoltorios administrados: { $error }
 
 journal.cli.host.config.run.switch.could.not.finish.saving.new = no se pudo terminar de guardar la ubicación nueva del diario: { $message }; vuelve a intentarlo: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
@@ -1729,7 +1729,7 @@ journal.cli.host.contract.check.help = uso: { $syntax }{ $line_break }{ $line_br
 
 journal.cli.host.contract.check.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.contract.classify.breaking.changes.bundle.malformed = el bundle de solstone journal contract tiene un formato incorrecto
+journal.cli.host.contract.classify.breaking.changes.bundle.malformed = el bundle del contrato de solstone journal tiene un formato incorrecto
 
 journal.cli.host.contract.classify.breaking.changes.format.removed.format = { $format }: formato quitado
 
@@ -2237,7 +2237,7 @@ journal.cli.host.mcp.permission.generation = Generación: { $generation }
 
 journal.cli.host.mcp.permission.help = uso: { $syntax }{ $line_break }{ $line_break }gestiona los permisos de las conexiones.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }{ $line_break }subcomandos:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }muestra los permisos, de todas las conexiones o de una{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }establece los permisos de una conexión{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }quita los permisos de una conexión{ $line_break }
 
-journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = No hay permisos de conexión de { $literal_mcp } configurados.
+journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = No hay permisos configurados para las conexiones de { $literal_mcp }.
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = No se configuró un permiso para la conexión { $connection }.
 
@@ -2545,7 +2545,7 @@ journal.cli.host.schedule.help = uso: { $syntax }{ $line_break }{ $line_break }M
 
 journal.cli.host.schedule.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = uso: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Procesador unificado de archivos de observe{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Procesa archivos de un día específico (formato { $argument }) en lugar de vigilar{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Máximo de trabajos simultáneos de descripción de pantalla al usar { $flag } (predeterminado: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Elimina las salidas de pantalla o de audio existentes y vuelve a procesar (requiere { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filtra a un segmento específico (formato { $argument_19 }, requiere { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filtra a un flujo específico (requiere { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Muestra lo que se procesaría (o se eliminaría con { $flag_14 }) sin hacer cambios{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Activa el registro de depuración{ $line_break }
+journal.cli.host.sense.help = uso: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Procesador unificado de archivos de observe{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Procesa archivos de un día específico (formato { $argument }) en lugar de quedarse a la espera de archivos nuevos{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Máximo de trabajos simultáneos de descripción de pantalla al usar { $flag } (predeterminado: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Elimina las salidas de pantalla o de audio existentes y vuelve a procesar (requiere { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filtra por un segmento específico (formato { $argument_19 }, requiere { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filtra por un flujo específico (requiere { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Muestra lo que se procesaría (o se eliminaría con { $flag_14 }) sin hacer cambios{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Activa el registro de depuración{ $line_break }
 
 journal.cli.host.sense.sense.batch.failed = falló el lote de sense: { $error }
 
@@ -2611,7 +2611,7 @@ journal.cli.host.service.launchd.observation.was.not.utf = la observación de { 
 
 journal.cli.host.service.launchd.omitted.or.malformed.arguments = { $launchd } omitió los argumentos o están mal formados
 
-journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd } omitió el estado del entorno de ejecución
+journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd } omitió el estado de ejecución
 
 journal.cli.host.service.malformed.systemd.property = propiedad mal formada de { $systemd }
 
@@ -2733,7 +2733,7 @@ journal.cli.host.service.service.installed = servicio: instalado
 
 journal.cli.host.service.service.journal.root.is.not.a.real.directory = la raíz del diario del servicio no es un directorio real
 
-journal.cli.host.service.service.launcher.is.not.an.executable.regular.file = el lanzador del servicio no es un archivo normal ejecutable
+journal.cli.host.service.service.launcher.is.not.an.executable.regular.file = el lanzador del servicio no es un archivo regular ejecutable
 
 journal.cli.host.service.service.launcher.is.unavailable = el lanzador del servicio no está disponible: { $error }
 
@@ -2847,7 +2847,7 @@ journal.cli.host.spl.service.spl.service.failed = el servicio spl falló: { $cla
 
 journal.cli.host.spl.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = uso: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Supervisa el estado del sistema del diario{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Puerto de { $term } (0 = seleccionar automáticamente un puerto disponible){ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }muestra esta ayuda y termina{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Desactiva el procesamiento diario de medianoche{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }No inicies el servidor { $term_17 } (ejecútalo a mano para{ $line_break }{ $spaces_21 }depurarlo){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }No inicies el servidor de retransmisión de la red privada{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }No inicies la aplicación web { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }No inicialices ni ejecutes el motor de programación{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Exige que el proceso padre directo siga activo{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Usa esta ruta como raíz del diario en lugar de la{ $line_break }{ $spaces_21 }resolución normal del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Activa el registro de depuración{ $line_break }
+journal.cli.host.start.help = uso: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Supervisa el estado del sistema del diario{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Puerto de { $term } (0 = seleccionar automáticamente un puerto disponible){ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }muestra esta ayuda y termina{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Desactiva el procesamiento diario de medianoche{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }No inicia el servidor { $term_17 } (ejecútalo a mano para{ $line_break }{ $spaces_21 }depurarlo){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }No inicia el servidor de retransmisión de la red privada{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }No inicia la aplicación web { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }No inicializa ni ejecuta el motor de programación{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Exige que el proceso padre directo siga activo{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Usa esta ruta como raíz del diario en lugar de la{ $line_break }{ $spaces_21 }resolución normal del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Activa el registro de depuración{ $line_break }
 
 journal.cli.host.start.usage = uso: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
@@ -2873,13 +2873,13 @@ journal.cli.host.supervisor.binding.saved.binding = asociación guardada: { $err
 
 journal.cli.host.supervisor.binding.unreadable = no se pudo cargar la asociación de instalación guardada
 
-journal.cli.host.supervisor.help = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Supervisa el estado del sistema del diario{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Puerto de { $term } (0 = seleccionar automáticamente un puerto disponible){ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }muestra esta ayuda y termina{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Desactiva el procesamiento diario de medianoche{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }No inicies el servidor { $term_17 } (ejecútalo a mano para{ $line_break }{ $spaces_21 }depurarlo){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }No inicies el servidor de retransmisión de la red privada{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }No inicies la aplicación web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }No inicialices ni ejecutes el motor de programación{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usa esta ruta como raíz del diario en lugar de la{ $line_break }{ $spaces_21 }resolución normal del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Activa el registro de depuración{ $line_break }
+journal.cli.host.supervisor.help = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Supervisa el estado del sistema del diario{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Puerto de { $term } (0 = seleccionar automáticamente un puerto disponible){ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }muestra esta ayuda y termina{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Desactiva el procesamiento diario de medianoche{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }No inicia el servidor { $term_17 } (ejecútalo a mano para{ $line_break }{ $spaces_21 }depurarlo){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }No inicia el servidor de retransmisión de la red privada{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }No inicia la aplicación web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }No inicializa ni ejecuta el motor de programación{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usa esta ruta como raíz del diario en lugar de la{ $line_break }{ $spaces_21 }resolución normal del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Activa el registro de depuración{ $line_break }
 
 journal.cli.host.supervisor.journal.program.folder = Al reinstalar o desinstalar se elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `{ $stop }`, luego `{ $uninstall }` y espera a que termine correctamente. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `{ $setup }`, reemplazando { $path } por su nueva ubicación.
 
 journal.cli.host.supervisor.journal.token.mismatch = no se pudo verificar esta instalación.{ $line_break }ejecuta `{ $setup }` para revisarla. si la configuración inicial termina con éxito, vuelve a intentarlo.{ $line_break }detalles: la asociación de instalación guardada es para otro diario
 
-journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } es el comando de arranque del servidor (toma un puerto). Para el ciclo de vida, usa: { $service_verb }. ¿Quisiste decir: { $requested } ?
+journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } es el comando de arranque del servidor (acepta un puerto). Para el ciclo de vida, usa: { $service_verb }. ¿Quisiste decir: { $requested } ?
 
 journal.cli.host.supervisor.recovery.closing = este inicio no pudo continuar.{ $line_break }{ $line_break }la última ejecución todavía se está cerrando. espera un momento y vuelve a intentarlo.{ $line_break }{ $line_break }tus recuerdos siguen intactos.{ $line_break }
 
@@ -2911,7 +2911,7 @@ journal.cli.host.thinking.chatgpt.models.help = uso: { $syntax }{ $line_break }{
 
 journal.cli.host.thinking.chatgpt.models.usage = uso: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.chatgpt.sign.in.help = uso: { $syntax }{ $line_break }{ $line_break }Inicia sesión en { $term } con { $term_4 } en el navegador.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_8 }Raíz del diario{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }No abras el navegador predeterminado de forma automática{ $line_break }
+journal.cli.host.thinking.chatgpt.sign.in.help = uso: { $syntax }{ $line_break }{ $line_break }Inicia sesión en { $term } con { $term_4 } en el navegador.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }muestra este mensaje de ayuda y sale{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_8 }Raíz del diario{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }No abre el navegador predeterminado de forma automática{ $line_break }
 
 journal.cli.host.thinking.chatgpt.sign.in.usage = uso: { $syntax }{ $line_break }
 
@@ -2997,9 +2997,9 @@ journal.cli.host.warm.platforms = Filas de warm restringidas por plataforma: { $
 
 journal.cli.host.warm.repair.development = { $space_2 }reparación: Compila este crate en un entorno de desarrollo configurado.
 
-journal.cli.host.warm.repair.execution = { $space_2 }reparación: Repara el fallo de ejecución del host que se informó y luego reinstala la herramienta del host propietaria si hace falta.
+journal.cli.host.warm.repair.execution = { $space_2 }reparación: Repara el fallo de ejecución del host que se informó y luego reinstala la herramienta del host que corresponde si hace falta.
 
-journal.cli.host.warm.repair.missing = { $space_2 }reparación: Reinstala o actualiza la herramienta del host propietaria con la familia de instaladores que creó este entorno.
+journal.cli.host.warm.repair.missing = { $space_2 }reparación: Reinstala o actualiza la herramienta del host que corresponde, con la familia de instaladores que creó este entorno.
 
 journal.cli.host.warm.repair.platform = { $space_2 }reparación: No hace falta reparar en esta plataforma.
 
@@ -3091,7 +3091,7 @@ journal.cli.host.windows.service.it.belongs.to.a.different.installation.of.the.j
 
 journal.cli.host.windows.service.it.is.registered.to.another.account = el registro corresponde a otra cuenta
 
-journal.cli.host.windows.service.it.runs.the.journal.at.expected = ejecuta el diario en { $registered }, se esperaba { $journal }
+journal.cli.host.windows.service.it.runs.the.journal.at.expected = el servicio ejecuta el diario en { $registered }, se esperaba { $journal }
 
 journal.cli.host.windows.service.journal = diario: { $error }
 
@@ -3255,7 +3255,7 @@ journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } con { $gb } GB
 
 journal.cli.check.gpu.vulkan.cpu = GPU Vulkan { $gpu } con { $gb } GB; un modelo se ejecuta en tu GPU; la transcripción se ejecuta en tu CPU en esta computadora
 
-journal.cli.check.gpu.vulkan.incomplete = no se encontró una GPU NVIDIA y el sondeo de Vulkan no terminó — la preparación de la GPU es desconocida
+journal.cli.check.gpu.vulkan.incomplete = no se encontró una GPU NVIDIA y el sondeo de Vulkan no terminó — no se sabe si la GPU es apta
 
 journal.cli.check.label.ced = ced
 
@@ -3425,7 +3425,7 @@ journal.cli.install.fit.check.disk = disco
 
 journal.cli.install.fit.check.gpu = gpu
 
-journal.cli.install.fit.header = { $artifact } revisión de compatibilidad: { $overall }
+journal.cli.install.fit.header = revisión de compatibilidad ({ $artifact }): { $overall }
 
 journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
 
@@ -3561,7 +3561,7 @@ journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
 
 journal.cli.doctor.parakeet.helper.unreachable = no se puede conectar con el auxiliar { $parakeet }: { $error }
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } viene con el diario. antes de poder ejecutarse, tu diario descarga el modelo de habla ({ $literal_4 }) desde { $literal_2 } en la caché de proveedores de este diario. consulta { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } viene con el diario. antes de que ese componente pueda ejecutarse, tu diario descarga el modelo de habla ({ $literal_4 }) desde { $literal_2 } en la caché de proveedores de este diario. consulta { $literal_1 }.
 
 journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }lectura: facetas ({ $facets })
 
@@ -3575,25 +3575,25 @@ journal.cli.host.mcp.permission.scope.facets = Alcance de lectura: facetas ({ $f
 
 journal.cli.host.mcp.permission.scope.whole = Alcance de lectura: { $literal_whole_journal }
 
-journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }aplicar { $val_everyday } o { $val_everything } (incluye mosaicos cuando está disponible){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }permitir leer archivos de mosaicos y sugerir mosaicos (desactivado a menos que pases { $flag_preset } o { $opt_tiles }; cada { $sub_set } reemplaza los permisos existentes){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }desactivar mosaicos al usar { $flag_preset } o { $flag_category } (usa { $sub_clear } para quitar todos los permisos){ $line_break }
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }aplicar { $val_everyday } o { $val_everything } (incluye mosaicos cuando están disponibles){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }permitir leer archivos de mosaicos y sugerir mosaicos (desactivado a menos que pases { $flag_preset } o { $opt_tiles }; cada { $sub_set } reemplaza los permisos existentes){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }desactivar mosaicos al usar { $flag_preset } o { $flag_category } (usa { $sub_clear } para quitar todos los permisos){ $line_break }
 
 journal.cli.host.mcp.permission.set.tiles.only = se estableció el permiso de mosaicos de { $literal_mcp } para la conexión { $connection }.
 
-journal.cli.host.mcp.permission.tiles.on = Mosaicos: activado (leer y sugerir)
+journal.cli.host.mcp.permission.tiles.on = Mosaicos: activados (leer y sugerir)
 
-journal.cli.host.mcp.permission.tiles.off = Mosaicos: desactivado
+journal.cli.host.mcp.permission.tiles.off = Mosaicos: desactivados
 
-journal.cli.host.mcp.permission.tiles.unreadable = Mosaicos: ilegible (tratado como desactivado)
+journal.cli.host.mcp.permission.tiles.unreadable = Mosaicos: ilegibles (tratados como desactivados)
 
-journal.cli.host.mcp.permission.list.tiles.on = mosaicos: activado
+journal.cli.host.mcp.permission.list.tiles.on = mosaicos: activados
 
-journal.cli.host.mcp.permission.list.tiles.off = mosaicos: desactivado
+journal.cli.host.mcp.permission.list.tiles.off = mosaicos: desactivados
 
-journal.cli.host.mcp.permission.list.tiles.unreadable = mosaicos: ilegible
+journal.cli.host.mcp.permission.list.tiles.unreadable = mosaicos: ilegibles
 
-journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }mosaicos: activado (leer y sugerir)
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }mosaicos: activados (leer y sugerir)
 
-journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }mosaicos: ilegible
+journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }mosaicos: ilegibles
 
 journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: los permisos de mosaicos no están compilados en esta versión
 

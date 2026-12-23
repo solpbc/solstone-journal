@@ -18,7 +18,7 @@ journal.cli.journal.archive.encode.source = Ursprung des Archivs: { $detail }
 
 journal.cli.journal.archive.encode.write = Schreiben des Archivs: { $detail }
 
-journal.cli.journal.archive.encode.writer = ungültiger Archivschreiber: { $reason }
+journal.cli.journal.archive.encode.writer = ungültiges Schreibziel für das Archiv: { $reason }
 
 journal.cli.journal.archive.export.help = Verwendung: { $syntax }{ $line_break }{ $line_break }erstelle ein { $token_zip } deines Journals, einschließlich Einstellungen und Zugangsdaten.{ $line_break }Verarbeitungsprotokolle, neu aufbaubare Indizes und Zwischenspeicher, Sperren und temporäre Dateien werden ausgelassen.{ $line_break }mit einem Datumsfilter sind nur die ausgewählten Tage enthalten.
 
@@ -48,9 +48,9 @@ journal.cli.journal.archive.fact.block.device = Blockgerät
 
 journal.cli.journal.archive.fact.character.device = Zeichengerät
 
-journal.cli.journal.archive.fact.could.not.determine.writer.position = die Position des Archivschreibers konnte nicht ermittelt werden
+journal.cli.journal.archive.fact.could.not.determine.writer.position = die Schreibposition im Archiv konnte nicht ermittelt werden
 
-journal.cli.journal.archive.fact.could.not.read.writer.flags = die Flags des Archivschreibers konnten nicht gelesen werden
+journal.cli.journal.archive.fact.could.not.read.writer.flags = die Flags der Archivausgabe konnten nicht gelesen werden
 
 journal.cli.journal.archive.fact.could.not.stat.writer = stat für die Archivausgabe fehlgeschlagen
 
@@ -183,9 +183,9 @@ journal.cli.journal.archive.import.segment.symlink = Symlink im Segment
 
 journal.cli.journal.archive.import.space = zu wenig freier Speicherplatz bei { $path }: { $available } verfügbar, { $required } erforderlich
 
-journal.cli.journal.archive.import.stage = die Bereitstellung bei { $path } konnte nicht geschrieben werden: { $detail }
+journal.cli.journal.archive.import.stage = das Schreiben in den Zwischenbereich bei { $path } ist fehlgeschlagen: { $detail }
 
-journal.cli.journal.archive.import.stage.changed = das übergeordnete Verzeichnis der Archivbereitstellung hat sich geändert
+journal.cli.journal.archive.import.stage.changed = das übergeordnete Verzeichnis des Zwischenbereichs für das Archiv hat sich geändert
 
 journal.cli.journal.archive.import.stopped = Import gestoppt
 
@@ -199,7 +199,7 @@ journal.cli.journal.archive.import.undo = { $detail }; Rückgängigmachen unvoll
 
 journal.cli.journal.archive.import.undo.coordinate = Koordinate { $relative }: { $detail }
 
-journal.cli.journal.archive.import.undo.restore = Wiederherstellen { $relative }: { $detail }
+journal.cli.journal.archive.import.undo.restore = Wiederherstellen von { $relative }: { $detail }
 
 journal.cli.journal.archive.import.undo.rewrite = Identitätszuordnung neu schreiben: { $detail }
 
@@ -503,7 +503,7 @@ journal.cli.journal.archive.to.invalid = { $token_to } muss ein echtes { $token_
 
 journal.cli.journal.archive.to.required = { $to_flag } erfordert { $token_yyyymmdd }
 
-journal.cli.journal.archive.zero.write = der Archivschreiber hat für ein nicht leeres Schreiben null Bytes zurückgegeben
+journal.cli.journal.archive.zero.write = beim Schreiben ins Archiv wurden null Bytes zurückgemeldet, obwohl Daten zu schreiben waren
 
 journal.cli.journal.facet.argument.ios = auf { $platform } nicht verfügbar
 
@@ -532,7 +532,7 @@ journal.cli.journal.facet.doctor.fix.ios = { $fix_flag } ist auf { $platform } n
 
 journal.cli.journal.facet.doctor.folders.hidden = Ordner, deren Namen mit einem Punkt beginnen, sind nie Facetten, daher werden diese Facettendeklarationen ignoriert: { $folders }
 
-journal.cli.journal.facet.doctor.group.ambiguous = { $members }: benannt wie { $facets }; benenne den Ordner so um, dass er zu einer passt, und führe es dann mit { $adopt_flag } { $merge_flag } aus
+journal.cli.journal.facet.doctor.group.ambiguous = { $members }: benannt wie { $facets }; benenne den Ordner so um, dass er zu einer passt, und führe den Befehl dann mit { $adopt_flag } { $merge_flag } aus
 
 journal.cli.journal.facet.doctor.group.damaged = { $members }: benannt wie { $facets }, deren { $declaration } zuerst repariert werden muss
 
@@ -633,7 +633,7 @@ journal.cli.journal.facet.doctor.references.command = Für erneuten Zugriff: { $
 
 journal.cli.journal.facet.doctor.references.failed = Referenzscan fehlgeschlagen: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = Segmente nennen diese Facetten, die nicht existieren und nicht als stillgelegt aufgezeichnet sind. Agenten, die auf gewählte Facetten beschränkt sind, können dieses Material nicht sehen; alles andere kann es:
+journal.cli.journal.facet.doctor.references.missing = Segmente nennen diese Facetten, die nicht existieren und nicht als stillgelegt vermerkt sind. Agenten, die auf gewählte Facetten beschränkt sind, können dieses Material nicht sehen; alles andere kann es sehen:
 
 journal.cli.journal.facet.doctor.registered.none = Keine verwaiste Facette wurde registriert.
 
@@ -789,7 +789,7 @@ journal.cli.journal.facet.merge.preview.fields = Entitätsfelder, bei denen '{ $
 
 journal.cli.journal.facet.merge.preview.files = Dateien in beiden Facetten, die sich nicht kombinieren lassen. '{ $destination }' würde seine Kopie behalten. Die Kopie in '{ $source }' käme in den Papierkorb:
 
-journal.cli.journal.facet.merge.preview.heading = Probelauf: Nichts wurde geändert. Bei der Zusammenführung von '{ $source }' mit '{ $destination }' ginge Folgendes verloren:
+journal.cli.journal.facet.merge.preview.heading = Probelauf: Nichts wurde geändert. Bei der Zusammenführung von '{ $source }' in '{ $destination }' ginge Folgendes verloren:
 
 journal.cli.journal.facet.merge.preview.notes = { $count ->
     [one] { $count } Notiz würde eine neue Nummer bekommen, nach den Notizen, die schon da sind.
@@ -846,7 +846,7 @@ journal.cli.journal.facet.record.link.invalid = Entitätsverknüpfung der Facett
 
 journal.cli.journal.facet.record.malformed.activity = Aktivitätsdefinitionen unter { $path }, Zeile { $line }, können nicht gelesen werden: { $reason }
 
-journal.cli.journal.facet.record.malformed.observation = fehlerhafte Beobachtung { $source }, Zeile { $line }: { $reason }
+journal.cli.journal.facet.record.malformed.observation = fehlerhafte Beobachtung ({ $source }), Zeile { $line }: { $reason }
 
 journal.cli.journal.facet.record.marker.invalid = Abschlussmarkierung der Reparatur der Entitätsverknüpfung der Facette ist leer oder fehlerhaft: { $path }
 
@@ -900,7 +900,7 @@ journal.cli.journal.facet.transaction.rollback.failed = Transaktion fehlgeschlag
 
 journal.cli.journal.facet.trash.absent = das ist nicht mehr im Papierkorb
 
-journal.cli.journal.facet.trash.busy = das wird schon wiederhergestellt oder endgültig gelöscht
+journal.cli.journal.facet.trash.busy = das wird bereits wiederhergestellt oder endgültig gelöscht
 
 journal.cli.journal.facet.trash.io = dein Papierkorb konnte nicht geändert werden: { $error }
 
@@ -1099,8 +1099,8 @@ journal.cli.journal.indexer.chunker.activity = nicht unterstützte Desktop-Aktiv
 journal.cli.journal.indexer.chunker.calendar = Kalendernotiz übersprungen: { $reason }
 
 journal.cli.journal.indexer.chunker.lines = { $collapsed ->
-    [one] Leerraum auf { $collapsed } überlanger Markdown-Zeile beim Indexieren zusammengefasst
-   *[other] Leerraum auf { $collapsed } überlangen Markdown-Zeilen beim Indexieren zusammengefasst
+    [one] Leerraum in { $collapsed } überlanger Markdown-Zeile beim Indexieren zusammengefasst
+   *[other] Leerraum in { $collapsed } überlangen Markdown-Zeilen beim Indexieren zusammengefasst
 }
 
 journal.cli.journal.indexer.classification.absent = Klassifikationen: Datenbank nicht vorhanden
@@ -1351,11 +1351,11 @@ journal.cli.journal.indexer.query.unreadable = Journal-Index ist nicht lesbar ({
 
 journal.cli.journal.indexer.receipt.absent = letzter Scan: nicht erfasst
 
-journal.cli.journal.indexer.receipt.full.finished = letzter Scan: vollständig um { $time } ms, indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
+journal.cli.journal.indexer.receipt.full.finished = letzter Scan: Vollscan ({ $time } ms), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
 
 journal.cli.journal.indexer.receipt.full.stopped = letzter Scan: Vollscan abgebrochen ({ $time } ms): { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = letzter Scan: leicht um { $time } ms, indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
+journal.cli.journal.indexer.receipt.light.finished = letzter Scan: leichter Scan ({ $time } ms), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
 
 journal.cli.journal.indexer.receipt.light.stopped = letzter Scan: leichter Scan abgebrochen ({ $time } ms): { $error }
 
@@ -1547,7 +1547,7 @@ journal.cli.journal.lock.argument = unerwartetes Argument
 
 journal.cli.journal.lock.failed = die Dashboard-PIN konnte nicht gelöscht werden. versuch es noch einmal.
 
-journal.cli.journal.lock.help = Verwendung: { $syntax }{ $line_break }{ $line_break }die Dashboard-PIN für dieses Journal löschen.
+journal.cli.journal.lock.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Die Dashboard-PIN für dieses Journal löschen.
 
 journal.cli.journal.lock.off = Dashboard-PIN ist aus.
 
@@ -1563,11 +1563,11 @@ journal.cli.journal.notify.error.value = { $invocation }: Fehler: Argument { $op
 
 journal.cli.journal.notify.failed = Die Benachrichtigung konnte nicht gesendet werden (läuft { $channel }?)
 
-journal.cli.journal.notify.help = Verwendung: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }Sendet eine Benachrichtigung über { $channel }{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $positional }Text der Benachrichtigung{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }Titel der Benachrichtigung{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } Symbolname (Standard: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }Ereignisname (Standard: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }URL-Pfad, der bei einem Klick geöffnet wird{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }Name der Quell-App{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }Badge-Text oder Zahl{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        nach N Millisekunden automatisch verwerfen{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }Verwerfen der Benachrichtigung verhindern{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Debug-Protokollierung aktivieren
+journal.cli.journal.notify.help = Verwendung: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }Sendet eine Benachrichtigung über { $channel }{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $positional }Text der Benachrichtigung{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }Titel der Benachrichtigung{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set }-Symbolname (Standard: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }Ereignisname (Standard: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }URL-Pfad, der bei einem Klick geöffnet wird{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }Name der Quell-App{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }Badge-Text oder Zahl{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        nach N Millisekunden automatisch verwerfen{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }Verwerfen der Benachrichtigung verhindern{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Ausführliche Ausgabe aktivieren{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Debug-Protokollierung aktivieren
 
 journal.cli.journal.notify.sent = Benachrichtigung gesendet
 
-journal.cli.journal.notify.utf8 = native Journal-Benachrichtigung fehlgeschlagen: deine Argumente sind nicht gültig UTF-8-kodiert
+journal.cli.journal.notify.utf8 = native Journal-Benachrichtigung fehlgeschlagen: die Argumente der Person, der das Journal gehört, sind nicht gültig UTF-8-kodiert
 
 journal.cli.journal.process.admission = der Journal-Prozess konnte nicht zugelassen werden: { $detail }
 
@@ -2379,7 +2379,7 @@ journal.cli.sol.help.command.journal.agents = Liste verfügbare Ausgaben von Age
 
 journal.cli.sol.help.command.journal.facet.create = Lege eine neue Facette an.{ $line_break }{ $line_break }{ $consent_flag } vermerkt im Prüfprotokoll der Facette, dass die Person, der das Journal gehört, das genehmigt hat. Ein Agent übergibt es, nachdem diese{ $line_break }Person eine Änderung genehmigt hat, die der Agent vorgeschlagen hat, nicht für eine,{ $line_break }die sie selbst verlangt hat. Es ändert nicht, was angelegt wird.
 
-journal.cli.sol.help.command.journal.facet.delete = Verschiebe eine Facette samt Inhalt in den Papierkorb. Bis zum endgültigen Löschen kannst du sie wiederherstellen.{ $line_break }{ $line_break }Ohne { $yes_flag } bricht der Befehl ab. Jeder Löschvorgang steht im{ $line_break }Aktionsprotokoll des Journals als genehmigt von der Person, der das Journal gehört.{ $line_break }Der Befehl akzeptiert { $consent_flag }, aber das ändert nichts.
+journal.cli.sol.help.command.journal.facet.delete = Verschiebe eine Facette samt Inhalt in den Papierkorb. Dort lässt sie sich bis zum endgültigen Löschen wiederherstellen.{ $line_break }{ $line_break }Ohne { $yes_flag } bricht der Befehl ab. Jeder Löschvorgang steht im{ $line_break }Aktionsprotokoll des Journals als genehmigt von der Person, der das Journal gehört.{ $line_break }Der Befehl akzeptiert { $consent_flag }, aber das ändert nichts.
 
 journal.cli.sol.help.command.journal.facet.mute = Schalte eine Facette stumm (in den Standardlisten ausblenden).
 
@@ -2403,7 +2403,7 @@ journal.cli.sol.help.command.journal.retention.config = Zeige die Aufbewahrungsk
 
 journal.cli.sol.help.command.journal.retention.list = Liste Originalmedien auf, die zur Entfernung bereit sind.
 
-journal.cli.sol.help.command.journal.search = Durchsuche den Index des Journals.{ $line_break }{ $line_break }Verwende 2-4 Inhaltsbegriffe statt Fragen in natürlicher Sprache; Fragewörter{ $line_break }wie { $example_terms } erzeugen Rauschen in diesem Schlüsselwort/{ $bm25 }-Index. Syntax: { $or_operator } für{ $line_break }irgendeinen Begriff, Phrasen in Anführungszeichen für genauen Text und { $wildcard } für Präfixtreffer.{ $line_break }{ $n_flag }/{ $limit_flag } ist das Maximum an Ergebnissen pro Tag. Die Ergebnisse sind nach Tag gruppiert,{ $line_break }die neuesten zuerst, bis zu 20 Tage pro Seite. { $offset_flag } überspringt Tage. { $d_flag }/{ $day_flag } ist ein{ $line_break }genauer Tag und lässt sich nicht mit { $day_from_flag } oder { $day_to_flag } kombinieren. Wenn nichts{ $line_break }jeden Begriff innerhalb der anderen Filter (Facette, Agent, Stream, Zeitabschnitt{ $line_break }) im ganzen Journal entspricht, wird die Antwort mit { $relaxed } markiert und diese{ $line_break }Treffer passen weniger genau. Die Einstufung erfolgt vor dem Datumsfilter. Ein{ $line_break }leerer Tag oder Zeitraum belegt daher nicht, dass darin keine der Suchwörter vorkommen. Erweitere,{ $line_break }indem du Begriffe weglässt, dann { $or_operator }, dann { $wildcard }. { $json_flag } ändert die Ausgabe nicht,{ $line_break }weil sie so oder so { $json } ist.{ $line_break }Lies ein Ergebnis so, wie es zuletzt indexiert wurde, mit `{ $command }`. Kopiere alle drei Felder aus demselben Ergebnis; verwende seine Anzeige-ID nicht als Dateipfad.
+journal.cli.sol.help.command.journal.search = Durchsuche den Index des Journals.{ $line_break }{ $line_break }Verwende 2-4 Inhaltsbegriffe statt Fragen in natürlicher Sprache; Fragewörter{ $line_break }wie { $example_terms } erzeugen Rauschen in diesem Schlüsselwort/{ $bm25 }-Index. Syntax: { $or_operator } für{ $line_break }irgendeinen Begriff, Phrasen in Anführungszeichen für genauen Text und { $wildcard } für Präfixtreffer.{ $line_break }{ $n_flag }/{ $limit_flag } ist das Maximum an Ergebnissen pro Tag. Die Ergebnisse sind nach Tag gruppiert,{ $line_break }die neuesten zuerst, bis zu 20 Tage pro Seite. { $offset_flag } überspringt Tage. { $d_flag }/{ $day_flag } ist ein{ $line_break }genauer Tag und lässt sich nicht mit { $day_from_flag } oder { $day_to_flag } kombinieren. Wenn nichts{ $line_break }jedem Begriff innerhalb der anderen Filter (Facette, Agent, Stream, Zeitabschnitt){ $line_break }im ganzen Journal entspricht, wird die Antwort mit { $relaxed } markiert und diese{ $line_break }Treffer passen weniger genau. Die Einstufung erfolgt vor dem Datumsfilter. Ein{ $line_break }leerer Tag oder Zeitraum belegt daher nicht, dass darin keines der Suchwörter vorkommt. Erweitere,{ $line_break }indem du Begriffe weglässt, dann { $or_operator }, dann { $wildcard }. { $json_flag } ändert die Ausgabe nicht,{ $line_break }weil sie so oder so { $json } ist.{ $line_break }Lies ein Ergebnis so, wie es zuletzt indexiert wurde, mit `{ $command }`. Kopiere alle drei Felder aus demselben Ergebnis; verwende seine Anzeige-ID nicht als Dateipfad.
 
 journal.cli.sol.help.command.journal.storage.summary = Zeige die Speicherübersicht des Journals.
 
@@ -2455,7 +2455,7 @@ journal.cli.sol.help.command.settings.keys.set = Setze einen API-Schlüssel in d
 
 journal.cli.sol.help.command.settings.keys.show = Zeige den Status der konfigurierten API-Schlüssel.
 
-journal.cli.sol.help.command.settings.keys.validate = Überprüfe alle konfigurierten API-Schlüssel, ohne sie standardmäßig zu speichern.
+journal.cli.sol.help.command.settings.keys.validate = Überprüfe alle konfigurierten API-Schlüssel, ohne das Ergebnis standardmäßig zu speichern.
 
 journal.cli.sol.help.command.settings.processing.set = Lege den Modus und das Zeitfenster für aufgeschobene Verarbeitung fest.
 
@@ -2491,7 +2491,7 @@ journal.cli.sol.help.command.speakers.detect = Führe die Erkennung von Kandidat
 
 journal.cli.sol.help.command.speakers.discover = Entdecke wiederkehrende unbekannte Sprecher über Segmente hinweg.
 
-journal.cli.sol.help.command.speakers.dismiss.cluster = Verwirf einen aktuellen Entdeckungscluster aus den Listenoberflächen.
+journal.cli.sol.help.command.speakers.dismiss.cluster = Verwirf einen aktuellen Entdeckungscluster, sodass er in den Listen nicht mehr erscheint.
 
 journal.cli.sol.help.command.speakers.dismissals = Liste zusammengefasste Verwerfungen von Sprecherclustern auf.
 
@@ -2505,7 +2505,7 @@ journal.cli.sol.help.command.speakers.identify.undo = Mache einen festgeschriebe
 
 journal.cli.sol.help.command.speakers.keep.separate.list = Liste zusammengefasste Regeln auf, um Sprecher getrennt zu halten.
 
-journal.cli.sol.help.command.speakers.link.import = Füge einer vorhandenen Entität den Namen aus dem Import als Alias hinzu.
+journal.cli.sol.help.command.speakers.link.import = Füge einer vorhandenen Entität den Namen eines Teilnehmers aus dem Import als Alias hinzu.
 
 journal.cli.sol.help.command.speakers.merge.names = Führe eine Namensvariante eines Sprechers in eine kanonische Entität zusammen.
 
@@ -2527,7 +2527,7 @@ journal.cli.sol.help.command.speakers.repair.status = Zeige den Status eines Rep
 
 journal.cli.sol.help.command.speakers.resolve.names = Löse Namensvarianten von Sprechern anhand der Ähnlichkeit von Stimmabdrücken auf.{ $line_break }{ $line_break }Vergleicht die Zentroide der Stimmabdrücke zwischen allen Entitäten. Paare mit einer Kosinus-{ $line_break }Ähnlichkeit > 0.90 werden als dieselbe Person markiert. Eindeutige Varianten{ $line_break }(der Kurzname ist das erste Wort des vollen Namens) werden automatisch zusammengeführt, indem der{ $line_break }Kurzname als Alias an der kanonischen Entität hinzugefügt wird.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Lege erste Stimmabdrücke aus Importsegmenten mit zugeordneten Transkripten an.{ $line_break }{ $line_break }Sucht in Import-Streams nach Segmenten mit { $transcript_file },{ $line_break }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ $line_break }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ $line_break }Stimmabdrücke und prüft, ob sich die Stimme der Person, der das Journal gehört, darunter mischt.
+journal.cli.sol.help.command.speakers.seed.from.imports = Lege erste Stimmabdrücke aus Importsegmenten mit sprecherzugeordneten Transkripten an.{ $line_break }{ $line_break }Sucht in Import-Streams nach Segmenten mit { $transcript_file },{ $line_break }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ $line_break }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ $line_break }Stimmabdrücke und prüft, ob sich die Stimme der Person, der das Journal gehört, darunter mischt.
 
 journal.cli.sol.help.command.speakers.sentences = Liste Satz-IDs für eine Quelle der Sprecherprüfung auf.
 
@@ -2735,7 +2735,7 @@ journal.cli.sol.import.staged.failed = { $solstone_import }: { $staged_path } be
 
 journal.cli.sol.import.staged.malformed = { $solstone_import }: { $staged_path } bereitgestellt, aber die Verarbeitung wurde nicht in die Warteschlange gestellt: die Antwort des Journals konnte nicht gelesen werden{ $line_break }
 
-journal.cli.sol.import.staged.path = bereitgestellt { $path }{ $line_break }
+journal.cli.sol.import.staged.path = { $path } bereitgestellt{ $line_break }
 
 journal.cli.sol.import.staged.timestamp = Zeitstempel { $timestamp }{ $line_break }
 
@@ -2779,7 +2779,7 @@ journal.cli.sol.link.bundle.endpoint.port = { $lan } endpoint hat einen ungülti
 
 journal.cli.sol.link.bundle.endpoints.list = { $peer_json } { $local_endpoints } muss eine Liste sein
 
-journal.cli.sol.link.bundle.endpoints.objects = { $peer_json } { $local_endpoints } Einträge müssen Objekte sein
+journal.cli.sol.link.bundle.endpoints.objects = die Einträge von { $local_endpoints } in { $peer_json } müssen Objekte sein
 
 journal.cli.sol.link.bundle.exists = Der Pfad der Zugangsdaten existiert bereits: { $path }. Entferne ihn und führe den Befehl erneut aus, wenn du erneut koppeln willst.
 
@@ -2831,7 +2831,7 @@ journal.cli.sol.link.join.pairing.unavailable = Die Kopplung über einen Link is
 
 journal.cli.sol.link.join.required.code = die folgenden Argumente sind erforderlich: { $code }
 
-journal.cli.sol.link.join.response.large = Die Kopplungsantwort { $local_endpoints } ist zu groß.{ $line_break }
+journal.cli.sol.link.join.response.large = Das Feld { $local_endpoints } der Kopplungsantwort ist zu groß.{ $line_break }
 
 journal.cli.sol.link.join.target.host = Ziel des Kopplungs-Links ohne Host.
 
@@ -2843,7 +2843,7 @@ journal.cli.sol.link.label.character = { $label } darf nur Buchstaben, Ziffern, 
 
 journal.cli.sol.link.label.empty = { $label } darf nicht leer sein
 
-journal.cli.sol.link.label.length = { $label } muss 80 Zeichen oder weniger sein
+journal.cli.sol.link.label.length = { $label } darf höchstens 80 Zeichen lang sein
 
 journal.cli.sol.link.label.separator = { $label } darf keine Pfadtrennzeichen enthalten
 
@@ -2883,7 +2883,7 @@ journal.cli.sol.link.mark.usage = gib die zwei Wörter der mark deines Journals 
 
 journal.cli.sol.link.pair.closed = Kopplung fehlgeschlagen: das Kopplungsfenster ist geschlossen oder abgelaufen. Erzeuge einen neuen Kopplungscode und versuch es erneut.
 
-journal.cli.sol.link.pair.enrollment = Relay hat die Geräteregistrierung abgelehnt ({ $endpoint } { $http } { $status }).
+journal.cli.sol.link.pair.enrollment = Das Relay hat die Geräteregistrierung abgelehnt ({ $endpoint } { $http } { $status }).
 
 journal.cli.sol.link.pair.failed = Kopplung fehlgeschlagen ({ $code }). Erzeuge einen neuen Kopplungscode und versuch es erneut.
 
@@ -2915,7 +2915,7 @@ journal.cli.sol.link.response.cert = Kopplungsantwort ohne { $client_cert }
 
 journal.cli.sol.link.response.chain = Kopplungsantwort ohne { $ca_chain }
 
-journal.cli.sol.link.response.endpoints = Die Kopplungsantwort { $local_endpoints } muss ein Array sein.
+journal.cli.sol.link.response.endpoints = Das Feld { $local_endpoints } der Kopplungsantwort muss ein Array sein.
 
 journal.cli.sol.link.response.instance = Kopplungsantwort ohne { $instance_id }
 
@@ -2923,7 +2923,7 @@ journal.cli.sol.link.response.key = Kopplungsantwort ohne erzeugten Client-Schl�
 
 journal.cli.sol.link.serve.bind.failed = { $value_127_0_0_1 }{ $port } konnte nicht gebunden werden
 
-journal.cli.sol.link.serve.bind.in.use = kann { $value_127_0_0_1 }{ $port } nicht binden: Adresse wird bereits verwendet. Ein anderes `{ $solstone_link_serve }` oder Convey verwendet diesen Port möglicherweise bereits.
+journal.cli.sol.link.serve.bind.in.use = { $value_127_0_0_1 }{ $port } kann nicht gebunden werden: Adresse wird bereits verwendet. Ein anderes `{ $solstone_link_serve }` oder Convey verwendet diesen Port möglicherweise bereits.
 
 journal.cli.sol.link.serve.bridge.failed = Die Einrichtung der nativen Link-Brücke ist vor dem Bereitstellen fehlgeschlagen. Versuch es nach dem erneuten Installieren von { $solstone_core } erneut.
 
@@ -2939,7 +2939,7 @@ journal.cli.sol.link.serve.forward.either.unnamed = Weiterleitung: { $value_127_
 
 journal.cli.sol.link.serve.forward.relay = Weiterleitung: { $value_127_0_0_1 }{ $port } -> { $mark } nur über Relay{ $line_break }
 
-journal.cli.sol.link.serve.forward.relay.unnamed = leite { $value_127_0_0_1 }{ $port } -> dein Journal nur über Relay weiter{ $line_break }
+journal.cli.sol.link.serve.forward.relay.unnamed = Weiterleitung: { $value_127_0_0_1 }{ $port } -> dein Journal nur über Relay{ $line_break }
 
 
 journal.cli.sol.link.serve.mark.unnamed = dieses Link-Bundle hat keine Journal-ID, es kann also nicht benannt werden. führe { $solstone_link_join } erneut aus.{ $line_break }
@@ -2956,7 +2956,7 @@ journal.cli.sol.link.serve.unavailable = Die Weiterleitung über den Link ist ni
 
 journal.cli.sol.link.serve.usage.error = Verwendung: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: Fehler: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = Warnung: Entwicklungsnutzung nur auf vertrauenswürdigen Systemen.{ $line_break }diese Brücke gibt lokalen Aufrufern die volle { $api }-Befugnis deines gekoppelten Journals.{ $line_break }führe sie nur dort aus, wo du aller Software vertraust, die auf diesem System läuft.
+journal.cli.sol.link.serve.warning = Warnung: Entwicklungsnutzung nur auf vertrauenswürdigen Systemen.{ $line_break }diese Brücke gibt lokalen Aufrufern die volle Journal-{ $api }-Befugnis der Person, der das gekoppelte Journal gehört.{ $line_break }führe sie nur dort aus, wo du aller Software vertraust, die auf diesem System läuft.
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }das bietet weniger Gewissheit als eine Direktverbindung.
 
@@ -3098,7 +3098,7 @@ journal.cli.sol.skills.file.utf = { $skill_file } ist als { $encoding } ungülti
 
 journal.cli.sol.skills.home.absolute = der Pfad zum Home-Verzeichnis muss absolut sein
 
-journal.cli.sol.skills.home.missing = { $solstone }: das Home der nativen Skills ist nicht verfügbar. Setz { $home } auf dein Home-Verzeichnis.
+journal.cli.sol.skills.home.missing = { $solstone }: das Home-Verzeichnis für die nativen Skills ist nicht verfügbar. Setz { $home } auf dein Home-Verzeichnis.
 
 journal.cli.sol.skills.identity.census = das Journalverzeichnis konnte nicht gelesen werden: { $detail }
 
@@ -3156,7 +3156,7 @@ journal.cli.sol.skills.path.absolute = der Pfad muss absolut sein
 
 journal.cli.sol.skills.path.ancestor.absent = kein vorhandenes übergeordnetes Verzeichnis für { $path } gefunden
 
-journal.cli.sol.skills.path.canonical = kanonischer Pfad für das Elternverzeichnis { $path } nicht ermittelt: { $error }
+journal.cli.sol.skills.path.canonical = kanonischer Pfad für das übergeordnete Verzeichnis { $path } nicht ermittelt: { $error }
 
 journal.cli.sol.skills.path.inspect = übergeordnetes Verzeichnis { $path } konnte nicht geprüft werden: { $error }
 
@@ -3293,7 +3293,7 @@ journal.cli.sol.speakers.backfill.total.planned.count = Geplante Gesamtanzahl:{ 
 
 journal.cli.sol.speakers.backfill.total.segments.scanned = Insgesamt gescannte Segmente:{ $spacing_4 }{ $count }
 
-journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = Bootstrap von Stimmabdrücken aus Einzelsprecher-Segmenten...
+journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = Stimmabdrücke werden aus Einzelsprecher-Segmenten initialisiert...
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = Gespeicherte Einbettungen: { $count }
 
@@ -3395,22 +3395,22 @@ journal.cli.sol.speakers.presence.candidate.mention.voiced.setting.speakers.voic
 journal.cli.sol.speakers.presence.cluster.statements.segments.conversations = { $quantity ->
     [one] { $segments_quantity ->
         [one] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } Aussage, { $segments } Segment, { $conversations } Gespräch
-           *[other] Cluster { $cluster }: { $statements } Aussage, { $segments } Segment, { $conversations } Gespräche
+            [one] Cluster { $cluster }: { $statements } Äußerung, { $segments } Segment, { $conversations } Gespräch
+           *[other] Cluster { $cluster }: { $statements } Äußerung, { $segments } Segment, { $conversations } Gespräche
         }
        *[other] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } Aussage, { $segments } Segmente, { $conversations } Gespräch
-           *[other] Cluster { $cluster }: { $statements } Aussage, { $segments } Segmente, { $conversations } Gespräche
+            [one] Cluster { $cluster }: { $statements } Äußerung, { $segments } Segmente, { $conversations } Gespräch
+           *[other] Cluster { $cluster }: { $statements } Äußerung, { $segments } Segmente, { $conversations } Gespräche
         }
     }
    *[other] { $segments_quantity ->
         [one] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } Aussagen, { $segments } Segment, { $conversations } Gespräch
-           *[other] Cluster { $cluster }: { $statements } Aussagen, { $segments } Segment, { $conversations } Gespräche
+            [one] Cluster { $cluster }: { $statements } Äußerungen, { $segments } Segment, { $conversations } Gespräch
+           *[other] Cluster { $cluster }: { $statements } Äußerungen, { $segments } Segment, { $conversations } Gespräche
         }
        *[other] { $conversations_quantity ->
-            [one] Cluster { $cluster }: { $statements } Aussagen, { $segments } Segmente, { $conversations } Gespräch
-           *[other] Cluster { $cluster }: { $statements } Aussagen, { $segments } Segmente, { $conversations } Gespräche
+            [one] Cluster { $cluster }: { $statements } Äußerungen, { $segments } Segmente, { $conversations } Gespräch
+           *[other] Cluster { $cluster }: { $statements } Äußerungen, { $segments } Segmente, { $conversations } Gespräche
         }
     }
     }
@@ -3432,12 +3432,12 @@ journal.cli.sol.speakers.presence.no.candidate.entities.found = Keine Kandidaten
 
 journal.cli.sol.speakers.propagate.applied.applied.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
-        [one] Angewendet: { $statement_count } Aussage in { $segment_count } Segment
-       *[other] Angewendet: { $statement_count } Aussage in { $segment_count } Segmenten
+        [one] Angewendet: { $statement_count } Äußerung in { $segment_count } Segment
+       *[other] Angewendet: { $statement_count } Äußerung in { $segment_count } Segmenten
     }
    *[other] { $segment_count_quantity ->
-        [one] Angewendet: { $statement_count } Aussagen in { $segment_count } Segment
-       *[other] Angewendet: { $statement_count } Aussagen in { $segment_count } Segmenten
+        [one] Angewendet: { $statement_count } Äußerungen in { $segment_count } Segment
+       *[other] Angewendet: { $statement_count } Äußerungen in { $segment_count } Segmenten
     }
     }
 
@@ -3449,12 +3449,12 @@ journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = Rückgän
 
 journal.cli.sol.speakers.propagate.would.change.would.change.statements.in.segments = { $quantity ->
     [one] { $segment_count_quantity ->
-        [one] Würde sich ändern: { $statement_count } Aussage in { $segment_count } Segment
-       *[other] Würde sich ändern: { $statement_count } Aussage in { $segment_count } Segmenten
+        [one] Würde sich ändern: { $statement_count } Äußerung in { $segment_count } Segment
+       *[other] Würde sich ändern: { $statement_count } Äußerung in { $segment_count } Segmenten
     }
    *[other] { $segment_count_quantity ->
-        [one] Würden sich ändern: { $statement_count } Aussagen in { $segment_count } Segment
-       *[other] Würden sich ändern: { $statement_count } Aussagen in { $segment_count } Segmenten
+        [one] Würden sich ändern: { $statement_count } Äußerungen in { $segment_count } Segment
+       *[other] Würden sich ändern: { $statement_count } Äußerungen in { $segment_count } Segmenten
     }
     }
 
@@ -3638,7 +3638,7 @@ journal.cli.sol.update.automatic.run = { $result ->
     [off] automatische Aktualisierung: automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierung: nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierung: Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierung: der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierung: die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierung: der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierung: wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierung: wartet auf das nächste Release
@@ -3669,7 +3669,7 @@ journal.cli.sol.update.automatic.status.off.result = { $result ->
     [off] automatische Aktualisierungen: aus · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: aus · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: aus · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: aus · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: aus · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: aus · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: aus · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: aus · wartet auf das nächste Release
@@ -3684,7 +3684,7 @@ journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
     [off] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: aus · zuletzt geprüft { $date } · wartet auf das nächste Release
@@ -3699,7 +3699,7 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     [off] automatische Aktualisierungen: an · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: an · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: an · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: an · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: an · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: an · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: an · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: an · wartet auf das nächste Release
@@ -3714,7 +3714,7 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     [off] automatische Aktualisierungen: an · zuletzt geprüft { $date } · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: an · zuletzt geprüft { $date } · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: an · zuletzt geprüft { $date } · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: an · zuletzt geprüft { $date } · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: an · zuletzt geprüft { $date } · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: an · zuletzt geprüft { $date } · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: an · zuletzt geprüft { $date } · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: an · zuletzt geprüft { $date } · wartet auf das nächste Release
@@ -3729,7 +3729,7 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     [off] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · wartet auf das nächste Release
@@ -3744,7 +3744,7 @@ journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
     [off] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: nach zwei fehlgeschlagenen Versuchen angehalten · zuletzt geprüft { $date } · wartet auf das nächste Release
@@ -3759,7 +3759,7 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [off] automatische Aktualisierungen: nicht eingeschaltet · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: nicht eingeschaltet · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: nicht eingeschaltet · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: nicht eingeschaltet · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: nicht eingeschaltet · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: nicht eingeschaltet · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: nicht eingeschaltet · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: nicht eingeschaltet · wartet auf das nächste Release
@@ -3774,7 +3774,7 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [off] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · automatische Aktualisierungen sind aus
     [paused] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · nach zwei fehlgeschlagenen Versuchen angehalten
     [held] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · Aktualisierungen sind zurückgehalten
-    [hold-unknown] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · der Update-Halt kann nicht gelesen werden
+    [hold-unknown] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · die Aktualisierungssperre kann nicht gelesen werden
     [offline] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · der Aktualisierungsdienst konnte nicht erreicht werden
     [metered] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · wartet auf eine ungetaktete Verbindung
     [waiting-for-signed-installer] automatische Aktualisierungen: nicht eingeschaltet · zuletzt geprüft { $date } · wartet auf das nächste Release
@@ -3789,7 +3789,7 @@ journal.cli.sol.update.catalogue.key = der Release-Schlüssel in diesem Build is
 
 journal.cli.sol.update.catalogue.lane = Release-Lane unbekannt: { $lane }
 
-journal.cli.sol.update.catalogue.latest = die neueste Release-Markierung ist fehlerhaft.
+journal.cli.sol.update.catalogue.latest = die Markierung für das neueste Release ist fehlerhaft.
 
 journal.cli.sol.update.catalogue.pin = der Release-Katalog nennt einen anderen Release-Schlüssel.
 
@@ -3811,7 +3811,7 @@ journal.cli.sol.update.catalogue.schema.no.journal.version = der Release-Katalog
 
 journal.cli.sol.update.catalogue.schema.no.version = der Release-Katalog ist ungültig: keine Version.
 
-journal.cli.sol.update.catalogue.schema.not.json = der Release-Katalog ist ungültig: kein json.
+journal.cli.sol.update.catalogue.schema.not.json = der Release-Katalog ist ungültig: kein JSON.
 
 journal.cli.sol.update.catalogue.schema.unsupported.protocol = der Release-Katalog ist ungültig: nicht unterstütztes Protokoll.
 
@@ -3821,7 +3821,7 @@ journal.cli.sol.update.catalogue.signature = die Signaturprüfung des Release-Ka
 
 journal.cli.sol.update.catalogue.version = die angeforderte Plattformversion ist ungültig.
 
-journal.cli.sol.update.help = Verwendung: { $syntax }{ $line_break }{ $line_break }installiertes { $brand }-Journal und Apps aktualisieren.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }auf ein Update prüfen, ohne etwas zu ändern{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }als json ausgeben{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }verfolgte Release-Lane ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }bestimmte zu installierende Zielversion{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }Updates zurückhalten, damit ein späteres Update sie nicht installiert{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }Update-Halt aufheben{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }auf eine frühere behaltene Installation zurücksetzen{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }unbeaufsichtigte Update-Abfragen bestätigen{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ob sich dein Journal täglich aktualisiert{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }diese Hilfe anzeigen
+journal.cli.sol.update.help = Verwendung: { $syntax }{ $line_break }{ $line_break }installiertes { $brand }-Journal und Apps aktualisieren.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }nach Aktualisierungen suchen, ohne etwas zu ändern{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }als JSON ausgeben{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }verfolgte Release-Lane ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }bestimmte zu installierende Zielversion{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }Aktualisierungen zurückhalten, damit eine spätere Aktualisierung sie nicht installiert{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }Aktualisierungssperre aufheben{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }auf eine frühere behaltene Installation zurücksetzen{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }unbeaufsichtigte Abfragen zur Aktualisierung bestätigen{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ob sich dein Journal täglich aktualisiert{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }diese Hilfe anzeigen
 
 journal.cli.sol.update.receipt.claimed.twice = Komponente { $component } von den Belegen tree und package beansprucht
 
@@ -3837,13 +3837,13 @@ journal.cli.sol.update.receipt.line.invalid = fehlerhafte Zeile: { $line }
 
 journal.cli.sol.update.receipt.line.pair = nicht key=value
 
-journal.cli.sol.update.receipt.native.file = nativ { $receipt_file } ist keine reguläre Datei
+journal.cli.sol.update.receipt.native.file = der native Beleg { $receipt_file } ist keine reguläre Datei
 
-journal.cli.sol.update.receipt.native.malformed = fehlerhaft nativ { $receipt_file }: { $detail }
+journal.cli.sol.update.receipt.native.malformed = fehlerhafter nativer Beleg { $receipt_file }: { $detail }
 
 journal.cli.sol.update.receipt.native.route = im nativen Beleg muss route den Wert tree haben
 
-journal.cli.sol.update.receipt.native.schema = nativer Beleg { $schema_field } muss 1 sein
+journal.cli.sol.update.receipt.native.schema = im nativen Beleg muss { $schema_field } den Wert 1 haben
 
 journal.cli.sol.update.receipt.native.version = installierte Version stimmt nicht mit Beleg { $journal_field } überein
 
@@ -3859,7 +3859,7 @@ journal.cli.sol.update.receipt.section.unclosed = ungeschlossener Abschnittskopf
 
 journal.cli.sol.update.receipt.section.unknown = nicht erkannter Abschnitt in { $config_file }: { $section }
 
-journal.cli.sol.update.receipt.unrecorded = Journal aus Paket ohne { $brand }-Installationsprogramm. { $update_command } kann es noch nicht aktualisieren. führe einmal { $install_command } aus. es prüft die installierten Dateien am signierten Release. danach kann { $update_command } aktualisieren.
+journal.cli.sol.update.receipt.unrecorded = dieses Journal wurde aus einem Paket ohne { $brand }-Installationsprogramm installiert, daher kann { $update_command } es noch nicht aktualisieren. führe einmal { $install_command } aus. es vergleicht die installierten Dateien mit dem signierten Release. danach kann { $update_command } es aktualisieren.
 
 journal.cli.sol.update.receipt.user.file = Benutzerdatei { $config_file } ist keine reguläre Datei
 
@@ -3883,15 +3883,15 @@ journal.cli.sol.update.report.current.package.configured = dein Journal ist auf 
 
 journal.cli.sol.update.report.held = Aktualisierungen sind zurückgehalten. gib sie mit { $unhold_command } frei.
 
-journal.cli.sol.update.report.hold.changed = der Update-Halt kann nicht gelesen werden. nichts wurde geändert.
+journal.cli.sol.update.report.hold.changed = die Aktualisierungssperre kann nicht gelesen werden. nichts wurde geändert.
 
 journal.cli.sol.update.report.hold.off = Aktualisierungen sind nicht mehr zurückgehalten.
 
 journal.cli.sol.update.report.hold.on = Aktualisierungen sind zurückgehalten.
 
-journal.cli.sol.update.report.hold.save = der Update-Halt konnte nicht gespeichert werden. prüf die Berechtigungen deines Datenverzeichnisses.
+journal.cli.sol.update.report.hold.save = die Aktualisierungssperre konnte nicht gespeichert werden. prüf die Berechtigungen deines Datenverzeichnisses.
 
-journal.cli.sol.update.report.hold.unreadable = der Update-Halt kann nicht gelesen werden.
+journal.cli.sol.update.report.hold.unreadable = die Aktualisierungssperre kann nicht gelesen werden.
 
 journal.cli.sol.update.report.install.directory = das Installationsverzeichnis konnte nicht ermittelt werden.
 
@@ -3941,11 +3941,11 @@ journal.cli.sol.update.rollback.version = Zielversion { $target_version } ist ni
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 
-journal.cli.sol.update.summary.hold.held = Halt: zurückgehalten
+journal.cli.sol.update.summary.hold.held = Aktualisierungssperre: zurückgehalten
 
-journal.cli.sol.update.summary.hold.unheld = Halt: nicht zurückgehalten
+journal.cli.sol.update.summary.hold.unheld = Aktualisierungssperre: nicht zurückgehalten
 
-journal.cli.sol.update.summary.hold.unknown = Halt: unbekannt
+journal.cli.sol.update.summary.hold.unknown = Aktualisierungssperre: unbekannt
 
 journal.cli.sol.update.summary.journal = Journal: { $value }
 
@@ -3961,7 +3961,7 @@ journal.cli.sol.usage = Verwendung: { $syntax }
 
 journal.cli.sol.link.join.code.insecure = dieser Link verwendet eine Relay-Adresse ohne HTTPS. rufe in deinem Journal einen neuen Kopplungslink ab.
 
-journal.cli.sol.link.join.scope = { $join } und { $confirm } nutzen nur die ältere Verbindung. verwende einen Kopplungslink für eine ältere App aus deinem Journal.
+journal.cli.sol.link.join.scope = { $join } und { $confirm } nutzen nur die ältere Verbindung. verwende aus deinem Journal einen Kopplungslink für eine ältere App.
 journal.cli.journal.init.help.v2 = Verwendung: { $cmd_flow }{ $line_break }            { $cmd_sub }{ $line_break }{ $line_break }richte ein neues Journal über das Terminal ein, ohne einen Browser zu öffnen.{ $line_break }{ $line_break }Unterbefehle:{ $line_break }  { $sub_status }    aktuellen Fortschritt der Ersteinrichtung, Namen und mark anzeigen{ $line_break }  { $sub_name }      den Namen speichern, den dein Journal für dich verwendet{ $line_break }  { $sub_mark }      einen mark-Vorschlag anzeigen oder neu erzeugen{ $line_break }  { $sub_lock }      vorgeschlagene mark dauerhaft festlegen{ $line_break }  { $sub_thinking }  eine Option fürs Denken speichern ({ $choices }){ $line_break }  { $sub_finalize }  Ersteinrichtung abschließen (optional { $flag_name }, { $flag_tz }){ $line_break }{ $line_break }Optionen fürs Denken:{ $line_break }  { $tok_local }         ein Modell auf diesem Computer ausführen{ $line_break }  { $tok_byo }           dein eigenes Modell verwenden{ $line_break }  { $tok_conf }  vertrauliche Verarbeitung verwenden{ $line_break }  { $tok_later }         später wählen{ $line_break }{ $line_break }Optionen:{ $line_break }  { $flag_name }          den Namen festlegen, den dein Journal für dich verwendet{ $line_break }  { $flag_accept }      aktuellen oder neu erzeugten mark-Vorschlag festlegen{ $line_break }  { $flag_prop }  bestimmte Vorschlags-ID festlegen{ $line_break }  { $flag_think }     Denken wählen ({ $choices }){ $line_break }  { $flag_tz }     eine IANA-Zeitzone festlegen{ $line_break }  { $flag_json }             maschinenlesbare Ausgabe anzeigen
 journal.cli.journal.init.name.error.invalid = gib deinen Namen als Klartext ein.
 journal.cli.journal.init.name.error.path = gib einen Namen ein, keinen Dateipfad.

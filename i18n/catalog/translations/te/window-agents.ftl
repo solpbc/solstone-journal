@@ -275,7 +275,7 @@ journal.window.agents.byo.off.receipt = మీ డొమైన్ ఆఫ్‌�
 
 journal.window.agents.byo.off.receipt.undo = మళ్ళీ ఆన్ చేయండి
 
-journal.window.agents.byo.off.scope.note = ఆఫ్ చేస్తే, మీరు మళ్ళీ ఆన్ చేసే వరకు మీ డొమైన్‌లో ఏజెంట్లు ఆగుతాయి. వాటి పెయిరింగ్‌లు, మీ డొమైన్ సెట్టింగ్‌లు, సేవ్ చేసిన ఏజెంట్ జ్ఞాపకాలు ఉంచబడతాయి.
+journal.window.agents.byo.off.scope.note = ఆఫ్ చేస్తే, మీరు మళ్ళీ ఆన్ చేసే వరకు మీ డొమైన్‌లో ఏజెంట్‌లు ఆగుతాయి. వాటి పెయిరింగ్‌లు, మీ డొమైన్ సెట్టింగ్‌లు, సేవ్ చేసిన ఏజెంట్ జ్ఞాపకాలు ఉంచబడతాయి.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = మీ జర్నల్‌కు ఇంకా సర్టిఫికేట్ లేదు.
 
@@ -516,11 +516,11 @@ journal.window.agents.ideas.uses.transcripts.summaries = ట్రాన్స�
 
 journal.window.agents.lan.on.confirm.action = నా వై-ఫై లేదా VPNలో తెరవండి
 
-journal.window.agents.lan.on.confirm.body = దీన్ని ఆన్ చేస్తే నెట్‌వర్క్ సెట్టింగ్‌లలో లోకల్ నెట్‌వర్క్ యాక్సెస్ కూడా తెరుచుకుంటుంది. మీ పెయిర్ అయిన పరికరాలు వై-ఫై లేదా VPN ద్వారా కనెక్ట్ అవగలవు. కనెక్ట్ కావడానికి ఏజెంట్లకు ఇంకా పెయిరింగ్ కోడ్ కావాలి.
+journal.window.agents.lan.on.confirm.body = దీన్ని ఆన్ చేస్తే నెట్‌వర్క్ సెట్టింగ్‌లలో లోకల్ నెట్‌వర్క్ యాక్సెస్ కూడా తెరుచుకుంటుంది. మీ పెయిర్ అయిన పరికరాలు వై-ఫై లేదా VPN ద్వారా కనెక్ట్ అవగలవు. కనెక్ట్ కావడానికి ఏజెంట్‌లకు ఇంకా పెయిరింగ్ కోడ్ కావాలి.
 
 journal.window.agents.lan.on.confirm.cancel = ఆఫ్‌లోనే ఉంచండి
 
-journal.window.agents.lan.on.confirm.title = మీ వై-ఫై లేదా VPNలో ఏజెంట్లను కనెక్ట్ అవనివ్వాలా?
+journal.window.agents.lan.on.confirm.title = మీ వై-ఫై లేదా VPNలో ఏజెంట్‌లను కనెక్ట్ అవనివ్వాలా?
 
 journal.window.agents.lane.byo = మీ సొంత డొమైన్
 
@@ -563,7 +563,7 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
 
 journal.window.agents.me.off.confirm.action = solstone.me ఆఫ్ చేయండి
 
-journal.window.agents.me.off.confirm.body = ఈ పరికరంలో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లోని ఏజెంట్లు పనిచేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌ను చేరే ఏజెంట్ల కనెక్షన్ ఆగుతుంది. మీ జర్నల్ అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.agents.me.off.confirm.body = ఈ పరికరంలో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లోని ఏజెంట్‌లు పనిచేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌ను చేరే ఏజెంట్‌ల కనెక్షన్ ఆగుతుంది. మీ జర్నల్ అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 journal.window.agents.me.off.receipt = solstone.me ఆఫ్‌లో ఉంది. మీ చిరునామా, ఏజెంట్ పెయిరింగ్‌లు ఉంచబడ్డాయి.
 

@@ -1757,7 +1757,7 @@ journal.cli.segment.inspect.index.missing = အညွှန်း: မသွင�
 journal.cli.segment.inspect.index.unavailable = အညွှန်း: သုံး၍မရပါ
 
 journal.cli.segment.inspect.indexed = { $quantity ->
-   *[other] အညွှန်း: သွင်းပြီး (အစု { $chunks } စု)
+   *[other] အညွှန်း: သွင်းပြီး (အပိုင်းငယ် { $chunks } ခု)
 }
 
 journal.cli.segment.inspect.next = နောက်: { $next }
@@ -1856,7 +1856,7 @@ journal.cli.segment.move.plan.ambiguous = { $quantity ->
 
 journal.cli.segment.move.plan.events = { $event_file } စာကြောင်းများ: { $count }
 
-journal.cli.segment.move.plan.index = အညွှန်းအစုများ: { $chunks }
+journal.cli.segment.move.plan.index = အညွှန်း အပိုင်းငယ်များ: { $chunks }
 
 journal.cli.segment.move.plan.index.error = အညွှန်းဖတ်ရာတွင် အမှား: { $error } (ဖျက်ပြီး အညွှန်းပြန်သွင်းရန် ကြိုးစားမည်၊ လုပ်ဆောင်ရန်: { $index_command })
 

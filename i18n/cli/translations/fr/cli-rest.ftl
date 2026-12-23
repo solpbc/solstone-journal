@@ -454,7 +454,7 @@ journal.cli.depict.admission.peer.unverified = impossible de vérifier que le pa
 
 journal.cli.depict.admission.process.creation = le { $filetime } de création du processus { $windows } en cours est indisponible
 
-journal.cli.depict.admission.process.signaled = le processus { $windows } en cours est signalé
+journal.cli.depict.admission.process.signaled = le processus { $windows } actuel est terminé
 
 journal.cli.depict.admission.provenance = provenance du lancement non valide
 
@@ -514,7 +514,7 @@ journal.cli.describe.path.home = impossible de trouver le répertoire personnel�
 
 journal.cli.describe.pipeline.flat.bound = le nom lié existe et désigne autre chose qu’un répertoire
 
-journal.cli.describe.pipeline.flat.create.flat.directory.child = échec de la création d’un enfant du répertoire à plat pour { $path } : { $detail }
+journal.cli.describe.pipeline.flat.create.flat.directory.child = échec de la création de l’entrée { $path } dans le répertoire à plat : { $detail }
 
 journal.cli.describe.pipeline.flat.normal = le nom doit contenir un seul composant ordinaire
 
@@ -1144,7 +1144,7 @@ journal.cli.maintenance.backup.verify.skipped = vérification de la sauvegarde 
 
 journal.cli.maintenance.description.backup.erase = supprimer aussi de tes sauvegardes ce que tu as effacé, si tu l’as choisi.
 
-journal.cli.maintenance.description.backup.offload = libérer de l’espace les médias bruts vérifiés après la sauvegarde.
+journal.cli.maintenance.description.backup.offload = libérer, après la sauvegarde, l’espace occupé par les médias bruts vérifiés.
 
 journal.cli.maintenance.description.backup.prune = appliquer la politique de conservation de la sauvegarde chiffrée.
 
@@ -1694,19 +1694,19 @@ journal.cli.reprocess.range.plan = { $days_quantity ->
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] demandes de retraitement complet enregistrées pour { $days } jour ({ $segments } segment){ $break }la progression est visible dans status. les tâches du jour passent en priorité
-        [many] demandes de retraitement complet enregistrées pour { $days } jour ({ $segments } de segments){ $break }la progression est visible dans status. les tâches du jour passent en priorité
-       *[other] demandes de retraitement complet enregistrées pour { $days } jour ({ $segments } segments){ $break }la progression est visible dans status. les tâches du jour passent en priorité
+        [one] demandes de retraitement complet enregistrées pour { $days } jour ({ $segments } segment){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
+        [many] demandes de retraitement complet enregistrées pour { $days } jour ({ $segments } de segments){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
+       *[other] demandes de retraitement complet enregistrées pour { $days } jour ({ $segments } segments){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
     }
     [many] { $segments_quantity ->
-        [one] demandes de retraitement complet enregistrées pour { $days } de jours ({ $segments } segment){ $break }la progression est visible dans status. les tâches du jour passent en priorité
-        [many] demandes de retraitement complet enregistrées pour { $days } de jours ({ $segments } de segments){ $break }la progression est visible dans status. les tâches du jour passent en priorité
-       *[other] demandes de retraitement complet enregistrées pour { $days } de jours ({ $segments } segments){ $break }la progression est visible dans status. les tâches du jour passent en priorité
+        [one] demandes de retraitement complet enregistrées pour { $days } de jours ({ $segments } segment){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
+        [many] demandes de retraitement complet enregistrées pour { $days } de jours ({ $segments } de segments){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
+       *[other] demandes de retraitement complet enregistrées pour { $days } de jours ({ $segments } segments){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
     }
    *[other] { $segments_quantity ->
-        [one] demandes de retraitement complet enregistrées pour { $days } jours ({ $segments } segment){ $break }la progression est visible dans status. les tâches du jour passent en priorité
-        [many] demandes de retraitement complet enregistrées pour { $days } jours ({ $segments } de segments){ $break }la progression est visible dans status. les tâches du jour passent en priorité
-       *[other] demandes de retraitement complet enregistrées pour { $days } jours ({ $segments } segments){ $break }la progression est visible dans status. les tâches du jour passent en priorité
+        [one] demandes de retraitement complet enregistrées pour { $days } jours ({ $segments } segment){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
+        [many] demandes de retraitement complet enregistrées pour { $days } jours ({ $segments } de segments){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
+       *[other] demandes de retraitement complet enregistrées pour { $days } jours ({ $segments } segments){ $break }la progression est visible dans l’état. les tâches du jour passent en priorité
     }
 }
 
@@ -2294,9 +2294,9 @@ journal.cli.share.transport.worker.join = attente du fil d’exécution { $pipe 
 
 journal.cli.share.transport.worker.start = démarrage du fil d’exécution { $pipe } : { $detail }
 
-journal.cli.share.transport.writer = processus d’écriture { $stdin } : { $detail }
+journal.cli.share.transport.writer = fil d’exécution { $stdin } : { $detail }
 
-journal.cli.share.transport.writer.panic = processus d’écriture { $stdin } : panique du thread
+journal.cli.share.transport.writer.panic = fil d’exécution { $stdin } : panique du fil
 
 journal.cli.share.usage.match = usage: { $syntax }
 
@@ -2336,7 +2336,7 @@ journal.cli.social.resolve.done = { $account } est { $did }, et le compte est h�
 
 journal.cli.social.share.done = tu as partagé "{ $title }". envoie l’adresse de cet espace aux personnes avec qui tu l’as partagé pour que leurs journaux puissent le suivre :{ $line_break }{ $space }
 
-journal.cli.social.signed.out = tu n’as pas de connexion. commence avec { $sign_in }
+journal.cli.social.signed.out = aucune connexion n’est ouverte. commence par { $sign_in }
 
 journal.cli.social.signin.declined = la connexion a été refusée. rien n’a changé.
 
@@ -2478,7 +2478,7 @@ journal.cli.stats.saved = Statistiques enregistrées dans { $path }
 
 journal.cli.stats.tokens.directory = Échec de la lecture du répertoire des jetons : { $path }
 
-journal.cli.stats.tokens.json = Jeton { $json_format } non valide dans { $path } : { $error }
+journal.cli.stats.tokens.json = Ligne de jetons au format { $json_format } non valide dans { $path } : { $error }
 
 journal.cli.stats.tokens.load = Échec du chargement du cache de jetons pour { $path } : { $error }
 
@@ -2644,7 +2644,7 @@ journal.cli.talent.daily.commit.suggest = état des suggestions d’entité atte
 
 journal.cli.talent.daily.commit.text = sortie texte attendue
 
-journal.cli.talent.daily.facet.changed = conflit : la facette porteuse a changé après la préparation du prompt
+journal.cli.talent.daily.facet.changed = conflit : la facette de rattachement a changé après la préparation du prompt
 
 journal.cli.talent.daily.facet.identity = il manque l’identité figée de la facette
 
@@ -2724,7 +2724,7 @@ journal.cli.talent.daily.packet.absent = la tentative quotidienne n’a pas de p
 
 journal.cli.talent.daily.packet.digest = l’empreinte du paquet quotidien ne correspond pas
 
-journal.cli.talent.daily.packet.scope = la portée du paquet quotidien ne correspond pas
+journal.cli.talent.daily.packet.scope = le périmètre du paquet quotidien ne correspond pas
 
 journal.cli.talent.daily.packet.talent = le talent du paquet quotidien ne correspond pas
 
@@ -2738,9 +2738,9 @@ journal.cli.talent.daily.publication.record = enregistrement de publication manq
 
 journal.cli.talent.daily.response.malformed = la réponse quotidienne conservée est mal formée
 
-journal.cli.talent.daily.retry.scope = la portée de la nouvelle tentative quotidienne a changé
+journal.cli.talent.daily.retry.scope = le périmètre de la nouvelle tentative quotidienne a changé
 
-journal.cli.talent.daily.review.aliases = il manque les alias de la validation issue de la vérification
+journal.cli.talent.daily.review.aliases = il manque le champ aliases à la promotion issue de la vérification
 
 journal.cli.talent.daily.review.eligibility = il manque l’admissibilité figée de la vérification
 
@@ -3096,7 +3096,7 @@ journal.cli.talent.preview.omitted.legacy = ... ({ $count } lignes omises)
 
 journal.cli.talent.preview.prestep = Impossible d’assembler ce talent pour l’aperçu du prompt : une étape préalable requise est indisponible.
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Choisis une activité terminée du propriétaire, hors éléments de type anticipé ou cogitate.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Choisis une activité terminée du propriétaire, hors éléments de type anticipated ou cogitate.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = Choisis un talent configuré pour ce type d’activité.
 

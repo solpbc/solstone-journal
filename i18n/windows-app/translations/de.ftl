@@ -192,11 +192,11 @@ journal.windows.link.expired.body = öffne einen neuen Kopplungslink, um ein Ger
 
 journal.windows.link.expired.title = Kopplungslink abgelaufen
 
-journal.windows.location = Ort
+journal.windows.location = Speicherort
 
 journal.windows.location.leave.setup.confirm = die Ersteinrichtung stoppt.
 
-journal.windows.location.new.journal.hosted.share = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und dieses sichert nicht mehr, bis du sie wieder einschaltest.
+journal.windows.location.new.journal.hosted.share = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und das bisherige Journal sichert nicht mehr, bis du sie wieder einschaltest.
 
 journal.windows.location.other.journals = andere Journale auf diesem PC
 
@@ -334,7 +334,7 @@ journal.windows.panes.devices = Geräte
 
 journal.windows.panes.home = Start
 
-journal.windows.panes.journal = Ort
+journal.windows.panes.journal = Speicherort
 
 journal.windows.panes.run = Laufzustand
 
@@ -404,7 +404,7 @@ journal.windows.setup.thinking.lead = dein Journal bleibt auf diesem PC, egal, w
 
 journal.windows.setup.thinking.term = Denken
 
-journal.windows.setup.thinking.text = hilft deinem Journal zu verstehen, was es behält. du wählst während der Ersteinrichtung oder später, wo.
+journal.windows.setup.thinking.text = hilft deinem Journal zu verstehen, was es behält. wo das geschieht, wählst du während der Ersteinrichtung oder später.
 
 journal.windows.setup.thinking.title = wo findet das Denken statt?
 
@@ -556,11 +556,11 @@ journal.windows.location.handoff.dismiss = App-Ersteinrichtung überspringen
 journal.windows.error.cli.run.failed = der Befehl journal konnte nicht ausgeführt werden. versuch es noch einmal.
 journal.windows.error.folder.picker.failed = die Ordnerauswahl konnte nicht geöffnet werden. versuch es noch einmal.
 journal.windows.error.journal.unexpected = dein Journal hat nicht wie erwartet geantwortet. versuch es noch einmal.
-journal.windows.error.setup.continuation.unreadable = der Einrichtungsstatus der App konnte nicht geprüft werden, daher kannst du das Journal gerade nicht wechseln. schließe die Journal-App und öffne sie erneut, um es wieder zu prüfen. wenn das gesperrt bleibt, wende dich an den Support.
+journal.windows.error.setup.continuation.unreadable = der Einrichtungsstatus der App konnte nicht geprüft werden, daher kannst du das Journal gerade nicht wechseln. schließe die Journal-App und öffne sie erneut, um den Status noch einmal zu prüfen. wenn das gesperrt bleibt, wende dich an den Support.
 journal.windows.error.setup.start.failed = die Ersteinrichtung konnte nicht gestartet werden. versuch es noch einmal.
 journal.windows.error.shell.open.failed = dieser Ordner konnte nicht geöffnet werden.
-journal.windows.error.signin.open.failed = die Anmeldeliste konnte nicht geöffnet werden. versuch es noch einmal.
-journal.windows.error.signin.write.failed = die Anmeldeliste konnte nicht geändert werden. versuch es noch einmal.
+journal.windows.error.signin.open.failed = die Liste der Autostart-Apps konnte nicht geöffnet werden. versuch es noch einmal.
+journal.windows.error.signin.write.failed = die Liste der Autostart-Apps konnte nicht geändert werden. versuch es noch einmal.
 journal.windows.error.terminal.open.failed = ein Terminal konnte nicht geöffnet werden. versuch es noch einmal.
 journal.windows.error.window.open.generic = die Journal-App konnte ihr Fenster nicht öffnen. starte die Journal-App neu und versuch es noch einmal.
 journal.windows.network.load.failed = es konnte nicht geprüft werden, ob dein Journal für Geräte in deinem Netzwerk offen ist.
@@ -568,8 +568,8 @@ journal.windows.setup.name.error.invalid = gib deinen Namen als Klartext ein.
 journal.windows.setup.name.error.path = gib einen Namen ein, keinen Dateipfad.
 journal.windows.setup.name.error.placeholder = gib einen Namen ein, mit dem man dich nennt, keine allgemeine Bezeichnung. dein Journal nutzt ihn, um dich von anderen zu unterscheiden.
 journal.windows.setup.name.error.required = gib den Namen ein, den dein Journal verwenden soll.
-journal.windows.setup.name.help = dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern.
+journal.windows.setup.name.help = dein Journal verwendet ihn in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst ihn jederzeit in den Einstellungen ändern.
 journal.windows.setup.name.label = dein Name
-journal.windows.setup.name.placeholder = Vorname oder Name, mit dem man dich nennt
+journal.windows.setup.name.placeholder = Vorname oder wie du genannt wirst
 journal.windows.updates.action.failed = diese Aktion zur Aktualisierung konnte nicht abgeschlossen werden. versuch es noch einmal.
 journal.windows.updates.prefs.save.failed = deine Aktualisierungseinstellungen konnten nicht gespeichert werden. prüfe die Einstellungsdatei der App und versuch es noch einmal.

@@ -3339,7 +3339,7 @@ journal.cli.sol.link.serve.unavailable = లింక్ ద్వారా ఫ�
 
 journal.cli.sol.link.serve.usage.error = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: లోపం: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = హెచ్చరిక: నమ్మిన సిస్టమ్‌లపై డెవలప్‌మెంట్ వాడకం మాత్రమే.{ $line_break }ఈ బ్రిడ్జ్‌ను స్థానికంగా పిలిచే ప్రోగ్రామ్‌లకు, పెయిర్ చేసిన మీ జర్నల్‌పై మీకున్న అన్ని { $api } అనుమతులూ లభిస్తాయి.{ $line_break }ఈ సిస్టమ్‌పై నడుస్తున్న సాఫ్ట్‌వేర్ అంతా మీరు నమ్మే చోట మాత్రమే దీన్ని రన్ చేయండి.
+journal.cli.sol.link.serve.warning = హెచ్చరిక: నమ్మిన సిస్టమ్‌లపై డెవలప్‌మెంట్ వాడకం మాత్రమే.{ $line_break }ఈ బ్రిడ్జ్‌ను స్థానికంగా పిలిచే ప్రోగ్రామ్‌లకు, పెయిర్ చేసిన జర్నల్‌పై ఆ జర్నల్ యజమానికి ఉన్న అన్ని { $api } అనుమతులూ లభిస్తాయి.{ $line_break }ఈ సిస్టమ్‌పై నడుస్తున్న సాఫ్ట్‌వేర్ అంతా మీరు నమ్మే చోట మాత్రమే దీన్ని రన్ చేయండి.
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }నేరుగా కనెక్ట్ అయినంత నిర్ధారణ దీనితో లభించదు.
 

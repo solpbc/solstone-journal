@@ -100,7 +100,7 @@ journal.setup.identity.no.candidate = aucune identité de connexion candidate en
 
 journal.setup.identity.program.folder = La réinstallation ou la désinstallation supprime ce dossier du programme. Choisis un emplacement pour ton journal en dehors de ce dossier. Si ton journal s’y trouve déjà, quitte l’app journal. Si la configuration est terminée, exécute `solstone journal service stop`, puis `solstone journal service uninstall` et attends que la désinstallation réussisse. Déplace le dossier du journal en entier hors du dossier du programme avant de réinstaller ou de désinstaller, puis sélectionne son nouvel emplacement avec `solstone journal setup --accept-existing-journal --journal "D:\journal"`, en remplaçant D:\journal par son nouvel emplacement.
 
-journal.setup.identity.recover = impossible de vérifier cette installation.{ $paragraph }détails : { $error }{ $paragraph }arrête le service, retire les fichiers de configuration de cette installation et relance `{ $setup }` :{ $stop_service }{ $steps }{ $paragraph }ton journal reste intact. aucun de ces fichiers ne contient tes souvenirs.
+journal.setup.identity.recover = impossible de vérifier cette installation.{ $paragraph }détails : { $error }{ $paragraph }pour récupérer, arrête le service, retire les fichiers de configuration de cette installation et relance `{ $setup }` :{ $stop_service }{ $steps }{ $paragraph }ton journal reste intact. aucun de ces fichiers ne contient tes souvenirs.
 
 journal.setup.identity.spki.invalid = SPKI du journal non valide : { $detail }
 
@@ -170,9 +170,9 @@ journal.setup.installer.tree.not.reaped = arborescence de processus non récolt�
 
 journal.setup.journal.aborted = configuration arrêtée
 
-journal.setup.journal.existing = { $setup } : impossible de continuer en mode non interactif. { $path } contient déjà des données de journal.{ $line }Pas de prise en charge automatique d’un journal existant.{ $paragraph }Réessaie avec l’une de ces commandes :{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Retour au mode interactif :{ $indent }{ $verb }{ $paragraph }Exécute { $explain } pour la liste des étapes.
+journal.setup.journal.existing = { $setup } : impossible de continuer en mode non interactif. { $path } contient déjà des données de journal.{ $line }La configuration ne reprend pas automatiquement un journal existant.{ $paragraph }Réessaie avec l’une de ces commandes :{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Retour au mode interactif :{ $indent }{ $verb }{ $paragraph }Exécute { $explain } pour la liste des étapes.
 
-journal.setup.journal.existing.installer = { $setup } : impossible de continuer en mode non interactif. { $path } contient déjà des données de journal.{ $line }Pas de prise en charge automatique d’un journal existant.{ $paragraph }Réessaie avec l’une de ces commandes :{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Retour au mode interactif :{ $indent }{ $verb }{ $paragraph }Après l’une d’elles, relance la même commande { $installer } pour terminer l’installation.{ $paragraph }Exécute { $explain } pour la liste des étapes.
+journal.setup.journal.existing.installer = { $setup } : impossible de continuer en mode non interactif. { $path } contient déjà des données de journal.{ $line }La configuration ne reprend pas automatiquement un journal existant.{ $paragraph }Réessaie avec l’une de ces commandes :{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Retour au mode interactif :{ $indent }{ $verb }{ $paragraph }Après l’une d’elles, relance la même commande { $installer } pour terminer l’installation.{ $paragraph }Exécute { $explain } pour la liste des étapes.
 
 journal.setup.journal.path.file = un répertoire était attendu à { $path } ; fichier ordinaire. Relance avec { $option }.
 
@@ -780,7 +780,7 @@ journal.window.body.grid.empty = {$date}{ $slot1 }· rien ici
 
 journal.window.body.grid.held = {$date}{ $slot1 }· conservé dans une importation antérieure
 
-journal.window.body.grid.held.month = {$date}{ $slot1 }· mois conservé dans une importation antérieure
+journal.window.body.grid.held.month = {$date}{ $slot1 }· dans un mois couvert par une importation antérieure
 
 journal.window.body.grid.hidden = {$date}{ $slot1 }· tu as masqué ce jour
 
@@ -832,11 +832,11 @@ journal.window.body.hide.copy.unhide.unhide = afficher à nouveau
 
 journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = ton journal ne peut pas lire la liste des jours que tu as masqués. tous les jours s’affichent ici, et tu ne peux ni les masquer ni les réafficher. d’ici là, la recherche et les agents connectés omettent toutes tes données du corps.
 
-journal.window.body.hide.data.from.day = masquer les données du corps du { $day }
+journal.window.body.hide.data.from.day = masquer les données du corps ({ $day })
 
-journal.window.body.hide.data.receipt = les données du corps du { $day } sont masquées.
+journal.window.body.hide.data.receipt = les données du corps ({ $day }) sont masquées.
 
-journal.window.body.hide.previous.day.carryover = le reste d’une nuit ou d’un entraînement du { $hidden_day_link }, un jour que tu as masqué, est aussi masqué ici.
+journal.window.body.hide.previous.day.carryover = le reste d’une nuit ou d’un entraînement ({ $hidden_day_link }, un jour que tu as masqué) est aussi masqué ici.
 
 journal.window.body.import.again.apple.health = importe de nouveau les données à partir d’un nouvel export d’Apple Health.
 
@@ -1066,7 +1066,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = chiffres de Strava : { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = effacement le { $erase_day } si tu ne le récupères pas.
+journal.window.body.workout.trash.recovers.until.day = effacement prévu { $erase_day } si tu ne le récupères pas.
 
 journal.window.calendar.note.added = Évènement de calendrier ajouté
 
@@ -1168,9 +1168,9 @@ journal.window.chrome.console.tab.info = info
 
 journal.window.chrome.console.tab.warnings = avertissements
 
-journal.window.chrome.day.zones.all = les heures de ce jour sont sur { $zones }
+journal.window.chrome.day.zones.all = les heures de ce jour suivent { $zones }
 
-journal.window.chrome.day.zones.part = certaines heures de ce jour sont sur { $zones }
+journal.window.chrome.day.zones.part = certaines heures de ce jour suivent { $zones }
 
 journal.window.chrome.log.read.failed = impossible de lire ce log. recharge pour réessayer.
 
@@ -1272,8 +1272,8 @@ journal.window.content.activity.role.mentioned = - Personnes mentionnées : { $
 journal.window.content.activity.role.other = - Participation : { $names }
 
 journal.window.content.activity.role.visible = - À l’écran : { $names }
-journal.window.content.activity.role.photo = - Sur une photo : { $names }
-journal.window.content.activity.role.camera = - D'après les images de la caméra : { $names }
+journal.window.content.activity.role.photo = - D’après une photo : { $names }
+journal.window.content.activity.role.camera = - D’après les images de la caméra : { $names }
 
 journal.window.content.activity.saved.relation = Relation enregistrée : { $value }
 
@@ -1441,7 +1441,7 @@ journal.window.content.import.event.untitled = Évènement sans titre
 
 journal.window.content.import.links = Liens : { $links }
 
-journal.window.content.import.loc = Lieu { $location }
+journal.window.content.import.loc = Emplacement { $location }
 
 journal.window.content.import.location = Lieu : { $location }
 
@@ -1546,7 +1546,7 @@ journal.window.content.workout.hr.avg.max = fréquence cardiaque moyenne de { $a
 
 journal.window.content.workout.hr.max = fréquence cardiaque maximale de { $max } bpm
 
-journal.window.content.workout.more = plus venant de Strava :
+journal.window.content.workout.more = autres données Strava :
 
 journal.window.content.workout.moving = { $duration } en mouvement
 
@@ -1558,9 +1558,9 @@ journal.window.content.workout.power.avg.weighted = puissance moyenne de { $avg 
 
 journal.window.content.workout.power.weighted = puissance pondérée de { $weighted } W
 
-journal.window.content.workout.recorded = comme Strava l’a enregistrée : { $details }
+journal.window.content.workout.recorded = comme Strava l’a enregistré : { $details }
 
-journal.window.content.workout.started = début à { $time }
+journal.window.content.workout.started = début : { $time }
 
 journal.window.home.accessible.name.days.of.the.week = jours de la semaine
 
@@ -1791,11 +1791,11 @@ journal.window.home.download.speech.progress = téléchargement du modèle de re
 
 journal.window.home.download.thinking.progress = téléchargement du modèle local · { $downloaded_gb } Go sur { $total_gb } Go
 
-journal.window.home.first.segment.arrived = ton premier segment, de{ $slot1 }{ $time }, est arrivé.
+journal.window.home.first.segment.arrived = ton premier segment{ $slot1 }({ $time }) est arrivé.
 
-journal.window.home.first.segment.pending = ton premier segment, de{ $slot1 }{ $time }, est arrivé. la réflexion ne l’a pas encore rattrapé.
+journal.window.home.first.segment.pending = ton premier segment{ $slot1 }({ $time }) est arrivé. la réflexion ne l’a pas encore rattrapé.
 
-journal.window.home.first.segment.read = ton premier segment, de{ $slot1 }{ $time }, est arrivé. la réflexion l’a lu.
+journal.window.home.first.segment.read = ton premier segment{ $slot1 }({ $time }) est arrivé. la réflexion l’a lu.
 
 journal.window.home.health.age.just.now = à l’instant
 
@@ -1953,7 +1953,7 @@ journal.window.home.integrity.issue.search.edges.failed = impossible de terminer
 
 journal.window.home.integrity.issue.search.newer.generation = la recherche a besoin d’une version plus récente du journal pour se mettre à jour.
 
-journal.window.home.integrity.issue.search.prune.guarded = la recherche conserve encore des entrées pour les jours supprimés.
+journal.window.home.integrity.issue.search.prune.guarded = la recherche conserve encore des entrées pour les jours retirés.
 
 journal.window.home.integrity.issue.search.repeated.rebuild = la recherche a dû se reconstruire plus d’une fois cette semaine.
 
@@ -2392,9 +2392,9 @@ journal.window.home.originals.receipt.refused.named = { $original_name } : { $r
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-    [one] il sera effacé { $erase_day }, et la place qu’il occupe sera alors libérée. tu peux l’effacer plus tôt depuis la corbeille.
-    [many] ils seront effacés { $erase_day }, et la place qu’ils occupent sera alors libérée. tu peux les effacer plus tôt depuis la corbeille.
-   *[other] ils seront effacés { $erase_day }, et la place qu’ils occupent sera alors libérée. tu peux les effacer plus tôt depuis la corbeille.
+    [one] effacement prévu { $erase_day }. la place qu’il occupe sera alors libérée. tu peux l’effacer plus tôt depuis la corbeille.
+    [many] effacement prévu { $erase_day }. la place qu’ils occupent sera alors libérée. tu peux les effacer plus tôt depuis la corbeille.
+   *[other] effacement prévu { $erase_day }. la place qu’ils occupent sera alors libérée. tu peux les effacer plus tôt depuis la corbeille.
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
@@ -2432,9 +2432,9 @@ journal.window.home.originals.row.marked.by.retention = { $quantity ->
 journal.window.home.originals.row.marked.by.retention.detail = cette partie de la liste est reconstruite chaque jour.
 
 journal.window.home.originals.row.nothing.else.goes = { $quantity ->
-    [one] rien d’autre ne part avec lui.
-    [many] rien d’autre ne part avec eux.
-   *[other] rien d’autre ne part avec eux.
+    [one] si tu le supprimes, rien d’autre n’est supprimé.
+    [many] si tu les supprimes, rien d’autre n’est supprimé.
+   *[other] si tu les supprimes, rien d’autre n’est supprimé.
 }
 
 journal.window.home.originals.selection.label = { $checkbox } sélectionner cet élément
@@ -2457,7 +2457,7 @@ journal.window.home.section.heading.your.week = ta semaine
 
 journal.window.home.security.device = il manque un correctif de sécurité à l’app solstone sur{ $slot1 }{ $device }.{ $slot2 }mets-la à jour vers la version{ $slot3 }{ $version }{ $slot4 }ou une version ultérieure.
 
-journal.window.home.security.journal = il manque un correctif de sécurité à ton journal. passe à{ $slot1 }{ $version }{ $slot2 }ou plus tard.
+journal.window.home.security.journal = il manque un correctif de sécurité à ton journal. mets-le à jour vers la version{ $slot1 }{ $version }{ $slot2 }ou une version ultérieure.
 
 journal.window.home.security.unnamed.device = il manque un correctif de sécurité à l’app solstone sur l’un de tes appareils. mets-la à jour vers la version { $version } ou une version ultérieure.
 
@@ -2663,7 +2663,7 @@ journal.window.home.visible.text.downloading.the.local.model = téléchargement 
 
 journal.window.home.visible.text.downloading.the.speech.model = téléchargement du modèle de reconnaissance vocale
 
-journal.window.home.visible.text.from = de
+journal.window.home.visible.text.from = du
 
 journal.window.home.visible.text.from.your.devices.and.apps = depuis tes appareils et tes apps
 
@@ -2685,7 +2685,7 @@ journal.window.home.visible.text.no.named.connections.yet = aucune connexion nom
 
 journal.window.home.visible.text.no.recent.activity.yet.today = aucune activité récente aujourd’hui pour l’instant.
 
-journal.window.home.visible.text.no.speech.was.found.in.the = aucune parole détectée dans le segment de
+journal.window.home.visible.text.no.speech.was.found.in.the = aucune parole détectée dans le segment du
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = rien de la journée d’hier à résumer.
 
@@ -2709,11 +2709,11 @@ journal.window.home.visible.text.say.a.sentence.out.loud = prononce une phrase �
 
 journal.window.home.visible.text.some.source.material.was.unavailable = certaines sources étaient indisponibles :
 
-journal.window.home.visible.text.speech.from = les paroles de
+journal.window.home.visible.text.speech.from = les paroles du
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = le téléchargement du modèle local ne s’est pas terminé.
 
-journal.window.home.visible.text.the.segment.from = le segment de
+journal.window.home.visible.text.the.segment.from = le segment du
 
 journal.window.home.visible.text.the.speech.model.didn.t.finish = le modèle de reconnaissance vocale n’a pas fini de se télécharger.
 
@@ -3017,7 +3017,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } agents connectés
 }
 
-journal.window.more.coverage.since = depuis{ $slot1 }{ $date }
+journal.window.more.coverage.since = depuis le{ $slot1 }{ $date }
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } entité conservée
@@ -3255,7 +3255,7 @@ journal.window.search.banner.absent.waiting = { $waiting_quantity ->
    *[other] ton journal n’a pas encore créé son index de recherche ({ $waiting } entrées en attente).
 }
 
-journal.window.search.banner.behind = la recherche n’est pas encore à jour avec ton journal. certains résultats peuvent être obsolètes.
+journal.window.search.banner.behind = la recherche n’est pas encore à jour avec ton journal. certains résultats peuvent ne pas être à jour.
 
 journal.window.search.banner.behind.changes = { $changes_quantity ->
     [one] la recherche est en train de rattraper 1 modification. certains résultats ne sont peut-être pas encore à jour.
@@ -3307,23 +3307,23 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
     [one] { $shown_quantity ->
-        [one] { $shown_count } meilleur résultat sur { $match_count } résultat ce jour.
-        [many] { $shown_count } de meilleurs résultats sur { $match_count } résultat ce jour.
-        *[other] { $shown_count } meilleurs résultats sur { $match_count } résultat ce jour.
+        [one] { $shown_count } meilleur résultat sur { $match_count } résultat pour ce jour.
+        [many] { $shown_count } de meilleurs résultats sur { $match_count } résultat pour ce jour.
+        *[other] { $shown_count } meilleurs résultats sur { $match_count } résultat pour ce jour.
     }
     [many] { $shown_quantity ->
-        [one] { $shown_count } meilleur résultat sur { $match_count } de résultats ce jour.
-        [many] { $shown_count } de meilleurs résultats sur { $match_count } de résultats ce jour.
-        *[other] { $shown_count } meilleurs résultats sur { $match_count } de résultats ce jour.
+        [one] { $shown_count } meilleur résultat sur { $match_count } de résultats pour ce jour.
+        [many] { $shown_count } de meilleurs résultats sur { $match_count } de résultats pour ce jour.
+        *[other] { $shown_count } meilleurs résultats sur { $match_count } de résultats pour ce jour.
     }
     *[other] { $shown_quantity ->
-        [one] { $shown_count } meilleur résultat sur { $match_count } résultats ce jour.
-        [many] { $shown_count } de meilleurs résultats sur { $match_count } résultats ce jour.
-        *[other] { $shown_count } meilleurs résultats sur { $match_count } résultats ce jour.
+        [one] { $shown_count } meilleur résultat sur { $match_count } résultats pour ce jour.
+        [many] { $shown_count } de meilleurs résultats sur { $match_count } résultats pour ce jour.
+        *[other] { $shown_count } meilleurs résultats sur { $match_count } résultats pour ce jour.
     }
 }
 
-journal.window.search.date.from = de
+journal.window.search.date.from = du
 
 journal.window.search.date.invalid = choisis une date de fin au moins égale à la date de début.
 
@@ -3484,9 +3484,9 @@ journal.window.search.status.narrow = ajoute des mots pour affiner ces résultat
 
 journal.window.search.status.none = aucun résultat. essaie moins de mots ou une période plus large.
 
-journal.window.search.status.progress = recherche toujours…{ $slot1 }{ $seconds }{ $slot2 }s.
+journal.window.search.status.progress = recherche toujours en cours…{ $slot1 }{ $seconds }{ $slot2 }s.
 
-journal.window.search.status.progress.all.days = recherche toujours…{ $slot1 }{ $seconds }{ $slot2 }s. un seul jour va en général bien plus vite.
+journal.window.search.status.progress.all.days = recherche toujours en cours…{ $slot1 }{ $seconds }{ $slot2 }s. un seul jour va en général bien plus vite.
 
 journal.window.search.status.relaxed = aucun résultat ne correspond exactement à ta recherche. voici des résultats plus larges.
 
@@ -3542,11 +3542,11 @@ journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = 
 
 journal.window.shared.app.window.explanation.reload.to.try.again = recharge pour réessayer.
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = le retirer ensuite de tes sauvegardes.
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = il sera ensuite retiré de tes sauvegardes.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = il sera retiré de tes sauvegardes quand tu reprendras la sauvegarde.
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = les retirer ensuite de tes sauvegardes.
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = ils seront ensuite retirés de tes sauvegardes.
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = ils seront retirés de tes sauvegardes quand tu reprendras la sauvegarde.
 
@@ -3764,11 +3764,11 @@ journal.window.shared.day.grid.cell.date.and.count = { $day_label } : { $quanti
 
 journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label } : { $quantity_label }, récapitulatif en attente
 
-journal.window.shared.day.grid.range.anchor = termine la période qui commence le{ $slot1 }{ $start_day }
+journal.window.shared.day.grid.range.anchor = termine la période (début :{ $slot1 }{ $start_day })
 
 journal.window.shared.day.grid.range.cleared = période effacée
 
-journal.window.shared.day.grid.range.start = la période commence le{ $slot1 }{ $start_day }. choisis le dernier jour.
+journal.window.shared.day.grid.range.start = début de la période :{ $slot1 }{ $start_day }. choisis le dernier jour.
 
 journal.window.shared.day.grid.visible.text.less = moins
 
@@ -4091,7 +4091,7 @@ journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = un 
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = un appareil à vérifier
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = mets à jour ou redémarre l’app sur cet appareil. un téléversement valide fait disparaître ceci.
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = mets à jour ou redémarre l’app sur cet appareil. un envoi valide fera disparaître cet avis.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = notifications du navigateur activées
 
@@ -4153,7 +4153,7 @@ journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updat
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = l’état des appareils est indisponible pour l’instant.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = des appareils ajoutent à ton journal
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = des appareils alimentent ton journal
 
 journal.window.shared.status.pane.visible.text.hide.details = masquer les détails
 
@@ -4333,7 +4333,7 @@ journal.window.shell.pin.error.invalid = impossible d’enregistrer ce paramètr
 
 journal.window.shell.pin.error.save = impossible d’enregistrer tes paramètres.
 
-journal.window.shell.presentation.banner = présentation · Shift+P pour quitter
+journal.window.shell.presentation.banner = présentation · Maj+P pour quitter
 
 journal.window.shell.rail.group.keeps = ton journal
 
@@ -4489,7 +4489,7 @@ journal.window.view.curation.description = les modifications proposées par ton 
 
 journal.window.view.curation.label = suggestions
 
-journal.window.view.curation.source = proposé par ton journal pendant son traitement
+journal.window.view.curation.source = proposées par ton journal pendant son traitement
 
 journal.window.view.entities.description = les personnes, entreprises, projets et outils que ton journal garde, à modifier, fusionner ou masquer
 
@@ -4559,7 +4559,7 @@ journal.window.view.map.source = depuis l’app solstone sur ton téléphone, un
 
 journal.window.view.more.label = plus
 
-journal.window.view.network.description = associe un téléphone ou un ordinateur, et comment tes appareils accèdent à ton journal
+journal.window.view.network.description = association d’un téléphone ou d’un ordinateur, et comment tes appareils joignent ton journal
 
 journal.window.view.network.label = réseau
 
@@ -4683,7 +4683,7 @@ journal.window.year.copy.switch.label.how.to.see.this.year = comment afficher ce
 
 journal.window.year.copy.threads.lede.each.row.is.a.place.or = chaque ligne est un lieu ou un nom trouvé par ton journal, avec le plus de jours en premier. chaque barre est une semaine, colorée selon le nombre de jours où ce lieu ou ce nom apparaît.
 
-journal.window.year.copy.threads.threads = fils
+journal.window.year.copy.threads.threads = frises
 
 journal.window.year.copy.title.year = année
 
@@ -4773,7 +4773,7 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
    *[other] { $total_count } lieux
 }
 
-journal.window.year.thread.jump.to.first.day = commencer à { $first_day }
+journal.window.year.thread.jump.to.first.day = commencer le { $first_day }
 
 journal.window.year.thread.list.empty = rien dans la liste pour { $year }.
 
@@ -4897,7 +4897,7 @@ journal.window.tiles.add.pin.checkbox = épingler aussi sur l’accueil dans l�
 
 journal.window.tiles.add.receipt = ajout de { $name }.
 
-journal.window.tiles.add.receipt.pinned = ajout de { $name }, épinglée sur l’accueil dans l’app solstone.
+journal.window.tiles.add.receipt.pinned = tuile { $name } ajoutée et épinglée sur l’accueil dans l’app solstone.
 
 journal.window.tiles.add.tab.address = adresse publique
 
@@ -4915,7 +4915,7 @@ journal.window.tiles.added.heading = dans ton journal
 
 journal.window.tiles.detail.address = adresse publique : { $uri }
 
-journal.window.tiles.detail.readonly = lecture seule. ouverte dans l’app solstone, cette tuile peut lire ton journal et ne peut rien y ajouter, ni le modifier, ni le supprimer. elle conserve un petit espace pour ses propres réglages.
+journal.window.tiles.detail.readonly = lecture seule. ouverte dans l’app solstone, cette tuile peut lire ton journal et ne peut rien y ajouter, ni le modifier, ni le supprimer. elle conserve un petit espace pour ses propres paramètres.
 
 journal.window.tiles.detail.version = version { $cid }
 
@@ -4969,7 +4969,7 @@ journal.window.tiles.receipt.up.to.date = { $name } est déjà à jour.
 
 journal.window.tiles.receipt.update.found = une version plus récente de { $name } a été trouvée. rien n’a encore changé.
 
-journal.window.tiles.remove.body = tes souvenirs restent intacts. retirer { $name } l’enlève de l’accueil dans l’app solstone et efface ses réglages enregistrés.
+journal.window.tiles.remove.body = tes souvenirs restent intacts. retirer { $name } l’enlève de l’accueil dans l’app solstone et efface ses paramètres enregistrés.
 
 journal.window.tiles.remove.confirm = retirer la tuile
 
@@ -5009,7 +5009,7 @@ journal.window.tiles.suggested.note = rien ne s’exécute tant que tu ne l’aj
 
 journal.window.tiles.suggested.receipt.added = ajout de { $name }.
 
-journal.window.tiles.suggested.receipt.added.pinned = ajout de { $name }, épinglée sur l’accueil dans l’app solstone.
+journal.window.tiles.suggested.receipt.added.pinned = tuile { $name } ajoutée et épinglée sur l’accueil dans l’app solstone.
 
 journal.window.tiles.suggested.receipt.dismissed = suggestion de tuile ignorée. ton journal n’a pas été touché.
 
@@ -5017,7 +5017,7 @@ journal.window.tiles.update.action.apply = mettre à jour
 
 journal.window.tiles.update.action.dismiss = ignorer
 
-journal.window.tiles.update.banner = une version plus récente est disponible. rien ne change tant que tu ne la mets pas à jour. tes réglages enregistrés restent.
+journal.window.tiles.update.banner = une version plus récente est disponible. rien ne change tant que tu ne la mets pas à jour. tes paramètres enregistrés sont conservés.
 
 journal.window.tiles.update.file.loaded = une version plus récente de { $name } est chargée. choisis "mettre à jour" quand tu veux.
 
@@ -5027,7 +5027,7 @@ journal.window.tiles.update.meta.atproto = nouvelle version publique · { $cid }
 
 journal.window.tiles.update.meta.file = nouvelle version depuis un fichier · { $cid }
 
-journal.window.tiles.update.receipt.applied = mise à jour de { $name }. tes réglages enregistrés sont restés.
+journal.window.tiles.update.receipt.applied = mise à jour de { $name }. tes paramètres enregistrés ont été conservés.
 
 journal.window.tiles.update.receipt.dismissed = version plus récente de { $name } ignorée.
 
@@ -5043,7 +5043,7 @@ journal.window.view.tiles.source = repose sur Web Tiles, un standard ouvert
 journal.window.chrome.portal.english.notice = les conditions et les étapes du contrat dans le portail des services sont en anglais. si tu as des questions, pose-les sur support.solstone.app.
 
 
-journal.window.home.languages.pilot.local.heading = la transcription vocale en { $language } est prête à essayer sur l’ordinateur de ton journal
+journal.window.home.languages.pilot.local.heading = la transcription vocale en { $language } est prête à être essayée sur l’ordinateur de ton journal
 
 journal.window.home.languages.pilot.local.body.model.only = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $model_size } de fichiers de modèle vocal ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas en { $language }.
 
@@ -5223,7 +5223,7 @@ journal.setup.restore.heading = restauration de ton journal
 journal.setup.restore.latest = · la plus récente
 journal.setup.restore.none = il n’y a aucune sauvegarde de journal à cette destination.
 journal.setup.restore.older = afficher les sauvegardes plus anciennes
-journal.setup.restore.reason.integrity.failed = la sauvegarde a échoué au contrôle d’intégrité et est peut-être endommagée ; ton journal n’est pas prêt. démarre plutôt un nouveau journal ou obtiens de l’aide sur { $support }.
+journal.setup.restore.reason.integrity.failed = la sauvegarde a échoué au contrôle d’intégrité et est peut-être endommagée ; ton journal n’est donc pas prêt à l’emploi. démarre plutôt un nouveau journal ou obtiens de l’aide sur { $support }.
 journal.setup.restore.reason.integrity.unverified = ton journal a été copié, mais la vérification effectuée ensuite n’a pas pu confirmer que la sauvegarde est intacte ; ton journal n’est donc pas encore prêt à être utilisé. réessaie ou crée plutôt un nouveau journal.
 journal.setup.restore.reason.space = espace insuffisant pour cette restauration, rien n’a changé. libère de l’espace, puis réessaie.
 journal.setup.restore.reason.stopped = la restauration s’est interrompue. ton journal n’est pas prêt à être utilisé. réessaie ou démarre plutôt un nouveau journal.

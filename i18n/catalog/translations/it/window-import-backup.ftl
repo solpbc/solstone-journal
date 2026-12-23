@@ -258,7 +258,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = non è stato 
 
 journal.window.backup.copy.destination.edit.saved.credentials = salvato. le nuove credenziali aprono il tuo backup.
 
-journal.window.backup.copy.destination.edit.saved.existing = salvato. c'è già un backup lì che il tuo diario può aprire, quindi usa quello.
+journal.window.backup.copy.destination.edit.saved.existing = salvato. c'è già un backup lì che il tuo diario può aprire, quindi lo usa.
 
 journal.window.backup.copy.destination.edit.saved.new = salvato. lì non c'era ancora un backup, quindi il tuo diario ne ha configurato uno nuovo.
 
@@ -540,7 +540,7 @@ journal.window.backup.copy.offload.restore.reason.labels.restore.not.published =
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.missing = quel giorno non è più disponibile in locale.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = il ripristino dei contenuti multimediali è scaduto. riprova più tardi.
+journal.window.backup.copy.offload.restore.reason.labels.timeout = il ripristino dei contenuti multimediali ha impiegato troppo tempo. riprova più tardi.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = i contenuti multimediali ripristinati non corrispondevano alla somma di controllo del backup.
 
@@ -656,7 +656,7 @@ journal.window.backup.copy.operation.reason.labels.missing.required.field = comp
 
 journal.window.backup.copy.operation.reason.labels.network.error = non è stato possibile connettersi al portale dei servizi. controlla la connessione, poi riprova.
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = manca il registro dei contenuti multimediali trasferiti nel backup oppure non si può leggere. il backup è rimasto intatto. se hai spostato o copiato il diario, recupera la cartella health e riprova.
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = manca il registro dei contenuti multimediali trasferiti nel backup oppure non si può leggere, quindi il backup non è stato modificato. se il diario è stato spostato o copiato, recupera la cartella health e riprova.
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = non corrispondeva alla tua chiave di ripristino. reinserisci la chiave dalla copia che hai salvato.
 
@@ -686,13 +686,13 @@ journal.window.backup.copy.phase.labels.loading = caricamento…
 
 journal.window.backup.copy.phase.labels.refused = il ripristino non era disponibile
 
-journal.window.backup.copy.phase.labels.restoring = ripristino del tuo diario…
+journal.window.backup.copy.phase.labels.restoring = ripristino del tuo diario in corso…
 
-journal.window.backup.copy.phase.labels.rotating = creazione di una nuova chiave di ripristino…
+journal.window.backup.copy.phase.labels.rotating = creazione di una nuova chiave di ripristino in corso…
 
-journal.window.backup.copy.phase.labels.setting.up = configurazione del tuo backup…
+journal.window.backup.copy.phase.labels.setting.up = configurazione del tuo backup in corso…
 
-journal.window.backup.copy.phase.labels.tearing.down = disattivazione…
+journal.window.backup.copy.phase.labels.tearing.down = disattivazione in corso…
 
 journal.window.backup.copy.restore.expectation = un ripristino grande può richiedere un po'. puoi lasciare aperta questa pagina mentre è in esecuzione.
 
@@ -724,7 +724,7 @@ journal.window.backup.copy.restore.hosted.reopen = riapri la finestra di accesso
 
 journal.window.backup.copy.restore.hosted.state.b = in attesa che tu approvi il ripristino nel portale dei servizi…
 
-journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ha eliminato quella copia 30 giorni dopo l’interruzione del backup cifrato.
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ha eliminato quella copia 30 giorni dopo l'interruzione del backup cifrato.
 
 journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } non tiene una copia cifrata per l'accesso che hai usato.
 
@@ -749,9 +749,9 @@ journal.window.backup.erasure.paused.count = { $things_quantity ->
 }
 
 journal.window.backup.erasure.running.count = { $things_quantity ->
-    [one] rimozione di 1 cosa cancellata dai tuoi backup…
-    [many] rimozione di { $things } di cose cancellate dai tuoi backup…
-   *[other] rimozione di { $things } cose cancellate dai tuoi backup…
+    [one] 1 cosa cancellata in corso di rimozione dai tuoi backup…
+    [many] { $things } di cose cancellate in corso di rimozione dai tuoi backup…
+   *[other] { $things } cose cancellate in corso di rimozione dai tuoi backup…
 }
 
 journal.window.backup.link.label.backup.details.in.health = dettagli del backup nello stato →
@@ -889,9 +889,9 @@ journal.window.backup.response.detail.missing.request.body = manca il corpo dell
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = Un passaggio del ripristino ospitato è già in preparazione.
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = Quella capacità di passaggio del ripristino ospitato è scaduta.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = L'autorizzazione per il passaggio del ripristino ospitato è scaduta.
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.is = Quella capacità di passaggio del ripristino ospitato non è valida.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.is = L'autorizzazione per il passaggio del ripristino ospitato non è valida.
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.is.not = Quel passaggio del ripristino ospitato non è pronto per questo passo.
 
@@ -919,7 +919,7 @@ journal.window.backup.response.tool.package.mismatch = l'installazione del tuo d
 
 journal.window.backup.response.tool.restart.update = riavvia il tuo diario per finire l'aggiornamento.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = l’OCR dello schermo non è disponibile su questa piattaforma.
+journal.window.backup.response.tool.screen.ocr.unavailable = l'OCR dello schermo non è disponibile su questa piattaforma.
 
 journal.window.backup.response.tool.unsafe.path = una parte dell'installazione del tuo diario non è come dovrebbe; reinstalla il tuo diario.
 
@@ -1166,7 +1166,7 @@ journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = n
 
 journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = il blocco del backup era già occupato.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = lo strumento di backup si è fermato per un motivo che non ha dato.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = lo strumento di backup si è fermato senza indicare il motivo.
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = lo strumento di backup si è fermato con un errore.
 
@@ -1238,7 +1238,7 @@ journal.window.handoff.sme.outcome.guidance.network.error = non è stato possibi
 
 journal.window.handoff.sme.outcome.guidance.revoked = riprova quando vuoi.
 
-journal.window.handoff.spl.outcome.guidance.expired = Questo link di attivazione non è più attivo. Avvia un nuovo flusso di attivazione.
+journal.window.handoff.spl.outcome.guidance.expired = Questo link di attivazione non è più attivo. Avvia di nuovo l'attivazione.
 
 journal.window.handoff.spl.outcome.guidance.local.error = Non è stato possibile scrivere lo stato del servizio locale. Controlla i permessi del diario e riprova.
 
@@ -1248,7 +1248,7 @@ journal.window.handoff.spl.outcome.guidance.network.error = Non è stato possibi
 
 journal.window.handoff.spl.outcome.guidance.pending = tieni aperta la pagina di approvazione mentre la richiesta termina.
 
-journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = questo diario è già configurato con un'identità diversa. contatta il supporto per reimpostarlo, poi riprova.
+journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = questo diario è già configurato con un'identità diversa. contatta il supporto per reimpostare quell'identità, poi riprova.
 
 journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = la chiave di sicurezza di questo diario è cambiata e non si può ancora registrare di nuovo in automatico. contatta il supporto.
 
@@ -1336,13 +1336,13 @@ journal.window.import.body.facet.shared.yes = sì
 
 journal.window.import.body.history.busy = { $reason }{ $slot1 }quando finisce, importa di nuovo l'esportazione.
 
-journal.window.import.body.history.carried = fermata prima di finire. proseguita dalla tua importazione di{ $slot1 }{ $time }.
+journal.window.import.body.history.carried = fermata prima di finire. proseguita dalla tua importazione in data{ $slot1 }{ $time }.
 
-journal.window.import.body.history.carried.running = fermata prima di finire. proseguita dalla tua importazione di{ $slot1 }{ $time }, che è in esecuzione ora.
+journal.window.import.body.history.carried.running = fermata prima di finire. proseguita dalla tua importazione in data{ $slot1 }{ $time }, che è in esecuzione ora.
 
-journal.window.import.body.history.followed.done = fermata prima di finire. la tua importazione di{ $slot1 }{ $time }{ $slot2 }è partita dopo.
+journal.window.import.body.history.followed.done = fermata prima di finire. la tua importazione in data{ $slot1 }{ $time }{ $slot2 }è partita dopo.
 
-journal.window.import.body.history.followed.running = fermata prima di finire. la tua importazione di{ $slot1 }{ $time }{ $slot2 }è in esecuzione ora.
+journal.window.import.body.history.followed.running = fermata prima di finire. la tua importazione in data{ $slot1 }{ $time }{ $slot2 }è in esecuzione ora.
 
 journal.window.import.body.history.partly.saved.many = { $count }{ $slot1 }parti del tuo diario non hanno finito di salvarsi. reimportare qualsiasi esportazione di { $slot2 } le ritenta.
 
@@ -1386,7 +1386,7 @@ journal.window.import.body.status.reason.export.unreadable = non è stato possib
 
 journal.window.import.body.status.reason.facet = la faccetta scelta è silenziata o assente, quindi non è stato importato niente.
 
-journal.window.import.body.status.reason.go.ahead = non aveva la tua via libera, quindi non è stato importato niente.
+journal.window.import.body.status.reason.go.ahead = non aveva il tuo via libera, quindi non è stato importato niente.
 
 journal.window.import.body.status.reason.no.room = non c'era spazio sul computer su cui gira il tuo diario per avviarla, quindi non è stato importato niente. libera spazio, poi importa di nuovo l'esportazione.
 
@@ -1408,7 +1408,7 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }libera spazio
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }importa di nuovo l'esportazione per finire.
 
-journal.window.import.body.status.upload.limit.mac = questa esportazione è più grande di 4,3 { $slot1 }, il massimo che questa pagina carica. invece, nel menu journal dell'app del diario, scegli apri terminale di amministrazione ed esegui: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = questa esportazione è più grande di 4,3 { $slot1 }, il massimo che questa pagina carica. invece, nel menu journal dell'app del diario, scegli apri il terminale di amministrazione ed esegui: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = questa esportazione è più grande di 4,3 { $slot1 }, il massimo che questa pagina carica. invece, da un terminale sul computer su cui gira il tuo diario, esegui: { $slot2 }
 
@@ -1484,9 +1484,9 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = le attività derivate perdono il legame con le importazioni. i resoconti giornalieri e settimanali spariscono dalla ricerca. il tuo diario li riscrive da ciò che resta con il ragionamento che hai scelto.
 
-journal.window.import.consent.import.removal.title.delete.this.import = elimina questa importazione?
+journal.window.import.consent.import.removal.title.delete.this.import = eliminare questa importazione?
 
-journal.window.import.consent.import.removal.title.erase.this.import.now = cancella questa importazione ora?
+journal.window.import.consent.import.removal.title.erase.this.import.now = cancellare questa importazione ora?
 
 journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = tutto ciò che ha portato resta e non viene cancellato, perché un'importazione precedente nel tuo diario l'ha portato per prima. va con quell'importazione.
 
@@ -1505,15 +1505,15 @@ journal.window.import.consent.removal.again.strava.erase = importare di nuovo un
 journal.window.import.consent.removal.again.strava.move = importare di nuovo un download Strava riporta gli allenamenti che questo elimina.
 
 journal.window.import.consent.removal.multiple.erase = { $quantity ->
-    [one] cancella { $import_count } importazione ora?
-    [many] cancella { $import_count } di importazioni ora?
-   *[other] cancella { $import_count } importazioni ora?
+    [one] cancellare { $import_count } importazione ora?
+    [many] cancellare { $import_count } di importazioni ora?
+   *[other] cancellare { $import_count } importazioni ora?
 }
 
 journal.window.import.consent.removal.multiple.move = { $quantity ->
-    [one] elimina { $import_count } importazione?
-    [many] elimina { $import_count } di importazioni?
-   *[other] elimina { $import_count } importazioni?
+    [one] eliminare { $import_count } importazione?
+    [many] eliminare { $import_count } di importazioni?
+   *[other] eliminare { $import_count } importazioni?
 }
 
 journal.window.import.consent.removal.storage.total = dimensione totale: { $storage }
@@ -1649,9 +1649,9 @@ journal.window.import.detail.duration.elapsed.short = meno di un minuto
 journal.window.import.detail.heading.timestamp = importazione: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-    [one] 1 giorno di dati della salute era nascosto nell'archivio compresso, quindi è nascosto anche in questo diario.
-    [many] { $count } di giorni di dati della salute erano nascosti nell'archivio compresso, quindi sono nascosti anche in questo diario.
-   *[other] { $count } giorni di dati della salute erano nascosti nell'archivio compresso, quindi sono nascosti anche in questo diario.
+    [one] 1 giorno di dati del corpo era nascosto nell'archivio compresso, quindi è nascosto anche in questo diario.
+    [many] { $count } di giorni di dati del corpo erano nascosti nell'archivio compresso, quindi sono nascosti anche in questo diario.
+   *[other] { $count } giorni di dati del corpo erano nascosti nell'archivio compresso, quindi sono nascosti anche in questo diario.
 }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
@@ -1682,7 +1682,7 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = questo diario appartiene a { $journal_owner }, e il diario importato indica { $archive_owner } come suo titolare. il titolare di questo diario non cambia; l'altra persona è entrata come entità normale.
 
-journal.window.import.detail.merge.owner.collision.staged = questo diario appartiene a { $journal_owner } e quello importato indica { $archive_owner } come titolare. chi possiede questo diario resta la stessa persona. L'altra è stata preparata per l'importazione e non è stata aggiunta.
+journal.window.import.detail.merge.owner.collision.staged = questo diario appartiene a { $journal_owner } e quello importato indica { $archive_owner } come titolare. chi possiede questo diario resta la stessa persona. l'altra è stata preparata per l'importazione e non è stata aggiunta.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
     [one] { $count } saltato
@@ -1758,7 +1758,7 @@ journal.window.import.guide.apple.health.line1 = ottieni la tua esportazione { $
 
 journal.window.import.guide.apple.health.line11 = prima di importare
 
-journal.window.import.guide.apple.health.line13 = questa importazione legge allenamenti, sonno, tempo di consapevolezza, frequenza cardiaca e altre misurazioni, totali giornalieri come passi e distanza, e annotazioni come alimenti e sintomi. il resto viene escluso e il riepilogo indica i tipi di dati saltati. I dati importati restano nella cartella del diario e vengono copiati con essa. se usi il backup cifrato, sono inclusi. il file esportato non viene conservato dopo l'importazione.
+journal.window.import.guide.apple.health.line13 = questa importazione legge allenamenti, sonno, tempo di consapevolezza, frequenza cardiaca e altre misurazioni, totali giornalieri come passi e distanza, e annotazioni come alimenti e sintomi. il resto viene escluso e il riepilogo indica i tipi di dati saltati. i dati importati restano nella cartella del diario e vengono copiati con essa. se usi il backup cifrato, sono inclusi. il file esportato non viene conservato dopo l'importazione.
 
 journal.window.import.guide.apple.health.line15 = se importi di nuovo la stessa esportazione ritrovi solo ciò che hai eliminato, e un'esportazione più recente aggiunge anche le novità. un giorno nascosto nella vista del corpo resta nascosto.
 
@@ -1902,7 +1902,7 @@ journal.window.import.guide.strava.line12 = prima di importare
 
 journal.window.import.guide.strava.line14 = gli allenamenti restano nella cartella del tuo diario e vengono copiati con essa. se usi il backup cifrato, sono inclusi. il file scaricato da { $slot1 } non viene conservato dopo l'importazione.
 
-journal.window.import.guide.strava.line3 = accedi su strava.com da un computer. { $slot1 } offre il download solo sul suo sito, non nella sua app.
+journal.window.import.guide.strava.line3 = accedi su strava.com da un computer. { $slot1 } offre il download solo sul suo sito, non nella sua app
 
 journal.window.import.guide.strava.line4 = passa con il puntatore sul tuo nome in alto a destra e scegli { $slot1 }
 
@@ -2200,7 +2200,7 @@ journal.window.import.owner.title.upload.interrupted = caricamento interrotto
 
 journal.window.import.ox.detail.back.to.imports = indietro alle importazioni
 
-journal.window.import.ox.detail.checking = controllo di che cosa c'è in { $name }…
+journal.window.import.ox.detail.checking = controllo del contenuto di { $name }…
 
 journal.window.import.ox.detail.context.hint = una breve nota su che cos'è, così è più facile ritrovarla più tardi
 
@@ -2228,7 +2228,7 @@ journal.window.import.ox.detail.facet.label = in quale faccetta devono andare?
 
 journal.window.import.ox.detail.found.heading = che cosa ha trovato il tuo diario
 
-journal.window.import.ox.detail.keep.originals.hint = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l’opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
+journal.window.import.ox.detail.keep.originals.hint = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l'opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
 
 journal.window.import.ox.detail.no.facet = nessuna faccetta
 
@@ -2327,9 +2327,9 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    [one] dire sì può spostare fino a { $count } voce già elencata nella vista delle attività nella faccetta di questa importazione
-    [many] dire sì può spostare fino a { $count } di voci già elencate nella vista delle attività nella faccetta di questa importazione
-   *[other] dire sì può spostare fino a { $count } voci già elencate nella vista delle attività nella faccetta di questa importazione
+    [one] dire sì può spostare nella faccetta di questa importazione fino a { $count } voce già elencata nella vista delle attività
+    [many] dire sì può spostare nella faccetta di questa importazione fino a { $count } di voci già elencate nella vista delle attività
+   *[other] dire sì può spostare nella faccetta di questa importazione fino a { $count } voci già elencate nella vista delle attività
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -2700,15 +2700,15 @@ journal.window.import.removal.receipt.still = { $quantity ->
 }
 
 journal.window.import.removal.shared.erase = { $quantity ->
-    [one] in 1 giorno, una parte di ciò che ha importato resta e non viene cancellata, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
-    [many] in { $shared_days } di giorni, una parte di ciò che ha importato resta e non viene cancellata, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
-   *[other] in { $shared_days } giorni, una parte di ciò che ha importato resta e non viene cancellata, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
+    [one] una parte di ciò che ha importato, relativa a 1 giorno, resta e non viene cancellata, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
+    [many] una parte di ciò che ha importato, relativa a { $shared_days } di giorni, resta e non viene cancellata, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
+   *[other] una parte di ciò che ha importato, relativa a { $shared_days } giorni, resta e non viene cancellata, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
 }
 
 journal.window.import.removal.shared.move = { $quantity ->
-    [one] in 1 giorno, una parte di ciò che ha importato resta, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
-    [many] in { $shared_days } di giorni, una parte di ciò che ha importato resta, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
-   *[other] in { $shared_days } giorni, una parte di ciò che ha importato resta, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
+    [one] una parte di ciò che ha importato, relativa a 1 giorno, resta, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
+    [many] una parte di ciò che ha importato, relativa a { $shared_days } di giorni, resta, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
+   *[other] una parte di ciò che ha importato, relativa a { $shared_days } giorni, resta, perché un'importazione precedente nel tuo diario lo ha importato per prima. va con quell'importazione.
 }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
@@ -2723,7 +2723,7 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
    *[other] i { $waiting_segments } segmenti che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
 }
 
-journal.window.import.response.apple.insufficient.space = servono circa{ $slot1 }{ $need }{ $slot2 }liberi e il disco ha{ $slot3 }{ $free }{ $slot4 }liberi, come riporta il sistema. libera circa{ $slot5 }{ $difference }, poi avviala.
+journal.window.import.response.apple.insufficient.space = servono circa{ $slot1 }{ $need }{ $slot2 }liberi e il disco ha{ $slot3 }{ $free }{ $slot4 }liberi, come riporta il sistema. libera circa{ $slot5 }{ $difference }, poi avvia l'importazione.
 
 journal.window.import.response.error.a.required.field.is.missing = manca un campo obbligatorio.
 
@@ -2763,7 +2763,7 @@ journal.window.import.response.error.there.is.nothing.new.in.this = non c'è nie
 
 journal.window.import.response.error.there.s.nothing.to.browse.for = non c'è niente da sfogliare per questa importazione.
 
-journal.window.import.response.error.this.export.is.over.gb.in = questa esportazione è oltre 2 { $slot1 }. in { $slot2 }, esportala di nuovo in parti più piccole.
+journal.window.import.response.error.this.export.is.over.gb.in = questa esportazione supera i 2 { $slot1 }. in { $slot2 }, esportala di nuovo in parti più piccole.
 
 journal.window.import.response.error.this.import.can.t.be.deleted = questa importazione non si può eliminare qui.
 
@@ -2993,37 +2993,37 @@ journal.window.import.source.strava.name = { $slot1 }
 
 journal.window.import.source.strava.upload.prompt = carica il download { $slot2 } di { $slot1 } o solo il file { $slot3 } che contiene
 
-journal.window.import.stage.names.audio.segmenting.splitting.audio = divisione dell'audio…
+journal.window.import.stage.names.audio.segmenting.splitting.audio = divisione dell'audio in corso…
 
-journal.window.import.stage.names.cleanup.finishing.up = completamento…
+journal.window.import.stage.names.cleanup.finishing.up = completamento in corso…
 
-journal.window.import.stage.names.detection.detecting.content.type = rilevamento del tipo di contenuto…
+journal.window.import.stage.names.detection.detecting.content.type = rilevamento del tipo di contenuto in corso…
 
-journal.window.import.stage.names.entities.merging.entities = unione delle entità…
+journal.window.import.stage.names.entities.merging.entities = unione delle entità in corso…
 
-journal.window.import.stage.names.execution.reading.the.import = lettura dell'importazione…
+journal.window.import.stage.names.execution.reading.the.import = lettura dell'importazione in corso…
 
-journal.window.import.stage.names.facets.merging.facets = unione delle faccette…
+journal.window.import.stage.names.facets.merging.facets = unione delle faccette in corso…
 
-journal.window.import.stage.names.importing.reading.the.import = lettura dell'importazione…
+journal.window.import.stage.names.importing.reading.the.import = lettura dell'importazione in corso…
 
-journal.window.import.stage.names.imports.copying.prior.imports = copia delle importazioni precedenti…
+journal.window.import.stage.names.imports.copying.prior.imports = copia delle importazioni precedenti in corso…
 
-journal.window.import.stage.names.indexing.building.search.index = creazione dell'indice di ricerca…
+journal.window.import.stage.names.indexing.building.search.index = creazione dell'indice di ricerca in corso…
 
-journal.window.import.stage.names.initialization.preparing = preparazione…
+journal.window.import.stage.names.initialization.preparing = preparazione in corso…
 
-journal.window.import.stage.names.processing.processing.entries = elaborazione degli elementi…
+journal.window.import.stage.names.processing.processing.entries = elaborazione degli elementi in corso…
 
-journal.window.import.stage.names.segmenting.preparing.segments = preparazione dei segmenti…
+journal.window.import.stage.names.segmenting.preparing.segments = preparazione dei segmenti in corso…
 
-journal.window.import.stage.names.segments.merging.segments = unione dei segmenti…
+journal.window.import.stage.names.segments.merging.segments = unione dei segmenti in corso…
 
 journal.window.import.stage.names.transcribing.transcribing.audio = trascrizione dell'audio in corso…
 
 journal.window.import.stage.names.transcription.transcribing.audio = trascrizione dell'audio in corso…
 
-journal.window.import.stage.names.writing.writing.to.journal = scrittura nel diario…
+journal.window.import.stage.names.writing.writing.to.journal = scrittura nel diario in corso…
 
 journal.window.import.status.completed = completato
 
@@ -3099,7 +3099,7 @@ journal.window.import.strings.check.status.check.status = controlla lo stato
 
 journal.window.import.strings.checking.status.checking.status = controllo dello stato in corso…
 
-journal.window.import.strings.collision.title.owner.identity.differs.between.journals = la tua identità è diversa tra i diari
+journal.window.import.strings.collision.title.owner.identity.differs.between.journals = l'identità del titolare è diversa tra i diari
 
 journal.window.import.strings.completed.at.completed.at = completato il
 
@@ -3175,13 +3175,13 @@ journal.window.import.strings.nothing.to.import.nothing.to.import = niente da im
 
 journal.window.import.strings.original.file.original.file = file originale
 
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = la tua identità è diversa
+journal.window.import.strings.owner.identity.differs.owner.identity.differs = l'identità del titolare è diversa
 
 journal.window.import.strings.pending.pending = in attesa
 
 journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = nessuna data nella foto · collocata all'ora di importazione
 
-journal.window.import.strings.preparing.preview.preparing.preview = preparazione dell'anteprima…
+journal.window.import.strings.preparing.preview.preparing.preview = preparazione dell'anteprima in corso…
 
 journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = non è stato possibile preparare un'anteprima. riprova.
 
@@ -3265,7 +3265,7 @@ journal.window.import.upload.saved.setup.unconfirmed = { $name }: salvato, ma no
 
 journal.window.import.visible.text.a.short.note.about.what.this = una breve nota su cosa stai importando, per ritrovarlo più facilmente
 
-journal.window.import.visible.text.checking.import = controllo dell'importazione…
+journal.window.import.visible.text.checking.import = controllo dell'importazione in corso…
 
 journal.window.import.visible.text.completed = completato
 
@@ -3307,11 +3307,11 @@ journal.window.import.visible.text.import.id = id dell'importazione:
 
 journal.window.import.visible.text.leave.this.empty.to.use.recording = lascia vuoto il campo per usare i nomi dei file delle registrazioni. il manifest e le registrazioni devono trovarsi nella cartella selezionata. il manifest può indicare orari propri.
 
-journal.window.import.visible.text.loading = caricamento…
+journal.window.import.visible.text.loading = caricamento in corso…
 
-journal.window.import.visible.text.loading.content = caricamento del contenuto…
+journal.window.import.visible.text.loading.content = caricamento del contenuto in corso…
 
-journal.window.import.visible.text.loading.imports = caricamento delle importazioni…
+journal.window.import.visible.text.loading.imports = caricamento delle importazioni in corso…
 
 journal.window.import.visible.text.no.content.available = Nessun contenuto disponibile
 
@@ -3329,7 +3329,7 @@ journal.window.import.visible.text.overview.unavailable = panoramica non disponi
 
 journal.window.import.visible.text.paste.text.or.drop.a.file = incolla del testo o rilascia un file. confermerai la data prima dell'importazione.
 
-journal.window.import.visible.text.preparing.preview = preparazione dell'anteprima…
+journal.window.import.visible.text.preparing.preview = preparazione dell'anteprima in corso…
 
 journal.window.import.visible.text.preview.import = mostra l'anteprima dell'importazione
 
@@ -3341,7 +3341,7 @@ journal.window.import.visible.text.progress = avanzamento
 
 journal.window.import.visible.text.ready.to.sync.recordings.into.your = le registrazioni sono pronte per la sincronizzazione con il tuo diario.
 
-journal.window.import.visible.text.saving.folder.this.can.take.a = salvataggio della cartella… può volerci un po' per una cartella grande.
+journal.window.import.visible.text.saving.folder.this.can.take.a = salvataggio della cartella in corso… può volerci un po' per una cartella grande.
 
 journal.window.import.visible.text.select.this.tab.to.browse.imported = seleziona questa scheda per sfogliare il contenuto importato
 
@@ -3365,7 +3365,7 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = non è st
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = questo { $slot1 } usa le sue date. puoi scegliere una data per questo file.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l’opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
+journal.window.import.visible.text.turn.this.on.if.you.want = vale per questa importazione e per quelle future dello stesso tipo. se disattivi l'opzione, le copie caricate vengono rimosse dal tuo diario dopo la lettura. le importazioni precedenti restano come sono.
 
 journal.window.import.visible.text.unconfirmed = non confermato
 
@@ -3377,7 +3377,7 @@ journal.window.import.visible.text.uploading.your.file.keep.this.page = caricame
 
 journal.window.import.visible.text.validate = valida
 
-journal.window.import.visible.text.validating = in validazione
+journal.window.import.visible.text.validating = validazione in corso
 
 journal.window.import.window.explanation.could.not.preview.this.import = impossibile mostrare l'anteprima di questa importazione
 
@@ -3405,9 +3405,9 @@ journal.window.ingest.notice.raised.named = il tuo diario respinge i caricamenti
 
 journal.window.ingest.notice.raised.unnamed = il tuo diario respinge i caricamenti da uno dei tuoi dispositivi
 
-journal.window.ingest.notice.tmux.newer = solstone per tmux su di esso è più recente del tuo diario. aggiorna il tuo diario.
+journal.window.ingest.notice.tmux.newer = solstone per tmux su quel dispositivo è più recente del tuo diario. aggiorna il tuo diario.
 
-journal.window.ingest.notice.tmux.older = solstone per tmux su di esso è troppo vecchio per il tuo diario. aggiorna solstone per tmux.
+journal.window.ingest.notice.tmux.older = solstone per tmux su quel dispositivo è troppo vecchio per il tuo diario. aggiorna solstone per tmux.
 
 journal.window.link.absent = non è nel tuo diario.
 
@@ -3415,7 +3415,7 @@ journal.window.link.back = ← indietro
 
 journal.window.link.heading = questa fonte non si può aprire
 
-journal.window.link.invalid = il tuo diario non segue questo collegamento.
+journal.window.link.invalid = il tuo diario non segue questo link.
 
 journal.window.link.open.journal = apri il tuo diario
 
@@ -3425,9 +3425,9 @@ journal.window.link.try.again = riprova
 
 journal.window.link.unsupported = il tuo diario non può mostrare questo tipo di fonte.
 
-journal.window.link.wrong.journal.detail = potrebbe essere per un altro diario, o il collegamento potrebbe essere cambiato.
+journal.window.link.wrong.journal.detail = potrebbe essere per un altro diario, o il link potrebbe essere cambiato.
 
-journal.window.link.wrong.journal.heading = questo collegamento non si può aprire qui.
+journal.window.link.wrong.journal.heading = questo link non si può aprire qui.
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
     [one] 1 allenamento, una notte di sonno o una sessione di consapevolezza non compare nella vista delle attività, perché quella parte del tuo diario non ha nessuna faccetta.
@@ -3520,9 +3520,9 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 journal.window.stored.body.summary.kept.unfiled = alcuni elementi precedenti sono rimasti senza una faccetta. solo un agente che può leggere tutto il tuo diario può leggerli.
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-    [one] 1 voce già in elenco nella vista delle attività si è spostata nella faccetta di questa importazione, da { $facets }.
-    [many] { $count } di voci già in elenco nella vista delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
-   *[other] { $count } voci già in elenco nella vista delle attività si sono spostate nella faccetta di questa importazione, da { $facets }.
+    [one] 1 voce già in elenco nella vista delle attività si è spostata nella faccetta di questa importazione, lasciando { $facets }.
+    [many] { $count } di voci già in elenco nella vista delle attività si sono spostate nella faccetta di questa importazione, lasciando { $facets }.
+   *[other] { $count } voci già in elenco nella vista delle attività si sono spostate nella faccetta di questa importazione, lasciando { $facets }.
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
@@ -3591,15 +3591,15 @@ journal.window.stored.body.summary.moved.far = { $quantity ->
    *[other] { $source } ha spostato { $count } elementi di più di un giorno; il tuo diario li conserva dove sono stati salvati la prima volta.
 }
 
-journal.window.stored.body.summary.oura.days.heartrate = { $from } a { $to }
+journal.window.stored.body.summary.oura.days.heartrate = il periodo dal { $from } al { $to }
 
-journal.window.stored.body.summary.oura.days.other = giorni di Oura da { $from } a { $to }
+journal.window.stored.body.summary.oura.days.other = i giorni di Oura dal { $from } al { $to }
 
 journal.window.stored.body.summary.oura.empty = - { $endpoint }: vuoto: niente per { $days }
 
 journal.window.stored.body.summary.oura.failed = - { $endpoint }: non riuscito: { $error }
 
-journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }: non riuscito a metà: letto per intero fino a { $through }, poi { $error }
+journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }: non riuscito a metà: letto per intero fino al { $through }, poi { $error }
 
 journal.window.stored.body.summary.oura.read.entries = { $quantity ->
     [one] - { $endpoint }: letto: 1 elemento per { $days }
@@ -3613,9 +3613,9 @@ journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
    *[other] - { $endpoint }: lette: { $count } rilevazioni per { $days }
 }
 
-journal.window.stored.body.summary.oura.refusal.documented = serve il permesso "{ $scope }"; per importarlo, connetti di nuovo Oura e consentilo
+journal.window.stored.body.summary.oura.refusal.documented = serve il permesso "{ $scope }"; per importare questi dati, connetti di nuovo Oura e consentilo
 
-journal.window.stored.body.summary.oura.refusal.named = Oura dice che serve il permesso { $scopes }; per importarlo, connetti di nuovo Oura e consentilo
+journal.window.stored.body.summary.oura.refusal.named = Oura dice che serve il permesso { $scopes }; per importare questi dati, connetti di nuovo Oura e consentilo
 
 journal.window.stored.body.summary.oura.refusal.not.named = Oura non ha detto quale permesso serve
 
@@ -3623,7 +3623,7 @@ journal.window.stored.body.summary.oura.refusal.said = Oura ha detto: { $detail 
 
 journal.window.stored.body.summary.oura.refused = - { $endpoint }: rifiutato: { $why }
 
-journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: rifiutato a metà: letto per intero fino a { $through }, poi { $why }
+journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: rifiutato a metà: letto per intero fino al { $through }, poi { $why }
 
 journal.window.stored.body.summary.oura.through.day = giorno di Oura { $day }
 
@@ -3731,8 +3731,8 @@ journal.window.stored.body.summary.strava.filed.one.moved = 1 allenamento è ora
 
 journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
     [one] 1 allenamento è ora archiviato sotto { $facet }. { $moved } di essi si sono spostati da un'altra faccetta.
-    [many] { $count } di allenamenti sono ora archiviati sotto { $facet }. { $moved } di essi si sono spostati da un'altra faccetta.
-   *[other] { $count } allenamenti sono ora archiviati sotto { $facet }. { $moved } di essi si sono spostati da un'altra faccetta.
+    [many] { $count } di allenamenti sono ora archiviati sotto { $facet }. numero di allenamenti spostati da un'altra faccetta: { $moved }.
+   *[other] { $count } allenamenti sono ora archiviati sotto { $facet }. numero di allenamenti spostati da un'altra faccetta: { $moved }.
 }
 
 journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
@@ -3754,9 +3754,9 @@ journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
-    [one] 1 allenamento si è spostato nella faccetta di questa importazione, da { $facets }.
-    [many] { $count } di allenamenti si sono spostati nella faccetta di questa importazione, da { $facets }.
-   *[other] { $count } allenamenti si sono spostati nella faccetta di questa importazione, da { $facets }.
+    [one] 1 allenamento si è spostato nella faccetta di questa importazione, lasciando { $facets }.
+    [many] { $count } di allenamenti si sono spostati nella faccetta di questa importazione, lasciando { $facets }.
+   *[other] { $count } allenamenti si sono spostati nella faccetta di questa importazione, lasciando { $facets }.
 }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
@@ -3806,9 +3806,9 @@ journal.window.stored.body.summary.strava.names.read = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
-    [one] le parole di 1 allenamento non sono state lette, perché è archiviato sotto una faccetta disattivata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
-    [many] le parole di { $count } di allenamenti non sono state lette, perché sono archiviati sotto una faccetta disattivata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
-   *[other] le parole di { $count } allenamenti non sono state lette, perché sono archiviati sotto una faccetta disattivata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
+    [one] le parole di 1 allenamento non sono state lette, perché è archiviato sotto una faccetta silenziata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
+    [many] le parole di { $count } di allenamenti non sono state lette, perché sono archiviati sotto una faccetta silenziata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
+   *[other] le parole di { $count } allenamenti non sono state lette, perché sono archiviati sotto una faccetta silenziata o assente. vengono lette una volta che quella faccetta è di nuovo attiva, oppure un'importazione le archivia sotto un'altra faccetta.
 }
 
 journal.window.stored.body.summary.strava.names.store.unavailable = il tuo diario non ha potuto aprire o salvare quanto aveva annotato dai tuoi allenamenti. per questo, alcune persone o attrezzature non sono state lette o aggiunte. il diario riproverà alla prossima importazione.
@@ -3858,9 +3858,9 @@ journal.window.stored.body.summary.strava.records.written = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->
-    [one] 1 allenamento è stato collocato di nuovo all'orario giusto, dove una versione precedente del tuo diario lo aveva messo all'orario sbagliato.
-    [many] { $count } di allenamenti sono stati collocati di nuovo all'orario giusto, dove una versione precedente del tuo diario li aveva messi all'orario sbagliato.
-   *[other] { $count } allenamenti sono stati collocati di nuovo all'orario giusto, dove una versione precedente del tuo diario li aveva messi all'orario sbagliato.
+    [one] 1 allenamento è stato collocato di nuovo all'orario giusto. una versione precedente del tuo diario lo aveva messo all'orario sbagliato.
+    [many] { $count } di allenamenti sono stati collocati di nuovo all'orario giusto. una versione precedente del tuo diario li aveva messi all'orario sbagliato.
+   *[other] { $count } allenamenti sono stati collocati di nuovo all'orario giusto. una versione precedente del tuo diario li aveva messi all'orario sbagliato.
 }
 
 journal.window.stored.body.summary.strava.section.activities = ## attività
@@ -3903,7 +3903,7 @@ journal.window.stored.document.date = **Data:** { $date } ({ $source })
 
 journal.window.stored.document.engine.unknown = sconosciuto
 
-journal.window.stored.document.extraction = **Estrazione:** { $engine } ({ $pages }): { $text_layer } dal livello di testo, { $model_extracted } estratte dal modello, { $unavailable } non disponibili, { $image_described } con descrizione dell'immagine. { $model_calls }.
+journal.window.stored.document.extraction = **Estrazione:** { $engine } ({ $pages }). dal livello di testo: { $text_layer }, estratte dal modello: { $model_extracted }, non disponibili: { $unavailable }, con descrizione dell'immagine: { $image_described }. { $model_calls }.
 
 journal.window.stored.document.marker.image.description = > [descrizione dell'immagine — generata dal modello]
 
@@ -4005,7 +4005,7 @@ journal.window.stored.event.rrule.on.days = { $base } di { $days }
 
 journal.window.stored.event.rrule.on.monthday = { $base } il giorno { $days }
 
-journal.window.stored.event.rrule.until = { $base }, fino a { $until }
+journal.window.stored.event.rrule.until = { $base }, fino al { $until }
 
 journal.window.stored.event.rrule.weekday.fri = Ven
 
@@ -4043,7 +4043,7 @@ journal.window.stored.evernote.encrypted = una parte di questa nota è cifrata i
 
 journal.window.stored.evernote.tags = tag: { $tags }
 
-journal.window.stored.evernote.task.due = { $title }, scadenza { $due }
+journal.window.stored.evernote.task.due = { $title }, scade il { $due }
 
 journal.window.stored.evernote.url = url: { $url }
 
@@ -4133,13 +4133,13 @@ journal.window.import.transfer.discard.keep.uploading = continua il caricamento
 
 journal.window.import.transfer.discard.title = vuoi scartare questo caricamento?
 
-journal.window.stored.document.extraction.recognized = **Estrazione:** { $engine } — { $text_layer } con livello di testo, { $recognized } con testo riconosciuto, { $model_extracted } con testo estratto dal modello, { $unavailable } non disponibili su { $pages }; { $image_described } con immagine descritta; { $model_calls }
+journal.window.stored.document.extraction.recognized = **Estrazione:** { $engine } — { $pages }; con livello di testo: { $text_layer }, con testo riconosciuto: { $recognized }, con testo estratto dal modello: { $model_extracted }, non disponibili: { $unavailable }, con immagine descritta: { $image_described }; { $model_calls }
 
 journal.window.import.switcher.lede = file ed esportazioni che hai scelto di importare.
 
 journal.window.import.switcher.review.sr = ({ $count } da rivedere)
 
-journal.window.backup.link.label.backup.details.in.status = dettagli del backup in stato →
+journal.window.backup.link.label.backup.details.in.status = dettagli del backup nello stato →
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
     [one] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
@@ -4159,7 +4159,7 @@ journal.window.import.transfer.detail.progress = { $filename } · { $sent } su {
 
 journal.window.import.transfer.browser.note = tieni aperta questa pagina fino al termine. se il trasferimento si interrompe, scegli di nuovo lo stesso file in questo browser per riprendere da dove si era interrotto.
 
-journal.window.import.transfer.checking = { $filename } · controllo del file completo
+journal.window.import.transfer.checking = { $filename } · controllo del file completo in corso
 
 journal.window.import.transfer.paused.device.heading = in pausa · dal tuo { $device }
 
@@ -4329,7 +4329,7 @@ journal.window.export.offload.unreachable.title = { $days } di registrazioni men
 
 journal.window.export.offload.unreachable.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. al momento non è possibile connettersi al backup. controllalo prima di ritirare questo diario.
 
-journal.window.export.offload.degraded.title = impossibile leggere tutto il registro dei trasferimenti
+journal.window.export.offload.degraded.title = non è stato possibile leggere tutto il registro dei trasferimenti
 
 journal.window.export.offload.degraded.body = alcune registrazioni meno recenti potrebbero trovarsi solo nel backup ed essere assenti da questo ZIP. controlla il backup prima di spostare o ritirare questo diario.
 
@@ -4337,25 +4337,25 @@ journal.window.export.open.backup = apri backup
 
 journal.window.export.space.ok = { $drive }: { $free } liberi · servono circa { $needed } per preparare questa copia
 
-journal.window.export.space.tight.title = spazio libero insufficiente su { $drive } per una copia completa
+journal.window.export.space.tight.title = spazio libero insufficiente sull'{ $drive } per una copia completa
 
-journal.window.export.space.tight.macos = per preparare una copia completa servono circa { $needed } su { $drive }, che ha { $free } liberi. qui puoi preparare una copia senza contenuti multimediali elaborati ({ $light }) o scrivere una copia completa direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+journal.window.export.space.tight.macos = per preparare una copia completa servono circa { $needed } sull'{ $drive }, che ha { $free } liberi. qui puoi preparare una copia senza contenuti multimediali elaborati ({ $light }) o scrivere una copia completa direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
 
-journal.window.export.space.tight.other = per preparare una copia completa servono circa { $needed } su { $drive }, che ha { $free } liberi. qui puoi preparare una copia senza contenuti multimediali elaborati ({ $light }) o scrivere una copia completa direttamente su un'unità esterna da un terminale sul computer del diario.
+journal.window.export.space.tight.other = per preparare una copia completa servono circa { $needed } sull'{ $drive }, che ha { $free } liberi. qui puoi preparare una copia senza contenuti multimediali elaborati ({ $light }) o scrivere una copia completa direttamente su un'unità esterna da un terminale sul computer del diario.
 
 journal.window.export.space.switch.light = passa alla copia senza contenuti multimediali elaborati
 
 journal.window.export.space.cli.summary = esporta direttamente su un'unità esterna
 
-journal.window.export.space.cli.macos = sul mac su cui gira il diario, scegli "apri terminale di amministrazione" dal menu journal dell'app del diario ed esegui il comando qui sotto. scrive direttamente sull'unità esterna senza preparare una seconda copia sul computer del diario:
+journal.window.export.space.cli.macos = sul mac su cui gira il diario, scegli "apri il terminale di amministrazione" dal menu journal dell'app del diario ed esegui il comando qui sotto. scrive direttamente sull'unità esterna senza preparare una seconda copia sul computer del diario:
 
 journal.window.export.space.cli.other = da un terminale sul computer su cui gira il diario, esegui il comando qui sotto. scrive direttamente sull'unità esterna senza preparare una seconda copia sul computer del diario:
 
-journal.window.export.space.both.title = spazio libero insufficiente su { $drive }
+journal.window.export.space.both.title = spazio libero insufficiente sull'{ $drive }
 
-journal.window.export.space.both.macos = su { $drive } ci sono { $free } liberi. anche la copia più piccola richiede circa { $light }. libera spazio su { $drive } o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+journal.window.export.space.both.macos = sull'{ $drive } ci sono { $free } liberi. anche la copia più piccola richiede circa { $light }. libera spazio sull'{ $drive } o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
 
-journal.window.export.space.both.other = su { $drive } ci sono { $free } liberi. anche la copia più piccola richiede circa { $light }. libera spazio su { $drive } o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
+journal.window.export.space.both.other = sull'{ $drive } ci sono { $free } liberi. anche la copia più piccola richiede circa { $light }. libera spazio sull'{ $drive } o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
 
 journal.window.export.space.device.mobile.title = spazio libero insufficiente su questo dispositivo
 
@@ -4393,7 +4393,7 @@ journal.window.export.preparing.cancelling = annullamento e liberazione dello sp
 
 journal.window.export.cancelled.title = preparazione annullata
 
-journal.window.export.cancelled.body = la copia parziale è stata rimossa e lo spazio su { $drive } è stato liberato.
+journal.window.export.cancelled.body = la copia parziale è stata rimossa e lo spazio sull'{ $drive } è stato liberato.
 
 journal.window.export.busy.other = un altro dispositivo sta preparando o scaricando una copia del tuo diario. riprova quando ha finito.
 
@@ -4423,13 +4423,13 @@ journal.window.export.ready.save = salva copia…
 
 journal.window.export.ready.discard = scarta la copia
 
-journal.window.export.ready.discard.prompt = vuoi scartare la copia preparata e liberare { $size } su { $drive }?
+journal.window.export.ready.discard.prompt = vuoi scartare la copia preparata e liberare { $size } sull'{ $drive }?
 
 journal.window.export.ready.discard.keep = conserva
 
 journal.window.export.ready.discarded.title = copia preparata scartata
 
-journal.window.export.ready.discarded.body = sono stati liberati { $size } su { $drive }.
+journal.window.export.ready.discarded.body = sono stati liberati { $size } sull'{ $drive }.
 
 journal.window.export.ready.discard.active = c'è un download in corso. prima di scartare la copia, interrompi il trasferimento o aspetta che termini.
 
@@ -4481,7 +4481,7 @@ journal.window.export.transfer.handed.title = copia passata all'app File
 
 journal.window.export.transfer.handed.body = controlla nell'app File che il salvataggio sia terminato, poi scarta qui la copia preparata per liberare spazio.
 
-journal.window.export.transfer.handed.provider.title = copia passata alla posizione che hai scelto
+journal.window.export.transfer.handed.provider.title = copia consegnata alla posizione che hai scelto
 
 journal.window.export.transfer.handed.provider.body = controlla nella posizione scelta che il salvataggio sia terminato, poi scarta qui la copia preparata per liberare spazio.
 
@@ -4491,7 +4491,7 @@ journal.window.export.transfer.reveal.explorer = mostra in Esplora file
 
 journal.window.export.transfer.reveal.files = mostra in File
 
-journal.window.export.transfer.cleanup.title = vuoi liberare ora { $size } su { $drive }?
+journal.window.export.transfer.cleanup.title = vuoi liberare ora { $size } sull'{ $drive }?
 
 journal.window.export.transfer.cleanup.body = la copia salvata è stata verificata. rimuovere la copia preparata libera spazio su disco ed elimina la copia in più delle tue credenziali.
 
@@ -4515,7 +4515,7 @@ journal.window.export.err.source.changed.body = qualcosa nel diario è cambiato 
 
 journal.window.export.err.source.changed.action = prepara di nuovo
 
-journal.window.export.err.no.space.title = spazio esaurito su { $drive }
+journal.window.export.err.no.space.title = spazio esaurito sull'{ $drive }
 
 journal.window.export.err.no.space.macos = la copia incompleta è stata rimossa e lo spazio è stato liberato. prova una copia senza contenuti multimediali elaborati o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
 
@@ -4543,31 +4543,31 @@ journal.window.export.err.revoked.title = questo dispositivo non riesce a connet
 
 journal.window.export.err.revoked.body = il diario non accetta più questo dispositivo. il trasferimento si è interrotto e la copia preparata è stata rimossa. abbina di nuovo questo dispositivo, poi prepara una nuova copia.
 
-journal.window.export.err.dest.write.title = impossibile terminare la scrittura sull'unità scelta
+journal.window.export.err.dest.write.title = non è stato possibile terminare la scrittura sull'unità scelta
 
 journal.window.export.err.dest.write.body = l'unità si è disconnessa o ha rifiutato la scrittura. non è stato possibile salvare lì i progressi. riconnetti l'unità o scegli un'altra posizione.
 
-journal.window.export.err.generic.title = impossibile preparare questa copia
+journal.window.export.err.generic.title = non è stato possibile preparare questa copia
 
-journal.window.export.err.generic.body = qualcosa ha interrotto la preparazione. non è stato conservato alcuno ZIP parziale. prova a prepararla di nuovo.
+journal.window.export.err.generic.body = qualcosa ha interrotto la preparazione. non è stato conservato alcuno ZIP parziale. prova a preparare di nuovo la copia.
 
 journal.window.export.space.device.mobile.body.light = questa copia occupa { $needed } e il dispositivo ha { $free } liberi. libera spazio, salva su un'unità esterna o scarica da un computer.
 
 journal.window.export.space.device.desktop.body.light = questa copia occupa { $needed } e l'unità ha { $free } liberi. scegli un'altra unità con più spazio libero.
 
-journal.window.export.err.no.space.macos.light = la copia incompleta è stata rimossa e lo spazio è stato liberato. libera spazio su { $drive } o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
+journal.window.export.err.no.space.macos.light = la copia incompleta è stata rimossa e lo spazio è stato liberato. libera spazio sull'{ $drive } o esporta direttamente su un'unità esterna dal terminale di amministrazione dell'app del diario sul mac.
 
-journal.window.export.err.no.space.other.light = la copia incompleta è stata rimossa e lo spazio è stato liberato. libera spazio su { $drive } o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
+journal.window.export.err.no.space.other.light = la copia incompleta è stata rimossa e lo spazio è stato liberato. libera spazio sull'{ $drive } o esporta direttamente su un'unità esterna da un terminale sul computer del diario.
 
-journal.window.export.drive.journal = l'unità del tuo diario
+journal.window.export.drive.journal = unità del tuo diario
 
-journal.window.export.drive.temp = l'unità temporanea del tuo diario
+journal.window.export.drive.temp = unità temporanea del tuo diario
 
 journal.window.export.drive.label.journal = unità del diario
 
 journal.window.export.drive.label.temp = unità temporanea del diario
 
-journal.window.export.err.copy.unconfirmed.title = impossibile confermare la copia preparata
+journal.window.export.err.copy.unconfirmed.title = non è stato possibile confermare questa copia preparata
 
 journal.window.export.err.copy.unconfirmed.body = non è stato possibile confermare che fosse ancora la stessa copia preparata. il salvataggio incompleto è stato cancellato e i file già presenti in quella posizione sono rimasti intatti. controlla la copia attuale prima di riprovare.
 
@@ -4789,7 +4789,7 @@ journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 
 
 journal.window.import.guide.apple.journal.line7 = prima di importare
 
-journal.window.import.guide.apple.journal.line9 = questa importazione legge i tuoi elementi, richieste, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+journal.window.import.guide.apple.journal.line9 = questa importazione legge i tuoi elementi, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere le foto HEIC, importa la cartella tramite l'app di solstone su iphone, ipad o mac, che le converte in JPEG prima che entrino nel tuo diario. caricare direttamente un .zip salta le foto HEIC e ti dice quante ne sono rimaste fuori.
 
 journal.window.import.guide.day.one.copy = conservando l'originale salvi l'intero file { $slot1 }, incluse le voci fuori dalle date scelte.
 
@@ -4805,7 +4805,7 @@ journal.window.import.guide.daylio.share = condividi il file con l'app di solsto
 
 journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 }
 
-journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le referenze, il profilo e le chat in cui hai scritto.
+journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le segnalazioni, il profilo e le chat in cui hai scritto.
 
 journal.window.import.guide.linkedin.choose = scegli l'archivio dati più grande, poi richiedilo. le scelte più piccole lasciano fuori i tuoi post, i commenti e le reazioni.
 

@@ -2058,7 +2058,7 @@ journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
-   *[other] 将要删除的那些，已由你的备份复制到了设备之外。
+   *[other] 将要删除的原始文件，已由你的备份复制到了设备之外。
 
 }
 
@@ -4736,7 +4736,7 @@ journal.window.home.visible.text.say.something.next = 。说点什么，它就�
 journal.window.items.error.more = 无法加载更多项。重试。
 journal.window.search.glow.modality.tapped = 轻点
 journal.window.shared.app.label.disable = 停用
-journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.journal = Apple“手记”
 journal.window.shared.import.item.source.apple.notes = 备忘录
 journal.window.shared.import.item.source.day.one = Day One
 journal.window.shared.import.item.source.daylio = Daylio

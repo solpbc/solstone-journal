@@ -134,7 +134,7 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7265766f6b652e6661696c6564</key>
 	<string>non è stato possibile rimuovere questo dispositivo</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7265766f6b652e7469746c65</key>
-	<string>rimuovi ⁨%1$@⁩?</string>
+	<string>rimuovere ⁨%1$@⁩?</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7472792e616761696e</key>
 	<string>riprova</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e756e6e616d65642e646576696365</key>
@@ -162,7 +162,7 @@
 	<key>m6a6f75726e616c2e6d61632e6576656e74732e6661696c6564</key>
 	<string>configurazione iniziale non riuscita</string>
 	<key>m6a6f75726e616c2e6d61632e6576656e74732e6661696c65642e73746570</key>
-	<string>configurazione iniziale non riuscita a ⁨%1$@⁩</string>
+	<string>configurazione iniziale non riuscita al passo ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e6576656e74732e6d616c666f726d6564</key>
 	<string>[evento malformato] ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e6576656e74732e6f6b</key>
@@ -246,7 +246,7 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e74656d706c617465</key>
 	<string>il tuo diario in ⁨%1$@⁩ si ferma e resta lì, invariato. poi inizia la configurazione iniziale, dove puoi ripristinare da un backup.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65</key>
-	<string>avvia un nuovo diario?</string>
+	<string>avviare un nuovo diario?</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70</key>
 	<string>il tuo diario si ferma e resta invariato nella sua cartella. durante la configurazione iniziale puoi ripristinare da un backup. puoi tornare a questo diario da qui.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e627574746f6e</key>
@@ -254,7 +254,7 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e636f6e6669726d2e74656d706c617465</key>
 	<string>il tuo diario in ⁨%1$@⁩ si ferma e resta lì, invariato. puoi tornare a questo diario da qui.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c652e74656d706c617465</key>
-	<string>passa al diario in ⁨%1$@⁩?</string>
+	<string>passare al diario in ⁨%1$@⁩?</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c</key>
 	<string>passa a questo diario</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636b2e616374696f6e</key>
@@ -450,7 +450,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e7469746c65</key>
 	<string>configurazione del tuo diario in corso</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e73746172742e6175746f6d61746963616c6c792e68656c70</key>
-	<string>avvia automaticamente dopo che accedi a questo mac.</string>
+	<string>si avvia automaticamente dopo che accedi a questo mac.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e73746172742e7365747570</key>
 	<string>avvia la configurazione iniziale</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e737465702e70726f6772657373</key>

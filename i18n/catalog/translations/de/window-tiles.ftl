@@ -62,7 +62,7 @@ journal.window.tiles.action.pinned = auf Start angeheftet
 
 journal.window.tiles.action.remove = entfernen
 
-journal.window.tiles.action.retry = versuch es noch einmal
+journal.window.tiles.action.retry = erneut versuchen
 
 journal.window.tiles.action.unpin.aria = { $name } in der solstone-App von Start lösen
 
@@ -159,7 +159,7 @@ journal.window.tiles.placeholder.offline.body = dein Journal ist gerade nicht er
 
 journal.window.tiles.placeholder.remove = Kachel entfernen
 
-journal.window.tiles.placeholder.unavailable.body = die Kachelansicht konnte gerade nicht geöffnet werden. versuch es noch einmal, oder verwalte diese Kachel weiter hier.
+journal.window.tiles.placeholder.unavailable.body = die solstone-App konnte die Kachelansicht gerade nicht öffnen. versuch es noch einmal, oder verwalte diese Kachel weiter hier.
 
 journal.window.tiles.placeholder.unavailable.heading = { $name } konnte gerade nicht geöffnet werden.
 
@@ -179,7 +179,7 @@ journal.window.tiles.receipt.up.to.date = { $name } ist schon auf dem neuesten S
 
 journal.window.tiles.receipt.update.found = neuere Version von { $name } gefunden. noch hat sich nichts geändert.
 
-journal.window.tiles.remove.body = deine Erinnerungen bleiben unberührt. wenn du { $name } entfernst, verschwindet sie von Start in der solstone-App, und ihre gespeicherten Einstellungen werden zurückgesetzt.
+journal.window.tiles.remove.body = deine Erinnerungen bleiben unberührt. wenn du { $name } entfernst, verschwindet sie von Start in der solstone-App, und ihre gespeicherten Einstellungen werden gelöscht.
 
 journal.window.tiles.remove.confirm = Kachel entfernen
 

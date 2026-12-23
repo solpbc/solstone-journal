@@ -196,11 +196,11 @@ journal.windows.location = emplacement
 
 journal.windows.location.leave.setup.confirm = la configuration s’arrête.
 
-journal.windows.location.new.journal.hosted.share = si tu y restaures la sauvegarde de ce journal, le nouveau journal prend le relais. celui-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
+journal.windows.location.new.journal.hosted.share = si tu y restaures la sauvegarde de ce journal, le nouveau journal la reprend, et ce journal-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
 
 journal.windows.location.other.journals = autres journaux sur ce PC
 
-journal.windows.location.same.mark = ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution.
+journal.windows.location.same.mark = ils ont la même marque. tes appareils joignent celui qui est en cours d’exécution.
 
 journal.windows.location.shared.hosted = le journal dans { $path } partage cette sauvegarde chiffrée exploitée par sol pbc. un seul journal peut l’utiliser. si ce journal cesse d’effectuer des sauvegardes, réactive-les dans la sauvegarde.
 
@@ -254,9 +254,9 @@ journal.windows.network.close.cta = fermer aux appareils de ton réseau
 
 journal.windows.network.closed = fermé aux appareils de ton réseau
 
-journal.windows.network.closed.help = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre-lui ton journal.
+journal.windows.network.closed.help = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre ton journal à ce réseau.
 
-journal.windows.network.closed.help.windows = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre-lui ton journal. windows peut alors te demander si journal peut utiliser le réseau. sur un compte standard, cette autorisation doit venir d’un administrateur.
+journal.windows.network.closed.help.windows = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre ton journal à ce réseau. windows peut alors te demander si journal peut utiliser le réseau. sur un compte standard, cette autorisation doit venir d’un administrateur.
 
 journal.windows.network.failed = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
 
@@ -266,17 +266,17 @@ journal.windows.network.open = ouvert aux appareils de ton réseau
 
 journal.windows.network.open.agents = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée.
 
-journal.windows.network.open.agents.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
+journal.windows.network.open.agents.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 journal.windows.network.open.cta = ouvrir aux appareils de ton réseau
 
 journal.windows.network.open.direct = les appareils sur le même réseau peuvent s’associer directement à ton journal.
 
-journal.windows.network.open.direct.windows = les appareils sur le même réseau peuvent s’associer directement à ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
+journal.windows.network.open.direct.windows = les appareils sur le même réseau peuvent s’associer directement à ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 journal.windows.network.open.until = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal.
 
-journal.windows.network.open.until.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
+journal.windows.network.open.until.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 journal.windows.never.connected = jamais connecté
 
@@ -298,7 +298,7 @@ journal.windows.pair.this.pc = associer l’app solstone sur ce PC
 
 journal.windows.paired.done = terminé
 
-journal.windows.paired.heading = "{ $label }" peut maintenant accéder à ton journal
+journal.windows.paired.heading = "{ $label }" peut maintenant joindre ton journal
 
 journal.windows.paired.heading.unnamed = un nouvel appareil peut maintenant joindre ton journal
 
@@ -314,7 +314,7 @@ journal.windows.paired.removed = appareil dissocié. il ne peut plus joindre ton
 
 journal.windows.paired.unpair = dissocier cet appareil
 
-journal.windows.pairing.closed = ton journal est fermé aux appareils de ton réseau. aucun autre appareil ne peut encore y accéder directement. ouvre ton journal aux appareils de ton réseau ou active ton réseau privé pour associer un appareil de n’importe où. l’app solstone sur ce PC peut toujours s’associer.
+journal.windows.pairing.closed = ton journal est fermé aux appareils de ton réseau. aucun autre appareil ne peut encore le joindre directement. ouvre ton journal aux appareils de ton réseau ou active ton réseau privé pour associer un appareil de n’importe où. l’app solstone sur ce PC peut toujours s’associer.
 
 journal.windows.pairing.code = code d’association
 
@@ -412,7 +412,7 @@ journal.windows.setup.title = configuration de ton journal en cours
 
 journal.windows.show.in.explorer = afficher dans l’Explorateur de fichiers
 
-journal.windows.signin.failed = lancement à l’ouverture de session échoué
+journal.windows.signin.failed = échec : lancement à l’ouverture de session
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } octet
@@ -551,7 +551,7 @@ journal.windows.what.happened = ce qui s’est passé
 journal.windows.your.devices = tes appareils
 journal.windows.error.handoff.claimed = la configuration a déjà commencé dans l’app solstone. ouvre-la pour terminer.
 journal.windows.error.handoff.dismiss = impossible de passer la configuration de l’app. quitte et rouvre l’app journal pour vérifier la configuration.
-journal.windows.location.handoff.choice = pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans les appareils.
+journal.windows.location.handoff.choice = pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans la section appareils.
 journal.windows.location.handoff.dismiss = passer la configuration de l’app
 
 journal.windows.error.cli.run.failed = impossible d’exécuter la commande journal. réessaie.
@@ -571,6 +571,6 @@ journal.windows.setup.name.error.placeholder = saisis le nom que tu utilises, pa
 journal.windows.setup.name.error.required = saisis le nom que tu veux que ton journal utilise.
 journal.windows.setup.name.help = ton journal l’utilise dans les résumés et les transcriptions, et pour reconnaître ta voix. tu peux le modifier à tout moment dans les paramètres.
 journal.windows.setup.name.label = ton nom
-journal.windows.setup.name.placeholder = prénom, ou nom d’usage
+journal.windows.setup.name.placeholder = prénom, ou comment on t’appelle
 journal.windows.updates.action.failed = impossible d’effectuer cette action de mise à jour. réessaie.
 journal.windows.updates.prefs.save.failed = impossible d’enregistrer tes paramètres de mise à jour. vérifie le fichier de paramètres de l’app et réessaie.

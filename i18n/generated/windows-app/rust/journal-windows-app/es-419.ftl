@@ -166,11 +166,11 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e2e6661696c6564 
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e = no se pudo abrir la lista de apps de inicio (error de windows { $opened })
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = no se pudo abrir la lista de inicio de sesión. vuelve a intentarlo.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = no se pudo abrir la lista de apps de inicio. vuelve a intentarlo.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465 = no se pudo cambiar la lista de apps de inicio (error de windows { $result })
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = no se pudo cambiar la lista de inicio de sesión. vuelve a intentarlo.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = no se pudo cambiar la lista de apps de inicio. vuelve a intentarlo.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67 = el diario no reportó ningún estado
 
@@ -224,7 +224,7 @@ m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d69737
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d = la configuración inicial se detiene.
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265 = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este deja de hacer la copia de seguridad hasta que la vuelvas a activar.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265 = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este diario deja de hacer la copia de seguridad hasta que la vuelvas a activar.
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73 = otros diarios en esta PC
 
@@ -372,7 +372,7 @@ m6a6f75726e616c2e77696e646f77732e70616e65732e73746172747570 = arranque
 
 m6a6f75726e616c2e77696e646f77732e70616e65732e75706461746573 = actualizaciones
 
-m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73 = diarios pares
+m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73 = diarios conectados
 
 m6a6f75726e616c2e77696e646f77732e71756974 = salir de journal
 
@@ -454,7 +454,7 @@ m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7469746c65 = ¿d�
 
 m6a6f75726e616c2e77696e646f77732e73657475702e7469746c65 = configurando tu diario
 
-m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572 = mostrar en Explorador de archivos
+m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572 = mostrar en el Explorador de archivos
 
 m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564 = falló el arranque al iniciar sesión
 
@@ -548,7 +548,7 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f616
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e7469746c65 = falló la descarga
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e626f6479 = la actualización descargada sigue aquí. el diario la instala la próxima vez que inicia la app del diario.
+m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e626f6479 = la actualización descargada sigue aquí. el diario la instala la próxima vez que se inicie la app del diario.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e6d697373696e67 = la actualización descargada ya no está disponible. vuelve a buscar una actualización.
 
@@ -580,7 +580,7 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e70726566732e736176652e6661696c6
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379 = no se envían datos de uso. una revisión obtiene la lista de versiones. una descarga en segundo plano solo ocurre en una conexión sin restricciones.
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65 = la versión { $downloaded } está descargada. el diario la instala la próxima vez que inicia la app del diario.
+m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65 = la versión { $downloaded } está descargada. el diario la instala la próxima vez que se inicie la app del diario.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b = reintentar la búsqueda
 

@@ -1194,7 +1194,7 @@ journal.cli.maintenance.health.keep = { $routine }: 你的保留设置会保留�
 
 journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
-journal.cli.maintenance.health.mark.refused = { $routine }: 部分项目无法列出：
+journal.cli.maintenance.health.mark.refused = { $routine }: 有些项无法列出：
 
 journal.cli.maintenance.health.mark.summary = { $routine }：新增项：{ $new }。{ $line_break }  当前总计：{ $total }。
 

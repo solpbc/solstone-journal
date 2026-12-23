@@ -2932,7 +2932,7 @@ journal.cli.transcribe.error.writer.header.numbers.must.be.finite = ခေါင
 
 journal.cli.transcribe.error.writer.id.range = id သည် { $code_1_i32_max } အတွင်း ရှိရမည်
 
-journal.cli.transcribe.error.writer.invalid.f32.payload.chunk = { $code_f32 } ဒေတာအတုံး မမှန်ပါ
+journal.cli.transcribe.error.writer.invalid.f32.payload.chunk = { $code_f32 } ဒေတာအပိုင်းငယ် မမှန်ပါ
 
 journal.cli.transcribe.error.writer.jsonl.path.and.npz.path.must.be.sibling.files = { $code_jsonl_path } နှင့် { $code_npz_path } တို့သည် ဖိုင်လမ်းညွှန်တစ်ခုတည်းတွင် ရှိပြီး နောက်ဆက်မပါသည့် ဖိုင်အမည် တူရမည်
 

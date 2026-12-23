@@ -246,12 +246,12 @@ journal.window.agents.local.address.taken = activado, pero otra cosa tiene la di
 
 journal.window.agents.local.addresses.one.taken = activado, pero otra cosa tiene una de las direcciones de tu diario
 
-journal.window.agents.local.taken.address.warning = otra cosa en este dispositivo está usando { $address }. un agente que usa esa dirección conecta con lo que esté ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $address }, y cierra cualquiera que esté abierta.
+journal.window.agents.local.taken.address.warning = otra cosa en este dispositivo está usando { $address }. un agente que usa esa dirección conecta con lo que esté ahí, no con tu diario. puede ser un diario de otra cuenta en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $address }, y cierra cualquiera que esté abierta.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] otra cosa en este dispositivo está usando esta dirección. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
-    [many] otra cosa en este dispositivo está usando estas direcciones. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
-   *[other] otra cosa en este dispositivo está usando estas direcciones. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
+    [one] otra cosa en este dispositivo está usando esta dirección. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario de otra cuenta en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
+    [many] otra cosa en este dispositivo está usando estas direcciones. un agente que usa una de ellas conecta con lo que haya ahí, no con tu diario. puede ser un diario de otra cuenta en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
+   *[other] otra cosa en este dispositivo está usando estas direcciones. un agente que usa una de ellas conecta con lo que haya ahí, no con tu diario. puede ser un diario de otra cuenta en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
     }
 
 journal.window.agents.me.off.confirm.action = desactivar solstone.me
@@ -320,7 +320,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
    *[other] también tienes solstone.me activado. { $agents } agentes se conectan a través de él: { $agent_names }.
     }
 
-journal.window.agents.network.certificate.agent.variables = al iniciar Claude Code, establece { $claude_variable } en ese archivo. para Codex CLI, establece { $codex_variable } en él. mantén la verificación TLS activada. usa esta configuración solo para el agente que necesita esta dirección: confiará en cualquier certificado que firme la CA de tu diario. esta configuración no hace que tu navegador confíe en la CA. si la dirección de red de este dispositivo cambia, usa su dirección nueva; la misma CA firma su certificado nuevo.
+journal.window.agents.network.certificate.agent.variables = al iniciar Claude Code, asigna a { $claude_variable } ese archivo. para Codex CLI, asigna ese mismo archivo a { $codex_variable }. mantén la verificación TLS activada. usa esta configuración solo para el agente que necesita esta dirección: confiará en cualquier certificado que firme la CA de tu diario. esta configuración no hace que tu navegador confíe en la CA. si la dirección de red de este dispositivo cambia, usa su dirección nueva; la misma CA firma su certificado nuevo.
 
 journal.window.agents.pair.again.check.agent = ingresa el código en esa página, revisa que aparezca { $agent_name } y conecta el agente.
 
@@ -358,11 +358,11 @@ journal.window.agents.pair.gemini.cli.configure = ejecuta { $command } { $copy_b
 journal.window.agents.pair.grok.build.configure = ejecuta { $command } { $copy_button } y luego, en Grok Build, escribe { $menu_command }, elige { $server } y presiona { $login_key } para autenticarte.
 
 journal.window.agents.pair.open.code.for.route = { $route ->
-        [local] el código abierto es para el dispositivo que ejecuta tu diario. crea uno nuevo para este agente. reemplaza al que está abierto.
-        [relay] el código abierto es para solstone.me. crea uno nuevo para este agente. reemplaza al que está abierto.
-        [lan] el código abierto es para tu red. crea uno nuevo para este agente. reemplaza al que está abierto.
-        [byo] el código abierto es para tu dominio. crea uno nuevo para este agente. reemplaza al que está abierto.
-       *[other] el código abierto es para otra dirección. crea uno nuevo para este agente. reemplaza al que está abierto.
+        [local] el código activo es para el dispositivo que ejecuta tu diario. crea uno nuevo para este agente. reemplaza al activo.
+        [relay] el código activo es para solstone.me. crea uno nuevo para este agente. reemplaza al activo.
+        [lan] el código activo es para tu red. crea uno nuevo para este agente. reemplaza al activo.
+        [byo] el código activo es para tu dominio. crea uno nuevo para este agente. reemplaza al activo.
+       *[other] el código activo es para otra dirección. crea uno nuevo para este agente. reemplaza al activo.
     }
 
 journal.window.agents.pair.tiles.authenticate = con el plugin de solstone instalado, Tiles ya tiene la dirección. en el chat de Tiles, escribe { $command } { $copy_button }
@@ -529,7 +529,7 @@ journal.window.agents.disclosure.label.about.this.address = acerca de esta direc
 
 journal.window.agents.disclosure.label.certificate.fingerprint = huella del certificado
 
-journal.window.agents.disclosure.label.forward.port.yourself.instead = reenviar el puerto 443 por tu cuenta
+journal.window.agents.disclosure.label.forward.port.yourself.instead = reenviar el puerto 443 por tu cuenta, en su lugar
 
 journal.window.agents.disclosure.label.how.this.is.protected = cómo se protege esto
 
@@ -869,7 +869,7 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = los
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = los resúmenes hechos a partir de esto en otra parte de tu diario se quedan donde están y pueden seguir mencionando esto.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = ya hay un código abierto, pero los códigos se muestran una sola vez. crea uno nuevo y luego conecta de nuevo desde tu agente.
+journal.window.agents.visible.text.a.code.is.already.open.but = ya hay un código activo, pero los códigos se muestran una sola vez. crea uno nuevo y luego conecta de nuevo desde tu agente.
 
 journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = un dominio o subdominio cuyo DNS te deja agregar un registro A y un registro CAA
 
@@ -887,7 +887,7 @@ journal.window.agents.visible.text.add.these.two.records.for = agrega estos dos 
 
 journal.window.agents.visible.text.address = dirección
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = los agentes conectados a través de solstone.me no pueden conectar con tu diario mientras está desactivado. la dirección y tus agentes se conservan: al volver a activarlo se usa la misma dirección, sin un certificado nuevo mientras el que tienes siga vigente.
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = los agentes conectados a través de solstone.me no pueden conectar con tu diario mientras solstone.me está desactivado. la dirección y tus agentes se conservan: al volver a activarlo se usa la misma dirección, sin un certificado nuevo mientras el que tienes siga vigente.
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = los agentes conectados a través de solstone.me dejan de conectar con tu diario en su próxima solicitud.
 
@@ -909,7 +909,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = un ag
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = un agente en otro dispositivo en tu wifi o VPN · usa la dirección que está en la misma red que ese dispositivo
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agente que la usa conecta con lo que haya ahí, no con tu diario. puede ser un diario de otro inicio de sesión en este dispositivo, o un programa que finge ser tu diario.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agente que la usa conecta con lo que haya ahí, no con tu diario. puede ser un diario de otra cuenta en este dispositivo, o un programa que finge ser tu diario.
 
 journal.window.agents.visible.text.and = y
 
@@ -947,7 +947,7 @@ journal.window.agents.visible.text.if.another.device.can.t.reach = si otro dispo
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = si el dispositivo que ejecuta tu diario puede ejecutar OpenSSH junto con él, reenvía el puerto TCP 443 desde un servidor público que controles a esta dirección, manteniendo intactos los bytes cifrados.
 
-journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = si todavía no has permitido solstone.me para este diario, desactívalo y vuelve a activarlo para hacerlo. tu diario sigue intentándolo por sí solo, aproximadamente cada cinco minutos.
+journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = si todavía no has permitido solstone.me para este diario, desactiva solstone.me y vuelve a activarlo para hacerlo. tu diario sigue intentándolo por sí solo, aproximadamente cada cinco minutos.
 
 journal.window.agents.visible.text.if.your.dns.host.s.form = si el formulario de tu host de DNS tiene campos separados, usa flags 0, tag issue y el texto entre las comillas como valor. si ofrece un proxy o una CDN para este nombre, desactívalo. el registro CAA permite que solo tu diario obtenga un certificado para este nombre exacto, aunque quien pueda cambiar el DNS de tu dominio todavía puede obtener uno que lo cubra.
 
@@ -971,15 +971,15 @@ journal.window.agents.visible.text.local.address = dirección local
 
 journal.window.agents.visible.text.local.socket = socket local
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = crea primero un código de vinculación. tu diario deja que un agente empiece a conectar solo mientras hay un código abierto.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = crea primero un código de vinculación. tu diario deja que un agente empiece a conectar solo mientras hay un código activo.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ninguna de las formas en que un agente puede conectar con tu diario está lista ahora mismo.
 
-journal.window.agents.visible.text.on.a.public.server.you.control = en un servidor público que controles, reenvía el puerto TCP 443 por OpenSSH a este socket en el dispositivo que ejecuta tu diario, manteniendo intactos los bytes cifrados. el proceso SSH debe ejecutarse bajo el mismo inicio de sesión que tu diario.
+journal.window.agents.visible.text.on.a.public.server.you.control = en un servidor público que controles, reenvía el puerto TCP 443 por OpenSSH a este socket en el dispositivo que ejecuta tu diario, manteniendo intactos los bytes cifrados. el proceso SSH debe ejecutarse con la misma cuenta que tu diario.
 
 journal.window.agents.visible.text.on.your.server.paste.this.as = en tu servidor, pega esto como administrador para deshacer la configuración:
 
-journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = en tu servidor, pega esto como administrador. agrega un inicio de sesión que solo puede hacer pasar las conexiones de tu diario, y permite que los programas del servidor usen el puerto 443 y superiores sin permisos de administrador.
+journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = en tu servidor, pega esto como administrador. agrega una cuenta que solo puede hacer pasar las conexiones de tu diario, y permite que los programas del servidor usen el puerto 443 y superiores sin permisos de administrador.
 
 journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente en el dispositivo que ejecuta tu diario puede usar esta dirección. no lee nada hasta que lo conectes con un código de vinculación y elijas lo que puede ver.
 
@@ -1013,7 +1013,7 @@ journal.window.agents.visible.text.the.last.code.was.entered.wrong = el último 
 
 journal.window.agents.visible.text.the.ones.you.connected.are.kept = los que conectaste se conservan, con lo que cada uno puede ver, para cuando vuelvas a activar esto. su actividad se queda en tu diario.
 
-journal.window.agents.visible.text.the.open.code.no.longer.works = el código abierto ya no funciona. crea uno nuevo para este agente.
+journal.window.agents.visible.text.the.open.code.no.longer.works = el código activo ya no funciona. crea uno nuevo para este agente.
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = la parte de tu diario que atiende a los agentes no se ejecuta, así que estas direcciones están cerradas.
 
@@ -1021,17 +1021,17 @@ journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = la p
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = el servidor de retransmisión que { $slot1 } ejecuta ve las direcciones de red de cada extremo, cuando se conectan y cuánto pasa. una regla publicada para tu dirección permite que solo tu diario obtenga su certificado, no el servidor de retransmisión. quien controle el nombre solstone.me (hoy, { $slot2 } y Cloudflare) podría cambiar esa regla, obtener un certificado propio y leer lo que leen tus agentes. { $slot3 } no lo hace. un certificado nuevo normalmente aparecería en los registros públicos de certificados. una credencial vista así permitiría que alguien conecte con tu diario hasta que desconectes el agente; una clave que creaste, hasta que la revoques.
 
-journal.window.agents.visible.text.the.server.s.openssh.must.let = el OpenSSH del servidor debe dejar que este reenvío escuche en público en el puerto 443: pon GatewayPorts en yes y usa un inicio de sesión que pueda escuchar en ese puerto.
+journal.window.agents.visible.text.the.server.s.openssh.must.let = el OpenSSH del servidor debe dejar que este reenvío escuche en público en el puerto 443: pon GatewayPorts en yes y usa una cuenta que pueda escuchar en ese puerto.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = estas direcciones pueden cambiar cuando el dispositivo se vuelve a conectar a una red. si una cambia, dale la nueva a tu agente. quizá debas reconectarlo con otro código de vinculación.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = esta dirección queda en los registros públicos de certificados para siempre.
 
-journal.window.agents.visible.text.this.code.is.no.longer.open = este código ya no está abierto. si lo ingresaste, termínalo en la página de tu diario en tu navegador.
+journal.window.agents.visible.text.this.code.is.no.longer.open = este código ya no está activo. si lo ingresaste, termina en la página de tu diario en tu navegador.
 
 journal.window.agents.visible.text.this.device.has.no.local.network = este dispositivo no tiene ahora una dirección de red local o VPN que tu diario pueda usar. tu diario solo usa esas direcciones, sin direcciones públicas ni cables directos entre dispositivos. abre sus direcciones por sí solo al conectarse este dispositivo a una red compatible.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = este dispositivo no puede conectarse a solstone.me. por eso, los agentes no pueden acceder a tu diario por esa vía. tu diario sigue intentándolo por su cuenta.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = este dispositivo no puede conectarse a solstone.me ahora mismo. por eso, los agentes no pueden conectar con tu diario por esa vía. tu diario sigue intentándolo por su cuenta.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = esto todavía no está disponible en esta versión de tu diario.
 
@@ -1091,7 +1091,7 @@ journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = tu 
 
 journal.window.agents.visible.text.your.journal.lost.its.certificate.registration = tu diario perdió el registro de su certificado. reemplázalo y luego actualiza el registro CAA con la línea nueva de abajo.
 
-journal.window.agents.visible.text.your.journal.records.each.request.you = tu diario registra cada solicitud. puedes cambiar lo que puede ver o desconectarlo en cualquier momento.
+journal.window.agents.visible.text.your.journal.records.each.request.you = tu diario registra cada solicitud. puedes cambiar lo que puede ver el agente o desconectarlo en cualquier momento.
 
 journal.window.agents.visible.text.your.journal.s.address = dirección de tu diario
 
@@ -1107,7 +1107,7 @@ journal.window.agents.visible.text.your.solstone.me.address.stays.yours = tu dir
 
 journal.window.agents.visible.text.your.whole.journal.includes.everything.now = tu diario completo incluye lo que hay ahora y lo que se agregue después, incluso las facetas que crees. las facetas elegidas incluyen su contenido nuevo. las facetas que crees después quedan fuera.
 
-journal.window.agents.window.explanation.a.key.you.created.anyone.holding = una clave que creaste. cualquiera que la tenga puede leer lo que puede ver hasta que la pauses o la revoques.
+journal.window.agents.window.explanation.a.key.you.created.anyone.holding = una clave que creaste. cualquiera que la tenga puede leer lo que la clave permite ver hasta que la pauses o la revoques.
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = se creó un código más nuevo, así que este ya no funciona. crea uno nuevo aquí y luego conecta de nuevo desde tu agente.
 
@@ -1247,7 +1247,7 @@ journal.window.agents.window.state.text.nothing.matched = nada coincidió
 
 journal.window.agents.window.state.text.original.deleted = original eliminado
 
-journal.window.agents.window.state.text.paused.by.you = en pausa por ti
+journal.window.agents.window.state.text.paused.by.you = pausado por ti
 
 journal.window.agents.window.state.text.remove.address = quitar dirección
 
@@ -1261,19 +1261,19 @@ journal.window.agents.window.state.text.unknown.ending = final desconocido
 
 journal.window.agents.window.state.text.your.server = tu servidor
 
-journal.window.stats.backlog.action.contrast = procesar ahora termina el trabajo pendiente. rehacer los textos vuelve a escribir los resúmenes del día.
+journal.window.stats.backlog.action.contrast = "procesar ahora" termina el trabajo pendiente. "rehacer los resúmenes" vuelve a escribir los resúmenes del día.
 
 journal.window.stats.backlog.older.audio.count = { $quantity ->
-    [one] { $count } segmento de audio más antiguo de antes de los últimos 30 días todavía está en espera de que se transcriba.
-    [many] { $count } segmentos de audio más antiguos de antes de los últimos 30 días todavía están en espera de que se transcriban.
-   *[other] { $count } segmentos de audio más antiguos de antes de los últimos 30 días todavía están en espera de que se transcriban.
+    [one] { $count } segmento de audio anterior a los últimos 30 días todavía está en espera de transcripción.
+    [many] { $count } segmentos de audio anteriores a los últimos 30 días todavía están en espera de transcripción.
+   *[other] { $count } segmentos de audio anteriores a los últimos 30 días todavía están en espera de transcripción.
     }
 
 journal.window.stats.backlog.redo.cancel = dejar como está
 
-journal.window.stats.backlog.redo.confirm.day = ¿rehacer los textos del { $day }? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste.
+journal.window.stats.backlog.redo.confirm.day = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = ¿rehacer los textos del { $day }? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste, lo que puede generar cargos de tu proveedor.
+journal.window.stats.backlog.redo.confirm.day.own.key = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste, lo que puede generar cargos de tu proveedor.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] { $count } paso restante
@@ -1333,7 +1333,7 @@ journal.window.stats.progress.count.processed = { $quantity ->
    *[other] { $count } procesados
     }
 
-journal.window.stats.read.failure.retry = no se pudieron cargar las estadísticas. inténtalo de nuevo para actualizar esta vista. { $retry_start }vuelve a intentarlo{ $retry_end }
+journal.window.stats.read.failure.retry = no se pudieron cargar las estadísticas. vuelve a intentarlo para actualizar esta vista. { $retry_start }reintentar{ $retry_end }
 
 journal.window.stats.refresh.checked = se revisó justo ahora
 
@@ -1485,7 +1485,7 @@ journal.window.thinking.column.heading.recent.days = días recientes
 
 journal.window.thinking.column.heading.thoughts = pensamientos
 
-journal.window.thinking.confidential.attestation.checked = procesamiento confidencial listo · se puede conectar { $checked_at }
+journal.window.thinking.confidential.attestation.checked = procesamiento confidencial listo · accesible (última revisión: { $checked_at })
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
@@ -1647,7 +1647,7 @@ journal.window.thinking.copy.couldn.t.sign.out.of.chatgpt = no se pudo cerrar se
 
 journal.window.thinking.copy.couldn.t.start.signing.in.try = no se pudo empezar a iniciar sesión. vuelve a intentarlo en un momento.
 
-journal.window.thinking.copy.couldn.t.tell.why.local.setup = no se pudo saber por qué se detuvo la configuración local. revisa la consola de diagnóstico para los detalles.
+journal.window.thinking.copy.couldn.t.tell.why.local.setup = no se pudo saber por qué se detuvo la configuración local. revisa la consola de diagnóstico para ver los detalles.
 
 journal.window.thinking.copy.couldn.t.verify.the.service.nothing = no se pudo verificar el servicio. no se está enviando nada.
 
@@ -1831,7 +1831,7 @@ journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = no 
 
 journal.window.thinking.copy.something.went.wrong = algo salió mal
 
-journal.window.thinking.copy.speech.becomes.text.on.your.device = el habla se vuelve texto en tu dispositivo. tu audio no sale.
+journal.window.thinking.copy.speech.becomes.text.on.your.device = el habla se convierte en texto en tu dispositivo. tu audio no sale de él.
 
 journal.window.thinking.copy.start.over.with.chatgpt = empezar de nuevo con ChatGPT
 
@@ -1895,7 +1895,7 @@ journal.window.thinking.copy.this.local.model.isn.t.supported = este modelo loca
 
 journal.window.thinking.copy.transcribe.audio.on.the.service = transcribir el audio en el servicio
 
-journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = la transcripción está en espera. no se envía nada hasta que tu diario verifique el servicio. tu audio se queda en tu dispositivo y se transcribe después, si se completa la verificación.
+journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = la transcripción está en espera. no se envía nada hasta que tu diario verifique el servicio. tu audio se queda en tu dispositivo y se transcribe después, una vez superada la verificación.
 
 journal.window.thinking.copy.try.checking.again.in.a.moment = vuelve a revisar en un momento.
 
@@ -1905,7 +1905,7 @@ journal.window.thinking.copy.try.starting.local.again = volver a iniciar el razo
 
 journal.window.thinking.copy.trying.local.thinking.again = volviendo a intentar el razonamiento local
 
-journal.window.thinking.copy.tuning = ajustando
+journal.window.thinking.copy.tuning = ajuste
 
 journal.window.thinking.copy.turn.it.off.any.time.it = desactívalo cuando quieras. el cambio se aplica a lo próximo que digas.
 
@@ -1953,7 +1953,7 @@ journal.window.thinking.copy.which.model.should.processing.use = ¿qué modelo d
 
 journal.window.thinking.copy.which.model.should.your.key.use = ¿qué modelo debe usar tu clave?
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = si lo desactivas, el procesamiento pide al modelo que no razone, aunque algunos lo hacen igual. actívalo para darle margen de razonamiento hasta terminar. el procesamiento está optimizado para funcionar sin él.
+journal.window.thinking.copy.while.this.is.off.processing.asks = mientras esté desactivado, el procesamiento pide a tu modelo que no razone, aunque algunos modelos razonan igual. actívalo para que tu modelo razone, con margen para terminar. el procesamiento está optimizado para funcionar bien sin razonamiento.
 
 journal.window.thinking.copy.you.can.try.setup.again.when = puedes volver a intentar la configuración cuando quieras.
 
@@ -1991,7 +1991,7 @@ journal.window.thinking.copy.your.sign.in.s.confidential.processing = el procesa
 
 journal.window.thinking.disclosure.label.current.template = plantilla actual
 
-journal.window.thinking.disclosure.label.exact.ids = ids exactos
+journal.window.thinking.disclosure.label.exact.ids = ID exactos
 
 journal.window.thinking.disclosure.label.processing.details = detalles del procesamiento
 
@@ -1999,7 +1999,7 @@ journal.window.thinking.disclosure.label.show.the.numbers = mostrar los números
 
 journal.window.thinking.endpoint.clear.confirm.action = borrar endpoint
 
-journal.window.thinking.endpoint.clear.confirm.body = quita la configuración de tu endpoint y devuelve el razonamiento a tu modelo local. si todavía no configuraste el modelo local, pausa el razonamiento. todo lo que ya está en tu diario queda intacto.
+journal.window.thinking.endpoint.clear.confirm.body = quita la configuración de tu endpoint y devuelve el razonamiento a tu modelo local, o lo pone en pausa si todavía no configuraste el modelo local. todo lo que ya está en tu diario queda intacto.
 
 journal.window.thinking.endpoint.clear.confirm.cancel = conservar endpoint
 
@@ -2125,9 +2125,9 @@ journal.window.thinking.lane.current.can.continue = todavía puedes usar { $acti
 
 journal.window.thinking.lane.description.model.requests.stay.on.your.journal = las solicitudes al modelo se quedan en la computadora de tu diario.
 
-journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = { $slot1 } ejecuta el modelo en GPUs confidenciales.
+journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = { $slot1 } ejecuta el modelo en GPU confidenciales.
 
-journal.window.thinking.lane.description.your.journal.sends.model.requests.to = tu diario envía las solicitudes del modelo al proveedor o endpoint que eliges. las claves del proveedor se quedan en tu diario.
+journal.window.thinking.lane.description.your.journal.sends.model.requests.to = tu diario envía las solicitudes para el modelo al proveedor o endpoint que elijas. las claves del proveedor se quedan en tu diario.
 
 journal.window.thinking.lane.early.access.the.services.portal.shows.how.to = el portal de servicios muestra cómo obtenerlo.
 
@@ -2647,7 +2647,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.changed.c
 
 journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = el razonamiento local no puede iniciarse en este dispositivo.
 
-journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = el modelo tiene que ser una cadena no vacía.
+journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model tiene que ser una cadena no vacía.
 
 journal.window.thinking.thinking.response.error.or.detail.no.data.provided = No se proporcionaron datos
 
@@ -2765,7 +2765,7 @@ journal.window.thinking.visible.text.this.run.doesn.t.have.a = esta ejecución n
 
 journal.window.thinking.visible.text.this.run.is.still.in.progress = esta ejecución todavía está en curso.
 
-journal.window.thinking.visible.text.this.uses.the.current.template.and = usa la plantilla y los ajustes de ahora, no todas las instrucciones de esa ejecución. puede haber marcadores de posición vacíos.
+journal.window.thinking.visible.text.this.uses.the.current.template.and = usa la plantilla y la configuración de ahora, no todas las instrucciones de esa ejecución. puede haber marcadores de posición vacíos.
 
 journal.window.thinking.visible.text.thoughts.per.hour = pensamientos por hora
 
@@ -3281,7 +3281,7 @@ journal.window.oauth.connect.button = conectar { $client_name }
 
 journal.window.oauth.connect.heading = { $client_name } quiere conectar con tu diario.
 
-journal.window.oauth.connect.return = cuando termines, vuelve a { $return_host }.
+journal.window.oauth.connect.return = cuando termines, volverá a { $return_host }.
 
 journal.window.oauth.connect.return.and.scope = cuando termines, volverá a { $return_host }. puede guardar y recuperar sus propias notas. otras lecturas del diario se mantienen dentro de lo que elijas.
 
@@ -3423,9 +3423,9 @@ journal.window.talent.pulse.gap.activity.id = a la actividad completada le falta
 
 journal.window.talent.pulse.gap.activity.missing = no se encontró el registro de actividad: { $facet }/{ $activity }
 
-journal.window.talent.pulse.gap.awareness.current = no se pudo leer la conciencia actual: { $error }
+journal.window.talent.pulse.gap.awareness.current = no se pudo leer el contexto actual: { $error }
 
-journal.window.talent.pulse.gap.awareness.import = no se pudo leer la conciencia de importación: { $error }
+journal.window.talent.pulse.gap.awareness.import = no se pudo leer el contexto de importación: { $error }
 
 journal.window.talent.pulse.gap.day = a la unidad completada le falta el día de la fuente
 
@@ -3447,7 +3447,7 @@ journal.window.talent.pulse.title.unavailable = resumen no disponible
 
 journal.window.talent.story.line.message.owner = Dicho en un mensaje con fecha { $date }: "{ $quote }"
 
-journal.window.talent.story.line.owner = Dijo: "{ $quote }"
+journal.window.talent.story.line.owner = Dicho: "{ $quote }"
 
 journal.window.talent.story.message.agent = Tu agente dijo en un mensaje con fecha { $date }: "{ $quote }"
 
@@ -3507,7 +3507,7 @@ journal.window.agents.ideas.uses.transcripts = usa transcripciones
 
 journal.window.agents.permission.kind.womens.health.label = ciclo y embarazo
 
-journal.window.agents.permission.kind.womens.health.description = ciclo menstrual, fertilidad, embarazo y registros relacionados de tus fuentes de cuerpo. requiere cuerpo.
+journal.window.agents.permission.kind.womens.health.description = ciclo menstrual, fertilidad, embarazo y registros relacionados de tus fuentes de datos corporales. requiere el permiso "cuerpo".
 
 journal.window.agents.activity.reason.read.womens.health = esta conexión no tiene permiso para leer datos de ciclo y embarazo
 
@@ -3561,7 +3561,7 @@ journal.window.sol.link.fit.blocked.platform = el razonamiento local no está di
 
 journal.window.thinking.setup.spare.summary = ¿quieres usar otra computadora para tu diario?
 
-journal.window.thinking.setup.spare.body = también puedes ejecutar tu diario en otra computadora de escritorio o en una que siempre esté encendida y conectarte desde esta por tu red. termina la configuración aquí primero o instala solstone directamente en esa computadora.
+journal.window.thinking.setup.spare.body = también puedes ejecutar tu diario en otra computadora de escritorio o en una que siempre esté encendida y conectarte desde esta por tu red. termina aquí primero la configuración inicial o instala solstone directamente en esa computadora.
 
 journal.window.thinking.lane.fact.computer.label = en la computadora de tu diario
 
@@ -3587,7 +3587,7 @@ journal.window.thinking.lane.schedule.display = fuera de horario · cuando la pa
 
 journal.window.thinking.lane.schedule.paused = fuera de horario · en pausa
 
-journal.window.thinking.chatgpt.model.lightness = un modelo más pequeño y rápido funciona bien para los resúmenes diarios del diario y te permite aprovechar más tu uso. la opción para que el modelo razone más tiempo está desactivada de forma predeterminada.
+journal.window.thinking.chatgpt.model.lightness = un modelo más pequeño y rápido funciona bien para los resúmenes cotidianos del diario y te permite aprovechar más tu uso. la opción para que el modelo razone más tiempo está desactivada de forma predeterminada.
 
 journal.window.thinking.local.standby.deferred.pill = fuera de horario
 
@@ -3734,9 +3734,9 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.language = la
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = la transcripción de audio vuelve a la computadora de tu diario. la transcripción en { $language } no está disponible en esta versión, así que las transcripciones del habla en { $language } no se van a poder leer.
 
-journal.window.thinking.confidential.off.speech.clause.unknown = no se pudo confirmar si los archivos de habla locales en { $language } están listos en la computadora de tu diario, así que las grabaciones configuradas en { $language } pueden esperar hasta que eso se compruebe.
+journal.window.thinking.confidential.off.speech.clause.unknown = no se pudo confirmar si los archivos de habla locales en { $language } están listos en la computadora de tu diario, así que las grabaciones configuradas en { $language } pueden esperar hasta que eso se revise.
 
-journal.window.thinking.confidential.off.speech.clause.unknown.generic = no se pudo confirmar si los archivos de habla locales están listos en la computadora de tu diario, así que las grabaciones pueden esperar hasta que eso se compruebe.
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = no se pudo confirmar si los archivos de habla locales están listos en la computadora de tu diario, así que las grabaciones pueden esperar hasta que eso se revise.
 
 journal.window.thinking.confidential.off.body.dynamic.key = el razonamiento nuevo vuelve a usar tu clave de { $provider }. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.
 

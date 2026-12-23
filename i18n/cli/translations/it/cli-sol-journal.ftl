@@ -18,7 +18,7 @@ journal.cli.journal.archive.encode.source = origine dell'archivio compresso: { $
 
 journal.cli.journal.archive.encode.write = scrittura dell'archivio compresso: { $detail }
 
-journal.cli.journal.archive.encode.writer = writer dell'archivio compresso non valido: { $reason }
+journal.cli.journal.archive.encode.writer = output dell'archivio compresso non valido: { $reason }
 
 journal.cli.journal.archive.export.help = Uso: { $syntax }{ $line_break }{ $line_break }crea un { $token_zip } del tuo diario, incluse le impostazioni e le credenziali.{ $line_break }registri di elaborazione, indici ricostruibili e cache, lock e file temporanei sono esclusi.{ $line_break }con un filtro di data, sono inclusi solo i giorni selezionati.
 
@@ -48,11 +48,11 @@ journal.cli.journal.archive.fact.block.device = dispositivo a blocchi
 
 journal.cli.journal.archive.fact.character.device = dispositivo a caratteri
 
-journal.cli.journal.archive.fact.could.not.determine.writer.position = non è stato possibile determinare la posizione del writer
+journal.cli.journal.archive.fact.could.not.determine.writer.position = non è stato possibile determinare la posizione di scrittura
 
-journal.cli.journal.archive.fact.could.not.read.writer.flags = non è stato possibile leggere i flag del writer
+journal.cli.journal.archive.fact.could.not.read.writer.flags = non è stato possibile leggere i flag del file di output
 
-journal.cli.journal.archive.fact.could.not.stat.writer = non è stato possibile eseguire stat del writer
+journal.cli.journal.archive.fact.could.not.stat.writer = non è stato possibile eseguire stat sul file di output
 
 journal.cli.journal.archive.fact.directory = directory
 
@@ -154,7 +154,7 @@ journal.cli.journal.archive.import.log = non è stato possibile scrivere il regi
 
 journal.cli.journal.archive.import.magic = firma dell'archivio compresso non riconosciuta
 
-journal.cli.journal.archive.import.marker = applicato il contenuto dell'archivio compresso. Impossibile aggiornare il marcatore del flusso: { $detail }. Le modifiche restano applicate
+journal.cli.journal.archive.import.marker = il contenuto dell'archivio compresso è stato applicato, ma non è stato possibile aggiornare il marcatore del flusso: { $detail }. le modifiche restano applicate
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -170,7 +170,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } non è { $token_utf
 
 journal.cli.journal.archive.import.path.outside = { $path } è fuori dal diario
 
-journal.cli.journal.archive.import.publish = impossibile applicare l'unione dell'archivio compresso: { $detail }
+journal.cli.journal.archive.import.publish = non è stato possibile applicare l'unione dell'archivio compresso: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = questo diario ha unito '{ $source_id }' in '{ $survivor }', e le unioni non si possono annullare, quindi questo archivio compresso non si può importare
 
@@ -184,9 +184,9 @@ journal.cli.journal.archive.import.segment.changed = è cambiato un segmento app
 
 journal.cli.journal.archive.import.segment.symlink = collegamento simbolico nel segmento
 
-journal.cli.journal.archive.import.space = spazio libero insufficiente in { $path }: { $available } disponibile, { $required } richiesto
+journal.cli.journal.archive.import.space = spazio libero insufficiente in { $path }: { $available } disponibili, { $required } richiesti
 
-journal.cli.journal.archive.import.stage = non è stato possibile scrivere la preparazione in { $path }: { $detail }
+journal.cli.journal.archive.import.stage = non è stato possibile scrivere nell'area di preparazione in { $path }: { $detail }
 
 journal.cli.journal.archive.import.stage.changed = la directory superiore della preparazione dell'archivio compresso è cambiata
 
@@ -248,7 +248,7 @@ journal.cli.journal.archive.negative.identity = l'identità dell'origine è nega
 
 journal.cli.journal.archive.negative.size = la dimensione del file regolare è negativa
 
-journal.cli.journal.archive.offload.degraded = avviso: impossibile leggere tutto il registro dell'trasferimento. Alcune registrazioni meno recenti potrebbero trovarsi solo nel tuo backup ed essere assenti da questo { $token_zip }.
+journal.cli.journal.archive.offload.degraded = avviso: non è stato possibile leggere tutto il registro del trasferimento. alcune registrazioni meno recenti potrebbero trovarsi solo nel tuo backup ed essere assenti da questo { $token_zip }.
 
 journal.cli.journal.archive.offload.note = { $days ->
     [one] nota: { $days } giorno ({ $size }) di registrazioni meno recenti si trova solo nel tuo backup ed è assente da questo { $token_zip }.
@@ -286,7 +286,7 @@ journal.cli.journal.archive.root.name = la radice del diario non ha un nome di f
 
 journal.cli.journal.archive.root.parent = la radice del diario non ha una directory superiore
 
-journal.cli.journal.archive.scratch.name = impossibile riservare un file temporaneo esclusivo per l'archivio compresso
+journal.cli.journal.archive.scratch.name = non è stato possibile riservare un file temporaneo esclusivo per l'archivio compresso
 
 journal.cli.journal.archive.skipped = { $token_solstone_journal_archive_export }: elementi di primo livello saltati: { $skipped }
 
@@ -297,9 +297,9 @@ journal.cli.journal.archive.skipped.symlinks = { $count ->
     }
 
 journal.cli.journal.archive.skipped.symlinks.more = { $more ->
-    [one] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). Le esportazioni non seguono i link simbolici.
-    [many] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). Le esportazioni non seguono i link simbolici.
-   *[other] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). Le esportazioni non seguono i link simbolici.
+    [one] nota: omessi { $count } link simbolici ({ $paths } e { $more } altro). le esportazioni non seguono i link simbolici.
+    [many] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). le esportazioni non seguono i link simbolici.
+   *[other] nota: omessi { $count } link simbolici ({ $paths } e altri { $more }). le esportazioni non seguono i link simbolici.
     }
 
 journal.cli.journal.archive.source.budget = radice del diario non supportata { $path }: l'origine dell'archivio compresso supera il limite di inventario
@@ -476,7 +476,7 @@ journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = aper
 
 journal.cli.journal.archive.target.io.open.archive.output.parent = apertura della directory superiore dell'output dell'archivio non riuscita per { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = impossibile mantenere l'handle della directory di destinazione convalidata per { $path }: { $detail }
+journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = non è stato possibile mantenere l'handle della directory di destinazione convalidata per { $path }: { $detail }
 
 journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = rivalidazione della directory superiore ammessa dell'output dell'archivio non riuscita per { $path }: { $detail }
 
@@ -500,7 +500,7 @@ journal.cli.journal.archive.target.windows.io = output dell'archivio { $path }: 
 
 journal.cli.journal.archive.target.windows.unsafe = output dell'archivio non sicuro { $path }: { $reason }
 
-journal.cli.journal.archive.temp.name = impossibile riservare un nome temporaneo univoco per l'archivio compresso
+journal.cli.journal.archive.temp.name = non è stato possibile riservare un nome temporaneo univoco per l'archivio compresso
 
 journal.cli.journal.archive.to.invalid = { $token_to } deve essere una data valida nel formato { $token_yyyymmdd }
 
@@ -602,7 +602,7 @@ journal.cli.journal.facet.doctor.links.repaired = Collegamenti di entità ripara
 
 journal.cli.journal.facet.doctor.links.rescan = Esegui '{ $rescan_command }' per aggiornare l'indice.
 
-journal.cli.journal.facet.doctor.lock.failed = impossibile acquisire il lock della faccetta: { $error }
+journal.cli.journal.facet.doctor.lock.failed = non è stato possibile acquisire il lock della faccetta: { $error }
 
 journal.cli.journal.facet.doctor.maintenance.heading = Errori di manutenzione dopo l'applicazione delle unioni
 
@@ -764,7 +764,7 @@ journal.cli.journal.facet.link.repair.named = la cartella per '{ $id }' nella fa
 
 journal.cli.journal.facet.link.successor.missing = non si trova l'entità di destinazione dell'unione
 
-journal.cli.journal.facet.log.action.queue = impossibile accodare l'aggiornamento della ricerca per il registro delle azioni: { $error }
+journal.cli.journal.facet.log.action.queue = non è stato possibile accodare l'aggiornamento della ricerca per il registro delle azioni: { $error }
 
 journal.cli.journal.facet.log.detections.queue = rilevamenti di faccetta non in coda per la ricerca facet={ $facet } cause={ $error }
 
@@ -870,7 +870,7 @@ journal.cli.journal.facet.record.link.invalid = il collegamento di entità della
 
 journal.cli.journal.facet.record.malformed.activity = non è stato possibile leggere le definizioni di attività in { $path } riga { $line }: { $reason }
 
-journal.cli.journal.facet.record.malformed.observation = osservazione malformata { $source } riga { $line }: { $reason }
+journal.cli.journal.facet.record.malformed.observation = osservazione malformata ({ $source }), riga { $line }: { $reason }
 
 journal.cli.journal.facet.record.marker.invalid = marcatore di fine riparazione del collegamento di entità della faccetta vuoto o malformato: { $path }
 
@@ -962,7 +962,7 @@ journal.cli.journal.help.status = uso: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.journal.help.usage = Uso: { $syntax }
 
-journal.cli.journal.helper.inspect = { $code }: impossibile ispezionare l'eseguibile nativo del diario: { $error }
+journal.cli.journal.helper.inspect = { $code }: non è stato possibile ispezionare l'eseguibile nativo del diario: { $error }
 
 journal.cli.journal.helper.missing.mac = { $code }: { $path }. Reinstalla l'app del diario.
 
@@ -976,17 +976,17 @@ journal.cli.journal.host.path.utf8 = non è stato possibile risolvere il percors
 
 journal.cli.journal.host.status.absent = Diario: { $path }{ $line_break }Fonte: { $source }{ $line_break }Esiste: no{ $line_break }Giorni: { $days }
 
-journal.cli.journal.host.status.directory = impossibile leggere lo stato del diario nativo: la radice del diario non è una directory: { $path }
+journal.cli.journal.host.status.directory = non è stato possibile leggere lo stato del diario nativo: la radice del diario non è una directory: { $path }
 
 journal.cli.journal.host.status.exists = Diario: { $path }{ $line_break }Fonte: { $source }{ $line_break }Esiste: sì{ $line_break }Giorni: { $days }
 
-journal.cli.journal.host.status.inspect = impossibile leggere lo stato del diario nativo: errore nell'ispezione di { $path }: { $error }
+journal.cli.journal.host.status.inspect = non è stato possibile leggere lo stato del diario nativo: errore nell'ispezione di { $path }: { $error }
 
 journal.cli.journal.host.status.mark = Marca: { $mark }
 
 journal.cli.journal.host.status.mark.unavailable = non disponibile ora
 
-journal.cli.journal.host.status.utf8 = impossibile leggere lo stato del diario nativo: il percorso risolto non è codificato in UTF-8 valido
+journal.cli.journal.host.status.utf8 = non è stato possibile leggere lo stato del diario nativo: il percorso risolto non è codificato in UTF-8 valido
 
 journal.cli.journal.indexer.argument.argument = argomento imprevisto
 
@@ -1198,7 +1198,7 @@ journal.cli.journal.indexer.edge.event = il timestamp dell'evento è fuori dall'
 
 journal.cli.journal.indexer.edge.integer = il campo intero dell'arco { $field } è fuori dall'intervallo { $integer }
 
-journal.cli.journal.indexer.edge.json = impossibile leggere il { $json } di origine degli archi per { $path }: { $error }
+journal.cli.journal.indexer.edge.json = non è stato possibile leggere il { $json } di origine degli archi per { $path }: { $error }
 
 journal.cli.journal.indexer.edge.kind = Tipo di arco sconosciuto: { $kind }
 
@@ -1228,7 +1228,7 @@ journal.cli.journal.indexer.edge.unsupported = il campo dell'arco { $field } non
 
 journal.cli.journal.indexer.error.file = rescan-file non riuscito: { $detail }
 
-journal.cli.journal.indexer.error.rebuild = ricostruzione dell'arco non riuscita: { $detail }
+journal.cli.journal.indexer.error.rebuild = ricostruzione degli archi non riuscita: { $detail }
 
 journal.cli.journal.indexer.error.reset = reimpostazione non riuscita: { $detail }
 
@@ -1274,7 +1274,7 @@ journal.cli.journal.indexer.generation.locked = generazione: { $generation } (qu
 
 journal.cli.journal.indexer.generation.writable = generazione: { $generation } (questa versione legge fino a { $known }; scrivibile: sì)
 
-journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }applica gli aggiornamenti della ricerca in coda. { $force_flag } include i tentativi rimandati.{ $line_break }{ $budget_seconds_flag } ferma l'elaborazione dopo N secondi. con meno di 300 secondi, l'aggiornamento dell'intero diario resta in coda.
+journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }applica gli aggiornamenti della ricerca in coda. { $force_flag } include i tentativi rimandati.{ $line_break }{ $budget_seconds_flag } ferma l'elaborazione dopo N secondi. se restano meno di 300 secondi, l'aggiornamento dell'intero diario non parte e resta in coda.
 
 journal.cli.journal.indexer.help.main = Uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
@@ -1294,7 +1294,7 @@ journal.cli.journal.indexer.hidden.week = non si può stabilire che cosa resta f
 
 journal.cli.journal.indexer.hidden.weeks = non si può stabilire che cosa resta fuori dalle pagine della settimana: { $path } non si può leggere
 
-journal.cli.journal.indexer.merge.commit = l'indice è corretto, manca solo la compattazione: impossibile eseguire il commit dell'unione { $fts }: { $error }
+journal.cli.journal.indexer.merge.commit = l'indice è corretto, manca solo la compattazione: non è stato possibile eseguire il commit dell'unione { $fts }: { $error }
 
 journal.cli.journal.indexer.merge.failed = l'indice è corretto, manca solo la compattazione: unione { $fts } non riuscita: { $error }
 
@@ -1486,9 +1486,9 @@ journal.cli.journal.indexer.store.original = non è stato possibile controllare 
 
 journal.cli.journal.indexer.store.outside = il file è fuori dalla directory del diario: { $path }
 
-journal.cli.journal.indexer.stream.json = impossibile analizzare il { $syntax } del marcatore di flusso in { $path }: { $error }
+journal.cli.journal.indexer.stream.json = non è stato possibile analizzare il { $syntax } del marcatore di flusso in { $path }: { $error }
 
-journal.cli.journal.indexer.stream.path = impossibile determinare il percorso del marcatore di flusso per { $rel_segment }: { $error }
+journal.cli.journal.indexer.stream.path = non è stato possibile determinare il percorso del marcatore di flusso per { $rel_segment }: { $error }
 
 journal.cli.journal.indexer.stream.read = lettura del marcatore di flusso non riuscita per { $path }: { $error }
 
@@ -1602,11 +1602,11 @@ journal.cli.journal.notify.error.value = { $invocation }: errore: argomento { $o
 
 journal.cli.journal.notify.failed = Non è stato possibile inviare la notifica ({ $channel } è in esecuzione?)
 
-journal.cli.journal.notify.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }Invia una notifica tramite { $channel }{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $positional }testo del messaggio di notifica{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }titolo della notifica{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } nome dell'icona (predefinito: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }nome dell'evento (predefinito: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }percorso URL da aprire al clic{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }nome dell'app di origine{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }testo o numero del badge{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        ignora automaticamente dopo N millisecondi{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }impedisci di ignorare la notifica{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Abilita l'output dettagliato{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Abilita il registro di debug
+journal.cli.journal.notify.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }Invia una notifica tramite { $channel }{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $positional }testo del messaggio di notifica{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }titolo della notifica{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }nome dell'icona { $icon_set } (predefinito: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }nome dell'evento (predefinito: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }percorso URL da aprire al clic{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }nome dell'app di origine{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }testo o numero del badge{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        ignora automaticamente dopo N millisecondi{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }impedisci di ignorare la notifica{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }Abilita l'output dettagliato{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }Abilita il registro di debug
 
 journal.cli.journal.notify.sent = Notifica inviata
 
-journal.cli.journal.notify.utf8 = notify nativo del diario non riuscito: i tuoi argomenti non sono codificati in UTF-8 valido
+journal.cli.journal.notify.utf8 = notify nativo del diario non riuscito: gli argomenti forniti non sono codificati in UTF-8 valido
 
 journal.cli.journal.process.admission = non è stato possibile autorizzare il processo del diario: { $detail }
 
@@ -1888,7 +1888,7 @@ journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = 
 
 journal.cli.sol.entities.detect.entity.detected.for = Entità '{ $entity_name }' rilevata per { $day }.
 
-journal.cli.sol.entities.dismiss.merge.candidate.dismiss.result.for = esito dell'operazione di ignorare la candidatura { $source_slug } -> { $target_slug }: { $status }
+journal.cli.sol.entities.dismiss.merge.candidate.dismiss.result.for = esito dell'operazione di ignorare il candidato { $source_slug } -> { $target_slug }: { $status }
 
 journal.cli.sol.entities.dismiss.merge.candidate.dismissed.merge.candidate = Ignorato il candidato all'unione: { $source_slug } -> { $target_slug }
 
@@ -2520,7 +2520,7 @@ journal.cli.sol.help.command.entities.dismiss.merge.candidate = Scarta un candid
 
 journal.cli.sol.help.command.entities.entity.history = Mostra le versioni persistenti dell’identità (esclusa la cronologia dei legami).
 
-journal.cli.sol.help.command.entities.history = Mostra la prova di connessione registrata per una coppia di entità.
+journal.cli.sol.help.command.entities.history = Mostra le prove registrate che collegano una coppia di entità.
 
 journal.cli.sol.help.command.entities.list = Elenca le entità di una faccetta.
 
@@ -2576,7 +2576,7 @@ journal.cli.sol.help.command.journal.agents = Elenca i risultati degli agenti di
 
 journal.cli.sol.help.command.journal.facet.create = Crea una nuova faccetta.{ $line_break }{ $line_break }{ $consent_flag } registra nel registro di audit della faccetta che chi possiede il diario{ $line_break }l'ha approvato. Un agente lo passa dopo che quella persona approva una modifica proposta{ $line_break }dall'agente, non per una chiesta da quella persona. Non cambia ciò che viene creato.
 
-journal.cli.sol.help.command.journal.facet.delete = Sposta la faccetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Nel registro delle azioni del diario ogni{ $line_break }eliminazione risulta approvata da chi possiede il diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
+journal.cli.sol.help.command.journal.facet.delete = Sposta la faccetta e il suo contenuto nel cestino. Si possono ripristinare fino alla cancellazione definitiva.{ $line_break }{ $line_break }Il comando si ferma senza { $yes_flag }. Nel registro delle azioni del diario ogni{ $line_break }eliminazione risulta approvata da chi possiede il diario. Il comando accetta { $consent_flag },{ $line_break }che non cambia nulla.
 
 journal.cli.sol.help.command.journal.facet.mute = Silenzia una faccetta (nascondila dagli elenchi predefiniti).
 
@@ -2652,7 +2652,7 @@ journal.cli.sol.help.command.settings.keys.set = Imposta una chiave API nella co
 
 journal.cli.sol.help.command.settings.keys.show = Mostra lo stato della chiave API configurata.
 
-journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza conservarle per impostazione predefinita.
+journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza salvare il risultato per impostazione predefinita.
 
 journal.cli.sol.help.command.settings.processing.set = Imposta la modalità differita e la finestra per elaborare i lavori in coda.
 
@@ -2692,7 +2692,7 @@ journal.cli.sol.help.command.speakers.dismiss.cluster = Nascondi dagli elenchi u
 
 journal.cli.sol.help.command.speakers.dismissals = Elenca le esclusioni consolidate dei cluster di parlanti.
 
-journal.cli.sol.help.command.speakers.identify = Identifica un cluster scoperto di parlanti sconosciuti.
+journal.cli.sol.help.command.speakers.identify = Identifica un cluster scoperto di un parlante sconosciuto
 
 journal.cli.sol.help.command.speakers.identify.operation = Mostra un'operazione di identificazione del parlante oscurata.
 
@@ -2710,7 +2710,7 @@ journal.cli.sol.help.command.speakers.owner.ready = controlla se il rilevamento 
 
 journal.cli.sol.help.command.speakers.presence = Mostra chi era presente vicino alla voce sconosciuta individuata.
 
-journal.cli.sol.help.command.speakers.propagate.correction = Mostra l'anteprima o applica la propagazione della correzione nell'ambito.{ $line_break }{ $line_break }L'inversione usa lo stesso verbo con i due id dei parlanti scambiati.
+journal.cli.sol.help.command.speakers.propagate.correction = Mostra l'anteprima o applica la propagazione mirata della correzione.{ $line_break }{ $line_break }L'inversione usa lo stesso verbo con i due id dei parlanti scambiati.
 
 journal.cli.sol.help.command.speakers.rebuild.owner = Ricostruisci il centroide della voce di chi possiede il diario dai tag manuali attuali per quella voce.
 
@@ -2734,7 +2734,7 @@ journal.cli.sol.help.command.speakers.suggest = Suggerisci opportunità di cura 
 
 journal.cli.sol.help.command.speakers.tag.owner = Etichetta una frase come voce di chi possiede il diario.
 
-journal.cli.sol.help.command.speakers.wipe = Sposta ogni file di voce dei parlanti nel diario nel cestino.{ $line_break }{ $line_break }Senza { $commit_flag }, stampa un rapporto di ciò che verrebbe spostato. Con{ $line_break }{ $commit_flag }, sposta gli NPZ degli embedding dei segmenti, le etichette/correzioni dei parlanti,{ $line_break }le impronte vocali per entità, i centroidi di chi possiede il diario, l'istantanea del relativo candidato{ $line_break }e il pool dei candidati nel cestino, dove si possono recuperare finché{ $line_break }non vengono cancellati. { $erase_flag } li cancella subito, invece.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } li rimuove anche dai tuoi backup e{ $line_break }{ $not_from_backups_flag } li lascia lì. Senza nessuno dei due, l'impostazione del cestino{ $line_break }decide.
+journal.cli.sol.help.command.speakers.wipe = Sposta nel cestino ogni file di voce dei parlanti presente nel diario.{ $line_break }{ $line_break }Senza { $commit_flag }, stampa un rapporto di ciò che verrebbe spostato. Con{ $line_break }{ $commit_flag }, sposta gli NPZ degli embedding dei segmenti, le etichette/correzioni dei parlanti,{ $line_break }le impronte vocali per entità, i centroidi di chi possiede il diario, l'istantanea del relativo candidato{ $line_break }e il pool dei candidati nel cestino, dove si possono recuperare finché{ $line_break }non vengono cancellati. { $erase_flag } li cancella subito, invece.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } li rimuove anche dai tuoi backup e{ $line_break }{ $not_from_backups_flag } li lascia lì. Senza nessuno dei due, l'impostazione del cestino{ $line_break }decide.
 
 journal.cli.sol.help.command.status.top.level = Mostra lo stato di rete del diario.
 
@@ -3005,7 +3005,7 @@ journal.cli.sol.link.bundle.none = nessun pacchetto di link trovato sotto { $pat
 
 journal.cli.sol.link.bundle.path.missing = pacchetto { $pl } non trovato: { $path }
 
-journal.cli.sol.link.bundle.peer.invalid = non valido { $peer_json } in { $path }: { $error }
+journal.cli.sol.link.bundle.peer.invalid = { $peer_json } non valido in { $path }: { $error }
 
 journal.cli.sol.link.confirm.done = la marca del tuo diario è già confermata. non c'è niente da fare.{ $line_break }
 
@@ -3148,7 +3148,7 @@ journal.cli.sol.link.serve.forward.relay = inoltro di { $value_127_0_0_1 }{ $por
 journal.cli.sol.link.serve.forward.relay.unnamed = inoltro di { $value_127_0_0_1 }{ $port } -> il tuo diario solo tramite relay{ $line_break }
 
 
-journal.cli.sol.link.serve.mark.unnamed = questo bundle di link non ha un id del diario, quindi non si può nominare. esegui di nuovo { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.serve.mark.unnamed = questo pacchetto di link non ha un id del diario, quindi non si può nominare. esegui di nuovo { $solstone_link_join }.{ $line_break }
 
 journal.cli.sol.link.serve.policy.conflict = argomento { $direct }: non consentito con l'argomento { $relay_only }
 
@@ -3162,7 +3162,7 @@ journal.cli.sol.link.serve.unavailable = L'inoltro tramite link non è disponibi
 
 journal.cli.sol.link.serve.usage.error = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: errore: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = avviso: uso di sviluppo solo su sistemi attendibili.{ $line_break }questo ponte concede a chi lo chiama in locale tutti i permessi { $api } del titolare abbinato al diario.{ $line_break }eseguilo solo dove ti fidi di tutto il software in esecuzione su questo sistema.
+journal.cli.sol.link.serve.warning = avviso: uso di sviluppo solo su sistemi attendibili.{ $line_break }questo ponte concede a chi lo chiama in locale tutti i permessi { $api } di chi possiede il diario abbinato.{ $line_break }eseguilo solo dove ti fidi di tutto il software in esecuzione su questo sistema.
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ciò offre meno certezza di una connessione diretta.
 
@@ -3182,7 +3182,7 @@ journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }se hai reimp
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: errore: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = uso: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Mostra lo stato del link e la versione rilevata del diario remoto.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del bundle di link (il predefinito è l'unico link abbinato){ $line_break }
+journal.cli.sol.link.status.help = uso: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Mostra lo stato del link e la versione rilevata del diario remoto.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del pacchetto di link (il predefinito è l'unico link abbinato){ $line_break }
 
 journal.cli.sol.link.status.label = Etichetta: { $label }{ $line_break }
 
@@ -3282,7 +3282,7 @@ journal.cli.sol.skills.agent.required = { $skill_command }: errore: { $agent_fla
 
 journal.cli.sol.skills.argument.invalid = { $skill_command }: errore: argomento { $argument } non riconosciuto
 
-journal.cli.sol.skills.bundle.linked = lo skill in bundle contiene elementi collegati o speciali
+journal.cli.sol.skills.bundle.linked = lo skill incluso contiene elementi collegati o speciali
 
 journal.cli.sol.skills.cleanup.failed = aggiornamento dei tuoi skill: installato { $path }; pulizia del vecchio skill in { $backup } non riuscita: { $error }
 
@@ -3304,9 +3304,9 @@ journal.cli.sol.skills.file.utf = { $skill_file } non è un { $encoding } valido
 
 journal.cli.sol.skills.home.absolute = il percorso della directory home deve essere assoluto
 
-journal.cli.sol.skills.home.missing = { $solstone }: la home nativa degli skill non è disponibile. Imposta { $home } sulla tua directory home.
+journal.cli.sol.skills.home.missing = { $solstone }: la directory home per gli skill nativi non è disponibile. Imposta { $home } sulla tua directory home.
 
-journal.cli.sol.skills.identity.census = impossibile leggere l'inventario dei diari: { $detail }
+journal.cli.sol.skills.identity.census = non è stato possibile leggere l'inventario dei diari: { $detail }
 
 journal.cli.sol.skills.identity.home.must.be.absolute = il percorso della directory home deve essere assoluto
 
@@ -3506,7 +3506,7 @@ journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = Embedding salvati: {
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = Embedding saltati (duplicato): { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Embedding saltati (titolare): { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Embedding saltati (chi possiede il diario): { $count }
 
 journal.cli.sol.speakers.bootstrap.stats.entities.created = Entità create: { $count }
 
@@ -3526,11 +3526,11 @@ journal.cli.sol.speakers.build.from.tags.next.step = Prossimo passo: { $step }
 
 journal.cli.sol.speakers.build.from.tags.observed = Osservato: { $observed }
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = Centroide del titolare già confermato.
+journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = Il centroide di chi possiede il diario è già confermato.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = Centroide del titolare confermato dai tag manuali (principale: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = Il centroide di chi possiede il diario è stato confermato dai tag manuali (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = I tag manuali del titolare non sono pronti.
+journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = I tag manuali di chi possiede il diario non sono pronti.
 
 journal.cli.sol.speakers.build.from.tags.reason = Motivo: { $reason }
 
@@ -3541,7 +3541,7 @@ journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must 
 journal.cli.sol.speakers.correct.line.corrected = Corretto { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
-    [one] Mostrati { $shown } di { $total } segmento (limite { $limit })
+    [one] Mostrato { $shown } di { $total } segmento (limite { $limit })
     [many] Mostrati { $shown } di { $total } di segmenti (limite { $limit })
    *[other] Mostrati { $shown } di { $total } segmenti (limite { $limit })
     }
@@ -3596,7 +3596,7 @@ journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = I
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = Riprova con lo stesso { $option_request_id } { $request_id }.
 
-journal.cli.sol.speakers.identify.name.required.usage = Uso: { $command } { $syntax }{ $line_break }Prova '{ $help_command }' per aiuto.{ $line_break }{ $box_left } Errore { $box_top }{ $line_break }{ $box_edge } Valore non valido: il nome o { $entity_option } è obbligatorio{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
+journal.cli.sol.speakers.identify.name.required.usage = Uso: { $command } { $syntax }{ $line_break }Prova '{ $help_command }' per aiuto.{ $line_break }{ $box_left } Errore { $box_top }{ $line_break }{ $box_edge } Valore non valido: serve il nome o { $entity_option }{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = Errore: valore non valido per { $option_stream_layout }
 
@@ -3728,7 +3728,7 @@ journal.cli.sol.speakers.rebuild.owner.override.applied.true = Ricostruzione for
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = La ricostruzione non ha salvato il centroide di chi possiede il diario.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Il centroide di chi possiede il diario è stato ricostruito (principale: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Il centroide di chi possiede il diario è stato ricostruito (principal: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = Il centroide di chi possiede il diario è invariato; la prova corrisponde già.
 
@@ -3769,9 +3769,9 @@ journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Lasciato com’era: { $count } segmento con un file, o una scelta precedente su chi indica un nome, che non si può usare
-    [many] Lasciati com’erano: { $count } di segmenti con un file, o una scelta precedente su chi indica un nome, che non si può usare
-   *[other] Lasciati com’erano: { $count } segmenti con un file, o una scelta precedente su chi indica un nome, che non si può usare
+    [one] Lasciato com'era: { $count } segmento con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+    [many] Lasciati com'erano: { $count } di segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+   *[other] Lasciati com'erano: { $count } segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
     }
 
 journal.cli.sol.speakers.repair.status.left.rerun = Eseguire di nuovo la riparazione non li cambierà. I registri del tuo diario indicano ciascuno e il motivo.
@@ -4157,7 +4157,7 @@ journal.cli.sol.update.report.hold.off = gli aggiornamenti non sono più tratten
 
 journal.cli.sol.update.report.hold.on = gli aggiornamenti sono trattenuti.
 
-journal.cli.sol.update.report.hold.save = impossibile salvare il blocco dell'aggiornamento. controlla i permessi della tua directory dei dati.
+journal.cli.sol.update.report.hold.save = non è stato possibile salvare il blocco dell'aggiornamento. controlla i permessi della tua directory dei dati.
 
 journal.cli.sol.update.report.hold.unreadable = il blocco dell'aggiornamento non si può leggere.
 
@@ -4169,7 +4169,7 @@ journal.cli.sol.update.report.installer.failed = l'installazione non è riuscita
 
 journal.cli.sol.update.report.installer.fetch = non è stato possibile scaricare il programma di installazione.
 
-journal.cli.sol.update.report.installer.run = impossibile eseguire il programma di installazione.
+journal.cli.sol.update.report.installer.run = non è stato possibile eseguire il programma di installazione.
 
 journal.cli.sol.update.report.installer.tookover = aggiornato il tuo diario. ora si aggiorna nella stessa posizione con il programma di installazione { $brand }.
 
@@ -4246,7 +4246,7 @@ journal.cli.journal.init.usage.missing.name = passa un nome dopo { $cmd } (ad es
 journal.cli.sol.help.command.link.open = apri un diario servito nel tuo browser
 journal.cli.sol.link.open.error = { $solstone_link_open }: errore: { $error }{ $line_break }
 journal.cli.sol.link.open.failed = non è stato possibile ottenere un link per il browser da { $solstone_link_serve }. riprova.{ $line_break }
-journal.cli.sol.link.open.help = uso: { $solstone_link_open_usage }{ $line_break }{ $line_break }Apri nel browser il diario servito.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $path_arg }{ $space_13 }Pagina da aprire (predefinita: { $slash }){ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del bundle del link (per impostazione predefinita l'unico link abbinato){ $line_break }
+journal.cli.sol.link.open.help = uso: { $solstone_link_open_usage }{ $line_break }{ $line_break }Apri nel browser il diario servito.{ $line_break }{ $line_break }argomenti posizionali:{ $line_break }{ $path_arg }{ $space_13 }Pagina da aprire (predefinita: { $slash }){ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_5 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_2 }Etichetta del pacchetto di link (per impostazione predefinita l'unico link abbinato){ $line_break }
 journal.cli.sol.link.open.manual = apri questo link nel tuo browser entro 30 secondi. funziona una sola volta:{ $line_break }{ $url }{ $line_break }
 journal.cli.sol.link.open.manual.open = apri questo link nel tuo browser:{ $line_break }{ $url }{ $line_break }
 journal.cli.sol.link.open.old.serve = questo link è servito da una versione meno recente. riavvia { $solstone_link_serve }, poi riprova.{ $line_break }
@@ -4257,7 +4257,7 @@ journal.cli.sol.link.open.unverified = non è stato possibile confermare che il 
 journal.cli.sol.link.open.usage.error = uso: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: errore: { $error }{ $line_break }
 journal.cli.sol.link.serve.endpoint.failed = non è stato possibile creare l'endpoint privato per questo link, quindi { $solstone_link_serve } non si è avviato. riprova tra un momento.
 journal.cli.sol.link.serve.endpoint.in.use = un altro { $solstone_link_serve } è già in esecuzione per questo link. fermalo, poi riprova.
-journal.cli.sol.link.serve.help.access = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_9 }Etichetta del bundle del link{ $line_break }{ $port_port }{ $space_11 }Porta di loopback su cui servire (predefinita: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Sostituisci l'{ $url } del relay{ $line_break }{ $direct }{ $space_14 }Solo diretta: connettiti al diario tramite connessione{ $line_break }{ $space_24 }diretta, mai tramite il relay. usala quando il tuo diario{ $line_break }{ $space_24 }è raggiungibile direttamente (stessa rete/vpn) per evitare{ $line_break }{ $space_24 }la dipendenza dal relay.{ $line_break }{ $relay_only }{ $space_10 }Solo relay: connettiti al diario tramite il relay,{ $line_break }{ $space_24 }mai tramite connessione diretta. usalo quando non bisogna{ $line_break }{ $space_24 }tentare connessioni dirette, anche se il tuo diario è{ $line_break }{ $space_24 }raggiungibile in locale.{ $line_break }{ $open }{ $space_16 }Accesso aperto: qualsiasi account su questo computer può{ $line_break }{ $space_24 }usare la porta. senza di esso, { $solstone_link_serve }{ $line_break }{ $space_24 }risponde solo al tuo account: ai comandi { $solstone }{ $line_break }{ $space_24 }tramite l'endpoint privato e al tuo browser tramite{ $line_break }{ $space_24 }{ $solstone_link_open }.{ $line_break }
+journal.cli.sol.link.serve.help.access = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_9 }Etichetta del pacchetto di link{ $line_break }{ $port_port }{ $space_11 }Porta di loopback su cui servire (predefinita: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Sostituisci l'{ $url } del relay{ $line_break }{ $direct }{ $space_14 }Solo diretta: connettiti al diario tramite connessione{ $line_break }{ $space_24 }diretta, mai tramite il relay. usala quando il tuo diario{ $line_break }{ $space_24 }è raggiungibile direttamente (stessa rete/vpn) per evitare{ $line_break }{ $space_24 }la dipendenza dal relay.{ $line_break }{ $relay_only }{ $space_10 }Solo relay: connettiti al diario tramite il relay,{ $line_break }{ $space_24 }mai tramite connessione diretta. usalo quando non bisogna{ $line_break }{ $space_24 }tentare connessioni dirette, anche se il tuo diario è{ $line_break }{ $space_24 }raggiungibile in locale.{ $line_break }{ $open }{ $space_16 }Accesso aperto: qualsiasi account su questo computer può{ $line_break }{ $space_24 }usare la porta. senza di esso, { $solstone_link_serve }{ $line_break }{ $space_24 }risponde solo al tuo account: ai comandi { $solstone }{ $line_break }{ $space_24 }tramite l'endpoint privato e al tuo browser tramite{ $line_break }{ $space_24 }{ $solstone_link_open }.{ $line_break }
 journal.cli.sol.link.serve.private = questa porta risponde solo al tuo account. per aprire il tuo diario in un browser, esegui { $solstone_link_open }.
 journal.cli.sol.link.status.access.open = Accesso: qualsiasi account su questo computer; endpoint privato in { $endpoint }{ $line_break }
 journal.cli.sol.link.status.access.private = Accesso: solo il tuo account, in { $endpoint }{ $line_break }

@@ -1067,12 +1067,12 @@ journal.cli.journal.indexer.classification.incomplete = အမျိုးအစ
 journal.cli.journal.indexer.classification.mismatch = အမျိုးအစားခွဲမှု: ဖတ်ပြီးရပ်ထားသည့် နေရာ '{ $cursor }' တွင် စာရင်း မကိုက်ညီပါ (လုပ်ဆောင်ပြီး { $processed } ခု၊ ကျန် { $remaining } ခု၊ မတွေ့ { $missing } ခု၊ မခွဲရသေး { $unclassified } ခု)
 
 journal.cli.journal.indexer.classification.missing = { $missing ->
-   *[other] ဒေတာအတုံးများ၏ အမျိုးအစားခွဲမှု စာရင်းမကိုက်ပါ: အတန်း { $missing } ခု မပါပါ
+   *[other] အပိုင်းငယ်များ၏ အမျိုးအစားခွဲမှု စာရင်းမကိုက်ပါ: အတန်း { $missing } ခု မပါပါ
     }
 
 journal.cli.journal.indexer.classification.progress = အမျိုးအစားခွဲမှု: ဖတ်ပြီးရပ်ထားသည့် နေရာ '{ $cursor }' တွင် ဆက်လုပ်နေသည် (လုပ်ဆောင်ပြီး { $processed } ခု၊ ကျန် { $remaining } ခု၊ မတွေ့ { $missing } ခု၊ မခွဲရသေး { $unclassified } ခု)
 
-journal.cli.journal.indexer.classification.stall = ဒေတာအတုံးများအတွက် အမျိုးအစား ယခင်ကွက်လပ် ဖြည့်မှု ရပ်နေသည်: { $err }
+journal.cli.journal.indexer.classification.stall = အပိုင်းငယ်များအတွက် အမျိုးအစား ယခင်ကွက်လပ် ဖြည့်မှု ဆက်မလုပ်နိုင်ဘဲ ရပ်နေသည်: { $err }
 
 journal.cli.journal.indexer.classification.stalled = အမျိုးအစားခွဲမှု: '{ $path }' တွင် ရပ်နေသည် (လုပ်ဆောင်ပြီး { $processed } ခု၊ ကျန် { $remaining } ခု၊ မတွေ့ { $missing } ခု၊ မခွဲရသေး { $unclassified } ခု)
 
@@ -1158,11 +1158,11 @@ journal.cli.journal.indexer.files.calendar.listing = { $rel } အတွက် �
 
 journal.cli.journal.indexer.files.calendar.note.insert = { $rel } အတွက် ပြက္ခဒိန်မှတ်စု ထည့်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.files.chunk.group.offset.insert = { $rel } အတွက် ဒေတာအတုံးအုပ်စု၏ နေရာကွာဟချက်ကို ထည့်၍မရပါ: { $error }
+journal.cli.journal.indexer.files.chunk.group.offset.insert = { $rel } အတွက် အပိုင်းငယ်အုပ်စု၏ ခြားနားတန်ဖိုးကို ထည့်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.files.chunk.insert = { $rel } အတွက် ဒေတာအတုံး ထည့်၍မရပါ: { $error }
+journal.cli.journal.indexer.files.chunk.insert = { $rel } အတွက် အပိုင်းငယ် ထည့်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.files.chunk.source.mapping = { $rel } အတွက် ဒေတာအတုံးနှင့် ရင်းမြစ် တွဲဖက်၍မရပါ: { $error }
+journal.cli.journal.indexer.files.chunk.source.mapping = { $rel } အတွက် အပိုင်းငယ်နှင့် ရင်းမြစ် တွဲဖက်၍မရပါ: { $error }
 
 journal.cli.journal.indexer.files.classification.insert = { $rel } အတွက် အမျိုးအစား ထည့်၍မရပါ: { $error }
 

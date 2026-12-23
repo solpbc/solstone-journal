@@ -456,7 +456,7 @@ journal.window.health.thinking.tokens.today =
        *[other] { $count } tokens usados hoy
     }
 
-journal.window.health.vitals.connection.quiet.since = sin actualizaciones en { $duration }
+journal.window.health.vitals.connection.quiet.since = sin actualizaciones desde hace { $duration }
 
 journal.window.health.vitals.connection.updated = se actualizó { $age }
 
@@ -482,9 +482,9 @@ journal.window.health.vitals.schedules.accessible = programaciones: { $status }
 
 journal.window.health.vitals.schedules.count =
     { $quantity ->
-        [one] { $count } programado
-        [many] { $count } programados
-       *[other] { $count } programados
+        [one] { $count } programada
+        [many] { $count } programadas
+       *[other] { $count } programadas
     }
 
 journal.window.health.vitals.service.active = { $service }: en activo
@@ -536,24 +536,24 @@ journal.window.health.vitals.thinking.running =
     }
 
 journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
-    [one] procesa { $recordings } segmento anterior y { $output_quantity ->
+    [one] se procesan { $recordings } segmento anterior y { $output_quantity ->
         [one] { $day_outputs } texto diario
         [many] { $day_outputs } textos diarios
        *[other] { $day_outputs } textos diarios
-    } con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no te volverá a preguntar.
-    [many] procesa { $recordings } segmentos anteriores y { $output_quantity ->
+    } con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no se te volverá a preguntar.
+    [many] se procesan { $recordings } segmentos anteriores y { $output_quantity ->
         [one] { $day_outputs } texto diario
         [many] { $day_outputs } textos diarios
        *[other] { $day_outputs } textos diarios
-    } con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no te volverá a preguntar.
-   *[other] procesa { $recordings } segmentos anteriores y { $output_quantity ->
+    } con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no se te volverá a preguntar.
+   *[other] se procesan { $recordings } segmentos anteriores y { $output_quantity ->
         [one] { $day_outputs } texto diario
         [many] { $day_outputs } textos diarios
        *[other] { $day_outputs } textos diarios
-    } con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no te volverá a preguntar.
+    } con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no se te volverá a preguntar.
 }
 
-journal.window.health.work.allow.confirm.body.generic = procesa segmentos anteriores y textos diarios con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no te volverá a preguntar.
+journal.window.health.work.allow.confirm.body.generic = se procesan segmentos anteriores y textos diarios con el modelo que elegiste, lo que puede generar cargos de tu proveedor. primero se procesa el trabajo de hoy. no se te volverá a preguntar.
 
 journal.window.health.work.allow.confirm.cancel = seguir esperando
 
@@ -945,7 +945,7 @@ journal.window.health.button.label.try.again = reintentar
 
 journal.window.health.disclosure.label.inspection.details = detalles de la inspección
 
-journal.window.health.disclosure.label.review.items.on.hold = revisar elementos en pausa
+journal.window.health.disclosure.label.review.items.on.hold = revisar elementos retenidos
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = todavía no hay dispositivos vinculados.
 
@@ -1177,7 +1177,7 @@ journal.window.health.status.didn.t.finish = no terminó
 
 journal.window.health.status.didn.t.finish.importing = no terminó de importar
 
-journal.window.health.status.due.now = vence ahora
+journal.window.health.status.due.now = pendiente ahora
 
 journal.window.health.status.facet = faceta
 
@@ -1283,9 +1283,9 @@ journal.window.health.talent.names.screen.screen.descriptions = descripciones de
 
 journal.window.health.text.checking.backup.status = revisando el estado de la copia de seguridad…
 
-journal.window.health.visible.text.active.imports = Importaciones activas
+journal.window.health.visible.text.active.imports = importaciones activas
 
-journal.window.health.visible.text.active.runs = Ejecuciones activas
+journal.window.health.visible.text.active.runs = ejecuciones activas
 
 journal.window.health.visible.text.all.services.running = todos los servicios en ejecución
 
@@ -1974,7 +1974,7 @@ journal.window.speakers.copy.overview.owner.build.from.tags.label = guardar mi v
 
 journal.window.speakers.copy.overview.owner.built.prefix = creada
 
-journal.window.speakers.copy.overview.owner.built.unknown = desconocido
+journal.window.speakers.copy.overview.owner.built.unknown = desconocida
 
 journal.window.speakers.copy.overview.owner.cohesion.label = consistencia
 
@@ -2042,7 +2042,7 @@ journal.window.speakers.copy.owner.redo.done = tu voz está actualizada
 
 journal.window.speakers.copy.owner.redo.label = enseñar mi voz otra vez
 
-journal.window.speakers.copy.owner.redo.not.enough = enseña unas cuantas frases más largas y después actualiza tu voz.
+journal.window.speakers.copy.owner.redo.not.enough = enseña unas cuantas frases adicionales más largas y después actualiza tu voz.
 
 journal.window.speakers.copy.owner.redo.refused = las líneas que enseñaste no coinciden lo suficiente con la voz guardada, así que tu diario la conservó. si se guardó la voz de otra persona o tu voz cambió, quita primero la voz guardada y vuelve a enseñarle tu voz al diario.
 
@@ -2465,7 +2465,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.availa
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = No se proporcionaron datos
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = No hay ninguna muestra guardada de tu voz
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Tu voz no está guardada
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = no se pudo crear tu perfil de voz
 
@@ -2877,7 +2877,7 @@ journal.window.transcripts.analysis.analyzing.screen = pantalla · analizando…
 
 journal.window.transcripts.analysis.failed.audio = audio · falló el análisis
 
-journal.window.transcripts.analysis.failed.image = fotos · no se pudo analizar
+journal.window.transcripts.analysis.failed.image = fotos · falló el análisis
 
 journal.window.transcripts.analysis.failed.other = { $modality } · falló el análisis
 
@@ -2952,7 +2952,7 @@ journal.window.transcripts.consent.trash.copy.messages.message = mensaje
 journal.window.transcripts.consent.trash.copy.messages.messages = mensajes
 
 journal.window.transcripts.consent.trash.import.erase.files.count = { $retained_files_quantity ->
-        [one] es el último segmento de su importación, así que el { $retained_files } archivo que conservó y su registro en tu historial de importación se borran con él.
+        [one] es el último segmento de su importación, así que se borran con él { $retained_files } archivo que conservó y su registro en tu historial de importación.
         [many] es el último segmento de su importación, así que los { $retained_files } archivos que conservó y su registro en tu historial de importación se borran con él.
        *[other] es el último segmento de su importación, así que los { $retained_files } archivos que conservó y su registro en tu historial de importación se borran con él.
     }
@@ -2960,7 +2960,7 @@ journal.window.transcripts.consent.trash.import.erase.files.count = { $retained_
 journal.window.transcripts.consent.trash.import.erase.named = es el último segmento de { $import_name }, así que ese archivo y su registro en tu historial de importación se borran con él.
 
 journal.window.transcripts.consent.trash.import.move.files.count = { $retained_files_quantity ->
-        [one] es el último segmento de su importación, así que el { $retained_files } archivo que conservó y su registro en tu historial de importación van a la papelera con él.
+        [one] es el último segmento de su importación, así que van a la papelera con él { $retained_files } archivo que conservó y su registro en tu historial de importación.
         [many] es el último segmento de su importación, así que los { $retained_files } archivos que conservó y su registro en tu historial de importación van a la papelera con él.
        *[other] es el último segmento de su importación, así que los { $retained_files } archivos que conservó y su registro en tu historial de importación van a la papelera con él.
     }
@@ -2969,9 +2969,9 @@ journal.window.transcripts.consent.trash.import.move.named = es el último segme
 
 journal.window.transcripts.consent.trash.import.pending.count =
     { $waiting_segments_quantity ->
-        [one] el { $waiting_segments } segmento más de la importación que está en la papelera se borra junto con esto.
-        [many] los { $waiting_segments } segmentos más de la importación que están en la papelera se borran junto con esto.
-       *[other] los { $waiting_segments } segmentos más de la importación que están en la papelera se borran junto con esto.
+        [one] también se borra con él { $waiting_segments } segmento más de la importación que está en la papelera.
+        [many] también se borran con él { $waiting_segments } segmentos más de la importación que están en la papelera.
+       *[other] también se borran con él { $waiting_segments } segmentos más de la importación que están en la papelera.
     }
 
 journal.window.transcripts.consent.trash.import.set.erase.named = esto incluye el último de los segmentos de { $import_name }, así que ese archivo y su registro en tu historial de importación también se borran.
@@ -3328,14 +3328,14 @@ journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
 journal.window.transcripts.speaker.voice.only.action.uncounted = nombrar las líneas que coinciden
 
 journal.window.transcripts.speaker.voice.only.body.counted = { $recordings_quantity ->
-    [one] no se puede deshacer. etiqueta { $lines_count } líneas sin nombre como "{ $person_name }" y guarda esta voz para futuras grabaciones.
-    [many] no se puede deshacer. etiqueta { $lines_count } líneas sin nombre de { $recordings_count } grabaciones como "{ $person_name }" y guarda esta voz para futuras grabaciones.
-   *[other] no se puede deshacer. etiqueta { $lines_count } líneas sin nombre de { $recordings_count } grabaciones como "{ $person_name }" y guarda esta voz para futuras grabaciones.
+    [one] no se puede deshacer. esta acción etiqueta { $lines_count } líneas sin nombre como "{ $person_name }" y guarda esta voz para futuras grabaciones.
+    [many] no se puede deshacer. esta acción etiqueta { $lines_count } líneas sin nombre de { $recordings_count } grabaciones como "{ $person_name }" y guarda esta voz para futuras grabaciones.
+   *[other] no se puede deshacer. esta acción etiqueta { $lines_count } líneas sin nombre de { $recordings_count } grabaciones como "{ $person_name }" y guarda esta voz para futuras grabaciones.
 }
 
-journal.window.transcripts.speaker.voice.only.body.one.line = no se puede deshacer. etiqueta 1 línea sin nombre como "{ $person_name }" y guarda esta voz para futuras grabaciones.
+journal.window.transcripts.speaker.voice.only.body.one.line = no se puede deshacer. esta acción etiqueta 1 línea sin nombre como "{ $person_name }" y guarda esta voz para futuras grabaciones.
 
-journal.window.transcripts.speaker.voice.only.body.uncounted = no se puede deshacer. etiqueta las líneas sin nombre que coinciden con esta voz como "{ $person_name }" y guarda esta voz para futuras grabaciones.
+journal.window.transcripts.speaker.voice.only.body.uncounted = no se puede deshacer. esta acción etiqueta las líneas sin nombre que coinciden con esta voz como "{ $person_name }" y guarda esta voz para futuras grabaciones.
 
 journal.window.transcripts.speaker.voice.only.cancel = cancelar
 
@@ -3357,9 +3357,9 @@ journal.window.transcripts.stretch.receipt.move.range = se movió { $date_range 
 
 journal.window.transcripts.stretch.receipt.recover.range = se recuperó { $date_range }
 
-journal.window.transcripts.stretch.removed.erase.date = se borra el { $erase_date }, a menos que lo recuperes.
+journal.window.transcripts.stretch.removed.erase.date = se borra: { $erase_date }, a menos que lo recuperes.
 
-journal.window.transcripts.stretch.removed.range.and.date = se fue con todo lo de { $date_range }, y solo vuelve junto con todo eso. se borra el { $erase_date }, a menos que lo recuperes.
+journal.window.transcripts.stretch.removed.range.and.date = se fue con todo lo de { $date_range }, y solo vuelve junto con todo eso. se borra: { $erase_date }, a menos que lo recuperes.
 
 journal.window.transcripts.timeline.day.range = línea de tiempo del día ({ $start_time }–{ $end_time })
 
@@ -3617,7 +3617,7 @@ journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal
 
 journal.window.transcripts.consent.stretch.copy.screen.screen = pantalla
 
-journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal = estas se quedan en tu diario:
+journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal = se quedan en tu diario:
 
 journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time = ¿eliminar un tramo de tiempo?
 
@@ -3753,7 +3753,7 @@ journal.window.transcripts.date.years = Años
 
 journal.window.transcripts.date.yesterday = ayer
 
-journal.window.transcripts.day.latest = lo último de { $device } a las { $time }
+journal.window.transcripts.day.latest = lo último de { $device }, { $time }
 
 journal.window.transcripts.day.load.error.status = no se pudieron cargar los datos del día:{ $slot1 }{ $status }
 
@@ -4369,7 +4369,7 @@ journal.window.transcripts.visible.text.show.fewer.entries = mostrar menos entra
 
 journal.window.transcripts.visible.text.show.full.output = mostrar la salida completa
 
-journal.window.transcripts.visible.text.show.less.output = mostrar menos resultados
+journal.window.transcripts.visible.text.show.less.output = mostrar menos salida
 
 journal.window.transcripts.visible.text.sleep = sueño
 
@@ -4939,9 +4939,9 @@ journal.window.health.integrity.scope.checksums.partial = { $total_quantity ->
 }
 
 journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
-    [one] se verificó { $verified } de { $total } original conservado antes de que se detuviera la revisión · { $when }. no se pudo terminar de verificar todos los originales conservados de una vez.
-    [many] se verificaron { $verified } de { $total } originales conservados antes de que se detuviera la revisión · { $when }. no se pudo terminar de verificar todos los originales conservados de una vez.
-   *[other] se verificaron { $verified } de { $total } originales conservados antes de que se detuviera la revisión · { $when }. no se pudo terminar de verificar todos los originales conservados de una vez.
+    [one] se verificó { $verified } de { $total } original conservado que se alcanzó antes de que se detuviera la revisión · { $when }. no se pudo terminar de verificar todos los originales conservados de una vez.
+    [many] se verificaron { $verified } de { $total } originales conservados que se alcanzaron antes de que se detuviera la revisión · { $when }. no se pudo terminar de verificar todos los originales conservados de una vez.
+   *[other] se verificaron { $verified } de { $total } originales conservados que se alcanzaron antes de que se detuviera la revisión · { $when }. no se pudo terminar de verificar todos los originales conservados de una vez.
 }
 
 journal.window.health.integrity.scope.not.checked = tu diario revisa sus registros una vez al día por su cuenta. también puedes ejecutar una revisión ahora.
@@ -5110,7 +5110,7 @@ journal.window.health.integrity.finding.search.title.prune.guarded = la búsqued
 
 journal.window.health.integrity.finding.search.body.prune.guarded = desaparecieron muchos días de golpe, así que la búsqueda conservó sus entradas por si se había desconectado una unidad. límpialas cuando tengas la certeza de que esos días se quitaron a propósito.
 
-journal.window.health.integrity.finding.search.action.clear.removed = limpiar entradas de búsqueda que se quitaron
+journal.window.health.integrity.finding.search.action.clear.removed = limpiar las entradas de búsqueda de días que se quitaron
 
 journal.window.health.integrity.finding.search.title.edges.failed = no se pudo terminar de actualizar las conexiones para la búsqueda
 
@@ -5343,7 +5343,7 @@ journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = el pro
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = la transcripción de voz no está activa
 
-journal.window.transcripts.speech.wait.lane.disabled.body = esta grabación se queda en tu diario. revisa la configuración de transcripción o razonamiento para elegir cómo se transcribe el audio.
+journal.window.transcripts.speech.wait.lane.disabled.body = esta grabación se queda en tu diario. revisa la configuración de transcripción o la página de razonamiento para elegir cómo se transcribe el audio.
 
 journal.window.transcripts.speech.wait.target.unsupported.heading = la computadora de tu diario no puede transcribir { $language } de forma local
 
@@ -5353,9 +5353,9 @@ journal.window.transcripts.speech.wait.unsupported.language.heading = la transcr
 
 journal.window.transcripts.speech.wait.unsupported.language.body = esta grabación se queda en tu diario y no se ha enviado fuera. puedes elegir otro idioma para esta grabación más abajo.
 
-journal.window.transcripts.speech.wait.unknown.heading = no se pudieron comprobar los archivos de habla en { $language }
+journal.window.transcripts.speech.wait.unknown.heading = no se pudieron revisar los archivos de habla en { $language }
 
-journal.window.transcripts.speech.wait.unknown.body = el estado local de { $language } no se pudo leer en la computadora de tu diario en este momento. esta grabación se queda en tu diario hasta que se pueda comprobar el estado.
+journal.window.transcripts.speech.wait.unknown.body = el estado local de { $language } no se pudo leer en la computadora de tu diario en este momento. esta grabación se queda en tu diario hasta que se pueda revisar el estado.
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = el audio original está en la papelera
 
@@ -5420,8 +5420,8 @@ journal.window.speakers.known.close.player = cerrar reproductor
 
 journal.window.speakers.known.all.samples = { $samples_quantity ->
     [one] { $samples } muestra
-    [many] las { $samples } muestras
-   *[other] las { $samples } muestras
+    [many] todas las { $samples } muestras
+   *[other] todas las { $samples } muestras
 }
 
 journal.window.speakers.known.sample.counter = muestra { $current } de { $total }
@@ -5538,11 +5538,11 @@ journal.window.transcripts.social.article.rich.unsupported = el texto de este ar
 
 journal.window.transcripts.social.edited = actualizado: { $when }
 
-journal.window.transcripts.social.removed.upstream = después se eliminó el original de tu cuenta; tu diario conservó esta copia.
+journal.window.transcripts.social.removed.upstream = después se quitó el original de tu cuenta; tu diario conservó esta copia.
 
 journal.window.transcripts.social.unliked.upstream = después se quitó el me gusta en Bluesky; tu diario conservó este elemento.
 
-journal.window.transcripts.social.unreposted.upstream = después se eliminó la republicación en Bluesky; tu diario conservó este elemento.
+journal.window.transcripts.social.unreposted.upstream = después se quitó la republicación en Bluesky; tu diario conservó este elemento.
 
 journal.window.transcripts.social.filter.label = Bluesky y Atmosphere
 
@@ -5552,7 +5552,7 @@ journal.window.transcripts.social.filter.writing = solo lo escrito
 
 journal.window.transcripts.social.filter.reactions = reacciones
 
-journal.window.transcripts.social.trash.note = nada cambia en Bluesky ni en tu cuenta. los elementos eliminados no vuelven en una sincronización posterior, ni siquiera después de borrarse.
+journal.window.transcripts.social.trash.note = nada cambia en Bluesky ni en tu cuenta. los elementos quitados no vuelven en una sincronización posterior, ni siquiera después de borrarse.
 journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } elemento en espera en tu diario.
     [many] { $total } de elementos en espera en tu diario.

@@ -252,7 +252,7 @@ journal.window.agents.byo.dns.address.nonpublic.only.unknown = ce nom pointe ver
 
 journal.window.agents.byo.dns.caa.applies.to.domain = l’enregistrement CAA qui s’applique à{ $slot1 }{ $domain }{ $slot2 }diffère de celui affiché ici. ajoute l’enregistrement affiché ici au nom{ $slot3 }{ $domain }{ $slot4 }lui-même, plutôt qu’au domaine parent, et retire tout autre enregistrement CAA au nom{ $slot5 }{ $domain }. s’il est déjà là, copie-le de nouveau.
 
-journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = Enregistrement CAA introuvable. Les changements DNS peuvent prendre quelques minutes.
+journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = enregistrement CAA pas encore trouvé. les changements DNS peuvent prendre quelques minutes.
 
 journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = ce nom est un CNAME. remplace-le par un enregistrement A pour ton serveur.
 
@@ -260,7 +260,7 @@ journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns 
 
 journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = la vérification DNS a pris trop de temps. ton journal réessaie.
 
-journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = aucun enregistrement A trouvé. les changements DNS peuvent prendre quelques minutes.
+journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = aucun enregistrement A trouvé pour l’instant. les changements DNS peuvent prendre quelques minutes.
 
 journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = pas encore vérifié
 
@@ -302,7 +302,7 @@ journal.window.agents.byo.relay.unreachable.address = ton journal ne peut pas jo
 
 journal.window.agents.byo.relay.unreachable.unknown = ton journal ne peut pas joindre ton serveur à cette adresse. vérifie l’adresse et assure-toi que ton serveur accepte les connexions SSH.
 
-journal.window.agents.byo.unconnected = un agent ne lit rien tant que tu ne l’as pas connecté et choisi ce à quoi il peut accéder.
+journal.window.agents.byo.unconnected = un agent ne lit rien tant que tu ne l’as pas connecté et que tu n’as pas choisi ce à quoi il peut accéder.
 
 journal.window.agents.column.heading.type = type
 
@@ -438,7 +438,7 @@ journal.window.agents.connection.request.waiting = rien pour le moment. demande 
 
 journal.window.agents.connection.resume.named = reprendre { $agent_name }
 
-journal.window.agents.connection.revoke.key.confirmation = révoquer cette clé ? elle garde ce qu’elle a déjà lu. son activité et ses souvenirs restent dans ton journal.
+journal.window.agents.connection.revoke.key.confirmation = révoquer cette clé ? l’agent garde ce qu’il a déjà lu. son activité et ses souvenirs restent dans ton journal.
 
 journal.window.agents.connection.route = { $route ->
     [local] l’agent se connecte sur l’appareil où tourne ton journal.
@@ -462,9 +462,9 @@ journal.window.agents.connection.the.ones.you.connected.this.way = les agents qu
 
 journal.window.agents.connection.this.device = cet appareil
 
-journal.window.agents.connection.to.bring.it.back.with.its = pour reconnecter cet agent avec ses souvenirs, passe par les anciens agents.
+journal.window.agents.connection.to.bring.it.back.with.its = pour reconnecter cet agent avec ses souvenirs, passe par la section "anciens agents".
 
-journal.window.agents.connection.unreadable.support = ton journal ne peut pas lire ses paramètres d’agents. aucun agent ne peut l’utiliser tant que la lecture échoue. tes agents connectés et leurs autorisations d’accès restent les mêmes. réessaie dans un instant. si le problème persiste, { $support_link }.
+journal.window.agents.connection.unreadable.support = ton journal ne peut pas lire ses paramètres d’agents. aucun agent ne peut l’utiliser tant que la lecture échoue. tes agents connectés et leurs autorisations d’accès restent les mêmes. réessaie dans un instant. si le problème persiste : { $support_link }.
 
 journal.window.agents.disclosure.label.about.these.addresses = à propos de ces adresses
 
@@ -570,12 +570,12 @@ journal.window.agents.local.address.taken = activé, mais l’adresse est déjà
 
 journal.window.agents.local.addresses.one.taken = activé, mais une des adresses de ton journal est déjà utilisée
 
-journal.window.agents.local.taken.address.warning = autre chose sur cet appareil utilise { $address }. un agent qui utilise cette adresse joint ce qui répond à cette adresse, plutôt qu’à ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $address } et ferme toute page de ce type déjà ouverte.
+journal.window.agents.local.taken.address.warning = autre chose sur cet appareil utilise { $address }. un agent qui utilise cette adresse joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $address } et ferme toute page de ce type déjà ouverte.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] autre chose sur cet appareil utilise cette adresse. un agent qui utilise cette adresse joint ce qui répond à cette adresse, plutôt qu’à ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
-    [many] autre chose sur cet appareil utilise ces adresses. un agent qui utilise l’une de ces adresses joint ce qui répond à cette adresse, plutôt qu’à ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
-   *[other] autre chose sur cet appareil utilise ces adresses. un agent qui utilise l’une de ces adresses joint ce qui répond à cette adresse, plutôt qu’à ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
+    [one] autre chose sur cet appareil utilise cette adresse. un agent qui utilise cette adresse joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
+    [many] autre chose sur cet appareil utilise ces adresses. un agent qui utilise l’une de ces adresses joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
+   *[other] autre chose sur cet appareil utilise ces adresses. un agent qui utilise l’une de ces adresses joint ce qui s’y trouve, pas ton journal. il peut s’agir d’un journal ouvert sous un autre compte sur cet appareil ou d’un programme qui se fait passer pour ton journal. tant que le problème persiste, ne saisis pas de code d’association sur une page ouverte via { $addresses }. si une telle page est ouverte, ferme-la.
     }
 
 journal.window.agents.me.off.confirm.action = désactiver solstone.me
@@ -620,7 +620,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
    *[other] il peut retrouver ses { $count } souvenirs.
     }
 
-journal.window.agents.memory.receipt.erase.day = sera effacé le { $erase_day } sauf si tu le récupères.
+journal.window.agents.memory.receipt.erase.day = effacement prévu { $erase_day } sauf si tu le récupères.
 
 journal.window.agents.memory.receipt.erase.failed = impossible d’effacer ce souvenir
 
@@ -684,7 +684,7 @@ journal.window.agents.option.label.all.agents = tous les agents
 
 journal.window.agents.option.label.any.tool = n’importe quel outil
 
-journal.window.agents.option.label.any.way = tous les modes de connexion
+journal.window.agents.option.label.any.way = tous les résultats
 
 journal.window.agents.option.label.only.facets.you.choose = uniquement les facettes que tu choisis
 
@@ -765,7 +765,7 @@ journal.window.agents.permission.kind.entities.description = personnes, lieux et
 
 journal.window.agents.permission.kind.entities.label = entités
 
-journal.window.agents.permission.kind.facets.description = descriptions de facettes, activités, évènements de facettes et résumés tirés d’autres types dans ton journal. chaque détail d’origine exige sa propre autorisation de lecture.
+journal.window.agents.permission.kind.facets.description = descriptions de facettes, activités, évènements de facettes et résumés tirés d’autres types dans ton journal. la lecture des détails d’origine exige les autorisations propres à ces types.
 
 journal.window.agents.permission.kind.facets.label = résumés
 
@@ -811,7 +811,7 @@ journal.window.agents.permission.kind.transactions.description = résumés de te
 
 journal.window.agents.permission.kind.transactions.label = transactions
 
-journal.window.agents.permission.kind.transcripts.description = propos tenus à voix haute, détails tirés d’eux et notes conservées avec eux par une app de réunion.
+journal.window.agents.permission.kind.transcripts.description = propos tenus à voix haute, détails qui en sont tirés et notes qu’une app de réunion conserve avec eux.
 
 journal.window.agents.permission.kind.transcripts.label = transcriptions
 
@@ -1055,7 +1055,7 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = les
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = les résumés qui en découlent ailleurs dans ton journal restent en place et peuvent encore en parler.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = un code est déjà actif, mais ne s’affiche qu’une fois. génère un nouveau code, puis reconnecte-toi depuis ton agent.
+journal.window.agents.visible.text.a.code.is.already.open.but = un code est déjà actif, mais ne s’affiche qu’une fois. génère un nouveau code, puis relance la connexion depuis ton agent.
 
 journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = un domaine ou sous-domaine dont le DNS permet d’ajouter un enregistrement A et un CAA
 
@@ -1083,17 +1083,17 @@ journal.window.agents.visible.text.agents.on.the.same.device.as = agents sur le 
 
 journal.window.agents.visible.text.agents.on.this.device.can.t = les agents sur cet appareil ne peuvent pas joindre ton journal. ceux que tu as connectés et leurs autorisations restent en place pour la réactivation.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = les agents sur cet appareil ne joignent plus ton journal en quelques secondes.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = au bout de quelques secondes, les agents sur cet appareil ne joignent plus ton journal.
 
 journal.window.agents.visible.text.agents.on.your.network = agents sur ton réseau
 
-journal.window.agents.visible.text.agents.you.connected.on.your.network = les agents que tu as connectés sur ton réseau ne joignent plus ton journal en quelques secondes.
+journal.window.agents.visible.text.agents.you.connected.on.your.network = au bout de quelques secondes, les agents que tu as connectés sur ton réseau ne joignent plus ton journal.
 
 journal.window.agents.visible.text.an.agent.anywhere.test.this.route = un agent de n’importe où · teste cet accès depuis le réseau de l’agent
 
 journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = un agent de n’importe où, via solstone.me
 
-journal.window.agents.visible.text.an.agent.on.another.device.on = un agent sur un autre appareil de ton Wi-Fi ou VPN · utilise l’adresse du même réseau que cet appareil
+journal.window.agents.visible.text.an.agent.on.another.device.on = un agent sur un autre appareil de ton Wi-Fi ou VPN · utilise l’adresse du même réseau que l’autre appareil
 
 journal.window.agents.visible.text.an.agent.that.uses.it.reaches = un agent qui l’utilise joint ce qui s’y trouve, pas ton journal. ce peut être un journal sous un autre compte sur cet appareil, ou un programme qui se fait passer pour ton journal.
 
@@ -1109,7 +1109,7 @@ journal.window.agents.visible.text.certificates.are.rationed.each.week.and = le 
 
 journal.window.agents.visible.text.check.the.address.starts.with = vérifie que l’adresse commence par
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = connecte un agent pour qu’il puisse chercher et lire ton journal, dans ce que tu choisis.
+journal.window.agents.visible.text.connect.one.to.let.it.search = connecte un agent pour qu’il puisse faire des recherches dans ton journal et le lire, dans ce que tu choisis.
 
 journal.window.agents.visible.text.copied = copié
 
@@ -1135,7 +1135,7 @@ journal.window.agents.visible.text.if.the.device.running.your.journal = si l’a
 
 journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = si tu n’as pas encore autorisé solstone.me pour ce journal, désactive puis réactive le service pour le faire. ton journal réessaie tout seul, environ toutes les cinq minutes.
 
-journal.window.agents.visible.text.if.your.dns.host.s.form = si ton hébergeur DNS a des champs séparés, saisis 0 en indicateurs, issue en balise et le texte entre guillemets en valeur. s’il propose un proxy ou un CDN pour ce nom, désactive-le. l’enregistrement CAA ne laisse qu’à ton journal un certificat pour ce nom exact, mais quiconque peut modifier le DNS de ton domaine peut encore en obtenir un qui le couvre.
+journal.window.agents.visible.text.if.your.dns.host.s.form = si ton hébergeur DNS a des champs séparés, saisis 0 dans le champ flags, issue dans le champ tag et le texte entre guillemets en valeur. s’il propose un proxy ou un CDN pour ce nom, désactive-le. l’enregistrement CAA ne permet qu’à ton journal d’obtenir un certificat pour ce nom exact, mais quiconque peut modifier le DNS de ton domaine peut encore en obtenir un qui le couvre.
 
 journal.window.agents.visible.text.in.your.agent.add.your.journal = dans ton agent, ajoute l’adresse de ton journal et lance la connexion.
 
@@ -1235,7 +1235,7 @@ journal.window.agents.visible.text.until.it.can.this.stays.as = d’ici là, ce 
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = tant que cela persiste, ne saisis pas de code d’association sur une page ouverte via cette adresse et ferme toute page déjà ouverte ainsi.
 
-journal.window.agents.visible.text.waiting.for.you.to.approve.solstone = attente de ton autorisation pour solstone.me dans le portail des services. la demande reste ouverte environ quinze minutes.
+journal.window.agents.visible.text.waiting.for.you.to.approve.solstone = en attente de ton autorisation pour solstone.me dans le portail des services. la demande reste ouverte environ quinze minutes.
 
 journal.window.agents.visible.text.waiting.for.your.agent.this.updates = en attente de ton agent. cet état se met à jour à la connexion.
 
@@ -1335,9 +1335,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connexion au 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = supprime d’abord l’enregistrement A chez ton hébergeur DNS, puis le CAA, ou supprime les deux ensemble. ne laisse pas l’enregistrement A pointer vers un serveur que tu n’as plus.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtention du certificat (moins d’une minute). sa clé reste sur cet appareil.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtention du certificat (moins d’une minute). sa clé ne quitte jamais cet appareil.
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtention du certificat. sa clé reste sur cet appareil.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtention du certificat. sa clé ne quitte jamais cet appareil.
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = obtention de l’adresse de ton journal
 
@@ -1361,7 +1361,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = activé, en attent
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = exploité par { $slot1 }
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = associé dans ton navigateur. il lit ce qu’il peut voir jusqu’à ta pause ou ta déconnexion. s’il passe 30 jours sans utiliser ton journal, il se met en pause jusqu’à ce que tu le reprennes.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = associé dans ton navigateur. il peut lire ce à quoi il a accès jusqu’à ce que tu le mettes en pause ou le déconnectes. s’il passe 30 jours sans utiliser ton journal, il se met en pause jusqu’à ce que tu le reprennes.
 
 journal.window.agents.window.explanation.paused.after.days.unused = en pause après 30 jours sans utilisation
 
@@ -1499,7 +1499,7 @@ journal.window.briefing.gap.stories = { $count ->
    *[other] récits d’activité omis : { $count }.
     }
 
-journal.window.briefing.section.attention = Points d’attention
+journal.window.briefing.section.attention = À vérifier
 
 journal.window.briefing.section.yesterday = Hier
 
@@ -1531,7 +1531,7 @@ journal.window.mcp.owner.diagnostic.label.ascii.control = les octets de contrôl
 
 journal.window.mcp.owner.diagnostic.label.boundary = le libellé doit commencer et finir par un caractère alphanumérique
 
-journal.window.mcp.owner.diagnostic.label.disallowed.byte = seules les lettres et chiffres { $literal_ascii }, les espaces et les caractères '.', '_' et '-' sont autorisés
+journal.window.mcp.owner.diagnostic.label.disallowed.byte = seuls les caractères suivants sont autorisés : lettres et chiffres { $literal_ascii }, espaces, '.', '_' et '-'
 
 journal.window.mcp.owner.diagnostic.label.empty = le libellé ne doit pas être vide
 
@@ -1977,7 +1977,7 @@ journal.window.network.private.link.disable.keep = garder activé
 
 journal.window.network.private.link.disable.success = le réseau privé est désactivé. tes appareils peuvent toujours se connecter sur ton Wi-Fi ou VPN.
 
-journal.window.network.private.link.disable.success.closed = le réseau privé est désactivé. ouvre l’accès au réseau local ou réactive-le pour que d’autres appareils puissent joindre ton journal.
+journal.window.network.private.link.disable.success.closed = le réseau privé est désactivé. ouvre l’accès au réseau local ou réactive le réseau privé pour que d’autres appareils puissent joindre ton journal.
 
 journal.window.network.private.link.needs.repair = ton réseau privé doit être configuré de nouveau.
 
@@ -2105,9 +2105,9 @@ journal.window.network.title.pair.qr = code QR d’association
 
 journal.window.network.unpair.action = dissocier l’appareil
 
-journal.window.network.unpair.body = cet appareil perd immédiatement l’accès. la synchronisation de sa photothèque et ses notifications s’arrêtent jusqu’à ce que tu l’associes de nouveau. tout ce qui n’a pas encore été reçu dans ton journal reste uniquement sur l’appareil. les souvenirs déjà dans ton journal y restent.
+journal.window.network.unpair.body = cet appareil perd immédiatement l’accès. la synchronisation de sa photothèque et ses notifications s’arrêtent jusqu’à ce que tu l’associes de nouveau. tout ce qui n’a pas encore été reçu dans ton journal reste uniquement sur l’appareil. les souvenirs déjà dans ton journal y restent en sécurité.
 
-journal.window.network.unpair.body.named = { $device_name } perd immédiatement l’accès. la synchronisation de sa photothèque et ses notifications s’arrêtent jusqu’à ce que tu associes de nouveau l’appareil. tout ce qui n’a pas encore été reçu dans ton journal reste uniquement sur l’appareil. les souvenirs déjà dans ton journal y restent.
+journal.window.network.unpair.body.named = { $device_name } perd immédiatement l’accès. la synchronisation de sa photothèque et ses notifications s’arrêtent jusqu’à ce que tu associes de nouveau l’appareil. tout ce qui n’a pas encore été reçu dans ton journal reste uniquement sur l’appareil. les souvenirs déjà dans ton journal y restent en sécurité.
 
 journal.window.network.unpair.cancel = garder l’association
 
@@ -2271,7 +2271,7 @@ journal.window.oauth.scope.choose.heading = connecter { $client_name } ?
 
 journal.window.oauth.scope.facets = uniquement les facettes que tu choisis
 
-journal.window.oauth.scope.facets.after.code = tu les choisiras une fois que ton code correspond. l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
+journal.window.oauth.scope.facets.after.code = tu les choisiras une fois que ton code correspondra. l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
 
 journal.window.oauth.scope.facets.detail = l’accès se limite aux facettes choisies et à ce qui s’y ajoutera. les facettes que tu créeras plus tard ne sont pas incluses.
 
@@ -2323,7 +2323,7 @@ journal.window.stats.activities.accessible = graphique à barres du nombre d’a
 
 journal.window.stats.activities.empty = aucune donnée d’activité pour le moment
 
-journal.window.stats.backlog.action.contrast = "traiter maintenant" termine le travail en attente. "refaire les résumés" réécrit les résumés du jour.
+journal.window.stats.backlog.action.contrast = "traiter maintenant" termine le travail en attente. "refaire les synthèses" réécrit les résumés du jour.
 
 journal.window.stats.backlog.automatic = le traitement continue automatiquement, en commençant par le jour le plus récent.
 
@@ -2353,11 +2353,11 @@ journal.window.stats.backlog.reason.unattempted = pas encore examiné
 
 journal.window.stats.backlog.redo.cancel = laisser tel quel
 
-journal.window.stats.backlog.redo.confirm = refaire les résumés de ce jour ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
+journal.window.stats.backlog.redo.confirm = refaire les synthèses de ce jour ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
 
-journal.window.stats.backlog.redo.confirm.day = refaire les résumés du { $day } ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
+journal.window.stats.backlog.redo.confirm.day = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = refaire les résumés du { $day } ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi, ce qui peut entraîner des frais chez ton fournisseur.
+journal.window.stats.backlog.redo.confirm.day.own.key = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi, ce qui peut entraîner des frais chez ton fournisseur.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] { $count } étape restante
@@ -2382,9 +2382,9 @@ journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
     }
 
 journal.window.stats.backlog.unfinished.one.day = { $quantity ->
-    [one] impossible de terminer le traitement d’une activité du { $oldest_day } →
-    [many] impossible de terminer le traitement de { $count } d’activités du { $oldest_day } →
-   *[other] impossible de terminer le traitement de { $count } activités du { $oldest_day } →
+    [one] impossible de terminer le traitement d’une activité ({ $oldest_day }) →
+    [many] impossible de terminer le traitement de { $count } d’activités ({ $oldest_day }) →
+   *[other] impossible de terminer le traitement de { $count } activités ({ $oldest_day }) →
     }
 
 journal.window.stats.backlog.unknown = impossible de savoir si ton journal est à jour pour l’instant.
@@ -2679,7 +2679,7 @@ journal.window.thinking.accessible.name.provider = fournisseur
 
 journal.window.thinking.accessible.name.provider.choices = choix du fournisseur
 
-journal.window.thinking.accessible.name.show.the.last = afficher les derniers
+journal.window.thinking.accessible.name.show.the.last = période affichée
 
 journal.window.thinking.accessible.name.thinking.options = options de réflexion
 
@@ -2765,7 +2765,7 @@ journal.window.thinking.byo.clear.key.confirm.cancel = garder la clé
 
 journal.window.thinking.byo.clear.key.confirm.title = effacer ta clé { $provider } ?
 
-journal.window.thinking.chatgpt.account.signed.in = connexion à ChatGPT avec { $account_email }
+journal.window.thinking.chatgpt.account.signed.in = session ChatGPT ouverte avec { $account_email }
 
 journal.window.thinking.chatgpt.model.lightness = un modèle plus petit et plus rapide convient aux résumés quotidiens du journal et te permet de faire plus avec le même quota. l’option qui laisse le modèle réfléchir plus longtemps est désactivée par défaut.
 
@@ -2879,7 +2879,7 @@ journal.window.thinking.copy.any.openai.compatible.url.your.server = toute URL c
 
 journal.window.thinking.copy.available = disponible
 
-journal.window.thinking.copy.bring.your.own.model.sol.pbc = utilise ton propre modèle. { $slot1 } ne se trouve jamais sur le chemin. ta clé ou ta connexion reste dans ton journal.
+journal.window.thinking.copy.bring.your.own.model.sol.pbc = utilise ton propre modèle. { $slot1 } ne sert jamais d’intermédiaire. ta clé ou ta connexion reste dans ton journal.
 
 journal.window.thinking.copy.can.t.reach.confidential.processing.right = impossible de joindre le traitement confidentiel pour le moment. rien n’est envoyé.
 
@@ -3179,7 +3179,7 @@ journal.window.thinking.copy.the.key.stays.in.your.journal = la clé reste dans 
 
 journal.window.thinking.copy.the.local.model.stopped.before.it = le modèle local s’est arrêté avant d’être prêt.
 
-journal.window.thinking.copy.the.selected.gpu.has.less.than = le GPU sélectionné a moins de 6 Go de mémoire GPU nécessaires à la réflexion locale.
+journal.window.thinking.copy.the.selected.gpu.has.less.than = le GPU sélectionné a moins des 6 Go de mémoire GPU nécessaires à la réflexion locale.
 
 journal.window.thinking.copy.the.selected.gpu.needs.more.memory = le GPU sélectionné a besoin de plus de mémoire
 
@@ -3189,7 +3189,7 @@ journal.window.thinking.copy.there.isn.t.enough.free.disk = l’espace disque li
 
 journal.window.thinking.copy.these.are.the.models.your.chatgpt = voici les modèles proposés par ton compte ChatGPT. tu peux changer de modèle à tout moment.
 
-journal.window.thinking.copy.they.all.work.the.same.in = tous fonctionnent de la même façon dans solstone. choisis un modèle pour lequel tu as une clé, ou connecte-toi avec ChatGPT.
+journal.window.thinking.copy.they.all.work.the.same.in = tous fonctionnent de la même façon dans solstone. choisis-en un pour lequel tu as une clé, ou connecte-toi avec ChatGPT.
 
 journal.window.thinking.copy.thinking = réflexion
 
@@ -3209,7 +3209,7 @@ journal.window.thinking.copy.this.local.model.isn.t.supported = ce modèle local
 
 journal.window.thinking.copy.transcribe.audio.on.the.service = transcrire l’audio sur le service
 
-journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = la transcription est en attente. rien n’est envoyé tant que ton journal n’a pas vérifié le service. ton audio reste sur ton appareil et sera transcrit après la vérification.
+journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = la transcription est en attente. rien n’est envoyé tant que ton journal n’a pas vérifié le service. ton audio reste sur ton appareil et sera transcrit plus tard, une fois la vérification réussie.
 
 journal.window.thinking.copy.try.checking.again.in.a.moment = réessaie la vérification dans un instant.
 
@@ -3483,7 +3483,7 @@ journal.window.thinking.lane.languages.confidential = le traitement confidentiel
 
 journal.window.thinking.lane.languages.local = le modèle local écrit le mieux en anglais, espagnol, français, italien et chinois. dans les autres langues, il fait plus d’erreurs, et en thaï et en birman, il se trompe souvent. ton propre modèle a ses propres points forts.
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } exploite lui-même le modèle sur des GPU confidentiels dans Microsoft Azure. la frontière matérielle tient l’hébergeur cloud à l’écart de ce qui est traité. aucun fournisseur d’IA tiers n’est sur le chemin.
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } exploite lui-même le modèle sur des GPU confidentiels dans Microsoft Azure. la frontière matérielle tient l’hébergeur cloud à l’écart de ce qui est traité. aucun fournisseur d’IA tiers n’intervient.
 
 journal.window.thinking.lane.retry.or.use.active = réessaie ou utilise { $active_lane }.
 
@@ -3505,7 +3505,7 @@ journal.window.thinking.lane.switch.byo = le traitement utilisera ton propre mod
 
 journal.window.thinking.lane.switch.keep.current = continuer avec { $current_setup }
 
-journal.window.thinking.lane.switch.local = le traitement s’exécutera directement sur l’ordinateur de ton journal. ta configuration { $current_setup } reste enregistrée. tu peux y revenir à tout moment.
+journal.window.thinking.lane.switch.local = le traitement s’exécutera directement sur l’ordinateur de ton journal. ta configuration actuelle ({ $current_setup }) reste enregistrée. tu peux y revenir à tout moment.
 
 journal.window.thinking.lane.unsupported.keep.active = l’ordinateur de ton journal n’a pas de GPU compatible, donc un modèle local serait trop lent à utiliser. tu peux toujours utiliser { $active_lane }.
 
@@ -3681,9 +3681,9 @@ journal.window.thinking.pressure.local.secondary = voir les options de traitemen
 
 journal.window.thinking.pressure.local.tertiary = utiliser un ordinateur d’appoint
 
-journal.window.thinking.pressure.stt.body.fallback = la transcription vocale locale est en pause en attendant que de la mémoire se libère. tes enregistrements sont en sécurité et rattraperont le retard quand la mémoire se libérera, ou tu peux ouvrir le traitement confidentiel pour transcrire ailleurs.
+journal.window.thinking.pressure.stt.body.fallback = la transcription vocale locale est en pause en attendant que de la mémoire se libère. tes enregistrements sont en sécurité et le retard sera rattrapé quand la mémoire se libérera, ou tu peux ouvrir le traitement confidentiel pour transcrire hors de l’ordinateur de ton journal.
 
-journal.window.thinking.pressure.stt.body.measured = la transcription vocale locale est en pause, car la mémoire libre est passée sous { $floor } Go ({ $available } Go libres). tes enregistrements sont en sécurité et rattraperont le retard quand la mémoire se libérera, ou tu peux ouvrir le traitement confidentiel pour transcrire ailleurs.
+journal.window.thinking.pressure.stt.body.measured = la transcription vocale locale est en pause, car la mémoire libre est passée sous { $floor } Go ({ $available } Go libres). tes enregistrements sont en sécurité et le retard sera rattrapé quand la mémoire se libérera, ou tu peux ouvrir le traitement confidentiel pour transcrire hors de l’ordinateur de ton journal.
 
 journal.window.thinking.pressure.stt.heading = la transcription vocale attend que de la mémoire se libère
 
@@ -3703,8 +3703,8 @@ journal.window.thinking.response.error.log.unconfirmed.status = ta modification 
 
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
     [one] { $runs_count } exécution terminée ce jour-là.
-    [many] { $runs_count } d’exécutions terminées ce jour-là (toutes).
-   *[other] { $runs_count } exécutions terminées ce jour-là (toutes).
+    [many] { $runs_count } d’exécutions ce jour-là, toutes terminées.
+   *[other] { $runs_count } exécutions ce jour-là, toutes terminées.
     }
 
 journal.window.thinking.runs.column.facet = facette
@@ -3729,8 +3729,8 @@ journal.window.thinking.runs.day.none.in.facet = { $runs_quantity ->
 
 journal.window.thinking.runs.facet.all.completed = { $runs_quantity ->
     [one] { $runs_count } exécution terminée dans { $facet_name } ce jour-là.
-    [many] { $runs_count } d’exécutions terminées dans { $facet_name } ce jour-là (toutes).
-   *[other] { $runs_count } exécutions terminées dans { $facet_name } ce jour-là (toutes).
+    [many] { $runs_count } d’exécutions dans { $facet_name } ce jour-là, toutes terminées.
+   *[other] { $runs_count } exécutions dans { $facet_name } ce jour-là, toutes terminées.
     }
 
 journal.window.thinking.runs.failed.total = { $failed_quantity ->
@@ -3877,13 +3877,13 @@ journal.window.thinking.section.heading.where.the.thinking.happens = où se fait
 
 journal.window.thinking.section.heading.your.journal.s.computer.can.t = l’ordinateur de ton journal ne peut pas exécuter la réflexion locale
 
-journal.window.thinking.setup.spare.body = tu peux aussi faire tourner ton journal sur un ordinateur de bureau d’appoint ou un ordinateur toujours allumé, puis le joindre depuis cet appareil via ton réseau. termine d’abord la configuration ici, ou installe solstone directement sur l’autre ordinateur.
+journal.window.thinking.setup.spare.body = tu peux aussi faire tourner ton journal sur un ordinateur de bureau d’appoint ou un ordinateur toujours allumé, puis le joindre depuis cet appareil via ton réseau. termine d’abord la configuration initiale ici, ou installe solstone directement sur l’autre ordinateur.
 
 journal.window.thinking.setup.spare.summary = utiliser un ordinateur d’appoint pour ton journal ?
 
 journal.window.thinking.spare.footer.link = faire tourner ton journal sur un ordinateur d’appoint →
 
-journal.window.thinking.spare.footer.prompt = tu veux garder ton ordinateur de tous les jours entièrement léger ?
+journal.window.thinking.spare.footer.prompt = tu veux que ton ordinateur de tous les jours reste entièrement libre de cette charge ?
 
 journal.window.thinking.spare.heading = faire tourner ton journal sur un ordinateur d’appoint
 
@@ -3997,7 +3997,7 @@ journal.window.thinking.sub.your.journal.s.computer.can.t = l’ordinateur de to
 
 journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = l’ordinateur de ton journal ne peut pas exécuter la réflexion locale
 
-journal.window.thinking.sub.your.journal.s.computer.needs.more = l’ordinateur de ton journal a besoin de plus de mémoire pour la réflexion locale
+journal.window.thinking.sub.your.journal.s.computer.needs.more = l’ordinateur de ton journal a besoin de plus de mémoire vive pour la réflexion locale
 
 journal.window.thinking.sub.your.own.endpoint.didn.t.answer = ton propre point de terminaison n’a pas répondu
 
@@ -4179,7 +4179,7 @@ journal.window.thinking.visible.text.couldn.t.load.that.output = impossible de c
 
 journal.window.thinking.visible.text.couldn.t.load.that.run = impossible de charger cette exécution
 
-journal.window.thinking.visible.text.couldn.t.load.the.current.template = impossible de charger le modèle actuel
+journal.window.thinking.visible.text.couldn.t.load.the.current.template = impossible de charger le gabarit actuel
 
 journal.window.thinking.visible.text.didn.t.finish = n’a pas abouti
 
@@ -4187,7 +4187,7 @@ journal.window.thinking.visible.text.each.thought.is.one.run.your = chaque réfl
 
 journal.window.thinking.visible.text.it.needs.supported.hardware = il faut du matériel pris en charge.
 
-journal.window.thinking.visible.text.loading.current.template = chargement du modèle actuel…
+journal.window.thinking.visible.text.loading.current.template = chargement du gabarit actuel…
 
 journal.window.thinking.visible.text.loading.output = chargement de la sortie…
 
@@ -4592,13 +4592,13 @@ journal.window.oauth.step.two = étape 2 sur 2
 
 journal.window.oauth.step.two.reconnect = étape 2 sur 2 · reconnexion
 
-journal.window.network.free.selector.hint = c’est ton choix, change à tout moment. dans les deux cas, la connexion entre tes appareils et ton journal est chiffrée de bout en bout ; rien sur le trajet ne peut la lire.
+journal.window.network.free.selector.hint = c’est ton choix, tu peux en changer à tout moment. dans les deux cas, la connexion entre tes appareils et ton journal est chiffrée de bout en bout ; rien sur le trajet ne peut la lire.
 
 journal.window.network.free.mode.hosted.desc = joins ton journal de n’importe où, via un relais gratuit qu’exploite { $slot1 } pour toi.
 
 journal.window.network.free.detail.summary = comment cette connexion est protégée
 
-journal.window.network.free.detail.p1 = { $slot1 } exploite ce relais sur { $slot2 } et en est responsable. le relais transmet des octets chiffrés qu’il ne peut pas lire. { $slot3 } et { $slot4 } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne demande pas de te connecter.
+journal.window.network.free.detail.p1 = { $slot1 } exploite ce relais sur { $slot2 } et en est responsable. le relais transmet des octets chiffrés qu’il ne peut pas lire. { $slot3 } et { $slot4 } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne te demande pas d’ouvrir de session.
 
 journal.window.network.free.detail.p2 = l’ordinateur où tourne ton journal doit quand même rester éveillé pour que les appareils puissent le joindre en ton absence.
 
@@ -4612,7 +4612,7 @@ journal.window.network.free.turnon.cta = activer le réseau privé
 
 journal.window.network.free.turning.on.status = activation de ton réseau privé…
 
-journal.window.network.free.turning.on.detail = connexion réseau au relais de { $slot1 }. tu n’as pas à te connecter.
+journal.window.network.free.turning.on.detail = connexion réseau en cours au relais de { $slot1 }. tu n’as pas besoin d’ouvrir de session.
 
 journal.window.network.free.pending.headline = en attente d’activation du réseau privé…
 
@@ -4666,13 +4666,13 @@ journal.window.agents.tiles.permission.heading = tuiles
 
 journal.window.agents.tiles.permission.label = lire et proposer des tuiles
 
-journal.window.agents.tiles.permission.description = lit les fichiers de chaque tuile et propose de nouvelles tuiles ou des mises à jour que tu peux examiner dans la vue des tuiles. ne peut pas lire ce qu'une tuile enregistre, et il n'y a que toi qui peux ajouter ou mettre à jour des tuiles.
+journal.window.agents.tiles.permission.description = lit les fichiers de chaque tuile et propose de nouvelles tuiles ou des mises à jour que tu peux examiner dans la vue des tuiles. ne peut pas lire ce qu’une tuile enregistre, et il n’y a que toi qui peux ajouter ou mettre à jour des tuiles.
 
 journal.window.agents.tiles.permission.summary = lire et proposer des tuiles
 
 journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
 
-journal.window.agents.tiles.permission.unreadable = l'autorisation des tuiles n'a pas pu être lue pour le moment. l'accès aux tuiles reste désactivé jusqu'à ce que ton journal puisse la relire.
+journal.window.agents.tiles.permission.unreadable = l’autorisation des tuiles n’a pas pu être lue pour le moment. l’accès aux tuiles reste désactivé jusqu’à ce que ton journal puisse la relire.
 
 journal.window.agents.connection.permissions.heading.all = autorisations pour { $agent_name }
 
@@ -4682,7 +4682,7 @@ journal.window.agents.button.label.change.permissions = modifier les autorisatio
 
 journal.window.oauth.receipt.tiles.note = les suggestions attendent ton examen dans la vue des tuiles
 
-journal.window.oauth.scope.required.after.code.tiles = choisis au moins un type de contenu, ou choisis lire et proposer des tuiles. si tu choisis des types de contenu, laisse toutes les facettes de ton journal cochées ou choisis au moins une facette.
+journal.window.oauth.scope.required.after.code.tiles = choisis au moins un type de contenu, ou choisis "lire et proposer des tuiles". si tu choisis des types de contenu, laisse toutes les facettes de ton journal cochées ou choisis au moins une facette.
 
 journal.window.oauth.reconnect.edit.heading.all = modifier les autorisations pour { $agent_name }
 journal.window.agents.permission.kind.transaction.rows.description = inclut les montants et les devises. les coordonnées géographiques des commerçants suivent ton paramètre "lieux".

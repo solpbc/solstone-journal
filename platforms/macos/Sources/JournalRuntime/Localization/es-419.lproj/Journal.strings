@@ -37,9 +37,9 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e6e6574776f726b</key>
 	<string>⁨%1$@⁩ · ⁨%2$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e6e6574776f726b2e706169726564</key>
-	<string>⁨%1$@⁩ · ⁨%2$@⁩ · vinculado ⁨%3$@⁩</string>
+	<string>⁨%1$@⁩ · ⁨%2$@⁩ · vinculado el ⁨%3$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e706169726564</key>
-	<string>⁨%1$@⁩ · vinculado ⁨%2$@⁩</string>
+	<string>⁨%1$@⁩ · vinculado el ⁨%2$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e656d7074792e626f6479</key>
 	<string>vincula un dispositivo y se une a tu diario.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e656d7074792e7469746c65</key>
@@ -232,7 +232,7 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d</key>
 	<string>la configuración inicial se detiene.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265</key>
-	<string>si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este deja de hacer la copia de seguridad hasta que la vuelvas a activar.</string>
+	<string>si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este diario deja de hacer la copia de seguridad hasta que la vuelvas a activar.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6f746865722e6a6f75726e616c73</key>
 	<string>otros diarios en esta mac</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73616d652e6d61726b2e74656d706c617465</key>

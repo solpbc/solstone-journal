@@ -1612,7 +1612,7 @@ journal.cli.importer.mem.texts = 因没有笔记链接而未包含的文本文�
 
 journal.cli.importer.list.desc.apple.health = 预览 Apple Health 的 export.xml 数据，不写入 journal
 
-journal.cli.importer.list.desc.apple.journal = 来自 Apple Journal 导出的条目
+journal.cli.importer.list.desc.apple.journal = 来自 Apple“手记”导出的条目
 
 journal.cli.importer.list.desc.chatgpt = 从 ChatGPT 导出导入对话
 

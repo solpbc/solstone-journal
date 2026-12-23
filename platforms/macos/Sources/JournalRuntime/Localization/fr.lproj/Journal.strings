@@ -59,7 +59,7 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f73696e672e6e6f7465</key>
 	<string>ton journal se ferme aux appareils de ton réseau. rouvre-le ici si tu veux que les appareils sur le même réseau s’associent directement.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6661696c6564</key>
-	<string>impossible de changer si ton journal est ouvert aux appareils de ton réseau. réessaie.</string>
+	<string>impossible d’ouvrir ou de fermer ton journal aux appareils de ton réseau. réessaie.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6e6f742e726561636861626c65</key>
 	<string>les appareils ne peuvent pas joindre ton journal pour l’instant.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e</key>
@@ -93,7 +93,7 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e646f6e65</key>
 	<string>terminé</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e68656164696e67</key>
-	<string>"⁨%1$@⁩" peut maintenant accéder à ton journal</string>
+	<string>"⁨%1$@⁩" peut maintenant joindre ton journal</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e68656164696e672e756e6e616d6564</key>
 	<string>un nouvel appareil peut maintenant joindre ton journal</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e6e6f7465</key>
@@ -115,7 +115,7 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c696e6b2e6c6162656c</key>
 	<string>lien d’association</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e626f6479</key>
-	<string>ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer de n’importe où.</string>
+	<string>ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer un appareil de n’importe où.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e7469746c65</key>
 	<string>fermé aux appareils de ton réseau</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6f70656e696e67</key>
@@ -232,11 +232,11 @@
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d</key>
 	<string>la configuration s’arrête.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265</key>
-	<string>si tu y restaures la sauvegarde de ce journal, le nouveau journal prend le relais. celui-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.</string>
+	<string>si tu y restaures la sauvegarde de ce journal, le nouveau journal la reprend, et ce journal-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6f746865722e6a6f75726e616c73</key>
 	<string>autres journaux sur ce mac</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73616d652e6d61726b2e74656d706c617465</key>
-	<string>ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution.</string>
+	<string>ils ont la même marque. tes appareils joignent celui qui est en cours d’exécution.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7368617265642e686f737465642e74656d706c617465</key>
 	<string>le journal dans ⁨%1$@⁩ partage cette sauvegarde chiffrée exploitée par sol pbc. un seul journal peut l’utiliser. si ce journal cesse d’effectuer des sauvegardes, réactive-les dans le panneau de sauvegarde.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73686f772e696e2e66696e646572</key>
@@ -390,7 +390,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
 	<string>revenir au journal dans ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
-	<string>pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans les appareils.</string>
+	<string>pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans la section appareils.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
 	<string>la configuration a déjà commencé dans l’app solstone. ouvre-la pour terminer.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
@@ -402,7 +402,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
 	<string>l’app solstone est déjà connectée à un journal. ouvre l’app solstone pour changer cette connexion ou ouvre ce journal ici.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
-	<string>tu pourras associer l’app solstone plus tard dans les appareils.</string>
+	<string>tu pourras associer l’app solstone plus tard dans la section appareils.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
 	<string>termine la configuration dans l’app solstone avant de changer de journal.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
@@ -428,7 +428,7 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
 	<string>créons ton journal sur ce mac</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
-	<string>prénom, ou nom d’usage</string>
+	<string>prénom, ou comment on t’appelle</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
 	<string>sur ce mac</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>

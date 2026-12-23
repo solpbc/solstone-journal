@@ -13,11 +13,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>doctor: ⁨%5$@⁩ revisiones (⁨%2$@⁩ fallos, ⁨%3$@⁩ avisos, ⁨%4$@⁩ omisiones)</string>
+			<string>doctor: ⁨%5$@⁩ revisiones (fallidas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, omitidas: ⁨%4$@⁩)</string>
 			<key>one</key>
-			<string>doctor: ⁨%5$@⁩ revisión (⁨%2$@⁩ fallos, ⁨%3$@⁩ avisos, ⁨%4$@⁩ omisiones)</string>
+			<string>doctor: ⁨%5$@⁩ revisión (fallidas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, omitidas: ⁨%4$@⁩)</string>
 			<key>other</key>
-			<string>doctor: ⁨%5$@⁩ revisiones (⁨%2$@⁩ fallos, ⁨%3$@⁩ avisos, ⁨%4$@⁩ omisiones)</string>
+			<string>doctor: ⁨%5$@⁩ revisiones (fallidas: ⁨%2$@⁩, avisos: ⁨%3$@⁩, omitidas: ⁨%4$@⁩)</string>
 		</dict>
 	</dict>
 </dict>

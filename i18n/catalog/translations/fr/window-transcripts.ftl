@@ -22,9 +22,9 @@ journal.window.date.months.short.oct = oct.
 
 journal.window.date.months.short.sep = sept.
 
-journal.window.date.today = Aujourd’hui
+journal.window.date.today = aujourd’hui
 
-journal.window.date.tomorrow = Demain
+journal.window.date.tomorrow = demain
 
 journal.window.date.weekdays.friday = vendredi
 
@@ -54,7 +54,7 @@ journal.window.date.weekdays.tuesday = mardi
 
 journal.window.date.weekdays.wednesday = mercredi
 
-journal.window.date.yesterday = Hier
+journal.window.date.yesterday = hier
 
 journal.window.health.accessible.label.active = actif
 
@@ -886,9 +886,9 @@ journal.window.health.integrity.scope.checksums.full = { $quantity ->
     }
 
 journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
-    [one] { $verified } sur { $total } fichier d’origine conservé vérifié avant l’arrêt · { $when }. impossible de tout vérifier en une seule fois.
-    [many] { $verified } sur { $total } de fichiers d’origine conservés vérifiés avant l’arrêt · { $when }. impossible de tout vérifier en une seule fois.
-   *[other] { $verified } sur { $total } fichiers d’origine conservés vérifiés avant l’arrêt · { $when }. impossible de tout vérifier en une seule fois.
+    [one] vérification de { $verified } sur { $total } fichier d’origine conservé atteint avant l’arrêt · { $when }. impossible de tout vérifier en une seule fois.
+    [many] vérification de { $verified } sur { $total } de fichiers d’origine conservés atteints avant l’arrêt · { $when }. impossible de tout vérifier en une seule fois.
+   *[other] vérification de { $verified } sur { $total } fichiers d’origine conservés atteints avant l’arrêt · { $when }. impossible de tout vérifier en une seule fois.
     }
 
 journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity ->
@@ -1057,7 +1057,7 @@ journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.li
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = suggestions de personnes qui parlent
 
-journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = nettoyage des personnes qui parlent
+journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = nettoyage des entrées des personnes qui parlent
 
 journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = détection de voix
 
@@ -1393,9 +1393,9 @@ journal.window.health.thinking.tokens.today = { $quantity ->
    *[other] { $count } jetons utilisés aujourd’hui
     }
 
-journal.window.health.visible.text.active.imports = Importations en cours
+journal.window.health.visible.text.active.imports = importations en cours
 
-journal.window.health.visible.text.active.runs = Exécutions en cours
+journal.window.health.visible.text.active.runs = exécutions en cours
 
 journal.window.health.visible.text.all.services.running = tous les services sont en cours d’exécution
 
@@ -1575,15 +1575,15 @@ journal.window.health.vitals.connection.updated = mise à jour { $age }
 journal.window.health.vitals.health.accessible = état du système : { $status }
 
 journal.window.health.vitals.heartbeat.stopped = { $quantity ->
-    [one] { $warning_start }{ $count } instance du journal ne donne plus de nouvelles :{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
-    [many] { $warning_start }{ $count } d’instances du journal ne donnent plus de nouvelles :{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
-   *[other] { $warning_start }{ $count } instances du journal ne donnent plus de nouvelles :{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+    [one] { $warning_start }{ $count } exécution du journal ne donne plus de nouvelles :{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+    [many] { $warning_start }{ $count } d’exécutions du journal ne donnent plus de nouvelles :{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+   *[other] { $warning_start }{ $count } exécutions du journal ne donnent plus de nouvelles :{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
     }
 
 journal.window.health.vitals.heartbeat.warning = { $quantity ->
-    [one] avertissement, { $count } instance du journal ne donne plus de nouvelles
-    [many] avertissement, { $count } d’instances du journal ne donnent plus de nouvelles
-   *[other] avertissement, { $count } instances du journal ne donnent plus de nouvelles
+    [one] avertissement, { $count } exécution du journal ne donne plus de nouvelles
+    [many] avertissement, { $count } d’exécutions du journal ne donnent plus de nouvelles
+   *[other] avertissement, { $count } exécutions du journal ne donnent plus de nouvelles
     }
 
 journal.window.health.vitals.queues.accessible = files d’attente : { $status }
@@ -1947,57 +1947,57 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
 journal.window.health.work.hold.unavailable = l’état des tâches en file d’attente est indisponible. dernier état vérifié { $checked_at }.
 
 journal.window.health.work.inspection.complete = { $quantity ->
-    [one] vérification de { $checked_quantity ->
+    [one] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } jour ({ $range }). l’inspection porte sur tout le journal.
-    [many] vérification de { $checked_quantity ->
+    } sur { $total } jour vérifié ({ $range }). l’inspection porte sur tout le journal.
+    [many] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } de jours ({ $range }). l’inspection porte sur tout le journal.
-   *[other] vérification de { $checked_quantity ->
+    } sur { $total } de jours vérifiés ({ $range }). l’inspection porte sur tout le journal.
+   *[other] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } jours ({ $range }). l’inspection porte sur tout le journal.
+    } sur { $total } jours vérifiés ({ $range }). l’inspection porte sur tout le journal.
     }
 
 journal.window.health.work.inspection.incomplete = { $quantity ->
-    [one] vérification de { $checked_quantity ->
+    [one] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } jour ({ $range }). l’inspection est incomplète.
-    [many] vérification de { $checked_quantity ->
+    } sur { $total } jour vérifié ({ $range }). l’inspection est incomplète.
+    [many] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } de jours ({ $range }). l’inspection est incomplète.
-   *[other] vérification de { $checked_quantity ->
+    } sur { $total } de jours vérifiés ({ $range }). l’inspection est incomplète.
+   *[other] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } jours ({ $range }). l’inspection est incomplète.
+    } sur { $total } jours vérifiés ({ $range }). l’inspection est incomplète.
     }
 
 journal.window.health.work.inspection.stale = { $quantity ->
-    [one] vérification de { $checked_quantity ->
+    [one] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } jour ({ $range }). dernière progression connue, vérifiée { $checked_at }.
-    [many] vérification de { $checked_quantity ->
+    } sur { $total } jour vérifié ({ $range }). dernière progression connue, vérifiée { $checked_at }.
+    [many] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } de jours ({ $range }). dernière progression connue, vérifiée { $checked_at }.
-   *[other] vérification de { $checked_quantity ->
+    } sur { $total } de jours vérifiés ({ $range }). dernière progression connue, vérifiée { $checked_at }.
+   *[other] { $checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } sur { $total } jours ({ $range }). dernière progression connue, vérifiée { $checked_at }.
+    } sur { $total } jours vérifiés ({ $range }). dernière progression connue, vérifiée { $checked_at }.
     }
 
 journal.window.notes.transcript.edited = modifiée
@@ -2218,7 +2218,7 @@ journal.window.notifications.settings.devices.this = cet appareil
 
 journal.window.notifications.settings.devices.title = appareils qui reçoivent les alertes
 
-journal.window.notifications.settings.devices.unpair = pour dissocier un appareil de ton journal, ouvre réseau.
+journal.window.notifications.settings.devices.unpair = pour dissocier un appareil de ton journal, ouvre "réseau".
 
 journal.window.notifications.settings.history.body = lis toutes les notifications enregistrées dans ton journal, même quand les alertes sont désactivées.
 
@@ -2226,7 +2226,7 @@ journal.window.notifications.settings.history.title = historique des notificatio
 
 journal.window.notifications.stale = le nombre n’est peut-être plus à jour
 
-journal.window.notifications.stale.saved = affichage des notifications enregistrées à { $time }. le nombre de notifications non lues n’est peut-être plus à jour.
+journal.window.notifications.stale.saved = affichage des notifications enregistrées ({ $time }). le nombre de notifications non lues n’est peut-être plus à jour.
 
 journal.window.notifications.state.resolved = résolu
 
@@ -2328,7 +2328,7 @@ journal.window.speakers.attribution.attribution.response.detail.sentence.not.fou
 
 journal.window.speakers.attribution.attribution.response.detail.source.was.not.a.string = la source n’était pas une chaîne
 
-journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = motif inconnu de mélange avec ta voix :{ $slot1 }{ $reason }
+journal.window.speakers.attribution.attribution.response.detail.unknown.owner.contamination.reason.reason = motif inconnu de mélange avec la voix du propriétaire :{ $slot1 }{ $reason }
 
 journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.stream.and = Indique un jour, un flux de données et un segment valides, puis choisis une phrase.
 
@@ -2491,7 +2491,7 @@ journal.window.speakers.copy.overview.known.voices.empty = aucune autre voix n�
 
 journal.window.speakers.copy.overview.known.voices.header = voix connues
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = les points indiquent à quel point les extraits enregistrés se ressemblent.
+journal.window.speakers.copy.overview.known.voices.quality.hint = les points indiquent à quel point les échantillons enregistrés se ressemblent.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = récentes
 
@@ -2505,7 +2505,7 @@ journal.window.speakers.copy.overview.owner.build.from.tags.label = enregistrer 
 
 journal.window.speakers.copy.overview.owner.built.prefix = créée
 
-journal.window.speakers.copy.overview.owner.built.unknown = inconnu
+journal.window.speakers.copy.overview.owner.built.unknown = inconnue
 
 journal.window.speakers.copy.overview.owner.cohesion.label = cohérence
 
@@ -2585,7 +2585,7 @@ journal.window.speakers.copy.owner.redo.save.label = mettre à jour ma voix
 
 journal.window.speakers.copy.owner.redo.title = apprends à nouveau ta voix au journal
 
-journal.window.speakers.copy.owner.redo.unchanged = ta voix correspond déjà aux répliques indiquées, donc rien n’a changé.
+journal.window.speakers.copy.owner.redo.unchanged = ta voix correspond déjà à ce que tu as appris au journal, donc rien n’a changé.
 
 journal.window.speakers.copy.owner.refine.desc = apprendre à nouveau ta voix au journal l’affine. elle ne change que si ce que tu apprends au journal lui ressemble assez et passe le contrôle qualité.
 
@@ -2597,7 +2597,7 @@ journal.window.speakers.copy.owner.relabel.done = les conversations passées ind
 
 journal.window.speakers.copy.owner.relabel.scope = les activités d’aujourd’hui et des 7 derniers jours ont leurs personnes et leur récit réécrits. les plus anciennes restent en l’état. les nouvelles conversations montrent dès lors tes répliques comme "toi".
 
-journal.window.speakers.copy.owner.relabel.started = ta voix est enregistrée. ton journal réattribue les répliques des conversations passées sur tous les mois. tu peux quitter cette page.
+journal.window.speakers.copy.owner.relabel.started = ta voix est enregistrée. ton journal réattribue en ce moment les répliques des conversations passées de tous les mois. tu peux quitter cette page.
 
 journal.window.speakers.copy.owner.relabel.waiting = les conversations passées seront mises à jour d’ici un jour.
 
@@ -2609,7 +2609,7 @@ journal.window.speakers.copy.owner.reveal.close.label = continuer
 
 journal.window.speakers.copy.owner.reveal.title = ta voix est confirmée
 
-journal.window.speakers.copy.owner.teach.body = identifie des répliques plus longues que tu as prononcées. si elles passent le contrôle qualité, ton journal enregistre automatiquement ta voix et commence à réattribuer les répliques des conversations passées sur tous les mois.
+journal.window.speakers.copy.owner.teach.body = identifie des répliques assez longues que tu as prononcées. dès qu’elles passent le contrôle qualité, ton journal enregistre automatiquement ta voix et commence à réattribuer les répliques des conversations passées de tous les mois.
 
 journal.window.speakers.copy.owner.teach.busy = une mise à jour de la voix est en cours ; essaie la réplique suivante dans un instant
 
@@ -2649,11 +2649,11 @@ journal.window.speakers.copy.owner.undo.confirm.body = cette action supprime dé
 
 journal.window.speakers.copy.owner.undo.confirm.label = retirer la voix enregistrée
 
-journal.window.speakers.copy.owner.undo.confirm.safe = tes enregistrements, tes attributions manuelles et les voix enregistrées des autres restent intacts. quand tu apprendras ensuite ta voix au journal, il réattribuera automatiquement les répliques dont la voix correspond, sur tous les mois.
+journal.window.speakers.copy.owner.undo.confirm.safe = tes enregistrements, tes attributions manuelles et les voix enregistrées des autres restent intacts. quand tu apprendras ensuite ta voix au journal, il réattribuera automatiquement les répliques dont la voix correspond, dans tous les mois.
 
 journal.window.speakers.copy.owner.undo.confirm.title = retirer ta voix enregistrée ?
 
-journal.window.speakers.copy.owner.undo.done = la voix enregistrée a été retirée. apprends ta voix au journal et il réattribuera automatiquement les répliques dont la voix correspond, sur tous les mois.
+journal.window.speakers.copy.owner.undo.done = la voix enregistrée a été retirée. apprends maintenant ta voix au journal et il réattribuera automatiquement les répliques dont la voix correspond, dans tous les mois.
 
 journal.window.speakers.copy.owner.undo.failed = impossible de retirer ta voix. réessaie dans un instant.
 
@@ -2712,9 +2712,9 @@ journal.window.speakers.copy.undo.done = annulé. cette voix est de nouveau dans
 journal.window.speakers.copy.view.voice.samples = voir les échantillons de voix
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
-    [one] { $count } motif vocal récurrent ne correspond à personne que tu as nommée. écoute quelques échantillons et donne-lui un nom.
-    [many] { $count } de motifs vocaux récurrents ne correspondent à personne que tu as nommée. écoute quelques échantillons et donne-leur un nom.
-   *[other] { $count } motifs vocaux récurrents ne correspondent à personne que tu as nommée. écoute quelques échantillons et donne-leur un nom.
+    [one] { $count } motif vocal récurrent ne correspond à personne que tu aies nommé. écoute quelques échantillons et donne-lui un nom.
+    [many] { $count } de motifs vocaux récurrents ne correspondent à personne que tu aies nommé. écoute quelques échantillons et donne-leur un nom.
+   *[other] { $count } motifs vocaux récurrents ne correspondent à personne que tu aies nommé. écoute quelques échantillons et donne-leur un nom.
     }
 
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
@@ -2783,7 +2783,7 @@ journal.window.speakers.error.change.repair.required = la modification d’attri
 
 journal.window.speakers.error.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas admise
 
-journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Plongement vectoriel trop proche de ta voix ; impossible d’enregistrer
+journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Plongement vectoriel trop proche de la voix du propriétaire ; impossible d’enregistrer
 
 journal.window.speakers.error.files.busy = les fichiers d’attribution sont en cours d’utilisation. réessaie dans un instant.
 
@@ -2831,7 +2831,7 @@ journal.window.speakers.error.voice.sentence.id.must.be.an.integer = voice_sente
 
 journal.window.speakers.error.wipe.busy = ton journal traite des enregistrements pour l’instant ; réessaie dans un instant.
 
-journal.window.speakers.error.wipe.held = impossible d’effacer tes voix pour l’instant. aucune voix n’a été effacée.
+journal.window.speakers.error.wipe.held = impossible d’effacer tes voix pour l’instant. rien n’a donc été effacé.
 
 journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = impossible de charger ta voix, car l’identité configurée du propriétaire est à vérifier.
 
@@ -2898,13 +2898,13 @@ journal.window.speakers.owner.cooldown.until.day = cette voix ne te sera plus pr
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = impossible de lire les entités du journal : { $detail }
 
-journal.window.speakers.owner.line.labels.error.file.unreadable = impossible de lire les attributions de tes répliques dans ce segment : { $detail }
+journal.window.speakers.owner.line.labels.error.file.unreadable = impossible de lire les attributions que tu as données aux répliques de ce segment : { $detail }
 
 journal.window.speakers.owner.line.labels.error.line.id.mismatch = la ligne { $sentence_id } de { $audio_source } porte l’identifiant de phrase { $stored } au lieu de son numéro de ligne
 
 journal.window.speakers.owner.line.labels.error.line.not.found = la ligne { $sentence_id } n’existe pas dans { $audio_source }
 
-journal.window.speakers.owner.line.labels.error.lock = les attributions de tes répliques sont en cours d’utilisation : { $detail }
+journal.window.speakers.owner.line.labels.error.lock = les attributions que tu as données aux répliques sont en cours d’utilisation : { $detail }
 
 journal.window.speakers.owner.line.labels.error.merge.recovery.pending = une fusion d’entités interrompue est en attente de reprise
 
@@ -2920,11 +2920,11 @@ journal.window.speakers.owner.line.labels.error.person.merged = { $id } a été 
 
 journal.window.speakers.owner.line.labels.error.person.not.found = personne { $id } introuvable
 
-journal.window.speakers.owner.line.labels.error.segment.unavailable = impossible d’attribuer tes répliques dans ce segment : { $detail }
+journal.window.speakers.owner.line.labels.error.segment.unavailable = ce segment ne peut pas recevoir les attributions que tu donnes aux répliques : { $detail }
 
 journal.window.speakers.owner.line.labels.error.source.unsupported = les vues de transcription du segment indiquent des sources audio différentes (attributions : { $labelled }, page de transcription : { $transcript_page })
 
-journal.window.speakers.owner.line.labels.error.write = impossible d’écrire les attributions de tes répliques : { $detail }
+journal.window.speakers.owner.line.labels.error.write = impossible d’écrire les attributions de répliques que tu as faites : { $detail }
 
 journal.window.speakers.owner.line.labels.error.wrong.source = impossible d’attribuer les lignes de { $requested } ; la source attribuée du segment est { $labelled }
 
@@ -2991,9 +2991,9 @@ journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
 journal.window.speakers.owner.status.error = impossible de charger l’état de ta voix : { $detail }
 
 journal.window.speakers.owner.teach.progress.note = { $required_quantity ->
-    [one] identifie { $required } réplique plus longue que tu as prononcée. si elle passe le contrôle qualité, ton journal enregistre ta voix automatiquement et commence à réattribuer les répliques des conversations passées sur tous les mois.
-    [many] identifie { $required } de répliques plus longues que tu as prononcées. si elles passent le contrôle qualité, ton journal enregistre ta voix automatiquement et commence à réattribuer les répliques des conversations passées sur tous les mois.
-   *[other] identifie { $required } répliques plus longues que tu as prononcées. si elles passent le contrôle qualité, ton journal enregistre ta voix automatiquement et commence à réattribuer les répliques des conversations passées sur tous les mois.
+    [one] identifie { $required } réplique assez longue que tu as prononcée. dès qu’elle passe le contrôle qualité, ton journal enregistre ta voix automatiquement et commence à réattribuer les répliques des conversations passées de tous les mois.
+    [many] identifie { $required } de répliques assez longues que tu as prononcées. dès qu’elles passent le contrôle qualité, ton journal enregistre ta voix automatiquement et commence à réattribuer les répliques des conversations passées de tous les mois.
+   *[other] identifie { $required } répliques assez longues que tu as prononcées. dès qu’elles passent le contrôle qualité, ton journal enregistre ta voix automatiquement et commence à réattribuer les répliques des conversations passées de tous les mois.
     }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
@@ -3046,7 +3046,7 @@ journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 doit être une empreinte hexadécimale non vide
 
-journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = L’état de reconnaissance n’est pas "candidate"
+journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = L’état d’Awareness n’est pas "candidate"
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = La version de la voix candidate diffère ou la génération est périmée
 
@@ -3064,7 +3064,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = 
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Aucune voix du propriétaire du journal n’est enregistrée
 
-journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = échec de la création de ta voix
+journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = échec de la création de la voix du propriétaire
 
 journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.be.a.json = le corps de la requête doit être un objet JSON
 
@@ -3127,9 +3127,9 @@ journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
     }
 
 journal.window.speakers.segment.review.badge = { $quantity ->
-    [one] { $count } à vérifier
-    [many] { $count } à vérifier
-   *[other] { $count } à vérifier
+    [one] { $count } à examiner
+    [many] { $count } à examiner
+   *[other] { $count } à examiner
     }
 
 journal.window.speakers.segment.speaker.count = { $count_quantity ->
@@ -3296,7 +3296,7 @@ journal.window.speakers.who.evidence.on.screen = { $count_quantity ->
 
 journal.window.speakers.who.identify.confirm.first.name = oui, c’est { $first_name }
 
-journal.window.speakers.who.identify.preview.existing.voice = ton journal connaît déjà la voix de { $person_name }. il conservera celle-ci comme une autre façon dont cette personne s’exprime.
+journal.window.speakers.who.identify.preview.existing.voice = ton journal contient déjà une voix associée à { $person_name }. il conservera la nouvelle comme une autre variante de sa voix.
 
 journal.window.speakers.who.identify.preview.heading = cette voix devient { $person_name }
 
@@ -3366,7 +3366,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = aucune vo
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = aucune voix sans nom en attente. vérifie à nouveau quand tu veux.
 
-journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = aucun segment avec des voix trouvé pour ce jour
+journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = pas encore de segment avec des voix pour ce jour
 
 journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = aucune voix détectée dans ce segment
 
@@ -3626,7 +3626,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = les activités, résumés et entités qui en sont issus ne sont pas effacés et peuvent encore mentionner cette période
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = les activités qui en sont issues perdent la référence. les résumés de ses jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités détectées l’écartent aussi et ses échantillons vocaux quittent les voix connues.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = les activités qui en sont issues perdent la référence. les résumés de ses jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités détectées perdent aussi la référence et ses échantillons vocaux quittent les voix connues.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = les souvenirs que tes agents ont enregistrés sur cette période
 
@@ -3923,7 +3923,7 @@ journal.window.transcripts.damaged.details.row = { $damaged_quantity ->
         [many] { $valid } de lignes valides gardées
        *[other] { $valid } lignes valides gardées
     }
-   *[other] { $file } · { $damaged } ligne endommagées · { $valid_quantity ->
+   *[other] { $file } · { $damaged } lignes endommagées · { $valid_quantity ->
         [one] { $valid } ligne valide gardée
         [many] { $valid } de lignes valides gardées
        *[other] { $valid } lignes valides gardées
@@ -3941,7 +3941,7 @@ journal.window.transcripts.damaged.details.row.tail = { $damaged_quantity ->
         [many] { $valid } de lignes valides gardées
        *[other] { $valid } lignes valides gardées
     }
-   *[other] { $file } · { $damaged } ligne endommagées en fin de fichier · { $valid_quantity ->
+   *[other] { $file } · { $damaged } lignes endommagées en fin de fichier · { $valid_quantity ->
         [one] { $valid } ligne valide gardée
         [many] { $valid } de lignes valides gardées
        *[other] { $valid } lignes valides gardées
@@ -4010,7 +4010,7 @@ journal.window.transcripts.date.yesterday = hier
 
 journal.window.transcripts.day.latest = dernier ajout de { $device } à { $time }
 
-journal.window.transcripts.day.load.error.status = échec des données du jour :{ $slot1 }{ $status }
+journal.window.transcripts.day.load.error.status = impossible de charger les données du jour :{ $slot1 }{ $status }
 
 journal.window.transcripts.day.load.retry = Réessayer
 
@@ -4070,7 +4070,7 @@ journal.window.transcripts.folder.summary.all.content = { $count } fichiers · t
 
 journal.window.transcripts.folder.summary.all.details = { $count } fichiers · détails uniquement
 
-journal.window.transcripts.folder.summary.mixed = { $count } fichiers · { $content } avec contenu · { $details } avec détails seuls
+journal.window.transcripts.folder.summary.mixed = { $count } fichiers · { $content } avec contenu · { $details } avec détails uniquement
 
 journal.window.transcripts.folder.summary.one.content = 1 fichier · avec contenu
 
@@ -4523,9 +4523,9 @@ journal.window.transcripts.show.everything = tout
 journal.window.transcripts.show.label = afficher
 
 journal.window.transcripts.show.left.out = { $conversations_quantity ->
-    [one] { $conversations } conversation n’apparaît que dans { $everything_start }tout{ $everything_end } : ton journal ne sait pas si elle s’est déroulée à l’oral ou à l’écrit.
-    [many] { $conversations } de conversations n’apparaissent que dans { $everything_start }tout{ $everything_end } : ton journal ne sait pas si elles se sont déroulées à l’oral ou à l’écrit.
-   *[other] { $conversations } conversations n’apparaissent que dans { $everything_start }tout{ $everything_end } : ton journal ne sait pas si elles se sont déroulées à l’oral ou à l’écrit.
+    [one] { $conversations } conversation n’apparaît que dans la vue { $everything_start }tout{ $everything_end } : ton journal ne sait pas si elle s’est déroulée à l’oral ou à l’écrit.
+    [many] { $conversations } de conversations n’apparaissent que dans la vue { $everything_start }tout{ $everything_end } : ton journal ne sait pas si elles se sont déroulées à l’oral ou à l’écrit.
+   *[other] { $conversations } conversations n’apparaissent que dans la vue { $everything_start }tout{ $everything_end } : ton journal ne sait pas si elles se sont déroulées à l’oral ou à l’écrit.
     }
 
 journal.window.transcripts.show.messages = messages
@@ -4716,7 +4716,7 @@ journal.window.transcripts.speaker.offer.fold.body = les synthèses d’activit�
 
 journal.window.transcripts.speaker.offer.fold.summary = ce qui change dans les synthèses d’activités
 
-journal.window.transcripts.speaker.offer.title = cette ligne est attribuée à "{ $person_name }".
+journal.window.transcripts.speaker.offer.title = cette ligne est attribuée à "{ $person_name }"
 
 journal.window.transcripts.speaker.voice.named.receipt = { $quantity ->
     [one] { $count } ligne attribuée à "{ $person_name }" et voix enregistrée. mise à jour des activités des 7 derniers jours en cours.
@@ -4830,7 +4830,7 @@ journal.window.transcripts.stretch.copy.to.to = à
 
 journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = choisis 31 jours au maximum.
 
-journal.window.transcripts.stretch.delete.start.label = supprimer une période à partir du { $day }
+journal.window.transcripts.stretch.delete.start.label = supprimer une période à partir de cette date : { $day }
 
 journal.window.transcripts.stretch.receipt.erase.date = effacement prévu { $erase_date } si tu ne récupères pas cet élément.
 
@@ -5217,7 +5217,7 @@ journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = le tra
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = la transcription vocale n’est pas active
 
-journal.window.transcripts.speech.wait.lane.disabled.body = cet enregistrement reste dans ton journal. vérifie les paramètres de transcription ou la réflexion pour choisir comment l’audio est transcrit.
+journal.window.transcripts.speech.wait.lane.disabled.body = cet enregistrement reste dans ton journal. vérifie les paramètres de transcription ou la page de réflexion pour choisir comment l’audio est transcrit.
 
 journal.window.transcripts.speech.wait.target.unsupported.heading = l’ordinateur de ton journal ne peut pas transcrire en { $language } en local
 
@@ -5288,7 +5288,7 @@ journal.window.transcripts.speech.provenance.hindi.script.note = les mots anglai
 
 journal.window.speakers.known.listen = écouter
 
-journal.window.speakers.known.inactive = non utilisée pour la reconnaissance vocale
+journal.window.speakers.known.inactive = non utilisée pour la correspondance vocale
 
 journal.window.speakers.known.close.player = fermer le lecteur
 
@@ -5438,17 +5438,17 @@ journal.window.health.work.hold.summary.retryable = { $total_quantity ->
    *[other] { $total } éléments mis en attente dans tout ton journal · nouvelle tentative possible pour { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
-    [one] vérification de { $checked } sur { $total } jour ({ $range }). { $unreadable_quantity ->
+    [one] { $checked } sur { $total } jour vérifié ({ $range }). { $unreadable_quantity ->
         [one] { $unreadable } élément n’a pas pu être lu.
         [many] { $unreadable } d’éléments n’ont pas pu être lus.
        *[other] { $unreadable } éléments n’ont pas pu être lus.
     }
-    [many] vérification de { $checked } sur { $total } de jours ({ $range }). { $unreadable_quantity ->
+    [many] { $checked } sur { $total } de jours vérifiés ({ $range }). { $unreadable_quantity ->
         [one] { $unreadable } élément n’a pas pu être lu.
         [many] { $unreadable } d’éléments n’ont pas pu être lus.
        *[other] { $unreadable } éléments n’ont pas pu être lus.
     }
-   *[other] vérification de { $checked } sur { $total } jours ({ $range }). { $unreadable_quantity ->
+   *[other] { $checked } sur { $total } jours vérifiés ({ $range }). { $unreadable_quantity ->
         [one] { $unreadable } élément n’a pas pu être lu.
         [many] { $unreadable } d’éléments n’ont pas pu être lus.
        *[other] { $unreadable } éléments n’ont pas pu être lus.

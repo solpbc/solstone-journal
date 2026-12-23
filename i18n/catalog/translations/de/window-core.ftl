@@ -82,7 +82,7 @@ journal.setup.identity.ca.invalid = ungültige lokale CA: { $detail }
 
 journal.setup.identity.ca.randomness.unavailable = System-CSPRNG nicht verfügbar
 
-journal.setup.identity.foreign = diese Installation ließ sich nicht überprüfen.{ $paragraph }Details: { $error }{ $paragraph }die Befehlszeilenwerkzeuge oder der Hintergrund-Support auf diesem Computer wurden von einer anderen { $platform }-Installation eingerichtet, daher wurde nichts geändert.
+journal.setup.identity.foreign = diese Installation ließ sich nicht überprüfen.{ $paragraph }Details: { $error }{ $paragraph }die Befehlszeilenwerkzeuge oder die Hintergrunddienste auf diesem Computer wurden von einer anderen { $platform }-Installation eingerichtet, daher wurde nichts geändert.
 
 journal.setup.identity.invalid = ungültiger lokaler Linkstatus: { $detail }
 
@@ -130,9 +130,9 @@ journal.setup.identity.state.state.json.locked.at.is.missing = ungültiger lokal
 
 journal.setup.identity.state.state.json.must.be.an.object = ungültiger lokaler Linkstatus: { $state_file } muss ein Objekt sein
 
-journal.setup.identity.uncertain = diese Installation konnte nicht überprüft werden.{ $paragraph }Details: { $error }{ $paragraph }die Ersteinrichtung konnte nicht erkennen, welche Installation zu den Kommandozeilenwerkzeugen oder zum Hintergrund-Support gehört. lass sie an ihrem Ort und nimm diese Details in eine Support-Anfrage auf.
+journal.setup.identity.uncertain = diese Installation konnte nicht überprüft werden.{ $paragraph }Details: { $error }{ $paragraph }die Ersteinrichtung konnte nicht erkennen, zu welcher Installation die Kommandozeilenwerkzeuge oder die Hintergrunddienste gehören. lass sie an ihrem Ort und nimm diese Details in eine Support-Anfrage auf.
 
-journal.setup.identity.windows = diese Installation ließ sich nicht überprüfen.{ $paragraph }Details: { $error }{ $paragraph }zur Wiederherstellung zuerst `{ $uninstall }` ausführen. bei Fehler hier anhalten und die Details der Support-Anfrage beilegen. bei Erfolg Befehle in { $shell } ausführen, dann `{ $setup }` erneut:{ $commands }{ $paragraph }dein Journal selbst ist unberührt. keines davon hält deine Erinnerungen.
+journal.setup.identity.windows = diese Installation ließ sich nicht überprüfen.{ $paragraph }Details: { $error }{ $paragraph }zur Wiederherstellung führe zuerst `{ $uninstall }` aus. schlägt das fehl, halte hier an und nimm diese Details in eine Support-Anfrage auf. gelingt es, führe diese Befehle in { $shell } aus und dann erneut `{ $setup }`:{ $commands }{ $paragraph }dein Journal selbst ist unberührt. keines davon hält deine Erinnerungen.
 
 journal.setup.installer.cleanup.failed = Bereinigung der Zulassung des Installationsprogramms ist nicht gelungen: { $error }
 
@@ -180,9 +180,9 @@ journal.setup.login.help = automatisch starten, nachdem du dich am Computer dein
 
 journal.setup.login.label = dein Journal starten, wenn du dich anmeldest
 
-journal.setup.mark.error = mark deines Journals ließ sich nicht laden. versuch es noch einmal.
+journal.setup.mark.error = die mark deines Journals ließ sich nicht laden. versuch es noch einmal.
 
-journal.setup.mark.help = eine eindeutige mark für dein Journal. dein gekoppeltes Telefon oder dein anderer gekoppelter Computer zeigt sie zur Kontrolle auch an.
+journal.setup.mark.help = eine eindeutige mark für dein Journal. wenn du ein Telefon oder einen anderen Computer koppelst, erscheint sie auch dort, damit du sie prüfen kannst.
 
 journal.setup.mark.permanence = wenn du fortfährst, bleibt dies dauerhaft die mark deines Journals.
 
@@ -280,7 +280,7 @@ journal.setup.refusal.unknown.action = unbekannte Aktion
 
 journal.setup.refusal.unknown.thinking.choice = unbekannte Wahl fürs Denken
 
-journal.setup.refusal.whole.journal.restore.is.pending = ganze Journal-Wiederherstellung steht noch aus
+journal.setup.refusal.whole.journal.restore.is.pending = die Wiederherstellung des gesamten Journals steht noch aus
 
 journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = die Identität deines Journals ließ sich nicht einrichten.
 
@@ -328,7 +328,7 @@ journal.setup.welcome.title = willkommen bei { $platform_name }.
 
 journal.setup.wrapper.legacy = der Dienst startet weiterhin über { $path }
 
-journal.setup.wrapper.legacy.retry = die Ersteinrichtung entfernt diesen Wrapper, nachdem der Dienst durch { $path } startet.
+journal.setup.wrapper.legacy.retry = die Ersteinrichtung entfernt diesen Wrapper, sobald der Dienst über { $path } startet.
 
 journal.setup.wrapper.provision = { $command }-Wrapper ließ sich unter { $path } nicht bereitstellen ({ $kind }: { $error })
 
@@ -499,33 +499,33 @@ journal.window.body.document.tally.count.value.recorder.range =
     }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
-    [one] { $name }: { $count } Eintrag, { $start } (von dir eingetragen)
-   *[other] { $name }: { $count } Einträge, { $start } (von dir eingetragen)
+    [one] { $name }: { $count } Eintrag, { $start } (eingetragen von der Person, der das Journal gehört)
+   *[other] { $name }: { $count } Einträge, { $start } (eingetragen von der Person, der das Journal gehört)
 }
 
 journal.window.body.document.tally.logged.owner.count = { $quantity ->
-    [one] { $name }: { $count } Eintrag (von dir eingetragen)
-   *[other] { $name }: { $count } Einträge (von dir eingetragen)
+    [one] { $name }: { $count } Eintrag (eingetragen von der Person, der das Journal gehört)
+   *[other] { $name }: { $count } Einträge (eingetragen von der Person, der das Journal gehört)
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
-    [one] { $name }: { $count } Eintrag, { $start } bis { $end } (von dir eingetragen)
-   *[other] { $name }: { $count } Einträge, { $start } bis { $end } (von dir eingetragen)
+    [one] { $name }: { $count } Eintrag, { $start } bis { $end } (eingetragen von der Person, der das Journal gehört)
+   *[other] { $name }: { $count } Einträge, { $start } bis { $end } (eingetragen von der Person, der das Journal gehört)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
-    [one] { $name }: { $count } Eintrag, { $start } (von dir in { $recorder } eingetragen)
-   *[other] { $name }: { $count } Einträge, { $start } (von dir in { $recorder } eingetragen)
+    [one] { $name }: { $count } Eintrag, { $start } (in { $recorder } eingetragen von der Person, der das Journal gehört)
+   *[other] { $name }: { $count } Einträge, { $start } (in { $recorder } eingetragen von der Person, der das Journal gehört)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
-    [one] { $name }: { $count } Eintrag (von dir eingetragen in { $recorder })
-   *[other] { $name }: { $count } Einträge (von dir eingetragen in { $recorder })
+    [one] { $name }: { $count } Eintrag (in { $recorder } eingetragen von der Person, der das Journal gehört)
+   *[other] { $name }: { $count } Einträge (in { $recorder } eingetragen von der Person, der das Journal gehört)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-    [one] { $name }: { $count } Eintrag, { $start } bis { $end } (von dir in { $recorder } eingetragen)
-   *[other] { $name }: { $count } Einträge, { $start } bis { $end } (von dir in { $recorder } eingetragen)
+    [one] { $name }: { $count } Eintrag, { $start } bis { $end } (in { $recorder } eingetragen von der Person, der das Journal gehört)
+   *[other] { $name }: { $count } Einträge, { $start } bis { $end } (in { $recorder } eingetragen von der Person, der das Journal gehört)
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
@@ -690,11 +690,11 @@ journal.window.body.document.tally.stage.value.recorder.range =
        *[other] Schlafphase { $name }: { $value }, { $count } Intervalle, { $start } bis { $end } ({ $recorder })
     }
 
-journal.window.body.document.words.owner = in deinen Worten: { $words }
+journal.window.body.document.words.owner = in den Worten der Person, der das Journal gehört: { $words }
 
 journal.window.body.document.words.source = in den Worten der Quelle: { $words }
 
-journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über Körper-Importe lesen{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über den Import von Körperdaten lesen{ $docs_link_end }.
 
 journal.window.body.error.day.detail = Ungültiger Tag
 
@@ -710,7 +710,7 @@ journal.window.body.error.hidden.hidden = hidden muss true oder false sein
 
 journal.window.body.error.hidden.unreadable = dein Journal kann nicht lesen, welche Tage du ausgeblendet hast.
 
-journal.window.body.error.hidden.unreadable.detail = die ausgeblendeten Tage des Körpers können nicht gelesen werden
+journal.window.body.error.hidden.unreadable.detail = die ausgeblendeten Tage mit Körperdaten können nicht gelesen werden
 
 journal.window.body.error.hidden.unsaved = diese Änderung konnte nicht gespeichert werden.
 
@@ -729,8 +729,8 @@ journal.window.body.error.window.bounds = für das Zeitfenster müssen from und 
 journal.window.body.error.window.order = Fensterende muss nach dem Fensteranfang liegen.
 
 journal.window.body.error.window.span = { $quantity ->
-    [one] Zeitfenster muss { $maximum_days } Tag oder weniger sein.
-   *[other] Zeitfenster muss { $maximum_days } Tage oder weniger sein.
+    [one] Das Zeitfenster darf höchstens { $maximum_days } Tag umfassen.
+   *[other] Das Zeitfenster darf höchstens { $maximum_days } Tage umfassen.
 }
 
 journal.window.body.experience.continuing.generic = Erlebnis geht weiter
@@ -771,9 +771,9 @@ journal.window.body.hide.copy.hide.hide.this.day = diesen Tag ausblenden
 
 journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = du hast die Körperdaten dieses Tages ausgeblendet
 
-journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = es ist noch in deinem Journal, und es bleibt ausgeblendet, wenn du es erneut importierst oder abgleichst.
+journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = sie sind noch in deinem Journal, und sie bleiben ausgeblendet, wenn du sie erneut importierst oder abgleichst.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = Suche und Ansicht Aktivitäten lassen es aus, und verbundene Agenten können es nicht erreichen. eine Nacht, die an diesem Tag beginnt, wird mit ihm verborgen, auch nach Mitternacht.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = die Suche und die Ansicht Aktivitäten lassen sie aus, und verbundene Agenten können sie nicht erreichen. eine Nacht, die an diesem Tag beginnt, wird mit ihnen ausgeblendet, auch nach Mitternacht.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = diesen Tag wieder einblenden
 
@@ -783,9 +783,9 @@ journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload
 
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = dein Journal hat nicht geantwortet
 
-journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = es bleibt ausgeblendet, wenn du es erneut importierst oder abgleichst.
+journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = sie bleiben ausgeblendet, wenn du sie erneut importierst oder abgleichst.
 
-journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = die Suche und verbundene Agenten können es noch finden.
+journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = die Suche und verbundene Agenten können sie noch finden.
 
 journal.window.body.hide.copy.try.again.try.again = erneut versuchen
 
@@ -807,11 +807,11 @@ journal.window.body.import.again.dexcom = es gibt jetzt kein Importprogramm für
 
 journal.window.body.import.again.oura = importiere erneut aus deinem Oura-Konto, um es hereinzubringen.
 
-journal.window.body.import.old.day = ein früherer{ $slot1 }{$source}{ $slot2 }Import enthält die Körperdaten dieses Tages. sie werden hier nicht gelesen.{ $slot3 }{$action}
+journal.window.body.import.old.day = ein früherer Import aus{ $slot1 }{$source}{ $slot2 }enthält die Körperdaten dieses Tages. sie werden hier nicht gelesen.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }von{ $slot2 }{$span}, behalten, aber hier nicht gelesen.{ $slot3 }{$action}
 
-journal.window.body.import.old.month = ein früherer{ $slot1 }{$source}{ $slot2 }Import hält Körperdaten für{ $slot3 }{$month}, behalten, aber hier nicht gelesen, deshalb erscheint es auf dieser Seite nicht.{ $slot4 }{$action}
+journal.window.body.import.old.month = ein früherer Import aus{ $slot1 }{$source}{ $slot2 }hält Körperdaten für{ $slot3 }{$month}, behalten, aber hier nicht gelesen, deshalb erscheinen sie auf dieser Seite nicht.{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
@@ -1083,7 +1083,7 @@ journal.window.chrome.console.action.send.all = an den Support senden
 
 journal.window.chrome.console.action.show.details = Details anzeigen
 
-journal.window.chrome.console.detail.location.label = Ort
+journal.window.chrome.console.detail.location.label = Position
 
 journal.window.chrome.console.detail.message.label = Nachricht
 
@@ -1356,7 +1356,7 @@ journal.window.content.event.created = **Erstellt am:** { $date }
 
 journal.window.content.event.heading.occurred = ### { $kind }: { $title }
 
-journal.window.content.event.heading.planned = ### geplant: { $kind }: { $title }
+journal.window.content.event.heading.planned = ### Geplant: { $kind }: { $title }
 
 journal.window.content.event.participants.occurred = **Teilnehmende:** { $names }
 
@@ -1384,7 +1384,7 @@ journal.window.content.import.event.untitled = Unbenannter Termin
 
 journal.window.content.import.links = Links: { $links }
 
-journal.window.content.import.loc = Ort { $location }
+journal.window.content.import.loc = Position { $location }
 
 journal.window.content.import.location = Ort: { $location }
 
@@ -1428,11 +1428,11 @@ journal.window.content.possible.name = möglicher Name: { $name }
 
 journal.window.content.protected.video.body = Ein Fenster von { $service } war etwa { $duration } lang auf dem Bildschirm, während die Annahme (Bildschirm und Audio) pausiert war.
 
-journal.window.content.protected.video.body.app = Ein { $service }-Fenster war in { $app } etwa { $duration } lang auf dem Bildschirm, während die Annahme (Bildschirm und Audio) pausiert war.
+journal.window.content.protected.video.body.app = Ein Fenster von { $service } war in { $app } etwa { $duration } lang auf dem Bildschirm, während die Annahme (Bildschirm und Audio) pausiert war.
 
-journal.window.content.protected.video.body.app.title = Ein { $service }-Fenster war auf dem Bildschirm in { $app }, mit dem Titel "{ $title }", etwa { $duration } lang, während die Annahme (Bildschirm und Audio) pausiert war.
+journal.window.content.protected.video.body.app.title = Ein Fenster von { $service } mit dem Titel "{ $title }" war in { $app } etwa { $duration } lang auf dem Bildschirm, während die Annahme (Bildschirm und Audio) pausiert war.
 
-journal.window.content.protected.video.body.title = Ein Fenster von { $service } war auf dem Bildschirm, mit dem Titel "{ $title }", etwa { $duration } lang, während die Annahme (Bildschirm und Audio) pausiert war.
+journal.window.content.protected.video.body.title = Ein Fenster von { $service } mit dem Titel "{ $title }" war etwa { $duration } lang auf dem Bildschirm, während die Annahme (Bildschirm und Audio) pausiert war.
 
 journal.window.content.protected.video.heading = ## Geschütztes Video: { $service }
 
@@ -1486,7 +1486,7 @@ journal.window.content.workout.hr.avg = durchschnittlicher Puls { $avg } bpm
 
 journal.window.content.workout.hr.avg.max = durchschnittlicher Puls { $avg } bpm, max. { $max } bpm
 
-journal.window.content.workout.hr.max = Puls max { $max } bpm
+journal.window.content.workout.hr.max = maximaler Puls { $max } bpm
 
 journal.window.content.workout.more = mehr von Strava:
 
@@ -1524,7 +1524,7 @@ journal.window.dashboard.lock.now.hint = Dashboard jetzt sperren
 
 journal.window.dashboard.lock.prompt = Journal-PIN eingeben
 
-journal.window.dashboard.lock.recover = wähle auf dem Gerät, auf dem dein Journal liegt, in der Journal-App "clear dashboard PIN". wenn dein Journal auf einem Computer liegt, kannst du diesen Befehl dort ausführen.
+journal.window.dashboard.lock.recover = wähle auf dem Gerät, auf dem dein Journal liegt, in der Journal-App "Dashboard-PIN löschen". wenn dein Journal auf einem Computer liegt, kannst du diesen Befehl dort ausführen.
 
 journal.window.dashboard.lock.retry = erneut versuchen
 
@@ -1690,7 +1690,7 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = transkribiert als "{ $label }"
 
-journal.window.home.connections.horizon.day = Verbindungen durch Aufenthalte am selben Ort reichen nur bis zum { $day } zurück.
+journal.window.home.connections.horizon.day = Verbindungen durch Aufenthalte am selben Ort reichen nur bis { $day } zurück.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
         [one] ein früherer Tag ist noch in deinem Journal; diese Verbindungen wurden noch nicht aufgebaut.
@@ -1752,11 +1752,11 @@ journal.window.home.download.speech.progress = Modell für Spracherkennung wird 
 
 journal.window.home.download.thinking.progress = lokales Modell wird heruntergeladen · { $downloaded_gb } GB von { $total_gb } GB
 
-journal.window.home.first.segment.arrived = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen.
+journal.window.home.first.segment.arrived = dein erstes Segment, vom{ $slot1 }{ $time }, ist angekommen.
 
-journal.window.home.first.segment.pending = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen. Denken hat es noch nicht gelesen.
+journal.window.home.first.segment.pending = dein erstes Segment, vom{ $slot1 }{ $time }, ist angekommen. Denken hat es noch nicht gelesen.
 
-journal.window.home.first.segment.read = dein erstes Segment, von{ $slot1 }{ $time }, ist angekommen, und Denken hat es gelesen.
+journal.window.home.first.segment.read = dein erstes Segment, vom{ $slot1 }{ $time }, ist angekommen, und Denken hat es gelesen.
 
 journal.window.home.health.age.just.now = gerade eben
 
@@ -1993,12 +1993,12 @@ journal.window.home.needs.voice.next.look.date = { $weekday },{ $slot1 }{ $day }
 
 journal.window.home.needs.voice.too.short.or.mixed = deine Stimme ist noch nicht eingerichtet. bisher sind deine Äußerungen meist kurz oder mit anderen Stimmen gemischt, Anlernen hilft deshalb am meisten.
 
-journal.window.home.needs.voice.unusable = deine Stimme lässt sich aus dem Vorhandenen nicht einrichten. lehre sie auf der Seite Sprecher.
+journal.window.home.needs.voice.unusable = deine Stimme lässt sich aus dem Vorhandenen nicht einrichten. lerne sie auf der Seite Sprecher an.
 
 journal.window.home.night.briefing.not.written = die Zusammenfassung von gestern fehlt.
 
 journal.window.home.night.gap.additional = { $quantity ->
-        [one] …und { $count } weitere wurden nicht fertig.
+        [one] …und { $count } weiterer wurde nicht fertig.
        *[other] …und { $count } weitere wurden nicht fertig.
     }
 
@@ -2077,8 +2077,8 @@ journal.window.home.originals.confirm.delete.action = { $quantity ->
     }
 
 journal.window.home.originals.confirm.delete.default.stream.first = { $quantity ->
-    [one] das löscht 1 Original von { $date_and_time }.
-   *[other] das löscht { $original_count } Originale von { $date_and_time }.
+    [one] das löscht 1 Original vom { $date_and_time }.
+   *[other] das löscht { $original_count } Originale vom { $date_and_time }.
     }
 
 journal.window.home.originals.confirm.delete.heading = { $quantity ->
@@ -2087,8 +2087,8 @@ journal.window.home.originals.confirm.delete.heading = { $quantity ->
     }
 
 journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
-    [one] dies löscht 1 Original von { $date_and_time } · { $stream_name }.
-   *[other] dies löscht { $original_count } Originale von { $date_and_time } · { $stream_name }.
+    [one] dies löscht 1 Original vom { $date_and_time } · { $stream_name }.
+   *[other] dies löscht { $original_count } Originale vom { $date_and_time } · { $stream_name }.
     }
 
 journal.window.home.originals.confirm.delete.named.stream.fourth = das lässt sich nicht rückgängig machen.
@@ -2134,13 +2134,13 @@ journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
     }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
-    [one] das verschiebt 1 Original von { $date_and_time } in den Papierkorb.
-   *[other] das verschiebt { $original_count } Originale von { $date_and_time } in den Papierkorb.
+    [one] das verschiebt 1 Original vom { $date_and_time } in den Papierkorb.
+   *[other] das verschiebt { $original_count } Originale vom { $date_and_time } in den Papierkorb.
     }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $quantity ->
-    [one] das verschiebt 1 Original von { $date_and_time } · { $stream_name } in den Papierkorb.
-   *[other] das verschiebt { $original_count } Originale von { $date_and_time } · { $stream_name } in den Papierkorb.
+    [one] das verschiebt 1 Original vom { $date_and_time } · { $stream_name } in den Papierkorb.
+   *[other] das verschiebt { $original_count } Originale vom { $date_and_time } · { $stream_name } in den Papierkorb.
     }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
@@ -2243,7 +2243,7 @@ journal.window.home.originals.copy.operation.unavailable = das aktuelle Ergebnis
 
 journal.window.home.originals.copy.operation.unknown = es ist unklar, was gelöscht wurde und was nicht.
 
-journal.window.home.originals.copy.page.selection = die Auswahl gilt für diese Seite und wird aufgehoben, wenn du die Seiten wechselst.
+journal.window.home.originals.copy.page.selection = die Auswahl gilt für diese Seite und wird aufgehoben, wenn du die Seite wechselst.
 
 journal.window.home.originals.copy.row.delete = Originale löschen
 
@@ -2277,13 +2277,13 @@ journal.window.home.originals.receipt.none.deleted = { $quantity ->
     }
 
 journal.window.home.originals.receipt.not.kept = { $quantity ->
-    [one] 1 mehr ließ sich nicht von der Liste nehmen, also bleibt es.
-   *[other] { $remaining_count } mehr ließen sich nicht von der Liste nehmen, also bleiben sie.
+    [one] 1 weiteres ließ sich nicht von der Liste nehmen, also bleibt es.
+   *[other] { $remaining_count } weitere ließen sich nicht von der Liste nehmen, also bleiben sie.
     }
 
 journal.window.home.originals.receipt.not.removed = { $quantity ->
-    [one] 1 mehr konnte nicht gelöscht werden.
-   *[other] { $remaining_count } mehr konnten nicht gelöscht werden.
+    [one] 1 weiteres konnte nicht gelöscht werden.
+   *[other] { $remaining_count } weitere konnten nicht gelöscht werden.
     }
 
 journal.window.home.originals.receipt.refused.named = { $original_name }: { $reason }
@@ -2337,13 +2337,13 @@ journal.window.home.response.pulse.failed = Puls konnte nicht geladen werden
 
 journal.window.home.response.pulse.invalid = Fehlerhafte Puls-Antwort
 
-journal.window.home.response.yesterday.failed = gestern konnte nicht geladen werden.
+journal.window.home.response.yesterday.failed = der gestrige Tag konnte nicht geladen werden.
 
 journal.window.home.section.heading.connections = Verbindungen
 
 journal.window.home.section.heading.getting.started = erste Schritte
 
-journal.window.home.section.heading.next = weiter
+journal.window.home.section.heading.next = nächste Schritte
 
 journal.window.home.section.heading.your.week = deine Woche
 
@@ -2387,11 +2387,11 @@ journal.window.home.shape.suggestions.count =
 
 journal.window.home.shape.voice.candidate = prüfen, ob das deine Stimme ist
 
-journal.window.home.shape.voice.teach = deine Stimme beibringen
+journal.window.home.shape.voice.teach = dem Journal deine Stimme beibringen
 
 journal.window.home.status.backup.attention = die verschlüsselte Sicherung braucht Aufmerksamkeit.
 
-journal.window.home.status.backup.auth.failed = der Sicherungsschlüssel konnte dein Sicherungsziel nicht öffnen. Prüfe die Sicherung unter Status.
+journal.window.home.status.backup.auth.failed = der Sicherungsschlüssel konnte dein Sicherungsziel nicht öffnen. prüfe die Sicherung unter Status.
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
@@ -2432,9 +2432,9 @@ journal.window.home.status.import.waiting.note = bereit zum Prüfen vor dem Star
 
 journal.window.home.status.search.attention = die Suche braucht Aufmerksamkeit.
 
-journal.window.home.status.service.restarting = { $service } wird immer wieder gestoppt und neu gestartet.
+journal.window.home.status.service.restarting = { $service } stoppt immer wieder und startet neu.
 
-journal.window.home.status.service.stopped = { $service } wurde gestoppt und ist nicht von selbst neu gestartet.
+journal.window.home.status.service.stopped = { $service } hat angehalten und ist nicht von selbst neu gestartet.
 
 journal.window.home.status.transcripts.today = heutige Transkripte anzeigen
 
@@ -2534,9 +2534,9 @@ journal.window.home.visible.text.couldn.t.be.written.out = konnte nicht transkri
 
 journal.window.home.visible.text.downloading.the.local.model = das lokale Modell wird heruntergeladen
 
-journal.window.home.visible.text.downloading.the.speech.model = das Sprachmodell wird heruntergeladen
+journal.window.home.visible.text.downloading.the.speech.model = das Spracherkennungsmodell wird heruntergeladen
 
-journal.window.home.visible.text.from = von
+journal.window.home.visible.text.from = vom
 
 journal.window.home.visible.text.from.your.devices.and.apps = von deinen Geräten und Apps
 
@@ -2582,13 +2582,13 @@ journal.window.home.visible.text.say.a.sentence.out.loud = sag einen Satz laut
 
 journal.window.home.visible.text.some.source.material.was.unavailable = ein Teil des Quellmaterials war nicht verfügbar:
 
-journal.window.home.visible.text.speech.from = Gesprochenes von
+journal.window.home.visible.text.speech.from = Gesprochenes vom
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = das lokale Modell wurde nicht fertig heruntergeladen.
 
-journal.window.home.visible.text.the.segment.from = das Segment von
+journal.window.home.visible.text.the.segment.from = das Segment vom
 
-journal.window.home.visible.text.the.speech.model.didn.t.finish = das Modell für Gesprochenes wurde nicht fertig heruntergeladen.
+journal.window.home.visible.text.the.speech.model.didn.t.finish = das Spracherkennungsmodell wurde nicht fertig heruntergeladen.
 
 journal.window.home.visible.text.then.type = dann tippe
 
@@ -2602,7 +2602,7 @@ journal.window.home.visible.text.was.written.out = wurde transkribiert.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = was diese Zusammenfassung umfasst, wurde nicht mit ihr gespeichert.
 
-journal.window.home.visible.text.yesterday.is.being.written.up = gestern wird gerade aufgeschrieben…
+journal.window.home.visible.text.yesterday.is.being.written.up = der gestrige Tag wird gerade aufgeschrieben…
 
 journal.window.home.visible.text.your.journal.keeps.everything.until.you = dein Journal behält alles, bis du es tust.
 
@@ -2816,15 +2816,15 @@ journal.window.home.window.explanation.this.is.where.your.day.comes = hier finde
 
 journal.window.home.window.explanation.time.in.each.facet = Zeit in jeder Facette
 
-journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = gestern erscheint hier, sobald die vertrauliche Verarbeitung eingerichtet ist.
+journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = der gestrige Tag erscheint hier, sobald die vertrauliche Verarbeitung eingerichtet ist.
 
-journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = gestern erscheint hier, sobald lokales Denken eingerichtet ist.
+journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = der gestrige Tag erscheint hier, sobald lokales Denken eingerichtet ist.
 
-journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = gestern erscheint hier, sobald du wählst, wo das Denken geschieht.
+journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = der gestrige Tag erscheint hier, sobald du wählst, wo das Denken geschieht.
 
-journal.window.home.window.explanation.yesterday.shows.here.once.your.own = gestern erscheint hier, sobald dein eigenes Modell eingerichtet ist.
+journal.window.home.window.explanation.yesterday.shows.here.once.your.own = der gestrige Tag erscheint hier, sobald dein eigenes Modell eingerichtet ist.
 
-journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = gestern erscheint hier am Morgen, nachdem etwas in deinem Journal angekommen ist.
+journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = der gestrige Tag erscheint hier am Morgen, nachdem etwas in deinem Journal angekommen ist.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = dein erster Tag erscheint hier spätestens um 10 Uhr, nach der ersten Nacht deines Journals.
 
@@ -2862,7 +2862,7 @@ journal.window.items.empty.kind = noch keine { $kind } in deinem Journal.
 
 journal.window.items.empty.scope.kind = noch keine { $kind } aus { $scope }.
 
-journal.window.items.empty.sub = noch nichts unter { $sub }.
+journal.window.items.empty.sub = noch nichts unter "{ $sub }".
 
 journal.window.items.error.item = dieses Element konnte nicht geladen werden.
 
@@ -3130,11 +3130,11 @@ journal.window.more.tooltip.always.in.the.side.rail = immer in der Seitenleiste
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = das konnte nicht gespeichert werden. versuch es noch einmal.
 
-journal.window.more.visible.text.every.view.your.journal.has.what = jede Ansicht, die dein Journal hat: was jede zeigt, und woher ihre Inhalte kommen.
+journal.window.more.visible.text.every.view.your.journal.has.what = jede Ansicht, die dein Journal hat: was jede zeigt und woher ihre Inhalte kommen.
 
 journal.window.more.visible.text.no.views.match.that = keine Ansichten passen dazu.
 
-journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = ausbessern und aufräumen, was es behält
+journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = korrigieren und aufräumen, was es behält
 
 journal.window.more.window.explanation.set.it.up.and.keep.it = richte es ein und lass es laufen
 
@@ -3268,12 +3268,12 @@ journal.window.search.banner.absent.waiting =
        *[other] dein Journal hat seinen Suchindex noch nicht erstellt ({ $waiting } Einträge warten).
     }
 
-journal.window.search.banner.behind = die Suche ist noch nicht auf dem Stand deines Journals. Einige Ergebnisse können veraltet sein.
+journal.window.search.banner.behind = die Suche ist noch nicht auf dem Stand deines Journals. einige Ergebnisse können veraltet sein.
 
 journal.window.search.banner.behind.changes =
     { $changes_quantity ->
-       [one] die Suche holt 1 Änderung nach. Einige Ergebnisse können daher veraltet sein.
-       *[other] die Suche holt { $changes } Änderungen nach. Einige Ergebnisse können daher veraltet sein.
+       [one] die Suche holt 1 Änderung nach. einige Ergebnisse können daher veraltet sein.
+       *[other] die Suche holt { $changes } Änderungen nach. einige Ergebnisse können daher veraltet sein.
     }
 
 journal.window.search.banner.build.action = Suchindex erstellen
@@ -3292,13 +3292,13 @@ journal.window.search.banner.rebuilding.waiting =
        *[other] Suchindex wird erstellt… ({ $waiting } Einträge warten)
     }
 
-journal.window.search.banner.unreadable = der Suchindex konnte nicht gelesen werden. Die Suche ist gerade nicht verfügbar.
+journal.window.search.banner.unreadable = der Suchindex konnte nicht gelesen werden. die Suche ist gerade nicht verfügbar.
 
 journal.window.search.banner.update.action = jetzt aktualisieren
 
 journal.window.search.banner.update.busy = wird aktualisiert…
 
-journal.window.search.banner.update.failed = die Aktualisierung des Suchindex konnte nicht gestartet werden. Versuch es erneut.
+journal.window.search.banner.update.failed = die Aktualisierung des Suchindex konnte nicht gestartet werden. versuch es erneut.
 
 journal.window.search.count.results.across.days = { $match_quantity ->
     [one] { $day_quantity ->
@@ -3429,13 +3429,13 @@ journal.window.search.response.invalid.value = einer dieser Werte konnte nicht v
 
 journal.window.search.response.read.agent.absent = für diesen Tag wurde keine Ausgabe dieser Art gefunden
 
-journal.window.search.response.read.bound = { $slot1 } muss { $slot2 } sein für { $slot3 }-Lesezugriffe
+journal.window.search.response.read.bound = { $slot1 } muss für { $slot3 }-Lesezugriffe { $slot2 } sein
 
 journal.window.search.response.read.entity = Entitätsergebnisse haben keine Datei zum Lesen
 
 journal.window.search.response.read.entry.fields = ein indexierter Eintrag braucht { $slot1 }, { $slot2 } und { $slot3 } aus demselben Suchergebnis
 
-journal.window.search.response.read.failed = Journal-Datei konnte nicht gelesen werden.
+journal.window.search.response.read.failed = Journaldatei konnte nicht gelesen werden
 
 journal.window.search.response.read.file.absent = Journaldatei nicht gefunden
 
@@ -3481,7 +3481,7 @@ journal.window.search.status.loading = dein Journal wird durchsucht…
 
 journal.window.search.status.narrow = füge Wörter hinzu, um diese Treffer einzugrenzen.
 
-journal.window.search.status.none = keine Treffer. versuch weniger Wörter oder einen breiteren Datumsbereich.
+journal.window.search.status.none = keine Treffer. versuch es mit weniger Wörtern oder einem breiteren Datumsbereich.
 
 journal.window.search.status.progress = sucht noch…{ $slot1 }{ $seconds }{ $slot2 }s.
 
@@ -3507,7 +3507,7 @@ journal.window.shared.app.disclosure.label.show.details = Details anzeigen
 
 journal.window.shared.app.label.try.now = Jetzt versuchen
 
-journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 }Hintergrundaufgabe
+journal.window.shared.app.notice.background.task = Hintergrundaufgabe von{ $slot1 }{ $app_name }
 
 journal.window.shared.app.notification.segments = { $count }{ $slot1 }Segmente
 
@@ -3949,14 +3949,14 @@ journal.window.shared.status.pane.automatic.paused = automatische Aktualisierung
 
 journal.window.shared.status.pane.automatic.retry = erneut versuchen
 
-journal.window.shared.status.pane.automatic.updates = aktualisiert automatisch
+journal.window.shared.status.pane.automatic.updates = wird automatisch aktualisiert
 
 journal.window.shared.status.pane.capture.device.attention = Handlungsbedarf bei { $device }
 
 journal.window.shared.status.pane.capture.last.reached.day = seit { $since_day } ist nichts, was dieses Gerät hinzufügt, in deinem Journal angekommen.
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-        [one] und bei { $count } weiteren Gerät besteht Handlungsbedarf
+        [one] und bei { $count } weiterem Gerät besteht Handlungsbedarf
        *[other] und bei { $count } weiteren Geräten besteht Handlungsbedarf
     }
 
@@ -4031,7 +4031,7 @@ journal.window.shared.status.pane.security.device.update.version = der solstone-
 
 journal.window.shared.status.pane.security.journal.update.version = deinem Journal fehlt eine Sicherheitskorrektur (aktualisiere auf { $fixed_version }).
 
-journal.window.shared.status.pane.security.restart = starte dein Journal neu
+journal.window.shared.status.pane.security.restart = dein Journal neu starten
 
 journal.window.shared.status.pane.security.unnamed.device.update.version = der solstone-App auf einem deiner Geräte fehlt eine Sicherheitskorrektur (aktualisiere auf { $fixed_version }).
 
@@ -4039,7 +4039,7 @@ journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ein
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = ein Gerät braucht Aufmerksamkeit
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aktualisiere oder starte die App dort neu. Ein gültiger Upload entfernt den Hinweis.
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aktualisiere oder starte die App dort neu. ein gültiger Upload entfernt den Hinweis.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = Browser-Benachrichtigungen aktiviert
 
@@ -4167,7 +4167,7 @@ journal.window.shared.websocket.label.show.details = Details anzeigen
 
 journal.window.shared.websocket.message.last.reconnect.attempt.failed = letzter Neuverbindungsversuch ist fehlgeschlagen.
 
-journal.window.shared.websocket.message.live.updates.connected = Live-Aktualisierungen verfügbar
+journal.window.shared.websocket.message.live.updates.connected = Verbindung für Live-Aktualisierungen hergestellt
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = wird neu verbunden. manche Funktionen können sich verzögern
 
@@ -4700,7 +4700,7 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
        *[other] { $total_count } Orte
     }
 
-journal.window.year.thread.jump.to.first.day = bei { $first_day } beginnen
+journal.window.year.thread.jump.to.first.day = am { $first_day } beginnen
 
 journal.window.year.thread.list.empty = nichts aufgeführt für { $year }.
 
@@ -4709,7 +4709,7 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
        *[other] { $days_count } Tage dieser Woche: { $day_links }
     }
 
-journal.window.year.thread.week.range = Woche von { $start_day } bis { $end_day }
+journal.window.year.thread.week.range = Woche vom { $start_day } bis { $end_day }
 
 journal.window.year.threads.show.more = mehr anzeigen ({ $remaining } übrig)
 
@@ -4735,7 +4735,7 @@ journal.window.chrome.portal.english.notice = die Nutzungsbedingungen und die Ve
 
 journal.window.home.languages.pilot.local.heading = Sprachtranskription für { $language } ist auf dem Computer deines Journals zum Ausprobieren bereit
 
-journal.window.home.languages.pilot.local.body.model.only = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Sprachmodelldateien sowie das lokale Sprach-Hilfsprogramm für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } nicht.
+journal.window.home.languages.pilot.local.body.model.only = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Spracherkennungsmodelldateien sowie das lokale Sprach-Hilfsprogramm für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } nicht.
 
 journal.window.home.languages.pilot.local.body.total = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } nicht.
 journal.window.home.languages.pilot.local.body.zero.extra = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. { $language } nutzt Sprachdateien, die dort bereits vorhanden sind, ohne zusätzlichen Download. die vertrauliche Verarbeitung transkribiert { $language } nicht.
@@ -4747,7 +4747,7 @@ journal.window.home.languages.pilot.local.tell = wir möchten wissen, was für d
 
 journal.window.home.languages.pilot.hosted.unavailable.heading = Sprachtranskription für { $language } läuft nicht über die vertrauliche Verarbeitung
 
-journal.window.home.languages.pilot.hosted.unavailable.body = eine lokale Pilotversion für { $language } ist auf dem Computer deines Journals verfügbar. Audio, das auf { $language } eingestellt ist, wartet in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion auszuprobieren.
+journal.window.home.languages.pilot.hosted.unavailable.body = eine lokale Pilotversion für { $language } ist auf dem Computer deines Journals verfügbar. Audio, das auf { $language } eingestellt ist, wartet in deinem Journal und wird nicht nach außen gesendet. wenn du die lokale Pilotversion ausprobieren willst, stell auf der Seite Denken die Audio-Transkription auf den Computer deines Journals um.
 
 journal.window.home.languages.pilot.hosted.unavailable.action = Denken öffnen
 
@@ -4908,8 +4908,8 @@ journal.setup.restore.none = an diesem Ziel gibt es keine Sicherung eines Journa
 journal.setup.restore.older = ältere Sicherungen anzeigen
 journal.setup.restore.reason.integrity.failed = die Sicherung hat die Integritätsprüfung nicht bestanden und könnte beschädigt sein – dein Journal ist nicht einsatzbereit. starte stattdessen ein neues Journal oder hole dir Hilfe unter { $support }.
 journal.setup.restore.reason.integrity.unverified = dein Journal wurde kopiert, aber die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist. dein Journal ist daher noch nicht einsatzbereit. versuch es noch einmal oder starte stattdessen ein neues Journal.
-journal.setup.restore.reason.space = nicht genug Speicherplatz für diese Wiederherstellung, nichts geändert. gib etwas Speicherplatz frei und versuch es noch einmal.
-journal.setup.restore.reason.stopped = die Wiederherstellung stoppte vorzeitig – dein Journal ist nicht bereit. versuch es noch einmal oder starte stattdessen ein neues.
+journal.setup.restore.reason.space = nicht genug Speicherplatz für diese Wiederherstellung, daher wurde nichts geändert. gib etwas Speicherplatz frei und versuch es noch einmal.
+journal.setup.restore.reason.stopped = die Wiederherstellung stoppte vorzeitig – dein Journal ist nicht einsatzbereit. versuch es noch einmal oder starte stattdessen ein neues.
 journal.setup.restore.start = dein Journal wiederherstellen
 journal.setup.restore.starting = Wiederherstellung wird gestartet...
 journal.setup.thinking.requirements = Voraussetzungen

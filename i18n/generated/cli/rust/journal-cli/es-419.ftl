@@ -28,7 +28,7 @@ m6a6f75726e616c2e636c692e6261636b66696c6c2e6964656e746974792e656e636f64696e67 = 
 
 m6a6f75726e616c2e636c692e6261636b66696c6c2e696e76616c69642e646179 = se esperaba un día en formato { "YYYYMMDD" }
 
-m6a6f75726e616c2e636c692e6261636b66696c6c2e6d61726b6572 = Se estampó { $path }, pero no se pudo marcar el día { $day } como actualizado: { $error }
+m6a6f75726e616c2e636c692e6261636b66696c6c2e6d61726b6572 = Se marcó { $path }, pero no se pudo marcar el día { $day } como actualizado: { $error }
 
 m6a6f75726e616c2e636c692e6261636b66696c6c2e70726576696577 = SIMULACIÓN (no se escribió ningún cambio)
 
@@ -36,11 +36,11 @@ m6a6f75726e616c2e636c692e6261636b66696c6c2e7365676d656e742e6469726563746f7279 = 
 
 m6a6f75726e616c2e636c692e6261636b66696c6c2e7365676d656e7473 = No se pudieron listar los segmentos del día { $day }: { $error }
 
-m6a6f75726e616c2e636c692e6261636b66696c6c2e7374616d702e6368616e676564 = No se pudo estampar { $path }: el archivo cambió después de la clasificación
+m6a6f75726e616c2e636c692e6261636b66696c6c2e7374616d702e6368616e676564 = No se pudo marcar { $path }: el archivo cambió después de la clasificación
 
-m6a6f75726e616c2e636c692e6261636b66696c6c2e7374616d702e72656164 = No se pudo estampar { $path }: no se pudo volver a leer el archivo: { $error }
+m6a6f75726e616c2e636c692e6261636b66696c6c2e7374616d702e72656164 = No se pudo marcar { $path }: no se pudo volver a leer el archivo: { $error }
 
-m6a6f75726e616c2e636c692e6261636b66696c6c2e7374616d702e7772697465 = No se pudo estampar { $path }: no se pudo escribir: { $error }
+m6a6f75726e616c2e636c692e6261636b66696c6c2e7374616d702e7772697465 = No se pudo marcar { $path }: no se pudo escribir: { $error }
 
 m6a6f75726e616c2e636c692e6261636b66696c6c2e73747265616d2e6469726563746f7279 = No se pudo listar el directorio de flujos { $path }: no es un directorio
 
@@ -52,11 +52,11 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e63616e6f6e6963616c2e7265636
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e656e74726f7079 = no se pudo generar la clave de copia de seguridad.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e64656c657465 = no se pudo eliminar el enlace alojado.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e64656c657465 = no se pudo eliminar la asociación alojada.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e72656164 = no se pudo leer el enlace alojado.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e72656164 = no se pudo leer la asociación alojada.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e7772697465 = no se pudo guardar el enlace alojado.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e7772697465 = no se pudo guardar la asociación alojada.
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e64657374696e6174696f6e2e7368617065 = el destino de la copia de seguridad debe ser un objeto { "JSON" }
 
@@ -124,7 +124,7 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e7377697463682e636f6e6669726d = para cambiar, vuelve a ejecutar con { "--confirm-new-repository" }.
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e7377697463682e6c656164 = ese es un repositorio distinto. tu copia de seguridad existente se queda donde está, intacta, y tu diario no hará copias de seguridad en él ni restaurará desde él.
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e7377697463682e6c656164 = ese es un repositorio distinto. tu copia de seguridad existente se queda donde está, intacta, y tu diario no hará copias de seguridad en ella ni restaurará desde ella.
 
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e636f6d706c657465 = Copia de seguridad activada.
 
@@ -198,7 +198,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e6461792e7
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e68656164696e67 = restauración de archivos trasladados a la copia de seguridad:
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617263686976652e756e626f756e64 = el registro de la copia de seguridad no identifica el archivo necesario para restaurar estos archivos
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617263686976652e756e626f756e64 = el registro de la copia de seguridad no identifica el archivo comprimido necesario para restaurar estos archivos
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6261636b75702e6e6f742e7265616479 = tu copia de seguridad no está configurada, así que no se pueden recuperar los archivos trasladados
 
@@ -210,11 +210,11 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65646765722e6465677261646564 = el registro de lo trasladado está dañado y no se puede usar para restaurar
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e726561642e6661696c6564 = no se pudo leer la copia del contenido multimedia que trasladó una versión anterior de tu diario, así que no se restauró
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e726561642e6661696c6564 = no se pudo leer la copia de seguridad del contenido multimedia que trasladó una versión anterior de tu diario, así que no se restauró
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e7265766965772e68656c64 = no se pudo cotejar con tu copia de seguridad el contenido multimedia que trasladó una versión anterior de tu diario. por eso no se restauró
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e766572696669636174696f6e2e6661696c6564 = la copia del contenido multimedia que trasladó una versión anterior de tu diario no coincidía con su registro. por eso no se restauró
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65676163792e766572696669636174696f6e2e6661696c6564 = la copia de seguridad del contenido multimedia que trasladó una versión anterior de tu diario no coincidía con su registro. por eso no se restauró
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c6f636b6564 = la copia de seguridad en el destino está bloqueada, normalmente por una ejecución que sigue en curso o por una que se interrumpió
 
@@ -288,7 +288,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e666
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Falló la limpieza: la configuración de copia de seguridad de tu diario ya no es válida.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Falló la limpieza: una configuración de copia de seguridad más nueva la reemplazó.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Falló la limpieza: una configuración de copia de seguridad más nueva reemplazó a esta.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62726f6b65722e6572726f72 = Falló la limpieza: el servicio de copia de seguridad que { "sol pbc" } opera no pudo completar la solicitud.
 
@@ -328,7 +328,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = la restauración falló: una restauración anterior se detuvo a medias, y la copia de seguridad que estaba copiando no está en el almacenamiento que ingresaste. si ingresaste detalles de almacenamiento la primera vez, ingresa los mismos. si no lo hiciste, ejecuta `solstone journal recovery retry`. o inicia un diario nuevo y elige restaurar durante la configuración inicial.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = restauración completa: { $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = restauración completada: { $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = la restauración terminó con un problema: { $counters }. la copia de seguridad no pasó la verificación de integridad y podría estar dañada. tu diario no quedó configurado para usarla ({ "reason_code=" }{ $code }).
 
@@ -404,7 +404,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f736
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e70726f6d7074 = ingresa el número de copia de seguridad o el ID de instantánea (o { "q" } para cancelar):
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e646f6e65 = restauración completa.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e646f6e65 = restauración completada.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e646f6e652e736e617073686f74 = se restauró la copia de seguridad { $snapshot }.
 
@@ -542,7 +542,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579 = Nueva clave de
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e736b6970706564 = Se omitió la rotación de la clave de recuperación (copia de seguridad no configurada).
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e636f6d706c657465 = Copia de seguridad completa (instantánea { $snapshot }).
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e636f6d706c657465 = Copia de seguridad completada (instantánea { $snapshot }).
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = La copia de seguridad falló: el destino denegó el permiso para esta escritura.
 
@@ -594,7 +594,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e736e617073686f742
    *[other] Copia de seguridad parcial (instantánea { $snapshot }). { $count } archivos quedaron fuera de la copia porque no se pudieron leer. El primero: { $reason }. Ejecuta `{ "solstone journal backup run" }` de nuevo cuando se resuelva el problema.
 }
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e736e617073686f742e756e6d65617375726564 = Copia de seguridad parcial (instantánea { $snapshot }). quedaron fuera archivos que no se pudieron leer. Ejecuta `{ "solstone journal backup run" }` cuando lo resuelvas.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e736e617073686f742e756e6d65617375726564 = Copia de seguridad parcial (instantánea { $snapshot }). algunos archivos no se pudieron leer y no están en la copia. Ejecuta `{ "solstone journal backup run" }` de nuevo al resolverlo.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726d65642e636f756e74 = { $i18nCategory ->
     [one] Copia de seguridad parcial. No se pudo leer 1 archivo y quedó fuera de la copia. tampoco se pudo confirmar la instantánea. Ejecuta `{ "solstone journal backup run" }` de nuevo cuando se resuelva el problema.
@@ -608,7 +608,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
    *[other] Copia de seguridad parcial. { $count } archivos quedaron fuera de la copia porque no se pudieron leer. tampoco se pudo confirmar la instantánea. El primero: { $reason }. Ejecuta `{ "solstone journal backup run" }` de nuevo cuando se resuelva el problema.
 }
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726d65642e756e6d65617375726564 = Copia de seguridad parcial. quedaron fuera archivos que no se pudieron leer y no se confirmó la instantánea. Ejecuta `{ "solstone journal backup run" }` cuando lo resuelvas.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726d65642e756e6d65617375726564 = Copia de seguridad parcial. algunos archivos no se pudieron leer y no están en la copia; tampoco se pudo confirmar la instantánea. Ejecuta `{ "solstone journal backup run" }` de nuevo al resolverlo.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Copia de seguridad omitida (no activada o no configurada).
 
@@ -846,7 +846,7 @@ m6a6f75726e616c2e636c692e627261696e2e7772697465722e627261696e2e726566726573682e7
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e627261696e2e726566726573682e72756e2e69642e6368616e676564 = cambió el id de ejecución de actualización del razonamiento
 
-m6a6f75726e616c2e636c692e627261696e2e7772697465722e627261696e2e72756e74696d652e6661696c7572652e6d61726b65722e6368616e676564 = cambió el marcador de fallo del tiempo en ejecución del razonamiento
+m6a6f75726e616c2e636c692e627261696e2e7772697465722e627261696e2e72756e74696d652e6661696c7572652e6d61726b65722e6368616e676564 = cambió el marcador de fallo en tiempo de ejecución del razonamiento
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e636f6e66696775726174696f6e2e72656a656374696f6e2e6368616e6765642e61667465722e7075626c69636174696f6e = cambió el rechazo de la configuración después de la publicación
 
@@ -910,7 +910,7 @@ m6a6f75726e616c2e636c692e627261696e2e7772697465722e726561736f6e2e69732e6e6f742e7
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e72656a65637465642e726566726573682e726563656970742e646f65732e6e6f742e6d617463682e6974732e70726f6265 = el comprobante de rechazo de la actualización no coincide con la revisión
 
-m6a6f75726e616c2e636c692e627261696e2e7772697465722e72656a656374696f6e2e726563656970742e726f6f742e70726f76696465722e6368616e676564 = cambió la raíz/proveedor del recibo de rechazo
+m6a6f75726e616c2e636c692e627261696e2e7772697465722e72656a656374696f6e2e726563656970742e726f6f742e70726f76696465722e6368616e676564 = cambió la raíz/proveedor del comprobante de rechazo
 
 m6a6f75726e616c2e636c692e627261696e2e7772697465722e736574746c65642e63726564656e7469616c2e6f62736572766174696f6e2e6368616e6765642e647572696e672e776f726b = cambió durante el trabajo la observación de credencial ya confirmada
 
@@ -960,7 +960,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e76756c6b616e = GPU Vulkan { $gpu } 
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e76756c6b616e2e637075 = GPU Vulkan { $gpu } con { $gb } GB; un modelo se ejecuta en tu GPU; la transcripción se ejecuta en tu CPU en esta computadora
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e76756c6b616e2e696e636f6d706c657465 = no se encontró una GPU NVIDIA y el sondeo de Vulkan no terminó — la preparación de la GPU es desconocida
+m6a6f75726e616c2e636c692e636865636b2e6770752e76756c6b616e2e696e636f6d706c657465 = no se encontró una GPU NVIDIA y el sondeo de Vulkan no terminó — no se sabe si la GPU es apta
 
 m6a6f75726e616c2e636c692e636865636b2e6c6162656c2e636564 = ced
 
@@ -1038,7 +1038,7 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6d616c666f726d6564 = no se pu
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = tu diario todavía no está configurado. termina la configuración inicial y vuelve a intentarlo.
 
-m6a6f75726e616c2e636c692e636c69656e742e6572726f722e706f72742e636c6f736564 = el acceso local por este puerto está cerrado. usa la cuenta en la que se ejecuta tu diario, comprueba que hayas seleccionado el diario correcto y vuelve a intentarlo sin { "SOLSTONE_CONVEY_PORT" }.
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e706f72742e636c6f736564 = el acceso local por este puerto está cerrado. usa la cuenta en la que se ejecuta tu diario, revisa que hayas seleccionado el diario correcto y vuelve a intentarlo sin { "SOLSTONE_CONVEY_PORT" }.
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = no se pudo conectar con el diario seleccionado. revisa que esté en ejecución y que el socket o puerto le pertenezca. para elegir un puerto TCP, define { "SOLSTONE_CONVEY_PORT" }.
 
@@ -1088,7 +1088,7 @@ m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6c6162656c2e6f7074696f6e7
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6c696e6b65642e73797374656d732e68656164696e67 = Sistemas vinculados:
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6c697374656e2e7374617465 = { "Listen-WS" } state: (consulta { "convey" } { "/app/network/api/status" } para obtener el estado en vivo)
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6c697374656e2e7374617465 = estado de { "Listen-WS" }: (consulta { "convey" } { "/app/network/api/status" } para obtener el estado en vivo)
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6f70656e = tu diario está abierto a los dispositivos de tu red. los dispositivos de la misma red pueden vincularse con él directamente.
 
@@ -1102,7 +1102,7 @@ m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6d61726b2e756e617661696c6
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6f627365727665722e7061757365 = { "observer-pause" } todavía no está disponible.
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6f7065726174696f6e = operation: { $phase }
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6f7065726174696f6e = operación: { $phase }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e6f7074696f6e2e666c6f6174 = Error: la opción requiere un valor de punto flotante.
 
@@ -1140,15 +1140,15 @@ m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e6c696e6b2
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e6c696e6b2e7375627363726962696e67 = tu red privada todavía no está activada. tu consentimiento está guardado. termina de activarla en el portal de servicios en el plazo de una hora y tu diario reconocerá el cambio automáticamente:
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e656e61626c6564 = state: activada
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e656e61626c6564 = estado: activado
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e696e636f6e73697374656e74 = state: necesita reparación
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e696e636f6e73697374656e74 = estado: necesita reparación
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e6e6f742e656e61626c6564 = state: no activada
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e6e6f742e656e61626c6564 = estado: no activado
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e6f74686572 = state: { $state }
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e6f74686572 = estado: { $state }
 
-m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e756e6b6e6f776e = state: desconocida
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e73746174652e756e6b6e6f776e = estado: desconocido
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e707269766174652e756e656e726f6c6c6564 = inscrito: no
 
@@ -1330,7 +1330,7 @@ m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e6d6
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e6d61726b65722e73697a65 = el marcador de adopción tiene un tamaño no válido
 
-m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e6e616d6573706163652e6368696c64 = elemento secundario de espacio de nombres desconocido
+m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e6e616d6573706163652e6368696c64 = elemento secundario desconocido en el espacio de nombres
 
 m6a6f75726e616c2e636c692e6465706963742e61646d697373696f6e2e6964656e746974792e6f776e65722e706f69736f6e6564 = el coordinador del propietario quedó en un estado inseguro
 
@@ -1438,7 +1438,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706174682e636f6e666967 = no se pudo l
 
 m6a6f75726e616c2e636c692e64657363726962652e706174682e686f6d65 = no se pudo resolver el directorio de inicio: { $reason }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e666c61742e626f756e64 = el nombre del directorio enlazado existe y no es un directorio
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e666c61742e626f756e64 = el nombre del directorio asociado existe y no es un directorio
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e666c61742e6372656174652e666c61742e6469726563746f72792e6368696c64 = no se pudo crear la entrada { $path } en el directorio plano: { $detail }
 
@@ -1504,7 +1504,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7075626c6973682e696
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7075626c6973682e6964656e746974792e76616c75652e6f75742e6f662e72616e6765 = el valor de identidad está fuera de rango
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7075626c6973682e696e7374616c6c2e7075626c69636174696f6e2e657868617573746564 = se agotó la publicación de la instalación
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7075626c6973682e696e7374616c6c2e7075626c69636174696f6e2e657868617573746564 = se agotaron los intentos de publicar la instalación
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7075626c6973682e6c656166 = falta el nombre final de la ruta de publicación
 
@@ -1546,7 +1546,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7265617070656172 = 
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7265636f72642e706172656e742e6368616e676564 = cambió el directorio superior del texto de pantalla
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7265636f72642e706172656e742e706c61696e = el directorio superior del texto de pantalla no es simple
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e7265636f72642e706172656e742e706c61696e = el directorio superior del texto de pantalla no es un directorio simple
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72656f70656e = describe no pudo reabrir el video para extraer los datos de los fotogramas
 
@@ -1580,13 +1580,13 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e6
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e6673796e63 = el fsync del directorio padre se degradó para { $path }: { $error }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e6964656e74697479 = la identidad del padre enlazado cambió antes de la publicación
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e6964656e74697479 = la identidad del directorio superior asociado cambió antes de la publicación
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e6b696e64 = el padre no es un directorio real
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e6b696e64 = el directorio superior no es un directorio real
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e72656e616d65 = el nombre de ruta del padre cambió antes de la publicación
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e72656e616d65 = la ruta del directorio superior cambió antes de la publicación
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e72657061727365 = el padre es un punto de reanálisis
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e706172656e742e72657061727365 = el directorio superior es un punto de reanálisis
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e70726570617265 = cambió la identidad del archivo temporal durante la preparación
 
@@ -1594,7 +1594,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e7
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e73746167652e6e616d657370616365 = cambió el espacio de nombres del archivo temporal antes de la publicación
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e746d70 = no se pudo asignar un archivo temporal único
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e696f2e746d70 = no se pudo crear un archivo temporal único
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e72657472792e6a6f75726e616c = el diario del reintento nativo no coincide
 
@@ -1640,7 +1640,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2e6a6f75726e616c2e726f6f74 = abrir la raíz del diario: { $detail }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2e6a6f75726e616c2e726f6f742e616e636573746f72 = abrir el ancestro de la raíz del diario: { $detail }
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2e6a6f75726e616c2e726f6f742e616e636573746f72 = abrir el directorio superior a la raíz del diario: { $detail }
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2e6a6f75726e616c2e726f6f742e6e616d6573706163652e7761746368 = abrir el monitor del espacio de nombres de la raíz del diario: { $detail }
 
@@ -1648,7 +1648,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e6f70656e2e76657269666965642e6a6f75726e616c2e726f6f74 = abrir la raíz del diario verificada: { $detail }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e71756572792e6a6f75726e616c2e726f6f742e616e636573746f722e61747472696275746573 = consultar los atributos del ancestro de la raíz del diario: { $detail }
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e71756572792e6a6f75726e616c2e726f6f742e616e636573746f722e61747472696275746573 = consultar los atributos del directorio superior a la raíz del diario: { $detail }
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e726f6f742e71756572792e6a6f75726e616c2e726f6f742e61747472696275746573 = consultar los atributos de la raíz del diario: { $detail }
 
@@ -1696,7 +1696,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e736f757263652e6f706
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e736f757263652e706c61696e = el origen de { "OCR" } no es un archivo simple
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e74656d70 = no se pudo asignar el archivo temporal de describe
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e74656d70 = no se pudo crear el archivo temporal de describe
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e74696d657374616d70 = el fotograma { $frame } de describe omitió la marca de tiempo
 
@@ -1728,7 +1728,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e636f6d706f6e656e74 = el componente de la ruta de publicación no es portable: { $detail }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6372656174652e7075626c69636174696f6e2e706174682e616e636573746f72 = crear el ancestro de la ruta de publicación: { $detail }
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6372656174652e7075626c69636174696f6e2e706174682e616e636573746f72 = crear el directorio superior de la ruta de publicación: { $detail }
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e646f742e636f6d706f6e656e74 = la ruta de publicación contiene '.' o '..'
 
@@ -1738,7 +1738,7 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6964656e746974792e6368616e676564 = la identidad de la ruta de publicación cambió en el nivel conservado { $level }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6964656e746974792e6d69736d61746368 = la identidad del ancestro '{ $component }' de la ruta de publicación cambió entre la creación y la reapertura
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6964656e746974792e6d69736d61746368 = la identidad del directorio superior '{ $component }' de la ruta de publicación cambió entre la creación y la reapertura
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e696e746572696f722e6e756c = la ruta de publicación contiene un { "NUL" } interior
 
@@ -1746,13 +1746,13 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6d6f76652e7370656c6c696e672e6469766572676564 = la ruta de traslado de la publicación ya no apunta al directorio superior inmediato
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6e6f742e6469726563746f7279 = el ancestro '{ $component }' de la ruta de publicación no es un directorio
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6e6f742e6469726563746f7279 = el directorio superior '{ $component }' de la ruta de publicación no es un directorio
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6e6f742e726567756c61722e66696c65 = el componente final '{ $component }' de la ruta de publicación no es un archivo normal
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6f70656e2e696e7374616c6c2e736f75726365 = abrir el origen de la instalación: { $detail }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6f70656e2e7075626c69636174696f6e2e706174682e616e636573746f72 = abrir el ancestro de la ruta de publicación: { $detail }
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6f70656e2e7075626c69636174696f6e2e706174682e616e636573746f72 = abrir el directorio superior de la ruta de publicación: { $detail }
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e6f70656e2e7075626c69636174696f6e2e706174682e616e63686f72 = abrir el ancla de la ruta de publicación: { $detail }
 
@@ -1768,9 +1768,9 @@ m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e71756572792e7075626c69636174696f6e2e706174682e6964656e74697479 = consultar la identidad de la ruta de publicación: { $detail }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e72656f70656e2e7075626c69636174696f6e2e706174682e616e636573746f72 = reabrir el ancestro de la ruta de publicación: { $detail }
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e72656f70656e2e7075626c69636174696f6e2e706174682e616e636573746f72 = reabrir el directorio superior de la ruta de publicación: { $detail }
 
-m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e726570617273652e706f696e74 = el ancestro '{ $component }' de la ruta de publicación es un punto de reanálisis
+m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e726570617273652e706f696e74 = el directorio superior '{ $component }' de la ruta de publicación es un punto de reanálisis
 
 m6a6f75726e616c2e636c692e64657363726962652e706970656c696e652e77696e646f77732e706174682e7265736f6c76652e7075626c69636174696f6e2e706174682e63757272656e742e6469726563746f7279 = resolver el directorio actual de la ruta de publicación: { $detail }
 
@@ -1967,51 +1967,51 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e6578686175737465642e72656
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e686f6c642e7265747279 = { $day }: { $reason } (reintento { $unit })
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e7061727469616c2e63757272656e74 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; apartado: { $holds }
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e7061727469616c2e63757272656e742e636c656172 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e7061727469616c2e6c617374 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido; apartado: { $holds }
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e7061727469616c2e6c6173742e636c656172 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección incompleta; último avance conocido
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e77686f6c652e63757272656e74 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; apartado: { $holds }
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e77686f6c652e63757272656e742e636c656172 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e77686f6c652e6c617374 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido; apartado: { $holds }
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e696e76656e746f72792e77686f6c652e6c6173742e636c656172 = { $i18nCategory ->
-    [one] se inspeccionó { $inspected } de { $total } día, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
-    [many] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
-   *[other] se inspeccionó { $inspected } de { $total } días, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
+    [one] día inspeccionado: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
+    [many] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
+   *[other] días inspeccionados: { $inspected } de { $total }, de { $oldest } a { $newest }, al { $as_of }; { $bands }; inspección de todo el diario; último avance conocido
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e70656e64696e67 = pendiente: { $days }
@@ -2160,7 +2160,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e686973746f72792e756e6b6e6f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e696e76616c69642e686973746f7279 = copia de seguridad activada; el estado registrado no está disponible; { $history }
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7061757365642e686973746f7279 = pusiste la copia de seguridad en pausa desde { $date }; { $history }
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7061757365642e686973746f7279 = tienes la copia de seguridad en pausa desde el { $date }; { $history }
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e736e617073686f742e756e6b6e6f776e = desconocida
 
@@ -2198,7 +2198,7 @@ m6a6f75726e616c2e636c692e646f63746f722e636170747572652e6865616c74682e696e7370656
 
 m6a6f75726e616c2e636c692e646f63746f722e636170747572652e6865616c74682e6e6f2e73656e64657273 = { "rollup=no_senders" }; la app de { "solstone" } todavía no agregó nada a tu diario
 
-m6a6f75726e616c2e636c692e646f63746f722e636170747572652e6865616c74682e7175696574 = { "rollup=quiet" }; no hay subidas rechazadas registradas; mira los dispositivos para ver las últimas entregas
+m6a6f75726e616c2e636c692e646f63746f722e636170747572652e6865616c74682e7175696574 = { "rollup=quiet" }; no hay subidas rechazadas registradas; mira los dispositivos para ver la hora de las últimas entregas
 
 m6a6f75726e616c2e636c692e646f63746f722e636170747572652e6865616c74682e72656769737472792e756e617661696c61626c65 = { "rollup=unknown" }; la lista de dispositivos no está disponible
 
@@ -2234,7 +2234,7 @@ m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e64656c69766572792e7374616c6
 
 m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e64656c69766572792e7374616c6c2e6e6f2e73656e64657273 = la app de { "solstone" } todavía no agregó nada a tu diario
 
-m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e64656c69766572792e7374616c6c2e7175696574 = no hay subidas rechazadas registradas; mira los dispositivos para ver las últimas entregas
+m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e64656c69766572792e7374616c6c2e7175696574 = no hay subidas rechazadas registradas; mira los dispositivos para ver la hora de las últimas entregas
 
 m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e696e676573742e6865616c74682e6865616c746879 = no hay dispositivos con la recepción fallida
 
@@ -2248,15 +2248,15 @@ m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e7472616e73706f72742e7265667
 
 m6a6f75726e616c2e636c692e646f63746f722e636c69656e74732e6c65646765722e756e617661696c61626c65 = el registro de clientes autorizados no está disponible: { $reason }
 
-m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e636f6e6669672e756e7772697461626c65 = el directorio de configuración del servicio no se puede escribir: { $path }
+m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e636f6e6669672e756e7772697461626c65 = no se puede escribir en el directorio de configuración del servicio: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e636f6e6669672e77696c6c2e637265617465 = el directorio personal se puede escribir; la instalación creará { $path }
+m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e636f6e6669672e77696c6c2e637265617465 = se puede escribir en el directorio personal; la instalación creará { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e636f6e6669672e7772697461626c65 = el directorio personal y el directorio de configuración del servicio se pueden escribir ({ $path })
+m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e636f6e6669672e7772697461626c65 = se puede escribir en el directorio personal y en el directorio de configuración del servicio ({ $path })
 
 m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e686f6d652e6d697373696e67 = el directorio personal no existe: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e686f6d652e756e757361626c65 = el directorio personal no se puede leer ni escribir: { $path }
+m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e686f6d652e756e757361626c65 = el directorio personal no permite lectura y escritura: { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e6f776e65722e756e617661696c61626c65 = no se pudo encontrar el directorio base de la cuenta: { $error }
 
@@ -2379,18 +2379,18 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c65616e2e6f75747
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c6f736564 = { $i18nCategory ->
-    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron
-    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron
-   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron
+    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
 }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c6f7365642e726573746172746564 = { $i18nCategory ->
-    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron; la computadora se había reiniciado desde entonces
-    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron; la computadora se había reiniciado desde entonces
-   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, { $exited } que ya finalizaron, { $retired } que el diario detuvo, { $never } que nunca se admitieron; la computadora se había reiniciado desde entonces
+    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e6173696465 = contabilidad apartada ({ $count }):
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e6173696465 = registros internos apartados ({ $count }):
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e636c6f736564 = ejecuciones cerradas por un inicio posterior ({ $count }):
 
@@ -2452,7 +2452,7 @@ m6a6f75726e616c2e636c692e646f63746f722e66616365742e756e726f75746564 = { $i18nCat
     } a ninguna faceta
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e68656c70 = uso: { "solstone journal doctor [-h] [--verbose] [--json] [--jsonl] [--port PORT]\u000a                      [--readiness]" }{ "\u000a" }{ "\u000a" }Ejecuta los diagnósticos de { "solstone" }.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }mostrar este mensaje de ayuda y salir{ "\u000a" }{ "  " }{ "--verbose" }{ "          " }imprimir el resultado de cada revisión{ "\u000a" }{ "  " }{ "--json" }{ "             " }emitir JSON en lugar de texto{ "\u000a" }{ "  " }{ "--jsonl" }{ "            " }emitir eventos de un JSON por línea en lugar de texto{ "\u000a" }{ "  " }{ "--port PORT" }{ "        " }puerto a sondear (predeterminado: { "5015" }){ "\u000a" }{ "  " }{ "--readiness" }{ "        " }ejecutar la batería de preparación de la configuración inicial{ "\u000a" }{ "\u000a" }Si '{ "solstone journal doctor" }' no está disponible, compila el doctor nativo desde esta copia de trabajo:{ "\u000a" }{ "cargo run --manifest-path core/Cargo.toml -p solstone-core-doctor --bin solstone-core-doctor" }
+m6a6f75726e616c2e636c692e646f63746f722e68656c70 = uso: { "solstone journal doctor [-h] [--verbose] [--json] [--jsonl] [--port PORT]\u000a                      [--readiness]" }{ "\u000a" }{ "\u000a" }Ejecuta los diagnósticos de { "solstone" }.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }mostrar este mensaje de ayuda y salir{ "\u000a" }{ "  " }{ "--verbose" }{ "          " }imprimir el resultado de cada revisión{ "\u000a" }{ "  " }{ "--json" }{ "             " }emitir JSON en lugar de texto{ "\u000a" }{ "  " }{ "--jsonl" }{ "            " }emitir eventos de un JSON por línea en lugar de texto{ "\u000a" }{ "  " }{ "--port PORT" }{ "        " }puerto a sondear (predeterminado: { "5015" }){ "\u000a" }{ "  " }{ "--readiness" }{ "        " }ejecutar las revisiones de preparación de la configuración inicial{ "\u000a" }{ "\u000a" }Si '{ "solstone journal doctor" }' no está disponible, compila el doctor nativo desde esta copia de trabajo:{ "\u000a" }{ "cargo run --manifest-path core/Cargo.toml -p solstone-core-doctor --bin solstone-core-doctor" }
 
 m6a6f75726e616c2e636c692e646f63746f722e686f6c64732e706172746974696f6e = partición retenida { $partition }
 
@@ -2546,11 +2546,11 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e706172656e742e756e7772697461626c65 = no existe el directorio del diario y no se puede escribir en el directorio superior existente más cercano: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e706172656e742e7772697461626c65 = el directorio del diario no está; el directorio padre { $path } se puede escribir
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e706172656e742e7772697461626c65 = el directorio del diario no está; se puede escribir en el directorio padre { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e756e7772697461626c65 = el directorio del diario no se puede escribir: { $path }
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e756e7772697461626c65 = no se puede escribir en el directorio del diario: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e7772697461626c65 = el directorio del diario se puede escribir: { $path }
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e7772697461626c65 = se puede escribir en el directorio del diario: { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e6865616c746879 = el último escaneo no encontró días ilegibles
 
@@ -2602,7 +2602,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6c6f63616c2e62696e2e736f6c73746f6e652e726
 
 m6a6f75726e616c2e636c692e646f63746f722e6c6f63616c2e62696e2e736f6c73746f6e652e726561636861626c652e77696e646f77732e7465726d696e616c = abre una ventana de terminal nueva y vuelve a intentarlo; si todavía no se encuentra { "solstone" }, reinstala el diario
 
-m6a6f75726e616c2e636c692e646f63746f722e6c6f63616c2e62696e2e736f6c73746f6e652e726561636861626c652e777261707065722e696e7374616c6c = ejecuta { "solstone journal setup" } para instalar el envoltorio administrado de { "solstone" }
+m6a6f75726e616c2e636c692e646f63746f722e6c6f63616c2e62696e2e736f6c73746f6e652e726561636861626c652e777261707065722e696e7374616c6c = ejecuta { "solstone journal setup" } para instalar el wrapper administrado de { "solstone" }
 
 m6a6f75726e616c2e636c692e646f63746f722e6f727068616e2e7064662e666f756e64 = { $i18nCategory ->
     [one] { $count } PDF original en bruto sin una transcripción legible del documento: { $paths }
@@ -2624,7 +2624,7 @@ m6a6f75726e616c2e636c692e646f63746f722e7061636b6167652e6d697373696e67 = a la ra�
 
 m6a6f75726e616c2e636c692e646f63746f722e7061636b6167652e6e6f6e65 = ninguno
 
-m6a6f75726e616c2e636c692e646f63746f722e7061636b6167652e746172676574 = { "\u000a" }directorio target de Cargo { $target } está fuera de cualquier copia de trabajo: un binario compilado ahí no encuentra la carga útil, mantén { "CARGO_TARGET_DIR" } dentro de la copia de trabajo
+m6a6f75726e616c2e636c692e646f63746f722e7061636b6167652e746172676574 = { "\u000a" }el directorio target de Cargo { $target } está fuera de cualquier copia de trabajo: un binario compilado ahí no encuentra la carga útil, así que mantén { "CARGO_TARGET_DIR" } dentro de la copia de trabajo
 
 m6a6f75726e616c2e636c692e646f63746f722e7061636b6167652e756e617661696c61626c65 = no se pudieron localizar las raíces de talentos empaquetados desde el directorio del ejecutable { $directory }
 
@@ -2869,7 +2869,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73756d6d617279 = { $i18nCategory ->
         [one] aviso
         [many] avisos
        *[other] avisos
-    }, { $skipped } omitidas, { $errors } { $i18nCategory-error_quantity ->
+    }, omitidas: { $skipped }, { $errors } { $i18nCategory-error_quantity ->
         [one] error
         [many] errores
        *[other] errores
@@ -2878,7 +2878,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73756d6d617279 = { $i18nCategory ->
         [one] aviso
         [many] avisos
        *[other] avisos
-    }, { $skipped } omitidas, { $errors } { $i18nCategory-error_quantity ->
+    }, omitidas: { $skipped }, { $errors } { $i18nCategory-error_quantity ->
         [one] error
         [many] errores
        *[other] errores
@@ -2887,7 +2887,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73756d6d617279 = { $i18nCategory ->
         [one] aviso
         [many] avisos
        *[other] avisos
-    }, { $skipped } omitidas, { $errors } { $i18nCategory-error_quantity ->
+    }, omitidas: { $skipped }, { $errors } { $i18nCategory-error_quantity ->
         [one] error
         [many] errores
        *[other] errores
@@ -2930,9 +2930,9 @@ m6a6f75726e616c2e636c692e646f63746f722e73796e632e656e7472792e756e736166652e62797
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e656e7472792e76616e6973686564 = la entrada del directorio plano desapareció al listar: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e73796e632e66696c652e7265717569726564 = la entrada del directorio plano no es un archivo normal: { $path }
+m6a6f75726e616c2e636c692e646f63746f722e73796e632e66696c652e7265717569726564 = la entrada del directorio plano no es un archivo regular: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e73796e632e666f6c6465722e66756c6c = Instalación: necesita atención{ "\u000a" }tu diario tiene demasiados elementos para revisarlos con seguridad.{ "\u000a" }revisa los elementos en `{ "health/sync" }` de tu diario. mueve solo los que sabes que no van ahí hasta que queden 256 o menos y vuelve a intentarlo.{ "\u000a" }{ "\u000a" }detalles:{ "\u000a" }carpeta: { $folder }{ "\u000a" }elementos encontrados: más de 256{ "\u000a" }límite de revisión: 256
+m6a6f75726e616c2e636c692e646f63746f722e73796e632e666f6c6465722e66756c6c = Instalación: necesita atención{ "\u000a" }tu diario tiene demasiados elementos para revisarlos con seguridad.{ "\u000a" }revisa los elementos de la carpeta `{ "health/sync" }` de tu diario. mueve solo los que sabes que no van ahí hasta que queden 256 o menos y vuelve a intentarlo.{ "\u000a" }{ "\u000a" }detalles:{ "\u000a" }carpeta: { $folder }{ "\u000a" }elementos encontrados: más de 256{ "\u000a" }límite de revisión: 256
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e666f6c6465722e756e73616665 = Instalación: necesita atención{ "\u000a" }una parte de tu diario no se puede revisar con seguridad.{ "\u000a" }revisa la ruta indicada en los detalles. tiene que ser una carpeta común dentro de tu diario que puedas abrir antes de volver a intentarlo.{ "\u000a" }{ "\u000a" }detalles:{ "\u000a" }ruta: { $path }{ "\u000a" }motivo: { $reason }
 
@@ -2954,7 +2954,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73796e632e6b696e642e6f74686572 = otro obj
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e6b696e642e726567756c617266696c65 = archivo regular
 
-m6a6f75726e616c2e636c692e646f63746f722e73796e632e6b696e642e736f636b6574 = Socket de Unix
+m6a6f75726e616c2e636c692e646f63746f722e73796e632e6b696e642e736f636b6574 = socket de Unix
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e6b696e642e73796d6c696e6b = enlace simbólico
 
@@ -2970,9 +2970,9 @@ m6a6f75726e616c2e636c692e646f63746f722e73796e632e706565722e777269746572 = solo e
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e6469736170706561726564 = la entrada desapareció durante la observación
 
-m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e6e6f6e726567756c6172 = no es un archivo normal ({ $kind })
+m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e6e6f6e726567756c6172 = no es un archivo regular ({ $kind })
 
-m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e6f76657273697a6564 = el archivo normal tiene { $size } bytes, el límite es { $limit }
+m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e6f76657273697a6564 = el archivo regular tiene { $size } bytes, el límite es { $limit }
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e72656164 = no se pudo leer el archivo observado
 
@@ -3062,9 +3062,9 @@ m6a6f75726e616c2e636c692e646f63746f722e7661642e7265706169722e696e7374616c6c = re
 
 m6a6f75726e616c2e636c692e646f63746f722e7661642e7265706169722e696e7374616c6c2e617070 = reinstala la app del diario y luego vuelve a ejecutar { "solstone journal doctor" }
 
-m6a6f75726e616c2e636c692e646f63746f722e7661642e7265706169722e72657374617274 = reinicia el diario y luego vuelve a ejecutar { "solstone journal doctor" }; si sigue agotando el tiempo, reinstala el diario
+m6a6f75726e616c2e636c692e646f63746f722e7661642e7265706169722e72657374617274 = reinicia el diario y luego vuelve a ejecutar { "solstone journal doctor" }; si se vuelve a agotar el tiempo de espera, reinstala el diario
 
-m6a6f75726e616c2e636c692e646f63746f722e7661642e7265706169722e726573746172742e617070 = reinicia la app del diario y luego vuelve a ejecutar { "solstone journal doctor" }; si sigue agotando el tiempo, reinstala la app del diario
+m6a6f75726e616c2e636c692e646f63746f722e7661642e7265706169722e726573746172742e617070 = reinicia la app del diario y luego vuelve a ejecutar { "solstone journal doctor" }; si se vuelve a agotar el tiempo de espera, reinstala la app del diario
 
 m6a6f75726e616c2e636c692e646f63746f722e7661642e737061776e = no se pudo ejecutar el auxiliar de { "VAD" }: { $cause }
 
@@ -3088,7 +3088,7 @@ m6a6f75726e616c2e636c692e646f63746f722e77696e646f77732e706172616b6565742e6d656d6
 
 m6a6f75726e616c2e636c692e646f63746f722e77696e646f77732e706172616b6565742e706172656e74 = el ejecutable del diario en ejecución no tiene un directorio contenedor: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e77696e646f77732e706172616b6565742e706c6174666f726d = La verificación del paquete { "Parakeet" } de Windows requiere entorno de ejecución Windows
+m6a6f75726e616c2e636c692e646f63746f722e77696e646f77732e706172616b6565742e706c6174666f726d = La verificación del paquete { "Parakeet" } de Windows requiere un entorno de ejecución de Windows
 
 m6a6f75726e616c2e636c692e646f63746f722e77696e646f77732e706172616b6565742e726f6f74 = el directorio bin del paquete no tiene una raíz de paquete: { $path }
 
@@ -3288,23 +3288,23 @@ m6a6f75726e616c2e636c692e686f73742e6261636b66696c6c2e6661636574732e6170706c69656
 
 m6a6f75726e616c2e636c692e686f73742e6261636b66696c6c2e6661636574732e647279 = { $i18nCategory ->
     [one] { $i18nCategory-backfilled_quantity ->
-        [one] Simulación: se examinó { $scanned } faceta; { $backfilled } faceta requiere un id (usa { "--commit" } para aplicar los cambios).
-        [many] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren id (usa { "--commit" } para aplicar los cambios).
-       *[other] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren id (usa { "--commit" } para aplicar los cambios).
+        [one] Simulación: se examinó { $scanned } faceta; { $backfilled } faceta requiere un ID (usa { "--commit" } para aplicar los cambios).
+        [many] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren ID (usa { "--commit" } para aplicar los cambios).
+       *[other] Simulación: se examinó { $scanned } faceta; { $backfilled } facetas requieren ID (usa { "--commit" } para aplicar los cambios).
     }
     [many] { $i18nCategory-backfilled_quantity ->
-        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un id (usa { "--commit" } para aplicar los cambios).
-        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { "--commit" } para aplicar los cambios).
-       *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { "--commit" } para aplicar los cambios).
+        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un ID (usa { "--commit" } para aplicar los cambios).
+        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { "--commit" } para aplicar los cambios).
+       *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { "--commit" } para aplicar los cambios).
     }
    *[other] { $i18nCategory-backfilled_quantity ->
-        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un id (usa { "--commit" } para aplicar los cambios).
-        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { "--commit" } para aplicar los cambios).
-       *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren id (usa { "--commit" } para aplicar los cambios).
+        [one] Simulación: se examinaron { $scanned } facetas; { $backfilled } faceta requiere un ID (usa { "--commit" } para aplicar los cambios).
+        [many] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { "--commit" } para aplicar los cambios).
+       *[other] Simulación: se examinaron { $scanned } facetas; { $backfilled } facetas requieren ID (usa { "--commit" } para aplicar los cambios).
     }
 }
 
-m6a6f75726e616c2e636c692e686f73742e636865636b2e68656c70 = uso: { "solstone journal check [-h] [--json]" }{ "\u000a" }{ "\u000a" }Comprueba si esta computadora puede ejecutar los modelos locales incluidos con el diario.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--json" }{ "      " }muestra el resultado en { "JSON" } para los agentes{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e636865636b2e68656c70 = uso: { "solstone journal check [-h] [--json]" }{ "\u000a" }{ "\u000a" }Revisa si esta computadora puede ejecutar los modelos locales incluidos con el diario.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--json" }{ "      " }muestra el resultado en { "JSON" } para los agentes{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e636865636b2e7573616765 = uso: { "solstone journal check [-h] [--json]" }{ "\u000a" }
 
@@ -3336,7 +3336,7 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6964656e746974792e726f6f742e667
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6a6f75726e616c2e706174682e636f6e7461696e732e7368656c6c2e6163746976652e636861726163746572 = solstone journal config: rechazado: la ruta del diario contiene un carácter activo en el shell: { $path }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6a6f75726e616c2e706174682e736f757263652e747265652e66616c6c6261636b2e70617468 = solstone journal config: rechazado: { $path } es la ruta de respaldo del árbol de código, pero esto no es una copia de trabajo del código
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6a6f75726e616c2e706174682e736f757263652e747265652e66616c6c6261636b2e70617468 = solstone journal config: rechazado: { $path } es la ruta alternativa del árbol de código, pero esto no es una copia de trabajo del código
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6d617962652e726573746172742e63757272656e742e736572766963652e636f756c642e6e6f742e726573746172742e736572766963652e6174 = no se pudo reiniciar el servicio en la carpeta original del diario
 
@@ -3404,9 +3404,9 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e6d6f76652e7772617070657
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e6372656174652e706174682e65 = solstone journal config: rechazado: no se puede crear { $path }: { $e }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e696e73706563742e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden inspeccionar los wrappers administrados: { $error }
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e696e73706563742e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden inspeccionar los envoltorios administrados: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e6c6f636b2e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden bloquear los wrappers administrados: { $error }
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e63616e6e6f742e6c6f636b2e6d616e616765642e7772617070657273 = solstone journal config: rechazado: no se pueden bloquear los envoltorios administrados: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e72756e2e7377697463682e636f756c642e6e6f742e66696e6973682e736176696e672e6e6577 = no se pudo terminar de guardar la ubicación nueva del diario: { $message }; vuelve a intentarlo: { "solstone journal config journal" } { $path } { "--switch" } { "--yes" }
 
@@ -3480,7 +3480,7 @@ m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e636865636b2e68656c70 = uso:
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e636865636b2e7573616765 = uso: { "solstone journal contract check [-h] [--journal PATH]... [--root PATH]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e636c6173736966792e627265616b696e672e6368616e6765732e62756e646c652e6d616c666f726d6564 = el bundle de solstone journal contract tiene un formato incorrecto
+m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e636c6173736966792e627265616b696e672e6368616e6765732e62756e646c652e6d616c666f726d6564 = el bundle del contrato de solstone journal tiene un formato incorrecto
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e636c6173736966792e627265616b696e672e6368616e6765732e666f726d61742e72656d6f7665642e666f726d6174 = { $format }: formato quitado
 
@@ -3784,7 +3784,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616c2e706172616b6565742e6370702e63616e2e742e72756e = { "parakeet.cpp" } no puede ejecutarse en una mac. una mac transcribe con su modelo { "Core ML" } en su lugar.
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616c2e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } viene con el diario. antes de poder ejecutarse, tu diario descarga el modelo de habla ({ "CC-BY-4.0" }) desde { "updates.solstone.app" } en la caché de proveedores de este diario. consulta { "THIRD_PARTY_NOTICES.md" }.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616c2e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } viene con el diario. antes de que ese componente pueda ejecutarse, tu diario descarga el modelo de habla ({ "CC-BY-4.0" }) desde { "updates.solstone.app" } en la caché de proveedores de este diario. consulta { "THIRD_PARTY_NOTICES.md" }.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e68656c70 = uso: { "solstone journal install-provider [-h] name" }{ "\u000a" }{ "\u000a" }Instala el entorno de ejecución de un proveedor o vuelve a intentar la instalación.{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "name" }{ "        " }Proveedor a instalar: '{ "local" }' o '{ "parakeet" }'.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }muestra este mensaje de ayuda y sale{ "\u000a" }
 
@@ -4036,19 +4036,19 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e66616
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65 = { $connection }{ "\u0009" }generación: { $generation }{ "\u0009" }evaluación: { $evaluation }{ "\u0009" }sin permiso de lectura
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = mosaicos: desactivado
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = mosaicos: desactivados
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = mosaicos: activado
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e = mosaicos: activados
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79 = { $connection }{ "\u0009" }mosaicos: activado (leer y sugerir)
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c79 = { $connection }{ "\u0009" }mosaicos: activados (leer y sugerir)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65 = { $connection }{ "\u0009" }mosaicos: ilegible
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6e6c792e756e7265616461626c65 = { $connection }{ "\u0009" }mosaicos: ilegibles
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = mosaicos: ilegible
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = mosaicos: ilegibles
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65 = { $connection }{ "\u0009" }generación: { $generation }{ "\u0009" }evaluación: { $evaluation }{ "\u0009" }lectura: { "whole_journal" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = No hay permisos de conexión de { "MCP" } configurados.
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = No hay permisos configurados para las conexiones de { "MCP" }.
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e7065726d697373696f6e2e7761732e636f6e666967757265642e666f722e636f6e6e656374696f6e = No se configuró un permiso para la conexión { $connection }.
 
@@ -4080,7 +4080,7 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e6661636
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e706c616365732e707265636973696f6e = { "  " }{ "--places-precision LEVEL" }{ "  " }detalle de la ubicación cuando se usa { "--category places" }: { "full, approx, names" } (predeterminado: { "full" }){ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }aplicar { "everyday" } o { "everything" } (incluye mosaicos cuando está disponible){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }permitir leer archivos de mosaicos y sugerir mosaicos (desactivado a menos que pases { "--preset" } o { "--tiles" }; cada { "set" } reemplaza los permisos existentes){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }desactivar mosaicos al usar { "--preset" } o { "--category" } (usa { "clear" } para quitar todos los permisos){ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e74696c6573 = { "  " }{ "--preset PRESET" }{ "     " }aplicar { "everyday" } o { "everything" } (incluye mosaicos cuando están disponibles){ "\u000a" }{ "  " }{ "--tiles" }{ "             " }permitir leer archivos de mosaicos y sugerir mosaicos (desactivado a menos que pases { "--preset" } o { "--tiles" }; cada { "set" } reemplaza los permisos existentes){ "\u000a" }{ "  " }{ "--no-tiles" }{ "          " }desactivar mosaicos al usar { "--preset" } o { "--category" } (usa { "clear" } para quitar todos los permisos){ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e68656c702e7633 = uso: { "solstone journal mcp permission set [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                           " }{ "((--preset PRESET | --category CATEGORY [--category CATEGORY ...] [--places-precision LEVEL])" }{ "\u000a" }{ "                                           " }{ "[--tiles | --no-tiles] [--facet FACET ...] | --tiles)" }{ "\u000a" }{ "\u000a" }establece los permisos de una conexión.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una conexión con token de portador, por su etiqueta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una conexión de { "OAuth" }, por su id de cliente{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, indica la concesión si un id de cliente tiene varias{ "\u000a" }{ "  " }{ "--category CATEGORY" }{ "  " }un tipo que esta conexión puede leer (repite para cada tipo){ "\u000a" }{ "  " }{ "--facet FACET" }{ "        " }para lecturas del diario, solo esta faceta, por nombre; repite para más (predeterminado: el diario completo){ "\u000a" }
 
@@ -4096,11 +4096,11 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c6
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = uso: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }muestra los permisos, de todas las conexiones o de una.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una conexión con token de portador, por su etiqueta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una conexión de { "OAuth" }, por su id de cliente{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, indica la concesión si un id de cliente tiene varias{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Mosaicos: desactivado
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Mosaicos: desactivados
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Mosaicos: activado (leer y sugerir)
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6e = Mosaicos: activados (leer y sugerir)
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Mosaicos: ilegible (tratado como desactivado)
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e756e7265616461626c65 = Mosaicos: ilegibles (tratados como desactivados)
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e70726f62652e68656c70 = uso: { "solstone journal mcp probe [-h] (--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP])" }{ "\u000a" }{ "                                  " }{ "--tool" } { "TOOL" } { "--arguments" } { "JSON" }{ "\u000a" }{ "\u000a" }Invoca una lectura de { "MCP" } con la identidad de una conexión, sin abrir un puerto.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }una conexión con token de portador, por su etiqueta{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }una conexión de { "OAuth" }, por su id de cliente{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }con { "--oauth" }, indica la concesión si un id de cliente tiene varias{ "\u000a" }{ "  " }{ "--tool TOOL" }{ "          " }la herramienta que se llama{ "\u000a" }{ "  " }{ "--arguments JSON" }{ "     " }los argumentos de la herramienta, como un objeto de { "JSON" }{ "\u000a" }
 
@@ -4398,7 +4398,7 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = uso: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = uso: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = uso: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Procesador unificado de archivos de observe{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Procesa archivos de un día específico (formato { "YYYYMMDD" }) en lugar de vigilar{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Máximo de trabajos simultáneos de descripción de pantalla al usar { "--day" } (predeterminado: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Elimina las salidas de pantalla o de audio existentes y vuelve a procesar (requiere { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtra a un segmento específico (formato { "HHMMSS_LEN" }, requiere { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtra a un flujo específico (requiere { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Muestra lo que se procesaría (o se eliminaría con { "--reprocess" }) sin hacer cambios{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Activa el registro de depuración{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = uso: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Procesador unificado de archivos de observe{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Procesa archivos de un día específico (formato { "YYYYMMDD" }) en lugar de quedarse a la espera de archivos nuevos{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Máximo de trabajos simultáneos de descripción de pantalla al usar { "--day" } (predeterminado: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Elimina las salidas de pantalla o de audio existentes y vuelve a procesar (requiere { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtra por un segmento específico (formato { "HHMMSS_LEN" }, requiere { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtra por un flujo específico (requiere { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Muestra lo que se procesaría (o se eliminaría con { "--reprocess" }) sin hacer cambios{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Activa el registro de depuración{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = falló el lote de sense: { $error }
 
@@ -4464,7 +4464,7 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e6c61756e6368642e6f62736572766
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e6c61756e6368642e6f6d69747465642e6f722e6d616c666f726d65642e617267756d656e7473 = { "launchd" } omitió los argumentos o están mal formados
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e6c61756e6368642e6f6d69747465642e7468652e72756e74696d652e7374617465 = { "launchd" } omitió el estado del entorno de ejecución
+m6a6f75726e616c2e636c692e686f73742e736572766963652e6c61756e6368642e6f6d69747465642e7468652e72756e74696d652e7374617465 = { "launchd" } omitió el estado de ejecución
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e6d616c666f726d65642e73797374656d642e70726f7065727479 = propiedad mal formada de { "systemd" }
 
@@ -4608,7 +4608,7 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e696e7374616c6
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e6a6f75726e616c2e726f6f742e69732e6e6f742e612e7265616c2e6469726563746f7279 = la raíz del diario del servicio no es un directorio real
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e6c61756e636865722e69732e6e6f742e616e2e65786563757461626c652e726567756c61722e66696c65 = el lanzador del servicio no es un archivo normal ejecutable
+m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e6c61756e636865722e69732e6e6f742e616e2e65786563757461626c652e726567756c61722e66696c65 = el lanzador del servicio no es un archivo regular ejecutable
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e736572766963652e6c61756e636865722e69732e756e617661696c61626c65 = el lanzador del servicio no está disponible: { $error }
 
@@ -4726,7 +4726,7 @@ m6a6f75726e616c2e636c692e686f73742e73706c2e736572766963652e73706c2e7365727669636
 
 m6a6f75726e616c2e636c692e686f73742e73706c2e7573616765 = uso: { "solstone journal spl [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73746172742e68656c70 = uso: { "solstone journal start [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                     " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                     " }{ "[--hosted-parent] [--journal JOURNAL]" }{ "\u000a" }{ "                     " }{ "[--direct-port DIRECT_PORT] [-v] [-d]" }{ "\u000a" }{ "                     " }{ "[port]" }{ "\u000a" }{ "\u000a" }Supervisa el estado del sistema del diario{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "port" }{ "               " }Puerto de { "Convey" } (0 = seleccionar automáticamente un puerto disponible){ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }muestra esta ayuda y termina{ "\u000a" }{ "  " }{ "--no-daily" }{ "         " }Desactiva el procesamiento diario de medianoche{ "\u000a" }{ "  " }{ "--no-cortex" }{ "        " }No inicies el servidor { "Cortex" } (ejecútalo a mano para{ "\u000a" }{ "                     " }depurarlo){ "\u000a" }{ "  " }{ "--no-spl" }{ "           " }No inicies el servidor de retransmisión de la red privada{ "\u000a" }{ "  " }{ "--no-convey" }{ "        " }No inicies la aplicación web { "Convey" }{ "\u000a" }{ "  " }{ "--no-schedule" }{ "      " }No inicialices ni ejecutes el motor de programación{ "\u000a" }{ "  " }{ "--hosted-parent" }{ "    " }Exige que el proceso padre directo siga activo{ "\u000a" }{ "  " }{ "--journal JOURNAL" }{ "  " }Usa esta ruta como raíz del diario en lugar de la{ "\u000a" }{ "                     " }resolución normal del diario.{ "\u000a" }{ "  " }{ "--direct-port" } { "DIRECT_PORT" }{ "\u000a" }{ "                     " }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "      " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "        " }Activa el registro de depuración{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73746172742e68656c70 = uso: { "solstone journal start [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                     " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                     " }{ "[--hosted-parent] [--journal JOURNAL]" }{ "\u000a" }{ "                     " }{ "[--direct-port DIRECT_PORT] [-v] [-d]" }{ "\u000a" }{ "                     " }{ "[port]" }{ "\u000a" }{ "\u000a" }Supervisa el estado del sistema del diario{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "port" }{ "               " }Puerto de { "Convey" } (0 = seleccionar automáticamente un puerto disponible){ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }muestra esta ayuda y termina{ "\u000a" }{ "  " }{ "--no-daily" }{ "         " }Desactiva el procesamiento diario de medianoche{ "\u000a" }{ "  " }{ "--no-cortex" }{ "        " }No inicia el servidor { "Cortex" } (ejecútalo a mano para{ "\u000a" }{ "                     " }depurarlo){ "\u000a" }{ "  " }{ "--no-spl" }{ "           " }No inicia el servidor de retransmisión de la red privada{ "\u000a" }{ "  " }{ "--no-convey" }{ "        " }No inicia la aplicación web { "Convey" }{ "\u000a" }{ "  " }{ "--no-schedule" }{ "      " }No inicializa ni ejecuta el motor de programación{ "\u000a" }{ "  " }{ "--hosted-parent" }{ "    " }Exige que el proceso padre directo siga activo{ "\u000a" }{ "  " }{ "--journal JOURNAL" }{ "  " }Usa esta ruta como raíz del diario en lugar de la{ "\u000a" }{ "                     " }resolución normal del diario.{ "\u000a" }{ "  " }{ "--direct-port" } { "DIRECT_PORT" }{ "\u000a" }{ "                     " }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "      " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "        " }Activa el registro de depuración{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e73746172742e7573616765 = uso: { "solstone journal start [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                     " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                     " }{ "[--hosted-parent] [--journal JOURNAL]" }{ "\u000a" }{ "                     " }{ "[--direct-port DIRECT_PORT] [-v] [-d]" }{ "\u000a" }{ "                     " }{ "[port]" }{ "\u000a" }
 
@@ -4752,13 +4752,13 @@ m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e7361766
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e756e7265616461626c65 = no se pudo cargar la asociación de instalación guardada
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e68656c70 = uso: { "solstone journal supervisor [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                          " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                          " }{ "[--journal JOURNAL] [--direct-port DIRECT_PORT]" }{ "\u000a" }{ "                          " }{ "[-v] [-d]" }{ "\u000a" }{ "                          " }{ "[port]" }{ "\u000a" }{ "\u000a" }Supervisa el estado del sistema del diario{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "port" }{ "               " }Puerto de { "Convey" } (0 = seleccionar automáticamente un puerto disponible){ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }muestra esta ayuda y termina{ "\u000a" }{ "  " }{ "--no-daily" }{ "         " }Desactiva el procesamiento diario de medianoche{ "\u000a" }{ "  " }{ "--no-cortex" }{ "        " }No inicies el servidor { "Cortex" } (ejecútalo a mano para{ "\u000a" }{ "                     " }depurarlo){ "\u000a" }{ "  " }{ "--no-spl" }{ "           " }No inicies el servidor de retransmisión de la red privada{ "\u000a" }{ "  " }{ "--no-convey" }{ "        " }No inicies la aplicación web { "Convey" }{ "\u000a" }{ "  " }{ "--no-schedule" }{ "      " }No inicialices ni ejecutes el motor de programación{ "\u000a" }{ "  " }{ "--journal JOURNAL" }{ "  " }Usa esta ruta como raíz del diario en lugar de la{ "\u000a" }{ "                     " }resolución normal del diario.{ "\u000a" }{ "  " }{ "--direct-port" } { "DIRECT_PORT" }{ "\u000a" }{ "                     " }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "      " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "        " }Activa el registro de depuración{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e68656c70 = uso: { "solstone journal supervisor [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                          " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                          " }{ "[--journal JOURNAL] [--direct-port DIRECT_PORT]" }{ "\u000a" }{ "                          " }{ "[-v] [-d]" }{ "\u000a" }{ "                          " }{ "[port]" }{ "\u000a" }{ "\u000a" }Supervisa el estado del sistema del diario{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "port" }{ "               " }Puerto de { "Convey" } (0 = seleccionar automáticamente un puerto disponible){ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }muestra esta ayuda y termina{ "\u000a" }{ "  " }{ "--no-daily" }{ "         " }Desactiva el procesamiento diario de medianoche{ "\u000a" }{ "  " }{ "--no-cortex" }{ "        " }No inicia el servidor { "Cortex" } (ejecútalo a mano para{ "\u000a" }{ "                     " }depurarlo){ "\u000a" }{ "  " }{ "--no-spl" }{ "           " }No inicia el servidor de retransmisión de la red privada{ "\u000a" }{ "  " }{ "--no-convey" }{ "        " }No inicia la aplicación web { "Convey" }{ "\u000a" }{ "  " }{ "--no-schedule" }{ "      " }No inicializa ni ejecuta el motor de programación{ "\u000a" }{ "  " }{ "--journal JOURNAL" }{ "  " }Usa esta ruta como raíz del diario en lugar de la{ "\u000a" }{ "                     " }resolución normal del diario.{ "\u000a" }{ "  " }{ "--direct-port" } { "DIRECT_PORT" }{ "\u000a" }{ "                     " }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "      " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "        " }Activa el registro de depuración{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e70726f6772616d2e666f6c646572 = Al reinstalar o desinstalar se elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `{ "solstone journal service stop" }`, luego `{ "solstone journal service uninstall" }` y espera a que termine correctamente. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `{ "solstone journal setup --accept-existing-journal --journal \"D:\\journal\"" }`, reemplazando { "D:\\journal" } por su nueva ubicación.
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e746f6b656e2e6d69736d61746368 = no se pudo verificar esta instalación.{ "\u000a" }ejecuta `{ "solstone journal setup" }` para revisarla. si la configuración inicial termina con éxito, vuelve a intentarlo.{ "\u000a" }detalles: la asociación de instalación guardada es para otro diario
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6c6966656379636c652e7265646972656374 = { $supervisor } es el comando de arranque del servidor (toma un puerto). Para el ciclo de vida, usa: { $service_verb }. ¿Quisiste decir: { $requested } ?
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6c6966656379636c652e7265646972656374 = { $supervisor } es el comando de arranque del servidor (acepta un puerto). Para el ciclo de vida, usa: { $service_verb }. ¿Quisiste decir: { $requested } ?
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e7265636f766572792e636c6f73696e67 = este inicio no pudo continuar.{ "\u000a" }{ "\u000a" }la última ejecución todavía se está cerrando. espera un momento y vuelve a intentarlo.{ "\u000a" }{ "\u000a" }tus recuerdos siguen intactos.{ "\u000a" }
 
@@ -4790,7 +4790,7 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e636861746770742e6d6f64656c7
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e636861746770742e6d6f64656c732e7573616765 = uso: { "solstone journal thinking chatgpt models [-h] [--journal PATH] [--json]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e636861746770742e7369676e2e696e2e68656c70 = uso: { "solstone journal thinking chatgpt sign-in [-h] [--journal PATH] [--no-browser]" }{ "\u000a" }{ "\u000a" }Inicia sesión en { "ChatGPT" } con { "OAuth" } en el navegador.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--journal PATH" }{ "        " }Raíz del diario{ "\u000a" }{ "  " }{ "--no-browser" }{ "          " }No abras el navegador predeterminado de forma automática{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e636861746770742e7369676e2e696e2e68656c70 = uso: { "solstone journal thinking chatgpt sign-in [-h] [--journal PATH] [--no-browser]" }{ "\u000a" }{ "\u000a" }Inicia sesión en { "ChatGPT" } con { "OAuth" } en el navegador.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--journal PATH" }{ "        " }Raíz del diario{ "\u000a" }{ "  " }{ "--no-browser" }{ "          " }No abre el navegador predeterminado de forma automática{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e636861746770742e7369676e2e696e2e7573616765 = uso: { "solstone journal thinking chatgpt sign-in [-h] [--journal PATH] [--no-browser]" }{ "\u000a" }
 
@@ -4876,9 +4876,9 @@ m6a6f75726e616c2e636c692e686f73742e7761726d2e706c6174666f726d73 = Filas de warm 
 
 m6a6f75726e616c2e636c692e686f73742e7761726d2e7265706169722e646576656c6f706d656e74 = { "  " }reparación: Compila este crate en un entorno de desarrollo configurado.
 
-m6a6f75726e616c2e636c692e686f73742e7761726d2e7265706169722e657865637574696f6e = { "  " }reparación: Repara el fallo de ejecución del host que se informó y luego reinstala la herramienta del host propietaria si hace falta.
+m6a6f75726e616c2e636c692e686f73742e7761726d2e7265706169722e657865637574696f6e = { "  " }reparación: Repara el fallo de ejecución del host que se informó y luego reinstala la herramienta del host que corresponde si hace falta.
 
-m6a6f75726e616c2e636c692e686f73742e7761726d2e7265706169722e6d697373696e67 = { "  " }reparación: Reinstala o actualiza la herramienta del host propietaria con la familia de instaladores que creó este entorno.
+m6a6f75726e616c2e636c692e686f73742e7761726d2e7265706169722e6d697373696e67 = { "  " }reparación: Reinstala o actualiza la herramienta del host que corresponde, con la familia de instaladores que creó este entorno.
 
 m6a6f75726e616c2e636c692e686f73742e7761726d2e7265706169722e706c6174666f726d = { "  " }reparación: No hace falta reparar en esta plataforma.
 
@@ -4970,7 +4970,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e69742e62656c6
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e69742e69732e726567697374657265642e746f2e616e6f746865722e6163636f756e74 = el registro corresponde a otra cuenta
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e69742e72756e732e7468652e6a6f75726e616c2e61742e6578706563746564 = ejecuta el diario en { $registered }, se esperaba { $journal }
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e69742e72756e732e7468652e6a6f75726e616c2e61742e6578706563746564 = el servicio ejecuta el diario en { $registered }, se esperaba { $journal }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e6a6f75726e616c = diario: { $error }
 
@@ -5050,7 +5050,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e756e7772697461626c65 = windows no te deja guardar archivos en { $path }, así que ahí no puede funcionar un diario. sigues en tu diario en { $current }. consigue permiso para guardar archivos en esa carpeta y vuelve a intentarlo.
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657374617274 = el diario en { $target } aún no se ha detenido. reinicia tu computadora antes de cambiar de carpeta.
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657374617274 = el diario en { $target } todavía no se ha detenido. reinicia tu computadora antes de cambiar de carpeta.
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e72657475726e65642e6e6f742e73746172746564 = el diario en { $target } no se inició, así que volviste al que está en { $previous }, pero ese tampoco se inició. espera un minuto y luego inicia tu diario.
 
@@ -5118,9 +5118,9 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e796f75722e6a6
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e796f75722e6a6f75726e616c2e69732e7265616479 = tu diario está listo
 
-m6a6f75726e616c2e636c692e696d706f727465722e6172672e617263686976652e636f6e666c6963742e636f6d6d616e6473 = argumentos no reconocidos: comandos en conflicto del archivo de audio
+m6a6f75726e616c2e636c692e696d706f727465722e6172672e617263686976652e636f6e666c6963742e636f6d6d616e6473 = argumentos no reconocidos: comandos de colección de audio en conflicto
 
-m6a6f75726e616c2e636c692e696d706f727465722e6172672e617263686976652e636f6e666c6963742e666c616773 = argumentos no reconocidos: opciones en conflicto del archivo de audio
+m6a6f75726e616c2e636c692e696d706f727465722e6172672e617263686976652e636f6e666c6963742e666c616773 = argumentos no reconocidos: opciones de colección de audio en conflicto
 
 m6a6f75726e616c2e636c692e696d706f727465722e6172672e617263686976652e6964656e746974792e73636f7065 = --archive-identity solo es válido con --audio-archive
 
@@ -5146,17 +5146,17 @@ m6a6f75726e616c2e636c692e696d706f727465722e6172672e756e7265636f676e697a6564 = ar
 
 m6a6f75726e616c2e636c692e696d706f727465722e6172672e7573616765 = uso: solstone journal importer [-h] [options] media [timestamp]
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e61646d69747465642e6c696e6531 = archivo de audio { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e61646d69747465642e6c696e6531 = colección de audio { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6368616e676564 = el archivo de audio cambió después de la vista previa. vuelve a previsualizarlo
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6368616e676564 = la colección de audio cambió después de la vista previa. vuelve a previsualizarla
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e6c696e6531 = archivo de audio { $operation }: { $run_id }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e6c696e6531 = colección de audio { $operation }: { $run_id }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e6c696e6532 = se guardaron { $parts } en { $tiles }; { $pending } pendientes de procesamiento, { $processed } procesadas, { $unavailable } no disponibles, { $rejected } rechazadas
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e636f6d706c6574652e6c696e6532 = guardado: { $parts } en { $tiles }; pendientes de procesamiento: { $pending }, procesadas: { $processed }, no disponibles: { $unavailable }, rechazadas: { $rejected }
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6472792e72756e2e726573756d65 = usa --audio-archive-status para revisar una ejecución que ya fue admitida
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6661696c6564 = el archivo de audio falló: { $error }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6661696c6564 = falló la colección de audio: { $error }
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e666f6c6465722e6e656564732e7a6f6e65 = una carpeta requiere --source-zone
 
@@ -5164,13 +5164,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6c6566742e6f75742e696e6c696e65 = elementos omitidos: { $counts }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e6661696c6564 = no se pudieron listar los elementos del archivo de audio: { $error }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e6661696c6564 = no se pudieron listar los elementos de la colección de audio: { $error }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e73756d6d617279 = elementos del archivo de audio: run_id={ $run_id } offset={ $offset } count={ $count }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e6d656d626572732e73756d6d617279 = elementos de la colección de audio: run_id={ $run_id } offset={ $offset } count={ $count }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e707265766965772e6c696e6531 = vista previa del archivo de audio: { $members }, { $source_bytes }, { $days }, { $tiles }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e707265766965772e6c696e6531 = vista previa de la colección de audio: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e70726f67726573732e7361766564 = se guardaron { $saved } de { $total } ({ $tiles })
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e70726f67726573732e7361766564 = guardado: { $saved } de { $total } ({ $tiles })
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7370616e2e6c696e65 = intervalo: { $span }
 
@@ -5178,9 +5178,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7370616e2
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7370616e2e72616e6765 = { $first } a { $last }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7374617475732e6661696c6564 = no se pudo consultar el estado del archivo de audio: { $error }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7374617475732e6661696c6564 = no se pudo consultar el estado de la colección de audio: { $error }
 
-m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7374617475732e73756d6d617279 = estado del archivo de audio: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
+m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7374617475732e73756d6d617279 = estado de la colección de audio: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
 m6a6f75726e616c2e636c692e696d706f727465722e617564696f2e617263686976652e7a6f6e652e6368616e676564 = la zona horaria cambió después de la vista previa. vuelve a ver la vista previa
 
@@ -5242,7 +5242,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e6e6f = no
 
 m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e6f6e = respuesta a la publicación { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e6f726967696e616c73 = conservar copias de los medios adjuntos
+m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e6f726967696e616c73 = conservar copias del contenido multimedia adjunto
 
 m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e6f727068616e73 = respuestas sin una publicación coincidente en esta exportación: { $value }
 
@@ -5264,7 +5264,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e736b6970706564 = entradas o
 
 m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e756e6461746564 = fecha de respuesta desconocida; se muestra en la fecha de la publicación
 
-m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e756e706c616365646d65646961 = medios sin una publicación coincidente
+m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e756e706c616365646d65646961 = contenido multimedia sin una publicación coincidente
 
 m6a6f75726e616c2e636c692e696d706f727465722e626c6f672e756e7469746c6564 = publicación sin título
 
@@ -5284,7 +5284,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e707265766965772
    *[other] decir que sí puede mover hasta { $count } registros ya listados bajo otra faceta.
 }
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e707265766965772e7370616e = abarca del { $first } al { $last }: { $workouts }, { $nights } reconstruidas a partir de las fases del sueño, { $mindful }, { $readings }, { $daily } y { $logged }.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e707265766965772e7370616e = abarca del { $first } al { $last }: { $workouts }, { $nights } (juntando las fases del sueño), { $mindful }, { $readings }, { $daily } y { $logged }.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e6461696c79 = totales diarios como pasos y distancia
 
@@ -5576,7 +5576,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c64 = ¿es un 
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c6463686f6f7365 = sin responder, dejarlo fuera
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c646c61746572 = más chats por preguntarte, fuera por ahora: { $value }. importa esta exportación otra vez para responder sobre ellos.
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c646c61746572 = más chats sobre los que preguntarte, fuera por ahora: { $value }. importa esta exportación otra vez para responder sobre ellos.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68656c647365706172617465 = no, un chat aparte
 
@@ -5712,9 +5712,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e67656e657269632e746578742e756e74696d6
 
 m6a6f75726e616c2e636c692e696d706f727465722e67656e657269632e746578742e756e74696d65642e6c696e6532 = si tus transcripciones usan un formato de tiempo que el diario todavía no puede leer, pídenos que lo agreguemos: { $url }
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617263686976652e6d656d62657273 = { $indent }Listar los elementos de una importación de archivo de audio (usar con --offset y --limit)
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617263686976652e6d656d62657273 = { $indent }Listar los elementos de una importación de colección de audio (usar con --offset y --limit)
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617263686976652e737461747573 = { $indent }Mostrar un resumen del estado de una importación de archivo de audio
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617263686976652e737461747573 = { $indent }Mostrar un resumen del estado de una importación de colección de audio
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6531 = { $indent }--audio-archive PATH  Importar una carpeta de grabaciones Ogg Opus o un manifiesto JSON
 
@@ -5740,7 +5740,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e636f6e6669726d2e626
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6465627567 = { $indent }-d, --debug            Activar el registro de depuración
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e64657465726d696e69737469632e6c696e6531 = { $indent }--deterministic-only  Cuando no se puede leer una fecha del archivo, omítelo (exit 0)
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e64657465726d696e69737469632e6c696e6531 = { $indent }--deterministic-only  Cuando no se puede leer una fecha del archivo, omitirlo (exit 0)
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e64657465726d696e69737469632e6c696e6532 = { $indent }en lugar de fallar
 
@@ -5756,7 +5756,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e666f726365 = { $ind
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e68656c70 = { $indent }-h, --help            mostrar este mensaje de ayuda y salir
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6a736f6e2e6c696e6531 = { $indent }--json                Mostrar resultados en JSON. Al guardar el archivo de audio, se emiten objetos de progreso
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6a736f6e2e6c696e6531 = { $indent }--json                Mostrar resultados en JSON. Al guardar la colección de audio, se emiten objetos de progreso
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6a736f6e2e6c696e6532 = { $indent }y un resultado final, un objeto JSON por línea.
 
@@ -5770,13 +5770,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6e6f2e66616365742e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6f6666736574 = { $indent }--offset OFFSET       Posición inicial en la lista de miembros
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e726573756d65 = { $indent }--resume IMPORT_ID    Completar las partes sin guardar del plan ya fijado para un archivo comprimido de audio
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e726573756d65 = { $indent }--resume IMPORT_ID    Completar las partes sin guardar del plan ya fijado para una colección de audio
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e73617665 = { $indent }--save                Con --sync: descargar e importar archivos nuevos (por defecto, se hace una simulación)
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e736f75726365 = { $indent }--source SOURCE       Obligatorio para indicar el tipo de fuente (ics, exportación de chat, imagen, PDF)
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e736f757263652e7a6f6e65 = { $indent }--source-zone IANA    Zona horaria para archivos comprimidos de audio en carpetas o para horas locales (p. ej. America/New_York)
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e736f757263652e7a6f6e65 = { $indent }--source-zone IANA    Zona horaria para colecciones de audio en carpetas o para horas locales (p. ej. America/New_York)
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e74696d657374616d70 = { $indent }Para archivos .txt/.md genéricos, usa --timestamp YYYYMMDD_HHMMSS o indica una fecha y hora con su desfase, como 2025-11-02T01:30:00-07:00. Usa --auto para tomar la marca de tiempo detectada.
 
@@ -6072,7 +6072,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e636f6e6e6563742e6661696c656
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e636f6e6e6563742e6661696c65642e74696d656f7574 = El inicio de sesión de Oura no terminó en cinco minutos, así que no se guardó nada. vuelve a ejecutarlo para reintentar.
 
-m6a6f75726e616c2e636c692e696d706f727465722e706c6175642e626567696e2e696e76616c69642e7265646972656374 = uri de redirección de Plaud no válido
+m6a6f75726e616c2e636c692e696d706f727465722e706c6175642e626567696e2e696e76616c69642e7265646972656374 = URI de redirección de Plaud no válido
 
 m6a6f75726e616c2e636c692e696d706f727465722e706c6175642e626567696e2e6c6f6f706261636b2e62696e64 = no se pudo abrir el puerto local para recibir la respuesta del inicio de sesión
 
@@ -6138,7 +6138,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e707265766965772e646f63756d656e742e636
 
 m6a6f75726e616c2e636c692e696d706f727465722e707265766965772e646f63756d656e742e6e6f6e65 = No se encontraron documentos
 
-m6a6f75726e616c2e636c692e696d706f727465722e707265766965772e646f63756d656e742e756e7265616461626c65 = { $documents }, { $pages }; { $unreadable } ilegibles ({ $failures })
+m6a6f75726e616c2e636c692e696d706f727465722e707265766965772e646f63756d656e742e756e7265616461626c65 = { $documents }, { $pages }; ilegibles: { $unreadable } ({ $failures })
 
 m6a6f75726e616c2e636c692e696d706f727465722e707265766965772e67656d696e69 = { $messages } de una exportación de Gemini
 
@@ -6186,7 +6186,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e7374726176612e72656
 
 m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e73756d6d6172792e696d616765 = se importó 1 imagen
 
-m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e73756d6d6172792e706466 = se importó { $documents }
+m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e73756d6d6172792e706466 = importado: { $documents }
 
 m6a6f75726e616c2e636c692e696d706f727465722e72656769737472792e756e636f6e6669726d6564 = la importación de { $source } se guardó en tu diario, pero no se pudo confirmar que las entradas ya aparezcan en las búsquedas; vuelve a ejecutar el comando
 
@@ -6220,15 +6220,15 @@ m6a6f75726e616c2e636c692e696d706f727465722e736f757263652e70726576696577 = vista 
 
 m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e61726368697665 = exportación del diario: { $days }, { $entities }, { $facets } ({ $warnings })
 
-m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e636f6e766572736174696f6e73 = se importaron { $messages } de { $conversations } a lo largo de { $days }
+m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e636f6e766572736174696f6e73 = importado: { $messages } de { $conversations } a lo largo de { $days }
 
-m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e646f63756d656e74 = se importaron { $documents } a lo largo de { $days } en { $segments }
+m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e646f63756d656e74 = importado: { $documents } a lo largo de { $days } en { $segments }
 
-m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e6963732e62617365 = se importaron { $events } a lo largo de { $days }
+m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e6963732e62617365 = importado: { $events } a lo largo de { $days }
 
 m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e6963732e6f7665722e6c696d6974 = ; { $count } sin listar en su fecha correspondiente porque se superó el límite de { $limit } fechas por importación
 
-m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e6963732e726561736f6e2e696e76616c6964 = { $count } ilegibles
+m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e6963732e726561736f6e2e696e76616c6964 = ilegibles: { $count }
 
 m6a6f75726e616c2e636c692e696d706f727465722e73756d6d6172792e6963732e726561736f6e2e6e6f2e6368616e6765 = { $count } sin fecha y hora de modificación
 
@@ -6416,7 +6416,7 @@ m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e6770752e76756c6b616e2e6e6f2e686
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e6770752e76756c6b616e2e70726f62652e696e636f6d706c657465 = No se completó la comprobación de la GPU Vulkan; se determinó el backend { $backend }: { $reason }
 
-m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e686561646572 = { $artifact } revisión de compatibilidad: { $overall }
+m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e686561646572 = revisión de compatibilidad ({ $artifact }): { $overall }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e706c6174666f726d2e656d6265646465642e626c6f636b6564 = la app del diario no proporciona este entorno de ejecución local
 
@@ -6744,7 +6744,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e656e636f64652e777269746
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6578706f72742e68656c70 = Uso: { "solstone journal archive export [--out PATH] [--quiet] [--day YYYYMMDD | --from YYYYMMDD [--to YYYYMMDD] | --to YYYYMMDD]" }{ "\u000a" }{ "\u000a" }crea un { "ZIP" } de tu diario con configuración y credenciales.{ "\u000a" }excluye registros de procesamiento, índices reconstruibles, cachés, bloqueos y archivos temporales.{ "\u000a" }con filtro de fechas, solo incluye los días elegidos.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6578706f72742e68656c702e7632 = Uso: { "solstone journal archive export [--out PATH] [--without-processed-media] [--quiet] [--day YYYYMMDD | --from YYYYMMDD [--to YYYYMMDD] | --to YYYYMMDD]" }{ "\u000a" }{ "\u000a" }crea un { "ZIP" } portátil de tu diario con la configuración y las credenciales.{ "\u000a" }quedan fuera los registros de procesamiento, los índices de búsqueda que se pueden reconstruir, las cachés, los archivos de bloqueo y los archivos temporales.{ "\u000a" }con { "--without-processed-media" }, quedan fuera el audio y el video procesados (incluido el audio importado). se incluyen las transcripciones, los resúmenes, las fotos, las importaciones que no son multimedia, los originales de importaciones que conservas y el contenido multimedia sin procesar o cuyo procesamiento falló.{ "\u000a" }con un filtro de fechas solo se incluyen los días seleccionados. quedan fuera la configuración, las credenciales, las entidades, las facetas y las importaciones.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6578706f72742e68656c702e7632 = Uso: { "solstone journal archive export [--out PATH] [--without-processed-media] [--quiet] [--day YYYYMMDD | --from YYYYMMDD [--to YYYYMMDD] | --to YYYYMMDD]" }{ "\u000a" }{ "\u000a" }crea un { "ZIP" } portátil de tu diario con la configuración y las credenciales.{ "\u000a" }quedan fuera los registros de procesamiento, los índices de búsqueda que se pueden reconstruir, las cachés, los archivos de bloqueo y los archivos temporales.{ "\u000a" }con { "--without-processed-media" }, quedan fuera el audio y el video procesados (incluido el audio importado). se incluyen las transcripciones, los resúmenes, las fotos, las importaciones que no son multimedia, los originales de importaciones que conservas y el contenido multimedia sin procesar o cuyo procesamiento falló.{ "\u000a" }con un filtro de fechas solo se incluyen los días seleccionados (no la configuración, las credenciales, las entidades, las facetas ni las importaciones).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6578706f7274732e756e73616665 = directorio de exportaciones no seguro: { $path }
 
@@ -6908,7 +6908,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7370616365 = espacio libre insuficiente en { $path }: { $available } disponibles, { $required } requeridos
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7374616765 = falló la escritura de preparación en { $path }: { $detail }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7374616765 = no se pudo escribir en el área de preparación { $path }: { $detail }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e73746167652e6368616e676564 = cambió el directorio padre de preparación
 
@@ -7260,7 +7260,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e666f6c6465727
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e616d626967756f7573 = { $members }: nombre parecido a { $facets }. Renombra la carpeta para que coincida con una y vuelve a ejecutar con { "--adopt" } { "--merge" }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e64616d61676564 = { $members }: con nombre parecido a { $facets }, cuya { "facet.json" } hay que reparar primero
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e67726f75702e64616d61676564 = { $members }: con nombre parecido a { $facets }, cuyo { "facet.json" } hay que reparar primero
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e68656c70 = Uso: { "solstone journal facet doctor [--fix] [--adopt [--merge]]" }{ "\u000a" }{ "       solstone journal facet doctor --retire NAME (--into FACET | --deleted)" }
 
@@ -7276,7 +7276,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e686973746f727
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e686973746f72792e756e6b6e6f776e = Los registros de acciones mencionan estos nombres, pero no a dónde fueron: { $names }. Si algún material todavía nombra uno, regístralo con { "--retire NAME --into FACET" } o { "--deleted" }.
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e686973746f72792e756e7265636f72646564 = Nombres de facetas retiradas según los registros de acciones, aún sin registrar (ejecuta con { "--fix" } para registrarlos):
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e686973746f72792e756e7265636f72646564 = Nombres de facetas retiradas según los registros de acciones, todavía sin registrar (ejecuta con { "--fix" } para registrarlos):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e646f63746f722e6c6566746f766572732e6661696c6564 = no se pudieron leer las carpetas sobrantes de la fusión: { $error }
 
@@ -7530,11 +7530,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772
    *[other] { NUMBER($count, useGrouping: 0) } entidades están enlazadas en las dos facetas; cada una quedaría con un enlace, conservando todas las notas.
 }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e6669656c6473 = Campos de entidad en los que '{ $destination }' conservaría el suyo, distinto:
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e6669656c6473 = Campos de entidad en los que '{ $destination }' conservaría su propio valor, distinto:
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e66696c6573 = Archivos que las dos facetas tienen y que no se pueden combinar. '{ $destination }' conservaría su propia copia, y la copia de '{ $source }' iría a la papelera:
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e68656164696e67 = Simulación: no se cambió nada. Esto se perdería al fusionar '{ $source }' con '{ $destination }':
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e68656164696e67 = Simulación: no se cambió nada. Esto se perdería al fusionar '{ $source }' en '{ $destination }':
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e6d657267652e707265766965772e6e6f746573 = { $i18nCategory ->
     [one] { NUMBER($count, useGrouping: 0) } nota recibiría un número nuevo, después de las notas que ya están.
@@ -7592,7 +7592,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6c696e6b2e696
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d616c666f726d65642e6163746976697479 = no se pueden leer las definiciones de actividad en { $path }, línea { $line }: { $reason }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d616c666f726d65642e6f62736572766174696f6e = observación mal formada { $source } línea { $line }: { $reason }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d616c666f726d65642e6f62736572766174696f6e = observación mal formada ({ $source }), línea { $line }: { $reason }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e6d61726b65722e696e76616c6964 = el marcador de fin de reparación del enlace de entidad de la faceta está vacío o mal formado: { $path }
 
@@ -7614,7 +7614,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726561736f6e2
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726561736f6e2e6f626a656374 = se esperaba un objeto
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726561736f6e2e72656c6174696f6e = se esperaba un objeto con contenido o relación de texto no vacío
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726561736f6e2e72656c6174696f6e = se esperaba un objeto con contenido de texto no vacío o con una relación
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726561736f6e2e72657469726564 = el campo { "retired" } no es válido
 
@@ -7996,7 +7996,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e67656e65726174696f6e2e6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e67656e65726174696f6e2e7772697461626c65 = generación: { $generation } (esta versión lee hasta { $known }; admite escritura: sí)
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68656c702e647261696e = Uso: { "solstone journal indexer drain [--force] [--budget-seconds N] [--json]" }{ "\u000a" }aplica las actualizaciones de búsqueda en cola. { "--force" } incluye reintentos aplazados.{ "\u000a" }{ "--budget-seconds" } para el proceso tras N segundos. con menos de 300 segundos, una actualización de todo el diario sigue en cola sin comenzar.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68656c702e647261696e = Uso: { "solstone journal indexer drain [--force] [--budget-seconds N] [--json]" }{ "\u000a" }aplica las actualizaciones de búsqueda en cola. { "--force" } incluye reintentos aplazados.{ "\u000a" }{ "--budget-seconds" } para el proceso tras N segundos. si quedan menos de 300 segundos, una actualización de todo el diario no comienza y sigue en cola.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68656c702e6d61696e = Uso: { "solstone journal indexer [--reset] [--rebuild-edges] [--rescan | --rescan-full | --rescan-file PATH] [-q [QUERY]] [--day DAY] [--day-from DAY] [--day-to DAY] [--facet FACET] [--agent AGENT] [--stream STREAM] [--limit N] [--offset N] [--top N]" }{ "\u000a" }{ "       solstone journal indexer drain [--force] [--budget-seconds N] [--json]" }{ "\u000a" }{ "       solstone journal indexer status [--json]" }{ "\u000a" }{ "       solstone journal indexer path-lookup [--apply] [--json]" }{ "\u000a" }{ "       solstone journal indexer classifications [--json] [--apply] [--drain]" }
 
@@ -8008,7 +8008,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e616374697
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e64616d61676564 = no se puede saber si esta actividad está oculta: { $path } tiene una línea que no es un registro
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e64617973 = no se puede saber qué días de datos de cuerpo están ocultos: { $path } no se puede leer
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e64617973 = no se puede saber qué días de datos del cuerpo están ocultos: { $path } no se puede leer
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e68696464656e2e7472617368 = no se puede saber qué está rehaciendo el diario: { $error }
 
@@ -8112,7 +8112,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e66756c6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e66756c6c2e73746f70706564 = último escaneo: el escaneo completo se detuvo ({ $time } ms): { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e66696e6973686564 = último escaneo: ligero a los { $time } ms, indexados { $indexed }, quitados { $removed }, fallidos { $failed }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e66696e6973686564 = último escaneo: ligero ({ $time } ms). indexados: { $indexed }, quitados: { $removed }, con errores: { $failed }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e726563656970742e6c696768742e73746f70706564 = último escaneo: el escaneo ligero se detuvo ({ $time } ms): { $error }
 
@@ -8170,7 +8170,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e737065616b65722e6d69737
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e737065616b65722e756e7265736f6c766564 = transcripción de arista de hablante sin resolver para { $composite_id }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b = última revisión de búsqueda: a los { $time } ms, indexados { $indexed }, quitados { $removed }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b = última revisión de búsqueda ({ $time } ms): indexados { $indexed }, quitados { $removed }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b2e616273656e74 = última revisión de búsqueda: no registrada
 
@@ -8354,7 +8354,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e68656c70 = uso: { "solsto
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e73656e74 = Notificación enviada
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e75746638 = falló la notificación nativa del diario: tus argumentos no están en UTF-8 válido
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e75746638 = falló la notificación nativa del diario: los argumentos proporcionados no están en UTF-8 válido
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e70726f636573732e61646d697373696f6e = no se pudo admitir el proceso del diario: { $detail }
 
@@ -8426,11 +8426,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e726f6f742e696e7370656374 = falló la re
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e726f6f742e7061636b616765 = no se pudo localizar la raíz del proyecto del diario nativo: desde { $path } no se encontró la copia del código fuente ni el paquete { "solstone" } instalado
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e6572617365 = borrado de copia de seguridad: { $state } { "removed=" }{ $removed } { "shared=" }{ $shared } { "staying=" }{ $staying } { "unreached=" }{ $unreached } { "pending=" }{ $pending }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e6572617365 = borrado en la copia de seguridad: { $state } { "removed=" }{ $removed } { "shared=" }{ $shared } { "staying=" }{ $staying } { "unreached=" }{ $unreached } { "pending=" }{ $pending }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e65726173652e6572726f722e64657461696c = borrado de copia de seguridad: error { "reason=" }{ $reason } { "detail=" }{ $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e65726173652e6572726f722e64657461696c = borrado en la copia de seguridad: error { "reason=" }{ $reason } { "detail=" }{ $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e65726173652e726561736f6e = borrado de copia de seguridad: { $state } { "removed=" }{ $removed } { "shared=" }{ $shared } { "staying=" }{ $staying } { "unreached=" }{ $unreached } { "pending=" }{ $pending } { "reason=" }{ $reason }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e65726173652e726561736f6e = borrado en la copia de seguridad: { $state } { "removed=" }{ $removed } { "shared=" }{ $shared } { "staying=" }{ $staying } { "unreached=" }{ $unreached } { "pending=" }{ $pending } { "reason=" }{ $reason }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e6572726f72 = copia de seguridad: error { "reason=" }{ $reason }
 
@@ -8486,7 +8486,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e6865616
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e6865616c74682e7072756e652e6c6f6773 = depura los registros operativos antiguos.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e726574656e74696f6e2e6f776e65722e766f6963652e6f726967696e616c73 = terminar de eliminar el audio original de las grabaciones recientes procesadas con "dejar fuera las otras voces" activado.
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e726574656e74696f6e2e6f776e65722e766f6963652e6f726967696e616c73 = terminar de eliminar el audio original de las grabaciones recientes procesadas con "dejar fuera otras voces" activado.
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e6261636b66696c6c2e6c6162656c73 = nombrar a los hablantes, sin el modelo, en el audio que todavía no tiene etiquetas de hablante.
 
@@ -8672,7 +8672,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e7368617065 = 
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e73746174652e7368617065 = el estado de la programación en { $path } debe ser un objeto JSON
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e68656c706572 = no se pudo ejecutar el ayudante de descubrimiento de hablantes en { $stage }: { $reason }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e68656c706572 = el ayudante de descubrimiento de hablantes falló en la etapa { $stage }: { $reason }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e696e707574 = no se pudo completar el descubrimiento de hablantes: { $detail }
 
@@ -8770,7 +8770,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e616c7265616
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e736174697366696564 = se marcó suficiente contenido multimedia para liberar y cumplir el presupuesto del traslado
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = no se pudo confirmar en el traslado que los archivos archivados llegaran realmente a la copia de seguridad
+m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = el traslado no pudo confirmar que los archivos archivados llegaran realmente a la copia de seguridad
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e746f6f6c2e6661696c6564 = no se pudo completar la revisión del archivo del traslado.
 
@@ -8844,7 +8844,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e696e7
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e6e61746976652e6661696c757265 = traslado detenido: no se pudo preparar el archivo de la copia.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e6e6f742e636f6e66696775726564 = traslado detenido: leer archivos archivados no está configurado.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e6e6f742e636f6e66696775726564 = traslado detenido: la lectura de archivos archivados no está configurada.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e736e617073686f742e6e6f64652e756e617661696c61626c65 = traslado detenido: no se pudo confirmar el archivo de la copia.
 
@@ -8856,7 +8856,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e746f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e746f6f6c2e756e617661696c61626c65 = traslado detenido: la herramienta de archivado instalada no está disponible.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e756e737570706f72746564 = traslado detenido: leer archivos archivados no está disponible en esta plataforma.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e756e737570706f72746564 = traslado detenido: la lectura de archivos archivados no está disponible en esta plataforma.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e726561646261636b2e756e737570706f727465642e6261636b656e64 = traslado detenido: este destino de copia de seguridad no admite leer archivos archivados.
 
@@ -8890,13 +8890,13 @@ m6a6f75726e616c2e636c692e726570726f636573732e696e7075742e646179 = día no válid
 
 m6a6f75726e616c2e636c692e726570726f636573732e696e74656e742e62757379 = otro ejecutor tiene a cargo el procesamiento del día solicitado
 
-m6a6f75726e616c2e636c692e726570726f636573732e696e74656e742e696e76616c69642e646179 = día de trabajo no válido
+m6a6f75726e616c2e636c692e726570726f636573732e696e74656e742e696e76616c69642e646179 = día de procesamiento no válido
 
 m6a6f75726e616c2e636c692e726570726f636573732e696e74656e742e756e6365727461696e = la publicación de la intención de trabajo es incierta: { $outcome }
 
 m6a6f75726e616c2e636c692e726570726f636573732e696e74656e742e756e7265636f676e697a6564 = intención de trabajo no reconocida
 
-m6a6f75726e616c2e636c692e726570726f636573732e6e61746976652e617267756d656e7473 = no se pudo completar { "solstone-core" } nativo { $verb }: los argumentos no son un { "UTF-8" } válido
+m6a6f75726e616c2e636c692e726570726f636573732e6e61746976652e617267756d656e7473 = no se pudo completar { "solstone-core" } nativo { $verb }: los argumentos no están en { "UTF-8" } válido
 
 m6a6f75726e616c2e636c692e726570726f636573732e6e6f2e64617461 = no hay datos del día { $day }
 
@@ -9084,11 +9084,11 @@ m6a6f75726e616c2e636c692e726570726f636573732e736368656d612e6d697373696e67 = falt
 
 m6a6f75726e616c2e636c692e726570726f636573732e736368656d612e6e616d65 = el esquema debe ser un nombre de archivo
 
-m6a6f75726e616c2e636c692e726570726f636573732e73686170652e696e76616c6964 = forma no válida para { $path }
+m6a6f75726e616c2e636c692e726570726f636573732e73686170652e696e76616c6964 = estructura no válida para { $path }
 
-m6a6f75726e616c2e636c692e726570726f636573732e73686170652e6f626a656374 = el sidecar de forma no es un objeto
+m6a6f75726e616c2e636c692e726570726f636573732e73686170652e6f626a656374 = el sidecar de estructura no es un objeto
 
-m6a6f75726e616c2e636c692e726570726f636573732e73686170652e7772697474656e = forma de fuente escrita no válida: { $path }
+m6a6f75726e616c2e636c692e726570726f636573732e73686170652e7772697474656e = estructura de la fuente escrita no válida: { $path }
 
 m6a6f75726e616c2e636c692e726570726f636573732e736f757263652e6a736f6e2e6f626a656374 = { $path } no es un objeto { "JSON" }
 
@@ -9106,7 +9106,7 @@ m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e6d61726b2e75706
 
 m6a6f75726e616c2e636c692e726570726f636573732e7375626d69747465642e70726f636573732e6e6f77 = reproceso (process-now) enviado para { $day }
 
-m6a6f75726e616c2e636c692e726570726f636573732e74616c656e742e6f7665727269646573 = no se pudieron leer las anulaciones del talento desde { $path }
+m6a6f75726e616c2e636c692e726570726f636573732e74616c656e742e6f7665727269646573 = no se pudieron leer las excepciones del talento desde { $path }
 
 m6a6f75726e616c2e636c692e726570726f636573732e74656d706c6174652e75746638 = nombre de plantilla no { "UTF8" }
 
@@ -9132,15 +9132,15 @@ m6a6f75726e616c2e636c692e726570726f636573732e75736167652e756e6b6e6f776e = uso: {
 
 m6a6f75726e616c2e636c692e726570726f636573732e77616974696e67 = solicitud guardada; inicia el servicio en segundo plano con { "solstone journal up" } para procesarla
 
-m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e656c696769626c65 = elegibilidad de la política: Eligible { "{" } anchor: { $anchor }, age_days: { NUMBER($age_days, useGrouping: 0) }, period: Days({ NUMBER($period_days, useGrouping: 0) }) { "}" }
+m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e656c696769626c65 = elegibilidad según la política: Eligible { "{" } anchor: { $anchor }, age_days: { NUMBER($age_days, useGrouping: 0) }, period: Days({ NUMBER($period_days, useGrouping: 0) }) { "}" }
 
-m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e666f7265766572 = elegibilidad de la política: KeptForever
+m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e666f7265766572 = elegibilidad según la política: KeptForever
 
-m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e6e6f2e616e63686f72 = elegibilidad de la política: AnchorMissing { "{" } anchor: { $anchor } { "}" }
+m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e6e6f2e616e63686f72 = elegibilidad según la política: AnchorMissing { "{" } anchor: { $anchor } { "}" }
 
-m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e756e7265636f72646564 = no se pudo completar el retiro antes de que se registrara una propuesta
+m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e756e7265636f72646564 = el retiro falló antes de que se registrara una propuesta
 
-m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e796f756e67 = elegibilidad de la política: TooYoung { "{" } anchor: { $anchor }, age_days: { NUMBER($age_days, useGrouping: 0) }, period: Days({ NUMBER($period_days, useGrouping: 0) }) { "}" }
+m6a6f75726e616c2e636c692e726574656e74696f6e2e70726f706f73616c2e796f756e67 = elegibilidad según la política: TooYoung { "{" } anchor: { $anchor }, age_days: { NUMBER($age_days, useGrouping: 0) }, period: Days({ NUMBER($period_days, useGrouping: 0) }) { "}" }
 
 m6a6f75726e616c2e636c692e726574656e74696f6e2e7265636f766572792e61637469766974792e62696e64696e67 = no se pudo revisar tu diario, así que esta eliminación se detuvo
 
@@ -9174,7 +9174,7 @@ m6a6f75726e616c2e636c692e726574656e74696f6e2e7265636f766572792e7365676d656e742e6
 
 m6a6f75726e616c2e636c692e726574656e74696f6e2e7265636f766572792e7365676d656e742e737461676564 = la eliminación de este segmento sigue en curso y el segmento está apartado. no aparece junto a tus otros segmentos hasta que termine.
 
-m6a6f75726e616c2e636c692e726574656e74696f6e2e7265636f766572792e7365676d656e742e756e636f6e6669726d6564 = no se pudo confirmar que ya no está, así que no se está informando como quitado
+m6a6f75726e616c2e636c692e726574656e74696f6e2e7265636f766572792e7365676d656e742e756e636f6e6669726d6564 = no se pudo confirmar que ya no esté, así que no se informa como quitado
 
 m6a6f75726e616c2e636c692e726574656e74696f6e2e7265636f766572792e7365676d656e742e756e66696e6973686564 = no se terminó de quitar este segmento en el intento anterior. revisa lo ocurrido antes de volver a intentarlo.
 
@@ -9298,7 +9298,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e67756172642e7265736572766564 = esta ubi
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e696e7370656374 = uso: { "solstone journal segment <command> [options] inspect [-h] [--json] path" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  path        " }Ruta del segmento: { "day/stream/segment" } (p. ej.{ "\u000a" }{ "              20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help  " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --json      " }Salida como { "JSON" }
 
-m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = uso: { "solstone journal segment <command> [options] list [-h] [--stream STREAM]" }{ "\u000a" }{ "                                                [--json]" }{ "\u000a" }{ "                                                day" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  day              " }Día en formato { "YYYYMMDD" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help       " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --stream STREAM  " }Filtra a un flujo específico{ "\u000a" }{ "  --json           " }Salida como { "JSON" }
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = uso: { "solstone journal segment <command> [options] list [-h] [--stream STREAM]" }{ "\u000a" }{ "                                                [--json]" }{ "\u000a" }{ "                                                day" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  day              " }Día en formato { "YYYYMMDD" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help       " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --stream STREAM  " }Filtra por un flujo específico{ "\u000a" }{ "  --json           " }Salida como { "JSON" }
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = uso: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  path               " }Ruta del segmento: { "day/stream/segment" } (p. ej.{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help         " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  --to-day TO_DAY    " }Día de destino ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }Hora nueva ({ "HHMMSS" }), conservando la duración original{ "\u000a" }{ "  --dry-run          " }Muestra el plan sin hacer cambios{ "\u000a" }{ "  -v, --verbose      " }Muestra el progreso detallado
 
@@ -9360,7 +9360,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e696e73706563742e73697a65 = Tamaño: { $
 
 m6a6f75726e616c2e636c692e7365676d656e742e696e73706563742e73747265616d = Flujo:  { $stream }
 
-m6a6f75726e616c2e636c692e7365676d656e742e696e73706563742e73747265616d2e736571 = Flujo:  { $stream } (sec { $sequence })
+m6a6f75726e616c2e636c692e7365676d656e742e696e73706563742e73747265616d2e736571 = Flujo:  { $stream } (secuencia { $sequence })
 
 m6a6f75726e616c2e636c692e7365676d656e742e696e73706563742e74616c656e7473 = Talentos ({ $count }):
 
@@ -9454,7 +9454,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e706c616e2e737563636573736f72 
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e706c616e2e7461696c = sucesor por parchear: (ninguno - final del flujo)
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e72756e6e696e67 = trasladando el segmento...
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e72756e6e696e67 = Trasladando el segmento...
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e73616d65 = El origen y el destino son el mismo
 
@@ -9474,7 +9474,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e74696d652e666f726d6174 = Form
 
 m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = La ruta del segmento debe ser { "day/stream/segment" } (p. ej. { "20260304/default/090000_300" })
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = el segmento fue eliminado por su propietario
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = el segmento fue eliminado por la persona propietaria del diario
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = la ubicación del segmento no coincide con el movimiento planeado
 
@@ -9628,7 +9628,7 @@ m6a6f75726e616c2e636c692e73657475702e6572726f722e726566757365642e6265666f72652e6
 
 m6a6f75726e616c2e636c692e73657475702e6572726f722e7369676e2e696e2e77696e646f77732e6f6e6c79 = solstone journal setup: --initial-start-at-sign-in solo está disponible en Windows
 
-m6a6f75726e616c2e636c692e73657475702e686f73742e6a6f75726e616c2e62696e64696e672e6368616e676564 = el enlace del diario cambió
+m6a6f75726e616c2e636c692e73657475702e686f73742e6a6f75726e616c2e62696e64696e672e6368616e676564 = la asociación del diario cambió
 
 m6a6f75726e616c2e636c692e73657475702e686f73742e7061636b616765642e7370656563682e756e617661696c61626c65 = no hay prueba del reconocimiento de voz incluido
 
@@ -9698,7 +9698,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e726f6f742e756e617661696c6
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e746f6d6273746f6e65642e6e6f2e6d61726b6572 = el registro marcado como eliminado no tiene marcador de adopción
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e756e6365727461696e2e617274696661637473 = el enlace del artefacto está malformado o es ambiguo
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e756e6365727461696e2e617274696661637473 = la asociación del artefacto está malformada o es ambigua
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706174682e6f6464 = La ruta de Windows tiene un número impar de bytes
 
@@ -9722,7 +9722,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e636c6f73652e736b69702e73657
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e636c6f73652e736b69702e736572766963652e75726c = una vez que tu diario esté en ejecución, ábrelo en { $url }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e636f6d706c6574652e636f756e7473 = { $skipped } de { $total } pasos ya hechos; se ejecutaron { $ran }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e636f6d706c6574652e636f756e7473 = { $skipped } de { $total } pasos ya hechos; ejecutados: { $ran }
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e636f6d706c6574652e696e7374616c6c6564 = solstone está instalado.
 
@@ -9732,9 +9732,9 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e6d6f64656c2e7265636f7665727
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e6d6f64656c2e7265636f766572792e696e7374616c6c6572 = la instalación del modelo no terminó. ejecuta { $journal } install-models --variant { $variant }.
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e7072696f722e636c65616e2e666f726365 = solstone journal setup terminó sin errores el { $completed_at }; se están ejecutando todos los pasos de nuevo (--force).
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e7072696f722e636c65616e2e666f726365 = la última ejecución sin errores de solstone journal setup fue el { $completed_at }; se están ejecutando todos los pasos de nuevo (--force).
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e7072696f722e636c65616e2e766572696679 = solstone journal setup terminó sin errores el { $completed_at }; se está verificando el estado actual.
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e7072696f722e636c65616e2e766572696679 = la última ejecución sin errores de solstone journal setup fue el { $completed_at }; se está verificando el estado actual.
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e7072696f722e666f7263652e68696e74 = Usa --force para volver a ejecutar todos los pasos incondicionalmente.
 
@@ -9984,13 +9984,13 @@ m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e7374646f75742e6c696d697
 
 m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e7573616765 = { "usage" } es obligatorio
 
-m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e776f726b65722e6368616e6e656c = canal de finalización del proceso de la tubería: { $detail }
+m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e776f726b65722e6368616e6e656c = canal de finalización del hilo de la tubería: { $detail }
 
 m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e776f726b65722e6a6f696e = espera del hilo de { $pipe }: el hilo terminó con un panic
 
-m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e776f726b65722e7374617274 = iniciar el proceso de { $pipe }: { $detail }
+m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e776f726b65722e7374617274 = iniciar el hilo de { $pipe }: { $detail }
 
-m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e777269746572 = escritor de { "stdin" }: { $detail }
+m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e777269746572 = escritura en { "stdin" }: { $detail }
 
 m6a6f75726e616c2e636c692e73686172652e7472616e73706f72742e7772697465722e70616e6963 = escritura en { "stdin" }: el hilo terminó con un panic
 
@@ -10366,7 +10366,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e6e6f2e656e746974696
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e76697369626c652e726f77 = { "  " }- { $name } ({ $entity_type }): { $description }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e617070726f76616c = La fusión no se puede deshacer. Previsualízala sin { "--commit" }. Cuando el propietario apruebe la fusión, vuelve a ejecutar el comando con { "--commit" } { "--yes" }.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e617070726f76616c = La fusión no se puede deshacer. Previsualízala sin { "--commit" }. Cuando la persona propietaria del diario apruebe la fusión, vuelve a ejecutar el comando con { "--commit" } { "--yes" }.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e63616e646964617465732e66616365742e646574656374696f6e732e6e656564732e6c617374 = { $source } -> { $target }{ "  " }[{ $status }]{ "  " }facet={ $facet }{ "  " }detections={ $detections }{ "  " }needs={ $needs }{ "  " }last={ $last }
 
@@ -10864,7 +10864,7 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e74616b65 = Recepción
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6c6173742e7365676d656e742e6174 = { "  " }{ "last_segment_at" }: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6e6f6e65 = { "  " }ninguno
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6e6f6e65 = { "  " }ninguna
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6e6f746573 = Notas
 
@@ -10980,13 +10980,13 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e696d706f72742e746f702
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e6167656e7473 = Listar los resultados de agentes disponibles para un día.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Crear una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ "\u000a" }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ "\u000a" }no si fue ella quien pidió el cambio. Esto no cambia lo que se crea.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Crear una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría de la faceta.{ "\u000a" }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ "\u000a" }no si fue ella quien pidió el cambio. Esto no cambia lo que se crea.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ "\u000a" }{ "\u000a" }El comando requiere { "--yes" }. Cada eliminación figura en{ "\u000a" }el registro de acciones del diario como aprobada por la persona propietaria del diario.{ "\u000a" }El comando acepta { "--consent" }, pero esta opción no cambia nada.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e6d757465 = Silenciar una faceta (ocultarla de los listados predeterminados).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Renombrar una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ "\u000a" }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ "\u000a" }no si fue ella quien pidió el cambio. Esto no afecta el cambio de nombre.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Renombrar una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría de la faceta.{ "\u000a" }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ "\u000a" }no si fue ella quien pidió el cambio. Esto no afecta el cambio de nombre.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e73686f77 = Mostrar el resumen de la faceta.
 
@@ -11006,7 +11006,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e72657
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e726574656e74696f6e2e6c697374 = Listar el contenido multimedia original listo para quitar.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e736561726368 = Buscar en el índice del diario.{ "\u000a" }{ "\u000a" }Usa de 2 a 4 términos de contenido en lugar de preguntas en lenguaje natural; las palabras de pregunta{ "\u000a" }como { "what/how/did/when" } agregan ruido en este índice de palabras clave/{ "BM25" }. Sintaxis: { "OR" } para{ "\u000a" }cualquier término, frases entre comillas para el texto exacto y { "*" } para coincidencias de prefijo.{ "\u000a" }{ "-n" }/{ "--limit" } es el máximo de resultados por día. Los resultados se agrupan por día,{ "\u000a" }el más reciente primero, hasta 20 días por página. { "--offset" } omite días. { "-d" }/{ "--day" } es un{ "\u000a" }día exacto y no se puede combinar con { "--day-from" } ni { "--day-to" }. Cuando nada{ "\u000a" }coincide con todos los términos dentro de los otros filtros (faceta, agente, flujo, tramo de{ "\u000a" }tiempo) en todo el diario, la respuesta se marca { "relaxed" } y esos{ "\u000a" }resultados coinciden menos con la búsqueda. Esto se determina antes de filtrar por fecha. Un{ "\u000a" }día o rango sin resultados no implica que ahí no aparezcan los términos. Amplía{ "\u000a" }quitando términos, luego { "OR" } y luego { "*" }. { "--json" } no cambia la salida{ "\u000a" }porque es { "JSON" } de cualquier modo.{ "\u000a" }Lee un resultado tal como se indexó por última vez con `{ "solstone call journal read --path PATH --idx IDX --entry-id ENTRY_ID" }`. Copia los tres campos del mismo resultado; no uses su ID que se muestra como ruta de archivo.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e736561726368 = Buscar en el índice del diario.{ "\u000a" }{ "\u000a" }Usa de 2 a 4 términos de contenido en lugar de preguntas en lenguaje natural; las palabras de pregunta{ "\u000a" }como { "what/how/did/when" } agregan ruido en este índice de palabras clave/{ "BM25" }. Sintaxis: { "OR" } para{ "\u000a" }cualquier término, frases entre comillas para el texto exacto y { "*" } para coincidencias de prefijo.{ "\u000a" }{ "-n" }/{ "--limit" } es el máximo de resultados por día. Los resultados se agrupan por día,{ "\u000a" }el más reciente primero, hasta 20 días por página. { "--offset" } omite días. { "-d" }/{ "--day" } es un{ "\u000a" }día exacto y no se puede combinar con { "--day-from" } ni { "--day-to" }. Cuando nada{ "\u000a" }coincide con todos los términos dentro de los otros filtros (faceta, agente, flujo, tramo de{ "\u000a" }tiempo) en todo el diario, la respuesta se marca { "relaxed" } y esos{ "\u000a" }resultados coinciden menos con la búsqueda. Esto se determina antes de filtrar por fecha. Un{ "\u000a" }día o rango sin resultados no implica que ahí no aparezcan los términos. Amplía{ "\u000a" }quitando términos, luego { "OR" } y luego { "*" }. { "--json" } no cambia la salida{ "\u000a" }porque es { "JSON" } de cualquier modo.{ "\u000a" }Lee un resultado tal como se indexó por última vez con `{ "solstone call journal read --path PATH --idx IDX --entry-id ENTRY_ID" }`. Copia los tres campos del mismo resultado; no uses como ruta de archivo su ID de visualización.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e73746f726167652e73756d6d617279 = Mostrar el resumen de almacenamiento del diario.
 
@@ -11040,7 +11040,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365727665 
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Asignar o quitar la etiqueta de la persona propietaria del diario para un dispositivo vinculado.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e737461747573 = Mostrar registro, estado de { "listen-WS" }, total de túneles activos y dirección del servidor de retransmisión.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e737461747573 = Mostrar inscripción, estado de { "listen-WS" }, total de túneles activos y dirección del servidor de retransmisión.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e746f702e6c6576656c2e737461747573 = mostrar el estado del enlace y la versión observada del diario remoto
 
@@ -11092,11 +11092,11 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6461792e7365676d656e7473 = Listar los segmentos de revisión de hablante de un día.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Buscar una voz candidata que coincida con la de la persona propietaria del diario.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Buscar una voz candidata de la persona propietaria del diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646973636f766572 = Descubrir hablantes desconocidos que se repiten entre segmentos.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6469736d6973732e636c7573746572 = Descartar un clúster de descubrimiento actual de las superficies de listado.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6469736d6973732e636c7573746572 = Descartar de las listas un clúster de descubrimiento actual.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6469736d697373616c73 = Listar los descartes consolidados de clústeres de hablantes.
 
@@ -11454,7 +11454,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6d616c666f726d656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e636f64652e6e6f6e6c6f63616c = El enlace de vinculación apunta a una dirección fuera de la red local a la que se conectará quien se une.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = uso: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help" }{ "     " }mostrar este mensaje de ayuda y salir{ "\u000a" }{ "  --home HOME" }{ "    " }Base del receptor { "URL" }{ "\u000a" }{ "  --code CODE" }{ "    " }enlace de vinculación { "URL" }{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Etiqueta opcional para unirse como{ "\u000a" }{ "  --label LABEL" }{ "  " }Etiqueta local de credenciales (predeterminado: el nombre de este equipo){ "\u000a" }{ "  --mark MARK" }{ "    " }las dos palabras de la marca que muestra la vista de red de tu diario.{ "\u000a" }{ "                 " }hace falta cuando no hay una terminal en la que preguntarte.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e68656c70 = uso: { "solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]" }{ "\u000a" }{ "                     [--label LABEL] [--mark MARK]" }{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  -h, --help" }{ "     " }mostrar este mensaje de ayuda y salir{ "\u000a" }{ "  --home HOME" }{ "    " }{ "URL" } base del receptor{ "\u000a" }{ "  --code CODE" }{ "    " }{ "URL" } del enlace de vinculación{ "\u000a" }{ "  --as AS_ROLE" }{ "   " }Etiqueta opcional para unirse como{ "\u000a" }{ "  --label LABEL" }{ "  " }Etiqueta local de credenciales (predeterminado: el nombre de este equipo){ "\u000a" }{ "  --mark MARK" }{ "    " }las dos palabras de la marca que muestra la vista de red de tu diario.{ "\u000a" }{ "                 " }hace falta cuando no hay una terminal en la que preguntarte.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e696e76616c69642e726f6c65 = rol no válido; se esperaba uno de: { "phone" }, { "observer" }{ "\u000a" }
 
@@ -11466,7 +11466,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e70616972696e672e756e6176616
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e72657175697265642e636f6465 = los siguientes argumentos son obligatorios: { "--code" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = La respuesta de vinculación { "local_endpoints" } es demasiado grande.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e726573706f6e73652e6c61726765 = El campo { "local_endpoints" } de la respuesta de vinculación es demasiado grande.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6a6f696e2e73636f7065 = { "link join" } y { "link confirm" } solo usan la conexión anterior. usa un enlace de vinculación de tu diario para una app anterior.
 
@@ -11512,7 +11512,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e6a6f696e2e77726f6e67 = no s
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e6964656e746966696564 = un paso más: revisa la marca de tu diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca de tu diario: { $spoken }{ "\u000a" }{ "\u000a" }tu diario muestra esta misma marca en su vista de red. debe coincidir exactamente.{ "\u000a" }¿coincide con la marca de tu diario? escribe { "yes" } o { "no" }:{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = un paso más: revisa la marca de tu diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca de tu diario: no disponible en este momento{ "\u000a" }{ "\u000a" }no se pudo verificar.{ "\u000a" }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. { "continue" } solo si tienes la certeza de que el enlace salió de tu diario.{ "\u000a" }escribe { "continue" } para vincular de todos modos, o { "cancel" } para detener:{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65 = un paso más: revisa la marca de tu diario.{ "\u000a" }{ "\u000a" }{ "  " }la marca de tu diario: no disponible en este momento{ "\u000a" }{ "\u000a" }no se pudo verificar.{ "\u000a" }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. escribe { "continue" } solo si tienes la certeza de que el enlace salió de tu diario.{ "\u000a" }escribe { "continue" } para vincular de todos modos, o { "cancel" } para detener:{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564 = { "solstone link join" } no puede preguntarte aquí por la marca de tu diario. ejecútalo en una terminal, o da las dos palabras de la marca con { "--mark \"word word\"" }.{ "\u000a" }
 
@@ -11574,7 +11574,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e726573706f6e73652e63657274 = A la res
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e726573706f6e73652e636861696e = A la respuesta de vinculación le falta { "ca_chain" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e726573706f6e73652e656e64706f696e7473 = La respuesta de vinculación { "local_endpoints" } debe ser un arreglo
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e726573706f6e73652e656e64706f696e7473 = El campo { "local_endpoints" } de la respuesta de vinculación debe ser un arreglo.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e726573706f6e73652e696e7374616e6365 = A la respuesta de vinculación le falta { "instance_id" }
 
@@ -11622,7 +11622,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e756e617661696c61626c65 = 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e75736167652e6572726f72 = uso: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ "\u000a" }{ "solstone link serve" }: error: { $error }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e7761726e696e67 = advertencia: solo para uso de desarrollo en sistemas de confianza.{ "\u000a" }este puente otorga a los programas locales todos los permisos del propietario vinculado en la { "API" } del diario.{ "\u000a" }ejecútalo solo donde confíes en todo el software que corre en este sistema.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e7761726e696e67 = advertencia: solo para uso de desarrollo en sistemas de confianza.{ "\u000a" }este puente otorga a los programas locales todos los permisos de la persona propietaria vinculada en la { "API" } del diario.{ "\u000a" }ejecútalo solo donde confíes en todo el software que corre en este sistema.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e6365727461696e7479 = { "\u000a" }{ "\u000a" }esto ofrece menos certeza que una conexión directa.
 
@@ -11704,7 +11704,7 @@ m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e636164656e6365 = Cadencia:
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6465736372697074696f6e = descripción: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6465746163686564 = facetas desacopladas: { $detached_label }
+m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6465746163686564 = facetas desasociadas: { $detached_label }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e656e746974792e6964 = id de entidad: { $value }
 
@@ -11714,7 +11714,7 @@ m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e696e74657276616c = { 
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e6c6173742e7365656e = { "  " }última vez que se vio: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e7175696574 = { "  " }en silencio desde: { $value }
+m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e7175696574 = { "  " }en silencio desde hace (días): { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6964656e74697479 = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -11728,7 +11728,7 @@ m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6e616d65 = nombre: { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6e6f742e666f756e64 = no se encontró el perfil: { $name }
 
-m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e7175696574 = en silencio desde: { $value }
+m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e7175696574 = en silencio desde hace (días): { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e74797065 = tipo: { $value }
 
@@ -11972,7 +11972,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e737461747
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656d62656464696e67732e736b69707065642e6475706c6963617465 = Vectores omitidos (duplicado): { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656d62656464696e67732e736b69707065642e6f776e6572 = Vectores omitidos (propietario): { $count }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656d62656464696e67732e736b69707065642e6f776e6572 = Vectores omitidos (persona propietaria del diario): { $count }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656e7469746965732e63726561746564 = Entidades creadas: { $count }
 
@@ -11992,11 +11992,11 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e7461677
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f62736572766564 = Observado: { $observed }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e616c72656164792e636f6e6669726d6564 = El centroide del propietario ya está confirmado.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e616c72656164792e636f6e6669726d6564 = El centroide de la persona propietaria del diario ya está confirmado.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e636f6e6669726d65642e66726f6d2e6d616e75616c = Centroide del propietario confirmado a partir de etiquetas manuales (principal: { $principal }, cluster_size: { $cluster_size })
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e636f6e6669726d65642e66726f6d2e6d616e75616c = Se confirmó el centroide de la persona propietaria del diario a partir de etiquetas manuales (principal: { $principal }, cluster_size: { $cluster_size })
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e6d616e75616c2e746167732e6172652e6e6f74 = Las etiquetas manuales del propietario no están listas.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e6d616e75616c2e746167732e6172652e6e6f74 = Las etiquetas manuales de la persona propietaria del diario no están listas.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e726561736f6e = Motivo: { $reason }
 
@@ -12062,7 +12062,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6964656e746966792e6572726f722
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6964656e746966792e6572726f722e72657472792e776974682e7468652e73616d652e72657175657374 = Vuelve a intentarlo con el mismo { "--request-id" } { $request_id }.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6964656e746966792e6e616d652e72657175697265642e7573616765 = Uso: { "call speakers identify" } { "[OPTIONS] CLUSTER_ID [NAME]" }{ "\u000a" }Prueba '{ "call speakers identify --help" }' para obtener ayuda.{ "\u000a" }{ "╭─" } Error { "──────────────────────────────────────────────────────────────────────╮" }{ "\u000a" }{ "│" } Valor no válido: el nombre o { "--entity-id" } es obligatorio{ "                               " }{ "│" }{ "\u000a" }{ "╰──────────────────────────────────────────────────────────────────────────────╯" }{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6964656e746966792e6e616d652e72657175697265642e7573616765 = Uso: { "call speakers identify" } { "[OPTIONS] CLUSTER_ID [NAME]" }{ "\u000a" }Prueba '{ "call speakers identify --help" }' para obtener ayuda.{ "\u000a" }{ "╭─" } Error { "──────────────────────────────────────────────────────────────────────╮" }{ "\u000a" }{ "│" } no válido: nombre o { "--entity-id" } es obligatorio{ "                               " }{ "│" }{ "\u000a" }{ "╰──────────────────────────────────────────────────────────────────────────────╯" }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e70617273652e73747265616d2e6c61796f75742e6f7074696f6e2e6572726f722e696e76616c69642e76616c75652e666f722e73747265616d = Error: valor no válido para { "--stream-layout" }
 
@@ -12192,11 +12192,11 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f766572726964652e6170706c6965642e74727565 = Se aplicó la opción para forzar la reconstrucción
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c642e6469642e6e6f74 = La reconstrucción no guardó el centroide del propietario.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c642e6469642e6e6f74 = La reconstrucción no guardó el centroide de la persona propietaria del diario.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c742e7072696e636970616c2e636c7573746572 = Centroide del propietario reconstruido (principal: { $principal }, cluster_size: { $cluster_size })
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c742e7072696e636970616c2e636c7573746572 = Se reconstruyó el centroide de la persona propietaria del diario (principal: { $principal }, cluster_size: { $cluster_size })
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e756e6368616e6765642e65766964656e63652e616c7265616479 = Centroide del propietario sin cambios; la evidencia ya coincide.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e756e6368616e6765642e65766964656e63652e616c7265616479 = El centroide de la persona propietaria del diario no cambió; la evidencia ya coincide.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656a6563742e6f776e65722e6572726f722e76657273696f6e2e69732e7265717569726564 = Error: { "--version" } es obligatorio.
 
@@ -12266,7 +12266,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }Omitidos porque elegiste dejarlos por separado ({ $count }):
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = Fusionar variantes de nombre no se puede deshacer. Revisa el informe sin { "--commit" } y, cuando el propietario lo apruebe, vuelve a ejecutarlo con { "--commit" } { "--yes" }.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = La fusión de variantes de nombre no se puede deshacer. Revisa el informe sin { "--commit" } y, cuando la persona propietaria del diario lo apruebe, vuelve a ejecutarlo con { "--commit" } { "--yes" }.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e70616972732e636f6d7061726564 = Pares comparados: { $count }
 
@@ -12282,9 +12282,9 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e736565642e66726f6d2e696d706f7
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e73656e74656e6365732e73656e74656e6365732e666f72 = Oraciones para { $day }/{ $stream }/{ $segment }/{ $source }:
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = La oración del propietario ya está etiquetada: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = La oración de la persona propietaria del diario ya está etiquetada: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Se etiquetó la oración del propietario: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Se etiquetó la oración de la persona propietaria del diario: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e7570646174696e67 = tu voz quedó guardada. tu diario está actualizando las etiquetas de las conversaciones pasadas de todos los meses.
 
@@ -12342,7 +12342,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e76657273696f6e2
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e76657273696f6e2e6e756d65726963 = formato de versión no válido '{ $version }'; los componentes deben ser numéricos
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e76657273696f6e2e7265766973696f6e = revisión de plataforma no válida en '{ $version }'; la revisión debe tener dígitos numéricos
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e76657273696f6e2e7265766973696f6e = revisión de plataforma no válida en '{ $version }'; la revisión debe estar formada solo por dígitos
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e76657273696f6e2e75746638 = { "--version" } debe estar en { "utf-8" } válido
 
@@ -12398,7 +12398,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v756e61736b6564 = actualizaciones automáticas: sin activar
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v706175736564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e737461747573_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v6f6e = actualizaciones automáticas: activadas · última revisión { $date }
 
@@ -12406,7 +12406,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v756e61736b6564 = actualizaciones automáticas: sin activar · última revisión { $date }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v706175736564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e636865636b6564_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: desactivadas · al día
 
@@ -12414,7 +12414,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v6f6666 = actualizaciones automáticas: desactivadas · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v706175736564 = actualizaciones automáticas: desactivadas · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v706175736564 = actualizaciones automáticas: desactivadas · detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c74_v68656c64 = actualizaciones automáticas: desactivadas · las actualizaciones están retenidas
 
@@ -12438,7 +12438,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: desactivadas · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: desactivadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f66662e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones están retenidas
 
@@ -12462,7 +12462,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v6f6666 = actualizaciones automáticas: activadas · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v706175736564 = actualizaciones automáticas: activadas · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v706175736564 = actualizaciones automáticas: activadas · detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c74_v68656c64 = actualizaciones automáticas: activadas · las actualizaciones están retenidas
 
@@ -12486,7 +12486,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: activadas · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: activadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones están retenidas
 
@@ -12504,53 +12504,53 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e6f6e2e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: activadas · última revisión { $date } · la actualización no funcionó ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · al día
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · al día
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v696e7374616c6c6564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · se instaló una versión nueva
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v696e7374616c6c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · se instaló una versión nueva
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6f6666 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · las actualizaciones automáticas están desactivadas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6f6666 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v706175736564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v68656c64 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · las actualizaciones están retenidas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v68656c64 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · las actualizaciones están retenidas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · no se pudo leer la retención de la actualización
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · no se pudo leer la retención de la actualización
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6f66666c696e65 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · no se pudo conectar con el servicio de actualizaciones
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6f66666c696e65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · no se pudo conectar con el servicio de actualizaciones
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6d657465726564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando una conexión de uso no medido
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6d657465726564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · esperando una conexión de uso no medido
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando el próximo lanzamiento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · esperando el próximo lanzamiento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v62757379 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · otra actualización estaba en ejecución
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v62757379 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · otra actualización estaba en ejecución
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6e6f742d656c696769626c65 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esta instalación no puede actualizarse sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6e6f742d656c696769626c65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · esta instalación no puede actualizarse sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6661696c6564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · la actualización no funcionó ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c74_v6661696c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · la actualización no funcionó ({ $code })
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · al día
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v75702d746f2d64617465 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · al día
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · se instaló una versión nueva
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v696e7374616c6c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · se instaló una versión nueva
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones automáticas están desactivadas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · detenidas tras dos intentos que no funcionaron
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v686f6c642d756e6b6e6f776e = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6f66666c696e65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6d657465726564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v77616974696e672d666f722d7369676e65642d696e7374616c6c6572 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v62757379 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6e6f742d656c696769626c65 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · la actualización no funcionó ({ $code })
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e7061757365642e726573756c742e636865636b6564_v6661696c6564 = actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · la actualización no funcionó ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v75702d746f2d64617465 = actualizaciones automáticas: sin activar · al día
 
@@ -12558,7 +12558,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v6f6666 = actualizaciones automáticas: sin activar · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v706175736564 = actualizaciones automáticas: sin activar · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v706175736564 = actualizaciones automáticas: sin activar · detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c74_v68656c64 = actualizaciones automáticas: sin activar · las actualizaciones están retenidas
 
@@ -12582,7 +12582,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v6f6666 = actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones automáticas están desactivadas
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: sin activar · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v706175736564 = actualizaciones automáticas: sin activar · última revisión { $date } · detenidas tras dos intentos que no funcionaron
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e7374617475732e756e61736b65642e726573756c742e636865636b6564_v68656c64 = actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones están retenidas
 
@@ -12634,11 +12634,11 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e736368656d612
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e736368656d612e756e737570706f727465642e736368656d61 = el catálogo de lanzamientos no es válido: esquema no compatible.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e7369676e6174757265 = el catálogo de lanzamientos no pasó la revisión de la firma.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e7369676e6174757265 = el catálogo de lanzamientos no superó la verificación de la firma.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e76657273696f6e = la versión de la plataforma solicitada no es válida.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c70 = uso: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }actualiza tu diario de { "solstone" } instalado y apps.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "--check" }{ "      " }busca si hay una actualización sin cambiar nada{ "\u000a" }{ "  " }{ "--json" }{ "       " }emite la salida en json{ "\u000a" }{ "  " }{ "--lane" }{ "       " }canal de lanzamiento ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }versión específica a instalar{ "\u000a" }{ "  " }{ "--hold" }{ "       " }retiene actualizaciones para que una posterior no las instale{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }quita la retención de actualizaciones{ "\u000a" }{ "  " }{ "--rollback" }{ "   " }vuelve a una instalación anterior conservada{ "\u000a" }{ "  " }{ "--yes" }{ "        " }acepta indicaciones de actualización sin intervención{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: actualización automática una vez al día{ "\u000a" }{ "  " }{ "--help" }{ "       " }muestra este mensaje de ayuda
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c70 = uso: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }actualiza tu diario de { "solstone" } instalado y las apps.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "--check" }{ "      " }busca si hay una actualización sin cambiar nada{ "\u000a" }{ "  " }{ "--json" }{ "       " }emite la salida en json{ "\u000a" }{ "  " }{ "--lane" }{ "       " }canal de lanzamiento ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }versión específica a instalar{ "\u000a" }{ "  " }{ "--hold" }{ "       " }retiene actualizaciones para que una posterior no las instale{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }quita la retención de actualizaciones{ "\u000a" }{ "  " }{ "--rollback" }{ "   " }vuelve a una instalación anterior conservada{ "\u000a" }{ "  " }{ "--yes" }{ "        " }acepta indicaciones de actualización sin intervención{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: actualización automática una vez al día{ "\u000a" }{ "  " }{ "--help" }{ "       " }muestra este mensaje de ayuda
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e636c61696d65642e7477696365 = los recibos tree y package registran el mismo componente: { $component }
 
@@ -12742,7 +12742,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6c696e6b = falt
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6d65746164617461 = los metadatos del lanzamiento instalado no se pueden leer
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { "--version" }o reinstala la versión actual.
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { "--version" } o reinstala la versión actual.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e706f6c696379 = el lanzamiento actual no tiene una política de retención compatible
 
@@ -12790,7 +12790,7 @@ m6a6f75726e616c2e636c692e737065616b6572732e6261636b66696c6c2e6572726f722e6e6f742
 
 m6a6f75726e616c2e636c692e737065616b6572732e6261636b66696c6c2e6572726f722e7363616e = no se pudo escanear el relleno: { $error }
 
-m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6964656e746974792e696e76616c6964 = no se acepta la identidad configurada del propietario
+m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6964656e746974792e696e76616c6964 = no se acepta la identidad configurada de la persona propietaria del diario
 
 m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e63616e646964617465 = No hay una voz candidata disponible
 
@@ -12854,9 +12854,9 @@ m6a6f75726e616c2e636c692e73746174732e6461792e6361636865 = No se pudo guardar la 
 
 m6a6f75726e616c2e636c692e73746174732e656e756d6572617465 = Error al listar los días del diario: { $error }
 
-m6a6f75726e616c2e636c692e73746174732e68656c70 = uso: { "solstone journal journal-stats [-h] [--no-cache] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Examina un diario de { "solstone" } y genera estadísticas{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }muestra este mensaje de ayuda y sal{ "\u000a" }{ "  " }{ "--no-cache" }{ "     " }Desactiva la caché por día (fuerza un nuevo examen de todos los días){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activa el registro de depuración
+m6a6f75726e616c2e636c692e73746174732e68656c70 = uso: { "solstone journal journal-stats [-h] [--no-cache] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Examina un diario de { "solstone" } y genera estadísticas{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--no-cache" }{ "     " }Desactiva la caché por día (fuerza un nuevo examen de todos los días){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activa el registro de depuración
 
-m6a6f75726e616c2e636c692e73746174732e6f7665727269646573 = no se pudieron validar las estadísticas: no se pudo leer la configuración alternativa de { $path }
+m6a6f75726e616c2e636c692e73746174732e6f7665727269646573 = no se pudieron validar las estadísticas: no se pudo leer la configuración alternativa de talentos de { $path }
 
 m6a6f75726e616c2e636c692e73746174732e7075626c69636174696f6e2e64757261626c65 = publicado; durabilidad incierta: { $source }
 
@@ -12868,7 +12868,7 @@ m6a6f75726e616c2e636c692e73746174732e7361766564 = Estadísticas guardadas en { $
 
 m6a6f75726e616c2e636c692e73746174732e746f6b656e732e6469726563746f7279 = No se pudo leer el directorio de tokens: { $path }
 
-m6a6f75726e616c2e636c692e73746174732e746f6b656e732e6a736f6e = Token { "JSON" } no válido en { $path }: { $error }
+m6a6f75726e616c2e636c692e73746174732e746f6b656e732e6a736f6e = Línea de tokens en formato { "JSON" } no válida en { $path }: { $error }
 
 m6a6f75726e616c2e636c692e73746174732e746f6b656e732e6c6f6164 = No se pudo cargar la caché de tokens de { $path }: { $error }
 
@@ -12900,7 +12900,7 @@ m6a6f75726e616c2e636c692e73747265616d732e6865616465722e73657175656e6365 = N.º
 
 m6a6f75726e616c2e636c692e73747265616d732e6865616465722e74797065 = Tipo
 
-m6a6f75726e616c2e636c692e73747265616d732e68656c70 = uso: { "solstone journal streams [-h] [--rebuild] [-v] [-d] [name]" }{ "\u000a\u000a" }Inspecciona y administra la identidad del flujo{ "\u000a\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "name" }{ "           " }Nombre del flujo que se inspecciona (omítelo para listar todos los flujos){ "\u000a\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }muestra este mensaje de ayuda y sal{ "\u000a" }{ "  " }{ "--rebuild" }{ "      " }Reconstruye el estado del flujo a partir de los marcadores por segmento{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activa el registro de depuración
+m6a6f75726e616c2e636c692e73747265616d732e68656c70 = uso: { "solstone journal streams [-h] [--rebuild] [-v] [-d] [name]" }{ "\u000a\u000a" }Inspecciona y administra la identidad del flujo{ "\u000a\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "name" }{ "           " }Nombre del flujo que se inspecciona (omítelo para listar todos los flujos){ "\u000a\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--rebuild" }{ "      " }Reconstruye el estado del flujo a partir de los marcadores por segmento{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activa el registro de depuración
 
 m6a6f75726e616c2e636c692e73747265616d732e696e73706563742e6d616c666f726d6564 = No se pudo leer el flujo { $path }: registro con formato incorrecto
 
@@ -13018,7 +13018,7 @@ m6a6f75726e616c2e636c692e74616c656e742e6461696c792e61727469666163742e6368616e676
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e61727469666163742e736e617073686f74 = falta la instantánea congelada del artefacto obligatorio
 
-m6a6f75726e616c2e636c692e74616c656e742e6461696c792e61727469666163742e736e617073686f742e696e76616c6964 = instantánea del artefacto congelado no válida: { $error }
+m6a6f75726e616c2e636c692e74616c656e742e6461696c792e61727469666163742e736e617073686f742e696e76616c6964 = instantánea congelada del artefacto no válida: { $error }
 
 m6a6f75726e616c2e636c692e74616c656e742e6461696c792e617474656d70742e646179 = falta el día del intento diario
 
@@ -13236,7 +13236,7 @@ m6a6f75726e616c2e636c692e74616c656e742e68656c702e6c697374 = uso: { "solstone jou
 
 m6a6f75726e616c2e636c692e74616c656e742e68656c702e6c6f67 = uso: { "solstone journal talent log [-h] [--json] [--full] id" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }  { "id          " }ID del agente{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }muestra este mensaje de ayuda y sal{ "\u000a" }{ "  " }{ "--json" }{ "      " }Muestra en bruto { "JSONL" }{ "\u000a" }{ "  " }{ "--full" }{ "      " }Expande los detalles del evento
 
-m6a6f75726e616c2e636c692e74616c656e742e68656c702e6c6f6773 = uso: { "solstone journal talent logs [-h] [-c COUNT] [--day YYYYMMDD] [--daily] [--errors]" }{ "\u000a" }{ "                           [--summary]" }{ "\u000a" }{ "                           [agent]" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }  { "agent                 " }Filtra a un agente específico{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sal{ "\u000a" }{ "  -c COUNT, --count COUNT" }{ "\u000a" }                        Número de ejecuciones a mostrar (predeterminado: 20){ "\u000a" }{ "  " }{ "--day YYYYMMDD" }{ "        " }Muestra solo las ejecuciones de este día{ "\u000a" }{ "  " }{ "--daily" }{ "               " }Muestra solo las ejecuciones con programación diaria{ "\u000a" }{ "  " }{ "--errors" }{ "              " }Muestra solo las ejecuciones con error{ "\u000a" }{ "  " }{ "--summary" }{ "             " }Muestra el resumen agrupado
+m6a6f75726e616c2e636c692e74616c656e742e68656c702e6c6f6773 = uso: { "solstone journal talent logs [-h] [-c COUNT] [--day YYYYMMDD] [--daily] [--errors]" }{ "\u000a" }{ "                           [--summary]" }{ "\u000a" }{ "                           [agent]" }{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }  { "agent                 " }Filtra por un agente específico{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  -c COUNT, --count COUNT" }{ "\u000a" }                        Número de ejecuciones a mostrar (predeterminado: 20){ "\u000a" }{ "  " }{ "--day YYYYMMDD" }{ "        " }Muestra solo las ejecuciones de este día{ "\u000a" }{ "  " }{ "--daily" }{ "               " }Muestra solo las ejecuciones con programación diaria{ "\u000a" }{ "  " }{ "--errors" }{ "              " }Muestra solo las ejecuciones con error{ "\u000a" }{ "  " }{ "--summary" }{ "             " }Muestra el resumen agrupado
 
 m6a6f75726e616c2e636c692e74616c656e742e68656c702e7061737361676573 = uso: { "solstone journal talent passages [-h] [--json] --day YYYYMMDD" }{ "\u000a" }{ "                           --facet NAME --activity ID" }{ "\u000a" }                           nombre{ "\u000a" }{ "\u000a" }Copia pasajes exactos de la fuente que lee un talento de actividad.{ "\u000a" }Una unidad de fuente corta se conserva entera sin una llamada al modelo; una más larga{ "\u000a" }usa una completación para elegir qué copiar. No se escriben pasajes en{ "\u000a" }el diario; el uso de una completación se registra como el de cualquier otra.{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }  { "name                  " }Nombre del talento de actividad, como work o conversation{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sal{ "\u000a" }{ "  " }{ "--json" }{ "                " }Muestra el documento de pasajes como { "JSON" }{ "\u000a" }{ "  " }{ "--day YYYYMMDD" }{ "        " }Día de la actividad{ "\u000a" }{ "  " }{ "--facet NAME" }{ "          " }Faceta de la actividad{ "\u000a" }{ "  " }{ "--activity ID" }{ "         " }ID de actividad
 
@@ -13486,7 +13486,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6f6d69747465642e6c6567616
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e70726573746570 = La vista previa de la indicación no puede armar este talento: un paso previo obligatorio no está disponible.
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Elige una actividad completada del propietario, no un registro anticipated ni cogitate.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Elige una actividad completada de la persona propietaria del diario, no un registro anticipated ni cogitate.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e74616c656e742e636f6e666967757265642e666f722e746869732e61637469766974792e6b696e64 = Elige un talento configurado para este tipo de actividad.
 
@@ -13730,7 +13730,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6c6f672e6661696c6564 = falló el registro d
 
 m6a6f75726e616c2e636c692e7468696e6b2e6c6f672e6661696c7572652e6c6f636b = bloqueo de errores inválido en el registro de ejecución de think
 
-m6a6f75726e616c2e636c692e7468696e6b2e6c6f672e68656c642e72656c65617365 = no se pudo soltar { $name } en retención para { $segment }: { $error }
+m6a6f75726e616c2e636c692e7468696e6b2e6c6f672e68656c642e72656c65617365 = no se pudo liberar { $name } de la retención para { $segment }: { $error }
 
 m6a6f75726e616c2e636c692e7468696e6b2e6c6f672e6c6f636b = se invalidó el bloqueo del registro de ejecución de think
 
@@ -14060,7 +14060,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e72657472792e7261772e726563656970742e6d69737
 
 m6a6f75726e616c2e636c692e7468696e6b2e72657472792e7261772e726563656970742e756e7075626c6973686564 = el proceso nativo no publicó la constancia de cierre de este reintento
 
-m6a6f75726e616c2e636c692e7468696e6b2e72657472792e7261772e726563656970742e756e7265616461626c65 = el comprobante final nativo es ilegible
+m6a6f75726e616c2e636c692e7468696e6b2e72657472792e7261772e726563656970742e756e7265616461626c65 = la constancia de cierre del procesamiento nativo es ilegible
 
 m6a6f75726e616c2e636c692e7468696e6b2e72657472792e7261772e7265636f72642e6d616c666f726d6564 = el registro de procesamiento nativo está malformado
 
@@ -14354,7 +14354,7 @@ m6a6f75726e616c2e636c692e746f702e6865616465722e73657276696365 = Servicio
 
 m6a6f75726e616c2e636c692e746f702e6865616465722e7461736b = Tarea
 
-m6a6f75726e616c2e636c692e746f702e6865616465722e757074696d65 = Tiempo activo
+m6a6f75726e616c2e636c692e746f702e6865616465722e757074696d65 = T. activo
 
 m6a6f75726e616c2e636c692e746f702e6d616c666f726d65642e6576656e7473 = eventos con formato incorrecto: { $count } ({ $reason })
 
@@ -14428,7 +14428,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e617564696f2e6469726563746f7279 = 
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e617564696f2e666f726d6174 = Formato de audio no admitido: { $extension }. Formatos admitidos: { $formats }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e617564696f2e6d697373696e67 = No se encontró el archivo de audio.{ "\u000a" }  Ruta absoluta probada: { $absolute }{ "\u000a" }  Ruta relativa al diario: { $relative }
+m6a6f75726e616c2e636c692e7472616e7363726962652e617564696f2e6d697373696e67 = No se encontró el archivo de audio.{ "\u000a" }  Ruta absoluta probada:           { $absolute }{ "\u000a" }  Ruta relativa al diario probada: { $relative }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6261636b656e642e63686f696365 = argumento { "--backend" }: opción no válida: '{ $backend }' (elige entre { $choices })
 
@@ -14456,7 +14456,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6e6f2e617
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e696e7075742e6e6f742e66696c65 = la entrada de procesamiento no es un archivo regular
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e756e73616665 = la entrada del bloqueo persistente es un { $kind } no seguro: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e656e7472792e756e73616665 = la entrada del bloqueo persistente no es segura ({ $kind }): { $path }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e696e76616c6964 = entrada de bloqueo persistente no válida { $name }
 
@@ -14468,7 +14468,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e6e616d65737
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e6368616e676564 = el directorio padre cambió al adquirir el bloqueo persistente: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e756e73616665 = el directorio padre del bloqueo persistente es un { $kind } no seguro: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e756e73616665 = el directorio padre del bloqueo persistente no es seguro ({ $kind }): { $path }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e706172656e742e6d697373696e67 = falta el directorio padre
 
@@ -14698,9 +14698,9 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7465726d696e616c2e706
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7465726d696e616c2e72657175657374 = no se pudo serializar la solicitud de escritura del resultado final: { $detail }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7472616e7363726970742e7061796c6f6164 = no se pudo preparar la carga de la transcripción: { $detail }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7472616e7363726970742e7061796c6f6164 = no se pudieron preparar los datos de la transcripción: { $detail }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7472616e7363726970742e7061796c6f61642e70617468 = no se pudo preparar o quitar la carga de la transcripción { $path }: { $detail }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7472616e7363726970742e7061796c6f61642e70617468 = no se pudieron preparar o quitar los datos de la transcripción { $path }: { $detail }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7472616e7363726970742e72657175657374 = no se pudo serializar la solicitud de escritura de la transcripción: { $detail }
 
@@ -14740,35 +14740,35 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e726573706f6e7
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e6c61636b732e736368656d612e726561736f6e2e6f722e64657461696c = a la respuesta de error de { "VAD" } le falta el esquema, el motivo o el detalle
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e6d7573742e62652e616e2e6f626a656374 = { "VAD" } la respuesta de error debe ser un objeto
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e6d7573742e62652e616e2e6f626a656374 = la respuesta de error de { "VAD" } debe ser un objeto
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e76696f6c617465732e6974732e736368656d61 = { "VAD" } la respuesta de error viola su esquema
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e76696f6c617465732e6974732e736368656d61 = la respuesta de error de { "VAD" } viola su esquema
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e7761732e6e6f742e6a736f6e2e6572726f72 = { "VAD" } la respuesta de error no era { "JSON" }: { $error }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e6572726f722e726573706f6e73652e7761732e6e6f742e6a736f6e2e6572726f72 = la respuesta de error de { "VAD" } no era { "JSON" }: { $error }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e68656c7065722e737464696e2e7761732e756e617661696c61626c65 = { "stdin" } no estaba disponible para el auxiliar { "VAD" }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e68656c7065722e7465726d696e617465642e776974686f75742e616e2e657869742e636f6465 = el auxiliar { "VAD" } terminó sin código de salida
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e616e2e756e6b6e6f776e2e736368656d61 = { "VAD" } la respuesta tiene un esquema desconocido
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e616e2e756e6b6e6f776e2e736368656d61 = la respuesta de { "VAD" } tiene un esquema desconocido
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e6e6f2e626f6f6c65616e2e6861732e737065656368 = la respuesta de { "VAD" } no tiene un valor booleano en { "has_speech" }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e6e6f2e6e6f6e2e656d7074792e6669656c64 = { "VAD" } la respuesta no tiene un valor no vacío en { $field }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e6e6f2e6e6f6e2e656d7074792e6669656c64 = la respuesta de { "VAD" } no tiene un valor no vacío en { $field }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e6e6f2e6e6f6e2e6e656761746976652e66696e6974652e6669656c64 = { "VAD" } la respuesta no tiene un valor finito no negativo en { $field }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e6e6f2e6e6f6e2e6e656761746976652e66696e6974652e6669656c64 = la respuesta de { "VAD" } no tiene un valor finito no negativo en { $field }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6861732e6e6f2e7370656563682e6172726179 = la respuesta de { "VAD" } no tiene un arreglo de segmentos de habla
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6d7573742e62652e616e2e6f626a656374 = { "VAD" } la respuesta debe ser un objeto
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e6d7573742e62652e616e2e6f626a656374 = la respuesta de { "VAD" } debe ser un objeto
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e7761732e6e6f742e6a736f6e2e6572726f72 = { "VAD" } la respuesta no era { "JSON" }: { $error }
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e726573706f6e73652e7761732e6e6f742e6a736f6e2e6572726f72 = la respuesta de { "VAD" } no era { "JSON" }: { $error }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e7370656563682e656e7472792e656e64732e6265666f72652e69742e737461727473 = en { "VAD" }, un segmento de habla termina antes de empezar
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e7370656563682e656e7472792e6861732e6e6f2e76616c69642e6669656c642e73616d706c652e696e646578 = una entrada de habla de { "VAD" } no tiene un índice de muestra válido en { $field }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e7370656563682e656e7472792e6d7573742e62652e616e2e6f626a656374 = { "VAD" } la entrada de habla debe ser un objeto
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e7661642e7370656563682e656e7472792e6d7573742e62652e616e2e6f626a656374 = la entrada de habla de { "VAD" } debe ser un objeto
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7661642e776169742e6661696c6564 = no se pudo esperar al auxiliar { "VAD" }: { $detail }
 
@@ -14808,7 +14808,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e77696e646f77732e696e7
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e77696e646f77732e696e7075742e77726974652e6661696c6564 = no se pudo escribir la entrada del auxiliar con límites
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e77696e646f77732e696f2e776f726b65722e73746172742e6661696c6564 = no se pudo iniciar el proceso de { "I/O" } de { $stream } del auxiliar con límites
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e77696e646f77732e696f2e776f726b65722e73746172742e6661696c6564 = no se pudo iniciar el hilo de { "I/O" } de { $stream } del auxiliar con límites
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e77696e646f77732e6a6f622e6e6f742e717569657363656e74 = el auxiliar con límites terminó sin confirmar que el Job quedó sin procesos
 
@@ -14852,7 +14852,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6475726
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6475726174696f6e732e732e6d7573742e62652e66696e6974652e6633322e76616c756573 = { "durations_s" } debe tener valores { "f32" } finitos
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e656e636f6465722e6d7573742e62652e6e6f6e656d707479 = el codificador no debe estar vacío
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e656e636f6465722e6d7573742e62652e6e6f6e656d707479 = encoder no debe estar vacío
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e6669656c642e6d7573742e62652e612e626f6f6c65616e = { $field } debe ser un booleano
 
@@ -14958,7 +14958,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7374617
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e73746174656d656e742e746578742e69732e6e6f742e76616c69642e75746638 = el texto del enunciado no es { "utf-8" } válido
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e746578742e6d7573742e62652e612e6e6f6e656d7074792e737472696e67 = el texto debe ser una cadena no vacía
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e746578742e6d7573742e62652e612e6e6f6e656d7074792e737472696e67 = text debe ser una cadena no vacía
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e617564696f2e6475726174696f6e2e732e6d7573742e62652e6e6f6e2e6e65676174697665 = { "audio_duration_s" } debe ser no negativo
 
@@ -14984,7 +14984,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e72616e67652e696e6465782e73746172742e732e6d7573742e62652e6e6f6e2e6e65676174697665 = el rango { $index } { "start_s" } debe ser no negativo
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e72616e6765732e6d7573742e62652e616e2e6172726179 = los rangos deben ser un arreglo
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e72616e6765732e6d7573742e62652e616e2e6172726179 = ranges debe ser un arreglo
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e72616e6765732e6d7573742e62652e736f727465642e72616e67652e696e6465782e69732e6f7574 = ordena los rangos: el rango { $index } está fuera de orden
 
@@ -14992,7 +14992,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e737065616b65722e7475726e732e65766964656e63652e6d7573742e62652e616e2e6f626a656374 = la evidencia de turnos de hablante debe ser un objeto
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e76657273696f6e2e6d7573742e62652e612e737472696e67 = la versión debe ser una cadena
+m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7475726e2e76657273696f6e2e6d7573742e62652e612e737472696e67 = version debe ser una cadena
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e7772697465722e7a69702e63656e7472616c2e65787472612e61742e65787472612e61742e6572726f72 = campo extra del directorio central en { $extra_at }: { $error }
 
@@ -15084,7 +15084,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e696e7374616c6c6174696f6e2e7374616
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e696e7374616c6c6174696f6e2e746f6b656e2e656e636f64696e67 = token de generación no-{ "Unicode" }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e72756e6e696e67 = tu diario está en marcha y transcribe las grabaciones por sí mismo. importa la grabación con '{ "solstone import <file>" }'.
+m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e72756e6e696e67 = tu diario está en marcha y transcribe las grabaciones por sí mismo. en su lugar, importa la grabación con '{ "solstone import <file>" }'.
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e73746f70706564 = tu diario está detenido. inícialo con '{ "solstone journal up" }' y luego importa la grabación con '{ "solstone import <file>" }'. tu diario la transcribe.
 

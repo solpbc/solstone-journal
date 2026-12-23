@@ -144,7 +144,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73 = system
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e = schließe die Ersteinrichtung in der solstone-App ab, bevor du das Journal wechselst.
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = der Einrichtungsstatus der App konnte nicht geprüft werden, daher kannst du das Journal gerade nicht wechseln. schließe die Journal-App und öffne sie erneut, um es wieder zu prüfen. wenn das gesperrt bleibt, wende dich an den Support.
+m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = der Einrichtungsstatus der App konnte nicht geprüft werden, daher kannst du das Journal gerade nicht wechseln. schließe die Journal-App und öffne sie erneut, um den Status noch einmal zu prüfen. wenn das gesperrt bleibt, wende dich an den Support.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079 = ungültiges JSON des Ersteinrichtungstexts: { $error }
 
@@ -166,11 +166,11 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e2e6661696c6564 
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e = die Liste der Autostart-Apps ließ sich nicht öffnen (Windows-Fehler { $opened })
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = die Anmeldeliste konnte nicht geöffnet werden. versuch es noch einmal.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e2e6661696c6564 = die Liste der Autostart-Apps konnte nicht geöffnet werden. versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465 = die Liste der Autostart-Apps ließ sich nicht ändern (Windows-Fehler { $result })
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = die Anmeldeliste konnte nicht geändert werden. versuch es noch einmal.
+m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e77726974652e6661696c6564 = die Liste der Autostart-Apps konnte nicht geändert werden. versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67 = das Journal hat keinen Status gemeldet
 
@@ -216,7 +216,7 @@ m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e626f6479 = öffne ein
 
 m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65 = Kopplungslink abgelaufen
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e = Ort
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e = Speicherort
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = um das Journal zu wechseln, schließe die Ersteinrichtung in der solstone-App ab oder überspringe diesen Schritt. du kannst die App später unter Geräte koppeln.
 
@@ -224,7 +224,7 @@ m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d69737
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d = die Ersteinrichtung stoppt.
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265 = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und dieses sichert nicht mehr, bis du sie wieder einschaltest.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265 = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und das bisherige Journal sichert nicht mehr, bis du sie wieder einschaltest.
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73 = andere Journale auf diesem PC
 
@@ -364,7 +364,7 @@ m6a6f75726e616c2e77696e646f77732e70616e65732e64657669636573 = Geräte
 
 m6a6f75726e616c2e77696e646f77732e70616e65732e686f6d65 = Start
 
-m6a6f75726e616c2e77696e646f77732e70616e65732e6a6f75726e616c = Ort
+m6a6f75726e616c2e77696e646f77732e70616e65732e6a6f75726e616c = Speicherort
 
 m6a6f75726e616c2e77696e646f77732e70616e65732e72756e = Laufzustand
 
@@ -424,11 +424,11 @@ m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e706c616365686
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6572726f722e7265717569726564 = gib den Namen ein, den dein Journal verwenden soll.
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70 = dein Journal verwendet das in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst es jederzeit in den Einstellungen ändern.
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70 = dein Journal verwendet ihn in Zusammenfassungen und Transkripten und um zu erkennen, welche Stimme deine ist. du kannst ihn jederzeit in den Einstellungen ändern.
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6c6162656c = dein Name
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = Vorname oder Name, mit dem man dich nennt
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = Vorname oder wie du genannt wirst
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063 = auf diesem PC
 
@@ -448,7 +448,7 @@ m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e6c656164 = dein J
 
 m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7465726d = Denken
 
-m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e74657874 = hilft deinem Journal zu verstehen, was es behält. du wählst während der Ersteinrichtung oder später, wo.
+m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e74657874 = hilft deinem Journal zu verstehen, was es behält. wo das geschieht, wählst du während der Ersteinrichtung oder später.
 
 m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7469746c65 = wo findet das Denken statt?
 

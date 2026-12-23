@@ -196,7 +196,7 @@ journal.windows.location = ubicación
 
 journal.windows.location.leave.setup.confirm = la configuración inicial se detiene.
 
-journal.windows.location.new.journal.hosted.share = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este deja de hacer la copia de seguridad hasta que la vuelvas a activar.
+journal.windows.location.new.journal.hosted.share = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este diario deja de hacer la copia de seguridad hasta que la vuelvas a activar.
 
 journal.windows.location.other.journals = otros diarios en esta PC
 
@@ -330,7 +330,7 @@ journal.windows.panes.startup = arranque
 
 journal.windows.panes.updates = actualizaciones
 
-journal.windows.peer.journals = diarios pares
+journal.windows.peer.journals = diarios conectados
 
 journal.windows.quit = salir de journal
 
@@ -398,7 +398,7 @@ journal.windows.setup.thinking.title = ¿dónde ocurre el razonamiento?
 
 journal.windows.setup.title = configurando tu diario
 
-journal.windows.show.in.explorer = mostrar en Explorador de archivos
+journal.windows.show.in.explorer = mostrar en el Explorador de archivos
 
 journal.windows.signin.failed = falló el arranque al iniciar sesión
 
@@ -490,7 +490,7 @@ journal.windows.updates.failure.download.retained.body = la descarga no terminó
 
 journal.windows.updates.failure.download.title = falló la descarga
 
-journal.windows.updates.failure.install.body = la actualización descargada sigue aquí. el diario la instala la próxima vez que inicia la app del diario.
+journal.windows.updates.failure.install.body = la actualización descargada sigue aquí. el diario la instala la próxima vez que se inicie la app del diario.
 
 journal.windows.updates.failure.install.missing = la actualización descargada ya no está disponible. vuelve a buscar una actualización.
 
@@ -520,7 +520,7 @@ journal.windows.updates.never.checked = nunca se buscaron actualizaciones
 
 journal.windows.updates.privacy = no se envían datos de uso. una revisión obtiene la lista de versiones. una descarga en segundo plano solo ocurre en una conexión sin restricciones.
 
-journal.windows.updates.ready.title = la versión { $downloaded } está descargada. el diario la instala la próxima vez que inicia la app del diario.
+journal.windows.updates.ready.title = la versión { $downloaded } está descargada. el diario la instala la próxima vez que se inicie la app del diario.
 
 journal.windows.updates.retry.check = reintentar la búsqueda
 
@@ -560,8 +560,8 @@ journal.windows.error.journal.unexpected = tu diario no respondió como se esper
 journal.windows.error.setup.continuation.unreadable = no se pudo revisar el estado de configuración inicial de la app, así que no puedes cambiar de diario ahora. cierra y vuelve a abrir la app del diario para revisar de nuevo. si sigue bloqueado, contacta a soporte.
 journal.windows.error.setup.start.failed = no se pudo iniciar la configuración inicial. vuelve a intentarlo.
 journal.windows.error.shell.open.failed = no se pudo abrir esa carpeta.
-journal.windows.error.signin.open.failed = no se pudo abrir la lista de inicio de sesión. vuelve a intentarlo.
-journal.windows.error.signin.write.failed = no se pudo cambiar la lista de inicio de sesión. vuelve a intentarlo.
+journal.windows.error.signin.open.failed = no se pudo abrir la lista de apps de inicio. vuelve a intentarlo.
+journal.windows.error.signin.write.failed = no se pudo cambiar la lista de apps de inicio. vuelve a intentarlo.
 journal.windows.error.terminal.open.failed = no se pudo abrir una terminal. vuelve a intentarlo.
 journal.windows.error.window.open.generic = la app del diario no pudo abrir su ventana. reinicia la app del diario y vuelve a intentarlo.
 journal.windows.network.load.failed = no se pudo revisar si tu diario está abierto para dispositivos de tu red.

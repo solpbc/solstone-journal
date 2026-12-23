@@ -65,7 +65,7 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 journal.window.entities.connections.you.calendar.latest = 仅在你的日历上 · 最近 { $day }
 
 journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近的日程（{ $day }）
+    *[other] 共同度过的 { $moments } 个时刻 · 最近共同出席的活动（{ $day }）
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->

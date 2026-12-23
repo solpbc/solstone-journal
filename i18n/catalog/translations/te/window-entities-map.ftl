@@ -341,7 +341,7 @@ journal.window.entities.copy.faces.chosen.alt = ప్రొఫైల్ చి�
 
 journal.window.entities.copy.faces.confirmed.lede = మీరు { $slot1 } కోసం ఈ ప్రొఫైల్ చిత్రం ఎంచుకున్నారు.
 
-journal.window.entities.copy.faces.disabled = ప్రొఫైల్ చిత్రం సూచనలు ఆఫ్‌లో ఉన్నాయి, కాబట్టి ఏమీ మారలేదు.
+journal.window.entities.copy.faces.disabled = ప్రొఫైల్ చిత్ర సూచనలు ఆఫ్‌లో ఉన్నాయి, కాబట్టి ఏమీ మారలేదు.
 
 journal.window.entities.copy.faces.dismissed.lede = { $slot1 } కోసం ప్రొఫైల్ చిత్రం వద్దని మీరు ఎంచుకున్నారు. { $slot2 } కావచ్చని అనిపించే ఇతర ముఖాలు దొరికితే ఇక్కడ కనిపించవచ్చు.
 
@@ -599,7 +599,7 @@ journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } ద�
 
 journal.window.entities.curation.lifecycle.hide.button = దాచండి
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } అన్ని ఫాసెట్‌లు, ఆధారాల నుండి తీసివేయబడుతుంది. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్లకు ఇక కనిపించవు. మీ జర్నల్ దాన్ని తిరిగి తీసుకురాదు, ఆ ఫాసెట్‌లలో చూపదు. దాచినవి విభాగంలో ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } అన్ని ఫాసెట్‌లు, ఆధారాల నుండి తీసివేయబడుతుంది. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్‌లకు ఇక కనిపించవు. మీ జర్నల్ దాన్ని తిరిగి తీసుకురాదు, ఆ ఫాసెట్‌లలో చూపదు. దాచినవి విభాగంలో ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
 
 journal.window.entities.curation.lifecycle.hide.title = మీ జర్నల్ నుండి దాచండి
 
@@ -1705,9 +1705,9 @@ journal.window.entities.response.photo.face.not.found = ఆ ఫోటో ఇక 
 
 journal.window.entities.response.photo.faces.busy = ముఖ డేటా వాడుకలో ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.entities.response.photo.faces.disabled = ప్రొఫైల్ చిత్రం మార్చే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆన్ చేయండి.
+journal.window.entities.response.photo.faces.disabled = ప్రొఫైల్ చిత్రం మార్చే ముందు ప్రొఫైల్ చిత్ర సూచనలను ఆన్ చేయండి.
 
-journal.window.entities.response.photo.faces.enabled = ముఖ డేటాను తుడిచివేసే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆఫ్ చేయండి.
+journal.window.entities.response.photo.faces.enabled = ముఖ డేటాను తుడిచివేసే ముందు ప్రొఫైల్ చిత్ర సూచనలను ఆఫ్ చేయండి.
 
 journal.window.entities.response.photo.faces.read.failed = ఆ ఫోటోలు చదవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
@@ -3414,7 +3414,7 @@ journal.window.facets.experiences.heading = అనుభవాలు
 
 journal.window.facets.experiences.heading.moments = క్షణాలు
 
-journal.window.facets.experiences.hidden.banner = మీరు ఈ అనుభవాన్ని దాచారు. మీరు మళ్ళీ చూపే వరకు ఇది వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్లకు కనిపించదు.
+journal.window.facets.experiences.hidden.banner = మీరు ఈ అనుభవాన్ని దాచారు. మీరు మళ్ళీ చూపే వరకు ఇది వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్‌లకు కనిపించదు.
 
 journal.window.facets.experiences.hidden.footer.count =
     { $quantity ->
@@ -3430,7 +3430,7 @@ journal.window.facets.experiences.hidden.showing.count =
 
 journal.window.facets.experiences.hide.error = ఈ అనుభవాన్ని దాచలేకపోయింది. ఏదీ మారలేదు.
 
-journal.window.facets.experiences.hide.receipt = మీ వ్యూస్, వెతుకులాట, కనెక్ట్ అయిన ఏజెంట్ల నుండి దాచబడింది. ఆధారమైన కార్యకలాపాలు అలాగే ఉంటాయి. ఈ అనుభవాన్ని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
+journal.window.facets.experiences.hide.receipt = మీ వ్యూస్, వెతుకులాట, కనెక్ట్ అయిన ఏజెంట్‌ల నుండి దాచబడింది. ఆధారమైన కార్యకలాపాలు అలాగే ఉంటాయి. ఈ అనుభవాన్ని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
 
 journal.window.facets.experiences.hold.kept = మీరు రాసినట్టే ఉంచబడింది
 

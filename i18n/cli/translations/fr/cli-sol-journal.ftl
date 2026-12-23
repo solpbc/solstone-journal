@@ -206,7 +206,7 @@ journal.cli.journal.archive.import.undo.restore = restauration de { $relative }�
 
 journal.cli.journal.archive.import.undo.rewrite = réécriture de la table des identités : { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = dissocier { $relative } : { $detail }
+journal.cli.journal.archive.import.undo.unlink = suppression de { $relative } : { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: non implémenté : { $module }
 
@@ -558,11 +558,11 @@ journal.cli.journal.facet.doctor.history.unrecorded = Noms de facettes retirés 
 
 journal.cli.journal.facet.doctor.leftovers.failed = impossible de lire les restes de la fusion : { $error }
 
-journal.cli.journal.facet.doctor.leftovers.kept = Ces dossiers restés après une fusion peuvent contenir l’unique copie de certains fichiers. Ne les supprime pas. Relance avec { $fix_flag } pour les mettre à la corbeille : { $folders }
+journal.cli.journal.facet.doctor.leftovers.kept = Ces dossiers restés après une fusion de facettes peuvent contenir l’unique copie de certains fichiers. Ne les supprime pas. Relance avec { $fix_flag } pour les mettre à la corbeille : { $folders }
 
-journal.cli.journal.facet.doctor.leftovers.moved = Dossiers restés après une fusion déplacés tels quels dans la corbeille : { $folders }
+journal.cli.journal.facet.doctor.leftovers.moved = Dossiers restés après une fusion de facettes, déplacés tels quels dans la corbeille : { $folders }
 
-journal.cli.journal.facet.doctor.leftovers.safe = Dossiers restés après une fusion interrompue. Tu peux les supprimer dès qu’aucune fusion n’est en cours : { $folders }
+journal.cli.journal.facet.doctor.leftovers.safe = Dossiers restés après une fusion de facettes interrompue. Tu peux les supprimer dès qu’aucune fusion n’est en cours : { $folders }
 
 journal.cli.journal.facet.doctor.link.duplicate.open = { $facet } : plusieurs dossiers pointent vers "{ $id }" ({ $folders })
 
@@ -640,7 +640,7 @@ journal.cli.journal.facet.doctor.references.command = Pour rétablir l’accès 
 
 journal.cli.journal.facet.doctor.references.failed = impossible de rechercher les références : { $error }
 
-journal.cli.journal.facet.doctor.references.missing = Segments nomment ces facettes, qui n’existent pas et ne sont pas consignées comme retirées. Les agents limités aux facettes choisies ne voient pas ce contenu. Tout le reste peut le voir :
+journal.cli.journal.facet.doctor.references.missing = Des segments nomment ces facettes, qui n’existent pas et ne sont pas consignées comme retirées. Les agents limités aux facettes choisies ne voient pas ce contenu. Tout le reste peut le voir :
 
 journal.cli.journal.facet.doctor.registered.none = Aucune facette orpheline n’a été inscrite.
 
@@ -710,7 +710,7 @@ journal.cli.journal.facet.doctor.search.skipped = La recherche n’a pas été m
 
 journal.cli.journal.facet.doctor.twins.heading = Dossiers portant un nom proche d’une de tes facettes :
 
-journal.cli.journal.facet.doctor.twins.merge = Ces dossiers ne sont jamais inscrits à côté d’elle. Relance avec { $adopt_flag } { $merge_flag } pour les y fusionner. Fusion définitive. Un fichier des deux côtés garde la copie de la facette.
+journal.cli.journal.facet.doctor.twins.merge = Ces dossiers ne sont jamais inscrits à côté d’elle. Relance avec { $adopt_flag } { $merge_flag } pour les y fusionner. Fusion définitive. Si un fichier existe des deux côtés, la copie de la facette est conservée.
 
 journal.cli.journal.facet.doctor.twins.preview = Pour voir d’abord ce qu’un dossier apporterait : { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
@@ -768,7 +768,7 @@ journal.cli.journal.facet.log.action.queue = mise à jour de recherche pour les 
 
 journal.cli.journal.facet.log.detections.queue = détections de facette non ajoutées à la file de recherche facet={ $facet } cause={ $error }
 
-journal.cli.journal.facet.log.trash.unfinished = élément { $id } : déplacé dans la corbeille, finira plus tard : { $error }
+journal.cli.journal.facet.log.trash.unfinished = élément { $id } : déplacé dans la corbeille, finalisation plus tard : { $error }
 
 journal.cli.journal.facet.merge.argument.confirm = une fusion est définitive. Vérifie ce qu’elle ferait avec { $dry_run_flag }, puis relance avec { $yes_flag }
 
@@ -870,7 +870,7 @@ journal.cli.journal.facet.record.link.invalid = le lien vers une entité de la f
 
 journal.cli.journal.facet.record.malformed.activity = impossible de lire les définitions d’activité à { $path }, ligne { $line } : { $reason }
 
-journal.cli.journal.facet.record.malformed.observation = observation mal formée dans { $source }, ligne { $line } : { $reason }
+journal.cli.journal.facet.record.malformed.observation = observation mal formée ({ $source }), ligne { $line } : { $reason }
 
 journal.cli.journal.facet.record.marker.invalid = le repère de fin de réparation du lien vers une entité est vide ou mal formé : { $path }
 
@@ -1152,7 +1152,7 @@ journal.cli.journal.indexer.classification.unready = classifications : pas prê
 
 journal.cli.journal.indexer.database.absent = index : absent
 
-journal.cli.journal.indexer.database.files = fichiers : { $discovered } sur le disque, { $indexed } indexés, { $current } à jour, { $stale } obsolètes, { $missing } manquants, { $failed } en échec, { $orphaned } orphelins, { $retained } gardés jusqu’au réexamen complet, { $ineligible_rows } non indexables mais encore cherchables, { $unreadable } illisibles, { $ineligible } non indexables
+journal.cli.journal.indexer.database.files = fichiers : { $discovered } sur le disque, { $indexed } indexés, { $current } à jour, { $stale } obsolètes, { $missing } manquants, { $failed } en échec, { $orphaned } orphelins, { $retained } gardés jusqu’au réexamen complet, { $ineligible_rows } devenus non indexables mais toujours présents dans la recherche, { $unreadable } illisibles, { $ineligible } non indexables
 
 journal.cli.journal.indexer.database.present = index : présent
 
@@ -1366,7 +1366,7 @@ journal.cli.journal.indexer.query.none = Aucun résultat
 
 journal.cli.journal.indexer.query.output = impossible d’écrire sur la sortie standard : { $error }
 
-journal.cli.journal.indexer.query.owner = la requête de connexion exige le propriétaire
+journal.cli.journal.indexer.query.owner = la requête sur les connexions exige le propriétaire
 
 journal.cli.journal.indexer.query.prompt = recherche>
 
@@ -1462,13 +1462,13 @@ journal.cli.journal.indexer.status.queued = en file d’attente : { $queued }
 
 journal.cli.journal.indexer.status.removals = retraits encore en attente : { $removals }
 
-journal.cli.journal.indexer.status.wait.days = plus ancien en attente : { $days } j { $hours } h
+journal.cli.journal.indexer.status.wait.days = le plus ancien en file : { $days } j { $hours } h
 
-journal.cli.journal.indexer.status.wait.hours = plus ancien en attente : { $hours } h { $minutes } min
+journal.cli.journal.indexer.status.wait.hours = le plus ancien en file : { $hours } h { $minutes } min
 
-journal.cli.journal.indexer.status.wait.minutes = plus ancien en attente : { $minutes } min
+journal.cli.journal.indexer.status.wait.minutes = le plus ancien en file : { $minutes } min
 
-journal.cli.journal.indexer.status.wait.seconds = plus ancien en attente : { $seconds } s
+journal.cli.journal.indexer.status.wait.seconds = le plus ancien en file : { $seconds } s
 
 journal.cli.journal.indexer.store.admission = impossible d’obtenir l’accès en écriture à l’index pour { $operation } : { $cause }
 
@@ -1898,9 +1898,9 @@ journal.cli.sol.entities.edge.resolution.error.error.entity.not.found = Erreur 
 
 journal.cli.sol.entities.edge.resolution.error.error.entity.not.found.did = Erreur : entité "{ $query }" introuvable. Cherches-tu plutôt : { $labels }
 
-journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = Erreur : entité "entity" introuvable.
+journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = Erreur : entité introuvable.
 
-journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = Erreur : entité "entity" introuvable. Cherches-tu plutôt : { $labels }
+journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = Erreur : entité introuvable. Cherches-tu plutôt : { $labels }
 
 journal.cli.sol.entities.edges.unavailable = Les connexions sont indisponibles pour l’instant.
 
@@ -1916,7 +1916,7 @@ journal.cli.sol.entities.entity.versions.no.identity.history.for = Aucun histori
 
 journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = Aucun historique d’identité pour cette entité.
 
-journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = Erreur : l’entité "entity" est masquée.
+journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = Erreur : l’entité est masquée.
 
 journal.cli.sol.entities.evidence.default.day.unknown.day = jour inconnu
 
@@ -2600,7 +2600,7 @@ journal.cli.sol.help.command.journal.retention.config = Afficher ou modifier les
 
 journal.cli.sol.help.command.journal.retention.list = Lister les médias d’origine prêts à être supprimés.
 
-journal.cli.sol.help.command.journal.search = Rechercher dans l’index du journal.{ $line_break }{ $line_break }Utilise 2 à 4 mots-clés plutôt qu’une question en langage naturel. Les mots{ $line_break }comme { $example_terms } ajoutent du bruit dans cet index par mots-clés/{ $bm25 }. Syntaxe : { $or_operator }{ $line_break }pour l’un des termes, guillemets pour une expression exacte et { $wildcard } pour un préfixe.{ $line_break }{ $n_flag }/{ $limit_flag } limite le nombre de résultats par jour. Les résultats sont regroupés{ $line_break }par jour, du plus récent au plus ancien, jusqu’à 20 jours par page. { $offset_flag } saute des jours. { $d_flag }/{ $day_flag }{ $line_break }désigne un jour précis et ne se combine pas avec { $day_from_flag } ni { $day_to_flag }. Si rien{ $line_break }ne correspond à tous les termes et aux autres filtres (facette, agent, flux, intervalle{ $line_break }horaire) dans l’ensemble du journal, la réponse porte la mention { $relaxed } et les résultats{ $line_break }sont moins proches. Ce jugement précède le filtre de date. Une plage ou un jour vide{ $line_break }peut donc tout de même contenir les termes. Pour élargir, retire des termes, puis essaie{ $line_break }{ $or_operator }, puis { $wildcard }. { $json_flag } ne change pas le résultat,{ $line_break }toujours au format { $json }.{ $line_break }Lis un résultat tel qu’il a été indexé avec `{ $command }`. Copie les trois champs du même résultat. N’utilise pas son identifiant d’affichage comme chemin de fichier.
+journal.cli.sol.help.command.journal.search = Rechercher dans l’index du journal.{ $line_break }{ $line_break }Utilise 2 à 4 mots-clés plutôt qu’une question en langage naturel. Les mots interrogatifs{ $line_break }comme { $example_terms } ajoutent du bruit dans cet index par mots-clés/{ $bm25 }. Syntaxe : { $or_operator }{ $line_break }pour l’un des termes, guillemets pour une expression exacte et { $wildcard } pour un préfixe.{ $line_break }{ $n_flag }/{ $limit_flag } limite le nombre de résultats par jour. Les résultats sont regroupés{ $line_break }par jour, du plus récent au plus ancien, jusqu’à 20 jours par page. { $offset_flag } saute des jours. { $d_flag }/{ $day_flag }{ $line_break }désigne un jour précis et ne se combine pas avec { $day_from_flag } ni { $day_to_flag }. Si rien{ $line_break }ne correspond à tous les termes et aux autres filtres (facette, agent, flux, intervalle{ $line_break }horaire) dans l’ensemble du journal, la réponse porte la mention { $relaxed } et les résultats{ $line_break }sont moins proches. Ce jugement précède le filtre de date. Une plage ou un jour vide{ $line_break }peut donc tout de même contenir les termes. Pour élargir, retire des termes, puis essaie{ $line_break }{ $or_operator }, puis { $wildcard }. { $json_flag } ne change pas le résultat,{ $line_break }toujours au format { $json }.{ $line_break }Lis un résultat tel qu’il a été indexé avec `{ $command }`. Copie les trois champs du même résultat. N’utilise pas son identifiant d’affichage comme chemin de fichier.
 
 journal.cli.sol.help.command.journal.storage.summary = Afficher le résumé du stockage du journal.
 
@@ -2630,7 +2630,7 @@ journal.cli.sol.help.command.link.private.link.status = Afficher l’état du r�
 
 journal.cli.sol.help.command.link.serve = rendre un journal associé accessible via le pont de liaison local
 
-journal.cli.sol.help.command.link.set.label = Définir ou effacer le libellé d’un appareil associé.
+journal.cli.sol.help.command.link.set.label = Définir ou effacer le libellé que le propriétaire donne à un appareil associé.
 
 journal.cli.sol.help.command.link.status = Indiquer l’inscription, l’état de { $listen_ws }, le nombre de tunnels actifs et l’adresse du relais.
 
@@ -2676,7 +2676,7 @@ journal.cli.sol.help.command.speakers.backfill.status = Afficher l’état d’u
 
 journal.cli.sol.help.command.speakers.bootstrap = Initialiser les empreintes vocales à partir des segments avec une seule voix.{ $line_break }{ $line_break }Parcourt tout le journal pour trouver les segments où { $speakers_file } désigne{ $line_break }une seule personne. Dans ces segments, tous les plongements vectoriels hors{ $line_break }voix du propriétaire appartiennent à cette personne. Les enregistre comme{ $line_break }empreintes vocales en s’appuyant sur le centroïde du propriétaire pour soustraire la voix du propriétaire.
 
-journal.cli.sol.help.command.speakers.build.from.tags = Construire le centroïde de la voix du propriétaire à partir des annotations manuelles validées.
+journal.cli.sol.help.command.speakers.build.from.tags = Construire le centroïde de la voix du propriétaire à partir des annotations manuelles validées qui identifient cette voix.
 
 journal.cli.sol.help.command.speakers.confirm.owner = Confirmer la voix proposée pour le propriétaire dans le navigateur.{ $line_break }{ $line_break }La commande native { $confirm_verb } n’enregistre pas de centroïde. Vérifie et confirme les propositions dans le navigateur à { $speakers_page }.
 
@@ -2704,7 +2704,7 @@ journal.cli.sol.help.command.speakers.keep.separate.list = Lister les consignes 
 
 journal.cli.sol.help.command.speakers.link.import = Ajouter le nom d’un participant importé comme alias d’une entité existante.
 
-journal.cli.sol.help.command.speakers.merge.names = Fusionner une variante du nom d’une personne qui parle dans l’entité canonique.
+journal.cli.sol.help.command.speakers.merge.names = Fusionner dans l’entité canonique une variante du nom d’une personne qui parle.
 
 journal.cli.sol.help.command.speakers.owner.ready = vérifier si la détection de la voix du propriétaire est prête à être affichée.
 
@@ -2712,9 +2712,9 @@ journal.cli.sol.help.command.speakers.presence = Indiquer qui était présent au
 
 journal.cli.sol.help.command.speakers.propagate.correction = Prévisualiser ou appliquer une propagation ciblée de la correction.{ $line_break }{ $line_break }Pour l’inverser, utilise la même commande en permutant les deux identifiants de voix.
 
-journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruire le centroïde de la voix du propriétaire à partir des annotations manuelles actuelles.
+journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruire le centroïde de la voix du propriétaire à partir des annotations manuelles actuelles qui identifient cette voix.
 
-journal.cli.sol.help.command.speakers.reject.owner = Rejeter la génération proposée pour la voix du propriétaire.
+journal.cli.sol.help.command.speakers.reject.owner = Rejeter la version affichée de la voix proposée pour le propriétaire.
 
 journal.cli.sol.help.command.speakers.repair = Réparer la contamination des voix par des entités hors du type { $person_type }, sans s’en servir pour l’apprentissage.{ $line_break }{ $line_break }Examine les identités et les empreintes vocales, écarte les empreintes provenant d’entités hors du type { $person_type },{ $line_break }puis met à jour les libellés de segments en réattribuant les voix selon l’état actuel.
 
@@ -3202,7 +3202,7 @@ journal.cli.sol.link.status.version.unknown = Version du journal : inconnue{ $l
 
 journal.cli.sol.link.transport.credential = les identifiants d’association ne sont pas valides. Relance { $solstone_link_join } pour cet appareil.
 
-journal.cli.sol.link.transport.enroll.rejected = L’inscription auprès du relais a été refusée ({ $http } { $status }). Relance { $solstone_link_join } si l’attestation des identifiants est obsolète.
+journal.cli.sol.link.transport.enroll.rejected = L’inscription auprès du relais a été refusée ({ $http } { $status }). Relance { $solstone_link_join } si l’attestation des identifiants est périmée.
 
 journal.cli.sol.link.transport.enrollment = Échec des identifiants d’association ou de l’inscription auprès du relais. Relance { $solstone_link_join } si une nouvelle tentative ne suffit pas.
 
@@ -3230,7 +3230,7 @@ journal.cli.sol.link.transport.tls = Échec de la négociation de la liaison sé
 
 journal.cli.sol.link.unpaired.instructions = Cet appareil ne peut pas se connecter à ton journal avec l’association enregistrée. Pour l’associer de nouveau, arrête "{ $solstone_link_serve }", supprime le dossier { $path }, lance "{ $solstone_link_join_code_new_pa }", puis redémarre "{ $solstone_link_serve }".{ $line_break }
 
-journal.cli.sol.moved = "{ $command }" est devenu "{ $journal_command } { $command }". Lance cette commande.{ $line_break }(Les commandes du journal sur cet ordinateur sont sous "{ $journal_command }". Voir "{ $journal_help }".)
+journal.cli.sol.moved = "{ $command }" est devenu "{ $journal_command } { $command }". lance cette commande.{ $line_break }(les commandes qui font fonctionner le journal sur cet ordinateur sont sous "{ $journal_command }". voir "{ $journal_help }".)
 
 journal.cli.sol.moved.navigate = La commande a été déplacée. Lance `{ $solstone_journal_navigate }`.{ $line_break }
 
@@ -3248,7 +3248,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }intervalle moyen en jours :
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }dernière apparition : { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }sans activité depuis : { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }sans activité depuis (jours) : { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3262,7 +3262,7 @@ journal.cli.sol.profile.name = nom : { $value }
 
 journal.cli.sol.profile.not.found = profil introuvable : { $name }
 
-journal.cli.sol.profile.quiet = sans activité depuis : { $value }
+journal.cli.sol.profile.quiet = sans activité depuis (jours) : { $value }
 
 journal.cli.sol.profile.type = type : { $value }
 
@@ -3424,11 +3424,11 @@ journal.cli.sol.skills.target.preserved = le chemin cible chevauche le journal p
 
 journal.cli.sol.skills.tree.directory = l’arborescence du skill exige un répertoire ordinaire
 
-journal.cli.sol.skills.tree.linked = les entrées liées sont interdites dans tes arborescences de skills
+journal.cli.sol.skills.tree.linked = les entrées liées sont interdites dans les arborescences de skills de l’utilisateur
 
 journal.cli.sol.skills.tree.reference = la référence au skill fourni exige un répertoire avec un fichier ordinaire { $skill_file }
 
-journal.cli.sol.skills.tree.special = les entrées spéciales sont interdites dans tes arborescences de skills
+journal.cli.sol.skills.tree.special = les entrées spéciales sont interdites dans les arborescences de skills de l’utilisateur
 
 journal.cli.sol.skills.usage = Utilisation : { $syntax }
 
@@ -3596,7 +3596,7 @@ journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = E
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = Réessaie avec le même { $option_request_id } { $request_id }.
 
-journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }Essaie "{ $help_command }" pour afficher l’aide.{ $line_break }{ $box_left } Erreur { $box_top }{ $line_break }{ $box_edge } Valeur non valide : nom ou { $entity_option } obligatoire{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
+journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }Essaie "{ $help_command }" pour afficher l’aide.{ $line_break }{ $box_left } Erreur { $box_top }{ $line_break }{ $box_edge } Valeur non valide : nom ou { $entity_option } requis { $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = Erreur : valeur non valide pour { $option_stream_layout }
 
@@ -3763,23 +3763,23 @@ journal.cli.sol.speakers.repair.status.clean = Sans contamination :{ $spacing_5
 journal.cli.sol.speakers.repair.status.last.failure = Dernier échec : { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] Laissé tel quel : { $count } segment où tes réponses sur qui a parlé portent sur une transcription antérieure
-    [many] Laissés tels quels : { $count } de segments où tes réponses sur qui a parlé portent sur une transcription antérieure
-   *[other] Laissés tels quels : { $count } segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+    [one] Laissé tel quel : { $count } segment où tes réponses sur qui a parlé portent sur une transcription antérieure
+    [many] Laissés tels quels : { $count } de segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+   *[other] Laissés tels quels : { $count } segments où tes réponses sur qui a parlé portent sur une transcription antérieure
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Laissé tel quel : { $count } segment avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
-    [many] Laissés tels quels : { $count } de segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
-   *[other] Laissés tels quels : { $count } segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+    [one] Laissé tel quel : { $count } segment avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+    [many] Laissés tels quels : { $count } de segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
+   *[other] Laissés tels quels : { $count } segments avec un fichier, ou un choix antérieur de la personne qu’un nom désigne, inutilisable
     }
 
 journal.cli.sol.speakers.repair.status.left.rerun = Relancer la réparation n’y changera rien. Les logs de ton journal citent chacun d’eux et disent pourquoi.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] Laissé tel quel : { $count } fichier d’empreintes vocales que la réparation ne peut pas modifier
-    [many] Laissés tels quels : { $count } de fichiers d’empreintes vocales que la réparation ne peut pas modifier
-   *[other] Laissés tels quels : { $count } fichiers d’empreintes vocales que la réparation ne peut pas modifier
+    [one] Laissé tel quel : { $count } fichier d’empreintes vocales que la réparation ne peut pas modifier
+    [many] Laissés tels quels : { $count } de fichiers d’empreintes vocales que la réparation ne peut pas modifier
+   *[other] Laissés tels quels : { $count } fichiers d’empreintes vocales que la réparation ne peut pas modifier
     }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segments réparés : { $count }
@@ -3862,7 +3862,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } doit être en { $enco
 
 journal.cli.sol.update.argument.lane.value = voie de publication non valide '{ $lane }' ; choisis { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = choisis un seul parmi { $check_flag }, { $hold_flag }, { $unhold_flag } ou { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict = choisis une seule option parmi { $check_flag }, { $hold_flag }, { $unhold_flag } et { $rollback_flag }
 
 journal.cli.sol.update.argument.unknown = option non reconnue : { $flag }
 
@@ -3876,7 +3876,7 @@ journal.cli.sol.update.argument.version.missing = { $version_flag } exige une va
 
 journal.cli.sol.update.argument.version.numeric = format de version non valide '{ $version }' ; les composants doivent être numériques
 
-journal.cli.sol.update.argument.version.revision = révision de plateforme non valide dans '{ $version }' ; la révision doit être des chiffres
+journal.cli.sol.update.argument.version.revision = révision de plateforme non valide dans '{ $version }' ; la révision doit être composée de chiffres
 
 journal.cli.sol.update.argument.version.utf8 = { $version_flag } doit être en { $encoding } valide
 
@@ -3915,7 +3915,7 @@ journal.cli.sol.update.automatic.run = { $result ->
    *[failed] mise à jour automatique : échec de la mise à jour ({ $code })
 }
 
-journal.cli.sol.update.automatic.session = impossible de configurer le contrôle quotidien des mises à jour. Session utilisateur systemd ne tourne peut-être pas.
+journal.cli.sol.update.automatic.session = impossible de configurer le contrôle quotidien des mises à jour. ta session utilisateur systemd ne tourne peut-être pas.
 
 journal.cli.sol.update.automatic.status = { $choice ->
     [on] mises à jour automatiques : activées
@@ -4089,7 +4089,7 @@ journal.cli.sol.update.catalogue.signature = la vérification de la signature du
 
 journal.cli.sol.update.catalogue.version = la version de plateforme demandée est non valide.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }mettre à jour le journal { $brand } installé et les apps.{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }vérifier si une mise à jour est disponible sans rien changer{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }afficher le résultat en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }suivre la voie de publication ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }installer une version précise{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }suspendre les mises à jour à venir{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lever la suspension des mises à jour{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }revenir à une installation antérieure conservée{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accepter les invites sans présence{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values } : si ton journal se met à jour une fois par jour{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }afficher cette aide
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }mettre à jour le journal { $brand } installé et les apps.{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }vérifier si une mise à jour est disponible sans rien changer{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }afficher le résultat en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }suivre la voie de publication ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }installer une version précise{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }suspendre les mises à jour à venir{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lever la suspension des mises à jour{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }revenir à une installation antérieure conservée{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accepter les invites de mise à jour sans intervention{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values } : si ton journal se met à jour une fois par jour{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }afficher cette aide
 
 journal.cli.sol.update.receipt.claimed.twice = le composant { $component } est revendiqué par le reçu d’arborescence et par celui du paquet
 
@@ -4135,7 +4135,7 @@ journal.cli.sol.update.receipt.user.malformed = fichier utilisateur { $config_fi
 
 journal.cli.sol.update.report.available = une mise à jour est disponible.
 
-journal.cli.sol.update.report.available.package.add = une mise à jour est disponible. Installé depuis un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
+journal.cli.sol.update.report.available.package.add = une mise à jour est disponible. cette installation vient d’un paquet. pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
 
 journal.cli.sol.update.report.available.package.configured = une mise à jour est disponible. Cette version a été installée depuis un paquet. Les mises à jour passent par ton système.
 
@@ -4237,7 +4237,7 @@ journal.cli.journal.init.name.error.placeholder = saisis un nom que tu utilises,
 journal.cli.journal.init.name.error.required = saisis le nom que tu veux que ton journal utilise.
 journal.cli.journal.init.name.saved = nom enregistré : { $name }
 journal.cli.journal.init.noninteractive.name = aucun nom n’est encore confirmé. passe { $flag } ou exécute { $cmd } d’abord.
-journal.cli.journal.init.prompt.name.default = ton nom [{ $default }] (appuie sur Entrée pour conserver) :
+journal.cli.journal.init.prompt.name.default = ton nom [{ $default }] (appuie sur Entrée pour le conserver) :
 journal.cli.journal.init.prompt.name.required = ton nom (prénom, ou le nom que tu utilises) :
 journal.cli.journal.init.status.name.confirmed = Nom : { $name }
 journal.cli.journal.init.status.name.suggested = Nom : pas encore confirmé (suggéré : { $name })

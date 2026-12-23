@@ -121,7 +121,7 @@ journal.mac.devices.revoke.body = { $name } perde l'accesso al tuo diario. puoi 
 
 journal.mac.devices.revoke.failed = non è stato possibile rimuovere questo dispositivo
 
-journal.mac.devices.revoke.title = rimuovi { $name }?
+journal.mac.devices.revoke.title = rimuovere { $name }?
 
 journal.mac.devices.try.again = riprova
 
@@ -155,7 +155,7 @@ journal.mac.events.fail = errore
 
 journal.mac.events.failed = configurazione iniziale non riuscita
 
-journal.mac.events.failed.step = configurazione iniziale non riuscita a { $failed_step }
+journal.mac.events.failed.step = configurazione iniziale non riuscita al passo { $failed_step }
 
 journal.mac.events.malformed = [evento malformato] { $raw }
 
@@ -239,7 +239,7 @@ journal.mac.location.start.new.journal = avvia un nuovo diario
 
 journal.mac.location.start.new.journal.confirm.template = il tuo diario in { $path } si ferma e resta lì, invariato. poi inizia la configurazione iniziale, dove puoi ripristinare da un backup.
 
-journal.mac.location.start.new.journal.confirm.title = avvia un nuovo diario?
+journal.mac.location.start.new.journal.confirm.title = avviare un nuovo diario?
 
 journal.mac.location.start.new.journal.help = il tuo diario si ferma e resta invariato nella sua cartella. durante la configurazione iniziale puoi ripristinare da un backup. puoi tornare a questo diario da qui.
 
@@ -247,7 +247,7 @@ journal.mac.location.switch.button = passa
 
 journal.mac.location.switch.confirm.template = il tuo diario in { $path } si ferma e resta lì, invariato. puoi tornare a questo diario da qui.
 
-journal.mac.location.switch.confirm.title.template = passa al diario in { $path }?
+journal.mac.location.switch.confirm.title.template = passare al diario in { $path }?
 
 journal.mac.location.switch.to.journal = passa a questo diario
 
@@ -419,7 +419,7 @@ journal.mac.setup.setup.subtitle = può volerci un minuto.
 
 journal.mac.setup.setup.title = configurazione del tuo diario in corso
 
-journal.mac.setup.start.automatically.help = avvia automaticamente dopo che accedi a questo mac.
+journal.mac.setup.start.automatically.help = si avvia automaticamente dopo che accedi a questo mac.
 
 journal.mac.setup.start.setup = avvia la configurazione iniziale
 

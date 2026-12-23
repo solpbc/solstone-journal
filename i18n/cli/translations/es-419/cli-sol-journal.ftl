@@ -275,21 +275,21 @@ journal.cli.sol.update.automatic.status = { $choice ->
     [on] actualizaciones automáticas: activadas
     [off] actualizaciones automáticas: desactivadas
     [unasked] actualizaciones automáticas: sin activar
-    *[paused] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron
+    *[paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron
     }
 
 journal.cli.sol.update.automatic.status.checked = { $choice ->
     [on] actualizaciones automáticas: activadas · última revisión { $date }
     [off] actualizaciones automáticas: desactivadas · última revisión { $date }
     [unasked] actualizaciones automáticas: sin activar · última revisión { $date }
-    *[paused] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date }
+    *[paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date }
     }
 
 journal.cli.sol.update.automatic.status.off.result = { $result ->
     [up-to-date] actualizaciones automáticas: desactivadas · al día
     [installed] actualizaciones automáticas: desactivadas · se instaló una versión nueva
     [off] actualizaciones automáticas: desactivadas · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: desactivadas · se detuvo tras dos intentos que no funcionaron
+    [paused] actualizaciones automáticas: desactivadas · detenidas tras dos intentos que no funcionaron
     [held] actualizaciones automáticas: desactivadas · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: desactivadas · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: desactivadas · no se pudo conectar con el servicio de actualizaciones
@@ -304,7 +304,7 @@ journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
     [up-to-date] actualizaciones automáticas: desactivadas · última revisión { $date } · al día
     [installed] actualizaciones automáticas: desactivadas · última revisión { $date } · se instaló una versión nueva
     [off] actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: desactivadas · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+    [paused] actualizaciones automáticas: desactivadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
     [held] actualizaciones automáticas: desactivadas · última revisión { $date } · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: desactivadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
@@ -319,7 +319,7 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     [up-to-date] actualizaciones automáticas: activadas · al día
     [installed] actualizaciones automáticas: activadas · se instaló una versión nueva
     [off] actualizaciones automáticas: activadas · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: activadas · se detuvo tras dos intentos que no funcionaron
+    [paused] actualizaciones automáticas: activadas · detenidas tras dos intentos que no funcionaron
     [held] actualizaciones automáticas: activadas · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: activadas · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: activadas · no se pudo conectar con el servicio de actualizaciones
@@ -334,7 +334,7 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     [up-to-date] actualizaciones automáticas: activadas · última revisión { $date } · al día
     [installed] actualizaciones automáticas: activadas · última revisión { $date } · se instaló una versión nueva
     [off] actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: activadas · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+    [paused] actualizaciones automáticas: activadas · última revisión { $date } · detenidas tras dos intentos que no funcionaron
     [held] actualizaciones automáticas: activadas · última revisión { $date } · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: activadas · última revisión { $date } · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: activadas · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
@@ -346,40 +346,40 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.paused.result = { $result ->
-    [up-to-date] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · al día
-    [installed] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · se instaló una versión nueva
-    [off] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · se detuvo tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando una conexión de uso no medido
-    [waiting-for-signed-installer] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · al día
+    [installed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · se instaló una versión nueva
+    [off] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · detenidas tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
-    [up-to-date] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · al día
-    [installed] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · se instaló una versión nueva
-    [off] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
-    [held] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
-    [hold-unknown] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
-    [offline] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
-    [metered] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
-    [waiting-for-signed-installer] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
-    [busy] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
-    [not-eligible] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
-    *[failed] actualizaciones automáticas: se detuvo tras dos intentos que no funcionaron · última revisión { $date } · la actualización no funcionó ({ $code })
+    [up-to-date] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · al día
+    [installed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · se instaló una versión nueva
+    [off] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones automáticas están desactivadas
+    [paused] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · detenidas tras dos intentos que no funcionaron
+    [held] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · las actualizaciones están retenidas
+    [hold-unknown] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo leer la retención de la actualización
+    [offline] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
+    [metered] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando una conexión de uso no medido
+    [waiting-for-signed-installer] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esperando el próximo lanzamiento
+    [busy] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · otra actualización estaba en ejecución
+    [not-eligible] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · esta instalación no puede actualizarse sola
+    *[failed] actualizaciones automáticas: detenidas tras dos intentos que no funcionaron · última revisión { $date } · la actualización no funcionó ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [up-to-date] actualizaciones automáticas: sin activar · al día
     [installed] actualizaciones automáticas: sin activar · se instaló una versión nueva
     [off] actualizaciones automáticas: sin activar · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: sin activar · se detuvo tras dos intentos que no funcionaron
+    [paused] actualizaciones automáticas: sin activar · detenidas tras dos intentos que no funcionaron
     [held] actualizaciones automáticas: sin activar · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: sin activar · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: sin activar · no se pudo conectar con el servicio de actualizaciones
@@ -394,7 +394,7 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [up-to-date] actualizaciones automáticas: sin activar · última revisión { $date } · al día
     [installed] actualizaciones automáticas: sin activar · última revisión { $date } · se instaló una versión nueva
     [off] actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones automáticas están desactivadas
-    [paused] actualizaciones automáticas: sin activar · última revisión { $date } · se detuvo tras dos intentos que no funcionaron
+    [paused] actualizaciones automáticas: sin activar · última revisión { $date } · detenidas tras dos intentos que no funcionaron
     [held] actualizaciones automáticas: sin activar · última revisión { $date } · las actualizaciones están retenidas
     [hold-unknown] actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo leer la retención de la actualización
     [offline] actualizaciones automáticas: sin activar · última revisión { $date } · no se pudo conectar con el servicio de actualizaciones
@@ -439,7 +439,7 @@ journal.cli.sol.update.catalogue.schema.unsupported.protocol = el catálogo de l
 
 journal.cli.sol.update.catalogue.schema.unsupported.schema = el catálogo de lanzamientos no es válido: esquema no compatible.
 
-journal.cli.sol.update.catalogue.signature = el catálogo de lanzamientos no pasó la revisión de la firma.
+journal.cli.sol.update.catalogue.signature = el catálogo de lanzamientos no superó la verificación de la firma.
 
 journal.cli.sol.update.catalogue.version = la versión de la plataforma solicitada no es válida.
 
@@ -545,7 +545,7 @@ journal.cli.sol.update.rollback.link = falta el enlace de la versión actual o n
 
 journal.cli.sol.update.rollback.metadata = los metadatos del lanzamiento instalado no se pueden leer
 
-journal.cli.sol.update.rollback.no.older = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { $version_flag }o reinstala la versión actual.
+journal.cli.sol.update.rollback.no.older = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { $version_flag } o reinstala la versión actual.
 
 journal.cli.sol.update.rollback.policy = el lanzamiento actual no tiene una política de retención compatible
 
@@ -765,7 +765,7 @@ journal.cli.journal.archive.import.segment.symlink = enlace simbólico en el seg
 
 journal.cli.journal.archive.import.space = espacio libre insuficiente en { $path }: { $available } disponibles, { $required } requeridos
 
-journal.cli.journal.archive.import.stage = falló la escritura de preparación en { $path }: { $detail }
+journal.cli.journal.archive.import.stage = no se pudo escribir en el área de preparación { $path }: { $detail }
 
 journal.cli.journal.archive.import.stage.changed = cambió el directorio padre de preparación
 
@@ -1091,7 +1091,7 @@ journal.cli.journal.facet.doctor.folders.hidden = Las carpetas cuyo nombre empie
 
 journal.cli.journal.facet.doctor.group.ambiguous = { $members }: nombre parecido a { $facets }. Renombra la carpeta para que coincida con una y vuelve a ejecutar con { $adopt_flag } { $merge_flag }
 
-journal.cli.journal.facet.doctor.group.damaged = { $members }: con nombre parecido a { $facets }, cuya { $declaration } hay que reparar primero
+journal.cli.journal.facet.doctor.group.damaged = { $members }: con nombre parecido a { $facets }, cuyo { $declaration } hay que reparar primero
 
 journal.cli.journal.facet.doctor.help = Uso: { $syntax }{ $line_break }{ $retire_syntax }
 
@@ -1107,7 +1107,7 @@ journal.cli.journal.facet.doctor.history.reused = Estas facetas se renombraron o
 
 journal.cli.journal.facet.doctor.history.unknown = Los registros de acciones mencionan estos nombres, pero no a dónde fueron: { $names }. Si algún material todavía nombra uno, regístralo con { $retire_arguments } o { $deleted_flag }.
 
-journal.cli.journal.facet.doctor.history.unrecorded = Nombres de facetas retiradas según los registros de acciones, aún sin registrar (ejecuta con { $fix_flag } para registrarlos):
+journal.cli.journal.facet.doctor.history.unrecorded = Nombres de facetas retiradas según los registros de acciones, todavía sin registrar (ejecuta con { $fix_flag } para registrarlos):
 
 journal.cli.journal.facet.doctor.leftovers.failed = no se pudieron leer las carpetas sobrantes de la fusión: { $error }
 
@@ -1361,11 +1361,11 @@ journal.cli.journal.facet.merge.preview.entities = { $count ->
    *[other] { $count } entidades están enlazadas en las dos facetas; cada una quedaría con un enlace, conservando todas las notas.
     }
 
-journal.cli.journal.facet.merge.preview.fields = Campos de entidad en los que '{ $destination }' conservaría el suyo, distinto:
+journal.cli.journal.facet.merge.preview.fields = Campos de entidad en los que '{ $destination }' conservaría su propio valor, distinto:
 
 journal.cli.journal.facet.merge.preview.files = Archivos que las dos facetas tienen y que no se pueden combinar. '{ $destination }' conservaría su propia copia, y la copia de '{ $source }' iría a la papelera:
 
-journal.cli.journal.facet.merge.preview.heading = Simulación: no se cambió nada. Esto se perdería al fusionar '{ $source }' con '{ $destination }':
+journal.cli.journal.facet.merge.preview.heading = Simulación: no se cambió nada. Esto se perdería al fusionar '{ $source }' en '{ $destination }':
 
 journal.cli.journal.facet.merge.preview.notes = { $count ->
     [one] { $count } nota recibiría un número nuevo, después de las notas que ya están.
@@ -1423,7 +1423,7 @@ journal.cli.journal.facet.record.link.invalid = el enlace de entidad de la facet
 
 journal.cli.journal.facet.record.malformed.activity = no se pueden leer las definiciones de actividad en { $path }, línea { $line }: { $reason }
 
-journal.cli.journal.facet.record.malformed.observation = observación mal formada { $source } línea { $line }: { $reason }
+journal.cli.journal.facet.record.malformed.observation = observación mal formada ({ $source }), línea { $line }: { $reason }
 
 journal.cli.journal.facet.record.marker.invalid = el marcador de fin de reparación del enlace de entidad de la faceta está vacío o mal formado: { $path }
 
@@ -1445,7 +1445,7 @@ journal.cli.journal.facet.record.reason.json = { $json_format } no es válido
 
 journal.cli.journal.facet.record.reason.object = se esperaba un objeto
 
-journal.cli.journal.facet.record.reason.relation = se esperaba un objeto con contenido o relación de texto no vacío
+journal.cli.journal.facet.record.reason.relation = se esperaba un objeto con contenido de texto no vacío o con una relación
 
 journal.cli.journal.facet.record.reason.retired = el campo { $retired_field } no es válido
 
@@ -1807,7 +1807,7 @@ journal.cli.journal.indexer.generation.locked = generación: { $generation } (es
 
 journal.cli.journal.indexer.generation.writable = generación: { $generation } (esta versión lee hasta { $known }; admite escritura: sí)
 
-journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }aplica las actualizaciones de búsqueda en cola. { $force_flag } incluye reintentos aplazados.{ $line_break }{ $budget_seconds_flag } para el proceso tras N segundos. con menos de 300 segundos, una actualización de todo el diario sigue en cola sin comenzar.
+journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }aplica las actualizaciones de búsqueda en cola. { $force_flag } incluye reintentos aplazados.{ $line_break }{ $budget_seconds_flag } para el proceso tras N segundos. si quedan menos de 300 segundos, una actualización de todo el diario no comienza y sigue en cola.
 
 journal.cli.journal.indexer.help.main = Uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
@@ -1819,7 +1819,7 @@ journal.cli.journal.indexer.hidden.activity = no se puede saber si esta activida
 
 journal.cli.journal.indexer.hidden.damaged = no se puede saber si esta actividad está oculta: { $path } tiene una línea que no es un registro
 
-journal.cli.journal.indexer.hidden.days = no se puede saber qué días de datos de cuerpo están ocultos: { $path } no se puede leer
+journal.cli.journal.indexer.hidden.days = no se puede saber qué días de datos del cuerpo están ocultos: { $path } no se puede leer
 
 journal.cli.journal.indexer.hidden.trash = no se puede saber qué está rehaciendo el diario: { $error }
 
@@ -1915,7 +1915,7 @@ journal.cli.journal.indexer.receipt.full.finished = último escaneo: completo ({
 
 journal.cli.journal.indexer.receipt.full.stopped = último escaneo: el escaneo completo se detuvo ({ $time } ms): { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = último escaneo: ligero a los { $time } ms, indexados { $indexed }, quitados { $removed }, fallidos { $failed }
+journal.cli.journal.indexer.receipt.light.finished = último escaneo: ligero ({ $time } ms). indexados: { $indexed }, quitados: { $removed }, con errores: { $failed }
 
 journal.cli.journal.indexer.receipt.light.stopped = último escaneo: el escaneo ligero se detuvo ({ $time } ms): { $error }
 
@@ -1973,7 +1973,7 @@ journal.cli.journal.indexer.speaker.missing = falta la transcripción de arista 
 
 journal.cli.journal.indexer.speaker.unresolved = transcripción de arista de hablante sin resolver para { $composite_id }
 
-journal.cli.journal.indexer.status.check = última revisión de búsqueda: a los { $time } ms, indexados { $indexed }, quitados { $removed }
+journal.cli.journal.indexer.status.check = última revisión de búsqueda ({ $time } ms): indexados { $indexed }, quitados { $removed }
 
 journal.cli.journal.indexer.status.check.absent = última revisión de búsqueda: no registrada
 
@@ -2045,7 +2045,7 @@ journal.cli.journal.notify.help = uso: { $syntax }{ $line_break }{ $syntax_conti
 
 journal.cli.journal.notify.sent = Notificación enviada
 
-journal.cli.journal.notify.utf8 = falló la notificación nativa del diario: tus argumentos no están en UTF-8 válido
+journal.cli.journal.notify.utf8 = falló la notificación nativa del diario: los argumentos proporcionados no están en UTF-8 válido
 
 journal.cli.journal.process.admission = no se pudo admitir el proceso del diario: { $detail }
 
@@ -2159,13 +2159,13 @@ journal.cli.sol.help.command.import.top.level = Importar contenido multimedia a 
 
 journal.cli.sol.help.command.journal.agents = Listar los resultados de agentes disponibles para un día.
 
-journal.cli.sol.help.command.journal.facet.create = Crear una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ $line_break }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ $line_break }no si fue ella quien pidió el cambio. Esto no cambia lo que se crea.
+journal.cli.sol.help.command.journal.facet.create = Crear una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría de la faceta.{ $line_break }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ $line_break }no si fue ella quien pidió el cambio. Esto no cambia lo que se crea.
 
 journal.cli.sol.help.command.journal.facet.delete = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ $line_break }{ $line_break }El comando requiere { $yes_flag }. Cada eliminación figura en{ $line_break }el registro de acciones del diario como aprobada por la persona propietaria del diario.{ $line_break }El comando acepta { $consent_flag }, pero esta opción no cambia nada.
 
 journal.cli.sol.help.command.journal.facet.mute = Silenciar una faceta (ocultarla de los listados predeterminados).
 
-journal.cli.sol.help.command.journal.facet.rename = Renombrar una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ $line_break }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ $line_break }no si fue ella quien pidió el cambio. Esto no afecta el cambio de nombre.
+journal.cli.sol.help.command.journal.facet.rename = Renombrar una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría de la faceta.{ $line_break }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ $line_break }no si fue ella quien pidió el cambio. Esto no afecta el cambio de nombre.
 
 journal.cli.sol.help.command.journal.facet.show = Mostrar el resumen de la faceta.
 
@@ -2185,7 +2185,7 @@ journal.cli.sol.help.command.journal.retention.config = Mostrar o actualizar la 
 
 journal.cli.sol.help.command.journal.retention.list = Listar el contenido multimedia original listo para quitar.
 
-journal.cli.sol.help.command.journal.search = Buscar en el índice del diario.{ $line_break }{ $line_break }Usa de 2 a 4 términos de contenido en lugar de preguntas en lenguaje natural; las palabras de pregunta{ $line_break }como { $example_terms } agregan ruido en este índice de palabras clave/{ $bm25 }. Sintaxis: { $or_operator } para{ $line_break }cualquier término, frases entre comillas para el texto exacto y { $wildcard } para coincidencias de prefijo.{ $line_break }{ $n_flag }/{ $limit_flag } es el máximo de resultados por día. Los resultados se agrupan por día,{ $line_break }el más reciente primero, hasta 20 días por página. { $offset_flag } omite días. { $d_flag }/{ $day_flag } es un{ $line_break }día exacto y no se puede combinar con { $day_from_flag } ni { $day_to_flag }. Cuando nada{ $line_break }coincide con todos los términos dentro de los otros filtros (faceta, agente, flujo, tramo de{ $line_break }tiempo) en todo el diario, la respuesta se marca { $relaxed } y esos{ $line_break }resultados coinciden menos con la búsqueda. Esto se determina antes de filtrar por fecha. Un{ $line_break }día o rango sin resultados no implica que ahí no aparezcan los términos. Amplía{ $line_break }quitando términos, luego { $or_operator } y luego { $wildcard }. { $json_flag } no cambia la salida{ $line_break }porque es { $json } de cualquier modo.{ $line_break }Lee un resultado tal como se indexó por última vez con `{ $command }`. Copia los tres campos del mismo resultado; no uses su ID que se muestra como ruta de archivo.
+journal.cli.sol.help.command.journal.search = Buscar en el índice del diario.{ $line_break }{ $line_break }Usa de 2 a 4 términos de contenido en lugar de preguntas en lenguaje natural; las palabras de pregunta{ $line_break }como { $example_terms } agregan ruido en este índice de palabras clave/{ $bm25 }. Sintaxis: { $or_operator } para{ $line_break }cualquier término, frases entre comillas para el texto exacto y { $wildcard } para coincidencias de prefijo.{ $line_break }{ $n_flag }/{ $limit_flag } es el máximo de resultados por día. Los resultados se agrupan por día,{ $line_break }el más reciente primero, hasta 20 días por página. { $offset_flag } omite días. { $d_flag }/{ $day_flag } es un{ $line_break }día exacto y no se puede combinar con { $day_from_flag } ni { $day_to_flag }. Cuando nada{ $line_break }coincide con todos los términos dentro de los otros filtros (faceta, agente, flujo, tramo de{ $line_break }tiempo) en todo el diario, la respuesta se marca { $relaxed } y esos{ $line_break }resultados coinciden menos con la búsqueda. Esto se determina antes de filtrar por fecha. Un{ $line_break }día o rango sin resultados no implica que ahí no aparezcan los términos. Amplía{ $line_break }quitando términos, luego { $or_operator } y luego { $wildcard }. { $json_flag } no cambia la salida{ $line_break }porque es { $json } de cualquier modo.{ $line_break }Lee un resultado tal como se indexó por última vez con `{ $command }`. Copia los tres campos del mismo resultado; no uses como ruta de archivo su ID de visualización.
 
 journal.cli.sol.help.command.journal.storage.summary = Mostrar el resumen de almacenamiento del diario.
 
@@ -2217,7 +2217,7 @@ journal.cli.sol.help.command.link.serve = dar acceso a un diario vinculado media
 
 journal.cli.sol.help.command.link.set.label = Asignar o quitar la etiqueta de la persona propietaria del diario para un dispositivo vinculado.
 
-journal.cli.sol.help.command.link.status = Mostrar registro, estado de { $listen_ws }, total de túneles activos y dirección del servidor de retransmisión.
+journal.cli.sol.help.command.link.status = Mostrar inscripción, estado de { $listen_ws }, total de túneles activos y dirección del servidor de retransmisión.
 
 journal.cli.sol.help.command.link.top.level.status = mostrar el estado del enlace y la versión observada del diario remoto
 
@@ -2269,11 +2269,11 @@ journal.cli.sol.help.command.speakers.correct = Corregir de inmediato una atribu
 
 journal.cli.sol.help.command.speakers.day.segments = Listar los segmentos de revisión de hablante de un día.
 
-journal.cli.sol.help.command.speakers.detect = Buscar una voz candidata que coincida con la de la persona propietaria del diario.
+journal.cli.sol.help.command.speakers.detect = Buscar una voz candidata de la persona propietaria del diario.
 
 journal.cli.sol.help.command.speakers.discover = Descubrir hablantes desconocidos que se repiten entre segmentos.
 
-journal.cli.sol.help.command.speakers.dismiss.cluster = Descartar un clúster de descubrimiento actual de las superficies de listado.
+journal.cli.sol.help.command.speakers.dismiss.cluster = Descartar de las listas un clúster de descubrimiento actual.
 
 journal.cli.sol.help.command.speakers.dismissals = Listar los descartes consolidados de clústeres de hablantes.
 
@@ -2706,7 +2706,7 @@ journal.cli.sol.entities.list.no.entities.found = No se encontraron entidades.
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = La fusión no se puede deshacer. Previsualízala sin { $option_commit }. Cuando el propietario apruebe la fusión, vuelve a ejecutar el comando con { $option_commit } { $option_yes }.
+journal.cli.sol.entities.merge.approval = La fusión no se puede deshacer. Previsualízala sin { $option_commit }. Cuando la persona propietaria del diario apruebe la fusión, vuelve a ejecutar el comando con { $option_commit } { $option_yes }.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
@@ -3204,7 +3204,7 @@ journal.cli.sol.health.intake = Recepción
 
 journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
-journal.cli.sol.health.none = { $space_2 }ninguno
+journal.cli.sol.health.none = { $space_2 }ninguna
 
 journal.cli.sol.health.notes = Notas
 
@@ -3364,7 +3364,7 @@ journal.cli.sol.link.join.code.malformed = Enlace de vinculación mal formado. U
 
 journal.cli.sol.link.join.code.nonlocal = El enlace de vinculación apunta a una dirección fuera de la red local a la que se conectará quien se une.
 
-journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $home_home }{ $space_4 }Base del receptor { $url }{ $line_break }{ $code_code }{ $space_4 }enlace de vinculación { $url }{ $line_break }{ $as_as_role }{ $space_3 }Etiqueta opcional para unirse como{ $line_break }{ $label_label }{ $space_2 }Etiqueta local de credenciales (predeterminado: el nombre de este equipo){ $line_break }{ $mark_mark }{ $space_4 }las dos palabras de la marca que muestra la vista de red de tu diario.{ $line_break }{ $space_17 }hace falta cuando no hay una terminal en la que preguntarte.{ $line_break }
+journal.cli.sol.link.join.help = uso: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opciones:{ $line_break }{ $h_help }{ $space_5 }mostrar este mensaje de ayuda y salir{ $line_break }{ $home_home }{ $space_4 }{ $url } base del receptor{ $line_break }{ $code_code }{ $space_4 }{ $url } del enlace de vinculación{ $line_break }{ $as_as_role }{ $space_3 }Etiqueta opcional para unirse como{ $line_break }{ $label_label }{ $space_2 }Etiqueta local de credenciales (predeterminado: el nombre de este equipo){ $line_break }{ $mark_mark }{ $space_4 }las dos palabras de la marca que muestra la vista de red de tu diario.{ $line_break }{ $space_17 }hace falta cuando no hay una terminal en la que preguntarte.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = rol no válido; se esperaba uno de: { $phone }, { $observer }{ $line_break }
 
@@ -3376,7 +3376,7 @@ journal.cli.sol.link.join.pairing.unavailable = El mecanismo de vinculación no 
 
 journal.cli.sol.link.join.required.code = los siguientes argumentos son obligatorios: { $code }
 
-journal.cli.sol.link.join.response.large = La respuesta de vinculación { $local_endpoints } es demasiado grande.{ $line_break }
+journal.cli.sol.link.join.response.large = El campo { $local_endpoints } de la respuesta de vinculación es demasiado grande.{ $line_break }
 
 journal.cli.sol.link.join.target.host = Al enlace de vinculación le falta el host.
 
@@ -3420,7 +3420,7 @@ journal.cli.sol.link.mark.join.wrong = no se vinculó.{ $line_break }las palabra
 
 journal.cli.sol.link.mark.prompt.identified = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: { $spoken }{ $line_break }{ $line_break }tu diario muestra esta misma marca en su vista de red. debe coincidir exactamente.{ $line_break }¿coincide con la marca de tu diario? escribe { $yes } o { $no }:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. { $continue } solo si tienes la certeza de que el enlace salió de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para detener:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = un paso más: revisa la marca de tu diario.{ $line_break }{ $line_break }{ $space_2 }la marca de tu diario: no disponible en este momento{ $line_break }{ $line_break }no se pudo verificar.{ $line_break }esta computadora no pudo determinar la marca de tu diario, así que no hay nada que comparar. escribe { $continue } solo si tienes la certeza de que el enlace salió de tu diario.{ $line_break }escribe { $continue } para vincular de todos modos, o { $cancel } para detener:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } no puede preguntarte aquí por la marca de tu diario. ejecútalo en una terminal, o da las dos palabras de la marca con { $mark_word_word }.{ $line_break }
 
@@ -3460,7 +3460,7 @@ journal.cli.sol.link.response.cert = A la respuesta de vinculación le falta { $
 
 journal.cli.sol.link.response.chain = A la respuesta de vinculación le falta { $ca_chain }
 
-journal.cli.sol.link.response.endpoints = La respuesta de vinculación { $local_endpoints } debe ser un arreglo
+journal.cli.sol.link.response.endpoints = El campo { $local_endpoints } de la respuesta de vinculación debe ser un arreglo.
 
 journal.cli.sol.link.response.instance = A la respuesta de vinculación le falta { $instance_id }
 
@@ -3501,7 +3501,7 @@ journal.cli.sol.link.serve.unavailable = La función de reenvío del enlace no e
 
 journal.cli.sol.link.serve.usage.error = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: error: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = advertencia: solo para uso de desarrollo en sistemas de confianza.{ $line_break }este puente otorga a los programas locales todos los permisos del propietario vinculado en la { $api } del diario.{ $line_break }ejecútalo solo donde confíes en todo el software que corre en este sistema.
+journal.cli.sol.link.serve.warning = advertencia: solo para uso de desarrollo en sistemas de confianza.{ $line_break }este puente otorga a los programas locales todos los permisos de la persona propietaria vinculada en la { $api } del diario.{ $line_break }ejecútalo solo donde confíes en todo el software que corre en este sistema.
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }esto ofrece menos certeza que una conexión directa.
 
@@ -3575,7 +3575,7 @@ journal.cli.sol.profile.cadence = Cadencia:
 
 journal.cli.sol.profile.description = descripción: { $value }
 
-journal.cli.sol.profile.detached = facetas desacopladas: { $detached_label }
+journal.cli.sol.profile.detached = facetas desasociadas: { $detached_label }
 
 journal.cli.sol.profile.entity.id = id de entidad: { $value }
 
@@ -3585,7 +3585,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }intervalo promedio en días:
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }última vez que se vio: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }en silencio desde: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }en silencio desde hace (días): { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3599,7 +3599,7 @@ journal.cli.sol.profile.name = nombre: { $value }
 
 journal.cli.sol.profile.not.found = no se encontró el perfil: { $name }
 
-journal.cli.sol.profile.quiet = en silencio desde: { $value }
+journal.cli.sol.profile.quiet = en silencio desde hace (días): { $value }
 
 journal.cli.sol.profile.type = tipo: { $value }
 
@@ -3669,7 +3669,7 @@ journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = Vectores guardados: 
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = Vectores omitidos (duplicado): { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Vectores omitidos (propietario): { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Vectores omitidos (persona propietaria del diario): { $count }
 
 journal.cli.sol.speakers.bootstrap.stats.entities.created = Entidades creadas: { $count }
 
@@ -3689,11 +3689,11 @@ journal.cli.sol.speakers.build.from.tags.next.step = Siguiente paso: { $step }
 
 journal.cli.sol.speakers.build.from.tags.observed = Observado: { $observed }
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = El centroide del propietario ya está confirmado.
+journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = El centroide de la persona propietaria del diario ya está confirmado.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = Centroide del propietario confirmado a partir de etiquetas manuales (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = Se confirmó el centroide de la persona propietaria del diario a partir de etiquetas manuales (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = Las etiquetas manuales del propietario no están listas.
+journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = Las etiquetas manuales de la persona propietaria del diario no están listas.
 
 journal.cli.sol.speakers.build.from.tags.reason = Motivo: { $reason }
 
@@ -3759,7 +3759,7 @@ journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = I
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = Vuelve a intentarlo con el mismo { $option_request_id } { $request_id }.
 
-journal.cli.sol.speakers.identify.name.required.usage = Uso: { $command } { $syntax }{ $line_break }Prueba '{ $help_command }' para obtener ayuda.{ $line_break }{ $box_left } Error { $box_top }{ $line_break }{ $box_edge } Valor no válido: el nombre o { $entity_option } es obligatorio{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
+journal.cli.sol.speakers.identify.name.required.usage = Uso: { $command } { $syntax }{ $line_break }Prueba '{ $help_command }' para obtener ayuda.{ $line_break }{ $box_left } Error { $box_top }{ $line_break }{ $box_edge } no válido: nombre o { $entity_option } es obligatorio{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = Error: valor no válido para { $option_stream_layout }
 
@@ -3889,11 +3889,11 @@ journal.cli.sol.speakers.rebuild.owner.next.step = Siguiente paso: { $next_step 
 
 journal.cli.sol.speakers.rebuild.owner.override.applied.true = Se aplicó la opción para forzar la reconstrucción
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = La reconstrucción no guardó el centroide del propietario.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = La reconstrucción no guardó el centroide de la persona propietaria del diario.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Centroide del propietario reconstruido (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Se reconstruyó el centroide de la persona propietaria del diario (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = Centroide del propietario sin cambios; la evidencia ya coincide.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = El centroide de la persona propietaria del diario no cambió; la evidencia ya coincide.
 
 journal.cli.sol.speakers.reject.owner.error.version.is.required = Error: { $option_version } es obligatorio.
 
@@ -3963,7 +3963,7 @@ journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Pares de similitu
 
 journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Omitidos porque elegiste dejarlos por separado ({ $count }):
 
-journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Fusionar variantes de nombre no se puede deshacer. Revisa el informe sin { $option_commit } y, cuando el propietario lo apruebe, vuelve a ejecutarlo con { $option_commit } { $option_yes }.
+journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = La fusión de variantes de nombre no se puede deshacer. Revisa el informe sin { $option_commit } y, cuando la persona propietaria del diario lo apruebe, vuelve a ejecutarlo con { $option_commit } { $option_yes }.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Pares comparados: { $count }
 
@@ -3979,9 +3979,9 @@ journal.cli.sol.speakers.seed.from.imports.unmatched.speakers = { $line_break }H
 
 journal.cli.sol.speakers.sentences.sentences.for = Oraciones para { $day }/{ $stream }/{ $segment }/{ $source }:
 
-journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = La oración del propietario ya está etiquetada: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = La oración de la persona propietaria del diario ya está etiquetada: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Se etiquetó la oración del propietario: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Se etiquetó la oración de la persona propietaria del diario: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.voice.saved.updating = tu voz quedó guardada. tu diario está actualizando las etiquetas de las conversaciones pasadas de todos los meses.
 
@@ -4011,7 +4011,7 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] total{ $spacing_14 }: { $files } archivos ({ $bytes } B)
     }
 
-journal.cli.journal.archive.export.help.v2 = Uso: { $syntax }{ $line_break }{ $line_break }crea un { $token_zip } portátil de tu diario con la configuración y las credenciales.{ $line_break }quedan fuera los registros de procesamiento, los índices de búsqueda que se pueden reconstruir, las cachés, los archivos de bloqueo y los archivos temporales.{ $line_break }con { $flag_without_processed_media }, quedan fuera el audio y el video procesados (incluido el audio importado). se incluyen las transcripciones, los resúmenes, las fotos, las importaciones que no son multimedia, los originales de importaciones que conservas y el contenido multimedia sin procesar o cuyo procesamiento falló.{ $line_break }con un filtro de fechas solo se incluyen los días seleccionados. quedan fuera la configuración, las credenciales, las entidades, las facetas y las importaciones.
+journal.cli.journal.archive.export.help.v2 = Uso: { $syntax }{ $line_break }{ $line_break }crea un { $token_zip } portátil de tu diario con la configuración y las credenciales.{ $line_break }quedan fuera los registros de procesamiento, los índices de búsqueda que se pueden reconstruir, las cachés, los archivos de bloqueo y los archivos temporales.{ $line_break }con { $flag_without_processed_media }, quedan fuera el audio y el video procesados (incluido el audio importado). se incluyen las transcripciones, los resúmenes, las fotos, las importaciones que no son multimedia, los originales de importaciones que conservas y el contenido multimedia sin procesar o cuyo procesamiento falló.{ $line_break }con un filtro de fechas solo se incluyen los días seleccionados (no la configuración, las credenciales, las entidades, las facetas ni las importaciones).
 
 journal.cli.journal.archive.offload.note = { $days ->
     [one] nota: { $days } día ({ $size }) de grabaciones anteriores se conserva solo en tu copia de seguridad y queda fuera de este { $token_zip }.
@@ -4219,13 +4219,13 @@ journal.cli.sol.update.argument.version.missing = { $version_flag } requiere un 
 
 journal.cli.sol.update.argument.version.numeric = formato de versión no válido '{ $version }'; los componentes deben ser numéricos
 
-journal.cli.sol.update.argument.version.revision = revisión de plataforma no válida en '{ $version }'; la revisión debe tener dígitos numéricos
+journal.cli.sol.update.argument.version.revision = revisión de plataforma no válida en '{ $version }'; la revisión debe estar formada solo por dígitos
 
 journal.cli.sol.update.argument.version.utf8 = { $version_flag } debe estar en { $encoding } válido
 
 journal.cli.sol.update.argument.yes.conflict = { $yes_flag } no se puede combinar con { $check_flag }, { $hold_flag } ni { $unhold_flag }
 
-journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario de { $brand } instalado y apps.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }busca si hay una actualización sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que una posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }vuelve a una instalación anterior conservada{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda
+journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario de { $brand } instalado y las apps.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }busca si hay una actualización sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que una posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }vuelve a una instalación anterior conservada{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda
 
 journal.cli.sol.link.join.code.insecure = este enlace usa una dirección de servidor de retransmisión sin HTTPS. obtén un nuevo enlace de vinculación en tu diario.
 

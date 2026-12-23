@@ -318,7 +318,7 @@ journal.windows.pairing.closed = il tuo diario è chiuso ai dispositivi sulla tu
 
 journal.windows.pairing.code = codice di abbinamento
 
-journal.windows.pairing.failed.title = impossibile aprire l'abbinamento
+journal.windows.pairing.failed.title = non è stato possibile aprire l'abbinamento
 
 journal.windows.pairing.instructions = scansiona questo codice o apri il link di abbinamento sul dispositivo che vuoi aggiungere.
 
@@ -342,7 +342,7 @@ journal.windows.panes.startup = avvio
 
 journal.windows.panes.updates = aggiornamenti
 
-journal.windows.peer.journals = diari pari
+journal.windows.peer.journals = diari collegati
 
 journal.windows.quit = esci da journal
 
@@ -356,7 +356,7 @@ journal.windows.remove.body = { $name } perde l'accesso al tuo diario. puoi abbi
 
 journal.windows.remove.failed = non è stato possibile rimuovere questo dispositivo
 
-journal.windows.remove.title = rimuovi { $name }?
+journal.windows.remove.title = rimuovere { $name }?
 
 journal.windows.restart = riavvia
 
@@ -462,7 +462,7 @@ journal.windows.updates.auto.download = scarica gli aggiornamenti in secondo pia
 
 journal.windows.updates.automatic = aggiornamenti automatici
 
-journal.windows.updates.available.subtitle = l'app del diario lo scaricherà in secondo piano quando questa connessione lo consente.
+journal.windows.updates.available.subtitle = l'app del diario la scaricherà in secondo piano quando questa connessione lo consente.
 
 journal.windows.updates.available.title = la versione { $target } è disponibile
 
@@ -557,13 +557,13 @@ journal.windows.location.handoff.dismiss = salta la configurazione iniziale dell
 journal.windows.error.cli.run.failed = non è stato possibile eseguire il comando journal. riprova.
 journal.windows.error.folder.picker.failed = non è stato possibile aprire la finestra di selezione della cartella. riprova.
 journal.windows.error.journal.unexpected = il tuo diario non ha risposto come previsto. riprova.
-journal.windows.error.setup.continuation.unreadable = non è stato possibile controllare lo stato della configurazione iniziale dell'app, quindi ora non puoi cambiare diario. chiudi e riapri l'app journal per controllare di nuovo. se resta bloccato, contatta il supporto.
+journal.windows.error.setup.continuation.unreadable = non è stato possibile controllare lo stato della configurazione iniziale dell'app, quindi ora non puoi cambiare diario. chiudi e riapri l'app del diario per controllare di nuovo. se resta bloccato, contatta il supporto.
 journal.windows.error.setup.start.failed = non è stato possibile avviare la configurazione iniziale. riprova.
 journal.windows.error.shell.open.failed = non è stato possibile aprire quella cartella.
 journal.windows.error.signin.open.failed = non è stato possibile aprire l'elenco di avvio. riprova.
 journal.windows.error.signin.write.failed = non è stato possibile modificare l'elenco di avvio. riprova.
 journal.windows.error.terminal.open.failed = non è stato possibile aprire un terminale. riprova.
-journal.windows.error.window.open.generic = l'app journal non ha potuto aprire la sua finestra. riavvia l'app journal e riprova.
+journal.windows.error.window.open.generic = non è stato possibile aprire la finestra dell'app del diario. riavvia l'app del diario e riprova.
 journal.windows.network.load.failed = non è stato possibile controllare se il tuo diario è aperto ai dispositivi sulla tua rete.
 journal.windows.setup.name.error.invalid = inserisci il tuo nome come testo semplice.
 journal.windows.setup.name.error.path = inserisci un nome, non un percorso di file.

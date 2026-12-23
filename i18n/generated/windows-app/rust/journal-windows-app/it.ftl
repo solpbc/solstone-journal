@@ -144,7 +144,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73 = le azi
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e = termina la configurazione iniziale nell'app di solstone prima di cambiare diario.
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = non è stato possibile controllare lo stato della configurazione iniziale dell'app, quindi ora non puoi cambiare diario. chiudi e riapri l'app journal per controllare di nuovo. se resta bloccato, contatta il supporto.
+m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e2e756e7265616461626c65 = non è stato possibile controllare lo stato della configurazione iniziale dell'app, quindi ora non puoi cambiare diario. chiudi e riapri l'app del diario per controllare di nuovo. se resta bloccato, contatta il supporto.
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079 = JSON dei testi di configurazione non valido: { $error }
 
@@ -188,7 +188,7 @@ m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c616
 
 m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e = non è stato possibile aprire la finestra dell'app del diario.{ "\u000a" }{ $reason }
 
-m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e2e67656e65726963 = l'app journal non ha potuto aprire la sua finestra. riavvia l'app journal e riprova.
+m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e2e67656e65726963 = non è stato possibile aprire la finestra dell'app del diario. riavvia l'app del diario e riprova.
 
 m6a6f75726e616c2e77696e646f77732e6865616c7468 = stato
 
@@ -348,7 +348,7 @@ m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564 = il tuo diario è
 
 m6a6f75726e616c2e77696e646f77732e70616972696e672e636f6465 = codice di abbinamento
 
-m6a6f75726e616c2e77696e646f77732e70616972696e672e6661696c65642e7469746c65 = impossibile aprire l'abbinamento
+m6a6f75726e616c2e77696e646f77732e70616972696e672e6661696c65642e7469746c65 = non è stato possibile aprire l'abbinamento
 
 m6a6f75726e616c2e77696e646f77732e70616972696e672e696e737472756374696f6e73 = scansiona questo codice o apri il link di abbinamento sul dispositivo che vuoi aggiungere.
 
@@ -372,7 +372,7 @@ m6a6f75726e616c2e77696e646f77732e70616e65732e73746172747570 = avvio
 
 m6a6f75726e616c2e77696e646f77732e70616e65732e75706461746573 = aggiornamenti
 
-m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73 = diari pari
+m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73 = diari collegati
 
 m6a6f75726e616c2e77696e646f77732e71756974 = esci da journal
 
@@ -386,7 +386,7 @@ m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479 = { $name } perde l'acce
 
 m6a6f75726e616c2e77696e646f77732e72656d6f76652e6661696c6564 = non è stato possibile rimuovere questo dispositivo
 
-m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65 = rimuovi { $name }?
+m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65 = rimuovere { $name }?
 
 m6a6f75726e616c2e77696e646f77732e72657374617274 = riavvia
 
@@ -508,7 +508,7 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e646f776e6c6f6164 = sc
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f6d61746963 = aggiornamenti automatici
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7375627469746c65 = l'app del diario lo scaricherà in secondo piano quando questa connessione lo consente.
+m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7375627469746c65 = l'app del diario la scaricherà in secondo piano quando questa connessione lo consente.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65 = la versione { $target } è disponibile
 

@@ -218,17 +218,17 @@ m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65 = lien d�
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e = emplacement
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans les appareils.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e63686f696365 = pour changer de journal, termine la configuration dans l’app solstone ou passe cette étape. tu pourras associer l’app plus tard dans la section appareils.
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e68616e646f66662e6469736d697373 = passer la configuration de l’app
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d = la configuration s’arrête.
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265 = si tu y restaures la sauvegarde de ce journal, le nouveau journal prend le relais. celui-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265 = si tu y restaures la sauvegarde de ce journal, le nouveau journal la reprend, et ce journal-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73 = autres journaux sur ce PC
 
-m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b = ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution.
+m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b = ils ont la même marque. tes appareils joignent celui qui est en cours d’exécution.
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564 = le journal dans { $path } partage cette sauvegarde chiffrée exploitée par sol pbc. un seul journal peut l’utiliser. si ce journal cesse d’effectuer des sauvegardes, réactive-les dans la sauvegarde.
 
@@ -282,9 +282,9 @@ m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e637461 = fermer aux
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f736564 = fermé aux appareils de ton réseau
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70 = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre-lui ton journal.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70 = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre ton journal à ce réseau.
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773 = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre-lui ton journal. windows peut alors te demander si journal peut utiliser le réseau. sur un compte standard, cette autorisation doit venir d’un administrateur.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773 = l’app solstone sur ce PC peut toujours s’associer depuis ici. un autre appareil pourra aussi s’associer une fois ton réseau privé activé. pour associer un téléphone ou un autre ordinateur par ton propre réseau, ouvre ton journal à ce réseau. windows peut alors te demander si journal peut utiliser le réseau. sur un compte standard, cette autorisation doit venir d’un administrateur.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564 = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
 
@@ -296,17 +296,17 @@ m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e = ouvert aux appareils
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e7473 = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée.
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e74732e77696e646f7773 = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e74732e77696e646f7773 = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e637461 = ouvrir aux appareils de ton réseau
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e646972656374 = les appareils sur le même réseau peuvent s’associer directement à ton journal.
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6469726563742e77696e646f7773 = les appareils sur le même réseau peuvent s’associer directement à ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6469726563742e77696e646f7773 = les appareils sur le même réseau peuvent s’associer directement à ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal.
 
-m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c2e77696e646f7773 = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
+m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c2e77696e646f7773 = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas joindre ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e6563746564 = jamais connecté
 
@@ -328,7 +328,7 @@ m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = associer l’app sol
 
 m6a6f75726e616c2e77696e646f77732e7061697265642e646f6e65 = terminé
 
-m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67 = "{ $label }" peut maintenant accéder à ton journal
+m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67 = "{ $label }" peut maintenant joindre ton journal
 
 m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e672e756e6e616d6564 = un nouvel appareil peut maintenant joindre ton journal
 
@@ -344,7 +344,7 @@ m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f766564 = appareil dissoci
 
 m6a6f75726e616c2e77696e646f77732e7061697265642e756e70616972 = dissocier cet appareil
 
-m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564 = ton journal est fermé aux appareils de ton réseau. aucun autre appareil ne peut encore y accéder directement. ouvre ton journal aux appareils de ton réseau ou active ton réseau privé pour associer un appareil de n’importe où. l’app solstone sur ce PC peut toujours s’associer.
+m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564 = ton journal est fermé aux appareils de ton réseau. aucun autre appareil ne peut encore le joindre directement. ouvre ton journal aux appareils de ton réseau ou active ton réseau privé pour associer un appareil de n’importe où. l’app solstone sur ce PC peut toujours s’associer.
 
 m6a6f75726e616c2e77696e646f77732e70616972696e672e636f6465 = code d’association
 
@@ -428,7 +428,7 @@ m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e68656c70 = ton journal l�
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e6c6162656c = ton nom
 
-m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = prénom, ou nom d’usage
+m6a6f75726e616c2e77696e646f77732e73657475702e6e616d652e706c616365686f6c646572 = prénom, ou comment on t’appelle
 
 m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063 = sur ce PC
 
@@ -456,7 +456,7 @@ m6a6f75726e616c2e77696e646f77732e73657475702e7469746c65 = configuration de ton j
 
 m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572 = afficher dans l’Explorateur de fichiers
 
-m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564 = lancement à l’ouverture de session échoué
+m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564 = échec : lancement à l’ouverture de session
 
 m6a6f75726e616c2e77696e646f77732e73697a652e6279746573 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } octet

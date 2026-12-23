@@ -151,7 +151,7 @@ journal.window.tiles.origin.atproto.nohandle = పబ్లిక్ టైల�
 
 journal.window.tiles.origin.file = ఫైల్ నుండి చేర్చినది
 
-journal.window.tiles.origin.file.named = { $filename } నుండి చేర్చాం
+journal.window.tiles.origin.file.named = { $filename } నుండి చేర్చినది
 
 journal.window.tiles.placeholder.browser.open.mac = solstone యాప్‌లో తెరవండి
 

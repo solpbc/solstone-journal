@@ -36,7 +36,7 @@ journal.setup.speech.cannot.start = não foi possível iniciar a instalação do
 
 journal.setup.speech.check.progress = verifique o progresso do reconhecimento de fala daqui a pouco.
 
-journal.setup.speech.retry.unavailable = nova tentativa do reconhecimento de fala indisponível
+journal.setup.speech.retry.unavailable = nova tentativa do reconhecimento de fala indisponível.
 
 journal.setup.speech.starting = a instalação do reconhecimento de fala está iniciando
 
@@ -2460,47 +2460,47 @@ journal.window.sources.months.label.october = outubro
 
 journal.window.sources.months.label.september = setembro
 
-journal.window.sources.oura.attention.auth = a Oura não aceita mais este acesso. entre de novo para continuar.
+journal.window.sources.oura.attention.auth = o Oura não aceita mais este acesso. entre de novo para continuar.
 
-journal.window.sources.oura.attention.membership = a Oura informa que esta conta não tem assinatura ativa, por isso nada novo está chegando. renove sua assinatura na Oura para continuar.
+journal.window.sources.oura.attention.membership = o Oura informa que esta conta não tem assinatura ativa, por isso nada novo está chegando. renove sua assinatura no Oura para continuar.
 
-journal.window.sources.oura.busy = há outro acesso da Oura aberto. conclua esse acesso ou tente novamente em cinco minutos.
+journal.window.sources.oura.busy = há outro login do Oura em andamento. conclua esse login ou tente novamente em cinco minutos.
 
 journal.window.sources.oura.client = ID do cliente
 
-journal.window.sources.oura.connect = entrar com a Oura
+journal.window.sources.oura.connect = entrar com o Oura
 
-journal.window.sources.oura.declined = a Oura não concluiu o acesso. tente novamente.
+journal.window.sources.oura.declined = o Oura não concluiu o acesso. tente novamente.
 
-journal.window.sources.oura.description = conecte sua conta da Oura ao seu diário.
+journal.window.sources.oura.description = conecte sua conta do Oura ao seu diário.
 
-journal.window.sources.oura.disconnect = desconectar a Oura? seu diário vai esquecer o acesso e os detalhes do app. os dados que já estão no seu diário continuam lá.
+journal.window.sources.oura.disconnect = desconectar o Oura? seu diário vai esquecer o acesso e os detalhes do app. os dados que já estão no seu diário continuam lá.
 
 journal.window.sources.oura.expired = este acesso terminou. entre de novo para recomeçar.
 
-journal.window.sources.oura.failed = seu diário não conseguiu conectar à Oura. verifique os detalhes do seu app e tente novamente.
+journal.window.sources.oura.failed = seu diário não conseguiu conectar ao Oura. verifique os detalhes do seu app e tente novamente.
 
 journal.window.sources.oura.invalid = esse endereço não corresponde a este acesso. copie o endereço completo do seu navegador e tente novamente.
 
-journal.window.sources.oura.load = seu diário não conseguiu ler sua conexão com a Oura.
+journal.window.sources.oura.load = seu diário não conseguiu ler sua conexão com o Oura.
 
 journal.window.sources.oura.manual = usar o endereço do navegador em vez disso
 
 journal.window.sources.oura.name = Oura
 
-journal.window.sources.oura.open = abrir a Oura no seu navegador
+journal.window.sources.oura.open = abrir o Oura no seu navegador
 
 journal.window.sources.oura.paste = depois de permitir o acesso, copie o endereço completo do navegador e cole aqui. a página pode dizer que não consegue abrir.
 
-journal.window.sources.oura.port = o app não conseguiu abrir a porta 8765 para o acesso da Oura. tente novamente.
+journal.window.sources.oura.port = o app não conseguiu abrir a porta 8765 para o acesso do Oura. tente novamente.
 
-journal.window.sources.oura.portal = abrir o portal de desenvolvedores da Oura
+journal.window.sources.oura.portal = abrir o portal de desenvolvedores do Oura
 
-journal.window.sources.oura.register = registre seu próprio app na Oura. adicione os dois endereços abaixo como URIs de redirecionamento.
+journal.window.sources.oura.register = registre seu próprio app no Oura. adicione os dois endereços abaixo como URIs de redirecionamento.
 
 journal.window.sources.oura.secret = segredo do cliente
 
-journal.window.sources.oura.waiting = termine de entrar com a Oura no seu navegador.
+journal.window.sources.oura.waiting = termine de entrar com o Oura no seu navegador.
 
 journal.window.sources.photos.action.pause = pausar
 

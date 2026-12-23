@@ -16,27 +16,27 @@ journal.cli.check.disk.overflow = dépassement lors du calcul de l’espace libr
 
 journal.cli.check.feedback = Ce résultat te semble incorrect pour ton ordinateur ? Une correction est la bienvenue — { $url }
 
-journal.cli.check.gpu.absent = aucun GPU utilisable trouvé. Les modèles locaux fournis exigent un GPU matériel
+journal.cli.check.gpu.absent = aucun GPU utilisable trouvé. les modèles locaux fournis exigent un GPU matériel
 
-journal.cli.check.gpu.absent.linux = aucun GPU utilisable trouvé. Les modèles locaux fournis exigent un GPU matériel avec au moins 6 Go de mémoire
+journal.cli.check.gpu.absent.linux = aucun GPU utilisable trouvé. les modèles locaux fournis exigent un GPU matériel avec au moins 6 Go de mémoire
 
 journal.cli.check.gpu.cuda.integrity = échec d’intégrité de l’environnement d’exécution CUDA
 
-journal.cli.check.gpu.low.linux = le GPU { $gpu } dispose de { $gb } Go. Les modèles locaux fournis exigent au moins 6 Go
+journal.cli.check.gpu.low.linux = le GPU { $gpu } dispose de { $gb } Go. les modèles locaux fournis exigent au moins 6 Go
 
-journal.cli.check.gpu.low.windows = le GPU { $gpu } dispose de { $gb } Go. Les modèles locaux fournis exigent au moins 6 Go
+journal.cli.check.gpu.low.windows = le GPU { $gpu } dispose de { $gb } Go. les modèles locaux fournis exigent au moins 6 Go
 
 journal.cli.check.gpu.nvidia = GPU NVIDIA avec { $gb } Go
 
 journal.cli.check.gpu.nvidia.cpu = GPU NVIDIA avec { $gb } Go ; sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.check.gpu.nvidia.low = le GPU NVIDIA dispose de { $gb } Go. Les modèles locaux fournis exigent au moins 6 Go
+journal.cli.check.gpu.nvidia.low = le GPU NVIDIA dispose de { $gb } Go. les modèles locaux fournis exigent au moins 6 Go
 
-journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA détecté, mais mémoire illisible. Impossible de savoir si le GPU est prêt
+journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA détecté, mais mémoire illisible. impossible de savoir si le GPU est prêt
 
 journal.cli.check.gpu.readiness.unknown = impossible de déterminer si le GPU est prêt : { $error }
 
-journal.cli.check.gpu.render.permission = un nœud de rendu GPU existe sous { $path }, mais ce compte ne peut pas l’ouvrir. Ajoute ton compte au groupe render avec "{ $repair }", ferme puis rouvre ta session et relance "{ $command }"
+journal.cli.check.gpu.render.permission = un nœud de rendu GPU existe sous { $path }, mais ce compte ne peut pas l’ouvrir. ajoute ton compte au groupe render avec `{ $repair }`, ferme puis rouvre ta session et relance `{ $command }`
 
 journal.cli.check.gpu.unified = GPU NVIDIA avec { $gb } Go (mémoire unifiée)
 
@@ -48,7 +48,7 @@ journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } avec { $gb } Go
 
 journal.cli.check.gpu.vulkan.cpu = GPU Vulkan { $gpu } avec { $gb } Go ; sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.check.gpu.vulkan.incomplete = aucun GPU NVIDIA trouvé et la vérification Vulkan n’a pas abouti. Impossible de savoir si le GPU est prêt
+journal.cli.check.gpu.vulkan.incomplete = aucun GPU NVIDIA trouvé et la vérification Vulkan n’a pas abouti. impossible de savoir si le GPU est prêt
 
 journal.cli.check.label.ced = ced
 
@@ -72,7 +72,7 @@ journal.cli.check.marker.unknown = [inconnu]
 
 journal.cli.check.marker.warn = [avertissement]
 
-journal.cli.check.memory.available = mémoire totale suffisante, mais seulement { $gb } Go libres pour l’instant. Ferme quelques apps avant le chargement des modèles locaux
+journal.cli.check.memory.available = mémoire totale suffisante, mais seulement { $gb } Go libres pour l’instant. ferme quelques apps avant le chargement des modèles locaux
 
 journal.cli.check.memory.eligible = { $gb } Go de mémoire, minimum de 16 Go atteint
 
@@ -96,7 +96,7 @@ journal.cli.check.platform.unsupported = { $os }/{ $arch } ne peut pas encore ex
 
 journal.cli.check.platform.windows = Windows ({ $arch })
 
-journal.cli.check.ram.low = { $gb } Go de mémoire système, c’est peu. Au moins 8 Go sont recommandés
+journal.cli.check.ram.low = { $gb } Go de mémoire système, c’est peu. au moins 8 Go sont recommandés
 
 journal.cli.check.ram.total = { $gb } Go de mémoire système
 
@@ -404,7 +404,7 @@ journal.cli.doctor.backup.history.unknown = dernière copie réussie inconnue
 
 journal.cli.doctor.backup.invalid.history = sauvegarde activée ; état consigné indisponible ; { $history }
 
-journal.cli.doctor.backup.paused.history = tu as mis la sauvegarde en pause depuis le { $date } ; { $history }
+journal.cli.doctor.backup.paused.history = sauvegarde en pause à ta demande depuis le { $date } ; { $history }
 
 journal.cli.doctor.backup.snapshot.unknown = inconnu
 
@@ -488,7 +488,7 @@ journal.cli.doctor.client.ingest.health.repair = mets l’appareil à jour ou re
 
 journal.cli.doctor.client.transport.refusal.healthy = aucun appareil n’a vu ses requêtes refusées ces 7 derniers jours
 
-journal.cli.doctor.client.transport.refusal.repair = la connexion est encombrée, mais elle n’a pas été interrompue. Signale-le si ça se reproduit
+journal.cli.doctor.client.transport.refusal.repair = la connexion est encombrée, mais elle n’a pas été interrompue ; signale-le si ça se reproduit
 
 journal.cli.doctor.clients.ledger.unavailable = registre des clients autorisés indisponible : { $reason }
 
@@ -502,9 +502,9 @@ journal.cli.doctor.config.dir.readable.home.missing = le répertoire personnel n
 
 journal.cli.doctor.config.dir.readable.home.unusable = le répertoire personnel ne permet pas la lecture et l’écriture : { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = impossible de trouver le répertoire de base du propriétaire : { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = impossible de trouver le répertoire de base du compte : { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = le répertoire de base du propriétaire Windows est lisible uniquement sous Windows
+journal.cli.doctor.config.dir.readable.owner.windows = le répertoire de base du compte Windows est lisible uniquement sous Windows
 
 journal.cli.doctor.config.restore = répare { $config_file } ou restaure-le depuis une sauvegarde
 
@@ -613,15 +613,15 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admission, { $exited } déjà terminés, { $retired } arrêtés par le journal, { $never } jamais admis
-    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } d’admissions, { $exited } déjà terminés, { $retired } arrêtés par le journal, { $never } jamais admis
-   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admissions, { $exited } déjà terminés, { $retired } arrêtés par le journal, { $never } jamais admis
+    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admission, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
+    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } d’admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
+   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admission, { $exited } déjà terminés, { $retired } arrêtés par le journal, { $never } jamais admis ; l’ordinateur avait redémarré depuis
-    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } d’admissions, { $exited } déjà terminés, { $retired } arrêtés par le journal, { $never } jamais admis ; l’ordinateur avait redémarré depuis
-   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admissions, { $exited } déjà terminés, { $retired } arrêtés par le journal, { $never } jamais admis ; l’ordinateur avait redémarré depuis
+    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admission, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
+    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } d’admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
+   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
 }
 
 journal.cli.doctor.durability.heading.aside = enregistrements de suivi mis de côté ({ $count }) :
@@ -655,17 +655,17 @@ journal.cli.doctor.execution.error = échec de la vérification : { $kind }
 journal.cli.doctor.execution.error.detail = échec de la vérification : { $kind } : { $error }
 
 journal.cli.doctor.facet.fix = { $unrouted_quantity ->
-    [one] ce segment manque dans les listes d’activités ; vérifie les déclarations de facettes avec { $doctor_command } et les dernières exécutions de sense avec { $logs_command }
-    [many] ces segments manquent dans les listes d’activités ; vérifie les déclarations de facettes avec { $doctor_command } et les dernières exécutions de sense avec { $logs_command }
-   *[other] ces segments manquent dans les listes d’activités ; vérifie les déclarations de facettes avec { $doctor_command } et les dernières exécutions de sense avec { $logs_command }
+    [one] ce segment manque dans les listes d’activités ; vérifie les déclarations de facettes avec `{ $doctor_command }` et les dernières exécutions de sense avec `{ $logs_command }`
+    [many] ces segments manquent dans les listes d’activités ; vérifie les déclarations de facettes avec `{ $doctor_command }` et les dernières exécutions de sense avec `{ $logs_command }`
+   *[other] ces segments manquent dans les listes d’activités ; vérifie les déclarations de facettes avec `{ $doctor_command }` et les dernières exécutions de sense avec `{ $logs_command }`
 }
 
 journal.cli.doctor.facet.no.active = aucun segment actif parmi les jours les plus récents
 
 journal.cli.doctor.facet.routed = { $active_quantity ->
-    [one] { $routed } sur { $active } segment actif depuis { $since } dans une facette
-    [many] { $routed } sur { $active } de segments actifs depuis { $since } dans une facette
-   *[other] { $routed } sur { $active } segments actifs depuis { $since } dans une facette
+    [one] { $routed } sur { $active } segment actif depuis { $since } classé dans une facette
+    [many] { $routed } sur { $active } de segments actifs depuis { $since } classés dans une facette
+   *[other] { $routed } sur { $active } segments actifs depuis { $since } classés dans une facette
 }
 
 journal.cli.doctor.facet.unrouted = { $active_quantity ->
@@ -852,7 +852,7 @@ journal.cli.doctor.orphan.segment.pdf.repair = ajoute un fichier { $transcript_f
 
 journal.cli.doctor.package.executable.parent = l’exécutable n’a pas de répertoire parent
 
-journal.cli.doctor.package.layout = impossible de trouver les racines du talent livré depuis le répertoire de l’exécutable { $directory }{ $newline }ancêtre parcouru : { $ancestor }{ $newline }candidat site-packages : { $site }{ $newline }copie de travail candidate ({ $pyproject } + { $git_dir }) : { $checkout }{ $newline }ancres share { $bundle }, { $layout }, { $template } : { $install }{ $newline }candidat { $journal_payload } du bundle Apple : { $embedded }
+journal.cli.doctor.package.layout = impossible de trouver les racines des talents livrés depuis le répertoire de l’exécutable { $directory }{ $newline }ancêtre parcouru : { $ancestor }{ $newline }candidat site-packages : { $site }{ $newline }copie de travail candidate ({ $pyproject } + { $git_dir }) : { $checkout }{ $newline }ancres share { $bundle }, { $layout }, { $template } : { $install }{ $newline }candidat { $journal_payload } du bundle Apple : { $embedded }
 
 journal.cli.doctor.package.missing = le répertoire { $path } manque dans la racine de l’installation { $root }
 
@@ -1097,7 +1097,7 @@ journal.cli.doctor.summary = { $total_quantity ->
         [one] avertissement
         [many] d’avertissements
        *[other] avertissements
-    }, { $skipped } ignorées, { $errors } { $error_quantity ->
+    }, ignorées : { $skipped }, { $errors } { $error_quantity ->
         [one] erreur
         [many] d’erreurs
        *[other] erreurs
@@ -1106,7 +1106,7 @@ journal.cli.doctor.summary = { $total_quantity ->
         [one] avertissement
         [many] d’avertissements
        *[other] avertissements
-    }, { $skipped } ignorées, { $errors } { $error_quantity ->
+    }, ignorées : { $skipped }, { $errors } { $error_quantity ->
         [one] erreur
         [many] d’erreurs
        *[other] erreurs
@@ -1115,7 +1115,7 @@ journal.cli.doctor.summary = { $total_quantity ->
         [one] avertissement
         [many] d’avertissements
        *[other] avertissements
-    }, { $skipped } ignorées, { $errors } { $error_quantity ->
+    }, ignorées : { $skipped }, { $errors } { $error_quantity ->
         [one] erreur
         [many] d’erreurs
        *[other] erreurs
@@ -1220,7 +1220,7 @@ journal.cli.doctor.task.pace.healthy = les tâches avancent dans les temps
 
 journal.cli.doctor.task.pace.status.unavailable = état du superviseur indisponible
 
-journal.cli.doctor.task.queue.holds.absent = aucun enregistrement de partition pour des tâches en cours ou suspendues
+journal.cli.doctor.task.queue.holds.absent = aucun enregistrement de partition pour des tâches en cours ou retenues
 
 journal.cli.doctor.task.queue.holds.clear = tous les enregistrements de partition des tâches sont en ordre
 
@@ -1532,15 +1532,15 @@ journal.cli.host.contract.build.bundle.path.format.id.must.be = contract: { $pat
 
 journal.cli.host.contract.build.bundle.schema.must.be.json.object = contract: le schéma doit être un objet { $literal_1 } : { $path }
 
-journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }Construire le paquet de contrats du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }Vérifier si le paquet est à jour sans rien écrire.{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }Racine de la copie de travail des contrats ou du paquet installé.{ $line_break }
+journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }Construire l’ensemble de contrats du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }Vérifier si l’ensemble est à jour sans rien écrire.{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }Racine de la copie de travail des contrats ou du paquet installé.{ $line_break }
 
 journal.cli.host.contract.build.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }Vérifier le paquet et les fichiers du journal par rapport à leurs schémas.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Racine de journal supplémentaire à valider (option répétable).{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }Racine de la copie de travail des contrats ou du paquet installé.{ $line_break }
+journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }Vérifier l’ensemble et les fichiers du journal par rapport à leurs schémas.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Racine de journal supplémentaire à valider (option répétable).{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }Racine de la copie de travail des contrats ou du paquet installé.{ $line_break }
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.classify.breaking.changes.bundle.malformed = le paquet de contrats de solstone journal est mal formé
+journal.cli.host.contract.classify.breaking.changes.bundle.malformed = l’ensemble de contrats de solstone journal est mal formé
 
 journal.cli.host.contract.classify.breaking.changes.format.removed.format = { $format } : format supprimé
 
@@ -1622,7 +1622,7 @@ journal.cli.host.cortex.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.down.help = usage: { $syntax }{ $line_break }{ $line_break }Arrêter le service du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
-journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Enregistrer les candidats récurrents à l’examen des facettes.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
+journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Enregistrer les candidats de facette récurrents à examiner.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
     [one] Enregistrement ou mise à jour de { $display_count } candidat de facette.
@@ -1690,7 +1690,7 @@ journal.cli.host.health.not.running = Connexion impossible : ton journal est à
 
 journal.cli.host.health.queue = { $space_2 }en file d’attente { $name } { $count }
 
-journal.cli.host.health.queue.hold = { $space_2 }queue-hold { $reason } { $details }
+journal.cli.host.health.queue.hold = { $space_2 }retenue de la file d’attente { $reason } { $details }
 
 journal.cli.host.health.rfdetr.assets = La détection d’objets fonctionne en mode dégradé, car les ressources RF-DETR sont indisponibles. Les descriptions de l’écran continuent. Utilise "{ $command }" pour vérifier ou réparer les ressources RF-DETR.
 
@@ -1724,7 +1724,7 @@ journal.cli.host.health.socket.encoding = Connexion impossible : le chemin du s
 
 journal.cli.host.health.socket.inspect = Connexion impossible : le socket callosum ne peut pas être examiné : { $reason }{ $line_break }
 
-journal.cli.host.health.socket.missing = Connexion impossible : socket callosum introuvable dans { $path }{ $line_break }
+journal.cli.host.health.socket.missing = Connexion impossible : socket callosum introuvable à l’emplacement { $path }{ $line_break }
 
 journal.cli.host.health.socket.type = le chemin ne désigne pas un socket Unix
 
@@ -1760,7 +1760,7 @@ journal.cli.host.heartbeat.oplog = impossible de créer le log de fonctionnement
 
 journal.cli.host.heartbeat.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.hosted.service.hosted.service.admission.refused = admission au service hébergé { $service } refusée : { $error }
+journal.cli.host.hosted.service.hosted.service.admission.refused = admission du service hébergé { $service } refusée : { $error }
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = impossible d’afficher l’indication du jour de l’importation : { $error }{ $line_break }
 
@@ -2012,7 +2012,7 @@ journal.cli.host.mcp.connect.pairing.closed = période d’association : fermé
 
 journal.cli.host.mcp.connect.pairing.locked = période d’association : verrouillée après trop de tentatives. ouvre la vue agents de ton journal pour obtenir un nouveau code d’association :
 
-journal.cli.host.mcp.connect.pairing.open = période d’association : ouverte (expire à { $expires_at })
+journal.cli.host.mcp.connect.pairing.open = période d’association : ouverte (expiration : { $expires_at })
 
 journal.cli.host.mcp.connect.pairing.other.door = période d’association : le code d’association actuel est destiné à un autre mode de connexion. ouvre la vue agents de ton journal pour obtenir un code d’association local :
 
@@ -2046,7 +2046,7 @@ journal.cli.host.mcp.oauth.revoke.help = usage: { $syntax }{ $line_break }{ $lin
 
 journal.cli.host.mcp.oauth.revoked.oauth.client = Client { $literal_oauth } { $client_id } révoqué.
 
-journal.cli.host.mcp.pairing.at.expires.at = Expire à { $expires_at }.
+journal.cli.host.mcp.pairing.at.expires.at = Expiration : { $expires_at }.
 
 journal.cli.host.mcp.pairing.at.it.works.only.at.your.own.domain = Le code fonctionne uniquement sur ton propre domaine.
 
@@ -2080,7 +2080,7 @@ journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $l
 
 journal.cli.host.mcp.permission.categories = Catégories : { $categories }
 
-journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }supprimer les autorisations d’une connexion.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }
+journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }supprimer les autorisations d’une connexion.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }connexion par jeton porteur, désignée par son libellé{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = Autorisation supprimée pour la connexion { $connection }.
 
@@ -2128,13 +2128,13 @@ journal.cli.host.mcp.permission.scope.whole = Portée de lecture : { $literal_w
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }niveau de détail de la localisation avec { $flag } : { $values } (par défaut : { $default }){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }définir les autorisations d’une connexion.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }type de données que la connexion peut lire (répéter pour chaque type){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }pour les lectures du journal, cette facette seulement, désignée par son nom ; répéter pour en ajouter (par défaut : le journal entier){ $line_break }
+journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }définir les autorisations d’une connexion.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }connexion par jeton porteur, désignée par son libellé{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }type de données que la connexion peut lire (répéter pour chaque type){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }pour les lectures du journal, cette facette seulement, désignée par son nom ; répéter pour en ajouter (par défaut : le journal entier){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = Autorisation de lecture { $literal_mcp } définie pour la connexion { $connection } (génération { $generation }).
 
-journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }afficher les autorisations de toutes les connexions ou d’une seule.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }
+journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }afficher les autorisations de toutes les connexions ou d’une seule.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }connexion par jeton porteur, désignée par son libellé{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }
 
-journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Effectuer une lecture { $term_8 } en tant que connexion, sans ouvrir de port.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }connexion { $term_16 }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }avec { $flag_18 }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }outil à appeler{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }arguments de l’outil sous forme d’objet { $term }{ $line_break }
+journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Effectuer une lecture { $term_8 } en tant que connexion, sans ouvrir de port.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }connexion par jeton porteur, désignée par son libellé{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }connexion { $term_16 }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }avec { $flag_18 }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }outil à appeler{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }arguments de l’outil sous forme d’objet { $term }{ $line_break }
 
 journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }Lancer le point de terminaison { $term }.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
@@ -2176,17 +2176,17 @@ journal.cli.host.mcp.status.token.unavailable = nombre de jetons : indisponible
 
 journal.cli.host.mcp.token.create.help = usage: { $syntax }{ $line_break }{ $line_break }Créer un jeton porteur pour une connexion. Le jeton s’affiche une seule fois.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }nom de la connexion à laquelle le jeton est destiné{ $line_break }
 
-journal.cli.host.mcp.token.created.bearer.token.for.label = Jeton porteur créé pour le nom { $label }.
+journal.cli.host.mcp.token.created.bearer.token.for.label = Jeton porteur créé pour le libellé { $label }.
 
 journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = Accorde l’accès avant que l’agent se connecte. Un agent déjà connecté garde son ancienne liste d’outils jusqu’à sa prochaine connexion.
 
 journal.cli.host.mcp.token.help = usage: { $syntax }{ $line_break }{ $line_break }Gérer les jetons porteurs { $term }.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }Créer un jeton porteur pour une connexion{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }Lister les jetons{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }Révoquer un jeton{ $line_break }
 
-journal.cli.host.mcp.token.list.help = usage: { $syntax }{ $line_break }{ $line_break }Lister le nom et la date de création de chaque jeton.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
+journal.cli.host.mcp.token.list.help = usage: { $syntax }{ $line_break }{ $line_break }Lister le libellé et la date de création de chaque jeton.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
-journal.cli.host.mcp.token.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }Révoquer un jeton porteur d’après son nom.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }nom du jeton à révoquer{ $line_break }
+journal.cli.host.mcp.token.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }Révoquer un jeton porteur d’après son libellé.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }libellé du jeton à révoquer{ $line_break }
 
-journal.cli.host.mcp.token.revoked.bearer.token.for.label = Jeton porteur révoqué pour le nom { $label }.
+journal.cli.host.mcp.token.revoked.bearer.token.for.label = Jeton porteur révoqué pour le libellé { $label }.
 
 journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = Enregistre ce jeton maintenant. Il ne s’affichera plus et ne pourra pas être récupéré :
 
@@ -2554,17 +2554,17 @@ journal.cli.host.service.removed.stale.launchd.plist = plist { $launchd } périm
 
 journal.cli.host.service.removed.stale.service.registration = enregistrement périmé du service supprimé
 
-journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = le lanceur du service pour la réparation du chemin de lancement n’est pas un fichier ordinaire exécutable
+journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = réparation du chemin de lancement : le lanceur du service n’est pas un fichier ordinaire exécutable
 
-journal.cli.host.service.route.repair.service.launcher.is.unavailable = le lanceur du service pour la réparation du chemin de lancement est indisponible : { $error }
+journal.cli.host.service.route.repair.service.launcher.is.unavailable = réparation du chemin de lancement : le lanceur du service est indisponible : { $error }
 
 journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = les arguments de fin de commande de l’unité de service sont invalides pour la réparation du chemin de lancement
 
 journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = la directive { $exec_start } de l’unité de service est invalide pour la réparation du chemin de lancement
 
-journal.cli.host.service.route.repair.service.unit.has.no.execstart = la directive { $exec_start } manque dans l’unité de service pour la réparation du chemin de lancement
+journal.cli.host.service.route.repair.service.unit.has.no.execstart = réparation du chemin de lancement : la directive { $exec_start } manque dans l’unité de service
 
-journal.cli.host.service.route.repair.service.unit.is.not.utf = l’unité de service pour la réparation du chemin de lancement n’est pas en UTF-8
+journal.cli.host.service.route.repair.service.unit.is.not.utf = réparation du chemin de lancement : l’unité de service n’est pas en UTF-8
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = exécute "{ $setup }" ou "{ $install }" pour l’installer.
 
@@ -2918,7 +2918,7 @@ journal.cli.host.windows.service.cannot.identify.one.running.service.task = impo
 
 journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = impossible de déterminer le répertoire des artefacts de la tâche planifiée
 
-journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = une désinstallation complète exige une identité d’installation adoptée
+journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = une désinstallation propre exige une identité d’installation adoptée
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = impossible d’effacer l’intention de mise à jour précédente : { $error }
 
@@ -2964,7 +2964,7 @@ journal.cli.host.windows.service.it.belongs.to.a.different.installation.of.the.j
 
 journal.cli.host.windows.service.it.is.registered.to.another.account = enregistré pour un autre compte
 
-journal.cli.host.windows.service.it.runs.the.journal.at.expected = exécute le journal dans { $registered }, alors que { $journal } est attendu
+journal.cli.host.windows.service.it.runs.the.journal.at.expected = il exécute le journal dans { $registered }, alors que { $journal } est attendu
 
 journal.cli.host.windows.service.journal = journal : { $error }
 
@@ -2996,7 +2996,7 @@ journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity 
 
 journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = l’état de préparation du service n’indique aucune admission du processus de transfert installé
 
-journal.cli.host.windows.service.service.readiness.identity.changed = l’identité de l’état de préparation du service a changé
+journal.cli.host.windows.service.service.readiness.identity.changed = l’identité du processus qui a signalé que le service était prêt a changé
 
 journal.cli.host.windows.service.service.run.exited.during.admission = l’exécution du service s’est terminée pendant son admission
 
@@ -3053,7 +3053,7 @@ journal.cli.host.windows.service.switch.stayed = ton journal est toujours régl�
 journal.cli.host.windows.service.switch.restart = le journal dans { $target } ne s’est pas encore arrêté. redémarre ton ordinateur avant de changer de dossier.
 
 journal.cli.host.windows.service.switch.check.folder = impossible de confirmer le passage de { $previous } à { $target }. vérifie quel dossier tu veux utiliser, puis essaie de le sélectionner à nouveau. si tu n’y arrives pas, contacte l’assistance.
-journal.cli.host.windows.service.switch.changed = les réglages du dossier de ton journal ont changé pendant le passage d’un dossier à l’autre. vérifie quel dossier tu veux utiliser avant de réessayer.
+journal.cli.host.windows.service.switch.changed = les paramètres du dossier de ton journal ont changé pendant le passage d’un dossier à l’autre. vérifie quel dossier tu veux utiliser avant de réessayer.
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot est indisponible
 
@@ -3613,7 +3613,7 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $c
 
 journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command } : erreur : le préréglage doit être non vide et en { $term } valide
 
-journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command } : erreur : { $flag } ne peut être indiqué qu'une fois
+journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command } : erreur : { $flag } ne peut être indiqué qu’une fois
 journal.cli.doctor.task.pace.retry.wait = la réflexion a échoué plusieurs fois. ton journal attend quelques minutes avant de réessayer.
 
 journal.cli.host.service.refused.agent.other = `{ $command }` n’a pas abouti : l’agent de lancement n’est pas celui que gère ton journal. ton journal n’y a pas touché.
