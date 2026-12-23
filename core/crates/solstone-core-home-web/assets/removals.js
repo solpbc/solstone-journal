@@ -84,10 +84,11 @@
   }
 
   function request(url, options) {
+    if (!originalsCtx) return window.apiJson(url, options);
+    // Anything but a read is sent once, whatever becomes of its answer.
+    if (options?.method) return originalsCtx.write(url, options);
     // Every read of the list asks for the list as it is now.
-    if (originalsCtx) return originalsCtx.read(url, Object.assign({ fresh: true }, options));
-    if (typeof window.apiJson !== 'function') return Promise.reject(new Error());
-    return window.apiJson(url, options);
+    return originalsCtx.read(url, Object.assign({ fresh: true }, options));
   }
 
   function formatBytes(bytes) {
@@ -837,19 +838,27 @@
     render();
   }
 
+  function listUrl(offset, group) {
+    return LIST_URL + '?offset=' + offset
+      + (group ? '&month=' + encodeURIComponent(group.month) + '&device=' + encodeURIComponent(group.device) : '');
+  }
+
   async function refresh() {
     const generation = ++refreshGeneration;
     const epoch = mountEpoch;
     const root = mountedRoot;
     let response;
     try {
-      response = await request(LIST_URL + '?offset=' + pageOffset + (filter
-        ? '&month=' + encodeURIComponent(filter.month) + '&device=' + encodeURIComponent(filter.device) : ''));
+      response = await request(listUrl(pageOffset, filter));
     } catch (_) {
       response = { state: 'list.register_unavailable' };
     }
     if (retired || epoch !== mountEpoch || root !== document.querySelector('[data-home-root]')
         || generation !== refreshGeneration) return false;
+    return takeList(response);
+  }
+
+  function takeList(response) {
     const validPage = Number.isSafeInteger(response?.offset) && response.offset >= 0
       && Number.isSafeInteger(response.total_rows) && response.total_rows >= 0
       && (response.next_offset === null || (Number.isSafeInteger(response.next_offset) && response.next_offset > response.offset));
@@ -997,6 +1006,8 @@
 
   function schedulePoll(action) {
     if (!currentAction(action) || action.settled || action.timer !== null || outOfView(action)) return;
+    // With the link lost or the page away, the return asks.
+    if (window.solContinuity.resting()) return;
     action.timer = window.setTimeout(function () {
       action.timer = null;
       poll(action);
@@ -1097,6 +1108,7 @@
     const tracking = track(action, selectionRows, context, {
       at: markedRows().findIndex(function (row) { return row.id === selectionRows[0].id; })
     });
+    const chosen = selected;
     run = null;
     activeAction = tracking;
     confirmation = null;
@@ -1131,9 +1143,18 @@
       }
       activeAction = null;
       showOutcome(response, { action: action, rows: tracking.rows, at: tracking.at });
-    } catch (_) {
+    } catch (error) {
       if (!currentAction(tracking)) return;
-      if (action === 'approve') {
+      // The journal says it is busy before it takes anything off the list.
+      const outcome = window.writeOutcome(error, { refused: action === 'decline' ? [409] : [] });
+      if (outcome === 'not_sent') {
+        activeAction = null;
+        selected = chosen;
+        notSent();
+      } else if (outcome !== 'unknown') {
+        activeAction = null;
+        showOutcome({ state: action === 'approve' ? 'approve.refused_before_start' : 'declined.refused' }, { action: action, rows: tracking.rows });
+      } else if (action === 'approve') {
         tracking.phase = 'unknown';
         render();
       } else {
@@ -1145,11 +1166,19 @@
     }
   }
 
+  // Nothing left the page, so the list and what was chosen in it stand.
+  function notSent() {
+    setOutcome('<p>' + escapeHtml(window.SolWrites.unsettledText('not_sent')) + '</p>');
+    render();
+  }
+
   async function submitRecover() {
     if (busy()) return;
+    const chosen = selected;
     run = null;
     confirmation = null;
     selected = new Set();
+    render();
     let response;
     try {
       response = await request(RECOVER_URL, {
@@ -1157,7 +1186,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: '{}'
       });
-    } catch (_) {
+    } catch (error) {
+      if (window.writeOutcome(error) === 'not_sent') {
+        selected = chosen;
+        notSent();
+        return;
+      }
       response = { state: 'outcome.unknown' };
     }
     const trustworthy = await refresh();
@@ -1204,7 +1238,7 @@
     }
     if (set.batches.length === 0) {
       // Nothing here can be answered for together, so look at them one by one.
-      turnTo(function () { filter = { month: group.month, device: group.device }; }, '[data-removal-action="show-all"]');
+      turnTo({ group: { month: group.month, device: group.device } }, '[data-removal-action="show-all"]');
       return;
     }
     confirmation = { kind: 'group', act: act, group: group, set: set, opener: opener };
@@ -1321,7 +1355,7 @@
         WRITE_WAIT_MS, function (late) { repliedLate(going, late); });
     } catch (error) {
       // The journal says it is busy before it touches anything.
-      return { why: error?.status === 409 ? 'refused' : 'unknown' };
+      return { why: window.writeOutcome(error, { refused: [409] }) === 'unknown' ? 'unknown' : 'refused' };
     }
     if (!currentRun(going)) return { why: 'left' };
     if (response?.state === 'declined.refused') return { why: 'notkept' };
@@ -1343,8 +1377,8 @@
     try {
       started = await post(APPROVE_URL, { review_context: review.review_context, mark_ids: batch.map(function (mark) { return mark.id; }) },
         WRITE_WAIT_MS, function (late) { repliedLate(going, late); });
-    } catch (_) {
-      return { why: 'unknown' };
+    } catch (error) {
+      return { why: window.writeOutcome(error) === 'unknown' ? 'unknown' : 'refused' };
     }
     if (!currentAction(action)) return { why: 'left' };
     if (started?.state === 'approve.refused_before_start') return { why: 'refused' };
@@ -1461,24 +1495,48 @@
   }
 
   // Another stretch of the list: a page of it, one group, or all of it again.
-  function turnTo(change, focusAt) {
-    change();
-    pageOffset = 0;
-    previousOffsets = [];
-    loadList(focusAt);
-  }
-
-  function loadList(focusAt) {
-    selected = new Set();
-    confirmation = null;
-    reviewContext = null;
-    listState = 'list.loading';
-    render();
+  // The one on the page stays, with what is selected in it, until the next has
+  // been read. Something the owner began on it meanwhile keeps it. A deletion
+  // already at work doesn't: it goes on wherever they look. When it ends while
+  // the next is being read, that read is from before, and is made again.
+  function turnTo(next, focusAt) {
     const pageCard = card;
     const pageEpoch = mountEpoch;
-    refresh().then(function () {
+    const pageAction = activeAction;
+    const pageRun = run;
+    // Moving on is not a yes to what the page was asking.
+    if (confirmation) {
+      confirmation = null;
+      render();
+    }
+    const label = window.JournalI18n.render('journal.window.home.originals.page.title');
+    originalsCtx.move(null, { mode: 'replace', label }, async function (move) {
+      let response;
+      let asked;
+      do {
+        asked = refreshGeneration;
+        response = await move.read(listUrl(next.offset || 0, next.group), { fresh: true });
+      } while (asked !== refreshGeneration);
+      if (!Number.isSafeInteger(response?.offset)) throw new Error('home: the originals list could not be read');
+      // One that was found at work has no rows of the owner's choosing.
+      const began = confirmation || run !== pageRun || (activeAction !== pageAction && activeAction?.rows.length);
+      if (card !== pageCard || mountEpoch !== pageEpoch || began || !move.commit()) return;
+      refreshGeneration += 1;
+      filter = next.group;
+      pageOffset = next.offset || 0;
+      previousOffsets = next.previous || [];
+      selected = new Set();
+      confirmation = null;
+      await takeList(response);
       if (card === pageCard && mountEpoch === pageEpoch) card?.querySelector(focusAt)?.focus();
     });
+  }
+
+  // On the return: a deletion still at work is asked about again, and a list
+  // that couldn't be read is read.
+  function returned() {
+    if (activeAction && !activeAction.settled) return poll(activeAction);
+    return listState === 'list.register_unavailable' && !busy() ? refresh() : undefined;
   }
 
   function openDeleteConfirmation(rows) {
@@ -1519,24 +1577,20 @@
           return candidate.id === control.dataset.markId;
         });
         if (action === 'previous' || action === 'next') {
-          if (action === 'next') {
-            if (nextOffset === null) return;
-            previousOffsets.push(pageOffset);
-            pageOffset = nextOffset;
-          } else {
-            if (!previousOffsets.length) return;
-            pageOffset = previousOffsets.pop();
-          }
-          loadList('.removals-card-pages button:not(:disabled)');
+          if (action === 'next' ? nextOffset === null : !previousOffsets.length) return;
+          turnTo(action === 'next'
+            ? { group: filter, offset: nextOffset, previous: previousOffsets.concat(pageOffset) }
+            : { group: filter, offset: previousOffsets.at(-1), previous: previousOffsets.slice(0, -1) },
+          '.removals-card-pages button:not(:disabled)');
           return;
         }
         const group = groups.find(function (candidate) { return groupKey(candidate) === control.dataset.markId; });
         if (action === 'open-group' && group) {
-          turnTo(function () { filter = { month: group.month, device: group.device }; }, '[data-removal-action="show-all"]');
+          turnTo({ group: { month: group.month, device: group.device } }, '[data-removal-action="show-all"]');
           return;
         }
         if (action === 'show-all') {
-          turnTo(function () { filter = null; }, '[data-removal-action="open-group"]');
+          turnTo({ group: null }, '[data-removal-action="open-group"]');
           return;
         }
         if (action === 'more-groups') {
@@ -1649,6 +1703,11 @@
   }
 
   window.HomeOriginals = {
+    // A list the journal couldn't read is said with a 200 and has no place in it.
+    async needs(read) {
+      const list = await read(listUrl(0));
+      if (!Number.isSafeInteger(list.offset)) throw new Error('home: the originals list could not be read');
+    },
     // The group whose answer was cut short by leaving the page, if any.
     left: window.HomeOriginals?.left || null,
     mount(ctx) {
@@ -1656,6 +1715,7 @@
       reportHomeReady = ctx.ready;
       retired = false;
       ctx.on(document, 'visibilitychange', viewChanged);
+      ctx.onReturn(returned);
       ctx.onDispose(function () {
         detach();
         if (originalsCtx === ctx) {
