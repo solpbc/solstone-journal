@@ -284,7 +284,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = 恢复失败：�
 
 journal.cli.backup.restore.failure.integrity.failed = 恢复失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal；{ $counters }。
 
-journal.cli.backup.restore.failure.integrity.unverified = 恢复失败：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪；{ $counters }。重新运行同一恢复命令，或改用新的 journal。
+journal.cli.backup.restore.failure.integrity.unverified = 恢复失败：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪；{ $counters }。重新运行同一恢复命令，或新建一个 journal。
 
 journal.cli.backup.restore.failure.invalid.key = 恢复失败：输入的恢复密钥与这份备份不匹配；{ $counters }。
 

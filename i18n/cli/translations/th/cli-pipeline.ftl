@@ -1562,7 +1562,7 @@ journal.cli.importer.linkedin.smallfound = การแสดงความร�
 
 journal.cli.importer.linkedin.span = วันที่ในไฟล์ส่งออกนี้: { $value }
 
-journal.cli.importer.linkedin.twoyou = แชตที่เว้นไว้เพราะมีสองโปรไฟล์ในแชตที่อาจเป็นของคุณ: { $value }
+journal.cli.importer.linkedin.twoyou = แชตที่เว้นไว้เพราะในนั้นมีสองโปรไฟล์ที่อาจเป็นของคุณ: { $value }
 
 journal.cli.importer.linkedin.undated = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
 

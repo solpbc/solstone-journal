@@ -388,7 +388,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Anche r
 
 journal.cli.backup.restore.recording.failure.integrity.failed = impossibile salvare anche il risultato: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = Non è stato possibile salvare nemmeno il risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
+journal.cli.backup.restore.recording.failure.integrity.unverified = Non è stato possibile registrare nemmeno il risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
 
 journal.cli.backup.restore.recording.failure.invalid.key = Anche registrare il risultato non è riuscito: la chiave di ripristino inserita non corrisponde a questo backup.
 
@@ -1638,7 +1638,7 @@ journal.cli.importer.linkedin.smallfound = reazioni, voti nei sondaggi, account 
 
 journal.cli.importer.linkedin.span = date in questa esportazione: { $value }
 
-journal.cli.importer.linkedin.twoyou = chat lasciata fuori perché due profili al suo interno potrebbero essere il tuo: { $value }
+journal.cli.importer.linkedin.twoyou = chat lasciata fuori perché due profili al suo interno potrebbero essere tuoi: { $value }
 
 journal.cli.importer.linkedin.undated = elementi lasciati fuori perché senza una data utilizzabile: { $value }
 

@@ -304,13 +304,13 @@ m6a6f75726e616c2e636c692e6261636b75702e7265636f766572792e6b65792e6d697373696e67 
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7570 = 无法开始恢复：你的 journal 已完成首次设置，所以无法用备份覆盖它。要使用备份，新建一个 journal，并在首次设置时选择恢复。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = 恢复失败：先前的恢复中途停止了，而它正在复制的备份不在你输入的存储位置。如果第一次输入了存储详细信息，输入相同的详细信息；如果没有输入，运行 `solstone journal recovery retry`。或者启动新 journal，并在首次设置时选择恢复。
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = 恢复已完成：{ $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }。
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = 恢复已结束，但有问题：{ $counters }；备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal（{ "reason_code=" }{ $code }）。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = 恢复结束，但有问题：{ $counters }；随后的检查无法确认备份是否完好，因此你的 journal 未设为该备份（{ "reason_code=" }{ $code }）。
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = 恢复已结束，但有问题：{ $counters }；恢复已完成，但验证证据不足（{ "reason_code=" }{ $code }）。
 
@@ -334,7 +334,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e74656
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e6661696c6564 = 恢复失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal；{ $counters }。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = 恢复失败：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪；{ $counters }。重新运行同一恢复命令，或新建一个 journal。
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e76616c69642e6b6579 = 恢复失败：输入的恢复密钥与这份备份不匹配；{ $counters }。
 
@@ -438,7 +438,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = 写入结果记录也失败：备份未通过完整性检查，可能已损坏，所以这份备份没有替换你的 journal。
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = 记录结果也失败了：随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪。
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = 写入结果记录也失败：输入的恢复密钥与这份备份不匹配。
 
@@ -582,7 +582,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = 已跳过备份（未启用或未配置）。
 
-m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = 你的备份正在关闭并删除，因此未运行此操作。
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = 你的备份留着你的部分媒体的唯一副本，所以没有对备份做任何更改。先从备份页恢复全部内容，然后重试。
 
@@ -1774,7 +1774,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }：提取输出在写入 journal 前受长度限制；异常长度已修正或截断]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = 从你的屏幕识别出的文字，可能包含识别错误。这说明当时可见的内容，不是你读过、输入过或做过的事。遮盖密码和其他机密只是尽力而为；你在屏幕描述中排除的内容不会从这些文字中移除。
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -4240,27 +4240,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = 重新检查已过时的 { "launchd" } 单元：{ $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` 未能执行：该 launch agent 不是你的 journal 所管理的。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` 未能执行：该 launch agent 的程序不是 journal 启动器。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` 未能执行：{ $path } 不是你的 journal 创建的服务文件。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = 如果是有意这样配置的，自行用 `{ $step }` 重启该服务。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = 如果是有意这样配置的，自行用 `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` 重启该服务，再用 `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }` 确认正在运行的构建。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = 如果是有意这样配置的，自行运行 `{ $step }`。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` 未能执行：该单元带有一份你的 journal 没有写入的 drop-in 配置。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` 未能执行：该单元文件不是你的 journal 所管理的。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` 未能执行：该单元的 { "ExecStart" } 不是 journal 启动器。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` 未能执行：有另一个单元响应此名称。你的 journal 没有改动它。
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` 未能执行：该单元处于意外状态。你的 journal 没有改动它。
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = 移除服务单元：{ $error }
 
@@ -4390,9 +4390,9 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = { "solstone" } 可执行文件没有所在目录
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` 无法检查位于 { $path } 的服务文件：{ $cause }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` 无法检查服务注册：{ $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = 单元超过 1 MiB
 
@@ -7958,7 +7958,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e616363657
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e70726f6d7074 = 恢复密钥：
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = this restore copies from your own storage, and your journal doesn't have the storage credentials. open your journal in a browser and enter them there. or put the storage details you started with in a JSON file, with `repository`, `backend` and `credentials`, and run this again with `--byo-credentials-file` and the file's path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = 这次恢复会从你自己的存储空间复制，但你的 journal 没有存储凭据。在浏览器中打开你的 journal 并输入这些凭据；或者把开始恢复时用的存储详细信息放进一个 JSON 文件（包含 `repository`、`backend` 和 `credentials`），再用 `--byo-credentials-file` 和该文件路径重新运行此命令。
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e6e6f = 进行中：否
 
@@ -12760,7 +12760,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = 说话�
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · 终端
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = 你的终端里显示的文字。这说明当时可见的内容，不是你读过、输入过或做过的事。遮盖密码和其他机密只是尽力而为；你在屏幕描述中排除的内容不会从这些文字中移除。
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = 话题
 

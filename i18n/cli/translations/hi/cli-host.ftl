@@ -3479,7 +3479,7 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: त�
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: त्रुटि: { $flag } सिर्फ़ एक बार दे सकते हैं
 journal.cli.doctor.task.pace.retry.wait = विश्लेषण कई बार विफल रहा। आपका जर्नल फिर कोशिश करने से पहले कुछ मिनट इंतज़ार कर रहा है।
 
-journal.cli.host.service.refused.agent.other = `{ $command }` पूरा नहीं हुआ: लोड किया गया लॉन्च एजेंट वह नहीं है जिसे आपका जर्नल प्रबंधित करता है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
+journal.cli.host.service.refused.agent.other = `{ $command }` पूरा नहीं हुआ: लॉन्च एजेंट वह नहीं है जिसे आपका जर्नल प्रबंधित करता है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
 
 journal.cli.host.service.refused.agent.program = `{ $command }` पूरा नहीं हुआ: लॉन्च एजेंट का प्रोग्राम जर्नल लॉन्चर नहीं है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
 
@@ -3487,7 +3487,7 @@ journal.cli.host.service.refused.file = `{ $command }` पूरा नहीं
 
 journal.cli.host.service.refused.restart.agent = अगर यह जानबूझकर है, तो `{ $step }` चलाकर सेवा को खुद रीस्टार्ट करें।
 
-journal.cli.host.service.refused.restart.unit = अगर यह जानबूझकर है, तो `{ $step }` चलाकर सेवा को खुद रीस्टार्ट करें, फिर `{ $check }` से चल रहा बिल्ड जाँचें।
+journal.cli.host.service.refused.restart.unit = अगर यह जानबूझकर है, तो `{ $step }` चलाकर सेवा को खुद रीस्टार्ट करें, फिर `{ $check }` से चल रहे बिल्ड की पुष्टि करें।
 
 journal.cli.host.service.refused.run = अगर यह जानबूझकर है, तो `{ $step }` खुद चलाएँ।
 

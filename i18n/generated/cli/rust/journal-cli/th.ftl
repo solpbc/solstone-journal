@@ -304,13 +304,13 @@ m6a6f75726e616c2e636c692e6261636b75702e7265636f766572792e6b65792e6d697373696e67 
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7570 = เริ่มกู้คืนไม่ได้: journal ของคุณตั้งค่าเสร็จแล้ว จึงกู้คืนทับไม่ได้ หากต้องการใช้ข้อมูลสำรอง ให้เริ่ม journal ใหม่และเลือกกู้คืนระหว่างตั้งค่า
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = กู้คืนไม่สำเร็จ: การกู้คืนครั้งก่อนหยุดกลางคัน และไม่พบข้อมูลสำรองที่กำลังคัดลอกอยู่ที่พื้นที่จัดเก็บที่คุณป้อน หากคุณป้อนรายละเอียดพื้นที่จัดเก็บไว้ในครั้งแรก ให้ป้อนค่าเดิม หากไม่ได้ป้อน ให้รัน `solstone journal recovery retry` หรือเริ่ม journal ใหม่แล้วเลือกกู้คืนระหว่างตั้งค่า
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = กู้คืนเสร็จแล้ว: { $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = กู้คืนเสร็จแต่มีปัญหา: { $counters } ข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง ({ "reason_code=" }{ $code })
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = กู้คืนเสร็จแต่มีปัญหา: { $counters } การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง ({ "reason_code=" }{ $code })
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = กู้คืนเสร็จแต่มีปัญหา: { $counters } หลักฐานยืนยันการกู้คืนไม่สมบูรณ์ ({ "reason_code=" }{ $code })
 
@@ -334,7 +334,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e74656
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e6661696c6564 = กู้คืนไม่สำเร็จ: ข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง; { $counters }
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = กู้คืนไม่สำเร็จ: การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี journal ของคุณจึงยังไม่พร้อมใช้งาน; { $counters } รันการกู้คืนเดิมอีกครั้ง หรือเริ่ม journal ใหม่แทน
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e76616c69642e6b6579 = กู้คืนไม่สำเร็จ: คีย์กู้คืนที่ป้อนไม่ตรงกับข้อมูลสำรองนี้; { $counters }
 
@@ -438,7 +438,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = บันทึกผลไม่สำเร็จด้วย: ข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย จึงไม่ได้ตั้งค่า journal ของคุณให้ใช้ข้อมูลสำรอง
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = บันทึกผลไม่สำเร็จด้วย: การตรวจสอบภายหลังยืนยันไม่ได้ว่าข้อมูลสำรองสมบูรณ์ดี journal ของคุณจึงยังไม่พร้อมใช้งาน
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = บันทึกผลไม่สำเร็จด้วย: คีย์กู้คืนที่ป้อนไม่ตรงกับข้อมูลสำรองนี้
 
@@ -582,7 +582,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = ข้ามการสำรองข้อมูล (ยังไม่ได้เปิดใช้หรือตั้งค่า)
 
-m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = กำลังปิดและลบข้อมูลสำรอง จึงไม่ได้รันรายการนี้
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = ข้อมูลสำรองเก็บสำเนาเพียงชุดเดียวของสื่อบางส่วนของคุณ จึงไม่ได้เปลี่ยนแปลงข้อมูลสำรอง กู้คืนทุกอย่างจากหน้าข้อมูลสำรองก่อน แล้วลองอีกครั้ง
 
@@ -1774,7 +1774,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: จำกัดผลการสกัดก่อนเก็บใน journal โดยปรับหรือตัดข้อความที่มีความยาวผิดปกติ]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = ข้อความที่รู้จำจากหน้าจอของคุณ อาจมีข้อผิดพลาดในการรู้จำ ข้อความนี้บอกสิ่งที่ปรากฏ ไม่ได้บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร การปิดบังรหัสผ่านและข้อมูลลับอื่น ๆ ทำเท่าที่ทำได้ และสิ่งที่คุณเว้นไว้จากคำอธิบายหน้าจอจะไม่ถูกลบออกจากข้อความนี้
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -4240,27 +4240,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = ตรวจสอบยูนิต { "launchd" } ที่ล้าสมัยอีกครั้ง: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` ไม่สำเร็จ: เอเจนต์เริ่มงานไม่ใช่ตัวที่ journal จัดการ จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` ไม่สำเร็จ: โปรแกรมของเอเจนต์เริ่มงานไม่ใช่ตัวเรียกใช้งาน journal จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` ไม่สำเร็จ: { $path } ไม่ใช่ไฟล์บริการที่ journal สร้าง จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่ด้วยตนเองด้วย `{ $step }`
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่ด้วยตนเองด้วย `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = หากตั้งใจให้เป็นเช่นนั้น ให้รัน `{ $step }` ด้วยตนเอง
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` ไม่สำเร็จ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` ไม่สำเร็จ: ไฟล์ยูนิตไม่ใช่ไฟล์ที่ journal จัดการ จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` ไม่สำเร็จ: { "ExecStart" } ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` ไม่สำเร็จ: มียูนิตอื่นใช้ชื่อนี้ จึงปล่อยไว้ตามเดิม
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` ไม่สำเร็จ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ จึงปล่อยไว้ตามเดิม
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = นำยูนิตบริการออก: { $error }
 
@@ -4390,9 +4390,9 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = ไฟล์ปฏิบัติการ { "solstone" } ไม่มีไดเรกทอรีที่เก็บไฟล์
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` ตรวจสอบไฟล์บริการที่ { $path } ไม่ได้: { $cause }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = ยูนิตมีขนาดเกิน 1 MiB
 
@@ -5514,7 +5514,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = โ�
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = สิ่งที่โปรไฟล์ของคุณระบุไว้ในวันที่ { $value } ไม่ใช่เหตุการณ์ที่เกิดขึ้นในวันนั้น
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6368617473 = LinkedIn chats, not brought in: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6368617473 = แชต LinkedIn ที่ไม่ได้นำเข้า: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = ความคิดเห็นบน LinkedIn
 
@@ -5526,7 +5526,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = หลักสูตร LinkedIn Learning ที่เรียนจบแล้ว
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections, events and messages from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = นำเข้าโพสต์ ความคิดเห็น การเชื่อมต่อ งานกิจกรรม และข้อความของคุณจากไฟล์ส่งออกของ LinkedIn
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = ฉบับร่างบทความ ที่เว้นไว้: { $value }
 
@@ -5558,13 +5558,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = ไม
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = การติดตามบน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765647261667473 = message drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765647261667473 = ฉบับร่างข้อความที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765736164646564 = messages added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765736164646564 = ข้อความที่เพิ่มแล้ว: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e616d656c6573736e6f746573 = invitation notes left out because the export doesn't say which chat they belong to: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e616d656c6573736e6f746573 = โน้ตในคำเชิญที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้บอกว่าอยู่ในแชตใด: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e65776368617473 = LinkedIn chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e65776368617473 = แชต LinkedIn ที่มีข้อความให้เพิ่ม: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = ไฟล์นี้ดูไม่ใช่ไฟล์เก็บถาวรข้อมูลชุดที่ใหญ่กว่าของ LinkedIn ขอไฟล์ชุดนั้นแล้วนำเข้า ZIP นั้น
 
@@ -5572,7 +5572,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = �
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = โพสต์บน LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616368 = how far back to bring in LinkedIn messages
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616368 = นำเข้าข้อความ LinkedIn ย้อนหลังไปถึงเมื่อใด
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = การแสดงความรู้สึกบน LinkedIn
 
@@ -5624,7 +5624,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = วันที่ในไฟล์ส่งออกนี้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e74776f796f75 = chat left out because two profiles in it could be yours: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e74776f796f75 = แชตที่เว้นไว้เพราะในนั้นมีสองโปรไฟล์ที่อาจเป็นของคุณ: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = รายการที่เว้นไว้เพราะไม่มีวันที่ที่ใช้ได้: { $value }
 
@@ -5634,7 +5634,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = �
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = โพสต์ ความคิดเห็น การแสดงความรู้สึก การโหวต และรีโพสต์ที่เว้นไว้เพราะเวลาเชื่อถือไม่ได้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c616365646d65737361676573 = messages left out because the export doesn't say which chat they belong to: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c616365646d65737361676573 = ข้อความที่เว้นไว้เพราะไฟล์ส่งออกไม่ได้บอกว่าอยู่ในแชตใด: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = อ่านไฟล์เหล่านี้ไม่ได้: { $value }
 
@@ -7958,7 +7958,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e616363657
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e70726f6d7074 = คีย์กู้คืน:
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = this restore copies from your own storage, and your journal doesn't have the storage credentials. open your journal in a browser and enter them there. or put the storage details you started with in a JSON file, with `repository`, `backend` and `credentials`, and run this again with `--byo-credentials-file` and the file's path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = การกู้คืนนี้คัดลอกจากพื้นที่จัดเก็บของคุณเอง และ journal ของคุณไม่มีข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บ เปิด journal ในเบราว์เซอร์แล้วป้อนข้อมูลที่นั่น หรือใส่รายละเอียดพื้นที่จัดเก็บที่เริ่มต้นไว้ในไฟล์ JSON โดยมี `repository`, `backend` และ `credentials` แล้วรันคำสั่งนี้อีกครั้งพร้อม `--byo-credentials-file` และพาธของไฟล์
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e6e6f = กำลังดำเนินการ: ไม่
 
@@ -12760,7 +12760,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = ผู�
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · เทอร์มินัล
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = ข้อความที่แสดงในเทอร์มินัลของคุณ ข้อความนี้บอกสิ่งที่ปรากฏ ไม่ได้บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร การปิดบังรหัสผ่านและข้อมูลลับอื่น ๆ ทำเท่าที่ทำได้ และสิ่งที่คุณเว้นไว้จากคำอธิบายหน้าจอจะไม่ถูกลบออกจากข้อความนี้
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = หัวข้อ
 

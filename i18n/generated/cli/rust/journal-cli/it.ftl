@@ -304,13 +304,13 @@ m6a6f75726e616c2e636c692e6261636b75702e7265636f766572792e6b65792e6d697373696e67 
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e616c72656164792e7365742e7570 = non è stato possibile avviare il ripristino: il tuo diario è già configurato e il ripristino non può sovrascriverlo. per usare un backup, avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = restore failed: an earlier restore stopped partway, and the backup it was copying isn't at the storage you entered. if you entered storage details the first time, enter the same ones. if you didn't, run `solstone journal recovery retry`. or start a new journal and choose restore during setup.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e626567756e2e6261636b75702e6e6f742e666f756e64 = ripristino non riuscito: un ripristino precedente si è fermato a metà e il backup che stava copiando non si trova nell'archiviazione che hai inserito. se avevi inserito i dettagli di archiviazione la prima volta, inserisci gli stessi. altrimenti esegui `solstone journal recovery retry`. oppure avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = ripristino completato: { $counters }, { "integrity_ok=" }{ $integrity }, { "resumable=" }{ $resumable }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = ripristino terminato con un problema: { $counters }. il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo ({ "reason_code=" }{ $code }).
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = restore finished with a problem: { $counters }; the check afterward couldn't confirm the backup is intact, so your journal isn't set to the backup ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = ripristino terminato con un problema: { $counters }; il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è impostato sul backup ({ "reason_code=" }{ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = ripristino terminato con un problema: { $counters }. il ripristino è completo, ma le evidenze sono parziali ({ "reason_code=" }{ $code }).
 
@@ -334,7 +334,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e74656
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e6661696c6564 = ripristino non riuscito: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo; { $counters }.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = restore failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet; { $counters }. run the same restore again, or start a new journal instead.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e746567726974792e756e7665726966696564 = ripristino non riuscito: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso; { $counters }. esegui di nuovo lo stesso ripristino, oppure avvia un nuovo diario.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e696e76616c69642e6b6579 = ripristino non riuscito: la chiave di ripristino inserita non corrisponde a questo backup; { $counters }.
 
@@ -438,7 +438,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e66616
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e6661696c6564 = impossibile salvare anche il risultato: il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo.
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Recording the result also failed: the check afterward couldn't confirm the backup is intact, so your journal isn't ready to use yet.
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e746567726974792e756e7665726966696564 = Non è stato possibile registrare nemmeno il risultato: il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è ancora pronto per l'uso.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e696e76616c69642e6b6579 = Anche registrare il risultato non è riuscito: la chiave di ripristino inserita non corrisponde a questo backup.
 
@@ -590,7 +590,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Backup saltato (non attivo o non configurato).
 
-m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = il tuo backup si sta disattivando e viene eliminato, quindi questa operazione non è stata eseguita.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = il tuo backup tiene l'unica copia di alcuni dei tuoi contenuti multimediali, quindi non è stata fatta nessuna modifica al backup. ripristina prima tutto dalla pagina del backup, poi riprova.
 
@@ -1794,7 +1794,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: output dell'estrazione limitato prima del salvataggio nel diario. lunghezza anomala ripulita o troncata]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = testo riconosciuto dai tuoi schermi. può contenere errori di riconoscimento. indica ciò che era visibile, non ciò che hai letto, digitato o fatto. la mascheratura di password e altri segreti è fatta al meglio possibile; ciò che lasci fuori dalle descrizioni degli schermi non viene rimosso da questo testo.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 
@@ -4502,27 +4502,27 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e72656164792e74696d656f7574 = 
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7265636865636b2e7374616c652e6c61756e6368642e756e6974 = nuovo controllo dell'unità { "launchd" } non aggiornata: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` didn't go through: the launch agent isn't the one your journal manages. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e6f74686572 = `{ $command }` non è stato eseguito: il launch agent non è quello gestito dal tuo diario. il tuo diario non lo ha toccato.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` didn't go through: the launch agent's program isn't a journal launcher. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e6167656e742e70726f6772616d = `{ $command }` non è stato eseguito: il programma del launch agent non è un launcher del diario. il tuo diario non lo ha toccato.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` didn't go through: { $path } isn't a service file your journal created. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{ $command }` non è stato eseguito: { $path } non è un file di servizio creato dal tuo diario. il tuo diario non lo ha toccato.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = if that's deliberate, restart the service yourself with `{ $step }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = se è intenzionale, riavvia tu il servizio con `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = if that's deliberate, restart the service yourself with `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, then confirm the running build with `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = se è intenzionale, riavvia tu il servizio con `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, poi conferma la build in esecuzione con `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = if that's deliberate, run `{ $step }` yourself.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = se è intenzionale, esegui tu `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` didn't go through: the unit carries a drop-in your journal didn't write. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e64726f70696e = `{ $command }` non è stato eseguito: l'unità ha un drop-in che il tuo diario non ha scritto. il tuo diario non l'ha toccata.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` didn't go through: the unit file isn't the one your journal manages. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e66696c65 = `{ $command }` non è stato eseguito: il file di unità non è quello gestito dal tuo diario. il tuo diario non lo ha toccato.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` didn't go through: the unit's { "ExecStart" } isn't a journal launcher. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6c61756e63686572 = `{ $command }` non è stato eseguito: { "ExecStart" } dell'unità non è un launcher del diario. il tuo diario non l'ha toccata.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` didn't go through: a different unit answers to this name. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e6e616d65 = `{ $command }` non è stato eseguito: a questo nome risponde un'altra unità. il tuo diario non l'ha toccata.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` didn't go through: the unit is in an unexpected state. your journal left it alone.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e756e69742e7374617465 = `{ $command }` non è stato eseguito: l'unità è in uno stato imprevisto. il tuo diario non l'ha toccata.
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e72656d6f76652e736572766963652e756e6974 = rimozione dell'unità del servizio: { $error }
 
@@ -4652,9 +4652,9 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e70726576696f75732e736
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e7468652e736f6c73746f6e652e65786563757461626c652e6861732e6e6f2e636f6e7461696e696e672e6469726563746f7279 = l'eseguibile di { "solstone" } non ha una directory superiore
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` couldn't check the service file at { $path }: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e66696c65 = `{ $command }` non ha potuto controllare il file di servizio in { $path }: { $cause }
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` couldn't check the service registration: { $cause }
+m6a6f75726e616c2e636c692e686f73742e736572766963652e756e636865636b65642e726567697374726174696f6e = `{ $command }` non ha potuto controllare la registrazione del servizio: { $cause }
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e756e69742e657863656564732e6d6962 = l'unità supera 1 MiB
 
@@ -5834,7 +5834,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636172656572 = il t
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6361726565726e6f7465 = ciò che il tuo profilo riportava in data { $value }, non qualcosa che è successo quel giorno
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6368617473 = LinkedIn chats, not brought in: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6368617473 = chat di LinkedIn, non importate: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6d6d656e74 = commento di LinkedIn
 
@@ -5846,7 +5846,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f6e6e656374696f6
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e636f75727365 = corso di LinkedIn Learning completato
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = bring in your posts, comments, connections, events and messages from a LinkedIn export
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6465736372697074696f6e = importa i tuoi post, commenti, collegamenti, eventi e messaggi da un'esportazione di LinkedIn
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e647261667473 = bozze di articoli, lasciate fuori: { $value }
 
@@ -5878,13 +5878,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d65646961 = la fot
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d656d626572666f6c6c6f77 = seguito su LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765647261667473 = message drafts, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765647261667473 = bozze di messaggi, lasciate fuori: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765736164646564 = messages added: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6d657373616765736164646564 = messaggi aggiunti: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e616d656c6573736e6f746573 = invitation notes left out because the export doesn't say which chat they belong to: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e616d656c6573736e6f746573 = note di invito lasciate fuori perché l'esportazione non dice a quale chat appartengono: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e65776368617473 = LinkedIn chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e65776368617473 = chat di LinkedIn con messaggi da aggiungere: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e6e6f7468696e67 = questo non sembra l'archivio dati più grande di LinkedIn. richiedi quello e importa il suo ZIP.
 
@@ -5892,7 +5892,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7061727469616c = co
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e706f7374 = post di LinkedIn
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616368 = how far back to bring in LinkedIn messages
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616368 = da quando importare i messaggi di LinkedIn
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7265616374696f6e = reazione di LinkedIn
 
@@ -5944,7 +5944,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e736d616c6c666f756e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e7370616e = date in questa esportazione: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e74776f796f75 = chat left out because two profiles in it could be yours: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e74776f796f75 = chat lasciata fuori perché due profili al suo interno potrebbero essere tuoi: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6461746564 = elementi lasciati fuori perché senza una data utilizzabile: { $value }
 
@@ -5954,7 +5954,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e6e616d6564 = co
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c61636564 = post, commenti, reazioni, voti e post diffusi lasciati fuori perché i loro orari non sono affidabili: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c616365646d65737361676573 = messages left out because the export doesn't say which chat they belong to: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e706c616365646d65737361676573 = messaggi lasciati fuori perché l'esportazione non dice a quale chat appartengono: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6c696e6b6564696e2e756e7265616461626c65 = non è stato possibile leggere questi file: { $value }
 
@@ -8368,7 +8368,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e616363657
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e70726f6d7074 = chiave di ripristino:
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = this restore copies from your own storage, and your journal doesn't have the storage credentials. open your journal in a browser and enter them there. or put the storage details you started with in a JSON file, with `repository`, `backend` and `credentials`, and run this again with `--byo-credentials-file` and the file's path.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e73746f726167652e6e6565646564 = questo ripristino copia dal tuo spazio di archiviazione e il tuo diario non ha le credenziali di archiviazione. apri il tuo diario in un browser e inseriscile lì. oppure metti i dettagli di archiviazione con cui hai iniziato in un file JSON, con `repository`, `backend` e `credentials`, ed esegui di nuovo questo comando con `--byo-credentials-file` e il percorso del file.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e6e6f = In corso: no
 
@@ -13814,7 +13814,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e737065616b6572 = Parlante
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e636c6f636b = { $clock } · terminale
 
-m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
+m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e7465726d696e616c2e6e6f74696365 = testo mostrato nel tuo terminale. indica ciò che era visibile, non ciò che hai letto, digitato o fatto. la mascheratura di password e altri segreti è fatta al meglio possibile; ciò che lasci fuori dalle descrizioni degli schermi non viene rimosso da questo testo.
 
 m6a6f75726e616c2e636c692e7468696e6b2e6d61726b646f776e2e746f70696373 = Temi
 

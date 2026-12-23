@@ -332,7 +332,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ရလ�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = ရလဒ်ကိုလည်း မှတ်တမ်းတင်၍ မရပါ: အရန်မိတ္တူသည် အချက်အလက် မှန်ကန်ပြည့်စုံမှု စစ်ဆေးချက် မအောင်မြင်ပါ။ ပျက်စီးနေနိုင်သဖြင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ။
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = ရလဒ်ကို သိမ်းဆည်းခြင်းလည်း မအောင်မြင်ပါ: နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။
+journal.cli.backup.restore.recording.failure.integrity.unverified = ရလဒ်ကိုလည်း မှတ်တမ်းတင်၍ မရပါ: နောက်ဆက်တွဲ စစ်ဆေးမှုက အရန်မိတ္တူ ပျက်စီးမှု မရှိကြောင်း အတည်မပြုနိုင်သဖြင့် သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။
 
 journal.cli.backup.restore.recording.failure.invalid.key = ရလဒ်ကိုလည်း မှတ်တမ်းတင်၍ မရပါ: ထည့်ထားသည့် ပြန်ရယူကီးသည် ဤအရန်မိတ္တူနှင့် မကိုက်ညီပါ။
 

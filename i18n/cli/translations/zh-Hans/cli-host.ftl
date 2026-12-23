@@ -3405,7 +3405,7 @@ journal.cli.host.service.refused.file = `{ $command }` 未能执行：{ $path } 
 
 journal.cli.host.service.refused.restart.agent = 如果是有意这样配置的，自行用 `{ $step }` 重启该服务。
 
-journal.cli.host.service.refused.restart.unit = 如果是有意这样配置的，自行用 `{ $step }` 重启该服务，再用 `{ $check }` 确认正在运行的版本。
+journal.cli.host.service.refused.restart.unit = 如果是有意这样配置的，自行用 `{ $step }` 重启该服务，再用 `{ $check }` 确认正在运行的构建。
 
 journal.cli.host.service.refused.run = 如果是有意这样配置的，自行运行 `{ $step }`。
 

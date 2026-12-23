@@ -3632,7 +3632,7 @@ journal.cli.host.service.refused.unit.dropin = `{ $command }` n’a pas abouti 
 
 journal.cli.host.service.refused.unit.file = `{ $command }` n’a pas abouti : le fichier d’unité n’est pas celui que gère ton journal. ton journal n’y a pas touché.
 
-journal.cli.host.service.refused.unit.launcher = `{ $command }` n’a pas abouti : le { $exec_start } de l’unité n’est pas un lanceur du journal. ton journal n’y a pas touché.
+journal.cli.host.service.refused.unit.launcher = `{ $command }` n’a pas abouti : la directive { $exec_start } de l’unité n’est pas un lanceur du journal. ton journal n’y a pas touché.
 
 journal.cli.host.service.refused.unit.name = `{ $command }` n’a pas abouti : une autre unité répond à ce nom. ton journal n’y a pas touché.
 
