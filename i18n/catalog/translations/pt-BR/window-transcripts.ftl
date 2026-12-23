@@ -2845,7 +2845,7 @@ journal.window.transcripts.response.detail.invalid.stream.format = Formato de fl
 
 journal.window.transcripts.response.detail.invalid.stretch.body = Corpo de período inválido
 
-journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = a modalidade precisa ser { $slot1 }
+journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = modality precisa ser { $slot1 }
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = A mídia bruta não está mais disponível
 
@@ -2857,9 +2857,9 @@ journal.window.transcripts.response.detail.segment.modality.is.already.analyzed 
 
 journal.window.transcripts.response.detail.segment.not.found = Segmento não encontrado
 
-journal.window.transcripts.response.detail.source.and.sentence.id.name.the = a fonte e { $slot1 } identificam a fala
+journal.window.transcripts.response.detail.source.and.sentence.id.name.the = source e { $slot1 } identificam a fala
 
-journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = quem falou é { $slot1 }, { $slot2 } ou { $slot3 }
+journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = speaker é { $slot1 }, { $slot2 } ou { $slot3 }
 
 journal.window.transcripts.response.detail.the.delete.task.stopped = a tarefa de exclusão parou
 
