@@ -98,7 +98,7 @@ journal.window.dashboard.lock.now.hint = bloquear o painel agora
 
 journal.window.dashboard.lock.prompt = digite o PIN do seu diário
 
-journal.window.dashboard.lock.recover = no dispositivo onde o seu diário fica, escolha 'remover PIN do painel' no app diário. se o seu diário fica em um computador, você pode executar este comando lá.
+journal.window.dashboard.lock.recover = no dispositivo onde o seu diário fica, escolha 'remover o PIN do painel' no app diário. se o seu diário fica em um computador, você pode executar este comando lá.
 
 journal.window.dashboard.lock.retry = tentar novamente
 
