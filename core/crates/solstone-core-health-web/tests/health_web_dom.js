@@ -491,7 +491,7 @@ function glanceFor(crashed, staleHeartbeats, searchIndex = null, attention = {})
   context.crashedEntries = crashed;
   context.staleHeartbeats = staleHeartbeats;
   context.searchIndex = searchIndex;
-  context.brainSnapshot = attention.brain || null;
+  context.brainSnapshot = attention.brain || { state: 'ready' };
   context.deviceVerdict = attention.device || null;
   context.clients = attention.clients || [];
   vm.runInContext(`
@@ -508,7 +508,7 @@ function glanceFor(crashed, staleHeartbeats, searchIndex = null, attention = {})
       crashed: new Map(crashedEntries.map(name => [name, {}])),
       health: { stale_heartbeats: staleHeartbeats },
       searchIndex,
-      connected: true, heldWorkCurrent: true, heldWorkSnapshot: null,
+      connected: true, heldWorkCurrent: true, heldWorkSnapshot: null, agentErrorsLoaded: true,
       backupView: { tone: 'neutral' },
     };
     ${extractGlanceFunction(loadHealthSource())}
@@ -704,7 +704,7 @@ function createDeviceEnvironment() {
     registeredClients: null, registeredClientsFailed: false, registeredClientsObservedAt: null,
     clients: new Map(), localHost: 'local', hostCapabilities: {desktop_capture: true}, agents: new Map(), imports: new Map(),
     services: new Map([['observe', {}]]), crashed: new Map(), health: {}, connected: true,
-    heldWorkCurrent: true, heldWorkSnapshot: null,
+    heldWorkCurrent: true, heldWorkSnapshot: null, agentErrorsLoaded: true,
     backupView: { tone: 'neutral' },
   };
   const context = vm.createContext({
@@ -712,7 +712,7 @@ function createDeviceEnvironment() {
     document: doc, elements, state, Date: ControlledDate, clock, console: { warn() {} },
     window: { createViewReady: () => () => {}, location: { hash: '' } },
     requestAnimationFrame: fn => fn(), CustomEvent: class { constructor(type) { this.type = type; } },
-    STALE_MS: 30000, brainSnapshot: null, connectError: false, updateClients() {},
+    STALE_MS: 30000, brainSnapshot: { state: 'ready' }, connectError: false, updateClients() {},
     serviceName: value => value, relativeTime: value => String(value), ageAgo: value => String(value),
     fetch: async () => ({ ok: true, json: async () => ({ clients: [] }) }),
   });
@@ -897,7 +897,7 @@ test('unknown device knowledge cannot mute a diagnosed fault or fabricate a fail
     env.state.crashed.clear();
     env.context.brainSnapshot = { state: 'blocked', headline: 'brain diagnosis' };
     assert.strictEqual(env.verdict().vars.headline, 'brain diagnosis');
-    env.context.brainSnapshot = null;
+    env.context.brainSnapshot = { state: 'ready' };
     env.state.searchIndex = { state: 'failing', text: 'index diagnosis' };
     assert.strictEqual(env.verdict().vars.headline, 'index diagnosis');
     env.state.clients.set('local', { lastSeen: env.clock.now - 30000 });
@@ -1138,7 +1138,7 @@ test('holds require queued work at their scope even while unrelated work is acti
 test('failed or expired status retains dated hold evidence and only a snapshot clears it', async () => {
   const env = createHeldWorkEnvironment();
   env.state.loadedAt = env.clock.now;
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_CHECKING');
   env.context.window.location.hash = '#processingHolds';
   env.receive({ held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } });
   assert.strictEqual(env.section.scrolledIntoView, true);
@@ -1172,7 +1172,7 @@ test('held work grace window suppresses unavailable verdict before first authori
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
 
   env.state.loadedAt = env.clock.now;
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_CHECKING');
 
   env.state.work = { error: 'unreadable' };
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
@@ -1602,8 +1602,7 @@ test('the import band gets its own calm row with a pause that only covers older 
   }
 });
 
-function createBackupEnvironment() {
-  const env = createDeviceEnvironment();
+function createBackupEnvironment(env = createDeviceEnvironment()) {
   const { doc, context, state } = env;
   state.registeredClients = [];
   const section = doc.createElement('section');
@@ -1665,6 +1664,121 @@ test('backup producer facts survive failed refresh and recover without a mislead
   assert.strictEqual(env.facts.querySelector('details'), null);
   assert.strictEqual(env.doc.activeElement, env.summary,
     'removing resolved technical details keeps keyboard focus at the backup status');
+});
+
+// Every read the top line rests on, through the page's own loaders and from the
+// state the page opens with. Each read waits until the test settles it.
+function createVerdictEnvironment() {
+  const env = createBackupEnvironment(createHeldWorkEnvironment());
+  const { context, elements, doc } = env;
+  const source = loadHealthSource();
+  const routes = { info: '/app/health/api/info', devices: '/app/network/api/clients',
+    state: '/app/health/api/state', backup: '/app/backup/status' };
+  const reads = {};
+  const ask = route => new Promise((resolve, reject) => { reads[route] = { resolve, reject }; });
+  elements.healthGlance = doc.createElement('div');
+  elements.healthGlanceSentence = doc.createElement('p');
+  Object.assign(context, {
+    brainSnapshot: null, setTimeout: () => 0, clearTimeout() {}, getJson: ask,
+    fetch: route => ask(route).then(payload => ({ ok: true, json: async () => payload })),
+    renderBrainHealth() {}, renderStoragePrivacy() {}, renderIntegrityCard() {}, renderBacklogState() {},
+    seedAgentErrors() {}, loadMediaBacklog() {},
+    // The page's device card redraws the line when its list arrives or fails.
+    updateObserve: () => context.updateStatusSummary(),
+    renderWorkProgress: work => { env.state.work = work; },
+    updateStatusSummary: () => vm.runInContext('renderGlanceVerdict(selection = selectGlanceSentence(state, Date.now()))', context),
+  });
+  vm.runInContext(
+    sourceBlock(source, 'function formatGlanceSentence(', 'function updateStatusSummary(')
+    + sourceBlock(source, 'function clearHealthStateError(', 'function renderBacklogVerdict(')
+    + sourceBlock(source, 'function renderAgentErrorsState(', 'function renderMediaBacklog(')
+    + sourceBlock(source, 'let healthStateRequest = null;', 'function renderStoragePrivacy(')
+    + 'Object.assign(state, (() => { ' + sourceBlock(source, 'const state = {', 'const escapeHtml =') + ' return state; })());'
+    + sourceBlock(source, 'const healthInfoReady =', "fetch('/app/stats/api/usage"),
+    context,
+  );
+  const settled = async () => { for (let i = 0; i < 6; i += 1) await new Promise(resolve => setImmediate(resolve)); };
+  const start = () => vm.runInContext('loadRegisteredClients(); loadHealthState(); loadBackupStatus(); updateStatusSummary()', context);
+  const payloads = {
+    info: { hostname: 'studio', brain: { state: 'ready' } },
+    devices: { clients: [] },
+    // No integrity receipt yet: a new journal's answer, and still an answer.
+    state: { work: {}, search_index: { state: 'ok' }, integrity: null, agent_errors: { ok: true, items: [] } },
+    backup: backupSnapshot(successfulBackup),
+  };
+  const answer = async (name, payload = payloads[name]) => {
+    if (name === 'live') env.receive({});
+    else reads[routes[name]].resolve(payload);
+    await settled();
+  };
+  const fail = async name => {
+    reads[routes[name]].reject(new Error('read failed'));
+    await settled();
+  };
+  const drawn = () => ({ key: context.selection.key, warns: elements.healthGlance.classList.contains('glance-attention') });
+  start();
+  return { ...env, start, answer, fail, drawn, payloads };
+}
+
+const VERDICT_READS = ['live', 'info', 'devices', 'state', 'backup'];
+
+test('the top line says it is checking until every read is in, whichever is last', async () => {
+  for (const last of VERDICT_READS) {
+    const others = VERDICT_READS.filter(name => name !== last);
+    for (const order of [others, [...others].reverse()]) {
+      const env = createVerdictEnvironment();
+      assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_CHECKING', warns: false });
+      for (const name of order) {
+        await env.answer(name);
+        assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_CHECKING', warns: false }, `${name} in, ${last} out`);
+      }
+      await env.answer(last);
+      assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_OK', warns: false }, `${last} last`);
+    }
+  }
+});
+
+test('a real problem shows while other reads are still out', async () => {
+  const failing = { state: 'failing', text: 'search needs attention' };
+  const env = createVerdictEnvironment();
+  await env.answer('state', { ...env.payloads.state, search_index: failing });
+  assert.strictEqual(env.context.selection.vars.headline, failing.text);
+  assert.strictEqual(env.drawn().warns, true);
+});
+
+test('a read that fails or never answers reads as unavailable until its answer lands', async () => {
+  const unavailable = { info: 'HEALTH_GLANCE_BRAIN_ATTENTION', devices: 'HEALTH_GLANCE_DEVICES_UNAVAILABLE',
+    state: 'HEALTH_GLANCE_WORK_UNAVAILABLE', backup: 'HEALTH_GLANCE_BACKUP' };
+  for (const [name, key] of Object.entries(unavailable)) {
+    const env = createVerdictEnvironment();
+    for (const other of VERDICT_READS) if (other !== name) await env.answer(other);
+    await env.fail(name);
+    assert.deepStrictEqual(env.drawn(), { key, warns: true }, `${name} failed`);
+  }
+  // The shell ends a device read itself, so only the other three can stay out.
+  for (const name of ['info', 'state', 'backup']) {
+    const env = createVerdictEnvironment();
+    for (const other of VERDICT_READS) if (other !== name) await env.answer(other);
+    assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_CHECKING');
+    env.clock.now += 30000;
+    env.context.updateStatusSummary();
+    assert.deepStrictEqual(env.drawn(), { key: unavailable[name], warns: true }, `${name} never answered`);
+    await env.answer(name);
+    assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_OK', warns: false }, `${name} answered late`);
+  }
+});
+
+test('a settled top line holds through a refresh, and a failed refresh is not all well', async () => {
+  const env = createVerdictEnvironment();
+  for (const name of VERDICT_READS) await env.answer(name);
+  env.start();
+  assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_OK');
+  await env.fail('state');
+  assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+  env.start();
+  assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+  await env.answer('state');
+  assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_OK');
 });
 
 test('Health backup verification describes one checked part and rejects invalid selectors', async () => {
@@ -2906,7 +3020,7 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
   const source = loadHealthSource();
   const context = vm.createContext({
     window: { JournalI18n: null },
-    brainSnapshot: null,
+    brainSnapshot: { state: 'ready' },
     connectError: false,
     STALE_MS: 30000,
     GLANCE_DEVICES_ACTION: { href: '#registeredClientsCard', label: 'view devices' },
@@ -2931,6 +3045,8 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
     clients: new Map(),
     services: new Map([['convey', {}]]),
     connected: true,
+    heldWorkCurrent: true,
+    agentErrorsLoaded: true,
     health: {},
     backupView: { tone: 'neutral', text: '' },
     searchIndex: null,

@@ -77,6 +77,11 @@
         updateStatusSummary();
       }
     });
+  // Settled either way: with no snapshot after this, the read failed.
+  healthInfoReady.then(() => {
+    state.healthInfoSettled = true;
+    updateStatusSummary();
+  });
 
   fetch('/app/stats/api/usage?day=' + todayKey())
     .then(r => {
@@ -102,7 +107,9 @@
     loadedAt: Date.now(),
     queuedWorkAuthoritySeen: false,
     backupConfigured: false,
-    backupView: { tone: 'unavailable', text: window.JournalI18n.render('journal.window.health.text.checking.backup.status') },
+    backupView: { tone: 'neutral', pending: true, text: window.JournalI18n.render('journal.window.health.text.checking.backup.status') },
+    healthInfoSettled: false,
+    healthStateFailed: false,
     integrity: null,
     journalDisk: null,
     integrityBusy: false,
@@ -1445,6 +1452,8 @@
   }
 
   function renderHealthStateError(error) {
+    state.healthStateFailed = true;
+    updateStatusSummary();
     const errorHost = document.querySelector('[data-health-state-error]');
     if (!errorHost) {
       logHealthError(error, 'health state fetch failed');
@@ -1636,6 +1645,7 @@
     const data = agentErrors || {};
     state.agentErrorsOk = data.ok !== false;
     state.agentErrorsLoaded = true;
+    state.healthStateFailed = false;
     seedAgentErrors(Array.isArray(data.items) ? data.items : []);
     if (elements.glanceErrorsValue) {
       // G3-202: a missing count is not zero. The glance may never paint a
@@ -4261,6 +4271,25 @@
     return null;
   }
 
+  // The all-clear rests on every read below. One still out reads as checking;
+  // one that failed, or is out past this limit, reads as unavailable until its
+  // answer lands. The limit is the shell's own bound for a read to start.
+  const GLANCE_READ_LIMIT_MS = 30000;
+
+  function selectUnsettledGlance(state, now) {
+    const late = now - state.loadedAt >= GLANCE_READ_LIMIT_MS;
+    const stateOut = !state.agentErrorsLoaded;
+    if (state.healthStateFailed || (stateOut && late)) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    if (!brainSnapshot && (state.healthInfoSettled || late)) {
+      return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: window.JournalI18n.render('journal.window.health.visible.text.processing.status.unavailable') } };
+    }
+    if (state.backupView.pending && late) {
+      return { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: window.JournalI18n.render('journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now') } };
+    }
+    if (stateOut || !brainSnapshot || state.backupView.pending || !state.heldWorkCurrent) return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
+    return null;
+  }
+
 	  function selectGlanceSentence(state, now) {
     const activeAgents = Array.from(state.agents.values()).filter(agent => agent.event !== 'finish' && agent.event !== 'error').length;
     const activeImports = Array.from(state.imports.values()).filter(imp => imp.event !== 'completed' && imp.event !== 'error').length;
@@ -4344,6 +4373,9 @@
       return { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: state.backupView.text },
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } };
     }
+
+    const unsettled = selectUnsettledGlance(state, now);
+    if (unsettled) return unsettled;
 
 	    if (activeAgents > 0 || activeImports > 0) {
       const catchingUp = activeAgents + activeImports;
@@ -7207,6 +7239,9 @@
 
   // Connection health indicator — updated every 5s
   let connectionHealthTimer = setInterval(updateConnectionHealth, 5000);
+
+  // A read still out at the limit turns the top line without any other event.
+  setTimeout(updateStatusSummary, GLANCE_READ_LIMIT_MS);
 
   // Pause intervals when tab is hidden
   document.addEventListener('visibilitychange', () => {
