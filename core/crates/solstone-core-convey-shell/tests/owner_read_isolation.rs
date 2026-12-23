@@ -758,7 +758,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 182, "Must classify all 182 live GET routes");
+    assert_eq!(table.len(), 183, "Must classify all 183 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
