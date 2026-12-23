@@ -2594,7 +2594,7 @@ journal.cli.maintenance.list.empty = Nenhuma rotina de manutenção encontrada.
 
 journal.cli.maintenance.list.heading.description = DESCRIÇÃO
 
-journal.cli.maintenance.list.heading.every = A CADA
+journal.cli.maintenance.list.heading.every = CICLO
 
 journal.cli.maintenance.list.heading.id = ID
 
@@ -2608,7 +2608,7 @@ journal.cli.maintenance.list.status.missing = ausente
 
 journal.cli.maintenance.list.status.nothere = n/a
 
-journal.cli.maintenance.list.status.synced = sincronizada
+journal.cli.maintenance.list.status.synced = em dia
 
 journal.cli.maintenance.missing.root = usage: { $syntax }{ $line_break }{ $command }: erro: os seguintes argumentos são obrigatórios: { $argument }
 
