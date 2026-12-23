@@ -4082,14 +4082,15 @@
         evidence: { error: backfillError },
       });
     }
-    // Work an owner can act on comes first; work no retry can help sits apart
-    // at the end, so the two never read as one list.
+    // What failed and can be tried again comes first, then work that only
+    // waits. Files no retry can help come last, in their own part of the list.
     const rows = [...new Map(holds.map(hold => [hold.key, hold])).values()];
+    const part = hold => failedHold(hold) ? 0 : !unretryableHold(hold) ? 1 : unreadableHold(hold) ? 3 : 2;
     const inTime = (a, b) => {
       const [left, right] = [a.day || '~', b.day || '~'];
       return left < right ? -1 : left > right ? 1 : 0;
     };
-    return [...rows.filter(hold => !unretryableHold(hold)).sort(inTime), ...rows.filter(unretryableHold).sort(inTime)];
+    return rows.sort((a, b) => part(a) - part(b) || inTime(a, b));
   }
 
   // The list's rows: the steps that failed on one day share a row and one
@@ -4215,20 +4216,24 @@
 
   function restoreHeldPlace(section) {
     if (!heldPlace) return;
-    const row = Array.from(section.querySelector('[data-held-work-rows]').children).find(item => item.dataset.key === heldPlace.key);
+    const row = Array.from(section.querySelectorAll('.held-work-row')).find(item => item.dataset.key === heldPlace.key);
     if (!row) return;
     heldPlace = null;
     heldWorkDeepLinkScrolled = true;
-    section.querySelector('[data-held-work-list]').open = true;
+    row.closest('[data-held-list]').open = true;
     requestAnimationFrame(() => {
       row.scrollIntoView({ block: 'center' });
       row.querySelector('a')?.focus?.({ preventScroll: true });
     });
   }
 
+  // A file that can't be processed however often it is tried.
+  function unreadableHold(hold) {
+    return hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream';
+  }
+
   function unretryableHold(hold) {
-    return hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream'
-      || hold.reason === 'backfill_consolidation_failed';
+    return unreadableHold(hold) || hold.reason === 'backfill_consolidation_failed';
   }
 
   // Set-aside work that failed and a retry could finish. The headline and the
@@ -4281,15 +4286,48 @@
   }
 
   let heldWorkDeepLinkScrolled = false;
-  let heldWorkPage = 0;
+  // The page each part of the list is on.
+  const heldWorkPage = { work: 0, files: 0 };
   const HELD_WORK_PAGE_SIZE = 30;
+
+  // One page of a part's rows, with that part's page buttons drawn to match.
+  function heldWorkPageRows(section, part, holds) {
+    const pages = Math.max(1, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE));
+    const placed = heldPlace ? holds.findIndex(hold => hold.key === heldPlace.key) : -1;
+    if (placed >= 0) heldWorkPage[part] = Math.floor(placed / HELD_WORK_PAGE_SIZE);
+    const page = heldWorkPage[part] = Math.min(heldWorkPage[part], pages - 1);
+    const list = section.querySelector(`[data-held-list="${part}"]`);
+    const pager = list?.querySelector('nav');
+    if (pager) {
+      pager.hidden = pages === 1;
+      pager.querySelector('span').textContent = window.JournalI18n.render('journal.window.health.work.hold.page', [['page', String(page + 1)], ['pages', String(pages)]]);
+      const previous = pager.querySelector('[data-held-previous]');
+      const next = pager.querySelector('[data-held-next]');
+      previous.disabled = page === 0;
+      next.disabled = page === pages - 1;
+      // The new page may be shorter than the one it replaces, so the list's
+      // top comes into view. Focus stays on the button, or on its neighbour
+      // once the button has nowhere left to go.
+      const turn = (button, other, by) => {
+        heldWorkPage[part] = page + by;
+        renderHeldWork();
+        list.scrollIntoView({ block: 'start' });
+        (button.disabled ? other : button).focus({ preventScroll: true });
+      };
+      previous.onclick = () => turn(previous, next, -1);
+      next.onclick = () => turn(next, previous, 1);
+    }
+    return holds.slice(page * HELD_WORK_PAGE_SIZE, (page + 1) * HELD_WORK_PAGE_SIZE);
+  }
 
   function renderHeldWork() {
     const section = document.getElementById('processingHolds');
     if (!section) return;
     const setAside = setAsideHolds();
     const queuedHolds = queuedWorkHolds(state.heldWorkSnapshot);
-    const holds = [...queuedHolds, ...heldRows(setAside)];
+    const files = setAside.filter(unreadableHold);
+    const work = [...queuedHolds, ...heldRows(setAside.filter(hold => !unreadableHold(hold)))];
+    const holds = [...work, ...files];
     const inventory = state.work?.inventory;
     // Work that left the list and is held again is a new failure.
     if (inventory) {
@@ -4303,29 +4341,26 @@
     section.dataset.current = String(current);
     const summaryEl = section.querySelector('[data-held-work-summary]');
     if (summaryEl) {
+      const itemCount = counted => counted.reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
       const queueAggregate = queuedHolds.find(hold => hold.key === 'queue');
-      const countedHolds = [...(queueAggregate ? [queueAggregate] : queuedHolds), ...setAside];
-      const totalItems = countedHolds.reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
-      const retryableItems = setAside.filter(failedHold).length + countedHolds
-        .filter(hold => queuedHolds.includes(hold))
-        .reduce((sum, hold) => sum + (Number(hold.count) || 1), 0);
+      const queuedItems = itemCount(queueAggregate ? [queueAggregate] : queuedHolds);
+      const totalItems = itemCount(setAside);
+      const retryableItems = setAside.filter(failedHold).length;
       const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
+      const total = (id, items) => window.JournalI18n.render(id, [['total', fmtInt(items)], ['quantity', window.JournalI18n.cardinalQuantity(items)]]);
+      const lines = [];
       if (totalItems > 0) {
-        summaryEl.hidden = false;
-        summaryEl.textContent = (retryableItems > 0 && retryableItems < totalItems)
+        lines.push(retryableItems > 0 && retryableItems < totalItems
           ? window.JournalI18n.render('journal.window.health.work.hold.summary.retryable', [
               ['total', fmtInt(totalItems)],
               ['retryable', fmtInt(retryableItems)],
               ['total_quantity', window.JournalI18n.cardinalQuantity(totalItems)],
             ])
-          : window.JournalI18n.render('journal.window.health.work.hold.summary.all', [
-              ['total', fmtInt(totalItems)],
-              ['quantity', window.JournalI18n.cardinalQuantity(totalItems)],
-            ]);
-      } else {
-        summaryEl.hidden = true;
-        summaryEl.textContent = '';
+          : total('journal.window.health.work.hold.summary.aside', totalItems));
       }
+      if (queuedItems > 0) lines.push(total('journal.window.health.work.hold.summary.all', queuedItems));
+      summaryEl.hidden = lines.length === 0;
+      summaryEl.textContent = lines.join(' ');
     }
     const notice = section.querySelector('[data-held-work-notice]');
     const fmtTs = (ms) => window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(ms) : new Date(ms).toLocaleString();
@@ -4334,25 +4369,28 @@
       : window.JournalI18n.render('journal.window.health.visible.text.queued.work.status.is.unavailable');
     notice.hidden = current;
     const rows = section.querySelector('[data-held-work-rows]');
-    if (heldPlace && holds.some(hold => hold.key === heldPlace.key)) heldWorkPage = Math.floor(holds.findIndex(hold => hold.key === heldPlace.key) / HELD_WORK_PAGE_SIZE);
-    heldWorkPage = Math.min(heldWorkPage, Math.max(0, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE) - 1));
-    const visible = holds.slice(heldWorkPage * HELD_WORK_PAGE_SIZE, (heldWorkPage + 1) * HELD_WORK_PAGE_SIZE);
-    const pager = section.querySelector('[data-held-work-pages]');
-    if (pager) {
-      pager.hidden = holds.length <= HELD_WORK_PAGE_SIZE;
-      pager.querySelector('span').textContent = window.JournalI18n.render('journal.window.health.work.hold.page', [['page', String(heldWorkPage + 1)], ['pages', String(Math.max(1, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE)))]]);
-      const previous = pager.querySelector('[data-held-previous]');
-      const next = pager.querySelector('[data-held-next]');
-      previous.disabled = heldWorkPage === 0;
-      next.disabled = (heldWorkPage + 1) * HELD_WORK_PAGE_SIZE >= holds.length;
-      previous.onclick = () => { heldWorkPage -= 1; renderHeldWork(); };
-      next.onclick = () => { heldWorkPage += 1; renderHeldWork(); };
+    const fileRows = section.querySelector('[data-held-file-rows]');
+    section.querySelector('[data-held-list="work"]').hidden = work.length === 0;
+    // Work the queue is holding was never set aside, so it goes by its own name.
+    section.querySelector('[data-held-work-label]').textContent = window.JournalI18n.render(work.length > queuedHolds.length
+      ? 'journal.window.health.disclosure.label.review.items.on.hold' : 'journal.window.health.label.view.queued.work');
+    const fileList = section.querySelector('[data-held-list="files"]');
+    fileList.hidden = files.length === 0;
+    if (files.length) {
+      const count = files.reduce((sum, hold) => sum + hold.count, 0);
+      const days = new Set(files.map(hold => hold.day)).size;
+      fileList.querySelector('[data-held-files-line]').textContent = window.JournalI18n.render('journal.window.health.work.hold.files.aside', [
+        ['count', count.toLocaleString(window.JournalI18n.formatLocale)], ['quantity', window.JournalI18n.cardinalQuantity(count)],
+        ['days', days.toLocaleString(window.JournalI18n.formatLocale)], ['days_quantity', window.JournalI18n.cardinalQuantity(days)],
+      ]);
     }
+    const visible = [...heldWorkPageRows(section, 'work', work), ...heldWorkPageRows(section, 'files', files)];
     const keys = new Set(visible.map(hold => hold.key));
-    for (const row of Array.from(rows.children)) {
-      if (!keys.has(row.dataset.key)) rows.removeChild(row);
+    for (const row of Array.from(section.querySelectorAll('.held-work-row'))) {
+      if (!keys.has(row.dataset.key)) row.remove();
     }
-    const existingRows = new Map(Array.from(rows.children).map(row => [row.dataset.key, row]));
+    const existingRows = new Map(Array.from(section.querySelectorAll('.held-work-row')).map(row => [row.dataset.key, row]));
+    const drawn = new Map([[rows, 0], [fileRows, 0]]);
     for (const hold of visible) {
       let row = existingRows.get(hold.key);
       if (!row) {
@@ -4376,8 +4414,12 @@
         feedback.dataset.retryFeedback = '';
         feedback.setAttribute('role', 'status');
         row.append(line, retry, guidance, feedback, details);
-        rows.appendChild(row);
       }
+      // Only a row out of its place moves, so a refresh leaves focus alone.
+      const host = unreadableHold(hold) ? fileRows : rows;
+      const place = drawn.get(host);
+      if (host.children[place] !== row) host.insertBefore(row, host.children[place] || null);
+      drawn.set(host, place + 1);
       const names = { daily: window.JournalI18n.render('journal.window.health.status.daily.processing'), activity: window.JournalI18n.render('journal.window.health.status.activity.processing'),
         segment: window.JournalI18n.render('journal.window.health.status.segment.processing'), flush: window.JournalI18n.render('journal.window.health.status.finishing.activities'), weekly: window.JournalI18n.render('journal.window.health.status.weekly.reflection'),
         indexer: window.JournalI18n.render('journal.window.health.status.search.updates') };
@@ -4590,7 +4632,7 @@
     heldWorkDeepLinkScrolled = true;
     const section = document.getElementById('processingHolds');
     if (!section) return;
-    const list = section.querySelector('[data-held-work-list]');
+    const list = section.querySelector('[data-held-list="work"]');
     if (list) list.open = true;
     requestAnimationFrame(() => section.scrollIntoView({ block: 'start' }));
   }

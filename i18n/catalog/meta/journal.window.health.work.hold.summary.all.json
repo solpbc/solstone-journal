@@ -1,6 +1,6 @@
 {
-  "description": "Status view, set-aside work. Summary count when all or no holds are retryable.",
-  "context": "Journal window. Status view, set-aside work. Total items on hold across the journal.",
+  "description": "Status view, set-aside work. How much work the queue is holding for a safety check, after the line about set-aside items.",
+  "context": "Journal window. Status view, set-aside work. Total items the queue is holding.",
   "bundles": [
     "journal-window"
   ],
