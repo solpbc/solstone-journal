@@ -64,25 +64,7 @@ pub enum CopyIngestOutcome {
     },
 }
 
-/// Optional metadata override supplied alongside a copy upload (used when an
-/// asset arrived between scans or in test fixtures).
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
-pub struct CopyMetadataOverride {
-    #[serde(default)]
-    pub captured_at: Option<String>,
-    #[serde(default)]
-    pub caption: Option<String>,
-    #[serde(default)]
-    pub latitude: Option<f64>,
-    #[serde(default)]
-    pub longitude: Option<f64>,
-    #[serde(default)]
-    pub horizontal_accuracy_m: Option<f64>,
-    #[serde(default)]
-    pub original_filename: Option<String>,
-    #[serde(default)]
-    pub camera: Option<String>,
-}
+pub use solstone_core_import_sources::image::pending::CopyMetadataOverride;
 
 pub(crate) fn validate_jpeg(bytes: &[u8]) -> Result<(u32, u32), String> {
     if bytes.is_empty() {

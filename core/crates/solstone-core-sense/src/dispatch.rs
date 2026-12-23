@@ -65,6 +65,14 @@ pub trait SenseWorkerScope {
 }
 
 pub trait SenseExecutor: Send + Sync {
+    /// Explicit repairs may revisit a parked attachment. Automatic hosts
+    /// consult the same retry clock and capabilities as scheduled discovery.
+    fn admit_attachment(
+        &self,
+        _item: &solstone_core_format::content::segment_items::PendingRawAttachment,
+    ) -> bool {
+        true
+    }
     fn worker_scope(&self, _handler: &str) -> Option<Box<dyn SenseWorkerScope>> {
         None
     }

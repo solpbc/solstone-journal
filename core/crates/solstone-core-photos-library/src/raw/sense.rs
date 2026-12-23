@@ -416,11 +416,88 @@ pub(super) fn verify_revision(path: &Path, input: &Input) -> Result<(), String> 
     }
 }
 
+// A direct upload may have released its staging copy. Rebuild only the
+// derived preview, using the original and both digests from this revision.
+pub(super) fn restore_direct_preview(
+    journal: &Path,
+    path: &Path,
+    input: &Input,
+) -> Result<(), String> {
+    let dir = segment_dir(journal, &input.receipt)?;
+    let name = input
+        .retained_source_file
+        .as_deref()
+        .filter(|s| is_safe_photo_selector(s) && is_library_photo_original_filename(s))
+        .ok_or("missing retained original")?;
+    let original = dir.join(name);
+    let meta = fs::symlink_metadata(&original).map_err(|e| e.to_string())?;
+    if !meta.is_file()
+        || meta.len() > super::ORIGINAL_MAX_BYTES
+        || Some(meta.len()) != input.retained_source_bytes
+    {
+        return Err("invalid retained original".into());
+    }
+    let bytes = fs::read(original).map_err(|e| e.to_string())?;
+    if Some(bytes.len() as u64) != input.retained_source_bytes
+        || Some(format!("{:x}", Sha256::digest(&bytes))) != input.retained_source_sha256
+    {
+        return Err("retained original changed".into());
+    }
+    let format = image::guess_format(&bytes).map_err(|e| e.to_string())?;
+    let preview = super::preview_from_original(&bytes, format).map_err(|e| e.to_string())?;
+    if preview.len() as u64 != input.bytes
+        || format!("{:x}", Sha256::digest(&preview)) != input.sha256
+    {
+        return Err("preview revision changed".into());
+    }
+    let _lock = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        &dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    if path != dir.join(LIBRARY_PHOTO_RAW)
+        || !eligible_directory(&dir)
+        || !read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)?.is_some_and(|live| {
+            live.receipt.same_receipt(&input.receipt)
+                && live.sha256 == input.sha256
+                && live.retained_source_sha256 == input.retained_source_sha256
+        })
+        || !has_explicit_import_attachment(journal, &input.receipt)?
+    {
+        return Err("photo input changed during preview repair".into());
+    }
+    super::atomic_replace(path, &preview, super::FILE_MODE).map_err(|e| e.to_string())?;
+    sync_directory(&dir)?;
+    verify_revision(path, input)
+}
+
 fn verify_or_request_replacement(journal: &Path, path: &Path, input: &Input) -> Result<(), String> {
     if revision_matches(path, input)? {
         return Ok(());
     }
     if let Some(cs) = &input.collection_source {
+        if has_explicit_import_attachment(journal, &input.receipt)? {
+            let repair = restore_direct_preview(journal, path, input);
+            if repair.is_err() {
+                let dir = segment_dir(journal, &input.receipt)?;
+                let _lock = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+                    &dir,
+                    LockOptions::default(),
+                )
+                .map_err(|e| e.to_string())?;
+                if eligible_directory(&dir)
+                    && let Some(mut live) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)?
+                    && live.receipt.same_receipt(&input.receipt)
+                    && let Some(proof) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT)?
+                    && proof["status"] == "pending"
+                    && !revision_matches(path, input)?
+                {
+                    live.needs_original = true;
+                    write_json(&dir, LIBRARY_PHOTO_INPUT, &live)?;
+                }
+            }
+            return repair;
+        }
         if !revision_matches(path, input)?
             && !super::removed_by_owner(journal, &input.receipt)
             && let Some(receipt_id) = input.receipt.receipt_id.as_deref()
@@ -515,7 +592,9 @@ fn collection_photo_authorized(journal: &Path, dir: &Path, input: &Input) -> Res
     let Some(cs) = input.collection_source.as_ref() else {
         return Ok(false);
     };
-    if collection_photo_paused(journal, Some(&cs.collection_hash))? {
+    if collection_photo_paused(journal, Some(&cs.collection_hash))?
+        && !has_explicit_import_attachment(journal, &input.receipt)?
+    {
         return Ok(false);
     }
     let Some(live) = read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)? else {
@@ -945,9 +1024,24 @@ fn collection_hash_for_repair(
     Ok(None)
 }
 
-fn repair_paused(journal: &Path, collection_hash: Option<&str>) -> Result<bool, String> {
+fn repair_paused(
+    journal: &Path,
+    dir: &Path,
+    obs: &solstone_core_segment::photo_observation::PhotoObservation,
+    collection_hash: Option<&str>,
+) -> Result<bool, String> {
     if let Some(chash) = collection_hash {
-        collection_photo_paused(journal, Some(chash))
+        if !collection_photo_paused(journal, Some(chash))? {
+            return Ok(false);
+        }
+        let coord = PhotoSegmentCoordinate {
+            day: obs.source.day.clone(),
+            stream: PHOTOS_SOURCE.into(),
+            segment: obs.source.segment.clone(),
+        };
+        let result = read_json::<serde_json::Value>(dir, LIBRARY_PHOTO_RESULT)?;
+        let id = result.as_ref().and_then(|v| v["receipt_id"].as_str());
+        Ok(!eligible_directory(dir) || !super::direct_import_at(journal, &coord, id)?)
     } else {
         Ok(load_holding_state(journal)?.paused)
     }
@@ -972,7 +1066,7 @@ fn repair_legacy_photo(
         PhotoObservationState::Pending | PhotoObservationState::TransientFailure
     ) && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
     {
-        if cancelled() || repair_paused(journal, collection_hash)? {
+        if cancelled() || repair_paused(journal, dir, &obs, collection_hash)? {
             return Ok(false);
         }
         let settled = solstone_core_import_sources::image::settle_exhausted_photo_observation(
@@ -992,7 +1086,7 @@ fn repair_legacy_photo(
     {
         return Ok(true);
     }
-    if cancelled() || repair_paused(journal, collection_hash)? {
+    if cancelled() || repair_paused(journal, dir, &obs, collection_hash)? {
         return Ok(false);
     }
     match solstone_core_import_sources::image::retry_photo_observation_checked(
@@ -1180,7 +1274,7 @@ fn repair_kept(
                             .is_none_or(|a| a.received_at <= cloud.received_at))
             });
             if cloud_superseded {
-                if cancelled() || repair_paused(journal, col_hash.as_deref())? {
+                if cancelled() || repair_paused(journal, dir, &obs, col_hash.as_deref())? {
                     return Ok(false);
                 }
                 retire_missing_result_keep(dir, None)?;
@@ -1190,7 +1284,7 @@ fn repair_kept(
         };
         match matched_receipt {
             Some(rec) => {
-                if cancelled() || repair_paused(journal, col_hash.as_deref())? {
+                if cancelled() || repair_paused(journal, dir, &obs, col_hash.as_deref())? {
                     return Ok(false);
                 }
                 if !same_coord(&rec) {
@@ -1261,7 +1355,7 @@ fn repair_kept(
                 )
                 && live_obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
             {
-                if cancelled() || repair_paused(journal, col_hash.as_deref())? {
+                if cancelled() || repair_paused(journal, dir, &obs, col_hash.as_deref())? {
                     return Ok(false);
                 }
                 let settled =
@@ -1285,7 +1379,7 @@ fn repair_kept(
     if Timestamp::now().as_second() < at {
         return Ok(true);
     }
-    if cancelled() || repair_paused(journal, col_hash.as_deref())? {
+    if cancelled() || repair_paused(journal, dir, &obs, col_hash.as_deref())? {
         return Ok(false);
     }
     let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {

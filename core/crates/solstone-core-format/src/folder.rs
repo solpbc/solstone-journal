@@ -622,7 +622,8 @@ fn opt_time(record: &Map<String, Value>, key: &str) -> Result<Option<ZonedDateTi
     }
 }
 
-fn check_relative_path(path: &str) -> Result<(), &'static str> {
+/// Check a stored or incoming activity path against the folder wire rules.
+pub fn check_relative_path(path: &str) -> Result<(), &'static str> {
     if path.is_empty() || path.len() > MAX_PATH_BYTES {
         return Err("must be 1 to 1024 bytes");
     }

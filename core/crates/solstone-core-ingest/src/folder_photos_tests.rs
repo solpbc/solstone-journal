@@ -1454,7 +1454,7 @@ async fn ac3_separate_metadata_ack_preserves_pending_pixels_and_stale_non_copy_s
         LINUX_CID,
         "20261207",
         "110000_300",
-        folder_meta,
+        folder_meta.clone(),
         &lines,
         &[],
     )
@@ -1477,6 +1477,100 @@ async fn ac3_separate_metadata_ack_preserves_pending_pixels_and_stale_non_copy_s
         "source: folder uploads must leave wanted/state.json byte-identical"
     );
 
+    let delta = collection_root(root, &col).join("folder-delta.json");
+    for (i, unknown) in [Some(&delta), Some(&wanted_path), None]
+        .into_iter()
+        .enumerate()
+    {
+        if let Some(path) = unknown {
+            fs::write(path, b"broken").unwrap();
+        }
+        let mut events = lines.clone();
+        events[0]["path"] = format!("another-{i}.jpg").into();
+        for status in ["ok", "duplicate"] {
+            let (code, body) = post_folder_activity(
+                &app,
+                LINUX_CID,
+                "20261207",
+                "110000_300",
+                folder_meta.clone(),
+                if unknown == Some(&delta) && status == "duplicate" {
+                    &lines
+                } else {
+                    &events
+                },
+                &[],
+            )
+            .await;
+            if unknown == Some(&delta) && status == "ok" {
+                // A damaged delta prevents the linkage write itself. Keep
+                // this failure distinct from an unavailable count.
+                assert_eq!(code, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+                assert_eq!(body["reason_code"], "journal_write_failed");
+                assert!(body.get("metadata_ack").is_none());
+                continue;
+            }
+            assert_eq!(code, StatusCode::OK, "{body}");
+            assert_eq!(body["status"], status);
+            if unknown.is_some() {
+                assert!(body.get("metadata_ack").is_none(), "{body}");
+            } else {
+                let ack: MetadataAck =
+                    serde_json::from_value(body["metadata_ack"].clone()).unwrap();
+                ack.validate().unwrap();
+                assert_eq!(
+                    ack.pending_pixels_remaining,
+                    ack_ok.pending_pixels_remaining
+                );
+                assert!(!ack.releases_pending_pixels);
+            }
+        }
+        if delta.exists() {
+            fs::remove_file(&delta).unwrap();
+        }
+        fs::write(&wanted_path, &before_wanted).unwrap();
+    }
+    let decisions = collection_root(root, &col).join("selection/decisions.json");
+    let before = fs::read(&decisions).unwrap();
+    fs::remove_file(&decisions).unwrap();
+    let mut added = lines.clone();
+    added[0]["path"] = "new.jpg".into();
+    for status in ["ok", "duplicate"] {
+        let (code, body) = post_folder_activity(
+            &app,
+            LINUX_CID,
+            "20261207",
+            "110000_300",
+            folder_meta.clone(),
+            &added,
+            &[],
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK, "{body}");
+        assert_eq!(body["status"], status);
+        assert!(body.get("metadata_ack").is_none(), "{body}");
+    }
+    fs::write(&decisions, before).unwrap();
+    let mut empty = folder_meta.clone();
+    empty["id"] = "empty-ack".into();
+    for status in ["ok", "duplicate"] {
+        let (code, body) = post_folder_activity(
+            &app,
+            LINUX_CID,
+            "20261207",
+            "110000_300",
+            empty.clone(),
+            &lines,
+            &[],
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK, "{body}");
+        assert_eq!(body["status"], status);
+        let ack: MetadataAck = serde_json::from_value(body["metadata_ack"].clone()).unwrap();
+        ack.validate().unwrap();
+        assert_eq!(ack.pending_pixels_remaining, 0);
+        assert!(!ack.releases_pending_pixels);
+    }
     // Falsification: stale wanted_revision on POST .../non-copy -> "deferred", wanted/state.json untouched.
     let stale_report = WantedNonCopyReport {
         collection: col.clone(),

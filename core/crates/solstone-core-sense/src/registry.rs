@@ -282,6 +282,18 @@ pub fn is_historical_email_attachment(journal: &Path, file: &Path) -> bool {
             })
 }
 
+pub use solstone_core_format::content::segment_items::PendingRawAttachment;
+
+/// A capability change only wakes files waiting for that capability.
+pub fn attachment_wakes(
+    item: &PendingRawAttachment,
+    thinking: impl FnOnce() -> bool,
+    pdf: impl FnOnce() -> bool,
+) -> bool {
+    (item.wait.as_deref() == Some("blocked") && item.thinking_off && thinking())
+        || (item.wait.as_deref() == Some("reader") && item.pdf_worker_missing && pdf())
+}
+
 /// Recheck processing policy when a queued email attachment read actually starts.
 pub fn email_attachment_held(journal: &Path, file: &Path) -> bool {
     !solstone_core_system::processing::processing_allowed(journal)

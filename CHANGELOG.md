@@ -33,6 +33,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a photo you uploaded could disappear from your journal if you also had it in a folder you stopped syncing. your journal could also skip a photo after getting a damaged copy from a folder.
+- after an interruption, your journal could skip photos from a folder or use an old date to decide which photos to bring in from Apple Photos.
+- on a phone, your journal could stop trying to describe a picture too soon in an email or an imported post.
 - this is a security fix. if you switched providers while a request was waiting for confidential processing, your journal could send that request to the new provider. your journal can't tell whether that happened. it now stops the request if the provider changes while it waits.
 - this is a security fix. if you changed the address for your own model, the new service could receive the key you saved for the previous one. your journal can't tell whether that happened. your journal now clears the old key when you change the address.
 - on your computer, the built-in model could stop waking up after several idle breaks. it now wakes when work is waiting. when the model stops for battery or schedule settings, it finishes the work it started first. plugging back in during that work no longer leaves thinking paused.

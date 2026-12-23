@@ -63,29 +63,7 @@ const MAX_ORIGINAL_PIXELS: u64 = 100_000_000;
 const DERIVED_PREVIEW_JPEG_QUALITY: u8 = 85;
 const PHOTO_ORIGINAL_EXTENSIONS: [&str; 5] = ["jpg", "jpeg", "png", "webp", "gif"];
 
-/// Source metadata persisted on `library_photo_input.json` for collection-scoped
-/// deliveries (watched folders and scoped libraries).
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
-pub(super) struct CollectionInputSource {
-    pub collection: PhotoCollectionRef,
-    pub collection_hash: String,
-    pub primary_alias: ReceiptAliasKey,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub additional_aliases: Vec<ReceiptAliasKey>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub wanted_revision: Option<String>,
-    pub delivery_mode: DeliveryMode,
-    pub rendition: RenditionIdentity,
-    pub digests: DigestEvidence,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub facet: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub linked_folder_event_hash: Option<String>,
-    #[serde(default)]
-    pub is_default_apple_library: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub time_provenance: Option<PhotoTimeProvenance>,
-}
+pub(super) use solstone_core_import_sources::image::pending::CollectionInputSource;
 
 /// Request to receive one selected photo copy or original from a watched folder
 /// or scoped library into the shared `photos` stream and [`PhotoReceiptStore`].
@@ -259,78 +237,8 @@ impl From<&str> for PhotoCopyError {
     }
 }
 
-#[derive(Serialize, Deserialize)]
-struct Input {
-    asset_id: String,
-    cloud_id: Option<String>,
-    cid: String,
-    device: Option<String>,
-    sha256: String,
-    bytes: u64,
-    receipt: PhotoReceipt,
-    metadata: CopyAssetLookup,
-    overrides: Option<CopyMetadataOverride>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    sender_original_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    submitter_local_id: Option<String>,
-    /// True when an unscanned non-owner peer supplied this copy via a shared `cloud_id`
-    /// rather than its own scanned local inventory identifier. Never mints a
-    /// `LibraryInventoryAsset` alias on the peer's local namespace or grants the peer
-    /// bare local-ID ownership across subsequent replays or scans.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    cloud_peer_supply: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    retained_source_file: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    retained_source_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    retained_source_bytes: Option<u64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    collection_source: Option<CollectionInputSource>,
-}
-
-impl Input {
-    fn expected_kept_sha256(&self) -> &str {
-        self.retained_source_sha256
-            .as_deref()
-            .unwrap_or(self.sha256.as_str())
-    }
-
-    fn expected_kept_bytes(&self) -> u64 {
-        self.retained_source_bytes.unwrap_or(self.bytes)
-    }
-
-    fn pixel_source_path(&self, dir: &Path) -> PathBuf {
-        self.retained_source_file
-            .as_deref()
-            .filter(|f| is_safe_photo_selector(f) && is_library_photo_original_filename(f))
-            .map(|f| dir.join(f))
-            .unwrap_or_else(|| dir.join(LIBRARY_PHOTO_RAW))
-    }
-
-    fn is_default_apple_library(&self) -> bool {
-        self.collection_source
-            .as_ref()
-            .is_none_or(|c| c.is_default_apple_library)
-    }
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(tag = "status", rename_all = "snake_case")]
-enum Disposition {
-    Pending,
-    CopyUnavailable,
-    Kept {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        retry_after: Option<i64>,
-        #[serde(default)]
-        retry_faces: bool,
-    },
-    LeftOut {
-        reason: String,
-    },
-}
+use solstone_core_import_sources::image::pending::Disposition;
+type Input = solstone_core_import_sources::image::pending::Input<PhotoReceipt>;
 
 fn write_json<T: Serialize>(dir: &Path, name: &str, value: &T) -> Result<(), String> {
     let bytes = serde_json::to_vec(value).map_err(|e| e.to_string())?;
@@ -869,7 +777,8 @@ pub(crate) fn custody_present(
             };
             let pixel = dir.join(LIBRARY_PHOTO_RAW);
             let source_pixel = input.pixel_source_path(&dir);
-            if !input.receipt.same_receipt(receipt)
+            if input.needs_original
+                || !input.receipt.same_receipt(receipt)
                 || receipt.source_sha256.as_deref() != Some(input.expected_kept_sha256())
                 || receipt
                     .source_bytes
@@ -942,6 +851,31 @@ pub(crate) fn custody_present(
         sync_segment_ancestors(journal, &dir)?;
     }
     Ok(true)
+}
+pub(crate) fn pending_pixels_missing(
+    journal: &Path,
+    dir: &Path,
+    receipt_id: &str,
+) -> Result<bool, String> {
+    let Some(input) = read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)? else {
+        return Ok(false);
+    };
+    if input.receipt.receipt_id.as_deref() != Some(receipt_id) {
+        return Ok(false);
+    }
+    if input.needs_original
+        || !input
+            .pixel_source_path(dir)
+            .try_exists()
+            .map_err(|e| e.to_string())?
+    {
+        return Ok(true);
+    }
+    Ok(!dir
+        .join(LIBRARY_PHOTO_RAW)
+        .try_exists()
+        .map_err(|e| e.to_string())?
+        && !has_explicit_import_attachment(journal, &input.receipt)?)
 }
 pub(crate) fn raw_committed(journal: &Path, receipt: &PhotoReceipt) -> bool {
     custody_present(journal, receipt, CustodyMode::CachedStrict).unwrap_or(false)
@@ -1222,11 +1156,23 @@ pub(crate) fn has_explicit_import_attachment(
         stream: receipt.stream.clone(),
         segment: receipt.segment.clone(),
     };
+    direct_import_at(journal, &coord, receipt.receipt_id.as_deref())
+}
+
+fn direct_import_at(
+    journal: &Path,
+    coord: &PhotoSegmentCoordinate,
+    receipt_id: Option<&str>,
+) -> Result<bool, String> {
+    let Some(id) = receipt_id else {
+        return Ok(false);
+    };
     let receipts = JournalPhotoReceiptStore::new(journal)
-        .lookup_segment_receipts(&coord)
+        .lookup_segment_receipts(coord)
         .map_err(|e| e.to_string())?;
     Ok(receipts.iter().any(|rec| {
-        !rec.owner_suppressed
+        rec.receipt_id.as_deref() == Some(id)
+            && !rec.owner_suppressed
             && rec
                 .source_refs
                 .iter()
@@ -1392,6 +1338,12 @@ pub fn cancel_collection_revision(
         .as_ref()
         .is_some_and(|cs| cs.primary_alias == *primary_alias);
     if !alias_matches || input.receipt.receipt_id.as_deref() != Some(receipt_id) {
+        return Ok(());
+    }
+    // The direct import took custody under this same segment lock.
+    if matches!(reason, "selection_changed" | "source_off" | "copy_corrupt")
+        && has_explicit_import_attachment(journal, &input.receipt)?
+    {
         return Ok(());
     }
     match read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT)? {
@@ -2150,6 +2102,7 @@ pub fn receive_photo_copy_with_advisory_original(
         sender_original_sha256: sender_original_sha256.map(str::to_owned),
         submitter_local_id: (!cloud_peer_supply && canonical != asset).then(|| asset.to_owned()),
         cloud_peer_supply,
+        needs_original: false,
         retained_source_file: None,
         retained_source_sha256: None,
         retained_source_bytes: None,
@@ -2361,6 +2314,112 @@ pub fn persisted_default_apple_photo_digests(
     None
 }
 
+// Turning a folder off clears its delivery history but a direct upload
+// can still own the base alias. A different payload needs a revision alias.
+pub(crate) fn changed_direct_original(
+    journal: &Path,
+    alias: &ReceiptAliasKey,
+    bytes: &[u8],
+) -> Result<Option<String>, String> {
+    let store = JournalPhotoReceiptStore::new(journal);
+    let Some(rec) = store.lookup_raw_alias(alias).map_err(|e| e.to_string())? else {
+        return Ok(None);
+    };
+    if rec.owner_suppressed || rec.stream != PHOTOS_SOURCE {
+        return Ok(None);
+    }
+    let Some(original) = rec.verified_original_sha256() else {
+        return Ok(None);
+    };
+    if !has_explicit_import_attachment(journal, &PhotoReceipt::from(&rec))? {
+        return Ok(None);
+    }
+    let incoming = format!("{:x}", Sha256::digest(bytes));
+    let preview = rec.digests.as_ref().and_then(|d| d.preview.as_ref());
+    Ok(
+        (incoming != original && !preview.is_some_and(|p| p.sha256 == incoming))
+            .then_some(incoming),
+    )
+}
+
+// A watched folder can be asked for the original again after a direct
+// upload has released its staging copy. Repair that same receipt in place
+// before the duplicate lookup can replace its alias.
+fn repair_pending_direct_copy(
+    journal: &Path,
+    alias: &ReceiptAliasKey,
+    original: Option<(&str, &str, u64, &[u8])>,
+    preview: (&str, &[u8]),
+) -> Result<(), String> {
+    let store = JournalPhotoReceiptStore::new(journal);
+    let Some(rec) = store.lookup_raw_alias(alias).map_err(|e| e.to_string())? else {
+        return Ok(());
+    };
+    if rec.owner_suppressed || rec.stream != PHOTOS_SOURCE {
+        return Ok(());
+    }
+    let receipt = PhotoReceipt::from(&rec);
+    let dir = segment_dir(journal, &receipt)?;
+    if !dir
+        .join(LIBRARY_PHOTO_INPUT)
+        .try_exists()
+        .map_err(|e| e.to_string())?
+        || !has_explicit_import_attachment(journal, &receipt)?
+    {
+        return Ok(());
+    }
+    let Some((name, sha, len, bytes)) = original else {
+        // A later preview-only delivery cannot replace the alias of a
+        // direct upload. Repair its preview from the retained original.
+        let Some(input) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
+            return Ok(());
+        };
+        let path = dir.join(LIBRARY_PHOTO_RAW);
+        if input.receipt.same_receipt(&receipt)
+            && read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT)?
+                .is_some_and(|p| p["status"] == "pending")
+            && sense::verify_revision(&path, &input).is_err()
+        {
+            sense::restore_direct_preview(journal, &path, &input)?;
+        }
+        return Ok(());
+    };
+    let _lock = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        &dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    let Some(mut input) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
+        return Ok(());
+    };
+    let Some(proof) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT)? else {
+        return Ok(());
+    };
+    if !eligible_directory(&dir)
+        || proof["status"] != "pending"
+        || !input.receipt.same_receipt(&receipt)
+        || !has_explicit_import_attachment(journal, &input.receipt)?
+    {
+        return Ok(());
+    }
+    if input.retained_source_file.as_deref() != Some(name)
+        || input.retained_source_sha256.as_deref() != Some(sha)
+        || input.retained_source_bytes != Some(len)
+        || input.sha256 != preview.0
+    {
+        return Err("the replacement does not match the accepted photo".into());
+    }
+    if !input.needs_original && sense::verify_revision(&dir.join(LIBRARY_PHOTO_RAW), &input).is_ok()
+    {
+        return Ok(());
+    }
+    atomic_replace(dir.join(name), bytes, FILE_MODE).map_err(|e| e.to_string())?;
+    atomic_replace(dir.join(LIBRARY_PHOTO_RAW), preview.1, FILE_MODE).map_err(|e| e.to_string())?;
+    sync_directory(&dir)?;
+    input.needs_original = false;
+    write_json(&dir, LIBRARY_PHOTO_INPUT, &input)
+}
+
 fn format_extension_for_original(format: ImageFormat) -> Option<&'static str> {
     match format {
         ImageFormat::Jpeg => Some(".jpg"),
@@ -2369,6 +2428,22 @@ fn format_extension_for_original(format: ImageFormat) -> Option<&'static str> {
         ImageFormat::Gif => Some(".gif"),
         _ => None,
     }
+}
+
+fn preview_from_original(bytes: &[u8], format: ImageFormat) -> Result<Vec<u8>, PhotoCopyError> {
+    let mut decoder = ImageReader::with_format(Cursor::new(bytes), format)
+        .into_decoder()
+        .map_err(|e| PhotoCopyError::Invalid(format!("undecodable original photo: {e}")))?;
+    let (w, h) = decoder.dimensions();
+    if w == 0 || h == 0 || u64::from(w) * u64::from(h) > MAX_ORIGINAL_PIXELS {
+        return Err(PhotoCopyError::Invalid(format!(
+            "invalid original photo dimensions {w}x{h}"
+        )));
+    }
+    let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let decoded = DynamicImage::from_decoder(decoder)
+        .map_err(|e| PhotoCopyError::Invalid(format!("undecodable original photo: {e}")))?;
+    derive_preview_512_jpeg(&decoded, orientation)
 }
 
 fn derive_preview_512_jpeg(
@@ -2712,7 +2787,13 @@ pub(crate) fn lookup_folder_receipt_state(
         return Ok(FolderReceiptLookupState::Live(Box::new(record)));
     }
 
-    if !is_edited_new_rev && let PhotoReceiptMatch::Live { record, .. } = base_match {
+    if !is_edited_new_rev
+        && !matches!(
+            delivered_alias,
+            Some(ReceiptAliasKey::FolderItemRevision { .. })
+        )
+        && let PhotoReceiptMatch::Live { record, .. } = base_match
+    {
         return Ok(FolderReceiptLookupState::Live(Box::new(record)));
     }
 
@@ -3008,19 +3089,7 @@ pub(crate) fn receive_scoped_photo(
             let ext = format_extension_for_original(format).ok_or_else(|| {
                 PhotoCopyError::Invalid(format!("unsupported original photo format: {format:?}"))
             })?;
-            let mut decoder = ImageReader::with_format(Cursor::new(req.bytes), format)
-                .into_decoder()
-                .map_err(|e| PhotoCopyError::Invalid(format!("undecodable original photo: {e}")))?;
-            let (w, h) = decoder.dimensions();
-            if w == 0 || h == 0 || u64::from(w) * u64::from(h) > MAX_ORIGINAL_PIXELS {
-                return Err(PhotoCopyError::Invalid(format!(
-                    "invalid original photo dimensions {w}x{h}"
-                )));
-            }
-            let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-            let decoded = DynamicImage::from_decoder(decoder)
-                .map_err(|e| PhotoCopyError::Invalid(format!("undecodable original photo: {e}")))?;
-            let preview_jpeg = derive_preview_512_jpeg(&decoded, orientation)?;
+            let preview_jpeg = preview_from_original(req.bytes, format)?;
             let preview_sha = format!("{:x}", Sha256::digest(&preview_jpeg));
             let preview_len = preview_jpeg.len() as u64;
 
@@ -3126,6 +3195,18 @@ pub(crate) fn receive_scoped_photo(
                 digests: record.digests.unwrap_or(digests),
             });
         }
+    }
+
+    if matches!(req.collection, PhotoCollectionRef::Folder { .. }) {
+        repair_pending_direct_copy(
+            journal,
+            &primary_alias,
+            retained_original
+                .as_ref()
+                .map(|(name, sha, len)| (name.as_str(), sha.as_str(), *len, req.bytes)),
+            (&preview_sha256, &preview_jpeg),
+        )
+        .map_err(PhotoCopyError::Retry)?;
     }
 
     // 1b. Fast-path fail-closed lookup before allocating any segment directory.
@@ -3304,6 +3385,7 @@ pub(crate) fn receive_scoped_photo(
             sender_original_sha256: None,
             submitter_local_id: None,
             cloud_peer_supply: false,
+            needs_original: false,
             retained_source_file: retained_original.as_ref().map(|(f, _, _)| f.clone()),
             retained_source_sha256: retained_original.as_ref().map(|(_, sha, _)| sha.clone()),
             retained_source_bytes: retained_original.as_ref().map(|(_, _, len)| *len),

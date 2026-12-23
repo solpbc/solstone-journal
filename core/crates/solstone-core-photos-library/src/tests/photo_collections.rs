@@ -2130,6 +2130,25 @@ fn edited_revision_survives_lease_expiry_and_revision_changed_retry_while_unchan
         "edited rev-C must not collide with or overwrite rev-A"
     );
 
+    // Loss of this revision must not fall back to the still-live base.
+    let dir_c = journal
+        .join("chronicle")
+        .join(&out_c.coordinate.day)
+        .join(&out_c.coordinate.stream)
+        .join(&out_c.coordinate.segment);
+    let input: serde_json::Value = serde_json::from_slice(
+        &fs::read(dir_c.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)).unwrap(),
+    )
+    .unwrap();
+    fs::remove_file(dir_c.join(input["retained_source_file"].as_str().unwrap())).unwrap();
+    let repair =
+        lease_folder_wanted_at(journal, cid, folder_id, 10, Some(300), t_c, store.as_ref())
+            .unwrap();
+    assert_eq!(repair.wanted.len(), 1);
+    assert_eq!(repair.wanted[0].candidate_id, "item-edit");
+    let out_c = deliver_original("item-edit", &repair.wanted[0].wanted_revision, &bytes_c).unwrap();
+    assert_ne!(out_c.coordinate, coord_a);
+
     // HTTP retry of rev-C returns duplicate pointing at rev-C's coordinate (not rev-A!).
     let retry_c = deliver_original("item-edit", &wrev_c, &bytes_c).unwrap();
     assert!(retry_c.duplicate);
