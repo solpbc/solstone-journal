@@ -662,7 +662,9 @@ mod tests {
     #[test]
     fn resolve_tools_success_byo_and_operational() {
         let pkg = tempfile::tempdir().unwrap();
-        let exe = build_fixture_tree(pkg.path(), b"restic-v0.19", b"rclone-v1.69");
+        // On macOS the package resolves to its real path, and /var links to /private/var.
+        let root = pkg.path().canonicalize().unwrap();
+        let exe = build_fixture_tree(&root, b"restic-v0.19", b"rclone-v1.69");
         let journal = configured_journal();
         let clock = FixedClock;
         let capability = prepare(journal.path(), &clock).unwrap();
@@ -670,7 +672,7 @@ mod tests {
         let resolved = resolve_tools(&capability, &NoOpRunner, &exe).unwrap();
         assert_eq!(
             resolved.restic.executable_path().unwrap().to_path_buf(),
-            pkg.path().join(RESTIC_MEMBER)
+            root.join(RESTIC_MEMBER)
         );
         assert_eq!(resolved.rclone_path, None);
 
@@ -678,7 +680,7 @@ mod tests {
             resolve_operational_tools(&NoOpRunner, journal.path(), false, &exe).unwrap();
         assert_eq!(
             op_resolved.restic.executable_path().unwrap().to_path_buf(),
-            pkg.path().join(RESTIC_MEMBER)
+            root.join(RESTIC_MEMBER)
         );
         assert_eq!(op_resolved.rclone_path, None);
     }

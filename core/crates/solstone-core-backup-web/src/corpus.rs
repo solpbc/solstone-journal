@@ -3509,14 +3509,16 @@ async fn enable_records_resolved_restic_program_not_path_decoy() {
     }
     solstone_core_backup::set_destination(path, &dest).unwrap();
     let restic = tempfile::tempdir().unwrap();
-    let expected = crate::test_support::write_ready_restic(restic.path());
+    // On macOS the package resolves to its real path, and /var links to /private/var.
+    let package = restic.path().canonicalize().unwrap();
+    let expected = crate::test_support::write_ready_restic(&package);
     let runner = ScriptRunner::with_outputs(init_outputs());
     let runner = Arc::new(runner);
     let deps = engine_deps(
         root.path().to_path_buf(),
         runner.clone(),
         Arc::new(HttpScript::default()),
-        Some(restic.path().to_path_buf()),
+        Some(package),
     );
     let _ = post_json(&deps, "/app/backup/enable", None).await;
     assert_eq!(wait_terminal(&deps).await["operation"]["phase"], "done");
