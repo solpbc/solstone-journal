@@ -3991,7 +3991,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // comparing with it. Without that nothing is sent. The owner may leave
   // meanwhile, and the change they pressed still goes.
   const entitiesFirst = {
-    read: (url) => window.apiJson(url, { scope: 'shell' }).catch((cause) => {
+    read: (url) => window.apiJson(url, { scope: 'shell', cache: 'no-store' }).then((now) => {
+      if (window.solDashboardLock?.covered === true) throw new Error('locked');
+      return now;
+    }).catch((cause) => {
       throw Object.assign(new window.ApiError({
         status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
       }), { unsent: true });
@@ -4061,12 +4064,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       late: late && ((ending) => { entityDoubts.delete(key); late(told(ending)); }),
     }));
     // Unsent, it leaves the one before it as open as it was.
-    if (sent && result.state === 'unconfirmed') {
+    const went = sent && !result.error?.unsent;
+    if (went && result.state === 'unconfirmed') {
       const open = { view: ctx.view, subject, from, seen, check: what.check, late, since: entityPageReads };
       entityDoubts.set(key, open);
       // A view that has gone reads and draws nothing any more.
       ctx.onDispose(() => { open.check = open.late = null; });
-    } else if (!sent && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
+    } else if (!went && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
     if (result.state !== 'refused' || !already.some((code) => code === result.error.status || code === result.error.reasonCode)) return result;
     try {
       if (shown(await what.check())) return { state: 'saved', earlier: true };
@@ -4580,6 +4584,21 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       box.hidden = false;
       button.disabled = false;
       return true;
+    };
+  }
+
+  // Made at the press, for once that is saved: closes the editor, unless another
+  // is open in its place by then, or the owner has changed what they sent.
+  function closesSaved(slot, fields, button, close, box) {
+    const sent = fields.map((field) => field.value);
+    return () => {
+      if (!slot.contains(fields[0])) return;
+      if (fields.every((field, index) => field.value === sent[index])) {
+        close();
+        return;
+      }
+      button.disabled = false;
+      if (box) box.hidden = true;
     };
   }
 
@@ -5541,13 +5560,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     // What a press did to only some of the copies is read again; the notice
     // says the rest isn't done.
     const failedCopies = (button, errBox) => (text, { done }) => {
+      button.disabled = false;
       if (done?.length) {
         notifyMutated({ kind: 'part', row });
         return false;
       }
-      if (errBox) return failIn(errBox, button)(text);
-      button.disabled = false;
-      return false;
+      return errBox ? failIn(errBox, button)(text) : false;
     };
     const restoreCopies = (list) => changeFromNotice(
       (page, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(page, entity.id, copy, { hide: false }, ending), late), {
@@ -5594,11 +5612,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         if (!nextText) return;
         saveBtn.disabled = true;
         errBox.hidden = true;
+        const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
         await followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText }, ending), late), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           done: () => {
-            editorSlot.replaceChildren();
+            close();
             return notifyMutated({ kind: 'edit', row });
           },
           failed: failedCopies(saveBtn, errBox),
@@ -5671,11 +5690,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           if (!keepSlug || otherCopies.length === 0) return;
           submitBtn.disabled = true;
           errBox.hidden = true;
+          const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
           await followChange((late) => setHidden(otherCopies, true, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
-              editorSlot.replaceChildren();
+              close();
               return notifyMutated({ kind: 'keep', row, keepFacet: keepSlug });
             },
             told: () => window.AppServices?.notifications?.show({
@@ -5754,6 +5774,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
             if (!toFacet) return;
             submitBtn.disabled = true;
             errBox.hidden = true;
+            const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
             await followChange((late) => settleChange({
               url: `/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`,
               payload: { to_facet: toFacet },
@@ -5772,7 +5793,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               item: row.content,
               fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.move'),
               done: () => {
-                editorSlot.replaceChildren();
+                close();
                 return notifyMutated({ kind: 'move', row, toFacet });
               },
               failed: failIn(errBox, submitBtn),
@@ -6075,20 +6096,23 @@ function setupJournalNoteComposer(entity) {
     cancelBtn.type = 'button';
     cancelBtn.className = 'btn btn-secondary btn-sm';
     cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
-    cancelBtn.onclick = () => {
+    const shut = () => {
       composer.hidden = true;
       composer.replaceChildren();
     };
+    cancelBtn.onclick = shut;
     saveBtn.onclick = async () => {
       const text = textarea.value.trim();
       const chosenFacet = select.value;
       if (!text || !chosenFacet) return;
       saveBtn.disabled = true;
       errBox.hidden = true;
+      const close = closesSaved(composer, [textarea, select], saveBtn, shut, errBox);
       await followChange((late) => settleChange({
         url: `/app/entities/api/${encodeURIComponent(chosenFacet)}/observe`,
         payload: { name: entity.name, content: text },
-        subject: `note-add:${chosenFacet}:${entity.id}`,
+        // Another note is another change: neither waits for the other.
+        subject: `note-add:${chosenFacet}:${entity.id}:${text}`,
         kind: 'note',
         refused: ['missing_required_field', 'invalid_request_value', 'entity_merged', 'entity_record_damaged'],
         from: `${entityNotesUrl(entity.id)} ${chosenFacet}`,
@@ -6101,8 +6125,7 @@ function setupJournalNoteComposer(entity) {
         item: text,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
         done: () => {
-          composer.hidden = true;
-          composer.replaceChildren();
+          close();
           reloadCurrentJournalEntity();
         },
         failed: failIn(errBox, saveBtn),
@@ -7734,12 +7757,20 @@ function syncEditTypeLeavePersonWarning() {
   }
 }
 
+// The save button as the form comes with it. Every record has the same one.
+function resetJournalEditSave(button = document.getElementById('journal-detail-save-btn')) {
+  button.classList.remove('saved');
+  button.textContent = window.JournalI18n.render('journal.window.entities.visible.text.save.changes');
+  button.disabled = false;
+}
+
 // G2-B01: save, block and delete all act on a record. Until the read lands
 // there is no record, so they stay closed and `note` is the labelled state
 // standing in for the form.
 function setJournalEditLoading(note, typeLabel) {
   const fields = document.getElementById('journal-detail-edit-fields');
   if (fields) fields.disabled = true;
+  resetJournalEditSave();
   ['journal-detail-block-btn', 'journal-detail-delete-btn'].forEach(id => {
     const button = document.getElementById(id);
     if (!button) return;
@@ -8168,6 +8199,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
     }
   }
   const facetsContainer = document.getElementById('journal-detail-facets');
+  const addSlot = journalEditorSlot('facet-add');
+  const adding = !addSlot.hidden && addSlot.querySelector('select') ? {
+    facet: addSlot.querySelector('select').value,
+    text: addSlot.querySelector('input').value.trim(),
+    focused: addSlot.contains(document.activeElement),
+    goesOn: null,
+  } : null;
   facetsContainer.replaceChildren();
 
   const activeRoster = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted);
@@ -8278,18 +8316,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
             ? 'journal.window.entities.curation.facets.edit.context'
             : 'journal.window.entities.curation.facets.add.context'
         );
-        contextBtn.onclick = (e) => {
-          e.stopPropagation();
-          if (inlineSlot.childNodes.length > 0) {
-            inlineSlot.replaceChildren();
-            return;
-          }
+        const openContext = (text) => {
           const editBox = document.createElement('div');
           editBox.className = 'facet-rel-inline-edit';
           editBox.onclick = (ev) => ev.stopPropagation();
           const textarea = document.createElement('textarea');
           textarea.rows = 2;
-          textarea.value = facet.description || '';
+          textarea.value = text;
           textarea.placeholder = entityWindowText('journal.window.entities.curation.facets.context.placeholder', {
             entity_name: entity.name || '',
           });
@@ -8311,11 +8344,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
             saveBtn.disabled = true;
             errBox.hidden = true;
             const description = textarea.value.trim();
+            const close = closesSaved(inlineSlot, [textarea], saveBtn, () => inlineSlot.replaceChildren(), errBox);
             await followChange((late) => changeEntityDescription(entity, facet.name, description, late), {
               item: description || entity.name,
               fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
               done: () => {
-                inlineSlot.replaceChildren();
+                close();
                 reloadCurrentJournalEntity();
               },
               failed: failIn(errBox, saveBtn),
@@ -8324,8 +8358,18 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           btnRow.append(saveBtn, cancelBtn);
           editBox.append(textarea, errBox, btnRow);
           inlineSlot.appendChild(editBox);
-          textarea.focus();
+          return textarea;
         };
+        contextBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (inlineSlot.childNodes.length > 0) inlineSlot.replaceChildren();
+          else openContext(facet.description || '').focus();
+        };
+        // In the facet by now, it can't be added again: what the owner is still
+        // writing about it goes on here.
+        if (adding?.facet === facet.name && adding.text && adding.text !== (facet.description || '') && !inlineSlot.childNodes.length) {
+          adding.goesOn = openContext(adding.text);
+        }
         actionsBar.appendChild(contextBtn);
 
         const otherDestinations = activeRoster.filter((f) => f.name !== facet.name);
@@ -8427,6 +8471,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       list.appendChild(row);
     });
     facetsContainer.appendChild(list);
+    if (adding?.focused) adding.goesOn?.focus();
   }
 
   if (!isBlocked) {
@@ -8445,11 +8490,10 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       toggleRow.appendChild(addToggleBtn);
       addBar.appendChild(toggleRow);
 
-      const composer = journalEditorSlot('facet-add');
+      const composer = addSlot;
       composer.className = 'facet-add-composer';
-      const adding = composer.querySelector('select');
       // Open on a facet the entity still isn't in, it stays as it is.
-      const kept = !composer.hidden && adding && unattachedActiveFacets.some((f) => f.name === adding.value);
+      const kept = adding && unattachedActiveFacets.some((f) => f.name === adding.facet);
       if (!kept) {
         composer.hidden = true;
         composer.replaceChildren();
@@ -8493,11 +8537,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
         if (!targetFacet) return;
         submitBtn.disabled = true;
         errBox.hidden = true;
-        await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description: contextInput.value.trim(), late }), {
+        const description = contextInput.value.trim();
+        await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description, late }), {
           item: entity.name,
           fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
-          done: () => {
-            composer.hidden = true;
+          done: ({ value }) => {
+            // Only the journal's own answer says that these words went with it.
+            if (value && contextInput.value.trim() === description) composer.hidden = true;
             reloadCurrentJournalEntity();
           },
           failed: failIn(errBox, submitBtn),
@@ -9379,11 +9425,6 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
   saveBtn.disabled = true;
   saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saving');
 
-  const saveLabel = () => {
-    saveBtn.classList.remove('saved');
-    saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.save.changes');
-    saveBtn.disabled = false;
-  };
   followChange((late) => settleChange({
     url: `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`,
     method: 'PUT',
@@ -9409,12 +9450,12 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
       errorEl.style.display = 'none';
       saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saved');
       saveBtn.classList.add('saved');
-      setTimeout(saveLabel, 1500);
+      setTimeout(() => { if (saveBtn.classList.contains('saved')) resetJournalEditSave(saveBtn); }, 1500);
     },
     failed: (text) => {
       errorEl.textContent = text;
       errorEl.style.display = 'block';
-      saveLabel();
+      resetJournalEditSave();
     },
   });
 });
@@ -10922,11 +10963,12 @@ function renderDetailView(entity, observations, detailData, { again = false } = 
     attachDescInput.oninput = null;
 
     // Handle attach
-    attachBtn.onclick = () => attachEntityToFacet(entity, attachDescInput.value.trim());
+    attachBtn.onclick = () => attachEntityToFacet(entity, attachDescInput);
   } else {
     // Show detach section, hide attach section
     detachSection.style.display = 'block';
     attachSection.style.display = 'none';
+    detachBtn.disabled = false;
 
     if (isDetached) {
       detachBtn.textContent = window.JournalI18n.render('journal.window.entities.button.detail.reattach');
@@ -11018,7 +11060,7 @@ function renderDescriptionSection(entity) {
   container.appendChild(descSpan);
 }
 
-function startDescriptionEdit(entity) {
+function startDescriptionEdit(entity, text = entity.description || '') {
   const container = document.getElementById('detail-description-container');
   container.innerHTML = '';
 
@@ -11027,7 +11069,7 @@ function startDescriptionEdit(entity) {
 
   const textarea = document.createElement('textarea');
   textarea.className = 'entity-desc-input';
-  textarea.value = entity.description || '';
+  textarea.value = text;
   textarea.placeholder = window.JournalI18n.render('journal.window.entities.field.placeholder.enter.description');
 
   const btnContainer = document.createElement('div');
@@ -11055,7 +11097,7 @@ function startDescriptionEdit(entity) {
   textarea.focus();
 
   // Event handlers
-  saveBtn.onclick = () => saveDescription(entity, textarea.value.trim(), saveBtn);
+  saveBtn.onclick = () => saveDescription(entity, textarea, saveBtn);
   cancelBtn.onclick = () => renderDescriptionSection(currentDetailEntity);
 
   textarea.onkeydown = (e) => {
@@ -11081,7 +11123,10 @@ function changeEntityDescription(entity, facet, description, late) {
   });
 }
 
-function saveDescription(entity, newDescription, button) {
+function saveDescription(entity, field, button) {
+  const newDescription = field.value.trim();
+  const box = document.getElementById('detail-description-container');
+  const close = closesSaved(box, [field], button, () => renderDescriptionSection(currentDetailEntity));
   button.disabled = true;
   return followChange((late) => changeEntityDescription(entity, currentFacet, newDescription, late), {
     item: newDescription || entity.name,
@@ -11089,7 +11134,8 @@ function saveDescription(entity, newDescription, button) {
     done: () => {
       currentDetailEntity.description = newDescription;
       hideInlineError('description-save-error');
-      renderDescriptionSection(currentDetailEntity);
+      if (box.querySelector('textarea')) close();
+      else renderDescriptionSection(currentDetailEntity);
     },
     failed: (text) => {
       button.disabled = false;
@@ -11176,8 +11222,9 @@ function reattachEntity(entity, button) {
     done: () => {
       hideInlineError('detach-action-error');
       button.disabled = false;
-      // Reload to get fresh observations
-      showDetailView(entity.id);
+      // Reload to get fresh observations, under a description being written
+      if (document.getElementById('detail-description-container').querySelector('textarea')) reloadFacetEntity();
+      else showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
     },
     failed: (text) => {
@@ -11187,7 +11234,9 @@ function reattachEntity(entity, button) {
   });
 }
 
-function attachEntityToFacet(entity, description) {
+function attachEntityToFacet(entity, field) {
+  const facet = currentFacet;
+  const description = field.value.trim();
   const attachBtn = document.getElementById('attach-entity-btn');
   const attachError = document.getElementById('attach-error');
 
@@ -11195,13 +11244,19 @@ function attachEntityToFacet(entity, description) {
   attachBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.attaching');
   attachError.style.display = 'none';
 
-  return followChange((late) => changeEntityLink(ctx, entity, currentFacet, true, { description, late }), {
+  return followChange((late) => changeEntityLink(ctx, entity, facet, true, { description, late }), {
     item: entity.name,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.failed.to.attach.variant2'),
-    done: () => {
+    done: async () => {
+      const typed = field.value.trim();
       // Reload detail view - entity is now attached
-      showDetailView(entity.id);
+      const shown = showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
+      await shown;
+      // What the owner wrote and the entity doesn't have goes on in the
+      // description's own editor.
+      const here = location.hash.slice(1) === entity.id && currentFacet === facet && currentDetailEntity?.id === entity.id;
+      if (here && typed && typed !== currentDetailEntity.description) startDescriptionEdit(currentDetailEntity, typed);
     },
     failed: (text) => {
       attachError.textContent = text;

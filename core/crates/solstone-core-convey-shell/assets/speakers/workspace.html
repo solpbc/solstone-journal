@@ -2171,11 +2171,13 @@ function postJson(payload) {
 }
 
 // What is there right before a change goes out, for one that is told by
-// comparing with it. Without that nothing is sent. The owner may leave
-// meanwhile, and the change they pressed still goes.
+// comparing with it. Without that nothing is sent, nor behind a lock. The owner
+// may leave meanwhile, and the change they pressed still goes.
 async function readFirst(url) {
   try {
-    return await window.apiJson(url, { scope: 'shell' });
+    const now = await window.apiJson(url, { scope: 'shell', cache: 'no-store' });
+    if (window.solDashboardLock?.covered === true) throw new Error('locked');
+    return now;
   } catch (cause) {
     throw Object.assign(new window.ApiError({
       status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
@@ -2437,12 +2439,13 @@ function openRun(ctx, arrival) {
           send: () => { sent = true; return change.send(); },
           late: (ending) => { openDoubts.delete(subject); tell(ending); },
         });
-        if (sent && result.state === 'unconfirmed') {
+        const went = sent && !result.error?.unsent;
+        if (went && result.state === 'unconfirmed') {
           const open = { from, seen, check: change.check, shown: change.shown, late: tell, since: turn };
           openDoubts.set(subject, open);
           // A view that has gone reads and draws nothing any more.
           ctx.onDispose(() => { open.check = open.late = null; });
-        } else if (!sent && before && result.state !== 'saved') {
+        } else if (!went && before && result.state !== 'saved') {
           // Unsent, it leaves the one before it as open as it was.
           openDoubts.set(subject, before);
         }
@@ -2870,8 +2873,8 @@ function runDay(ctx, page) {
     ownerBanner.appendChild(panel);
   }
 
-  function removeDiscoveryCluster(clusterId) {
-    dayDiscoveryClusters = dayDiscoveryClusters.filter((cluster) => String(cluster.cluster_id) !== String(clusterId));
+  function removeDiscoveryCluster(voice) {
+    dayDiscoveryClusters = dayDiscoveryClusters.filter((cluster) => !window.SpeakersWhoIsThis.isVoice(voice, cluster));
     renderDayDiscoveryBanner();
   }
 
@@ -2901,6 +2904,7 @@ function runDay(ctx, page) {
       context: page.context,
       apiJson,
       read: ctx.read,
+      first: readFirst,
       settle: ctx.settle,
       began: ctx.began,
       notSavedText,
@@ -2911,16 +2915,14 @@ function runDay(ctx, page) {
         beginOwnerTeachHandoff();
         navigateToOwnerHelp();
       },
-      onIdentified: ({ clusterId }) => {
-        removeDiscoveryCluster(clusterId);
+      onIdentified: (voice) => {
+        removeDiscoveryCluster(voice);
         loadSegments();
         if (selectedSegment && selectedSource) {
           loadReview(selectedSegment, selectedSource);
         }
       },
-      onDismissed: ({ clusterId }) => {
-        removeDiscoveryCluster(clusterId);
-      },
+      onDismissed: removeDiscoveryCluster,
       onDoubt: () => { if (!ctx.due('discovery')) checkDiscovery(); },
       onFullyRestoredUndo: async () => {
         await refreshWhoIsThisDayContext();
@@ -4116,6 +4118,7 @@ function runDay(ctx, page) {
     return apiJson('/app/speakers/api/discovery/cache', { cache: 'no-store' })
       .then(data => {
         if (requestSeq !== dayDiscoveryRequestSeq) return false;
+        whoIsThisSheet?.listed(discoveryClusters(data));
         if (options?.again && dayDiscoveryRead && !dayDiscoveryNotice && data?.status === dayDiscoveryStatus
           && JSON.stringify(discoveryClusters(data)) === JSON.stringify(dayDiscoveryClusters)) return true;
         renderDiscoveryPayload(data);
@@ -6869,9 +6872,10 @@ function runOverview(ctx, page) {
     notice.textContent = COPY.SPK_THIS_IS_ME_GUIDANCE || '';
   }
 
-  function removeOverviewDiscoveryCluster(clusterId) {
-    const card = discoveryContainer.querySelector(`[data-cluster-id="${clusterId}"]`);
-    if (card) card.remove();
+  function removeOverviewDiscoveryCluster(voice) {
+    discoveryClustersById.forEach((cluster, id) => {
+      if (window.SpeakersWhoIsThis.isVoice(voice, cluster)) discoveryContainer.querySelector(`[data-cluster-id="${id}"]`)?.remove();
+    });
     discoveryDrawn = '';
     if (!discoveryContainer.querySelector('.spk-discovery-card')) {
       discoveryContainer.innerHTML = `<p class="spk-overview-muted">${escapeHtml(DISCOVERY_EMPTY)}</p>`;
@@ -6897,6 +6901,7 @@ function runOverview(ctx, page) {
       context: page.context,
       apiJson,
       read: ctx.read,
+      first: readFirst,
       settle: ctx.settle,
       began: ctx.began,
       notSavedText,
@@ -6907,14 +6912,12 @@ function runOverview(ctx, page) {
         renderOverviewThisIsMeGuidance();
         focusOverviewYourVoiceSection();
       },
-      onIdentified: ({ clusterId }) => {
-        removeOverviewDiscoveryCluster(clusterId);
+      onIdentified: (voice) => {
+        removeOverviewDiscoveryCluster(voice);
         loadKnown();
         loadQuality();
       },
-      onDismissed: ({ clusterId }) => {
-        removeOverviewDiscoveryCluster(clusterId);
-      },
+      onDismissed: removeOverviewDiscoveryCluster,
       onDoubt: () => { if (!ctx.due('discovery')) loadDiscovery(); },
       onClosed: () => {
         clearOverviewHandoff();
@@ -7093,6 +7096,7 @@ function runOverview(ctx, page) {
     return apiJson('/app/speakers/api/discovery/cache', { cache: 'no-store' })
       .then((data) => {
         if (requestSeq !== overviewDiscoveryRequestSeq) return false;
+        whoIsThisSheet?.listed(discoveryClusters(data));
         overviewDiscoveryState = data;
         overviewDiscoverySettled = true;
         if (overviewDiscoveryNotice?.retryAction === 'load') overviewDiscoveryNotice = null;
@@ -7190,6 +7194,8 @@ function runOverview(ctx, page) {
             Array.from(discoveryClustersById.values()),
           ),
         });
+        // Every voice can have a new number, the open one too.
+        whoIsThisSheet?.again();
       },
     }, DISCOVERY_SCAN_LABEL);
   }
