@@ -205,6 +205,18 @@
     return t('journal.window.sources.source.or.date.unit.label.other');
   }
 
+  // Each kind a device's own capture sent lately, with its own time, or null when
+  // the journal doesn't say.
+  function recentKinds(row) {
+    return row && row.carried_recently && typeof row.carried_recently === 'object' ? row.carried_recently : null;
+  }
+
+  // Whether what is listed for a device looks back only so far.
+  function listsRecentKinds(client) {
+    const rows = (client && client.source_delivery) || {};
+    return OWN_CAPTURE_KEYS.some((k) => recentKinds(rows[k]) !== null);
+  }
+
   function sourceBadges(client) {
     const rows = client && client.source_delivery && typeof client.source_delivery === 'object'
       ? client.source_delivery
@@ -217,6 +229,7 @@
       let bestMs = null;
       let attention = false;
       let rejection = null;
+      let sent = false;
       const consider = (row) => {
         if (!row || typeof row !== 'object') return;
         const ms = parseMs(row.last_accepted_ingest_at);
@@ -233,12 +246,15 @@
       if (spec.carried) {
         OWN_CAPTURE_KEYS.forEach((k) => {
           const row = rows[k];
-          if (row && Array.isArray(row.carried) && row.carried.indexOf(spec.carried) !== -1) {
-            consider(row);
-          }
+          const latest = Boolean(row && Array.isArray(row.carried) && row.carried.indexOf(spec.carried) !== -1);
+          const recent = recentKinds(row);
+          if (recent ? !(spec.carried in recent) : !latest) return;
+          sent = true;
+          // The row's own time and state are its latest upload's.
+          consider(latest ? row : { last_accepted_ingest_at: recent[spec.carried] });
         });
       }
-      if (bestMs !== null || attention) {
+      if (bestMs !== null || attention || sent) {
         out.push({
           key: spec.keys[0],
           label: spec.label,
@@ -619,6 +635,7 @@
     isCliNoCapture,
     sourceDisplayLabel,
     sourceBadges,
+    listsRecentKinds,
     attentionSources,
     formatRelativeAgo,
     formatExplicitDate,

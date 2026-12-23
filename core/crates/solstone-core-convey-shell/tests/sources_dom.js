@@ -331,6 +331,32 @@ test('a device\'s own capture fills only that device\'s card rows', () => {
   assert.strictEqual(root.querySelectorAll('input').length, 0);
 });
 
+test('each kind sent lately is listed with its own time, and only the latest upload can be refused', () => {
+  const card = (row) => {
+    const own = client('phone', {
+      last_accepted_ingest_at: iso(NOW - 6 * MIN),
+      source_delivery: { 'mobile-segment': at(NOW - 6 * MIN, row) },
+    });
+    return SolDeviceCard.sourceBadges(own).map((badge) => [badge.key, badge.lastMs, badge.needsAttention]);
+  };
+  const recently = { audio: null, location: iso(NOW - 40 * MIN), screen: iso(NOW - 7 * MIN) };
+  assert.deepStrictEqual(card({ carried: ['screen'], carried_recently: recently, state: 'needs_attention' }), [
+    // It was sent, and nothing says when.
+    ['audio', null, false],
+    ['screen', NOW - 6 * MIN, true],
+    ['location', NOW - 40 * MIN, false],
+  ]);
+  // What the device itself sent decides, and without it the latest upload does.
+  assert.deepStrictEqual(card({ carried: ['audio', 'screen'], carried_recently: { screen: null } }), [['screen', NOW - 6 * MIN, false]]);
+  assert.deepStrictEqual(card({ carried: ['screen'], carried_recently: null }), [['screen', NOW - 6 * MIN, false]]);
+  const root = render(ok([client('phone', {
+    last_accepted_ingest_at: iso(NOW - 6 * MIN),
+    source_delivery: { 'mobile-segment': at(NOW - 6 * MIN, { carried: ['screen'], carried_recently: recently }) },
+  })]));
+  assert.deepStrictEqual(deviceRowLabels(root, 'phone'), ['audio', 'screen', 'location']);
+  assert.strictEqual(deviceBox(root, 'phone').querySelector('.sources-device-time'), null);
+});
+
 test('a named source newer than the own capture keeps its own time', () => {
   const root = render(ok([client('studio', {
     last_accepted_ingest_at: iso(NOW - 1 * MIN),

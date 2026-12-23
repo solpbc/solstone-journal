@@ -1,0 +1,16 @@
+{
+  "description": "Note under the devices on Network, and under one device's own sources. The journal finds audio, screen and location by looking back through a device's latest uploads, so one it hasn't sent for a while isn't listed.",
+  "context": "Journal window, Network view and Device Detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "429b5fc525762278fd8d7e4d7ed571605bb6d273d05348bfda93f540932bb6d1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

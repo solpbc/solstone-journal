@@ -1672,6 +1672,36 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(checkIn.textContent === p.window.NetworkRender.checkInLabel(p.state.clients[1]) && checkIn.textContent !== firstCheckIn, `check-in updated in place (${checkIn.textContent})`);
   });
 
+  await test('a device lists each kind it sent lately, the page says that looks back only so far, and the times move in place', async () => {
+    const at = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const sends = Object.assign({}, SECOND, {
+      last_accepted_ingest_at: at(5),
+      source_delivery: {
+        'mobile-segment': {
+          state: 'current', elapsed_ms: 300000, last_accepted_ingest_at: at(5), ingest_rejection: null,
+          carried: ['screen'], carried_recently: { location: at(40), screen: at(5) },
+        },
+      },
+    });
+    const p = await listPage([sends, NEVER]);
+    assert.strictEqual(p.byId('clientsRecentNote').hidden, false);
+    const times = p.q(`.client-card[data-cid="${SECOND.cid}"]`).querySelectorAll('.sol-device-source-time');
+    assert.strictEqual(times.length, 2);
+    assert.notStrictEqual(times[0].textContent, times[1].textContent, 'each has its own time');
+    p.window.SolDeviceCard.formatRelativeAgo = (ms) => `later than ${ms}`;
+    p.clock.advance(30000);
+    await settle();
+    const recently = sends.source_delivery['mobile-segment'].carried_recently;
+    assert.deepStrictEqual(times.map((el) => el.textContent), [recently.screen, recently.location].map((iso) => `later than ${Date.parse(iso)}`));
+    await openDeviceDetail(p, SECOND.cid);
+    assert.ok(p.q('#network-device-detail [data-device-sources-recent]'));
+
+    const other = await listPage([DELIVERED]);
+    assert.strictEqual(other.byId('clientsRecentNote').hidden, true);
+    await openDeviceDetail(other, DELIVERED.cid);
+    assert.ok(!other.q('#network-device-detail [data-device-sources-recent]'));
+  });
+
   await test('a clients poll that changes a card draws the list again and keeps focus on that card', async () => {
     const p = await listPage([DELIVERED, SECOND, NEVER]);
     const head = p.q(`.client-card[data-cid="${SECOND.cid}"] .sol-device-card-head`);

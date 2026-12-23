@@ -33339,6 +33339,8 @@ journal.window.network.device.sources.open = open sources
 
 journal.window.network.device.sources.empty = nothing has been shared from this device yet.
 
+journal.window.network.device.sources.recent = audio, screen and location show recent uploads only.
+
 journal.window.network.device.name.heading = name
 
 journal.window.network.device.label.saving = saving…
