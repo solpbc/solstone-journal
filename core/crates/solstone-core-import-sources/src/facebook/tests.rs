@@ -1038,10 +1038,9 @@ mod with_pictures {
         );
         let plan = planned(&file, "20261222_010000", None);
         assert_eq!((plan.pictures.len(), plan.elsewhere), (1, 1));
-        for (key, count) in [("picturesmissing", "3"), ("pictureselsewhere", "1")] {
-            let line = super::super::plan::detail(key, count);
-            assert!(plan.lines.contains(&line), "{:?}", plan.lines);
-        }
+        let line = |key, count| super::super::plan::detail(key, count);
+        assert!(plan.lines.contains(&line("picturesmissing", "4")));
+        assert_eq!(plan.asides, [line("pictureselsewhere", "1")]);
         let off = planned(&file, "20261222_010000", Some("none"));
         assert_eq!(off.elsewhere, 0);
     }

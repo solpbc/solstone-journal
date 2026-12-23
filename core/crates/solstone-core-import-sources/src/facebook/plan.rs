@@ -675,8 +675,7 @@ pub fn plan(
         ("chatpicturesheld", in_chats.already),
         ("chatpicturesover", in_chats.found.over),
         ("chatpicturesleft", in_chats.left),
-        ("picturesmissing", missing.missing),
-        ("pictureselsewhere", missing.elsewhere),
+        ("picturesmissing", missing.missing + missing.elsewhere),
         (
             "picturesunusable",
             counts.unusable + in_chats.found.unusable,
@@ -686,6 +685,11 @@ pub fn plan(
         if count > 0 {
             posts.lines.push(detail(key, &count.to_string()));
         }
+    }
+    if missing.elsewhere > 0 {
+        // Another ZIP can only be added while the import waits.
+        let line = detail("pictureselsewhere", &missing.elsewhere.to_string());
+        posts.asides.push(line);
     }
     posts.lines.extend(chat_lines);
     if !found.unreadable.is_empty() {
