@@ -4360,7 +4360,7 @@
     if (state.backupView.pending && late) {
       return { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: window.JournalI18n.render('journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now') } };
     }
-    if (stateOut || !brainSnapshot || state.backupView.pending || !state.heldWorkCurrent) return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
+    if (stateOut || !brainSnapshot || state.backupView.pending || !state.heldWorkCurrent || !Array.isArray(state.registeredClients)) return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     return null;
   }
 
@@ -4440,7 +4440,8 @@
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } } : null;
     if (state.backupView.tone === 'attention') return backupVerdict;
 
-    if (deviceVerdict) return deviceVerdict;
+    // Devices still out are one more read to wait for, never ahead of what is known.
+    if (deviceVerdict && deviceVerdict.key !== 'HEALTH_GLANCE_CHECKING') return deviceVerdict;
     if (workVerdict && !workVerdict.calm) return workVerdict;
     if (integrityVerdict) return integrityVerdict;
     if (backupVerdict) {

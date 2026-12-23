@@ -1806,6 +1806,27 @@ test('a real problem shows while other reads are still out', async () => {
   assert.strictEqual(env.drawn().warns, true);
 });
 
+test('devices still out never hide what the other reads already say', async () => {
+  const known = [
+    ['a day that keeps failing', 'HEALTH_GLANCE_WORK_RETRY', env => { env.state.legacyHolds = [{ day: '20260104', reason: 'a processing step keeps failing. try again' }]; }],
+    ['an unfinished integrity check', 'HEALTH_GLANCE_INTEGRITY_INCOMPLETE', env => { env.state.integrity = { incomplete: true, findings: [] }; }],
+    ['an unavailable backup', 'HEALTH_GLANCE_BACKUP', env => env.fail('backup')],
+    ['a failed info read', 'HEALTH_GLANCE_BRAIN_ATTENTION', env => env.fail('info')],
+    ['a failed state read', 'HEALTH_GLANCE_WORK_UNAVAILABLE', env => env.fail('state')],
+  ];
+  for (const [label, key, happen] of known) {
+    const env = createVerdictEnvironment();
+    const failed = { 'an unavailable backup': 'backup', 'a failed info read': 'info', 'a failed state read': 'state' }[label];
+    for (const name of VERDICT_READS) if (name !== 'devices' && name !== failed) await env.answer(name);
+    assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_CHECKING', warns: false });
+    await happen(env);
+    env.context.updateStatusSummary();
+    assert.deepStrictEqual(env.drawn(), { key, warns: true }, `${label}, devices out`);
+    await env.answer('devices');
+    assert.deepStrictEqual(env.drawn(), { key, warns: true }, `${label}, devices in`);
+  }
+});
+
 test('a read that fails or never answers reads as unavailable until its answer lands', async () => {
   const unavailable = { info: 'HEALTH_GLANCE_BRAIN_ATTENTION', devices: 'HEALTH_GLANCE_DEVICES_UNAVAILABLE',
     state: 'HEALTH_GLANCE_WORK_UNAVAILABLE', backup: 'HEALTH_GLANCE_BACKUP' };
