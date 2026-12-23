@@ -125,14 +125,11 @@ function byTag(root, tag) {
 }
 
 function jsonResponse(status, body) {
-  return {
-    status,
-    ok: status >= 200 && status < 300,
-    async json() {
-      return body;
-    },
-  };
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
+// The status arrives and the body behind it doesn't.
+const cutResponse = () => new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 });
+const noAnswer = () => { throw new TypeError('Failed to fetch'); };
 
 function makeHarness(fetchImpl) {
   const calls = [];
@@ -140,6 +137,7 @@ function makeHarness(fetchImpl) {
   let nextTimerId = 1;
   const doc = {
     documentElement: { lang: 'en-US' },
+    addEventListener() {},
     createElement(tag) {
       return createElement(tag, doc);
     },
@@ -154,7 +152,10 @@ function makeHarness(fetchImpl) {
     assert.strictEqual(selector, 'input[name="takeout-photos-range"]:checked');
     return byTag(root, 'input').find((el) => el.checked) || null;
   };
+  // The shell's own short waits pass at once; its limits never come.
+  const soon = (fn, ms) => (ms <= 5000 ? setImmediate(fn) : null);
   const ctx = {
+    view: 'import',
     disposed: false,
     _disposeFns: [],
     onDispose(fn) {
@@ -164,21 +165,24 @@ function makeHarness(fetchImpl) {
       this.disposed = true;
       for (const fn of this._disposeFns) fn();
     },
+    onReturn: () => () => {},
+    read: (url, options) => context.window.apiJson(url, options),
     fetch(url, init) {
       calls.push({
         url,
         method: (init && init.method) || 'GET',
         body: init && init.body ? JSON.parse(init.body) : null,
       });
-      return fetchImpl(url, init, calls.length);
+      return fetchImpl(url, { method: 'GET', ...init }, calls.length);
     },
-    setTimeout(fn, ms) {
+    setTimeout: soon,
+    clearTimeout: (id) => clearImmediate(id),
+    visibleInterval(fn, ms) {
       const id = nextTimerId++;
       timers.set(id, { fn, ms });
-      return id;
-    },
-    clearTimeout(id) {
-      timers.delete(id);
+      const stop = () => timers.delete(id);
+      this._disposeFns.push(stop);
+      return stop;
     },
   };
   const context = journalContext({
@@ -186,22 +190,36 @@ function makeHarness(fetchImpl) {
     console,
     URL,
     Intl,
-    setTimeout: ctx.setTimeout,
+    setTimeout: soon,
     clearTimeout: ctx.clearTimeout,
+    URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, performance,
+    location: { pathname: '/app/import/', href: 'http://localhost/app/import/', origin: 'http://localhost' },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    addEventListener() {},
+    fetch: (url, init) => ctx.fetch(url, init),
+    appEvents: { linkLost: () => false, onLink: () => () => {}, verify: async () => true },
+    solContinuity: { resting: () => false, onReturn: () => () => {} },
+    solRouter: { moves: [], navigate(url) { this.moves.push(url); return true; } },
+    SolQuestion: { asked: 0, async ask() { this.asked += 1; return null; } },
+    logError(error) { throw error; },
   });
+  for (const name of ['api.js', 'store.js', 'writes.js']) {
+    vm.runInContext(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'), context, { filename: name });
+  }
   vm.runInContext(reviewSource, context);
   const api = context.window.TakeoutPhotosReview;
   const i18n = context.window.JournalI18n;
   assert.ok(api, 'TakeoutPhotosReview attaches to window');
 
   async function flush() {
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       await new Promise((resolve) => setImmediate(resolve));
     }
   }
 
   return {
     api,
+    window: context.window,
     i18n,
     doc,
     root,
@@ -212,8 +230,7 @@ function makeHarness(fetchImpl) {
     async fireNextTimer() {
       const next = timers.entries().next();
       assert.ok(!next.done, 'expected a scheduled timer');
-      const [id, entry] = next.value;
-      timers.delete(id);
+      const [, entry] = next.value;
       entry.fn();
       await flush();
     },
@@ -397,7 +414,7 @@ function sampleSelectionReady(overrides = {}) {
     resolvePost(jsonResponse(200, sampleSelectionReady({ run_id: 'run-2', selected_range: '6m', selected_count: 18 })));
     await h.flush();
     assert.strictEqual(byAttr(h.root, 'data-tp-action', 'confirm')[0].disabled, false);
-    assert.strictEqual(h.doc.activeElement, byTag(byAttr(h.root, 'data-tp-range', '6m')[0], 'input')[0]);
+    assert.ok(h.doc.activeElement === byTag(byAttr(h.root, 'data-tp-range', '6m')[0], 'input')[0]);
 
     const radio1y = byTag(byAttr(h.root, 'data-tp-range', '1y')[0], 'input')[0];
     radio1y.focus();
@@ -406,7 +423,7 @@ function sampleSelectionReady(overrides = {}) {
     elsewhere.focus();
     resolvePost(jsonResponse(200, sampleSelectionReady({ run_id: 'run-3', selected_range: '1y' })));
     await h.flush();
-    assert.strictEqual(h.doc.activeElement, elsewhere, 'leave focus where the owner moved it');
+    assert.ok(h.doc.activeElement === elsewhere, 'leave focus where the owner moved it');
 
     for (const selector of ['[data-tp-action="back"]', 'summary']) {
       const radio = byTag(byAttr(h.root, 'data-tp-range', '6m')[0], 'input')[0];
@@ -416,7 +433,7 @@ function sampleSelectionReady(overrides = {}) {
       h.root.querySelector('details').open = true;
       resolvePost(jsonResponse(503, { error: 'busy' }));
       await h.flush();
-      assert.strictEqual(h.doc.activeElement, h.root.querySelector(selector));
+      assert.ok(h.doc.activeElement === h.root.querySelector(selector));
       assert.strictEqual(h.root.querySelector('details').open, true);
     }
     cases += 1;
@@ -687,6 +704,78 @@ function sampleSelectionReady(overrides = {}) {
     assert.strictEqual(hFastFinish.root.getAttribute('data-tp-view'), 'confirmed', 'fast-finishing run keeps confirmed view');
     assert.strictEqual(byAttr(hFastFinish.root, 'data-tp-waiting-claim').length, 0, 'waiting-claim note clears once polling stops');
     assert.strictEqual(hFastFinish.timers.size, 0, 'polling stops on idle after confirmed');
+    cases += 1;
+  }
+
+  // 14. A change whose reply is lost is drawn as the journal has it, and sent once.
+  const changes = [
+    { press: (h) => byAttr(h.root, 'data-tp-action', 'confirm')[0].click(), after: { kind: 'confirmed', review_id: VALID_REVIEW_ID, import_id: '20261211_140000' }, view: 'confirmed' },
+    { press: (h) => byAttr(h.root, 'data-tp-action', 'cancel')[0].click(), after: { kind: 'cancelled', review_id: VALID_REVIEW_ID }, view: 'cancelled' },
+    {
+      press: (h) => byTag(byAttr(h.root, 'data-tp-range', '1y')[0], 'input')[0].dispatchEvent({ type: 'change' }),
+      after: sampleSelectionReady({ run_id: 'run-2', selected_range: '1y', selected_count: 42 }), view: 'selection_ready',
+    },
+  ];
+  const lostReplies = { 'a 500': () => jsonResponse(500, { error: 'boom' }), 'a cut body': cutResponse, 'no answer': noAnswer };
+  for (const { press, after, view } of changes) {
+    for (const [name, reply] of Object.entries(lostReplies)) {
+      let kept = sampleSelectionReady();
+      const h = makeHarness(async (_url, init) => {
+        if (init.method === 'GET') return jsonResponse(200, kept);
+        kept = after;
+        return reply();
+      });
+      h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+      await h.flush();
+      press(h);
+      await h.flush();
+      assert.strictEqual(h.root.getAttribute('data-tp-view'), view, `${view} after ${name}`);
+      assert.strictEqual(byAttr(h.root, 'data-tp-notice', 'error').length, 0, `${view} after ${name}: no error`);
+      if (view === 'selection_ready') assert.strictEqual(byTag(byAttr(h.root, 'data-tp-range', '1y')[0], 'input')[0].checked, true);
+      assert.strictEqual(h.calls.filter((c) => c.method === 'POST').length, 1);
+      cases += 1;
+    }
+  }
+
+  // 15. One that never landed says so, leaves the review usable, and asks before it goes again.
+  {
+    const h = makeHarness(async (_url, init) => (init?.method === 'POST' ? noAnswer() : jsonResponse(200, sampleSelectionReady())));
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    byAttr(h.root, 'data-tp-action', 'confirm')[0].click();
+    await h.flush();
+    assert.strictEqual(byAttr(h.root, 'data-tp-notice', 'error')[0].textContent, h.window.SolWrites.unsettledText('unconfirmed'));
+    assert.strictEqual(byAttr(h.root, 'data-tp-action', 'confirm')[0].disabled, false);
+    byAttr(h.root, 'data-tp-action', 'confirm')[0].click();
+    await h.flush();
+    assert.strictEqual(h.window.SolQuestion.asked, 1);
+    assert.strictEqual(h.calls.filter((c) => c.method === 'POST').length, 1);
+    cases += 1;
+  }
+
+  // Back, where the page gave no way of its own, is a move the router makes.
+  {
+    const h = makeHarness(async () => jsonResponse(410, { error: 'expired' }));
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    byAttr(h.root, 'data-tp-action', 'back-btn')[0].click();
+    assert.strictEqual(h.window.solRouter.moves.join(), '/app/import/');
+    cases += 1;
+  }
+
+  // 16. Reads that got no answer never end the wait for the import's id.
+  {
+    let reply = () => jsonResponse(200, { kind: 'confirmed', review_id: VALID_REVIEW_ID, import_id: null });
+    const h = makeHarness(async () => reply());
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    reply = () => jsonResponse(504, { error: 'gateway' });
+    for (let i = 0; i < 70; i += 1) await h.fireNextTimer();
+    assert.strictEqual(byAttr(h.root, 'data-tp-waiting-claim').length, 1);
+    reply = () => jsonResponse(200, { kind: 'confirmed', review_id: VALID_REVIEW_ID, import_id: '20261211_153000' });
+    await h.fireNextTimer();
+    assert.strictEqual(byAttr(h.root, 'data-tp-action', 'view-import').length, 1);
+    assert.strictEqual(h.timers.size, 0);
     cases += 1;
   }
 

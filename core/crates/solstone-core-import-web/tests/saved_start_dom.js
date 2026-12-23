@@ -16,6 +16,17 @@ module.exports = async function savedStartCases(crateDir) {
       source_hash: 'source-digest', file_size: 6, is_local_path: false,
       source_timestamp: '20250101_090000', setting: 'planning' }, imported_json: null,
   });
+  // The page's own writes, each as one request that settles by its answer.
+  const saves = window => {
+    const settle = (url, body, refused) => window.apiJson(url, { method: 'POST', body: JSON.stringify(body) })
+      .then(value => ({ state: 'saved', value }), error => ({ state: refused(error) ? 'refused' : 'unconfirmed', error }));
+    window.SolWrites = { unsettledText: state => (state === 'unconfirmed' || state === 'not_sent' ? `unsettled: ${state}` : '') };
+    return {
+      meta: (_saved, body) => settle('/app/import/api/meta', body, error => [400, 404].includes(error.status)),
+      start: (_saved, body) => settle('/app/import/api/start', body, error => error.reasonCode === 'body_space'),
+      discard: id => settle(`/app/import/api/${id}/discard`, {}, error => [404, 409].includes(error.status)),
+    };
+  };
   const ready = { preview_token: 'current-token', size: { recordings: 1, days: 1, other_units: null } };
   function harness(api) {
     const calls = [];
@@ -63,7 +74,7 @@ module.exports = async function savedStartCases(crateDir) {
       const focus = Boolean(root.slot?.contains(document.activeElement));
       const html = window.ImportDetail.renderDetail(data);
       root.innerHTML = html;
-      window.ImportDetail.mountSavedStart(root, data, () => refresh(), focus, opts);
+      window.ImportDetail.mountSavedStart(root, data, () => refresh(), focus, { saves: saves(window), ...opts });
       return html;
     }
     return { calls, root, document, window, render, deriveStatus: data => window.ImportDetail.deriveStatus(data), setRefresh(fn) { refresh = fn; },
@@ -84,7 +95,7 @@ module.exports = async function savedStartCases(crateDir) {
     finish(ready); await preview;
     assert.ok(h.html().includes('role="status"'));
     assert.strictEqual(h.button().attributes['aria-disabled'], 'false');
-    assert.strictEqual(h.document.activeElement, h.button(), 'Preview preserves keyboard focus through pending refresh');
+    assert.ok(h.document.activeElement === h.button(), 'Preview preserves keyboard focus through pending refresh');
     await first.onclick();
     assert.strictEqual(h.calls.length, 1, 'a detached Preview click cannot become Start');
     h.setRefresh(async () => h.render({ ...saved(), status: 'running', saved_start: { state: 'consumed', active: true } }));
@@ -130,10 +141,13 @@ module.exports = async function savedStartCases(crateDir) {
     h.render(saved()); await h.button().onclick(); await h.button().onclick();
     let reads = 0;
     h.setRefresh(async () => { reads += 1; h.render(saved()); });
-    await h.button().onclick(); await h.button().onclick();
-    assert.strictEqual(reads, 2);
-    assert.strictEqual(h.calls.filter(call => call.url.endsWith('/start')).length, 1);
-    assert.strictEqual(h.calls.length, 2, 'stale unstarted reads cannot restore mutating controls');
+    // Checked, and it hasn't started: it can be previewed and started again.
+    // The page asks the owner before that second start goes.
+    await h.button().onclick();
+    assert.strictEqual(reads, 1);
+    assert.strictEqual(h.calls.filter(call => call.url.endsWith('/start')).length, 1, 'a status check starts nothing');
+    await h.button().onclick();
+    assert.ok(h.calls[2].url.endsWith('/preview'), 'its next press is a new preview, not a start');
     cases += 1;
   }
   {
@@ -378,7 +392,7 @@ module.exports = async function savedStartCases(crateDir) {
       const html = window.ImportDetail.renderDetail(data);
       root.innerHTML = html;
       patchSlot(root.slot);
-      window.ImportDetail.mountSavedStart(root, data, () => refresh(), false, opts);
+      window.ImportDetail.mountSavedStart(root, data, () => refresh(), false, { saves: saves(window), ...opts });
       return html;
     }
     return { calls, root, document, window, render, q: slotQuery, setRefresh(fn) { refresh = fn; } };
@@ -615,7 +629,7 @@ module.exports = async function savedStartCases(crateDir) {
       },
       async answer(ans) {
         answered = ans === 'yes';
-        return { offer: { state: 'chosen', facet: 'body' }, facets: [{ name: 'body', title: 'body' }], copy: { none_option: 'none' } };
+        return { state: 'saved', value: { offer: { state: 'chosen', facet: 'body' }, facets: [{ name: 'body', title: 'body' }], copy: { none_option: 'none' } } };
       },
     };
     const h = richHarness(async url => {
@@ -660,7 +674,7 @@ module.exports = async function savedStartCases(crateDir) {
     trigger.onclick();
     assert.ok(h.q('data-discard-cancel'), 'discard confirm rendered inline');
     h.document.dispatchKey('Escape');
-    assert.strictEqual(h.document.activeElement, trigger, 'Escape restores focus to discard trigger');
+    assert.ok(h.document.activeElement === trigger, 'Escape restores focus to discard trigger');
     assert.ok(!h.q('data-discard-cancel'), 'Escape closes confirm box');
 
     // Confirm discard -> 200 calls onDiscard.
