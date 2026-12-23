@@ -3,36 +3,12 @@
 
 use super::*;
 
-pub fn prepare_legacy_restore<'clock>(
-    operation: ReadOperation<'clock>,
-    selection: LegacyRestoreSelection,
-) -> LegacyRestoreReviewOutcome<'clock> {
-    prepare(operation, None, selection)
-}
-
-pub fn prepare_owned_legacy_restore(
-    operation: OwnedReadOperation,
-    selection: LegacyRestoreSelection,
-) -> OwnedLegacyRestoreReviewOutcome {
-    prepare(operation, None, selection)
-}
-
-pub fn prepare_owned_legacy_restore_with_recovery(
-    operation: OwnedReadOperation,
-    binding: QualifiedArchiveRecoveryBinding,
-    selection: LegacyRestoreSelection,
-) -> OwnedLegacyRestoreReviewOutcome {
-    prepare(operation, Some(binding), selection)
-}
-
 pub(super) fn prepare<'clock, R: RestoreRead<'clock>>(
     operation: R,
-    recovery_binding: Option<QualifiedArchiveRecoveryBinding>,
     selection: LegacyRestoreSelection,
 ) -> LegacyRestoreReview<R> {
     let mut outcome = LegacyRestoreReview {
         operation,
-        recovery_binding,
         selection,
         destination: None,
         manifest: None,

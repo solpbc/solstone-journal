@@ -2701,7 +2701,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
 
 }
 
-journal.window.settings.removal.history.imported.day = 导入于 { $imported_day }
+journal.window.settings.removal.history.imported.day = 导入于{ $imported_day }
 
 journal.window.settings.removal.history.visible.count = 显示最新的 { $shown } 项，共 { $total } 项。
 
@@ -3518,7 +3518,7 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
 
 }
 
-journal.window.settings.trash.replace.item.body.dated = 这会永久抹掉 journal 中现有的副本，并用 { $day } 移到回收站的副本替换它。从那天起所做的更改会丢失。
+journal.window.settings.trash.replace.item.body.dated = 这会永久抹掉 journal 中现有的副本，并用{ $day }移到回收站的副本替换它。从那天起所做的更改会丢失。
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
     *[other] 恢复会永久替换你的 journal 中已有的 { $count } 份副本。移到回收站后所做的更改会丢失。
@@ -3533,7 +3533,7 @@ journal.window.settings.trash.replace.item.title.one = 替换你的 journal 中�
 
 journal.window.settings.trash.replace.keep.newer = 保留你的 journal 中现有的内容
 
-journal.window.settings.trash.row.cleared.day = 已于 { $cleared_day } 清除
+journal.window.settings.trash.row.cleared.day = 已于{ $cleared_day }清除
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
     *[other] 位于 { $facets } 个分面中

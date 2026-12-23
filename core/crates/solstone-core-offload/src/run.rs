@@ -9,23 +9,22 @@ use solstone_core_backup::VERIFICATION_INTEGRITY_REASONS;
 pub use current::{
     CurrentFileIdentity, CurrentOffloadAvailability, CurrentOffloadDecision, CurrentOffloadRefusal,
     CurrentOffloadRefusalReason, CurrentOffloadReport, EligibleOffloadFile,
-    inspect_current_offload, inspect_owned_current_offload,
 };
 
 mod offer_creation;
 pub use offer_creation::{
-    OffloadCreation, OffloadCreationNative, OffloadCreationOwner, OffloadCreationRefusal,
-    OffloadLedgerEffect, OffloadLedgerSync, OffloadLedgerWrite, OffloadPlanning,
-    OffloadPlanningPhase, OffloadPlanningRefusal, OffloadPlanningReport, OffloadSourceCleanup,
-    OffloadSourceCopyReport, OwnedOffloadCreation, OwnedOffloadCreationFinish,
-    OwnedOffloadCreationFinishRefusal, OwnedOffloadCreationHold, OwnedOffloadCreationOwner,
-    OwnedOffloadInputFailure, OwnedOffloadInputs, OwnedOffloadPlan, OwnedOffloadPlanFinish,
-    OwnedOffloadPlanFinishRefusal, OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure,
-    OwnedOffloadPlanInputs, OwnedOffloadPlanOwner, SettledOffloadCreation,
-    SettledOffloadCreationReport, SettledOffloadPlan, SettledOffloadPlanReport,
-    create_offload_offers, create_owned_offload_offers, create_owned_planned_offload_offers,
-    create_planned_offload_offers, prepare_owned_offload_inputs, prepare_owned_offload_plan,
+    OffloadCreationNative, OffloadCreationRefusal, OffloadLedgerEffect, OffloadLedgerSync,
+    OffloadLedgerWrite, OffloadPlanning, OffloadPlanningPhase, OffloadPlanningRefusal,
+    OffloadPlanningReport, OffloadSourceCleanup, OffloadSourceCopyReport, OwnedOffloadCreation,
+    OwnedOffloadCreationFinish, OwnedOffloadCreationFinishRefusal, OwnedOffloadCreationHold,
+    OwnedOffloadCreationOwner, OwnedOffloadInputFailure, OwnedOffloadInputs, OwnedOffloadPlan,
+    OwnedOffloadPlanFinish, OwnedOffloadPlanFinishRefusal, OwnedOffloadPlanHold,
+    OwnedOffloadPlanInputFailure, OwnedOffloadPlanInputs, OwnedOffloadPlanOwner,
+    SettledOffloadCreation, SettledOffloadCreationReport, SettledOffloadPlan,
+    SettledOffloadPlanReport, create_owned_planned_offload_offers, prepare_owned_offload_plan,
 };
+#[cfg(all(test, unix, feature = "full-tests"))]
+pub(crate) use offer_creation::{create_owned_offload_offers, prepare_owned_offload_inputs};
 
 #[cfg(all(test, unix, feature = "full-tests"))]
 pub(crate) fn with_payload_capacity_fault<T>(run: impl FnOnce() -> T) -> (T, bool) {
@@ -128,8 +127,10 @@ mod current {
 
     use jiff::ZonedDateTime;
     use serde_json::{Map, Value};
+    #[cfg(test)]
+    use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
     use solstone_core_backup::archive_activity::PreparedArchiveOperation;
-    use solstone_core_backup_runtime::{AdmittedArchive, ArchiveError, OwnedAdmittedArchive};
+    use solstone_core_backup_runtime::{ArchiveError, OwnedAdmittedArchive};
     use solstone_core_journal_io::journal_root::JournalRoot;
     use solstone_core_journal_io::locking::LockOptions;
     use solstone_core_journal_io::media::{MediaDirectory, MediaIdentity, MediaObservation};
@@ -147,41 +148,52 @@ mod current {
     use solstone_core_retention::archive_catalog::read_complete_catalog;
 
     #[derive(Clone, Copy)]
-    pub(super) enum CurrentArchive<'borrow, 'clock> {
-        Generic(&'borrow AdmittedArchive<'clock>),
+    pub(super) enum CurrentArchive<'borrow> {
         Owned(&'borrow OwnedAdmittedArchive),
+        /// The same prepared operation and the repository it would be admitted
+        /// to, for tests of a check that itself runs no backup tool.
+        #[cfg(test)]
+        Prepared(&'borrow OwnedPreparedArchiveOperation, &'borrow str),
     }
-    impl CurrentArchive<'_, '_> {
+    impl CurrentArchive<'_> {
         pub(super) fn journal_root(&self) -> &Arc<JournalRoot> {
             match self {
-                Self::Generic(operation) => operation.journal_root(),
                 Self::Owned(operation) => operation.journal_root(),
+                #[cfg(test)]
+                Self::Prepared(operation, _) => operation.journal_root(),
             }
         }
         pub(super) fn repository_id(&self) -> &str {
             match self {
-                Self::Generic(operation) => operation.repository_id(),
                 Self::Owned(operation) => operation.repository_id(),
+                #[cfg(test)]
+                Self::Prepared(_, repository_id) => repository_id,
             }
         }
         pub(super) fn current_time(&self) -> Result<i64, ArchiveError> {
             match self {
-                Self::Generic(operation) => operation.current_time(),
                 Self::Owned(operation) => operation.current_time(),
+                #[cfg(test)]
+                Self::Prepared(operation, _) => {
+                    operation.revalidate()?;
+                    Ok(operation.clock().now_unix())
+                }
             }
         }
         pub(super) fn revalidate(&self) -> Result<(), ArchiveError> {
             match self {
-                Self::Generic(operation) => operation.revalidate(),
                 Self::Owned(operation) => operation.revalidate_local(),
+                #[cfg(test)]
+                Self::Prepared(operation, _) => Ok(operation.revalidate()?),
             }
         }
     }
-    impl<'clock> CurrentArchive<'_, 'clock> {
-        pub(super) fn prepared_operation(&self) -> &PreparedArchiveOperation<'clock> {
+    impl CurrentArchive<'_> {
+        pub(super) fn prepared_operation(&self) -> &PreparedArchiveOperation<'static> {
             match self {
-                Self::Generic(operation) => operation.prepared_operation(),
                 Self::Owned(operation) => operation.prepared_operation(),
+                #[cfg(test)]
+                Self::Prepared(operation, _) => operation.as_prepared(),
             }
         }
     }
@@ -492,7 +504,7 @@ mod current {
 
         pub(super) fn revalidate(
             &self,
-            operation: CurrentArchive<'_, '_>,
+            operation: CurrentArchive<'_>,
         ) -> Result<(), CurrentOffloadRefusalReason> {
             let now = operation
                 .current_time()
@@ -544,29 +556,8 @@ mod current {
         Ok(())
     }
 
-    /// Inspect one requested batch using fresh bound proof and a per-call hash set.
-    /// Busy groups earn no credit. Incomplete/global observations make the whole
-    /// result unavailable, rather than representing unavailable P as zero.
-    /// `at` supplies the owner's calendar offset and may not be in the admitted
-    /// clock's future; prerequisites are checked against that actual clock.
-    pub fn inspect_current_offload(
-        operation: &mut AdmittedArchive<'_>,
-        expected: &[Mark],
-        at: ZonedDateTime,
-    ) -> CurrentOffloadDecision {
-        inspect(CurrentArchive::Generic(operation), expected, &at)
-    }
-
-    pub fn inspect_owned_current_offload(
-        operation: &mut OwnedAdmittedArchive,
-        expected: &[Mark],
-        at: ZonedDateTime,
-    ) -> CurrentOffloadDecision {
-        inspect(CurrentArchive::Owned(operation), expected, &at)
-    }
-
     pub(super) fn inspect(
-        operation: CurrentArchive<'_, '_>,
+        operation: CurrentArchive<'_>,
         expected: &[Mark],
         at: &ZonedDateTime,
     ) -> CurrentOffloadDecision {
@@ -707,7 +698,7 @@ mod current {
         reason = "explicit current batch admission and observations"
     )]
     fn inspect_group(
-        operation: CurrentArchive<'_, '_>,
+        operation: CurrentArchive<'_>,
         observation: &CurrentPolicyObservation,
         policy: &Policy,
         root: &Arc<JournalRoot>,
@@ -901,7 +892,7 @@ mod current {
     }
 
     fn recheck_group(
-        operation: CurrentArchive<'_, '_>,
+        operation: CurrentArchive<'_>,
         observation: &CurrentPolicyObservation,
         root: &Arc<JournalRoot>,
         group: CurrentGroupObservation,
@@ -1006,10 +997,6 @@ mod tests {
     use super::*;
     #[cfg(unix)]
     use std::cell::RefCell;
-    #[cfg(unix)]
-    use std::collections::VecDeque;
-    #[cfg(any(unix, windows))]
-    use std::io;
 
     #[cfg(any(unix, windows))]
     use jiff::Timestamp;
@@ -1024,14 +1011,11 @@ mod tests {
         set_destination, set_enabled, set_offload,
     };
     #[cfg(any(unix, windows))]
-    use solstone_core_backup_runtime::BackupServices;
-    #[cfg(any(unix, windows))]
-    use solstone_core_backup_runtime::hosted_runtime::HttpError;
-    #[cfg(any(unix, windows))]
-    use solstone_core_backup_runtime::{
-        Clock, HttpRequest, HttpResponse, HttpTransport, JournalMaintenance,
-        JournalMaintenanceError, ToolOutput, ToolRequest, ToolRunner,
+    use solstone_core_backup::{
+        archive_activity::OwnedPreparedArchiveOperation, archive_admission::ArchiveBudget,
     };
+    #[cfg(any(unix, windows))]
+    use solstone_core_backup_runtime::Clock;
     #[cfg(any(unix, windows))]
     use solstone_core_journal_io::JournalRoot;
     #[cfg(unix)]
@@ -1052,6 +1036,10 @@ mod tests {
 
     #[cfg(all(test, unix, feature = "full-tests"))]
     mod planner;
+    #[cfg(all(test, target_os = "linux", feature = "full-tests"))]
+    mod planner_runs;
+    #[cfg(all(test, target_os = "linux", feature = "full-tests"))]
+    pub(super) mod scripted;
 
     #[test]
     fn prerequisites_refuse_missing_malformed_future_and_expired_observations() {
@@ -1125,36 +1113,6 @@ mod tests {
         assert_eq!(check(&transient), None);
     }
 
-    #[cfg(unix)]
-    struct Script {
-        outputs: RefCell<VecDeque<ToolOutput>>,
-        calls: RefCell<Vec<Vec<String>>>,
-    }
-    #[cfg(unix)]
-    impl ToolRunner for Script {
-        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
-            self.calls.borrow_mut().push(
-                request
-                    .argv
-                    .iter()
-                    .map(|value| value.to_string_lossy().into_owned())
-                    .collect(),
-            );
-            Ok(self
-                .outputs
-                .borrow_mut()
-                .pop_front()
-                .expect("fixture output"))
-        }
-    }
-    #[cfg(any(unix, windows))]
-    struct Http;
-    #[cfg(any(unix, windows))]
-    impl HttpTransport for Http {
-        fn execute(&self, _: &HttpRequest) -> Result<HttpResponse, HttpError> {
-            unreachable!("BYO offload does not use HTTP")
-        }
-    }
     #[cfg(any(unix, windows))]
     struct TestClock {
         now: i64,
@@ -1168,23 +1126,6 @@ mod tests {
             1
         }
     }
-    #[cfg(any(unix, windows))]
-    struct Maintenance;
-    #[cfg(any(unix, windows))]
-    impl JournalMaintenance for Maintenance {
-        fn full_scan(&self, _: &Path) -> Result<(), JournalMaintenanceError> {
-            Ok(())
-        }
-    }
-    #[cfg(any(unix, windows))]
-    fn output(stdout: String) -> ToolOutput {
-        ToolOutput {
-            returncode: 0,
-            stdout: stdout.into_bytes(),
-            stderr: vec![],
-        }
-    }
-
     #[cfg(unix)]
     fn write_eligible_sidecar(raw: &Path) {
         let size = raw.metadata().unwrap().len();
@@ -1218,7 +1159,7 @@ mod tests {
     }
 
     #[cfg(any(unix, windows))]
-    fn configure_offload(journal: &Path, now: i64, budget_bytes: Option<u64>) {
+    pub(super) fn configure_offload(journal: &Path, now: i64, budget_bytes: Option<u64>) {
         set_destination(
             journal,
             &Destination {
@@ -1255,21 +1196,17 @@ mod tests {
         .unwrap();
     }
     #[cfg(any(unix, windows))]
-    fn services<'a>(
-        runner: &'a dyn ToolRunner,
-        http: &'a Http,
-        clock: &'a TestClock,
-        maintenance: &'a Maintenance,
-    ) -> BackupServices<'a> {
-        BackupServices {
-            runner,
-            http,
+    fn prepare_owned(
+        root: &std::sync::Arc<JournalRoot>,
+        now: i64,
+    ) -> OwnedPreparedArchiveOperation {
+        let clock = std::sync::Arc::new(TestClock { now });
+        OwnedPreparedArchiveOperation::prepare(
+            std::sync::Arc::clone(root),
+            ArchiveBudget::new(clock.as_ref()).unwrap(),
             clock,
-            restic: Some((Path::new("/fixture/bin/restic")).into()),
-            rclone_path: None,
-            version: "test",
-            journal_maintenance: maintenance,
-        }
+        )
+        .unwrap_or_else(|failure| panic!("preparation: {:?}", failure.reason()))
     }
 
     /// A scheduled backup or verify that finishes while offload is planning
@@ -1600,26 +1537,12 @@ mod tests {
             &self,
             expected: &[solstone_core_retention::marks::Mark],
         ) -> CurrentOffloadDecision {
-            let runner = Script {
-                outputs: RefCell::new(
-                    (0..6)
-                        .map(|_| output(json!({"id":CURRENT_REPO}).to_string()))
-                        .collect(),
-                ),
-                calls: RefCell::new(vec![]),
-            };
-            let clock = TestClock { now: CURRENT_NOW };
-            let services = services(&runner, &Http, &clock, &Maintenance);
-            let mut operation = solstone_core_backup_runtime::admit_archive(
-                std::sync::Arc::clone(&self.root),
-                &services,
-            )
-            .unwrap();
+            let operation = prepare_owned(&self.root, CURRENT_NOW);
             let carrier = std::sync::Arc::clone(operation.carrier());
-            let decision = inspect_current_offload(
-                &mut operation,
+            let decision = current::inspect(
+                current::CurrentArchive::Prepared(&operation, CURRENT_REPO),
                 expected,
-                solstone_core_time::at_offset(
+                &solstone_core_time::at_offset(
                     Timestamp::new(CURRENT_NOW, 0).unwrap(),
                     jiff::tz::Offset::UTC,
                 ),
@@ -2210,28 +2133,15 @@ mod tests {
     #[test]
     #[cfg(windows)]
     fn current_batch_with_no_marks_is_available_on_windows() {
-        struct RepositoryOnly;
-        impl ToolRunner for RepositoryOnly {
-            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
-                assert!(
-                    request
-                        .argv
-                        .windows(2)
-                        .any(|args| args == ["cat", "config"])
-                );
-                Ok(output(json!({"id":"a".repeat(64)}).to_string()))
-            }
-        }
         let journal = tempfile::tempdir().unwrap();
         configure_offload(journal.path(), 100, Some(1));
         let root = std::sync::Arc::new(JournalRoot::open(journal.path()).unwrap());
-        let clock = TestClock { now: 100 };
-        let services = services(&RepositoryOnly, &Http, &clock, &Maintenance);
-        let mut operation = solstone_core_backup_runtime::admit_archive(root, &services).unwrap();
-        let decision = inspect_current_offload(
-            &mut operation,
+        let operation = prepare_owned(&root, 100);
+        let repository_id = "a".repeat(64);
+        let decision = current::inspect(
+            current::CurrentArchive::Prepared(&operation, &repository_id),
             &[],
-            solstone_core_time::at_offset(Timestamp::new(100, 0).unwrap(), jiff::tz::Offset::UTC),
+            &solstone_core_time::at_offset(Timestamp::new(100, 0).unwrap(), jiff::tz::Offset::UTC),
         );
         assert_eq!(
             decision.availability(),

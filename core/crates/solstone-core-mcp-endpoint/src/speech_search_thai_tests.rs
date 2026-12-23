@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! End-to-end SQLite FTS5 (`unicode61`) search and fetch tests for Thai
-//! transcripts with unspaced Thai text, mixed Thai/English acronyms, and
-//! multi-speaker attribution.
-//!
-//! These tests intentionally verify the unmodified `unicode61` tokenizer
-//! contract without adding a Thai word-segmentation tokenizer or schema change:
-//! whitespace-delimited tokens, prefixes, and mixed Latin terms match while
-//! interior substrings inside continuous unspaced Thai clauses miss.
+//! SQLite FTS5 search and fetch for unspaced Thai, including marked words,
+//! mixed English text, explicit prefixes, and speaker scoping.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -82,7 +76,7 @@ fn probe(journal: &Path, tool: &str, arguments: Value) -> Result<Value, McpProbe
 }
 
 #[test]
-fn thai_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
+fn thai_word_search_keeps_marks_and_speaker_filtering() {
     let journal = fixture("solstone-mcp-speech-thai-");
     add_entity(journal.path(), "niran_somchai", "Niran Somchai", true);
     add_entity(journal.path(), "suda_chai", "Suda Chai", false);
@@ -159,10 +153,6 @@ fn thai_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         ReadScope::WholeJournal,
     );
 
-    // 1. Mixed English acronyms, exact whitespace-delimited Thai tokens, prefix queries,
-    //    and interior Thai words coincidentally bounded by Unicode Mn combining marks
-    //    (e.g. `ห้องแอร์` bounded by `ี`/`่` before and `์` after; `ฟอล์กแลนด์` after `ปอนด์`)
-    //    HIT under unmodified FTS5 unicode61.
     for (query, expected_time, expected_substr) in [
         ("fkp", "14:00:01", "fkp"),
         ("gbp", "14:00:01", "gbp"),
@@ -175,6 +165,7 @@ fn thai_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         ("จองสิบที่ห้องแอร์สองทุ่มครึ่ง", "14:00:18", "จองสิบที่ห้องแอร์สองทุ่มครึ่ง"),
         ("จองสิบที่*", "14:00:18", "จองสิบที่ห้องแอร์สองทุ่มครึ่ง"),
         ("ของสารเคมี*", "14:10:01", "ของสารเคมี"),
+        ("สารเคมี", "14:10:01", "ของสารเคมี"),
     ] {
         let res = probe(journal.path(), "search", json!({"query": query})).unwrap();
         let hits = res["results"].as_array().unwrap();
@@ -192,19 +183,8 @@ fn thai_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         );
     }
 
-    // 2. Interior Thai words glued to preceding Lo consonants or spacing vowels
-    //    (e.g. `ของ`+`สารเคมี`, `ำ`+`กะหล่ำปลี`, `สภาการ`+`เลือกตั้ง`, `ตั้ง`+`เฉพาะการ`)
-    //    MISS under unmodified FTS5 unicode61.
-    for miss_query in ["สารเคมี", "กะหล่ำปลี", "เลือกตั้ง", "เฉพาะการ"]
-    {
-        let res = probe(journal.path(), "search", json!({"query": miss_query})).unwrap();
-        let hits = res["results"].as_array().unwrap();
-        assert_eq!(
-            hits.len(),
-            0,
-            "interior unspaced Thai term {miss_query:?} unexpectedly matched under unicode61: {res}"
-        );
-    }
+    let decoy = probe(journal.path(), "search", json!({"query": "สารเคม"})).unwrap();
+    assert!(decoy["results"].as_array().unwrap().is_empty(), "{decoy}");
 
     // 3. Speaker-scoped Thai search attributes turns cleanly to the speaking participant.
     let suda_fkp = probe(

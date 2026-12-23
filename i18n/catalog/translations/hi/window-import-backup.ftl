@@ -872,7 +872,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = एन्क्रिप्टेड बैकअप से रीस्टोर पूरा नहीं हुआ।
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = यह जर्नल पहले से होस्ट किए गए बैकअप से जुड़ा है।
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = यह जर्नल पहले से ही sol pbc के संचालन वाले एन्क्रिप्टेड बैकअप से जुड़ा है।
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = इस जर्नल को पहले होस्ट किए गए बैकअप से रीस्टोर करने का काम आगे सौंपना होगा।
 
@@ -3117,7 +3117,7 @@ journal.window.import.progress.time.seconds = { $seconds } सेकंड
 
 journal.window.import.progress.time.stage.total = { $stage_time } (कुल { $total_time })
 
-journal.window.import.removal.date.imported = { $day } को इंपोर्ट हुआ
+journal.window.import.removal.date.imported = इंपोर्ट: { $day }
 
 journal.window.import.removal.items.body.day = { $day } का शरीर का डेटा
 

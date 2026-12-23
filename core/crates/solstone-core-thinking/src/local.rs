@@ -456,8 +456,16 @@ pub fn update_endpoint(
     mutate_endpoint(
         journal,
         "local_endpoint_update",
-        credential.is_some(),
         |local| {
+            use solstone_core_local::endpoint::normalize_endpoint_url;
+            let same_destination = local
+                .get("endpoint_url")
+                .and_then(Value::as_str)
+                .is_some_and(|old| {
+                    !old.trim().is_empty()
+                        && normalize_endpoint_url(old.trim())
+                            == normalize_endpoint_url(endpoint_url.trim())
+                });
             local.insert(
                 "endpoint_url".to_owned(),
                 Value::String(endpoint_url.clone()),
@@ -466,7 +474,9 @@ pub fn update_endpoint(
                 "served_model_id".to_owned(),
                 Value::String(served_model_id.clone()),
             );
-            if let Some(credential) = &credential {
+            if credential.is_none() && !same_destination {
+                local.remove("credential");
+            } else if let Some(credential) = &credential {
                 match credential
                     .as_deref()
                     .filter(|value| !value.trim().is_empty())
@@ -491,7 +501,6 @@ pub fn clear_endpoint(journal: &Path) -> Result<Value, EndpointMutationError> {
     mutate_endpoint(
         journal,
         "local_endpoint_clear",
-        true,
         |local| {
             for key in ["endpoint_url", "served_model_id", "credential"] {
                 local.remove(key);
@@ -504,7 +513,6 @@ pub fn clear_endpoint(journal: &Path) -> Result<Value, EndpointMutationError> {
 fn mutate_endpoint(
     journal: &Path,
     action: &str,
-    credential_touched: bool,
     change: impl FnOnce(&mut Map<String, Value>),
     confidential_detail: &'static str,
 ) -> Result<Value, EndpointMutationError> {
@@ -522,7 +530,7 @@ fn mutate_endpoint(
             let new = local.get(key).and_then(Value::as_str).unwrap_or("");
             if old != new { changes.insert(key.to_owned(), json!({"old":old,"new":new})); }
         }
-        if credential_touched {
+        {
             let old = before.get("credential").and_then(Value::as_str).unwrap_or("");
             let new = local.get("credential").and_then(Value::as_str).unwrap_or("");
             if old != new { changes.insert("credential".to_owned(), json!({"old":if old.is_empty() { "" } else { "***" },"new":if new.is_empty() { "" } else { "***" }})); }
@@ -626,6 +634,90 @@ mod tests {
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).expect("journal directory creates");
         path
+    }
+
+    #[test]
+    fn endpoint_edits_keep_a_key_only_for_the_same_destination() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        let config = journal.join("config/journal.json");
+        fs::create_dir_all(config.parent().unwrap()).unwrap();
+        let address = "https://models.example/team";
+        let save = |url: &str, key| {
+            let result = super::update_endpoint(journal, url.into(), "edited".into(), key).unwrap();
+            let saved: serde_json::Map<_, _> =
+                serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
+            let solstone_core_local::LocalEndpointResolution::Byo(endpoint) =
+                solstone_core_local::resolve_local_endpoint(&saved)
+            else {
+                panic!("missing endpoint")
+            };
+            assert_eq!(endpoint.base_url, url);
+            assert_eq!(endpoint.served_model_id, "edited");
+            assert_eq!(
+                result["local_endpoint"]["credential_configured"],
+                endpoint.credential.is_some()
+            );
+            assert!(!result.to_string().contains("fixture-key"));
+            endpoint.credential
+        };
+        for next in [
+            "https://other.example/team",
+            "http://models.example/team",
+            "https://models.example:8443/team",
+            "https://models.example/Team",
+        ] {
+            fs::write(&config,json!({"providers":{"local":{"endpoint_url":"https://models.example/team/v1/","served_model_id":"original","credential":"fixture-key"}}}).to_string()).unwrap();
+            assert_eq!(save(address, None).as_deref(), Some("fixture-key"));
+            assert_eq!(save(next, None), None);
+            assert_eq!(
+                save(address, Some(Some("fixture-key".into()))).as_deref(),
+                Some("fixture-key")
+            );
+            assert_eq!(
+                save(next, Some(Some("fixture-key-new".into()))).as_deref(),
+                Some("fixture-key-new")
+            );
+            assert_eq!(save(next, Some(None)), None);
+        }
+        fs::write(
+            &config,
+            json!({"providers":{"local":{"credential":"fixture-key"}}}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(save(address, None), None);
+        assert_eq!(
+            save(address, Some(Some("fixture-key".into()))).as_deref(),
+            Some("fixture-key")
+        );
+        assert_eq!(save(address, Some(Some(" ".into()))), None);
+        let log = || {
+            fs::read_dir(journal.join("config/actions"))
+                .unwrap()
+                .map(|entry| fs::read_to_string(entry.unwrap().path()).unwrap())
+                .collect::<String>()
+        };
+        let actions = log();
+        assert!(!actions.contains("fixture-key"));
+        assert!(actions.lines().any(|line| {
+            let record: serde_json::Value = serde_json::from_str(line).unwrap();
+            let fields = &record["params"]["changed_fields"];
+            fields["endpoint_url"]["new"] == "https://other.example/team"
+                && fields["credential"] == json!({"old":"***","new":""})
+        }));
+        let confidential=json!({"providers":{"active":{"provider":"local"},"local":{"endpoint_url":address,"served_model_id":"model","credential":"test"}},"services":{"confidential":{"endpoint_url":address,"served_model_id":"model","credential_fingerprint_sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}}}).to_string();
+        fs::write(&config, &confidential).unwrap();
+        assert!(matches!(
+            super::update_endpoint(
+                journal,
+                "https://other.example".into(),
+                "edited".into(),
+                None
+            ),
+            Err(super::EndpointMutationError::Confidential(_))
+        ));
+        assert_eq!(fs::read_to_string(&config).unwrap(), confidential);
+        assert_eq!(log(), actions);
     }
 
     #[test]

@@ -49,6 +49,7 @@ nix = { workspace = true, features = ["fs", "resource"] }
 solstone-core-offload = { path = ".", features = ["test-support"] }
 ureq.workspace = true
 solstone-core-journal-io = { workspace = true, features = ["test-hooks"] }
+solstone-core-backup = { workspace = true, features = ["test-support"] }
 solstone-core-backup-runtime = { workspace = true, features = ["test-support"] }
 tempfile = "3.24.0"
 minisign.workspace = true

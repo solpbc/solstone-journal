@@ -259,7 +259,7 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     if backup.contains_key("pds_recovery_bound") {
         return error("pds_recovery_bound");
     }
-    let Ok(lock) = std::fs::File::options()
+    let Ok(file) = std::fs::File::options()
         .read(true)
         .write(true)
         .create(true)
@@ -268,8 +268,10 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     else {
         return error("failed");
     };
-    if lock.try_lock().is_err()
-        || root.revalidate_canonical_binding().is_err()
+    let Ok(_lock) = crate::restore_sweep::ServerLock::take(file) else {
+        return error("pds_recovery_bound");
+    };
+    if root.revalidate_canonical_binding().is_err()
         || !matches!(root.canonical_path().join("pds").symlink_metadata(), Err(e) if e.kind()==std::io::ErrorKind::NotFound)
     {
         return error("pds_recovery_bound");
@@ -1173,6 +1175,61 @@ mod tests {
             std::fs::read(journal.path().join("config/journal.json")).unwrap(),
             before
         );
+    }
+    #[test]
+    fn nothing_that_needs_the_server_lock_starts_while_a_key_change_runs() {
+        struct Meanwhile<'a>(Script, &'a dyn Fn());
+        impl ToolRunner for Meanwhile<'_> {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                (self.1)();
+                self.0.run(request)
+            }
+            fn run_cancellable(
+                &self,
+                request: &ToolRequest<'_>,
+                _: &ArchiveCancellation,
+            ) -> io::Result<ToolOutput> {
+                self.run(request)
+            }
+        }
+        for (removed, status) in [(0, "ok"), (12, "error")] {
+            let journal = journal();
+            let journal = journal.path();
+            let looks = std::cell::Cell::new(0);
+            let meanwhile = || {
+                looks.set(looks.get() + 1);
+                let idle = Script {
+                    outputs: RefCell::new(VecDeque::new()),
+                    commands: RefCell::new(vec![]),
+                };
+                let second =
+                    rotate_recovery_key(journal, &services(&idle, &Http, &TestClock, &Maintenance));
+                assert_eq!(second.reason_code.as_deref(), Some("pds_recovery_bound"));
+                assert!(crate::restore_sweep::server_lock(journal).is_err());
+                assert!(idle.commands.borrow().is_empty());
+            };
+            let script = Script {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, "[{\"id\":\"old\",\"current\":true}]"),
+                    output(0, ""),
+                    output(0, ""),
+                    output(removed, ""),
+                ])),
+                commands: RefCell::new(vec![]),
+            };
+            let first = rotate_recovery_key(
+                journal,
+                &services(
+                    &Meanwhile(script, &meanwhile),
+                    &Http,
+                    &TestClock,
+                    &Maintenance,
+                ),
+            );
+            assert_eq!(first.status, status);
+            assert_eq!(looks.get(), 4);
+            assert!(crate::restore_sweep::server_lock(journal).is_ok());
+        }
     }
     #[test]
     fn remove_failure_keeps_candidate_and_intent_staged_in_local_config() {

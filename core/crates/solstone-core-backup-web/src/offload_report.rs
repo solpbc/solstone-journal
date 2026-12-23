@@ -27,9 +27,6 @@ pub(crate) fn admission_failure(failure: &OwnedArchiveAdmissionFailure) -> Value
         "read_repository_requested":failure.effects().read_repository_requested})
 }
 
-pub(crate) fn selected_inputs(input: &OwnedOffloadInputs) -> Value {
-    json!({"observed":observed(input.observed())})
-}
 pub(crate) fn selected_input_failure(failure: &OwnedOffloadInputFailure) -> Value {
     json!({"reason":creation_reason(failure.reason()),"observed":failure.observed().map(observed)})
 }

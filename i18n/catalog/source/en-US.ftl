@@ -8884,7 +8884,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = the restore from encrypted backup didn't finish.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = This journal already has a hosted backup binding.
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = this journal is already linked to encrypted backup, operated by sol pbc.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = This journal must start its hosted restore handoff first.
 

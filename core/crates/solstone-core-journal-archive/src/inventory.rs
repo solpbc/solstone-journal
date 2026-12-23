@@ -2,15 +2,22 @@
 // Copyright (c) 2026 sol pbc
 
 use std::ffi::{OsStr, OsString};
+use std::io::Read;
 use std::os::fd::{AsFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
+use std::path::Path;
 
-use crate::deny::{DenyAction, deny_legacy_symlink, deny_member, deny_top_level};
+use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RESULT};
+
+use crate::deny::{
+    DenyAction, LibraryPhoto, copied_while_photo_waits, deny_legacy_symlink, deny_member,
+    deny_top_level, library_photo,
+};
 use crate::entry::{DirectoryEntryProof, DirectoryProof, EntryProof};
 use crate::live::SnapshotMode;
 use crate::source::{
     classify, list_directory, member_name, open_initial_directory, open_initial_file,
-    stat_entry_for_count,
+    open_regular_file, stat_entry_for_count,
 };
 use crate::{
     ArchiveError, ArchiveMemberName, IncludedRootName, Inventory, InventoryEntry, JournalEntryKind,
@@ -118,40 +125,26 @@ fn walk_directory(
 ) -> Result<(), ArchiveError> {
     let member = member_name(&components)?;
     let mut names = list_directory(directory, Some(&member))?;
-    let mut pending_photo = crate::deny::library_photo_segment(member.as_str())
-        && names
-            .iter()
-            .any(|name| name == solstone_core_format::content::LIBRARY_PHOTO_INPUT);
-    let result_name = OsStr::new(solstone_core_format::content::LIBRARY_PHOTO_RESULT);
-    if pending_photo && names.iter().any(|name| name == result_name) {
-        use std::io::Read;
-        let stat = stat_entry_for_count(directory, result_name, &member)?;
-        if classify(&stat) == JournalEntryKind::RegularFile {
-            let fd = crate::source::open_regular_file(directory, result_name, Some(&member), true)?;
-            let mut bytes = Vec::new();
-            std::fs::File::from(fd)
-                .take(4096)
-                .read_to_end(&mut bytes)
-                .map_err(|source| ArchiveError::SourceIo {
-                    operation: "read library photo disposition",
-                    member: Some(member.clone()),
-                    source,
-                })?;
-            if crate::deny::kept_library_result(&bytes) {
-                // All public artifacts precede the committed result. Enumerate
-                // again in case publication finished after the first listing.
-                names = list_directory(directory, Some(&member))?;
-                pending_photo = false;
+    let listed = |file: &str| names.iter().any(|name| name == file);
+    let photo = library_photo(
+        member.as_str(),
+        || listed(LIBRARY_PHOTO_INPUT),
+        || {
+            if listed(LIBRARY_PHOTO_RESULT) {
+                read_photo_result(directory, &member)
+            } else {
+                Ok(None)
             }
-        }
+        },
+    )?;
+    if photo == LibraryPhoto::Kept {
+        // All public artifacts precede the committed result. Enumerate
+        // again in case publication finished after the first listing.
+        names = list_directory(directory, Some(&member))?;
     }
+    let photo_waits = photo == LibraryPhoto::Waiting;
     for name in names {
-        if pending_photo
-            && name != solstone_core_format::content::LIBRARY_PHOTO_RESULT
-            && !solstone_core_processing_record::media::independent_recording(std::path::Path::new(
-                &name,
-            ))
-        {
+        if photo_waits && !copied_while_photo_waits(Path::new(&name)) {
             continue;
         }
         let mut child_components = components.clone();
@@ -168,7 +161,7 @@ fn walk_directory(
             Err(error) => return Err(error),
         };
         let kind = classify(&stat);
-        if pending_photo && kind != JournalEntryKind::RegularFile {
+        if photo_waits && kind != JournalEntryKind::RegularFile {
             continue;
         }
         if deny_member(member.as_str(), kind == JournalEntryKind::RegularFile) {
@@ -216,6 +209,29 @@ fn walk_directory(
         }
     }
     Ok(())
+}
+
+/// What a library photo's result says. `None` when it isn't a regular file.
+fn read_photo_result(
+    directory: &OwnedFd,
+    folder: &ArchiveMemberName,
+) -> Result<Option<Vec<u8>>, ArchiveError> {
+    let name = OsStr::new(LIBRARY_PHOTO_RESULT);
+    let stat = stat_entry_for_count(directory, name, folder)?;
+    if classify(&stat) != JournalEntryKind::RegularFile {
+        return Ok(None);
+    }
+    let file = open_regular_file(directory, name, Some(folder), true)?;
+    let mut bytes = Vec::new();
+    std::fs::File::from(file)
+        .take(4096)
+        .read_to_end(&mut bytes)
+        .map_err(|source| ArchiveError::SourceIo {
+            operation: "read library photo disposition",
+            member: Some(folder.clone()),
+            source,
+        })?;
+    Ok(Some(bytes))
 }
 
 fn count_directory(parent_components: &[OsString], name: &OsStr, inventory: &mut Inventory) {

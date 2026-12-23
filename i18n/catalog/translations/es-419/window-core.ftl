@@ -4469,7 +4469,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [agents] anclar agentes a la barra lateral
     [activities] anclar actividades a la barra lateral
     [backup] anclar copia de seguridad a la barra lateral
-    [body] anclar cuerpo a la barra lateral
+    [body] anclar la vista "cuerpo" a la barra lateral
     [curation] anclar sugerencias a la barra lateral
     [entities] anclar entidades a la barra lateral
     [health] anclar estado a la barra lateral
@@ -4494,7 +4494,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [agents] desanclar agentes de la barra lateral
     [activities] desanclar actividades de la barra lateral
     [backup] desanclar copia de seguridad de la barra lateral
-    [body] desanclar cuerpo de la barra lateral
+    [body] desanclar la vista "cuerpo" de la barra lateral
     [curation] desanclar sugerencias de la barra lateral
     [entities] desanclar entidades de la barra lateral
     [health] desanclar estado de la barra lateral

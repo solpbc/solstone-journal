@@ -2627,7 +2627,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
        *[other] การออกกำลังกาย { $count } ครั้ง
     }
 
-journal.window.settings.removal.history.imported.day = นำเข้าเมื่อ { $imported_day }
+journal.window.settings.removal.history.imported.day = นำเข้า { $imported_day }
 
 journal.window.settings.removal.history.visible.count = แสดง { $shown } รายการใหม่ล่าสุดจาก { $total } รายการ
 
@@ -3395,7 +3395,7 @@ journal.window.settings.trash.replace.item.title.one = แทนที่สำ�
 
 journal.window.settings.trash.replace.keep.newer = เก็บสิ่งที่อยู่ใน journal ของคุณไว้
 
-journal.window.settings.trash.row.cleared.day = ล้างข้อมูลเมื่อ { $cleared_day }
+journal.window.settings.trash.row.cleared.day = ล้างข้อมูล { $cleared_day }
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
        *[other] อยู่ใน facet { $facets } รายการ

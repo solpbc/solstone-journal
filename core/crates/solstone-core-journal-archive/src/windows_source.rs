@@ -3,10 +3,11 @@
 
 //! Windows-only source traversal layered on journal-io's retained-handle APIs.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 
+use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RESULT};
 use solstone_core_journal_io::{
     InventoryBudget, JournalEntryKind, JournalRoot, WindowsInventoryEntry, WindowsInventoryError,
     enumerate_windows_inventory_live_pruned_allowing_symlinks,
@@ -15,7 +16,10 @@ use solstone_core_journal_io::{
     revalidate_windows_live_entry,
 };
 
-use crate::deny::{DenyAction, deny_legacy_symlink, deny_member, deny_top_level};
+use crate::deny::{
+    DenyAction, LibraryPhoto, copied_while_photo_waits, deny_legacy_symlink, deny_member,
+    deny_top_level, library_photo,
+};
 use crate::entry::{DirectoryEntryProof, DirectoryProof, EntryProof, FileProof, ProofIdentity};
 use crate::live::{
     LIVE_METADATA_MAX_FILE_BYTES, LIVE_METADATA_TOTAL_BUDGET_BYTES, SnapshotMode,
@@ -236,6 +240,12 @@ fn should_skip_live_transient_member(member: &str, known_regular: bool) -> bool 
     deny_member(member, known_regular)
 }
 
+/// Windows finds a file whatever the case of its name.
+fn is_named(path: &Path, name: &str) -> bool {
+    path.file_name()
+        .is_some_and(|leaf| leaf.eq_ignore_ascii_case(name))
+}
+
 fn build_inventory(
     root: &JournalRoot,
     observed: &[WindowsInventoryEntry],
@@ -245,55 +255,57 @@ fn build_inventory(
     let mut directory_routes = BTreeMap::<PathBuf, Vec<DirectoryProof>>::new();
     let mut omitted_directories = Vec::<PathBuf>::new();
 
-    let mut pending_photos = std::collections::BTreeSet::new();
+    let photo_results: BTreeMap<&Path, &WindowsInventoryEntry> = observed
+        .iter()
+        .filter(|entry| {
+            entry.kind() == JournalEntryKind::RegularFile
+                && is_named(entry.relative_path(), LIBRARY_PHOTO_RESULT)
+        })
+        .filter_map(|entry| Some((entry.relative_path().parent()?, entry)))
+        .collect();
+    let mut waiting_photos = BTreeSet::new();
     for entry in observed {
         let path = entry.relative_path();
-        if path.file_name().is_some_and(|name| {
-            name.eq_ignore_ascii_case(std::ffi::OsStr::new(
-                solstone_core_format::content::LIBRARY_PHOTO_INPUT,
-            ))
-        }) && let Some(parent) = path.parent()
-            && crate::deny::library_photo_segment(
-                archive_member_name(&path_components(parent)?)?.as_str(),
-            )
-        {
-            pending_photos.insert(parent);
-        }
-    }
-
-    for entry in observed {
-        let path = entry.relative_path();
-        if path.file_name().is_some_and(|n| {
-            n.eq_ignore_ascii_case(std::ffi::OsStr::new(
-                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
-            ))
-        }) && let Some(parent) = path.parent()
-            && pending_photos.contains(parent)
-            && entry.kind() == JournalEntryKind::RegularFile
-        {
-            let bytes = read_windows_inventory_live_snapshot(root, entry, 4096)
-                .map_err(|error| map_windows_error(root, error, true))?;
-            if crate::deny::kept_library_result(&bytes) {
-                pending_photos.remove(parent);
-            }
+        let Some(folder) = path
+            .parent()
+            .filter(|_| is_named(path, LIBRARY_PHOTO_INPUT))
+        else {
+            continue;
+        };
+        let photo = library_photo(
+            archive_member_name(&path_components(folder)?)?.as_str(),
+            || true,
+            || {
+                photo_results
+                    .get(folder)
+                    .map(|result| read_windows_inventory_live_snapshot(root, result, 4096))
+                    .transpose()
+                    .map_err(|error| map_windows_error(root, error, true))
+            },
+        )?;
+        if photo == LibraryPhoto::Waiting {
+            waiting_photos.insert(folder);
         }
     }
 
     for observed_entry in observed {
         let path = observed_entry.relative_path();
-        if path.file_name().is_some_and(|name| {
-            !name.eq_ignore_ascii_case(std::ffi::OsStr::new(
-                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
-            ))
-        }) && let Some(parent) = path
+        if let Some(folder) = path
             .ancestors()
             .skip(1)
-            .find(|p| pending_photos.contains(p))
-            && !(path.parent() == Some(parent)
-                && observed_entry.kind() == JournalEntryKind::RegularFile
-                && solstone_core_processing_record::media::independent_recording(path))
+            .find(|folder| waiting_photos.contains(folder))
         {
-            continue;
+            let name = if is_named(path, LIBRARY_PHOTO_RESULT) {
+                Path::new(LIBRARY_PHOTO_RESULT)
+            } else {
+                path
+            };
+            if path.parent() != Some(folder)
+                || observed_entry.kind() != JournalEntryKind::RegularFile
+                || !copied_while_photo_waits(name)
+            {
+                continue;
+            }
         }
         let relative_path = observed_entry.relative_path();
         if omitted_directories
@@ -1134,6 +1146,58 @@ mod tests {
                 .any(|name| name.as_str() == "indexer")
         );
         source.revalidate().expect("revalidate keeps pruning");
+    }
+
+    fn exported_names(root: &Path) -> Vec<String> {
+        let source = ArchiveSource::open_live(root).expect("open live source");
+        let entries = source.inventory().entries().iter();
+        entries
+            .map(|entry| entry.member_name().as_str().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn a_waiting_photo_stays_out_whatever_the_case_of_its_two_files() {
+        let temporary = TempDir::new("photo-names");
+        let root = temporary.path.join("journal");
+        let folder = "chronicle/20261201/photos/120000_0";
+        for name in ["audio.webm", "original.jpg", "Library_Photo_Input.json"] {
+            write(&root, &format!("{folder}/{name}"), b"fixture");
+        }
+        let result = format!("{folder}/Library_Photo_Result.json");
+        write(&root, &result, br#"{"status":"asked"}"#);
+        assert_eq!(
+            exported_names(&root),
+            [result.clone(), format!("{folder}/audio.webm")]
+        );
+
+        write(&root, &result, br#"{"status":"kept"}"#);
+        assert!(exported_names(&root).contains(&format!("{folder}/original.jpg")));
+    }
+
+    #[test]
+    fn a_waiting_photo_leaves_out_everything_in_its_subfolders() {
+        let temporary = TempDir::new("photo-subfolder");
+        let root = temporary.path.join("journal");
+        let folder = "chronicle/20261201/photos/120000_0";
+        for name in [
+            "audio.webm",
+            "original.jpg",
+            "library_photo_input.json",
+            "library_photo_result.json",
+            "parts/audio.webm",
+            "parts/library_photo_result.json",
+        ] {
+            write(&root, &format!("{folder}/{name}"), b"fixture");
+        }
+        assert_eq!(
+            exported_names(&root),
+            [
+                format!("{folder}/audio.webm"),
+                format!("{folder}/library_photo_result.json")
+            ]
+        );
+        assert_eq!(crate::estimate_live_export(&root, |_| {}).full_files, 2);
     }
 
     #[test]

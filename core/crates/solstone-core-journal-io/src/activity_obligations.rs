@@ -105,39 +105,11 @@ pub struct NativeObligations {
     entries: Vec<NativeObligation>,
 }
 
-/// Available evidence from an incomplete sole walk. It is never a census.
-pub struct IncompleteRecoveryObservation {
-    root: Arc<JournalRoot>,
+/// The entries an incomplete walk had already found. It is never a census.
+#[derive(Debug)]
+struct IncompleteWalk {
     entries: Vec<NativeObligation>,
-    encountered: Option<(PathBuf, MediaEntry)>,
     error: RecoveryObservationError,
-}
-
-impl fmt::Debug for IncompleteRecoveryObservation {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("IncompleteRecoveryObservation")
-            .field("entries", &self.entries)
-            .field("encountered", &self.encountered)
-            .field("error", &self.error)
-            .finish_non_exhaustive()
-    }
-}
-
-impl IncompleteRecoveryObservation {
-    pub fn root(&self) -> &Arc<JournalRoot> {
-        &self.root
-    }
-    pub fn entries(&self) -> &[NativeObligation] {
-        &self.entries
-    }
-    pub fn encountered(&self) -> Option<(&Path, &MediaEntry)> {
-        self.encountered
-            .as_ref()
-            .map(|(path, entry)| (path.as_path(), entry))
-    }
-    pub fn error(&self) -> &RecoveryObservationError {
-        &self.error
-    }
 }
 
 impl NativeObligations {
@@ -380,7 +352,6 @@ struct Reader<F> {
     limits: Limits,
     budget: Budget,
     obligations: Vec<NativeObligation>,
-    encountered: Option<(PathBuf, MediaEntry)>,
     checkpoint: F,
 }
 
@@ -445,7 +416,7 @@ fn observe_carrier_with<'a>(
     let before = carrier
         .validate(root)
         .map_err(|source| io_error(Path::new(""), source))?;
-    let all = match observe_retained_with(root, Limits::default(), checkpoint) {
+    let all = match walk_with(root, Limits::default(), checkpoint) {
         Ok(all) => all,
         Err(mut failure) => {
             if failure.error.failure == RecoveryObservationFailure::DirectoryAdded {
@@ -483,7 +454,7 @@ fn observe_carrier_with<'a>(
     })
 }
 
-pub(crate) fn matching_carrier(
+fn matching_carrier(
     entries: &[NativeObligation],
     name: &OsStr,
     identity: crate::media::MediaIdentity,
@@ -517,26 +488,18 @@ fn observe_with(
     limits: Limits,
     checkpoint: impl FnMut(Checkpoint, &Path),
 ) -> Result<NativeObligations, RecoveryObservationError> {
-    observe_retained_with(root, limits, checkpoint).map_err(|failure| failure.error)
+    walk_with(root, limits, checkpoint).map_err(|failure| failure.error)
 }
 
-pub(crate) fn observe_retained(
-    root: &Arc<JournalRoot>,
-) -> Result<NativeObligations, Box<IncompleteRecoveryObservation>> {
-    observe_retained_with(root, Limits::default(), |_, _| {})
-}
-
-fn observe_retained_with(
+fn walk_with(
     root: &Arc<JournalRoot>,
     limits: Limits,
     checkpoint: impl FnMut(Checkpoint, &Path),
-) -> Result<NativeObligations, Box<IncompleteRecoveryObservation>> {
+) -> Result<NativeObligations, Box<IncompleteWalk>> {
     record_census_walk();
     let early = |error| {
-        Box::new(IncompleteRecoveryObservation {
-            root: Arc::clone(root),
+        Box::new(IncompleteWalk {
             entries: Vec::new(),
-            encountered: None,
             error,
         })
     };
@@ -548,7 +511,6 @@ fn observe_retained_with(
         limits,
         budget: Budget::default(),
         obligations: Vec::new(),
-        encountered: None,
         checkpoint,
     };
     let result = reader
@@ -558,10 +520,8 @@ fn observe_retained_with(
                 .map_err(|source| io_error(Path::new(""), io::Error::other(source)))
         });
     if let Err(error) = result {
-        return Err(Box::new(IncompleteRecoveryObservation {
-            root: Arc::clone(root),
+        return Err(Box::new(IncompleteWalk {
             entries: reader.obligations,
-            encountered: reader.encountered,
             error,
         }));
     }
@@ -639,7 +599,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
         role: Role,
     ) -> Result<(), RecoveryObservationError> {
         let relative = relative.join(&entry.name);
-        self.encountered = Some((relative.clone(), entry.clone()));
         if entry.kind != JournalEntryKind::Directory {
             return Err(error(RecoveryObservationFailure::NotDirectory, &relative));
         }
@@ -651,7 +610,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
             return Err(error(RecoveryObservationFailure::Changed, &relative));
         }
         self.walk(&child, &relative, role)?;
-        self.encountered = None;
         Ok(())
     }
 
@@ -702,7 +660,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
         relative: &Path,
     ) -> Result<(), RecoveryObservationError> {
         let relative = relative.join(&entry.name);
-        self.encountered = Some((relative.clone(), entry.clone()));
         let contents = match operation_from_name(&entry.name) {
             None => IntentRead::UnknownEntry,
             Some(_) if entry.kind != JournalEntryKind::RegularFile => IntentRead::NotPlainFile,
@@ -737,7 +694,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
             },
             &relative,
         )?;
-        self.encountered = None;
         Ok(())
     }
 
@@ -777,7 +733,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
             for entry in &first {
                 if let CensusEntry::Evidence(entry) = entry {
                     let stage_relative = relative.join(&entry.name);
-                    self.encountered = Some((stage_relative.clone(), entry.clone()));
                     self.add(
                         NativeObligation::Stage {
                             relative: stage_relative.clone(),
@@ -785,7 +740,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
                         },
                         &stage_relative,
                     )?;
-                    self.encountered = None;
                 }
             }
             (self.checkpoint)(Checkpoint::BeforeFinalList, relative);
@@ -827,7 +781,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
                 }
                 CensusEntry::Evidence(entry) => {
                     let stage_relative = relative.join(&entry.name);
-                    self.encountered = Some((stage_relative.clone(), entry.clone()));
                     self.add(
                         NativeObligation::Stage {
                             relative: stage_relative.clone(),
@@ -835,7 +788,6 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
                         },
                         &stage_relative,
                     )?;
-                    self.encountered = None;
                 }
                 CensusEntry::Entered(entry) if matches!(role, Role::Chronicle(0..=1)) => {
                     let Role::Chronicle(depth) = role else {
@@ -1006,7 +958,7 @@ mod tests {
     }
 
     #[test]
-    fn incomplete_walk_retains_prior_stage_and_listed_intent_before_read_or_budget_failure() {
+    fn incomplete_walk_keeps_the_prior_stage_and_names_the_intent_it_stopped_at() {
         let f = Fixture::new();
         f.directory(".tmp-offload-prior");
         let name = format!("{}.json", "a".repeat(32));
@@ -1014,26 +966,17 @@ mod tests {
         fs::write(&intent, b"saved bytes").unwrap();
         let relative = Path::new("health/offload/restore-intents").join(&name);
         let before = observe_obligations(&f.root).unwrap().into_entries();
-        let failure = observe_retained_with(&f.root, Limits::default(), |point, path| {
+        let failure = walk_with(&f.root, Limits::default(), |point, path| {
             if point == Checkpoint::Listed && path == Path::new("health/offload/restore-intents") {
                 fs::remove_file(&intent).unwrap();
             }
         })
         .unwrap_err();
-        assert_eq!(failure.entries(), &before[..1]);
-        let (path, entry) = failure.encountered().unwrap();
-        assert_eq!(path, relative);
-        let NativeObligation::Intent {
-            entry: expected, ..
-        } = &before[1]
-        else {
-            panic!()
-        };
-        assert_eq!(entry, expected);
-        assert_eq!(failure.error().relative, relative);
-        assert_eq!(failure.error().failure, RecoveryObservationFailure::Changed);
+        assert_eq!(failure.entries, before[..1]);
+        assert_eq!(failure.error.relative, relative);
+        assert_eq!(failure.error.failure, RecoveryObservationFailure::Changed);
         fs::write(&intent, b"saved bytes").unwrap();
-        let failure = observe_retained_with(
+        let failure = walk_with(
             &f.root,
             Limits {
                 intent_bytes: 0,
@@ -1042,10 +985,10 @@ mod tests {
             |_, _| {},
         )
         .unwrap_err();
-        assert_eq!(failure.entries().len(), 1);
-        assert_eq!(failure.encountered().unwrap().0, relative);
+        assert_eq!(failure.entries.len(), 1);
+        assert_eq!(failure.error.relative, relative);
         assert_eq!(
-            failure.error().failure,
+            failure.error.failure,
             RecoveryObservationFailure::Budget(RecoveryBudget::IntentBytes)
         );
     }

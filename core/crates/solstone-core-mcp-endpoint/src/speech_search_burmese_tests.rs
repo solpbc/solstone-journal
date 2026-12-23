@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! End-to-end SQLite FTS5 (`unicode61`) search and fetch tests for Burmese
+//! End-to-end SQLite FTS5 search and fetch tests for Burmese
 //! transcripts with unspaced Myanmar text, mixed Burmese/English terms, and
 //! multi-speaker attribution.
 //!
-//! These tests intentionally verify the unmodified `unicode61` tokenizer
-//! contract without adding a Burmese word-segmentation tokenizer or schema
-//! change: exact Burmese tokens, prefixes, verbatim Latin terms, and interior
-//! Burmese words bounded by Myanmar combining marks (`Mn`/`Mc`) match, while
-//! interior unspaced Myanmar substrings glued directly to adjacent bare `Lo`
-//! consonants miss.
+//! Search uses Burmese word boundaries and keeps vowel signs with their words.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -84,7 +79,7 @@ fn probe(journal: &Path, tool: &str, arguments: Value) -> Result<Value, McpProbe
 }
 
 #[test]
-fn burmese_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
+fn burmese_word_search_keeps_marks_and_speaker_filtering() {
     let journal = fixture("solstone-mcp-speech-burmese-");
     add_entity(journal.path(), "kyaw_min", "Kyaw Min", true);
     add_entity(journal.path(), "thura_aung", "Thura Aung", false);
@@ -104,7 +99,7 @@ fn burmese_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
             "{\"sentence_id\":1,\"start\":\"14:00:01\",\"speaker\":1,\"text\":\"မနက်ဖြန်အစည်းအဝေးမှာ USGS အစီရင်ခံစာနဲ့ Apple စက်ပစ္စည်းအသစ်အကြောင်းဆွေးနွေးမယ်။\"}\n",
             "{\"sentence_id\":2,\"start\":\"14:00:09\",\"speaker\":2,\"text\":\"ဟုတ်ကဲ့ဒီနေ့အလုပ်ကိစ္စကမဟုတ်ဘူးမနက်ဖြန်မှစမယ်။\"}\n",
             "{\"sentence_id\":3,\"start\":\"14:00:18\",\"speaker\":1,\"text\":\"ရန်ကုန်ကနေ မန္တလေးအထိ ရထားလက်မှတ်ဝယ်ပြီးပြီ။\"}\n",
-            "{\"sentence_id\":4,\"start\":\"14:00:26\",\"speaker\":2,\"text\":\"ကော်ဖီဆိုင်မှာဆုံကြမယ်။\"}\n",
+            "{\"sentence_id\":4,\"start\":\"14:00:26\",\"speaker\":2,\"text\":\"ကော်ဖီဆိုင်မှာဆုံကြမယ်။သူကျောင်းသွားတယ်။\"}\n",
         ),
     )
     .unwrap();
@@ -130,8 +125,6 @@ fn burmese_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         ReadScope::WholeJournal,
     );
 
-    // 1. Verbatim Latin terms, exact Burmese phrases, prefix queries, and combining-mark-delimited
-    //    interior Burmese words HIT cleanly under unmodified FTS5 unicode61.
     for (query, expected_time, expected_substr) in [
         ("USGS", "14:00:01", "USGS"),
         ("usgs", "14:00:01", "USGS"),
@@ -143,6 +136,7 @@ fn burmese_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         ("မန္တလေး", "14:00:18", "မန္တလေးအထိ"),
         ("ရန်ကုန်*", "14:00:18", "ရန်ကုန်ကနေ"),
         ("ကော်ဖီဆိုင်", "14:00:26", "ကော်ဖီဆိုင်မှာ"),
+        ("ကျောင်း", "14:00:26", "သူကျောင်းသွားတယ်"),
     ] {
         let res = probe(journal.path(), "search", json!({"query": query})).unwrap();
         let hits = res["results"].as_array().unwrap();
@@ -160,31 +154,13 @@ fn burmese_fts5_unicode61_search_hits_misses_and_speaker_filtering() {
         );
     }
 
-    // 2. Interior unspaced Myanmar substrings glued to a preceding bare Lo consonant
-    //    (e.g. `ကမ`+`ဟုတ်ဘူး`, `မန္တ`+`လေး`, `အ`+`လုပ်`, `ရ`+`ထား`, `စ`+`ကမဟုတ်`)
-    //    MISS (0 hits) under unmodified FTS5 unicode61 even after relaxed-prefix rungs.
-    for miss_query in ["ဟုတ်ဘူး", "လေး", "လုပ်", "ထား", "ကမဟုတ်"]
-    {
-        let res = probe(journal.path(), "search", json!({"query": miss_query})).unwrap();
-        let hits = res["results"].as_array().unwrap();
-        assert_eq!(
-            hits.len(),
-            0,
-            "interior Lo-glued Burmese substring {miss_query:?} unexpectedly matched under unicode61: {res}"
+    for query in ["ကျော", "ကျာင်း"] {
+        let result = probe(journal.path(), "search", json!({"query": query})).unwrap();
+        assert!(
+            result["results"].as_array().unwrap().is_empty(),
+            "{query}: {result}"
         );
     }
-
-    // 2b. A combining-mark-preceded Burmese word whose final Lo consonant glues into the
-    //     next word (`အလုပ်` + `ကိစ္စ` + `ကမဟုတ်`) misses strict matching and resolves only
-    //     via the query ladder's relaxed prefix rung (`relaxed: true`).
-    let relaxed_prefix = probe(journal.path(), "search", json!({"query": "ကိစ္စ"})).unwrap();
-    assert_eq!(relaxed_prefix["relaxed"], json!(true), "{relaxed_prefix}");
-    assert_eq!(
-        relaxed_prefix["results"].as_array().unwrap().len(),
-        1,
-        "{relaxed_prefix}"
-    );
-    assert_eq!(relaxed_prefix["results"][0]["time"], "14:00:09");
 
     // 3. Speaker-scoped Burmese & mixed-Latin search positive and negative twins.
     let thura_usgs = probe(

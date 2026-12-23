@@ -1962,7 +1962,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = la restauración desde la copia de seguridad cifrada no terminó.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = Este diario ya tiene una vinculación de copia de seguridad alojada.
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = este diario ya está vinculado a la copia de seguridad cifrada, operada por sol pbc.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Este diario tiene que iniciar primero su traspaso de restauración alojada.
 

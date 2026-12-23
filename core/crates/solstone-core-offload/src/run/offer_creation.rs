@@ -1,35 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Owning archive-offer creation. Returned resources still require settlement.
+//! What archive-offer creation captures, copies, records and publishes.
 
 use jiff::Timestamp;
 use jiff::civil::Date;
 use solstone_core_backup::archive_activity::PreparedArchiveOperation;
-use solstone_core_backup::archive_readback::{
-    ReadOperation, ReadbackAdmissionError, ReadbackError,
-};
-use solstone_core_backup_runtime::{
-    AdmittedArchive, ArchiveAdmissionFailure, ArchiveError, ArchiveFailure, ArchiveSnapshot,
-    BackupServices,
-};
+use solstone_core_backup::archive_readback::ReadbackError;
+use solstone_core_backup_runtime::{ArchiveError, ArchiveFailure, ArchiveSnapshot};
 use solstone_core_journal_io::media::{
     MediaStage, OwnedMediaFailure, OwnedMediaTarget, PreparedMedia,
 };
 use solstone_core_retention::archive_offer::{
-    ObservedOffloadOffers, OffloadOfferFailure, OffloadOfferOutcome, OffloadOfferRefusal,
-    OffloadOfferSelection, VerifiedOffloadOffers,
+    ObservedOffloadOffers, OffloadOfferRefusal, OffloadOfferSelection,
 };
 
 mod owned;
+pub(crate) use owned::create_owned_offload_offers;
+#[cfg(all(test, unix, feature = "full-tests"))]
+pub(crate) use owned::prepare_owned_offload_inputs;
 #[cfg(all(test, unix, feature = "full-tests"))]
 pub(super) use owned::with_source_cleanup_fault;
 pub use owned::{
     OffloadSourceCleanup, OffloadSourceCopyReport, OwnedOffloadCreation,
     OwnedOffloadCreationFinish, OwnedOffloadCreationFinishRefusal, OwnedOffloadCreationHold,
     OwnedOffloadCreationOwner, OwnedOffloadInputFailure, OwnedOffloadInputs,
-    SettledOffloadCreation, SettledOffloadCreationReport, create_owned_offload_offers,
-    prepare_owned_offload_inputs,
+    SettledOffloadCreation, SettledOffloadCreationReport,
 };
 mod planner;
 pub use planner::{
@@ -37,7 +33,7 @@ pub use planner::{
     OwnedOffloadPlan, OwnedOffloadPlanFinish, OwnedOffloadPlanFinishRefusal, OwnedOffloadPlanHold,
     OwnedOffloadPlanInputFailure, OwnedOffloadPlanInputs, OwnedOffloadPlanOwner,
     SettledOffloadPlan, SettledOffloadPlanReport, create_owned_planned_offload_offers,
-    create_planned_offload_offers, prepare_owned_offload_plan,
+    prepare_owned_offload_plan,
 };
 #[cfg(all(test, unix, feature = "full-tests"))]
 pub(super) use planner::{with_batch_limits, with_payload_capacity_fault};
@@ -58,29 +54,6 @@ pub enum OffloadCreationRefusal {
     Verification,
     Publication,
     Planning(OffloadPlanningRefusal),
-}
-
-/// Borrowed original operation phase, never an extractable completion token.
-pub enum OffloadCreationOwner<'a, 'clock> {
-    Prepared(&'a PreparedArchiveOperation<'clock>),
-    AdmissionFailure(&'a ArchiveAdmissionFailure<'clock>),
-    Admitted(&'a AdmittedArchive<'clock>),
-    ReadAdmissionFailure(&'a ReadbackAdmissionError<'clock>),
-    Read(&'a ReadOperation<'clock>),
-    VerificationFailure(&'a OffloadOfferFailure<'clock>),
-    Verified(&'a VerifiedOffloadOffers<'clock>),
-    Published(&'a OffloadOfferOutcome<'clock>),
-}
-
-enum Owner<'clock> {
-    Prepared(Box<PreparedArchiveOperation<'clock>>),
-    AdmissionFailure(Box<ArchiveAdmissionFailure<'clock>>),
-    Admitted(Box<AdmittedArchive<'clock>>),
-    ReadAdmissionFailure(Box<ReadbackAdmissionError<'clock>>),
-    Read(Box<ReadOperation<'clock>>),
-    VerificationFailure(Box<OffloadOfferFailure<'clock>>),
-    Verified(Box<VerifiedOffloadOffers<'clock>>),
-    Published(Box<OffloadOfferOutcome<'clock>>),
 }
 
 enum PartialCopy {
@@ -125,7 +98,6 @@ pub enum OffloadLedgerWrite<'a> {
 
 #[derive(Default)]
 struct Resources {
-    planning: Option<OffloadPlanning>,
     refused_input_carrier:
         Option<std::sync::Arc<solstone_core_journal_io::media::RootActivityCarrier>>,
     observed: Option<ObservedOffloadOffers>,
@@ -134,89 +106,6 @@ struct Resources {
     archives: Vec<Result<ArchiveSnapshot, ArchiveFailure>>,
     ledger: Vec<Result<LedgerWriteReceipt, LedgerWriteRefusal>>,
     reason: Option<OffloadCreationRefusal>,
-}
-
-impl Resources {
-    /// Nothing was copied, archived or recorded; only observations were made.
-    pub(super) fn unstaged(&self) -> bool {
-        self.copies.iter().all(Vec::is_empty)
-            && self.partial.is_none()
-            && self.archives.is_empty()
-            && self.ledger.is_empty()
-    }
-}
-
-/// Retains the entire original admission, copies and independent write facts.
-#[must_use = "Retain all original resources until their owning work settles"]
-pub struct OffloadCreation<'clock> {
-    owner: Owner<'clock>,
-    resources: Resources,
-}
-
-impl<'clock> OffloadCreation<'clock> {
-    pub fn planning(&self) -> Option<&OffloadPlanning> {
-        self.resources.planning.as_ref()
-    }
-
-    pub fn owner(&self) -> OffloadCreationOwner<'_, 'clock> {
-        match &self.owner {
-            Owner::Prepared(owner) => OffloadCreationOwner::Prepared(owner),
-            Owner::AdmissionFailure(owner) => OffloadCreationOwner::AdmissionFailure(owner),
-            Owner::Admitted(owner) => OffloadCreationOwner::Admitted(owner),
-            Owner::ReadAdmissionFailure(owner) => OffloadCreationOwner::ReadAdmissionFailure(owner),
-            Owner::Read(owner) => OffloadCreationOwner::Read(owner),
-            Owner::VerificationFailure(owner) => OffloadCreationOwner::VerificationFailure(owner),
-            Owner::Verified(owner) => OffloadCreationOwner::Verified(owner),
-            Owner::Published(owner) => OffloadCreationOwner::Published(owner),
-        }
-    }
-
-    pub fn reason(&self) -> Option<&OffloadCreationRefusal> {
-        self.resources.reason.as_ref()
-    }
-
-    pub fn observed(&self) -> Option<&ObservedOffloadOffers> {
-        match &self.owner {
-            Owner::VerificationFailure(failure) => Some(failure.observed()),
-            Owner::Verified(verified) => Some(verified.observed()),
-            Owner::Published(outcome) => Some(outcome.verified().observed()),
-            _ => self.resources.observed.as_ref(),
-        }
-    }
-
-    pub fn source_copies(&self) -> impl Iterator<Item = &PreparedMedia> {
-        self.resources.copies.iter().flatten()
-    }
-
-    pub fn partial_copy(&self) -> Option<OffloadCreationNative<'_>> {
-        self.resources
-            .partial
-            .as_ref()
-            .map(|partial| match partial {
-                PartialCopy::Stage(failure) => OffloadCreationNative::Stage(failure.owned.as_ref()),
-                PartialCopy::Target(failure) => OffloadCreationNative::Target(&failure.owned),
-                PartialCopy::Copy(failure) => OffloadCreationNative::Copy(&failure.owned),
-            })
-    }
-
-    pub fn native_error(&self) -> Option<&std::io::Error> {
-        self.resources
-            .partial
-            .as_ref()
-            .map(|partial| match partial {
-                PartialCopy::Stage(failure) => &failure.error,
-                PartialCopy::Target(failure) => &failure.error,
-                PartialCopy::Copy(failure) => &failure.error,
-            })
-    }
-
-    pub fn archives(&self) -> &[Result<ArchiveSnapshot, ArchiveFailure>] {
-        &self.resources.archives
-    }
-
-    pub fn ledger_writes(&self) -> impl Iterator<Item = OffloadLedgerWrite<'_>> {
-        ledger_writes(&self.resources.ledger)
-    }
 }
 
 fn ledger_writes(
@@ -260,34 +149,6 @@ fn ledger_writes(
     })
 }
 
-/// Create offers under one original admission. Production invocation still
-/// requires the owning cooperation and settlement boundary.
-pub fn create_offload_offers<'clock>(
-    operation: PreparedArchiveOperation<'clock>,
-    services: &BackupServices<'clock>,
-    selections: &[OffloadOfferSelection],
-    today: Date,
-    now: Timestamp,
-) -> OffloadCreation<'clock> {
-    #[cfg(any(unix, windows))]
-    {
-        native::create(operation, services, selections, today, now)
-    }
-    #[cfg(not(any(unix, windows)))]
-    {
-        let _parameters = (services, selections, today, now);
-        OffloadCreation {
-            owner: Owner::Prepared(Box::new(operation)),
-            resources: Resources {
-                reason: Some(OffloadCreationRefusal::Inputs(
-                    OffloadOfferRefusal::Unsupported,
-                )),
-                ..Resources::default()
-            },
-        }
-    }
-}
-
 #[cfg(any(unix, windows))]
 mod native {
     use std::collections::{BTreeMap, BTreeSet};
@@ -295,15 +156,12 @@ mod native {
     use std::path::Path;
     use std::sync::Arc;
 
+    use solstone_core_backup::archive_readback::OwnedReadOperation;
+    use solstone_core_backup_runtime::OwnedAdmittedArchive;
     use solstone_core_journal_io::{JournalRoot, media::MediaDirectory, paths::SegmentLayout};
     use solstone_core_retention::{
-        archive_catalog::{
-            ArchiveManifest, ArchiveWitness, JournalCatalog, codec::Event, read_complete_catalog,
-        },
-        archive_offer::{
-            ObservedOffloadGroup, capture_offload_offers, publish_offload_offers,
-            verify_offload_offers,
-        },
+        archive_catalog::{ArchiveManifest, ArchiveWitness, JournalCatalog, codec::Event},
+        archive_offer::ObservedOffloadGroup,
         archive_proof::{ArchiveFileProof, OffloadProof},
         mark_mutation::BoundMutationOutcome,
         marks::{Register, RemovalClass},
@@ -317,18 +175,6 @@ mod native {
     pub(super) struct WitnessWrite {
         proof: OffloadProof,
         reused: bool,
-    }
-
-    pub(super) fn fail<'clock>(
-        owner: Owner<'clock>,
-        mut resources: Resources,
-        reason: OffloadCreationRefusal,
-    ) -> OffloadCreation<'clock> {
-        resources.reason = Some(reason);
-        if let Some(planning) = &mut resources.planning {
-            planning.phase = OffloadPlanningPhase::Held;
-        }
-        OffloadCreation { owner, resources }
     }
 
     pub(super) fn inputs(error: OffloadOfferRefusal) -> OffloadCreationRefusal {
@@ -779,101 +625,6 @@ mod native {
         }) && receipt.settles()
     }
 
-    pub(super) fn create<'clock>(
-        operation: PreparedArchiveOperation<'clock>,
-        services: &BackupServices<'clock>,
-        selections: &[OffloadOfferSelection],
-        today: Date,
-        now: Timestamp,
-    ) -> OffloadCreation<'clock> {
-        let mut resources = Resources::default();
-        let planning = (|| {
-            operation
-                .revalidate()
-                .map_err(|error| inputs(OffloadOfferRefusal::Admission(error)))?;
-            let catalog = read_complete_catalog(operation.journal_root())
-                .map_err(|error| inputs(OffloadOfferRefusal::Catalog(error)))?;
-            let register = load_at_root(operation.journal_root())
-                .map_err(|error| inputs(OffloadOfferRefusal::Review(error)))?;
-            let selections = partition(&catalog, &register, selections)?;
-            resources.observed =
-                Some(capture_offload_offers(&operation, &selections, today, now).map_err(inputs)?);
-            let parent = capacity(
-                &operation,
-                resources.observed.as_ref().expect("captured inputs"),
-            )?;
-            copy_inputs(&operation, parent, &mut resources)?;
-            Ok(catalog)
-        })();
-        let catalog = match planning {
-            Ok(catalog) => catalog,
-            Err(reason) => return fail(Owner::Prepared(Box::new(operation)), resources, reason),
-        };
-        let admitted =
-            match solstone_core_backup_runtime::admit_prepared_archive(operation, services) {
-                Ok(admitted) => admitted,
-                Err(failure) => {
-                    let reason = OffloadCreationRefusal::Archive(failure.error());
-                    return fail(
-                        Owner::AdmissionFailure(Box::new(failure)),
-                        resources,
-                        reason,
-                    );
-                }
-            };
-        continue_creation(admitted, resources, catalog, today, now)
-    }
-
-    pub(super) enum ArchiveBorrow<'borrow, 'clock> {
-        Generic(&'borrow mut AdmittedArchive<'clock>),
-        Owned(&'borrow mut solstone_core_backup_runtime::OwnedAdmittedArchive),
-    }
-    impl ArchiveBorrow<'_, '_> {
-        fn journal_root(&self) -> &Arc<JournalRoot> {
-            match self {
-                Self::Generic(archive) => archive.journal_root(),
-                Self::Owned(archive) => archive.journal_root(),
-            }
-        }
-        fn repository_id(&self) -> &str {
-            match self {
-                Self::Generic(archive) => archive.repository_id(),
-                Self::Owned(archive) => archive.repository_id(),
-            }
-        }
-        fn archive_owned(
-            &mut self,
-            sources: &[solstone_core_journal_io::media::ArchiveSource<'_>],
-        ) -> Result<ArchiveSnapshot, ArchiveFailure> {
-            match self {
-                Self::Generic(archive) => archive.archive_owned(sources),
-                Self::Owned(archive) => archive.archive_owned(sources),
-            }
-        }
-    }
-    pub(super) enum ReadBorrow<'borrow, 'clock> {
-        Generic(&'borrow mut ReadOperation<'clock>),
-        Owned(&'borrow mut solstone_core_backup::archive_readback::OwnedReadOperation),
-    }
-    impl ReadBorrow<'_, '_> {
-        fn journal_root(&self) -> &Arc<JournalRoot> {
-            match self {
-                Self::Generic(read) => read.journal_root(),
-                Self::Owned(read) => read.journal_root(),
-            }
-        }
-        fn discover_owned_snapshot(
-            &mut self,
-            snapshot: &str,
-            source: &solstone_core_journal_io::media::ArchiveSource<'_>,
-        ) -> Result<solstone_core_backup::archive_readback::ExactArchiveFile, ReadbackError>
-        {
-            match self {
-                Self::Generic(read) => read.discover_owned_snapshot(snapshot, source),
-                Self::Owned(read) => read.discover_owned_snapshot(snapshot, source),
-            }
-        }
-    }
     pub(super) struct ArchivePlan {
         proofs: Vec<Option<OffloadProof>>,
         writes: Vec<Option<WitnessWrite>>,
@@ -882,7 +633,7 @@ mod native {
     }
 
     pub(super) fn archive_groups(
-        mut admitted: ArchiveBorrow<'_, '_>,
+        admitted: &mut OwnedAdmittedArchive,
         resources: &mut Resources,
         catalog: &JournalCatalog,
     ) -> Result<ArchivePlan, OffloadCreationRefusal> {
@@ -960,7 +711,7 @@ mod native {
     }
 
     pub(super) fn discover_proofs(
-        mut read: ReadBorrow<'_, '_>,
+        read: &mut OwnedReadOperation,
         resources: &mut Resources,
         plan: ArchivePlan,
     ) -> Result<(Vec<OffloadProof>, Vec<WitnessWrite>), OffloadCreationRefusal> {
@@ -1073,67 +824,6 @@ mod native {
             }
         }
         Ok(())
-    }
-
-    pub(super) fn continue_creation<'clock>(
-        mut admitted: AdmittedArchive<'clock>,
-        mut resources: Resources,
-        catalog: JournalCatalog,
-        today: Date,
-        now: Timestamp,
-    ) -> OffloadCreation<'clock> {
-        let plan = match archive_groups(
-            ArchiveBorrow::Generic(&mut admitted),
-            &mut resources,
-            &catalog,
-        ) {
-            Ok(plan) => plan,
-            Err(reason) => return fail(Owner::Admitted(Box::new(admitted)), resources, reason),
-        };
-        let mut read = match admitted.into_read_operation() {
-            Ok(read) => read,
-            Err(failure) => {
-                let reason = OffloadCreationRefusal::Readback(failure.reason());
-                return fail(
-                    Owner::ReadAdmissionFailure(Box::new(failure)),
-                    resources,
-                    reason,
-                );
-            }
-        };
-        let (proofs, writes) =
-            match discover_proofs(ReadBorrow::Generic(&mut read), &mut resources, plan) {
-                Ok(discovered) => discovered,
-                Err(reason) => return fail(Owner::Read(Box::new(read)), resources, reason),
-            };
-        let observed = resources.observed.take().expect("captured inputs");
-        let verified = match verify_offload_offers(read, observed, proofs, today, now) {
-            Ok(verified) => verified,
-            Err(failure) => {
-                return fail(
-                    Owner::VerificationFailure(Box::new(failure)),
-                    resources,
-                    OffloadCreationRefusal::Verification,
-                );
-            }
-        };
-        if let Err(reason) = register_metadata(verified.journal_root(), verified.marks()) {
-            return fail(Owner::Verified(Box::new(verified)), resources, reason);
-        }
-        if let Err(reason) = write_witnesses(verified.journal_root(), &mut resources, writes, now) {
-            return fail(Owner::Verified(Box::new(verified)), resources, reason);
-        }
-        let outcome = publish_offload_offers(verified, today, now);
-        record_publication(&mut resources, outcome.publication());
-        if resources.reason.is_none()
-            && let Some(planning) = &mut resources.planning
-        {
-            planning.phase = OffloadPlanningPhase::OffersPublished;
-        }
-        OffloadCreation {
-            owner: Owner::Published(Box::new(outcome)),
-            resources,
-        }
     }
 
     #[cfg(test)]

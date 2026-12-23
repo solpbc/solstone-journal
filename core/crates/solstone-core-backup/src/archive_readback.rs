@@ -81,40 +81,16 @@ use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::media::MediaDigest;
 use solstone_core_journal_io::media::{ArchiveSource, Cleanup, OwnedMediaTarget, PreparedMedia};
 
-pub enum ArchiveRecoveryReadRefusal {
-    Qualification(ReadbackError),
-    CapturedOriginUnavailable,
-    Observation(solstone_core_journal_io::archive_recovery::RecoveryBindingObservationError),
-}
-impl fmt::Debug for ArchiveRecoveryReadRefusal {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(self, f)
-    }
-}
-impl fmt::Display for ArchiveRecoveryReadRefusal {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Qualification(_) => "archive read qualification refused recovery observation",
-            Self::CapturedOriginUnavailable => "original archive origin unavailable",
-            Self::Observation(_) => "original archive recovery observation failed",
-        })
-    }
-}
-impl std::error::Error for ArchiveRecoveryReadRefusal {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            Self::Observation(error) => Some(error),
-            Self::Qualification(error) => Some(error),
-            Self::CapturedOriginUnavailable => None,
-        }
-    }
-}
-
 use crate::Destination;
 use crate::archive_activity::{
     ArchiveOperationClock, OwnedPreparedArchiveHold, OwnedPreparedArchiveOperation,
     PreparedArchiveOperation, close_owned_prepared,
 };
+#[cfg(all(
+    feature = "test-support",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub mod scripted;
 #[cfg(windows)]
 mod windows_executor;
 #[cfg(windows)]
@@ -158,6 +134,11 @@ pub(crate) const LINUX_RESTIC_PIN: (u64, &str) = (
 enum AdmittedTool {
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     Installed(Box<CurrentInstalledMember>),
+    #[cfg(all(
+        feature = "test-support",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    Scripted(scripted::ScriptedMember),
     #[cfg(target_os = "android")]
     Service {
         path: PathBuf,
@@ -184,6 +165,11 @@ impl AdmittedTool {
         match self {
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             Self::Installed(member) => Ok(member.path()),
+            #[cfg(all(
+                feature = "test-support",
+                any(target_os = "linux", target_os = "macos")
+            ))]
+            Self::Scripted(member) => Ok(member.path()),
             #[cfg(target_os = "android")]
             Self::Service { path, .. } => Ok(path),
             #[cfg(any(
@@ -204,6 +190,11 @@ impl AdmittedTool {
         match self {
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             Self::Installed(member) => member.revalidate().map_err(|_| ReadbackError::ToolChanged),
+            #[cfg(all(
+                feature = "test-support",
+                any(target_os = "linux", target_os = "macos")
+            ))]
+            Self::Scripted(member) => member.revalidate(),
             #[cfg(target_os = "android")]
             Self::Service {
                 path,
@@ -1232,20 +1223,6 @@ impl OwnedReadOperation {
     pub fn as_read(&self) -> &ReadOperation<'static> {
         &self.read
     }
-    pub fn observe_recovery_binding(
-        &self,
-    ) -> Result<
-        solstone_core_journal_io::archive_recovery::ArchiveRecoveryBinding,
-        ArchiveRecoveryReadRefusal,
-    > {
-        self.read.observe_recovery_binding()
-    }
-    pub fn archive_origin_failure(
-        &self,
-    ) -> Option<&solstone_core_journal_io::archive_origin::OriginObservationFailure> {
-        self.read.archive_origin_failure()
-    }
-
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         self.read.carrier()
     }
@@ -1978,33 +1955,6 @@ impl<'a> ReadOperation<'a> {
 
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         self.operation.carrier()
-    }
-    /// Forward DATA from this read's original owners. No work is settled or released.
-    pub fn observe_recovery_binding(
-        &self,
-    ) -> Result<
-        solstone_core_journal_io::archive_recovery::ArchiveRecoveryBinding,
-        ArchiveRecoveryReadRefusal,
-    > {
-        self.qualify_direct()
-            .map_err(ArchiveRecoveryReadRefusal::Qualification)?;
-        let origin = self
-            .operation
-            .activity
-            .origin()
-            .map_err(|_| ArchiveRecoveryReadRefusal::CapturedOriginUnavailable)?;
-        let binding = self
-            .carrier()
-            .observe_recovery_binding(origin, self.repository_id())
-            .map_err(ArchiveRecoveryReadRefusal::Observation)?;
-        self.qualify_direct()
-            .map_err(ArchiveRecoveryReadRefusal::Qualification)?;
-        Ok(binding)
-    }
-    pub fn archive_origin_failure(
-        &self,
-    ) -> Option<&solstone_core_journal_io::archive_origin::OriginObservationFailure> {
-        self.operation.activity.origin().err()
     }
 
     pub fn activity(&self) -> &Arc<ActivityLease> {
@@ -2908,6 +2858,13 @@ fn admit_tool(input: &ReadAdmission<'_>) -> Result<AdmittedTool, ReadbackError> 
         context.revalidate()?;
         return Ok(AdmittedTool::Linked(Arc::clone(context)));
     }
+    #[cfg(all(
+        feature = "test-support",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    if let Some(member) = scripted::ScriptedMember::held(&input.expected_restic_path) {
+        return Ok(AdmittedTool::Scripted(member));
+    }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
         let member = solstone_core_installed_payload::resolve_current_member(RESTIC_MEMBER)
@@ -2957,6 +2914,10 @@ fn pinned_member(tool: &AdmittedTool) -> Result<(), ReadbackError> {
     #[cfg(all(target_arch = "x86_64", feature = "native-archive-host-tests"))]
     if let AdmittedTool::Linked(context) = tool {
         return context.revalidate();
+    }
+    #[cfg(feature = "test-support")]
+    if let AdmittedTool::Scripted(member) = tool {
+        return member.revalidate();
     }
     #[allow(irrefutable_let_patterns)]
     let AdmittedTool::Installed(member) = tool else {

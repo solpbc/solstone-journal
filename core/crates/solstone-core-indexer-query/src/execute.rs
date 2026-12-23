@@ -18,6 +18,7 @@ use solstone_core_indexer_store::db::AUTHORED_CHAT_PATH_PREDICATE;
 
 use crate::compile::{CompileOutcome, QueryCompilation, compile_query};
 use crate::ladder::{relaxed_candidate_plans, relaxed_plan};
+use crate::matching::{self, BASE_MATCH as MATCH_CLAUSE, WordCoverage};
 use crate::predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
 use crate::temporal::TemporalExtraction;
 use crate::types::{
@@ -428,6 +429,7 @@ fn search_connection_on_open(
         } else {
             None
         };
+    let word_coverage = connection.word_coverage(&cleaned_query)?;
     let (mut plan, relaxed) = resolve_plan_with_boundary(
         connection,
         &owner_request,
@@ -528,14 +530,17 @@ fn search_connection_on_open(
             score: hit.score,
         })
         .collect();
+    let word_coverage = connection.word_coverage_stayed(&word_coverage)?;
     Ok(ConnectionSearchResponse {
         results,
         order,
         relaxed,
         cleaned_query,
-        coverage_complete: resolve_coverage(connection)?,
+        coverage_complete: word_coverage && resolve_coverage(connection)?,
         speech_transcripts_indexed: connection.speech_transcripts_indexed(),
-        degraded: connection.connection_index_degraded()?,
+        degraded: connection
+            .connection_index_degraded()?
+            .or_else(|| (!word_coverage).then_some(ConnectionIndexDegraded::Unknown)),
     })
 }
 
@@ -847,6 +852,7 @@ fn search_on_connection(
     compilation: crate::QueryCompilation,
 ) -> Result<SearchResponse, IndexAccessError> {
     let cleaned_query = compilation.temporal.remaining_text.clone();
+    let word_coverage = connection.word_coverage(&cleaned_query)?;
     let (plan, relaxed) = resolve_plan(connection, request, reference_date, compilation)?;
     let order = order_for_plan(plan.has_live_match_expression);
     let results = connection.fetch_hits(&plan, request.limit, request.offset, order)?;
@@ -890,8 +896,8 @@ fn search_on_connection(
         total: counts.as_ref().map(|value| value.total),
         counts,
         reason: None,
+        degraded: connection.degraded_for_query(&word_coverage)?,
         cleaned_query,
-        degraded: connection.index_degraded()?,
     })
 }
 
@@ -994,32 +1000,29 @@ fn resolve_plan_with_boundary(
     speech_lines_only: bool,
     calendar_filter: Option<&CalendarQueryFilter>,
 ) -> Result<(SqlPlan, bool), IndexAccessError> {
-    let mut plan = match boundary {
-        Some(boundary) => plan_from_outcome_with_boundary(
-            compilation.outcome.clone(),
-            &compilation.temporal,
-            request,
-            Some(boundary),
-            speech_lines_only,
-            calendar_filter,
-        ),
-        None => plan_from_outcome(compilation.outcome.clone(), &compilation.temporal, request),
+    let words =
+        matching::words_available(&connection.connection, &compilation.temporal.remaining_text)
+            .map_err(|error| connection.classify(error))?;
+    let options = PlanOptions {
+        boundary,
+        speech_lines_only,
+        calendar_filter,
+        words_available: words,
     };
+    let mut plan = plan_with_options(
+        compilation.outcome.clone(),
+        &compilation.temporal,
+        request,
+        options,
+    );
     let mut relaxed = false;
     // A date browse has no words to relax. Probing it would run the same
     // scan again, including every live admission, before fetching the page.
     if request.relax
         && !compilation.temporal.remaining_text.trim().is_empty()
         && !connection.any_row(&plan)?
-        && let Some(candidate) = relaxed_plan(
-            connection,
-            &compilation,
-            request,
-            reference_date,
-            boundary,
-            speech_lines_only,
-            calendar_filter,
-        )?
+        && let Some(candidate) =
+            relaxed_plan(connection, &compilation, request, reference_date, options)?
     {
         plan = candidate;
         relaxed = true;
@@ -1041,17 +1044,29 @@ pub(crate) fn plan_from_outcome(
     temporal: &TemporalExtraction,
     request: &SearchRequest,
 ) -> SqlPlan {
-    plan_from_outcome_with_boundary(outcome, temporal, request, None, false, None)
+    plan_with_options(outcome, temporal, request, PlanOptions::default())
 }
 
-pub(crate) fn plan_from_outcome_with_boundary(
+#[derive(Clone, Copy, Default)]
+pub(super) struct PlanOptions<'a> {
+    boundary: Option<&'a ConnectionBoundary>,
+    speech_lines_only: bool,
+    calendar_filter: Option<&'a CalendarQueryFilter>,
+    words_available: bool,
+}
+
+pub(super) fn plan_with_options(
     outcome: CompileOutcome,
     temporal: &TemporalExtraction,
     request: &SearchRequest,
-    boundary: Option<&ConnectionBoundary>,
-    speech_lines_only: bool,
-    calendar_filter: Option<&CalendarQueryFilter>,
+    options: PlanOptions<'_>,
 ) -> SqlPlan {
+    let PlanOptions {
+        boundary,
+        speech_lines_only,
+        calendar_filter,
+        words_available,
+    } = options;
     let predicate = QueryPredicate::new(outcome, temporal, predicate_input(request));
     let mut plan = match &predicate.outcome {
         CompileOutcome::Compiled { expression } => SqlPlan {
@@ -1069,7 +1084,11 @@ pub(crate) fn plan_from_outcome_with_boundary(
             key: None,
         },
     };
-    if boundary.is_some() {
+    let words = words_available
+        && plan.params.first().is_some_and(|expression| {
+            solstone_core_indexer_store::word_search::uses_word_search(expression)
+        });
+    if boundary.is_some() && !words {
         plan.key = Some(KeyPlan {
             match_expression: match &predicate.outcome {
                 CompileOutcome::Compiled { expression } => Some(expression.clone()),
@@ -1117,7 +1136,7 @@ pub(crate) fn plan_from_outcome_with_boundary(
             TransactionSearch::All => {}
         }
         if request.transactions != TransactionSearch::Exclude {
-            append_transaction_filter(&mut plan, &temporal.remaining_text);
+            append_transaction_filter(&mut plan, &temporal.remaining_text, words);
         }
     }
     plan.where_clause.push_str(POSSIBLE_NAME_ROWS_ADMITTED);
@@ -1133,7 +1152,15 @@ pub(crate) fn plan_from_outcome_with_boundary(
             boundary,
             originals_only,
             &temporal.remaining_text,
+            words,
         );
+    }
+    if words {
+        plan.where_clause = plan
+            .where_clause
+            .replacen(MATCH_CLAUSE, &matching::predicate(true), 1);
+        let bindings = matching::bindings(&plan.params[0], true);
+        plan.params.splice(..1, bindings);
     }
     plan
 }
@@ -1207,7 +1234,7 @@ fn append_connection_prefilter(
     boundary: &ConnectionBoundary,
     originals_only: bool,
 ) {
-    append_connection_prefilter_for_query(plan, boundary, originals_only, "")
+    append_connection_prefilter_for_query(plan, boundary, originals_only, "", false)
 }
 
 fn append_connection_prefilter_for_query(
@@ -1215,6 +1242,7 @@ fn append_connection_prefilter_for_query(
     boundary: &ConnectionBoundary,
     originals_only: bool,
     query: &str,
+    words: bool,
 ) {
     if boundary.categories().is_empty()
         || matches!(boundary.scope(), ConnectionScope::ChosenFacets { ids } if ids.is_empty())
@@ -1308,7 +1336,7 @@ fn append_connection_prefilter_for_query(
                 &[],
             );
         }
-        append_transaction_filter(plan, query);
+        append_transaction_filter(plan, query, words);
     }
 }
 
@@ -1353,7 +1381,7 @@ fn kind_mask(kinds: impl IntoIterator<Item = AdmittedCategory>) -> i64 {
 
 // The key-only plan cannot read content. Apply this to the full row,
 // including direct entry reads, alongside the existing live admissions.
-fn append_transaction_filter(plan: &mut SqlPlan, query: &str) {
+fn append_transaction_filter(plan: &mut SqlPlan, query: &str, words: bool) {
     let filter = if plan.has_live_match_expression && query.contains(['.', ',']) {
         crate::atomize::transaction_amount(query, &plan.params[0])
     } else {
@@ -1369,12 +1397,15 @@ fn append_transaction_filter(plan: &mut SqlPlan, query: &str) {
             if let Some(key) = &mut plan.key {
                 key.match_expression = Some(expanded);
             }
-            append_filter(
-                plan,
-                "(chunks.path GLOB '*/transaction_rows.jsonl' OR \
-                 chunks.rowid IN (SELECT rowid FROM chunks WHERE chunks MATCH ?))",
-                original,
-            );
+            let original_predicate = if words {
+                matching::predicate(true)
+            } else {
+                "chunks.rowid IN (SELECT rowid FROM chunks WHERE chunks MATCH ?)".to_owned()
+            };
+            plan.where_clause.push_str(&format!(
+                " AND (chunks.path GLOB '*/transaction_rows.jsonl' OR {original_predicate})"
+            ));
+            plan.params.extend(matching::bindings(&original, words));
         }
         amount
     });
@@ -1632,8 +1663,6 @@ pub(crate) struct KeyPlan {
     pub(crate) params: Vec<String>,
 }
 
-/// How every live match expression starts a plan's clause.
-const MATCH_CLAUSE: &str = "chunks MATCH ?";
 const FIRST_RELEVANCE_WINDOW: usize = 256;
 
 /// An opaque resolved query plan.
@@ -1718,9 +1747,12 @@ impl OwnerIndex {
                 plan: SearchPlan(plan),
             });
         }
+        let word_coverage = self
+            .connection
+            .word_coverage(&compilation.temporal.remaining_text)?;
         let (plan, relaxed) = resolve_plan(&mut self.connection, request, reference, compilation)?;
         let mut counts = self.connection.aggregate_counts(&plan, relaxed)?;
-        counts.degraded = self.connection.index_degraded()?;
+        counts.degraded = self.connection.degraded_for_query(&word_coverage)?;
         Ok(ResolvedCounts {
             counts,
             plan: SearchPlan(plan),
@@ -2451,7 +2483,7 @@ pub(crate) fn entry_row_predicate(
     if let QueryBoundary::Connection(connection_boundary) = boundary {
         append_connection_prefilter(&mut plan, connection_boundary, false);
     } else if solstone_core_format::content::transactions::is_transaction(path) {
-        append_transaction_filter(&mut plan, "");
+        append_transaction_filter(&mut plan, "", false);
     }
     let mut values = vec![Value::Text(path.to_string()), Value::Integer(idx)];
     values.extend(plan.params.into_iter().map(Value::Text));
@@ -3556,6 +3588,26 @@ impl QueryConnection {
         })
     }
 
+    fn word_coverage(&self, text: &str) -> Result<WordCoverage, IndexAccessError> {
+        WordCoverage::read(&self.connection, text).map_err(|error| self.classify(error))
+    }
+
+    fn word_coverage_stayed(&self, coverage: &WordCoverage) -> Result<bool, IndexAccessError> {
+        coverage
+            .still_complete(&self.connection)
+            .map_err(|error| self.classify(error))
+    }
+
+    fn degraded_for_query(
+        &self,
+        coverage: &WordCoverage,
+    ) -> Result<Option<IndexDegraded>, IndexAccessError> {
+        let complete = self.word_coverage_stayed(coverage)?;
+        Ok(self
+            .index_degraded()?
+            .or_else(|| (!complete).then_some(IndexDegraded::Unknown)))
+    }
+
     fn index_degraded(&self) -> Result<Option<IndexDegraded>, IndexAccessError> {
         let state = solstone_core_indexer_store::db::read_index_build_state(&self.connection)
             .map_err(|error| match error {
@@ -4000,6 +4052,17 @@ impl QueryConnection {
         if limit == 0 {
             return Ok(Vec::new());
         }
+        if let Some(rest) = matching::row_clause(&plan.where_clause) {
+            return self.pick_relevance_hits(
+                plan,
+                rest,
+                &matching::word_matches(true, false),
+                plan.params[..2].iter().cloned().map(Value::Text).collect(),
+                limit,
+                start_after,
+                collapse_segments,
+            );
+        }
         let Some(rest) = plan.where_clause.strip_prefix(MATCH_CLAUSE) else {
             return self.query_hits(
                 plan,
@@ -4040,7 +4103,17 @@ impl QueryConnection {
         } else {
             "NULL"
         };
-        values.extend(plan.params[1..].iter().cloned().map(Value::Text));
+        let binding_count = if plan.where_clause.starts_with(matching::WORD_MATCH_PREFIX) {
+            2
+        } else {
+            1
+        };
+        values.extend(
+            plan.params[binding_count..]
+                .iter()
+                .cloned()
+                .map(Value::Text),
+        );
         let mut outer_filter = String::from("1=1");
         append_relevance_start_after(&mut outer_filter, &mut values, start_after);
         values.push(Value::Integer(limit as i64));
@@ -4196,13 +4269,20 @@ impl QueryConnection {
             return Ok(Some(false));
         }
 
-        let initial_plan = plan_from_outcome_with_boundary(
+        if solstone_core_indexer_store::word_search::uses_word_search(
+            &compilation.temporal.remaining_text,
+        ) {
+            return Ok(None);
+        }
+        let options = PlanOptions {
+            boundary: Some(boundary),
+            ..PlanOptions::default()
+        };
+        let initial_plan = plan_with_options(
             compilation.outcome.clone(),
             &compilation.temporal,
             owner_request,
-            Some(boundary),
-            false,
-            None,
+            options,
         );
 
         // 1. Small FTS5 match set (rare/normal queries): evaluate the exact
@@ -4238,14 +4318,8 @@ impl QueryConnection {
                 if !owner_request.relax {
                     return Ok(Some(false));
                 }
-                let relaxed_plans = relaxed_candidate_plans(
-                    compilation,
-                    owner_request,
-                    reference_date,
-                    Some(boundary),
-                    false,
-                    None,
-                );
+                let relaxed_plans =
+                    relaxed_candidate_plans(compilation, owner_request, reference_date, options);
                 if relaxed_plans.is_empty() {
                     return Ok(Some(false));
                 }
@@ -4313,14 +4387,8 @@ impl QueryConnection {
         if !owner_request.relax {
             return Ok(Some(false));
         }
-        let relaxed_plans = relaxed_candidate_plans(
-            compilation,
-            owner_request,
-            reference_date,
-            Some(boundary),
-            false,
-            None,
-        );
+        let relaxed_plans =
+            relaxed_candidate_plans(compilation, owner_request, reference_date, options);
         if relaxed_plans.is_empty() {
             return Ok(Some(false));
         }
@@ -4742,10 +4810,21 @@ impl QueryConnection {
         ordering: &str,
     ) -> Result<Vec<SearchHit>, IndexAccessError> {
         let (extra_columns, joins) = self.hit_projection()?;
-        let sql = format!(
-            "SELECT content, path, day, facet, agent, stream, idx, bm25(chunks), chunks.rowid, {extra_columns} FROM chunks{joins} WHERE {} {ordering} LIMIT ? OFFSET ?",
-            plan.where_clause
-        );
+        let sql = if let Some(rest) = matching::row_clause(&plan.where_clause) {
+            let matched = matching::word_matches(true, false);
+            let ordering = ordering.replace("bm25(chunks)", "word_matches.score");
+            format!(
+                "WITH word_matches AS MATERIALIZED ({matched})
+                 SELECT content, path, day, facet, agent, stream, idx, word_matches.score, chunks.rowid, {extra_columns}
+                 FROM word_matches CROSS JOIN chunks ON chunks.rowid=word_matches.rid{joins}
+                 WHERE 1=1{rest} {ordering} LIMIT ? OFFSET ?"
+            )
+        } else {
+            format!(
+                "SELECT content, path, day, facet, agent, stream, idx, bm25(chunks), chunks.rowid, {extra_columns} FROM chunks{joins} WHERE {} {ordering} LIMIT ? OFFSET ?",
+                plan.where_clause
+            )
+        };
         let mut values: Vec<Value> = plan.params.iter().cloned().map(Value::Text).collect();
         values.push(Value::Text(usize_to_sql(limit)));
         values.push(Value::Text(usize_to_sql(offset)));
@@ -4842,10 +4921,32 @@ impl QueryConnection {
         } else {
             "NULL"
         };
-        let sql = format!(
-            "SELECT content, path, day, facet, agent, stream, idx, {score_expr}, chunks.rowid, {extra_columns}, {marked}, {stamp} FROM chunks{joins} WHERE {} AND day IN ({placeholders}) {order_clause}",
-            plan.where_clause
-        );
+        let word_clause = matching::row_clause(&plan.where_clause);
+        // Only selected passages need highlighting. Hold their match and
+        // highlight statements in the same reader snapshot.
+        let _snapshot = if passages && word_clause.is_some() {
+            Some(
+                self.connection
+                    .unchecked_transaction()
+                    .map_err(|error| self.classify(error))?,
+            )
+        } else {
+            None
+        };
+        let sql = if let Some(rest) = word_clause {
+            let matched = matching::word_matches(true, true);
+            format!(
+                "WITH word_matches AS MATERIALIZED ({matched})
+                 SELECT content, path, day, facet, agent, stream, idx, word_matches.score, chunks.rowid, {extra_columns}, NULL, {stamp}, word_matches.projected
+                 FROM word_matches CROSS JOIN chunks ON chunks.rowid=word_matches.rid{joins}
+                 WHERE 1=1{rest} AND day IN ({placeholders}) ORDER BY day DESC, word_matches.score ASC, chunks.rowid ASC"
+            )
+        } else {
+            format!(
+                "SELECT content, path, day, facet, agent, stream, idx, {score_expr}, chunks.rowid, {extra_columns}, {marked}, {stamp}, 0 FROM chunks{joins} WHERE {} AND day IN ({placeholders}) {order_clause}",
+                plan.where_clause
+            )
+        };
         let mut values = plan.params.clone();
         values.extend(days.iter().cloned());
 
@@ -4875,23 +4976,13 @@ impl QueryConnection {
                 let calendar = CalendarHit::from_columns(row.get(11)?, row.get(12)?, row.get(13)?);
                 let agent = agent.unwrap_or_default();
                 let marked: Option<String> = row.get(14)?;
-                let mut match_spans = Vec::new();
-                if let Some(marked) = marked
-                    && !content.contains('\u{1}')
-                {
-                    let mut offset = 0;
-                    for (i, part) in marked.split('\u{1}').enumerate() {
-                        let end = offset + part.len();
-                        if i % 2 == 1 {
-                            match_spans.push(offset..end);
-                            if match_spans.len() == 128 {
-                                break;
-                            }
-                        }
-                        offset = end;
-                    }
-                }
-                Ok(SearchHit {
+                let projected: bool = row.get(16)?;
+                let match_spans = marked.map_or_else(Vec::new, |marked| {
+                    solstone_core_indexer_store::word_search::passage_spans(
+                        &content, &marked, projected,
+                    )
+                });
+                let hit = SearchHit {
                     display_stamp: row.get(15)?,
                     match_spans,
                     row_id,
@@ -4909,14 +5000,15 @@ impl QueryConnection {
                         calendar,
                     },
                     score,
-                })
+                };
+                Ok((hit, projected))
             })
             .map_err(|error| self.classify(error))?;
 
         let journal_root = self.journal_root().map(Path::to_path_buf);
         let mut source_checks = BTreeMap::new();
         for hit_res in rows {
-            let hit = hit_res.map_err(|error| self.classify(error))?;
+            let (mut hit, projected) = hit_res.map_err(|error| self.classify(error))?;
             if day_hits_map
                 .get(&hit.metadata.day)
                 .is_none_or(|hits| hits.len() >= per_day_limit)
@@ -4943,6 +5035,9 @@ impl QueryConnection {
             {
                 continue;
             }
+            if passages && word_clause.is_some() {
+                self.highlight_word_passage(&mut hit, &plan.params, projected)?;
+            }
             let day = &hit.metadata.day;
             if let Some(list) = day_hits_map.get_mut(day)
                 && list.len() < per_day_limit
@@ -4963,6 +5058,50 @@ impl QueryConnection {
             result.push((day.clone(), hits));
         }
         Ok(result)
+    }
+
+    fn highlight_word_passage(
+        &self,
+        hit: &mut SearchHit,
+        parameters: &[String],
+        projected: bool,
+    ) -> Result<(), IndexAccessError> {
+        if !matches!(
+            hit.metadata.path.rsplit('/').next(),
+            Some(
+                "conversation_transcript.jsonl"
+                    | "imported_audio.jsonl"
+                    | "codex_transcript.jsonl"
+                    | "claude_code_transcript.jsonl"
+            )
+        ) {
+            return Ok(());
+        }
+        let (sql, expression) = if projected {
+            (
+                "SELECT highlight(word_chunks,0,char(1),char(1)) FROM word_chunks WHERE rowid=? AND word_chunks MATCH ?",
+                &parameters[0],
+            )
+        } else {
+            (
+                "SELECT highlight(chunks,0,char(1),char(1)) FROM chunks WHERE rowid=? AND chunks MATCH ?",
+                &parameters[1],
+            )
+        };
+        let marked: Option<String> = self
+            .connection
+            .prepare_cached(sql)
+            .and_then(|mut statement| {
+                statement.query_row(params![hit.row_id, expression], |row| row.get(0))
+            })
+            .optional()
+            .map_err(|error| self.classify(error))?;
+        if let Some(marked) = marked {
+            hit.match_spans = solstone_core_indexer_store::word_search::passage_spans(
+                &hit.text, &marked, projected,
+            );
+        }
+        Ok(())
     }
 
     fn hit_at(&mut self, path: &str, idx: i64) -> Result<bool, IndexAccessError> {
@@ -5052,14 +5191,19 @@ impl QueryConnection {
     }
 
     fn entity_entries(&self, expression: &str) -> rusqlite::Result<BTreeMap<String, String>> {
+        let words = matching::words_available(&self.connection, expression)?;
+        let bindings = matching::bindings(expression, words);
         let rowids = self
             .connection
-            .prepare(
-                "SELECT rowid FROM chunk_sources \
-                 WHERE path >= 'entity_search:' AND path < 'entity_search;' \
-                 INTERSECT SELECT rowid FROM chunks WHERE chunks MATCH ?",
-            )?
-            .query_map([expression], |row| row.get::<_, i64>(0))?
+            .prepare(&format!(
+                "SELECT rowid FROM chunk_sources
+                 WHERE path >= 'entity_search:' AND path < 'entity_search;'
+                 INTERSECT SELECT rowid FROM chunks WHERE {}",
+                matching::predicate(words),
+            ))?
+            .query_map(params_from_iter(bindings.iter()), |row| {
+                row.get::<_, i64>(0)
+            })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         let mut entry = self
             .connection

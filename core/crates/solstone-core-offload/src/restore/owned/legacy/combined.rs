@@ -115,7 +115,6 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
     let RestoreExecution {
         mut report,
         _operation: mut operation,
-        _binding: mut recovery,
         mut files,
         mut legacy,
     } = execution;
@@ -124,7 +123,6 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
         return RestoreExecution {
             report,
             _operation: operation,
-            _binding: recovery,
             files,
             legacy,
         };
@@ -148,7 +146,7 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
                 continue;
             }
         };
-        let review = preview::prepare(operation, recovery, selection);
+        let review = preview::prepare(operation, selection);
         let approval = review
             .candidate()
             .map(|candidate| (candidate.adoption_id.clone(), candidate.revision.clone()));
@@ -156,10 +154,9 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
             Some((adoption_id, revision)) => {
                 match review.approve_inner(&adoption_id, &revision, time) {
                     Ok(restored) => {
-                        let LegacyRestoreExecution { inner, evidence } = restored;
+                        let LegacyRestoreExecution { inner, binding } = restored;
                         operation = inner._operation;
-                        recovery = inner._binding;
-                        legacy.push(evidence);
+                        legacy.push(binding);
                         merge(&mut files, &group, inner.files);
                         stopped = files.iter().any(held);
                         continue;
@@ -171,7 +168,6 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
         };
         let LegacyRestoreReview {
             operation: returned,
-            recovery_binding,
             destination,
             candidate,
             probes,
@@ -181,7 +177,6 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
             ..
         } = review;
         operation = returned;
-        recovery = recovery_binding;
         let refusal = refusal.unwrap_or_else(|| refuse("legacy_review_incomplete"));
         report
             .reason_detail
@@ -205,7 +200,6 @@ pub(in crate::restore::owned) fn continue_with_legacy<'clock, R: RestoreRead<'cl
     RestoreExecution {
         report,
         _operation: operation,
-        _binding: recovery,
         files,
         legacy,
     }

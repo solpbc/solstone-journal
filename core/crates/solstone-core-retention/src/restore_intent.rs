@@ -787,27 +787,6 @@ impl RestoreIntent {
             })
     }
 
-    /// Advance parent directory durability monotonically from Unproven to Synced
-    /// before event publication completes.
-    pub fn advance_parent_durability(&mut self) -> Result<(), RepairHold> {
-        if self.event_recorded == Obligation::Complete {
-            return Err(RepairHold::ImmutableEvent);
-        }
-        let Some(outcome) = &self.outcome else {
-            return Err(RepairHold::InvalidIntent);
-        };
-        if outcome.parent_durability == Durability::Synced {
-            return Ok(());
-        }
-        let mut updated_outcome = outcome.clone();
-        updated_outcome.parent_durability = Durability::Synced;
-        let mut updated = self.clone();
-        updated.outcome = Some(updated_outcome);
-        self.validate_successor(&updated)?;
-        *self = updated;
-        Ok(())
-    }
-
     fn record_outcome_checked(
         &mut self,
         receipt: &PublicationReceipt,

@@ -8,29 +8,37 @@
 //! `DecisionPurpose::OffloadProposal`) so the `/app/export/` preview,
 //! `/app/export/` preparation, and `solstone journal archive export
 //! --without-processed-media` never disagree about a single file.
+//!
+//! An export lists the journal first and refuses what it can't read. The preview
+//! walks the journal as it changes and skips what it can't read. Both ask the
+//! same rules here and in `deny`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::convert::Infallible;
 use std::fs;
 use std::io::Read as _;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
+use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RESULT};
 use solstone_core_format::segment::segment_key;
 use solstone_core_journal_config::{owner_zone, read_journal_config};
 use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_offload::ledger::catalog_journal;
 use solstone_core_retention::content::{
-    ClosedHandlerSet, HandlerRegistry, JournalMedia, MediaClassifier,
+    ClosedHandlerSet, ContentName, HandlerRegistry, JournalMedia, MediaClassifier,
 };
 use solstone_core_retention::grouped::{DecisionPurpose, inspect_grouped};
 use solstone_core_retention::policy::{Policy, policy_from_journal_config};
 use solstone_core_retention::receipt::Target;
 use solstone_core_retention::scan::scan_segment_checked;
 
+use crate::deny::{LibraryPhoto, copied_while_photo_waits, deny_member, library_photo};
 use crate::{DayWindow, Inventory};
 
 /// Owner-chosen export copy mode.
@@ -60,6 +68,20 @@ impl ExportMode {
 pub struct PopulationBucket {
     pub bytes: u64,
     pub files: u64,
+}
+
+impl PopulationBucket {
+    fn add(&mut self, bytes: u64) {
+        self.bytes = self.bytes.saturating_add(bytes);
+        self.files = self.files.saturating_add(1);
+    }
+
+    fn without(self, part: Self) -> Self {
+        Self {
+            bytes: self.bytes.saturating_sub(part.bytes),
+            files: self.files.saturating_sub(part.files),
+        }
+    }
 }
 
 /// Backup-only offloaded media counts read from the offload ledger catalog.
@@ -139,114 +161,182 @@ impl SegmentId {
     }
 }
 
-/// Parse a chronicle segment member (`chronicle/<day>/<seg>/<file>` or
-/// `chronicle/<day>/<stream>/<seg>/<file>`) into its segment identity and leaf name.
-fn parse_segment_member(member: &str) -> Option<(SegmentId, &str)> {
+/// The recording a journal folder holds, by its place: `chronicle/<day>/<seg>` or
+/// `chronicle/<day>/<stream>/<seg>`. The same name anywhere else is only a folder.
+fn segment_folder(member: &str) -> Option<SegmentId> {
     let parts: Vec<&str> = member.split('/').collect();
-    match parts.as_slice() {
-        ["chronicle", day, dir, leaf]
-            if is_day_key(day)
-                && *dir != "health"
-                && *dir != "talents"
-                && segment_key(dir).is_some()
-                && !leaf.is_empty() =>
-        {
-            Some((
-                SegmentId {
-                    day: (*day).to_owned(),
-                    stream: "_default".to_owned(),
-                    dir: (*dir).to_owned(),
-                    layout: SegmentLayout::Direct,
-                },
-                *leaf,
-            ))
+    let (day, stream, dir, layout) = match parts.as_slice() {
+        ["chronicle", day, dir] => (*day, "_default", *dir, SegmentLayout::Direct),
+        ["chronicle", day, stream, dir] if !matches!(*stream, "health" | "talents") => {
+            (*day, *stream, *dir, SegmentLayout::Named)
         }
-        ["chronicle", day, stream, dir, leaf]
-            if is_day_key(day)
-                && *stream != "health"
-                && *stream != "talents"
-                && segment_key(dir).is_some()
-                && !leaf.is_empty() =>
-        {
-            Some((
-                SegmentId {
-                    day: (*day).to_owned(),
-                    stream: (*stream).to_owned(),
-                    dir: (*dir).to_owned(),
-                    layout: SegmentLayout::Named,
-                },
-                *leaf,
-            ))
+        _ => return None,
+    };
+    (is_day_key(day) && segment_key(dir).is_some()).then(|| SegmentId {
+        day: day.to_owned(),
+        stream: stream.to_owned(),
+        dir: dir.to_owned(),
+        layout,
+    })
+}
+
+/// Audio or video that something processes, so a lighter export could leave it out.
+fn is_processable_media(name: &str) -> bool {
+    ContentName::new(name).is_some_and(|name| {
+        JournalMedia.is_owner_media(&name) && ClosedHandlerSet.expected_handler(&name).is_some()
+    })
+}
+
+/// The running totals behind an [`ExportBreakdown`].
+#[derive(Default)]
+struct Sizes {
+    full: PopulationBucket,
+    omitted: PopulationBucket,
+    held: PopulationBucket,
+    degraded: bool,
+}
+
+impl Sizes {
+    fn breakdown(self, already_offloaded: OffloadCatalogCounts) -> ExportBreakdown {
+        let light = self.full.without(self.omitted);
+        ExportBreakdown {
+            full_bytes: self.full.bytes,
+            full_files: self.full.files,
+            light_bytes: light.bytes,
+            light_files: light.files,
+            processed_media_omitted: self.omitted,
+            unprocessed_or_failed_media: self.held,
+            kept_non_media: light.without(self.held),
+            already_offloaded,
+            measurement_degraded: self.degraded,
         }
-        _ => None,
+    }
+}
+
+/// What retention needs to answer for a recording, read once per measure.
+struct Retention {
+    /// `None` when the journal's settings can't be read: nothing is left out.
+    policy: Option<Policy>,
+    today: Date,
+    now: Timestamp,
+}
+
+impl Retention {
+    fn read(journal: &Path) -> Self {
+        let now = Timestamp::now();
+        Self {
+            policy: read_journal_config(journal)
+                .ok()
+                .map(|read| policy_from_journal_config(&read.config.unwrap_or_else(Map::new))),
+            today: owner_zone(journal).to_datetime(now).date(),
+            now,
+        }
+    }
+
+    /// Which of a recording's `files` a lighter export leaves out.
+    ///
+    /// `files` is what the caller listed in `folder`, with sizes. Media is kept and
+    /// `sizes` marked degraded when `folder` can't be checked, or when retention
+    /// finds a file that wasn't listed at that size.
+    fn omitted_from(
+        &self,
+        folder: &Path,
+        recording: &SegmentId,
+        files: &BTreeMap<String, u64>,
+        sizes: &mut Sizes,
+    ) -> BTreeSet<String> {
+        let mut omitted = BTreeSet::new();
+        if !files.keys().any(|name| is_processable_media(name)) {
+            return omitted;
+        }
+        match (
+            &self.policy,
+            scan_segment_checked(folder, &ClosedHandlerSet, &JournalMedia),
+        ) {
+            (Some(policy), Ok(checked)) => {
+                let target = Target {
+                    day: recording.day.clone(),
+                    stream: recording.stream.clone(),
+                    dir: recording.dir.clone(),
+                };
+                let inspection = inspect_grouped(
+                    &checked,
+                    &target,
+                    recording.layout,
+                    policy,
+                    self.today,
+                    self.now,
+                    DecisionPurpose::OffloadProposal,
+                );
+                for eligible in inspection.eligible() {
+                    if files.get(eligible.name()) == Some(&eligible.bytes()) {
+                        omitted.insert(eligible.name().to_owned());
+                    } else {
+                        sizes.degraded = true;
+                    }
+                }
+            }
+            _ => sizes.degraded = true,
+        }
+        for (name, bytes) in files {
+            if omitted.contains(name) {
+                sizes.omitted.add(*bytes);
+            } else if is_processable_media(name) {
+                sizes.held.add(*bytes);
+            }
+        }
+        omitted
     }
 }
 
 /// Read the journal's offload catalog counts without missing v2 manifests.
 ///
-/// Any active witness whose exact local member path is still present in
-/// `local_members` is excluded from `already_offloaded` because those bytes are
-/// still present locally in the journal.
+/// `still_here` says whether a journal file is in the journal now. One that is
+/// doesn't count as offloaded, because its bytes are still here.
 pub fn summarize_offload_catalog(
     journal: &Path,
-    local_members: &BTreeSet<&str>,
     day_window: Option<&DayWindow>,
+    still_here: impl Fn(&str) -> bool,
 ) -> OffloadCatalogCounts {
     let catalog = catalog_journal(journal);
-    let mut days = 0u64;
-    let mut files = 0u64;
-    let mut bytes = 0u64;
-    let mut degraded = catalog.degraded();
-
+    let mut counts = OffloadCatalogCounts {
+        degraded: catalog.degraded(),
+        ..OffloadCatalogCounts::default()
+    };
     for day in &catalog.days {
         if day_window.is_some_and(|window| !window.contains_day(&day.day)) {
             continue;
         }
-        if day.degraded() {
-            degraded = true;
-        }
+        counts.degraded |= day.degraded();
         let mut day_has_offloaded = false;
         for seg in &day.segments {
-            if seg.degraded() {
-                degraded = true;
-            }
+            counts.degraded |= seg.degraded();
             for witness in &seg.active {
-                let dir_name = witness.segment_dir.as_deref().unwrap_or(&seg.segment);
-                let local_path = match witness.layout {
-                    Some(SegmentLayout::Direct) => {
-                        format!("chronicle/{}/{dir_name}/{}", day.day, witness.file.name)
-                    }
-                    Some(SegmentLayout::Named) => format!(
-                        "chronicle/{}/{}/{dir_name}/{}",
-                        day.day, seg.stream, witness.file.name
-                    ),
-                    None if seg.stream == "_default" => {
-                        format!("chronicle/{}/{dir_name}/{}", day.day, witness.file.name)
-                    }
-                    None => format!(
-                        "chronicle/{}/{}/{dir_name}/{}",
-                        day.day, seg.stream, witness.file.name
-                    ),
-                };
-                if local_members.contains(local_path.as_str()) {
+                let folder = SegmentId {
+                    day: day.day.clone(),
+                    stream: seg.stream.clone(),
+                    dir: witness
+                        .segment_dir
+                        .clone()
+                        .unwrap_or_else(|| seg.segment.clone()),
+                    layout: witness.layout.unwrap_or(if seg.stream == "_default" {
+                        SegmentLayout::Direct
+                    } else {
+                        SegmentLayout::Named
+                    }),
+                }
+                .relative_prefix();
+                if still_here(&format!("{folder}/{}", witness.file.name)) {
                     continue;
                 }
                 day_has_offloaded = true;
-                files = files.saturating_add(1);
-                bytes = bytes.saturating_add(witness.file.bytes);
+                counts.files = counts.files.saturating_add(1);
+                counts.bytes = counts.bytes.saturating_add(witness.file.bytes);
             }
         }
-        if day_has_offloaded {
-            days = days.saturating_add(1);
-        }
+        counts.days = counts.days.saturating_add(u64::from(day_has_offloaded));
     }
-
-    OffloadCatalogCounts {
-        days,
-        files,
-        bytes,
-        degraded,
-    }
+    counts
 }
 
 /// Evaluate offload's grouped retention eligibility over `inventory`.
@@ -259,862 +349,224 @@ pub fn evaluate_lighter_export(
     inventory: &Inventory,
     day_window: Option<&DayWindow>,
     cancel: Option<&AtomicBool>,
-    mut on_progress: impl FnMut(EstimateProgress),
 ) -> Result<LighterExportPlan, EligibilityError> {
-    let mut selected_entries = Vec::new();
-    let mut local_members = BTreeSet::new();
-    let mut full_bytes = 0u64;
-    let mut full_files = 0u64;
-
+    let mut sizes = Sizes::default();
+    let mut listed = BTreeSet::new();
+    // Group chronicle segment files so each segment directory is scanned once.
+    let mut recordings: BTreeMap<SegmentId, BTreeMap<String, u64>> = BTreeMap::new();
     for entry in inventory.entries() {
-        let name = entry.member_name().as_str();
-        if day_window.is_some_and(|window| !window.contains_member(name)) {
+        let member = entry.member_name().as_str();
+        if day_window.is_some_and(|window| !window.contains_member(member)) {
             continue;
         }
-        selected_entries.push(entry);
-        local_members.insert(name);
-        full_bytes = full_bytes.saturating_add(entry.size());
-        full_files = full_files.saturating_add(1);
+        listed.insert(member);
+        sizes.full.add(entry.size());
+        if let Some((folder, name)) = member.rsplit_once('/')
+            && let Some(recording) = segment_folder(folder)
+        {
+            recordings
+                .entry(recording)
+                .or_default()
+                .insert(name.to_owned(), entry.size());
+        }
     }
-
     if is_cancelled(cancel) {
         return Err(EligibilityError::Cancelled);
     }
 
-    let already_offloaded = summarize_offload_catalog(journal, &local_members, day_window);
-
-    let (policy, mut measurement_degraded): (Option<Policy>, bool) =
-        match read_journal_config(journal) {
-            Ok(read) => {
-                let map = read.config.unwrap_or_else(Map::new);
-                (Some(policy_from_journal_config(&map)), false)
-            }
-            Err(_) => (None, true),
-        };
-
-    // Group chronicle segment files so each segment directory is scanned once.
-    let mut segments: BTreeMap<SegmentId, BTreeMap<String, u64>> = BTreeMap::new();
-    for entry in &selected_entries {
-        if let Some((seg_id, leaf)) = parse_segment_member(entry.member_name().as_str()) {
-            segments
-                .entry(seg_id)
-                .or_default()
-                .insert(leaf.to_owned(), entry.size());
-        }
-    }
-
-    let now = Timestamp::now();
-    let today = owner_zone(journal).to_datetime(now).date();
-    let segments_total = segments.len() as u64;
-    let mut segments_scanned = 0u64;
-
+    let already_offloaded =
+        summarize_offload_catalog(journal, day_window, |member| listed.contains(member));
+    let retention = Retention::read(journal);
+    sizes.degraded = retention.policy.is_none();
     let mut omitted_members = BTreeSet::new();
-    let mut processed_media_omitted = PopulationBucket::default();
-    let mut unprocessed_or_failed_media = PopulationBucket::default();
-
-    // Non-segment files are always kept (transcripts, notes, photos, imports, settings, creds).
-    let segment_file_count: u64 = segments.values().map(|files| files.len() as u64).sum();
-    let mut files_measured = full_files.saturating_sub(segment_file_count);
-
-    on_progress(EstimateProgress {
-        segments_scanned: 0,
-        segments_total,
-        files_measured,
-        files_total: full_files,
-        full_bytes_so_far: full_bytes,
-        light_bytes_so_far: full_bytes,
-        processed_media_bytes_so_far: 0,
-        days_scanned: 0,
-        days_total: 0,
-    });
-
-    for (seg_id, inv_files) in &segments {
+    for (recording, files) in &recordings {
         if is_cancelled(cancel) {
             return Err(EligibilityError::Cancelled);
         }
-
-        let rel_prefix = seg_id.relative_prefix();
-        let seg_path = journal.join(&rel_prefix);
-
-        let has_candidate_media = inv_files.keys().any(|leaf| {
-            solstone_core_retention::content::ContentName::new(leaf).is_some_and(|name| {
-                JournalMedia.is_owner_media(&name)
-                    && ClosedHandlerSet.expected_handler(&name).is_some()
-            })
-        });
-
-        let mut seg_omitted_names = BTreeSet::new();
-        let mut seg_held_media_names = BTreeSet::new();
-
-        if has_candidate_media {
-            match (
-                &policy,
-                scan_segment_checked(&seg_path, &ClosedHandlerSet, &JournalMedia),
-            ) {
-                (Some(policy), Ok(checked)) => {
-                    let target = Target {
-                        day: seg_id.day.clone(),
-                        stream: seg_id.stream.clone(),
-                        dir: seg_id.dir.clone(),
-                    };
-                    let inspection = inspect_grouped(
-                        &checked,
-                        &target,
-                        seg_id.layout,
-                        policy,
-                        today,
-                        now,
-                        DecisionPurpose::OffloadProposal,
-                    );
-                    for eligible in inspection.eligible() {
-                        if inv_files.get(eligible.name()).copied() == Some(eligible.bytes()) {
-                            seg_omitted_names.insert(eligible.name().to_owned());
-                        } else {
-                            // Size changed between inventory and scan: fail closed for this file.
-                            measurement_degraded = true;
-                            seg_held_media_names.insert(eligible.name().to_owned());
-                        }
-                    }
-                    for found in checked.files() {
-                        let name = found.name.as_str();
-                        if inv_files.contains_key(name)
-                            && !seg_omitted_names.contains(name)
-                            && ClosedHandlerSet.expected_handler(&found.name).is_some()
-                        {
-                            seg_held_media_names.insert(name.to_owned());
-                        }
-                    }
-                }
-                _ => {
-                    // Config corrupt or segment unreadable: fail closed and keep all owner media.
-                    measurement_degraded = true;
-                    for leaf in inv_files.keys() {
-                        if let Some(content_name) =
-                            solstone_core_retention::content::ContentName::new(leaf)
-                            && JournalMedia.is_owner_media(&content_name)
-                            && ClosedHandlerSet.expected_handler(&content_name).is_some()
-                        {
-                            seg_held_media_names.insert(leaf.clone());
-                        }
-                    }
-                }
-            }
-        }
-
-        for name in seg_omitted_names {
-            if let Some(&size) = inv_files.get(&name) {
-                omitted_members.insert(format!("{rel_prefix}/{name}"));
-                processed_media_omitted.bytes = processed_media_omitted.bytes.saturating_add(size);
-                processed_media_omitted.files = processed_media_omitted.files.saturating_add(1);
-            }
-        }
-        for name in seg_held_media_names {
-            if let Some(&size) = inv_files.get(&name) {
-                unprocessed_or_failed_media.bytes =
-                    unprocessed_or_failed_media.bytes.saturating_add(size);
-                unprocessed_or_failed_media.files =
-                    unprocessed_or_failed_media.files.saturating_add(1);
-            }
-        }
-
-        segments_scanned = segments_scanned.saturating_add(1);
-        files_measured = files_measured.saturating_add(inv_files.len() as u64);
-
-        if segments_scanned.is_multiple_of(32) || segments_scanned == segments_total {
-            on_progress(EstimateProgress {
-                segments_scanned,
-                segments_total,
-                files_measured,
-                files_total: full_files,
-                full_bytes_so_far: full_bytes,
-                light_bytes_so_far: full_bytes.saturating_sub(processed_media_omitted.bytes),
-                processed_media_bytes_so_far: processed_media_omitted.bytes,
-                days_scanned: 0,
-                days_total: 0,
-            });
+        let folder = recording.relative_prefix();
+        for name in retention.omitted_from(&journal.join(&folder), recording, files, &mut sizes) {
+            omitted_members.insert(format!("{folder}/{name}"));
         }
     }
-
-    let light_bytes = full_bytes.saturating_sub(processed_media_omitted.bytes);
-    let light_files = full_files.saturating_sub(processed_media_omitted.files);
-    let kept_non_media = PopulationBucket {
-        bytes: light_bytes.saturating_sub(unprocessed_or_failed_media.bytes),
-        files: light_files.saturating_sub(unprocessed_or_failed_media.files),
-    };
-
     Ok(LighterExportPlan {
         omitted_members,
-        breakdown: ExportBreakdown {
-            full_bytes,
-            full_files,
-            light_bytes,
-            light_files,
-            processed_media_omitted,
-            unprocessed_or_failed_media,
-            kept_non_media,
-            already_offloaded,
-            measurement_degraded,
-        },
+        breakdown: sizes.breakdown(already_offloaded),
     })
 }
 
 /// Stream a read-only size and lighter-export breakdown directly over a live
 /// journal without freezing an archive inventory or opening every file.
 ///
+/// Always finishes: a link, a pipe, a name that isn't UTF-8, and anything it
+/// can't open or that has gone are skipped.
+///
 /// Emits incremental [`EstimateProgress`] updates throughout the walk so long
 /// journals move the progress indicator immediately rather than sitting at 0/0.
 pub fn estimate_live_export(
     journal: &Path,
-    day_window: Option<&DayWindow>,
-    cancel: Option<&AtomicBool>,
-    mut on_progress: impl FnMut(EstimateProgress),
-) -> Result<ExportBreakdown, EligibilityError> {
-    let (policy, mut measurement_degraded): (Option<Policy>, bool) =
-        match read_journal_config(journal) {
-            Ok(read) => {
-                let map = read.config.unwrap_or_else(Map::new);
-                (Some(policy_from_journal_config(&map)), false)
-            }
-            Err(_) => (None, true),
-        };
-    let now = Timestamp::now();
-    let today = owner_zone(journal).to_datetime(now).date();
-
-    let days_total = count_chronicle_days(journal, day_window);
-    let mut state = LiveEstimateAcc {
-        days_total,
-        policy: policy.as_ref(),
-        today,
-        now,
-        measurement_degraded,
-        ..LiveEstimateAcc::default()
+    on_progress: impl FnMut(EstimateProgress),
+) -> ExportBreakdown {
+    let retention = Retention::read(journal);
+    let mut walk = LiveWalk {
+        sizes: Sizes {
+            degraded: retention.policy.is_none(),
+            ..Sizes::default()
+        },
+        retention,
+        days_scanned: 0,
+        days_total: 0,
+        segments_scanned: 0,
+        since_last_report: 0,
+        on_progress,
     };
-    on_progress(state.progress());
-
-    let top_entries = match fs::read_dir(journal) {
-        Ok(entries) => entries,
-        Err(_) => {
-            state.measurement_degraded = true;
-            return Ok(state.finish(summarize_offload_catalog_live(journal, day_window)));
+    match fs::read_dir(journal) {
+        Ok(entries) => {
+            // `chronicle` first, so days and media totals appear immediately.
+            let mut entries: Vec<_> = entries.flatten().collect();
+            entries.sort_by_key(|entry| (entry.file_name() != "chronicle", entry.file_name()));
+            walk.measure("", journal, entries, false);
         }
-    };
-
-    let mut top_names: Vec<(String, std::path::PathBuf, fs::FileType)> = Vec::new();
-    for entry in top_entries.flatten() {
-        let raw_name = entry.file_name();
-        if solstone_core_journal::is_trash_root_name(raw_name.as_os_str()) {
-            continue;
-        }
-        let Ok(ft) = entry.file_type() else {
-            continue;
-        };
-        let Some(name) = raw_name.to_str().map(str::to_owned) else {
-            continue;
-        };
-        top_names.push((name, entry.path(), ft));
+        Err(_) => walk.sizes.degraded = true,
     }
-    // Walk `chronicle` first so day progress and media totals appear immediately.
-    top_names.sort_by(|a, b| {
-        let a_chron = a.0 == "chronicle";
-        let b_chron = b.0 == "chronicle";
-        b_chron.cmp(&a_chron).then_with(|| a.0.cmp(&b.0))
+    let already_offloaded = summarize_offload_catalog(journal, None, |member| {
+        journal
+            .join(member)
+            .symlink_metadata()
+            .is_ok_and(|meta| meta.is_file())
     });
-
-    for (name, path, ft) in top_names {
-        if is_cancelled(cancel) {
-            return Err(EligibilityError::Cancelled);
-        }
-        if ft.is_symlink() {
-            continue;
-        }
-        if ft.is_dir() && crate::deny::deny_top_level(&name) == crate::deny::DenyAction::TreePrune {
-            continue;
-        }
-        if crate::deny::deny_member(&name, ft.is_file()) {
-            continue;
-        }
-        if ft.is_file() {
-            if day_window.is_some_and(|w| !w.contains_member(&name)) {
-                continue;
-            }
-            if let Ok(meta) = fs::symlink_metadata(&path) {
-                state.add_file(meta.len(), &mut on_progress);
-            }
-            continue;
-        }
-        if !ft.is_dir() {
-            continue;
-        }
-        if name == "chronicle" {
-            walk_live_chronicle(&path, day_window, cancel, &mut state, &mut on_progress)?;
-        } else {
-            walk_live_dir(
-                &path,
-                &name,
-                day_window,
-                cancel,
-                &mut state,
-                &mut on_progress,
-            )?;
-        }
-    }
-
-    if is_cancelled(cancel) {
-        return Err(EligibilityError::Cancelled);
-    }
-
-    let already_offloaded = summarize_offload_catalog_live(journal, day_window);
-    on_progress(state.progress());
-    measurement_degraded = state.measurement_degraded;
-    let mut breakdown = state.finish(already_offloaded);
-    breakdown.measurement_degraded = measurement_degraded;
-    Ok(breakdown)
+    walk.report();
+    walk.sizes.breakdown(already_offloaded)
 }
 
-#[derive(Default)]
-struct LiveEstimateAcc<'a> {
-    policy: Option<&'a Policy>,
-    today: jiff::civil::Date,
-    now: Timestamp,
+/// One pass over a journal that may be changing.
+struct LiveWalk<F> {
+    retention: Retention,
+    sizes: Sizes,
     days_scanned: u64,
     days_total: u64,
     segments_scanned: u64,
-    files_measured: u64,
-    full_bytes: u64,
-    processed_media_omitted: PopulationBucket,
-    unprocessed_or_failed_media: PopulationBucket,
-    measurement_degraded: bool,
     since_last_report: u64,
+    on_progress: F,
 }
 
-impl LiveEstimateAcc<'_> {
-    fn progress(&self) -> EstimateProgress {
-        EstimateProgress {
+impl<F: FnMut(EstimateProgress)> LiveWalk<F> {
+    fn report(&mut self) {
+        self.since_last_report = 0;
+        (self.on_progress)(EstimateProgress {
             segments_scanned: self.segments_scanned,
             segments_total: 0,
-            files_measured: self.files_measured,
+            files_measured: self.sizes.full.files,
             files_total: 0,
-            full_bytes_so_far: self.full_bytes,
-            light_bytes_so_far: self
-                .full_bytes
-                .saturating_sub(self.processed_media_omitted.bytes),
-            processed_media_bytes_so_far: self.processed_media_omitted.bytes,
+            full_bytes_so_far: self.sizes.full.bytes,
+            light_bytes_so_far: self.sizes.full.without(self.sizes.omitted).bytes,
+            processed_media_bytes_so_far: self.sizes.omitted.bytes,
             days_scanned: self.days_scanned,
             days_total: self.days_total,
-        }
+        });
     }
 
-    fn add_file(&mut self, bytes: u64, on_progress: &mut impl FnMut(EstimateProgress)) {
-        self.full_bytes = self.full_bytes.saturating_add(bytes);
-        self.files_measured = self.files_measured.saturating_add(1);
-        self.since_last_report = self.since_last_report.saturating_add(1);
-        if self.since_last_report >= 256 {
-            self.since_last_report = 0;
-            on_progress(self.progress());
-        }
-    }
-
-    fn finish(self, already_offloaded: OffloadCatalogCounts) -> ExportBreakdown {
-        let light_bytes = self
-            .full_bytes
-            .saturating_sub(self.processed_media_omitted.bytes);
-        let light_files = self
-            .files_measured
-            .saturating_sub(self.processed_media_omitted.files);
-        let kept_non_media = PopulationBucket {
-            bytes: light_bytes.saturating_sub(self.unprocessed_or_failed_media.bytes),
-            files: light_files.saturating_sub(self.unprocessed_or_failed_media.files),
+    fn folder(&mut self, member: &str, path: &Path) {
+        let Ok(entries) = fs::read_dir(path) else {
+            return;
         };
-        ExportBreakdown {
-            full_bytes: self.full_bytes,
-            full_files: self.files_measured,
-            light_bytes,
-            light_files,
-            processed_media_omitted: self.processed_media_omitted,
-            unprocessed_or_failed_media: self.unprocessed_or_failed_media,
-            kept_non_media,
-            already_offloaded,
-            measurement_degraded: self.measurement_degraded,
+        let entries = entries.flatten();
+        if member == "chronicle" {
+            // Listed whole, so a day that arrives later can't pass the total.
+            let mut entries: Vec<_> = entries.collect();
+            entries.sort_by_key(fs::DirEntry::file_name);
+            self.days_total = entries.iter().filter(|entry| is_day_folder(entry)).count() as u64;
+            self.report();
+            self.measure(member, path, entries, false);
+        } else if crate::deny::library_photo_segment(member) {
+            let entries: Vec<_> = entries.collect();
+            let waiting = photo_is_waiting(member, &entries);
+            self.measure(member, path, entries, waiting);
+        } else {
+            self.measure(member, path, entries, false);
         }
     }
-}
 
-/// Unlike `day_dirs` it follows no link, as an archive doesn't.
-fn count_chronicle_days(journal: &Path, day_window: Option<&DayWindow>) -> u64 {
-    let Ok(entries) = fs::read_dir(journal.join("chronicle")) else {
-        return 0;
-    };
-    let mut total = 0u64;
-    for entry in entries.flatten() {
-        if !entry.file_type().is_ok_and(|ft| ft.is_dir()) {
-            continue;
-        }
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        if !is_day_key(&name) {
-            continue;
-        }
-        if day_window.is_some_and(|w| !w.contains_day(&name)) {
-            continue;
-        }
-        total = total.saturating_add(1);
-    }
-    total
-}
-
-fn walk_live_chronicle(
-    chronicle_dir: &Path,
-    day_window: Option<&DayWindow>,
-    cancel: Option<&AtomicBool>,
-    state: &mut LiveEstimateAcc<'_>,
-    on_progress: &mut impl FnMut(EstimateProgress),
-) -> Result<(), EligibilityError> {
-    let Ok(entries) = fs::read_dir(chronicle_dir) else {
-        return Ok(());
-    };
-    let mut children: Vec<(String, std::path::PathBuf, fs::FileType)> = Vec::new();
-    for entry in entries.flatten() {
-        let Ok(ft) = entry.file_type() else {
-            continue;
-        };
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        children.push((name, entry.path(), ft));
-    }
-    children.sort_by(|a, b| a.0.cmp(&b.0));
-
-    for (day, day_path, ft) in children {
-        if is_cancelled(cancel) {
-            return Err(EligibilityError::Cancelled);
-        }
-        if ft.is_symlink() {
-            continue;
-        }
-        let member = format!("chronicle/{day}");
-        if crate::deny::deny_member(&member, ft.is_file()) {
-            continue;
-        }
-        if ft.is_file() {
-            if day_window.is_some_and(|w| !w.contains_member(&member)) {
+    /// Measure a folder's entries, and every folder below it.
+    fn measure(
+        &mut self,
+        member: &str,
+        path: &Path,
+        entries: impl IntoIterator<Item = fs::DirEntry>,
+        photo_waits: bool,
+    ) {
+        let recording = segment_folder(member);
+        let mut files = BTreeMap::new();
+        for entry in entries {
+            let (Ok(kind), Ok(name)) = (entry.file_type(), entry.file_name().into_string()) else {
+                continue;
+            };
+            if !kind.is_file() && !kind.is_dir() {
                 continue;
             }
-            if let Ok(meta) = fs::symlink_metadata(&day_path) {
-                state.add_file(meta.len(), on_progress);
+            if photo_waits && !(kind.is_file() && copied_while_photo_waits(Path::new(&name))) {
+                continue;
             }
-            continue;
-        }
-        if !ft.is_dir() {
-            continue;
-        }
-        if !is_day_key(&day) {
-            walk_live_dir(&day_path, &member, day_window, cancel, state, on_progress)?;
-            continue;
-        }
-        if day_window.is_some_and(|w| !w.contains_day(&day)) {
-            continue;
-        }
-        walk_live_day(&day_path, &day, day_window, cancel, state, on_progress)?;
-        state.days_scanned = state.days_scanned.saturating_add(1);
-        state.since_last_report = 0;
-        on_progress(state.progress());
-    }
-    Ok(())
-}
-
-fn walk_live_day(
-    day_dir: &Path,
-    day: &str,
-    day_window: Option<&DayWindow>,
-    cancel: Option<&AtomicBool>,
-    state: &mut LiveEstimateAcc<'_>,
-    on_progress: &mut impl FnMut(EstimateProgress),
-) -> Result<(), EligibilityError> {
-    let Ok(entries) = fs::read_dir(day_dir) else {
-        return Ok(());
-    };
-    for entry in entries.flatten() {
-        if is_cancelled(cancel) {
-            return Err(EligibilityError::Cancelled);
-        }
-        let Ok(ft) = entry.file_type() else {
-            continue;
-        };
-        if ft.is_symlink() {
-            continue;
-        }
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        let member = format!("chronicle/{day}/{name}");
-        if crate::deny::deny_member(&member, ft.is_file()) {
-            continue;
-        }
-        let path = entry.path();
-        if ft.is_file() {
-            if let Ok(meta) = fs::symlink_metadata(&path) {
-                state.add_file(meta.len(), on_progress);
-            }
-            continue;
-        }
-        if !ft.is_dir() {
-            continue;
-        }
-        if name == "health" || name == "talents" {
-            walk_live_dir(&path, &member, day_window, cancel, state, on_progress)?;
-        } else if segment_key(&name).is_some() {
-            let seg_id = SegmentId {
-                day: day.to_owned(),
-                stream: "_default".to_owned(),
-                dir: name,
-                layout: SegmentLayout::Direct,
+            let child = if member.is_empty() {
+                name.clone()
+            } else {
+                format!("{member}/{name}")
             };
-            measure_live_segment(
-                &path,
-                &member,
-                &seg_id,
-                day_window,
-                cancel,
-                state,
-                on_progress,
-            )?;
-        } else {
-            walk_live_stream(&path, day, &name, day_window, cancel, state, on_progress)?;
-        }
-    }
-    Ok(())
-}
-
-fn walk_live_stream(
-    stream_dir: &Path,
-    day: &str,
-    stream: &str,
-    day_window: Option<&DayWindow>,
-    cancel: Option<&AtomicBool>,
-    state: &mut LiveEstimateAcc<'_>,
-    on_progress: &mut impl FnMut(EstimateProgress),
-) -> Result<(), EligibilityError> {
-    let Ok(entries) = fs::read_dir(stream_dir) else {
-        return Ok(());
-    };
-    for entry in entries.flatten() {
-        if is_cancelled(cancel) {
-            return Err(EligibilityError::Cancelled);
-        }
-        let Ok(ft) = entry.file_type() else {
-            continue;
-        };
-        if ft.is_symlink() {
-            continue;
-        }
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        let member = format!("chronicle/{day}/{stream}/{name}");
-        if crate::deny::deny_member(&member, ft.is_file()) {
-            continue;
-        }
-        let path = entry.path();
-        if ft.is_file() {
-            if let Ok(meta) = fs::symlink_metadata(&path) {
-                state.add_file(meta.len(), on_progress);
+            if deny_member(&child, kind.is_file()) {
+                continue;
             }
-            continue;
-        }
-        if !ft.is_dir() {
-            continue;
-        }
-        if segment_key(&name).is_some() {
-            let seg_id = SegmentId {
-                day: day.to_owned(),
-                stream: stream.to_owned(),
-                dir: name,
-                layout: SegmentLayout::Named,
+            if kind.is_dir() {
+                self.folder(&child, &entry.path());
+                if member == "chronicle" && is_day_key(&name) {
+                    self.days_scanned = self.days_scanned.saturating_add(1);
+                    self.report();
+                }
+                continue;
+            }
+            // `entry.metadata` can be out of date on Windows.
+            let Ok(meta) = fs::symlink_metadata(entry.path()) else {
+                continue;
             };
-            measure_live_segment(
-                &path,
-                &member,
-                &seg_id,
-                day_window,
-                cancel,
-                state,
-                on_progress,
-            )?;
-        } else {
-            walk_live_dir(&path, &member, day_window, cancel, state, on_progress)?;
+            self.sizes.full.add(meta.len());
+            self.since_last_report = self.since_last_report.saturating_add(1);
+            if self.since_last_report >= 256 {
+                self.report();
+            }
+            if recording.is_some() {
+                files.insert(name, meta.len());
+            }
+        }
+        if let Some(recording) = recording {
+            self.retention
+                .omitted_from(path, &recording, &files, &mut self.sizes);
+            self.segments_scanned = self.segments_scanned.saturating_add(1);
         }
     }
-    Ok(())
 }
 
-fn measure_live_segment(
-    seg_dir: &Path,
-    seg_member: &str,
-    seg_id: &SegmentId,
-    day_window: Option<&DayWindow>,
-    cancel: Option<&AtomicBool>,
-    state: &mut LiveEstimateAcc<'_>,
-    on_progress: &mut impl FnMut(EstimateProgress),
-) -> Result<(), EligibilityError> {
-    let Ok(entries) = fs::read_dir(seg_dir) else {
-        return Ok(());
-    };
-    let mut children: Vec<(String, std::path::PathBuf, fs::FileType)> = Vec::new();
-    for entry in entries.flatten() {
-        let Ok(ft) = entry.file_type() else {
-            continue;
-        };
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        children.push((name, entry.path(), ft));
-    }
+fn is_day_folder(entry: &fs::DirEntry) -> bool {
+    entry.file_type().is_ok_and(|kind| kind.is_dir())
+        && entry.file_name().to_str().is_some_and(is_day_key)
+}
 
-    let mut pending_photo = crate::deny::library_photo_segment(seg_member)
-        && children
-            .iter()
-            .any(|(n, _, _)| n == solstone_core_format::content::LIBRARY_PHOTO_INPUT);
-    if pending_photo
-        && let Some((_, result_path, ft)) = children
-            .iter()
-            .find(|(n, _, _)| n == solstone_core_format::content::LIBRARY_PHOTO_RESULT)
-        && ft.is_file()
-        && let Ok(file) = fs::File::open(result_path)
-    {
+/// Whether the photo in this folder still waits to be approved. It does when its
+/// result can't be read.
+fn photo_is_waiting(member: &str, entries: &[fs::DirEntry]) -> bool {
+    let find = |name: &str| entries.iter().find(|entry| entry.file_name() == name);
+    let read = |entry: &fs::DirEntry| {
+        // Opening a pipe would wait for its writer.
+        if !entry.file_type().is_ok_and(|kind| kind.is_file()) {
+            return None;
+        }
         let mut bytes = Vec::new();
-        if file.take(4096).read_to_end(&mut bytes).is_ok()
-            && crate::deny::kept_library_result(&bytes)
-        {
-            pending_photo = false;
-        }
-    }
-
-    let mut inv_files: BTreeMap<String, u64> = BTreeMap::new();
-    let mut has_candidate_media = false;
-
-    for (name, path, ft) in children {
-        if is_cancelled(cancel) {
-            return Err(EligibilityError::Cancelled);
-        }
-        if ft.is_symlink() {
-            continue;
-        }
-        if pending_photo {
-            if !ft.is_file() {
-                continue;
-            }
-            if name != solstone_core_format::content::LIBRARY_PHOTO_RESULT
-                && !solstone_core_processing_record::media::independent_recording(Path::new(&name))
-            {
-                continue;
-            }
-        }
-        let member = format!("{seg_member}/{name}");
-        if crate::deny::deny_member(&member, ft.is_file()) {
-            continue;
-        }
-        if ft.is_file() {
-            let Ok(meta) = fs::symlink_metadata(&path) else {
-                continue;
-            };
-            let len = meta.len();
-            state.add_file(len, on_progress);
-            if !has_candidate_media
-                && solstone_core_retention::content::ContentName::new(&name).is_some_and(|cn| {
-                    JournalMedia.is_owner_media(&cn)
-                        && ClosedHandlerSet.expected_handler(&cn).is_some()
-                })
-            {
-                has_candidate_media = true;
-            }
-            inv_files.insert(name, len);
-        } else if ft.is_dir() {
-            walk_live_dir(&path, &member, day_window, cancel, state, on_progress)?;
-        }
-    }
-
-    if has_candidate_media {
-        let mut seg_omitted_names = BTreeSet::new();
-        let mut seg_held_media_names = BTreeSet::new();
-        match (
-            state.policy,
-            scan_segment_checked(seg_dir, &ClosedHandlerSet, &JournalMedia),
-        ) {
-            (Some(policy), Ok(checked)) => {
-                let target = Target {
-                    day: seg_id.day.clone(),
-                    stream: seg_id.stream.clone(),
-                    dir: seg_id.dir.clone(),
-                };
-                let inspection = inspect_grouped(
-                    &checked,
-                    &target,
-                    seg_id.layout,
-                    policy,
-                    state.today,
-                    state.now,
-                    DecisionPurpose::OffloadProposal,
-                );
-                for eligible in inspection.eligible() {
-                    if inv_files.get(eligible.name()).copied() == Some(eligible.bytes()) {
-                        seg_omitted_names.insert(eligible.name().to_owned());
-                    } else {
-                        state.measurement_degraded = true;
-                        seg_held_media_names.insert(eligible.name().to_owned());
-                    }
-                }
-                for found in checked.files() {
-                    let name = found.name.as_str();
-                    if inv_files.contains_key(name)
-                        && !seg_omitted_names.contains(name)
-                        && ClosedHandlerSet.expected_handler(&found.name).is_some()
-                    {
-                        seg_held_media_names.insert(name.to_owned());
-                    }
-                }
-            }
-            _ => {
-                state.measurement_degraded = true;
-                for leaf in inv_files.keys() {
-                    if let Some(content_name) =
-                        solstone_core_retention::content::ContentName::new(leaf)
-                        && JournalMedia.is_owner_media(&content_name)
-                        && ClosedHandlerSet.expected_handler(&content_name).is_some()
-                    {
-                        seg_held_media_names.insert(leaf.clone());
-                    }
-                }
-            }
-        }
-        for name in seg_omitted_names {
-            if let Some(&size) = inv_files.get(&name) {
-                state.processed_media_omitted.bytes =
-                    state.processed_media_omitted.bytes.saturating_add(size);
-                state.processed_media_omitted.files =
-                    state.processed_media_omitted.files.saturating_add(1);
-            }
-        }
-        for name in seg_held_media_names {
-            if let Some(&size) = inv_files.get(&name) {
-                state.unprocessed_or_failed_media.bytes =
-                    state.unprocessed_or_failed_media.bytes.saturating_add(size);
-                state.unprocessed_or_failed_media.files =
-                    state.unprocessed_or_failed_media.files.saturating_add(1);
-            }
-        }
-    }
-
-    state.segments_scanned = state.segments_scanned.saturating_add(1);
-    Ok(())
-}
-
-fn walk_live_dir(
-    dir: &Path,
-    prefix: &str,
-    day_window: Option<&DayWindow>,
-    cancel: Option<&AtomicBool>,
-    state: &mut LiveEstimateAcc<'_>,
-    on_progress: &mut impl FnMut(EstimateProgress),
-) -> Result<(), EligibilityError> {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return Ok(());
+        let file = fs::File::open(entry.path()).ok()?;
+        file.take(4096).read_to_end(&mut bytes).ok()?;
+        Some(bytes)
     };
-    for entry in entries.flatten() {
-        if is_cancelled(cancel) {
-            return Err(EligibilityError::Cancelled);
-        }
-        let Ok(ft) = entry.file_type() else {
-            continue;
-        };
-        if ft.is_symlink() {
-            continue;
-        }
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        let member = format!("{prefix}/{name}");
-        if crate::deny::deny_member(&member, ft.is_file()) {
-            continue;
-        }
-        let path = entry.path();
-        if ft.is_file() {
-            if day_window.is_some_and(|w| !w.contains_member(&member)) {
-                continue;
-            }
-            if let Ok(meta) = fs::symlink_metadata(&path) {
-                state.add_file(meta.len(), on_progress);
-            }
-        } else if ft.is_dir() {
-            walk_live_dir(&path, &member, day_window, cancel, state, on_progress)?;
-        }
-    }
-    Ok(())
-}
-
-fn summarize_offload_catalog_live(
-    journal: &Path,
-    day_window: Option<&DayWindow>,
-) -> OffloadCatalogCounts {
-    let catalog = catalog_journal(journal);
-    let mut days = 0u64;
-    let mut files = 0u64;
-    let mut bytes = 0u64;
-    let mut degraded = catalog.degraded();
-
-    for day in &catalog.days {
-        if day_window.is_some_and(|window| !window.contains_day(&day.day)) {
-            continue;
-        }
-        if day.degraded() {
-            degraded = true;
-        }
-        let mut day_has_offloaded = false;
-        for seg in &day.segments {
-            if seg.degraded() {
-                degraded = true;
-            }
-            for witness in &seg.active {
-                let dir_name = witness.segment_dir.as_deref().unwrap_or(&seg.segment);
-                let local_path = match witness.layout {
-                    Some(SegmentLayout::Direct) => {
-                        format!("chronicle/{}/{dir_name}/{}", day.day, witness.file.name)
-                    }
-                    Some(SegmentLayout::Named) => format!(
-                        "chronicle/{}/{}/{dir_name}/{}",
-                        day.day, seg.stream, witness.file.name
-                    ),
-                    None if seg.stream == "_default" => {
-                        format!("chronicle/{}/{dir_name}/{}", day.day, witness.file.name)
-                    }
-                    None => format!(
-                        "chronicle/{}/{}/{dir_name}/{}",
-                        day.day, seg.stream, witness.file.name
-                    ),
-                };
-                if journal
-                    .join(&local_path)
-                    .symlink_metadata()
-                    .is_ok_and(|meta| meta.is_file())
-                {
-                    continue;
-                }
-                day_has_offloaded = true;
-                files = files.saturating_add(1);
-                bytes = bytes.saturating_add(witness.file.bytes);
-            }
-        }
-        if day_has_offloaded {
-            days = days.saturating_add(1);
-        }
-    }
-
-    OffloadCatalogCounts {
-        days,
-        files,
-        bytes,
-        degraded,
-    }
+    library_photo::<Infallible>(
+        member,
+        || find(LIBRARY_PHOTO_INPUT).is_some(),
+        || Ok(find(LIBRARY_PHOTO_RESULT).and_then(read)),
+    ) == Ok(LibraryPhoto::Waiting)
 }
 
 fn is_cancelled(cancel: Option<&AtomicBool>) -> bool {
@@ -1173,36 +625,55 @@ mod tests {
         }
     }
 
+    /// What a handler writes beside media of `input_size` bytes.
+    fn processing_record(handler: &str, state: &str, input_size: u64) -> String {
+        let mut record = json!({
+            "schema": "solstone.processing.v1",
+            "handler": handler,
+            "state": state,
+            "input_size": input_size,
+            "attempted_at": "2026-11-26T10:00:00Z"
+        });
+        match state {
+            "empty" => record["reason_code"] = json!("no_speech"),
+            "failed" => record["reason_code"] = json!("decode_failed"),
+            _ => {}
+        }
+        let mut text = format!("{}\n", json!({"_solstone_processing": record}));
+        if state == "analyzed" {
+            let row = if handler == "describe" {
+                json!({"timestamp": 0.0, "analysis": {"primary": "a page"}})
+            } else {
+                json!({"start": 0.0, "end": 1.2, "text": "hello world"})
+            };
+            text.push_str(&format!("{row}\n"));
+        }
+        text
+    }
+
     fn processed_audio_sidecar(input_size: u64) -> String {
-        let header = json!({
-            "_solstone_processing": {
-                "schema": "solstone.processing.v1",
-                "handler": "transcribe",
-                "state": "analyzed",
-                "input_size": input_size,
-                "attempted_at": "2026-11-26T10:00:00Z"
-            }
-        });
-        let row = json!({
-            "start": 0.0,
-            "end": 1.2,
-            "text": "hello world"
-        });
-        format!("{header}\n{row}\n")
+        processing_record("transcribe", "analyzed", input_size)
     }
 
     fn empty_audio_sidecar(input_size: u64) -> String {
-        let header = json!({
-            "_solstone_processing": {
-                "schema": "solstone.processing.v1",
-                "handler": "transcribe",
-                "state": "empty",
-                "reason_code": "no_speech",
-                "input_size": input_size,
-                "attempted_at": "2026-11-26T10:00:00Z"
-            }
-        });
-        format!("{header}\n")
+        processing_record("transcribe", "empty", input_size)
+    }
+
+    /// The export's plan for a journal, once the live size has matched it.
+    fn agreed_plan(journal: &TempJournal) -> LighterExportPlan {
+        let source = ArchiveSource::open_live(journal.path()).expect("open live source");
+        let plan = evaluate_lighter_export(journal.path(), source.inventory(), None, None)
+            .expect("evaluate");
+        assert_eq!(
+            estimate_live_export(journal.path(), |_| {}),
+            plan.breakdown,
+            "the live size is the export's"
+        );
+        plan
+    }
+
+    fn bucket(bytes: u64, files: u64) -> PopulationBucket {
+        PopulationBucket { bytes, files }
     }
 
     #[test]
@@ -1256,7 +727,7 @@ mod tests {
         .expect("append offload event");
 
         let source = ArchiveSource::open(journal.path()).expect("open source");
-        let plan = evaluate_lighter_export(journal.path(), source.inventory(), None, None, |_| {})
+        let plan = evaluate_lighter_export(journal.path(), source.inventory(), None, None)
             .expect("evaluate");
 
         assert!(
@@ -1304,7 +775,7 @@ mod tests {
         journal.write("health/offload/20261120.jsonl", b"{not valid jsonl\n");
 
         let source = ArchiveSource::open(journal.path()).expect("open source");
-        let plan = evaluate_lighter_export(journal.path(), source.inventory(), None, None, |_| {})
+        let plan = evaluate_lighter_export(journal.path(), source.inventory(), None, None)
             .expect("evaluate");
 
         assert!(plan.breakdown.measurement_degraded);
@@ -1333,9 +804,8 @@ mod tests {
             br#"{"transcribe":{"preserve_all":true}}"#,
         );
         let source = ArchiveSource::open(journal.path()).expect("open");
-        let kept_plan =
-            evaluate_lighter_export(journal.path(), source.inventory(), None, None, |_| {})
-                .expect("evaluate preserve_all=true");
+        let kept_plan = evaluate_lighter_export(journal.path(), source.inventory(), None, None)
+            .expect("evaluate preserve_all=true");
         assert!(kept_plan.omitted_members.is_empty());
 
         journal.write(
@@ -1343,9 +813,8 @@ mod tests {
             br#"{"transcribe":{"preserve_all":false}}"#,
         );
         let source2 = ArchiveSource::open(journal.path()).expect("open");
-        let omit_plan =
-            evaluate_lighter_export(journal.path(), source2.inventory(), None, None, |_| {})
-                .expect("evaluate preserve_all=false");
+        let omit_plan = evaluate_lighter_export(journal.path(), source2.inventory(), None, None)
+            .expect("evaluate preserve_all=false");
         assert!(
             omit_plan
                 .omitted_members
@@ -1354,52 +823,516 @@ mod tests {
     }
 
     #[test]
-    fn estimate_live_export_matches_inventory_breakdown_and_streams_progress() {
-        let journal = TempJournal::new("live-estimate");
-        journal.write(
-            "chronicle/20261124/mic/090000_60/audio.flac",
-            &vec![b'A'; 4000],
-        );
-        journal.write(
-            "chronicle/20261124/mic/090000_60/audio.jsonl",
-            processed_audio_sidecar(4000).as_bytes(),
-        );
-        journal.write(
-            "chronicle/20261125/mic/110000_60/audio.flac",
-            &vec![b'U'; 2000],
-        );
-        journal.write(
-            "chronicle/20261125/photos/120000_0/photo.jpg",
-            &vec![b'J'; 1500],
-        );
-        journal.write("imports/20261125_120000/original.pdf", &vec![b'D'; 1000]);
-        // Neither walk counts a running log or a server being adopted.
-        journal.write("talents/planning/1767268900000_active.jsonl", b"{}\n");
-        journal.write(".pds-restore-a1b2/live/signing.key", &[b'K'; 700]);
+    fn the_live_size_and_the_export_agree_on_every_kind_of_file() {
+        #[derive(Clone, Copy, PartialEq)]
+        enum Fate {
+            /// In a whole export, left out of a lighter one.
+            Omitted,
+            /// Media still to be processed, in both.
+            Held,
+            /// Anything else, in both.
+            Kept,
+            /// In neither.
+            NotCopied,
+        }
+        use Fate::{Held, Kept, NotCopied, Omitted};
 
-        let source = ArchiveSource::open(journal.path()).expect("open source");
-        let expected =
-            evaluate_lighter_export(journal.path(), source.inventory(), None, None, |_| {})
-                .expect("evaluate")
-                .breakdown;
+        let mut table: Vec<(String, Vec<u8>, Fate)> = Vec::new();
+        for (folder, media, handler, state, bytes, fate) in [
+            (
+                "chronicle/20261125/mic/090000_60",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                4000,
+                Omitted,
+            ),
+            (
+                "chronicle/20261125/mic/091000_60",
+                "audio.flac",
+                "transcribe",
+                "empty",
+                1200,
+                Omitted,
+            ),
+            (
+                "chronicle/20261125/mic/092000_60",
+                "audio.flac",
+                "transcribe",
+                "failed",
+                1100,
+                Held,
+            ),
+            (
+                "chronicle/20261125/screen/090000_60",
+                "screen.mp4",
+                "describe",
+                "analyzed",
+                9000,
+                Omitted,
+            ),
+            (
+                "chronicle/20261125/screen/091000_60",
+                "screen.mp4",
+                "describe",
+                "failed",
+                8000,
+                Held,
+            ),
+            // Directly under a day, and from an import.
+            (
+                "chronicle/20261125/100000_60",
+                "audio.m4a",
+                "transcribe",
+                "analyzed",
+                2100,
+                Omitted,
+            ),
+            (
+                "chronicle/20261125/import.plaud/100000_60",
+                "audio.m4a",
+                "transcribe",
+                "analyzed",
+                3000,
+                Omitted,
+            ),
+            // A still image nothing has read holds what shares its folder.
+            (
+                "chronicle/20261125/mic/110000_60",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                700,
+                Held,
+            ),
+            (
+                "chronicle/20261125/photos/120000_0",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                600,
+                Held,
+            ),
+            // Named like a recording, but not where a recording lives.
+            (
+                "chronicle/20261125/observer/failed/120000_1",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                310,
+                Kept,
+            ),
+            (
+                "chronicle/20261125/health/120000_1",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                320,
+                Kept,
+            ),
+            (
+                "chronicle/20261125/talents/120000_1",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                330,
+                Kept,
+            ),
+            (
+                "chronicle/keepsakes/120000_1",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                340,
+                Kept,
+            ),
+            (
+                "chronicle/keepsakes/mic/120000_1",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                350,
+                Kept,
+            ),
+            (
+                "imports/20261125/120000_1",
+                "audio.flac",
+                "transcribe",
+                "analyzed",
+                360,
+                Kept,
+            ),
+        ] {
+            let stem = media.rsplit_once('.').unwrap().0;
+            table.push((format!("{folder}/{media}"), vec![b'm'; bytes], fate));
+            table.push((
+                format!("{folder}/{stem}.jsonl"),
+                processing_record(handler, state, bytes as u64).into_bytes(),
+                Kept,
+            ));
+        }
+        for (member, bytes, fate) in [
+            ("chronicle/20261125/mic/093000_60/audio.flac", 2000, Held),
+            // Backed up and removed, then brought back.
+            ("chronicle/20261120/mic/081000_60/audio.flac", 500, Held),
+            ("chronicle/20261125/mic/110000_60/photo.jpg", 1500, Kept),
+            ("chronicle/20261125/mic/090000_60/clips/part.flac", 80, Kept),
+            ("chronicle/20261125/mic/note.txt", 11, Kept),
+            ("chronicle/20261125/note.txt", 12, Kept),
+            ("chronicle/note.txt", 13, Kept),
+            ("note.txt", 14, Kept),
+            ("imports/20261125_120000/original.pdf", 1000, Kept),
+            ("entities/ada/entity.json", 15, Kept),
+            // Waiting for approval.
+            (
+                "chronicle/20261125/photos/120000_0/original.jpg",
+                900,
+                NotCopied,
+            ),
+            (
+                "chronicle/20261125/photos/120000_0/library_photo.jpg",
+                901,
+                NotCopied,
+            ),
+            (
+                "chronicle/20261125/photos/120000_0/library_photo_input.json",
+                2,
+                NotCopied,
+            ),
+            (
+                "chronicle/20261125/photos/120000_0/image_transcript.md",
+                16,
+                NotCopied,
+            ),
+            (
+                "chronicle/20261125/photos/120000_0/parts/tile.jpg",
+                17,
+                NotCopied,
+            ),
+            // Approved, with its private input still there.
+            ("chronicle/20261125/photos/130000_0/original.jpg", 950, Kept),
+            (
+                "chronicle/20261125/photos/130000_0/library_photo.jpg",
+                951,
+                NotCopied,
+            ),
+            (
+                "chronicle/20261125/photos/130000_0/library_photo_input.json",
+                2,
+                NotCopied,
+            ),
+            ("talents/planning/1767268800000.jsonl", 18, Kept),
+            ("talents/planning/1767268900000_active.jsonl", 19, NotCopied),
+            (".pds-restore-a1b2/live/signing.key", 700, NotCopied),
+            (".trash/20261124/mic/090000_60/audio.flac", 5000, NotCopied),
+            ("cache/tile.bin", 20, NotCopied),
+            ("indexer/search.sqlite", 21, NotCopied),
+        ] {
+            table.push((member.to_owned(), vec![b'x'; bytes], fate));
+        }
+        for (member, text) in [
+            (
+                "config/journal.json",
+                r#"{"transcribe":{"preserve_all":false}}"#,
+            ),
+            (
+                "chronicle/20261125/photos/120000_0/library_photo_result.json",
+                r#"{"status":"asked"}"#,
+            ),
+            (
+                "chronicle/20261125/photos/130000_0/library_photo_result.json",
+                r#"{"status":"kept"}"#,
+            ),
+        ] {
+            table.push((member.to_owned(), text.as_bytes().to_vec(), Kept));
+        }
 
-        let mut progress_events = Vec::new();
-        let actual = estimate_live_export(journal.path(), None, None, |p| {
-            progress_events.push(p);
-        })
-        .expect("live estimate");
+        let journal = TempJournal::new("every-kind");
+        for (member, bytes, _) in &table {
+            journal.write(member, bytes);
+        }
+        for (segment, bytes) in [("080000_60", 50_000), ("081000_60", 500)] {
+            solstone_core_offload::ledger::v1_sample::append_v1_archive(
+                journal.path(),
+                "20261120",
+                "mic",
+                segment,
+                &"ab".repeat(32),
+                &[OffloadFile {
+                    name: "audio.flac".to_owned(),
+                    bytes,
+                    sha256: "0".repeat(64),
+                }],
+                1_763_625_600,
+            )
+            .expect("append offload event");
+        }
+        let ledger = "health/offload/20261120.jsonl";
+        table.push((
+            ledger.to_owned(),
+            fs::read(journal.path().join(ledger)).expect("read ledger"),
+            Kept,
+        ));
 
-        assert_eq!(actual, expected);
-        assert!(
-            progress_events.iter().any(|p| p.days_total == 2),
-            "initial progress reports chronicle day total"
-        );
-        assert!(
-            progress_events
+        let members = |of: &[Fate]| -> BTreeSet<String> {
+            table
                 .iter()
-                .any(|p| p.days_scanned == 1 && p.full_bytes_so_far > 0),
-            "mid-walk progress advances days_scanned and full_bytes_so_far"
+                .filter(|(_, _, fate)| of.contains(fate))
+                .map(|(member, _, _)| member.clone())
+                .collect()
+        };
+        let total = |of: &[Fate]| {
+            let mut sum = PopulationBucket::default();
+            for (_, bytes, _) in table.iter().filter(|(_, _, fate)| of.contains(fate)) {
+                sum.add(bytes.len() as u64);
+            }
+            sum
+        };
+
+        let source = ArchiveSource::open_live(journal.path()).expect("open live source");
+        let copied: BTreeSet<String> = source
+            .inventory()
+            .entries()
+            .iter()
+            .map(|entry| entry.member_name().as_str().to_owned())
+            .collect();
+        assert_eq!(copied, members(&[Omitted, Held, Kept]));
+
+        let plan = agreed_plan(&journal);
+        assert_eq!(plan.omitted_members, members(&[Omitted]));
+        let (full, light) = (total(&[Omitted, Held, Kept]), total(&[Held, Kept]));
+        assert_eq!(
+            plan.breakdown,
+            ExportBreakdown {
+                full_bytes: full.bytes,
+                full_files: full.files,
+                light_bytes: light.bytes,
+                light_files: light.files,
+                processed_media_omitted: bucket(19_300, 5),
+                unprocessed_or_failed_media: bucket(12_900, 6),
+                kept_non_media: total(&[Kept]),
+                already_offloaded: OffloadCatalogCounts {
+                    days: 1,
+                    files: 1,
+                    bytes: 50_000,
+                    degraded: false,
+                },
+                measurement_degraded: false,
+            }
         );
-        assert_eq!(progress_events.last().unwrap().days_scanned, 2);
+    }
+
+    #[test]
+    fn a_waiting_photo_stays_out_of_the_size_whatever_its_folder_is_called() {
+        let journal = TempJournal::new("photo-folder-name");
+        let folder = "chronicle/20261125/photos/asset-1";
+        journal.write(&format!("{folder}/original.jpg"), &[b'p'; 900]);
+        journal.write(&format!("{folder}/library_photo_input.json"), b"{}");
+        journal.write(&format!("{folder}/audio.flac"), &[b'a'; 40]);
+
+        let breakdown = agreed_plan(&journal).breakdown;
+        assert_eq!((breakdown.full_bytes, breakdown.full_files), (40, 1));
+        assert_eq!(breakdown.kept_non_media, bucket(40, 1));
+    }
+
+    #[test]
+    fn a_recording_inside_another_is_sized_as_the_export_treats_it() {
+        let journal = TempJournal::new("nested-recording");
+        let inner = "chronicle/20261125/090000_60/091000_60";
+        let sidecar = processed_audio_sidecar(4000);
+        journal.write(&format!("{inner}/audio.flac"), &[b'a'; 4000]);
+        journal.write(&format!("{inner}/audio.jsonl"), sidecar.as_bytes());
+
+        let plan = agreed_plan(&journal);
+        assert_eq!(
+            plan.omitted_members,
+            BTreeSet::from([format!("{inner}/audio.flac")])
+        );
+        assert_eq!(plan.breakdown.processed_media_omitted, bucket(4000, 1));
+        assert_eq!(plan.breakdown.light_bytes, sidecar.len() as u64);
+    }
+
+    #[test]
+    fn media_retention_finds_but_the_copy_leaves_out_marks_the_size_degraded() {
+        let journal = TempJournal::new("denied-media");
+        let folder = "chronicle/20261125/mic/090000_60";
+        for name in ["audio", ".removing_audio"] {
+            journal.write(&format!("{folder}/{name}.flac"), &[b'a'; 400]);
+            journal.write(
+                &format!("{folder}/{name}.jsonl"),
+                processed_audio_sidecar(400).as_bytes(),
+            );
+        }
+
+        let plan = agreed_plan(&journal);
+        assert_eq!(
+            plan.omitted_members,
+            BTreeSet::from([format!("{folder}/audio.flac")])
+        );
+        assert_eq!(plan.breakdown.full_files, 2);
+        assert!(plan.breakdown.measurement_degraded);
+    }
+
+    #[test]
+    fn the_live_size_reports_each_day_and_measures_recordings_first() {
+        let journal = TempJournal::new("progress");
+        for (day, bytes) in [("20261123", 100), ("20261124", 200), ("20261125", 300)] {
+            let member = format!("chronicle/{day}/mic/090000_60/audio.flac");
+            journal.write(&member, &vec![b'a'; bytes]);
+        }
+        journal.write("awareness/first-by-name.json", &[b'x'; 7]);
+        journal.write("chronicle/keepsakes/note.txt", &[b'x'; 5]);
+
+        let mut reports = Vec::new();
+        estimate_live_export(journal.path(), |report| {
+            reports.push((
+                report.days_scanned,
+                report.days_total,
+                report.full_bytes_so_far,
+            ));
+        });
+        assert_eq!(
+            reports,
+            [
+                (0, 3, 0),
+                (1, 3, 100),
+                (2, 3, 300),
+                (3, 3, 600),
+                (3, 3, 612)
+            ]
+        );
+    }
+
+    #[test]
+    fn the_live_size_finishes_while_the_journal_changes_under_it() {
+        let journal = TempJournal::new("changing");
+        let audio = |day: &str| format!("chronicle/{day}/mic/090000_60/audio.flac");
+        journal.write(&audio("20261123"), &[b'a'; 100]);
+        journal.write(&audio("20261124"), &[b'a'; 200]);
+        journal.write(&audio("20261125"), &[b'a'; 300]);
+        journal.write("entities/ada/entity.json", &[b'x'; 5]);
+        journal.write("notes/loose.txt", &[b'x'; 7]);
+
+        let mut changed = false;
+        let breakdown = estimate_live_export(journal.path(), |_| {
+            if changed {
+                return;
+            }
+            // The root and `chronicle` are listed by now, and nothing in them is.
+            changed = true;
+            fs::remove_dir_all(journal.path().join("chronicle/20261124")).expect("remove a day");
+            fs::remove_dir_all(journal.path().join("notes")).expect("remove a folder");
+            journal.write("chronicle/20261125/mic/091000_60/audio.flac", &[b'a'; 11]);
+        });
+        assert!(changed);
+        assert_eq!((breakdown.full_bytes, breakdown.full_files), (416, 4));
+        assert_eq!(breakdown.unprocessed_or_failed_media, bucket(411, 3));
+        assert!(!breakdown.measurement_degraded);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_live_size_skips_links_pipes_and_what_it_cannot_open() {
+        use std::os::unix::fs::{PermissionsExt as _, symlink};
+
+        let journal = TempJournal::new("odd-entries");
+        let recording = "chronicle/20261125/mic/090000_60";
+        journal.write(&format!("{recording}/audio.flac"), &[b'a'; 400]);
+        journal.write(
+            &format!("{recording}/audio.jsonl"),
+            processed_audio_sidecar(400).as_bytes(),
+        );
+        journal.write("notes/loose.txt", &[b'x'; 7]);
+        journal.write("notes/closed/hidden.txt", &[b'x'; 9]);
+        let notes = journal.path().join("notes");
+        symlink(notes.join("loose.txt"), notes.join("file-link")).expect("link a file");
+        symlink(journal.path().join("chronicle"), notes.join("folder-link"))
+            .expect("link a folder");
+        nix::unistd::mkfifo(&notes.join("pipe"), nix::sys::stat::Mode::S_IRWXU).expect("make pipe");
+        let closed = notes.join("closed");
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o000)).expect("close a folder");
+        let breakdown = estimate_live_export(journal.path(), |_| {});
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o755)).expect("open it again");
+
+        // The superuser can open anything.
+        let closed_files = u64::from(nix::unistd::Uid::effective().is_root());
+        assert_eq!(breakdown.full_files, 3 + closed_files);
+        assert_eq!(breakdown.processed_media_omitted, bucket(400, 1));
+        assert!(!breakdown.measurement_degraded);
+    }
+
+    /// Other systems refuse to make such a name.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_name_that_is_not_text_is_skipped_and_holds_its_recording() {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt as _;
+
+        let journal = TempJournal::new("bad-names");
+        for folder in [
+            "chronicle/20261125/mic/090000_60",
+            "chronicle/20261125/mic/091000_60",
+        ] {
+            journal.write(&format!("{folder}/audio.flac"), &[b'a'; 400]);
+            journal.write(
+                &format!("{folder}/audio.jsonl"),
+                processed_audio_sidecar(400).as_bytes(),
+            );
+        }
+        journal.write("notes/loose.txt", &[b'x'; 7]);
+        let bad = OsStr::from_bytes(b"bad-\xff.txt");
+        fs::write(journal.path().join("notes").join(bad), b"x").expect("write outside");
+        let clean = estimate_live_export(journal.path(), |_| {});
+        assert_eq!(clean.full_files, 5);
+        assert_eq!(clean.processed_media_omitted, bucket(800, 2));
+        assert!(!clean.measurement_degraded);
+
+        let recording = journal.path().join("chronicle/20261125/mic/091000_60");
+        fs::write(recording.join(bad), b"x").expect("write inside");
+        let held = estimate_live_export(journal.path(), |_| {});
+        assert_eq!(held.full_files, 5);
+        assert_eq!(held.processed_media_omitted, bucket(400, 1));
+        assert_eq!(held.unprocessed_or_failed_media, bucket(400, 1));
+        assert!(held.measurement_degraded);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_photo_whose_result_cannot_be_read_still_waits() {
+        use std::os::unix::fs::{PermissionsExt as _, symlink};
+
+        let journal = TempJournal::new("photo-result");
+        let kept = br#"{"status":"kept"}"#;
+        for (index, odd) in ["pipe", "link", "damaged", "closed"].iter().enumerate() {
+            let folder = format!("chronicle/20261125/photos/1{index}0000_0");
+            journal.write(&format!("{folder}/original.jpg"), &[b'p'; 900]);
+            journal.write(&format!("{folder}/library_photo_input.json"), b"{}");
+            let result = journal
+                .path()
+                .join(&folder)
+                .join("library_photo_result.json");
+            match *odd {
+                "pipe" => {
+                    nix::unistd::mkfifo(&result, nix::sys::stat::Mode::S_IRWXU).expect("make pipe")
+                }
+                "link" => {
+                    journal.write("kept.json", kept);
+                    symlink(journal.path().join("kept.json"), &result).expect("link");
+                }
+                "damaged" => fs::write(&result, b"{").expect("write"),
+                // The superuser can read it, so for them there's nothing to test.
+                _ if nix::unistd::Uid::effective().is_root() => {}
+                _ => {
+                    fs::write(&result, kept).expect("write");
+                    fs::set_permissions(&result, fs::Permissions::from_mode(0o000)).expect("close");
+                }
+            }
+        }
+
+        let breakdown = estimate_live_export(journal.path(), |_| {});
+        // Only the two results that are ordinary files, and the link's target.
+        let closed = !nix::unistd::Uid::effective().is_root();
+        assert_eq!(breakdown.full_files, 2 + u64::from(closed));
+        assert!(breakdown.full_bytes < 900);
     }
 }

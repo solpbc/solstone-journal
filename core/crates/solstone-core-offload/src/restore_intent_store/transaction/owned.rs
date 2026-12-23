@@ -325,8 +325,8 @@ impl StagingFailure {
             StagingEvidence::None => true,
             StagingEvidence::Stage(error) => error.owned.is_none(),
             StagingEvidence::Readback { cleanup, .. } => *cleanup == Cleanup::Complete,
-            StagingEvidence::Target(_)
-            | StagingEvidence::Unconsumed(_)
+            StagingEvidence::Target { .. }
+            | StagingEvidence::Unconsumed { .. }
             | StagingEvidence::ReadyTarget(_)
             | StagingEvidence::Prepared(_) => false,
         }
@@ -338,7 +338,7 @@ impl StagingFailure {
             retained_stage: match &self.evidence {
                 StagingEvidence::None => false,
                 StagingEvidence::Stage(error) => error.owned.is_some(),
-                StagingEvidence::Target(_) | StagingEvidence::Unconsumed(_) => true,
+                StagingEvidence::Target { .. } | StagingEvidence::Unconsumed { .. } => true,
                 StagingEvidence::Readback { cleanup, .. } => *cleanup != Cleanup::Complete,
                 StagingEvidence::ReadyTarget(target) => {
                     let _ = target.journal_root();

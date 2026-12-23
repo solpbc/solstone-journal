@@ -6458,6 +6458,8 @@ function hydrateFacetDetail(facet) {
   hint.textContent = fieldHelperText.get(hint);
   facetDetailTabLoaded = new Set();
   resetFacetCluesDetailState();
+  // The entities view's "+ add name" link asks for the add panel open.
+  facetCluesAddOpen = new URLSearchParams(window.location.search).get('add') === 'name';
   if (!ctx.disposed) window.SettingsRender.renderFacetDetailPage(settingsPage, {
     facet: facetDetailSlugState,
     config: facetConfig
@@ -7641,6 +7643,7 @@ async function loadFacetCluesDetail(slug) {
     if (facetDetailSlugState !== slug) return;
     renderFacetDescCluesBridge();
     renderFacetCluesDetail();
+    if (facetCluesAddOpen) document.getElementById('facetCluesAddInput')?.focus();
   } catch (_) {
     if (facetDetailSlugState !== slug) return;
     facetCluesLoadState = 'error';
@@ -15621,7 +15624,7 @@ function trashConfirmCopy(act, items) {
     if (one && k === 1) {
       const trashedInstant = replacing[0].trashed_at ? new Date(replacing[0].trashed_at) : null;
       const dayLabel = trashedInstant && !Number.isNaN(trashedInstant.getTime()) && window.JournalClock
-        ? removalDay(window.JournalClock.dayKey(trashedInstant))
+        ? window.JournalI18n.dateInSentence(window.JournalFormat.dayFull(window.JournalClock.dayKey(trashedInstant)))
         : '';
       paragraphs.push(dayLabel ? TRASH_COPY.replaceItemBodyDated({ day: dayLabel }) : TRASH_COPY.replaceItemBodyUndated);
     } else {

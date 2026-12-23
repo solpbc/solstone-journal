@@ -5,7 +5,6 @@
 
 #![allow(clippy::unwrap_used)]
 
-use solstone_core_retention::Register;
 use solstone_core_retention::restore_intent::RestoreIntent;
 
 pub(crate) fn fixture(with_mark: bool) -> RestoreIntent {
@@ -17,13 +16,4 @@ pub(crate) fn fixture(with_mark: bool) -> RestoreIntent {
         )
     };
     RestoreIntent::decode(Ok(bytes)).unwrap()
-}
-
-pub fn register(intent: &RestoreIntent) -> Register {
-    let mut register = Register::empty();
-    if let Some(mark) = intent.retirement.expected() {
-        register.version = 2;
-        register.marks.insert(mark.id.clone(), mark.clone());
-    }
-    register
 }

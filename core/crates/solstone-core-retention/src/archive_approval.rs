@@ -103,18 +103,9 @@ struct ApprovalResources {
     held: Vec<HeldResource>,
 }
 
-struct ApprovalOwner<R> {
-    read: R,
+struct ApprovalOwner {
+    read: OwnedReadOperation,
     resources: ApprovalResources,
-}
-
-pub(crate) struct ArchiveApprovalBatch<'a> {
-    owner: Box<ApprovalOwner<ReadOperation<'a>>>,
-}
-
-pub(crate) struct ArchiveApprovalFailure<'a> {
-    owner: Box<ApprovalOwner<ReadOperation<'a>>>,
-    reason: ArchiveApprovalError,
 }
 
 impl ApprovalResources {
@@ -142,94 +133,6 @@ impl ApprovalResources {
         !self.held.is_empty() && self.held.iter().all(|held| {
             matches!(held, HeldResource::Prepared(read) if read.cleanup == Some(Cleanup::Complete))
         })
-    }
-}
-
-/// Borrowed only from a genuine successful batch, never from decoded evidence.
-#[derive(Clone, Copy)]
-pub(crate) enum ArchiveApprovalRef<'a, 'op> {
-    Generic(&'a ArchiveApprovalBatch<'op>),
-    Owned(&'a OwnedArchiveApprovalBatch),
-}
-impl<'a, 'op> ArchiveApprovalRef<'a, 'op> {
-    pub(crate) fn journal_root(&self) -> &'a Arc<JournalRoot> {
-        match self {
-            Self::Generic(batch) => batch.journal_root(),
-            Self::Owned(batch) => batch.owner.read.journal_root(),
-        }
-    }
-    pub(crate) fn activity(&self) -> &'a Arc<ActivityLease> {
-        match self {
-            Self::Generic(batch) => batch.activity(),
-            Self::Owned(batch) => batch.owner.read.activity(),
-        }
-    }
-    pub(crate) fn expected_marks(&self) -> &'a [Mark] {
-        match self {
-            Self::Generic(batch) => batch.expected_marks(),
-            Self::Owned(batch) => &batch.owner.resources.expected,
-        }
-    }
-    pub(crate) fn revalidate_admission(&self) -> Result<(), ArchiveApprovalError> {
-        match self {
-            Self::Generic(batch) => batch.revalidate_admission(),
-            Self::Owned(batch) => batch
-                .owner
-                .resources
-                .revalidate_admission(batch.owner.read.as_read()),
-        }
-    }
-}
-
-impl ArchiveApprovalBatch<'_> {
-    pub(crate) fn view(&self) -> ArchiveApprovalRef<'_, '_> {
-        ArchiveApprovalRef::Generic(self)
-    }
-
-    pub(crate) fn read_states(&self) -> ArchiveReadStates<'_> {
-        ArchiveReadStates {
-            held: self.owner.resources.held.iter(),
-        }
-    }
-
-    pub(crate) fn journal_root(&self) -> &Arc<JournalRoot> {
-        self.owner.resources.carrier.journal_root()
-    }
-
-    pub(crate) fn activity(&self) -> &Arc<ActivityLease> {
-        self.owner.resources.carrier.activity()
-    }
-
-    pub(crate) fn expected_marks(&self) -> &[Mark] {
-        &self.owner.resources.expected
-    }
-
-    pub(crate) fn revalidate_admission(&self) -> Result<(), ArchiveApprovalError> {
-        self.owner.resources.revalidate_admission(&self.owner.read)
-    }
-}
-
-impl ArchiveApprovalFailure<'_> {
-    pub(crate) fn read_states(&self) -> ArchiveReadStates<'_> {
-        ArchiveReadStates {
-            held: self.owner.resources.held.iter(),
-        }
-    }
-
-    pub(crate) fn reason(&self) -> &ArchiveApprovalError {
-        &self.reason
-    }
-
-    pub(crate) fn journal_root(&self) -> &Arc<JournalRoot> {
-        self.owner.resources.carrier.journal_root()
-    }
-
-    pub(crate) fn activity(&self) -> &Arc<ActivityLease> {
-        self.owner.resources.carrier.activity()
-    }
-
-    pub(crate) fn expected_marks(&self) -> &[Mark] {
-        &self.owner.resources.expected
     }
 }
 
@@ -315,170 +218,6 @@ impl OwnedArchiveApproval {
     }
 }
 
-fn close_approval<'a>(
-    owner: Box<ApprovalOwner<ReadOperation<'a>>>,
-) -> Result<OwnedArchiveApproval, Box<ApprovalOwner<ReadOperation<'a>>>> {
-    let ApprovalOwner { read, resources } = *owner;
-    match read.into_owned_hold() {
-        Ok(read) => Ok(OwnedArchiveApproval {
-            read: ClosedApprovalRead::Read(Box::new(read)),
-            _carrier: resources.carrier,
-            expected: resources.expected,
-            held: resources.held,
-            reason: None,
-        }),
-        Err(read) => Err(Box::new(ApprovalOwner {
-            read: *read,
-            resources,
-        })),
-    }
-}
-
-impl<'a> ArchiveApprovalBatch<'a> {
-    pub(crate) fn into_owned_hold(self) -> Result<OwnedArchiveApproval, Self> {
-        close_approval(self.owner).map_err(|owner| Self { owner })
-    }
-    pub(crate) fn ready_for_finish(&self) -> bool {
-        self.owner.resources.ready_for_finish()
-    }
-    pub(crate) fn has_owned_clock(&self) -> bool {
-        self.owner.read.owned_clock().is_some()
-    }
-    pub(crate) fn settle(self) -> ArchiveApprovalFinishing<'a> {
-        let ApprovalOwner { read, resources } = *self.owner;
-        let result = read.settle_direct();
-        let error = result.as_ref().err().map(|read| read.reason());
-        ArchiveApprovalFinishing {
-            read: match result {
-                Ok(read) => FinishingRead::Settled(Box::new(read)),
-                Err(read) => FinishingRead::Held(read),
-            },
-            carrier: resources.carrier,
-            expected: resources.expected,
-            held: resources.held,
-            error,
-        }
-    }
-}
-
-impl ArchiveApprovalFailure<'_> {
-    pub(crate) fn into_owned_hold(self) -> Result<OwnedArchiveApproval, Self> {
-        let Self { owner, reason } = self;
-        match close_approval(owner) {
-            Ok(mut closed) => {
-                closed.reason = Some(reason);
-                Ok(closed)
-            }
-            Err(owner) => Err(Self { owner, reason }),
-        }
-    }
-}
-
-enum FinishingRead<'a> {
-    Settled(Box<solstone_core_backup::archive_readback::SettledDirectRead<'a>>),
-    Held(Box<solstone_core_backup::archive_readback::HeldDirectRead<'a>>),
-}
-
-pub(crate) struct ArchiveApprovalFinishing<'a> {
-    error: Option<ReadbackError>,
-    read: FinishingRead<'a>,
-    carrier: Arc<RootActivityCarrier>,
-    expected: Vec<Mark>,
-    held: Vec<HeldResource>,
-}
-
-impl<'a> ArchiveApprovalFinishing<'a> {
-    pub(crate) fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        &self.carrier
-    }
-    pub(crate) fn expected_marks(&self) -> &[Mark] {
-        &self.expected
-    }
-    pub(crate) fn read_states(&self) -> ArchiveReadStates<'_> {
-        ArchiveReadStates {
-            held: self.held.iter(),
-        }
-    }
-    pub(crate) fn readback_error(&self) -> Option<&ReadbackError> {
-        self.error.as_ref()
-    }
-    pub(crate) fn into_owned_hold(self) -> Result<OwnedArchiveApproval, Self> {
-        let Self {
-            read,
-            carrier,
-            expected,
-            held,
-            error,
-        } = self;
-        let read = match read {
-            FinishingRead::Settled(read) => match read.into_owned_hold() {
-                Ok(read) => ClosedApprovalRead::Read(Box::new(read)),
-                Err(read) => {
-                    return Err(Self {
-                        read: FinishingRead::Settled(read),
-                        carrier,
-                        expected,
-                        held,
-                        error,
-                    });
-                }
-            },
-            FinishingRead::Held(read) => match read.into_owned_hold() {
-                Ok(read) => ClosedApprovalRead::Held(read),
-                Err(read) => {
-                    return Err(Self {
-                        read: FinishingRead::Held(read),
-                        carrier,
-                        expected,
-                        held,
-                        error,
-                    });
-                }
-            },
-        };
-        Ok(OwnedArchiveApproval {
-            read,
-            _carrier: carrier,
-            expected,
-            held,
-            reason: None,
-        })
-    }
-    pub(crate) fn release(
-        self,
-    ) -> Result<
-        (
-            solstone_core_backup::archive_readback::SettledDirectRead<'a>,
-            Vec<crate::remove_marked::ReviewedArchiveReadReport>,
-        ),
-        Self,
-    > {
-        if !self.held.iter().all(|held| {
-            matches!(held,
-            HeldResource::Prepared(read) if read.cleanup == Some(Cleanup::Complete))
-        }) {
-            return Err(self);
-        }
-        let FinishingRead::Settled(read) = self.read else {
-            return Err(self);
-        };
-        let mut reports = Vec::new();
-        for resource in self.held {
-            if let HeldResource::Prepared(prepared) = resource {
-                reports.push(
-                    crate::remove_marked::ReviewedArchiveReadReport::from_actual(
-                        prepared.file,
-                        prepared.target_identity,
-                        prepared.media.digest().clone(),
-                        prepared.cleanup,
-                    ),
-                );
-            }
-        }
-        Ok((*read, reports))
-    }
-}
-
 fn selected_files(
     expected: &[Mark],
     source_observation: &str,
@@ -540,31 +279,8 @@ fn selected_files(
 /// sequential disposal. A failed read's stage is cleaned only once its writer
 /// was reaped. This module never retires a carrier, and both return variants
 /// keep the original admission and resources.
-enum ApprovalReadMut<'a, 'clock> {
-    Generic(&'a mut ReadOperation<'clock>),
-    Owned(&'a mut OwnedReadOperation),
-}
-impl ApprovalReadMut<'_, '_> {
-    fn as_read(&self) -> &ReadOperation<'_> {
-        match self {
-            Self::Generic(read) => read,
-            Self::Owned(read) => read.as_read(),
-        }
-    }
-    fn read_exact(
-        &mut self,
-        file: &ExactArchiveFile,
-        target: OwnedMediaTarget,
-    ) -> Result<PreparedMedia, ReadbackFailure> {
-        match self {
-            Self::Generic(read) => read.read_exact(file, target),
-            Self::Owned(read) => read.read_exact(file, target),
-        }
-    }
-}
-
 fn fill_approval(
-    mut read: ApprovalReadMut<'_, '_>,
+    read: &mut OwnedReadOperation,
     resources: &mut ApprovalResources,
 ) -> Result<(), ArchiveApprovalError> {
     let files = selected_files(
@@ -641,33 +357,12 @@ fn fill_approval(
     Ok(())
 }
 
-pub(crate) fn create_archive_approval_batch<'a>(
-    read: ReadOperation<'a>,
-    carrier: Arc<RootActivityCarrier>,
-    expected: &[Mark],
-) -> Result<ArchiveApprovalBatch<'a>, ArchiveApprovalFailure<'a>> {
-    let mut owner = Box::new(ApprovalOwner {
-        read,
-        resources: ApprovalResources {
-            carrier,
-            expected: expected.to_vec(),
-            held: Vec::new(),
-        },
-    });
-    match fill_approval(
-        ApprovalReadMut::Generic(&mut owner.read),
-        &mut owner.resources,
-    ) {
-        Ok(()) => Ok(ArchiveApprovalBatch { owner }),
-        Err(reason) => Err(ArchiveApprovalFailure { owner, reason }),
-    }
-}
-
+/// Made only by a genuine successful read-back, never from decoded evidence.
 pub(crate) struct OwnedArchiveApprovalBatch {
-    owner: Box<ApprovalOwner<OwnedReadOperation>>,
+    owner: Box<ApprovalOwner>,
 }
 pub(crate) struct OwnedArchiveApprovalFailure {
-    owner: Box<ApprovalOwner<OwnedReadOperation>>,
+    owner: Box<ApprovalOwner>,
     reason: ArchiveApprovalError,
 }
 
@@ -684,17 +379,14 @@ pub(crate) fn create_owned_archive_approval_batch(
             held: Vec::new(),
         },
     });
-    match fill_approval(
-        ApprovalReadMut::Owned(&mut owner.read),
-        &mut owner.resources,
-    ) {
+    match fill_approval(&mut owner.read, &mut owner.resources) {
         Ok(()) => Ok(OwnedArchiveApprovalBatch { owner }),
         Err(reason) => Err(OwnedArchiveApprovalFailure { owner, reason }),
     }
 }
 
 fn close_owned_approval(
-    owner: ApprovalOwner<OwnedReadOperation>,
+    owner: ApprovalOwner,
     reason: Option<ArchiveApprovalError>,
 ) -> OwnedArchiveApproval {
     OwnedArchiveApproval {
@@ -706,8 +398,19 @@ fn close_owned_approval(
     }
 }
 impl OwnedArchiveApprovalBatch {
-    pub(crate) fn view(&self) -> ArchiveApprovalRef<'_, 'static> {
-        ArchiveApprovalRef::Owned(self)
+    pub(crate) fn journal_root(&self) -> &Arc<JournalRoot> {
+        self.owner.read.journal_root()
+    }
+    pub(crate) fn activity(&self) -> &Arc<ActivityLease> {
+        self.owner.read.activity()
+    }
+    pub(crate) fn expected_marks(&self) -> &[Mark] {
+        &self.owner.resources.expected
+    }
+    pub(crate) fn revalidate_admission(&self) -> Result<(), ArchiveApprovalError> {
+        self.owner
+            .resources
+            .revalidate_admission(self.owner.read.as_read())
     }
     pub(crate) fn read_states(&self) -> ArchiveReadStates<'_> {
         ArchiveReadStates {

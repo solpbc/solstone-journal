@@ -5,6 +5,7 @@ use super::*;
 use crate::cli_restore::{CliRestoreSettlement, run_cli_restore};
 use solstone_core_backup::archive_admission::Clock;
 use solstone_core_journal_io::activity_obligations::{NativeObligation, observe_obligations};
+use solstone_core_journal_io::archive_recovery::ArchiveRecoveryBinding;
 use std::path::Path;
 
 struct FixedClock;
@@ -324,6 +325,226 @@ fn ordinary_cli_still_refuses_what_it_cannot_read_beside_that_restore() {
     assert_eq!(super::stuck::offers(&f), [remainder]);
     assert_eq!(fs::read(&unknown).unwrap(), b"not an intent");
     assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
+}
+
+/// Records of other restores it can't read, and things that aren't records.
+#[test]
+fn ordinary_cli_holds_every_restore_record_it_cannot_read() {
+    use solstone_core_journal_io::activity_obligations::MAX_INTENT_BYTES;
+    const OTHER: &str = "00000000000000000000000000000000";
+    type Leave = fn(&Path, &[u8]);
+    fn record(intents: &Path) -> PathBuf {
+        intents.join(format!("{OTHER}.json"))
+    }
+    fn edited(finished: &[u8], edit: impl FnOnce(&mut serde_json::Value)) -> Vec<u8> {
+        let mut value: serde_json::Value = serde_json::from_slice(finished).unwrap();
+        value["event"]["operation_id"] = OTHER.into();
+        edit(&mut value);
+        serde_json::to_vec(&value).unwrap()
+    }
+    let left: [(&str, Leave); 7] = [
+        ("cut short", |intents, finished| {
+            let whole = edited(finished, |_| ());
+            RestoreIntent::decode(Ok(&whole)).unwrap();
+            fs::write(record(intents), &whole[..whole.len() - 1]).unwrap();
+        }),
+        ("a field it doesn't know", |intents, finished| {
+            let bytes = edited(finished, |value| value["later"] = 1.into());
+            fs::write(record(intents), bytes).unwrap();
+        }),
+        ("a later version", |intents, finished| {
+            let bytes = edited(finished, |value| value["version"] = 999.into());
+            fs::write(record(intents), bytes).unwrap();
+        }),
+        ("too large", |intents, _| {
+            fs::write(record(intents), vec![b' '; MAX_INTENT_BYTES + 1]).unwrap();
+        }),
+        ("another restore's name", |intents, finished| {
+            fs::write(record(intents), finished).unwrap();
+        }),
+        ("not a record", |intents, _| {
+            fs::write(intents.join("unknown.lock"), b"unknown").unwrap();
+        }),
+        ("a folder", |intents, _| {
+            fs::create_dir(record(intents)).unwrap();
+        }),
+    ];
+    for (what, leave) in left {
+        let (f, path) = completed_fixture();
+        let finished = fs::read(&path).unwrap();
+        let ledger = fs::read(f.ledger()).unwrap();
+        let before = observe_obligations(&f.root).unwrap().into_entries();
+        leave(path.parent().unwrap(), &finished);
+        let census = observe_obligations(&f.root).unwrap().into_entries();
+        assert_eq!(census.len(), before.len() + 1, "{what}");
+        let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
+        assert_eq!(run.result().status, "refused", "{what}");
+        assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
+        assert_eq!(run.settlement(), CliRestoreSettlement::Held, "{what}");
+        assert_eq!(
+            observe_obligations(&f.root).unwrap().into_entries(),
+            census,
+            "{what}"
+        );
+        assert_eq!(fs::read(&path).unwrap(), finished, "{what}");
+        assert_eq!(fs::read(f.ledger()).unwrap(), ledger, "{what}");
+        assert_eq!(fs::read(f.raw()).unwrap(), b"abc", "{what}");
+    }
+}
+
+#[test]
+fn ordinary_cli_keeps_the_record_of_a_restore_that_did_not_finish() {
+    type Unfinish = fn(&mut RestoreIntent);
+    // The reference to its backup session that a record may carry.
+    fn session(intent: &RestoreIntent) -> ArchiveRecoveryBinding {
+        let root = "native-root-v1:unix:0000000000010306:0000000000000002";
+        serde_json::from_value(serde_json::json!({
+            "format_version": 1,
+            "origin": {
+                "format_version": 1,
+                "boot_id": "11111111-1111-1111-1111-111111111111",
+                "machine_app_id_sha256": "a".repeat(64),
+                "root_identity": root,
+                "canonical_chain": [
+                    {"name": [], "identity": "native-root-v1:unix:0000000000010306:0000000000000001"},
+                    {"name": b"journal", "identity": root},
+                ],
+                "filesystem": "ext4",
+                "storage_topology": "direct-pcie-nvme",
+                "filesystem_device": {"major": 259, "minor": 6},
+                "namespace_device": {"major": 259, "minor": 0},
+                "partition": 1,
+            },
+            "reservation_name": format!(".tmp-offload-{}", "b".repeat(32)),
+            "reservation_identity": {"platform": "unix", "device": 66310, "inode": 3},
+            "activity_lock_name": "backup-activity.lock",
+            "activity_lock": {
+                "device": 66310, "inode": 4, "size": 0,
+                "modified_seconds": 5, "modified_nanoseconds": 6,
+                "changed_seconds": 7, "changed_nanoseconds": 8,
+                "mode": 33152, "links": 1,
+            },
+            "repository_id": intent.witness.repository_id,
+        }))
+        .unwrap()
+    }
+    let unfinished: &[(&str, Unfinish)] = &[
+        ("the folder wasn't marked", |intent| {
+            intent.marker = Obligation::Pending;
+        }),
+        ("the ledger doesn't have it", |intent| {
+            intent.event_recorded = Obligation::Pending;
+        }),
+        ("its scratch folder wasn't removed", |intent| {
+            intent.cleanup = Obligation::Pending;
+        }),
+        ("the scratch copy wasn't removed", |intent| {
+            intent.outcome.as_mut().unwrap().cleanup = Cleanup::Refused;
+        }),
+        ("the file may not be on the disk", |intent| {
+            intent.outcome.as_mut().unwrap().file_durability = Durability::Unproven;
+        }),
+        // Windows has no way to make a name durable on its own.
+        #[cfg(not(windows))]
+        ("its name may not be on the disk", |intent| {
+            intent.outcome.as_mut().unwrap().parent_durability = Durability::Unproven;
+        }),
+        ("it names a backup session", |intent| {
+            intent.recovery_binding = Some(session(intent));
+        }),
+        ("nobody saw it arrive", |intent| {
+            intent.outcome.as_mut().unwrap().confirmation = Confirmation::Unverified;
+            intent.event.files[0].disposition = RestoreDisposition::Unverified;
+            intent.confirmed = None;
+        }),
+    ];
+    for (what, unfinish) in unfinished {
+        let (f, path) = completed_fixture();
+        let mut intent = RestoreIntent::decode(Ok(&fs::read(&path).unwrap())).unwrap();
+        assert_eq!(
+            intent.outcome.as_ref().unwrap().effect,
+            PublicationEffect::Published
+        );
+        unfinish(&mut intent);
+        let bytes = intent.encode().unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let ledger = fs::read(f.ledger()).unwrap();
+        let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
+        assert_eq!(run.result().status, "refused", "{what}");
+        assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
+        assert_eq!(run.settlement(), CliRestoreSettlement::Held, "{what}");
+        assert_eq!(fs::read(&path).unwrap(), bytes, "{what}");
+        assert_eq!(fs::read(f.ledger()).unwrap(), ledger, "{what}");
+        assert_eq!(fs::read(f.raw()).unwrap(), b"abc", "{what}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn ordinary_cli_keeps_the_record_of_a_restored_file_it_cannot_read() {
+    let (f, path) = completed_fixture();
+    let record = fs::read(&path).unwrap();
+    let elsewhere = f.temp.path().join("elsewhere");
+    fs::rename(f.raw(), &elsewhere).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, f.raw()).unwrap();
+    let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
+    assert_eq!(run.result().status, "refused");
+    assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
+    assert_eq!(run.settlement(), CliRestoreSettlement::Held);
+    assert_eq!(fs::read(&path).unwrap(), record);
+    assert_eq!(fs::read(&elsewhere).unwrap(), b"abc");
+}
+
+/// Copying or moving a journal carries its records along. The folders they name
+/// are then no longer the ones the restore wrote to.
+#[cfg(unix)]
+#[test]
+fn ordinary_cli_keeps_a_record_whose_journal_or_folder_is_another_one() {
+    let copy = |from: &Path, to: &Path| {
+        fs::create_dir_all(to.parent().unwrap()).unwrap();
+        fs::copy(from, to).unwrap();
+    };
+    for what in ["a copied journal", "a moved day", "a replaced folder"] {
+        let (f, path) = completed_fixture();
+        let elsewhere = tempfile::tempdir().unwrap();
+        let parked = elsewhere.path().join("parked");
+        let raw = f.raw().strip_prefix(f.temp.path()).unwrap().to_owned();
+        let mut journal = f.temp.path().to_owned();
+        if what == "a replaced folder" {
+            let segment = f.raw().parent().unwrap().to_owned();
+            fs::rename(&segment, &parked).unwrap();
+            fs::create_dir(&segment).unwrap();
+            fs::rename(parked.join("a.flac"), f.raw()).unwrap();
+        } else {
+            journal = elsewhere.path().join("journal");
+            for file in [&path, &f.ledger()] {
+                copy(
+                    file,
+                    &journal.join(file.strip_prefix(f.temp.path()).unwrap()),
+                );
+            }
+            if what == "a moved day" {
+                fs::rename(f.temp.path().join("chronicle"), journal.join("chronicle")).unwrap();
+            } else {
+                copy(&f.raw(), &journal.join(&raw));
+            }
+        }
+        let record = journal.join(path.strip_prefix(f.temp.path()).unwrap());
+        let ledger = journal.join(f.ledger().strip_prefix(f.temp.path()).unwrap());
+        let before = (fs::read(&record).unwrap(), fs::read(&ledger).unwrap());
+        let run = run_cli_restore(&journal, Arc::new(FixedClock), None);
+        assert_eq!(run.result().status, "refused", "{what}");
+        assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
+        let detail = run.result().reason_detail.as_deref().unwrap_or("");
+        assert!(
+            detail.contains("restore destination changed"),
+            "{what}: {detail:?}"
+        );
+        assert_eq!(run.settlement(), CliRestoreSettlement::Held, "{what}");
+        let after = (fs::read(&record).unwrap(), fs::read(&ledger).unwrap());
+        assert_eq!(after, before, "{what}");
+        assert_eq!(fs::read(journal.join(&raw)).unwrap(), b"abc", "{what}");
+    }
 }
 
 #[test]

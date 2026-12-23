@@ -3704,7 +3704,7 @@ journal.cli.sol.update.automatic.on = अपने-आप अपडेट चा
 
 journal.cli.sol.update.automatic.package.add = पैकेज से इंस्टॉल हुआ। अपने सिस्टम के अपडेटर से अपडेट पाने के लिए { $brand } रिपॉज़िटरी जोड़ें: { $package_url }
 
-journal.cli.sol.update.automatic.prefix = इंस्टॉलेशन की डायरेक्टरी का नाम सर्विस फ़ाइल में नहीं रखा जा सकता।
+journal.cli.sol.update.automatic.prefix = इंस्टॉलेशन की डायरेक्टरी का नाम सेवा फ़ाइल में नहीं रखा जा सकता।
 
 journal.cli.sol.update.automatic.run =
     { $result ->

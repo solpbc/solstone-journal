@@ -5,10 +5,8 @@ use jiff::civil::Date;
 
 use crate::atomize::relaxation_terms;
 use crate::compile::compile_query;
-use crate::execute::{
-    CalendarQueryFilter, QueryConnection, SqlPlan, plan_from_outcome_with_boundary,
-};
-use crate::{ConnectionBoundary, IndexAccessError, QueryCompilation, SearchRequest};
+use crate::execute::{PlanOptions, QueryConnection, SqlPlan, plan_with_options};
+use crate::{IndexAccessError, QueryCompilation, SearchRequest};
 
 const MIN_PREFIX_CHARS: usize = 4;
 
@@ -28,9 +26,7 @@ pub(super) fn relaxed_candidate_plans(
     compilation: &QueryCompilation,
     request: &SearchRequest,
     reference_date: Date,
-    boundary: Option<&ConnectionBoundary>,
-    speech_lines_only: bool,
-    calendar_filter: Option<&CalendarQueryFilter>,
+    options: PlanOptions<'_>,
 ) -> Vec<SqlPlan> {
     let Some(words) = relaxation_terms(&compilation.temporal.remaining_text) else {
         return Vec::new();
@@ -48,9 +44,7 @@ pub(super) fn relaxed_candidate_plans(
             compilation,
             request,
             reference_date,
-            boundary,
-            speech_lines_only,
-            calendar_filter,
+            options,
         ));
     }
 
@@ -60,9 +54,7 @@ pub(super) fn relaxed_candidate_plans(
             compilation,
             request,
             reference_date,
-            boundary,
-            speech_lines_only,
-            calendar_filter,
+            options,
         ));
     }
 
@@ -71,7 +63,11 @@ pub(super) fn relaxed_candidate_plans(
     // three-letter prefix matches too much of the index to mean anything.
     let prefixes: Vec<String> = content
         .iter()
-        .filter(|word| word.chars().count() >= MIN_PREFIX_CHARS && !word.ends_with('*'))
+        .filter(|word| {
+            word.chars().count() >= MIN_PREFIX_CHARS
+                && !word.ends_with('*')
+                && !solstone_core_indexer_store::word_search::uses_word_search(word)
+        })
         .map(|word| format!("{word}*"))
         .collect();
     if !prefixes.is_empty() {
@@ -80,21 +76,17 @@ pub(super) fn relaxed_candidate_plans(
             compilation,
             request,
             reference_date,
-            boundary,
-            speech_lines_only,
-            calendar_filter,
+            options,
         ));
     }
 
     if content.is_empty() && plan_has_date_constraint(compilation, request) {
         let candidate = compile_query("", reference_date);
-        plans.push(plan_from_outcome_with_boundary(
+        plans.push(plan_with_options(
             candidate.outcome,
             &compilation.temporal,
             request,
-            boundary,
-            speech_lines_only,
-            calendar_filter,
+            options,
         ));
     }
 
@@ -107,18 +99,9 @@ pub(super) fn relaxed_plan(
     compilation: &QueryCompilation,
     request: &SearchRequest,
     reference_date: Date,
-    boundary: Option<&ConnectionBoundary>,
-    speech_lines_only: bool,
-    calendar_filter: Option<&CalendarQueryFilter>,
+    options: PlanOptions<'_>,
 ) -> Result<Option<SqlPlan>, IndexAccessError> {
-    for plan in relaxed_candidate_plans(
-        compilation,
-        request,
-        reference_date,
-        boundary,
-        speech_lines_only,
-        calendar_filter,
-    ) {
+    for plan in relaxed_candidate_plans(compilation, request, reference_date, options) {
         if connection.any_row(&plan)? {
             return Ok(Some(plan));
         }
@@ -131,19 +114,10 @@ fn candidate_plan(
     original: &QueryCompilation,
     request: &SearchRequest,
     reference_date: Date,
-    boundary: Option<&ConnectionBoundary>,
-    speech_lines_only: bool,
-    calendar_filter: Option<&CalendarQueryFilter>,
+    options: PlanOptions<'_>,
 ) -> SqlPlan {
     let candidate = compile_query(candidate_text, reference_date);
-    plan_from_outcome_with_boundary(
-        candidate.outcome,
-        &original.temporal,
-        request,
-        boundary,
-        speech_lines_only,
-        calendar_filter,
-    )
+    plan_with_options(candidate.outcome, &original.temporal, request, options)
 }
 
 fn plan_has_date_constraint(compilation: &QueryCompilation, request: &SearchRequest) -> bool {

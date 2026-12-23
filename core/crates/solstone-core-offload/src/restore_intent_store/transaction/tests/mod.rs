@@ -226,7 +226,7 @@ impl Fixture {
 }
 
 #[test]
-fn actual_publish_records_intent_marker_and_exact_event_without_recount_on_replay() {
+fn actual_publish_records_intent_marker_and_exact_event() {
     use solstone_core_journal_io::health_marker::{
         DayMarkerPairStatus, HealthMarkerKind, HealthMarkerState, day_marker_pair_status,
         read_health_marker,
@@ -284,43 +284,6 @@ fn actual_publish_records_intent_marker_and_exact_event_without_recount_on_repla
         assert_eq!(result.marker_ancestor_sync.len(), 3);
         assert!(result.marker_ancestor_sync.iter().all(Result::is_ok));
     }
-    let id = record.intent.event.operation_id.clone();
-    let before = fs::read(f.ledger()).unwrap();
-    let owner = result.owner;
-    drop(result.record);
-    let replayed = replay_local(owner, &id, 3, options());
-    assert!(replayed.hold.is_none(), "{:?}", replayed.hold);
-    assert_eq!(replayed.effects, AttemptEffects::default());
-    assert_eq!(fs::read(f.ledger()).unwrap(), before);
-    let HealthMarkerState::Versioned { marker: after, .. } =
-        read_health_marker(f.temp.path(), day, HealthMarkerKind::Stream).unwrap()
-    else {
-        panic!("replay must preserve the canonical stream marker");
-    };
-    assert_eq!(after, marker);
-}
-
-#[test]
-fn replay_claim_contention_retains_admitted_store_and_exact_record() {
-    let f = Fixture::new(false);
-    let allowed = Cell::new(true);
-    let result = f.staged(&allowed).commit(2, options());
-    assert!(result.hold.is_none());
-    let intent = result.record.as_ref().unwrap().intent.clone();
-    let owner = result.owner;
-    drop(result.record);
-    let _claims = OutputClaims::acquire([f.raw().with_extension("jsonl")], options()).unwrap();
-    let replayed = replay_local(owner, &intent.event.operation_id, 3, options());
-    assert!(matches!(
-        replayed.hold,
-        Some(Hold::Repair(RepairHold::ClaimsUnavailable))
-    ));
-    let record = replayed.record.as_ref().unwrap();
-    assert!(record.store.is_some());
-    assert_eq!(record.persisted.as_ref(), Some(&intent));
-    assert_eq!(replayed.effects, AttemptEffects::default());
-    assert!(replayed.ledger.is_none());
-    assert!(replayed.register.is_none());
 }
 
 #[test]
@@ -785,30 +748,6 @@ fn subset_remainder_is_persisted_before_publication_and_typed_writer_hold_is_tru
 mod packaged;
 
 #[test]
-fn missing_recorded_publication_never_advances_replay_marker_or_cas() {
-    let f = Fixture::new(true);
-    let allowed = Cell::new(true);
-    let mut result = f.staged(&allowed).commit(2, options());
-    let record = result.record.as_mut().unwrap();
-    let id = record.intent.event.operation_id.clone();
-    assert_eq!(record.intent.event_recorded, Obligation::Complete);
-    // Model loss of the former publication owner before restart/replay.
-    drop(result.owner.media.take());
-    fs::remove_file(f.raw()).unwrap();
-    let before = fs::read(f.marker()).unwrap();
-    let owner = result.owner;
-    drop(result.record);
-    let replayed = replay_local(owner, &id, 3, options());
-    assert!(matches!(
-        replayed.hold,
-        Some(Hold::Repair(RepairHold::UncertainContent))
-    ));
-    assert_eq!(replayed.effects, AttemptEffects::default());
-    assert!(replayed.register.is_none());
-    assert_eq!(fs::read(f.marker()).unwrap(), before);
-}
-
-#[test]
 fn unverified_publication_matching_bytes_never_becomes_successful_event_or_cas() {
     let f = Fixture::new(false);
     let allowed = Cell::new(true);
@@ -824,36 +763,18 @@ fn unverified_publication_matching_bytes_never_becomes_successful_event_or_cas()
         Some(Hold::Repair(RepairHold::UncertainContent))
     ));
     assert_eq!(result.effects, AttemptEffects { files: 1, bytes: 3 });
-    let id = result
-        .record
-        .as_ref()
-        .unwrap()
-        .intent
-        .event
-        .operation_id
-        .clone();
     assert_eq!(
         result.record.as_ref().unwrap().intent.event_recorded,
         Obligation::Pending
     );
     assert!(marker_published(&result)); // invalidate the real effect without claiming restore success
-    let before = fs::read(f.ledger()).unwrap();
-    let owner = result.owner;
-    drop(result.record);
-    let replayed = replay_local(owner, &id, 3, options());
-    assert!(matches!(
-        replayed.hold,
-        Some(Hold::Repair(RepairHold::UncertainContent))
-    ));
-    assert_eq!(replayed.effects, AttemptEffects::default());
-    assert!(replayed.ledger.is_none());
-    assert!(replayed.register.is_none());
-    assert_eq!(fs::read(f.ledger()).unwrap(), before);
+    assert!(result.ledger.is_none());
+    assert!(result.register.is_none());
 }
 
 #[test]
 #[cfg(unix)]
-fn published_parent_sync_failure_holds_event_and_replay_even_when_bytes_match() {
+fn published_parent_sync_failure_holds_event_even_when_bytes_match() {
     let f = Fixture::new(false);
     let allowed = Cell::new(true);
     let staged = f.staged(&allowed);
@@ -870,30 +791,16 @@ fn published_parent_sync_failure_holds_event_and_replay_even_when_bytes_match() 
     assert_eq!(publication.parent_durability, Durability::Unproven);
     assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
     let record = result.record.as_ref().unwrap();
-    let id = record.intent.event.operation_id.clone();
     assert_eq!(record.intent.marker, Obligation::Complete);
     assert!(marker_published(&result));
     assert_eq!(record.intent.event_recorded, Obligation::Pending);
     assert!(result.ledger.is_none());
     assert!(result.register.is_none());
-    let before = fs::read(f.ledger()).unwrap();
-    let owner = result.owner;
-    drop(result.record);
-    let (replayed, _) = run_with_media_hook(
-        MediaPrimitive::ParentSync,
-        || Err(std::io::Error::other("replay parent sync cut")),
-        || replay_local(owner, &id, 3, options()),
-    );
-    assert!(matches!(replayed.hold, Some(Hold::Retirement)));
-    assert_eq!(replayed.effects, AttemptEffects::default());
-    assert!(replayed.ledger.is_none());
-    assert!(replayed.register.is_none());
-    assert_eq!(fs::read(f.ledger()).unwrap(), before);
 }
 
 #[test]
 #[cfg(windows)]
-fn unsupported_directory_sync_permits_publication_and_replay() {
+fn unsupported_directory_sync_permits_publication() {
     let f = Fixture::new(false);
     let allowed = Cell::new(true);
     let staged = f.staged(&allowed);
@@ -910,25 +817,12 @@ fn unsupported_directory_sync_permits_publication_and_replay() {
     assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
     assert!(!matches!(result.hold, Some(Hold::Retirement)));
     let record = result.record.as_ref().unwrap();
-    let id = record.intent.event.operation_id.clone();
     assert_eq!(record.intent.marker, Obligation::Complete);
     assert!(marker_published(&result));
     if result.hold.is_none() {
         assert_eq!(record.intent.event_recorded, Obligation::Complete);
         assert!(result.ledger.is_some());
     }
-    let before = fs::read(f.ledger()).unwrap();
-    let owner = result.owner;
-    drop(result.record);
-    let (replayed, _) = run_with_media_hook(
-        MediaPrimitive::ParentSync,
-        || Err(std::io::Error::from(std::io::ErrorKind::Unsupported)),
-        || replay_local(owner, &id, 3, options()),
-    );
-    assert!(!matches!(replayed.hold, Some(Hold::Retirement)));
-    assert_eq!(replayed.effects, AttemptEffects::default());
-    assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
-    assert_eq!(fs::read(f.ledger()).unwrap(), before);
 }
 
 #[test]
@@ -993,6 +887,140 @@ fn late_degraded_catalog_still_invalidates_actual_publication_then_holds_event()
     );
     assert!(result.ledger.is_none());
     assert!(fs::read(f.ledger()).unwrap().ends_with(b"{\n"));
+}
+
+#[test]
+fn a_restore_leaves_a_segment_alone_while_any_output_it_covers_is_being_written() {
+    for (name, covered) in [
+        ("a.jsonl", true),
+        ("b.jsonl", true),
+        ("unrelated.jsonl", false),
+    ] {
+        let f = Fixture::new(true);
+        let allowed = Cell::new(true);
+        let staged = f.staged(&allowed);
+        let writer = OutputClaims::acquire([f.raw().with_file_name(name)], options()).unwrap();
+        let result = staged.commit(2, options());
+        assert_eq!(
+            matches!(
+                result.hold,
+                Some(Hold::Repair(RepairHold::ClaimsUnavailable))
+            ),
+            covered,
+            "{name}: {:?}",
+            result.hold
+        );
+        assert_eq!(result.record.is_none(), covered, "{name}");
+        assert_eq!(result.publication.is_none(), covered, "{name}");
+        assert_eq!(f.raw().exists(), !covered, "{name}");
+        drop(writer);
+    }
+}
+
+#[test]
+fn a_torn_archive_history_stops_the_restore_before_anything_is_written() {
+    let f = Fixture::new(false);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let torn = b"{\"event_kind\":\"offload_archive_v2\"";
+    fs::write(f.ledger(), torn).unwrap();
+    let result = staged.commit(2, options());
+    assert!(matches!(
+        result.hold,
+        Some(Hold::Repair(RepairHold::DegradedCatalog))
+    ));
+    assert!(result.record.is_none());
+    assert!(result.publication.is_none());
+    assert!(!f.raw().exists());
+    assert_eq!(fs::read(f.ledger()).unwrap(), torn);
+}
+
+#[test]
+#[cfg(unix)]
+fn a_link_where_the_file_belongs_is_a_conflict_and_is_never_followed() {
+    let f = Fixture::new(false);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let elsewhere = f.temp.path().join("elsewhere");
+    // Even the exact archived bytes behind a link are not the restored file.
+    fs::write(&elsewhere, b"abc").unwrap();
+    std::os::unix::fs::symlink(&elsewhere, f.raw()).unwrap();
+    let result = staged.commit(2, options());
+    assert_eq!(result.effects, AttemptEffects::default());
+    assert_eq!(
+        result.record.as_ref().unwrap().intent.event.files[0].disposition,
+        RestoreDisposition::Conflict
+    );
+    assert!(!marker_published(&result));
+    assert_eq!(fs::read_link(f.raw()).unwrap(), elsewhere);
+    assert_eq!(fs::read(&elsewhere).unwrap(), b"abc");
+}
+
+#[test]
+#[cfg(unix)]
+fn a_restored_file_that_vanishes_before_it_is_recorded_is_never_called_restored() {
+    let f = Fixture::new(true);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let register = f.temp.path().join("health/retention-marks.json");
+    let (marks, ledger) = (fs::read(&register).unwrap(), fs::read(f.ledger()).unwrap());
+    let raw = f.raw();
+    let result = with_hook(
+        Point::AfterPublication,
+        move || fs::remove_file(raw).unwrap(),
+        || staged.commit(2, options()),
+    );
+    assert!(matches!(
+        result.hold,
+        Some(Hold::Repair(RepairHold::PublishedContentMissing))
+    ));
+    assert_eq!(
+        result.record.as_ref().unwrap().intent.event_recorded,
+        Obligation::Pending
+    );
+    assert!(result.ledger.is_none());
+    assert!(result.register.is_none());
+    assert_eq!(fs::read(register).unwrap(), marks);
+    assert_eq!(fs::read(f.ledger()).unwrap(), ledger);
+}
+
+#[test]
+#[cfg(unix)]
+fn a_replaced_segment_stream_or_journal_is_never_restored_into() {
+    for depth in 0..3 {
+        let f = Fixture::new(false);
+        let allowed = Cell::new(true);
+        let staged = f.staged(&allowed);
+        let segment = f.raw().parent().unwrap().to_path_buf();
+        let original = match depth {
+            0 => segment.clone(),
+            1 => segment.parent().unwrap().to_path_buf(),
+            _ => f.temp.path().to_path_buf(),
+        };
+        let moved = original.with_extension("moved");
+        fs::rename(&original, &moved).unwrap();
+        fs::create_dir_all(&segment).unwrap();
+        let result = staged.commit(2, options());
+        assert!(
+            match depth {
+                2 => matches!(result.hold, Some(Hold::Admission(_))),
+                _ => matches!(
+                    result.hold,
+                    Some(Hold::Repair(RepairHold::DestinationChanged))
+                ),
+            },
+            "{depth}: {:?}",
+            result.hold
+        );
+        assert!(result.record.is_none());
+        assert!(result.publication.is_none());
+        assert_eq!(fs::read_dir(&segment).unwrap().count(), 0);
+        drop(result);
+        // Put the first folder back, so the temporary one cleans itself up.
+        fs::remove_dir_all(&original).unwrap();
+        fs::rename(&moved, &original).unwrap();
+        assert!(!f.raw().exists());
+    }
 }
 
 #[test]
@@ -1069,41 +1097,21 @@ fn retirement_deletes_only_the_confirmed_metadata_record_and_keeps_root_carrier(
 }
 
 #[test]
-fn retirement_refuses_identical_replacement_before_first_read_and_complete_replay_without_token() {
-    for replace in [true, false] {
-        let f = Fixture::new(false);
-        let allowed = Cell::new(true);
-        let result = f.staged(&allowed).commit(2, options());
-        let path = intent_path(&f, &result);
-        let bytes = fs::read(&path).unwrap();
-        let result = if replace {
-            fs::rename(&path, f.temp.path().join("saved-original-intent")).unwrap();
-            fs::write(&path, &bytes).unwrap();
-            result
-        } else {
-            let id = result
-                .record
-                .as_ref()
-                .unwrap()
-                .intent
-                .event
-                .operation_id
-                .clone();
-            let owner = result.owner;
-            drop(result.record);
-            let replayed = replay_local(owner, &id, 3, options());
-            assert!(replayed.hold.is_none());
-            assert!(replayed.record.as_ref().unwrap().writes.is_empty());
-            replayed
-        };
-        let retired = result.retire_intent(options());
-        assert!(matches!(
-            retired.hold,
-            Some(Hold::Retirement | Hold::Store(StoreProblem::Changed))
-        ));
-        assert!(retired.retirement.is_none());
-        assert_eq!(fs::read(path).unwrap(), bytes);
-    }
+fn retirement_refuses_identical_replacement_before_first_read() {
+    let f = Fixture::new(false);
+    let allowed = Cell::new(true);
+    let result = f.staged(&allowed).commit(2, options());
+    let path = intent_path(&f, &result);
+    let bytes = fs::read(&path).unwrap();
+    fs::rename(&path, f.temp.path().join("saved-original-intent")).unwrap();
+    fs::write(&path, &bytes).unwrap();
+    let retired = result.retire_intent(options());
+    assert!(matches!(
+        retired.hold,
+        Some(Hold::Retirement | Hold::Store(StoreProblem::Changed))
+    ));
+    assert!(retired.retirement.is_none());
+    assert_eq!(fs::read(path).unwrap(), bytes);
 }
 
 #[test]

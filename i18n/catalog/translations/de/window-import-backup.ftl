@@ -870,7 +870,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = die Wiederherstellung aus der verschlüsselten Sicherung wurde nicht fertig.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = Dieses Journal ist schon mit einer gehosteten Sicherung verknüpft.
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = dieses Journal ist schon mit der verschlüsselten Sicherung verknüpft, die sol pbc betreibt.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Dieses Journal muss zuerst seine Übergabe der gehosteten Wiederherstellung starten.
 
@@ -2771,7 +2771,7 @@ journal.window.import.journal.archive.start.merge = Zusammenführen starten
 
 journal.window.import.keep.description = deine Google Keep-Notizen, Checklisten, Anhänge und Blogger-Blogs aus einem Google Takeout-Export übernehmen
 
-journal.window.import.keep.guide = wähle in Google Takeout Keep und exportiere es als ZIP. wähle die ZIP-Datei hier aus. du kannst prüfen, welche Notizen übernommen werden, und wählen, ob Kopien ihrer Anhänge behalten werden.
+journal.window.import.keep.guide = wähle in Google Takeout ("Google Datenexport") Google Keep ("Google Notizen") aus und exportiere es als ZIP. wähle die ZIP-Datei hier aus. du kannst prüfen, welche Notizen übernommen werden, und wählen, ob Kopien ihrer Anhänge behalten werden.
 
 journal.window.import.keep.name = Google Takeout
 

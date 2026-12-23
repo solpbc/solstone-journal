@@ -19,9 +19,9 @@ use solstone_core_journal_io::{ExistingParentLockError, FlatDirectoryError};
 use solstone_core_retention::mark_mutation::{BoundMutationOutcome, BoundMutationRefusal};
 use solstone_core_retention::remove_marked::{
     ArchiveReadState, OwnedReviewedArchiveRemoval, OwnedReviewedArchiveRun, OwnedReviewedRemoval,
-    ReviewedArchiveFinishRefusal, ReviewedArchiveRemoval, ReviewedArchiveReport,
-    ReviewedFileRemoval, ReviewedRemoval, ReviewedRemovalFileReport, ReviewedRemovalFinishRefusal,
-    ReviewedRemovalRefusal, ReviewedRemovalReport,
+    ReviewedArchiveFinishRefusal, ReviewedArchiveReport, ReviewedFileRemoval, ReviewedRemoval,
+    ReviewedRemovalFileReport, ReviewedRemovalFinishRefusal, ReviewedRemovalRefusal,
+    ReviewedRemovalReport,
 };
 use solstone_core_retention::review_context::ReviewRefusal;
 
@@ -81,28 +81,6 @@ pub fn settled_ordinary(report: &ReviewedRemovalReport) -> impl Serialize + '_ {
     SettledOrdinaryView(report)
 }
 
-/// Borrow the archive result and its original operation lifetime.
-///
-/// ```
-/// use serde::Serialize;
-/// use solstone_core_backup_web::removal_report::archive;
-/// use solstone_core_retention::remove_marked::ReviewedArchiveRemoval;
-/// fn view<'a, 'op: 'a>(owner: &'a ReviewedArchiveRemoval<'op>) -> impl Serialize + 'a {
-///     archive(owner)
-/// }
-/// ```
-/// ```compile_fail,E0515
-/// use serde::Serialize;
-/// use solstone_core_backup_web::removal_report::archive;
-/// use solstone_core_retention::remove_marked::ReviewedArchiveRemoval;
-/// fn escape<'a, 'op: 'a>(owner: ReviewedArchiveRemoval<'op>) -> impl Serialize + 'a {
-///     archive(&owner)
-/// }
-/// ```
-pub fn archive<'a, 'op>(owner: &'a ReviewedArchiveRemoval<'op>) -> impl Serialize + 'a {
-    ArchiveView(owner)
-}
-
 /// Borrow the actual typed active result without moving its original owners.
 pub fn owned_archive(owner: &OwnedReviewedArchiveRun) -> impl Serialize + '_ {
     OwnedArchiveView(owner)
@@ -125,7 +103,6 @@ struct SettledArchiveView<'a>(&'a ReviewedArchiveReport);
 struct OrdinaryView<'a>(&'a ReviewedRemoval);
 struct HeldOrdinaryView<'a>(&'a OwnedReviewedRemoval);
 struct SettledOrdinaryView<'a>(&'a ReviewedRemovalReport);
-struct ArchiveView<'a, 'op>(&'a ReviewedArchiveRemoval<'op>);
 
 #[derive(Serialize)]
 struct Common<'a> {
@@ -306,7 +283,6 @@ macro_rules! archive_view {
         }
     };
 }
-archive_view!(ArchiveView<'_, '_>, |_| None);
 archive_view!(OwnedArchiveView<'_>, |_| None);
 archive_view!(
     HeldArchiveView<'_>,

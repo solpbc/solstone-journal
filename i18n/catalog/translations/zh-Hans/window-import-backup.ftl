@@ -838,7 +838,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = 从加密备份进行的恢复没有完成。
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = 这个 journal 已经有托管备份绑定。
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = 这个 journal 已关联由 sol pbc 运营的加密备份。
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = 这个 journal 必须先开始它的托管恢复交接。
 
@@ -2975,7 +2975,7 @@ journal.window.import.progress.time.seconds = { $seconds } 秒
 
 journal.window.import.progress.time.stage.total = { $stage_time }（合计 { $total_time }）
 
-journal.window.import.removal.date.imported = 导入于 { $day }
+journal.window.import.removal.date.imported = 导入于{ $day }
 
 journal.window.import.removal.items.body.day = { $day } 的身体数据
 

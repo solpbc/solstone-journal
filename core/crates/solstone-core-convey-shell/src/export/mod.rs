@@ -142,7 +142,6 @@ struct EstimateSlot {
     measured_at_epoch_secs: Option<i64>,
     progress: EstimateProgress,
     breakdown: Option<ExportBreakdown>,
-    error: Option<String>,
     running: bool,
 }
 
@@ -152,7 +151,6 @@ enum EstimateStatus {
     Idle,
     Measuring,
     Ready,
-    Error,
 }
 
 struct ActiveJob {
@@ -416,7 +414,6 @@ impl ExportService {
             } else {
                 let stale = force
                     || state.estimate.status == EstimateStatus::Idle
-                    || state.estimate.status == EstimateStatus::Error
                     || state
                         .estimate
                         .measured_at_epoch_secs
@@ -425,7 +422,6 @@ impl ExportService {
                     state.estimate.running = true;
                     state.estimate.status = EstimateStatus::Measuring;
                     state.estimate.progress = EstimateProgress::default();
-                    state.estimate.error = None;
                     true
                 } else {
                     false
@@ -437,25 +433,15 @@ impl ExportService {
         }
         let inner = Arc::clone(&self.inner);
         tokio::task::spawn_blocking(move || {
-            let outcome = estimate_live_export(&inner.journal_root, None, None, |progress| {
+            let breakdown = estimate_live_export(&inner.journal_root, |progress| {
                 let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
                 state.estimate.progress = progress;
-            })
-            .map_err(|_| "estimate cancelled".to_owned());
+            });
             let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
             state.estimate.running = false;
-            match outcome {
-                Ok(breakdown) => {
-                    state.estimate.status = EstimateStatus::Ready;
-                    state.estimate.breakdown = Some(breakdown);
-                    state.estimate.measured_at_epoch_secs = Some(inner.clock.now_epoch_secs());
-                    state.estimate.error = None;
-                }
-                Err(error) => {
-                    state.estimate.status = EstimateStatus::Error;
-                    state.estimate.error = Some(error);
-                }
-            }
+            state.estimate.status = EstimateStatus::Ready;
+            state.estimate.breakdown = Some(breakdown);
+            state.estimate.measured_at_epoch_secs = Some(inner.clock.now_epoch_secs());
         });
     }
 
@@ -491,7 +477,6 @@ impl ExportService {
         let status = match slot.status {
             EstimateStatus::Idle | EstimateStatus::Measuring => "measuring",
             EstimateStatus::Ready => "ready",
-            EstimateStatus::Error => "error",
         };
         let (full_req, light_req, full_fits, light_fits) = match slot.breakdown {
             Some(ref b) => {
@@ -521,7 +506,6 @@ impl ExportService {
             "days_counted": days_counted,
             "progress": slot.progress,
             "breakdown": slot.breakdown,
-            "error": slot.error,
             "journal_disk_free_bytes": free_bytes,
             "journal_disk_total_bytes": total_bytes,
             "staging_volume_same_as_journal": staging_same_vol,
@@ -1275,7 +1259,6 @@ fn run_prepare_worker(
         source.inventory(),
         None,
         Some(cancel.as_ref()),
-        |_| {},
     ) {
         Ok(plan) => plan,
         Err(_) => {

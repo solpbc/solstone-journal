@@ -143,6 +143,28 @@ pub fn respond_with_mobile_local_timeout(
     )
 }
 
+// Bind a private handoff to its selected endpoint without forwarding credentials.
+// This is a comparison only. The supervisor still resolves its own settings and
+// performs the normal content, channel and attestation checks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ConfidentialRoute(pub(crate) [u8; 32]);
+
+impl ConfidentialRoute {
+    pub(crate) fn for_endpoint(endpoint: &solstone_core_local::ByoEndpoint) -> Self {
+        let mut hash = ring::digest::Context::new(&ring::digest::SHA256);
+        for field in [&endpoint.base_url, &endpoint.served_model_id]
+            .into_iter()
+            .chain(endpoint.credential.iter())
+        {
+            hash.update(&(field.len() as u64).to_be_bytes());
+            hash.update(field.as_bytes());
+        }
+        let mut route = [0; 32];
+        route.copy_from_slice(hash.finish().as_ref());
+        Self(route)
+    }
+}
+
 /// Whether a call still waits for its turn in the journal's call line, or a
 /// caller elsewhere already holds that turn for it.
 #[derive(Clone, Copy)]
@@ -153,7 +175,7 @@ enum Turn {
     /// The supervisor serving a confidential call another process has taken
     /// its turn for: waiting again would wait on that caller.
     #[cfg_attr(not(any(unix, windows)), allow(dead_code))]
-    Held,
+    Held(ConfidentialRoute),
 }
 
 /// Serve a confidential call handed over by a process that already holds its
@@ -161,12 +183,14 @@ enum Turn {
 #[cfg(any(unix, windows))]
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn respond_in_held_turn(
+    route: ConfidentialRoute,
     request: &solstone_core_generate::GenerateRequest,
     endpoint_runtime: &crate::EndpointRuntime,
     journal: &Path,
     context: &GenerateCallContext<'_>,
 ) -> Result<solstone_core_generate::GenerateResponse, String> {
     respond_in_held_turn_with_packaged(
+        route,
         request,
         endpoint_runtime,
         journal,
@@ -177,6 +201,7 @@ pub(crate) fn respond_in_held_turn(
 
 #[cfg(any(unix, windows))]
 pub(crate) fn respond_in_held_turn_with_packaged(
+    route: ConfidentialRoute,
     request: &solstone_core_generate::GenerateRequest,
     endpoint_runtime: &crate::EndpointRuntime,
     journal: &Path,
@@ -197,7 +222,7 @@ pub(crate) fn respond_in_held_turn_with_packaged(
         true,
         None,
         context,
-        Turn::Held,
+        Turn::Held(route),
         packaged,
     )
 }
@@ -336,6 +361,12 @@ fn respond_config_with_packaged(
     } else {
         crate::lane::resolve_lane_with(config, |_| None)
     };
+    if let Turn::Held(expected) = turn
+        && !matches!(&outcome, crate::LaneOutcome::ConfidentialEndpoint(current)
+            if ConfidentialRoute::for_endpoint(current) == expected)
+    {
+        return Err("confidential selection changed".into());
+    }
     let routed_request = request_for_lane(request, &outcome, mobile_local_timeout);
     let request = routed_request.as_ref();
     // Leaving confidential processing closes its idle connection; a check of
@@ -480,11 +511,38 @@ fn respond_config_with_packaged(
         crate::LaneOutcome::ConfidentialEndpoint(endpoint) => {
             // A Generate process hands its call to the journal's supervisor,
             // which keeps the journal's one confidential connection.
-            let forwarded = (matches!(turn, Turn::Wait { may_forward: true })
+            let forwarded = if matches!(turn, Turn::Wait { may_forward: true })
                 && !connection_check(request)
-                && forwardable(config, process_overrides))
-            .then(|| crate::broker::forward(journal, request, context))
-            .flatten();
+            {
+                if cancellation.is_cancelled() {
+                    return Ok(solstone_core_generate::GenerateResponse::Cancelled);
+                }
+                let current = read_journal_config(journal)
+                    .map_err(|error| format!("could not read journal config: {error}"))?
+                    .config
+                    .unwrap_or_default();
+                let (_, lane) = if process_overrides {
+                    crate::resolve_lane(&current)
+                } else {
+                    crate::lane::resolve_lane_with(&current, |_| None)
+                };
+                if !matches!(lane, crate::LaneOutcome::ConfidentialEndpoint(ref saved) if saved == &endpoint)
+                {
+                    return Err("confidential selection changed".into());
+                }
+                forwardable(&current, process_overrides)
+                    .then(|| {
+                        crate::broker::forward(
+                            journal,
+                            request,
+                            context,
+                            ConfidentialRoute::for_endpoint(&endpoint),
+                        )
+                    })
+                    .flatten()
+            } else {
+                None
+            };
             if let Some(response) = forwarded {
                 response?
             } else {
@@ -1818,6 +1876,107 @@ mod tests {
         let hi_user = hi_json["messages"][1]["content"].as_str().unwrap();
         assert_eq!(hi_user.matches("# output_language").count(), 1);
         assert!(hi_user.contains("Hindi (hi)"));
+    }
+
+    #[cfg(all(feature = "full-tests", any(unix, windows)))]
+    #[test]
+    fn confidential_selection_is_preserved_through_wait_and_handoff() {
+        let _serial = crate::broker::TEST_SERIAL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        struct Capture;
+        impl Drop for Capture {
+            fn drop(&mut self) {
+                *DISPATCH_CAPTURE.lock().unwrap() = None;
+            }
+        }
+        *DISPATCH_CAPTURE.lock().unwrap() = Some(("selected-call", Vec::new()));
+        let _guard = Capture;
+        let take = || std::mem::take(&mut DISPATCH_CAPTURE.lock().unwrap().as_mut().unwrap().1);
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let file = journal.join("config/journal.json");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let selected = json!({
+            "providers":{"active":{"provider":"local"},"local":{"endpoint_url":"https://models.example","served_model_id":"model","credential":"test"}},
+            "services":{"confidential":{"endpoint_url":"https://models.example","served_model_id":"model","credential_fingerprint_sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}}
+        });
+        let switched = json!({"providers":{"active":{"provider":"openai"}}}).to_string();
+        let mut call = request();
+        call.id = Some("selected-call".into());
+        call.contents = vec![solstone_core_generate::ContentPart::Text {
+            text: "fixture".into(),
+        }];
+        let runtime = crate::EndpointRuntime::new(1);
+        let context = GenerateCallContext {
+            priority: Default::default(),
+            cancellation: &solstone_core_generate::Cancellation::never(),
+        };
+        std::fs::write(&file, selected.to_string()).unwrap();
+        let crate::LaneOutcome::ConfidentialEndpoint(endpoint) =
+            crate::lane::resolve_lane_with(selected.as_object().unwrap(), |_| None).1
+        else {
+            panic!()
+        };
+        let route = ConfidentialRoute::for_endpoint(&endpoint);
+        let held = || respond_in_held_turn(route, &call, &runtime, journal, &context);
+        let direct = || respond_with_context(&call, &runtime, journal, |_| None, &context);
+        held().unwrap();
+        direct().unwrap();
+        assert_eq!(
+            take().iter().map(|entry| entry.0).collect::<Vec<_>>(),
+            ["confidential", "confidential"]
+        );
+        std::fs::write(&file, &switched).unwrap();
+        let result = held();
+        let calls = take();
+        assert!(calls.is_empty(), "unexpected dispatch to {}", calls[0].0);
+        assert!(result.is_err());
+        let mut different = selected.clone();
+        different["providers"]["local"]["served_model_id"] = json!("other");
+        std::fs::write(&file, different.to_string()).unwrap();
+        assert!(held().is_err());
+        assert!(take().is_empty());
+        #[cfg(windows)]
+        let _namespace = {
+            std::fs::create_dir_all(journal.join("health")).unwrap();
+            solstone_core_callosum::private_pipe::test_pipe_namespace(&crate::broker_socket_path(
+                journal,
+            ))
+        };
+        let _broker = crate::broker::ConfidentialBroker::start(journal).unwrap();
+        let handoff = || {
+            crate::broker::forward_to_supervisor(journal, &call, &context, route).expect("broker")
+        };
+        assert!(handoff().is_err());
+        std::fs::write(&file, &switched).unwrap();
+        assert!(handoff().is_err());
+        assert!(take().is_empty());
+        std::fs::write(&file, selected.to_string()).unwrap();
+        handoff().unwrap();
+        assert_eq!(take().len(), 1);
+        for replacement in [Some(switched.as_str()), None, Some("{")] {
+            std::fs::write(&file, selected.to_string()).unwrap();
+            let checks = std::sync::atomic::AtomicUsize::new(0);
+            let switch_at_admission = || {
+                if checks.fetch_add(1, std::sync::atomic::Ordering::Relaxed) == 1 {
+                    if let Some(data) = replacement {
+                        std::fs::write(&file, data).unwrap()
+                    } else {
+                        std::fs::remove_file(&file).unwrap()
+                    }
+                }
+                false
+            };
+            let waiting = GenerateCallContext {
+                priority: context.priority,
+                cancellation: &solstone_core_generate::Cancellation::from_fn(&switch_at_admission),
+            };
+            assert!(respond_with_context(&call, &runtime, journal, |_| None, &waiting).is_err());
+            assert!(checks.load(std::sync::atomic::Ordering::Relaxed) > 1);
+            assert!(held().is_err());
+            assert!(take().is_empty());
+        }
     }
 
     #[test]

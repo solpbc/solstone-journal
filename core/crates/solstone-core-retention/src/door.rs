@@ -100,7 +100,7 @@ pub(crate) struct BoundArchiveRefusal {
 
 #[cfg(any(unix, windows))]
 pub(crate) fn release_reviewed_archive(
-    release: crate::remove_marked::ArchiveRelease<'_, '_>,
+    release: crate::remove_marked::ArchiveRelease<'_>,
     stage: solstone_core_journal_io::media::MediaStage,
 ) -> Result<BoundOrdinaryRelease, Box<BoundArchiveRefusal>> {
     if let Err(reason) = release.revalidate() {

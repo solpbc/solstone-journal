@@ -198,33 +198,6 @@ impl OffloadPlanningReport {
     }
 }
 
-/// Reconcile, inspect actual pending relief, then create only needed offers.
-/// The returned owner still requires its owning settlement boundary.
-pub fn create_planned_offload_offers<'clock>(
-    operation: PreparedArchiveOperation<'clock>,
-    services: &BackupServices<'clock>,
-    at: ZonedDateTime,
-) -> OffloadCreation<'clock> {
-    #[cfg(any(unix, windows))]
-    {
-        bound::create(operation, services, &at)
-    }
-    #[cfg(not(any(unix, windows)))]
-    {
-        let _parameters = (services, at);
-        OffloadCreation {
-            owner: Owner::Prepared(Box::new(operation)),
-            resources: Resources {
-                planning: Some(OffloadPlanning::new()),
-                reason: Some(OffloadCreationRefusal::Inputs(
-                    OffloadOfferRefusal::Unsupported,
-                )),
-                ..Resources::default()
-            },
-        }
-    }
-}
-
 #[cfg(any(unix, windows))]
 mod bound {
     use std::collections::{BTreeMap, BTreeSet};
@@ -233,8 +206,7 @@ mod bound {
 
     use solstone_core_journal_io::{media::MediaDirectory, paths::SegmentLayout};
     use solstone_core_retention::{
-        archive_catalog::read_complete_catalog,
-        archive_offer::{capture_offload_offers, reconcile_offload_empty},
+        archive_offer::reconcile_offload_empty,
         content::{ClosedHandlerSet, JournalMedia},
         grouped::{DecisionPurpose, inspect_grouped},
         marks::RemovalClass,
@@ -292,9 +264,7 @@ mod bound {
     const SEGMENT_HANDLES: u64 = 16;
     const FILE_HANDLES: u64 = 4;
 
-    fn batch_limits(
-        admitted: CurrentArchive<'_, '_>,
-    ) -> Result<(u64, u64), OffloadCreationRefusal> {
+    fn batch_limits(admitted: CurrentArchive<'_>) -> Result<(u64, u64), OffloadCreationRefusal> {
         #[cfg(all(test, unix, feature = "full-tests"))]
         if let Some(limits) = BATCH_LIMITS.with(std::cell::Cell::get) {
             return Ok(limits);
@@ -311,7 +281,7 @@ mod bound {
     /// segment, so a run makes progress or refuses with the real capacity reason.
     /// Returns what was selected, and whether it was limited and whether it covers.
     pub(super) fn candidates(
-        admitted: CurrentArchive<'_, '_>,
+        admitted: CurrentArchive<'_>,
         report: &OffloadPlanning,
         at: &ZonedDateTime,
     ) -> Result<(Vec<OffloadOfferSelection>, bool, bool), OffloadCreationRefusal> {
@@ -486,7 +456,7 @@ mod bound {
     }
 
     pub(super) fn inspect_plan(
-        admitted: CurrentArchive<'_, '_>,
+        admitted: CurrentArchive<'_>,
         report: &mut OffloadPlanning,
         at: &ZonedDateTime,
     ) -> Result<Option<Vec<OffloadOfferSelection>>, OffloadCreationRefusal> {
@@ -526,95 +496,5 @@ mod bound {
         report.batch_limited = limited;
         report.covered = covered;
         Ok(Some(selected))
-    }
-
-    pub(super) fn create<'clock>(
-        operation: PreparedArchiveOperation<'clock>,
-        services: &BackupServices<'clock>,
-        at: &ZonedDateTime,
-    ) -> OffloadCreation<'clock> {
-        let today = at.date();
-        let now = at.timestamp();
-        let mut report = OffloadPlanning::new();
-        let mut resources = Resources::default();
-        let prepared = preflight(&operation, &mut report, at);
-        if let Err(reason) = prepared {
-            resources.planning = Some(report);
-            return native::fail(Owner::Prepared(Box::new(operation)), resources, reason);
-        }
-        let admitted =
-            match solstone_core_backup_runtime::admit_prepared_archive(operation, services) {
-                Ok(admitted) => admitted,
-                Err(failure) => {
-                    let reason = OffloadCreationRefusal::Archive(failure.error());
-                    resources.planning = Some(report);
-                    return native::fail(
-                        Owner::AdmissionFailure(Box::new(failure)),
-                        resources,
-                        reason,
-                    );
-                }
-            };
-        let inspected = inspect_plan(CurrentArchive::Generic(&admitted), &mut report, at);
-        let selections = match inspected {
-            Err(reason) => {
-                resources.planning = Some(report);
-                return native::fail(Owner::Admitted(Box::new(admitted)), resources, reason);
-            }
-            Ok(None) => {
-                report.phase = OffloadPlanningPhase::AlreadySatisfied;
-                resources.planning = Some(report);
-                return metadata_read(admitted, resources);
-            }
-            Ok(Some(selections)) if selections.is_empty() => {
-                report.phase = OffloadPlanningPhase::Exhausted;
-                resources.planning = Some(report);
-                return metadata_read(admitted, resources);
-            }
-            Ok(Some(selections)) => selections,
-        };
-        resources.planning = Some(report);
-        let captured = (|| {
-            let catalog = read_complete_catalog(admitted.journal_root())
-                .map_err(|error| native::inputs(OffloadOfferRefusal::Catalog(error)))?;
-            let register = load_at_root(admitted.journal_root())
-                .map_err(|error| native::inputs(OffloadOfferRefusal::Review(error)))?;
-            let selections = native::partition(&catalog, &register, &selections)?;
-            let operation = admitted.prepared_operation();
-            resources.observed = Some(
-                capture_offload_offers(operation, &selections, today, now)
-                    .map_err(native::inputs)?,
-            );
-            let parent = payload_capacity(
-                operation,
-                resources.observed.as_ref().expect("captured inputs"),
-            )?;
-            native::copy_inputs(operation, parent, &mut resources)?;
-            Ok(catalog)
-        })();
-        match captured {
-            Ok(catalog) => native::continue_creation(admitted, resources, catalog, today, now),
-            Err(reason) => native::fail(Owner::Admitted(Box::new(admitted)), resources, reason),
-        }
-    }
-
-    fn metadata_read<'clock>(
-        admitted: AdmittedArchive<'clock>,
-        resources: Resources,
-    ) -> OffloadCreation<'clock> {
-        match admitted.into_read_operation() {
-            Ok(read) => OffloadCreation {
-                owner: Owner::Read(Box::new(read)),
-                resources,
-            },
-            Err(failure) => {
-                let reason = OffloadCreationRefusal::Readback(failure.reason());
-                native::fail(
-                    Owner::ReadAdmissionFailure(Box::new(failure)),
-                    resources,
-                    reason,
-                )
-            }
-        }
     }
 }

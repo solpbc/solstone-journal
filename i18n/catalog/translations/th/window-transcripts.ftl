@@ -404,7 +404,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = ยังไม่
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = โหลดสถานะไม่ได้
 
-journal.window.health.history.caught.up.since = ประมวลผลประวัติย้อนหลังครบถึงวันที่ { $day } แล้ว
+journal.window.health.history.caught.up.since = ประมวลผลประวัติย้อนหลังครบแล้ว ตั้งแต่ { $day }
 
 journal.window.health.history.cost.consent = การประมวลผลช่วงเก่า { $recordings } ช่วง ผลลัพธ์รายวัน { $day_outputs } รายการ และกิจกรรม { $activities } รายการให้เสร็จ จะใช้โมเดลที่คุณเลือก และผู้ให้บริการของคุณอาจคิดค่าใช้จ่ายเพิ่ม งานของวันนี้จะทำก่อน
 
@@ -417,9 +417,9 @@ journal.window.health.history.counts = { $recording_quantity ->
 
 journal.window.health.history.rate.hourly = ประมาณ { $rate } ต่อชั่วโมง
 
-journal.window.health.history.summary.current = { $metrics } ถึงวันที่ { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
+journal.window.health.history.summary.current = { $metrics } ถึง { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
 
-journal.window.health.history.summary.stale = ตรวจสอบล่าสุด: { $metrics } ถึงวันที่ { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
+journal.window.health.history.summary.stale = ตรวจสอบล่าสุด: { $metrics } ถึง { $through_day } วันนี้กับเมื่อวานแสดงแยกกัน
 
 journal.window.health.importer.open.import = เปิดรายการนำเข้า
 

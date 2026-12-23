@@ -838,7 +838,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ ပြန်ယူခြင်း မပြီးခဲ့ပါ။
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ဤဂျာနယ်ကို ဝန်ဆောင်မှုပေါ်ရှိ အရန်မိတ္တူနှင့် ချိတ်ထားပြီးဖြစ်သည်။
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ဤဂျာနယ်ကို sol pbc လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူနှင့် ချိတ်ထားပြီးဖြစ်သည်။
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ဤဂျာနယ်က ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို ဦးစွာ စရမည်။
 
@@ -2988,7 +2988,7 @@ journal.window.import.progress.time.seconds = { $seconds } စက္ကန့်
 
 journal.window.import.progress.time.stage.total = { $stage_time } (စုစုပေါင်း { $total_time })
 
-journal.window.import.removal.date.imported = { $day } တွင် ထည့်သွင်းခဲ့သည်
+journal.window.import.removal.date.imported = ထည့်သွင်းခဲ့သည်: { $day }
 
 journal.window.import.removal.items.body.day = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်
 

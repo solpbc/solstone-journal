@@ -28,8 +28,6 @@ pub(crate) use activity_carrier::android_process_name;
 pub use stage_retirement::{StageRemovalEffect, StageRetirement, StageRetirementReceipt};
 #[cfg(unix)]
 pub mod teardown_preparation;
-#[cfg(target_os = "linux")]
-pub(crate) use activity_carrier::retire_recovered;
 pub use activity_carrier::{
     ActivityCarrierPreparationFailure, ActivityCarrierPreparationReceipt,
     ActivityCarrierRetirement, ActivityCarrierRetirementEffect, ActivityCarrierRetirementReceipt,

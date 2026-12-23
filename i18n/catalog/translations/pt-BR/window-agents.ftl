@@ -2586,7 +2586,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = a restauração a partir do backup criptografado não terminou.
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = Este diário já tem um vínculo de backup hospedado.
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = este diário já está vinculado ao backup criptografado, operado por sol pbc.
 
 journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Este diário precisa iniciar primeiro a transferência da restauração hospedada dele.
 
@@ -3469,7 +3469,7 @@ journal.window.pin.offer.pinned = { $view ->
        *[other] { $view_name } está fixado.
     }
 
-journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes em quem falou.
+journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes na página de quem falou.
 
 journal.window.pin.offer.speakers.text = seu diário agora tem vozes sem nome na página de quem falou.
 

@@ -7,9 +7,7 @@
 use std::ffi::OsStr;
 use std::sync::Arc;
 
-use solstone_core_backup::archive_readback::{
-    ExactArchiveFile, OwnedReadOperation, ReadOperation, ReadbackFailure,
-};
+use solstone_core_backup::archive_readback::{ExactArchiveFile, ReadOperation, ReadbackFailure};
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_journal_io::activity_obligations::observe_with_carrier;
 use solstone_core_journal_io::media::{
@@ -37,19 +35,19 @@ use crate::ledger::writer::{
 use crate::restore::owned::RestoreRegisterRefusal;
 use crate::restore::owned::read::RestoreRead;
 use crate::restore_prepared::PreparedRestore;
-use solstone_core_backup_runtime::engine::QualifiedArchiveRecoveryBinding;
 use solstone_core_retention::restore_intent::{
     AttemptEffects, CurrentContent, Obligation, PublicationDecision, RESTORE_DOWNLOAD_LEAF,
     RecoveryDecision, RegisterDecision, RepairHold, RestoreIntent, StageEvidence,
     content_observation, inspect_recovery, selected_name,
 };
 
+/// What a hold carries is read through `Debug`, by the facts reports.
 #[derive(Debug)]
 pub(super) enum Hold {
-    Admission(String),
-    Repair(RepairHold),
+    Admission(#[allow(dead_code)] String),
+    Repair(#[allow(dead_code)] RepairHold),
     Obligations,
-    Store(StoreProblem),
+    Store(#[allow(dead_code)] StoreProblem),
     StorePublication,
     Marker,
     Ledger,
@@ -62,72 +60,21 @@ use observation::observe_restore_obligations;
 
 enum Admission<'operation, 'clock> {
     Readback(&'operation ReadOperation<'clock>),
-    Recovery(
-        &'operation OwnedReadOperation,
-        &'operation QualifiedArchiveRecoveryBinding,
-    ),
     #[cfg(all(test, feature = "full-tests", any(unix, windows)))]
     LocalTest(&'operation std::cell::Cell<bool>),
 }
 
-impl<'operation, 'clock> Admission<'operation, 'clock> {
-    fn for_read(
-        operation: &'operation impl RestoreRead<'clock>,
-        binding: Option<&'operation QualifiedArchiveRecoveryBinding>,
-    ) -> Self {
-        match (binding, operation.as_owned()) {
-            (Some(binding), Some(operation)) => Self::Recovery(operation, binding),
-            _ => Self::Readback(operation.as_read()),
-        }
-    }
-
+impl Admission<'_, '_> {
     fn operation(&self) -> Option<&ReadOperation<'_>> {
         match self {
             Self::Readback(operation) => Some(operation),
-            Self::Recovery(operation, _) => Some(operation.as_read()),
             #[cfg(all(test, feature = "full-tests", any(unix, windows)))]
             Self::LocalTest(_) => None,
         }
     }
 
-    fn attach(&self, intent: &mut RestoreIntent) -> Result<(), Hold> {
-        if let Self::Recovery(operation, binding) = self {
-            binding
-                .revalidate_for_read(operation)
-                .map_err(|error| Hold::Admission(error.to_string()))?;
-            // Only this fresh, unpersisted initial value reaches attachment.
-            if intent.recovery_binding.is_some()
-                || intent.outcome.is_some()
-                || intent.confirmed.is_some()
-                || intent.marker != Obligation::Pending
-                || intent.event_recorded != Obligation::Pending
-                || intent.cleanup != Obligation::Pending
-                || intent.event.files.len() != 1
-                || !intent
-                    .event
-                    .files
-                    .first()
-                    .is_some_and(|file| file.disposition == RestoreDisposition::Unattempted)
-            {
-                return Err(Hold::Repair(RepairHold::InvalidIntent));
-            }
-            intent.recovery_binding = Some(binding.data().clone());
-            intent.validate().map_err(Hold::Repair)?;
-        }
-        Ok(())
-    }
-
     fn check(&self) -> Result<(), Hold> {
         match self {
-            Self::Recovery(operation, binding) => {
-                binding
-                    .revalidate_for_read(operation)
-                    .map_err(|error| Hold::Admission(error.to_string()))?;
-                operation
-                    .as_read()
-                    .revalidate_admission()
-                    .map_err(|error| Hold::Admission(error.to_string()))
-            }
             Self::Readback(operation) => operation
                 .revalidate_admission()
                 .map_err(|error| Hold::Admission(error.to_string())),
@@ -181,8 +128,12 @@ impl Owner<'_, '_> {
 enum StagingEvidence {
     None,
     Stage(OwnedMediaFailure<Option<MediaStage>>),
-    Target(OwnedMediaFailure<MediaStage>),
-    Unconsumed(MediaStage),
+    Target {
+        _failure: OwnedMediaFailure<MediaStage>,
+    },
+    Unconsumed {
+        _stage: MediaStage,
+    },
     Readback {
         failure: ReadbackFailure,
         cleanup: Cleanup,
@@ -193,8 +144,8 @@ enum StagingEvidence {
 
 #[must_use]
 pub(crate) struct StagingFailure {
-    carrier: Arc<RootActivityCarrier>,
-    destination: PreparedRestore,
+    _carrier: Arc<RootActivityCarrier>,
+    _destination: PreparedRestore,
     evidence: StagingEvidence,
     hold: Hold,
 }
@@ -351,34 +302,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         witness: ArchiveWitness,
         required_capacity: u64,
     ) -> Result<Self, Box<StagingFailure>> {
-        Self::read_source(
-            destination,
-            operation,
-            witness,
-            required_capacity,
-            None,
-            None,
-        )
-    }
-
-    pub(crate) fn read_with_recovery(
-        destination: PreparedRestore,
-        operation: &'operation mut impl RestoreRead<'clock>,
-        witness: ArchiveWitness,
-        required_capacity: u64,
-        recovery: Option<&'operation QualifiedArchiveRecoveryBinding>,
-    ) -> Result<Self, Box<StagingFailure>> {
-        if recovery.is_none() {
-            return Self::read(destination, operation, witness, required_capacity);
-        }
-        Self::read_source(
-            destination,
-            operation,
-            witness,
-            required_capacity,
-            None,
-            recovery,
-        )
+        Self::read_source(destination, operation, witness, required_capacity, None)
     }
 
     pub(crate) fn read_legacy(
@@ -387,7 +311,6 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         witness: ArchiveWitness,
         required_capacity: u64,
         binding: LegacyRestoreBinding,
-        recovery: Option<&'operation QualifiedArchiveRecoveryBinding>,
     ) -> Result<Self, Box<StagingFailure>> {
         Self::read_source(
             destination,
@@ -395,7 +318,6 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
             witness,
             required_capacity,
             Some(binding),
-            recovery,
         )
     }
 
@@ -405,19 +327,15 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         witness: ArchiveWitness,
         required_capacity: u64,
         legacy_binding: Option<LegacyRestoreBinding>,
-        recovery: Option<&'operation QualifiedArchiveRecoveryBinding>,
     ) -> Result<Self, Box<StagingFailure>> {
         let carrier = Arc::clone(operation.as_read().carrier());
         let owner = Owner {
             carrier,
             destination,
-            admission: Admission::for_read(operation, recovery),
+            admission: Admission::Readback(operation.as_read()),
             media: None,
         };
         let preflight = (|| {
-            if recovery.is_some() && operation.as_owned().is_none() {
-                return Err(Hold::Repair(RepairHold::UnboundWitness));
-            }
             if !Arc::ptr_eq(operation.as_read().journal_root(), owner.root()) {
                 return Err(Hold::Repair(RepairHold::UnboundWitness));
             }
@@ -475,8 +393,8 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         })();
         let fail = |owner: Owner<'_, '_>, hold, evidence| {
             Box::new(StagingFailure {
-                carrier: owner.carrier,
-                destination: owner.destination,
+                _carrier: owner.carrier,
+                _destination: owner.destination,
                 evidence,
                 hold,
             })
@@ -502,7 +420,11 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
             .and_then(|()| owner.native_check())
             .and_then(|()| owner.admission.check())
         {
-            return Err(fail(owner, hold, StagingEvidence::Unconsumed(stage)));
+            return Err(fail(
+                owner,
+                hold,
+                StagingEvidence::Unconsumed { _stage: stage },
+            ));
         }
         let observation = match stage.observation() {
             Ok(observation) => observation,
@@ -510,7 +432,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
                 return Err(fail(
                     owner,
                     Hold::Admission(error.to_string()),
-                    StagingEvidence::Unconsumed(stage),
+                    StagingEvidence::Unconsumed { _stage: stage },
                 ));
             }
         };
@@ -520,7 +442,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
                 return Err(fail(
                     owner,
                     Hold::Admission(error.error.to_string()),
-                    StagingEvidence::Target(error),
+                    StagingEvidence::Target { _failure: error },
                 ));
             }
         };
@@ -541,8 +463,8 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
                 // refuses unless the writer is known to have been reaped.
                 let cleanup = failure.cleanup();
                 return Err(Box::new(StagingFailure {
-                    carrier,
-                    destination,
+                    _carrier: carrier,
+                    _destination: destination,
                     hold: Hold::Admission(failure.to_string()),
                     evidence: StagingEvidence::Readback { failure, cleanup },
                 }));
@@ -559,13 +481,13 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
         let owner = Owner {
             carrier,
             destination,
-            admission: Admission::for_read(operation, recovery),
+            admission: Admission::Readback(operation.as_read()),
             media: Some(media),
         };
         if let Err(hold) = owner.native_check().and_then(|()| owner.admission.check()) {
             return Err(Box::new(StagingFailure {
-                carrier: owner.carrier,
-                destination: owner.destination,
+                _carrier: owner.carrier,
+                _destination: owner.destination,
                 evidence: owner
                     .media
                     .map_or(StagingEvidence::None, StagingEvidence::Prepared),
@@ -788,7 +710,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
             {
                 return Err(Hold::Repair(RepairHold::MarkChanged));
             }
-            let mut intent = if let Some(binding) = legacy_binding {
+            let intent = if let Some(binding) = legacy_binding {
                 RestoreIntent::new_legacy(
                     binding,
                     witness,
@@ -806,7 +728,6 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
                 )
             }
             .map_err(Hold::Repair)?;
-            result.owner.admission.attach(&mut intent)?;
             #[cfg(all(test, feature = "full-tests", any(unix, windows)))]
             tests::checkpoint(tests::Point::AfterInitialMark);
             let claims = OutputClaims::acquire(
@@ -889,7 +810,7 @@ impl<'operation, 'clock> StagedRestore<'operation, 'clock> {
             // Preserve the native receipt/effect even when successor validation fails.
             recorded?;
             result.persist()?;
-            result.finish(&claims, &commit, time, options, false)
+            result.finish(&claims, &commit, time, options)
         })
     }
 }
@@ -921,13 +842,8 @@ impl TransactionOutcome<'_, '_> {
         commit: &SegmentCommit<'_>,
         time: u64,
         options: LockOptions,
-        replay: bool,
     ) -> Result<(), Hold> {
         if self.record()?.intent.no_effect_outcome() {
-            if replay {
-                // Saved dispositions do not reconstruct the prepared source.
-                return Err(Hold::Retirement);
-            }
             return self.finish_no_effect(commit, time);
         }
         let intent = &self.record()?.intent;
@@ -955,8 +871,8 @@ impl TransactionOutcome<'_, '_> {
             )
         });
         // Invalidate this invocation's observed effect even if the later catalog
-        // is degraded. Replay never uses history to authorize missing media.
-        if !replay && changed_day && intent.marker != Obligation::Complete {
+        // is degraded.
+        if changed_day && intent.marker != Obligation::Complete {
             self.owner.effect_check(commit)?;
             self.bump_marker(options)?;
             self.record_mut()?.intent.marker = Obligation::Complete;
@@ -966,19 +882,7 @@ impl TransactionOutcome<'_, '_> {
             return Err(Hold::Repair(RepairHold::UncertainContent));
         }
         if missing_parent_sync && !cfg!(windows) {
-            if !replay {
-                return Err(Hold::Retirement);
-            }
-            self.live_matches()?;
-            if self.owner.destination.live().sync().is_ok() {
-                self.record_mut()?
-                    .intent
-                    .advance_parent_durability()
-                    .map_err(Hold::Repair)?;
-                self.persist()?;
-            } else {
-                return Err(Hold::Retirement);
-            }
+            return Err(Hold::Retirement);
         }
         let decision = self.inspect()?;
         let successful = decision.event.files.iter().all(|file| {
@@ -995,8 +899,6 @@ impl TransactionOutcome<'_, '_> {
                 self.record_mut()?.intent.marker = Obligation::Complete;
                 self.persist()?;
             }
-        } else if replay && decision.publication == PublicationDecision::Missing {
-            return Err(Hold::Repair(RepairHold::PublishedContentMissing));
         }
         if self.record()?.intent.event_recorded != Obligation::Complete {
             self.effect_check(commit)?;
@@ -1026,17 +928,6 @@ impl TransactionOutcome<'_, '_> {
                     Admission::Readback(read) => {
                         conditional_retire_restored(RestoredMarkMutation {
                             read,
-                            operation: &intent.event,
-                            confirmed: &confirmed_live,
-                            plan,
-                            claims,
-                            commit,
-                        })
-                        .map_err(RestoreRegisterRefusal::Restored)
-                    }
-                    Admission::Recovery(read, _) => {
-                        conditional_retire_restored(RestoredMarkMutation {
-                            read: read.as_read(),
                             operation: &intent.event,
                             confirmed: &confirmed_live,
                             plan,
@@ -1372,87 +1263,6 @@ impl TransactionOutcome<'_, '_> {
     fn bump_marker(&mut self, _: LockOptions) -> Result<(), Hold> {
         Err(Hold::Marker)
     }
-}
-
-/// Replay advances metadata only. Missing/unowned stages never mint a new attempt.
-pub(super) fn replay<'operation, 'clock>(
-    destination: PreparedRestore,
-    operation: &'operation ReadOperation<'clock>,
-    operation_id: &str,
-    time: u64,
-    options: LockOptions,
-) -> TransactionOutcome<'operation, 'clock> {
-    let owner = Owner {
-        carrier: Arc::clone(operation.carrier()),
-        destination,
-        admission: Admission::Readback(operation),
-        media: None,
-    };
-    replay_local(owner, operation_id, time, options)
-}
-
-fn replay_local<'operation, 'clock>(
-    owner: Owner<'operation, 'clock>,
-    operation_id: &str,
-    time: u64,
-    options: LockOptions,
-) -> TransactionOutcome<'operation, 'clock> {
-    TransactionOutcome::new(owner).run(|result| {
-        result.owner.native_check()?;
-        result.owner.admission.check()?;
-        let store = match RestoreIntentStore::create(Arc::clone(result.owner.carrier.activity())) {
-            Ok(store) => store,
-            Err(failure) => {
-                result.store_failure = Some(failure);
-                return Err(Hold::StorePublication);
-            }
-        };
-        let observed = match store.read(operation_id) {
-            Ok(Some(observed)) => observed,
-            value => {
-                result.store_failure = Some(StoreAdmissionFailure {
-                    owner: Box::new(store),
-                    problem: StoreProblem::Changed,
-                });
-                return Err(match value {
-                    Err(error) => Hold::Store(error),
-                    _ => Hold::Repair(RepairHold::UnreadableIntent),
-                });
-            }
-        };
-        result.record = Some(Record {
-            store: Some(store),
-            intent: observed.intent.clone(),
-            persisted: Some(observed.intent),
-            writes: Vec::new(),
-        });
-        let intent = &result.record()?.intent;
-        if intent.destination != *result.owner.destination.destination()
-            || intent.locator != *result.owner.destination.locator()
-            || matches!(result.owner.admission, Admission::Readback(operation)
-                    if intent.legacy_binding.as_ref().map(|binding| binding.repository_id.as_str())
-                        .or(intent.witness.repository_id.as_deref()) != Some(operation.repository_id()))
-        {
-            return Err(Hold::Repair(RepairHold::DestinationChanged));
-        }
-        let claims = OutputClaims::acquire(
-            intent.output_paths(result.owner.root().canonical_path()),
-            options,
-        )
-        .map_err(|_| Hold::Repair(RepairHold::ClaimsUnavailable))?;
-        let commit = claims
-            .commit(result.owner.destination.live().diagnostic_path())
-            .map_err(|_| Hold::Repair(RepairHold::DestinationChanged))?;
-        if claims
-            .segment_identity(result.owner.destination.live().diagnostic_path())
-            .map_err(|_| Hold::Repair(RepairHold::DestinationChanged))?
-            != result.owner.destination.live().object_identity()
-        {
-            return Err(Hold::Repair(RepairHold::DestinationChanged));
-        }
-        result.effect_check(&commit)?;
-        result.finish(&claims, &commit, time, options, true)
-    })
 }
 
 #[cfg(all(test, feature = "full-tests", any(unix, windows)))]

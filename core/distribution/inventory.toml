@@ -2556,6 +2556,22 @@ targets = ["linux-x86_64", "linux-aarch64", "macos-arm64", "windows-x86_64", "wi
 [[entry]]
 kind = "copy"
 class = "notice"
+source = "core/crates/solstone-core-indexer-store/src/word_search/data/LICENSE"
+dest = "share/licenses/search/icu-word-segmentation-LICENSE.txt"
+mode = 420
+targets = ["linux-x86_64", "linux-aarch64", "macos-arm64", "windows-x86_64", "windows-aarch64"]
+
+[[entry]]
+kind = "copy"
+class = "notice"
+source = "core/crates/solstone-core-indexer-store/src/word_search/data/JIEBA-DICTIONARY-LICENSE"
+dest = "share/licenses/search/jieba-dictionary-LICENSE.txt"
+mode = 420
+targets = ["linux-x86_64", "linux-aarch64", "macos-arm64", "windows-x86_64", "windows-aarch64"]
+
+[[entry]]
+kind = "copy"
+class = "notice"
 source = "core/distribution/model-notices.md"
 dest = "share/licenses/models/NOTICE.md"
 mode = 420

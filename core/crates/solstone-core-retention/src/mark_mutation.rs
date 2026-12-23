@@ -33,12 +33,6 @@ use crate::review_context::{
     CheckedReviewContext, ReviewRefusal, check_marks, read_at_health, revalidate_health,
 };
 
-mod recovered;
-pub use recovered::{
-    RecoveredRestoredMarkMutation, RecoveredRestoredMarkRefusal,
-    conditional_retire_recovered_restored,
-};
-
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MutationStatus {
@@ -700,7 +694,6 @@ pub enum RestoredMarkRefusal {
     Segment(solstone_core_segment::SegmentError),
     Bound(Box<BoundMutationRefusal>),
     Intent(crate::restore_intent::RepairHold),
-    Recovery(Box<solstone_core_journal_io::archive_recovery::RecoveryPopulationFailure>),
 }
 
 impl From<io::Error> for RestoredMarkRefusal {
@@ -712,93 +705,6 @@ impl From<BoundMutationRefusal> for RestoredMarkRefusal {
     fn from(error: BoundMutationRefusal) -> Self {
         Self::Bound(Box::new(error))
     }
-}
-
-#[cfg(any(unix, windows))]
-enum RestoredAdmission<'a, 'clock> {
-    Live(&'a solstone_core_backup::archive_readback::ReadOperation<'clock>),
-    #[cfg(target_os = "linux")]
-    Recovered {
-        reservation: &'a solstone_core_journal_io::archive_recovery::RecoveredArchiveReservation,
-        destination: &'a crate::restore_intent::DestinationObservation,
-    },
-}
-
-#[cfg(any(unix, windows))]
-impl RestoredAdmission<'_, '_> {
-    fn root(&self) -> &std::sync::Arc<JournalRoot> {
-        match self {
-            Self::Live(read) => read.journal_root(),
-            #[cfg(target_os = "linux")]
-            Self::Recovered { reservation, .. } => reservation.root(),
-        }
-    }
-
-    fn repository_id(&self) -> &str {
-        match self {
-            Self::Live(read) => read.repository_id(),
-            #[cfg(target_os = "linux")]
-            Self::Recovered { reservation, .. } => reservation.binding().repository_id(),
-        }
-    }
-
-    fn revalidate(&self) -> Result<(), RestoredMarkRefusal> {
-        match self {
-            Self::Live(read) => read
-                .revalidate_admission()
-                .map_err(RestoredMarkRefusal::Readback),
-            #[cfg(target_os = "linux")]
-            Self::Recovered { reservation, .. } => reservation
-                .revalidate_current_population()
-                .map(|_census| ())
-                .map_err(RestoredMarkRefusal::Recovery),
-        }
-    }
-
-    fn check_destination(
-        &self,
-        parent: &solstone_core_journal_io::media::MediaDirectory,
-        directory: &solstone_core_journal_io::media::MediaDirectory,
-    ) -> Result<(), RestoredMarkRefusal> {
-        #[cfg(not(target_os = "linux"))]
-        let _directories = (parent, directory);
-        match self {
-            Self::Live(_) => Ok(()),
-            #[cfg(target_os = "linux")]
-            Self::Recovered {
-                reservation,
-                destination,
-            } => {
-                if destination.root != reservation.root().identity().observation_id()
-                    || destination.parent != parent.identity()
-                    || destination.segment != directory.identity()
-                {
-                    return Err(RestoredMarkRefusal::Changed);
-                }
-                Ok(())
-            }
-        }
-    }
-}
-
-#[cfg(any(unix, windows))]
-struct RestoredFacts<'a, 'clock> {
-    admission: RestoredAdmission<'a, 'clock>,
-    operation: &'a crate::archive_catalog::RestoreOperation,
-    confirmed: &'a solstone_core_journal_io::media::MediaObservation,
-    plan: &'a PlannedMarkMutation,
-    claims: &'a solstone_core_segment::output_attempt::OutputClaims,
-    commit: &'a solstone_core_segment::output_attempt::SegmentCommit<'a>,
-}
-
-// Keep the actual exclusion and descendant handles through a recovered postcheck.
-#[cfg(any(unix, windows))]
-struct RestoredMutationGuard {
-    _directory: std::sync::Arc<solstone_core_journal_io::media::MediaDirectory>,
-    _parent: std::sync::Arc<solstone_core_journal_io::media::MediaDirectory>,
-    _owner: solstone_core_segment::RetainedOwnerDeletion,
-    _health: HealthDirectory,
-    _lock: BoundParentLock,
 }
 
 /// Retire only the deterministic remainder after exact durable restore evidence.
@@ -813,22 +719,14 @@ pub fn conditional_retire_restored(
     }
     #[cfg(any(unix, windows))]
     {
-        let facts = RestoredFacts {
-            admission: RestoredAdmission::Live(input.read),
-            operation: input.operation,
-            confirmed: input.confirmed,
-            plan: input.plan,
-            claims: input.claims,
-            commit: input.commit,
-        };
-        mutate_restored(&facts).map(|(outcome, _guard)| outcome)
+        mutate_restored(&input)
     }
 }
 
 #[cfg(any(unix, windows))]
 fn mutate_restored(
-    input: &RestoredFacts<'_, '_>,
-) -> Result<(BoundMutationOutcome, RestoredMutationGuard), RestoredMarkRefusal> {
+    input: &RestoredMarkMutation<'_, '_>,
+) -> Result<BoundMutationOutcome, RestoredMarkRefusal> {
     use solstone_core_journal_io::media::MediaDirectory;
     use solstone_core_segment::RetainedOwnerDeletion;
     use std::sync::Arc;
@@ -869,15 +767,15 @@ fn mutate_restored(
         .cloned()
         .collect::<Vec<_>>();
     if input.operation.operation_id.is_empty()
-        || input.admission.repository_id() != offer.proof.repository_id
+        || input.read.repository_id() != offer.proof.repository_id
         || PlannedMarkMutation::remainder(expected, &remaining)
             .map_err(|_| RestoredMarkRefusal::InvalidPlan)?
             != *input.plan
     {
         return Err(RestoredMarkRefusal::InvalidPlan);
     }
-    let root = input.admission.root();
-    input.admission.revalidate()?;
+    let root = input.read.journal_root();
+    revalidate_read(input.read)?;
     let target = &offer.proof.target;
     let relative = crate::layout::segment_rel_with_layout(
         &target.day,
@@ -902,7 +800,7 @@ fn mutate_restored(
         65_536,
     )
     .map_err(RestoredMarkRefusal::Segment)?;
-    revalidate_restored(input, file, &directory, &parent, &owner, &segment)?;
+    revalidate_restored(input, file, &directory, &owner, &segment)?;
     let health = open_health(root, OsStr::new("health"), root.canonical_path())
         .map_err(|error| BoundMutationRefusal::Review(ReviewRefusal::Read(error)))?
         .ok_or(BoundMutationRefusal::Review(ReviewRefusal::RootChanged))?;
@@ -910,38 +808,34 @@ fn mutate_restored(
     let status = apply(&mut register, input.plan)
         .map_err(|error| BoundMutationRefusal::Review(ReviewRefusal::Register(error)))?;
     let result = ConditionalResult { status, register };
-    revalidate_restored(input, file, &directory, &parent, &owner, &segment)?;
-    let outcome = if status == MutationStatus::Applied {
-        publish_bound(root, &health, &lock, result).map_err(RestoredMarkRefusal::from)?
+    revalidate_restored(input, file, &directory, &owner, &segment)?;
+    if status == MutationStatus::Applied {
+        publish_bound(root, &health, &lock, result).map_err(RestoredMarkRefusal::from)
     } else {
         revalidate_health(root, &health).map_err(BoundMutationRefusal::from)?;
         lock.revalidate_bound(&health, OsStr::new("retention-marks.json.lock"))
             .map_err(BoundMutationRefusal::Lock)?;
-        BoundMutationOutcome::Unchanged(result)
-    };
-    Ok((
-        outcome,
-        RestoredMutationGuard {
-            _directory: directory,
-            _parent: parent,
-            _owner: owner,
-            _health: health,
-            _lock: lock,
-        },
-    ))
+        Ok(BoundMutationOutcome::Unchanged(result))
+    }
+}
+
+#[cfg(any(unix, windows))]
+fn revalidate_read(
+    read: &solstone_core_backup::archive_readback::ReadOperation<'_>,
+) -> Result<(), RestoredMarkRefusal> {
+    read.revalidate_admission()
+        .map_err(RestoredMarkRefusal::Readback)
 }
 
 #[cfg(any(unix, windows))]
 fn revalidate_restored(
-    input: &RestoredFacts<'_, '_>,
+    input: &RestoredMarkMutation<'_, '_>,
     file: &crate::archive_proof::ArchiveFileProof,
     directory: &solstone_core_journal_io::media::MediaDirectory,
-    parent: &solstone_core_journal_io::media::MediaDirectory,
     owner: &solstone_core_segment::RetainedOwnerDeletion,
     segment: &Path,
 ) -> Result<(), RestoredMarkRefusal> {
-    input.admission.revalidate()?;
-    input.admission.check_destination(parent, directory)?;
+    revalidate_read(input.read)?;
     directory.revalidate()?;
     if input.claims.segment_identity(segment)? != directory.object_identity()
         || owner.state().map_err(RestoredMarkRefusal::Segment)?
@@ -973,7 +867,7 @@ fn revalidate_restored(
         .as_ref()
         .ok_or(RestoredMarkRefusal::InvalidPlan)?
         .proof;
-    let catalog = crate::archive_catalog::read_complete_catalog(input.admission.root())
+    let catalog = crate::archive_catalog::read_complete_catalog(input.read.journal_root())
         .map_err(RestoredMarkRefusal::Catalog)?;
     check_restored_catalog(&catalog, proof, file, input.operation)?;
     directory.revalidate()?;
@@ -982,8 +876,7 @@ fn revalidate_restored(
     {
         return Err(RestoredMarkRefusal::Changed);
     }
-    input.admission.check_destination(parent, directory)?;
-    input.admission.revalidate()
+    revalidate_read(input.read)
 }
 
 #[cfg(any(unix, windows))]
@@ -1036,14 +929,14 @@ fn check_restored_catalog(
 
 /// One short phase under the existing register protocol. Never spans bookkeeping.
 #[cfg(any(unix, windows))]
-pub(crate) struct CheckedMarkGuard<'a, 'op> {
+pub(crate) struct CheckedMarkGuard<'a> {
     checked: &'a CheckedReviewContext,
     lock: BoundParentLock,
-    archive: Option<crate::archive_approval::ArchiveApprovalRef<'a, 'op>>,
+    archive: Option<&'a crate::archive_approval::OwnedArchiveApprovalBatch>,
 }
 
 #[cfg(any(unix, windows))]
-impl<'a, 'op> CheckedMarkGuard<'a, 'op> {
+impl<'a> CheckedMarkGuard<'a> {
     pub(crate) fn acquire(checked: &'a CheckedReviewContext) -> Result<Self, BoundMutationRefusal> {
         let (lock, register) = begin_bound_read(checked.root(), checked.health())?;
         check_marks(
@@ -1060,7 +953,7 @@ impl<'a, 'op> CheckedMarkGuard<'a, 'op> {
 
     pub(crate) fn acquire_archive(
         checked: &'a CheckedReviewContext,
-        archive: crate::archive_approval::ArchiveApprovalRef<'a, 'op>,
+        archive: &'a crate::archive_approval::OwnedArchiveApprovalBatch,
     ) -> Result<Self, BoundMutationRefusal> {
         Self::check_archive(checked, archive)?;
         let (lock, register) = begin_bound_read(checked.root(), checked.health())?;
@@ -1078,7 +971,7 @@ impl<'a, 'op> CheckedMarkGuard<'a, 'op> {
 
     fn check_archive(
         checked: &CheckedReviewContext,
-        archive: crate::archive_approval::ArchiveApprovalRef<'_, '_>,
+        archive: &crate::archive_approval::OwnedArchiveApprovalBatch,
     ) -> Result<(), BoundMutationRefusal> {
         if !std::sync::Arc::ptr_eq(checked.root_arc(), archive.journal_root())
             || checked

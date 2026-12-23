@@ -440,7 +440,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = ఇంకా ఏ �
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = స్థితిని లోడ్ చేయలేకపోయింది
 
-journal.window.health.history.caught.up.since = చరిత్ర { $day } వరకు తాజాగా ఉంది
+journal.window.health.history.caught.up.since = చరిత్రలో { $day } నుండి అన్నీ పూర్తయ్యాయి
 
 journal.window.health.history.cost.consent = పాత సెగ్మెంట్‌లు { $recordings }, రోజువారీ అవుట్‌పుట్‌లు { $day_outputs }, కార్యకలాపాలు { $activities } పూర్తి చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను వాడుతుంది. మీ ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 

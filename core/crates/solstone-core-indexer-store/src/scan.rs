@@ -45,7 +45,7 @@ use crate::calendar::{
 };
 use crate::chunk_sources::{
     CHUNK_SOURCES_LOOKUP_ROWIDS, chunk_path_lookup_ready, delete_chunk_source_rowids,
-    record_chunk_source, require_chunk_path_lookup,
+    record_searchable_chunk, require_chunk_path_lookup,
 };
 use crate::classification::{FacetDeclarationSet, classify_source};
 use crate::classification_batch::{Counts, ResumeCount, classify_one_batch_checked};
@@ -1060,6 +1060,7 @@ fn scan_journal_pass(
         }
         log::warn!(target: "solstone::indexer", "scan receipt not recorded: {error}");
     }
+    crate::word_search::advance(&mut conn, checkpoint, true);
     Ok(report)
 }
 
@@ -3128,11 +3129,12 @@ fn insert_entity_search_rows(
                 row.time_bucket,
             ],
         )?;
-        record_chunk_source(
+        record_searchable_chunk(
             conn,
-            None,
+            conn.last_insert_rowid(),
             Some(row.path.as_str()),
             Some(row.stream.as_str()),
+            &row.content,
         )?;
     }
     Ok(())
@@ -3506,12 +3508,14 @@ fn index_file(
                 )
             })?;
         }
-        record_chunk_source(conn, Some(rowid), Some(rel), stream.as_deref()).map_err(|error| {
-            solstone_core_cli_copy::MessageDetail::message(
-                "journal.cli.journal.indexer.files.chunk.source.mapping",
-                [("rel", &(rel)), ("error", &(error))],
-            )
-        })?;
+        record_searchable_chunk(conn, rowid, Some(rel), stream.as_deref(), content).map_err(
+            |error| {
+                solstone_core_cli_copy::MessageDetail::message(
+                    "journal.cli.journal.indexer.files.chunk.source.mapping",
+                    [("rel", &(rel)), ("error", &(error))],
+                )
+            },
+        )?;
     }
     replace_chunk_classification(conn, &classification).map_err(|error| {
         error.diagnostic().context_slot(
@@ -9322,6 +9326,9 @@ not json
     fn scan_runs_a_bounded_fts_merge_budget_until_converged() {
         let root = temp_root("bounded-fts-merge");
         let mut conn = open_index(&root).expect("open fragmented index");
+        // Seed legacy FTS segments before installing the projection triggers.
+        // SQLite batches shadow-table writes differently once triggers exist.
+        crate::word_search::clear_schema(&conn).expect("seed the legacy layout");
         seed_fragmented_chunks(&mut conn);
         let before = fts_segment_count(&conn);
         assert!(before > 2, "fragmented bed has multiple FTS segments");

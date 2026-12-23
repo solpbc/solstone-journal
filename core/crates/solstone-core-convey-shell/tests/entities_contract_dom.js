@@ -1099,6 +1099,69 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(p.loads.length, 0);
   });
 
+  await test('a facet with nothing attached shows what can be starred there, and offers an add', async () => {
+    const reads = {
+      starrable: { attached: [], detected: [{ name: 'Rosalind', type: 'Person', count: 2, last_seen: '20261101' }], hidden: [] },
+      cleared: { attached: [], detected: [], hidden: [{ name: 'Noise', type: 'Tool', count: 1, last_seen: '20261101' }] },
+      unreadable: { attached: [], detected: [], hidden: [], hidden_unreadable: true },
+      bare: { attached: [], detected: [], hidden: [], hidden_unreadable: false },
+    };
+    const base = journal(env.copy);
+    const answers = (url, opts) => {
+      const { pathname } = new URL(url, ORIGIN);
+      if (pathname === '/app/settings/api/facets') {
+        return { facets: ['work', ...Object.keys(reads)].map((name) => ({ name, title: name, color: '#2f6fdd' })) };
+      }
+      if (pathname === '/app/entities/api/starrable/detected/hide') return { search_queued: true };
+      const facet = /^\/app\/entities\/api\/([^/]+)$/.exec(pathname)?.[1];
+      return reads[facet] || base(url, opts);
+    };
+    const adds = (p, host) => p.byId(host).querySelectorAll('a').map((a) => a.getAttribute('href') || a.href);
+    const addTo = (facet) => `/app/settings/facets/${facet}?add=name#clues`;
+    // The summary counts none of these facets, so only the facet's own read can tell them apart.
+    for (const facet of ['starrable', 'cleared', 'unreadable']) {
+      const p = await boot(env, `/app/entities/?facet=${facet}`, { answers });
+      assert.ok(p.visible('entities-list-view'), `${facet}: the list is shown`);
+      assert.ok(!p.visible('facet-entities-empty-view'), `${facet}: not the page-level empty state`);
+      assert.deepStrictEqual(adds(p, 'no-facet-entities'), [addTo(facet)], `${facet}: the cards region offers the add`);
+    }
+    const starrable = await boot(env, '/app/entities/?facet=starrable', { answers });
+    assert.strictEqual(starrable.byId('all-entities-tbody').querySelectorAll('tr').length, 1, 'the detected name can be starred');
+    const cardsLine = (p) => p.byId('no-facet-entities').querySelector('p').textContent;
+    const invitesStar = cardsLine(starrable);
+    assert.strictEqual(invitesStar, env.copy.ENT_CARDS_EMPTY, 'the cards line points at the name below');
+    starrable.byId('all-entities-tbody').querySelector('.ent-hide-btn').click();
+    await settle();
+    assert.notStrictEqual(cardsLine(starrable), invitesStar, 'with the last one hidden, it stops');
+    const bare = await boot(env, '/app/entities/?facet=bare', { answers });
+    assert.ok(bare.visible('facet-entities-empty-view') && !bare.visible('entities-list-view'), 'a facet with nothing to show has the page-level empty state');
+    assert.deepStrictEqual(adds(bare, 'facet-entities-empty-add'), [addTo('bare')]);
+  });
+
+  await test('a facet read that lands or fails after the owner moved to another facet is dropped', async () => {
+    for (const outcome of ['lands', 'fails']) {
+      const base = journal(env.copy);
+      const answers = (url, opts) => {
+        const { pathname } = new URL(url, ORIGIN);
+        if (pathname === '/app/settings/api/facets') return { facets: ['work', 'bare'].map((name) => ({ name, title: name, color: '#2f6fdd' })) };
+        if (pathname === '/app/entities/api/work') return undefined;
+        if (pathname === '/app/entities/api/bare') return { attached: [], detected: [], hidden: [] };
+        return base(url, opts);
+      };
+      const p = await boot(env, '/app/entities/?facet=work', { answers });
+      const work = p.calls.find((call) => call.url === '/app/entities/api/work');
+      p.byId('entities-scope-trigger').click();
+      p.byId('entities-scope-menu').querySelectorAll('[role="option"]')[2].click();
+      await settle();
+      assert.strictEqual(p.location.search, '?facet=bare');
+      if (outcome === 'lands') work.answer({ attached: [{ id: 'w1', name: 'Work One', type: 'Person' }], detected: [], hidden: [] });
+      else work.answer({ error: 'no' }, 500);
+      await settle();
+      assert.ok(p.visible('facet-entities-empty-view') && !p.visible('entities-list-view'), `${outcome}: the facet on screen is the one selected`);
+      assert.strictEqual(p.byId('entities-loading').querySelectorAll('.surface-state--error').length, 0, `${outcome}: no error from the one left`);
+    }
+  });
+
   await test('the detach dialog\'s buttons work after an in-page mount, and closing it keeps focus', async () => {
     const p = await boot(env, '/app/entities/?facet=work#w1');
     const opener = p.doc.createElement('button');

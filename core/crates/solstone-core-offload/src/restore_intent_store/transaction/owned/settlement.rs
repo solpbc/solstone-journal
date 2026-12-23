@@ -13,7 +13,6 @@ use solstone_core_retention::restore_intent::{MarkRetirement, PublicationFacts};
 pub(crate) struct SettlementFailure {
     pub(crate) reason: &'static str,
     pub(crate) source: Option<std::io::Error>,
-    pub(crate) destination: Option<crate::restore_prepared::PreparedRefusal>,
 }
 
 impl SettlementFailure {
@@ -21,7 +20,6 @@ impl SettlementFailure {
         Self {
             reason,
             source: None,
-            destination: None,
         }
     }
 }
@@ -267,16 +265,11 @@ impl DetachedTransaction {
         carrier.revalidate().map_err(|source| SettlementFailure {
             reason: "settlement_owner_changed",
             source: Some(source),
-            destination: None,
         })?;
         self.owner
             .destination
             .revalidate()
-            .map_err(|destination| SettlementFailure {
-                reason: "settlement_destination_changed",
-                source: None,
-                destination: Some(destination),
-            })
+            .map_err(|_| SettlementFailure::refused("settlement_destination_changed"))
     }
 
     pub(crate) fn cleanup_settlement(&mut self) -> Result<(), SettlementFailure> {

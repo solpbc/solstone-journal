@@ -503,6 +503,7 @@ fn insert_chunk(
     let rowid = conn.last_insert_rowid();
     record_activity_membership(conn, rowid, false)?;
     record_chunk_source(conn, Some(rowid), Some(path), Some(stream))?;
+    crate::word_search::project_new_chunk(conn, rowid, content)?;
     Ok(rowid)
 }
 
@@ -690,6 +691,7 @@ fn refresh_recorded(
         let text = render_calendar_note(&note, owner);
         if text != content {
             update.execute(params![text, rowid])?;
+            crate::word_search::project_new_chunk(conn, rowid, &text)?;
         }
     }
     Ok(())
@@ -955,6 +957,7 @@ pub(crate) fn relist(
                     conn.prepare_cached("UPDATE chunks SET content=? WHERE rowid=?")?;
                 for row in listed.iter().filter(|row| row.5.as_ref() != Some(content)) {
                     update.execute(params![content, row.0])?;
+                    crate::word_search::project_new_chunk(conn, row.0, content)?;
                 }
                 continue;
             }

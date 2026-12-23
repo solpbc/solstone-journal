@@ -13,6 +13,8 @@ unsafe_code = "deny"
 [features]
 default = []
 full-tests = []
+# A scripted restic for tests; no shipped build turns it on.
+test-support = []
 # The final iOS app supplies the maintained Go archive.
 ios-linked-bridge = []
 # Isolated Linux/macOS effect harness only; never part of an owner app.

@@ -187,70 +187,6 @@ pub struct RootActivityCarrier {
 }
 
 impl RootActivityCarrier {
-    /// Observes this actual empty reservation and persistent lock. The result is
-    /// immutable data; it never certifies recovery, cooperation or settlement.
-    pub fn observe_recovery_binding(
-        &self,
-        origin: &crate::archive_origin::LocalArchiveOrigin,
-        repository_id: &str,
-    ) -> Result<
-        crate::archive_recovery::ArchiveRecoveryBinding,
-        crate::archive_recovery::RecoveryBindingObservationError,
-    > {
-        use crate::archive_recovery::RecoveryBindingObservationError as E;
-        #[cfg(target_os = "linux")]
-        {
-            if !Arc::ptr_eq(origin.root(), self.journal_root()) {
-                return Err(E::Native(invalid(
-                    "origin belongs to another original root",
-                )));
-            }
-            origin.revalidate().map_err(E::Origin)?;
-            self.activity().revalidate().map_err(E::Activity)?;
-            let matched = self
-                .observation()
-                .validate(self.journal_root())
-                .map_err(E::Native)?;
-            let lock = self
-                .activity()
-                .recovery_lock_observation()
-                .map_err(E::Activity)?;
-            let name = matched
-                .name
-                .to_str()
-                .ok_or_else(|| E::Native(invalid("invalid reservation name")))?;
-            let binding = crate::archive_recovery::ArchiveRecoveryBinding::observed(
-                origin.evidence().clone(),
-                name.into(),
-                matched.identity,
-                lock.clone(),
-                repository_id,
-            )
-            .map_err(E::Native)?;
-            origin.revalidate().map_err(E::Origin)?;
-            if self
-                .observation()
-                .validate(self.journal_root())
-                .map_err(E::Native)?
-                != matched
-                || self
-                    .activity()
-                    .recovery_lock_observation()
-                    .map_err(E::Activity)?
-                    != lock
-            {
-                return Err(E::Native(changed()));
-            }
-            self.activity().revalidate().map_err(E::Activity)?;
-            Ok(binding)
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = (origin, repository_id);
-            Err(E::Unsupported)
-        }
-    }
-
     /// Caller must freshly refuse existing unresolved obligations under this
     /// original activity lease before preparing a new operation. This native
     /// leaf cannot certify the owning catalog/intent/config admission.
@@ -296,9 +232,7 @@ impl RootActivityCarrier {
     }
 
     pub fn observation(&self) -> RootCarrierObservation<'_> {
-        RootCarrierObservation {
-            owner: ObservationOwner::Live(&self.owner),
-        }
+        RootCarrierObservation { owner: &self.owner }
     }
 
     /// Requires actual settlement of every child and HTTP writer and qualified
@@ -495,9 +429,7 @@ impl RootTeardownCarrier {
         self.owner.revalidate_empty()
     }
     pub fn observation(&self) -> RootCarrierObservation<'_> {
-        RootCarrierObservation {
-            owner: ObservationOwner::Live(&self.owner),
-        }
+        RootCarrierObservation { owner: &self.owner }
     }
 
     /// Requires actual child/HTTP settlement and qualified namespace cooperation,
@@ -560,12 +492,7 @@ impl std::fmt::Debug for TeardownCarrierPreparationFailure {
 /// Borrow of one actual prepared root carrier. No saved name or identity can
 /// construct it; the owner and original role remain borrowed throughout census.
 pub struct RootCarrierObservation<'a> {
-    owner: ObservationOwner<'a>,
-}
-
-enum ObservationOwner<'a> {
-    Live(&'a CarrierOwner),
-    Recovered(&'a crate::archive_recovery::RecoveredArchiveReservation),
+    owner: &'a CarrierOwner,
 }
 
 #[derive(Eq, PartialEq)]
@@ -575,22 +502,8 @@ pub(crate) struct CarrierMatch {
 }
 
 impl RootCarrierObservation<'_> {
-    pub(crate) fn recovered(
-        owner: &crate::archive_recovery::RecoveredArchiveReservation,
-    ) -> RootCarrierObservation<'_> {
-        RootCarrierObservation {
-            owner: ObservationOwner::Recovered(owner),
-        }
-    }
-
     pub(crate) fn validate(&self, root: &Arc<JournalRoot>) -> io::Result<CarrierMatch> {
-        let owner = match self.owner {
-            ObservationOwner::Recovered(owner) => {
-                let (name, identity) = owner.match_root(root)?;
-                return Ok(CarrierMatch { name, identity });
-            }
-            ObservationOwner::Live(owner) => owner,
-        };
+        let owner = self.owner;
         if !Arc::ptr_eq(root, owner.activity.journal_root()) {
             return Err(invalid("carrier belongs to another original root"));
         }
@@ -627,15 +540,6 @@ pub struct ActivityCarrierRetirementReceipt {
 }
 
 impl ActivityCarrierRetirementReceipt {
-    pub(crate) fn not_attempted() -> Self {
-        Self {
-            effect: ActivityCarrierRetirementEffect::NotAttempted,
-            root_durability: Durability::Unproven,
-            confirmation: Confirmation::Unverified,
-            failures: Vec::new(),
-        }
-    }
-
     pub fn effect(&self) -> ActivityCarrierRetirementEffect {
         self.effect
     }
@@ -651,46 +555,6 @@ impl ActivityCarrierRetirementReceipt {
     pub fn failures(&self) -> &[io::Error] {
         &self.failures
     }
-}
-
-// Finite adapter for the already physically retained recovered owner. No saved
-// name/identity or public MediaDirectory method can enter this mutation.
-#[cfg(target_os = "linux")]
-pub(crate) fn retire_recovered(
-    owner: &crate::archive_recovery::RecoveredArchiveReservation,
-) -> ActivityCarrierRetirementReceipt {
-    let mut receipt = ActivityCarrierRetirementReceipt::not_attempted();
-    if let Err(error) = owner.revalidate() {
-        receipt.failures.push(io::Error::other(error));
-        return receipt;
-    }
-    let (parent, directory, name) = owner.retirement_directories();
-    receipt.effect = ActivityCarrierRetirementEffect::Attempted;
-    if let Err(error) = platform::remove_directory(&parent.inner, name, &directory.inner) {
-        receipt.failures.push(error);
-        return receipt;
-    }
-    receipt.effect = ActivityCarrierRetirementEffect::Removed;
-    let flush = (|| {
-        step(MediaPrimitive::CarrierRetirementRootSync)?;
-        owner.revalidate_after_removal().map_err(io::Error::other)?;
-        parent.inner.sync()
-    })();
-    match flush {
-        Ok(()) => receipt.root_durability = Durability::Synced,
-        Err(error) => receipt.failures.push(error),
-    }
-    let confirmation = (|| {
-        step(MediaPrimitive::CarrierRetirementConfirmation)?;
-        owner.revalidate_after_removal().map_err(io::Error::other)?;
-        platform::ensure_absent(&parent.inner, name)?;
-        owner.revalidate_after_removal().map_err(io::Error::other)
-    })();
-    match confirmation {
-        Ok(()) => receipt.confirmation = Confirmation::Confirmed,
-        Err(error) => receipt.failures.push(error),
-    }
-    receipt
 }
 
 /// Retire empty root reservations left by owners that no longer exist, such as

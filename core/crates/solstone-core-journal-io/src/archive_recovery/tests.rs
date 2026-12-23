@@ -28,7 +28,6 @@ struct Record {
 }
 
 fn rejects(bytes: &[u8]) {
-    assert!(ArchiveRecoveryBinding::from_json(bytes).is_err());
     assert!(serde_json::from_slice::<ArchiveRecoveryBinding>(bytes).is_err());
     let mut nested = b"{\"binding\":".to_vec();
     nested.extend_from_slice(bytes);
@@ -40,7 +39,10 @@ fn rejects(bytes: &[u8]) {
 fn strict_binding_decode_uses_one_validated_nested_wire() {
     let original = binding();
     let bytes = serde_json::to_vec(&original).unwrap();
-    assert_eq!(ArchiveRecoveryBinding::from_json(&bytes).unwrap(), original);
+    assert_eq!(
+        serde_json::from_slice::<ArchiveRecoveryBinding>(&bytes).unwrap(),
+        original
+    );
     let record: Record = serde_json::from_value(serde_json::json!({"binding":original})).unwrap();
     assert_eq!(record.binding, original);
     for (from, to) in [
@@ -78,8 +80,4 @@ fn strict_binding_decode_uses_one_validated_nested_wire() {
         }
         rejects(&serde_json::to_vec(&value).unwrap());
     }
-    assert!(matches!(
-        ArchiveRecoveryBinding::from_json(&vec![b' '; MAX_BINDING_BYTES + 1]),
-        Err(RecoveryBindingDecodeError::TooLarge)
-    ));
 }

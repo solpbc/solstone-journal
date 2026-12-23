@@ -6,8 +6,8 @@
 use super::*;
 use crate::restore_intent_store::transaction::{SettledTransaction, SettlementFailure};
 use solstone_core_backup::archive_readback::{
-    HeldDirectRead, OwnedDirectReadHold, OwnedHeldDirectRead, OwnedSettledDirectRead,
-    ReadbackError, RefusedDirectRead, SettledDirectRead,
+    OwnedDirectReadHold, OwnedHeldDirectRead, OwnedSettledDirectRead, ReadOperation, ReadbackError,
+    RefusedDirectRead,
 };
 use solstone_core_journal_io::media::RootActivityCarrier;
 use solstone_core_retention::restore_intent::AttemptEffects;
@@ -39,24 +39,6 @@ impl NativeRefusal {
     }
 }
 
-enum HeldOwner<'clock> {
-    Native {
-        outcome: Box<RestoreRunOutcome<'clock>>,
-        refusal: NativeRefusal,
-    },
-    Lower {
-        report: RestoreResult,
-        files: Vec<FileRecord>,
-        legacy: Vec<legacy::LegacyEvidence>,
-        read: Box<HeldDirectRead<'clock>>,
-    },
-}
-
-#[must_use = "retain every native and lower owner with the outside runtime finish owner"]
-pub struct HeldRestoreFinish<'clock> {
-    owner: HeldOwner<'clock>,
-}
-
 enum OwnedRead {
     Native {
         read: Box<OwnedDirectReadHold>,
@@ -69,8 +51,7 @@ enum OwnedRead {
 pub struct OwnedRestoreFinishHold {
     report: RestoreResult,
     files: Vec<FileRecord>,
-    legacy: Vec<legacy::LegacyEvidence>,
-    _binding: Option<QualifiedArchiveRecoveryBinding>,
+    legacy: Vec<LegacyRestoreBinding>,
     read: OwnedRead,
 }
 
@@ -92,7 +73,7 @@ struct SettledFile {
 pub struct SettledRestoreReport {
     report: RestoreResult,
     files: Vec<SettledFile>,
-    legacy: Vec<legacy::LegacyEvidence>,
+    legacy: Vec<LegacyRestoreBinding>,
 }
 
 fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
@@ -111,63 +92,6 @@ fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
             FileOwner::Transaction(outcome) => FileEvidence::Transaction(Box::new(outcome.facts())),
             FileOwner::Review(review) => FileEvidence::LegacyReview(review.facts()),
         },
-    }
-}
-
-impl<'clock> RestoreRunOutcome<'clock> {
-    pub fn settle_direct(
-        mut self,
-    ) -> Result<(SettledDirectRead<'clock>, SettledRestoreReport), Box<HeldRestoreFinish<'clock>>>
-    {
-        if let Err(refusal) = recovery_check(&self._operation, self._binding.as_ref())
-            .and_then(|()| qualify_native(&self.files, &self._operation))
-        {
-            return Err(Box::new(HeldRestoreFinish {
-                owner: HeldOwner::Native {
-                    outcome: Box::new(self),
-                    refusal,
-                },
-            }));
-        }
-        if let Err(refusal) =
-            cleanup_native(&mut self.files, &self._operation, self._binding.as_ref())
-        {
-            return Err(Box::new(HeldRestoreFinish {
-                owner: HeldOwner::Native {
-                    outcome: Box::new(self),
-                    refusal,
-                },
-            }));
-        }
-        let Self {
-            report,
-            _operation: operation,
-            _binding: binding,
-            files,
-            legacy,
-        } = self;
-        drop(binding);
-        match operation.settle_direct() {
-            Err(read) => Err(Box::new(HeldRestoreFinish {
-                owner: HeldOwner::Lower {
-                    report,
-                    files,
-                    legacy,
-                    read,
-                },
-            })),
-            Ok(read) => {
-                let files = settled_files(files);
-                Ok((
-                    read,
-                    SettledRestoreReport {
-                        report,
-                        files,
-                        legacy,
-                    },
-                ))
-            }
-        }
     }
 }
 
@@ -233,99 +157,12 @@ fn qualify_files(
     Ok(())
 }
 
-impl<'clock> HeldRestoreFinish<'clock> {
-    pub fn report(&self) -> &RestoreResult {
-        match &self.owner {
-            HeldOwner::Native { outcome, .. } => &outcome.report,
-            HeldOwner::Lower { report, .. } => report,
-        }
-    }
-    pub fn files(&self) -> impl ExactSizeIterator<Item = RestoreFileFacts<'_>> {
-        let files = match &self.owner {
-            HeldOwner::Native { outcome, .. } => &outcome.files,
-            HeldOwner::Lower { files, .. } => files,
-        };
-        files.iter().map(file_facts)
-    }
-    pub fn refusal(&self) -> RestoreFinishRefusal<'_> {
-        match &self.owner {
-            HeldOwner::Native { refusal, .. } => refusal.facts(),
-            HeldOwner::Lower { read, .. } => RestoreFinishRefusal::Lower(read.reason()),
-        }
-    }
-    pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
-        match &self.owner {
-            HeldOwner::Native { outcome, .. } => outcome._operation.carrier(),
-            HeldOwner::Lower { read, .. } => read.carrier(),
-        }
-    }
-    pub fn into_owned_hold(self) -> Result<OwnedRestoreFinishHold, Box<Self>> {
-        match self.owner {
-            HeldOwner::Native { outcome, refusal } => {
-                let RestoreRunOutcome {
-                    report,
-                    files,
-                    _operation: operation,
-                    _binding: binding,
-                    legacy,
-                } = *outcome;
-                match operation.into_owned_hold() {
-                    Ok(read) => Ok(OwnedRestoreFinishHold {
-                        report,
-                        files,
-                        legacy,
-                        _binding: binding,
-                        read: OwnedRead::Native {
-                            read: Box::new(read),
-                            refusal,
-                        },
-                    }),
-                    Err(operation) => Err(Box::new(Self {
-                        owner: HeldOwner::Native {
-                            outcome: Box::new(RestoreRunOutcome {
-                                report,
-                                files,
-                                _operation: *operation,
-                                _binding: binding,
-                                legacy,
-                            }),
-                            refusal,
-                        },
-                    })),
-                }
-            }
-            HeldOwner::Lower {
-                report,
-                files,
-                legacy,
-                read,
-            } => match read.into_owned_hold() {
-                Ok(read) => Ok(OwnedRestoreFinishHold {
-                    report,
-                    files,
-                    legacy,
-                    _binding: None,
-                    read: OwnedRead::Lower(read),
-                }),
-                Err(read) => Err(Box::new(Self {
-                    owner: HeldOwner::Lower {
-                        report,
-                        files,
-                        legacy,
-                        read,
-                    },
-                })),
-            },
-        }
-    }
-}
-
 impl OwnedRestoreFinishHold {
     pub fn report(&self) -> &RestoreResult {
         &self.report
     }
     pub fn legacy_bindings(&self) -> impl ExactSizeIterator<Item = &LegacyRestoreBinding> {
-        self.legacy.iter().map(|evidence| &evidence.binding)
+        self.legacy.iter()
     }
     pub fn files(&self) -> impl ExactSizeIterator<Item = RestoreFileFacts<'_>> {
         self.files.iter().map(file_facts)
@@ -349,9 +186,6 @@ impl OwnedRestoreFinishHold {
     pub fn release_refused(
         mut self,
     ) -> Result<(RefusedDirectRead, SettledRestoreReport), Box<Self>> {
-        if self._binding.is_some() {
-            return Err(Box::new(self));
-        }
         let carrier = Arc::clone(self.carrier());
         let settled = qualify_files(&self.files, &carrier, true).and_then(|()| {
             self.files
@@ -367,7 +201,6 @@ impl OwnedRestoreFinishHold {
             report,
             files,
             legacy,
-            _binding,
             read,
         } = self;
         let released = match read {
@@ -391,7 +224,6 @@ impl OwnedRestoreFinishHold {
                 report,
                 files,
                 legacy,
-                _binding,
                 read,
             })),
         }
@@ -403,7 +235,7 @@ impl SettledRestoreReport {
         &self.report
     }
     pub fn legacy_bindings(&self) -> impl ExactSizeIterator<Item = &LegacyRestoreBinding> {
-        self.legacy.iter().map(|evidence| &evidence.binding)
+        self.legacy.iter()
     }
     pub fn files(&self) -> impl ExactSizeIterator<Item = RestoreFileFacts<'_>> {
         self.files.iter().map(|file| RestoreFileFacts {
@@ -425,32 +257,15 @@ impl SettledRestoreReport {
     }
 }
 
-fn recovery_check<'clock>(
-    operation: &impl RestoreRead<'clock>,
-    binding: Option<&QualifiedArchiveRecoveryBinding>,
-) -> Result<(), NativeRefusal> {
-    check_recovery(operation, binding).map_err(|_| NativeRefusal {
-        file: None,
-        failure: SettlementFailure::refused("settlement_recovery_binding_changed"),
-        readback: None,
-    })
-}
-
-fn cleanup_native<'clock>(
+fn cleanup_native(
     files: &mut [FileRecord],
-    operation: &impl RestoreRead<'clock>,
-    binding: Option<&QualifiedArchiveRecoveryBinding>,
+    carrier: &Arc<RootActivityCarrier>,
 ) -> Result<(), NativeRefusal> {
-    recovery_check(operation, binding)?;
-    let carrier = operation.as_read().carrier();
     // Inspect all files first; retain every earlier successful cleanup on a later refusal.
     for (index, file) in files.iter_mut().enumerate() {
-        recovery_check(operation, binding)?;
         cleanup_file(index, file, carrier)?;
-        recovery_check(operation, binding)?;
     }
-    // Last original-token observation precedes release and lower settlement.
-    recovery_check(operation, binding)
+    Ok(())
 }
 
 fn cleanup_file(
@@ -516,16 +331,14 @@ impl OwnedRestoreRunOutcome {
     pub fn settle_direct(
         mut self,
     ) -> Result<(OwnedSettledDirectRead, SettledRestoreReport), Box<OwnedRestoreFinishHold>> {
-        let qualified = recovery_check(&self._operation, self._binding.as_ref())
-            .and_then(|()| qualify_native(&self.files, self._operation.as_read()));
-        if let Err(refusal) = qualified.and_then(|()| {
-            cleanup_native(&mut self.files, &self._operation, self._binding.as_ref())
-        }) {
+        let qualified = qualify_native(&self.files, self._operation.as_read());
+        if let Err(refusal) =
+            qualified.and_then(|()| cleanup_native(&mut self.files, self._operation.carrier()))
+        {
             return Err(Box::new(OwnedRestoreFinishHold {
                 report: self.report,
                 files: self.files,
                 legacy: self.legacy,
-                _binding: self._binding,
                 read: OwnedRead::Native {
                     read: Box::new(self._operation.into_owned_hold()),
                     refusal,
@@ -536,16 +349,13 @@ impl OwnedRestoreRunOutcome {
             report,
             files,
             _operation,
-            _binding,
             legacy,
         } = self;
-        drop(_binding);
         match _operation.settle_direct() {
             Err(read) => Err(Box::new(OwnedRestoreFinishHold {
                 report,
                 files,
                 legacy,
-                _binding: None,
                 read: OwnedRead::Lower(read),
             })),
             Ok(read) => Ok((
@@ -564,7 +374,6 @@ impl OwnedRestoreRunOutcome {
             report: self.report,
             files: self.files,
             legacy: self.legacy,
-            _binding: self._binding,
             read: OwnedRead::Native {
                 read: Box::new(self._operation.into_owned_hold()),
                 refusal: NativeRefusal {

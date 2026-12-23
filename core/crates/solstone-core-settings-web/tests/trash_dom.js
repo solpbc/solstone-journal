@@ -67,6 +67,7 @@ const window = {
   JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, ''), placeNote: () => {} },
   JournalFormat: {
     day: (key) => key,
+    dayFull: (key) => `full:${key}`,
     eraseArgs: (key) => [['when', 'date'], ['erase_day', key]],
     stream: (stream) => `label:${stream}`,
   },
@@ -598,6 +599,7 @@ for (const lang of ['de', 'en']) {
     assert.strictEqual(modal.open, true, 'non-facet replacing segment opens the replace confirm');
     assert.strictEqual(calls.length, 0, 'nothing is recovered before confirm');
     assert.strictEqual(byId.trashConfirmHeading.textContent, C.replaceItemTitleOne);
+    assert.deepStrictEqual(K('replace', [seg('s1', { replaces: true, trashed_at: '2026-11-03T10:00:00Z' })]).paragraphs, [C.replaceItemBodyDated({ day: 'full:20261103' })], 'the dialog gives the whole date, never "yesterday" or a bare weekday');
     assert.strictEqual(byId.trashConfirmCancel.textContent, C.replaceKeepNewer);
     assert.strictEqual(byId.trashConfirmErase.textContent, C.replaceConfirm);
     byId.trashConfirmCancel.fire('click');

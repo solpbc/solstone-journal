@@ -15,8 +15,9 @@ mod unix {
 
     use super::super::*;
     use crate::ledger::{ledger_path_for_day, v1_sample::append_v1_archive};
-    use crate::recovery::{IntentObservation, RecoveryObligation, observe_obligations};
-    use solstone_core_journal_io::activity_obligations::RecoveryObservationFailure;
+    use solstone_core_journal_io::activity_obligations::{
+        IntentRead, NativeObligation, RecoveryObservationFailure, observe_obligations,
+    };
     use solstone_core_retention::restore_intent::{ConfirmedContent, Obligation};
 
     struct Fixture {
@@ -129,13 +130,7 @@ mod unix {
             .admit()
             .prepare_carrier(&mut read_teardown_coverage)
             .unwrap_or_else(|failure| panic!("{failure:?}"));
-        assert_eq!(
-            solstone_core_journal_io::activity_obligations::observe_obligations(&f.root)
-                .unwrap()
-                .entries()
-                .len(),
-            1
-        );
+        assert_eq!(observe_obligations(&f.root).unwrap().entries().len(), 1);
         assert_eq!(prepared.check(&mut read_teardown_coverage), Ok(()));
         let cleared = prepared
             .clear_configuration(&mut read_teardown_coverage)
@@ -146,12 +141,7 @@ mod unix {
         // The next teardown retires the ended one's empty reservation before
         // it observes anything, so that reservation doesn't hold it.
         assert_eq!(check(&f.admit()), Ok(()));
-        assert!(
-            solstone_core_journal_io::activity_obligations::observe_obligations(&f.root)
-                .unwrap()
-                .entries()
-                .is_empty()
-        );
+        assert!(observe_obligations(&f.root).unwrap().entries().is_empty());
     }
 
     #[test]
@@ -463,8 +453,8 @@ mod unix {
             .unwrap();
             read_complete_catalog(&f.root).unwrap();
             let observed = observe_obligations(&f.root).unwrap();
-            assert!(matches!(observed.entries(), [RecoveryObligation::Intent {
-                observation: IntentObservation::Recorded { operation_id }, ..
+            assert!(matches!(observed.entries(), [NativeObligation::Intent {
+                contents: IntentRead::Complete { operation_id, .. }, ..
             }] if operation_id == &intent.event.operation_id));
             let admission = f.admit();
             let before = f.snapshot();

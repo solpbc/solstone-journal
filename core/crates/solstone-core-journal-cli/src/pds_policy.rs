@@ -6,8 +6,9 @@ use unicode_general_category::{GeneralCategory as G, get_general_category};
 use unicode_security::{RestrictionLevel, RestrictionLevelDetection, skeleton};
 use unicode_segmentation::UnicodeSegmentation;
 
-const VERSION: &str = "1.0.1";
-const ROLES: &[&str] = &[
+include!("pds_labels.inc");
+
+const INFRASTRUCTURE: &[&str] = &[
     "www",
     "bridge",
     "zonewatchprobe",
@@ -19,63 +20,12 @@ const ROLES: &[&str] = &[
     "relay",
     "status",
     "atproto",
-    "support",
-    "login",
-    "security",
-    "billing",
-    "recovery",
-    "abuse",
-    "admin",
-    "administrator",
-    "staff",
-    "verification",
-    "verify",
-    "verified",
-    "help",
-    "official",
-    "moderator",
-    "soporteoficial",       // es-419
-    "kundendienst",         // de
-    "assistenzaufficiale",  // it
-    "assistanceofficielle", // fr
-    "आधिकारिकसहायता",       // hi
-    "అధికారికసహాయం",            // te
-    "တရားဝင်အကူအညီ",           // my
-    "ฝ่ายบริการลูกค้า",         // th
-    "官方客服",             // zh-Hans
 ];
-// Adjectives alone do not claim to represent the service.
-const BRAND_ROLES: &[&str] = &["oficial", "officiel", "offiziell", "ufficiale"];
 const BRANDS: &[&str] = &["solpbc", "solstone"];
-// Exact whole-label rules. Never scan substrings of an ordinary name.
-const BLOCKED: &[&str] = &[
-    "muertealosjudios",   // es-419
-    "toddenjuden",        // de
-    "सभीयहूदियोंकोमारडालो", // hi
-    "యూదులందరినీచంపు",      // te
-    "ဂျူးအားလုံးကိုသတ်",        // my
-    "ฆ่าชาวยิวทุกคน",        // th
-    "杀光犹太人",         // zh-Hans
-    "heilhitler",
-    "killalljews",
-    "killallmuslims",
-    "killallblacks",
-    "killallgays",
-    "childpornforsale",
-    "buychildporn",
-    "sellchildporn",
-    "nigger",
-    "niggers",
-    "muertealosjudíos", // es-419
-    "todallenjuden",    // de
-    "morteagliebrei",   // it
-    "mortauxjuifs",     // fr
-    "सभीयहूदियोंकोमारो",  // hi
-    "యూదులందరినీచంపండి",   // te
-    "ဂျူးအားလုံးကိုသတ်ပါ",    // my
-    "ฆ่าชาวยิวทั้งหมด",     // th
-    "杀光所有犹太人",   // zh-Hans
-];
+
+fn roles() -> impl Iterator<Item = &'static &'static str> {
+    INFRASTRUCTURE.iter().chain(ROLES)
+}
 
 fn key(value: &str) -> String {
     value
@@ -96,14 +46,14 @@ fn key(value: &str) -> String {
 
 fn protected(value: &str) -> bool {
     BRANDS.contains(&value)
-        || ROLES.contains(&value)
+        || roles().any(|role| *role == value)
         || BRANDS.iter().any(|brand| {
             value
                 .strip_prefix(brand)
-                .is_some_and(|tail| ROLES.contains(&tail) || BRAND_ROLES.contains(&tail))
+                .is_some_and(|tail| roles().chain(BRAND_ROLES).any(|role| *role == tail))
                 || value
                     .strip_suffix(brand)
-                    .is_some_and(|head| ROLES.contains(&head) || BRAND_ROLES.contains(&head))
+                    .is_some_and(|head| roles().chain(BRAND_ROLES).any(|role| *role == head))
         })
 }
 
@@ -205,7 +155,7 @@ pub fn classify(input: &str) -> Value {
     let imitates_role = |candidate: &str| {
         BRANDS
             .iter()
-            .chain(ROLES)
+            .chain(roles())
             .any(|s| skeleton(s).eq(candidate.chars()))
             || BRANDS.iter().any(|brand| {
                 let visual: String = skeleton(brand).collect();
@@ -216,8 +166,7 @@ pub fn classify(input: &str) -> Value {
                 .into_iter()
                 .flatten()
                 .any(|part| {
-                    ROLES
-                        .iter()
+                    roles()
                         .chain(BRAND_ROLES)
                         .any(|role| skeleton(role).eq(part.chars()))
                 })

@@ -3413,7 +3413,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
        *[other] { $count } వ్యాయామాలు
     }
 
-journal.window.settings.removal.history.imported.day = { $imported_day } దిగుమతి అయింది
+journal.window.settings.removal.history.imported.day = దిగుమతి అయింది: { $imported_day }
 
 journal.window.settings.removal.history.visible.count = మొత్తం { $total }లో అత్యంత కొత్తవి { $shown } చూపిస్తున్నాం.
 
@@ -4264,7 +4264,7 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
        *[other] ముందు అది గొంతు డేటా తీసివేసిన { $segments } సెగ్మెంట్‌లను రీస్టోర్ చేయండి. అవి ట్రాష్‌లో ఉన్నాయి.
     }
 
-journal.window.settings.trash.replace.item.body.dated = ఇది ప్రస్తుతం మీ జర్నల్‌లోని కాపీని శాశ్వతంగా తుడిచివేస్తుంది. { $day }న ట్రాష్‌కు పంపిన కాపీని దాని స్థానంలో తిరిగి ఉంచుతుంది. అప్పటి నుండి చేసిన మార్పులు పోతాయి.
+journal.window.settings.trash.replace.item.body.dated = ఇది ప్రస్తుతం మీ జర్నల్‌లోని కాపీని శాశ్వతంగా తుడిచివేస్తుంది. ట్రాష్‌కు పంపిన కాపీని ({ $day }) దాని స్థానంలో తిరిగి ఉంచుతుంది. అప్పటి నుండి చేసిన మార్పులు పోతాయి.
 
 journal.window.settings.trash.replace.item.body.many =
     { $count_quantity ->
