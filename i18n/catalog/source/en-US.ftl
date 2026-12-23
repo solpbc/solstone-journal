@@ -7596,7 +7596,7 @@ journal.window.agents.permission.kind.screenshots.description = this agent can s
 
 journal.window.agents.permission.kind.screenshots.label = include screenshots
 
-journal.window.agents.permission.kind.screen.text.description = text and summaries from your screens and terminal, with times when available. visible text can include passwords or other secrets. your redaction rules do not apply to that text.
+journal.window.agents.permission.kind.screen.text.description = text and summaries from your screens and terminal, with times when available. visible text can include passwords or other secrets. what you leave out of screen descriptions is not removed from that text.
 
 journal.window.agents.permission.kind.screen.text.label = screen text
 
@@ -18172,7 +18172,7 @@ journal.window.settings.field.or.control.label.key.available.from.system.environ
 
 journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = key configured (enter new value to replace)
 
-journal.window.settings.field.placeholder.add.a.redaction.rule = add a redaction rule…
+journal.window.settings.field.placeholder.add.a.redaction.rule = something to leave out…
 
 journal.window.settings.field.placeholder.brief.description.of.this.activity = brief description of this activity
 
@@ -18964,7 +18964,7 @@ journal.window.settings.visible.text.identity = identity
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = installed { $slot1 } model version for local transcription
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instructions the model follows when describing your screens. these rules do not apply to screen text. screen text masks some passwords and other secrets, but can miss them. select a rule to edit it.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = these rules don't remove text read from your screens, which can still hold passwords and other secrets. your journal masks some of them, but can miss others. each rule tells the model what to leave out when it describes a screen. select a rule to edit it.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = it matches a face to a person only when the face sits beside their name or alone in their video tile. a picture is theirs only once you choose it.
 
@@ -19034,7 +19034,7 @@ journal.window.settings.visible.text.no.operational.logs.to.clean.up = no operat
 
 journal.window.settings.visible.text.no.paired.devices = no paired devices.
 
-journal.window.settings.visible.text.no.redaction.rules.configured = no redaction rules configured
+journal.window.settings.visible.text.no.redaction.rules.configured = you haven't added anything to leave out.
 
 journal.window.settings.visible.text.no.speech.left.out.today = no speech left out today
 
@@ -19076,7 +19076,7 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = reach 
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = recent actions and changes to this facet.
 
-journal.window.settings.visible.text.redaction.rules = redaction rules
+journal.window.settings.visible.text.redaction.rules = what to leave out of screen descriptions
 
 journal.window.settings.visible.text.results = results
 
@@ -19210,7 +19210,7 @@ journal.window.settings.vision.detail.categories.must.be.an.object = categories 
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = category config must be an object
 
-journal.window.settings.vision.detail.each.redact.rule.must.be.characters = each redact rule must be 200 characters or fewer
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = each rule must be 200 characters or fewer
 
 journal.window.settings.vision.detail.extraction = extraction for{ $slot1 }{ $name }{ $slot2 }must be a string
 
@@ -19218,7 +19218,7 @@ journal.window.settings.vision.detail.importance = Invalid importance for{ $slot
 
 journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions must be an integer between 5 and 100
 
-journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact may contain at most 50 rules
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = you can have at most 50 rules
 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact must be a list of strings
 

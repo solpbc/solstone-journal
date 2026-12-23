@@ -5000,5 +5000,20 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('taking out something to leave out moves the focus to the next one, then to the box that adds one', async () => {
+    const { answers, saved } = visionJournal();
+    const p = await boot(env, '/app/settings/#vision', { answers });
+    const remove = () => { const button = p.q('.redact-remove'); button.focus(); p.press(button); };
+    remove();
+    await settle();
+    assert.deepStrictEqual(saved.redact, ['second rule']);
+    assert.ok(p.doc.activeElement === p.q('.redact-text'), `the next one: ${focusOn(p)}`);
+    remove();
+    await settle();
+    assert.deepStrictEqual(saved.redact, []);
+    assert.strictEqual(focusOn(p), 'INPUT#redactAddInput');
+    p.leave();
+  });
+
   return cases;
 };

@@ -21,7 +21,7 @@ use solstone_core_format::stored_markdown::{Document, Message};
 const MAX_CAPTURE_BYTES: u64 = 32 * 1024 * 1024;
 
 #[cfg(test)]
-const PROVENANCE: &str = "text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.\n";
+const PROVENANCE: &str = "text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.\n";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum TerminalScreenText {

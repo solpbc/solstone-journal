@@ -239,7 +239,7 @@ Give each agent the narrowest grant and pause connections not in use. Treat brie
 ### Retention Policy Adherence
 
 - **Retention policy support:** Owner-defined with fixed defaults. The journal holds what it extracted until the owner deletes it.
-- **Deny-list or do-not-remember rules:** No general rule. Owner-written redaction rules guide screen descriptions, applied by the model, best effort; they don't reach screen text. The owner turns sources on or off, pauses location, hides body-data days from agents and can leave out other voices. Exclusions of apps or windows are settings of the solstone app: [More Information Needed].
+- **Deny-list or do-not-remember rules:** No general rule. Owner-written rules say what to leave out of screen descriptions, applied by the model, best effort; they don't reach screen text. The owner turns sources on or off, pauses location, hides body-data days from agents and can leave out other voices. Exclusions of apps or windows are settings of the solstone app: [More Information Needed].
 - **Ephemeral contexts:** The journal has no private mode.
 - **Auto-expiration:** Trash erases after the owner's window. Retention only proposes raw-media removals for the owner to approve. Run logs expire after 30 days by default.
 - **Backup and log retention:** Backups keep deleted items unless the owner opts in as above. Run logs can hold copies of what processing read until they expire. sol pbc's own retention periods are published at https://solpbc.org/privacy.

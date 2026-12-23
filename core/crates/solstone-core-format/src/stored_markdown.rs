@@ -244,6 +244,21 @@ impl Message {
         self.render_at(locale, None)
     }
 
+    /// Whether `text` is this message as the journal saved it: in today's
+    /// English, or in the English of a notice reworded since.
+    fn wrote(&self, text: &str) -> bool {
+        let earlier = match self {
+            Self::ScreenOcrNotice => {
+                "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply."
+            }
+            Self::TerminalNotice => {
+                "text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply."
+            }
+            _ => "",
+        };
+        !text.is_empty() && (text == earlier || text == self.render(ENGLISH))
+    }
+
     // Render control characters in place of the writer's string slots. The English
     // template determines each range even when an owner value repeats another slot.
     fn bind_fields(&self, source: &str) -> Option<Message<std::ops::Range<usize>>> {
@@ -882,7 +897,9 @@ impl Receipt {
                 || matches!(&span.copy, Message::Object { frames, photos, .. }
                     if i32::try_from(*frames).is_err() || i32::try_from(*photos).is_err())
                 || matches!(&span.copy, Message::NoteRemovedWords { count } if i32::try_from(*count).is_err())
-                || source.get(span.start..span.end) != Some(span.copy.render(ENGLISH).as_str())
+                || !source
+                    .get(span.start..span.end)
+                    .is_some_and(|text| span.copy.wrote(text))
             {
                 return false;
             }
@@ -1349,7 +1366,7 @@ impl IndexedDisplay {
                     if span.start < start || span.end > end {
                         continue;
                     }
-                    if source.get(span.start..span.end)? != span.copy.render(ENGLISH) {
+                    if !span.copy.wrote(source.get(span.start..span.end)?) {
                         return None;
                     }
                     inside.push(span);
@@ -1383,7 +1400,7 @@ impl IndexedDisplay {
         let mut end = 0;
         for (i, span) in receipt.spans.iter().enumerate() {
             let field = source.get(span.start..span.end)?;
-            if field != span.copy.render(ENGLISH) {
+            if !span.copy.wrote(field) {
                 return None;
             }
             let (offset, letter) = field.char_indices().find(|(_, c)| c.is_alphanumeric())?;
@@ -1962,6 +1979,41 @@ mod tests {
         std::fs::write(display_receipt_path(&path), receipt).unwrap();
         let shown = project_talent_output(root.path(), &path, &line, "de").unwrap();
         assert_eq!(shown, german);
+    }
+
+    #[test]
+    fn screen_text_saved_before_its_notice_was_reworded_still_follows_the_reader() {
+        for (notice, earlier) in [
+            (
+                Message::ScreenOcrNotice,
+                "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.",
+            ),
+            (
+                Message::TerminalNotice,
+                "text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.",
+            ),
+        ] {
+            let source = format!("{earlier}\n\n- first line\n");
+            let receipt = |source: &str, end: usize| Receipt {
+                version: 1,
+                source_sha256: format!("{:x}", Sha256::digest(source.as_bytes())),
+                spans: vec![Span {
+                    start: 0,
+                    end,
+                    copy: notice.clone(),
+                }],
+            };
+            assert_eq!(
+                receipt(&source, earlier.len()).render(&source, "de", None),
+                Some(format!("{}\n\n- first line\n", notice.render("de")))
+            );
+            // Any other text under the same receipt is refused.
+            let other = source
+                .replacen("terminal", "window", 1)
+                .replacen("screens", "windows", 1);
+            let end = other.find('\n').unwrap();
+            assert_eq!(receipt(&other, end).render(&other, "de", None), None);
+        }
     }
 
     #[test]

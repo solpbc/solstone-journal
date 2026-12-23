@@ -3566,7 +3566,7 @@ journal.cli.think.markdown.speaker = Speaker { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminal
 
-journal.cli.think.markdown.terminal.notice = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.
+journal.cli.think.markdown.terminal.notice = text shown in your terminal. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 journal.cli.think.markdown.topics = Topics
 
@@ -5118,7 +5118,7 @@ journal.cli.describe.stored.error.truncated = Truncated markdown response for { 
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: extraction output bounded before journaling - degenerate length sanitized/truncated]
 
-journal.cli.describe.stored.note.ocr = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.
+journal.cli.describe.stored.note.ocr = text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 

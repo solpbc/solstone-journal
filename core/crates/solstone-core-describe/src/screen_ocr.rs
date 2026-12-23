@@ -917,7 +917,7 @@ pub(crate) fn update_frame_diagnostics(sidecar: &mut PrivateSidecar, rows: &[Val
 }
 
 #[cfg(test)]
-const PROVENANCE: &str = "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.\n";
+const PROVENANCE: &str = "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; what you leave out of screen descriptions is not removed from this text.\n";
 
 fn record_text(lines: &[FoldedLine]) -> solstone_core_format::stored_markdown::Document {
     use solstone_core_format::content::screen_text::screen_text_minute;
