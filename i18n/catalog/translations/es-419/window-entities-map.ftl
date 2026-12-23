@@ -4705,8 +4705,6 @@ journal.window.facets.experiences.heading = experiencias
 
 journal.window.facets.experiences.heading.moments = momentos
 
-journal.window.facets.experiences.hidden.banner = ocultaste esta experiencia. queda fuera de la búsqueda y de los agentes conectados hasta que vuelvas a mostrarla.
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     [one] 1 oculta
     [many] { $count } ocultas
@@ -4720,8 +4718,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
 }
 
 journal.window.facets.experiences.hide.error = no se pudo ocultar esta experiencia. no cambió nada.
-
-journal.window.facets.experiences.hide.receipt = oculta en tus vistas, la búsqueda y los agentes conectados. las actividades que la componen se quedan como están. puedes volver a mostrar esta experiencia cuando quieras.
 
 journal.window.facets.experiences.hold.kept = se conserva como lo escribiste
 

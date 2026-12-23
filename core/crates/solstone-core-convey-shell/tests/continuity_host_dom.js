@@ -466,6 +466,43 @@ test('away: "try again" keeps its own read, however slowly it is answered', asyn
   assert.strictEqual(page.document.getElementById('dashboard-lock-form').hidden, false);
 });
 
+test('away: a slow answer to an older question takes nothing back from a newer one', async () => {
+  for (const [why, end] of Object.entries({
+    'it was the policy': (call, page) => call.respond(200, JSON.stringify(page.policy)),
+    'the proxy answered': (call) => call.respond(502, '{"error":"unreachable"}'),
+    'the connection ended': (call) => call.fail(),
+  })) {
+    const page = await heldRead({ scripts: BEFORE_PIN, grant: false });
+    page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click' });
+    await flush();
+    const asked = page.of('/api/dashboard-lock').at(-1);
+    assert.notStrictEqual(asked, page.held[0], why);
+    asked.respond(200, JSON.stringify(page.policy));
+    page.policyAnswers = true;
+    await page.clock.advance(0);
+    assert.deepStrictEqual([page.covered(), page.document.getElementById('dashboard-lock-form').hidden], [true, false], why);
+    end(page.held[0], page);
+    const before = policyReads(page);
+    await page.clock.advance(11000);
+    assert.strictEqual(page.document.getElementById('dashboard-lock-form').hidden, false, `${why}: the PIN can still be entered`);
+    assert.ok(policyReads(page) > before, `${why}: and the policy is still read`);
+  }
+});
+
+test('away: a policy that is being read is no journal that is away', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, grant: true });
+  await page.clock.advance(0);
+  page.says(state(2, 'visible', 'unavailable'));
+  page.window.solDashboardLock.heartbeat('r1');
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), false);
+  page.policyAnswers = false;
+  const moves = [page.window.solDashboardLock.beforeNavigation(), page.window.solDashboardLock.beforeNavigation()];
+  await flush();
+  page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  assert.deepStrictEqual(await Promise.all(moves), ['open', 'open']);
+});
+
 test('away: once the journal has been heard, a move may read the policy, until a read gets no answer', async () => {
   const page = makePage({ start: state(1, 'visible'), pin: true, grant: true });
   await page.clock.advance(0);

@@ -257,3 +257,16 @@ pub fn served_from_source(source: &[u8]) -> Vec<u8> {
         None => source.to_vec(),
     }
 }
+
+/// The type the composed dashboard answers a path with, given the type an older
+/// recording holds for it. A dashboard document says now that it can be prepared
+/// out of sight. Its fragment, a redirect, a refusal and the raw file don't.
+/// Lets a crate's tests replay such recordings.
+pub fn served_type<'a>(path: &str, status: u16, recorded: &'a str) -> &'a str {
+    let document = path == "/" || (path.starts_with("/app/") && !path.ends_with("/workspace"));
+    if status == 200 && document && recorded == "text/html; charset=utf-8" {
+        "text/html; charset=utf-8; solstone-continuity=1"
+    } else {
+        recorded
+    }
+}

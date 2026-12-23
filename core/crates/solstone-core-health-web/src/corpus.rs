@@ -118,9 +118,16 @@ fn ac3_replays_all_captured_health_cases_through_the_shell() {
                         case["name"]
                     );
                     for (key, value) in expected["headers"].as_object().expect("headers") {
+                        let wanted = value.as_str().map(|recorded| {
+                            solstone_core_convey_shell::assets::served_type(
+                                case["path"].as_str().expect("path"),
+                                response.status().as_u16(),
+                                recorded,
+                            )
+                        });
                         assert_eq!(
                             response.headers().get(key).and_then(|v| v.to_str().ok()),
-                            value.as_str(),
+                            wanted,
                             "{phase_name} {} header {key}",
                             case["name"]
                         );

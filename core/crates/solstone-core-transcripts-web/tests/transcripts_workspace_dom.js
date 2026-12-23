@@ -581,13 +581,24 @@ function receiptButton(notice, label) {
 }
 const dateFormatSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8');
 
+// The time a segment's key gives, for the tests that don't look at how the
+// reader's clock writes it.
+const plainClock = (key, { seconds = false } = {}) =>
+  `${key.slice(0, 2)}:${key.slice(2, 4)}${seconds ? ':' + key.slice(4, 6) : ''}`;
+
+// A time as the page under test shows it to its reader.
+const readerTime = (env, time) => env.window.JournalFormat.segmentTimeOfDay(
+  time.replace(/:/g, '').padEnd(6, '0'), { seconds: time.length > 5 });
+
 // The shell's real JournalFormat with a seeded provenance table. Seeded labels
 // are synthetic and never contain the stream name they stand for, so a test
 // can tell the label from the id it must keep reachable.
-function seededJournalFormat(labels, says = {}) {
+// `formatLocale` is the reader's clock, where a test needs one or the other.
+function seededJournalFormat(labels, says = {}, formatLocale = undefined) {
   const context = { window: { createViewReady: () => () => {},}, Intl, Date, Math, Number, String, Object, Array, Set, Map, Promise, JSON, console };
   vm.createContext(context);
   loadWindowCatalog(context);
+  if (formatLocale) context.window.JournalI18n = { ...context.window.JournalI18n, formatLocale };
   vm.runInContext(dateFormatSource, context);
   const format = context.window.JournalFormat;
   format.installStreamLabels({ status: 'complete', labels, says });
@@ -1304,6 +1315,8 @@ async function createEnvironment(
   }
   const context = vm.createContext(sandbox);
   loadWindowCatalog(context);
+  if (options.formatLocale) windowObj.JournalI18n = { ...windowObj.JournalI18n, formatLocale: options.formatLocale };
+  windowObj.JournalFormat.segmentTimeOfDay ??= plainClock;
   vm.runInContext(apiSource, context);
   vm.runInContext(drawerSource, context);
   windowObj.DateNav = { controlLabel: day => day };
@@ -1935,12 +1948,15 @@ test('a screenshot says where its text stands in each state', async () => {
   assert.strictEqual(retry.getAttribute('aria-label'), null, 'try again names itself');
 });
 
+// An entry with something in its audio tab.
+const HEARD = { chunks: [{ type: 'audio', time: '11:45:00', timestamp: 0, text: 'hello' }] };
+
 test('case 2: back navigation preserves previously active tab', async () => {
   const env = await createEnvironment();
   const pills = getZoomPills(env.doc);
 
   pills[0].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const audioTabBtn = env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]');
   assert.ok(audioTabBtn);
@@ -1948,14 +1964,14 @@ test('case 2: back navigation preserves previously active tab', async () => {
   assert.strictEqual(getActiveTab(env.doc), 'audio');
 
   pills[1].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const getCountBeforeBack = env.segmentGetRequests.length;
   env.history.back();
   await env.flushHashchanges();
 
   assert.strictEqual(env.segmentGetRequests.length, getCountBeforeBack + 1);
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   assert.strictEqual(getActiveTab(env.doc), 'audio');
 });
 
@@ -1966,9 +1982,9 @@ test('case 3: tab switches replace history and do not add entries', async () => 
   const pills = getZoomPills(env.doc);
 
   pills[0].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   pills[1].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const lengthBeforeTab = env.history.length;
   const audioTabBtn = env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]');
@@ -1978,7 +1994,7 @@ test('case 3: tab switches replace history and do not add entries', async () => 
 
   env.history.back();
   await env.flushHashchanges();
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   assert.ok(env.window.location.hash.startsWith('#114500_300'));
 });
 
@@ -2028,7 +2044,7 @@ test('case 5: deep link boot selects segment without adding history entry', asyn
     'https://journal.example/app/transcripts/20200115?ref=keep&stream=room#114500_300/audio'
   );
 
-  await env.releasePendingSegmentGets();
+  await env.releasePendingSegmentGets('analyzed', HEARD);
   assert.strictEqual(isDeleteBtnVisible(env.doc), true);
   assert.ok(env.window.location.search.includes('stream=room'));
   assert.strictEqual(env.window.location.hash, '#114500_300/audio');
@@ -3033,7 +3049,7 @@ test('imported turns use the transcript row with literal text and optional times
   assert.equal(rows.length, 2);
   assert.match(pane.innerHTML, /11:45:02/);
   assert.match(pane.innerHTML, /<strong>Lena &lt;Guest&gt;:<\/strong> a &lt; b<br>second line/);
-  assert.match(pane.innerHTML, /class="tr-entry-time"><\/div>/);
+  assert.match(pane.innerHTML, /class="tr-entry-time"[^>]*><\/div>/);
   assert.match(pane.innerHTML, /No time for this turn/);
   assert.doesNotMatch(pane.innerHTML, /tr-entry-audio|data-speaker-slot|<audio\b/);
 });
@@ -4797,7 +4813,7 @@ test('the day switch shows only on days with messages, filters by kind, and live
   assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'imported' })) && row.includes(date)), rows.join(' | '));
   assert.ok(rows.some(row => row.includes(fmt.conversationItem({ conversation_state: 'unresolved', source: 'imported' }))), rows.join(' | '));
   // A chat with send times reads by them, on the journal's clock.
-  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'ChatGPT' })) && row.includes('18:31 – 18:44')), rows.join(' | '));
+  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'ChatGPT' })) && row.includes(`${readerTime(env, '18:31')} – ${readerTime(env, '18:44')}`)), rows.join(' | '));
   assert.ok(!rows.some(row => row.includes('10:02')), 'an untimed message never shows its filing time');
 
   nav.querySelector('[data-show="messages"]').dispatchEvent({ type: 'click', preventDefault() {} });
@@ -4892,7 +4908,7 @@ test('a search opens a long message at its passage, folded behind its word count
   assert.ok(entry, pane.innerHTML);
   assert.ok(entry.classList.contains('tr-entry-active'));
   assert.equal(entry.querySelector('.tr-msg-who b').textContent, env.window.JournalI18n.render('journal.window.transcripts.message.you'), 'the owner reads as you only from is_owner');
-  assert.equal(entry.querySelector('time').textContent, '18:44');
+  assert.equal(entry.querySelector('time').textContent, readerTime(env, '18:44'));
   const words = 40 + 3 + 6; // "é" ×40, "earlier words here.", "> is the bottom deck hot?"
   assert.equal(entry.querySelector('.tr-msg-fold span').textContent,
     env.window.JournalI18n.render('journal.window.transcripts.message.words.before', [['words_quantity', words], ['words', String(words)]]));
@@ -4959,8 +4975,8 @@ test('also at this time links timed overlapping items, and never an item with no
   assert.ok(also, env.doc.querySelector('#tr-tabpanel-transcript').innerHTML);
   const links = also.querySelectorAll('a');
   assert.deepStrictEqual(links.map(link => link.dataset.alsoKey), ['100100_300'], 'the untimed sidebar has no time to overlap');
-  assert.ok(links[0].textContent.includes('10:01 – 10:03'), links[0].textContent);
-  assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes('>00:00:02<'), 'a cue clock shows seconds');
+  assert.ok(links[0].textContent.includes(`${readerTime(env, '10:01')} – ${readerTime(env, '10:03')}`), links[0].textContent);
+  assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes(`>${readerTime(env, '00:00:02')}<`), 'a cue clock shows seconds');
 });
 
 for (const linkedFile of ['sent', 'answered']) test(`a selected email opens its ${linkedFile} attachment from search and returns to the exchange`, async () => {
@@ -5255,7 +5271,7 @@ test('on today the latest line names the device with the newest capture, and kee
   assert.strictEqual(line.hidden, false);
   assert.strictEqual(line.title, 'desk');
   assert.strictEqual(line.textContent, env.context.window.JournalI18n.render('journal.window.transcripts.day.latest', [
-    ['device', format.stream('desk')], ['time', '15:15'],
+    ['device', format.stream('desk')], ['time', readerTime(env, '15:15')],
   ]));
 });
 
@@ -5379,7 +5395,7 @@ test('each dashboard route reads only its own inventory, including a location-on
   assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
   assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
-  assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes('8'));
+  assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes(env.window.JournalI18n.render('journal.window.transcripts.kind.location')));
   assert.strictEqual(env.doc.querySelector('.tr-b-map-link').href, '/app/map/20200115#stream=phone&segment=092500_0');
   env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('stream'), 'phone');
@@ -8471,8 +8487,8 @@ test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-
 
   // Civil opened_at 23:59:58.5 + 4000ms -> 00:00:02 regardless of timezone.
   const times = env.doc.getElementById('trPanel').querySelectorAll('.tr-entry-time').map((el) => el.textContent);
-  assert.strictEqual(times[0], '00:00:02');
-  assert.strictEqual(times[1], '00:00:03');
+  assert.strictEqual(times[0], readerTime(env, '00:00:02'));
+  assert.strictEqual(times[1], readerTime(env, '00:00:03'));
 
   // Voice + frame glow shows 3 tabs: glow, audio, frames.
   const tabs = env.doc.getElementById('trTabs');
@@ -8706,11 +8722,11 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
   assert.strictEqual(players.length, 2);
   assert.strictEqual(
     players[0].querySelector('.tr-audio-player-label').textContent,
-    i18n.render('journal.window.transcripts.glow.audio.clip.at', [['time', '11:15:00']]),
+    i18n.render('journal.window.transcripts.glow.audio.clip.at', [['time', readerTime(env, '11:15:00')]]),
   );
   assert.strictEqual(
     players[1].querySelector('.tr-audio-player-label').textContent,
-    i18n.render('journal.window.transcripts.glow.audio.clip.at', [['time', '11:16:10']]),
+    i18n.render('journal.window.transcripts.glow.audio.clip.at', [['time', readerTime(env, '11:16:10')]]),
   );
 });
 
@@ -9876,4 +9892,268 @@ test('a delete or a recover the journal answered behind a lock is told once, at 
   await pressed;
   assertReceipt(env.notifications.at(-1), 'noAnswerRecover', { settled: false });
   assert.strictEqual(getZoomPills(env.doc).length, 2);
+});
+
+// ----- What an entry opens on -----
+const MEMORIES = 'https://journal.example/app/memories/20200115';
+const tabNames = (doc) => doc.querySelectorAll('#trTabs .tr-tab').map((tab) => tab.dataset.tab);
+
+const PHOTO_SEGMENT = {
+  key: '114500_0', stream: 'camera', start: '11:45', end: '11:45', timing: 'moment', start_sec: 42300, end_sec: 42300,
+  types: ['image'], data_state: { image: 'analyzed' },
+  visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/20200115/camera/114500_0/a.jpg' },
+};
+const PHOTO_PAYLOAD = {
+  data_state: { image: 'analyzed' },
+  md_files: { notes: 'a pier at dusk', blank: '  \n' },
+  image_files: { 'a.jpg': '/app/transcripts/api/media/a.jpg' },
+  chunks: [{ type: 'image', time: '11:45:00', markdown: 'a pier', source_ref: { raw: 'a.jpg' }, photo: { description: 'a pier', description_state: 'described' } }],
+};
+
+test('a photo opens on its photos from the list and from the strip', async () => {
+  for (const tile of ['.tr-b-row', '.tr-b-thumb']) {
+    const env = await createEnvironment(MEMORIES + '?view=list&from=660', 'analyzed', false, [PHOTO_SEGMENT]);
+    env.doc.querySelector('#trBrowse ' + tile).dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets('analyzed', PHOTO_PAYLOAD);
+    assert.strictEqual(getActiveTab(env.doc), 'image', tile);
+    assert.ok(env.doc.querySelector('#tr-tabpanel-image .tr-entry-photo'), tile);
+    assert.deepStrictEqual(tabNames(env.doc), ['image', 'md-notes'], 'only what the photo has');
+    // The same address again finds the entry open, and doesn't read it twice.
+    const reads = env.segmentGetRequests.length;
+    env.window.location.hash = '#114500_0';
+    await env.flushHashchanges();
+    assert.strictEqual(env.segmentGetRequests.length, reads, tile);
+    assert.strictEqual(getActiveTab(env.doc), 'image');
+  }
+});
+
+test('a tab shows when it holds something, is still arriving or failed, and an entry always has one', async () => {
+  const speech = { type: 'audio', time: '11:45:00', timestamp: 0, text: 'hello' };
+  const screen = { type: 'screen', time: '11:45:00', timestamp: 0, markdown: 'a window' };
+  for (const [payload, tabs] of [
+    [{ data_state: { audio: 'analyzed', screen: 'analyzed' }, chunks: [screen] }, ['transcript', 'screen']],
+    [{ data_state: { audio: 'empty', screen: 'analyzed' }, chunks: [screen] }, ['transcript', 'screen']],
+    [{ data_state: { audio: 'analyzing', screen: 'failed' }, chunks: [] }, ['transcript', 'audio', 'screen']],
+    [{ data_state: { audio: 'pending', screen: 'analyzed' }, chunks: [screen] }, ['transcript', 'audio', 'screen']],
+    [{ data_state: { audio: 'analyzed', image: 'failed_final' }, chunks: [speech] }, ['transcript', 'audio', 'image']],
+    [{ data_state: { audio: 'analyzed' }, chunks: [], audio_file: '/a.wav' }, ['transcript', 'audio']],
+    [{ data_state: { audio: 'analyzed', screen: 'analyzed' }, chunks: [] }, ['transcript']],
+  ]) {
+    const env = await createEnvironment();
+    getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+    await env.releasePendingSegmentGets('analyzed', payload);
+    assert.deepStrictEqual(tabNames(env.doc), tabs, JSON.stringify(payload));
+    assert.strictEqual(getActiveTab(env.doc), tabs[0]);
+    assert.ok(env.doc.getElementById('trTabs').classList.contains('visible'));
+  }
+});
+
+// ----- A terminal entry -----
+function terminalChunk(time, content, { about = '**Category:** tmux\n\nSession north, window build', after = '' } = {}) {
+  const saved = { session: 'north', window: { id: '@1', index: 0, name: 'build' }, windows: [{ id: '@1' }],
+    panes: [].concat(content).map((text, index) => ({ id: '%' + index, index, content: text })) };
+  return {
+    type: 'screen', time, timestamp: 0, basic: false,
+    markdown: `### ${time}\n\n${about}\n\n**Tmux:**\n\n\`\`\`json\n${JSON.stringify(saved, null, 2)}\n\`\`\`\n${after}`,
+    source_ref: { frame_id: 1, filename: 'tmux_north_screen.jsonl', analysis: { primary: 'tmux' } },
+  };
+}
+
+async function openTerminal(chunks) {
+  const env = await createEnvironment(undefined, 'analyzed', false,
+    [{ key: '114500_300', stream: 'north', start: '11:45', end: '11:50', types: ['screen'], data_state: { screen: 'analyzed' } }]);
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { screen: 'analyzed' }, chunks });
+  return { env, pane: env.doc.querySelector('#tr-tabpanel-transcript') };
+}
+
+test('a terminal entry opens on its text, with how it was recorded in one closed fold at the end', async () => {
+  const { pane } = await openTerminal([
+    terminalChunk('11:45:01', ['\u001b[1;32m$ make kites\u001b[0m\r\n\u001b]0;north\u0007```json\n\n', '  \n\n']),
+    terminalChunk('11:46:02', '\u001b[2J\n'),
+    terminalChunk('11:47:03', '9 kites made', { after: '\npart of this is missing' }),
+  ]);
+  const texts = pane.querySelectorAll('.tr-entry');
+  assert.strictEqual(texts.length, 2, 'a moment with no text takes no row');
+  assert.deepStrictEqual(texts[0].querySelectorAll('pre').map((pre) => pre.textContent), ['$ make kites\n```json']);
+  assert.deepStrictEqual(texts[1].querySelectorAll('pre').map((pre) => pre.textContent), ['9 kites made']);
+  const [shown, details] = pane.innerHTML.split('<details');
+  assert.ok(shown.includes('part of this is missing'), 'a note about the saved text stays with it');
+  assert.ok(!shown.includes('Category') && !shown.includes('Session north'), shown);
+
+  const folds = pane.querySelectorAll('details');
+  assert.strictEqual(folds.length, 1, 'one fold for the whole entry');
+  assert.ok(!folds[0].hasAttribute('open'));
+  assert.ok(details.includes('Session north, window build'));
+  assert.strictEqual(folds[0].querySelectorAll('pre').length, 3, 'every moment keeps its raw data');
+  assert.strictEqual(pane.innerHTML.split('Session north, window build').length, 2, 'what each moment repeats is said once');
+  assert.strictEqual(pane.querySelector('.tr-terminal-empty'), null);
+});
+
+test('a terminal entry with no text says so and keeps its fold', async () => {
+  const { env, pane } = await openTerminal([terminalChunk('11:45:01', ['', '\u001b[K'])]);
+  assert.strictEqual(pane.querySelectorAll('.tr-entry').length, 0);
+  assert.strictEqual(pane.querySelector('.tr-terminal-empty').textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.terminal.empty'));
+  assert.strictEqual(pane.querySelectorAll('details').length, 1);
+});
+
+// ----- The reader's own clock -----
+// The space before AM and PM is a narrow one in some browsers' locale data.
+const plainSpaces = (text) => String(text).replace(/[\u00a0\u202f]/g, ' ');
+
+test('both views say times on the reader\'s clock, and keep 24-hour ones in addresses and fields', async () => {
+  const seg = { key: '191500_300', stream: 'room', start: '19:15', end: '19:20', timing: 'span', start_sec: 69300, end_sec: 69600,
+    types: ['audio'], data_state: { audio: 'analyzed' } };
+  const payload = { chunks: [
+    { type: 'audio', time: '19:15:04', timestamp: 0, text: 'first' },
+    { type: 'audio', time: '19:16:05', timestamp: 61000, text: 'second' },
+  ] };
+  for (const [formatLocale, said] of [
+    ['en-US', { row: '7:15 PM', span: '7:00 PM – 8:00 PM', tile: '7:00 PM', entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'], rail: '7p', range: '7:15 PM – 7:20 PM' }],
+    ['en-GB', { row: '19:15', span: '19:00 – 20:00', tile: '19:00', entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'], rail: '19:00', range: '19:15 – 19:20' }],
+  ]) {
+    const options = { formatLocale, journalFormat: seededJournalFormat({ room: 'room' }, {}, formatLocale) };
+    const env = await createEnvironment(MEMORIES + '?view=list&from=1140&minute=1150', 'analyzed', false, [seg], options);
+    const text = (selector) => plainSpaces(env.doc.querySelector(selector).textContent);
+    assert.strictEqual(text('.tr-b-row time'), said.row);
+    // The label shares its button with an icon, which hides it from textContent here.
+    assert.ok(plainSpaces(env.doc.querySelector('.tr-b-time')._textContent).startsWith(said.span));
+    assert.deepStrictEqual(env.doc.querySelectorAll('.tr-b-coverage .tr-b-bar span').map((tick) => tick.textContent), said.ticks);
+    assert.strictEqual(plainSpaces(env.doc.querySelector('.tr-b-slider').getAttribute('aria-valuetext')).slice(-5), said.row.replace('15', '10').slice(-5));
+    env.doc.querySelector('.tr-b-time').dispatchEvent({ type: 'click' });
+    assert.strictEqual(env.doc.getElementById('trBrowseTime').value, '19:10', 'the time field takes a 24-hour value');
+    env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
+    assert.strictEqual(plainSpaces(env.doc.querySelectorAll('#trBrowse .tr-b-hour')[19].querySelector('time').textContent), said.tile);
+
+    // A link names a moment in 24-hour digits, whatever the entry shows.
+    const linked = await createEnvironment(MEMORIES + '?view=list&from=1140&stream=room#191500_300/transcript/191605', 'analyzed', false, [seg], options);
+    await linked.releasePendingSegmentGets('analyzed', payload);
+    const entries = linked.doc.querySelectorAll('#tr-tabpanel-transcript .tr-entry-audio');
+    assert.strictEqual(plainSpaces(entries[1].querySelector('.tr-entry-time').textContent), said.entry);
+    assert.strictEqual(entries[1].querySelector('.tr-entry-time').getAttribute('data-clock'), '19:16:05');
+    assert.ok(plainSpaces(entries[1].getAttribute('aria-label')).includes(said.entry));
+    assert.ok(entries[1].classList.contains('tr-entry-active'));
+    assert.ok(!entries[0].classList.contains('tr-entry-active'));
+    assert.ok(linked.window.location.hash.startsWith('#191500_300/transcript/191605'), linked.window.location.hash);
+
+    const classic = await createEnvironment(undefined, 'analyzed', false, [seg], options);
+    const rail = classic.doc.getElementById('trLabels').children.map((label) => label.textContent);
+    assert.ok(rail.includes(said.rail), rail.join());
+    const picker = classic.doc.getElementById('trSegmentPicker');
+    picker.value = picker.querySelectorAll('option').find((option) => option.value.includes(seg.key)).value;
+    picker.dispatchEvent({ type: 'change' });
+    const pill = getZoomPills(classic.doc)[0];
+    assert.ok(plainSpaces(pill.getAttribute('aria-label')).includes(said.range), pill.getAttribute('aria-label'));
+    assert.ok(plainSpaces(pill.title).includes(said.range), pill.title);
+    assert.ok(classic.window.location.hash.startsWith('#191500_300'));
+  }
+});
+
+// ----- Sources, hours and places in memories -----
+const spanAt = (stream, hhmm, minutes, extra = {}) => {
+  const start = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(2));
+  const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return { stream, key: `${hhmm}00_${minutes * 60}`, start: clock(start), end: clock(start + minutes), timing: 'span',
+    start_sec: start * 60, end_sec: (start + minutes) * 60, types: ['audio'], ...extra };
+};
+const likeAt = (id, hhmm, account_handle) => spanAt('import.bluesky.' + id, hhmm, 1,
+  { types: ['markdown'], social_item: { item_kind: 'like', ...(account_handle ? { account_handle } : {}) } });
+const pickedSource = (env, index) => {
+  env.doc.querySelector('#trBrowse .tr-b-sources').dispatchEvent({ type: 'click' });
+  env.doc.querySelectorAll('.tr-b-dialog .tr-b-option')[index].dispatchEvent({ type: 'click' });
+};
+const choices = (env) => {
+  env.doc.querySelector('#trBrowse .tr-b-sources').dispatchEvent({ type: 'click' });
+  return env.doc.querySelectorAll('.tr-b-dialog .tr-b-option')
+    .map((option) => [option.querySelector('.tr-b-name').textContent, option.querySelector('.tr-b-count').textContent]);
+};
+
+test('picking a source goes to its entry nearest the time in view', async () => {
+  const segments = [spanAt('desk', '1105', 5), spanAt('room', '0310', 5), spanAt('room', '0930', 5), spanAt('room', '1610', 5)];
+  const env = await createEnvironment(MEMORIES + '?view=list&from=660&minute=665', 'analyzed', false, segments);
+  const at = () => new URL(env.window.location.href).searchParams;
+  pickedSource(env, 1);
+  assert.strictEqual(at().get('source'), 'room');
+  assert.strictEqual(at().get('minute'), '570');
+  assert.deepStrictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').map((row) => JSON.parse(row.dataset.row)), [[ 'room', '093000_300' ]]);
+  // One already in view keeps the view where it was.
+  pickedSource(env, 0);
+  const before = at().get('minute');
+  pickedSource(env, 1);
+  assert.strictEqual(at().get('minute'), before);
+});
+
+test('a source with nothing on the day says so', async () => {
+  const render = (env, id) => env.window.JournalI18n.render('journal.window.transcripts.browse.' + id);
+  for (const view of ['list', 'hours']) {
+    const env = await createEnvironment(MEMORIES + `?view=${view}&from=660&source=phone`, 'analyzed', false, [spanAt('desk', '1105', 5)]);
+    assert.ok(env.doc.querySelector('.tr-b-blank').textContent.includes(render(env, 'absent')), view);
+    env.doc.querySelectorAll('.tr-b-blank button').at(-1).dispatchEvent({ type: 'click' });
+    assert.strictEqual(env.doc.querySelector('.tr-b-blank'), null, view);
+  }
+});
+
+test('sources with one label are told apart by account, and are one source without it', async () => {
+  const journalFormat = seededJournalFormat({ desk: 'desk' }, {});
+  const env = await createEnvironment(MEMORIES + '?view=list&from=540', 'analyzed', false,
+    [likeAt('aaa', '0905', 'kite.example'), likeAt('bbb', '0915', 'boat.example'), likeAt('ccc', '1405', 'kite.example')], { journalFormat });
+  const listed = choices(env);
+  assert.strictEqual(listed.length, 3, 'all, and one for each account');
+  assert.ok(listed[1][0].includes('kite.example') && listed[1][1] === '2', listed.join(';'));
+  assert.ok(listed[2][0].includes('boat.example') && listed[2][1] === '1', listed.join(';'));
+  pickedSource(env, 2);
+  assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 1);
+  assert.strictEqual(env.doc.querySelector('.tr-b-week'), null, 'the week is compared one stream at a time');
+
+  const unnamed = await createEnvironment(MEMORIES + '?view=list&from=540&source=import.bluesky.bbb', 'analyzed', false,
+    [likeAt('aaa', '0905'), likeAt('bbb', '0915')], { journalFormat });
+  assert.strictEqual(unnamed.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2, 'an address naming one of them shows the source');
+  assert.deepStrictEqual(choices(unnamed).map((choice) => choice[1]), ['2', '2']);
+
+  const alone = await createEnvironment(MEMORIES + '?view=list&from=540', 'analyzed', false,
+    [likeAt('aaa', '0905', 'kite.example')], { journalFormat });
+  assert.ok(!choices(alone)[1][0].includes('kite.example'), 'an account is named only to tell it apart');
+
+  const devices = await createEnvironment(MEMORIES + '?view=list&from=540', 'analyzed', false,
+    [spanAt('phone-a', '0905', 5), spanAt('phone-b', '0915', 5)], { journalFormat: seededJournalFormat({ 'phone-a': 'phone', 'phone-b': 'phone' }, {}) });
+  assert.deepStrictEqual(choices(devices).map((choice) => choice[1]), ['2', '2']);
+  pickedSource(devices, 1);
+  assert.strictEqual(devices.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2);
+});
+
+test('an entry counts once, in the hour it starts, and shows in every hour it runs into', async () => {
+  // The last one began the day before, so it starts here at midnight.
+  const segments = [spanAt('desk', '0950', 135), spanAt('desk', '1010', 5), spanAt('room', '1105', 5), spanAt('room', '0000', 70)];
+  const env = await createEnvironment(MEMORIES + '?view=hours&from=660', 'analyzed', false, segments);
+  const tiles = env.doc.querySelectorAll('#trBrowse .tr-b-hour');
+  const counts = tiles.map((tile) => Number(tile.querySelector('.tr-b-count').textContent));
+  assert.strictEqual(counts.reduce((sum, count) => sum + count, 0), segments.length);
+  assert.deepStrictEqual([counts[0], counts[1], counts[9], counts[10], counts[11]], [1, 0, 1, 1, 1]);
+  assert.strictEqual(env.doc.querySelector('.tr-b-sources .tr-b-count').textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [['quantity', 4], ['count', '4']]));
+  tiles[11].dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2, 'the one still running shows here too');
+});
+
+test('a location entry has its place before its hour is opened, and only its kind when it has no name', async () => {
+  const at = (hhmm, place) => ({ ...spanAt('phone', hhmm, 0), timing: 'moment', types: [], location_only: true, location_readings: 2, ...(place ? { place } : {}) });
+  const env = await createEnvironment(MEMORIES + '?view=hours&from=540', 'analyzed', false, [at('0905', 'North Pier'), at('1005')]);
+  const location = env.window.JournalI18n.render('journal.window.transcripts.kind.location');
+  const hint = (hour) => env.doc.querySelectorAll('#trBrowse .tr-b-hour')[hour].querySelector('.tr-b-hint').textContent;
+  assert.strictEqual(hint(9), 'North Pier');
+  assert.strictEqual(hint(10), location);
+  const words = (hour) => {
+    env.doc.querySelectorAll('#trBrowse .tr-b-hour')[hour].dispatchEvent({ type: 'click' });
+    const text = env.doc.querySelector('#trBrowse .tr-b-row .tr-b-words').textContent;
+    env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
+    return text;
+  };
+  assert.strictEqual(words(9), 'North Pier');
+  assert.strictEqual(words(10), location);
+
+  const classic = await createEnvironment(undefined, 'analyzed', false, null, { locationSegments: [at('0905', 'North Pier'), at('1005')] });
+  classic.doc.querySelector('.tr-location-toggle').dispatchEvent({ type: 'click' });
+  const rows = classic.doc.querySelectorAll('.tr-location-row').map((row) => row.textContent);
+  assert.ok(rows[0].endsWith('North Pier') && rows[1].endsWith(location), rows.join(';'));
 });

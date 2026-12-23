@@ -173,7 +173,8 @@ same answers from their own reads of the same addresses, so nothing is asked twi
   `mount` still handles its own loading and errors.
 - Leave out anything the view can do without. If it failed, the view couldn't
   open.
-- `read(url, { usable: [404] })` takes a refusal the view draws as what it is.
+- `read(url, { usable: [404] })` counts a listed refusal as an answer, such as a
+  `404` for a day that isn't there.
 - `route` is the address being opened. `route.entry` is the id of its history
   entry, so a view that still holds what that entry showed can skip the read.
 - A view that needs nothing registers a `needs` that reads nothing. One without
@@ -272,9 +273,10 @@ move ends.
 - A move that takes two seconds says where it is going, with "cancel".
 - A page load from a link or `solRouter.navigate(href)` is held the same way until
   the journal has just answered, so a dead link doesn't replace the page with the
-  browser's error. Code that sends the owner somewhere calls `navigate`, never
-  `location.href`. It returns false for an address the browser should take itself:
-  one that isn't a page of the journal's views, or only a new hash on this page.
+  browser's error. Code that sends the owner somewhere calls `navigate` first,
+  and sets `location.href` only if that returns false. It does for an address the
+  browser should take itself: one that isn't a page of the journal's views, or only
+  a new hash on this page.
 - `ctx.move(url, { mode, label }, async (move) => {})` is a move of the view's own:
   a search, a filter, a year. Read with `move.read`, call `move.commit()`, and
   draw only if it returns true. `url` is null for something with no address.
@@ -446,11 +448,13 @@ before it changes anything, or is a function of the error. The answers are
 `refused`, `denied` (a `401` or `403` from the journal), `not_sent` (the change
 never reached the journal) and `unknown`. A `500` is `unknown`, because the
 journal can save a change and then fail. So is a lost reply, any other status
-you didn't list, and a refusal by the phone's proxy if the page was hidden or the
-link lost while the change was on its way: the browser may have sent it twice. A bare status from 500 up never counts as listed, because a
-gateway can send it. Don't tell the owner that an `unknown` change failed, and
-don't send it again. The journal can still finish a change after the connection
-goes, so a read that doesn't show it yet doesn't mean it failed.
+you didn't list, and a refusal you listed if the link was lost while the change
+was on its way: the browser may have sent it twice. A refusal by the phone's
+proxy is `unknown` then too, and also if the page was hidden meanwhile. A bare
+status from 500 up never counts as listed, because a gateway can send it. Don't
+tell the owner that an `unknown` change failed, and don't send it again. The
+journal can still finish a change after the connection goes, so a read that
+doesn't show it yet doesn't mean it failed.
 
 **A change is sent once** (`static/writes.js`). `SolWrites.settle(ctx, …)` sends
 it, reads the saved state when the reply is lost, and says what became of it. Its
@@ -542,8 +546,8 @@ says nothing, `onScreen` is always true and none of the states below occurs.
   a read fails. The app's next word that the journal is back starts one read. The
   stream opening and the owner's "try again" still start one too. Once the journal
   itself has answered something asked after the app's word, that word no longer
-  counts, until a read gets no answer. An answer to what was asked before it opens
-  nothing.
+  counts, until a read gets no answer. An answer to something asked before the
+  app's word uncovers nothing.
 - **A refusal by the phone's proxy** asks the app once to restore access, however
   many requests were refused together. Each read is then asked once more. If the
   app can't restore it, the page reloads once. A refused change isn't sent again
@@ -562,8 +566,10 @@ runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
   `data: {"server_build":"<16 hex>"}`. `server_build` changes when the version
   or any recorded asset changes. The shell page carries the name of the build
   that served it (`data-build`), so a page also knows when the first stream it
-  opens is another build's. The owner's next move then loads the whole page.
-- Every 5 s: `event: heartbeat` with `data: {"at":<unix ms>}`, in the same
+  opens is another build's. The owner's next move to another view or day then
+  loads the whole page.
+- Every 5 s: `event: heartbeat` with
+  `data: {"at":<unix ms>,"dashboard_lock_revision":<string or null>}`, in the same
   frame as a `: heartbeat` comment. The 15 s keep-alive comment also stays.
 - No `id:`. The stream has no replay, so it doesn't promise a resume.
 
@@ -582,7 +588,8 @@ something that needs the journal, and goes when the journal answers or the owner
 cancels. It uses no file or web font, because it opens when neither can be loaded.
 `appEvents.want(cancel)` is how a press asks for it; moves do that themselves.
 `appEvents.checkLink()` asks whether the journal answers now. On a link already
-known lost it answers false without asking.
+known lost it answers false without asking. It answers `null` if the page was
+hidden or shown meanwhile, because then nothing is known.
 
 The `online` event, or the page coming back into view, asks at once when the
 stream is already known lost. Otherwise a page coming back into view gives

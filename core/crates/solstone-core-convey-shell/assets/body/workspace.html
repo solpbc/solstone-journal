@@ -1407,7 +1407,7 @@ a.body-day-cell:focus-visible {
     if (!hasDays && !asArray(imports?.new).length && !asArray(imports?.old).length) {
       return html([
         renderHeader(window.JournalI18n.render('journal.window.view.body.label'), window.JournalI18n.render('journal.window.body.window.explanation.your.body.brought.into.your.journal'), false),
-        emptyImportInstructions(),
+        emptyImportInstructions(status.on_computer === false),
       ]);
     }
     return html([
@@ -1419,7 +1419,7 @@ a.body-day-cell:focus-visible {
     ]);
   }
 
-  function emptyImportInstructions() {
+  function emptyImportInstructions(needsComputer) {
     const choices = [
       ['/app/import/#guide/strava', 'journal.window.body.empty.choice.strava'],
       ['/app/import/#guide/apple_health', 'journal.window.body.empty.choice.apple'],
@@ -1431,7 +1431,7 @@ a.body-day-cell:focus-visible {
       '<ul class="body-link-list" data-body-empty-choices>',
       ...choices.map(([href, id]) => `<li><a class="body-link" href="${href}">${window.JournalI18n.renderHtml(id)}</a></li>`),
       '</ul>',
-      `<p class="body-muted">${window.JournalI18n.renderHtml('journal.window.body.empty.computer')}</p>`,
+      needsComputer ? `<p class="body-muted" data-body-needs-computer>${window.JournalI18n.renderHtml('journal.window.body.empty.computer')}</p>` : "",
     ]);
   }
 

@@ -16734,11 +16734,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] this segment holds location only: { $readings } readings.
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-        [one] { $start_time } · 1 reading
-       *[other] { $start_time } · { $readings } readings
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
         [one] show 1 location segment
        *[other] show { $segments } location segments
@@ -16950,6 +16945,8 @@ journal.window.transcripts.stretch.removed.range.and.when = { $when ->
         [tomorrow] it went with everything from { $date_range }, and it comes back only with all of it. it erases tomorrow unless you recover it.
        *[date] it went with everything from { $date_range }, and it comes back only with all of it. it erases { $erase_day } unless you recover it.
     }
+
+journal.window.transcripts.terminal.empty = this terminal entry has no text.
 
 journal.window.transcripts.timeline.day.range = day timeline ({ $start_time }–{ $end_time })
 
@@ -25915,8 +25912,6 @@ journal.window.facets.experiences.heading = experiences
 
 journal.window.facets.experiences.heading.moments = moments
 
-journal.window.facets.experiences.hidden.banner = you hid this experience. it stays out of search and connected agents until you unhide it.
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
         [one] 1 hidden
        *[other] { $count } hidden
@@ -25929,7 +25924,17 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
 
 journal.window.facets.experiences.hide.error = couldn't hide this experience. nothing changed.
 
-journal.window.facets.experiences.hide.receipt = hidden from your views, search, and connected agents. your underlying activities stay as they are, and you can unhide this experience anytime.
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+        [one] this experience is hidden. 1 activity in it still shows in search and to connected agents. you can hide that too.
+       *[other] this experience is hidden. { $count } activities in it still show in search and to connected agents. you can hide those too.
+    }
+
+journal.window.facets.experiences.hide.activities.none = this experience is hidden.
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+        [one] see the activity
+       *[other] see the activities
+    }
 
 journal.window.facets.experiences.hold.kept = kept as you wrote it
 
@@ -25983,6 +25988,10 @@ journal.window.facets.experiences.scope.all = all facets
 journal.window.facets.experiences.scope.facet = showing { $facet_name }
 
 journal.window.facets.experiences.source.unknown = an unknown source
+
+journal.window.facets.experiences.story.none = there's no story here.
+
+journal.window.facets.experiences.story.waiting = your journal hasn't written this story yet.
 
 journal.window.facets.experiences.tip.body = an experience brings together one or more activities from a notable conversation, outing, or stretch of work. other activities stay in activities, or you can group any of them into an experience yourself.
 
@@ -33034,6 +33043,8 @@ journal.window.transcripts.browse.at = at { $time }
 journal.window.transcripts.browse.gap = no entries in this window
 
 journal.window.transcripts.browse.filtered = nothing from this source here
+
+journal.window.transcripts.browse.absent = nothing from this source on this day
 
 journal.window.transcripts.browse.past = earlier at { $time }
 

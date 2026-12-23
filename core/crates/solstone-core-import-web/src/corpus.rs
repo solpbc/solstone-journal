@@ -314,7 +314,12 @@ pub(crate) mod tests {
                     true
                 };
                 let matches = status.as_u16() == case["status"].as_u64().expect("status") as u16
-                    && content_type == case["content_type"].as_str().expect("content type")
+                    && content_type
+                        == solstone_core_convey_shell::assets::served_type(
+                            path,
+                            status.as_u16(),
+                            case["content_type"].as_str().expect("content type"),
+                        )
                     && location.as_deref() == case.get("location").and_then(Value::as_str)
                     && body_matches;
                 if matches {
@@ -346,7 +351,10 @@ pub(crate) mod tests {
             let (status, content_type, _, body) =
                 request(root.path(), "GET", "/app/import/", None).await;
             assert_eq!(status, StatusCode::OK, "{phase}");
-            assert_eq!(content_type, "text/html; charset=utf-8", "{phase}");
+            assert_eq!(
+                content_type, "text/html; charset=utf-8; solstone-continuity=1",
+                "{phase}"
+            );
             assert_eq!(body.as_slice(), shell, "{phase}");
         }
     }

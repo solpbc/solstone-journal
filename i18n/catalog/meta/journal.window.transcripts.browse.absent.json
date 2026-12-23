@@ -1,0 +1,16 @@
+{
+  "description": "Shown in place of a day's entries when the chosen source has none on that day.",
+  "context": "Journal window, browsing the recorded day with one source chosen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70015a3c770422ce44cd3f1059beac79ad45908d074c6faf485fe0ce536cdc6a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

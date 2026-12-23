@@ -1227,7 +1227,11 @@ async fn corpus_gate_and_converted_surface_match_all_non_deferred_cases() {
             );
             assert_eq!(
                 content_type,
-                case["content_type"].as_str().unwrap(),
+                solstone_core_convey_shell::assets::served_type(
+                    path,
+                    status.as_u16(),
+                    case["content_type"].as_str().unwrap()
+                ),
                 "{phase} {path}"
             );
             assert_eq!(

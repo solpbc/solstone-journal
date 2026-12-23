@@ -74634,7 +74634,7 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e68696464656e2e62616e6e6572",
       "namespace": "journal.window.facets.experiences.hidden",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -74706,6 +74706,75 @@
       }
     },
     {
+      "id": "journal.window.facets.experiences.hide.activities.link",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e6c696e6b",
+      "namespace": "journal.window.facets.experiences.hide.activities",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.facets.experiences.hide.activities.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e6e6f6e65",
+      "namespace": "journal.window.facets.experiences.hide.activities",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.hide.activities.shown",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e616374697669746965732e73686f776e",
+      "namespace": "journal.window.facets.experiences.hide.activities",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.facets.experiences.hide.error",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e6572726f72",
       "namespace": "journal.window.facets.experiences.hide",
@@ -74722,7 +74791,7 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e686964652e72656365697074",
       "namespace": "journal.window.facets.experiences.hide",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -78164,6 +78233,30 @@
       "id": "journal.window.facets.experiences.source.unknown",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e736f757263652e756e6b6e6f776e",
       "namespace": "journal.window.facets.experiences.source",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.story.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73746f72792e6e6f6e65",
+      "namespace": "journal.window.facets.experiences.story",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.story.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73746f72792e77616974696e67",
+      "namespace": "journal.window.facets.experiences.story",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -253515,6 +253608,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.transcripts.browse.absent",
+      "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e616273656e74",
+      "namespace": "journal.window.transcripts.browse",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.transcripts.browse.after",
       "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e62726f7773652e6166746572",
       "namespace": "journal.window.transcripts.browse",
@@ -258305,7 +258410,7 @@
       "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6c6f636174696f6e2e726f772e72656164696e6773",
       "namespace": "journal.window.transcripts.location.row",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "cardinal",
       "arguments": [
@@ -265098,6 +265203,18 @@
       "id": "journal.window.transcripts.tab.transcript",
       "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7461622e7472616e736372697074",
       "namespace": "journal.window.transcripts.tab",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.transcripts.terminal.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7465726d696e616c2e656d707479",
+      "namespace": "journal.window.transcripts.terminal",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

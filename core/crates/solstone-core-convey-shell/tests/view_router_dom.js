@@ -2381,6 +2381,31 @@ asyncCase('router: a page that learned a new build loads the destination as a ne
   await unknown.loads('/app/transcripts/');
 });
 
+asyncCase('router: a page that learned a new build loads another day of its view as a new page too', async () => {
+  const dated = async () => {
+    const page = makePage({ pathname: '/app/transcripts/20260101' });
+    page.answerAll();
+    answerDays(page);
+    await page.boot('transcripts');
+    return page;
+  };
+  for (const [open, next] of [[dated, '/app/transcripts/20260102'], [stagedPage, '/app/body/20260103']]) {
+    const page = await open();
+    const here = page.location.pathname;
+    page.setBuildChanged(true);
+    const draft = typeInto(page, 'half a thought');
+    const asked = answering(page, null, true);
+    page.window.solRouter.navigate(next);
+    await page.clock.advance(1000);
+    assert.strictEqual(asked.length, 1, next);
+    assert.deepStrictEqual([page.location.pathname, page.record.assigned, draft.isConnected], [here, [], true], `${next}: a no keeps the day`);
+    page.window.solRouter.navigate(next);
+    await page.clock.advance(1000);
+    assert.deepStrictEqual(page.record.assigned, [next], 'a yes loads it, once');
+    assert.strictEqual(page.server.calls.filter((call) => call.url.includes(`/api/day/${next.slice(-8)}`)).length, 0, 'and this page never asks for its data');
+  }
+});
+
 asyncCase('router: a fragment naming code from another build loads the whole page, never runs it here', async () => {
   const page = makePage();
   page.answerAll();
@@ -5841,6 +5866,76 @@ async function finding(first) {
   const at = () => `${drawn()} ${page.location.pathname}${page.location.search}`;
   return { page, views: page.window.__views.search, find, at };
 }
+
+asyncCase('own moves: what is started before the view\'s own back is drawn starts from the page, and ends on it', async () => {
+  const GAMMA = '/app/search/api/search?q=gamma';
+  const starts = { 'another search': (page) => page.window.__find('gamma'), 'a link': (page) => page.window.solRouter.navigate('/app/more/') };
+  const ends = {
+    'cancel': (page) => page.window.solMoves.current().end('cancelled'),
+    'back': (page) => page.history.back(),
+    'it fails': (page) => page.server.answers.set(GAMMA, (call) => call.respond(500, '{}', { 'content-type': 'application/json' })),
+  };
+  for (const [what, start] of Object.entries(starts)) {
+    for (const [how, end] of Object.entries(ends)) {
+      if (what === 'a link' && how === 'it fails') continue;
+      const why = `${what}, ${how}`;
+      const { page, find, at } = await finding('search');
+      await find('beta');
+      page.server.answers.set('/app/search/api/search?q=alpha', null);
+      page.server.answers.set(GAMMA, null);
+      if (what === 'a link') page.server.answers.set('/app/more/workspace', null);
+      page.history.back();
+      await page.clock.advance(100);
+      start(page);
+      await page.clock.advance(100);
+      assert.ok(page.window.solMoves.current(), `${why}: it is out`);
+      await end(page);
+      await page.clock.advance(20000);
+      assert.strictEqual(at(), 'beta /app/search/?q=beta', why);
+      assert.deepStrictEqual(page.record.left, [], `${why}: the journal stays`);
+      assert.strictEqual(page.window.history.state.solRoute.at, 1, why);
+      page.server.answers.set('/app/search/api/search?q=alpha', page.server.json({ q: 'alpha' }));
+      page.history.back();
+      await page.clock.advance(400);
+      assert.strictEqual(at(), 'alpha /app/search/?q=alpha', `${why}: the entry before is one step away`);
+      assert.deepStrictEqual(page.window.__scriptErrors, []);
+    }
+  }
+  const { page, find, at } = await finding('search');
+  await find('beta');
+  page.server.answers.set('/app/search/api/search?q=alpha', null);
+  page.history.back();
+  await page.clock.advance(100);
+  await find('gamma');
+  assert.strictEqual(at(), 'gamma /app/search/?q=gamma');
+  page.history.back();
+  await page.clock.advance(400);
+  assert.strictEqual(at(), 'beta /app/search/?q=beta', 'an entry that was drawn isn\'t lost');
+});
+
+asyncCase('move: backs over a link to a part of the page, given up, end on the page that stayed', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  await page.boot('home');
+  // What a browser does with a link to a part of the page: an entry without a state.
+  page.window.history.pushState(null, '', '/app/home/#part');
+  page.window.solRouter.viewEntry('replace', '/app/home/#part');
+  page.window.solRouter.navigate('/app/more/');
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.pathname, '/app/more/');
+  page.server.answers.set('/app/home/workspace', null);
+  page.server.answers.set('/app/home/api/pulse', null);
+  for (let i = 0; i < 2; i += 1) {
+    page.history.back();
+    await page.clock.advance(100);
+  }
+  assert.ok(page.window.solMoves.current());
+  page.window.solMoves.current().end('cancelled');
+  await page.clock.advance(3000);
+  assert.strictEqual(page.location.pathname + page.location.hash, '/app/more/');
+  assert.strictEqual(page.history.index(), 3);
+});
 
 for (const first of ['search', 'home']) {
   const opened = first === 'search' ? 'the page opened on it' : 'it came after another view';
