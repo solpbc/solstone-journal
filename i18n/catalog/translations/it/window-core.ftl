@@ -4393,7 +4393,7 @@ journal.window.pin.offer.map.text = ora il tuo diario contiene luoghi in mappa.
 
 journal.window.pin.offer.map.location.text = ora il tuo diario contiene posizioni in mappa.
 
-journal.window.pin.offer.speakers.text = il tuo diario ora ha voci senza nome in parlanti.
+journal.window.pin.offer.speakers.text = il tuo diario ora ha voci senza nome nei parlanti.
 
 journal.window.pin.offer.speakers.named.text = ora il tuo diario contiene voci in parlanti.
 
@@ -5461,7 +5461,7 @@ journal.window.home.originals.group.keep.count = { $quantity ->
 
 journal.window.home.originals.group.keep.heading = tenere per ora gli originali di { $group_name }?
 
-journal.window.home.originals.group.keep.retention = quelli contrassegnati dalle impostazioni di conservazione torneranno in questo elenco al prossimo aggiornamento, cioè ogni giorno.
+journal.window.home.originals.group.keep.retention = quelli contrassegnati dalle impostazioni di conservazione torneranno in questo elenco la prossima volta che viene ricostruito, cioè ogni giorno.
 
 journal.window.home.originals.group.left.count = { $quantity ->
     [one] resta 1 originale.
@@ -5499,7 +5499,7 @@ journal.window.home.originals.group.show.all = mostra tutti gli originali
 
 journal.window.home.originals.group.show.more = mostra altri { $group_count }
 
-journal.window.home.originals.group.stay.open = tieni aperta questa pagina finché non termina. se esci o cambi scheda, si ferma.
+journal.window.home.originals.group.stay.open = tieni questa pagina visibile finché non termina. si ferma se la lasci o passi ad altro.
 
 journal.window.home.originals.group.stop = ferma
 

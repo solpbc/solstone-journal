@@ -5198,14 +5198,14 @@ journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
 
 journal.window.speakers.quality.sentence.named = { $named_quantity ->
     [one] { $days_quantity ->
-        [one] innerhalb von { $days } Tag
+        [one] im letzten { $days } Tag
        *[other] in den letzten { $days } Tagen
     } hat { $named } von { $total_quantity ->
         [one] { $total } Zeile
        *[other] { $total } Zeilen
     } einen Namen. keine Namensvorschläge müssen geprüft werden.
    *[other] { $days_quantity ->
-        [one] innerhalb von { $days } Tag
+        [one] im letzten { $days } Tag
        *[other] in den letzten { $days } Tagen
     } haben { $named } von { $total_quantity ->
         [one] { $total } Zeile
@@ -5214,13 +5214,13 @@ journal.window.speakers.quality.sentence.named = { $named_quantity ->
     }
 
 journal.window.speakers.quality.sentence.none = { $days_quantity ->
-    [one] keine Zeilen zum Benennen innerhalb von { $days } Tag.
+    [one] keine Zeilen zum Benennen im letzten { $days } Tag.
    *[other] keine Zeilen zum Benennen in den letzten { $days } Tagen.
     }
 
 journal.window.speakers.quality.sentence.review = { $named_quantity ->
     [one] { $days_quantity ->
-        [one] innerhalb von { $days } Tag
+        [one] im letzten { $days } Tag
        *[other] in den letzten { $days } Tagen
     } hat { $named } von { $total_quantity ->
         [one] { $total } Zeile
@@ -5230,7 +5230,7 @@ journal.window.speakers.quality.sentence.review = { $named_quantity ->
        *[other] { $review } müssen geprüft werden.
     }
    *[other] { $days_quantity ->
-        [one] innerhalb von { $days } Tag
+        [one] im letzten { $days } Tag
        *[other] in den letzten { $days } Tagen
     } haben { $named } von { $total_quantity ->
         [one] { $total } Zeile

@@ -4017,7 +4017,7 @@ journal.window.stats.backlog.waiting.count = { $quantity ->
 
 journal.window.thinking.chatgpt.training = en un plan personal de ChatGPT, OpenAI puede usar lo que envía tu diario para entrenar su IA. puedes desactivar "Mejorar el modelo para todos" en los { $controls_start }controles de datos de ChatGPT{ $controls_end }, aunque OpenAI no dice si eso cubre apps como esta.
 
-journal.window.thinking.keys.google.free.use = con una clave gratuita de Google (una sin la facturación de API activada), Google puede usar lo que envía tu diario para mejorar sus productos y entrenar su IA, y es posible que personas lo lean. los términos de Google dicen que no se deben usar claves gratuitas para información personal, confidencial o sensible, y tu diario puede contener las tres. sugerimos activar la facturación de API: Google dice que entonces no usa lo que envía tu diario para mejorar sus productos. en el EEE, Suiza y el Reino Unido, Google también aplica esto a las claves gratuitas.
+journal.window.thinking.keys.google.free.use = con una clave gratuita de Google (una sin la facturación de API activada), Google puede usar lo que envía tu diario para mejorar sus productos y entrenar su IA, y es posible que lo lean personas. los términos de Google dicen que no se deben usar claves gratuitas para información personal, confidencial o sensible, y tu diario puede contener las tres. sugerimos activar la facturación de API: Google dice que entonces no usa lo que envía tu diario para mejorar sus productos. en el EEE, Suiza y el Reino Unido, Google también aplica esto a las claves gratuitas.
 
 journal.window.thinking.run.read.activities = { $quantity ->
         [one] leyó { $count } actividad de { $day }.
@@ -4113,7 +4113,7 @@ journal.window.thinking.runs.status.completed = completada
 
 journal.window.thinking.runs.status.running = en curso
 
-journal.window.thinking.runs.updated.days.reason = algo se agregó o cambió en estos días después de su último razonamiento diario, o todavía no terminó.
+journal.window.thinking.runs.updated.days.reason = algo se agregó o cambió en estos días después de su último razonamiento diario, o ese razonamiento todavía no terminó.
 
 journal.window.thinking.runs.updated.days.year = { $quantity ->
         [one] { $year } · { $count } día

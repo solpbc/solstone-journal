@@ -4969,7 +4969,7 @@ journal.window.home.originals.group.show.all = सभी मूल प्रत�
 
 journal.window.home.originals.group.show.more = { $group_count } और दिखाएँ
 
-journal.window.home.originals.group.stay.open = काम पूरा होने तक यह पेज खुला रखें। बाहर जाने या दूसरा पेज खोलने पर यह रुक जाता है।
+journal.window.home.originals.group.stay.open = काम पूरा होने तक यह पेज सामने रखें। बाहर जाने या यहाँ से हट जाने पर यह रुक जाता है।
 
 journal.window.home.originals.group.stop = रोकें
 
@@ -5007,8 +5007,8 @@ journal.window.home.originals.group.unread = ये मूल प्रतिय
 journal.window.home.originals.group.wait = मिटाने का एक काम चल रहा है। इसके पूरा होने पर आप और मूल प्रतियाँ मिटा या रख सकते हैं।
 
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
-    [one] { $original_count } मूल प्रति मिट गई या ट्रैश में भेजी गई। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि क्या हुआ।
-   *[other] { $original_count } मूल प्रतियाँ मिट गईं या ट्रैश में भेजी गईं। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि क्या हुआ।
+    [one] { $original_count } मूल प्रति मिट गई या ट्रैश में भेजी गई। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि इनमें से क्या हुआ।
+   *[other] { $original_count } मूल प्रतियाँ मिट गईं या ट्रैश में भेजी गईं। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि इनमें से क्या हुआ।
     }
 
 journal.window.home.originals.row.open.transcripts = बातचीत के टेक्स्ट में खोलें

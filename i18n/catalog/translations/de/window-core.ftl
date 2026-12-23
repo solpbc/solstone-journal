@@ -5008,13 +5008,13 @@ journal.window.home.originals.group.stopped.days = der Vorgang hat gestoppt, wei
 
 journal.window.home.originals.group.stopped.hidden = der Vorgang hat gestoppt, weil diese Seite nicht mehr sichtbar war.
 
-journal.window.home.originals.group.stopped.left = { $group_name }: der Vorgang hat gestoppt, als du diese Seite verlassen hast. die Originale, die bereits bearbeitet wurden, sind möglicherweise fertig. hier steht, was noch übrig ist.
+journal.window.home.originals.group.stopped.left = { $group_name }: der Vorgang hat gestoppt, als du diese Seite verlassen hast. die Originale, die er gerade bearbeitet hat, sind möglicherweise fertig. hier steht, was noch übrig ist.
 
 journal.window.home.originals.group.stopped.look = prüfe diese Aufnahme einzeln:
 
 journal.window.home.originals.group.stopped.notkept = der Vorgang hat gestoppt, weil einige davon nicht von der Liste genommen werden konnten.
 
-journal.window.home.originals.group.stopped.owner = du hast ihn gestoppt.
+journal.window.home.originals.group.stopped.owner = du hast es gestoppt.
 
 journal.window.home.originals.group.stopped.partial = der Vorgang hat gestoppt, weil eines davon nicht wie geplant verlaufen ist.
 

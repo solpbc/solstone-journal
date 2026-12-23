@@ -3165,7 +3165,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = ton journal contient maintenant des voix dans la page des intervenants.
 
-journal.window.pin.offer.speakers.text = ton journal a maintenant des voix sans nom dans intervenants.
+journal.window.pin.offer.speakers.text = ton journal a maintenant des voix sans nom dans les intervenants.
 
 journal.window.pin.offer.undo = annuler
 
@@ -5324,7 +5324,7 @@ journal.window.home.originals.group.show.all = afficher tous les originaux
 
 journal.window.home.originals.group.show.more = afficher { $group_count } de plus
 
-journal.window.home.originals.group.stay.open = garde cette page affichée jusqu’à la fin. le travail s’arrête si tu la quittes ou changes de fenêtre.
+journal.window.home.originals.group.stay.open = garde cette page affichée jusqu’à la fin. le travail s’arrête si tu la quittes ou si elle n’est plus affichée.
 
 journal.window.home.originals.group.stop = arrêter
 

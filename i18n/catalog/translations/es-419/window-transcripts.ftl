@@ -5766,9 +5766,9 @@ journal.window.speakers.quality.segments.aside = { $count_quantity ->
     }
 
 journal.window.speakers.quality.segments.unchecked = { $count_quantity ->
-        [one] { $count } segmento todavía no se revisó para asignar nombres.
-        [many] { $count } de segmentos todavía no se revisaron para asignar nombres.
-       *[other] { $count } segmentos todavía no se revisaron para asignar nombres.
+        [one] { $count } segmento todavía no se revisó en busca de nombres.
+        [many] { $count } de segmentos todavía no se revisaron en busca de nombres.
+       *[other] { $count } segmentos todavía no se revisaron en busca de nombres.
     }
 
 journal.window.speakers.quality.sentence.named = { $named_quantity ->

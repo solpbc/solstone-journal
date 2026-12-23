@@ -5158,9 +5158,9 @@ journal.window.import.detail.merge.imports.skipped = { $quantity ->
     }
 
 journal.window.stored.body.summary.retained.unfiled = { $quantity ->
-    [one] 1 voce aggiornata è rimasta senza faccetta.
-    [many] { $count } di voci aggiornate sono rimaste senza faccetta.
-   *[other] { $count } voci aggiornate sono rimaste senza faccetta.
+    [one] 1 elemento aggiornato è rimasto senza faccetta.
+    [many] { $count } di elementi aggiornati sono rimasti senza faccetta.
+   *[other] { $count } elementi aggiornati sono rimasti senza faccetta.
     }
 
 journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->

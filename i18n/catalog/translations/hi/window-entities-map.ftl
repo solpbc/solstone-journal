@@ -5224,7 +5224,7 @@ journal.window.facets.curation.pair.more = और रिकॉर्डिंग
 
 journal.window.facets.experiences.empty.day.today = आज की कोई खास कड़ी दिन पूरा होने के बाद दिखेगी, या आप खुद भी एक शुरू कर सकते हैं।
 
-journal.window.facets.experiences.empty.day.today.heading = आज का अभी कोई अनुभव नहीं है
+journal.window.facets.experiences.empty.day.today.heading = आज का कोई अनुभव अभी नहीं है
 
 journal.window.map.disclosure.label.how.nights.are.counted = रातों की गिनती कैसे होती है
 

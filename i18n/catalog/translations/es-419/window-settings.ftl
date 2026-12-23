@@ -2062,7 +2062,7 @@ journal.window.local.access.link.expired = este enlace ya se usó o está vencid
 
 journal.window.local.access.save.failed = no se pudo guardar tu elección. vuelve a intentarlo, por favor.
 
-journal.window.local.access.unavailable = esta opción necesita la conexión privada de tu diario, que ahora mismo no se está ejecutando en la computadora de tu diario. el acceso local sigue abierto hasta que lo esté.
+journal.window.local.access.unavailable = esta opción necesita la conexión privada de tu diario, que ahora mismo no se está ejecutando en la computadora de tu diario. el acceso local sigue abierto hasta que esa conexión se esté ejecutando.
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = tu diario, todavía sin configurar
 

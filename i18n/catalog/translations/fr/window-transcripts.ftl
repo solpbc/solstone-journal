@@ -2103,9 +2103,9 @@ journal.window.notifications.locked = ce journal est verrouillé
 journal.window.notifications.mark.read = marquer comme lue
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marquer { $count } notification affichée comme lue
-    [many] marquer { $count } de notifications affichées comme lues
-   *[other] marquer { $count } notifications affichées comme lues
+    [one] marquer celle-ci comme lue
+    [many] marquer ces { $count } comme lues
+   *[other] marquer ces { $count } comme lues
 }
 
 journal.window.notifications.mark.unread = marquer comme non lue
@@ -5537,7 +5537,7 @@ journal.window.health.glance.work.retry = { $quantity ->
    *[other] { $count } éléments mis de côté peuvent être réessayés.
     }
 
-journal.window.health.integrity.facets.body = ajouter une facette la ramène dans tes vues. la déplacer vers la corbeille y déplace aussi tout ce qui y est enregistré, et tu peux la récupérer là jusqu’à sa date d’effacement.
+journal.window.health.integrity.facets.body = ajouter une facette la ramène dans tes vues. la déplacer vers la corbeille y déplace aussi tout ce qui est enregistré dans la facette, et tu peux la récupérer là jusqu’à sa date d’effacement.
 
 journal.window.health.integrity.facets.files = { $quantity ->
     [one] { $count } fichier
@@ -5561,9 +5561,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = voir les éléments mis de côté
 
-journal.window.health.work.done = ton journal est à jour jusqu’au { $day }.
+journal.window.health.work.done = ton journal est à jour depuis le { $day }.
 
-journal.window.health.work.done.aside = ton journal est à jour jusqu’au { $day }, à l’exception des éléments mis de côté ci-dessous.
+journal.window.health.work.done.aside = ton journal est à jour depuis le { $day }, à l’exception des éléments mis de côté ci-dessous.
 
 journal.window.health.work.hold.day.count = { $quantity ->
     [one] { $day } : { $count } étape ne s’est pas terminée.

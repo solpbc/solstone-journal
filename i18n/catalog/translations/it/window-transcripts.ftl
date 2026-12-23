@@ -5564,9 +5564,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = vedi gli elementi messi da parte
 
-journal.window.health.work.done = il tuo diario è in pari, fino al { $day }.
+journal.window.health.work.done = il tuo diario è in pari, indietro fino al { $day }.
 
-journal.window.health.work.done.aside = il tuo diario è in pari, fino al { $day }, tranne per gli elementi messi da parte qui sotto.
+journal.window.health.work.done.aside = il tuo diario è in pari, indietro fino al { $day }, tranne per gli elementi messi da parte qui sotto.
 
 journal.window.health.work.hold.day.count = { $quantity ->
     [one] { $day }: { $count } passaggio non è terminato.

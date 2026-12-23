@@ -3854,7 +3854,7 @@ journal.window.stats.tokens.rollup.peak = { $quantity ->
    *[other] Spitze: { $count } Token
 }
 
-journal.window.agents.activity.asked.nothing = er hat keine Suchwörter oder Daten angegeben.
+journal.window.agents.activity.asked.nothing = er hat keine Suchwörter oder Datumsangaben angegeben.
 
 journal.window.agents.activity.asked.query = "{ $query }"
 
@@ -3886,7 +3886,7 @@ journal.window.agents.activity.item.summary = Zusammenfassung
 
 journal.window.agents.activity.item.transcript = Transkript
 
-journal.window.agents.activity.item.week = Woche ab { $day }
+journal.window.agents.activity.item.week = Woche vom { $day }
 
 journal.window.agents.activity.released.count = { $quantity ->
     [one] { $count } Element ausgegeben
@@ -3914,9 +3914,9 @@ journal.window.stats.backlog.waiting.count = { $quantity ->
    *[other] { $count } Elemente in deinem Journal warten noch auf die Ausarbeitung.
     }
 
-journal.window.thinking.chatgpt.training = in einem persönlichen ChatGPT-Tarif verwendet OpenAI das, was dein Journal sendet, möglicherweise zum Trainieren seiner KI. du kannst "Das Modell für alle verbessern" in den { $controls_start }Datenkontrollen von ChatGPT{ $controls_end } ausschalten, wobei OpenAI nicht sagt, ob das auch für Apps wie diese gilt.
+journal.window.thinking.chatgpt.training = in einem persönlichen ChatGPT-Plan verwendet OpenAI das, was dein Journal sendet, möglicherweise zum Trainieren seiner KI. du kannst "Das Modell für alle verbessern" in den { $controls_start }Datenkontrollen von ChatGPT{ $controls_end } ausschalten, wobei OpenAI nicht sagt, ob das auch für Apps wie diese gilt.
 
-journal.window.thinking.keys.google.free.use = bei einem kostenlosen Google-Schlüssel (ohne aktivierte API-Abrechnung) verwendet Google das, was dein Journal sendet, möglicherweise zum Verbessern seiner Produkte und zum Trainieren seiner KI, und Menschen lesen es möglicherweise. laut Googles Nutzungsbedingungen dürfen kostenlose Schlüssel nicht für persönliche, vertrauliche oder sensible Informationen verwendet werden, und dein Journal kann alle drei enthalten. wir empfehlen, die API-Abrechnung zu aktivieren: laut Google wird das, was dein Journal sendet, dann nicht zum Verbessern seiner Produkte verwendet. im EWR, in der Schweiz und im Vereinigten Königreich wendet Google das auch auf kostenlose Schlüssel an.
+journal.window.thinking.keys.google.free.use = bei einem kostenlosen Google-Schlüssel (ohne eingeschaltete API-Abrechnung) verwendet Google das, was dein Journal sendet, möglicherweise zum Verbessern seiner Produkte und zum Trainieren seiner KI, und Menschen lesen es möglicherweise. laut Googles Nutzungsbedingungen dürfen kostenlose Schlüssel nicht für persönliche, vertrauliche oder sensible Informationen verwendet werden, und dein Journal kann alle drei enthalten. wir empfehlen, die API-Abrechnung einzuschalten: laut Google wird das, was dein Journal sendet, dann nicht zum Verbessern seiner Produkte verwendet. im EWR, in der Schweiz und im Vereinigten Königreich wendet Google das auch auf kostenlose Schlüssel an.
 
 journal.window.thinking.run.read.activities = { $quantity ->
     [one] er hat { $count } Aktivität vom { $day } gelesen.

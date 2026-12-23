@@ -5827,4 +5827,4 @@ journal.window.map.place.recorded.range.today = { $first } a hoy
 
 journal.window.map.visible.text.a.night.counts = una noche cuenta cuando una visita o estancia en un lugar dura al menos dos horas entre { $from } y { $to }.
 
-journal.window.map.visible.text.one.stop.one.row = cuando más de uno de tus dispositivos estuvo en una parada, aparece como una sola fila. las lecturas tomadas ahí en ese momento cuentan con ella.
+journal.window.map.visible.text.one.stop.one.row = cuando más de uno de tus dispositivos estuvo en una parada, aparece como una sola fila. las lecturas tomadas ahí en ese momento se cuentan junto con ella.

@@ -4654,8 +4654,8 @@ journal.window.thinking.run.read.activities = { $quantity ->
     }
 
 journal.window.thinking.run.read.activities.since = { $quantity ->
-    [one] इसने { $day } की { $count } गतिविधि और { $start_time } के बाद आपके जर्नल में हुई प्रोसेसिंग पढ़ी।
-   *[other] इसने { $day } की { $count } गतिविधियाँ और { $start_time } के बाद आपके जर्नल में हुई प्रोसेसिंग पढ़ी।
+    [one] इसने { $day } की { $count } गतिविधि पढ़ी, और { $start_time } के बाद आपके जर्नल ने जो प्रोसेस किया उसे भी पढ़ा।
+   *[other] इसने { $day } की { $count } गतिविधियाँ पढ़ीं, और { $start_time } के बाद आपके जर्नल ने जो प्रोसेस किया उसे भी पढ़ा।
     }
 
 journal.window.thinking.run.read.activities.stories = { $quantity ->

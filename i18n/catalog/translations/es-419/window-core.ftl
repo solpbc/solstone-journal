@@ -3094,7 +3094,7 @@ journal.window.year.copy.step.label.other.years = otros años
 
 journal.window.year.copy.switch.label.how.to.see.this.year = cómo ver este año
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = cada fila es un lugar o un nombre que encontró tu diario, ordenados por más días primero. cada barra es una semana, coloreada según en cuántos de sus días aparece ese lugar o nombre.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = cada fila es un lugar o un nombre que encontró tu diario, de más días a menos. cada barra es una semana, coloreada según en cuántos de sus días aparece ese lugar o nombre.
 
 journal.window.year.copy.threads.threads = hilos
 
@@ -4394,7 +4394,7 @@ journal.window.pin.offer.map.text = tu diario ya tiene lugares en mapa.
 
 journal.window.pin.offer.map.location.text = tu diario ya tiene datos de ubicación en mapa.
 
-journal.window.pin.offer.speakers.text = tu diario ahora tiene voces sin nombre en hablantes.
+journal.window.pin.offer.speakers.text = tu diario ahora tiene voces sin nombre en los hablantes.
 
 journal.window.pin.offer.speakers.named.text = tu diario ya tiene voces en hablantes.
 

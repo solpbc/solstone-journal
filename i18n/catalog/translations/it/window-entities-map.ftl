@@ -5680,7 +5680,7 @@ journal.window.facets.curation.pair.more = altre registrazioni e dettagli
 
 journal.window.facets.experiences.empty.day.today = eventuali episodi rilevanti di oggi compaiono a fine giornata, oppure puoi avviarne uno tu.
 
-journal.window.facets.experiences.empty.day.today.heading = nessuna esperienza di oggi ancora
+journal.window.facets.experiences.empty.day.today.heading = ancora nessuna esperienza di oggi
 
 journal.window.map.disclosure.label.how.nights.are.counted = come vengono contate le notti
 

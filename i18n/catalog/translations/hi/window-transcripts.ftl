@@ -1924,8 +1924,8 @@ journal.window.notifications.locked = यह जर्नल लॉक है
 journal.window.notifications.mark.read = पढ़ी गई चिह्नित करें
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] दिख रही { $count } सूचना को पढ़ी गई चिह्नित करें
-   *[other] दिख रही { $count } सूचनाओं को पढ़ी गई चिह्नित करें
+    [one] इस { $count } को पढ़ी गई चिह्नित करें
+   *[other] इन { $count } को पढ़ी गई चिह्नित करें
 }
 
 journal.window.notifications.mark.unread = अपठित चिह्नित करें
@@ -2526,7 +2526,7 @@ journal.window.speakers.copy.this.is.me.guidance = आपकी आवाज़ 
 
 journal.window.speakers.copy.this.is.me.jump = "आपकी आवाज़" पर जाएँ
 
-journal.window.speakers.copy.tr.not.in.new.voices = यह आवाज़ अभी "बिना नाम वाली आवाज़ें" में नहीं है। इसे कुछ और बार सुनाई देना होगा।
+journal.window.speakers.copy.tr.not.in.new.voices = यह आवाज़ अभी "बिना नाम वाली आवाज़ें" में नहीं है। इसे कुछ और बार दिखना होगा।
 
 journal.window.speakers.copy.undo.done = पहले जैसा कर दिया गया। यह आवाज़ फिर "बिना नाम वाली आवाज़ें" में है।
 
@@ -5239,9 +5239,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = अलग रखे गए आइटम देखें
 
-journal.window.health.work.done = आपके जर्नल की { $day } तक की प्रोसेसिंग पूरी है।
+journal.window.health.work.done = आपके जर्नल की { $day } से अब तक की प्रोसेसिंग पूरी है।
 
-journal.window.health.work.done.aside = आपके जर्नल की { $day } तक की प्रोसेसिंग पूरी है, नीचे अलग रखे गए आइटम को छोड़कर।
+journal.window.health.work.done.aside = आपके जर्नल की { $day } से अब तक की प्रोसेसिंग पूरी है, नीचे अलग रखे गए आइटम को छोड़कर।
 
 journal.window.health.work.hold.day.count = { $quantity ->
     [one] { $day }: { $count } चरण पूरा नहीं हुआ।
@@ -5288,7 +5288,7 @@ journal.window.notifications.settled.day = यहाँ अब कुछ कर�
 
 journal.window.notifications.unread.count = { $count ->
     [one] { $count } बिना पढ़ी
-   *[other] { $count } बिना पढ़ी
+   *[other] { $count } बिना पढ़ीं
     }
 
 journal.window.speakers.day.discovery.more = { $count_quantity ->
