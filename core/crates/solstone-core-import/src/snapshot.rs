@@ -415,19 +415,26 @@ pub fn discard_download(journal: &Path, import_id: &str) -> Result<(), String> {
             }
         }
     }
-    for path in children(&parent).map_err(|error| error.to_string())? {
+    for copy in preview_copies(&parent).map_err(|error| error.to_string())? {
+        fs::remove_dir_all(copy).map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
+/// The folders under an import's own that hold a copy made to preview it.
+pub(crate) fn preview_copies(parent: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut copies = Vec::new();
+    for path in children(parent)? {
         if path
             .file_name()
             .and_then(|name| name.to_str())
             .is_some_and(|name| name.starts_with("preview-"))
-            && fs::symlink_metadata(&path)
-                .map_err(|error| error.to_string())?
-                .is_dir()
+            && fs::symlink_metadata(&path)?.is_dir()
         {
-            fs::remove_dir_all(path).map_err(|error| error.to_string())?;
+            copies.push(path);
         }
     }
-    Ok(())
+    Ok(copies)
 }
 
 #[cfg(test)]

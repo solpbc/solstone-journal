@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. trash kind label merged zip.",
+  "context": "Journal window. Settings view. trash kind label merged zip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "975db0a3368945c9318f86b863759b798d991cf93696fab7e6accb12b3c9a129",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -34,6 +34,7 @@ pub mod home_assistant;
 pub mod import_trash;
 pub mod lunchmoney;
 pub mod made_from;
+pub mod merged_zip_trash;
 pub mod metadata;
 pub mod originals;
 pub mod oura_connect;

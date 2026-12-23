@@ -608,6 +608,8 @@ fn merges(journal: &Path) -> std::io::Result<Vec<Merge>> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(error),
     };
+    // A ZIP waiting in the trash still holds what it held, and can come back.
+    let in_trash = solstone_core_trash::held_paths(journal).map_err(std::io::Error::other)?;
     let mut merges = Vec::new();
     for entry in entries {
         let folder = entry?.path();
@@ -660,7 +662,10 @@ fn merges(journal: &Path) -> std::io::Result<Vec<Merge>> {
         };
         merges.push(Merge {
             import: import.to_owned(),
-            zip_is_here: has_upload(&folder, upload)?,
+            zip_is_here: has_upload(&folder, upload)?
+                || in_trash
+                    .iter()
+                    .any(|path| path.starts_with(&format!("imports/{import}/"))),
             can_be_searched: upload.is_none_or(is_zip)
                 && import
                     .bytes()

@@ -1053,7 +1053,9 @@ impl Hold for ImportHold {
 
 impl Kind for Imports<'_> {
     fn handles(&self, unit: &Unit) -> bool {
-        matches!(unit, Unit::Import { .. })
+        // A merged ZIP is stored as an import's, but isn't the import: this kind
+        // would take the whole of it.
+        (matches!(unit, Unit::Import { .. }) && !crate::merged_zip_trash::is_merged_zip(unit))
             || matches!(unit, Unit::Workout { source, .. } if source == crate::body_trash::STRAVA)
     }
 

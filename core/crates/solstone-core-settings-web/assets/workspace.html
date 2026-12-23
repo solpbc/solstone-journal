@@ -14565,6 +14565,7 @@ const REMOVAL_KIND_LABEL = {
   speakers: 'journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices',
   backup: 'journal.window.settings.removal.kind.backup.backup.copies',
   quarantined_ingest: 'journal.window.settings.removal.kind.quarantined.ingest',
+  merged_zip: 'journal.window.settings.removal.kind.merged.zip',
   email: 'journal.window.settings.removal.kind.email',
   email_attachment: 'journal.window.settings.removal.kind.email.attachment',
   unknown: 'journal.window.settings.removal.kind.fallback.label.something.else',
@@ -14583,6 +14584,7 @@ const REMOVAL_KIND_COUNT = {
   speakers: 'journal.window.settings.removal.history.group.speakers.count',
   backup: 'journal.window.settings.removal.history.group.backup.count',
   quarantined_ingest: 'journal.window.settings.removal.history.group.quarantined.ingest.count',
+  merged_zip: 'journal.window.settings.removal.history.group.merged.zip.count',
   email: 'journal.window.settings.removal.history.group.email.count',
   email_attachment: 'journal.window.settings.removal.history.group.email.attachment.count',
   unknown: 'journal.window.settings.removal.history.group.unknown.count',
@@ -14708,14 +14710,21 @@ function removalSurfaceKey(entry) {
   return entry.surface === 'web' ? entry.page : entry.surface;
 }
 
+// What a unit is on this page: the ZIP uploaded for a journal merge is stored
+// as an import's, but the import itself is still in the journal.
+function removalKind(unit) {
+  return unit.kind === 'import' && unit.source === 'journal_archive_zip' ? 'merged_zip' : unit.kind;
+}
+
 function removalQualifiers(unit) {
-  switch (unit.kind) {
+  switch (removalKind(unit)) {
     case 'segment': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     case 'original': return [unit.file, unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     case 'originals': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     case 'memory': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     // Never the import's file name: this history outlives it.
     case 'import': return [removalSourceName(unit.source), removalImportedDay(unit.id)].filter(Boolean);
+    case 'merged_zip': return [removalImportedDay(unit.id)].filter(Boolean);
     case 'workout': return [unit.day && removalDay(unit.day), removalSourceName(unit.source)].filter(Boolean);
     case 'backup': return [REMOVAL_BACKUP[unit.storage]].filter(Boolean);
     case 'quarantined_ingest': return [unit.file, unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
@@ -14728,8 +14737,9 @@ function removalQualifiers(unit) {
 
 function removalWhat(unit) {
   const line = removalEl('span', 'removal-line');
-  line.append(removalEl('span', 'removal-what', window.JournalI18n.render(Object.hasOwn(REMOVAL_KIND_LABEL, unit.kind)
-    ? REMOVAL_KIND_LABEL[unit.kind] : REMOVAL_KIND_LABEL.unknown)));
+  const kind = removalKind(unit);
+  line.append(removalEl('span', 'removal-what', window.JournalI18n.render(Object.hasOwn(REMOVAL_KIND_LABEL, kind)
+    ? REMOVAL_KIND_LABEL[kind] : REMOVAL_KIND_LABEL.unknown)));
   removalQualifiers(unit).forEach(text => line.append(removalEl('span', 'removal-qual', text)));
   return line;
 }
@@ -14740,6 +14750,10 @@ function removalHow(entry, fold, count = 1) {
     return window.JournalI18n.render('journal.window.settings.removal.history.action.mailbox.delete', [
       ['quantity', window.JournalI18n.cardinalQuantity(count)],
     ]);
+  }
+  // An update moved these, not the owner: say so.
+  if (entry.event === 'trashed' && entry.unit && removalKind(entry.unit) === 'merged_zip') {
+    return window.JournalI18n.render('journal.window.settings.removal.history.event.trashed.by.update');
   }
   const event = Object.hasOwn(REMOVAL_EVENT_MESSAGE, entry.event) ? REMOVAL_EVENT_MESSAGE[entry.event] : null;
   const dated = entry.event === 'erased' && entry.surface === 'policy' && entry.policy === 'trash';
@@ -14804,7 +14818,7 @@ function removalGroupWhat(group) {
     stretch.style.display = 'inline-flex';
     return stretch;
   }
-  const kinds = new Set(group.units.map(entry => entry.unit.kind));
+  const kinds = new Set(group.units.map(entry => removalKind(entry.unit)));
   const count = group.units.length;
   const line = removalEl('span', 'removal-line');
   line.style.display = 'inline-flex';
@@ -14812,7 +14826,8 @@ function removalGroupWhat(group) {
   const emails = group.units.filter(entry => entry.unit.kind === 'email').length;
   if (kinds.size === 1) {
     const unit = group.units[0].unit;
-    const id = Object.hasOwn(REMOVAL_KIND_COUNT, unit.kind) ? REMOVAL_KIND_COUNT[unit.kind] : REMOVAL_KIND_COUNT.unknown;
+    const kind = removalKind(unit);
+    const id = Object.hasOwn(REMOVAL_KIND_COUNT, kind) ? REMOVAL_KIND_COUNT[kind] : REMOVAL_KIND_COUNT.unknown;
     line.append(removalEl('span', 'removal-what', window.JournalI18n.render(id, [
       ['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]
     ])));
@@ -15090,6 +15105,7 @@ const TRASH_KIND_LABEL = {
   // Originals released from a segment, by what was released.
   originals: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.original.media'), originals_audio: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.audio.original.audio'), originals_screen: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.screen.original.screen.media'),
   quarantined_ingest: window.JournalI18n.render('journal.window.settings.trash.kind.label.quarantined.ingest'),
+  merged_zip: window.JournalI18n.render('journal.window.settings.trash.kind.label.merged.zip'),
   stretch: window.JournalI18n.render('journal.window.settings.trash.kind.label.stretch.stretch.of.time'),
 };
 const TRASH_MESSAGE_KINDS = new Set(['segment', 'memory', 'import', 'workout', 'entity', 'facet', 'stretch']);
@@ -15199,6 +15215,9 @@ function trashRowBody(item, stoppedState) {
     case 'stretch':
       qualifiers = [stretchBounds(item.from, item.to)];
       break;
+    case 'merged_zip':
+      qualifiers = [item.label, item.imported_day && removalImportedLabel(item.imported_day)];
+      break;
     case 'quarantined_ingest':
       qualifiers = [item.file, item.day && removalDay(item.day), removalSegmentTime(item.segment)];
       break;
@@ -15230,7 +15249,7 @@ function trashRowBody(item, stoppedState) {
     const kinds = order.filter(kind => (item.kinds || []).includes(kind)).map(kind => TRASH_COPY.stretchKinds[kind]);
     if (kinds.length) extra.push(kinds.join(', '));
   }
-  const size = item.kind === 'segment' || item.kind === 'originals' || item.kind === 'quarantined_ingest' || isImport || item.kind === 'speakers' ? trashSize(item.bytes) : '';
+  const size = item.kind === 'segment' || item.kind === 'originals' || item.kind === 'quarantined_ingest' || item.kind === 'merged_zip' || isImport || item.kind === 'speakers' ? trashSize(item.bytes) : '';
   if (size) extra.push(size);
   if (extra.length) when.append(document.createTextNode(`\u00a0· ${extra.join('\u00a0· ')}`));
   body.append(when);
@@ -15650,11 +15669,11 @@ function trashConfirmCopy(act, items) {
   // segments; what a segment, an import, a workout or a stretch made elsewhere
   // isn't changed by its erase (it was made again at the delete); a memory's
   // summaries. Nothing elsewhere mentions the
-  // voices wipe or a merge's files. Originals take their own line: their
+  // voices wipe, a merge's files or a merged ZIP. Originals take their own line: their
   // segment isn't erased with them.
   const named = items.some(item => item.kind === 'entity' || item.kind === 'facet');
   const made = items.some(item => item.kind === 'segment' || item.kind === 'import' || item.kind === 'workout' || item.kind === 'stretch');
-  const quiet = items.every(item => item.kind === 'speakers' || item.kind === 'facet_file' || item.kind === 'originals');
+  const quiet = items.every(item => item.kind === 'speakers' || item.kind === 'facet_file' || item.kind === 'merged_zip' || item.kind === 'originals');
   if (named) {
     paragraphs.push(one ? TRASH_COPY.mentionsOne : TRASH_COPY.mentionsMany);
     if (items.some(item => item.kind === 'facet')) paragraphs.push(one ? TRASH_COPY.sortedOne : TRASH_COPY.sortedMany);

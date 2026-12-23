@@ -6195,6 +6195,79 @@ mod tests {
     }
 
     #[test]
+    fn a_recorded_summary_says_what_was_left_out_as_the_merge_did() {
+        // Every field by name: a new one doesn't compile here until someone
+        // decides whether it means a thing was left out, in both places.
+        let MergeSummary {
+            segments_copied,
+            segments_skipped,
+            segments_errored,
+            entities_created,
+            entities_merged,
+            entities_skipped,
+            entities_staged,
+            facets_created,
+            facets_merged,
+            entity_links_skipped,
+            imports_copied,
+            imports_skipped,
+            errors: _,
+            body_zones_differ: _,
+            body_days_hidden,
+        } = MergeSummary::default();
+        let none = [
+            segments_copied,
+            segments_skipped,
+            segments_errored,
+            entities_created,
+            entities_merged,
+            entities_skipped,
+            entities_staged,
+            facets_created,
+            facets_merged,
+            entity_links_skipped,
+            imports_copied,
+            imports_skipped,
+            body_days_hidden,
+        ];
+        assert!(none.iter().all(|count| *count == 0));
+        let recorded = |summary: &MergeSummary| {
+            solstone_core_import::merged_zip_trash::says_nothing_left_out(
+                &serde_json::to_value(summary).unwrap(),
+            )
+        };
+        let whole = MergeSummary::default();
+        assert!(!whole.left_something_out() && recorded(&whole));
+        let changes: [fn(&mut MergeSummary) -> &mut usize; 13] = [
+            |summary| &mut summary.segments_copied,
+            |summary| &mut summary.segments_skipped,
+            |summary| &mut summary.segments_errored,
+            |summary| &mut summary.entities_created,
+            |summary| &mut summary.entities_merged,
+            |summary| &mut summary.entities_skipped,
+            |summary| &mut summary.entities_staged,
+            |summary| &mut summary.facets_created,
+            |summary| &mut summary.facets_merged,
+            |summary| &mut summary.entity_links_skipped,
+            |summary| &mut summary.imports_copied,
+            |summary| &mut summary.imports_skipped,
+            |summary| &mut summary.body_days_hidden,
+        ];
+        let mut left_out = 0;
+        for change in changes {
+            let mut summary = MergeSummary::default();
+            *change(&mut summary) = 1;
+            assert_eq!(
+                recorded(&summary),
+                !summary.left_something_out(),
+                "{summary:?}"
+            );
+            left_out += usize::from(summary.left_something_out());
+        }
+        assert_eq!(left_out, 2);
+    }
+
+    #[test]
     fn recognizes_empty_journal_exports_and_distinguishes_other_import_folders() {
         for (member, contents, expected) in [
             (

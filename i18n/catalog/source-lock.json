@@ -598893,6 +598893,13 @@
       ]
     },
     {
+      "id": "journal.window.settings.removal.history.event.trashed.by.update",
+      "source": "f957642bdc99244defd28e4c418b257daa3ffcc35b3df7e2543077f81e91656b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.settings.removal.history.group.backup.count",
       "source": "e82e0fc9b791c81fe36ae50e9db571f6407d7e8d3bdc8b4f6829eefb80a100a7",
       "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
@@ -599571,6 +599578,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.settings.removal.history.group.merged.zip.count",
+      "source": "28681b33910e004ee9154bb12de475416a59d87bb502662725f9e025141599a1",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.settings.removal.history.group.mixed.count",
@@ -600931,6 +600945,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.settings.removal.kind.merged.zip",
+      "source": "975db0a3368945c9318f86b863759b798d991cf93696fab7e6accb12b3c9a129",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.settings.removal.kind.original.original.media",
@@ -628138,6 +628159,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.settings.trash.kind.label.merged.zip",
+      "source": "975db0a3368945c9318f86b863759b798d991cf93696fab7e6accb12b3c9a129",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.settings.trash.kind.label.originals.audio.original.audio",

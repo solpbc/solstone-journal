@@ -25488,7 +25488,18 @@ journal.window.health.integrity.finding.undeclared.facet.trashed = moved "{ $fac
 
 journal.window.settings.trash.kind.label.quarantined.ingest = set-aside incoming file
 
+journal.window.settings.trash.kind.label.merged.zip = ZIP from a journal merge
+
 journal.window.settings.removal.kind.quarantined.ingest = set-aside incoming file
+
+journal.window.settings.removal.kind.merged.zip = ZIP from a journal merge
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+        [one] { $count } ZIP from a journal merge
+       *[other] { $count } ZIPs from journal merges
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = moved to the trash by an update
 
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
         [one] { $count } set-aside incoming file

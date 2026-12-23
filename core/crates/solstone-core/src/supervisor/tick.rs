@@ -622,9 +622,31 @@ fn sweep_abandoned_scratch(journal: &Path) {
                     merges.removed
                 );
             }
+            trash_merged_zips(&journal);
         });
     if let Err(error) = swept {
         log::warn!("supervisor: couldn't look for leftover merge folders: {error}");
+    }
+}
+
+/// Move the ZIPs of merges that finished before merges deleted their own to the
+/// trash, once per journal.
+fn trash_merged_zips(journal: &Path) {
+    match solstone_core_import::merged_zip_trash::trash_finished(journal) {
+        Ok(passed) => {
+            for (import, reason) in &passed.waiting {
+                log::warn!("supervisor: the ZIP merged by import {import} stays for now: {reason}");
+            }
+            if passed.moved > 0 {
+                log::info!(
+                    "supervisor: moved the ZIPs of {} finished merge(s) to the trash",
+                    passed.moved
+                );
+            }
+        }
+        Err(error) => {
+            log::warn!("supervisor: couldn't look for the ZIPs of finished merges: {error}");
+        }
     }
 }
 

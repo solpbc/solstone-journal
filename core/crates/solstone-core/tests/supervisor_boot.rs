@@ -982,6 +982,78 @@ fn schedules_are_reconciled_before_the_scheduler_loads() {
     }
 }
 
+/// Run the supervisor until it is ready and `settled`, then shut it down.
+fn boot_until(journal: &TempJournal, what: &str, settled: impl Fn() -> bool) {
+    let mut child = start(journal);
+    let ready = journal.0.join("health/supervisor.ready");
+    let deadline = Instant::now() + Duration::from_secs(120);
+    while !(ready.exists() && settled()) {
+        assert!(Instant::now() < deadline, "{what} never happened");
+        if let Some(status) = child.try_wait().expect("supervisor status") {
+            // The last run can still be closing: it says to try again.
+            assert_eq!(status.code(), Some(75), "supervisor exited before {what}");
+            thread::sleep(Duration::from_millis(200));
+            child = start(journal);
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+    child
+        .shutdown_and_wait(Duration::from_secs(30))
+        .expect("supervisor stops");
+}
+
+#[test]
+fn a_booted_supervisor_moves_the_zips_of_finished_merges_to_the_trash_once() {
+    let journal = TempJournal::new();
+    let imports = journal.0.join("imports");
+    let (first, second) = ("20261103_120000", "20261104_120000");
+    let zip = |id: &str| imports.join(id).join("made-up.zip");
+    for id in [first, second] {
+        fs::create_dir_all(imports.join(id)).expect("import folder");
+        fs::write(zip(id), format!("the ZIP of {id}")).expect("upload");
+        fs::write(
+            imports.join(id).join("import.json"),
+            serde_json::json!({
+                "source_type": "journal_archive",
+                "original_filename": "made-up.zip",
+                "file_path": zip(id),
+                "merge_summary": {"imports_skipped": 0, "entity_links_skipped": 0},
+                "attempt": {
+                    "attempt_id": format!("{id}-1"), "generation": 1,
+                    "started_at_ms": 1_000, "finished_at_ms": 2_000, "state": "completed",
+                },
+            })
+            .to_string(),
+        )
+        .expect("import record");
+    }
+    // The second one's import is busy, so the first boot can't finish the pass.
+    let busy = solstone_core_import::hold_import_lock(&journal.0, second).expect("import lock");
+    boot_until(&journal, "the first ZIP leaving", || !zip(first).exists());
+    let trash = journal.0.join(".trash");
+    let item = fs::read_dir(&trash)
+        .expect("trash")
+        .map(|entry| entry.expect("trash entry").path())
+        .find(|path| path.join("item.json").is_file())
+        .expect("one item");
+    let held = item.join("files/imports").join(first).join("made-up.zip");
+    assert!(held.is_file() && zip(second).is_file());
+
+    // Taken back, as a recover leaves it: in place, and no item.
+    fs::rename(&held, zip(first)).expect("put the ZIP back");
+    fs::remove_dir_all(&item).expect("drop the item");
+    drop(busy);
+    let note = journal.0.join("config/merged-zips.json");
+    boot_until(&journal, "the pass finishing", || {
+        fs::read(&note).is_ok_and(|bytes| {
+            serde_json::from_slice::<serde_json::Value>(&bytes)
+                .is_ok_and(|note| note["done"] == true)
+        })
+    });
+    assert!(!zip(second).exists(), "the second boot settles the other");
+    assert!(zip(first).is_file(), "what came back stays");
+}
+
 #[test]
 fn a_booted_supervisor_reaps_decoded_audio_a_killed_analysis_left_behind() {
     // A process killed mid-analysis or mid-merge leaves a segment's decoded

@@ -259,6 +259,11 @@ fn view(
             Some(stream.clone()),
             segment.clone(),
         ),
+        (Unit::Import { source, id }, _)
+            if source == solstone_core_import::merged_zip_trash::MERGED_ZIP =>
+        {
+            return merged_zip_view(journal_root, item, id);
+        }
         (Unit::Import { source, id }, _) => {
             return import_view(journal_root, item, source, id, listed);
         }
@@ -324,6 +329,16 @@ fn quarantined_ingest_view(
         "surface": item.surface,
         "replaces": replaces(journal_root, item),
     })
+}
+
+/// The ZIP uploaded for a journal merge: its name and the day it came in. The
+/// import it was merged by is still in the journal.
+fn merged_zip_view(journal_root: &Path, item: &Item, id: &str) -> Value {
+    let mut fields = common(item, "merged_zip");
+    fields.insert("label".to_owned(), json!(item.label));
+    fields.insert("imported_day".to_owned(), json!(id.get(..8)));
+    fields.insert("replaces".to_owned(), json!(replaces(journal_root, item)));
+    Value::Object(fields)
 }
 
 /// The import a segment needs to come back, and where it stands: `live` in
@@ -1397,6 +1412,59 @@ mod tests {
             assert_eq!(status.is_success(), ok, "{days}");
         }
         assert_eq!(solstone_core_trash::erase_after_days(root.path()), 30);
+    }
+
+    #[tokio::test]
+    async fn a_merged_zip_lists_as_itself_and_comes_back_beside_its_import() {
+        let root = journal();
+        let id = "20261103_120000";
+        let folder = root.path().join("imports").join(id);
+        fs::create_dir_all(folder.join("preview-a1b2c3")).unwrap();
+        fs::write(folder.join("made-up.zip"), b"the upload").unwrap();
+        fs::write(folder.join("preview-a1b2c3/made-up.zip"), b"the copy").unwrap();
+        let record = json!({
+            "source_type": "journal_archive",
+            "original_filename": "made-up.zip",
+            "file_path": folder.join("made-up.zip"),
+            "merge_summary": {"imports_skipped": 0, "entity_links_skipped": 0},
+            "attempt": {
+                "attempt_id": "made-up", "generation": 1, "started_at_ms": 1_000,
+                "finished_at_ms": 2_000, "state": "completed",
+            },
+        })
+        .to_string();
+        fs::write(folder.join("import.json"), &record).unwrap();
+        solstone_core_import::merged_zip_trash::trash_finished(root.path()).unwrap();
+
+        let (status, listed) = call(root.path(), Method::GET, "/app/settings/api/trash", "").await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let rows = listed["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 1, "{rows:?}");
+        let row = &rows[0];
+        assert_eq!(row["kind"], "merged_zip");
+        assert_eq!(row["label"], "made-up.zip");
+        assert_eq!(row["imported_day"], "20261103");
+        assert_eq!(row["bytes"], 18);
+        assert_eq!(row["replaces"], false);
+
+        let (status, recovered) = call(
+            root.path(),
+            Method::POST,
+            "/app/settings/api/trash/recover",
+            &json!({"ids": [row["id"]]}).to_string(),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        assert_eq!(recovered["done"], json!([row["id"]]));
+        assert_eq!(fs::read(folder.join("made-up.zip")).unwrap(), b"the upload");
+        assert_eq!(
+            fs::read(folder.join("preview-a1b2c3/made-up.zip")).unwrap(),
+            b"the copy"
+        );
+        assert_eq!(
+            fs::read_to_string(folder.join("import.json")).unwrap(),
+            record
+        );
     }
 
     #[tokio::test]

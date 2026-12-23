@@ -105,7 +105,8 @@ pub enum Action {
     SegmentDelete,
     /// Deleted one workout and every piece of it.
     WorkoutDelete,
-    /// Deleted one import and what it brought in.
+    /// Deleted one import and what it brought in. With a merged ZIP's unit, only
+    /// the ZIP the journal had kept: an update moved it, and the import stays.
     ImportDelete,
     /// Deleted an entity.
     EntityDelete,
@@ -247,7 +248,8 @@ pub enum Unit {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         day: Option<String>,
     },
-    /// An import, by the journal's import id.
+    /// An import, by the journal's import id. The source `journal_archive_zip`
+    /// is only the ZIP uploaded for a journal merge, not the import.
     Import { source: String, id: String },
     /// An entity. Its name is the owner's words, so it is not kept.
     Entity,

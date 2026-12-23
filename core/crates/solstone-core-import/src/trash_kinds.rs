@@ -19,6 +19,7 @@ use solstone_core_trash::{Kind, Swept};
 
 use crate::import_trash::Imports;
 use crate::made_from::{MadeFromIt, SearchNow};
+use crate::merged_zip_trash::MergedZips;
 use crate::segment_trash::ImportSegments;
 
 /// Run `act` with every kind of thing the trash holds, then bring search up
@@ -52,6 +53,7 @@ fn with_made<T>(journal: &Path, made: &MadeFromIt, act: impl FnOnce(&[&dyn Kind]
         &recordings,
         &Originals,
         &QuarantinedIngest,
+        &MergedZips,
         &imports,
         &speakers,
         &facets,

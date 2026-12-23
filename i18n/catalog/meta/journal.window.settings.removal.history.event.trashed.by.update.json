@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. removal history event trashed by update.",
+  "context": "Journal window. Settings view. removal history event trashed by update.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f957642bdc99244defd28e4c418b257daa3ffcc35b3df7e2543077f81e91656b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

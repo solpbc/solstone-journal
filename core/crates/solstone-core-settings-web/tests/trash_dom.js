@@ -867,4 +867,46 @@ for (const lang of ['de', 'en']) {
       window.JournalI18n.render('journal.window.settings.removal.history.action.segment.delete', [['presentation', 'none-plain']]),
     );
   }
+
+  // The ZIP uploaded for a journal merge is stored as an import's. It reads as
+  // the ZIP everywhere, and never as its import, which is still in the journal.
+  {
+    const said = (id, args) => window.JournalI18n.render(`journal.window.settings.${id}`, args);
+    const item = { id: 'z1', kind: 'merged_zip', label: 'made-up.zip', imported_day: '20261103', erase_at: LATER, bytes: 4096, replaces: false };
+    const row = await rowOf(item);
+    assert.strictEqual(row.all('removal-what')[0].textContent, said('trash.kind.label.merged.zip'));
+    assert.strictEqual(quals(row).length, 2);
+    assert.strictEqual(quals(row)[0], 'made-up.zip');
+    assert.ok(row.textContent.includes('4 KB'));
+    const words = Array.from(api.trashConfirmCopy('erase', [item]).paragraphs);
+    assert.deepStrictEqual(words, [api.TRASH_COPY.bodyOne], 'nothing was made from the ZIP itself');
+
+    const zip = { kind: 'import', source: 'journal_archive_zip', id: '20261103_120000' };
+    const imported = { kind: 'import', source: 'ics', id: '20261103_130000' };
+    const line = historyLine(zip);
+    assert.deepStrictEqual(line.what, [said('removal.kind.merged.zip')]);
+    assert.strictEqual(line.quals.length, 1, 'the day it came in, and never its file name');
+    assert.deepStrictEqual(historyLine(imported).what, [said('removal.kind.import.import')]);
+
+    const policy = { surface: 'policy', policy: 'trash' };
+    const moved = { event: 'trashed', action: 'import_delete', ...policy };
+    assert.strictEqual(rows.removalHow({ ...moved, unit: zip }), said('removal.history.event.trashed.by.update'));
+    assert.strictEqual(
+      rows.removalHow({ ...moved, unit: imported }),
+      said('removal.history.event.trashed', [['presentation', 'none-plain']]),
+    );
+    assert.strictEqual(
+      rows.removalHow({ event: 'recovered', action: 'recover', surface: 'web', page: 'settings', unit: zip }),
+      said('removal.history.event.recovered', [['presentation', 'settings-plain']]),
+    );
+    assert.strictEqual(
+      rows.removalHow({ event: 'removed', action: 'backup_erase', surface: 'web', page: 'backup', unit: zip }),
+      said('removal.history.action.backup.erase', [['presentation', 'none-plain']]),
+    );
+
+    const count = (id, n) => said(id, [['quantity', window.JournalI18n.cardinalQuantity(n)], ['count', String(n)]]);
+    const group = units => rows.removalGroupWhat({ units: units.map(unit => ({ unit })) }).all('removal-what')[0].textContent;
+    assert.strictEqual(group([zip, { ...zip, id: '20261104_120000' }]), count('removal.history.group.merged.zip.count', 2));
+    assert.strictEqual(group([zip, imported]), count('removal.history.group.mixed.count', 2));
+  }
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -757,6 +757,39 @@ fn a_copy_the_page_made_to_preview_a_zip_counts_as_the_zip() {
 }
 
 #[test]
+fn a_zip_waiting_in_the_trash_still_holds_what_was_erased() {
+    let names_it = format!("{{\"detail\":{{\"destination\":\"{PATH}\"}}}}\n");
+    let import = "20261103_120000";
+    let item = "20261104T120000000Z-0a1b2c3d";
+    // In the trash with the upload, or with only the page's copy of it.
+    for held in ["Made-up.ZIP", "preview-a1b2c3"] {
+        for (state, wanted) in [
+            ("trashed", "BackupErasePartly"),
+            // Gone for good, and in no backup.
+            ("erasing", "BackupErase"),
+        ] {
+            let mut case = Case::new();
+            case.unnamed_archive('c', OLD, &PIECES);
+            merged(&case, import, "2026-11-03T12:00:00Z", Some(&names_it), 0);
+            case.write(
+                &format!(".trash/{item}/item.json"),
+                &json!({
+                    "schema": 1, "id": item, "state": state,
+                    "unit": {"kind": "import", "source": "journal_archive_zip", "id": import},
+                    "action": "import_delete", "surface": "policy", "policy": "trash",
+                    "trashed_at": "2026-11-04T12:00:00.000Z",
+                    "erase_at": "2099-11-11T12:00:00.000Z",
+                    "paths": [format!("imports/{import}/{held}")], "bytes": 7,
+                })
+                .to_string(),
+            );
+            case.run();
+            assert_eq!(case.outcome().as_deref(), Some(wanted), "{held} {state}");
+        }
+    }
+}
+
+#[test]
 fn an_uploaded_zip_that_may_hold_it_is_said_to() {
     let names_it = format!("{{\"detail\":{{\"destination\":\"{PATH}\"}}}}\n");
     let other = "{\"detail\":{\"destination\":\"chronicle/20261101/macbook/091000_300\"}}\n";
