@@ -4794,27 +4794,6 @@ journal.window.map.place.named.link = మీరు "{ $name }" అని పే�
 
 journal.window.map.place.named.reason = మీరు ఈ ప్రదేశానికి "{ $name }" అని పేరు పెట్టారు.
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    [one] ఇక్కడ { $count } తేదీన సందర్శనలు లేదా ఆగిన చోట్లు.
-   *[other] ఇక్కడ { $count } తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు.
-}
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    [one] ఇక్కడ { $count } తేదీన సందర్శనలు లేదా ఆగిన చోట్లు, { $first } నుండి { $last } వరకు.
-   *[other] ఇక్కడ { $count } తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు, { $first } నుండి { $last } వరకు.
-}
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    [one] ఇక్కడ { $count } తేదీన సందర్శనలు లేదా ఆగిన చోట్లు, { $date }.
-   *[other] ఇక్కడ { $count } తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు, { $date }.
-}
-
-journal.window.map.place.recorded.nights =
-    { $quantity ->
-    [one] { $count } రాత్రి, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
-   *[other] { $count } రాత్రుల్లో, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
-}
-
 journal.window.map.place.stays.show.more = మరిన్ని చూపండి (ఇంకా { $remaining })
 
 journal.window.map.place.visibility.hidden = · దాచబడింది
@@ -4888,8 +4867,6 @@ journal.window.map.time.since = { $start } నుండి
 journal.window.map.time.until = { $end } వరకు
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. మీరు ఏ రోజు ఎక్కడ ఉన్నారో జర్నల్ రాసేటప్పుడు ఈ ప్రదేశాన్ని శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు, కార్యకలాపాల్లో మినహాయిస్తుంది. కొత్త రోజువారీ బ్రీఫింగ్‌లలోనూ మినహాయిస్తుంది.
-
-journal.window.map.visible.text.a.night.counts.in.an.area = ఒక ప్రాంతంలో సందర్శన 22:00 నుంచి 06:00 మధ్య కనీసం రెండు గంటలు ఉంటే, అక్కడ ఒక రాత్రి లెక్కలోకి వస్తుంది.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = రెండు వేర్వేరు తేదీల్లో ఫోన్ నివేదించిన సందర్శనలు లేదా ఆగిన చోట్లు ఒకే చోటుగా పరిగణించేంత దగ్గరగా ఉంటే అది ఒక ప్రదేశం. ఉజ్జాయింపు లొకేషన్‌తో ప్రదేశం ఏర్పడదు.
 

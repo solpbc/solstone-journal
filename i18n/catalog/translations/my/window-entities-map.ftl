@@ -4394,22 +4394,6 @@ journal.window.map.place.named.link = "{ $name }" ဟု အမည်ပေး�
 
 journal.window.map.place.named.reason = ဤနေရာကို "{ $name }" ဟု အမည်ပေးခဲ့သည်။
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    *[other] ဤနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်။
-    }
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    *[other] { $first } မှ { $last } အထိ ဤနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်။
-    }
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    *[other] ဤနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်၊ { $date }။
-    }
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    *[other] ဤနေရာကို သွားရောက်ခဲ့ခြင်း သို့မဟုတ် ခဏနေခဲ့ခြင်းက 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာခဲ့သည်မှာ { $count } ည ရှိသည်။
-    }
-
 journal.window.map.place.stays.show.more = နောက်ထပ် ပြ ({ $remaining } ခု ကျန်)
 
 journal.window.map.place.visibility.hidden = · ဖျောက်ထားသည်
@@ -4483,8 +4467,6 @@ journal.window.map.time.since = { $start } မှစ၍
 journal.window.map.time.until = { $end } အထိ
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = ဖျောက်ထားသည့် နေရာကို မြေပုံတွင် မပြပါ။ ရှာဖွေမှု၊ ချိတ်ဆက်ထားသော အေးဂျင့်များနှင့် လုပ်ဆောင်ချက်များအတွက် ဂျာနယ်က ရေးသည့် နေ့စဉ် တည်နေရာ ဖော်ပြချက်များတွင်လည်း ချန်ထားသည်။ နေ့စဉ်အနှစ်ချုပ် အသစ်များတွင်လည်း ချန်ထားသည်။
-
-journal.window.map.visible.text.a.night.counts.in.an.area = ဒေသတစ်ခုကို သွားရောက်ခဲ့ချိန်က 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာလျှင် ထိုဒေသတွင် တစ်ညအဖြစ် ထည့်တွက်သည်။
 
 journal.window.map.visible.text.a.place.is.a.spot.your = ကွဲပြားသည့် ရက် 2 ရက်တွင် ဖုန်းက သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်ဟု ပေးပို့ခဲ့ပြီး နေရာတစ်ခုတည်းဟု သတ်မှတ်နိုင်အောင် နီးလျှင် နေရာတစ်ခု ဖြစ်သည်။ ခန့်မှန်းတည်နေရာမှ နေရာတစ်ခု မဖန်တီးပါ။
 

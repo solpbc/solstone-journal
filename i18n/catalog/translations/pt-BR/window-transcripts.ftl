@@ -919,30 +919,6 @@ journal.window.map.place.named.link = um lugar que você chamou de "{ $name }"
 
 journal.window.map.place.named.reason = você deu a este lugar o nome "{ $name }".
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    [one] visitas ou estadias aqui em { $count } data.
-    [many] visitas ou estadias aqui em { $count } de datas.
-   *[other] visitas ou estadias aqui em { $count } datas.
-}
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    [one] visitas ou estadias aqui em { $count } data, de { $first } a { $last }.
-    [many] visitas ou estadias aqui em { $count } de datas, de { $first } a { $last }.
-   *[other] visitas ou estadias aqui em { $count } datas, de { $first } a { $last }.
-}
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    [one] visitas ou estadias aqui em { $count } data, { $date }.
-    [many] visitas ou estadias aqui em { $count } de datas, { $date }.
-   *[other] visitas ou estadias aqui em { $count } datas, { $date }.
-}
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    [one] em { $count } noite, uma visita ou estadia aqui cobre pelo menos duas horas entre 22:00 e 06:00.
-    [many] em { $count } de noites, uma visita ou estadia aqui cobre pelo menos duas horas entre 22:00 e 06:00.
-   *[other] em { $count } noites, uma visita ou estadia aqui cobre pelo menos duas horas entre 22:00 e 06:00.
-}
-
 journal.window.map.place.stays.show.more = mostrar mais (restantes: { $remaining })
 
 journal.window.map.place.visibility.hidden = · oculto
@@ -1016,8 +992,6 @@ journal.window.map.time.since = desde { $start }
 journal.window.map.time.until = até { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = um lugar oculto fica fora do mapa, e o que o seu diário escreve sobre onde você esteve a cada dia o deixa de fora: na busca, para agentes conectados e nas atividades. os novos resumos diários também o deixam de fora.
-
-journal.window.map.visible.text.a.night.counts.in.an.area = uma noite conta em uma área quando uma visita ali cobre pelo menos duas horas entre 22:00 e 06:00.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = um lugar é um ponto em que o seu celular informou uma visita, ou em que houve uma estadia, em duas datas diferentes, perto o bastante para ser um mesmo ponto. uma localização aproximada nunca cria um lugar.
 

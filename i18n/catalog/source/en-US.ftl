@@ -5116,25 +5116,9 @@ journal.window.map.navigation.go.day = go to { $date }
 
 journal.window.map.navigation.go.month = go to { $month } { $year }
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    [one] visits or stays here on { $count } date.
-   *[other] visits or stays here on { $count } dates.
-}
+journal.window.map.place.recorded.range = { $first } to { $last }
 
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    [one] visits or stays here on { $count } date, { $first } to { $last }.
-   *[other] visits or stays here on { $count } dates, { $first } to { $last }.
-}
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    [one] visits or stays here on { $count } date, { $date }.
-   *[other] visits or stays here on { $count } dates, { $date }.
-}
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    [one] on { $count } night, a visit or stay here covers at least two hours between 22:00 and 06:00.
-   *[other] on { $count } nights, a visit or stay here covers at least two hours between 22:00 and 06:00.
-}
+journal.window.map.place.recorded.range.today = { $first } to today
 
 journal.window.map.place.visibility.hidden = · hidden
 
@@ -12357,6 +12341,8 @@ journal.window.map.device.possessive.named = your{ $slot1 }{ $device }{ $slot2 }
 
 journal.window.map.device.tablet = tablet
 
+journal.window.map.disclosure.label.how.nights.are.counted = how nights are counted
+
 journal.window.map.disclosure.label.how.places.are.worked.out = how places are worked out
 
 journal.window.map.disclosure.label.how.the.month.is.drawn = how the month is drawn
@@ -12553,7 +12539,7 @@ journal.window.map.text.loading.your.journal.s.location = loading your journal's
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = a hidden place is off the map, and what your journal writes about where you were each day leaves it out: in search, for connected agents and in activities. new daily briefings leave it out too.
 
-journal.window.map.visible.text.a.night.counts.in.an.area = a night counts in an area when a visit there covers at least two hours between 22:00 and 06:00.
+journal.window.map.visible.text.a.night.counts = a night counts when a visit or stay there covers at least two hours between { $from } and { $to }.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = a place is a spot your phone reported a visit at, or stayed at, on two different dates, close enough to be one spot. approximate location never makes a place.
 

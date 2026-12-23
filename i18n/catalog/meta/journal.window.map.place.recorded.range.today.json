@@ -1,0 +1,21 @@
+{
+  "description": "The month a place was first recorded in, when it was also recorded today. Joined to its counts of days and nights.",
+  "context": "Journal window, map view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "first",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "39b7f5e65fc66f491287d9633f30ca265693955685d0be8d2ac91b30e961eaa6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

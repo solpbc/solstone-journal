@@ -547,7 +547,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   const documentListeners = listenBag();
   const window = { createViewReady: () => () => {},
     ...(journalClock ? { JournalClock: journalClock } : {}),
-    ...(journalFormat ? { JournalFormat: journalFormat } : {}),
+    JournalFormat: { month: (key) => `month ${key}`, ...journalFormat },
     AppServices: { escapeHtml },
     SurfaceState: {
       loading: ({ text }) => `<loading>${escapeHtml(text)}</loading>`,
@@ -1141,8 +1141,7 @@ test('the week, places and a place page render from their own data', async () =>
     ] };
   const places = await run({ pathname: '/app/map/places', responses: { '/app/map/api/places': { places: [place] } } });
   const placesMarkup = places.elements['map-view-root'].innerHTML;
-  assert.ok(placesMarkup.includes('visits or stays here on 9 dates, Sep 29 to Oct 9.'));
-  assert.ok(placesMarkup.includes('on 9 nights, a visit or stay here covers at least two hours between 22:00 and 06:00.'));
+  assert.ok(placesMarkup.includes('9 days · 9 nights · month 202609 to month 202610'), placesMarkup);
   const empty = await run({ pathname: '/app/map/places', responses: { '/app/map/api/places': { places: [] } } });
   assert.ok(empty.elements['map-view-root'].innerHTML.includes('no places yet.'));
   const page = await run({ pathname: '/app/map/place/0123456789ab', responses: { '/app/map/api/place/0123456789ab': place } });
@@ -1155,6 +1154,92 @@ test('the week, places and a place page render from their own data', async () =>
     `${at('20261009', '12:00', '20261009')}–\u200b${at('20261009', '13:00', '20261009')} · a stay your journal worked out`,
     `${at('20261007', '21:00', null)}–\u200b${at('20261008', '07:00', null)}`,
   ], 'a stay past midnight carries both its days, and a device needs no naming');
+});
+
+test('a place says its days, nights and months in one line, and how nights are counted once a page', async () => {
+  const place = (id, extra) => ({ id, label: 'the reading room', hidden: false, area: null, words: null, dates: 3,
+    first: '20260929', last: '20261009', night_dates: 2, stays: [], ...extra });
+  const open = async (places, page = 'places') => {
+    const url = page === 'places' ? 'places' : `place/${places[0].id}`;
+    const { elements } = await run({
+      pathname: `/app/map/${url}`,
+      responses: { [`/app/map/api/${url}`]: page === 'places' ? { places } : places[0] },
+      journalClock: { today: () => '20261009' },
+      journalFormat: { segmentTimeOfDay: (segment) => `clock ${segment.slice(0, 4)}` },
+    });
+    return elements['map-view-root'].innerHTML;
+  };
+  const count = (markup, text) => markup.split(text).length - 1;
+  const both = [place('0123456789ab', {}), place('0123456789ac', { last: '20261008' }),
+    place('0123456789ad', { first: '20261001', last: '20261008', night_dates: 0 })];
+  const list = await open(both);
+  assert.ok(list.includes('3 days · 2 nights · month 202609 to today'));
+  assert.ok(list.includes('3 days · 2 nights · month 202609 to month 202610'));
+  assert.ok(list.includes('3 days · month 202610<'), 'one month is said once');
+  assert.strictEqual(count(list, 'clock 2200'), 1, 'by the clock the owner keeps, once');
+  assert.strictEqual(count(await open(both.slice(2)), 'clock 2200'), 0, 'no nights, nothing to explain');
+  const one = await open(both, 'place');
+  assert.ok(one.includes('3 days · 2 nights · month 202609 to today'));
+  assert.strictEqual(count(one, 'clock 2200'), 1);
+
+  const month = await run({
+    pathname: '/app/map/month/202610',
+    responses: { '/app/map/api/month/202610': makeMonth({ '20261001': { items: [] } }) },
+    journalFormat: { segmentTimeOfDay: (segment) => `clock ${segment.slice(0, 4)}` },
+  });
+  assert.strictEqual(count(month.elements['map-view-root'].innerHTML, 'clock 2200'), 1);
+});
+
+test('a page has its heading and tabs before its content, and keeps them', async () => {
+  const pages = [
+    ['/app/map/month/202609', '/app/map/api/month/202609', 'September 2026', '/app/map/month/202608', '/app/map/month/202610',
+      { ...makeMonth({ '20261001': { items: [] } }), month: '202609', previous: '202608', next: '202610' }],
+    ['/app/map/week/20260930', '/app/map/api/week/20260930', 'the week of Monday, September 28', '/app/map/week/20260921', '/app/map/week/20261005',
+      { start: '20260928', previous: '20260921', next: '20261005', now: { day: '20261031', clock: '12:00' }, days: [] }],
+    ['/app/map/places', '/app/map/api/places', 'places', null, null, { places: [] }],
+  ];
+  for (const [pathname, url, title, before, after, answer] of pages) {
+    for (const fails of [false, true]) {
+      let settle;
+      const pending = new Promise((resolve, reject) => { settle = () => (fails ? reject(new Error('offline')) : resolve(answer)); });
+      const { elements, document } = await run({ pathname, responses: { [url]: pending }, journalClock: { today: () => '20261031' } });
+      const root = elements['map-view-root'];
+      assert.strictEqual(root.hidden, false, pathname);
+      assert.strictEqual(root.querySelector('h1').textContent, title);
+      assert.ok(root.innerHTML.includes('<loading>'), pathname);
+      const steps = root.querySelectorAll('.map-page-step a').map((link) => link.getAttribute('href'));
+      assert.deepStrictEqual(steps, [before, after].filter(Boolean));
+      const tab = root.querySelector('.map-page-nav a');
+      tab.focus();
+      settle();
+      await flush();
+      await flush();
+      assert.ok(!root.innerHTML.includes('<loading>'), pathname);
+      assert.strictEqual(root.innerHTML.includes('<error>'), fails, pathname);
+      assert.strictEqual(root.querySelector('.map-page-nav a'), tab, 'the tab pressed while it loads is the one still there');
+      assert.strictEqual(document.activeElement, tab);
+      assert.strictEqual(root.hidden, false);
+    }
+  }
+});
+
+test('leaving a page that is still loading is not undone by its late answer', async () => {
+  let release;
+  const month = new Promise((resolve) => { release = resolve; });
+  const { elements, handle } = await run({
+    pathname: '/app/map/month/202610',
+    responses: { '/app/map/api/month/202610': month, '/app/map/api/day/20261002': day },
+    withLeaflet: true,
+  });
+  await handle.update({ day: '20261002' });
+  await flush();
+  await flush();
+  release(makeMonth({ '20261001': { items: [] } }));
+  await flush();
+  await flush();
+  assert.ok(!('data-map-page' in elements['map-shell'].attributes));
+  assert.ok(elements['map-view-root'].innerHTML.includes('near Denver, Colorado'));
+  assert.strictEqual(elements['map-view-root'].querySelector('[data-map-page-body]'), null);
 });
 
 test('a week stops at the present', async () => {
@@ -1256,6 +1341,27 @@ test('arrival-only plus completed visit merge', async () => {
   const m3 = workspace.monthModel(p3);
   assert.strictEqual(m3.stops.length, 2);
   assert.strictEqual(m3.stops[0].openEnded, true);
+});
+
+test('a stay on each of the days it covers is one stop of all of them', async () => {
+  const { workspace } = await run({ pathname: '/app/map/month/202610', responses: {} });
+  const stay = { kind: 'visit', device: 0, point: [39.75, -105.0, 25],
+    arrival: { utc: '2026-10-02T18:01:00Z', clock: '18:01', day: '20261002' },
+    departure: { utc: '2026-10-05T08:00:00Z', clock: '08:00', day: '20261005' } };
+  const out = { kind: 'visit', device: 0, point: [39.85, -105.0, 25],
+    arrival: { utc: '2026-10-03T12:00:00Z', clock: '12:00', day: '20261003' },
+    departure: { utc: '2026-10-03T13:00:00Z', clock: '13:00', day: '20261003' } };
+  const m = workspace.monthModel(makeMonth({
+    '20261002': { items: [stay] },
+    '20261003': { items: [stay, out] },
+    '20261004': { items: [stay] },
+    '20261005': { items: [stay] },
+  }));
+  assert.strictEqual(JSON.stringify(m.stops.map((stop) => stop.days)), JSON.stringify([
+    ['20261002', '20261003', '20261004', '20261005'], ['20261003'],
+  ]));
+  assert.strictEqual(m.stops[0].openEnded, false);
+  assert.strictEqual(m.choices[0].areas[0].nights, 3);
 });
 
 test('a photo and a check-in are stops of their day, at midnight and at the month edges', async () => {
@@ -2089,9 +2195,9 @@ test('month with a stop and no location grid shows the month error', async () =>
     },
   });
   const { elements } = await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': p }, withGrid: false });
-  const gateText = elements['map-state-gate'].textContent.replaceAll('&#39;', "'");
-  assert.ok(gateText.includes("couldn't open this month's location."));
-  assert.strictEqual(elements['map-view-root'].hidden, true);
+  const root = elements['map-view-root'];
+  assert.ok(root.querySelector('[data-map-page-body]').textContent.replaceAll('&#39;', "'").includes("couldn't open this month's location."));
+  assert.strictEqual(root.querySelector('h1').textContent, 'October 2026');
 });
 
 function flush() {

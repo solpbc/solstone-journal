@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure label for how the journal's map view counts a night at a place.",
+  "context": "Journal window, map view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b347a6bce52f38460a4534d9842f6d1ffc2f5d00b8c573ca072f5e9894e5102",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

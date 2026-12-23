@@ -4391,22 +4391,6 @@ journal.window.map.place.named.link = สถานที่ที่คุณต
 
 journal.window.map.place.named.reason = คุณตั้งชื่อสถานที่นี้ว่า "{ $name }"
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    *[other] มีการแวะหรือแวะพักที่นี่ { $count } วัน
-}
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    *[other] มีการแวะหรือแวะพักที่นี่ { $count } วัน ตั้งแต่ { $first } ถึง { $last }
-}
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    *[other] มีการแวะหรือแวะพักที่นี่ { $count } วัน คือ { $date }
-}
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    *[other] มี { $count } คืนที่การแวะหรือแวะพักที่นี่กินเวลาอย่างน้อย 2 ชั่วโมงระหว่าง 22:00 ถึง 06:00
-}
-
 journal.window.map.place.stays.show.more = แสดงเพิ่มเติม (เหลืออีก { $remaining } รายการ)
 
 journal.window.map.place.visibility.hidden = · ซ่อนอยู่
@@ -4480,8 +4464,6 @@ journal.window.map.time.since = ตั้งแต่ { $start }
 journal.window.map.time.until = จนถึง { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = สถานที่ที่ซ่อนไว้จะไม่ปรากฏบนแผนที่ และ journal ของคุณจะไม่รวมไว้ในคำบรรยายสถานที่ที่คุณไปในแต่ละวัน ทั้งในการค้นหา สำหรับเอเจนต์ที่เชื่อมต่อ และในกิจกรรม สรุปรายวันใหม่ก็จะไม่รวมสถานที่นั้นด้วย
-
-journal.window.map.visible.text.a.night.counts.in.an.area = ระบบนับหนึ่งคืนในพื้นที่เมื่อการแวะที่นั่นกินเวลาอย่างน้อย 2 ชั่วโมงระหว่าง 22:00 ถึง 06:00
 
 journal.window.map.visible.text.a.place.is.a.spot.your = สถานที่คือจุดที่โทรศัพท์ของคุณรายงานการแวะหรือแวะพักใน 2 วันต่างกัน และอยู่ใกล้พอที่จะถือเป็นจุดเดียวกัน ตำแหน่งโดยประมาณจะไม่สร้างสถานที่
 

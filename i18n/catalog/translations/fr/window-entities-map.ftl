@@ -5149,30 +5149,6 @@ journal.window.map.place.named.link = un lieu que tu as nommé "{ $name }"
 
 journal.window.map.place.named.reason = tu as nommé ce lieu "{ $name }".
 
-journal.window.map.place.recorded.dates = { $quantity ->
-        [one] visites ou séjours ici à { $count } date.
-        [many] visites ou séjours ici à { $count } de dates.
-       *[other] visites ou séjours ici à { $count } dates.
-    }
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-        [one] visites ou séjours ici à { $count } date, du { $first } au { $last }.
-        [many] visites ou séjours ici à { $count } de dates, du { $first } au { $last }.
-       *[other] visites ou séjours ici à { $count } dates, du { $first } au { $last }.
-    }
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-        [one] visites ou séjours ici à { $count } date, le { $date }.
-        [many] visites ou séjours ici à { $count } de dates, le { $date }.
-       *[other] visites ou séjours ici à { $count } dates, le { $date }.
-    }
-
-journal.window.map.place.recorded.nights = { $quantity ->
-        [one] pendant { $count } nuit, une visite ou un séjour ici couvre au moins deux heures entre 22:00 et 06:00.
-        [many] pendant { $count } de nuits, une visite ou un séjour ici couvre au moins deux heures entre 22:00 et 06:00.
-       *[other] pendant { $count } nuits, une visite ou un séjour ici couvre au moins deux heures entre 22:00 et 06:00.
-    }
-
 journal.window.map.place.stays.show.more = afficher plus (encore { $remaining })
 
 journal.window.map.place.visibility.hidden = · masqué
@@ -5246,8 +5222,6 @@ journal.window.map.time.since = à partir de { $start }
 journal.window.map.time.until = jusqu’à { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = un lieu masqué est hors de la carte. ton journal l’omet de ce qu’il écrit sur l’endroit où tu étais chaque jour : dans la recherche, pour les agents connectés et dans les activités. les nouveaux résumés quotidiens aussi.
-
-journal.window.map.visible.text.a.night.counts.in.an.area = une nuit compte dans une zone si une visite y couvre au moins deux heures entre 22:00 et 06:00.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = un lieu est un endroit où ton téléphone a signalé une visite ou est resté à deux dates distinctes, assez près pour n’en faire qu’un. aucun lieu ne vient de la localisation approximative.
 

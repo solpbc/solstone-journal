@@ -4391,22 +4391,6 @@ journal.window.map.place.named.link = 你命名为“{ $name }”的地点
 
 journal.window.map.place.named.reason = 你把这个地点命名为“{ $name }”。
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    *[other] 有 { $count } 天在这里经过或停留。
-}
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    *[other] 有 { $count } 天在这里经过或停留，日期从 { $first } 到 { $last }。
-}
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    *[other] 有 { $count } 天在这里经过或停留，日期为 { $date }。
-}
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    *[other] 在 { $count } 个夜晚，这里的一次经过或停留在 22:00 到 06:00 之间至少覆盖两个小时。
-}
-
 journal.window.map.place.stays.show.more = 显示更多（还剩 { $remaining } 项）
 
 journal.window.map.place.visibility.hidden = · 已隐藏
@@ -4480,8 +4464,6 @@ journal.window.map.time.since = 从 { $start } 开始
 journal.window.map.time.until = 直到 { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = 已隐藏的地点不会显示在地图上。你的 journal 每天写下你去过哪里时会略去该地点，搜索结果、已连接的智能体和活动都不会显示这部分信息。此后生成的每日简报也会略去该地点。
-
-journal.window.map.visible.text.a.night.counts.in.an.area = 当那里的一次经过在 22:00 到 06:00 之间至少覆盖两个小时时，这个夜晚计入该区域。
 
 journal.window.map.visible.text.a.place.is.a.spot.your = 根据手机报告的经过或 journal 推算的停留，若至少两个不同日期的位置相近到可视为同一点，就会形成一个地点。大致位置不会形成地点。
 

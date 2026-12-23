@@ -4739,26 +4739,6 @@ journal.window.map.place.named.link = वह जगह जिसका नाम
 
 journal.window.map.place.named.reason = आपने इस जगह का नाम "{ $name }" रखा।
 
-journal.window.map.place.recorded.dates = { $quantity ->
-    [one] यहाँ { $count } तारीख को आना या ठहरना दर्ज है।
-    *[other] यहाँ { $count } तारीखों को आना या ठहरना दर्ज है।
-    }
-
-journal.window.map.place.recorded.dates.range = { $quantity ->
-    [one] यहाँ { $count } तारीख को आना या ठहरना दर्ज है, { $first } से { $last } तक।
-    *[other] यहाँ { $count } तारीखों को आना या ठहरना दर्ज है, { $first } से { $last } तक।
-    }
-
-journal.window.map.place.recorded.dates.single = { $quantity ->
-    [one] यहाँ { $count } तारीख को आना या ठहरना दर्ज है, { $date } को।
-    *[other] यहाँ { $count } तारीखों को आना या ठहरना दर्ज है, { $date } को।
-    }
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    [one] { $count } रात यहाँ आना या ठहरना 22:00 से 06:00 के बीच कम से कम दो घंटे रहा।
-    *[other] { $count } रातों में यहाँ आना या ठहरना 22:00 से 06:00 के बीच कम से कम दो घंटे रहा।
-    }
-
 journal.window.map.place.stays.show.more = और दिखाएँ ({ $remaining } बाकी)
 
 journal.window.map.place.visibility.hidden = · छिपी हुई
@@ -4832,8 +4812,6 @@ journal.window.map.time.since = { $start } से
 journal.window.map.time.until = { $end } तक
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = छिपी जगह नक्शे पर नहीं दिखती। आपका जर्नल हर दिन आप कहाँ थे, इसके बारे में जो लिखता है, उसमें भी यह जगह शामिल नहीं होती। इसलिए वह खोज, जुड़े एजेंटों और गतिविधियों में नहीं आती। नए दैनिक सार में भी वह शामिल नहीं होती।
-
-journal.window.map.visible.text.a.night.counts.in.an.area = किसी इलाके में रात तब गिनी जाती है, जब वहाँ जाने का समय 22:00 से 06:00 के बीच कम से कम दो घंटे हो।
 
 journal.window.map.visible.text.a.place.is.a.spot.your = जगह वह बिंदु है जहाँ दो अलग-अलग तारीखों पर आपके फ़ोन ने आने या ठहरने की सूचना दी और दोनों इतने करीब थे कि एक ही बिंदु माने जाएँ। अनुमानित स्थान से कभी जगह नहीं बनती।
 

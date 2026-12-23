@@ -2318,34 +2318,6 @@ journal.window.map.navigation.go.day = ir a { $date }
 
 journal.window.map.navigation.go.month = ir a { $month } { $year }
 
-journal.window.map.place.recorded.dates =
-    { $quantity ->
-        [one] visitas o estancias aquí en { $count } fecha.
-        [many] visitas o estancias aquí en { $count } fechas.
-       *[other] visitas o estancias aquí en { $count } fechas.
-    }
-
-journal.window.map.place.recorded.dates.range =
-    { $quantity ->
-        [one] visitas o estancias aquí en { $count } fecha, { $first } a { $last }.
-        [many] visitas o estancias aquí en { $count } fechas, { $first } a { $last }.
-       *[other] visitas o estancias aquí en { $count } fechas, { $first } a { $last }.
-    }
-
-journal.window.map.place.recorded.dates.single =
-    { $quantity ->
-        [one] visitas o estancias aquí en { $count } fecha, { $date }.
-        [many] visitas o estancias aquí en { $count } fechas, { $date }.
-       *[other] visitas o estancias aquí en { $count } fechas, { $date }.
-    }
-
-journal.window.map.place.recorded.nights =
-    { $quantity ->
-        [one] en { $count } noche, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
-        [many] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
-       *[other] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
-    }
-
 journal.window.map.place.stays.show.more = mostrar más ({ $remaining } más)
 
 journal.window.map.place.visibility.hidden = · oculto
@@ -4358,8 +4330,6 @@ journal.window.map.text.loading.this.day.s.location = cargando la ubicación de 
 journal.window.map.text.loading.your.journal.s.location = cargando la ubicación de tu diario…
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = un lugar oculto no aparece en el mapa. tu diario lo omite cuando describe dónde estuviste cada día: en la búsqueda, para los agentes conectados y en las actividades. también lo omite en los nuevos resúmenes diarios.
-
-journal.window.map.visible.text.a.night.counts.in.an.area = una noche cuenta en un área cuando una visita ahí cubre al menos dos horas entre las 22:00 y las 06:00.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = un lugar reúne visitas reportadas por tu teléfono o estancias en dos fechas distintas, lo bastante cerca para ser un solo punto. la ubicación aproximada nunca genera un lugar.
 

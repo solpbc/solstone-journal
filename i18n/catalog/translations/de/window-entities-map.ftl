@@ -4789,29 +4789,6 @@ journal.window.map.place.named.link = ein Ort, den du "{ $name }" genannt hast
 
 journal.window.map.place.named.reason = du hast diesen Ort "{ $name }" genannt.
 
-journal.window.map.place.recorded.dates =
-    { $quantity ->
-    [one] Besuche oder Aufenthalte hier an { $count } Tag.
-   *[other] Besuche oder Aufenthalte hier an { $count } Tagen.
-}
-
-journal.window.map.place.recorded.dates.range =
-    { $quantity ->
-    [one] Besuche oder Aufenthalte hier an { $count } Tag, { $first } bis { $last }.
-   *[other] Besuche oder Aufenthalte hier an { $count } Tagen. { $first } bis { $last }.
-}
-
-journal.window.map.place.recorded.dates.single =
-    { $quantity ->
-    [one] Besuche oder Aufenthalte hier an { $count } Tag, { $date }.
-   *[other] Besuche oder Aufenthalte hier an { $count } Tagen. { $date }.
-}
-
-journal.window.map.place.recorded.nights = { $quantity ->
-    [one] an { $count } Nacht deckt ein Besuch oder ein Aufenthalt hier mindestens zwei Stunden zwischen 22:00 und 06:00 ab.
-   *[other] an { $count } Nächten deckt ein Besuch oder ein Aufenthalt hier mindestens zwei Stunden zwischen 22:00 und 06:00 ab.
-}
-
 journal.window.map.place.stays.show.more = mehr anzeigen ({ $remaining } übrig)
 
 journal.window.map.place.visibility.hidden = · ausgeblendet
@@ -4885,8 +4862,6 @@ journal.window.map.time.since = ab { $start }
 journal.window.map.time.until = bis { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = ein ausgeblendeter Ort erscheint nicht auf der Karte. dein Journal lässt ihn aus, wenn es festhält, wo du an einem Tag warst: in der Suche, für verbundene Agenten und in Aktivitäten. auch neue Tagesbriefings lassen ihn aus.
-
-journal.window.map.visible.text.a.night.counts.in.an.area = eine Nacht zählt in einem Bereich, wenn ein Besuch dort mindestens zwei Stunden zwischen 22:00 und 06:00 umfasst.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = ein Ort fasst gemeldete Besuche oder Aufenthalte an zwei verschiedenen Tagen zusammen, wenn sie nah genug beieinanderliegen. ungefähre Ortsdaten ergeben nie einen Ort.
 

@@ -996,6 +996,10 @@ button.map-month-row:hover { background: var(--cream); }
     return date ? window.JournalI18n.render('journal.window.map.date.short.year', [['month', String(SHORT_MONTHS[date.getMonth()])], ['day', String(date.getDate())], ['year', String(date.getFullYear())]]) : "";
   }
 
+  function monthOf(day) {
+    return window.JournalFormat.month(String(day).slice(0, 6));
+  }
+
   function quantityArgs(count, name = 'count', quantity = 'quantity') {
     return [[quantity, window.JournalI18n.cardinalQuantity(count)], [name, String(count)]];
   }
@@ -1130,14 +1134,18 @@ button.map-month-row:hover { background: var(--cream); }
 
   function showError(err, retry, heading, context = "map:day") {
     if (window.logError) window.logError(err, { context: context });
-    setGate(window.SurfaceState.error({
+    const failure = window.SurfaceState.error({
       heading: heading || window.JournalI18n.render('journal.window.map.heading.couldn.t.open.this.day.s'),
       desc: window.CONVEY_COPY?.RELOAD_HINT,
       serverMessage: err?.serverMessage,
       detail: err,
       retry: true,
-    }));
-    gate.querySelector(".surface-state-retry")?.addEventListener("click", () => {
+    });
+    // A page that has its heading and tabs keeps them.
+    const body = pageBody();
+    if (body) body.innerHTML = failure;
+    else setGate(failure);
+    (body || gate).querySelector(".surface-state-retry")?.addEventListener("click", () => {
       if (!alive()) return;
       retry();
     }, { once: true });
@@ -2019,12 +2027,26 @@ button.map-month-row:hover { background: var(--cream); }
     }
   }
 
-  function defaultMapDay() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
+  function keyOf(date) {
+    const y = String(date.getFullYear()).padStart(4, "0");
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
     return `${y}${m}${d}`;
+  }
+
+  function defaultMapDay() {
+    return keyOf(new Date());
+  }
+
+  function journalToday() {
+    return window.JournalClock?.today?.() || defaultMapDay();
+  }
+
+  // The day `count` days after a day key, in the calendar.
+  function dayAfter(day, count) {
+    const date = dayDate(day);
+    date.setDate(date.getDate() + count);
+    return keyOf(date);
   }
 
   function mapTabsNav(active, opts = {}) {
@@ -2042,6 +2064,14 @@ button.map-month-row:hover { background: var(--cream); }
     return `<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.more.of.your.location')}">${items}</nav>`;
   }
 
+  // A page draws its heading and tabs before its content is read. When the
+  // content comes they stay the same elements, so a press on a tab, or focus
+  // there, isn't lost.
+  let pageHead = "";
+  function pageBody() {
+    return root.hidden ? null : root.querySelector("[data-map-page-body]");
+  }
+
   function pageShell(title, body, nav, opts = {}) {
     shell?.removeAttribute("data-map-empty");
     shell.setAttribute("data-map-page", "");
@@ -2049,31 +2079,80 @@ button.map-month-row:hover { background: var(--cream); }
     const titleMarkup = title ? `<h1 class="map-page-title">${escapeHtml(title)}</h1>` : "";
     const subMarkup = opts.subtitle ? `<p class="map-muted">${escapeHtml(opts.subtitle)}</p>` : "";
     const stepMarkup = opts.stepNav ? `<nav class="map-page-step" aria-label="${escapeHtml(opts.stepLabel || '')}">${opts.stepNav}</nav>` : "";
-    reveal(`<header class="map-page-head">${titleMarkup}${subMarkup}${navMarkup}${stepMarkup}</header>
-      ${body}`);
+    const head = `<header class="map-page-head">${titleMarkup}${subMarkup}${navMarkup}${stepMarkup}</header>`;
+    const waiting = pageBody();
+    if (waiting && head === pageHead) {
+      waiting.innerHTML = body;
+      return;
+    }
+    const focused = waiting && document.activeElement?.closest?.(".map-page-head") ? document.activeElement.getAttribute("href") : null;
+    pageHead = head;
+    reveal(`${head}
+      <div data-map-page-body>${body}</div>`);
+    if (focused) {
+      const links = [...root.querySelectorAll(".map-page-head a")];
+      focusNode(links.find((link) => link.getAttribute("href") === focused) || links[0]);
+    }
   }
 
+  // The heading, tabs and steps of a page, from what its address says and the
+  // day it is. `today` is the journal's.
+  function placesHead() {
+    return [window.JournalI18n.render('journal.window.map.link.label.places'), mapTabsNav("places")];
+  }
+
+  function weekHead(day, today) {
+    const start = dayAfter(day, -((dayDate(day).getDay() + 6) % 7));
+    const next = dayAfter(start, 7);
+    const after = next > today
+      ? ""
+      : `<a class="map-link" href="/app/map/week/${next}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
+    return [
+      window.JournalI18n.render('journal.window.map.week.heading', [['date', String(longDay(start))]]),
+      mapTabsNav("week", { day: start }),
+      {
+        stepNav: `<a class="map-link" href="/app/map/week/${dayAfter(start, -7)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>${after}`,
+        stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.other.weeks.and.this.month'),
+      },
+    ];
+  }
+
+  function monthHead(month, today) {
+    const first = `${month}01`;
+    const previous = dayAfter(first, -1).slice(0, 6);
+    const next = dayAfter(first, 31).slice(0, 6);
+    const after = next > today.slice(0, 6)
+      ? ""
+      : `<a class="map-link" href="/app/map/month/${next}">${window.JournalI18n.renderHtml('journal.window.map.link.label.next.month')}</a>`;
+    return [
+      window.JournalI18n.render('journal.window.map.month.heading', [['month', String(MONTHS[Number(month.slice(4, 6)) - 1])], ['year', String(Number(month.slice(0, 4)))]]),
+      mapTabsNav("month", { day: first, month }),
+      {
+        subtitle: window.JournalI18n.render('journal.window.map.visible.text.the.stops.your.journal.holds.for'),
+        stepNav: `<a class="map-link" href="/app/map/month/${previous}">${window.JournalI18n.renderHtml('journal.window.map.link.label.previous.month')}</a>${after}`,
+        stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.more.of.your.location'),
+      },
+    ];
+  }
+
+  // What the record holds about a place, in one line.
   function recorded(place) {
-    const args = quantityArgs(place.dates);
-    const currentYear = String(new Date().getFullYear());
-    const spansYears = Boolean(place.first && place.last && String(place.first).slice(0, 4) !== String(place.last).slice(0, 4));
-    const formatSpanDay = (day) => {
-      if (!day) return "";
-      return (spansYears || String(day).slice(0, 4) !== currentYear) ? shortDayWithYear(day) : shortDay(day);
-    };
-    let message = 'journal.window.map.place.recorded.dates';
-    if (place.first && place.last && place.first !== place.last) {
-      message = 'journal.window.map.place.recorded.dates.range';
-      args.push(['first', String(formatSpanDay(place.first))], ['last', String(formatSpanDay(place.last))]);
-    } else if (place.first) {
-      message = 'journal.window.map.place.recorded.dates.single';
-      args.push(['date', String(formatSpanDay(place.first))]);
+    const parts = [plural(place.dates, "day")];
+    if (place.night_dates) parts.push(plural(place.night_dates, "night"));
+    const { first, last } = place;
+    if (first && last) {
+      const from = monthOf(first);
+      if (last === journalToday()) parts.push(window.JournalI18n.render('journal.window.map.place.recorded.range.today', [['first', from]]));
+      else if (from === monthOf(last)) parts.push(from);
+      else parts.push(window.JournalI18n.render('journal.window.map.place.recorded.range', [['first', from], ['last', monthOf(last)]]));
     }
-    const lines = [window.JournalI18n.render(message, args)];
-    if (place.night_dates) {
-      lines.push(window.JournalI18n.render('journal.window.map.place.recorded.nights', [...quantityArgs(place.night_dates)]));
-    }
-    return lines;
+    return parts.join(" · ");
+  }
+
+  // Said once on a page that counts nights.
+  function nightsCounted() {
+    return `<details class="map-details"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.nights.are.counted')}</summary>
+        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.night.counts', [['from', formatClock("22:00")], ['to', formatClock("06:00")]])}</p></details>`;
   }
 
   function renderPlaces(data) {
@@ -2081,18 +2160,18 @@ button.map-month-row:hover { background: var(--cream); }
     const items = places.map((place) => `<li>
         <p class="map-row-title"><a class="map-link" href="/app/map/place/${encodeURIComponent(place.id)}">${escapeHtml(place.label)}</a></p>
         ${place.owner_name && place.area?.label ? `<p class="map-row-where">${escapeHtml(place.area.label)}</p>` : ""}
-        ${recorded(place).map((line) => `<p class="map-muted">${escapeHtml(line)}</p>`).join("")}
+        <p class="map-muted">${escapeHtml(recorded(place))}</p>
         ${place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : ""}</li>`).join("");
     const body = places.length
-      ? `<section class="map-card"><ol class="map-places">${items}</ol></section>`
+      ? `<section class="map-card">${places.some((place) => place.night_dates) ? nightsCounted() : ""}<ol class="map-places">${items}</ol></section>`
       : `<section class="map-card"><p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.no.places.yet')}</p><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.is.a.spot.your')}</p></section>`;
-    const placesNav = mapTabsNav("places");
-    pageShell(window.JournalI18n.render('journal.window.map.link.label.places'), `${body}
+    const [title, nav] = placesHead();
+    pageShell(title, `${body}
       <section class="map-card"><details class="map-details"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.places.are.worked.out')}</summary>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.starts.from.visits.or')}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.you.can.name.a.place.call')}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.lasts.as.long.as')}</p>
-      </details></section>`, placesNav);
+      </details></section>`, nav);
   }
 
   function renderPlace(place) {
@@ -2128,7 +2207,7 @@ button.map-month-row:hover { background: var(--cream); }
     const alias = place.alias || "";
     const firstDayRef = stays[0]?.day || defaultMapDay();
     pageShell(place.label, `
-      <section class="map-card">${recorded(place).map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
+      <section class="map-card"><p>${escapeHtml(recorded(place))}</p>${place.night_dates ? nightsCounted() : ""}
         ${place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : ""}</section>
       <section class="map-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.edit.this.place')}"><h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.edit.this.place')}</h2>
         <form class="map-edit" data-place-form>
@@ -2250,16 +2329,13 @@ button.map-month-row:hover { background: var(--cream); }
         ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : day.unread && !day.readings ? "" : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
       </section>`;
     }).join("");
-    const after = now && data.next > now.day
-      ? ""
-      : `<a class="map-link" href="/app/map/week/${escapeHtml(data.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
-    const weekStep = `<a class="map-link" href="/app/map/week/${escapeHtml(data.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>${after}`;
+    const [title, nav, opts] = weekHead(data.start, now?.day || journalToday());
     pageShell(
-      window.JournalI18n.render('journal.window.map.week.heading', [['date', String(longDay(data.start))]]),
+      title,
       `<section class="map-card">${sections || `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.calendar.location.none')}</p>`}</section>
       <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.filled.bars.are.visits.your.phone')}</p></section>`,
-      mapTabsNav("week", { day: data.start }),
-      { stepNav: weekStep, stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.other.weeks.and.this.month') }
+      nav,
+      opts
     );
   }
 
@@ -2267,7 +2343,14 @@ button.map-month-row:hover { background: var(--cream); }
     if (!alive() || !view) return;
     const mine = beginPage();
     const still = () => mine === epoch && alive();
-    setGate(window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.map.text.loading') }));
+    // One place's name is in its answer, so its page waits for that.
+    const head = view.page === "places" ? placesHead()
+      : view.page === "month" ? monthHead(view.month, journalToday())
+      : view.page === "week" ? weekHead(view.day, journalToday())
+      : null;
+    const loading = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.map.text.loading') });
+    if (head) pageShell(head[0], loading, head[1], head[2]);
+    else setGate(loading);
     try {
       let hasContent;
       let offerMode = null;
@@ -3010,8 +3093,6 @@ button.map-month-row:hover { background: var(--cream); }
 
     return {
       month,
-      previous: data.previous || null,
-      next: data.next || null,
       monthName,
       previousMonthName,
       previousMonthLastDay,
@@ -3032,8 +3113,7 @@ button.map-month-row:hover { background: var(--cream); }
 
   async function renderMonth(data) {
     const m = monthModel(data, data.today);
-    const monthNav = mapTabsNav("month", { day: `${m.year}${String(m.monthNum || String(data.month || '').slice(4, 6)).padStart(2, '0')}01`, month: data.month });
-    const monthStep = `${m.previous ? `<a class="map-link" href="/app/map/month/${escapeHtml(m.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.previous.month')}</a>` : ""}${m.next && String(m.next) <= String(m.today || "").slice(0, 6) ? `<a class="map-link" href="/app/map/month/${escapeHtml(m.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.next.month')}</a>` : ""}`;
+    const [title, monthNav, monthOpts] = monthHead(m.month, String(m.today || journalToday()));
 
     if (!m.journalHasLocation) {
       renderJournalEmpty();
@@ -3061,13 +3141,13 @@ button.map-month-row:hover { background: var(--cream); }
           nearestLink = `<p class="map-empty-actions" data-map-month-nearest><a href="/app/map/month/${escapeHtml(nearest)}">${window.JournalI18n.renderHtml('journal.window.map.navigation.go.month', [['month', String(MONTHS[nMo - 1])], ['year', String(nYear)]])}</a></p>`;
         }
       } catch (_) {}
-      pageShell(window.JournalI18n.render('journal.window.map.month.heading', [['month', String(m.monthName)], ['year', String(m.year)]]), `<div class="map-month">
+      pageShell(title, `<div class="map-month">
         <div class="map-month-panel map-month-pad" data-map-month-empty>
           <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.no.location.kept.for.this.month')}</p>
           <p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.location.may.have.been.paused.or')}</p>
           ${nearestLink}
         </div>
-      </div>`, monthNav, { stepNav: monthStep });
+      </div>`, monthNav, { ...monthOpts, subtitle: "" });
       return;
     }
 
@@ -3133,14 +3213,13 @@ button.map-month-row:hover { background: var(--cream); }
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.the.shade.counts.days.not.hours')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.your.phone.often.reports.an.arrival')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.where.starts.around.the.area.with')}</p>
-      <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.night.counts.in.an.area')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.hours.are.shown.for.one.area')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.month.explanation.midnight', [['month', String(m.monthName)], ['previous', String(m.previousMonthName)], ['day', String(prevLastDayNum)]])}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.stop.at.one.of.your')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.you.hid.isn.t')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.there.s.no.street.map.the')}</p>`;
 
-    pageShell(window.JournalI18n.render('journal.window.map.month.heading', [['month', String(m.monthName)], ['year', String(m.year)]]), `<div class="map-month">
+    pageShell(title, `<div class="map-month">
       <div class="map-month-layout">
         <section class="map-month-panel" aria-labelledby="map-month-h">
           <h2 id="map-month-h" class="visually-hidden">${window.JournalI18n.renderHtml('journal.window.map.section.heading.the.map')}</h2>
@@ -3184,19 +3263,16 @@ button.map-month-row:hover { background: var(--cream); }
             <button class="map-month-btn more" type="button" data-map-month-areas-more aria-expanded="false" hidden></button>
           </section>
           <section class="map-month-panel map-month-pad">
-            <details class="map-month-how">
+            <details class="map-details">
               <summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.the.month.is.drawn')}</summary>
               ${explainerMarkup}
             </details>
+            ${nightsCounted()}
           </section>
         </div>
       </div>
       <p class="visually-hidden" aria-live="polite" data-map-month-live></p>
-    </div>`, monthNav, {
-      subtitle: window.JournalI18n.render('journal.window.map.visible.text.the.stops.your.journal.holds.for'),
-      stepNav: monthStep,
-      stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.more.of.your.location'),
-    });
+    </div>`, monthNav, monthOpts);
 
     function live(text) {
       const el = root.querySelector("[data-map-month-live]");

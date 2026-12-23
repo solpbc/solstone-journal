@@ -1,0 +1,25 @@
+{
+  "description": "How the journal's map view counts a night at a place or in an area. Both arguments are times of day.",
+  "context": "Journal window, map view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "from",
+      "type": "string"
+    },
+    {
+      "name": "to",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b8954c8102fb897b224fcc87bddee9f1ec46ad241413e52e569e272635a9f9b3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
