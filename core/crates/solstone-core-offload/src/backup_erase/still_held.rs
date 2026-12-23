@@ -14,12 +14,13 @@
 //! record is restored along with an older backup, another computer's copy of
 //! this journal keeps its own, and pruning drops the backups that held a record
 //! long before the archive it names. So a file goes from one only when this
-//! computer made the archive, no offload record names it, here or in any backup,
-//! it is old enough that nothing is about to record it, and nothing kept could
-//! be the same file. Anything less leaves it alone, and the owner is told some
-//! backups still hold the thing.
+//! computer made the archive, no offload record names it, here or in any
+//! backup, nor does a line cut from one, it is old enough that nothing is about
+//! to record it, and nothing kept could be the same file. Anything less leaves
+//! it alone, and the owner is told some backups still hold the thing.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
 use std::path::Path;
 
 use jiff::{SignedDuration, Timestamp};
@@ -31,6 +32,7 @@ use solstone_core_retention::{ContentName, MediaClassifier as _};
 use solstone_core_trash::backup_erase::Entry;
 
 use super::Recording;
+use crate::ledger::set_aside;
 
 const MERGE_WORK: &str = "imports/archive-merge-work";
 const RECORD_DIR: &str = "health/offload";
@@ -103,6 +105,7 @@ pub(super) fn look(
     let uses = destination.uses(services, &pieces).map_err(|_| "offline")?;
 
     let here = Record::here(journal).map_err(|()| "ledger")?;
+    let cut = Record::cut(journal).map_err(|()| "ledger")?;
     let computer = this_computer();
     let mut backed_up = None;
     let mut found = Found::default();
@@ -188,6 +191,7 @@ pub(super) fn look(
                 backed_up = Some(Record::in_backups(services, destination)?);
             }
             if !made_by(archive, computer.as_deref())
+                || cut.names(archive)
                 || backed_up
                     .as_ref()
                     .is_none_or(|record| record.names(archive))
@@ -412,6 +416,21 @@ impl Record {
 
     /// This journal's own.
     fn here(journal: &Path) -> Result<Self, ()> {
+        Self::of(journal, |name| {
+            Path::new(name)
+                .extension()
+                .is_some_and(|ext| ext == "jsonl")
+        })
+    }
+
+    /// The lines cut from it. One may have named the only copy of something, so
+    /// nothing goes from an archive it names. It isn't the record's word that
+    /// the archive held something else, so `here` leaves them out.
+    fn cut(journal: &Path) -> Result<Self, ()> {
+        Self::of(journal, set_aside::is_copy)
+    }
+
+    fn of(journal: &Path, counts: impl Fn(&OsStr) -> bool) -> Result<Self, ()> {
         let mut record = Self::default();
         let entries = match std::fs::read_dir(journal.join(RECORD_DIR)) {
             Ok(entries) => entries,
@@ -419,9 +438,9 @@ impl Record {
             Err(_) => return Err(()),
         };
         for entry in entries {
-            let path = entry.map_err(|_| ())?.path();
-            if path.extension().is_some_and(|ext| ext == "jsonl") {
-                let bytes = std::fs::read(path).map_err(|_| ())?;
+            let entry = entry.map_err(|_| ())?;
+            if counts(&entry.file_name()) {
+                let bytes = std::fs::read(entry.path()).map_err(|_| ())?;
                 record.read(&String::from_utf8_lossy(&bytes));
             }
         }
@@ -436,8 +455,10 @@ impl Record {
         destination: &Destination,
     ) -> Result<Self, &'static str> {
         // Wherever each journal sat: another computer writes its own paths.
+        let patterns =
+            ["*.jsonl", &set_aside::pattern()].map(|files| format!("/**/{RECORD_DIR}/{files}"));
         let rows = destination
-            .files_matching(services, &[format!("/**/{RECORD_DIR}/*.jsonl")])
+            .files_matching(services, &patterns)
             .map_err(|_| "offline")?;
         let mut versions = BTreeSet::new();
         let mut read = BTreeSet::new();

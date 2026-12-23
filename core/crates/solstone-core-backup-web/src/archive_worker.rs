@@ -885,6 +885,7 @@ pub(crate) fn prepare_read_in<'a>(
         );
         return None;
     }
+    solstone_core_offload::ledger::settle_unfinished_lines(&begin.ticket.0.root);
     // A removal or restore interrupted by a crash would refuse this admission.
     // An unqualified phone container refuses before any archive work.
     if let Ok(activity) = ActivityLease::try_acquire(Arc::clone(&begin.ticket.0.root))

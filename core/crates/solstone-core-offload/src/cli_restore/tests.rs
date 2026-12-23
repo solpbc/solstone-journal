@@ -144,3 +144,68 @@ fn no_work_receiver_retains_original_target_use_until_drop() {
     completed.recv_timeout(Duration::from_secs(2)).unwrap();
     waiter.join().unwrap();
 }
+
+/// `line` as a write that stopped partway left it, at each place it can stop.
+#[cfg(all(
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
+fn cuts(line: &[u8]) -> [&[u8]; 3] {
+    [&line[..1], &line[..line.len() / 2], &line[..line.len() - 1]]
+}
+
+#[cfg(all(
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
+#[test]
+fn a_cut_line_in_the_record_does_not_stop_a_restore() {
+    let archived = concat!(
+        r#"{"event_kind":"offload","time":1,"day":"20261009","stream":"_default","#,
+        r#""segment":"120000_60","snapshot_id":"bbbbbbbb","files":[{"name":"audio.flac","#,
+        r#""bytes":7,"sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}]}"#,
+        "\n"
+    );
+    let restored = concat!(
+        r#"{"event_kind":"restore","time":2,"day":"20261009","stream":"_default","#,
+        r#""segment":"120000_60"}"#,
+        "\n"
+    );
+    // What the same command says of the record with that line never written.
+    let run = |record: &[u8], day: Option<&str>| {
+        let temp = tempfile::tempdir().unwrap();
+        std::fs::create_dir(temp.path().join("chronicle")).unwrap();
+        std::fs::create_dir_all(temp.path().join("health/offload")).unwrap();
+        std::fs::write(temp.path().join("health/offload/20261009.jsonl"), record).unwrap();
+        let run = run_cli_restore(temp.path(), Arc::new(FixedClock), day);
+        let result = run.result();
+        (result.status.clone(), result.reason.clone())
+    };
+    for day in [None, Some("20261009"), Some("20261010")] {
+        for (earlier, line) in [("", archived), (archived, restored)] {
+            let expected = run(earlier.as_bytes(), day);
+            assert_ne!(expected.1.as_deref(), Some("ledger_degraded"));
+            for cut in cuts(line.as_bytes()) {
+                if line == archived && cut.len() == line.len() - 1 {
+                    // Finished rather than set aside, so it reads as written.
+                    assert_eq!(
+                        run(cut, day),
+                        run(line.as_bytes(), day),
+                        "{day:?} whole archive"
+                    );
+                    continue;
+                }
+                assert_eq!(
+                    run(&[earlier.as_bytes(), cut].concat(), day),
+                    expected,
+                    "{day:?} {}",
+                    String::from_utf8_lossy(cut)
+                );
+            }
+        }
+        assert_eq!(
+            run(b"{damaged\n", day).1.as_deref(),
+            Some("ledger_degraded")
+        );
+    }
+}

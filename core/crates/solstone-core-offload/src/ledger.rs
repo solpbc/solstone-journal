@@ -11,16 +11,20 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use solstone_core_backup::EarlierOffload;
+use solstone_core_journal_io::JournalRoot;
 use solstone_core_retention::archive_catalog::{
     DayCatalog, JournalCatalog, OffloadFile, SegmentCatalog,
     codec::{fold_lines, valid_day},
 };
 
+pub(crate) mod set_aside;
 #[cfg(any(test, feature = "test-support"))]
 pub mod v1_sample;
 pub(crate) mod writer;
+pub use writer::settle_unfinished_lines;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SegmentOffloadSummary {
@@ -337,6 +341,12 @@ fn day_summary(catalog: DayCatalog) -> DayOffloadSummary {
         unreadable_ledgers: catalog.unreadable_ledgers,
         segments,
     }
+}
+/// Whether a line was ever cut from this journal's record, so that what the
+/// rest says is in the backup may be missing something. A journal that can't be
+/// looked at may have had one.
+pub fn had_a_line_cut(journal: &Path) -> bool {
+    JournalRoot::open(journal).map_or(true, |root| set_aside::any(&Arc::new(root)))
 }
 pub fn summarize_journal(journal: &Path) -> JournalOffloadSummary {
     let catalog = catalog_journal(journal);

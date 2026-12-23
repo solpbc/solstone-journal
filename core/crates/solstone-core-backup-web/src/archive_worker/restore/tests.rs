@@ -574,6 +574,36 @@ fn public_restore_preselection_uses_complete_unique_bound_catalog() {
     assert!(!operation::is_busy(&deps.operations));
 }
 
+#[test]
+fn a_cut_line_in_the_record_does_not_refuse_a_restore() {
+    // How the same request ends when that line was never begun.
+    let ends = |tail: &[u8]| {
+        let (journal, deps, _, _) = local_restore();
+        let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+        let ledger = journal.path().join("health/offload/20261009.jsonl");
+        let finished = fs::read(&ledger).unwrap();
+        fs::write(&ledger, [&finished[..], tail].concat()).unwrap();
+        if !tail.is_empty() {
+            assert_eq!(repository(&root, None), Err("ledger_degraded"));
+        }
+        start(&deps, None).unwrap_or_else(|_| panic!("refused with {} bytes left", tail.len()));
+        join_pending(&deps.operations);
+        assert_eq!(fs::read(&ledger).unwrap(), finished);
+        deps.operations.lock().unwrap().archive.restore.unused.len()
+    };
+    let expected = ends(b"");
+    let line = serde_json::to_vec(&codec::Event::Restore {
+        time: 2,
+        day: "20261009".into(),
+        stream: "_default".into(),
+        segment: "120000_60".into(),
+    })
+    .unwrap();
+    for tail in [&line[..1], &line[..line.len() / 2], &line[..], &[0; 32]] {
+        assert_eq!(ends(tail), expected);
+    }
+}
+
 fn historical(journal: &std::path::Path, dir: &str) {
     fs::create_dir_all(journal.join("chronicle/20261009").join(dir)).unwrap();
     solstone_core_offload::ledger::v1_sample::append_v1_archive(

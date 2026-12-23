@@ -283,6 +283,52 @@ fn mobile_review_row_limit_refuses_whole_population() {
     );
 }
 
+/// An append that stopped leaves both its copy at the journal's root and an
+/// unfinished line, and the journal can't start before both are dealt with.
+#[test]
+fn an_unfinished_line_in_the_record_does_not_keep_the_copy_from_being_cleared() {
+    for cut in ["first byte", "middle", "newline"] {
+        let f = Fixture::new(1);
+        let target = &f.selections[0].target;
+        let line: solstone_core_retention::archive_catalog::codec::Event =
+            serde_json::from_value(json!({
+                "event_kind":"offload_archive_v2", "schema_version":2, "time":1,
+                "day":target.day, "stream":target.stream, "segment":target.dir,
+                "segment_dir":target.dir, "layout":"named",
+                "journal_id":f.root.identity().observation_id(), "manifest_id":"manifest",
+                "repository_id":"a".repeat(64), "snapshot_id":"b".repeat(64),
+                "files":[{
+                    "witness_id":"witness", "name":f.selections[0].name, "bytes":7,
+                    "sha256":format!("{:x}", Sha256::digest(b"current")),
+                    "archive_path":"/stage/imported_audio.wav",
+                    "processing":{"record":null, "has_analysis_row":true},
+                }],
+            }))
+            .unwrap();
+        let line = serde_json::to_vec(&line).unwrap();
+        let written = match cut {
+            "first byte" => &line[..1],
+            "middle" => &line[..line.len() / 2],
+            _ => &line[..],
+        };
+        let ledger = f.temp.path().join("health/offload/20261009.jsonl");
+        fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        fs::write(&ledger, written).unwrap();
+
+        let mut owner = observe(&f);
+        assert!(owner.refusal.is_none(), "{cut}: {}", owner.report());
+        assert_eq!(owner.confirmation(&|| Ok(())).unwrap().stages.len(), 1);
+        assert_eq!(fs::read(&ledger).unwrap(), b"", "{cut}");
+        owner.apply(&|| Ok(()));
+        assert_eq!(owner.report()["local_complete"], true, "{cut}");
+        assert!(!f.stage(0).exists(), "{cut}");
+        assert_eq!(
+            fs::read(f.original_dir(0).join("imported_audio.wav")).unwrap(),
+            b"current"
+        );
+    }
+}
+
 #[test]
 fn explicit_local_settlement_preserves_keep_forever_originals_and_remote_unknown() {
     let f = Fixture::new(2);

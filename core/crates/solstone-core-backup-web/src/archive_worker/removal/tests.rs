@@ -765,6 +765,84 @@ fn packaged_owned_approval_entrance() {
     println!("OWNED_APPROVAL_RESULT {}", result);
 }
 
+/// A restore put the file back and stopped while saying so, with its offer
+/// still waiting. The file stays until an owner approves, and the approval gets
+/// as far as asking the backup for its copy.
+#[test]
+fn a_file_whose_restore_was_not_recorded_waits_for_the_owner() {
+    let line = serde_json::to_vec(&codec::Event::RestoreV2 {
+        schema_version: 2,
+        time: 2,
+        day: "20261009".into(),
+        stream: "_default".into(),
+        segment: "120000_60".into(),
+        operation_id: "restore".into(),
+        files: vec![solstone_core_retention::archive_catalog::RestoreFileV2 {
+            witness_id: "synthetic-worker-witness".into(),
+            name: "audio.flac".into(),
+            disposition: solstone_core_retention::archive_catalog::RestoreDisposition::Published,
+        }],
+    })
+    .unwrap();
+    for cut in [1, line.len() / 2, line.len()] {
+        let (journal, deps, _, context, mark) = pending_fixture();
+        let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+        let ledger = journal.path().join("health/offload/20261009.jsonl");
+        let archived = fs::read(&ledger).unwrap();
+        fs::write(&ledger, [&archived[..], &line[..cut]].concat()).unwrap();
+        assert!(read_complete_catalog(&root).is_err());
+        let begin = begin_owned(
+            &deps.operations,
+            KIND,
+            Arc::clone(&root),
+            Arc::clone(&deps.clock),
+        )
+        .unwrap();
+        let slot = Arc::clone(&deps.operations);
+        thread::spawn(move || {
+            assert!(
+                prepare_read(
+                    &slot,
+                    begin,
+                    "a".repeat(64),
+                    std::path::Path::new("/absent/restic")
+                )
+                .is_none()
+            );
+        })
+        .join()
+        .unwrap();
+        // It stopped at the backup, never at the record or at recovery.
+        let report = operation::current(&deps.operations)
+            .unwrap()
+            .report
+            .unwrap();
+        assert_eq!(report["admission"]["state"], "refused", "{report}");
+        assert_eq!(report["admission"]["broker_requested"], true, "{report}");
+        // The copy counts as in the backup, as it did before that restore.
+        let proof = &mark.offload.as_ref().unwrap().proof;
+        assert_eq!(fs::read(&ledger).unwrap(), archived);
+        assert!(
+            read_complete_catalog(&root)
+                .unwrap()
+                .active_witness(proof, &proof.files[0])
+                .is_some()
+        );
+        // Its offer still stands, and nothing was removed without an answer.
+        assert_eq!(load_at_root(&root).unwrap().marks[&mark.id], mark);
+        assert!(check_review_context(Arc::clone(&root), &context).is_ok());
+        assert_eq!(
+            fs::read(
+                journal
+                    .path()
+                    .join("chronicle/20261009/120000_60_fixture/audio.flac")
+            )
+            .unwrap(),
+            b"synthetic original"
+        );
+    }
+}
+
 #[test]
 fn approval_unknown_snapshot_keeps_actual_preparation_custody() {
     use solstone_core_backup::archive_activity::OwnedArchivePreparationInput;

@@ -172,7 +172,13 @@ impl ToolRunner for StandIn {
         } else if has("find") {
             stderr = self.aside;
             if words.iter().any(|word| word.contains("health/offload")) {
-                Self::rows(self.records.iter().map(|(s, path, _)| (*s, path.clone())))
+                // Only what was asked for: the record, or the lines cut from it.
+                let asked = |path: &str| {
+                    let ending = path.rsplit_once(['.', '-']).unwrap().1;
+                    words.iter().any(|word| word.ends_with(ending))
+                };
+                let asked_for = self.records.iter().filter(|(_, path, _)| asked(path));
+                Self::rows(asked_for.map(|(s, path, _)| (*s, path.clone())))
             } else {
                 // Only what was asked for: a file in the import's own folder, or
                 // one folder further in.
@@ -447,6 +453,25 @@ fn an_archive_any_record_names_is_left_alone_and_the_owner_is_told() {
 }
 
 #[test]
+fn an_archive_a_cut_line_names_is_left_alone_and_the_owner_is_told() {
+    let line = format!("{{\"snapshot_id\":\"{}", &id('c')[..12]);
+    for here in [true, false] {
+        let mut case = Case::new();
+        case.unnamed_archive('c', OLD, &PIECES);
+        let copy = "health/offload/20261101.wedged-1-cut.txt";
+        if here {
+            case.write(copy, &line);
+        } else {
+            let path = format!("{}/{copy}", case.root());
+            case.storage.records.push(('b', path, line.clone()));
+        }
+        case.run();
+        assert_eq!(case.requests().len(), 1, "here: {here}");
+        assert_eq!(case.outcome().as_deref(), Some("BackupErasePartly"));
+    }
+}
+
+#[test]
 fn an_archive_is_left_alone_when_it_could_be_a_kept_recordings_only_copy() {
     // Something kept in a backup uses a piece too.
     let mut case = Case::new();
@@ -532,6 +557,17 @@ fn a_recording_no_backup_held_may_still_be_in_an_archive() {
     );
     case.run();
     assert_eq!(case.outcome().as_deref(), Some("BackupErase"));
+
+    // A line cut from the record names it, and that may be the recording's own.
+    let mut case = Case::new();
+    case.storage.in_no_backup = true;
+    case.snapshot('c', "/proc/self/fd/9/audio.m4a", OFFLOAD_TAG, OLD);
+    case.write(
+        "health/offload/20261101.wedged-1-cut.txt",
+        &format!("{{\"snapshot_id\":\"{}", id('c')),
+    );
+    case.run();
+    assert_eq!(case.outcome().as_deref(), Some("BackupErasePartly"));
 }
 
 #[test]

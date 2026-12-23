@@ -207,6 +207,7 @@ fn execute(
         })
     })?;
     outside.lease = Some(lease.clone());
+    crate::ledger::settle_unfinished_lines(root);
     outside.ios.store = Store::load(lease.clone()).map_err(|_| recovery())?;
     let mut discovered =
         Store::discover_preparation(lease.clone(), outside.ios.store.as_ref().map(Store::record))

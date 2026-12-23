@@ -232,6 +232,25 @@ mod unix {
         }
     }
 
+    /// What every platform's turn-off asks, the iPhone's too.
+    #[test]
+    fn a_line_cut_from_the_record_refuses_with_every_recording_on_disk() {
+        let f = Fixture::new();
+        fs::write(f.archive(true), b"abc").unwrap();
+        let admission = f.admit();
+        assert_eq!(check(&admission), Ok(()));
+        let copy = f.path("health/offload/20260101.wedged-1-cut.txt");
+        fs::write(copy, b"{").unwrap();
+        let before = f.snapshot();
+        assert_eq!(
+            check(&admission),
+            Err(TeardownAdmissionRefusal::Reader(
+                TeardownReaderRefusal::CatalogUnavailable
+            ))
+        );
+        assert_eq!(f.snapshot(), before);
+    }
+
     #[test]
     fn unknown_local_presence_never_counts_as_covered() {
         let f = Fixture::new();

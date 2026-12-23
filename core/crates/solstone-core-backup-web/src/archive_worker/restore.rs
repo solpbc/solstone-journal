@@ -279,6 +279,7 @@ pub(crate) fn start(
 ) -> Result<u64, axum::response::Response> {
     let root: Arc<JournalRoot> =
         super::retained_archive_root(deps).map_err(|_| refuse("restore_held"))?;
+    solstone_core_offload::ledger::settle_unfinished_lines(&root);
     let repository = repository(&root, day.as_deref()).map_err(refuse)?;
     let time = u64::try_from(deps.clock.now_unix()).map_err(|_| refuse("failed"))?;
     let mut state =

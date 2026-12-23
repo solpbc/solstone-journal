@@ -436,6 +436,7 @@ fn run_cli_offload_batch(
             );
         }
     };
+    crate::ledger::settle_unfinished_lines(&root);
     // A run, removal or restore interrupted by a crash would refuse this
     // admission. Recovery may hash originals, so it runs before the deadline starts.
     if let Ok(activity) = ActivityLease::try_acquire(Arc::clone(&root))
