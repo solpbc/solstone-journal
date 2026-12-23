@@ -12,6 +12,7 @@ use axum::{
     routing::{get, post},
 };
 
+mod add_zip;
 mod apple_card;
 mod assets;
 mod audio_archive;
@@ -97,6 +98,7 @@ fn router(
     if sweep_on_start {
         uploads::sweep_startup_once(&journal_root);
         lifecycle::sweep_abandoned_strava_uploads(&journal_root);
+        add_zip::finish_replaced(&journal_root);
         solstone_core_facets::queue_body_entries_once(&journal_root);
     }
     let mut r = Router::new()

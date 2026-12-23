@@ -281,6 +281,7 @@ pub(crate) fn maybe_sweep_abandoned_uploads(root: &Path) {
     };
     if should_run {
         sweep_abandoned_strava_uploads(root);
+        crate::add_zip::finish_replaced(root);
         crate::uploads::sweep_expired_uploads(root);
         crate::uploads::sweep_orphaned_save_temps(root);
     }
@@ -325,7 +326,28 @@ fn discard_conflict(detail: &str, message: &'static str) -> Response {
     )
 }
 
-fn discard_sync(root: &Path, route: Option<&crate::ImportRouteSlot>, timestamp: &str) -> Response {
+/// Whether an import has been left alone since it was staged.
+pub(crate) fn still_waiting(root: &Path, id: &str, metadata: &ImportMetadata) -> bool {
+    solstone_core_import::saved_start::saved_start_state(metadata, id)
+        == solstone_core_import::saved_start::SavedStartState::Eligible
+        && !has_run(root, id)
+}
+
+fn has_run(root: &Path, id: &str) -> bool {
+    let projection = solstone_core_import::project_import_result(root, id);
+    projection.status != solstone_core_import::ProjectionStatus::Pending
+        || projection.raw_publication.is_some()
+        || root.join("imports").join(id).join("imported.json").exists()
+        || apple_card_already_ran(root, id, false)
+        || solstone_core_import::metadata::attempt_holder(root, id)
+            == solstone_core_import::metadata::AttemptHolder::Held
+}
+
+pub(crate) fn discard_sync(
+    root: &Path,
+    route: Option<&crate::ImportRouteSlot>,
+    timestamp: &str,
+) -> Response {
     if contained_import_file(root, timestamp, "import.json").is_err() {
         return import_not_found("Import not found");
     }
@@ -376,14 +398,7 @@ fn discard_sync(root: &Path, route: Option<&crate::ImportRouteSlot>, timestamp: 
             "journal.window.import.ox.discard.not.waiting",
         );
     }
-    let projection = solstone_core_import::project_import_result(root, timestamp);
-    if projection.status != solstone_core_import::ProjectionStatus::Pending
-        || projection.raw_publication.is_some()
-        || dir.join("imported.json").exists()
-        || apple_card_already_ran(root, timestamp, false)
-        || solstone_core_import::metadata::attempt_holder(root, timestamp)
-            == solstone_core_import::metadata::AttemptHolder::Held
-    {
+    if has_run(root, timestamp) {
         return discard_conflict(
             "import has already started or processed",
             "journal.window.import.ox.discard.already.started",
@@ -577,7 +592,7 @@ fn failure(
     error(code.status(), message, code.as_wire(), detail.into(), kind)
 }
 
-fn metadata_failed(detail: impl Into<String>) -> Response {
+pub(crate) fn metadata_failed(detail: impl Into<String>) -> Response {
     failure(
         ImportReasonCode::ImportMetadataFailed,
         "journal.window.import.response.error.that.import.metadata.couldn.t.be",
@@ -1023,6 +1038,8 @@ pub(crate) struct VerifiedFileStageInput {
     pub(crate) client_item_id: String,
     pub(crate) data: Value,
     pub(crate) context: Option<Map<String, Value>>,
+    /// The waiting import this one takes the place of.
+    pub(crate) replaces: Option<crate::add_zip::Replaces>,
 }
 
 pub(crate) struct StagedCommitOutcome {
@@ -1193,6 +1210,7 @@ pub(crate) fn stage_verified_upload_file(
         client_item_id,
         mut data,
         context,
+        replaces,
     } = input;
     let was_unhinted = text_value(&data, "source_hint").trim().is_empty();
     if let Some(sentence) = evernote_upload_refusal(&data, Some(file_size)) {
@@ -1657,6 +1675,13 @@ pub(crate) fn stage_verified_upload_file(
             "timestamp_detection_no_match_reason".to_owned(),
             no_match_reason.map_or(Value::Null, |reason| json!(reason)),
         );
+        // Before its first check, which reads these.
+        if let Some(replaces) = replaces.as_ref() {
+            metadata.insert("replaces".to_owned(), json!(replaces.id));
+            for (key, value) in &replaces.choices {
+                metadata.insert((*key).to_owned(), value.clone());
+            }
+        }
         solstone_core_import::saved_start::initialize_saved_start(&mut metadata, import_id)?;
         let metadata_path = contained_import_file(&state.root, import_id, "import.json")?;
         #[cfg(test)]
@@ -1999,6 +2024,7 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
                 client_item_id,
                 data,
                 context,
+                replaces: None,
             },
         )
         .await;
@@ -2274,6 +2300,7 @@ pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Va
                 client_item_id,
                 data,
                 context: None,
+                replaces: None,
             },
         )
         .await;

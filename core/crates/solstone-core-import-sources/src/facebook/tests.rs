@@ -1040,7 +1040,7 @@ mod with_pictures {
         assert_eq!((plan.pictures.len(), plan.elsewhere), (1, 1));
         let line = super::super::plan::detail("picturesmissing", "4");
         assert!(plan.lines.contains(&line), "{:?}", plan.lines);
-        let off = planned(&file, "20261222_010000", Some("no"));
+        let off = planned(&file, "20261222_010000", Some("none"));
         assert_eq!(off.elsewhere, 0);
     }
 

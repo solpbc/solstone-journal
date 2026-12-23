@@ -1709,7 +1709,8 @@ mod with_pictures {
         let found = again.pictures.found;
         assert_eq!((found.missing, found.elsewhere), (1, 2));
         // No other ZIP can hold what an encrypted chat names.
-        let files = encrypted("your_activity_across_facebook/", &trip(), &[]);
+        let mut files = encrypted("your_activity_across_facebook/", &trip(), &[]);
+        files.push(profile(ME));
         let review = Held::default().review("20260103_000000", &files, &[CHATS]);
         let found = review.pictures.found;
         assert_eq!((found.missing, found.elsewhere), (4, 0));
