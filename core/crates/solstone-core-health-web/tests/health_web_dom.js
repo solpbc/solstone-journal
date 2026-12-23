@@ -410,11 +410,21 @@ function loadShell(context) {
   shellScripts.forEach(script => script.runInContext(context));
 }
 
+// What the journal answers when it takes a change.
+const TOOK = {
+  retry: { status: 'saved', message: 'your retry request is saved' },
+  day: { status: 'queued', day: '20261120' },
+  pause: { ok: true, paused: true },
+  settings: { config: {}, key_validation: {}, success: true },
+  search: (action) => ({ status: 'queued', action, supervisor_notified: true }),
+};
+const heldReply = (message) => ({ ok: false, status: 409, json: async () => ({ status: 'held', message }) });
+
 // The readings the headline rests on besides its own, with nothing wrong in them.
 function readWell(context, brain = { state: 'ready' }, others = ['state', 'devices', 'backup']) {
   context.brainRead = brain;
-  context.otherReads = others;
-  vm.runInContext("answered('brain', brainRead); otherReads.forEach(name => answered(name, {}))", context);
+  context.otherReads = others.map(name => [name, name === 'state' ? { backlog: { not_yet: null, freshness: { state: 'fresh' } }, work: { inventory: {} } } : {}]);
+  vm.runInContext("answered('brain', brainRead); otherReads.forEach(([name, value]) => answered(name, value))", context);
 }
 
 // The page's own read of the state, over a part of the page. What that part
@@ -1379,7 +1389,7 @@ test('held entities:detection is retryable and backfill consolidation failure su
   let posted;
   env.context.fetch = async (url, options) => {
     posted = [url, JSON.parse(options.body)];
-    return { ok: true, json: async () => ({ message: 'saved' }) };
+    return { ok: true, json: async () => TOOK.retry };
   };
   env.context.loadHealthState = async () => {};
   await detectionRetry.onclick();
@@ -1468,7 +1478,7 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   assert.strictEqual(refreshed, 0);
   assert.strictEqual(context.work.history_confirmed, false);
   assert.strictEqual(section.querySelector('[data-work-confirm]').hidden, false);
-  context.fetch = async () => ({ ok: true, json: async () => ({}) });
+  context.fetch = async () => ({ ok: true, json: async () => TOOK.settings });
   await confirmBtn.onclick();
   assert.strictEqual(refreshed, 1);
   assert.strictEqual(confirmBox.hidden, true, 'inline confirm hides on success');
@@ -1702,7 +1712,7 @@ test('the import band gets its own calm row with a pause that only covers older 
   assert.strictEqual(refreshed, 0);
   assert.strictEqual(block.querySelector('[data-work-backfill-result]').hidden, false);
   assert.strictEqual(context.window.SolFocus.isBusy(toggle), false);
-  context.fetch = async (route, options) => { posted = JSON.parse(options.body); return { ok: true, json: async () => ({ paused: true }) }; };
+  context.fetch = async (route, options) => { posted = JSON.parse(options.body); return { ok: true, json: async () => TOOK.pause }; };
   await toggle.onclick();
   assert.strictEqual(refreshed, 1);
   assert.strictEqual(block.querySelector('[data-work-backfill-result]').hidden, true);
@@ -3664,7 +3674,7 @@ test('steps that failed on one day share a row, and one press retries each of th
   assert.deepStrictEqual(rows.map(row => row.dataset.key), ['units:20261120', 'unit:u3']);
   const line = rows[0].querySelector('p').textContent;
   assert.ok(line.includes('2') && line.includes('flow') && line.includes('documents'), line);
-  env.setRespond(async (route, body) => ({ ok: true, json: async () => (body.unit === 'u1' ? { status: 'saved' } : { status: 'held', message: 'still held' }) }));
+  env.setRespond(async (route, body) => (body.unit === 'u1' ? { ok: true, json: async () => TOOK.retry } : heldReply('still held')));
   await rows[0].querySelector('button').onclick();
   assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
   assert.deepStrictEqual(env.reloads, [2], 'one reload, after both');
@@ -3674,13 +3684,14 @@ test('steps that failed on one day share a row, and one press retries each of th
   // and the others wait for the owner.
   env.fetches.length = 0;
   env.setRespond(async (route, body) => {
-    if (body.unit === 'u2') throw new Error('offline');
-    return { ok: true, json: async () => ({ status: 'saved' }) };
+    if (body.unit === 'u4') throw new Error('offline');
+    return { ok: true, json: async () => TOOK.retry };
   });
-  env.context.state.work.inventory.holds.push({ retry_unit: 'u4', day: '20261120', reason: 'analysis_failed' });
+  // The owner says no to the one on hold, which may have been saved.
+  env.context.state.work.inventory.holds.push(...['u4', 'u5'].map(unit => ({ retry_unit: unit, day: '20261120', reason: 'analysis_failed' })));
   env.render();
   await env.doc.querySelectorAll('.held-work-row')[0].querySelector('button').onclick();
-  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u2']);
+  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u4']);
   assert.ok(env.doc.querySelectorAll('.held-work-row')[0].querySelector('[data-retry-feedback]').textContent.endsWith(env.text('journal.window.shared.write.unconfirmed')));
   assert.strictEqual(env.reloads.length, 2, 'the list still reloads');
 });
@@ -3739,14 +3750,22 @@ test('the note counts only set-aside work a retry can help', () => {
   const summary = env.doc.querySelector('[data-held-work-summary]').textContent;
   assert.ok(/\b2 can be tried again/.test(summary), `the list counts the same work as the headline: ${summary}`);
 
-  // A day that keeps failing still counts when other work waits on it, unless
-  // the day itself waits on the owner.
-  for (const [reason, count] of [['segment_prerequisites', 1], ['spending_confirmation', 1], ['awaits_owner', 0], ['corrupt_input', 0]]) {
-    env.state.legacyHolds = [{ day: '20260106', reason: 'processing failed three times' }];
-    env.state.work.inventory.holds = [{ day: '20260106', reason, count: 3 }];
+  // A day that keeps failing counts, and its row says why, whatever else is
+  // set aside on the same day.
+  const failing = 'processing failed three times';
+  const sameDay = [
+    ['segment_prerequisites', null, 1], ['spending_confirmation', null, 1], ['awaits_owner', null, 1],
+    ['corrupt_input', null, 2], ['no_audio_stream', null, 2], ['corrupt_input', 'u-corrupt', 2],
+  ];
+  for (const [reason, retry_unit, rows] of sameDay) {
+    env.state.legacyHolds = [{ day: '20260106', reason: failing }];
+    env.state.work.inventory.holds = [{ day: '20260106', reason, retry_unit, count: 3 }];
     env.receive({ held: [], queues: {} });
-    assert.strictEqual(env.verdict().vars?.count || 0, count, reason);
-    assert.strictEqual(env.doc.querySelectorAll('.held-work-row').length, 1, reason);
+    assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY', reason);
+    assert.strictEqual(env.verdict().vars.count, 1, reason);
+    const drawn = env.doc.querySelectorAll('.held-work-row');
+    assert.strictEqual(drawn.length, rows, reason);
+    assert.strictEqual(drawn.filter(row => row.querySelector('p').textContent.includes(failing)).length, 1, reason);
   }
 });
 
@@ -3820,10 +3839,10 @@ test('try all sends one unit at a time, counts only saved, and reloads once', as
   let release;
   const first = new Promise(resolve => { release = resolve; });
   env.setRespond(async (route, body, n) => {
-    if (n === 1) { await first; return { ok: true, json: async () => ({ status: 'saved' }) }; }
+    if (n === 1) { await first; return { ok: true, json: async () => TOOK.retry }; }
     if (n === 2) return { ok: true, json: async () => ({ status: 'changed', message: 'that work has changed' }) };
-    if (n === 3) return { ok: false, status: 409, json: async () => ({ status: 'held', message: 'still held' }) };
-    return { ok: true, json: async () => ({ status: 'held', message: 'held too' }) };
+    if (n === 3) return heldReply('still held');
+    return heldReply('held too');
   });
   env.render();
   env.retry.open.onclick();
@@ -3855,7 +3874,7 @@ test('try all sends one unit at a time, counts only saved, and reloads once', as
 
 test('the try-all receipt stays after the list shrinks', async () => {
   const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2']));
-  env.setRespond(async () => ({ ok: true, json: async () => ({ status: 'saved' }) }));
+  env.setRespond(async () => ({ ok: true, json: async () => TOOK.retry }));
   env.render();
   env.retry.open.onclick();
   env.retry.go.onclick();
@@ -4821,7 +4840,7 @@ function allowOlderChange() {
   const result = env.own['action-result'];
   return {
     ...env,
-    journal: journalOf(env.context, { reads: { [STATE_READ]: made => ({ work: { history_confirmed: made } }) } }),
+    journal: journalOf(env.context, { success: TOOK.settings, reads: { [STATE_READ]: made => ({ work: { history_confirmed: made } }) } }),
     control: () => env.own['allow-confirm-btn'],
     said: () => (result.hidden ? '' : result.textContent),
     done: () => env.context.state.work.history_confirmed
@@ -4838,7 +4857,7 @@ function pauseOlderChange() {
   return {
     ...env,
     journal: journalOf(env.context, {
-      success: { paused: true }, reads: { [STATE_READ]: made => ({ work: { backfill: { paused: made } } }) } }),
+      success: TOOK.pause, reads: { [STATE_READ]: made => ({ work: { backfill: { paused: made } } }) } }),
     control: () => env.older.toggle,
     said: () => (env.older.result.hidden ? '' : env.older.result.textContent),
     done: () => env.context.state.work.backfill.paused && env.older.result.hidden,
@@ -5008,12 +5027,12 @@ function searchChange(action, reason) {
   return () => {
     const change = integrityChange({
       before: { findings: [{ tier: 1, kind: 'search_index_issue', search_reason: reason }] }, after: {}, action, refusal: null });
-    change.journal.success = { status: 'queued' };
+    change.journal.success = TOOK.search(action.replace('search-', '').replace('-', '_'));
     return { ...change, done: () => change.said() === messageOf(change.context, 'journal.window.health.integrity.finding.search.queued') };
   };
 }
 
-function retryChange(hold, refusal, saved = { status: 'saved', message: 'it will be tried' }) {
+function retryChange(hold, refusal, saved = TOOK.retry) {
   return () => {
     const env = createSetAsideEnvironment();
     env.context.state.work.inventory.holds = [hold];
@@ -5024,7 +5043,8 @@ function retryChange(hold, refusal, saved = { status: 'saved', message: 'it will
       journal: journalOf(env.context, { success: saved }),
       control: () => row.querySelector('button'),
       said: () => row.querySelector('[data-retry-feedback]').textContent,
-      done: () => row.querySelector('[data-retry-feedback]').textContent === saved.message,
+      done: () => row.querySelector('[data-retry-feedback]').textContent
+        === (saved.message || messageOf(env.context, 'journal.window.health.visible.text.your.request.is.saved')),
       refusals: [refusal],
     };
   };
@@ -5039,7 +5059,7 @@ const UNSHOWN_CHANGES = {
   'one step tried again': retryChange({ retry_unit: 'u1', day: '20261120', reason: 'analysis_failed' },
     [409, { status: 'held', message: 'still on hold' }, 'still on hold']),
   'one day processed again': retryChange({ day: '20261120', reason: 'thinking_unavailable', count: 2 },
-    [400, { status: 'error', reason_code: 'reprocess_past_only', error: 'only past days' }, 'only past days']),
+    [400, { status: 'error', reason_code: 'reprocess_past_only', error: 'only past days' }, 'only past days'], TOOK.day),
 };
 
 const unconfirmedText = context => messageOf(context, 'journal.window.shared.write.unconfirmed');
@@ -5217,7 +5237,7 @@ test('try all stops at the first request nobody answered, and says what was save
   const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2', 'u3']));
   env.setRespond(async (route, body) => {
     if (body.unit === 'u2') throw new Error('no answer');
-    return { ok: true, json: async () => ({ status: 'saved' }) };
+    return { ok: true, json: async () => TOOK.retry };
   });
   env.render();
   env.retry.open.onclick();
@@ -5239,7 +5259,7 @@ test('a second press on a day with several steps sends none of them again', asyn
   let release;
   env.setRespond(async (route, body) => {
     if (body.unit === 'u2') await new Promise(resolve => { release = resolve; });
-    return { ok: true, json: async () => ({ status: 'saved' }) };
+    return { ok: true, json: async () => TOOK.retry };
   });
   const button = env.doc.querySelector('.held-work-row button');
   button.onclick();
@@ -5441,11 +5461,14 @@ const PAGE_READS = {
     brain: { state: 'ready', headline: 'thinking is ready' } },
   '/app/health/api/state': {
     storage_privacy: { private: true, consented: false, filesystem_type: 'ext4', message: 'private' },
-    work: { inventory: null, history_confirmed: true, confirmation_available: false },
-    search_index: { state: 'ok', text: '' }, journal_disk: null, backlog: { verdict: 'caught up' },
+    // A pass done as the page opens, and the next one a day later.
+    work: { inventory: { days_inspected: 1, days_total: 1, complete: true, bands: [], unreadable: [], holds: [], as_of_ms: 1800000000000, next_pass_ms: 1800086400000 },
+      error: null, retry_records: [], retry_errors: [], history_confirmed: true, confirmation_available: false },
+    search_index: { state: 'ok', text: '' }, journal_disk: null,
+    backlog: { verdict: 'caught up', not_yet: null, pending_days: 0, freshness: { state: 'fresh', generated_at: '2027-01-15T00:00:00Z' }, stuck_rows: [] },
     integrity: { state: 'ok', checked_at_ms: 1000, scope_kind: 'routine', full_coverage_complete: true, days_checked: 1, days_total: 1,
       days_unreadable: 0, incomplete: false, findings: [], older_missing_originals: [] },
-    agent_errors: { errors: [], ok: true },
+    agent_errors: { items: [], ok: true, count: 0, label: 'errors today' },
   },
   '/app/health/api/local-programs': { items: [] },
   '/app/health/api/media-backlog': { segment_backlog: { not_sensed: 3 } },
@@ -5504,6 +5527,7 @@ async function openHealth(reads = {}) {
       const given = answers[route];
       const answer = await Promise.race([typeof given === 'function' ? given(options) : given,
         new Promise((_, stop) => signal?.addEventListener('abort', () => stop(signal.reason)))]);
+      if (answer instanceof Response) return answer;
       if (typeof answer === 'number') return new Response(JSON.stringify({ status: 'error', error: 'unreadable' }), { status: answer });
       return new Response(JSON.stringify(answer ?? {}), { status: 200 });
     },
@@ -5690,6 +5714,19 @@ test('a tab shown again reads its statuses once, not again when the return is to
   assert.deepStrictEqual([BACKUP_READ, '/app/health/api/state', '/app/network/api/clients'].map(route => page.count(route)), [1, 1, 1]);
 });
 
+test('a return told only once the statuses are in does not ask for them again', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.show(false);
+  page.asked.length = 0;
+  let answer;
+  page.context.window.appEvents.verify = () => new Promise(resolve => { answer = resolve; });
+  await page.show(true);
+  assert.strictEqual(page.count(BACKUP_READ), 1);
+  answer(true);
+  await settled();
+  assert.deepStrictEqual([BACKUP_READ, '/app/health/api/state', '/app/network/api/clients'].map(route => page.count(route)), [1, 1, 1]);
+});
+
 test('a tab shown again over a dead link reads what it missed when the link is back', async () => {
   const page = await openHealth({ [BACKUP_READ]: okBackup() });
   await page.show(false);
@@ -5800,7 +5837,7 @@ test('a finding something else removed is never called done by this action', asy
     [oldFacet, 'facet-add', { listed: { trash: [trashRow('facet', { name: 'garden' })] } }, [404, 'not_found'], integrityFailed],
     [emptyOriginal(), 'trash-original', {}, [409, 'original_not_damaged'], integrityFailed],
     [failedUpload, 'trash-quarantined-ingest', {}, [404, 'not_found'], unconfirmedText],
-    [missingFinding(), 'record-missing', {}, [404, 'not_found'], unconfirmedText],
+    [missingFinding(), 'record-missing', {}, [404, 'not_found'], integrityFailed],
   ];
   const wrong = [];
   for (const [finding, action, options, [status, reason], said] of cases) {
@@ -5924,7 +5961,7 @@ function groupedRetries(units) {
   env.lost = new Set();
   env.setRespond(async (route, body) => {
     if (env.lost.has(body.unit)) throw new Error('no answer');
-    return { ok: true, json: async () => ({ status: 'saved' }) };
+    return { ok: true, json: async () => TOOK.retry };
   });
   env.render();
   env.asked = 0;
@@ -6022,15 +6059,18 @@ test('try all leaves out what was saved, counts only what it sends, and passes o
   assert.ok(env.retry.result.textContent.endsWith(unconfirmedText(env.context)));
 });
 
-test('a request that was refused, or whose work left the list, can be made again', async () => {
+test('a request still on hold, or whose work left the list, can be made again', async () => {
   const env = groupedRetries(['u1', 'u2']);
+  // It may have been saved all the same, so the owner is asked first.
+  env.answer = true;
   env.setRespond(async (route, body) => {
-    if (body.unit === 'u1') return { ok: true, json: async () => ({ status: 'held', message: 'still on hold' }) };
-    return { ok: true, json: async () => ({ status: 'saved' }) };
+    if (body.unit === 'u1') return heldReply('still on hold');
+    return { ok: true, json: async () => TOOK.retry };
   });
   await env.press();
   await env.press();
-  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u1'], 'the refused one is asked for again, the saved one is not');
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u1'], 'the one on hold is asked for again, the saved one is not');
+  assert.strictEqual(env.asked, 1);
   // The saved one ran, and a later failure put it back on the list.
   const holds = env.context.state.work.inventory.holds;
   env.context.state.work.inventory.holds = holds.slice(0, 1);
@@ -6370,6 +6410,44 @@ test('a part that can not be drawn is said to be unknown, and the others are dra
   await page.back();
   assert.strictEqual(page.el('[data-health-state-error]').hidden, false);
   assert.strictEqual(page.glance(), 'HEALTH_GLANCE_BRAIN_ATTENTION');
+
+  // Nor when what fails is saying that it is unknown.
+  const late = await openWell();
+  late.answers[INFO_READ] = late.answers[STATE_READ] = 503;
+  await late.back();
+  late.context.window.SurfaceState.error = () => { throw new Error('not drawn'); };
+  await late.stay(185000);
+  assert.deepStrictEqual([late.glance(), thinkingUnknown(late)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
+});
+
+test('the headline and the cards call a reading unknown at the same moment', async () => {
+  const page = await openWell();
+  // Read between two of the page's own looks at the clock, which are 5 s apart.
+  page.clock.advance(2000);
+  await page.lock(true);
+  await page.lock(false);
+  page.answers[INFO_READ] = 503;
+  await page.lock(true);
+  await page.lock(false);
+  await page.stay(170000);
+  page.clock.advance(9000);
+  page.report();
+  assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_OK', false]);
+  page.clock.advance(2000);
+  page.report();
+  assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
+});
+
+test('a read that is out is shared, not asked for twice', async () => {
+  const page = await openWell();
+  await page.stay(40000);
+  page.answers[STATE_READ] = NO_ANSWER;
+  await page.lock(true);
+  await page.lock(false);
+  const reads = page.count(STATE_READ);
+  // In doubt since it is out for ten seconds, and the minute comes round.
+  await page.stay(30000);
+  assert.strictEqual(page.count(STATE_READ), reads);
 });
 
 test('an answer to an earlier read never replaces a later one', async () => {
@@ -6447,7 +6525,6 @@ test('an answer for a second copy of the change leads to a read: done when it sh
   const gone = [404, { status: 'error', reason_code: 'not_found', error: 'english only' }];
   const cases = [
     ['moving a damaged original to trash', gone], ['moving a failed upload to trash', gone], ['moving a facet folder to trash', gone],
-    ['setting damaged lines aside', gone], ['recording a missing original', gone], ['recording one older missing original', gone],
     ['listing a facet', [409, { status: 'error', reason_code: 'already_declared', error: 'english only' }]],
     ['allowing older work', [503, { status: 'error', reason_code: 'config_busy', error: 'settings are busy' }]],
     ['pausing older work', [500, {}]], ['the folder privacy choice', [500, {}]], ['a check', [500, {}]], ['a check of thinking', [500, {}]],
@@ -6481,6 +6558,18 @@ test('a receipt older than the one held is not drawn, whichever read brings it',
   await page.back();
   assert.deepStrictEqual([page.state.integrity.checked_at_ms, page.el('#integrity').dataset.verdict, page.el('[data-integrity-action="trash-original"]') === null],
     [5000, 'ok', true]);
+
+  // A check of the originals makes a receipt newer, too, though the scan is the same.
+  const seen = await openWell();
+  seen.answers[STATE_READ] = new Promise(resolve => { answer = resolve; });
+  await seen.back();
+  const verified = (at) => integrityWith({ checksums: { verified_at_ms: at, verified: 1, mismatched: 0 } });
+  seen.answers['/app/health/api/integrity/verify-originals'] = { status: 'ok', integrity: verified(9000).integrity };
+  await press(seen, '[data-integrity-action="verify-originals"]');
+  assert.strictEqual(seen.state.integrity.checksums.verified_at_ms, 9000);
+  answer(verified(2000));
+  await settled();
+  assert.strictEqual(seen.state.integrity.checksums.verified_at_ms, 9000);
 });
 
 const press = async (page, selector) => {
@@ -6519,7 +6608,7 @@ const olderMissing = (...segments) => ({ older_missing_originals: segments.map(s
 // the page says of one that was made.
 const READABLE = {
   'allowing older work': {
-    route: '/app/settings/api/config', reply: { success: true },
+    route: '/app/settings/api/config', reply: TOOK.settings,
     before: { [STATE_READ]: olderWork() }, after: { [STATE_READ]: olderWork({ history_confirmed: true }) },
     press: async (page) => {
       await press(page, '[data-work-allow]');
@@ -6529,7 +6618,7 @@ const READABLE = {
     done: page => word(page, 'journal.window.health.visible.text.older.work.is.allowed.to.use'),
   },
   'pausing older work': {
-    route: '/app/health/api/work/pause-backfill', reply: { paused: true },
+    route: '/app/health/api/work/pause-backfill', reply: TOOK.pause,
     before: { [STATE_READ]: olderWork() },
     after: { [STATE_READ]: olderWork({ backfill: { paused: true, landed_segments: 4, interpreted_segments: 1, owed_segments: 3 } }) },
     press: page => press(page, '[data-work-backfill-toggle]'),
@@ -6679,6 +6768,14 @@ test('while one integrity action is out the others are marked busy, and pressing
 
 // ========== A grouped row counts its own press ==========
 
+test('a step whose answer says nothing of it stops the row, as a lost one does', async () => {
+  const env = groupedRetries(['u1', 'u2']);
+  env.setRespond(async () => ({ ok: true, json: async () => ({}) }));
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1']);
+  assert.strictEqual(env.said(), `${counted(env, 0, 2)} ${unconfirmedText(env.context)}`);
+});
+
 // Three steps on one row, of which the second gets no answer in time.
 async function lateSecond(reply) {
   const env = groupedRetries(['u1', 'u2', 'u3']);
@@ -6692,7 +6789,7 @@ async function lateSecond(reply) {
       await new Promise(resolve => { answer = resolve; });
       return reply;
     }
-    return { ok: true, json: async () => ({ status: 'saved', message: 'your request is saved' }) };
+    return { ok: true, json: async () => TOOK.retry };
   });
   env.press();
   await settled();
@@ -6703,9 +6800,30 @@ async function lateSecond(reply) {
   return { env, answer };
 }
 
+test('a change that a late answer told of is not told again by the next read', async () => {
+  const change = READABLE['moving a damaged original to trash'];
+  const page = await openChange(change);
+  let answer;
+  page.answers[change.route] = () => new Promise(resolve => { answer = resolve; });
+  await change.press(page);
+  await page.stay(310000);
+  assert.ok(page.unconfirmed(), change.said(page));
+  page.land();
+  answer(change.reply);
+  await settled();
+  assert.ok(page.told(), change.said(page));
+  let closed = 0;
+  const { SolWrites } = page.context.window;
+  const { settled: close } = SolWrites;
+  page.context.window.SolWrites = { ...SolWrites, settled: (...args) => { closed += 1; return close(...args); } };
+  await page.back();
+  assert.ok(page.told(), change.said(page));
+  assert.strictEqual(closed, 0);
+});
+
 test('a late answer for one step counts the whole row again', async () => {
   const cases = [
-    [{ ok: true, json: async () => ({ status: 'saved', message: 'your request is saved' }) }, 2],
+    [{ ok: true, json: async () => TOOK.retry }, 2],
     [{ ok: false, status: 400, json: async () => ({ status: 'error', reason_code: 'reprocess_past_only', error: 'only past days' }) }, 1],
   ];
   for (const [reply, saved] of cases) {
@@ -6723,7 +6841,7 @@ test('work that ran and left the list while its row was being sent still counts 
   let answer;
   env.setRespond(async (route, body) => {
     if (body.unit === 'u3') await new Promise(resolve => { answer = resolve; });
-    return { ok: true, json: async () => ({ status: 'saved' }) };
+    return { ok: true, json: async () => TOOK.retry };
   });
   env.press();
   await settled();
@@ -6733,11 +6851,29 @@ test('work that ran and left the list while its row was being sent still counts 
   answer();
   await settled();
   assert.strictEqual(env.said(), counted(env, 3, 3));
+
+  // The same for one that an earlier press saved.
+  const later = groupedRetries(['u1', 'u2', 'u3']);
+  later.lost.add('u2');
+  await later.press();
+  later.answer = true;
+  later.setRespond(async (route, body) => {
+    if (body.unit === 'u2') await new Promise(resolve => { answer = resolve; });
+    return { ok: true, json: async () => TOOK.retry };
+  });
+  later.press();
+  await settled();
+  const left = later.context.state.work.inventory;
+  left.holds = left.holds.slice(1);
+  later.render();
+  answer();
+  await settled();
+  assert.strictEqual(later.said(), counted(later, 3, 3));
 });
 
 test('work the journal still holds is told in its words, and asking again is the owner\'s to say', async () => {
   const env = groupedRetries(['u1']);
-  env.setRespond(async () => ({ ok: false, status: 409, json: async () => ({ status: 'held', message: 'this work is still held' }) }));
+  env.setRespond(async () => heldReply('this work is still held'));
   await env.press();
   assert.strictEqual(env.said(), 'this work is still held');
   await env.press();
@@ -6745,6 +6881,13 @@ test('work the journal still holds is told in its words, and asking again is the
   env.answer = true;
   await env.press();
   assert.deepStrictEqual([env.asked, sentUnits(env)], [2, ['u1', 'u1']]);
+
+  // Declined for one, it is still asked for the next.
+  const two = groupedRetries(['u1', 'u2']);
+  two.setRespond(async () => heldReply('this work is still held'));
+  await two.press();
+  await two.press();
+  assert.deepStrictEqual([two.asked, sentUnits(two)], [2, ['u1', 'u2']]);
 });
 
 // ========== The headline while the page is being read ==========
@@ -6856,7 +6999,7 @@ test('a good headline stays through a return until its reads end, and never says
     await page.stay(20000);
   }
   await page.stay(30000);
-  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
 });
 
 test('a search problem leads the headline only while the state it came with holds', async () => {
@@ -6876,6 +7019,10 @@ test('a search problem leads the headline only while the state it came with hold
   await page.back();
   assert.deepStrictEqual([...headline(page), line.hidden], ['HEALTH_GLANCE_BRAIN_ATTENTION', true, false]);
 });
+
+// What the journal says of the days behind, with one that keeps failing.
+const backlogWith = (extra) => ({ backlog: { ...PAGE_READS[STATE_READ].backlog, ...extra } });
+const failingDay = () => backlogWith({ verdict: 'one day needs help', stuck_rows: [{ day: '20260104', reason: 'a processing step keeps failing' }] });
 
 // Two pieces of work a retry could finish, in a list that is good for an hour.
 function asideState(page, extra) {
@@ -6909,7 +7056,7 @@ test('work that can be tried again is a note under the good line, and a warning 
   await page.back();
   assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true]);
 
-  const days = await openAside({ backlog: { stuck_rows: [{ day: '20260104', reason: 'a processing step keeps failing' }] } });
+  const days = await openAside(failingDay());
   assert.deepStrictEqual([...headline(days), noteOf(days)], ['HEALTH_GLANCE_WORK_RETRY', true, null], 'one place says it');
 });
 
@@ -6926,7 +7073,7 @@ test('an old count of work to try again is neither a note nor the headline', asy
     'the live status is lost': async (page) => { page.say('supervisor', { event: 'status-error' }); },
   };
   for (const [way, lose] of Object.entries(ways)) {
-    for (const extra of [{}, { backlog: { stuck_rows: [{ day: '20260104', reason: 'a processing step keeps failing' }] } }]) {
+    for (const extra of [{}, failingDay()]) {
       if (extra.backlog && way.startsWith('one read')) continue;
       const page = await openAside(extra);
       await lose(page);
@@ -6935,14 +7082,75 @@ test('an old count of work to try again is neither a note nor the headline', asy
   }
 });
 
+const workWith = (extra) => ({ work: { ...PAGE_READS[STATE_READ].work, ...extra } });
+
+test('a day that keeps failing leads the headline and is on the list, whatever else holds that day', async () => {
+  const reason = 'a processing step keeps failing';
+  for (const other of [null, 'corrupt_input', 'no_audio_stream', 'awaits_owner', 'segment_prerequisites', 'spending_confirmation']) {
+    const holds = other ? [{ day: '20260104', reason: other, count: 1, first: { segment: '090000_60', stream: 'desk' } }] : [];
+    const page = await openWell({ [STATE_READ]: stateWith({ ...workWith({ inventory: { ...PAGE_READS[STATE_READ].work.inventory, holds } }), ...failingDay() }) });
+    assert.deepStrictEqual([...headline(page), noteOf(page)], ['HEALTH_GLANCE_WORK_RETRY', true, null], `${other}`);
+    const row = page.doc.querySelectorAll('.held-work-row').find(item => item.querySelector('p').textContent.includes(reason));
+    assert.ok(row && !row.querySelector('button').hidden, `${other}`);
+  }
+});
+
+test('an answer that says it does not know never ends in the good line', async () => {
+  const verdict = 'no recent answer about the days behind';
+  const summary = (state, not_yet = null) => backlogWith({ verdict, not_yet, freshness: { state, generated_at: null } });
+  const unlisted = workWith({ inventory: null });
+  const said = (page) => [...headline(page), page.el('#healthGlanceSentence').textContent];
+  const opened = async (extra) => openWell({ [STATE_READ]: stateWith(extra) });
+  const good = ['HEALTH_GLANCE_OK', false];
+
+  for (const state of ['stale', 'unknown']) {
+    const page = await opened(summary(state));
+    assert.deepStrictEqual(said(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true, verdict], state);
+    page.answers[STATE_READ] = PAGE_READS[STATE_READ];
+    await page.back();
+    assert.deepStrictEqual(headline(page), good, state);
+  }
+  assert.deepStrictEqual(headline(await opened(unlisted)), ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
+  // Before the first night there is nothing to know yet.
+  for (const not_yet of ['first_night', 'awaiting_engine']) {
+    assert.deepStrictEqual(headline(await opened({ ...summary('unknown', not_yet), ...unlisted })), good, not_yet);
+  }
+  // What is known to be wrong still leads.
+  const text = 'search needs attention';
+  assert.deepStrictEqual(said(await opened({ ...summary('stale'), ...unlisted, search_index: { state: 'failing', text } })), ['HEALTH_GLANCE_BRAIN_ATTENTION', true, text]);
+});
+
+test('a check of thinking reads as one for thirty seconds, and then as unavailable until it has ended', async () => {
+  const checking = ['HEALTH_GLANCE_CHECKING', false];
+  const late = ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true];
+  const page = await openWell({ [INFO_READ]: brainAs('checking', 'first') });
+  assert.deepStrictEqual(headline(page), checking);
+  await page.stay(20000);
+  assert.deepStrictEqual(headline(page), checking);
+  await page.stay(10000);
+  assert.deepStrictEqual(headline(page), late);
+  // The journal saying so once more is no new check.
+  await page.back();
+  assert.deepStrictEqual(headline(page), late);
+  // A press is.
+  page.answers[CHECK_ROUTE] = { ok: true, brain: brainAs('checking', 'first').brain };
+  await press(page, '#brainCheckBtn');
+  assert.deepStrictEqual(headline(page), checking);
+  await page.stay(30000);
+  assert.deepStrictEqual(headline(page), late);
+  page.answers[INFO_READ] = brainAs('ready', 'second');
+  await page.back();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+});
+
 // ========== The page is locked, and unlocked by the same owner ==========
 
 const searchChangeOnPage = (route, action, reason) => {
   const issue = { state: 'needs_attention', findings: [{ tier: 1, kind: 'search_index_issue', search_reason: reason }] };
-  return { ...cardChange(route, action, issue, { ...issue, checked_at_ms: 1000 }), reply: { status: 'queued' } };
+  return { ...cardChange(route, action, issue, { ...issue, checked_at_ms: 1000 }), reply: TOOK.search(route.replace('search/', '').replace('-', '_')) };
 };
 const heldSaid = page => shownText(page, '[data-retry-feedback]');
-const retried = { route: '/app/health/api/retry-work', reply: { status: 'saved', message: 'it will be tried' }, after: {}, said: heldSaid,
+const retried = { route: '/app/health/api/retry-work', reply: TOOK.retry, after: {}, said: heldSaid,
   press: page => press(page, '.held-work-row button') };
 
 // The changes that no read can show, on the whole page. The finding is `gone`, or
@@ -6966,7 +7174,7 @@ const UNREADABLE = {
     // It counts while it runs.
     said: page => (page.el('[data-held-retry-all-confirm]').hidden ? shownText(page, '[data-held-retry-all-result]') : ''),
   },
-  'one day processed again': { ...retried, route: '/app/health/api/reprocess',
+  'one day processed again': { ...retried, route: '/app/health/api/reprocess', reply: TOOK.day,
     before: { [STATE_READ]: heldWork({ day: '20261120', reason: 'thinking_unavailable', count: 2 }) } },
 };
 
@@ -7082,7 +7290,7 @@ test('what was open before a lock is still open after it, over a new read', asyn
   await page.lock(true);
   await page.lock(false);
   assert.deepStrictEqual(['[data-work-allow-confirm]', '[data-held-retry-all-confirm]'].map(id => page.el(id).hidden), [false, false]);
-  page.answers['/app/health/api/retry-work'] = { status: 'saved' };
+  page.answers['/app/health/api/retry-work'] = TOOK.retry;
   await press(page, '[data-held-retry-all-confirm-button]');
   assert.strictEqual(page.count('/app/health/api/retry-work'), 2);
   // A question about a finding, while the read brings a newer receipt.
@@ -7100,4 +7308,159 @@ test('what was open before a lock is still open after it, over a new read', asyn
   await settled();
   assert.ok(card.el('[data-integrity-action="facet-add"]'), 'and is drawn after it');
   assert.strictEqual(card.count('/app/health/api/integrity/trash-original'), 0);
+});
+
+// ========== What a change must never mistake ==========
+
+test('a day the journal has queued is told as saved', async () => {
+  const change = UNREADABLE['one day processed again'];
+  const page = await openChange(change);
+  page.answers[change.route] = change.reply;
+  await change.press(page);
+  assert.strictEqual(heldSaid(page), word(page, 'journal.window.health.visible.text.your.request.is.saved'));
+});
+
+test('a transcript or segment that is not there is a refusal, because nothing was written before it', async () => {
+  for (const name of ['setting damaged lines aside', 'recording a missing original', 'recording one older missing original']) {
+    const change = UNREADABLE[name];
+    const page = await openChange(change);
+    page.answers[change.route] = async () => new Response(JSON.stringify({ status: 'error', reason_code: 'not_found', error: 'not found' }), { status: 404 });
+    await change.press(page);
+    assert.strictEqual(change.said(page), word(page, 'journal.window.health.integrity.action.failed'), name);
+    await change.press(page);
+    assert.deepStrictEqual([page.count(change.route), page.again], [2, 0], `${name}: the next press needs no question`);
+  }
+});
+
+test('adding and discarding one facet folder ask about each other by one read, in either order', async () => {
+  const add = READABLE['listing a facet'];
+  const discard = READABLE['moving a facet folder to trash'];
+  for (const [first, second] of [[add, discard], [discard, add]]) {
+    for (const landed of [false, true]) {
+      const page = await openChange({ ...first, after: { ...first.after, [STATE_READ]: first.before[STATE_READ] } });
+      const { ask } = page.context.window.SolQuestion;
+      page.context.window.SolQuestion.ask = async (question) => { await ask(question); return true; };
+      page.answers[first.route] = 500;
+      await first.press(page);
+      assert.ok(page.unconfirmed(), first.said(page));
+      if (landed) page.land();
+      page.answers[second.route] = second.reply;
+      await second.press(page);
+      const what = `${first.route} before ${second.route}, ${landed ? 'made' : 'not made'}`;
+      assert.deepStrictEqual([page.count(second.route), page.again], [1, landed ? 0 : 1], what);
+      assert.strictEqual(second.said(page), second.done(page), what);
+    }
+  }
+});
+
+test('pressed again after it was made, a change is told as done and not sent again', async () => {
+  for (const [name, change] of Object.entries(READABLE)) {
+    const page = await openChange(change);
+    page.answers[change.route] = 500;
+    await change.press(page);
+    assert.ok(page.unconfirmed(), name);
+    page.land();
+    await change.press(page);
+    assert.deepStrictEqual([page.count(change.route), page.again], [1, 0], name);
+    assert.ok(page.told() && page.free(), `${name}: ${change.said(page)}`);
+  }
+});
+
+test('a change made while the page asks whether to send it again is told as done and not sent again', async () => {
+  for (const [name, change] of Object.entries(READABLE)) {
+    const page = await openChange(change);
+    const { ask } = page.context.window.SolQuestion;
+    page.answers[change.route] = 500;
+    await change.press(page);
+    page.context.window.SolQuestion.ask = async (question) => {
+      if (await ask(question) === null) page.land();
+      return true;
+    };
+    await change.press(page);
+    // Setting a value to the same again needs no question.
+    if (!page.again) continue;
+    assert.strictEqual(page.count(change.route), 1, name);
+    assert.ok(page.told() && page.free(), `${name}: ${change.said(page)}`);
+  }
+});
+
+// ========== A reply is as old as its press ==========
+
+const CHECK_ROUTE = '/app/health/api/brain/check';
+const brainAs = (state, seen, extra) => ({ ...PAGE_READS[INFO_READ], brain: { state, headline: `thinking is ${state}`, evidence: { observed_at: seen }, action: { label: 'check again', refresh: true }, ...extra } });
+
+test('a slow reply to a check of thinking never replaces what the page read since', async () => {
+  for (const wait of [10000, 70000]) {
+    const page = await openWell({ [INFO_READ]: brainAs('ready', 'first') });
+    let reply;
+    page.answers[CHECK_ROUTE] = new Promise(resolve => { reply = resolve; });
+    await press(page, '#brainCheckBtn');
+    await page.stay(wait - 5000);
+    page.answers[INFO_READ] = brainAs('blocked', 'first');
+    await page.back();
+    await page.stay(5000);
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true], `${wait}`);
+    const asked = page.count(INFO_READ);
+    reply({ ok: true, brain: brainAs('ready', 'first').brain });
+    await settled();
+    page.report();
+    assert.deepStrictEqual([...headline(page), page.reading('brain').state], ['HEALTH_GLANCE_BRAIN_ATTENTION', true, 'blocked'], `${wait}`);
+    assert.strictEqual(page.count(INFO_READ), asked + 1, 'and it reads anew');
+  }
+});
+
+test('a reply to a check of thinking is drawn when nothing was read since, whatever was still out before it', async () => {
+  const page = await openWell({ [INFO_READ]: brainAs('blocked', 'first') });
+  let early;
+  page.answers[INFO_READ] = new Promise(resolve => { early = resolve; });
+  await page.back();
+  page.answers[INFO_READ] = NO_ANSWER;
+  page.answers[CHECK_ROUTE] = { ok: true, brain: brainAs('ready', 'second').brain };
+  await press(page, '#brainCheckBtn');
+  assert.strictEqual(page.reading('brain').state, 'ready');
+  early(brainAs('blocked', 'first'));
+  await settled();
+  assert.strictEqual(page.reading('brain').state, 'ready');
+});
+
+test('a slow reply to the folder choice leaves what was read since, and an earlier read leaves the reply', async () => {
+  const consent = '/app/health/api/storage-privacy/consent';
+  const chosen = () => page.el('#storagePrivacy [data-storage-privacy-consent]').hidden;
+  let reply;
+  let page = await openWell({ [STATE_READ]: stateWith({ storage_privacy: privacyState(false) }) });
+  page.answers[consent] = new Promise(resolve => { reply = resolve; });
+  await press(page, '[data-storage-privacy-consent]');
+  // The folder is private by the time the page looks again.
+  page.answers[STATE_READ] = stateWith({});
+  await page.back();
+  assert.strictEqual(page.el('#storagePrivacy').hidden, true);
+  reply(privacyState(true));
+  await settled();
+  assert.strictEqual(page.el('#storagePrivacy').hidden, true);
+
+  page = await openWell({ [STATE_READ]: stateWith({ storage_privacy: privacyState(false) }) });
+  let early;
+  page.answers[STATE_READ] = new Promise(resolve => { early = resolve; });
+  await page.back();
+  page.answers[consent] = privacyState(true);
+  page.answers[STATE_READ] = NO_ANSWER;
+  await press(page, '[data-storage-privacy-consent]');
+  assert.strictEqual(chosen(), true);
+  early(stateWith({ storage_privacy: privacyState(false) }));
+  await settled();
+  assert.strictEqual(chosen(), true);
+});
+
+test('a late receipt older than the one held says nothing of the disk either', async () => {
+  const disk = (low) => ({ low, available_bytes: low ? 1 : 1000, total_bytes: 2000 });
+  const page = await openWell();
+  let reply;
+  page.answers['/app/health/api/integrity/check'] = new Promise(resolve => { reply = resolve; });
+  await press(page, '[data-integrity-action="check-now"]');
+  page.answers[STATE_READ] = { ...integrityWith({ checked_at_ms: 9000, journal_disk: disk(true) }), journal_disk: disk(true) };
+  await page.back();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_INTEGRITY_ATTENTION', true]);
+  reply({ status: 'ok', integrity: { ...PAGE_READS[STATE_READ].integrity, checked_at_ms: 2000, journal_disk: disk(false) } });
+  await settled();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_INTEGRITY_ATTENTION', true]);
 });

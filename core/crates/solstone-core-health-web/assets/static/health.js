@@ -220,6 +220,7 @@
   const readings = new Map();
   const HOLDS_MS = 180000;
   let turns = 0;
+  const askNow = () => ({ turn: turns += 1, at: Date.now() });
   function readingOf(name) {
     if (!readings.has(name)) readings.set(name, { turn: 0, draw() {} });
     return readings.get(name);
@@ -248,9 +249,20 @@
     });
   }
 
-  function answered(name, value, turn = turns) {
-    Object.assign(readingOf(name), { value, turn, at: Date.now(), doubted: false, error: null });
+  // An answer is as old as the asking, and one asked for since tells more. So
+  // too for what the reply to a change says of a part: it was asked for at the
+  // press. False when it came too late to be told.
+  function inTurn(name, asked) {
+    const last = readingOf(name);
+    if (asked.turn < last.turn) return false;
+    last.turn = asked.turn;
+    return true;
+  }
+  function answered(name, value, asked = askNow()) {
+    if (!inTurn(name, asked)) return false;
+    Object.assign(readingOf(name), { value, at: asked.at, doubted: false, error: null });
     drawReadings();
+    return true;
   }
   // `error` is what the read ended with. Without one, nothing came.
   function missed(name, error = null) {
@@ -267,7 +279,8 @@
   function readPart(name, path, take = (payload) => payload, options) {
     const last = readingOf(name);
     if (last.out) return last.out;
-    const turn = turns += 1;
+    const asked = askNow();
+    const { turn } = asked;
     const timer = setTimeout(() => {
       if (turn < last.turn) return;
       last.doubted = true;
@@ -279,7 +292,7 @@
       let payload = null;
       try {
         payload = await window.apiJson(path, options);
-        if (turn > last.turn) answered(name, take(payload), turn);
+        if (turn > last.turn) answered(name, take(payload), asked);
       } catch (error) {
         last.asked = false;
         // One asked for since tells more than this one's end.
@@ -323,7 +336,8 @@
   // as the change is sent, too, and `shown` is told of both reads: what was
   // there before the press doesn't speak for it. `proof` names the lists that
   // `shown` needs besides the state. `late` tells what became of the change
-  // once the page has said that nobody knows.
+  // once the page has said that nobody knows. `asked` is the turn it was sent in.
+  const sentIn = new Map();
   async function changeHealth(url, body, { method = 'POST', compare = false, proof = [], late, ...change }) {
     const sent = JSON.stringify(body);
     const { subject, check, shown } = change;
@@ -332,19 +346,21 @@
     let was = null;
     const look = async () => (await Promise.all([check(), before]))[0];
     const shows = (read) => (!compare || was !== null) && shown(read, was) === true;
+    const told = (outcome) => ({ ...outcome, asked: sentIn.get(subject) });
     const outcome = await window.SolWrites.settle(window.SolWrites.page(), {
       intent: `${url} ${sent}`,
       ...change,
       ...(check && { shown: shows, check: look }),
-      late: late && ((told) => {
+      late: late && ((answer) => {
         openChanges.delete(subject);
-        late(told);
+        late(told(answer));
       }),
       send: () => {
         went = true;
         openChanges.delete(subject);
         unshare();
         if (compare) before = check().then((read) => { was = read; }, () => {});
+        sentIn.set(subject, askNow());
         return window.SolWrites.page().read(url, {
           method, headers: { 'Content-Type': 'application/json' }, body: sent, noAuthRedirect: true,
         }).finally(unshare);
@@ -353,7 +369,7 @@
     if (outcome.state === 'unconfirmed' && check && went) {
       openChanges.set(subject, { shown: shows, proof, done: () => late({ state: 'saved' }) });
     }
-    return outcome;
+    return told(outcome);
   }
 
   // The changes nobody could confirm. Every read of the page's own comes by
@@ -2235,7 +2251,7 @@
         result.hidden = outcome.state === 'saved';
         if (outcome.state !== 'saved') {
           result.textContent = unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved.variant2'));
-        } else if (outcome.value?.message) {
+        } else if (outcome.value?.message && inTurn('state', outcome.asked)) {
           renderStoragePrivacy(outcome.value);
           updateStatusSummary();
         } else if ('value' in outcome) {
@@ -2533,7 +2549,7 @@
       const held = document.activeElement === triggerBtn;
       if (told && typeof told === 'object') {
         keepReceipt(told);
-        state.journalDisk = told.journal_disk || state.journalDisk;
+        if (state.integrity === told) state.journalDisk = told.journal_disk || state.journalDisk;
       }
       if (done) onDone?.record(doneMessage, state.integrity);
       drawIntegrity();
@@ -2562,8 +2578,9 @@
       late: tell,
       ...settling,
     });
-    if (already && outcome.state === 'refused' && outcome.error.reasonCode === already) {
-      outcome = { state: 'saved' };
+    if (outcome.state === 'refused') {
+      if (already && outcome.error.reasonCode === already) outcome = { state: 'saved' };
+      // What it was about may not be there any more.
       await readState().catch(() => {});
     }
     triggerBtn.textContent = idleLabel;
@@ -2721,7 +2738,7 @@
                 window.JournalI18n.render('journal.window.health.integrity.finding.damaged.transcript.done', [
                   ['quantity', window.JournalI18n.cardinalQuantity(damaged)],
                 ]),
-                { subject: `finding:${finding.path}`, kind: 'set-aside', refused: ['invalid_request', 'invalid_path'] },
+                { subject: `finding:${finding.path}`, kind: 'set-aside', refused: ['invalid_request', 'invalid_path', 'not_found'] },
               );
             },
           ));
@@ -2782,7 +2799,7 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
-                { subject: `finding:${finding.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path'] },
+                { subject: `finding:${finding.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path', 'not_found'] },
               );
             },
           ));
@@ -3268,7 +3285,7 @@
             btn,
             window.JournalI18n.render('journal.window.health.integrity.action.working'),
             window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
-            { subject: `finding:${entry.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path'] },
+            { subject: `finding:${entry.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path', 'not_found'] },
           );
         },
       ));
@@ -4091,12 +4108,12 @@
     const listed = [...holds];
     for (const row of state.legacyHolds || []) {
       const sameDay = listed.filter(hold => hold.day === row.day);
-      if (sameDay.length) {
-        // The day keeps failing while other work waits on it, so the waiting
-        // row stands for both. A day waiting on the owner can't be retried.
-        const waiting = sameDay.some(hold => hold.unit) ? null
-          : sameDay.find(hold => !unretryableHold(hold) && hold.reason !== 'awaits_owner');
-        if (waiting) Object.assign(waiting, { failed: true, displayReason: row.reason });
+      if (sameDay.some(failedHold)) continue;
+      // The day keeps failing while other work waits on it, so the waiting
+      // row stands for both. A file no retry can help never stands for the day.
+      const waiting = sameDay.find(hold => !unretryableHold(hold));
+      if (waiting) {
+        Object.assign(waiting, { failed: true, displayReason: row.reason });
         continue;
       }
       holds.push({ key: 'day:' + row.day, day: row.day, failed: true,
@@ -4197,7 +4214,7 @@
       const reply = outcome === 'saved' ? value : error?.payload;
       const held = reply?.status === 'held';
       const settled = held || outcome === 'refused' || (outcome === 'saved' && Boolean(value?.status));
-      const saved = settled && reply?.status === 'saved';
+      const saved = settled && ['saved', 'queued'].includes(reply?.status);
       const open = outcome === 'unconfirmed' || (outcome === 'saved' && !settled);
       const answer = {
         settled,
@@ -4787,11 +4804,22 @@
     }
 
     // Nor does the page say that all is well while something isn't known.
-    if (reading('brain') === null) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
-    if (reading('state') === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    const saved = reading('state');
+    if (saved === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    // An answer can also say that it doesn't know. A new journal's answers do,
+    // until its first pass, and that is no problem.
+    if (saved && !saved.backlog?.not_yet) {
+      if (['stale', 'unknown'].includes(saved.backlog?.freshness?.state)) {
+        return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: saved.backlog.verdict } };
+      }
+      if (saved.work?.inventory === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    }
+    // Nothing tells the page how a check of thinking ended, so it reads as one
+    // for as long as a read may stay out.
+    if (brain === null || (brain?.state === 'checking' && now - checkingSince >= 30000)) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
 
     // A part that hasn't answered yet is no answer, good or bad.
-    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined)) {
+    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined) || brain.state === 'checking') {
       return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     }
 
@@ -4914,7 +4942,11 @@
     return readInfo().catch(() => {});
   }
 
+  // Since when thinking is being checked. The journal saying so once more is no
+  // new check; a press is.
+  let checkingSince = null;
   drawnBy('brain', (brain) => {
+    checkingSince = brain?.state === 'checking' ? checkingSince ?? Date.now() : null;
     if (!brain && !state.connected && !healthInfoRead) connectError = true;
     updateObserve();
     renderBrainHealth();
@@ -5033,7 +5065,8 @@
     const tell = (outcome) => {
       if (outcome.state === 'dropped') return;
       const started = outcome.state === 'saved' && (outcome.value ? outcome.value.ok === true : true);
-      if (outcome.value?.brain) answered('brain', outcome.value.brain);
+      if (outcome.value?.brain) checkingSince = null;
+      if (outcome.value?.brain && !answered('brain', outcome.value.brain, outcome.asked)) loadHealthInfo();
       // The journal says so itself when it couldn't ask for the check.
       brainCheckNote = started ? '' : outcome.value?.ok === false ? window.SolWrites.unsettledText('not_sent')
         : unsavedText({ ...outcome, state: outcome.state === 'saved' ? 'unconfirmed' : outcome.state }, '');
