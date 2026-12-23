@@ -1060,12 +1060,32 @@ pub(crate) fn fail_next_commit_metadata_write_for_root(root: &Path) {
 static FAIL_COMMIT_METADATA_ROOTS: OnceLock<Mutex<std::collections::BTreeSet<PathBuf>>> =
     OnceLock::new();
 
-async fn stage_saved_file(state: AppState, input: VerifiedFileStageInput) -> Response {
+/// Copies of one save can arrive at the same moment: a browser sends a request again by itself
+/// when its connection ends without an answer. They take turns, so the second finds what the
+/// first one kept. The work holds the turn, because the connection may be gone before it is done.
+async fn keep_one(
+    state: AppState,
+    client_item_id: &str,
+    keep: impl FnOnce(&AppState) -> Response + Send + 'static,
+) -> Response {
+    let turn = crate::start_lock::acquire(&state.root, &format!("item:{client_item_id}")).await;
     // Hashing, archive recognition and installation may read the entire delivery.
-    match tokio::task::spawn_blocking(move || stage_verified_upload_file(&state, input)).await {
-        Ok(outcome) => outcome.response,
+    let kept = tokio::task::spawn_blocking(move || {
+        let _turn = turn;
+        keep(&state)
+    });
+    match kept.await {
+        Ok(response) => response,
         Err(error) => metadata_failed(error.to_string()),
     }
+}
+
+async fn stage_saved_file(state: AppState, input: VerifiedFileStageInput) -> Response {
+    let client_item_id = input.client_item_id.clone();
+    keep_one(state, &client_item_id, move |state| {
+        stage_verified_upload_file(state, input).response
+    })
+    .await
 }
 
 /// Specific non-bulk importers probed when a file is dropped without an explicit `source_hint`.
@@ -2011,6 +2031,20 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
             None,
         );
     }
+    let item = client_item_id.clone();
+    keep_one(state, &item, move |state| {
+        stage_pasted_text(state, client_item_id, data, context, text)
+    })
+    .await
+}
+
+fn stage_pasted_text(
+    state: &AppState,
+    client_item_id: String,
+    data: Value,
+    context: Option<Map<String, Value>>,
+    text: String,
+) -> Response {
     let directory = match ensure_save_tmp(&state.root) {
         Ok(directory) => directory,
         Err(error) => return metadata_failed(error),
@@ -2278,6 +2312,20 @@ pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Va
         )
         .await;
     }
+    let item = client_item_id.clone();
+    keep_one(state, &item, move |state| {
+        stage_local_path(state, client_item_id, data, local_path)
+    })
+    .await
+}
+
+fn stage_local_path(
+    state: &AppState,
+    client_item_id: String,
+    data: Value,
+    local_path: String,
+) -> Response {
+    let local = Path::new(&local_path);
     let source_hash = match hash_source(local) {
         Ok(hash) => hash,
         Err(error) => return metadata_failed(error.to_string()),
@@ -4760,6 +4808,101 @@ mod tests {
         assert_eq!(responses[1]["replay"], true);
         assert_eq!(responses[1]["path"], responses[0]["path"]);
         assert_save_tmp_clean(root.path());
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn copies_of_a_save_sent_at_the_same_moment_keep_one_import() {
+        saves_at_the_same_moment(["same words", "same words"], |item, [one, two]| {
+            assert_eq!((one.0, two.0), (StatusCode::OK, StatusCode::OK), "{item}");
+            assert_eq!(one.1["timestamp"], two.1["timestamp"], "{item}");
+            assert!(
+                (one.1["replay"] == true) != (two.1["replay"] == true),
+                "{item}"
+            );
+        });
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn other_content_under_the_same_item_at_the_same_moment_is_refused() {
+        saves_at_the_same_moment(["one text", "another text"], |item, answers| {
+            let mut statuses = answers.each_ref().map(|answer| answer.0);
+            statuses.sort();
+            assert_eq!(
+                statuses,
+                [StatusCode::OK, StatusCode::BAD_REQUEST],
+                "{item}"
+            );
+            let refused = answers.iter().find(|answer| answer.0 != StatusCode::OK);
+            assert_eq!(
+                refused.unwrap().1["kind"],
+                ImportErrorKind::ClientItemConflict.as_wire(),
+                "{item}"
+            );
+        });
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    fn saves_at_the_same_moment(words: [&str; 2], expect: impl Fn(&str, [(StatusCode, Value); 2])) {
+        let root = TempDir::new().unwrap();
+        let outside = TempDir::new().unwrap();
+        let send = |way: &str, item: &str, words: &str| match way {
+            "text" => multipart_save(
+                format!(
+                    "--copies\r\nContent-Disposition: form-data; name=\"client_item_id\"\r\n\r\n{item}\r\n--copies\r\nContent-Disposition: form-data; name=\"text\"\r\n\r\n{item} {words}\r\n--copies--\r\n"
+                ),
+                "copies",
+            ),
+            "file" => multipart_save(
+                upload_body("copies", item, "note.txt", &format!("{item} {words}")),
+                "copies",
+            ),
+            _ => {
+                let path = outside.path().join(format!("{item} {words}.txt"));
+                fs::write(&path, format!("{item} {words}")).unwrap();
+                Request::post("/app/import/api/save-path")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"client_item_id": item, "path": path}).to_string(),
+                    ))
+                    .unwrap()
+            }
+        };
+        for way in ["text", "file", "path"] {
+            for round in 0..6 {
+                let item = format!("{way}-{round}");
+                let together = std::sync::Barrier::new(2);
+                let answers = std::thread::scope(|scope| {
+                    words
+                        .map(|words| {
+                            let (together, send, item, root) = (&together, &send, &item, &root);
+                            scope.spawn(move || {
+                                let routes = crate::routes(root.path().to_path_buf());
+                                let request = send(way, item, words);
+                                together.wait();
+                                let runtime = tokio::runtime::Builder::new_current_thread()
+                                    .enable_all()
+                                    .build()
+                                    .unwrap();
+                                runtime.block_on(async {
+                                    response_json(routes.oneshot(request).await.unwrap()).await
+                                })
+                            })
+                        })
+                        .map(|copy| copy.join().unwrap())
+                });
+                let kept = fs::read_dir(root.path().join("imports"))
+                    .unwrap()
+                    .flatten()
+                    .filter_map(|entry| entry.file_name().into_string().ok())
+                    .filter_map(|id| read_import_metadata(root.path(), &id).ok())
+                    .filter(|metadata| metadata["client_item_id"] == item.as_str())
+                    .count();
+                assert_eq!(kept, 1, "{item}");
+                expect(&item, answers);
+            }
+        }
     }
 
     #[cfg(all(test, feature = "full-tests"))]
