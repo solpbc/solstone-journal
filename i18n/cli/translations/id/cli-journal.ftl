@@ -14,7 +14,7 @@ journal.cli.client.erase.backups.conflict = Kesalahan: pilih { $from_backups } a
 
 journal.cli.client.erase.backups.missing = Kesalahan: pencadangan belum disiapkan, jadi tidak ada cadangan yang perlu dibersihkan dari item ini.
 
-journal.cli.client.erase.backups.next = Selanjutnya, item dikeluarkan dari cadangan Anda.
+journal.cli.client.erase.backups.next = Selanjutnya, item akan dikeluarkan dari cadangan Anda.
 
 journal.cli.client.erase.backups.resume = Item akan dikeluarkan dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
@@ -2416,7 +2416,7 @@ journal.cli.journal.recovery.error.key.large = input kunci pemulihan terlalu bes
 
 journal.cli.journal.recovery.error.key.read = kunci pemulihan tidak dapat dibaca ({ $reason }).
 
-journal.cli.journal.recovery.error.key.tty = tidak ada terminal interaktif yang tersedia untuk pertanyaan tersembunyi untuk kunci pemulihan. berikan { $flag_a } atau { $flag_b }.
+journal.cli.journal.recovery.error.key.tty = tidak ada terminal interaktif yang tersedia untuk menanyakan kunci pemulihan secara tersembunyi. berikan { $flag_a } atau { $flag_b }.
 
 journal.cli.journal.recovery.error.request = permintaan pemulihan gagal: { $message }
 
