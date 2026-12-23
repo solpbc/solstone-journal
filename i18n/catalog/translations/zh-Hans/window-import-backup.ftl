@@ -1235,8 +1235,6 @@ journal.window.export.breakdown.unprocessed.title = 未处理、失败或暂留�
 
 journal.window.export.browser.hint = 无论把这份副本保存到哪里，大约都需要 { $size } 的可用空间。
 
-journal.window.export.browser.hint.measuring = 无论把这份副本保存到哪里，大约都需要这份副本大小的可用空间。
-
 journal.window.export.browser.started.body = 你的浏览器或应用会处理文件保存到哪里，以及何时完成。如果它停下，就在那里继续，或在这份副本仍就绪时再次选择“下载副本”。
 
 journal.window.export.browser.started.title = 下载已开始
@@ -1335,8 +1333,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = 正在统计你的 journal 所占空间…
 
-journal.window.export.measuring.partial = 正在统计你的 journal 所占空间：目前已计入 { $size }，跨 { $days }…
-
 journal.window.export.mode.full.label = 完整副本
 
 journal.window.export.mode.full.restore = 恢复这份副本会让你的 journal 回到现在的样子，包括播放和重新处理这个 journal 里录下的文件。
@@ -1350,10 +1346,6 @@ journal.window.export.mode.light.label = 不含已处理媒体
 journal.window.export.mode.light.restore = 除非备份里也有这些被排除的音频和视频，否则将无法播放或重新处理它们。
 
 journal.window.export.mode.light.summary = 保留全部转写、摘要、实体、分面、照片、留着的导入原始文件、非媒体导入、未处理或失败的录下的文件，以及你的设置和凭据。
-
-journal.window.export.mode.measuring = 正在测量…
-
-journal.window.export.mode.measuring.plus = 目前已统计 { $size }…
 
 journal.window.export.mode.needs.space = 需要更多空间
 
@@ -1440,10 +1432,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · 准备于 { $when }
 journal.window.export.ready.save = 保存副本…
 
 journal.window.export.ready.title = 副本已就绪
-
-journal.window.export.sized.ago = { $minutes } 分钟前测量 · { $days } · { $files }
-
-journal.window.export.sized.just.now = 刚刚测量 · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } 有 { $free } 可用。即使是较小的副本，准备时大约也需要 { $light }。在 { $drive } 上腾出空间，或从你的 mac 上的 journal 应用的管理员终端直接导出到外置磁盘。
 

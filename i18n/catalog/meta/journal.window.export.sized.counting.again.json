@@ -1,0 +1,29 @@
+{
+  "description": "The last finished size, shown with when it was counted while a new count runs.",
+  "context": "journal-window. measured_at is a date with a time; days and files are counts with their noun.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "measured_at",
+      "type": "string"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    },
+    {
+      "name": "files",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a12473e8f74702e248cfd6c34de08bb09b23210bdd5ea81d1028812dbba1d84b",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

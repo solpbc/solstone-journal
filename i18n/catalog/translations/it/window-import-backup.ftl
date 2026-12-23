@@ -4199,12 +4199,6 @@ journal.window.export.disambig.merge = unione: unisci giorni, entità, faccette 
 
 journal.window.export.measuring.initial = misurazione del diario…
 
-journal.window.export.measuring.partial = misurazione del diario: finora { $size } in { $days }…
-
-journal.window.export.sized.just.now = misurata proprio ora · { $days } · { $files }
-
-journal.window.export.sized.ago = misurata { $minutes } min fa · { $days } · { $files }
-
 journal.window.export.check.again = controlla di nuovo
 
 journal.window.export.days.count = { $count ->
@@ -4232,10 +4226,6 @@ journal.window.export.mode.light.label = senza contenuti multimediali elaborati
 journal.window.export.mode.light.summary = conserva tutte le trascrizioni, i riepiloghi, le entità, le faccette, le foto, gli originali importati conservati, le importazioni non multimediali, le registrazioni non elaborate o con errori, le impostazioni e le credenziali.
 
 journal.window.export.mode.light.restore = non potrai riprodurre o rielaborare l'audio e i video esclusi se non li hai anche nel backup.
-
-journal.window.export.mode.measuring = misurazione…
-
-journal.window.export.mode.measuring.plus = { $size } contati finora…
 
 journal.window.export.mode.savings = esclude { $size } di audio e video elaborati
 
@@ -4340,8 +4330,6 @@ journal.window.export.space.device.desktop.body = questa copia occupa { $needed 
 journal.window.export.space.choose.another = scegli un'altra posizione
 
 journal.window.export.browser.hint = ti serviranno circa { $size } liberi dove salvi questa copia.
-
-journal.window.export.browser.hint.measuring = dove salvi questa copia, ti servirà spazio libero all'incirca pari alla sua dimensione.
 
 journal.window.export.action.prepare.full = prepara una copia completa
 

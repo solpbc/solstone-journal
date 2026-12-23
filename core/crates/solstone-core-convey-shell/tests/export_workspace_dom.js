@@ -208,6 +208,20 @@ function sampleEstimate(overrides) {
   }, overrides || {});
 }
 
+// Which message each element shows, whatever its words are.
+function trackMessages(h) {
+  const catalog = h.sandbox.JournalI18n;
+  const shown = new Map();
+  h.sandbox.JournalI18n = Object.assign({}, catalog, {
+    render(id, args) {
+      const text = catalog.render(id, args);
+      shown.set(text, Object.assign({ id: id.replace('journal.window.export.', '') }, Object.fromEntries(args || [])));
+      return text;
+    },
+  });
+  return (node) => (node ? shown.get(node.textContent) : undefined);
+}
+
 let passed = 0;
 
 async function run(name, fn) {
@@ -226,9 +240,17 @@ async function run(name, fn) {
     const h = createHarness({
       fetch: (url) => url.includes('/estimate') ? jsonResp(200, est) : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
     });
+    const messageIn = trackMessages(h);
     await flush();
     assert.strictEqual(h.getReady(), 'content');
-    assert.ok(h.root.textContent.includes('measuring your journal'));
+    // A first count has no size to give: not the part it has reached, and no
+    // space to set aside for it.
+    assert.strictEqual(messageIn(h.root.querySelector('.export-fresh-row')).id, 'measuring.initial');
+    for (const size of h.root.querySelectorAll('.export-choice-right')) {
+      assert.strictEqual(messageIn(size).id, 'breakdown.counting');
+    }
+    assert.ok(!/142\.8|9\.1/.test(h.root.textContent), 'a part of the count is never shown');
+    assert.strictEqual(h.root.querySelector('.export-hint'), null);
     assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
 
     est = sampleEstimate();
@@ -243,6 +265,53 @@ async function run(name, fn) {
     assert.ok(h.root.querySelector('#exportPrepareBtn').textContent.includes('prepare copy without processed media'));
     assert.ok(h.root.querySelector('[data-export-fold="breakdown"]').hasAttribute('open'));
     h.dispose();
+  });
+
+  await run('the last finished size stays, with its date, while a new count runs', async () => {
+    const savedAt = '2026-11-23T20:05:00Z';
+    const saved = { measured_at: savedAt, days_counted: 1, breakdown: Object.assign({}, sampleEstimate().breakdown, { full_bytes: 291000000000, full_files: 7 }) };
+    const counting = { status: 'measuring', journal_disk_free_bytes: 1000 };
+    // What the journal sends after a restart, and what it sends when it counts again.
+    for (const estimate of [
+      sampleEstimate(Object.assign({}, counting, { measured_at: null, breakdown: null, full_fits: null, light_fits: null, saved_size: saved })),
+      sampleEstimate(Object.assign({}, counting, saved, { full_fits: false, light_fits: false })),
+    ]) {
+      let est = estimate;
+      const h = createHarness({
+        fetch: (url) => url.includes('/estimate') ? jsonResp(200, est) : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
+        clock: { tz: 'America/Denver', now: '2026-11-26T17:15:00Z' },
+      });
+      const messageIn = trackMessages(h);
+      const fresh = () => messageIn(h.root.querySelector('.export-fresh-row').children[0]);
+      const day = (iso) => h.sandbox.JournalFormat.timestamp(new Date(iso));
+      const fullSize = () => h.root.querySelector('[data-export-mode="full"]').querySelector('.export-choice-right').children[0].textContent;
+      await flush();
+      assert.strictEqual(fresh().id, 'sized.counting.again');
+      assert.strictEqual(fresh().measured_at, day(savedAt));
+      assert.ok(fresh().days.startsWith('1 ') && fresh().files.startsWith('7 '), 'what that count covered');
+      const lastSize = fullSize();
+      assert.ok(lastSize.includes('291'), lastSize);
+      const hint = messageIn(h.root.querySelector('.export-hint'));
+      assert.strictEqual(hint.id, 'browser.hint');
+      assert.strictEqual(hint.size, lastSize);
+      // An old size gives no verdict on space, and holds nothing back.
+      assert.strictEqual(h.root.querySelector('[data-export-space]'), null);
+      assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+
+      est = sampleEstimate();
+      h.timers[0].fn();
+      await flush();
+      assert.strictEqual(fresh().id, 'sized.on.date');
+      assert.strictEqual(fresh().measured_at, day('2026-11-26T17:15:00Z'));
+      assert.notStrictEqual(fullSize(), lastSize);
+
+      const finished = fullSize();
+      est = sampleEstimate({ status: 'measuring' });
+      h.root.querySelector('#exportRecheckBtn').click();
+      assert.strictEqual(fresh().id, 'sized.counting.again', 'asked again, it is no longer current');
+      assert.strictEqual(fullSize(), finished);
+      h.dispose();
+    }
   });
 
   // 2. Offload disclosures: healthy, paused, unreachable, degraded

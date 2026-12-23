@@ -1235,8 +1235,6 @@ journal.window.export.breakdown.unprocessed.title = สื่อที่ยั�
 
 journal.window.export.browser.hint = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณ { $size }
 
-journal.window.export.browser.hint.measuring = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณเท่าขนาดสำเนา
-
 journal.window.export.browser.started.body = เบราว์เซอร์หรือแอปของคุณจัดการตำแหน่งบันทึกและการดาวน์โหลดจนเสร็จ หากหยุด ให้ทำต่อที่นั่นหรือเลือก "ดาวน์โหลดสำเนา" อีกครั้งขณะที่สำเนานี้ยังพร้อม
 
 journal.window.export.browser.started.title = เริ่มดาวน์โหลดแล้ว
@@ -1335,8 +1333,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = กำลังวัดขนาด journal ของคุณ…
 
-journal.window.export.measuring.partial = กำลังวัดขนาด journal ของคุณ: นับได้ { $size } จาก { $days }…
-
 journal.window.export.mode.full.label = สำเนาแบบเต็ม
 
 journal.window.export.mode.full.restore = การกู้คืนสำเนานี้จะนำ journal กลับมาในสภาพปัจจุบัน รวมถึงการเล่นและประมวลผลไฟล์ที่บันทึกไว้ใน journal นี้อีกครั้ง
@@ -1350,10 +1346,6 @@ journal.window.export.mode.light.label = ไม่รวมสื่อที่
 journal.window.export.mode.light.restore = คุณจะเล่นหรือประมวลผลเสียงและวิดีโอที่เว้นไว้อีกครั้งไม่ได้ เว้นแต่จะมีไฟล์เหล่านั้นในข้อมูลสำรองด้วย
 
 journal.window.export.mode.light.summary = เก็บข้อความถอดเสียง สรุป เอนทิตี facet รูปภาพ ไฟล์ต้นฉบับที่เก็บจากการนำเข้า รายการนำเข้าที่ไม่ใช่สื่อ ไฟล์ที่ยังไม่ประมวลผลหรือประมวลผลไม่สำเร็จ รวมถึงการตั้งค่าและข้อมูลยืนยันตัวตนของคุณทั้งหมด
-
-journal.window.export.mode.measuring = กำลังวัดขนาด…
-
-journal.window.export.mode.measuring.plus = นับได้แล้ว { $size }…
 
 journal.window.export.mode.needs.space = ต้องการพื้นที่เพิ่ม
 
@@ -1440,10 +1432,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · เตรียม�
 journal.window.export.ready.save = บันทึกสำเนา…
 
 journal.window.export.ready.title = สำเนาพร้อมแล้ว
-
-journal.window.export.sized.ago = วัดขนาดเมื่อ { $minutes } นาทีที่แล้ว · { $days } · { $files }
-
-journal.window.export.sized.just.now = เพิ่งวัดขนาด · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
 
