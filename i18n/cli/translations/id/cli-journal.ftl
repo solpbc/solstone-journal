@@ -12,15 +12,15 @@ journal.cli.client.date.short.year = { $weekday } { $day } { $month } '{ $year }
 
 journal.cli.client.erase.backups.conflict = Kesalahan: pilih { $from_backups } atau { $skip_backups }, bukan keduanya.
 
-journal.cli.client.erase.backups.missing = Kesalahan: pencadangan belum disiapkan, jadi tidak ada cadangan yang dapat dibersihkan darinya.
+journal.cli.client.erase.backups.missing = Kesalahan: pencadangan belum disiapkan, jadi tidak ada cadangan yang perlu dibersihkan dari item ini.
 
-journal.cli.client.erase.backups.next = Item akan dikeluarkan dari cadangan Anda berikutnya.
+journal.cli.client.erase.backups.next = Selanjutnya, item dikeluarkan dari cadangan Anda.
 
 journal.cli.client.erase.backups.resume = Item akan dikeluarkan dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
 journal.cli.client.erase.backups.unavailable = Kesalahan: jurnal ini belum dapat mengeluarkan item dari cadangan Anda.
 
-journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda tidak dapat memeriksa cadangan Anda barusan. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
+journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda baru saja tidak dapat memeriksa cadangan Anda. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
 
 journal.cli.client.error.detail = Kesalahan: { $detail }
 
@@ -44,7 +44,7 @@ journal.cli.client.error.unreadable = Jurnal mengembalikan kesalahan yang tidak 
 
 journal.cli.client.lock.acquire = gagal mendapatkan kunci file pendamping: { $error }
 
-journal.cli.client.lock.open = tidak dapat membuka file kunci: { $error }
+journal.cli.client.lock.open = tidak dapat membuka lock file: { $error }
 
 journal.cli.client.missing.argument = Kesalahan: argumen { $argument } belum diberikan
 
@@ -82,7 +82,7 @@ journal.cli.client.network.listen.state = status { $protocol }: (kueri { $convey
 
 journal.cli.client.network.local.network.open = jurnal Anda terbuka bagi perangkat di jaringan Anda. perangkat di jaringan yang sama dapat memasangkannya secara langsung.
 
-journal.cli.client.network.local.network.this.pc = jurnal Anda tertutup bagi perangkat di jaringan Anda. aplikasi { $brand } di komputer ini tetap dapat memasangkan, begitu juga perangkat melalui relai, setelah jaringan pribadi Anda aktif.
+journal.cli.client.network.local.network.this.pc = jurnal Anda tertutup bagi perangkat di jaringan Anda. aplikasi { $brand } di komputer ini tetap dapat dipasangkan, begitu juga perangkat melalui relai, setelah jaringan pribadi Anda aktif.
 
 journal.cli.client.network.local.network.windows.asks = windows mungkin menanyakan apakah journal boleh menggunakan jaringan Anda. pada akun standar, administrator harus mengizinkannya. jika windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di windows mungkin memblokir journal. administrator dapat mengizinkannya di { $security }, di bawah { $firewall }.
 
@@ -169,27 +169,27 @@ journal.cli.client.network.status.relay.absent = URL relai:        Tidak ada
 journal.cli.client.network.status.unenrolled = Terdaftar:        tidak
 
 journal.cli.client.network.time.day = { $quantity ->
-   *[other] { $quantity } hari lalu
+   *[other] { $quantity } hari yang lalu
     }
 
 journal.cli.client.network.time.hour = { $quantity ->
-   *[other] { $quantity } jam lalu
+   *[other] { $quantity } jam yang lalu
     }
 
 journal.cli.client.network.time.minute = { $quantity ->
-   *[other] { $quantity } menit lalu
+   *[other] { $quantity } menit yang lalu
     }
 
 journal.cli.client.network.time.month = { $quantity ->
-   *[other] { $quantity } bulan lalu
+   *[other] { $quantity } bulan yang lalu
     }
 
 journal.cli.client.network.time.second = { $quantity ->
-   *[other] { $quantity } detik lalu
+   *[other] { $quantity } detik yang lalu
     }
 
 journal.cli.client.network.time.week = { $quantity ->
-   *[other] { $quantity } minggu lalu
+   *[other] { $quantity } minggu yang lalu
     }
 
 journal.cli.client.network.timeout.integer = Kesalahan: opsi { $flag } memerlukan bilangan bulat.
@@ -338,7 +338,7 @@ journal.cli.grab.header.timestamp = stempel waktu
 
 journal.cli.grab.level4.empty = Tidak ada frame yang memenuhi syarat dalam analisis layar ini.
 
-journal.cli.grab.level4.footer = Periksa:      { $inspect_command }{ $line_break }Simpan satu:  { $save_one_command }{ $line_break }Simpan banyak: { $save_many_command }{ $line_break }{ $line_break }Cara kerja ekstraksi:{ $line_break }  Dekode menelusuri video secara linear dari frame 0 — pencarian langsung tidak aman pada{ $line_break }  laju penerimaan 1 Hz. Beban proses ditentukan oleh frame_id tertinggi yang diminta, bukan{ $line_break }  jumlahnya. Meminta ID 7,12,23 sama bebannya dengan meminta 23 saja.{ $line_break }  Gunakan mode batch jika ingin lebih dari satu frame dari layar yang sama.
+journal.cli.grab.level4.footer = Periksa:       { $inspect_command }{ $line_break }Simpan satu:   { $save_one_command }{ $line_break }Simpan banyak: { $save_many_command }{ $line_break }{ $line_break }Cara kerja ekstraksi:{ $line_break }  Proses dekode menelusuri video secara linear dari frame 0 — melompat ke posisi tertentu tidak aman pada{ $line_break }  laju penerimaan 1 Hz. Beban proses ditentukan oleh frame_id tertinggi yang diminta, bukan{ $line_break }  jumlahnya. Meminta ID 7,12,23 sama bebannya dengan meminta 23 saja.{ $line_break }  Gunakan mode batch jika ingin lebih dari satu frame dari layar yang sama.
 
 journal.cli.grab.level4.legacy = 0 frame dianalisis: file menggunakan skema pra-frame_id
 
@@ -396,7 +396,7 @@ journal.cli.install.archive.host = host unduhan ditolak: { $host }
 
 journal.cli.install.archive.origin = sumber unduhan tidak tersedia di { $host }: { $message }
 
-journal.cli.install.archive.path = anggota arsip keluar dari direktori tujuan: { $path }
+journal.cli.install.archive.path = file di dalam arsip mengarah ke luar direktori tujuan: { $path }
 
 journal.cli.install.archive.redirect = batas hop pengalihan unduhan terlampaui: { $limit }
 
@@ -418,7 +418,7 @@ journal.cli.install.component.unfetched = cacat build: build ini tidak mengunduh
 
 journal.cli.install.coreml.asset.digest = hash aset { $coreml } parakeet tidak cocok untuk { $file }: diharapkan { $expected }, ditemukan { $found }
 
-journal.cli.install.coreml.asset.incomplete = aset model ucapan belum lengkap
+journal.cli.install.coreml.asset.incomplete = aset model ucapan tidak lengkap
 
 journal.cli.install.coreml.asset.missing = aset { $coreml } parakeet tidak ditemukan: { $file }; instal dengan: { $install_command }
 
@@ -518,11 +518,11 @@ journal.cli.install.fit.gpu.cuda.ok = backend CUDA dipilih: { $reason }
 
 journal.cli.install.fit.gpu.cuda.ok.cpu = backend CUDA dipilih: { $reason }; model berjalan di GPU Anda; transkripsi berjalan di CPU Anda di komputer ini
 
-journal.cli.install.fit.gpu.cuda.ok.unified = backend CUDA dipilih: { $reason }; memori bertingkat GPU menggunakan MemAvailable sistem
+journal.cli.install.fit.gpu.cuda.ok.unified = backend CUDA dipilih: { $reason }; memori untuk penentuan tingkat GPU memakai MemAvailable sistem
 
-journal.cli.install.fit.gpu.cuda.ok.unified.cpu = backend CUDA dipilih: { $reason }; memori bertingkat GPU menggunakan MemAvailable sistem; model berjalan di GPU Anda; transkripsi berjalan di CPU Anda di komputer ini
+journal.cli.install.fit.gpu.cuda.ok.unified.cpu = backend CUDA dipilih: { $reason }; memori untuk penentuan tingkat GPU memakai MemAvailable sistem; model berjalan di GPU Anda; transkripsi berjalan di CPU Anda di komputer ini
 
-journal.cli.install.fit.gpu.cuda.probe.unavailable = uji koneksi GPU NVIDIA tidak tersedia; backend yang dipilih adalah { $backend }: { $reason }
+journal.cli.install.fit.gpu.cuda.probe.unavailable = probe GPU NVIDIA tidak tersedia; backend yang dipilih adalah { $backend }: { $reason }
 
 journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } memiliki { $available } GB; model lokal bawaan memerlukan minimal 6 GB; backend yang dipilih adalah { $backend }: { $reason }
 
@@ -536,7 +536,7 @@ journal.cli.install.fit.gpu.vulkan.memory.unknown = memori GPU tidak dapat dibac
 
 journal.cli.install.fit.gpu.vulkan.no.hardware = tidak ada GPU Vulkan perangkat keras yang dipilih; backend yang dipilih adalah { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.probe.incomplete = uji koneksi GPU Vulkan tidak selesai; backend yang dipilih adalah { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.probe.incomplete = probe GPU Vulkan tidak selesai; backend yang dipilih adalah { $backend }: { $reason }
 
 journal.cli.install.fit.header = pemeriksaan kecocokan { $artifact }: { $overall }
 
@@ -586,7 +586,7 @@ journal.cli.install.hardware.memory.minimum = { $available_bytes ->
    *[other] { $vram } lokal perangkat di bawah batas minimum { $minimum }: { $available_bytes } byte
 }
 
-journal.cli.install.hardware.memory.unknown = uji koneksi { $vulkan } gagal melaporkan memori
+journal.cli.install.hardware.memory.unknown = probe { $vulkan } gagal melaporkan memori
 
 journal.cli.install.hardware.no.hardware = tidak ada GPU { $vulkan } perangkat keras yang ditemukan
 
@@ -596,19 +596,19 @@ journal.cli.install.lease.held = lease instalasi { $provider } sedang dipegang
 
 journal.cli.install.lease.regular = lease instalasi bukan file biasa
 
-journal.cli.install.member.cuda.arch = arsitektur cuda tidak didukung { $arch }
+journal.cli.install.member.cuda.arch = arsitektur cuda { $arch } tidak didukung
 
-journal.cli.install.member.cuda.arch.key = kunci arsitektur cuda tidak didukung { $artifact_key }
+journal.cli.install.member.cuda.arch.key = kunci arsitektur cuda { $artifact_key } tidak didukung
 
-journal.cli.install.member.cuda.missing = anggota cuda wajib tidak ditemukan: { $name }
+journal.cli.install.member.cuda.missing = file cuda wajib tidak ditemukan: { $name }
 
-journal.cli.install.member.cuda.regular = anggota cuda wajib bukan file biasa: { $name }
+journal.cli.install.member.cuda.regular = file cuda wajib bukan file biasa: { $name }
 
 journal.cli.install.member.link.broken = tautan rusak dalam rantai untuk { $name }
 
 journal.cli.install.member.link.cycle = siklus tautan terdeteksi untuk { $name }
 
-journal.cli.install.member.link.missing = anggota tautan wajib tidak ditemukan: { $name }
+journal.cli.install.member.link.missing = file tautan wajib tidak ditemukan: { $name }
 
 journal.cli.install.member.link.read = tidak dapat membaca tautan { $name }: { $error }
 
@@ -616,13 +616,13 @@ journal.cli.install.member.link.regular = tautan { $name } tidak me-resolve ke f
 
 journal.cli.install.member.link.target = target tautan { $name } tidak cocok: diharapkan { $target }, diterima { $found }
 
-journal.cli.install.member.link.type = anggota tautan wajib bukan tautan simbolis: { $name }
+journal.cli.install.member.link.type = file tautan wajib bukan tautan simbolis: { $name }
 
 journal.cli.install.member.link.unreadable = tidak dapat membaca tautan dalam rantai untuk { $name }
 
-journal.cli.install.member.regular.missing = anggota biasa wajib tidak ditemukan: { $name }
+journal.cli.install.member.regular.missing = file biasa wajib tidak ditemukan: { $name }
 
-journal.cli.install.member.regular.type = anggota biasa wajib bukan file biasa: { $name }
+journal.cli.install.member.regular.type = file wajib bukan file biasa: { $name }
 
 journal.cli.install.metal.platform = inferensi lokal { $metal } tidak didukung di { $key }
 
@@ -648,15 +648,15 @@ journal.cli.install.mlx.file.regular = bukan file biasa: { $file }
 
 journal.cli.install.mlx.file.size = ukuran tidak cocok untuk { $file }: diharapkan { $expected } diterima { $actual }
 
-journal.cli.install.mlx.helper.explicit = helper { $mlx } eksplisit tidak valid atau kehilangan { $library }: { $path }
+journal.cli.install.mlx.helper.explicit = helper { $mlx } eksplisit tidak valid atau tidak memiliki { $library }: { $path }
 
 journal.cli.install.mlx.helper.invalid = biner helper tidak valid: { $path }
 
 journal.cli.install.mlx.helper.missing = file executable { $helper } dengan bundel sumber daya { $library } tidak ditemukan
 
-journal.cli.install.mlx.helper.override = { $env } tidak valid atau kehilangan { $library }: { $path }
+journal.cli.install.mlx.helper.override = { $env } tidak valid atau tidak memiliki { $library }: { $path }
 
-journal.cli.install.mlx.input.extra = input model tambahan yang belum diverifikasi: { $file }
+journal.cli.install.mlx.input.extra = input model tambahan yang tidak terverifikasi: { $file }
 
 journal.cli.install.mlx.metadata.read = tidak dapat membaca metadata untuk { $file }: { $error }
 
@@ -702,11 +702,11 @@ journal.cli.install.rfdetr.contract.missing = kontrak pengiriman rf-detr yang di
 
 journal.cli.install.rfdetr.contract.slot = slot kontrak pengiriman rf-detr yang dikompilasi { $actual } tidak cocok dengan { $expected }
 
-journal.cli.install.rfdetr.member.mismatch = anggota biner rf-detr { $actual } tidak cocok dengan { $expected }
+journal.cli.install.rfdetr.member.mismatch = file biner rf-detr { $actual } tidak cocok dengan { $expected }
 
 journal.cli.install.rfdetr.member.outside = biner rf-detr berada di luar direktori root ekstraksi: { $error }
 
-journal.cli.install.rfdetr.probe.failed = uji koneksi mesin rf-detr gagal: { $result }
+journal.cli.install.rfdetr.probe.failed = probe mesin rf-detr gagal: { $result }
 
 journal.cli.install.rfdetr.sha256.mismatch = sha256 tidak cocok untuk { $label }
 
@@ -764,7 +764,7 @@ journal.cli.install.status.conflict.interrupted.target.fingerprint.does.not.matc
 
 journal.cli.install.status.conflict.new.in.flight.attempt.reused.attempt.id = konflik status instalasi: upaya baru yang sedang berlangsung menggunakan kembali ID upaya
 
-journal.cli.install.status.conflict.non.idle.install.status.requires.attempt.id = konflik status instalasi: status instalasi selain tanpa aktivitas memerlukan ID upaya
+journal.cli.install.status.conflict.non.idle.install.status.requires.attempt.id = konflik status instalasi: status instalasi selain idle memerlukan ID upaya
 
 journal.cli.install.status.conflict.only.in.flight.installs.can.be.interrupted = konflik status instalasi: hanya instalasi yang sedang berlangsung yang dapat diinterupsi
 
@@ -784,7 +784,7 @@ journal.cli.install.status.malformed.owner.must.be.an.object.or.null = status in
 
 journal.cli.install.status.malformed.providers = status instalasi berformat salah: status instalasi penyedia harus salah satu dari: [{ $listed }]
 
-journal.cli.install.status.malformed.state = status instalasi berformat salah: status instalasi tidak diketahui: { $state }
+journal.cli.install.status.malformed.state = status instalasi berformat salah: status instalasi tidak dikenal: { $state }
 
 journal.cli.install.terminal.write = instalasi native gagal dan gagal menulis status
 
@@ -844,27 +844,27 @@ journal.cli.journal.archive.argument = argumen tidak terduga
 
 journal.cli.journal.archive.day.exclusive = { $day_flag } tidak dapat digabungkan dengan { $from_flag } atau { $to_flag }
 
-journal.cli.journal.archive.day.invalid = { $token_day } harus berupa tanggal { $token_yyyymmdd } yang nyata
+journal.cli.journal.archive.day.invalid = { $token_day } harus berupa tanggal { $token_yyyymmdd } yang valid
 
 journal.cli.journal.archive.day.required = { $day_flag } memerlukan { $token_yyyymmdd }
 
-journal.cli.journal.archive.encode.finish.body = isi arsip selesai: { $detail }
+journal.cli.journal.archive.encode.finish.body = penyelesaian isi arsip: { $detail }
 
-journal.cli.journal.archive.encode.finish.finalize = finalisasi arsip selesai: { $detail }
+journal.cli.journal.archive.encode.finish.finalize = finalisasi saat penyelesaian arsip: { $detail }
 
-journal.cli.journal.archive.encode.member = tulis arsip { $member }: { $detail }
+journal.cli.journal.archive.encode.member = penulisan arsip { $member }: { $detail }
 
-journal.cli.journal.archive.encode.metadata = metadata arsip tidak valid { $field } { $value }: { $reason }
+journal.cli.journal.archive.encode.metadata = metadata arsip { $field } { $value } tidak valid: { $reason }
 
 journal.cli.journal.archive.encode.source = sumber arsip: { $detail }
 
-journal.cli.journal.archive.encode.write = tulis arsip: { $detail }
+journal.cli.journal.archive.encode.write = penulisan arsip: { $detail }
 
-journal.cli.journal.archive.encode.writer = penulis arsip tidak valid: { $reason }
+journal.cli.journal.archive.encode.writer = proses penulis arsip tidak valid: { $reason }
 
-journal.cli.journal.archive.export.help = Penggunaan: { $syntax }{ $line_break }{ $line_break }buat { $token_zip } dari jurnal Anda, termasuk pengaturan dan kredensial.{ $line_break }log pemrosesan, indeks yang dapat dibangun ulang dan cache, kunci serta file sementara tidak disertakan.{ $line_break }dengan filter tanggal, hanya hari yang dipilih yang disertakan.
+journal.cli.journal.archive.export.help = Penggunaan: { $syntax }{ $line_break }{ $line_break }buat { $token_zip } dari jurnal Anda, termasuk pengaturan dan kredensial.{ $line_break }log pemrosesan, indeks yang dapat dibangun ulang dan cache, lock file, serta file sementara tidak disertakan.{ $line_break }dengan filter tanggal, hanya hari yang dipilih yang disertakan.
 
-journal.cli.journal.archive.export.help.v2 = Penggunaan: { $syntax }{ $line_break }{ $line_break }buat { $token_zip } portabel dari jurnal Anda, termasuk pengaturan dan kredensial.{ $line_break }log pemrosesan, indeks pencarian yang dapat dibangun ulang, cache, file kunci, dan file sementara tidak disertakan.{ $line_break }dengan { $flag_without_processed_media }, audio dan video yang sudah diproses (termasuk audio impor) tidak disertakan, sedangkan transkrip, ringkasan, foto, impor non-media, file asli impor yang disimpan, serta media yang belum diproses atau gagal tetap disertakan.{ $line_break }dengan filter tanggal, hanya hari yang dipilih yang disertakan (tidak termasuk pengaturan, kredensial, entitas, faset, atau impor).
+journal.cli.journal.archive.export.help.v2 = Penggunaan: { $syntax }{ $line_break }{ $line_break }buat { $token_zip } portabel dari jurnal Anda, termasuk pengaturan dan kredensial.{ $line_break }log pemrosesan, indeks pencarian yang dapat dibangun ulang, cache, lock file, dan file sementara tidak disertakan.{ $line_break }dengan { $flag_without_processed_media }, audio dan video yang sudah diproses (termasuk audio impor) tidak disertakan, sedangkan transkrip, ringkasan, foto, impor non-media, file asli impor yang disimpan, serta media yang belum diproses atau gagal tetap disertakan.{ $line_break }dengan filter tanggal, hanya hari yang dipilih yang disertakan (tidak termasuk pengaturan, kredensial, entitas, faset, atau impor).
 
 journal.cli.journal.archive.exports.unsafe = direktori ekspor tidak aman: { $path }
 
@@ -890,11 +890,11 @@ journal.cli.journal.archive.fact.block.device = perangkat blok
 
 journal.cli.journal.archive.fact.character.device = perangkat karakter
 
-journal.cli.journal.archive.fact.could.not.determine.writer.position = tidak dapat menentukan posisi penulis
+journal.cli.journal.archive.fact.could.not.determine.writer.position = tidak dapat menentukan posisi proses penulis
 
-journal.cli.journal.archive.fact.could.not.read.writer.flags = tidak dapat membaca flag penulis
+journal.cli.journal.archive.fact.could.not.read.writer.flags = tidak dapat membaca flag proses penulis
 
-journal.cli.journal.archive.fact.could.not.stat.writer = tidak dapat menjalankan stat pada penulis
+journal.cli.journal.archive.fact.could.not.stat.writer = tidak dapat memeriksa status proses penulis
 
 journal.cli.journal.archive.fact.directory = direktori
 
@@ -914,7 +914,7 @@ journal.cli.journal.archive.fact.must.be.positioned.at.the.start = harus diposis
 
 journal.cli.journal.archive.fact.must.be.valid.utf8 = harus berupa { $token_utf_8 } yang valid
 
-journal.cli.journal.archive.fact.must.name.one.normal.file.leaf = harus menamai satu nama file biasa
+journal.cli.journal.archive.fact.must.name.one.normal.file.leaf = harus menyebut satu nama file biasa
 
 journal.cli.journal.archive.fact.must.not.be.opened.in.append.mode = tidak boleh dibuka dalam mode tambah
 
@@ -930,9 +930,9 @@ journal.cli.journal.archive.fact.socket = socket
 
 journal.cli.journal.archive.fact.symlink = tautan simbolis
 
-journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = jalur anggota { $token_utf_8 } melebihi batas byte { $token_u16 } { $token_zip }
+journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = jalur file { $token_utf_8 } melebihi batas byte { $token_u16 } { $token_zip }
 
-journal.cli.journal.archive.from.invalid = { $token_from } harus berupa tanggal { $token_yyyymmdd } yang nyata
+journal.cli.journal.archive.from.invalid = { $token_from } harus berupa tanggal { $token_yyyymmdd } yang valid
 
 journal.cli.journal.archive.from.required = { $from_flag } memerlukan { $token_yyyymmdd }
 
@@ -959,7 +959,7 @@ journal.cli.journal.archive.import.encrypted.validation = entri arsip terenkrips
 journal.cli.journal.archive.import.entity = penggabungan entitas gagal untuk { $entity_id }: { $detail }
 
 journal.cli.journal.archive.import.expanded = { $count ->
-   *[other] arsip mengembang hingga { $bytes } byte; maksimumnya adalah { $maximum }
+   *[other] arsip diekstrak menjadi { $bytes } byte; maksimumnya adalah { $maximum }
     }
 
 journal.cli.journal.archive.import.extract = gagal mengekstrak { $archive } ke { $dir }: { $detail }
@@ -975,22 +975,22 @@ journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 journal.cli.journal.archive.import.hidden.target = jurnal ini tidak dapat membaca hari data tubuh mana yang Anda sembunyikan, sehingga arsip ini tidak dapat diimpor
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-   *[other] { $days } hari data tubuh disembunyikan di dalam arsip, sehingga ikut disembunyikan di jurnal ini juga; Anda dapat menampilkannya lagi di halaman tubuh.
+   *[other] { $days } hari data tubuh disembunyikan di dalam arsip, sehingga disembunyikan di jurnal ini juga; Anda dapat menampilkannya lagi di halaman data tubuh.
     }
 
-journal.cli.journal.archive.import.invalid = arsip tidak valid { $path }: { $detail }
+journal.cli.journal.archive.import.invalid = arsip { $path } tidak valid: { $detail }
 
 journal.cli.journal.archive.import.kind = jenis tidak cocok di { $relative }
 
 journal.cli.journal.archive.import.legacy = arsip { $token_tgz } atau { $token_tar_gz } tidak didukung. jika itu adalah arsip transfer lama, ekspor ulang hari itu sebagai { $token_zip } dari jurnal asalnya dan gabungkan file tersebut, atau gabungkan file ini ke jurnal baru yang kosong pada rilis { $token_2_x } sebelumnya, ekspor jurnal tersebut sebagai { $token_zip }, lalu gabungkan { $token_zip } itu ke jurnal Anda
 
-journal.cli.journal.archive.import.lock = kunci penggabungan arsip gagal di { $path }: { $detail }
+journal.cli.journal.archive.import.lock = penguncian penggabungan arsip gagal di { $path }: { $detail }
 
 journal.cli.journal.archive.import.log = penulisan log keputusan gagal di { $path }: { $detail }
 
 journal.cli.journal.archive.import.magic = magic number arsip tidak dikenali
 
-journal.cli.journal.archive.import.marker = isi arsip sudah ada di dalam jurnal, tetapi pembaruan catatan jurnal setelahnya gagal: { $detail }
+journal.cli.journal.archive.import.marker = isi arsip sudah ada di dalam jurnal, tetapi pembaruan pencatatan jurnal setelahnya gagal: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -998,9 +998,9 @@ journal.cli.journal.archive.import.merge = penggabungan arsip gagal di { $path }
 
 journal.cli.journal.archive.import.missing = arsip tidak ditemukan: { $path }
 
-journal.cli.journal.archive.import.name = bukan { $token_utf_8 } atau nama jalur tidak ada
+journal.cli.journal.archive.import.name = nama jalur bukan { $token_utf_8 } atau tidak ada
 
-journal.cli.journal.archive.import.owner = tunggu pemegang kunci atau periksa/keluarkan hanya metadata pemilik yang sudah dipastikan usang di { $path }
+journal.cli.journal.archive.import.owner = tunggu pemegang kunci atau periksa/hapus hanya metadata pemegang kunci yang sudah dipastikan usang di { $path }
 
 journal.cli.journal.archive.import.path.encoding = { $path } bukan { $token_utf_8 }
 
@@ -1008,15 +1008,15 @@ journal.cli.journal.archive.import.path.outside = { $path } berada di luar jurna
 
 journal.cli.journal.archive.import.publish = penggabungan arsip tidak selesai: { $detail }
 
-journal.cli.journal.archive.import.redirect.entity = jurnal ini menggabungkan '{ $source_id }' ke '{ $survivor }', dan penggabungan tidak dapat dibatalkan, sehingga arsip ini tidak dapat diimpor
+journal.cli.journal.archive.import.redirect.entity = jurnal ini menggabungkan '{ $source_id }' ke '{ $survivor }', dan penggabungan tidak dapat diurungkan, sehingga arsip ini tidak dapat diimpor
 
 journal.cli.journal.archive.import.redirect.facet = jurnal ini pernah memiliki faset bernama '{ $facet }' yang digabungkan atau diganti namanya menjadi faset lain, dan nama itu mengarah ke sana sekarang, sehingga arsip ini tidak dapat diimpor
 
 journal.cli.journal.archive.import.segment = penggabungan segmen gagal di { $path }: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = sebuah segmen muncul di jurnal saat impor berlangsung
+journal.cli.journal.archive.import.segment.appeared = ada segmen muncul di jurnal saat impor berlangsung
 
-journal.cli.journal.archive.import.segment.changed = sebuah segmen berubah saat impor berlangsung
+journal.cli.journal.archive.import.segment.changed = ada segmen yang berubah saat impor berlangsung
 
 journal.cli.journal.archive.import.segment.symlink = tautan simbolis di dalam segmen
 
@@ -1034,15 +1034,15 @@ journal.cli.journal.archive.import.traversal = jalur absolut atau traversal
 
 journal.cli.journal.archive.import.unambiguous = arsip tidak memiliki direktori root jurnal yang tidak ambigu
 
-journal.cli.journal.archive.import.undo = { $detail }; pengurungan belum selesai: { $failures }
+journal.cli.journal.archive.import.undo = { $detail }; proses mengurungkan tidak tuntas: { $failures }
 
 journal.cli.journal.archive.import.undo.coordinate = koordinat { $relative }: { $detail }
 
-journal.cli.journal.archive.import.undo.restore = pulihkan { $relative }: { $detail }
+journal.cli.journal.archive.import.undo.restore = pemulihan { $relative }: { $detail }
 
-journal.cli.journal.archive.import.undo.rewrite = tulis ulang peta identitas: { $detail }
+journal.cli.journal.archive.import.undo.rewrite = penulisan ulang peta identitas: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = lepaskan kaitan { $relative }: { $detail }
+journal.cli.journal.archive.import.undo.unlink = penghapusan { $relative }: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: belum diimplementasikan: { $module }
 
@@ -1084,14 +1084,14 @@ journal.cli.journal.archive.negative.identity = identitas sumber bernilai negati
 
 journal.cli.journal.archive.negative.size = ukuran file biasa bernilai negatif
 
-journal.cli.journal.archive.offload.degraded = peringatan: catatan pemindahan ke cadangan lengkap tidak dapat dibaca; beberapa rekaman lama mungkin hanya ada di cadangan Anda dan mungkin tidak ada dalam { $token_zip } ini.
+journal.cli.journal.archive.offload.degraded = peringatan: catatan lengkap pemindahan ke cadangan tidak dapat dibaca; beberapa rekaman lama mungkin hanya ada di cadangan Anda dan mungkin tidak ada dalam { $token_zip } ini.
 
 journal.cli.journal.archive.offload.note = { $days ->
    *[other] catatan: { $days } hari ({ $size }) rekaman lama hanya ada di cadangan Anda dan tidak ada dalam { $token_zip } ini.
     }
 
 journal.cli.journal.archive.omitted.media = { $files ->
-   *[other] tidak menyertakan { $size } audio dan video yang sudah diproses ({ $files } file)
+   *[other] { $size } audio dan video yang sudah diproses tidak disertakan ({ $files } file)
     }
 
 journal.cli.journal.archive.out.required = { $out_flag } memerlukan { $token_path }
@@ -1102,15 +1102,15 @@ journal.cli.journal.archive.output.tree = output berada di dalam pohon direktori
 
 journal.cli.journal.archive.preview = Penggabungan arsip (hari: { $days }): 0 di-commit, { $skipped } dilewati, 0 gagal.
 
-journal.cli.journal.archive.publish.cleanup = bersihkan file sementara arsip: { $detail }
+journal.cli.journal.archive.publish.cleanup = pembersihan file sementara arsip: { $detail }
 
-journal.cli.journal.archive.publish.createtemp = buat file sementara arsip: { $detail }
+journal.cli.journal.archive.publish.createtemp = pembuatan file sementara arsip: { $detail }
 
-journal.cli.journal.archive.publish.publish = simpan arsip ke tujuannya: { $detail }
+journal.cli.journal.archive.publish.publish = penyimpanan arsip ke tujuannya: { $detail }
 
-journal.cli.journal.archive.publish.syncdirectory = sinkronkan direktori arsip: { $detail }
+journal.cli.journal.archive.publish.syncdirectory = sinkronisasi direktori arsip: { $detail }
 
-journal.cli.journal.archive.publish.synctemp = sinkronkan file sementara arsip: { $detail }
+journal.cli.journal.archive.publish.synctemp = sinkronisasi file sementara arsip: { $detail }
 
 journal.cli.journal.archive.range = { $from_flag } tidak boleh setelah { $to_flag }
 
@@ -1130,67 +1130,67 @@ journal.cli.journal.archive.skipped.symlinks.more = { $more ->
    *[other] catatan: { $count } tautan simbolis dilewati ({ $paths }, dan { $more } lainnya); ekspor tidak mengikuti tautan simbolis.
     }
 
-journal.cli.journal.archive.source.budget = direktori root jurnal tidak didukung { $path }: sumber arsip melebihi batas inventaris yang didukung
+journal.cli.journal.archive.source.budget = direktori root jurnal { $path } tidak didukung: sumber arsip melebihi batas inventaris yang didukung
 
-journal.cli.journal.archive.source.changed = sumber arsip berubah di { $member }
+journal.cli.journal.archive.source.changed = sumber jurnal berubah di { $member }
 
-journal.cli.journal.archive.source.io.list.journal.directory = daftar direktori jurnal: { $detail }
+journal.cli.journal.archive.source.io.list.journal.directory = penyusunan daftar isi direktori jurnal: { $detail }
 
-journal.cli.journal.archive.source.io.list.journal.directory.member = daftar direktori jurnal { $member }: { $detail }
+journal.cli.journal.archive.source.io.list.journal.directory.member = penyusunan daftar isi direktori jurnal { $member }: { $detail }
 
 journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing = buka direktori jurnal untuk membuat daftar: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing = pembukaan direktori jurnal untuk menyusun daftar: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = buka direktori jurnal untuk membuat daftar { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = pembukaan direktori jurnal untuk menyusun daftar { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.member = buka direktori jurnal { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.member = pembukaan direktori jurnal { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.file = buka file jurnal: { $detail }
+journal.cli.journal.archive.source.io.open.journal.file = pembukaan file jurnal: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.file.member = buka file jurnal { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.file.member = pembukaan file jurnal { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root = buka direktori root jurnal yang dipertahankan: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root = pembukaan direktori root jurnal yang dipertahankan: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root.member = buka direktori root jurnal yang dipertahankan { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root.member = pembukaan direktori root jurnal yang dipertahankan { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.read.inventoried.file = baca file yang diinventarisasi: { $detail }
+journal.cli.journal.archive.source.io.read.inventoried.file = pembacaan file yang diinventarisasi: { $detail }
 
-journal.cli.journal.archive.source.io.read.inventoried.file.member = baca file yang diinventarisasi { $member }: { $detail }
+journal.cli.journal.archive.source.io.read.inventoried.file.member = pembacaan file yang diinventarisasi { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.read.regular.file.size = baca ukuran file biasa: { $detail }
+journal.cli.journal.archive.source.io.read.regular.file.size = pembacaan ukuran file biasa: { $detail }
 
-journal.cli.journal.archive.source.io.read.regular.file.size.member = baca ukuran file biasa { $member }: { $detail }
+journal.cli.journal.archive.source.io.read.regular.file.size.member = pembacaan ukuran file biasa { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.read.source.file.identity.member = baca identitas file sumber { $member }: { $detail }
+journal.cli.journal.archive.source.io.read.source.file.identity.member = pembacaan identitas file sumber { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.directory = stat direktori yang diinventarisasi: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.directory = pemeriksaan status direktori yang diinventarisasi: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.directory.member = stat direktori yang diinventarisasi { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.directory.member = pemeriksaan status direktori yang diinventarisasi { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.file = stat file yang diinventarisasi: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.file = pemeriksaan status file yang diinventarisasi: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.file.member = stat file yang diinventarisasi { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.file.member = pemeriksaan status file yang diinventarisasi { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry = stat entri jurnal: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry = pemeriksaan status entri jurnal: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry.member = stat entri jurnal { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry.member = pemeriksaan status entri jurnal { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = stat direktori yang diinventarisasi yang dibuka: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = pemeriksaan status direktori terinventarisasi yang dibuka: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.directory.member = stat direktori yang diinventarisasi yang dibuka { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.directory.member = pemeriksaan status direktori terinventarisasi yang dibuka { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.file = stat file yang diinventarisasi yang dibuka: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.file = pemeriksaan status file terinventarisasi yang dibuka: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.file.member = stat file yang diinventarisasi yang dibuka { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.file.member = pemeriksaan status file terinventarisasi yang dibuka { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.directory = stat direktori jurnal yang dibuka: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.directory = pemeriksaan status direktori jurnal yang dibuka: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.directory.member = stat direktori jurnal yang dibuka { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.directory.member = pemeriksaan status direktori jurnal yang dibuka { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.file = stat file jurnal yang dibuka: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.file = pemeriksaan status file jurnal yang dibuka: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.file.member = stat file jurnal yang dibuka { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.file.member = pemeriksaan status file jurnal yang dibuka { $member }: { $detail }
 
 journal.cli.journal.archive.source.missing = { $token_source } tidak ada: { $path }
 
@@ -1198,47 +1198,47 @@ journal.cli.journal.archive.source.regular = { $token_source } harus berupa file
 
 journal.cli.journal.archive.source.required = { $token_source } wajib diisi
 
-journal.cli.journal.archive.source.unsafe = entri jurnal tidak aman { $member }: { $kind }
+journal.cli.journal.archive.source.unsafe = entri jurnal { $member } tidak aman: { $kind }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = aktifkan saksi namespace rekursif: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = pengaktifan saksi namespace rekursif: { $detail }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = aktifkan saksi namespace rekursif { $member }: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = pengaktifan saksi namespace rekursif { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = pinjam direktori root jurnal yang lolos admisi: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = peminjaman direktori root jurnal yang lolos admisi: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = pinjam direktori root jurnal yang lolos admisi { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = peminjaman direktori root jurnal yang lolos admisi { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = pinjam pemeriksaan namespace direktori root jurnal yang lolos admisi: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = peminjaman pemeriksaan namespace direktori root jurnal yang lolos admisi: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = pinjam pemeriksaan namespace direktori root jurnal yang lolos admisi { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = peminjaman pemeriksaan namespace direktori root jurnal yang lolos admisi { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = batalkan saksi namespace rekursif: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = pembatalan saksi namespace rekursif: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = batalkan saksi namespace rekursif { $member }: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = pembatalan saksi namespace rekursif { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = periksa saksi namespace rekursif: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = pemeriksaan saksi namespace rekursif: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = periksa saksi namespace rekursif { $member }: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = pemeriksaan saksi namespace rekursif { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = buat peristiwa saksi namespace rekursif: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = pembuatan peristiwa saksi namespace rekursif: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = buat peristiwa saksi namespace rekursif { $member }: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = pembuatan peristiwa saksi namespace rekursif { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = kosongkan antrean saksi namespace rekursif: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = pengosongan antrean saksi namespace rekursif: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = kosongkan antrean saksi namespace rekursif { $member }: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = pengosongan antrean saksi namespace rekursif { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.list.retained.directory = daftar direktori yang dipertahankan: { $detail }
+journal.cli.journal.archive.source.windows.list.retained.directory = penyusunan daftar isi direktori yang dipertahankan: { $detail }
 
-journal.cli.journal.archive.source.windows.list.retained.directory.member = daftar direktori yang dipertahankan { $member }: { $detail }
+journal.cli.journal.archive.source.windows.list.retained.directory.member = penyusunan daftar isi direktori yang dipertahankan { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.open.retained.relative.entry = buka entri relatif yang dipertahankan: { $detail }
+journal.cli.journal.archive.source.windows.open.retained.relative.entry = pembukaan entri relatif yang dipertahankan: { $detail }
 
-journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = buka entri relatif yang dipertahankan { $member }: { $detail }
+journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = pembukaan entri relatif yang dipertahankan { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing = urai daftar direktori yang dipertahankan: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing = penguraian daftar direktori yang dipertahankan: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = urai daftar direktori yang dipertahankan { $member }: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = penguraian daftar direktori yang dipertahankan { $member }: { $detail }
 
 journal.cli.journal.archive.source.windows.query.retained.entry.attributes = kueri atribut entri yang dipertahankan: { $detail }
 
@@ -1256,35 +1256,35 @@ journal.cli.journal.archive.source.windows.query.retained.entry.type = kueri jen
 
 journal.cli.journal.archive.source.windows.query.retained.entry.type.member = kueri jenis entri yang dipertahankan { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.read.observed.file = baca file yang terdeteksi: { $detail }
+journal.cli.journal.archive.source.windows.read.observed.file = pembacaan file yang terdeteksi: { $detail }
 
-journal.cli.journal.archive.source.windows.read.observed.file.member = baca file yang terdeteksi { $member }: { $detail }
+journal.cli.journal.archive.source.windows.read.observed.file.member = pembacaan file yang terdeteksi { $member }: { $detail }
 
 journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = verifikasi ulang identitas direktori relatif yang dipertahankan: { $detail }
 
 journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = verifikasi ulang identitas direktori relatif yang dipertahankan { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer = atur ukuran buffer pembacaan terverifikasi: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer = penetapan ukuran buffer pembacaan terverifikasi: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = atur ukuran buffer pembacaan terverifikasi { $member }: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = penetapan ukuran buffer pembacaan terverifikasi { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = telusuri pembukaan daftar direktori relatif yang dipertahankan: { $detail }
+journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = penelusuran pembukaan daftar direktori relatif yang dipertahankan: { $detail }
 
-journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = telusuri pembukaan daftar direktori relatif yang dipertahankan { $member }: { $detail }
+journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = penelusuran pembukaan daftar direktori relatif yang dipertahankan { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = direktori root jurnal tidak didukung { $path }: aktifkan saksi namespace rekursif
+journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = direktori root jurnal { $path } tidak didukung: pengaktifan saksi namespace rekursif
 
-journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = direktori root jurnal tidak didukung { $path }: batalkan saksi namespace rekursif
+journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = direktori root jurnal { $path } tidak didukung: pembatalan saksi namespace rekursif
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = direktori root jurnal tidak didukung { $path }: periksa saksi namespace rekursif
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = direktori root jurnal { $path } tidak didukung: pemeriksaan saksi namespace rekursif
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = direktori root jurnal tidak didukung { $path }: kosongkan antrean saksi namespace rekursif
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = direktori root jurnal { $path } tidak didukung: pengosongan antrean saksi namespace rekursif
 
-journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = direktori root jurnal tidak didukung { $path }: tunggu saksi namespace rekursif
+journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = direktori root jurnal { $path } tidak didukung: penantian saksi namespace rekursif
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = tunggu saksi namespace rekursif: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = penantian saksi namespace rekursif: { $detail }
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = tunggu saksi namespace rekursif { $member }: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = penantian saksi namespace rekursif { $member }: { $detail }
 
 journal.cli.journal.archive.space.overflow = overflow ruang disk yang tersedia
 
@@ -1296,7 +1296,7 @@ journal.cli.journal.archive.target.changed = rute output arsip berubah selama ek
 
 journal.cli.journal.archive.target.collision = output arsip sudah ada: { $path }
 
-journal.cli.journal.archive.target.invalid = output arsip tidak valid { $path }: { $reason }
+journal.cli.journal.archive.target.invalid = output arsip { $path } tidak valid: { $reason }
 
 journal.cli.journal.archive.target.io = { $operation } gagal untuk { $path }: { $detail }
 
@@ -1304,21 +1304,21 @@ journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = pemb
 
 journal.cli.journal.archive.target.io.open.archive.output.parent = pembukaan direktori induk output arsip gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = mempertahankan direktori induk output arsip yang lolos admisi gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = gagal mempertahankan direktori induk output arsip yang lolos admisi untuk { $path }: { $detail }
 
 journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = validasi ulang direktori induk output arsip yang lolos admisi gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = stat direktori induk output arsip yang lolos admisi gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = pemeriksaan status direktori induk output arsip yang lolos admisi gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.archive.output.filesystem.root = stat root sistem file output arsip gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.archive.output.filesystem.root = pemeriksaan status root sistem file output arsip gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.archive.output.final.name = stat nama akhir output arsip gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.archive.output.final.name = pemeriksaan status nama akhir output arsip gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.archive.output.parent = stat direktori induk output arsip gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.archive.output.parent = pemeriksaan status direktori induk output arsip gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.opened.archive.output.parent = stat direktori induk output arsip yang dibuka gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.opened.archive.output.parent = pemeriksaan status direktori induk output arsip yang dibuka gagal untuk { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.retained.archive.output.parent = stat direktori induk output arsip yang dipertahankan gagal untuk { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.retained.archive.output.parent = pemeriksaan status direktori induk output arsip yang dipertahankan gagal untuk { $path }: { $detail }
 
 journal.cli.journal.archive.target.unsafe = output arsip adalah { $kind } yang tidak aman: { $path }
 
@@ -1326,15 +1326,15 @@ journal.cli.journal.archive.target.windows.changed = output arsip berubah: { $pa
 
 journal.cli.journal.archive.target.windows.io = output arsip { $path }: { $detail }
 
-journal.cli.journal.archive.target.windows.unsafe = output arsip tidak aman { $path }: { $reason }
+journal.cli.journal.archive.target.windows.unsafe = output arsip { $path } tidak aman: { $reason }
 
 journal.cli.journal.archive.temp.name = tidak dapat mengalokasikan nama sementara arsip yang unik
 
-journal.cli.journal.archive.to.invalid = { $token_to } harus berupa tanggal { $token_yyyymmdd } yang nyata
+journal.cli.journal.archive.to.invalid = { $token_to } harus berupa tanggal { $token_yyyymmdd } yang valid
 
 journal.cli.journal.archive.to.required = { $to_flag } memerlukan { $token_yyyymmdd }
 
-journal.cli.journal.archive.zero.write = penulis arsip mengembalikan nol byte untuk penulisan yang tidak kosong
+journal.cli.journal.archive.zero.write = proses penulis arsip mengembalikan nol byte untuk penulisan yang tidak kosong
 
 journal.cli.journal.facet.argument.ios = tidak tersedia di { $platform }
 
@@ -1378,7 +1378,7 @@ journal.cli.journal.facet.doctor.history.renamed = { $name } diganti namanya men
 
 journal.cli.journal.facet.doctor.history.reused = Faset ini sebelumnya diganti namanya atau digabungkan lalu namanya diberikan ke faset baru, sehingga materi lama yang menyebutnya tidak dapat dibedakan. Tidak ada yang diubah: { $names }
 
-journal.cli.journal.facet.doctor.history.unknown = Log tindakan menyebut nama ini tetapi tidak tujuannya: { $names }. Jika masih ada materi yang menyebutnya, catat dengan { $retire_arguments } atau { $deleted_flag }.
+journal.cli.journal.facet.doctor.history.unknown = Log tindakan menyebut nama ini tetapi tidak menyebut ke mana perginya: { $names }. Jika masih ada materi yang menyebutnya, catat dengan { $retire_arguments } atau { $deleted_flag }.
 
 journal.cli.journal.facet.doctor.history.unrecorded = Nama faset yang ditunjukkan log tindakan sudah dinonaktifkan tetapi belum tercatat (jalankan dengan { $fix_flag } untuk mencatatnya):
 
@@ -1424,7 +1424,7 @@ journal.cli.journal.facet.doctor.links.repaired = Kaitan entitas diperbaiki:
 
 journal.cli.journal.facet.doctor.links.rescan = Jalankan '{ $rescan_command }' untuk menyegarkan indeks.
 
-journal.cli.journal.facet.doctor.lock.failed = kunci faset tidak dapat diambil: { $error }
+journal.cli.journal.facet.doctor.lock.failed = kunci faset tidak diperoleh: { $error }
 
 journal.cli.journal.facet.doctor.maintenance.heading = Kegagalan pemeliharaan penggabungan yang sudah di-commit
 
@@ -1460,7 +1460,7 @@ journal.cli.journal.facet.doctor.references.command = Agar dapat dijangkau lagi,
 
 journal.cli.journal.facet.doctor.references.failed = pemindaian referensi gagal: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = Segmen menyebut faset ini, yang tidak ada dan tidak tercatat sebagai nonaktif. Agen yang dibatasi pada faset pilihan tidak dapat melihat materi tersebut; selain itu semuanya dapat melihatnya:
+journal.cli.journal.facet.doctor.references.missing = Segmen menyebut faset ini, yang tidak ada dan tidak tercatat sebagai nonaktif. Agen yang dibatasi pada faset pilihan tidak dapat melihat materi tersebut; yang lainnya dapat melihatnya:
 
 journal.cli.journal.facet.doctor.registered.none = Tidak ada faset tanpa registrasi yang didaftarkan.
 
@@ -1488,7 +1488,7 @@ journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
         }
     }
 
-journal.cli.journal.facet.doctor.retired.malformed = { $retired_path } tidak dapat diurai ({ $detail }). Jalankan dengan { $fix_flag } untuk membangunnya ulang; tidak ada nama yang direservasinya yang dibebaskan.
+journal.cli.journal.facet.doctor.retired.malformed = { $retired_path } tidak dapat diurai ({ $detail }). Jalankan dengan { $fix_flag } untuk membangunnya ulang; tidak ada satu pun nama reservasinya yang dibebaskan.
 
 journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path } tidak dapat diurai ({ $detail }); file dipindahkan ke { $path } dan dibangun ulang.
 
@@ -1504,7 +1504,7 @@ journal.cli.journal.facet.doctor.search.skipped = Pencarian tidak diperbarui kar
 
 journal.cli.journal.facet.doctor.twins.heading = Folder yang namanya sama seperti faset yang Anda miliki:
 
-journal.cli.journal.facet.doctor.twins.merge = Folder ini tidak pernah didaftarkan di sampingnya. Jalankan dengan { $adopt_flag } { $merge_flag } untuk menggabungkannya ke dalamnya; penggabungan bersifat permanen, dan file yang dimiliki keduanya mempertahankan salinan faset.
+journal.cli.journal.facet.doctor.twins.merge = Folder ini tidak pernah didaftarkan di sampingnya. Jalankan dengan { $adopt_flag } { $merge_flag } untuk menggabungkannya ke dalamnya; penggabungan bersifat permanen, dan untuk file yang ada di keduanya, salinan milik faset yang dipertahankan.
 
 journal.cli.journal.facet.doctor.twins.preview = Untuk melihat dulu apa yang akan dibawa: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
@@ -1524,7 +1524,7 @@ journal.cli.journal.facet.hidden.empty = tidak ada nama yang diberikan
 
 journal.cli.journal.facet.hidden.field.text = { $key } bukan teks
 
-journal.cli.journal.facet.hidden.field.unknown = kolom tidak dikenal { $key }
+journal.cli.journal.facet.hidden.field.unknown = kolom { $key } tidak dikenal
 
 journal.cli.journal.facet.hidden.names.list = { $names_field } bukan daftar
 
@@ -1574,7 +1574,7 @@ journal.cli.journal.facet.merge.argument.invalid = { $source_argument } atau { $
 
 journal.cli.journal.facet.merge.argument.source = { $source_argument } wajib diisi
 
-journal.cli.journal.facet.merge.cleanup.failed = penggabungan selesai, tetapi folder sisanya tidak dapat dikeluarkan: { $error }; jalankan '{ $repair_command }' untuk merapikannya
+journal.cli.journal.facet.merge.cleanup.failed = penggabungan selesai, tetapi folder sisanya tidak dapat dihapus: { $error }; jalankan '{ $repair_command }' untuk merapikannya
 
 journal.cli.journal.facet.merge.collisions.kept = Kedua faset memiliki file ini. '{ $destination }' mempertahankan salinannya sendiri; salinan di '{ $source }' dipertahankan, dan '{ $repair_command }' memindahkannya ke Tong Sampah:
 
@@ -1616,7 +1616,7 @@ journal.cli.journal.facet.merge.preview.settings = Pengaturan di { $declaration 
 
 journal.cli.journal.facet.merge.queue.failed = perbaikan selesai, tetapi pembaruan pencarian tidak dapat dimasukkan ke antrean: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = simulasi tidak dapat mengeluarkan salinan sementara { $path }: { $error }; tidak ada hal lain yang diubah, dan folder tersebut dapat dihapus
+journal.cli.journal.facet.merge.scratch.failed = simulasi tidak dapat menghapus salinan sementara { $path }: { $error }; tidak ada hal lain yang diubah, dan folder tersebut boleh dihapus
 
 journal.cli.journal.facet.merge.source.absent = '{ $source }' bukan faset
 
@@ -1680,7 +1680,7 @@ journal.cli.journal.facet.record.reason.id = { $id_field } harus berupa bilangan
 
 journal.cli.journal.facet.record.reason.json = { $json_format } tidak valid
 
-journal.cli.journal.facet.record.reason.object = diharapkan sebuah objek
+journal.cli.journal.facet.record.reason.object = diharapkan objek
 
 journal.cli.journal.facet.record.reason.relation = diharapkan objek dengan string konten atau relasi yang tidak kosong
 
@@ -1718,7 +1718,7 @@ journal.cli.journal.facet.trash.busy = item tersebut sedang dipulihkan atau diha
 
 journal.cli.journal.facet.trash.io = Tong Sampah Anda tidak dapat diubah: { $error }
 
-journal.cli.journal.facet.trash.missing = tidak ada { $item } seperti itu di jurnal Anda
+journal.cli.journal.facet.trash.missing = { $item } tersebut tidak ada di jurnal Anda
 
 journal.cli.journal.facet.trash.unfinished = item sudah ada di Tong Sampah dan akan segera selesai dipindahkan
 
@@ -1822,7 +1822,7 @@ journal.cli.journal.indexer.calendar.at = baris { $line }: { $reason }
 
 journal.cli.journal.indexer.calendar.import = catatan kalender di { $rel } dilewati: { $error }
 
-journal.cli.journal.indexer.calendar.line.repeat = baris catatan kalender { $line } mengulang sebuah acara
+journal.cli.journal.indexer.calendar.line.repeat = baris catatan kalender { $line } mengulang suatu acara
 
 journal.cli.journal.indexer.calendar.line.skip = baris catatan kalender { $line } dilewati: { $reason }
 
@@ -1854,7 +1854,7 @@ journal.cli.journal.indexer.calendar.validation.each.attendee.must.be.an.object 
 
 journal.cli.journal.indexer.calendar.validation.end.cannot.be.read.as.a.date.or.time = { $end_field } tidak dapat dibaca sebagai tanggal atau waktu
 
-journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_field } berada sebelum mulai
+journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_field } mendahului waktu mulai
 
 journal.cli.journal.indexer.calendar.validation.end.must.be.a.string.or.null = { $end_field } harus berupa string atau { $null_key }
 
@@ -1892,15 +1892,15 @@ journal.cli.journal.indexer.calendar.validation.occurrence.must.be.a.string.or.n
 
 journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.null = { $organizer_field } harus berupa objek atau { $null_key }
 
-journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key } harus berupa string atau { $null_input }
+journal.cli.journal.indexer.calendar.validation.person.field = { $key } { $what } harus berupa string atau { $null_input }
 
-journal.cli.journal.indexer.calendar.validation.segment.grid = segmen harus menamai satu jendela 300 detik pada kisi jurnal
+journal.cli.journal.indexer.calendar.validation.segment.grid = segmen harus menunjuk satu jendela 300 detik pada kisi jurnal
 
-journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = segmen harus menamai rentang pada harinya
+journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = segmen harus menunjuk rentang pada harinya
 
-journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $start_field } dan { $end_field } harus berupa tanggal tepat ketika { $all_day_field } bernilai { $true_key }
+journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $start_field } dan { $end_field } harus berupa tanggal jika, dan hanya jika, { $all_day_field } bernilai { $true_key }
 
-journal.cli.journal.indexer.calendar.validation.start.and.end.must.both.carry.an.offset.or.both.have.none = { $start_field } dan { $end_field } harus keduanya membawa offset atau keduanya tanpa offset
+journal.cli.journal.indexer.calendar.validation.start.and.end.must.both.carry.an.offset.or.both.have.none = { $start_field } dan { $end_field } harus sama-sama memiliki offset atau sama-sama tanpa offset
 
 journal.cli.journal.indexer.calendar.validation.start.cannot.be.read.as.a.date.or.time = { $start_field } tidak dapat dibaca sebagai tanggal atau waktu
 
@@ -1974,7 +1974,7 @@ journal.cli.journal.indexer.edge.integer = kolom bilangan bulat sisi { $field } 
 
 journal.cli.journal.indexer.edge.json = penguraian { $json } sumber sisi gagal untuk { $path }: { $error }
 
-journal.cli.journal.indexer.edge.kind = Jenis sisi tidak diketahui: { $kind }
+journal.cli.journal.indexer.edge.kind = Jenis sisi tidak dikenal: { $kind }
 
 journal.cli.journal.indexer.edge.path = jalur observasi tidak valid: { $path }
 
@@ -1982,7 +1982,7 @@ journal.cli.journal.indexer.edge.payload = muatan { $source } harus berupa objek
 
 journal.cli.journal.indexer.edge.refresh = Melewati penyegaran sisi untuk { $rel }: { $error }
 
-journal.cli.journal.indexer.edge.relation = relasi observasi kehilangan { $kind_field }
+journal.cli.journal.indexer.edge.relation = relasi observasi tidak memiliki { $kind_field }
 
 journal.cli.journal.indexer.edge.segment.day = Hari segmen tidak valid: { $day }
 
@@ -1994,7 +1994,7 @@ journal.cli.journal.indexer.edge.src = baris sisi memerlukan string { $src_field
 
 journal.cli.journal.indexer.edge.string = tidak dapat mereproduksi { $python } untuk nilai { $field } berjenis { $value_type }
 
-journal.cli.journal.indexer.edge.target = relasi observasi { $target_field } harus berupa string yang tidak kosong
+journal.cli.journal.indexer.edge.target = { $target_field } pada relasi observasi harus berupa string yang tidak kosong
 
 journal.cli.journal.indexer.edge.type = jenis sisi untuk { $source } harus berupa string, diterima { $value_type }
 
@@ -2136,7 +2136,7 @@ journal.cli.journal.indexer.query.locked = indeks jurnal terkunci ({ $path }): {
 
 journal.cli.journal.indexer.query.more = ... +{ $remaining } lainnya
 
-journal.cli.journal.indexer.query.none = Tidak ada hasil ditemukan
+journal.cli.journal.indexer.query.none = Tidak ada hasil yang ditemukan
 
 journal.cli.journal.indexer.query.output = penulisan stdout gagal: { $error }
 
@@ -2172,7 +2172,7 @@ journal.cli.journal.indexer.rel.empty = { $rel } tidak boleh kosong
 
 journal.cli.journal.indexer.rel.invalidcomponent = { $rel } tidak boleh berisi komponen kosong, { $current_component }, atau { $parent_component }
 
-journal.cli.journal.indexer.rel.trash = { $rel } tidak boleh menamai Tong Sampah
+journal.cli.journal.indexer.rel.trash = { $rel } tidak boleh menunjuk ke Tong Sampah
 
 journal.cli.journal.indexer.scan.calendar.invites = undangan kalender belum dikaitkan: { $error }
 
@@ -2180,7 +2180,7 @@ journal.cli.journal.indexer.scan.connections = Tidak ada keterkaitan baru yang d
 
 journal.cli.journal.indexer.scan.connections.failed = keterkaitan tidak diperiksa terhadap perubahan entitas: { $error }
 
-journal.cli.journal.indexer.scan.deferred = pemindaian pencarian penuh sudah memproses perubahan ini, jadi pemeriksaan ini membiarkannya ditangani di sana. jalankan { $status_command } untuk detail.
+journal.cli.journal.indexer.scan.deferred = pemindaian pencarian penuh sedang memproses perubahan ini, jadi pemeriksaan ini membiarkannya ditangani di sana. jalankan { $status_command } untuk detail.
 
 journal.cli.journal.indexer.scan.edge.skip = Melewati ekstraksi sisi untuk { $rel }: { $error }
 
@@ -2192,7 +2192,7 @@ journal.cli.journal.indexer.scan.failure = { $failed ->
    *[other] { $command }: { $failed } pembaruan tidak dapat diindeks; lihat peringatan di atas
     }
 
-journal.cli.journal.indexer.scan.invalid.segment = Melewati ekstraksi sisi untuk { $rel }: kunci segmen tidak valid { $segment }
+journal.cli.journal.indexer.scan.invalid.segment = Melewati ekstraksi sisi untuk { $rel }: kunci segmen { $segment } tidak valid
 
 journal.cli.journal.indexer.scan.mtime = pembacaan mtime gagal untuk { $rel }: { $error }
 
@@ -2204,7 +2204,7 @@ journal.cli.journal.indexer.scan.summary = { $indexed ->
    *[other] { $indexed } file diindeks, { $removed } dikeluarkan, { $skipped } dilewati
     }
 
-journal.cli.journal.indexer.speaker.duplicate = duplikat { $field } transkrip sisi pembicara { $sentence } untuk { $composite_id }
+journal.cli.journal.indexer.speaker.duplicate = transkrip sisi pembicara: duplikat { $field } { $sentence } untuk { $composite_id }
 
 journal.cli.journal.indexer.speaker.missing = transkrip sisi pembicara tidak ada untuk { $composite_id }
 
@@ -2266,9 +2266,9 @@ journal.cli.journal.init.error.utf8 = argumen untuk { $cmd } harus berupa UTF-8 
 
 journal.cli.journal.init.finalized = penyiapan selesai.
 
-journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }siapkan jurnal baru dari terminal tanpa membuka browser.{ $line_break }{ $line_break }subperintah:{ $line_break }  { $sub_status }    tampilkan progres penyiapan dan tanda saat ini{ $line_break }  { $sub_mark }      tampilkan atau buat ulang usulan tanda{ $line_break }  { $sub_lock }      kunci permanen tanda yang diusulkan{ $line_break }  { $sub_thinking }  simpan pilihan pemikiran ({ $choices }){ $line_break }  { $sub_finalize }  selesaikan penyiapan ({ $flag_tz } opsional){ $line_break }{ $line_break }pilihan pemikiran:{ $line_break }  { $tok_local }         jalankan model di komputer ini{ $line_break }  { $tok_byo }           gunakan model Anda sendiri{ $line_break }  { $tok_conf }  gunakan pemrosesan rahasia{ $line_break }  { $tok_later }         pilih nanti{ $line_break }{ $line_break }opsi:{ $line_break }  { $flag_accept }      kunci usulan tanda saat ini atau yang baru dibuat{ $line_break }  { $flag_prop }  kunci ID usulan tertentu{ $line_break }  { $flag_think }     pilih pemikiran ({ $choices }){ $line_break }  { $flag_tz }     atur nama zona waktu IANA{ $line_break }  { $flag_json }             cetak output yang dapat dibaca mesin
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }siapkan jurnal baru dari terminal tanpa membuka browser.{ $line_break }{ $line_break }subperintah:{ $line_break }  { $sub_status }    tampilkan progres penyiapan dan tanda saat ini{ $line_break }  { $sub_mark }      tampilkan atau buat ulang usulan tanda{ $line_break }  { $sub_lock }      kunci tanda yang diusulkan secara permanen{ $line_break }  { $sub_thinking }  simpan pilihan pemikiran ({ $choices }){ $line_break }  { $sub_finalize }  selesaikan penyiapan ({ $flag_tz } opsional){ $line_break }{ $line_break }pilihan pemikiran:{ $line_break }  { $tok_local }         jalankan model di komputer ini{ $line_break }  { $tok_byo }           gunakan model Anda sendiri{ $line_break }  { $tok_conf }  gunakan pemrosesan rahasia{ $line_break }  { $tok_later }         pilih nanti{ $line_break }{ $line_break }opsi:{ $line_break }  { $flag_accept }      kunci usulan tanda saat ini atau yang baru dibuat{ $line_break }  { $flag_prop }  kunci ID usulan tertentu{ $line_break }  { $flag_think }     pilih pemikiran ({ $choices }){ $line_break }  { $flag_tz }     atur nama zona waktu IANA{ $line_break }  { $flag_json }             cetak output yang dapat dibaca mesin
 
-journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }siapkan jurnal baru dari terminal tanpa membuka browser.{ $line_break }{ $line_break }subperintah:{ $line_break }  { $sub_status }    tampilkan progres penyiapan, nama, dan tanda saat ini{ $line_break }  { $sub_name }      simpan nama yang digunakan jurnal untuk Anda{ $line_break }  { $sub_mark }      tampilkan atau buat ulang usulan tanda{ $line_break }  { $sub_lock }      kunci permanen tanda yang diusulkan{ $line_break }  { $sub_thinking }  simpan pilihan pemikiran ({ $choices }){ $line_break }  { $sub_finalize }  selesaikan penyiapan ({ $flag_name }, { $flag_tz } opsional){ $line_break }{ $line_break }pilihan pemikiran:{ $line_break }  { $tok_local }         jalankan model di komputer ini{ $line_break }  { $tok_byo }           gunakan model Anda sendiri{ $line_break }  { $tok_conf }  gunakan pemrosesan rahasia{ $line_break }  { $tok_later }         pilih nanti{ $line_break }{ $line_break }opsi:{ $line_break }  { $flag_name }          atur nama yang digunakan jurnal untuk Anda{ $line_break }  { $flag_accept }      kunci usulan tanda saat ini atau yang baru dibuat{ $line_break }  { $flag_prop }  kunci ID usulan tertentu{ $line_break }  { $flag_think }     pilih pemikiran ({ $choices }){ $line_break }  { $flag_tz }     atur nama zona waktu IANA{ $line_break }  { $flag_json }             cetak output yang dapat dibaca mesin
+journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }siapkan jurnal baru dari terminal tanpa membuka browser.{ $line_break }{ $line_break }subperintah:{ $line_break }  { $sub_status }    tampilkan progres penyiapan, nama, dan tanda saat ini{ $line_break }  { $sub_name }      simpan nama yang digunakan jurnal untuk Anda{ $line_break }  { $sub_mark }      tampilkan atau buat ulang usulan tanda{ $line_break }  { $sub_lock }      kunci tanda yang diusulkan secara permanen{ $line_break }  { $sub_thinking }  simpan pilihan pemikiran ({ $choices }){ $line_break }  { $sub_finalize }  selesaikan penyiapan ({ $flag_name }, { $flag_tz } opsional){ $line_break }{ $line_break }pilihan pemikiran:{ $line_break }  { $tok_local }         jalankan model di komputer ini{ $line_break }  { $tok_byo }           gunakan model Anda sendiri{ $line_break }  { $tok_conf }  gunakan pemrosesan rahasia{ $line_break }  { $tok_later }         pilih nanti{ $line_break }{ $line_break }opsi:{ $line_break }  { $flag_name }          atur nama yang digunakan jurnal untuk Anda{ $line_break }  { $flag_accept }      kunci usulan tanda saat ini atau yang baru dibuat{ $line_break }  { $flag_prop }  kunci ID usulan tertentu{ $line_break }  { $flag_think }     pilih pemikiran ({ $choices }){ $line_break }  { $flag_tz }     atur nama zona waktu IANA{ $line_break }  { $flag_json }             cetak output yang dapat dibaca mesin
 
 journal.cli.journal.init.mark.already.locked = tanda jurnal Anda sudah dikunci dan tidak dapat dibuat ulang.
 
@@ -2284,7 +2284,7 @@ journal.cli.journal.init.name.error.path = masukkan nama, bukan jalur file.
 
 journal.cli.journal.init.name.error.placeholder = masukkan nama panggilan Anda, bukan label umum. jurnal Anda menggunakannya untuk membedakan Anda dari orang lain.
 
-journal.cli.journal.init.name.error.required = masukkan nama yang ingin Anda gunakan di jurnal Anda.
+journal.cli.journal.init.name.error.required = masukkan nama yang ingin dipakai jurnal Anda.
 
 journal.cli.journal.init.name.saved = nama disimpan: { $name }
 
@@ -2348,7 +2348,7 @@ journal.cli.journal.init.thinking.saved = pilihan pemikiran disimpan: { $choice 
 
 journal.cli.journal.init.usage.flags.conflict = pilih salah satu dari { $flag_a } atau { $flag_b }, bukan keduanya.
 
-journal.cli.journal.init.usage.invalid.thinking = opsi pemikiran tidak dikenal '{ $choice }'. opsi yang valid: { $tok_local }, { $tok_byo } (model Anda sendiri), { $tok_conf } (pemrosesan rahasia), atau { $tok_later }.
+journal.cli.journal.init.usage.invalid.thinking = opsi pemikiran '{ $choice }' tidak dikenal. opsi yang valid: { $tok_local }, { $tok_byo } (model Anda sendiri), { $tok_conf } (pemrosesan rahasia), atau { $tok_later }.
 
 journal.cli.journal.init.usage.missing.name = berikan nama setelah { $cmd } (contoh: { $example }).
 
@@ -2360,11 +2360,11 @@ journal.cli.journal.init.usage.missing.value = nilai tidak ada untuk { $flag }.
 
 journal.cli.journal.init.usage.unknown = opsi atau argumen tidak dikenal untuk { $cmd }: { $arg }
 
-journal.cli.journal.local.directory = bukan direktori nyata: { $path }
+journal.cli.journal.local.directory = bukan direktori asli: { $path }
 
 journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
 
-journal.cli.journal.local.resolution.config = resolusi jurnal gagal: dekode konfigurasi gagal
+journal.cli.journal.local.resolution.config = resolusi jurnal gagal: pendekodean konfigurasi gagal
 
 journal.cli.journal.local.resolution.home = resolusi jurnal gagal: home tidak tersedia
 
@@ -2416,7 +2416,7 @@ journal.cli.journal.recovery.error.key.large = input kunci pemulihan terlalu bes
 
 journal.cli.journal.recovery.error.key.read = kunci pemulihan tidak dapat dibaca ({ $reason }).
 
-journal.cli.journal.recovery.error.key.tty = tidak ada terminal interaktif yang tersedia untuk pertanyaan kunci pemulihan tersembunyi. berikan { $flag_a } atau { $flag_b }.
+journal.cli.journal.recovery.error.key.tty = tidak ada terminal interaktif yang tersedia untuk pertanyaan tersembunyi untuk kunci pemulihan. berikan { $flag_a } atau { $flag_b }.
 
 journal.cli.journal.recovery.error.request = permintaan pemulihan gagal: { $message }
 
@@ -2430,7 +2430,7 @@ journal.cli.journal.recovery.retry.accepted = pemulihan selesai.
 
 journal.cli.journal.recovery.retry.prompt = kunci pemulihan:
 
-journal.cli.journal.recovery.retry.storage.needed = pemulihan ini menyalin dari penyimpanan Anda sendiri, dan jurnal Anda tidak memiliki kredensial penyimpanan tersebut. buka jurnal Anda di browser dan masukkan di sana. atau taruh detail penyimpanan yang Anda pakai saat memulai ke dalam file JSON, dengan `repository`, `backend`, dan `credentials`, lalu jalankan lagi dengan `--byo-credentials-file` dan jalur file tersebut.
+journal.cli.journal.recovery.retry.storage.needed = pemulihan ini menyalin dari penyimpanan Anda sendiri, dan jurnal Anda tidak memiliki kredensial penyimpanan tersebut. buka jurnal Anda di browser dan masukkan di sana. atau tulis detail penyimpanan yang Anda pakai saat memulai ke dalam file JSON, dengan `repository`, `backend`, dan `credentials`, lalu jalankan lagi dengan `--byo-credentials-file` dan jalur file tersebut.
 
 journal.cli.journal.recovery.status.active.no = Sedang berlangsung: tidak
 
@@ -2458,13 +2458,13 @@ journal.cli.journal.recovery.usage.missing.value = nilai tidak ada untuk { $flag
 
 journal.cli.journal.recovery.usage.unknown = opsi atau argumen tidak dikenal untuk { $cmd }: { $arg }
 
-journal.cli.journal.resolution.config = resolusi jurnal native gagal: dekode konfigurasi gagal
+journal.cli.journal.resolution.config = resolusi jurnal native gagal: pendekodean konfigurasi gagal
 
 journal.cli.journal.resolution.home = resolusi jurnal native gagal: home tidak tersedia
 
-journal.cli.journal.root.inspect = resolusi direktori root jurnal native gagal: tidak dapat memeriksa file executable saat ini: { $error }
+journal.cli.journal.root.inspect = resolusi direktori root proyek jurnal native gagal: tidak dapat memeriksa file executable saat ini: { $error }
 
-journal.cli.journal.root.package = resolusi direktori root jurnal native gagal: tidak dapat menemukan checkout sumber atau paket { $product } yang terinstal dari { $path }
+journal.cli.journal.root.package = resolusi direktori root proyek jurnal native gagal: tidak dapat menemukan checkout sumber atau paket { $product } yang terinstal dari { $path }
 
 journal.cli.oauth.callback.failure = proses masuk tidak selesai. kembali ke jurnal Anda dan coba lagi
 
@@ -2506,7 +2506,7 @@ journal.cli.social.receive.updated = { $activity_quantity ->
 
 journal.cli.social.resolve.done = { $account } adalah { $did }, di-host di { $host }.
 
-journal.cli.social.share.done = membagikan "{ $title }". kirim alamat ruang ini kepada orang yang Anda bagikan, agar jurnal mereka dapat mengikutinya:{ $line_break }{ $space }
+journal.cli.social.share.done = "{ $title }" sudah dibagikan. kirim alamat ruang ini kepada para penerimanya, agar jurnal mereka dapat mengikutinya:{ $line_break }{ $space }
 
 journal.cli.social.signed.out = Anda belum masuk. mulai dengan { $sign_in }
 
@@ -2535,14 +2535,14 @@ journal.cli.social.status.spaces = { $space_quantity ->
 journal.cli.social.sync.current = setiap aktivitas bersama sudah terkini.
 
 journal.cli.social.sync.removed = { $activity_quantity ->
-   *[other] mengeluarkan { $activities } aktivitas bersama yang tidak lagi ada di jurnal Anda.
+   *[other] { $activities } aktivitas bersama yang tidak lagi ada di jurnal Anda sudah dikeluarkan.
 }
 
 journal.cli.social.sync.updated = { $activity_quantity ->
-   *[other] memperbarui { $activities } aktivitas bersama.
+   *[other] { $activities } aktivitas bersama diperbarui.
 }
 
-journal.cli.social.unshare.done = berhenti membagikan aktivitas itu, dan aktivitas tersebut tidak lagi ada di setiap ruang tempat Anda membagikannya.
+journal.cli.social.unshare.done = aktivitas itu tidak lagi dibagikan, dan sudah tidak ada di semua ruang tempat Anda membagikannya.
 
 journal.cli.social.unshare.unknown = aktivitas itu tidak dibagikan.
 
@@ -2552,7 +2552,7 @@ journal.cli.stats.arguments = usage: { $syntax }{ $line_break }{ $command }: kes
 
 journal.cli.stats.cause.facet = kesalahan penyimpanan faset: { $detail }
 
-journal.cli.stats.cause.invalid.day = hari tidak valid { $day }; diharapkan tanggal kalender { $date_format }
+journal.cli.stats.cause.invalid.day = tanggal { $day } tidak valid; diharapkan tanggal kalender { $date_format }
 
 journal.cli.stats.cause.io = tidak dapat mengakses { $path }: { $detail }
 
@@ -2572,15 +2572,15 @@ journal.cli.stats.configuration = Kesalahan saat memuat konfigurasi harian jurna
 
 journal.cli.stats.day.cache = Penyimpanan cache hari gagal untuk { $day }: { $error }
 
-journal.cli.stats.enumerate = Kesalahan saat menghitung daftar hari jurnal: { $error }
+journal.cli.stats.enumerate = Kesalahan saat menyusun daftar hari jurnal: { $error }
 
 journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }Pindai jurnal { $brand } dan buat statistik{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }tampilkan pesan bantuan ini dan keluar{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }Nonaktifkan cache per hari (paksa pemindaian ulang semua hari){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }Aktifkan output mendetail{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }Aktifkan pencatatan debug
 
-journal.cli.stats.overrides = validasi statistik gagal: gagal membaca penimpaan modul pemrosesan dari { $path }
+journal.cli.stats.overrides = validasi statistik gagal: gagal membaca pengaturan khusus modul pemrosesan dari { $path }
 
-journal.cli.stats.publication.durable = dipublikasikan; ketahanan belum pasti: { $source }
+journal.cli.stats.publication.durable = dipublikasikan; ketahanan tidak pasti: { $source }
 
-journal.cli.stats.publication.observed = dipublikasikan; observasi belum pasti: { $source }
+journal.cli.stats.publication.observed = dipublikasikan; observasi tidak pasti: { $source }
 
 journal.cli.stats.roots = journal-stats gagal: { $error }
 
@@ -2608,7 +2608,7 @@ journal.cli.transcribe.audio.directory = File audio harus berada di direktori se
 
 journal.cli.transcribe.audio.format = Format audio tidak didukung: { $extension }. Format yang didukung: { $formats }
 
-journal.cli.transcribe.audio.missing = File audio tidak ditemukan.{ $line_break }  Mencoba jalur absolut:       { $absolute }{ $line_break }  Mencoba relatif dari jurnal: { $relative }
+journal.cli.transcribe.audio.missing = File audio tidak ditemukan.{ $line_break }  Jalur absolut yang dicoba:        { $absolute }{ $line_break }  Jalur relatif jurnal yang dicoba: { $relative }
 
 journal.cli.transcribe.backend.choice = argumen { $backend_flag }: pilihan tidak valid: '{ $backend }' (pilih dari { $choices })
 
@@ -2643,7 +2643,7 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
    *[other] entri kunci persisten bukan file biasa: { $path }
 }
 
-journal.cli.transcribe.claim.lock.invalid = entri kunci persisten tidak valid { $name }
+journal.cli.transcribe.claim.lock.invalid = entri kunci persisten { $name } tidak valid
 
 journal.cli.transcribe.claim.lock.missing = direktori induk kunci persisten tidak ada: { $path }
 
@@ -2678,11 +2678,11 @@ journal.cli.transcribe.claim.root.component = direktori root jurnal kanonis tida
 
 journal.cli.transcribe.claim.root.directory = direktori root jurnal bukan direktori
 
-journal.cli.transcribe.claim.root.invalid = direktori root jurnal tidak valid { $path }: { $detail }
+journal.cli.transcribe.claim.root.invalid = direktori root jurnal { $path } tidak valid: { $detail }
 
 journal.cli.transcribe.claim.root.io = { $operation }: { $reason }
 
-journal.cli.transcribe.claim.root.unsupported = direktori root jurnal tidak didukung { $path }: { $detail }
+journal.cli.transcribe.claim.root.unsupported = direktori root jurnal { $path } tidak didukung: { $detail }
 
 journal.cli.transcribe.claim.segment.not.covered = segmen tidak tercakup oleh upaya output ini
 
@@ -2700,7 +2700,7 @@ journal.cli.transcribe.error.asset.override = { $code_solstone_transcribe_model_
 
 journal.cli.transcribe.error.audio.budget = batas sampel hasil dekode { $limit } terlampaui untuk { $path }
 
-journal.cli.transcribe.error.audio.corrupt = input audio rusak { $path }: { $detail }
+journal.cli.transcribe.error.audio.corrupt = input audio { $path } rusak: { $detail }
 
 journal.cli.transcribe.error.audio.empty = input audio kosong: { $path }
 
@@ -2730,7 +2730,7 @@ journal.cli.transcribe.error.audio.wav.size = { $samples ->
    *[other] data WAV terlalu besar untuk kolom { $riff_u32 }: { $samples } sampel
     }
 
-journal.cli.transcribe.error.backend.memory = tidak ada backend { $code_stt } yang layak (memori tersedia: { $available }, batas bawah lokal: { $floor })
+journal.cli.transcribe.error.backend.memory = tidak ada backend { $code_stt } yang layak (memori tersedia: { $available }, batas minimum lokal: { $floor })
 
 journal.cli.transcribe.error.backend.platform = backend { $code_stt } tidak tersedia di platform host ini: { $backend }
 
@@ -2760,13 +2760,13 @@ journal.cli.transcribe.error.confidential.the.confidential.lane.is.no.longer.act
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.blank = entri kata kosong
 
-journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.a.required.key = entri kata kehilangan kunci wajib
+journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.a.required.key = entri kata tidak memiliki kunci wajib
 
-journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.end = entri kata kehilangan `end`
+journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.end = entri kata tidak memiliki `end`
 
-journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.start = entri kata kehilangan `start`
+journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.start = entri kata tidak memiliki `start`
 
-journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.word = entri kata kehilangan `word`
+journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.word = entri kata tidak memiliki `word`
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.not.an.object = entri kata bukan objek
 
@@ -2786,19 +2786,19 @@ journal.cli.transcribe.error.coreml.failure = { $code_parakeet } { $code_coreml 
 
 journal.cli.transcribe.error.coreml.helper.json.was.not.an.object = { $code_json } helper bukan objek
 
-journal.cli.transcribe.error.coreml.helper.response.has.invalid.key = respons helper memiliki { $key } tidak valid
+journal.cli.transcribe.error.coreml.helper.response.has.invalid.key = respons helper memiliki { $key } yang tidak valid
 
-journal.cli.transcribe.error.coreml.helper.response.missing.key = respons helper kehilangan { $key }
+journal.cli.transcribe.error.coreml.helper.response.missing.key = respons helper tidak memiliki { $key }
 
-journal.cli.transcribe.error.coreml.helper.response.missing.token.timings = respons helper kehilangan { $code_token_timings }
+journal.cli.transcribe.error.coreml.helper.response.missing.token.timings = respons helper tidak memiliki { $code_token_timings }
 
 journal.cli.transcribe.error.coreml.helper.returned.transcript.text.without.token.timings = helper mengembalikan teks transkrip tanpa waktu token
 
-journal.cli.transcribe.error.coreml.helper.token.timings.collapsed.to.no.words = waktu token helper menyusut menjadi tanpa kata
+journal.cli.transcribe.error.coreml.helper.token.timings.collapsed.to.no.words = waktu token helper tidak menghasilkan satu kata pun
 
 journal.cli.transcribe.error.coreml.helper.version.json.was.not.an.object = { $code_json } versi helper bukan objek
 
-journal.cli.transcribe.error.coreml.helper.version.response.missing.field = respons versi helper kehilangan { $field }
+journal.cli.transcribe.error.coreml.helper.version.response.missing.field = respons versi helper tidak memiliki { $field }
 
 journal.cli.transcribe.error.coreml.missing.stderr.pipe = pipe { $code_stderr } tidak ada
 
@@ -2840,7 +2840,7 @@ journal.cli.transcribe.error.cpp.word.timing.text.was.blank = teks waktu kata ko
 
 journal.cli.transcribe.error.input.inspect = tidak dapat memeriksa input { $path }: { $detail }
 
-journal.cli.transcribe.error.orphan = tidak dapat mengeluarkan { $code_npz } tanpa entri { $path }: { $detail }
+journal.cli.transcribe.error.orphan = tidak dapat menghapus { $code_npz } tanpa entri { $path }: { $detail }
 
 journal.cli.transcribe.error.payload.parent = tujuan transkrip tidak memiliki direktori induk
 
@@ -2852,9 +2852,9 @@ journal.cli.transcribe.error.process.command = tidak dapat menjalankan perintah 
 
 journal.cli.transcribe.error.process.confirm = konfirmasi setelah peluncuran gagal untuk pid { $pid }: { $error }
 
-journal.cli.transcribe.error.process.explicit = otoritas ini tidak secara eksplisit tanpa pemilik
+journal.cli.transcribe.error.process.explicit = otoritas ini tidak dinyatakan secara eksplisit tanpa kepemilikan
 
-journal.cli.transcribe.error.process.identity = gagal mendapatkan identitas terikat awal proses untuk pid { $pid } yang dijalankan
+journal.cli.transcribe.error.process.identity = gagal mendapatkan identitas yang terikat pada saat proses dibuat, untuk pid { $pid } yang dijalankan
 
 journal.cli.transcribe.error.process.log = gagal menyiapkan log operasional: { $error }
 
@@ -2872,13 +2872,13 @@ journal.cli.transcribe.error.statement.field = ucapan transkrip lengkap tidak me
 
 journal.cli.transcribe.error.terminal.payload = tidak dapat menyiapkan muatan transkrip final: { $detail }
 
-journal.cli.transcribe.error.terminal.payload.path = tidak dapat menyiapkan atau mengeluarkan muatan transkrip final { $path }: { $detail }
+journal.cli.transcribe.error.terminal.payload.path = tidak dapat menyiapkan atau menghapus muatan transkrip final { $path }: { $detail }
 
 journal.cli.transcribe.error.terminal.request = tidak dapat menyerialisasi permintaan proses penulis transkrip final: { $detail }
 
 journal.cli.transcribe.error.transcript.payload = tidak dapat menyiapkan muatan transkrip: { $detail }
 
-journal.cli.transcribe.error.transcript.payload.path = tidak dapat menyiapkan atau mengeluarkan muatan transkrip { $path }: { $detail }
+journal.cli.transcribe.error.transcript.payload.path = tidak dapat menyiapkan atau menghapus muatan transkrip { $path }: { $detail }
 
 journal.cli.transcribe.error.transcript.request = tidak dapat menyerialisasi permintaan proses penulis transkrip: { $detail }
 
@@ -2892,9 +2892,9 @@ journal.cli.transcribe.error.vad.contract.signal.stderr = kesalahan kontrak help
 
 journal.cli.transcribe.error.vad.could.not.create.vad.input.directory.error = tidak dapat membuat direktori input { $code_vad }: { $error }
 
-journal.cli.transcribe.error.vad.could.not.remove.vad.input.directory.error = tidak dapat mengeluarkan direktori input { $code_vad }: { $error }
+journal.cli.transcribe.error.vad.could.not.remove.vad.input.directory.error = tidak dapat menghapus direktori input { $code_vad }: { $error }
 
-journal.cli.transcribe.error.vad.could.not.remove.vad.input.directory.input.remains.in = tidak dapat mengeluarkan direktori input { $code_vad }: input masih digunakan
+journal.cli.transcribe.error.vad.could.not.remove.vad.input.directory.input.remains.in = tidak dapat menghapus direktori input { $code_vad }: input masih digunakan
 
 journal.cli.transcribe.error.vad.could.not.send.vad.request.error = tidak dapat mengirim permintaan { $code_vad }: { $error }
 
@@ -2924,7 +2924,7 @@ journal.cli.transcribe.error.vad.vad.error.response.violates.its.schema = respon
 
 journal.cli.transcribe.error.vad.vad.error.response.was.not.json.error = respons kesalahan { $code_vad } bukan { $code_json }: { $error }
 
-journal.cli.transcribe.error.vad.vad.helper.stdin.was.unavailable = helper { $code_vad } tidak dapat mengakses { $code_stdin }
+journal.cli.transcribe.error.vad.vad.helper.stdin.was.unavailable = { $code_stdin } helper { $code_vad } tidak tersedia
 
 journal.cli.transcribe.error.vad.vad.helper.terminated.without.an.exit.code = helper { $code_vad } berhenti tanpa kode keluar
 
@@ -2932,7 +2932,7 @@ journal.cli.transcribe.error.vad.vad.response.has.an.unknown.schema = respons { 
 
 journal.cli.transcribe.error.vad.vad.response.has.no.boolean.has.speech = respons { $code_vad } tidak memiliki boolean { $code_has_speech }
 
-journal.cli.transcribe.error.vad.vad.response.has.no.non.empty.field = respons { $code_vad } tidak memiliki { $field } tidak kosong
+journal.cli.transcribe.error.vad.vad.response.has.no.non.empty.field = respons { $code_vad } tidak memiliki { $field } yang tidak kosong
 
 journal.cli.transcribe.error.vad.vad.response.has.no.non.negative.finite.field = respons { $code_vad } tidak memiliki { $field } berhingga non-negatif
 
@@ -2968,11 +2968,11 @@ journal.cli.transcribe.error.windows.cleanup.contended = admisi pembersihan help
 
 journal.cli.transcribe.error.windows.cleanup.pending = pembersihan helper dengan batas sebelumnya memblokir admisi
 
-journal.cli.transcribe.error.windows.current.directory.not.directory = direktori saat ini helper dengan batas bukan direktori
+journal.cli.transcribe.error.windows.current.directory.not.directory = direktori kerja helper dengan batas bukan direktori
 
-journal.cli.transcribe.error.windows.current.directory.outside.package = direktori saat ini helper dengan batas berada di luar direktori root paketnya
+journal.cli.transcribe.error.windows.current.directory.outside.package = direktori kerja helper dengan batas berada di luar direktori root paketnya
 
-journal.cli.transcribe.error.windows.current.directory.unavailable = direktori saat ini helper dengan batas tidak dapat dikanonisasi
+journal.cli.transcribe.error.windows.current.directory.unavailable = direktori kerja helper dengan batas tidak dapat dikanonisasi
 
 journal.cli.transcribe.error.windows.deadline.exceeded = helper dengan batas tidak selesai sebelum batas waktunya
 
@@ -2990,7 +2990,7 @@ journal.cli.transcribe.error.windows.io.worker.start.failed = proses pekerja { $
 
 journal.cli.transcribe.error.windows.job.not.quiescent = penyelesaian helper dengan batas tidak memastikan kondisi tenang Job
 
-journal.cli.transcribe.error.windows.launch.failed = helper dengan batas gagal sebelum identitas anak milik proses tersedia
+journal.cli.transcribe.error.windows.launch.failed = helper dengan batas gagal sebelum identitas proses anak miliknya tersedia
 
 journal.cli.transcribe.error.windows.launch.finalization.failed = finalisasi peluncuran native gagal: { $detail }
 
@@ -3004,7 +3004,7 @@ journal.cli.transcribe.error.windows.package.root.unavailable = direktori root p
 
 journal.cli.transcribe.error.windows.path.environment.refused = lingkungan helper dengan batas tidak boleh memuat { $code_path }
 
-journal.cli.transcribe.error.windows.path.not.representable = jalur tidak dapat direpresentasikan oleh batas perintah Windows native terkelola
+journal.cli.transcribe.error.windows.path.not.representable = jalur helper dengan batas tidak dapat direpresentasikan oleh batas perintah Windows terkelola
 
 journal.cli.transcribe.error.windows.process.observation.failed = observasi proses helper dengan batas gagal
 
@@ -3030,7 +3030,7 @@ journal.cli.transcribe.error.writer.durations.s.count.does.not.match.shape = jum
 
 journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $code_durations_s } harus berupa nilai { $code_f32 } berhingga
 
-journal.cli.transcribe.error.writer.encoder.must.be.nonempty = encoder harus tidak kosong
+journal.cli.transcribe.error.writer.encoder.must.be.nonempty = encoder tidak boleh kosong
 
 journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } harus berupa boolean
 
@@ -3058,15 +3058,15 @@ journal.cli.transcribe.error.writer.noisy.s.is.required.when.noisy.rms.is.presen
 
 journal.cli.transcribe.error.writer.npz.cancelled = dibatalkan
 
-journal.cli.transcribe.error.writer.npz.count = { $code_npz } memiliki jumlah anggota yang tidak terduga
+journal.cli.transcribe.error.writer.npz.count = { $code_npz } memiliki jumlah file yang tidak terduga
 
-journal.cli.transcribe.error.writer.npz.members = anggota { $code_npz } tidak cocok dengan kontrak file pendamping transkrip
+journal.cli.transcribe.error.writer.npz.members = file di dalam { $code_npz } tidak cocok dengan kontrak file pendamping transkrip
 
-journal.cli.transcribe.error.writer.npz.missing = anggota { $code_npz } { $name } tidak ditemukan
+journal.cli.transcribe.error.writer.npz.missing = file { $name } di dalam { $code_npz } tidak ditemukan
 
 journal.cli.transcribe.error.writer.npz.parent = tujuan npz tidak memiliki direktori induk
 
-journal.cli.transcribe.error.writer.npz.readback = anggota { $code_npz } { $name } gagal dibaca ulang dengan cocok
+journal.cli.transcribe.error.writer.npz.readback = file { $name } di dalam { $code_npz } tidak cocok saat dibaca ulang
 
 journal.cli.transcribe.error.writer.output.path.has.no.parent = jalur output tidak memiliki direktori induk
 
@@ -3082,9 +3082,9 @@ journal.cli.transcribe.error.writer.prior.jsonl.snapshot.is.missing = snapshot j
 
 journal.cli.transcribe.error.writer.prior.npz.snapshot.is.missing = snapshot npz sebelumnya tidak ditemukan
 
-journal.cli.transcribe.error.writer.prior.restore.refused = pemulihan sebelumnya ditolak
+journal.cli.transcribe.error.writer.prior.restore.refused = pemulihan versi sebelumnya ditolak
 
-journal.cli.transcribe.error.writer.private.stage.is.missing = tahap internal tidak ditemukan
+journal.cli.transcribe.error.writer.private.stage.is.missing = file penyiapan internal tidak ditemukan
 
 journal.cli.transcribe.error.writer.private.transcript.copy.did.not.match.the.staged.file = salinan transkrip internal tidak cocok dengan file yang disiapkan
 
@@ -3116,7 +3116,7 @@ journal.cli.transcribe.error.writer.stage.path.is.a.symlink = jalur penyiapan ad
 
 journal.cli.transcribe.error.writer.stage.path.is.not.a.private.directory = jalur penyiapan bukan direktori internal
 
-journal.cli.transcribe.error.writer.stale.npz.unlink.refused = pelepasan kaitan npz usang ditolak
+journal.cli.transcribe.error.writer.stale.npz.unlink.refused = penghapusan npz usang ditolak
 
 journal.cli.transcribe.error.writer.statement = ucapan { $index }: { $detail }
 
@@ -3126,17 +3126,17 @@ journal.cli.transcribe.error.writer.statement.id.is.not.a.transcript.statement.i
 
 journal.cli.transcribe.error.writer.statement.id.is.outside.i32 = ID ucapan berada di luar { $code_i32 }
 
-journal.cli.transcribe.error.writer.statement.id.missing = ucapan { $index } kehilangan ID
+journal.cli.transcribe.error.writer.statement.id.missing = ucapan { $index } tidak memiliki ID
 
 journal.cli.transcribe.error.writer.statement.ids.count.does.not.match.shape = jumlah { $code_statement_ids } tidak cocok dengan bentuk
 
 journal.cli.transcribe.error.writer.statement.ids.must.be.unique = ID ucapan harus unik
 
-journal.cli.transcribe.error.writer.statement.text.ended.before.its.trimmed.length = teks ucapan berakhir sebelum panjang setelah pemangkasan
+journal.cli.transcribe.error.writer.statement.text.ended.before.its.trimmed.length = teks ucapan berakhir sebelum mencapai panjang setelah pemangkasan
 
 journal.cli.transcribe.error.writer.statement.text.is.not.valid.utf8 = teks ucapan bukan { $code_utf_8 } yang valid
 
-journal.cli.transcribe.error.writer.text.must.be.a.nonempty.string = teks harus berupa string tidak kosong
+journal.cli.transcribe.error.writer.text.must.be.a.nonempty.string = teks harus berupa string yang tidak kosong
 
 journal.cli.transcribe.error.writer.turn.audio.duration.s.must.be.non.negative = { $code_audio_duration_s } harus bernilai non-negatif
 
@@ -3192,7 +3192,7 @@ journal.cli.transcribe.error.writer.zip.local.signature.at.header.start = tanda 
 
 journal.cli.transcribe.error.writer.zip.raw.and.exposed.central.populations.disagree = populasi pusat mentah dan yang terekspos tidak cocok
 
-journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip = anggota pusat mentah hilang dari indeks ZIP
+journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip = file pusat mentah hilang dari indeks ZIP
 
 journal.cli.transcribe.error.writer.zip.repeated.exposed.central.coordinate = koordinat pusat yang terekspos berulang
 
@@ -3202,17 +3202,17 @@ journal.cli.transcribe.error.writer.zip.unicode.path.extra.is.not.utf8 = extra j
 
 journal.cli.transcribe.error.writer.zip.unicode.path.extra.too.small = extra jalur Unicode terlalu kecil
 
-journal.cli.transcribe.error.writer.zip.unproved = nama anggota ZIP { $index } belum terbukti: { $detail }
+journal.cli.transcribe.error.writer.zip.unproved = nama file { $index } di dalam ZIP tidak terbukti: { $detail }
 
 journal.cli.transcribe.error.writer.zip.unreadable = arsip ZIP tidak dapat dibaca: { $detail }
 
-journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = bentrok nama anggota ZIP: { $name }
+journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = bentrok nama file di dalam ZIP: { $name }
 
-journal.cli.transcribe.feed.failure = umpan kumpulan kemungkinan pembicara gagal untuk { $path }: { $detail }
+journal.cli.transcribe.feed.failure = pengisian kumpulan kemungkinan pembicara gagal untuk { $path }: { $detail }
 
 journal.cli.transcribe.feed.parse = gagal mengurai transkrip: { $detail }
 
-journal.cli.transcribe.feed.pool.lock = kunci kumpulan kemungkinan pembicara gagal: { $detail }
+journal.cli.transcribe.feed.pool.lock = penguncian kumpulan kemungkinan pembicara gagal: { $detail }
 
 journal.cli.transcribe.feed.pool.read = pembacaan kumpulan kemungkinan pembicara gagal: { $detail }
 
@@ -3300,19 +3300,19 @@ journal.cli.transcribe.sound.helper.unresolved = helper ced belum terselesaikan:
 
 journal.cli.transcribe.sound.helper.windows = CED memerlukan pemanggil host Windows
 
-journal.cli.transcribe.sound.package.platform = platform CED tidak didukung { $os }/{ $arch }
+journal.cli.transcribe.sound.package.platform = platform CED { $os }/{ $arch } tidak didukung
 
 journal.cli.transcribe.sound.package.windows.runtime = verifikasi paket CED Windows memerlukan runtime Windows
 
 journal.cli.transcribe.sound.prepare = penandaan suara tidak dapat menyiapkan audio: { $error }
 
-journal.cli.transcribe.sound.probe.helper.exit.code = helper uji koneksi ced keluar dengan kode { $code }: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.code = helper probe ced keluar dengan kode { $code }: { $stderr }
 
-journal.cli.transcribe.sound.probe.helper.exit.stopped = helper uji koneksi ced dihentikan sebelum selesai: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.stopped = helper probe ced dihentikan sebelum selesai: { $stderr }
 
-journal.cli.transcribe.sound.probe.helper.unexpected = helper uji koneksi ced mengembalikan respons tidak terduga: { $response }
+journal.cli.transcribe.sound.probe.helper.unexpected = helper probe ced mengembalikan respons tidak terduga: { $response }
 
-journal.cli.transcribe.sound.probe.unexpected = uji koneksi ced mengembalikan respons tidak terduga: { $response }
+journal.cli.transcribe.sound.probe.unexpected = probe ced mengembalikan respons tidak terduga: { $response }
 
 journal.cli.transcribe.sound.schema = penandaan suara mengembalikan skema respons tidak terduga
 
@@ -3320,7 +3320,7 @@ journal.cli.transcribe.sound.unsupported = penanda suara dinonaktifkan: aset ced
 
 journal.cli.transcribe.sound.window.count = penandaan suara mengembalikan jumlah jendela tidak terduga
 
-journal.cli.transcribe.sound.window.ok = penandaan suara mengembalikan jendela yang kehilangan kolom { $field }
+journal.cli.transcribe.sound.window.ok = penandaan suara mengembalikan jendela tanpa kolom { $field }
 
 journal.cli.transcribe.sound.windows.launch = peluncuran helper CED gagal: { $error }
 
@@ -3334,7 +3334,7 @@ journal.cli.transcribe.sound.windows.package.parent = file executable yang berja
 
 journal.cli.transcribe.sound.windows.package.root = direktori bin paket tidak memiliki direktori root paket
 
-journal.cli.transcribe.sound.windows.probe = helper CED mengembalikan respons uji koneksi tidak valid
+journal.cli.transcribe.sound.windows.probe = helper CED mengembalikan respons probe yang tidak valid
 
 journal.cli.transcribe.sound.windows.root = { $variable } belum diatur
 
@@ -3346,7 +3346,7 @@ journal.cli.transcribe.stage.confidential.verification.clear = verifikasi transk
 
 journal.cli.transcribe.stage.confidential.verification.record = verifikasi transkripsi rahasia tidak tercatat untuk { $path }: { $error }
 
-journal.cli.transcribe.stage.embedded.missing.draft = penelusuran pengenalan tidak memiliki antrean di disk draf
+journal.cli.transcribe.stage.embedded.missing.draft = penelusuran pengenalan tidak memiliki antrean di disk untuk draf
 
 journal.cli.transcribe.stage.embedded.range.missing = rentang giliran bicara yang digabung tidak ada
 
