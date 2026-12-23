@@ -180,8 +180,6 @@ journal.window.backup.copy.action.labels.finishing.task = काम रुक �
 
 journal.window.backup.copy.action.labels.pause = बैकअप रोकें
 
-journal.window.backup.copy.action.labels.restore = रीस्टोर करें
-
 journal.window.backup.copy.action.labels.resume = बैकअप फिर शुरू करें
 
 journal.window.backup.copy.action.labels.rotate.key = रिकवरी कुंजी बदलें
@@ -716,19 +714,11 @@ journal.window.backup.copy.restore.hosted.key.label = आपकी रिकव�
 
 journal.window.backup.copy.restore.hosted.key.reassurance = यह जर्नल आपकी कुंजी इस्तेमाल करता है और उसे { $slot1 } को कभी नहीं भेजता।
 
-journal.window.backup.copy.restore.hosted.key.required = जारी रखने से पहले अपनी रिकवरी कुंजी दर्ज करें।
-
-journal.window.backup.copy.restore.hosted.lane.intro = अपनी रिकवरी कुंजी दर्ज करें, फिर सेवा पोर्टल में साइन इन करें और रीस्टोर की पुष्टि करें।
-
-journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } से रीस्टोर करें
-
 journal.window.backup.copy.restore.hosted.operated.desc = { $slot1 } के संचालन वाला स्टोरेज, जिस तक सेवा पोर्टल से पहुँचते हैं।
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = साइन इन की विंडो नहीं खुली। फिर कोशिश करें और देखें कि ब्राउज़र ने उसे रोका तो नहीं।
 
 journal.window.backup.copy.restore.hosted.primary = रीस्टोर करने के लिए साइन इन करें →
-
-journal.window.backup.copy.restore.hosted.reopen = साइन इन फिर खोलें
 
 journal.window.backup.copy.restore.hosted.state.b = सेवा पोर्टल में रीस्टोर के लिए आपकी अनुमति की प्रतीक्षा है…
 
@@ -848,8 +838,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = इस तरह का स्टोरेज समर्थित नहीं है
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = होस्ट किए गए रीस्टोर की तैयारी का तरीका इस्तेमाल करें
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = रीस्टोर शुरू नहीं हो सका।
@@ -873,8 +861,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = एन्क्रिप्टेड बैकअप से रीस्टोर पूरा नहीं हुआ।
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = यह जर्नल पहले से ही sol pbc के संचालन वाले एन्क्रिप्टेड बैकअप से जुड़ा है।
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = इस जर्नल को पहले होस्ट किए गए बैकअप से रीस्टोर करने का काम आगे सौंपना होगा।
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = वहाँ का एक बैकअप इस जर्नल की कुंजी से नहीं खुलता
 

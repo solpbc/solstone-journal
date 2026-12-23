@@ -152,8 +152,6 @@ journal.window.backup.copy.action.labels.finishing.task = လုပ်ငန်�
 
 journal.window.backup.copy.action.labels.pause = အရန်သိမ်းခြင်း ခေတ္တရပ်
 
-journal.window.backup.copy.action.labels.restore = ပြန်ယူ
-
 journal.window.backup.copy.action.labels.resume = အရန်သိမ်းခြင်း ပြန်စ
 
 journal.window.backup.copy.action.labels.rotate.key = ပြန်ရယူကီး အစားထိုး
@@ -688,19 +686,11 @@ journal.window.backup.copy.restore.hosted.key.label = ပြန်ရယူက�
 
 journal.window.backup.copy.restore.hosted.key.reassurance = ဤဂျာနယ်က ကီးကို သုံးပြီး { $slot1 } သို့ လုံးဝ မပို့ပါ။
 
-journal.window.backup.copy.restore.hosted.key.required = ဆက်မလုပ်မီ ပြန်ရယူကီးကို ထည့်ပါ။
-
-journal.window.backup.copy.restore.hosted.lane.intro = ပြန်ရယူကီး ထည့်ပါ။ ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်ပြီး ပြန်ယူရန် အတည်ပြုပါ။
-
-journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } မှ ပြန်ယူ
-
 journal.window.backup.copy.restore.hosted.operated.desc = ဝန်ဆောင်မှုစာမျက်နှာမှတစ်ဆင့် { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာသို့ ချိတ်ဆက်သည်။
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = ဝင်ရောက်ရန် ဝင်းဒိုး မပွင့်ပါ။ ဘရောက်ဇာက ပိတ်ဆို့ထားခြင်း ရှိမရှိ စစ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.copy.restore.hosted.primary = ပြန်ယူရန် ဝင် →
-
-journal.window.backup.copy.restore.hosted.reopen = ဝင်ရောက်ရန် ဝင်းဒိုး ပြန်ဖွင့်
 
 journal.window.backup.copy.restore.hosted.state.b = ဝန်ဆောင်မှုစာမျက်နှာတွင် ပြန်ယူရန် အတည်ပြုမည့်အချိန်ကို စောင့်နေသည်…
 
@@ -814,8 +804,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = ဤအရန်သိမ်းရာ အမျိုးအစားကို မသုံးနိုင်ပါ
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် ပြင်ဆင်မှုကို သုံးပါ
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = ပြန်ယူခြင်း မစနိုင်ခဲ့ပါ။
@@ -839,8 +827,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ ပြန်ယူခြင်း မပြီးခဲ့ပါ။
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ဤဂျာနယ်ကို sol pbc လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူနှင့် ချိတ်ထားပြီးဖြစ်သည်။
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ဤဂျာနယ်က ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို ဦးစွာ စရမည်။
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = ထိုနေရာရှိ အရန်မိတ္တူကို ဤဂျာနယ်၏ ကီးဖြင့် ဖွင့်မရပါ
 

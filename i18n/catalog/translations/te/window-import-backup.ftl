@@ -198,8 +198,6 @@ journal.window.backup.copy.action.labels.finishing.task = పని ఆగుత
 
 journal.window.backup.copy.action.labels.pause = బ్యాకప్ పాజ్ చేయండి
 
-journal.window.backup.copy.action.labels.restore = రీస్టోర్ చేయండి
-
 journal.window.backup.copy.action.labels.resume = బ్యాకప్ కొనసాగించండి
 
 journal.window.backup.copy.action.labels.rotate.key = రికవరీ కీని మార్చండి
@@ -734,19 +732,11 @@ journal.window.backup.copy.restore.hosted.key.label = మీ రికవరీ 
 
 journal.window.backup.copy.restore.hosted.key.reassurance = ఈ జర్నల్ మీ కీని వాడుతుంది, దాన్ని { $slot1 } కు ఎప్పుడూ పంపదు.
 
-journal.window.backup.copy.restore.hosted.key.required = కొనసాగించడానికి ముందు మీ రికవరీ కీని ఇవ్వండి.
-
-journal.window.backup.copy.restore.hosted.lane.intro = మీ రికవరీ కీ ఇవ్వండి, తర్వాత సేవల పోర్టల్‌లో సైన్ ఇన్ చేసి రీస్టోర్ నిర్ధారించండి.
-
-journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } నుండి రీస్టోర్ చేయండి
-
 journal.window.backup.copy.restore.hosted.operated.desc = సేవల పోర్టల్ ద్వారా { $slot1 } నిర్వహించే నిల్వకు కనెక్ట్ అవుతుంది.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = సైన్-ఇన్ విండో తెరవలేదు. మళ్ళీ ప్రయత్నించండి, మీ బ్రౌజర్ దాన్ని అడ్డుకుందో లేదో సరిచూడండి.
 
 journal.window.backup.copy.restore.hosted.primary = రీస్టోర్ చేయడానికి సైన్ ఇన్ చేయండి →
-
-journal.window.backup.copy.restore.hosted.reopen = సైన్-ఇన్ మళ్ళీ తెరవండి
 
 journal.window.backup.copy.restore.hosted.state.b = సేవల పోర్టల్‌లో మీరు రీస్టోర్ ఆమోదించడానికి వేచి ఉంది…
 
@@ -868,8 +858,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = ఈ backendకు మద్దతు లేదు
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = హోస్ట్ చేసిన రీస్టోర్ సిద్ధం చేసే ఫ్లోను ఉపయోగించండి
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = రీస్టోర్ స్టార్ట్ కాలేదు.
@@ -893,8 +881,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నుండి రీస్టోర్ పూర్తి కాలేదు.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ఈ జర్నల్ ఇప్పటికే sol pbc నిర్వహించే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు లింక్ అయి ఉంది.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ఈ జర్నల్ ముందు తన హోస్ట్ చేసిన రీస్టోర్ హ్యాండాఫ్ స్టార్ట్ చేయాలి.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = అక్కడి బ్యాకప్ ఈ జర్నల్ కీతో తెరవదు
 

@@ -152,8 +152,6 @@ journal.window.backup.copy.action.labels.finishing.task = กำลังหย�
 
 journal.window.backup.copy.action.labels.pause = พักการสำรองข้อมูล
 
-journal.window.backup.copy.action.labels.restore = กู้คืน
-
 journal.window.backup.copy.action.labels.resume = สำรองข้อมูลต่อ
 
 journal.window.backup.copy.action.labels.rotate.key = เปลี่ยนคีย์กู้คืน
@@ -688,19 +686,11 @@ journal.window.backup.copy.restore.hosted.key.label = คีย์กู้ค�
 
 journal.window.backup.copy.restore.hosted.key.reassurance = journal นี้ใช้คีย์ของคุณและจะไม่ส่งไปยัง { $slot1 }
 
-journal.window.backup.copy.restore.hosted.key.required = ป้อนคีย์กู้คืนก่อนดำเนินการต่อ
-
-journal.window.backup.copy.restore.hosted.lane.intro = ป้อนคีย์กู้คืน แล้วลงชื่อเข้าใช้หน้าบริการและยืนยันการกู้คืน
-
-journal.window.backup.copy.restore.hosted.lane.title = กู้คืนจาก { $slot1 }
-
 journal.window.backup.copy.restore.hosted.operated.desc = พื้นที่จัดเก็บที่ { $slot1 } ดูแล เข้าถึงผ่านหน้าบริการ
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = หน้าต่างลงชื่อเข้าใช้ไม่เปิดขึ้น ลองอีกครั้งและตรวจสอบว่าเบราว์เซอร์บล็อกหน้าต่างหรือไม่
 
 journal.window.backup.copy.restore.hosted.primary = ลงชื่อเข้าใช้เพื่อกู้คืน →
-
-journal.window.backup.copy.restore.hosted.reopen = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
 
 journal.window.backup.copy.restore.hosted.state.b = กำลังรอให้คุณอนุมัติการกู้คืนในหน้าบริการ…
 
@@ -814,8 +804,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = ไม่รองรับพื้นที่จัดเก็บประเภทนี้
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ใช้ขั้นตอนเตรียมกู้คืนจากระบบที่โฮสต์
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = เริ่มกู้คืนไม่ได้
@@ -839,8 +827,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = กู้คืนจากข้อมูลสำรองที่เข้ารหัสไม่เสร็จ
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = journal นี้เชื่อมโยงกับข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย sol pbc แล้ว
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = journal นี้ต้องเริ่มขั้นตอนส่งต่อการกู้คืนจากระบบที่โฮสต์ก่อน
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = คีย์ของ journal นี้เปิดข้อมูลสำรองที่นั่นไม่ได้
 

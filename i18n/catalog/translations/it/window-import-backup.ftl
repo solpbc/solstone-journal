@@ -198,8 +198,6 @@ journal.window.backup.copy.action.labels.finishing.task = arresto dell'attività
 
 journal.window.backup.copy.action.labels.pause = metti in pausa il backup
 
-journal.window.backup.copy.action.labels.restore = ripristina
-
 journal.window.backup.copy.action.labels.resume = riprendi il backup
 
 journal.window.backup.copy.action.labels.rotate.key = sostituisci la chiave di ripristino
@@ -708,19 +706,11 @@ journal.window.backup.copy.restore.hosted.key.label = la tua chiave di ripristin
 
 journal.window.backup.copy.restore.hosted.key.reassurance = questo diario usa la tua chiave e non la invia mai a { $slot1 }.
 
-journal.window.backup.copy.restore.hosted.key.required = inserisci la tua chiave di ripristino prima di continuare.
-
-journal.window.backup.copy.restore.hosted.lane.intro = inserisci la tua chiave di ripristino, poi accedi al portale dei servizi e conferma il ripristino.
-
-journal.window.backup.copy.restore.hosted.lane.title = ripristina da { $slot1 }
-
 journal.window.backup.copy.restore.hosted.operated.desc = spazio di archiviazione che { $slot1 } gestisce, a cui ti connetti dal portale dei servizi.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = la finestra di accesso non si è aperta. riprova, e controlla se il tuo browser l'ha bloccata.
 
 journal.window.backup.copy.restore.hosted.primary = accedi per ripristinare →
-
-journal.window.backup.copy.restore.hosted.reopen = riapri la finestra di accesso
 
 journal.window.backup.copy.restore.hosted.state.b = in attesa che tu approvi il ripristino nel portale dei servizi…
 
@@ -839,8 +829,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = tipo di archiviazione non supportato
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = usa il flusso di preparazione del ripristino ospitato
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = non è stato possibile usare uno di quei valori.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = non è stato possibile avviare il ripristino.
@@ -864,8 +852,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = il ripristino dal backup cifrato non è finito.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = questo diario è già collegato al backup cifrato, gestito da sol pbc.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Questo diario deve prima avviare il passaggio del ripristino ospitato.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = un backup lì non si apre con la chiave di questo diario
 
