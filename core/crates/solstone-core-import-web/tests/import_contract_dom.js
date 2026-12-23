@@ -855,7 +855,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     async away() { page.hide(true); await settle(); page.hide(false); await settle(); },
     // As the shell does it: "lock now", the time limit or an expired PIN.
     async lock() {
-      window.solDashboardLock = { covered: true, beforeNavigation: async () => true };
+      window.solDashboardLock = { covered: true, beforeNavigation: async () => 'open' };
       window.fire({ type: 'sol-dashboard-pin-needed' });
       window.fire({ type: 'sol-dashboard-lock-engaged' });
       window.SolWrites.lock();
