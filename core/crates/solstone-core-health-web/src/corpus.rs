@@ -576,13 +576,6 @@ async fn reprocess_with_no_engine_returns_bad_request_without_transport() {
     assert_eq!(calls.get(), 0);
 }
 
-#[test]
-fn health_js_includes_already_complete_and_current_degraded_status_tokens() {
-    let script = include_str!("../assets/static/health.js");
-    assert!(script.contains("result.status === 'already_complete'"));
-    assert!(script.contains("result.status === 'current_degraded'"));
-}
-
 #[tokio::test]
 async fn ac6_absent_and_unparseable_stats_share_the_unknown_backlog() {
     async fn backlog(phase: &str) -> Value {
