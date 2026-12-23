@@ -3428,10 +3428,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] ဤအပိုင်းတွင် တည်နေရာသာ ရှိသည်: တိုင်းတာချက် { $readings } ခု။
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-       *[other] { $start_time } · တိုင်းတာချက် { $readings } ခု
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
        *[other] တည်နေရာ အပိုင်း { $segments } ပိုင်း ပြ
     }

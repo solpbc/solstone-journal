@@ -1347,6 +1347,117 @@ test('sharing: a return reads again what is open, and leaves what is half typed'
   assert.ok(env.q('[data-share-link="l2"]'));
 });
 
+const quantity = (env, n) => ['quantity', env.win.JournalI18n.cardinalQuantity(n)];
+const says = (env, selector, key, args) => assert.ok(
+  plain(env.q(selector).textContent).includes(env.win.JournalI18n.render(`journal.window.facets.experiences.${key}`, args)),
+  `${selector} says ${key}`,
+);
+const inside = (id, overrides = {}) => ({ ...part(id), facet: 'work', hidden: false, missing: false, ...overrides });
+const holding = (...parts) => ({ activities: parts.map((act) => act.ref), hydrated: { activities: parts } });
+
+// Opens an experience over `parts` and hides it. The journal then lists what is
+// left, and still answers for the one hidden.
+async function hidden(parts, lose = null) {
+  const before = experience('standup', { summary: 'a story', ...holding(...parts) });
+  const env = await createPage({ list: listOf([before, experience('chores')]) });
+  const make = (hide) => () => {
+    const now = { ...before, hidden: hide };
+    env.list = listOf(hide ? [experience('chores')] : [before, experience('chores')]);
+    env.answers[DETAIL] = { experience: now };
+    return hide && lose ? lose() : { experience: now };
+  };
+  env.answers[recordUrl('standup', 'mute')] = make(true);
+  env.answers[recordUrl('standup', 'unmute')] = make(false);
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-exp-hide]');
+  return env;
+}
+
+test('hiding says once what still shows, and undo brings the experience back', async () => {
+  for (const lose of [null, ...LOST]) {
+    const env = await hidden([inside('a'), inside('b'), inside('c', { hidden: true })], lose);
+    says(env, '[data-exp-receipt]', 'hide.activities.shown', [quantity(env, 2), ['count', '2']]);
+    assert.strictEqual(env.doc.querySelectorAll('[role="status"]').filter((el) => !el.hidden).length, 1, 'one message');
+    assert.ok(env.q('[data-exp-unhide]'), 'the experience keeps a way back of its own');
+    assert.deepStrictEqual(env.cards(), ['chores']);
+
+    await env.click('[data-exp-receipt-undo]');
+    assert.deepStrictEqual(env.posts.map((post) => post.url), [recordUrl('standup', 'mute'), recordUrl('standup', 'unmute')]);
+    assert.deepStrictEqual(env.cards(), ['standup', 'chores']);
+    assert.ok(env.q('[data-exp-hide]'));
+    assert.ok(env.q('[data-exp-receipt]').hidden);
+  }
+});
+
+test('an undo nobody can confirm keeps the message, and its undo', async () => {
+  for (const lose of LOST) {
+    const env = await hidden([inside('a')]);
+    env.answers[recordUrl('standup', 'unmute')] = lose;
+    await env.click('[data-exp-receipt-undo]');
+    assert.ok(unsure(env));
+    says(env, '[data-exp-receipt]', 'hide.activities.shown', [quantity(env, 1), ['count', '1']]);
+    assert.ok(env.q('[data-exp-receipt-undo]'));
+  }
+});
+
+test('the message leads to the activities that still show', async () => {
+  const one = await hidden([inside('a', { hidden: true }), inside('b')]);
+  says(one, '[data-exp-receipt]', 'hide.activities.shown', [quantity(one, 1), ['count', '1']]);
+  assert.strictEqual(one.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work#work/b`);
+
+  const several = await hidden([inside('a'), inside('b')]);
+  await several.click('[data-exp-card-id="chores"]');
+  await several.click('[data-exp-receipt-activities]');
+  assert.ok(several.q('[data-exp-provenance]').open);
+  assert.strictEqual(several.doc.querySelectorAll('[data-exp-prov-card]').length, 2);
+  assert.ok(several.doc.activeElement === several.q('[data-exp-prov-card="0"]'), 'it takes the focus there');
+});
+
+test('an experience whose activities are hidden or gone does not say they show', async () => {
+  const env = await hidden([inside('a', { hidden: true }), inside('b', { missing: true })]);
+  says(env, '[data-exp-receipt]', 'hide.activities.none');
+  assert.ok(!env.q('[data-exp-receipt-activities]'));
+  assert.ok(env.q('[data-exp-receipt-undo]'));
+});
+
+test('an experience hidden earlier says so and can be unhidden', async () => {
+  const env = await createPage({ list: listOf([experience('standup', { hidden: true })]) });
+  await env.click('[data-exp-card-id="standup"]');
+  says(env, '.exp-detail-meta', 'cue.hidden');
+  assert.ok(env.q('[data-exp-receipt]').hidden);
+  assert.ok(env.q('[data-exp-unhide]'));
+});
+
+test('an experience with no story says whether one is coming, over its open activities', async () => {
+  const parts = holding(inside('a'));
+  const env = await createPage({
+    list: listOf([
+      experience('coming', { ...parts, story_pending: true }),
+      experience('none', { ...parts, story_pending: false }),
+      // A journal that doesn't say promises nothing.
+      experience('unsaid', parts),
+      experience('told', { ...parts, summary: 'a story' }),
+      experience('moments', { ...parts, moments: [MOMENT] }),
+    ]),
+  });
+  for (const [id, state] of [['coming', 'waiting'], ['none', 'none'], ['unsaid', 'none'], ['told', null], ['moments', null], ['coming', 'waiting']]) {
+    await env.click(`[data-exp-card-id="${id}"]`);
+    assert.strictEqual(env.q('[data-exp-story]')?.getAttribute('data-exp-story') ?? null, state, id);
+    if (state) says(env, '[data-exp-story]', `story.${state}`);
+    assert.strictEqual(env.q('[data-exp-provenance]').open, state !== null, id);
+  }
+});
+
+test('a list the owner closed stays closed when its experience is drawn again', async () => {
+  const env = await createPage({ list: listOf([experience('standup', holding(inside('a')))]) });
+  await env.click('[data-exp-card-id="standup"]');
+  env.q('[data-exp-provenance]').open = false;
+  await env.fire('[data-exp-provenance]', 'toggle');
+  await env.click('[data-exp-edit]');
+  await env.click('[data-exp-edit-cancel]');
+  assert.strictEqual(env.q('[data-exp-provenance]').open, false);
+});
+
 (async () => {
   let failed = 0;
   for (const t of tests) {
