@@ -72,6 +72,40 @@ pub(crate) fn teardown_restic_at(host: &str, port: u16) -> bool {
     stand_ins.keys().any(|key| key.starts_with(&server))
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+static LOOPBACK: Mutex<std::collections::BTreeSet<std::net::SocketAddr>> =
+    Mutex::new(std::collections::BTreeSet::new());
+
+/// A test's own server on this machine, which requests may reach until this is
+/// dropped. The package's resolver is the one part of a request left out.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[must_use]
+pub struct LoopbackAddress(std::net::SocketAddr);
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn hold_loopback_address(address: std::net::SocketAddr) -> LoopbackAddress {
+    assert!(address.ip().is_loopback(), "{address} is not this machine");
+    LOOPBACK.lock().unwrap().insert(address);
+    LoopbackAddress(address)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+impl Drop for LoopbackAddress {
+    fn drop(&mut self) {
+        LOOPBACK.lock().unwrap().remove(&self.0);
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn loopback_address_held(host: &str, port: u16) -> bool {
+    host.parse().is_ok_and(|address| {
+        LOOPBACK
+            .lock()
+            .unwrap()
+            .contains(&std::net::SocketAddr::new(address, port))
+    })
+}
+
 /// Install the actual packaged closure for a native libtest process. This uses
 /// the same immutable pin, manifest, receipt and load-closure checks as startup.
 #[cfg(target_os = "android")]

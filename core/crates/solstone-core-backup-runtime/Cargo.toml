@@ -72,6 +72,7 @@ plist.workspace = true
 
 [dev-dependencies]
 solstone-core-distribution.workspace = true
+solstone-core-backup = { workspace = true, features = ["test-support"] }
 solstone-core-journal-io = { workspace = true, features = ["test-hooks"] }
 solstone-core-backup-runtime = { path = ".", features = ["test-support"] }
 

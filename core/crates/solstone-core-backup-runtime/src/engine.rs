@@ -5244,6 +5244,8 @@ mod tests {
     }
 
     #[cfg(feature = "full-tests")]
+    mod running_archive;
+
     mod archive_admission {
         use super::*;
         use solstone_core_backup::archive_admission::ArchiveCancellation;

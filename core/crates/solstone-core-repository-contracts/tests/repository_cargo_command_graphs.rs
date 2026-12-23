@@ -284,14 +284,19 @@ fn ac16_settings_adds_no_native_linkage() {
 const BACKUP: &str = "solstone-core-backup";
 const BACKUP_STAND_IN: &str = "test-support";
 
-/// Whether a resolved build turns on the scripted restic. Several packages at
-/// once resolve to every feature any of them turns on.
+/// Tests can also send a request to a server of their own, through this crate's
+/// feature of the same name.
+const BACKUP_RUNTIME: &str = "solstone-core-backup-runtime";
+
+/// Whether a resolved build turns on what tests put in place of an owner's
+/// backup tool or backup service. Several packages at once resolve to every
+/// feature any of them turns on.
 fn resolves_the_backup_stand_in(
     manifest: &str,
     packages: &BTreeSet<String>,
     features: &str,
     edges: &str,
-) -> bool {
+) -> [bool; 2] {
     let mut command = Command::new("cargo");
     command.args([
         "tree",
@@ -323,22 +328,25 @@ fn resolves_the_backup_stand_in(
         String::from_utf8_lossy(&tree.stderr)
     );
     let tree = String::from_utf8(tree.stdout).expect("cargo tree output is UTF-8");
-    let turned_on = tree
-        .lines()
-        .filter(|line| line.split(' ').next() == Some(BACKUP))
-        .map(|line| line.split('|').nth(1).expect("a list of features"))
-        .collect::<BTreeSet<_>>();
-    assert!(
-        !turned_on.is_empty(),
-        "{manifest} no longer builds {BACKUP}, so this looks at nothing"
-    );
-    turned_on
-        .iter()
-        .any(|features| features.split(',').any(|name| name == BACKUP_STAND_IN))
+    [BACKUP, BACKUP_RUNTIME].map(|package| {
+        let turned_on = tree
+            .lines()
+            .filter(|line| line.split(' ').next() == Some(package))
+            .map(|line| line.split('|').nth(1).expect("a list of features"))
+            .collect::<BTreeSet<_>>();
+        assert!(
+            !turned_on.is_empty(),
+            "{manifest} no longer builds {package}, so this looks at nothing"
+        );
+        turned_on
+            .iter()
+            .any(|features| features.split(',').any(|name| name == BACKUP_STAND_IN))
+    })
 }
 
-/// Tests can put a script in place of the restic an owner's backup runs. A
-/// build that ships must not be able to.
+/// Tests can put a script in place of the restic an owner's backup runs, and a
+/// server of their own in place of its service. A build that ships must not be
+/// able to.
 #[test]
 fn no_shipped_build_can_run_a_scripted_backup_tool() {
     let read = |path: &str| fs::read_to_string(repository_root().join(path)).expect(path);
@@ -374,29 +382,31 @@ fn no_shipped_build_can_run_a_scripted_backup_tool() {
         .join(",");
     assert!(!features.is_empty());
     let shipped = "no-dev";
-    assert!(!resolves_the_backup_stand_in(
-        "core/Cargo.toml",
-        &programs,
-        &features,
-        shipped
-    ));
+    assert_eq!(
+        resolves_the_backup_stand_in("core/Cargo.toml", &programs, &features, shipped),
+        [false; 2]
+    );
     for manifest in [
         "tools/ios-runtime/native/Cargo.toml",
         "tools/android-runtime/native/Cargo.toml",
         "tools/mobile-serving/Cargo.toml",
     ] {
-        assert!(
-            !resolves_the_backup_stand_in(manifest, &BTreeSet::new(), "", shipped),
+        assert_eq!(
+            resolves_the_backup_stand_in(manifest, &BTreeSet::new(), "", shipped),
+            [false; 2],
             "{manifest}"
         );
     }
-    // The same question, asked of a build that does turn it on.
-    assert!(resolves_the_backup_stand_in(
-        "core/Cargo.toml",
-        &BTreeSet::from(["solstone-core-offload".to_owned()]),
-        "",
-        "normal,build,dev"
-    ));
+    // The same question, asked of a build that does turn them on.
+    assert_eq!(
+        resolves_the_backup_stand_in(
+            "core/Cargo.toml",
+            &BTreeSet::from(["solstone-core-offload".to_owned()]),
+            "",
+            "normal,build,dev"
+        ),
+        [true; 2]
+    );
 }
 
 /// Every way a manifest can turn on the feature outside a test. Giving the crate
