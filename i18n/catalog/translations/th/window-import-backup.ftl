@@ -2305,13 +2305,11 @@ journal.window.import.guide.daylio.title = รับไฟล์ส่งออ�
 
 journal.window.import.guide.facebook.download = { $slot1 } จะแจ้งให้คุณทราบเมื่อไฟล์พร้อม ดาวน์โหลดโดยเร็ว เพราะลิงก์มีวันหมดอายุ
 
-journal.window.import.guide.facebook.encrypted = แชท { $slot1 } ที่เข้ารหัสจากต้นทางถึงปลายทางจะมาในไฟล์ดาวน์โหลดแยก คุณนำเข้า { $slot2 } นั้นที่นี่ได้เช่นกัน
+journal.window.import.guide.facebook.encrypted = แชท { $slot1 } ที่เข้ารหัสจากต้นทางถึงปลายทางจะมาในไฟล์ดาวน์โหลดแยก การนำเข้านี้ไม่รองรับ { $slot2 } นั้น
 
 journal.window.import.guide.facebook.format = เลือก { $slot1 } เป็นรูปแบบ และเลือกช่วงวันที่เป็นทั้งหมด ค่าที่ตั้งไว้อาจเป็นอย่างอื่น
 
 journal.window.import.guide.facebook.left = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ และในแชทด้วยหากคุณเลือก การนำเข้านี้ไม่รวมวิดีโอ ข้อความเสียงของ { $slot1 } หรือรูปภาพขนาดเต็ม
-
-journal.window.import.guide.facebook.left.posts = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพในโพสต์ ไม่ใช่รูปขนาดเต็ม การนำเข้านี้ไม่รวมวิดีโอหรือแชท { $slot1 }
 
 journal.window.import.guide.facebook.open = ใน { $slot1 } เปิดการตั้งค่าแล้วมองหาตัวเลือกสำหรับส่งออกข้อมูลของคุณ เลือกส่งออกไปยังอุปกรณ์ของคุณ
 
@@ -3346,8 +3344,6 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = อัปโหลดไฟล์ส่งออกจาก { $slot1 }
 
 journal.window.import.source.facebook.description = โพสต์ ความคิดเห็น งานกิจกรรม และแชทจากไฟล์ส่งออกของ { $slot1 }
-
-journal.window.import.source.facebook.description.posts = โพสต์ ความคิดเห็น และงานกิจกรรมจากไฟล์ส่งออกของ { $slot1 }
 
 journal.window.import.source.facebook.name = { $slot1 }
 

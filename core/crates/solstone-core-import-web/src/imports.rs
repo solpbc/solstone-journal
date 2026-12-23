@@ -427,31 +427,23 @@ const SOURCES: &[SourceMetadata] = &[
         display_name: "journal.window.import.source.facebook.name",
         icon: "book-open",
         catalog_icon: "book-open",
-        description: if held::MESSENGER {
-            "journal.window.import.source.facebook.description.posts"
-        } else {
-            "journal.window.import.source.facebook.description"
-        },
+        description: "journal.window.import.source.facebook.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.facebook.upload.prompt",
         has_guide: true,
         accept: ".zip",
         scope_label: "journal.window.import.scope.export.zip",
         categories: &["popular", "journals"],
-        synonyms: if held::MESSENGER {
-            &["facebook", "meta", "posts", "comments", "social", "zip"]
-        } else {
-            &[
-                "facebook",
-                "meta",
-                "messenger",
-                "posts",
-                "comments",
-                "chats",
-                "social",
-                "zip",
-            ]
-        },
+        synonyms: &[
+            "facebook",
+            "meta",
+            "messenger",
+            "posts",
+            "comments",
+            "chats",
+            "social",
+            "zip",
+        ],
         family: &[],
         popular: true,
         heavy_desktop: false,
@@ -2503,35 +2495,27 @@ mod tests {
         );
     }
 
-    /// What the imports view shows, searches and explains. Turning either hold off
+    /// What the imports view shows, searches and explains. Turning the hold off
     /// brings its name back here.
     #[tokio::test]
-    async fn nothing_offered_names_a_held_source_or_held_chats() {
-        use crate::corpus::tests::{json_request, request};
-        use axum::http::StatusCode;
+    async fn nothing_offered_names_a_held_source() {
+        use crate::corpus::tests::json_request;
 
         let dir = crate::test_support::populated_root();
         let (_, listed) = json_request(dir.path(), "GET", "/app/import/api/sources").await;
         let phone = super::catalog_importers("en-US", true);
         let computer = super::catalog_importers("en-US", false);
-        let (status, _, _, guide) =
-            request(dir.path(), "GET", "/app/import/api/guide/facebook", None).await;
-        assert_eq!(status, StatusCode::OK);
-        let guide = String::from_utf8(guide).unwrap();
 
         for rows in [listed["items"].as_array().unwrap(), &phone, &computer] {
             let shown = json!(rows).to_string().to_lowercase();
-            assert!(!shown.contains("linkedin") && !shown.contains("messenger"));
+            assert!(!shown.contains("linkedin"));
             // The two lists call a source's name by different keys.
             let facebook = rows
                 .iter()
                 .find(|row| row["name"] == "facebook" || row["slug"] == "facebook")
                 .expect("facebook is offered");
-            assert!(!facebook.to_string().contains("chats"), "{facebook}");
+            assert!(facebook.to_string().contains("chats"), "{facebook}");
         }
-        // The guide's one mention says chats stay out.
-        assert_eq!(guide.matches("Messenger").count(), 1, "{guide}");
-        assert!(guide.contains("this import doesn't bring in videos or Messenger chats."));
 
         // An import already stored keeps its name and icon.
         assert!(super::source("linkedin").is_some());

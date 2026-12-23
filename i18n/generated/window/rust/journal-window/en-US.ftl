@@ -14039,13 +14039,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e646f776e6c6f6164 = { "Facebook" } tells you when your files are ready. download them soon, because the links expire.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = end-to-end encrypted { "Messenger" } chats come in a separate download. you can import that { "ZIP" } here too.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = end-to-end encrypted { "Messenger" } chats come in a separate download. this import can't bring in that { "ZIP" }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = choose { "JSON" } as the format and all time as the date range. they may be set to something else.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = your journal keeps small copies of the pictures on your posts, and of the ones in your chats if you choose. this import doesn't bring in videos, { "Messenger" } voice messages or full-size pictures.
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c6566742e706f737473 = your journal keeps small copies of the pictures on your posts, not the full-size ones. this import doesn't bring in videos or { "Messenger" } chats.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = on { "Facebook" }, open settings and look for the option to export your information. choose to export it to your device.
 
@@ -15199,8 +15197,6 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = upload an { "Evernote" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = posts, comments, events and chats from a { "Facebook" } export
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = posts, comments and events from a { "Facebook" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

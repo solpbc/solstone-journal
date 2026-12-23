@@ -14992,13 +14992,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e646f776e6c6f6164 = { "Facebook" } ti avvisa quando i tuoi file sono pronti. scaricali presto, perché i link scadono.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = le chat di { "Messenger" } crittografate end-to-end arrivano in un download separato. puoi importare qui anche quel { "ZIP" }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = le chat di { "Messenger" } crittografate end-to-end arrivano in un download separato. questa importazione non può includere quel { "ZIP" }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = scegli { "JSON" } come formato e tutto il periodo come intervallo di date. potrebbero essere impostati diversamente.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = il tuo diario conserva copie piccole delle foto dei tuoi post e, se lo scegli, delle tue chat. questa importazione non include video, messaggi vocali di { "Messenger" } o foto a grandezza originale.
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c6566742e706f737473 = il tuo diario conserva copie piccole delle foto dei tuoi post, non quelle a grandezza originale. questa importazione non include video o chat di { "Messenger" }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = su { "Facebook" }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 
@@ -16265,8 +16263,6 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = carica un'esportazione { "Evernote" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = post, commenti, eventi e chat da un'esportazione di { "Facebook" }
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = post, commenti ed eventi da un'esportazione di { "Facebook" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

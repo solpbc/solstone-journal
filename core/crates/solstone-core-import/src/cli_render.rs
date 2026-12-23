@@ -37,11 +37,7 @@ pub const IMPORTERS: &[ImporterRow] = &[
         name: "facebook",
         display_name: "Facebook",
         file_patterns: &["*.zip"],
-        description: if held::MESSENGER {
-            "bring in your posts, comments and events from a Facebook export"
-        } else {
-            "bring in your posts, comments, events and Messenger chats from a Facebook export"
-        },
+        description: "bring in your posts, comments, events and Messenger chats from a Facebook export",
     },
     ImporterRow {
         name: "linkedin",
@@ -369,7 +365,6 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "day_one" => Some("journal.cli.importer.list.desc.day.one"),
         "google_takeout" => Some("journal.cli.importer.keep.description"),
         "old_blogs" => Some("journal.cli.importer.blog.description"),
-        "facebook" if held::MESSENGER => Some("journal.cli.importer.facebook.description.posts"),
         "facebook" => Some("journal.cli.importer.facebook.description"),
         "linkedin" => Some("journal.cli.importer.linkedin.description"),
         "mem" => Some("journal.cli.importer.mem.description"),
@@ -777,15 +772,14 @@ mod tests {
         }
     }
 
-    /// Turning either hold off brings its name back to one of these lists.
+    /// Turning the hold off brings its name back to one of these lists.
     #[test]
-    fn neither_listing_names_a_held_source_or_held_chats() {
+    fn neither_listing_names_a_held_source() {
         for listing in [importers(true), importers_human_for("en-US")] {
             let listing = listing.to_lowercase();
             assert!(listing.contains("facebook"));
-            for word in ["linkedin", "messenger", "chats"] {
-                assert!(!listing.contains(word), "{word}: {listing}");
-            }
+            assert!(listing.contains("messenger"), "{listing}");
+            assert!(!listing.contains("linkedin"), "{listing}");
         }
     }
 

@@ -67,27 +67,38 @@ fn first_text(values: [&Value; 2]) -> String {
         .unwrap_or_default()
 }
 
-/// The link a message carries beside its words, unless they already hold it.
-/// Facebook may write it there with another scheme, or without `www.`.
+/// An address as compared: Facebook may write it with another scheme, or without
+/// `www.`, and only the host ignores case.
+fn bare(address: &str) -> String {
+    let rest = address
+        .split_once("://")
+        .filter(|(scheme, _)| is_web(scheme))
+        .map_or(address, |(_, rest)| rest);
+    let (host, path) = rest.split_at(rest.find(['/', '?', '#']).unwrap_or(rest.len()));
+    let host = host.to_ascii_lowercase();
+    let host = host.strip_prefix("www.").unwrap_or(&host);
+    format!("{host}{path}").trim_end_matches('/').to_owned()
+}
+
+fn is_web(scheme: &str) -> bool {
+    ["http", "https"].contains(&scheme.to_ascii_lowercase().as_str())
+}
+
+/// The link a message carries beside its words, unless they already hold that
+/// whole address. When that is unclear the link is shown again rather than lost.
 fn attached_link(row: &MessageJson, words: &str) -> String {
     let link = text(&row.share["link"]);
-    let Some((_, rest)) = link
+    if !link
         .split_once("://")
-        .filter(|(scheme, _)| ["http", "https"].contains(&scheme.to_ascii_lowercase().as_str()))
-    else {
+        .is_some_and(|(scheme, _)| is_web(scheme))
+    {
         return String::new();
-    };
-    let rest = rest.to_lowercase();
-    let bare = rest.strip_prefix("www.").unwrap_or(&rest);
-    let bare = bare.trim_end_matches('/');
-    // Part of a longer address, or of an email address, is something else. When
-    // that is unclear the link is shown again rather than lost.
-    let words = words.to_lowercase();
-    let held = words.match_indices(bare).any(|(at, _)| {
-        let before = words[..at].chars().next_back();
-        let after = words[at + bare.len()..].trim_start_matches(['/', '.', ',', ')', '!', '?']);
-        before.is_none_or(|c| c.is_whitespace() || ['/', '.', '('].contains(&c))
-            && after.chars().next().is_none_or(char::is_whitespace)
+    }
+    let wanted = bare(&link);
+    let held = words.split_whitespace().any(|word| {
+        let word = word.trim_start_matches('(');
+        let ended = word.trim_end_matches(['.', ',', ')', '!', '?']);
+        bare(word) == wanted || bare(ended) == wanted
     });
     if held { String::new() } else { link }
 }
@@ -213,10 +224,13 @@ pub(super) struct Chats {
     pub chats: Vec<Chat>,
     /// Files that could not be read, by their path in the export.
     pub unreadable: Vec<String>,
+    /// Encrypted chats left alone, because they are not offered.
+    pub held: usize,
 }
 
 /// Read every chat. `latest` is the last millisecond that can have happened.
-pub(super) fn read(export: &mut Export, latest: i64) -> Chats {
+/// Without `encrypted`, the chats of the separate download are only counted.
+pub(super) fn read(export: &mut Export, latest: i64, encrypted: bool) -> Chats {
     let mut out = Chats::default();
     let mut files: BTreeMap<String, Vec<super::archive::ChatFile>> = BTreeMap::new();
     for file in std::mem::take(&mut export.chats) {
@@ -227,6 +241,12 @@ pub(super) fn read(export: &mut Export, latest: i64) -> Chats {
     for mut parts in files.into_values() {
         parts.sort_by_key(|file| file.part);
         let folder = parts[0].folder.clone();
+        if folder.is_none() && !encrypted {
+            // Settings files can sit beside the encrypted chats.
+            let chat = |file| export.chat(file).map_or(true, |json| json.is_encrypted());
+            out.held += usize::from(parts.iter().any(chat));
+            continue;
+        }
         let mut chat = Chat {
             entry: parts[0].entry.clone(),
             thread: folder.as_deref().and_then(thread),

@@ -75,7 +75,7 @@ fn dispatch(media: &Path, id: &str, choices: &[(&str, &str)], dry_run: bool) -> 
     }
 }
 
-/// Chats are offered here, held or not.
+/// The encrypted download is offered here, held or not.
 fn run(journal: &Path, media: &Path, id: &str, choices: &[(&str, &str)], dry_run: bool) -> CliRun {
     run_bound(dispatch(media, id, choices, dry_run), journal).0
 }
@@ -87,7 +87,7 @@ fn selection(choices: &[(&str, &str)]) -> BTreeMap<String, String> {
         .collect()
 }
 
-/// Chats are offered or held as an owner finds them.
+/// The encrypted download is offered or held as an owner finds it.
 fn run_as_shipped(
     journal: &Path,
     media: &Path,
@@ -919,10 +919,10 @@ fn an_answer_that_adds_nothing_is_saved_and_names_the_chat() {
     assert_eq!(chat_streams(journal).len(), 1);
 }
 
-/// What an owner is offered while `held::MESSENGER` is on. With it off, the first
-/// review asks how far back to go.
+/// What an owner is offered while `held::ENCRYPTED_MESSENGER` is on: the chats in
+/// an export, and only a count of those in the separate download.
 #[test]
-fn held_chats_are_counted_and_nothing_is_asked_about_them() {
+fn a_held_encrypted_download_is_counted_and_an_exports_chats_are_offered() {
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path().join("journal");
     fs::create_dir_all(&journal).unwrap();
@@ -937,110 +937,80 @@ fn held_chats_are_counted_and_nothing_is_asked_about_them() {
             .map(|choice| choice["key"].as_str().unwrap().to_owned())
             .collect()
     };
-    let write = |path: &Path, files: &[(&str, Value)], photo: &str| {
+    let write = |path: &Path, files: &[(&str, Value)]| {
         let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
-        let stored = zip::write::SimpleFileOptions::default();
         for (name, value) in files {
-            zip.start_file(*name, stored).unwrap();
+            zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
             zip.write_all(value.to_string().as_bytes()).unwrap();
         }
-        zip.start_file(photo, stored).unwrap();
-        zip.write_all(PIXEL).unwrap();
         zip.finish().unwrap();
     };
-
-    // No profile, so an offered chat would also ask which name is the owner's.
-    let main = tmp.path().join("facebook.zip");
-    let photo = "your_facebook_activity/messages/inbox/sam_1/photos/a.jpg";
-    let chat = |who: &str| {
-        json!({"participants": [{"name": who}, {"name": "Robin Vale"}], "title": who,
-            "messages": [
-                {"sender_name": "Robin Vale", "timestamp_ms": T * 1000 + 60_000, "content": "yes"},
-                {"sender_name": who, "timestamp_ms": T * 1000, "content": "Friday?",
-                    "photos": [{"uri": photo}]}]})
+    let counts = |size: &Value, n: &str| {
+        let line =
+            solstone_core_cli_copy::strings("journal.cli.importer.facebook.chats", [("value", n)]);
+        let lines = size["review_lines"].as_array().unwrap();
+        assert!(lines.contains(&json!(line)), "{size}");
     };
+    let encrypted = |who: &str, said: &str| {
+        json!({"participants": [who, "Robin Vale"], "threadName": who, "messages": [
+            {"senderName": "Robin Vale", "timestamp": T * 1000, "text": said,
+                "type": "Generic", "isUnsent": false}]})
+    };
+
+    let alone = tmp.path().join("messages.zip");
     write(
-        &main,
+        &alone,
         &[
             (
-                "your_facebook_activity/posts/your_posts_1.json",
-                json!([{"timestamp": T, "data": [{"post": "We took the ferry."}]}]),
+                "messages/Dana Fox_1.json",
+                encrypted("Dana Fox", "a secret"),
             ),
-            (
-                "your_facebook_activity/events/your_event_responses.json",
-                json!({"event_responses_v2": {"events_joined": [
-                    {"name": "Harbour walk", "start_timestamp": T + 86_400}]}}),
-            ),
-            (
-                "your_facebook_activity/messages/inbox/sam_1/message_1.json",
-                chat("Sam Reyes"),
-            ),
-            (
-                "your_facebook_activity/messages/inbox/dana_2/message_1.json",
-                chat("Dana Fox"),
-            ),
+            ("messages/Kit Moss_1.json", encrypted("Kit Moss", "another")),
         ],
-        photo,
     );
-    let size = offered(&main, &[]);
-    assert_eq!(asked(&size), ["from", "through"], "{size}");
-    assert_eq!(size["entries"], 2, "{size}");
-    assert_eq!(size["ready"], true, "{size}");
-    let count = |n: usize| {
-        let n = n.to_string();
-        solstone_core_cli_copy::strings(
-            "journal.cli.importer.facebook.chats",
-            [("value", n.as_str())],
-        )
-    };
-    let says = |size: &Value, line: String| {
-        assert!(
-            size["review_lines"]
-                .as_array()
-                .unwrap()
-                .contains(&json!(line)),
+    // Answers no one was asked for change nothing.
+    for choices in [&[][..], &[("chats", "all"), ("pictures", "chats")]] {
+        let size = offered(&alone, choices);
+        assert_eq!(asked(&size), ["from", "through"], "{size}");
+        assert_eq!(
+            (&size["entries"], &size["ready"], &size["nothing_new"]),
+            (&json!(0), &json!(false), &json!(true)),
             "{size}"
         );
+        counts(&size, "2");
+    }
+
+    // Both downloads in one ZIP, started: only the export's own chat lands.
+    let both = |file: &Path| {
+        let root = "your_facebook_activity";
+        let profile = json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}});
+        let chat = json!({"participants": [{"name": "Sam Reyes"}, {"name": "Robin Vale"}],
+            "title": "Sam Reyes", "messages": [
+                {"sender_name": "Robin Vale", "timestamp_ms": T * 1000, "content": "Friday then"}]});
+        write(
+            file,
+            &[
+                (
+                    &format!(
+                        "{root}/personal_information/profile_information/profile_information.json"
+                    ),
+                    profile,
+                ),
+                (&format!("{root}/messages/inbox/sam_1/message_1.json"), chat),
+                (
+                    &format!("{root}/messages/Dana Fox_1.json"),
+                    encrypted("Dana Fox", "a secret"),
+                ),
+            ],
+        );
     };
-    says(&size, count(2));
-    // Answers no one was asked for change nothing.
-    let answered = offered(&main, &[("chats", "all"), ("pictures", "chats")]);
-    assert_eq!(asked(&answered), ["from", "through"]);
-    assert_eq!(answered["entries"], 2);
-
-    let encrypted = tmp.path().join("messages.zip");
-    write(
-        &encrypted,
-        &[(
-            "messages/Sam Reyes_1.json",
-            json!({"participants": ["Sam Reyes", "Robin Vale"], "threadName": "Sam Reyes",
-                "messages": [{"senderName": "Robin Vale", "timestamp": T * 1000, "text": "yes",
-                    "type": "Generic", "isUnsent": false,
-                    "media": [{"uri": "./media/a.jpg"}]}]}),
-        )],
-        "messages/media/a.jpg",
-    );
-    let size = offered(&encrypted, &[]);
-    assert_eq!(asked(&size), ["from", "through"], "{size}");
-    assert_eq!(
-        (&size["entries"], &size["ready"], &size["nothing_new"]),
-        (&json!(0), &json!(false), &json!(true)),
-        "{size}"
-    );
-    // Not the chat's own dates: nothing from it is coming in.
-    let media =
-        solstone_core_cli_copy::strings("journal.cli.importer.facebook.media", [("value", "1")]);
-    assert_eq!(size["review_lines"], json!([media, count(1)]), "{size}");
-
-    // Started, the posts and the event land and nothing of the chats does.
-    let size = bring_in_export_with(run_as_shipped, &journal, FIRST, &[], |file| {
-        fs::copy(&main, file).unwrap();
-    });
-    assert_eq!(size["entries"], 2, "{size}");
-    assert_eq!(segments(&journal, "import.facebook").len(), 1);
-    assert_eq!(segments(&journal, "import.ics").len(), 1);
-    assert!(chat_streams(&journal).is_empty());
-    for words in ["Friday?", "Sam Reyes", "Dana Fox"] {
+    let size = bring_in_export_with(run_as_shipped, &journal, FIRST, &[("chats", "all")], both);
+    assert!(asked(&size).contains(&"chats".to_owned()), "{size}");
+    assert_eq!(size["entries"], 1, "{size}");
+    counts(&size, "1");
+    assert_eq!(chat_streams(&journal).len(), 1);
+    for words in ["a secret", "Dana Fox"] {
         assert_nothing_holds(&journal, words);
     }
 }

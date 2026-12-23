@@ -4151,7 +4151,3 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } exige uma solic
 journal.cli.think.wait.cortex = falha na espera pelo cortex: { $error }
 
 journal.cli.think.wait.failed = falha na espera: { $error }
-
-journal.cli.importer.facebook.description.posts = importe suas publicações, comentários e eventos de uma exportação do Facebook
-
-journal.cli.importer.facebook.nothing.posts = não há publicações, comentários nem eventos para importar desta exportação.

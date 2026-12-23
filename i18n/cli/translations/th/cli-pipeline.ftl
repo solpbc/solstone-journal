@@ -1148,8 +1148,6 @@ journal.cli.importer.facebook.dated = วันที่ที่คุณระ
 
 journal.cli.importer.facebook.description = นำเข้าโพสต์ ความคิดเห็น งานกิจกรรม และแชท Messenger ของคุณจากไฟล์ส่งออกของ Facebook
 
-journal.cli.importer.facebook.description.posts = นำเข้าโพสต์ ความคิดเห็น และงานกิจกรรมของคุณจากไฟล์ส่งออกของ Facebook
-
 journal.cli.importer.facebook.edited = มีการแก้ไขหลังจากที่คุณนำเข้าครั้งแรก เก็บไว้ตามเดิม: { $value }
 
 journal.cli.importer.facebook.event = งานกิจกรรมบน Facebook
@@ -1199,8 +1197,6 @@ journal.cli.importer.facebook.messagesundated = ข้อความที่�
 journal.cli.importer.facebook.newchats = แชท Messenger ที่มีข้อความให้เพิ่ม: { $value }
 
 journal.cli.importer.facebook.nothing = ไม่มีโพสต์ ความคิดเห็น งานกิจกรรม หรือแชทให้นำเข้าจากไฟล์ส่งออกนี้
-
-journal.cli.importer.facebook.nothing.posts = ไม่มีโพสต์ ความคิดเห็น หรืองานกิจกรรมให้นำเข้าจากไฟล์ส่งออกนี้
 
 journal.cli.importer.facebook.notyours = แชทที่คุณไม่เคยเขียน เว้นไว้: { $value }
 

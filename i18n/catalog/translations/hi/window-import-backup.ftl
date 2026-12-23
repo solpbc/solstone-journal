@@ -2393,13 +2393,11 @@ journal.window.import.guide.daylio.title = अपना { $slot1 } एक्स�
 
 journal.window.import.guide.facebook.download = फ़ाइलें तैयार होने पर { $slot1 } आपको बताता है। उन्हें जल्दी डाउनलोड करें, क्योंकि लिंक की समय-सीमा खत्म हो जाती है।
 
-journal.window.import.guide.facebook.encrypted = एंड-टू-एंड एन्क्रिप्टेड { $slot1 } चैट अलग डाउनलोड में आती हैं। आप उस { $slot2 } को भी यहाँ इंपोर्ट कर सकते हैं।
+journal.window.import.guide.facebook.encrypted = एंड-टू-एंड एन्क्रिप्टेड { $slot1 } चैट अलग डाउनलोड में आती हैं। इस इंपोर्ट में वह { $slot2 } नहीं लाया जा सकता।
 
 journal.window.import.guide.facebook.format = फ़ॉर्मैट में { $slot1 } और तारीख की सीमा में पूरा समय चुनें। हो सकता है कि वहाँ पहले से कुछ और चुना हो।
 
 journal.window.import.guide.facebook.left = आपका जर्नल आपकी पोस्ट की तस्वीरों की छोटी कॉपी रखता है, और आप चुनें तो चैट की तस्वीरों की भी। इस इंपोर्ट में वीडियो, { $slot1 } वॉइस संदेश या पूरे आकार की तस्वीरें नहीं लाई जातीं।
-
-journal.window.import.guide.facebook.left.posts = आपका जर्नल आपकी पोस्ट की तस्वीरों की छोटी कॉपी रखता है, पूरे आकार की नहीं। इस इंपोर्ट में वीडियो या { $slot1 } चैट नहीं लाई जातीं।
 
 journal.window.import.guide.facebook.open = { $slot1 } पर सेटिंग्स खोलें और अपनी जानकारी एक्सपोर्ट करने का विकल्प ढूँढें। इसे अपने डिवाइस पर एक्सपोर्ट करना चुनें।
 
@@ -3542,8 +3540,6 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = { $slot1 } एक्सपोर्ट अपलोड करें
 
 journal.window.import.source.facebook.description = { $slot1 } एक्सपोर्ट से पोस्ट, टिप्पणियाँ, इवेंट और चैट
-
-journal.window.import.source.facebook.description.posts = { $slot1 } एक्सपोर्ट से पोस्ट, टिप्पणियाँ और इवेंट
 
 journal.window.import.source.facebook.name = { $slot1 }
 

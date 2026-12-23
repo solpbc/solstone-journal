@@ -5433,8 +5433,6 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6461746564 = von di
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6465736372697074696f6e = Beiträge, Kommentare, Veranstaltungen und Messenger-Chats aus einem Facebook-Export übernehmen
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = Beiträge, Kommentare und Veranstaltungen aus einem Facebook-Export übernehmen
-
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e656469746564 = seit der ersten Übernahme bearbeitet, unverändert beibehalten: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6576656e74 = Facebook-Veranstaltung
@@ -5484,8 +5482,6 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65737361676573756
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e65776368617473 = Messenger-Chats mit neuen Nachrichten: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e67 = in diesem Export gibt es keine Beiträge, Kommentare, Veranstaltungen oder Chats zum Übernehmen.
-
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f7468696e672e706f737473 = in diesem Export gibt es keine Beiträge, Kommentare oder Veranstaltungen zum Übernehmen.
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6e6f74796f757273 = Chats, in denen du nie geschrieben hast, ausgelassen: { $value }
 

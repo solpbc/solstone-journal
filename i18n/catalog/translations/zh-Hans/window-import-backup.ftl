@@ -2305,13 +2305,11 @@ journal.window.import.guide.daylio.title = 获取你的 { $slot1 } 导出
 
 journal.window.import.guide.facebook.download = 文件准备好后，{ $slot1 } 会通知你。尽快下载，因为链接会过期。
 
-journal.window.import.guide.facebook.encrypted = 端到端加密的 { $slot1 } 聊天在另一份下载中。你也可以在这里导入那个 { $slot2 }。
+journal.window.import.guide.facebook.encrypted = 端到端加密的 { $slot1 } 聊天在另一份下载中。这里无法导入那个 { $slot2 }。
 
 journal.window.import.guide.facebook.format = 格式选择 { $slot1 }，日期范围选择所有时间。它们可能预设为其他选项。
 
 journal.window.import.guide.facebook.left = 你的 journal 会保留帖子中照片的小尺寸副本；如果你选择，也会保留聊天中照片的小尺寸副本。这项导入不包括视频、{ $slot1 } 语音消息或原尺寸照片。
-
-journal.window.import.guide.facebook.left.posts = 你的 journal 会保留帖子中照片的小尺寸副本，而不是原尺寸照片。这项导入不包括视频或 { $slot1 } 聊天。
 
 journal.window.import.guide.facebook.open = 在 { $slot1 } 中打开设置，找到导出你的信息的选项。选择导出到你的设备。
 
@@ -3346,8 +3344,6 @@ journal.window.import.source.evernote.name = { $slot1 }
 journal.window.import.source.evernote.upload.prompt = 上传 { $slot1 } 导出
 
 journal.window.import.source.facebook.description = 来自 { $slot1 } 导出的帖子、评论、活动和聊天
-
-journal.window.import.source.facebook.description.posts = 来自 { $slot1 } 导出的帖子、评论和活动
 
 journal.window.import.source.facebook.name = { $slot1 }
 

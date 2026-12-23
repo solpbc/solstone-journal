@@ -14992,13 +14992,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e646f776e6c6f6164 = { "Facebook" } te prévient quand tes fichiers sont prêts. télécharge-les sans trop attendre, car les liens expirent.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = les discussions { "Messenger" } chiffrées de bout en bout arrivent dans un téléchargement séparé. tu peux aussi importer ce { "ZIP" } ici.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e63727970746564 = les discussions { "Messenger" } chiffrées de bout en bout arrivent dans un téléchargement séparé. cette importation ne peut pas inclure ce { "ZIP" }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = choisis le format { "JSON" } et une plage de dates qui couvre toute la période. d’autres réglages sont peut-être déjà sélectionnés.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = ton journal garde de petites copies des photos de tes publications et, si tu veux, de tes discussions. les vidéos, messages vocaux { "Messenger" } et photos en taille réelle ne sont pas importés.
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c6566742e706f737473 = ton journal garde de petites copies des photos de tes publications, pas celles en taille réelle. cette importation n’inclut ni les vidéos ni les discussions { "Messenger" }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = sur { "Facebook" }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 
@@ -16265,8 +16263,6 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e6e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e657665726e6f74652e75706c6f61642e70726f6d7074 = téléverse un export { "Evernote" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e = publications, commentaires, évènements et discussions d’un export { "Facebook" }
-
-m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6465736372697074696f6e2e706f737473 = publications, commentaires et évènements d’un export { "Facebook" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e66616365626f6f6b2e6e616d65 = { "Facebook" }
 

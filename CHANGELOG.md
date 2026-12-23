@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- you can now bring your Messenger chats into your journal from a Facebook export. on the imports view, choose Facebook, upload the ZIP, and choose how far back to go. your journal keeps who wrote what and the links sent with messages, and chats you never wrote in are left out. if you imported your posts before, importing that ZIP again adds only the chats. end-to-end encrypted messages, which are in a separate download from Messenger, don't come in. small copies of the pictures in your chats come in only if you choose them. videos and voice messages don't come in.
+
 ### Changed
 
 - on the today view, "how this was written" now opens the run that wrote the paragraph, starting with what it read. older paragraphs still open the list of runs.

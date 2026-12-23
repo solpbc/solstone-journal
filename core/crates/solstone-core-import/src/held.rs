@@ -7,8 +7,10 @@
 /// LinkedIn exports, held until read against a real export.
 pub const LINKEDIN: bool = true;
 
-/// Messenger chats in a Facebook export, held until read against a real export.
-pub const MESSENGER: bool = true;
+/// The separate download of end-to-end encrypted Messenger chats, held until read
+/// against a real one. The chats in a Facebook export are offered. The import guide
+/// says this ZIP can't come in, so that line changes with the switch.
+pub const ENCRYPTED_MESSENGER: bool = true;
 
 /// Whether this source, by its registry name, is not offered. What it already
 /// brought into a journal is still read, searched, exported and deleted.

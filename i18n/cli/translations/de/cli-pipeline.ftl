@@ -1186,8 +1186,6 @@ journal.cli.importer.facebook.dated = von dir angegebenes Datum: { $value }
 
 journal.cli.importer.facebook.description = Beiträge, Kommentare, Veranstaltungen und Messenger-Chats aus einem Facebook-Export übernehmen
 
-journal.cli.importer.facebook.description.posts = Beiträge, Kommentare und Veranstaltungen aus einem Facebook-Export übernehmen
-
 journal.cli.importer.facebook.edited = seit der ersten Übernahme bearbeitet, unverändert beibehalten: { $value }
 
 journal.cli.importer.facebook.event = Facebook-Veranstaltung
@@ -1237,8 +1235,6 @@ journal.cli.importer.facebook.messagesundated = ausgelassene Nachrichten ohne nu
 journal.cli.importer.facebook.newchats = Messenger-Chats mit neuen Nachrichten: { $value }
 
 journal.cli.importer.facebook.nothing = in diesem Export gibt es keine Beiträge, Kommentare, Veranstaltungen oder Chats zum Übernehmen.
-
-journal.cli.importer.facebook.nothing.posts = in diesem Export gibt es keine Beiträge, Kommentare oder Veranstaltungen zum Übernehmen.
 
 journal.cli.importer.facebook.notyours = Chats, in denen du nie geschrieben hast, ausgelassen: { $value }
 

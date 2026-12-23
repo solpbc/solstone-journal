@@ -12,7 +12,6 @@ use solstone_core_convey_http::{
     coalesce::ResponseLocale,
     window_catalog::{response_locale, text},
 };
-use solstone_core_import::held;
 
 use crate::http::{bytes, error, html_not_found};
 
@@ -29,23 +28,7 @@ const STRAVA_GUIDE: &str = include_str!("../assets/guides/strava.md");
 const APPLE_HEALTH_GUIDE: &str = include_str!("../assets/guides/apple_health.md");
 const DAYLIO_GUIDE: &str = include_str!("../assets/guides/daylio.md");
 const APPLE_JOURNAL_GUIDE: &str = include_str!("../assets/guides/apple_journal.md");
-/// While Messenger is held, no step for its separate download, and a last line
-/// that says chats stay out.
-const FACEBOOK_GUIDE: &str = if held::MESSENGER {
-    "### {{journal.window.import.source.facebook.name}}
-
-1. {{journal.window.import.guide.facebook.open}}
-2. {{journal.window.import.guide.facebook.format}}
-3. {{journal.window.import.guide.facebook.download}}
-4. {{journal.window.import.guide.facebook.several}}
-
-{{journal.window.import.guide.facebook.left.posts}}
-
-{{journal.window.import.guide.facebook.sign.in}}
-"
-} else {
-    include_str!("../assets/guides/facebook.md")
-};
+const FACEBOOK_GUIDE: &str = include_str!("../assets/guides/facebook.md");
 
 pub(crate) async fn workspace() -> Response {
     bytes(WORKSPACE, "text/html; charset=utf-8").into_response()

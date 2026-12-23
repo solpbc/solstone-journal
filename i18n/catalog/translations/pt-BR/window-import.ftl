@@ -1709,7 +1709,7 @@ journal.window.import.guide.daylio.title = obtenha sua exportação do { $slot1 
 
 journal.window.import.guide.facebook.download = o { $slot1 } avisa quando seus arquivos ficam prontos. baixe-os logo, porque os links expiram.
 
-journal.window.import.guide.facebook.encrypted = as conversas do { $slot1 } com criptografia de ponta a ponta vêm em um download separado. você também pode importar esse { $slot2 } aqui.
+journal.window.import.guide.facebook.encrypted = as conversas do { $slot1 } com criptografia de ponta a ponta vêm em um download separado. esta importação não pode trazer esse { $slot2 }.
 
 journal.window.import.guide.facebook.format = escolha { $slot1 } como formato e todo o período como intervalo de datas. eles podem estar definidos com outro valor.
 
@@ -4255,10 +4255,6 @@ journal.window.import.guide.apple.health.line5.v2 = toque em **Exportar Todos os
 journal.window.import.guide.apple.journal.line3.v2 = no seu iphone ou ipad, abra **Ajustes**, toque em **Apps**, toque em **Diário**, depois toque em **Exportar Todas as Entradas do Diário** e salve a pasta { $slot1 } em **Arquivos**.
 
 journal.window.import.guide.apple.journal.line4.v2 = no seu mac, abra o **Diário**, escolha **Arquivo > Exportar** e salve a pasta { $slot1 }.
-
-journal.window.import.guide.facebook.left.posts = seu diário guarda cópias pequenas das imagens das suas publicações, não as em tamanho original. esta importação não traz vídeos nem conversas do { $slot1 }.
-
-journal.window.import.source.facebook.description.posts = publicações, comentários e eventos de uma exportação do { $slot1 }
 
 journal.window.notifications.notice.unread = não lida
 

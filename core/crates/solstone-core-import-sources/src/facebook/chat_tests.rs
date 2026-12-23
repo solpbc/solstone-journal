@@ -170,7 +170,7 @@ impl Held {
         let file = zipped(files);
         let mut export = Export::open(file.path())?.unwrap();
         assert_eq!(export.refusal(), None);
-        let found = read(&mut export, T + 20 * YEAR);
+        let found = read(&mut export, T + 20 * YEAR, true);
         let zone = TimeZone::UTC;
         let mut lead = ProductPlan::new(SOURCE);
         let owner = export.owner_name();
@@ -341,6 +341,42 @@ fn receipts_and_kept_lines_hold_no_words_or_names() {
 }
 
 /// Facebook often writes a link beside a message, not in its words.
+/// Only the same whole address in the words stands for the attached link.
+#[test]
+fn an_attached_link_is_left_out_only_when_the_words_hold_that_address() {
+    let shown = |link: &str, said: &str| {
+        let (name, bytes) = folder("inbox/samreyes_77", &["Sam Reyes", ME], &[(T, ME, said)]);
+        let mut value: Value = serde_json::from_slice(&bytes).unwrap();
+        value["messages"][0]["share"] = json!({"link": link});
+        let files = [profile(ME), (name, value.to_string().into_bytes())];
+        let review = Held::default().review("1", &files, &[]);
+        let text = review.lines()[0].1["text"].as_str().unwrap().to_owned();
+        text != said
+    };
+    for said in [
+        "https://example.com/a",
+        "see example.com/a.",
+        "(http://www.Example.com/a/)",
+        "is it example.com/a?",
+    ] {
+        assert!(!shown("https://www.example.com/a", said), "{said}");
+    }
+    assert!(!shown("https://example.com/a?", "https://example.com/a?"));
+    for (link, said) in [
+        ("https://example.com/", "ask on docs.example.com"),
+        ("https://example.com/", "write to sam@example.com"),
+        ("https://example.com/a", "https://m.example.com/a"),
+        ("https://example.com/a", "https://example.com/a/b"),
+        (
+            "https://example.com/a",
+            "https://web.archive.org/web/2020/https://example.com/a",
+        ),
+        ("https://youtu.be/AbC", "https://youtu.be/abc"),
+    ] {
+        assert!(shown(link, said), "{link} beside {said}");
+    }
+}
+
 #[test]
 fn a_link_sent_with_a_message_comes_in_once_and_never_doubles_it() {
     let link = "http://www.example.com/tides?day=5";

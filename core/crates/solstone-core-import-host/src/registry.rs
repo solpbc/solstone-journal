@@ -63,13 +63,13 @@ pub fn run(dispatch: RegistryDispatch, journal: &Path) -> CliRun {
     run_bound(dispatch, journal).0
 }
 
-/// Run a Facebook or LinkedIn import. `messenger` offers the Messenger chats in a
-/// Facebook export.
+/// Run a Facebook or LinkedIn import. `encrypted` offers the chats in a separate
+/// download of encrypted Messenger chats.
 fn run_social(
     dispatch: RegistryDispatch,
     journal: &Path,
     seams: &SourceSeams<'_>,
-    messenger: bool,
+    encrypted: bool,
 ) -> (CliRun, Option<String>) {
     bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
         let zone = solstone_core_journal_config::owner_zone(journal);
@@ -80,7 +80,7 @@ fn run_social(
         let id = &dispatch.timestamp;
         let plans = if dispatch.source == RegistrySource::Facebook {
             solstone_core_import_sources::facebook::plan(
-                media, journal, chosen, &zone, today, id, messenger,
+                media, journal, chosen, &zone, today, id, encrypted,
             )
         } else {
             solstone_core_import_sources::linkedin::plan(media, journal, chosen, &zone, today, id)
@@ -124,7 +124,7 @@ pub(crate) fn run_with_seams(
             dispatch,
             journal,
             seams,
-            !solstone_core_import::held::MESSENGER,
+            !solstone_core_import::held::ENCRYPTED_MESSENGER,
         );
     }
     if dispatch.source == RegistrySource::Mem {
@@ -4228,7 +4228,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
                 image: &image,
                 reindex: &reindex,
             };
-            // The chat tests run while Messenger is held.
+            // The encrypted download's tests run while it is held.
             if dispatch.source == RegistrySource::Facebook {
                 return run_social(dispatch, journal, &seams, true);
             }
