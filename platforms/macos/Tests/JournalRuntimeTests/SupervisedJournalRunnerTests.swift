@@ -732,7 +732,7 @@ struct SupervisedJournalRunnerTests {
             ],
             alive: alive
         )
-        let clock = AdvancingRunnerClock()
+        let clock = StopRunnerClock()
         let signals = RunnerSignalRecorder()
         let spawner = RecordingProcessSpawner(pids: [leaderPID], closeParentInputStopsProcess: false)
         let termAt = SignalTime()
@@ -760,7 +760,7 @@ struct SupervisedJournalRunnerTests {
         try await runner.start(runtime: fixture.runtime, journalRoot: fixture.realJournalRoot, port: 5015, receiptContext: makeReceiptFixture().context)
         let current = try #require(await runner.currentIdentity())
         #expect(await runner.markReady(identity: current))
-        await runner.stop()
+        await StopRunnerClock.$isStopping.withValue(true) { await runner.stop() }
 
         #expect(termAt.value == .zero, "SIGTERM goes to the supervisor at once, not after an idle wait")
         #expect(signals.snapshot() == [
@@ -1396,6 +1396,23 @@ private final class AdvancingRunnerClock: MonotonicClock, @unchecked Sendable {
 
     func sleep(for duration: Duration) async {
         lock.withLock { current += duration }
+    }
+}
+
+/// Advances only for sleeps made inside `stop()`. The stability wait that
+/// `markReady` starts runs in its own task and can sleep at any moment; on a
+/// clock both advance, that wait would read as time `stop()` spent.
+private final class StopRunnerClock: MonotonicClock, @unchecked Sendable {
+    @TaskLocal static var isStopping = false
+    private let clock = AdvancingRunnerClock()
+
+    func now() -> Duration {
+        clock.now()
+    }
+
+    func sleep(for duration: Duration) async {
+        guard Self.isStopping else { return }
+        await clock.sleep(for: duration)
     }
 }
 
