@@ -4860,7 +4860,7 @@ journal.window.facets.experiences.empty.day.today = 今天值得记下的事情�
 
 journal.window.facets.experiences.empty.day.today.heading = 今天还没有经历
 
-journal.window.map.disclosure.label.how.nights.are.counted = 夜间如何计数
+journal.window.map.disclosure.label.how.nights.are.counted = 如何计算晚数
 
 journal.window.map.place.recorded.range = { $first } 至 { $last }
 

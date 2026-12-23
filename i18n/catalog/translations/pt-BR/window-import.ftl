@@ -3928,7 +3928,7 @@ journal.window.local.access.link.expired = este link já foi usado ou expirou.
 
 journal.window.local.access.save.failed = não foi possível salvar sua escolha. tente novamente, por favor.
 
-journal.window.local.access.unavailable = esta escolha precisa da conexão privada do seu diário, que não está em execução no computador do seu diário agora. o acesso local continua aberto até ela voltar.
+journal.window.local.access.unavailable = esta escolha precisa da conexão privada do seu diário, que não está em execução no computador do seu diário agora. o acesso local continua aberto até ela estar em execução.
 
 journal.window.not.found.detail = A URL solicitada não foi encontrada no servidor. Se você digitou a URL manualmente, verifique a ortografia e tente novamente.
 

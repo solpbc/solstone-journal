@@ -4323,7 +4323,7 @@ journal.window.year.copy.step.label.other.years = အခြားနှစ်မ
 
 journal.window.year.copy.switch.label.how.to.see.this.year = ဤနှစ်ကို ကြည့်ပုံ
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = အတန်းတစ်ခုစီသည် သင့်ဂျာနယ်တွင် တွေ့ရှိသည့် နေရာ သို့မဟုတ် အမည် ဖြစ်ပြီး ရက်အများဆုံး အပေါ်ဆုံးတွင် စီထားသည်။ ဘားတစ်ခုစီသည် တစ်ပတ်ဖြစ်ပြီး ထိုနေရာ သို့မဟုတ် အမည် ပါသည့်ရက် အရေအတွက်အလိုက် အရောင်ပြသည်။
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = အတန်းတစ်ခုစီသည် သင့်ဂျာနယ်က တွေ့ရှိသည့် နေရာ သို့မဟုတ် အမည် ဖြစ်ပြီး ရက်အများဆုံး အပေါ်ဆုံးတွင် စီထားသည်။ ဘားတစ်ခုစီသည် တစ်ပတ်ဖြစ်ပြီး ထိုနေရာ သို့မဟုတ် အမည် ပါသည့်ရက် အရေအတွက်အလိုက် အရောင်ပြသည်။
 
 journal.window.year.copy.threads.threads = ဆက်စပ်ကြောင်းများ
 

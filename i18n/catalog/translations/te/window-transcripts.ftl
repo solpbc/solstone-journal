@@ -2243,7 +2243,7 @@ journal.window.speakers.copy.load.error = ఈ గొంతు లోడ్ చ�
 
 journal.window.speakers.copy.near.match.band = ఇప్పటికే మీ జర్నల్‌లో ఉందా?
 
-journal.window.speakers.copy.not.now.done = తొందరేమీ లేదు. అది జాబితా నుండి తీసివేయబడింది, ఇంకా చాలాసార్లు కనిపిస్తే మళ్ళీ వస్తుంది.
+journal.window.speakers.copy.not.now.done = తొందరేమీ లేదు. అది జాబితాలో లేదు, ఇంకా చాలాసార్లు కనిపిస్తే మళ్ళీ వస్తుంది.
 
 journal.window.speakers.copy.not.person.done = అర్థమైంది, ఇది వ్యక్తి కాదు. జర్నల్ దీన్ని అలాగే ఉంచుతుంది. దీని గురించి మళ్లీ అడగదు.
 

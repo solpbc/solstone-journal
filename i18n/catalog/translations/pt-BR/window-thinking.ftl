@@ -546,7 +546,7 @@ journal.window.speakers.copy.load.error = não foi possível carregar essa voz. 
 
 journal.window.speakers.copy.near.match.band = já está no seu diário?
 
-journal.window.speakers.copy.not.now.done = sem pressa. ela sai da lista e volta se aparecer muito mais.
+journal.window.speakers.copy.not.now.done = sem pressa. ela está fora da lista e volta se aparecer muito mais.
 
 journal.window.speakers.copy.not.person.done = entendi, não é uma pessoa. isso fica como está e não será perguntado novamente.
 
@@ -1490,7 +1490,7 @@ journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the 
 
 journal.window.speakers.window.explanation.look.for.new.voices = procurar vozes sem nome
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = a procura por vozes sem nome espera você terminar com a voz que veio ver aqui.
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = a procura por vozes sem nome espera você terminar com a voz que você veio ver aqui.
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting = nenhuma voz sem nome está esperando.
 
@@ -3738,7 +3738,7 @@ journal.window.stats.backlog.waiting.count = { $quantity ->
    *[other] { $count } itens no seu diário ainda aguardam o texto gerado.
     }
 
-journal.window.thinking.chatgpt.training = em um plano pessoal do ChatGPT, a OpenAI pode usar o que o seu diário envia para treinar a IA dela. você pode desativar "Melhorar o modelo para todos" nos { $controls_start }controles de dados do ChatGPT{ $controls_end }, embora a OpenAI não diga se isso vale para apps como este.
+journal.window.thinking.chatgpt.training = em um plano pessoal do ChatGPT, a OpenAI pode usar o que o seu diário envia para treinar a IA dela. você pode desativar "Melhorar o modelo para todo mundo" nos { $controls_start }controles de dados do ChatGPT{ $controls_end }, embora a OpenAI não diga se isso vale para apps como este.
 
 journal.window.thinking.run.read.activities = { $quantity ->
     [one] leu { $count } atividade de { $day }.
@@ -3764,7 +3764,7 @@ journal.window.thinking.run.read.entries = { $quantity ->
    *[other] leu { $count } entradas de { $day }.
     }
 
-journal.window.thinking.run.read.incomplete = não foi possível ler tudo daquele dia.
+journal.window.thinking.run.read.incomplete = não conseguiu ler tudo daquele dia.
 
 journal.window.thinking.runs.column.ran = executada
 

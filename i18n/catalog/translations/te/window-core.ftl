@@ -4929,18 +4929,18 @@ journal.window.body.empty.choice.oura = Oura కనెక్ట్ చేయం�
 
 journal.window.body.empty.choice.strava = Strava డౌన్‌లోడ్‌ను దిగుమతి చేయండి
 
-journal.window.body.empty.computer = Apple Health, Oura, Garmin లకు కంప్యూటర్‌పై నడిచే జర్నల్ అవసరం.
+journal.window.body.empty.computer = Apple Health, Oura, Garmin కోసం కంప్యూటర్‌పై నడిచే జర్నల్ అవసరం.
 
 journal.window.body.empty.lead = ఇక్కడ ఇంకా ఏమీ లేదు. మీ వ్యాయామాలు, ఇతర శరీర డేటాను తీసుకురండి:
 
 journal.window.home.narrative.coverage.day = { $activity_quantity ->
-    [one] ఈ రోజు { $count } కార్యకలాపం నుండి రాయబడింది.
-   *[other] ఈ రోజు { $count } కార్యకలాపాల నుండి రాయబడింది.
+    [one] ఈ రోజు { $count } కార్యకలాపం నుండి రాసినది.
+   *[other] ఈ రోజు { $count } కార్యకలాపాల నుండి రాసినది.
     }
 
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
-    [one] ఈ రోజు { $count } కార్యకలాపం, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినవాటి నుండి రాయబడింది.
-   *[other] ఈ రోజు { $count } కార్యకలాపాలు, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినవాటి నుండి రాయబడింది.
+    [one] ఈ రోజు { $count } కార్యకలాపం, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినవాటి నుండి రాసినది.
+   *[other] ఈ రోజు { $count } కార్యకలాపాలు, { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసినవాటి నుండి రాసినది.
     }
 
 journal.window.home.originals.group.delete.heading = { $group_name } నుండి అసలు ప్రతులను తొలగించాలా?
@@ -4982,7 +4982,7 @@ journal.window.home.originals.group.left.out = { $quantity ->
    *[other] { $recording_count } రికార్డింగ్‌లు ఇందులో భాగం కావు. వాటిని ఒక్కొక్కటిగా సమీక్షించండి.
     }
 
-journal.window.home.originals.group.nothing.done = ఏదీ తొలగలేదు లేదా జాబితా నుండి తీసివేయలేదు.
+journal.window.home.originals.group.nothing.done = ఏదీ తొలగలేదు, జాబితా నుండి తీసివేయలేదు కూడా.
 
 journal.window.home.originals.group.one.by.one = ఒక్కొక్కటిగా
 
@@ -5052,7 +5052,7 @@ journal.window.home.originals.row.says.heard = వినిపించినవ
 
 journal.window.home.originals.row.says.not.read = ఇంకా చదవలేదు, కాబట్టి చూపించడానికి పదాలు ఏవీ లేవు.
 
-journal.window.home.originals.row.says.nothing.heard = మాటలు ఏవీ కనిపించలేదు.
+journal.window.home.originals.row.says.nothing.heard = మాటలు ఏవీ దొరకలేదు.
 
 journal.window.home.originals.row.says.nothing.shown = స్క్రీన్‌పై పదాలు ఏవీ కనిపించలేదు.
 
@@ -5064,7 +5064,7 @@ journal.window.home.originals.row.says.unreadable = పదాలను చదవ
 
 journal.window.home.week.days.no.memory = { $days } నాటి జ్ఞాపకం ఇక్కడ ఏదీ లేదు.
 
-journal.window.home.week.days.nothing.shared = { $days } నుండి మీ జర్నల్‌లో ఏమీ లేదు.
+journal.window.home.week.days.nothing.shared = { $days } నాటి మీ జర్నల్‌లో ఏమీ లేదు.
 
 journal.window.items.filters.toggle = ఫిల్టర్
 

@@ -1216,7 +1216,7 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = సమావేశాల ఫోటోలను బట్టి ఇవి ఒకే వ్యక్తివి కావచ్చని తెలుస్తోంది.
 
-journal.window.entities.merge.evidence.name.variant = రెండు పేర్లు ఒకేలా ఉన్నాయి
+journal.window.entities.merge.evidence.name.variant = రెండు పేర్లు పోలి ఉన్నాయి
 
 journal.window.entities.merge.evidence.same.email = రెండింటికీ ఒకే ఈమెయిల్ చిరునామా ఉంది
 

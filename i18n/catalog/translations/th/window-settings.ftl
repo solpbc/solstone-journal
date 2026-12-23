@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ลิงก์นี้ถูกใ�
 
 journal.window.local.access.save.failed = บันทึกตัวเลือกของคุณไม่ได้ ลองอีกครั้ง
 
-journal.window.local.access.unavailable = ตัวเลือกนี้ต้องใช้การเชื่อมต่อส่วนตัวของ journal ซึ่งยังไม่ทำงานบนคอมพิวเตอร์ของ journal คุณในตอนนี้ การเข้าถึงภายในเครื่องจะยังเปิดอยู่จนกว่าจะทำงาน
+journal.window.local.access.unavailable = ตัวเลือกนี้ต้องใช้การเชื่อมต่อส่วนตัวของ journal ซึ่งยังไม่ทำงานบนคอมพิวเตอร์ของ journal คุณในตอนนี้ การเข้าถึงภายในเครื่องจะยังเปิดอยู่จนกว่าการเชื่อมต่อนั้นจะทำงาน
 
 journal.window.not.found.detail = เซิร์ฟเวอร์ไม่พบ URL ที่ขอ หากคุณพิมพ์ URL เอง ให้ตรวจสอบการสะกดแล้วลองอีกครั้ง
 

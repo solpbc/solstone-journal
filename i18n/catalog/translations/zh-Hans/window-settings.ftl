@@ -1451,7 +1451,7 @@ journal.window.settings.link.label.settings = 设置
 
 journal.window.settings.local.access.bookmark.address = 指向{ $slot1 }{ $journal_address }{ $slot2 }的书签会打开一个页面，提示你从 journal 应用打开 journal，或运行 solstone journal open。这个浏览器的访问权限会保留到 journal 重启；其他浏览器需要新的单次使用链接。
 
-journal.window.settings.local.access.open.address = 打开：使用你的 journal 所在电脑的任何人，以及在其上运行的任何程序，都可以在{ $slot1 }{ $journal_address } 打开你的 journal。
+journal.window.settings.local.access.open.address = 已开启：使用你的 journal 所在电脑的任何人，以及在其上运行的任何程序，都可以在{ $slot1 }{ $journal_address } 打开你的 journal。
 
 journal.window.settings.logs.class.awareness = 后台活动日志
 
@@ -3165,7 +3165,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 在这台设备上运行，使用应用中附带的语音模型。
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 你的 journal 所在电脑的本机（linux 和 windows）
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 在你的 journal 所在电脑上本机（linux 和 windows）
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = 这台设备本地
 
@@ -3640,7 +3640,7 @@ journal.window.settings.visible.text.click.to.choose.a.color = 点按以选择�
 
 journal.window.settings.visible.text.closed.only.your.account.on.this = 已关闭：只有你在你的 journal 所在电脑上的账户可以打开你的 journal。其他账户打开的页面不会显示 journal 中的任何内容。作为服务运行、以其他账户运行或在 WSL 内运行的程序无法访问。你已连接的智能体和已配对的设备仍保留各自的访问权限。那台电脑上的管理员仍可访问你的 journal 文件夹。
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = 已关闭：要在浏览器中打开你的 journal，使用 mac 上的 journal 应用或 solstone journal open 生成的一次性链接。你的 journal 所在电脑上的其他账户会看到不显示你 journal 内容的页面。
+journal.window.settings.visible.text.closed.to.open.your.journal.in = 已关闭：要在浏览器中打开你的 journal，使用 mac 上的 journal 应用或 solstone journal open 生成的一次性链接。你的 journal 所在电脑上的其他账户会看到不显示你的 journal 内容的页面。
 
 journal.window.settings.visible.text.color = 颜色
 
@@ -3778,7 +3778,7 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = 只有当人脸位于对方姓名旁或单独出现在对方视频画面中时，它才会把人脸与人匹配。只有当你选中某张图片后，它才会成为对方的头像。
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = 它在你的 journal 所在的电脑上运行，处理你会议录制内容中的画面。
+journal.window.settings.visible.text.it.runs.on.this.computer.on = 它在你的 journal 所在的电脑上运行，处理你的会议录制内容中的画面。
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = 把你说过的话留在你的 journal 里，并排除只有其他人说话的时段。其他人的声音仍可能留存，你的一部分话也可能会被漏掉。
 

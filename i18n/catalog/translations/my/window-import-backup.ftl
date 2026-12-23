@@ -4615,7 +4615,7 @@ journal.window.backup.verification.passed = စစ်ဆေးခဲ့သည့
 
 journal.window.import.history.label.added = ထည့်ချိန်
 
-journal.window.backup.copy.operation.reason.labels.backup.running = အရန်သိမ်း အလုပ်တစ်ခု လည်ပတ်နေသဖြင့် မည်သည့်အရာကိုမျှ မပိတ်ဘဲ မဖျက်ခဲ့ပါ။ ပြီးဆုံးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။
+journal.window.backup.copy.operation.reason.labels.backup.running = အရန်သိမ်း အလုပ်တစ်ခု လည်ပတ်နေသဖြင့် မည်သည့်အရာကိုမျှ မပိတ်ခဲ့၊ မဖျက်ခဲ့ပါ။ ပြီးဆုံးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.copy.operation.reason.labels.teardown.not.started = အရန်မိတ္တူ ပိတ်ခြင်းနှင့် ဖျက်ခြင်းကို စတင်မရခဲ့ပါ။ အရန်မိတ္တူ ပြောင်းလဲမှု မလုပ်ခဲ့ပါ။
 

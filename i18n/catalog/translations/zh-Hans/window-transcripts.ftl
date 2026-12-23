@@ -2014,7 +2014,7 @@ journal.window.speakers.copy.load.error = 无法加载这个声音。重试。
 
 journal.window.speakers.copy.near.match.band = 已经在你的 journal 里了？
 
-journal.window.speakers.copy.not.now.done = 不着急。它已移出列表，如果之后出现得更多，会再回到这里。
+journal.window.speakers.copy.not.now.done = 不着急。它已移出列表，如果之后出现得比现在多很多，会再回到这里。
 
 journal.window.speakers.copy.not.person.done = 明白了，这不是人声。这个声音会保持原样，以后不会再问你。
 
@@ -4674,9 +4674,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = 查看暂放的项
 
-journal.window.health.work.done = 你的 journal 已跟上至 { $day }。
+journal.window.health.work.done = 你的 journal 已跟上，一直回到 { $day }。
 
-journal.window.health.work.done.aside = 你的 journal 已跟上至 { $day }，下方的暂放项除外。
+journal.window.health.work.done.aside = 你的 journal 从 { $day } 至今已跟上，下方的暂放项除外。
 
 journal.window.health.work.hold.day.count = { $quantity ->
    *[other] { $day }：{ $count } 个步骤未完成。

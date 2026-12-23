@@ -3494,7 +3494,7 @@ journal.window.settings.spoken.readiness.waiting.count = { $count ->
 
 journal.window.settings.state.local.endpoint.disclosure = a inferência roda no endpoint que você configurou; suas solicitações, inclusive o conteúdo da tela para a visão, são enviadas para lá.
 
-journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } de memória livre detectados no computador do seu diário.
+journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } de memória livre detectada no computador do seu diário.
 
 journal.window.settings.state.stt.detected.memory.unknown = não foi possível detectar a memória livre no computador do seu diário.
 
@@ -3720,7 +3720,7 @@ journal.window.settings.transcribe.languages.detail.summary = quais idiomas
 
 journal.window.settings.transcribe.languages.tell = conte para nós como a transcrição funciona no seu idioma, para o bem ou para o mal, com "fazer um relato" em suporte.
 
-journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } de memória livre detectados no computador do seu diário.
+journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } de memória livre detectada no computador do seu diário.
 
 journal.window.settings.transcribe.memory.requirement = a transcrição local precisa de cerca de{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } de memória livre.
 
@@ -4276,7 +4276,7 @@ journal.window.settings.visible.text.click.to.change.emoji = clique para mudar o
 
 journal.window.settings.visible.text.click.to.choose.a.color = clique para escolher uma cor
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = fechado: só a sua conta no computador do seu diário pode abrir seu diário. outras contas veem uma página que não mostra nada dele. programas em execução como serviço, como outra conta ou dentro do WSL não conseguem acessá-lo. os agentes que você conectou e os dispositivos que você pareou mantêm o próprio acesso. um administrador nesse computador ainda pode acessar a pasta do seu diário.
+journal.window.settings.visible.text.closed.only.your.account.on.this = fechado: só a sua conta no computador do seu diário pode abrir seu diário. outras contas veem uma página que não mostra nada dele. programas em execução como serviço, como outra conta ou dentro do WSL não conseguem conectar a ele. os agentes que você conectou e os dispositivos que você pareou mantêm o próprio acesso. um administrador nesse computador ainda pode acessar a pasta do seu diário.
 
 journal.window.settings.visible.text.closed.to.open.your.journal.in = fechado: para abrir seu diário em um navegador, use um link de uso único do app do diário em um mac ou de solstone journal open. outras contas no computador do seu diário veem uma página que não mostra nada do seu diário.
 
@@ -4478,7 +4478,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = nenhuma fala dei
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = nada novo para adicionar à lista.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = nada no computador do seu diário acessou seu diário sem um navegador desde que ele foi iniciado.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = nada no computador do seu diário se conectou ao seu diário sem um navegador desde que ele foi iniciado.
 
 journal.window.settings.visible.text.notifications = notificações
 
@@ -4492,7 +4492,7 @@ journal.window.settings.visible.text.overview = visão geral
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = o { $slot1 } e o modelo de fala dele vêm com o diário e rodam no processador do computador do seu{ $slot2 }{ $slot3 }diário, então não há nada para instalar. consulte { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = o { $slot1 } não roda em um mac. escolha "{ $slot2 } - processamento local" para{ $slot3 }{ $slot4 }transcrever no computador do seu diário.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = o { $slot1 } não consegue rodar em um mac. escolha "{ $slot2 } - processamento local" para{ $slot3 }{ $slot4 }transcrever no computador do seu diário.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = o { $slot1 } vem com o diário. antes que ele possa rodar, seu diário baixa o modelo de fala ({ $slot2 }) de { $slot3 } para o cache de provedores deste diário. consulte { $slot4 }. instale com
 
@@ -4674,7 +4674,7 @@ journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.m
 
 journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = um ZIP que você enviou para mesclar outro diário pode conter o que você apagou. seu diário não consegue tirar uma só coisa de dentro de um ZIP, então esse ZIP continua como está, e as cópias dele nos seus backups também.
 
-journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = não foi possível verificar quais programas acessaram seu diário sem um navegador desde que ele foi iniciado. qualquer um que tenha acessado vai parar de funcionar até ser atualizado.
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = não foi possível verificar quais programas se conectaram ao seu diário sem um navegador desde que ele foi iniciado. qualquer um que tenha se conectado vai parar de funcionar até ser atualizado.
 
 journal.window.settings.vision.category.ignored = este tipo de tela é ignorado, então a instrução dele não é usada.
 

@@ -4531,7 +4531,7 @@ journal.window.agents.activity.released.more = { $quantity ->
 
 journal.window.agents.activity.released.partial = 这份列表已截断，实际交出的内容比显示的更多。
 
-journal.window.agents.activity.technical.note = 你的 journal 保存的原始请求和结果。
+journal.window.agents.activity.technical.note = 你的 journal 保存的请求和结果。
 
 journal.window.agents.permission.changes.apply = 更改会从它的下一次请求起生效。
 
@@ -4549,7 +4549,7 @@ journal.window.stats.backlog.waiting.count = { $quantity ->
    *[other] 你的 journal 中有 { $count } 项内容仍在等待写成文稿。
     }
 
-journal.window.thinking.chatgpt.training = 在个人 ChatGPT 方案下，OpenAI 可能会使用你的 journal 发送的内容来训练其 AI。你可以在{ $controls_start }ChatGPT 的数据控制{ $controls_end }中关闭“为所有人改进模型”，不过 OpenAI 并未说明该设置是否适用于像本应用这样的应用。
+journal.window.thinking.chatgpt.training = 在个人 ChatGPT 方案下，OpenAI 可能会使用你的 journal 发送的内容来训练其 AI。你可以在 { $controls_start }ChatGPT 的数据控制{ $controls_end }中关闭“为所有用户改进模型”，不过 OpenAI 并未说明该设置是否适用于像本应用这样的应用。
 
 journal.window.thinking.keys.google.free.use = 使用免费的 Google 密钥（未开启 API 计费的密钥）时，Google 可能会使用你的 journal 发送的内容来改进其产品并训练其 AI，而且人工可能会阅读这些内容。Google 的条款规定，不得将免费密钥用于个人、机密或敏感信息，而你的 journal 可能包含这三类信息。我们建议开启 API 计费：Google 表示开启后不会使用你的 journal 发送的内容来改进其产品。在欧洲经济区、瑞士和英国，Google 也将这一政策适用于免费密钥。
 

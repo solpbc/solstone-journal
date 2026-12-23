@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ဤလင့်ခ်ကို သု
 
 journal.window.local.access.save.failed = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.local.access.unavailable = ဤရွေးချယ်မှုအတွက် သင့်ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု လိုအပ်သော်လည်း ယခု သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် မလည်ပတ်နေပါ။ ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
+journal.window.local.access.unavailable = ဤရွေးချယ်မှုအတွက် သင့်ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု လိုအပ်သော်လည်း ယခု သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် မလည်ပတ်နေပါ။ လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
 
 journal.window.not.found.detail = တောင်းဆိုသည့် URL ကို ဆာဗာတွင် ရှာမတွေ့ပါ။ URL ကို ကိုယ်တိုင်ရိုက်ထည့်ခဲ့လျှင် စာလုံးပေါင်းကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -3646,7 +3646,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = ယခ�
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = အပြီးမဖျက်မီ အရာများကို အမှိုက်ပုံးထဲတွင် ထားမည့် ကြာချိန်။ အမှိုက်ပုံးထဲ ရှိပြီးသား အရာများ၏ ရက်စွဲ မပြောင်းပါ။
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = မော်ဒယ်က သင့်မျက်နှာပြင်များကို ဖော်ပြရာတွင် မျက်နှာပြင်အမျိုးအစား တစ်ခုစီ မည်မျှအရေးပါသည်ကို သတ်မှတ်သည်။ ညွှန်ကြားချက်ကို ကြည့်ရန် သို့မဟုတ် ပြောင်းရန် တစ်ခု ရွေးပါ။
+journal.window.settings.visible.text.how.much.each.kind.of.screen = မော်ဒယ်က သင့်မျက်နှာပြင်များကို ဖော်ပြရာတွင် မျက်နှာပြင်အမျိုးအစား တစ်ခုစီ မည်မျှအရေးပါသည်။ ညွှန်ကြားချက်ကို ကြည့်ရန် သို့မဟုတ် ပြောင်းရန် တစ်ခု ရွေးပါ။
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } စံတော်ချိန်ဇုန် သတ်မှတ်အမည်
 
@@ -3658,7 +3658,7 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးတွင် ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် အစည်းအဝေး အသံဖိုင်များမှ ပုံကွက်များပေါ်တွင် လည်ပတ်သည်။
+journal.window.settings.visible.text.it.runs.on.this.computer.on = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် အစည်းအဝေး ရိုက်ကူးချက်များမှ ပုံကွက်များပေါ်တွင် လည်ပတ်သည်။
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = မိမိပြောသည့် စကားများ ဂျာနယ်ထဲတွင် သိမ်းထားပြီး အခြားသူများသာ ပြောသည့် အချိန်ပိုင်းများကို ချန်ထားသည်။ အခြားသူများ၏ အသံများ ကျန်နိုင်ပြီး မိမိပြောသည့် စကားအချို့ လွတ်ကျန်နိုင်သည်။
 
@@ -7464,16 +7464,16 @@ journal.window.settings.facet.color.name.rose = နှင်းဆီရော�
 journal.window.settings.facet.color.name.teal = စိမ်းပြာရောင်
 
 journal.window.settings.storage.originals.missing.note = { $quantity ->
-   *[other] အပိုင်း { $count } ပိုင်းတွင် စာသား ရှိသော်လည်း မူရင်းဖိုင် မရှိဘဲ ဖယ်ရှားထားသည့် မှတ်တမ်းလည်း မရှိပါ။
+   *[other] အပိုင်း { $count } ပိုင်းတွင် စာသား ရှိသော်လည်း မူရင်းဖိုင် မရှိပါ။ မူရင်းဖိုင် ဖယ်ရှားထားကြောင်း မှတ်တမ်းလည်း မရှိပါ။
     }
 
 journal.window.settings.storage.whole.counting = ကျန်သည့် ဂျာနယ်အပိုင်းကို ရေတွက်နေသည်…
 
 journal.window.settings.storage.whole.only = အမှိုက်ပုံး မပါဘဲ စုစုပေါင်း { $total }။ အပြည့်အစုံ ထုတ်ယူဖိုင်၏ အရွယ်အစားခန့် ဖြစ်သည်။
 
-journal.window.settings.storage.whole.total = အမှိုက်ပုံး မပါဘဲ ကျန်သည့် ဂျာနယ်အပိုင်းအတွက် { $rest } ထပ်ပေါင်းပါ။ စုစုပေါင်း { $total } ဖြစ်ပြီး အပြည့်အစုံ ထုတ်ယူဖိုင်၏ အရွယ်အစားခန့် ဖြစ်သည်။
+journal.window.settings.storage.whole.total = အမှိုက်ပုံး မပါဘဲ ကျန်သည့် ဂျာနယ်အပိုင်းအတွက် { $rest } ထပ်ပေါင်းထားသည်။ စုစုပေါင်း { $total } ဖြစ်ပြီး အပြည့်အစုံ ထုတ်ယူဖိုင်၏ အရွယ်အစားခန့် ဖြစ်သည်။
 
-journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမပါဘဲ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များကို စစ်ဆေးမရခဲ့ပါ။ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များသည် အပ်ဒိတ်မလုပ်မချင်း အလုပ်မလုပ်တော့ပါ။
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမပါဘဲ မည်သည့်ပရိုဂရမ်များက သင့်ဂျာနယ်ကို ချိတ်ဆက်ခဲ့သည်ကို စစ်ဆေးမရခဲ့ပါ။ ထိုသို့ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များ ရှိပါက အပ်ဒိတ်မလုပ်မချင်း အလုပ်မလုပ်တော့မည်။
 
 journal.window.settings.vision.category.ignored = ဤမျက်နှာပြင်အမျိုးအစားကို လျစ်လျူရှုထားသဖြင့် ၎င်း၏ ညွှန်ကြားချက်ကို မသုံးပါ။
 

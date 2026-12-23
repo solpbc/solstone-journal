@@ -4779,7 +4779,7 @@ journal.setup.restore.latest = · 最新
 journal.setup.restore.none = 该位置没有 journal 备份。
 journal.setup.restore.older = 显示更早的备份
 journal.setup.restore.reason.integrity.failed = 这份备份未通过完整性检查，可能已损坏，所以你的 journal 还没准备好使用。改为新建 journal，或访问 { $support } 获取帮助。
-journal.setup.restore.reason.integrity.unverified = 你的 journal 已复制完成，但随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪。重试，或改用新的 journal。
+journal.setup.restore.reason.integrity.unverified = 你的 journal 已复制完成，但随后的检查无法确认备份是否完好，因此你的 journal 尚未准备就绪。重试，或改为新建 journal。
 journal.setup.restore.reason.space = 可用空间不足，无法进行这次恢复，因此未做任何更改。腾出一些空间后重试。
 journal.setup.restore.reason.stopped = 恢复在中途停止，所以你的 journal 还没准备好使用。重试，或改为新建 journal。
 journal.setup.restore.start = 恢复你的 journal
@@ -4840,7 +4840,7 @@ journal.window.home.originals.group.left.count = { $quantity ->
 journal.window.home.originals.group.left.none = 这里没有剩下需要决定的内容。
 
 journal.window.home.originals.group.left.out = { $quantity ->
-   *[other] { $recording_count } 个录音文件不在此范围内，逐个检查它们。
+   *[other] { $recording_count } 个录下的文件不在此范围内，逐个检查它们。
     }
 
 journal.window.home.originals.group.nothing.done = 没有删除任何内容，也没有从列表中移除任何内容。
@@ -4861,7 +4861,7 @@ journal.window.home.originals.group.show.all = 显示全部原始文件
 
 journal.window.home.originals.group.show.more = 再显示 { $group_count } 组
 
-journal.window.home.originals.group.stay.open = 完成前保持此页面打开。离开或切换到其他页面会停止这项操作。
+journal.window.home.originals.group.stay.open = 完成前保持此页面在前台显示。离开或切换离开时，操作会停止。
 
 journal.window.home.originals.group.stop = 停止
 
@@ -4881,7 +4881,7 @@ journal.window.home.originals.group.stopped.owner = 你停止了操作。
 
 journal.window.home.originals.group.stopped.partial = 操作已停止，因为其中一项没有按预期完成。
 
-journal.window.home.originals.group.stopped.refused = 操作已停止，因为无法继续处理下一批内容。可能有其他任务正在使用这些原始文件，例如备份或另一个标签页。
+journal.window.home.originals.group.stopped.refused = 操作已停止，因为无法开始处理下一批。可能有其他东西正在使用这些原始文件，例如备份或另一个标签页。
 
 journal.window.home.originals.group.stopped.unknown = 操作已停止，因为无法确定最后一批内容的结果。
 
@@ -4890,7 +4890,7 @@ journal.window.home.originals.group.stopped.unread = 操作已停止，因为无
 journal.window.home.originals.group.stopping = 正在停止。正在等待当前这批处理完成。
 
 journal.window.home.originals.group.unfinished = { $quantity ->
-   *[other] 有 { $recording_count } 个录音文件未删除完成。你可以从下方列表继续完成。
+   *[other] 有 { $recording_count } 个录下的文件未删除完成。你可以从下方列表继续完成。
     }
 
 journal.window.home.originals.group.unread = 无法读取这些原始文件。没有删除任何内容。
@@ -4919,9 +4919,9 @@ journal.window.home.originals.row.says.shown = 屏幕上：“{ $words }”
 
 journal.window.home.originals.row.says.unreadable = 文字无法读取。
 
-journal.window.home.week.days.no.memory = { $days } 没有记忆。
+journal.window.home.week.days.no.memory = { $days }没有记忆。
 
-journal.window.home.week.days.nothing.shared = 你的 journal 里没有 { $days } 的内容。
+journal.window.home.week.days.nothing.shared = 你的 journal 里没有{ $days }的内容。
 
 journal.window.items.filters.toggle = 过滤
 

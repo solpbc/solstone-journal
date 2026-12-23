@@ -4622,7 +4622,7 @@ journal.window.body.empty.choice.strava = นำเข้าไฟล์ดา�
 
 journal.window.body.empty.computer = Apple Health, Oura และ Garmin ต้องใช้ journal ที่ทำงานบนคอมพิวเตอร์
 
-journal.window.body.empty.lead = ยังไม่มีรายการ นำเข้าข้อมูลการออกกำลังกายและข้อมูลร่างกายอื่น ๆ ของคุณ:
+journal.window.body.empty.lead = ยังไม่มีรายการ นำข้อมูลการออกกำลังกายและข้อมูลร่างกายอื่น ๆ ของคุณเข้ามา:
 
 journal.window.home.narrative.coverage.day = { $activity_quantity ->
    *[other] เขียนจากกิจกรรมวันนี้ { $count } รายการ
@@ -4702,7 +4702,7 @@ journal.window.home.originals.group.stopped.notkept = งานหยุดล�
 
 journal.window.home.originals.group.stopped.owner = คุณสั่งหยุดเอง
 
-journal.window.home.originals.group.stopped.partial = งานหยุดลงเพราะบางรายการไม่เป็นไปตามที่คาดไว้
+journal.window.home.originals.group.stopped.partial = งานหยุดลงเพราะรายการใดรายการหนึ่งไม่เป็นไปตามที่คาดไว้
 
 journal.window.home.originals.group.stopped.refused = งานหยุดลงเพราะเริ่มดำเนินการกับรายการถัดไปไม่ได้ อาจมีงานอื่นกำลังใช้ไฟล์ต้นฉบับเหล่านี้อยู่ เช่น การสำรองข้อมูลหรือแท็บอื่น
 

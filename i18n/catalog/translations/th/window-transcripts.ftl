@@ -1998,7 +1998,7 @@ journal.window.speakers.copy.grid.activity.one = ช่วง ไม่มีร
 
 journal.window.speakers.copy.grid.activity.other = ช่วง ไม่มีรายการที่ต้องตรวจทาน
 
-journal.window.speakers.copy.grid.body = วันที่มีบางช่วงยังต้องตั้งชื่อหรือตรวจดู
+journal.window.speakers.copy.grid.body = วันที่มีบางบรรทัดยังต้องตั้งชื่อหรือตรวจดู
 
 journal.window.speakers.copy.grid.title = ช่วงที่ต้องตรวจทาน
 
@@ -2258,7 +2258,7 @@ journal.window.speakers.copy.this.is.me.guidance = สอนให้รู้�
 
 journal.window.speakers.copy.this.is.me.jump = ไปที่ "เสียงของคุณ"
 
-journal.window.speakers.copy.tr.not.in.new.voices = เสียงนี้ยังไม่อยู่ใน "เสียงที่ยังไม่มีชื่อ" ต้องพบอีก 2-3 ครั้ง
+journal.window.speakers.copy.tr.not.in.new.voices = เสียงนี้ยังไม่อยู่ใน "เสียงที่ยังไม่มีชื่อ" ต้องพบอีกไม่กี่ครั้ง
 
 journal.window.speakers.copy.undo.done = เลิกทำแล้ว เสียงนี้กลับไปอยู่ใน "เสียงที่ยังไม่มีชื่อ"
 
@@ -4656,7 +4656,7 @@ journal.window.health.glance.work.retry = { $quantity ->
    *[other] ลองทำรายการที่พักไว้ { $count } รายการอีกครั้งได้
     }
 
-journal.window.health.integrity.facets.body = การเพิ่ม facet จะนำกลับมาแสดงในหน้าต่าง ๆ ของคุณ การย้ายไปยังถังขยะจะนำทุกอย่างที่บันทึกไว้ข้างในไปด้วย และคุณกู้คืนได้จากที่นั่นจนกว่าจะถึงวันลบถาวร
+journal.window.health.integrity.facets.body = การเพิ่ม facet จะนำกลับมาแสดงในมุมมองของคุณ การย้ายไปยังถังขยะจะนำทุกอย่างที่บันทึกไว้ข้างในไปด้วย และคุณกู้คืนได้จากที่นั่นจนกว่าจะถึงวันลบถาวร
 
 journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } ไฟล์
@@ -4674,9 +4674,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = ดูรายการที่พักไว้
 
-journal.window.health.work.done = journal ของคุณตามทันถึงวันที่ { $day } แล้ว
+journal.window.health.work.done = journal ของคุณตามทันแล้ว ย้อนไปถึงวันที่ { $day }
 
-journal.window.health.work.done.aside = journal ของคุณตามทันถึงวันที่ { $day } แล้ว ยกเว้นรายการที่พักไว้ด้านล่าง
+journal.window.health.work.done.aside = journal ของคุณตามทันแล้ว ย้อนไปถึงวันที่ { $day } ยกเว้นรายการที่พักไว้ด้านล่าง
 
 journal.window.health.work.hold.day.count = { $quantity ->
    *[other] { $day }: มี { $count } ขั้นตอนทำไม่สำเร็จ

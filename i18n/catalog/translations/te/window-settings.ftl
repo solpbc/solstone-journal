@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ఈ లింక్ ఇప్పట�
 
 journal.window.local.access.save.failed = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.local.access.unavailable = ఈ ఎంపికకు మీ జర్నల్ ప్రైవేట్ కనెక్షన్ అవసరం, కానీ అది ఇప్పుడు మీ జర్నల్ ఉన్న కంప్యూటర్‌లో నడవడం లేదు. అది నడిచే వరకు లోకల్ యాక్సెస్ తెరిచే ఉంటుంది.
+journal.window.local.access.unavailable = ఈ ఎంపికకు మీ జర్నల్ ప్రైవేట్ కనెక్షన్ అవసరం, కానీ అది ఇప్పుడు మీ జర్నల్ ఉన్న కంప్యూటర్‌లో నడవడం లేదు. అది నడిచే వరకు లోకల్ యాక్సెస్ తెరిచి ఉంటుంది.
 
 journal.window.mcp.owner.diagnostic.activity.path = కార్యకలాప లాగ్‌ను చదవడం సాధ్యం కాలేదు: { $error }
 
@@ -2122,7 +2122,7 @@ journal.window.settings.http.settings.operation.failed.with.detail.those.setting
 
 journal.window.settings.importance.labels.high.high.priority = అధికం
 
-journal.window.settings.importance.labels.ignore.ignored = విస్మరించండి
+journal.window.settings.importance.labels.ignore.ignored = విస్మరణ
 
 journal.window.settings.importance.labels.low.low.priority = తక్కువ
 
@@ -7606,11 +7606,11 @@ journal.window.sources.folders.photos.review.show.more = మరిన్ని �
 
 journal.window.network.free.selector.hint = మీ ఎంపిక, ఎప్పుడైనా మార్చండి. ఏ విధంగా అయినా, మీ పరికరాలకు, మీ జర్నల్‌కు మధ్య ఉన్న కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంటుంది; మధ్యలో ఏదీ దాన్ని చదవలేదు.
 
-journal.window.network.free.mode.hosted.desc = మీ కోసం { $slot1 } నడిపే ఉచిత రిలే ద్వారా ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వండి.
+journal.window.network.free.mode.hosted.desc = మీ కోసం { $slot1 } నడిపే ఉచిత రిలే ద్వారా ఎక్కడి నుండైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
 journal.window.network.free.detail.summary = ఇది ఎలా రక్షించబడుతుంది
 
-journal.window.network.free.detail.p1 = { $slot1 } ఈ రిలేను { $slot2 } పై నడుపుతుంది, దానికి బాధ్యత వహిస్తుంది. ఈ రిలే తాను చదవలేని ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను మాత్రమే చేరవేస్తుంది. { $slot3 }, { $slot4 } నెట్‌వర్క్ చిరునామాలు, సమయం, ఎంత ఎన్‌క్రిప్ట్ చేసిన డేటా వెళ్లిందో చూడగలవు, లోపల ఉన్నదేమీ చూడలేవు. ప్రైవేట్ నెట్‌వర్క్ సైన్-ఇన్ అడగదు.
+journal.window.network.free.detail.p1 = { $slot1 } ఈ రిలేను { $slot2 } పై నడుపుతుంది, దానికి బాధ్యత వహిస్తుంది. ఈ రిలే తాను చదవలేని ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను చేరవేస్తుంది. { $slot3 }, { $slot4 } నెట్‌వర్క్ చిరునామాలు, సమయం, ఎంత ఎన్‌క్రిప్ట్ చేసిన డేటా వెళ్లిందో చూడగలవు, లోపల ఉన్నదేమీ చూడలేవు. ప్రైవేట్ నెట్‌వర్క్ సైన్-ఇన్ అడగదు.
 
 journal.window.network.free.detail.p2 = మీరు బయట ఉన్నప్పుడు పరికరాలు కనెక్ట్ కావడానికి మీ జర్నల్ నడుస్తున్న కంప్యూటర్ ఇంకా మేల్కొని ఉండాలి.
 
@@ -8511,9 +8511,9 @@ journal.window.settings.about.devices.unversioned = { $quantity ->
    *[other] { $count } పరికరాలు వెర్షన్ పంపలేదు
     }
 
-journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = మీరు తుడిచివేసినది మీ బ్యాకప్ నిల్వలోని ఒక ఫైల్‌లో ఉండవచ్చు. మీరు ఉంచినది ఏదైనా లేదా మీ జర్నల్ మరొక కాపీకి అది ఇంకా అవసరం కావచ్చు, కాబట్టి ఆ ఫైల్ అలాగే ఉంటుంది.
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = మీరు తుడిచివేసినది మీ బ్యాకప్ నిల్వలోని ఒక ఫైల్‌లో ఉండవచ్చు. మీరు ఉంచిన దానికి లేదా మీ జర్నల్ మరొక కాపీకి అది ఇంకా అవసరం కావచ్చు, కాబట్టి ఆ ఫైల్ అలాగే ఉంటుంది.
 
-journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = మరో జర్నల్‌ను జత చేయడానికి మీరు అప్‌లోడ్ చేసిన ZIP లో మీరు తుడిచివేసినది ఉండవచ్చు. మీ జర్నల్ ఒక ZIP నుండి ఒకే అంశాన్ని తీసివేయలేదు, కాబట్టి ఆ ZIP అలాగే ఉంటుంది, మీ బ్యాకప్‌లలోని దాని కాపీలు కూడా అలాగే ఉంటాయి.
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = మరో జర్నల్‌ను జత చేయడానికి మీరు అప్‌లోడ్ చేసిన ZIP లో మీరు తుడిచివేసినది ఉండవచ్చు. మీ జర్నల్ ఒక ZIP నుండి ఒకే అంశాన్ని తీసివేయలేకపోతుంది, కాబట్టి ఆ ZIP అలాగే ఉంటుంది, మీ బ్యాకప్‌లలోని దాని కాపీలు కూడా అలాగే ఉంటాయి.
 
 journal.window.settings.facet.color.name.blue = నీలం
 
@@ -8552,7 +8552,7 @@ journal.window.settings.storage.whole.total = ట్రాష్‌ను లె
 
 journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = మీ జర్నల్ మొదలైనప్పటి నుండి బ్రౌజర్ లేకుండా ఏ ప్రోగ్రామ్‌లు దాన్ని చేరాయో తనిఖీ చేయడం సాధ్యం కాలేదు. అలా చేరినవి ఏవైనా ఉంటే అవి అప్‌డేట్ అయ్యే వరకు పని చేయడం ఆగుతాయి.
 
-journal.window.settings.vision.category.ignored = ఈ రకం స్క్రీన్ విస్మరించబడింది, కాబట్టి దాని సూచన వాడరు.
+journal.window.settings.vision.category.ignored = ఈ రకం స్క్రీన్‌ను విస్మరిస్తుంది, కాబట్టి దాని సూచన వాడదు.
 
 journal.window.settings.vision.category.instruction = { $label } కోసం సూచన
 

@@ -4862,7 +4862,7 @@ journal.window.facets.activities.unhide.failed = ဤအရာကို ပြန
 
 journal.window.facets.curation.pair.more = နောက်ထပ် အသံဖိုင်များနှင့် အသေးစိတ်
 
-journal.window.facets.experiences.empty.day.today = ယနေ့မှ ထူးခြားသည့် ဖြစ်ရပ်များသည် ယနေ့ ပြီးဆုံးချိန်တွင် ပေါ်လာမည် သို့မဟုတ် ကိုယ်တိုင် စတင်နိုင်သည်။
+journal.window.facets.experiences.empty.day.today = ယနေ့မှ ထူးခြားသည့် ဖြစ်ရပ်များသည် ယနေ့ ပြီးဆုံးချိန်တွင် ပေါ်လာမည်။ သို့မဟုတ် ကိုယ်တိုင် တစ်ခု စတင်နိုင်သည်။
 
 journal.window.facets.experiences.empty.day.today.heading = ယနေ့အတွက် အတွေ့အကြုံ မရှိသေးပါ
 

@@ -2242,7 +2242,7 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.more.
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = ขยายขึ้นเมื่อมีข้อมูลเพิ่ม
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ซ่อนจากหน้าต่าง ๆ การค้นหา และคำขอใหม่จากเอเจนต์แล้ว แต่ยังอยู่ใน journal ของคุณ
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ซ่อนจากมุมมอง การค้นหา และคำขอใหม่จากเอเจนต์แล้ว แต่ยังอยู่ใน journal ของคุณ
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = ซ่อนด้วยคำสั่ง solstone
 
@@ -4799,7 +4799,7 @@ journal.window.facets.activities.media.viewer.label.screenshot = ตัวดู
 journal.window.entities.merge.keep.progress = { $total_quantity ->
        *[other] กำลังคงไว้แยกกัน { $total } คู่…
     }
-journal.window.entities.observation.none.with.entity.shared = ยังไม่มีโน้ตของ { $entity_name } ที่นี่ ความเชื่อมโยงด้านบนมาจากเหตุการณ์ร่วมกัน
+journal.window.entities.observation.none.with.entity.shared = ยังไม่มีโน้ตเกี่ยวกับ { $entity_name } ที่นี่ ความเชื่อมโยงด้านบนมาจากเหตุการณ์ร่วมกัน
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
    *[other] บันทึกตัวเลือก { $resolved } รายการเป็น { $candidate_name } แล้ว { $remaining_quantity ->
        *[other] เหลืออีก { $remaining } รายการในกลุ่มนี้
