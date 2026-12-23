@@ -1321,5 +1321,31 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(english.qa('.heatmap-hour')[14].getAttribute('aria-label').startsWith('2'));
   });
 
+  await test('the dates under the token bars name the bars in view, and follow the scroll', async () => {
+    const answer = statsAnswer();
+    const days = ['20261110', '20261111', '20261112', '20261113', '20261114'];
+    answer.stats.tokens.by_day = Object.fromEntries(days.map((day) => [day, { m: { total_tokens: 10 } }]));
+    const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
+    const rollup = p.byId('tokenRollup');
+    const labels = () => ['start', 'end'].map((edge) => p.q(`.token-rollup-axis-${edge}`).textContent);
+    // Three of the five bars fit.
+    let width = 144;
+    rollup.getBoundingClientRect = () => ({ left: 20, width });
+    [...rollup.children].forEach((bar, i) => {
+      bar.getBoundingClientRect = () => ({ left: 20 + i * 48 - rollup.scrollLeft, width: 44 });
+    });
+    const scrollTo = (x) => { rollup.scrollLeft = x; p.doc.dispatch(rollup, { type: 'scroll', bubbles: false }); };
+    scrollTo(96);
+    assert.deepStrictEqual(labels(), ['day 20261112', 'day 20261114']);
+    scrollTo(0);
+    assert.deepStrictEqual(labels(), ['day 20261110', 'day 20261112']);
+    scrollTo(30);
+    assert.deepStrictEqual(labels(), ['day 20261111', 'day 20261113'], 'a bar more than half out of view is not named');
+    width = 240;
+    rollup.scrollLeft = 0;
+    p.window.fire({ type: 'resize' });
+    assert.deepStrictEqual(labels(), ['day 20261110', 'day 20261114'], 'a wider card shows them all');
+  });
+
   return cases;
 };

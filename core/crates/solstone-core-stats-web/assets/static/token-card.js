@@ -425,7 +425,7 @@
       button.addEventListener('click', () => select(day, { push: true, focus: true }));
       rollup.append(button);
     });
-    // Days sort oldest-first; when the 30 bars don't fit the viewport, start
+    // Days sort oldest-first; when the 30 bars don't fit the card, start
     // scrolled to the newest (rightmost) day rather than the oldest one, so
     // the visible window is the one most likely to matter (G2-34). A no-op
     // when everything already fits.
@@ -436,7 +436,6 @@
       if (days.length > 0) {
         const startEl = document.createElement('span');
         startEl.className = 'token-rollup-axis-start';
-        startEl.textContent = dayLabel(days[0]);
         const peakEl = document.createElement('span');
         peakEl.className = 'token-rollup-axis-peak';
         peakEl.textContent = window.JournalI18n.render('journal.window.stats.tokens.rollup.peak', [
@@ -445,13 +444,32 @@
         ]);
         const endEl = document.createElement('span');
         endEl.className = 'token-rollup-axis-end';
-        endEl.textContent = dayLabel(days[days.length - 1]);
         rollupAxis.append(startEl, peakEl, endEl);
         rollupAxis.hidden = false;
+        nameBarsInView();
       } else {
         rollupAxis.hidden = true;
       }
     }
+  }
+
+  // The dates under the bars stay put while the bars scroll, so they name the
+  // first and last bar in view: one with at least half of it showing.
+  function nameBarsInView() {
+    const bars = Array.from(rollup.children);
+    const start = rollupAxis && rollupAxis.querySelector('.token-rollup-axis-start');
+    const end = rollupAxis && rollupAxis.querySelector('.token-rollup-axis-end');
+    if (!bars.length || !start || !end) return;
+    const frame = rollup.getBoundingClientRect();
+    const shown = bars.filter(bar => {
+      const box = bar.getBoundingClientRect();
+      const middle = box.left + box.width / 2 - frame.left;
+      return middle >= 0 && middle <= frame.width;
+    });
+    [[start, shown[0] || bars[0]], [end, shown[shown.length - 1] || bars[bars.length - 1]]].forEach(([label, bar]) => {
+      const text = dayLabel(bar.dataset.tokensDay);
+      if (label.textContent !== text) label.textContent = text;
+    });
   }
 
   // Edge fades for a horizontally scrollable element with more content
@@ -499,8 +517,13 @@
     });
   });
 
+  rollup.addEventListener('scroll', nameBarsInView, { passive: true });
+
   // One resize listener for every bound host, taken back with the view.
-  ctx.on(window, 'resize', () => fadeHosts.forEach(updateScrollFade));
+  ctx.on(window, 'resize', () => {
+    fadeHosts.forEach(updateScrollFade);
+    nameBarsInView();
+  });
 
   scopedDateNav = window.DateNav && window.DateNav.mountScoped({
     host: dateNavHost,

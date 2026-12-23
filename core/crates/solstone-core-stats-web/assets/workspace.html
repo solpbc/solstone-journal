@@ -900,7 +900,8 @@ h1 {
      button in JS), so the magnitude still reads the same as a resized box
      did before. Round 1 only fixed the height — width stayed a 12px sliver
      on phone, well under a real tap target (X-09) — so the width floor
-     matches the same --touch-min every other control on this page uses. */
+     matches the same --touch-min every other control on this page uses,
+     until the card is wide enough to show every day at once (below). */
   background: linear-gradient(
     to top,
     var(--facet-color, var(--orange)) 0%,
@@ -1176,6 +1177,13 @@ h1 {
   }
 }
 .token-rollup__bar{padding:0!important;flex-shrink:0}.token-rollup{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+/* 840px holds all 30 bars at 24px each with their gaps. From there on they
+   share the row and nothing scrolls. In a narrower card they keep their full
+   width and scroll, and the dates below follow (token-card.js). */
+.token-rollup-frame { container-type: inline-size; }
+@container (min-width: 840px) {
+  .token-rollup__bar { flex: 1 1 0; min-width: 24px; }
+}
 .backlog-list > summary {cursor:pointer;min-height:46px;padding:10px 0}
 
 /* Names the decomposition shared by the facets/activities pair so they
@@ -1262,7 +1270,7 @@ h1 {
       <p class="token-source-note">{{journal.window.stats.visible.text.the.chart.shows.the.daily.summary}}</p>
       <div id="statsDateNav" aria-label="{{journal.window.stats.accessible.name.selected.token.day}}"></div>
       <p id="tokenCardStatus" class="token-card-status" role="status">{{journal.window.stats.visible.text.loading.token.activity}}</p>
-      <div class="token-scroll-fade">
+      <div class="token-scroll-fade token-rollup-frame">
         <div class="token-rollup" id="tokenRollup" aria-label="{{journal.window.stats.accessible.name.day.token.activity.rollup}}"></div>
       </div>
       <div class="token-rollup-axis" id="tokenRollupAxis" hidden></div>
