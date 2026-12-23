@@ -49,10 +49,11 @@
     let session = null; // { attempt, id, name, accountItems, selected: Set<string>, expectedBudget, job }
     let status = null; // the last one that was read
     let statusReads = 0;
+    let looking = null; // the last look-up of a token, for the owner to cancel
     let stopPoll = null;
     let lastBadgeSig = null;
     let lastListKey = '';
-    let listWords = '';
+    let listWords = '', listOf = null; // what is said above the list, and of which budget
     let home = false; // the list, or the form there is while it is empty
     // Changes nothing has confirmed yet, by subject, with the view that told
     // so. A later status can.
@@ -111,9 +112,11 @@
     // that will tell a doubt. `shown` gets what was so before the change if it
     // is `compared` with that, or null when no read said so, and `made` takes
     // over what a reply without the budgets says. With `anew` each press is a
-    // change of its own, unless it answers that the one before still runs.
+    // change of its own, unless it answers that the one before still runs. `of`
+    // names the budget and `done` says that it was made, both for an owner who
+    // has gone on to another screen.
     async function change(command, params, {
-      subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, at = view,
+      subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, at = view, of, done,
     }) {
       const where = global.location.pathname;
       const keep = reply => {
@@ -134,7 +137,7 @@
             unconfirmed.delete(subject);
             if (compared) before = await readBefore();
             if (compared && ended()) {
-              notify(global.SolWrites.unsettledText('not_sent'), where);
+              notify(global.SolWrites.unsettledText('not_sent'), of, where);
               return UNSENT;
             }
             const reply = await ctx.read(endpoint, post(command, params));
@@ -142,7 +145,7 @@
             return reply;
           },
           check: () => readStatus(),
-          late: result => takeLate(subject, at, result, keep),
+          late: result => takeLate(subject, at, result, { keep, of, done }),
         });
       };
       let result = await settle();
@@ -168,35 +171,39 @@
     const reason = result => (result.state === 'denied' && result.error?.payload?.error) || words(result.error?.reasonCode);
 
     // The answer to a change the owner was told couldn't be confirmed.
-    async function takeLate(subject, at, result, keep) {
+    async function takeLate(subject, at, result, { keep, of, done }) {
       // A view has one place for it, which another message can have taken.
       const doubt = () => (doubted === subject && at === view
         ? Array.from(root.querySelectorAll('[data-lm-error]')).find(el => el.textContent === global.SolWrites.unsettledText('unconfirmed')) : null);
       unconfirmed.delete(subject);
       if (result.state === 'saved') {
-        keep(result.value || {});
-        if (!result.value?.budgets) await readStatus().catch(() => {});
+        const value = result.value || {};
+        // The budgets of so late a reply can be older than what was read since.
+        if (!value.budgets) keep(value);
+        const read = await readStatus().then(() => true, () => false);
         if (ended()) return;
+        if (value.budgets && !read) keep(value);
         if (doubt()) draw();
-        else drawChangedList();
+        else if (home) drawChangedList();
+        else tell(done, of);
         return;
       }
       const text = reason(result);
       const notice = doubt();
       if (!notice) {
-        tell(text);
+        tell(text, of);
         return;
       }
       if (at === 'list') listWords = text;
       notice.replaceChildren(make('span', null, text));
     }
 
-    function notify(title, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+    function notify(title, of, action = global.location.pathname) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action });
     }
-    // For a change that ended badly after the owner went to another screen.
-    function tell(text) {
-      if (text && !ended()) notify(text);
+    // For a change that ended after the owner went to another screen.
+    function tell(text, of) {
+      if (text && !ended()) notify(text, of);
     }
 
     function panel(status) {
@@ -269,37 +276,39 @@
     }
 
     const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
+    // What a cancel is known to have made, in case the next read gets no answer.
+    function setupOver(attempt) {
+      if (status.pending_setup?.attempt === attempt) take({ ...status, pending_setup: null });
+    }
+    const cancelSetup = attempt => change('setup_cancel', { attempt }, {
+      subject: 'lunchmoney setup ' + attempt,
+      repeatable: true,
+      refused: ['expired', 'storage'],
+      shown: read => read.pending_setup?.attempt !== attempt,
+      made: () => setupOver(attempt),
+    });
     const cancelToList = (row, errorHost) => {
       const host = errorHost || row.parentNode || row;
       const btn = plainButton(row, action('cancel'), () => during(async () => {
         if (btn.disabled || ended()) return;
         btn.disabled = true;
         if (!session) {
+          if (looking) looking.cancelled = true;
           await load();
           return;
         }
         const { attempt } = session;
         const seq = navSeq;
-        // What this is known to have made, in case the next read gets no answer.
-        const over = () => {
-          if (status.pending_setup?.attempt === attempt) take({ ...status, pending_setup: null });
-        };
         clearErrors(host);
         try {
-          await change('setup_cancel', { attempt }, {
-            subject: 'lunchmoney setup ' + attempt,
-            repeatable: true,
-            refused: ['expired', 'storage'],
-            shown: read => read.pending_setup?.attempt !== attempt,
-            made: over,
-          });
+          await cancelSetup(attempt);
         } catch (error) {
           btn.disabled = false;
           if (error.code !== 'expired') {
             if (!ended() && seq === navSeq) fail(host, error.words);
             return;
           }
-          over();
+          setupOver(attempt);
         }
         await readStatus().catch(() => {});
         if (!ended() && (seq === navSeq || session?.attempt === attempt)) draw();
@@ -342,20 +351,25 @@
       const { invoke } = button(row, t('choose'), async () => {
         const token = input.value.trim();
         const params = expectedBudget ? { token, expected_id: expectedBudget } : { token };
-        await change('preview', params, {
-          subject: 'lunchmoney setup',
-          kind: 'lunchmoney-setup',
-          limitMs: SLOW_MS,
-          // Each comes before the setup there was is replaced.
-          refused: ['token', 'changed', 'busy', 'limited', 'timeout', 'unavailable', 'response', 'storage'],
-          compared: true,
-          shown: (read, before) => Boolean(before && read.pending_setup)
-            && read.pending_setup.attempt !== before.pending_setup?.attempt
-            && (read.pending_setup.expected_id || null) === (expectedBudget || null),
-          made: preview => {
-            if (preview.attempt) take({ ...status, pending_setup: { ...preview, expected_id: expectedBudget } });
-          },
-        });
+        const mine = looking = { cancelled: false };
+        try {
+          await change('preview', params, {
+            subject: 'lunchmoney setup',
+            kind: 'lunchmoney-setup',
+            limitMs: SLOW_MS,
+            // Each comes before the setup there was is replaced.
+            refused: ['token', 'changed', 'busy', 'limited', 'timeout', 'unavailable', 'response', 'storage'],
+            compared: true,
+            shown: (read, before) => Boolean(before && read.pending_setup)
+              && read.pending_setup.attempt !== before.pending_setup?.attempt
+              && (read.pending_setup.expected_id || null) === (expectedBudget || null),
+            made: preview => {
+              if (preview.attempt) take({ ...status, pending_setup: { ...preview, expected_id: expectedBudget } });
+            },
+          });
+          // The same token pressed again is the same look-up.
+          if (mine.cancelled && looking?.cancelled && !ended()) await cancelSetup(status.pending_setup?.attempt).catch(() => {});
+        } finally { if (looking === mine) looking = null; }
         input.value = '';
         if (ended() || seq !== navSeq) return;
         openSession(status.pending_setup);
@@ -491,9 +505,9 @@
           // It reads, so one that hangs is a miss like any other.
           st = await ctx.read(endpoint, { ...post('estimate_status', { attempt }), bounds: global.READ_BOUNDS.read });
         } catch (error) {
-          // Without a reason from the journal this read only missed: the
+          // Without a reason of the setup's own this read only missed: the
           // estimate goes on.
-          if (live() && error.reasonCode) leave(error.reasonCode, error.payload?.error || words(error.reasonCode));
+          if (live() && ['expired', 'storage'].includes(error.reasonCode)) leave(error.reasonCode, error.payload?.error || words(error.reasonCode));
           return;
         }
         if (!live()) return;
@@ -607,12 +621,13 @@
 
       const controls = actions(review);
       button(controls, t('start'), async () => {
-        const { attempt, id, expectedBudget } = session;
+        const { attempt, id, name, expectedBudget } = session;
         try {
           await change('connect', { attempt, selected }, {
             subject: 'lunchmoney budget ' + id,
             kind: 'lunchmoney-connect',
             limitMs: SLOW_MS,
+            of: name,
             // All but the last come from trying the token, which is before
             // anything is saved.
             refused: ['token', 'changed', 'limited', 'timeout', 'unavailable', 'response', 'selection'],
@@ -630,7 +645,7 @@
             },
           });
         } catch (error) {
-          if (seq !== navSeq) tell(error.words);
+          if (seq !== navSeq) tell(error.words, name);
           else if (error.code === 'expired') openExpiredSetup(expectedBudget);
           else throw error;
           return;
@@ -655,6 +670,7 @@
       pause: before => ({
         subject: 'lunchmoney pause ' + before.id, repeatable: true, already: ['selection'],
         shown: now => Boolean(now?.connected) && now.paused,
+        done: state('paused'),
       }),
       resume: before => ({
         subject: 'lunchmoney pause ' + before.id, repeatable: true, already: ['selection'],
@@ -665,6 +681,7 @@
         kind: 'lunchmoney-disconnect',
         already: ['selection'],
         shown: now => !now?.connected,
+        done: state('disconnected'),
       }),
     };
 
@@ -675,13 +692,18 @@
       const { shown, ...rules } = MANAGE[command](before);
       let problem = '';
       try {
-        await change(command, { id: before.id }, { ...rules, at: 'list', shown: (read, was) => shown(find(read, before.id), find(was, before.id)) });
+        await change(command, { id: before.id }, { ...rules, of: before.name, at: 'list', shown: (read, was) => shown(find(read, before.id), find(was, before.id)) });
       } catch (error) {
         problem = error.words;
       }
       if (ended()) return;
-      if (seq === navSeq || view === 'list') renderList(status, problem);
-      else tell(problem);
+      if (seq === navSeq) {
+        renderList(status, problem, before.id);
+        return;
+      }
+      // The owner has gone on since: only the list shows what was made.
+      if (view === 'list') renderList(status, listWords, listOf);
+      tell(problem || (view !== 'list' && rules.done), before.name);
     }
 
     function formatSyncStatus(b) {
@@ -746,11 +768,12 @@
       }, false, { 'data-lm-disconnect': String(b.id) });
     }
 
-    function renderList(data, problem = '') {
+    function renderList(data, problem = '', of = null) {
       go('list');
       session = null;
       lastListKey = JSON.stringify(data);
       listWords = problem;
+      listOf = of;
       const budgets = Array.isArray(data && data.budgets) ? data.budgets : [];
       const active = budgets.filter(b => b.connected);
       const anySyncing = active.some(b => !b.paused && b.syncing);
@@ -761,7 +784,7 @@
         : (anySyncing || anyIncomplete) ? 'setting_up'
         : 'on';
       const body = panel(pageState);
-      if (!active.some(b => b.error && words(b.error) === problem)) fail(body, problem);
+      if (!active.some(b => b.id === of && b.error && words(b.error) === problem)) fail(body, problem);
       budgets.forEach(b => budget(body, b));
       if (!active.length) {
         setup(body, false);
@@ -780,7 +803,8 @@
     // Where the last status says this source is.
     function draw(problem) {
       const pending = status.pending_setup;
-      if (!pending?.attempt) {
+      // One the owner cancelled before it was there is freed when it is.
+      if (!pending?.attempt || looking?.cancelled) {
         renderList(status, problem);
         return;
       }
@@ -797,7 +821,7 @@
 
     function drawChangedList() {
       if (!home || busySeq === navSeq || root.querySelector('#lunchmoney-token')?.value) return;
-      if (JSON.stringify(status) !== lastListKey) renderList(status, listWords);
+      if (JSON.stringify(status) !== lastListKey) renderList(status, listWords, listOf);
     }
     // Reads again what is on screen. A list is drawn again when it changed, and
     // any screen when a doubt it told is gone.

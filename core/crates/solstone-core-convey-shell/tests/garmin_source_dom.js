@@ -553,6 +553,22 @@ module.exports = async function garminSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('a replaced key that is answered as busy may be saved, unless a check was running before it went or its date would show it', async () => {
+    for (const [syncing, date, sure] of [[false, '2027-06-01', false], [true, '2027-06-01', true], [false, '2027-09-01', true]]) {
+      const h = await garminPage(manifestDir, { ...CONNECTED, key_expires_on: '2027-06-01' });
+      act(h, 'replace').click();
+      h.status = { ...h.status, syncing };
+      h.mode = { refuse: true, status: 400, body: { error: 'because busy', code: 'busy' } };
+      h.type('#garminKeyInput', 'key_two');
+      h.type('#garminExpiresInput', date);
+      act(h, 'connect').click();
+      await h.settle();
+      assert.strictEqual(h.alerts(), sure ? 'because busy' : h.unsettled('unconfirmed'), date);
+      assert.strictEqual(h.root.querySelector('#garminKeyInput').value, 'key_two');
+      h.dispose();
+    }
+  });
+
   await test('a facet answer that another window already gave is told as given', async () => {
     const h = await garminPage(manifestDir, CONNECTED, ASK);
     h.facet = { state: 'chosen', facet: 'body' };
@@ -564,15 +580,16 @@ module.exports = async function garminSourceCases(manifestDir) {
     h.dispose();
   });
 
-  await test('a run that is already gone is told as moved, not as an error', async () => {
+  await test('a run that was already gone is told in the journal\'s words, and not as moved: it can be erased', async () => {
     const h = await garminPage(manifestDir, CONNECTED);
     await trashRun(h);
     h.status = { ...CONNECTED, runs: [] };
-    h.mode = { refuse: true, status: 404, body: { error: 'not found', code: 'not_found' } };
+    h.mode = { refuse: true, status: 404, body: { error: 'it isn\'t in your journal', code: 'not_found' } };
     confirmModal(h);
     await h.settle();
-    assert.ok(CHANGES['trash a run'].done(h));
-    assert.ok(!h.root.textContent.includes('not found'));
+    assert.ok(!h.root.querySelector('[data-garmin-trash-run]'));
+    assert.ok(receipt(h).includes('it isn\'t in your journal'));
+    assert.ok(!h.root.querySelector('[data-garmin-receipt]').querySelector('a'));
     h.dispose();
   });
 

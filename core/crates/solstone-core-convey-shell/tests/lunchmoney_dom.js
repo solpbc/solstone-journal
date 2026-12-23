@@ -58,7 +58,7 @@ async function budgetPage(dir, { budgets = [], setup = null } = {}) {
     if (!h.setup || h.setup.attempt !== body.attempt) {
       return body.action === 'estimate_status' ? { body: { state: 'expired' } } : { status: 410, body: { reason_code: 'expired' } };
     }
-    if (body.action === 'estimate_status') return { body: h.setup };
+    if (body.action === 'estimate_status') return h.estimateSays || { body: h.setup };
     if (body.action === 'estimate_start') {
       h.jobs = (h.jobs || 0) + 1;
       h.setup = { ...h.setup, state: 'running', job_id: h.jobs, selected: body.selected };
@@ -735,6 +735,134 @@ module.exports = async function lunchMoneyCases(dir) {
     h.dispose();
   });
 
+  await test('a busy answer from the journal\'s own door doesn\'t end an estimate, and a reason of its own does', async () => {
+    for (const [status, code, ends] of [[503, 'service_busy', null], [503, 'storage', 'failed'], [410, 'expired', 'expired']]) {
+      const h = await budgetPage(dir, { setup: { ...SETUP, state: 'running', job_id: 1, selected: ['synced.7'] } });
+      h.estimateSays = { status, body: { reason_code: code } };
+      await h.advance(ESTIMATE_MS);
+      assert.strictEqual(estimating(h), !ends);
+      assert.strictEqual(h.alerts(), ends ? say(h, 'error.' + ends) : '');
+      h.estimateSays = null;
+      h.setup = { ...h.setup, state: 'ready', estimate: ESTIMATE };
+      await h.advance(ESTIMATE_MS);
+      assert.strictEqual(reviewing(h), !ends);
+      h.dispose();
+    }
+  });
+
+  const OTHER = { ...BUDGET, id: 456, name: 'Other' };
+  const told = (h) => h.notices.map((one) => [one.title, one.message]);
+  const STATUS = (h, key) => h.t('journal.window.sources.catalog.sync.status.' + key);
+  await test('a late reply doesn\'t bring back what has changed since, unless it is the last there is', async () => {
+    for (const misses of [false, true]) {
+      const h = await budgetPage(dir, { budgets: [BUDGET, OTHER] });
+      h.mode = 'hold';
+      h.readFails = true;
+      press(PAUSE)(h);
+      await h.advance(70000);
+      assert.strictEqual(h.alerts(), h.unsettled('unconfirmed'));
+      h.readFails = misses;
+      if (!misses) {
+        // Resumed, and the other one changed, in another window.
+        h.budgets = [BUDGET, { ...OTHER, name: 'Renamed' }];
+        h.setHidden(true);
+        h.setHidden(false);
+        await h.settle();
+        assert.ok(h.root.textContent.includes('Renamed'));
+      }
+      h.held.shift()();
+      await h.settle();
+      assert.strictEqual(h.root.textContent.includes('Renamed'), !misses);
+      assert.strictEqual(Boolean(button(h, RESUME)), misses);
+      h.dispose();
+    }
+  });
+
+  await test('a check that is refused is told also when another budget shows the same words, and once when it is its own', async () => {
+    const h = await budgetPage(dir, { budgets: [BUDGET, { ...OTHER, error: 'unavailable' }] });
+    h.mode = { refuse: true, status: 409, body: { reason_code: 'busy' } };
+    CHANGES['check now'].press(h);
+    await h.settle();
+    assert.strictEqual(h.alerts(), [say(h, 'error.failed'), say(h, 'error.failed')].join('\n'));
+    h.budgets = [BUDGET, { ...OTHER, error: 'unavailable', name: 'Renamed' }];
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(h.root.textContent.includes('Renamed'));
+    assert.strictEqual(h.alerts(), [say(h, 'error.failed'), say(h, 'error.failed')].join('\n'));
+    h.root.querySelector('[data-lm-check="456"]').click();
+    await h.settle();
+    assert.strictEqual(h.alerts(), say(h, 'error.failed'));
+    h.dispose();
+  });
+
+  await test('a disconnect that ends after the owner went on leaves what is open, and a notice tells it with its budget', async () => {
+    const REFUSED = { refuse: true, hold: true, status: 400, body: { reason_code: 'selection' } };
+    for (const mode of ['slow', REFUSED]) {
+      const words = (h) => (mode === 'slow' ? STATUS(h, 'disconnected') : say(h, 'error.selection'));
+      const on = async (then) => {
+        const h = await budgetPage(dir, { budgets: [BUDGET, OTHER] });
+        h.mode = mode;
+        CHANGES.disconnect.press(h);
+        await h.settle();
+        press(CANCEL)(h);
+        await h.settle();
+        then(h);
+        h.held.shift()();
+        await h.settle();
+        return h;
+      };
+      let h = await on((page) => page.root.querySelector('[data-lm-disconnect="456"]').click());
+      assert.ok(h.root.textContent.includes(say(h, 'remove')));
+      assert.deepStrictEqual(told(h), [[words(h), 'Budget']]);
+      h.dispose();
+      h = await on((page) => {
+        page.root.querySelector('[data-lm-add="true"]').click();
+        page.type('#lunchmoney-token', 'tok-half');
+      });
+      assert.strictEqual(token(h).value, 'tok-half');
+      assert.deepStrictEqual(told(h), [[words(h), 'Budget']]);
+      h.dispose();
+      h = await on(() => {});
+      assert.strictEqual(Boolean(h.root.querySelector('[data-lm-check="123"]')), mode !== 'slow');
+      assert.deepStrictEqual(told(h), mode === 'slow' ? [] : [[words(h), 'Budget']]);
+      assert.strictEqual(h.alerts(), '');
+      h.dispose();
+    }
+  });
+
+  await test('a setup the owner cancelled before it was there is freed and never shown, unless the same token was pressed again', async () => {
+    for (const mode of ['slow', 'hold']) {
+      for (const again of [false, true]) {
+        const h = await budgetPage(dir, { budgets: [OTHER] });
+        h.mode = mode;
+        for (let i = 0; i < (again ? 2 : 1); i += 1) {
+          h.root.querySelector('[data-lm-add="true"]').click();
+          h.type('#lunchmoney-token', 'tok-1');
+          primary(h);
+          await h.settle();
+          if (i || !again) continue;
+          press(CANCEL)(h);
+          await h.settle();
+          assert.ok(h.root.querySelector('[data-lm-check="456"]'), 'back on the list');
+        }
+        if (!again) {
+          press(CANCEL)(h);
+          await h.settle();
+          assert.ok(h.root.querySelector('[data-lm-check="456"]'), 'back on the list');
+          h.root.querySelector('[data-lm-disconnect="456"]').click();
+        }
+        h.mode = 'ok';
+        h.held.shift()();
+        await h.settle();
+        assert.deepStrictEqual(actions(h), again ? ['preview'] : ['preview', 'setup_cancel']);
+        assert.strictEqual(Boolean(h.setup), again);
+        assert.ok(again ? box(h, 'synced.7') : h.root.textContent.includes(say(h, 'remove')));
+        h.dispose();
+      }
+    }
+  });
+
   await test('one estimate read that never answers doesn\'t end the wait for it', async () => {
     const h = await budgetPage(dir, { setup: { ...SETUP, state: 'running', job_id: 1, selected: ['synced.7'] } });
     await h.advance(1000);
@@ -764,8 +892,8 @@ module.exports = async function lunchMoneyCases(dir) {
     h.dispose();
   });
 
-  await test('a late answer leaves a form alone, and tells a refusal there in a notice', async () => {
-    for (const [mode, notices] of [['slow', []], [{ refuse: true, hold: true, status: 400, body: { reason_code: 'selection' } }, ['error.selection']]]) {
+  await test('a late answer leaves a form alone, and tells it there in a notice, with its budget', async () => {
+    for (const [mode, notices] of [['slow', ['paused']], [{ refuse: true, hold: true, status: 400, body: { reason_code: 'selection' } }, ['error.selection']]]) {
       const h = await budgetPage(dir, { budgets: [BUDGET] });
       h.mode = mode;
       press(PAUSE)(h);
@@ -775,7 +903,7 @@ module.exports = async function lunchMoneyCases(dir) {
       h.held.shift()();
       await h.settle();
       assert.strictEqual(token(h).value, 'tok-half');
-      assert.deepStrictEqual(h.notices.map((one) => one.title), notices.map((key) => say(h, key)));
+      assert.deepStrictEqual(told(h), notices.map((key) => [key === 'paused' ? STATUS(h, key) : say(h, key), 'Budget']));
       h.dispose();
     }
   });
@@ -886,7 +1014,7 @@ module.exports = async function lunchMoneyCases(dir) {
     }
   });
 
-  await test('a pause answered after a form was opened leaves the token typed there, and tells a bad end in a notice', async () => {
+  await test('a pause answered after a form was opened leaves the token typed there, and tells its end in a notice', async () => {
     for (const mode of ['hold', 'never']) {
       const h = await budgetPage(dir, { budgets: [BUDGET] });
       h.mode = mode;
@@ -898,7 +1026,7 @@ module.exports = async function lunchMoneyCases(dir) {
       await h.advance(8000);
       assert.strictEqual(token(h).value, 'tok-half');
       assert.strictEqual(h.alerts(), '');
-      assert.deepStrictEqual(h.notices.map((one) => one.title), mode === 'never' ? [h.unsettled('unconfirmed')] : []);
+      assert.deepStrictEqual(told(h), [[mode === 'never' ? h.unsettled('unconfirmed') : STATUS(h, 'paused'), 'Budget']]);
       h.dispose();
     }
   });

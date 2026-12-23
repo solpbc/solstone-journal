@@ -206,7 +206,7 @@
           subject,
           intent: change.intent,
           kind: change.kind,
-          refused: change.refused,
+          refused: typeof change.refused === 'function' ? (error) => change.refused(error, before) : change.refused,
           send: async () => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
@@ -313,10 +313,14 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ api_key: value }),
         },
-        refused: (error) => KEY_REFUSALS.includes(error.payload && error.payload.code),
-        // With the check that begins once a first copy of this one was saved.
+        // It is busy with a check, which can be the one that began once a first
+        // copy of this change was saved. The status never says which key it holds,
+        // so it can only tell a first one.
+        refused: (error, before) => {
+          const code = error.payload && error.payload.code;
+          return KEY_REFUSALS.includes(code) && (code !== 'busy' || Boolean(before && (!before.connected || before.syncing)));
+        },
         already: (error) => error.payload.code === 'busy',
-        // The status never says which key it holds, so it can only tell a first one.
         compared: true,
         shown: (read, before) => Boolean(before) && read.connected && !before.connected,
         becomes: { connected: true, attention: null, attention_code: null },
