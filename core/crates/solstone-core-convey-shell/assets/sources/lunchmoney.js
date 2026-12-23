@@ -8,10 +8,12 @@
   const ESTIMATE_POLL_MS = 400;
   const SYNC_POLL_MS = 1500;
   const KNOWN_ERRORS = ['token', 'selection', 'changed', 'limited', 'timeout', 'expired'];
-  const msg = (key, args = []) => global.JournalI18n.render('journal.window.' + key, args);
-  const t = (key, args = []) => msg('sources.lunchmoney.' + key, args);
-  const action = key => msg('sources.selective.action.' + key);
-  const state = key => msg('sources.catalog.sync.status.' + key);
+  // Message names are written whole: the build reads them to know what this
+  // view needs.
+  const render = (id, args = []) => global.JournalI18n.render(id, args);
+  const t = (key, args) => render('journal.window.sources.lunchmoney.' + key, args);
+  const action = key => render('journal.window.sources.selective.action.' + key);
+  const state = key => render('journal.window.sources.catalog.sync.status.' + key);
 
   function normalizeAccountItems(preview) {
     if (Array.isArray(preview.account_items)) return preview.account_items;
@@ -119,7 +121,7 @@
         clearErrors(errorParent);
         busySeq = mySeq;
         btn.disabled = true;
-        const working = errorParent.appendChild(make('span', 'ss-helper-note', msg('health.status.working'), { role: 'status' }));
+        const working = errorParent.appendChild(make('span', 'ss-helper-note', render('journal.window.health.status.working'), { role: 'status' }));
         try { await run(); }
         catch (error) { if (!ended() && mySeq === navSeq) fail(errorParent, error.message); }
         finally {
@@ -204,7 +206,7 @@
         id: 'lunchmoney-token', type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none',
       }));
       let showToken = false;
-      const pwToggle = pwWrap.appendChild(make('button', 'ss-pw-toggle', msg('sources.selective.action.show'), {
+      const pwToggle = pwWrap.appendChild(make('button', 'ss-pw-toggle', render('journal.window.sources.selective.action.show'), {
         type: 'button', 'aria-pressed': 'false', 'data-pw-toggle': 'lunchmoney-token',
       }));
       pwToggle.addEventListener('click', () => {
@@ -212,7 +214,7 @@
         input.setAttribute('type', showToken ? 'text' : 'password');
         input.type = showToken ? 'text' : 'password';
         pwToggle.setAttribute('aria-pressed', showToken ? 'true' : 'false');
-        pwToggle.textContent = msg(showToken ? 'sources.selective.action.hide' : 'sources.selective.action.show');
+        pwToggle.textContent = render(showToken ? 'journal.window.sources.selective.action.hide' : 'journal.window.sources.selective.action.show');
       });
 
       const row = actions(form);
@@ -450,7 +452,7 @@
         review.appendChild(make('p', 'ss-helper-note', spanText, { 'data-lm-span': 'true' }));
       }
 
-      const estimateUnit = key => msg('sources.selective.estimate.' + key, [
+      const estimateUnit = key => render('journal.window.sources.selective.estimate.' + key, [
         ['quantity', summary[key]], ['count', frame.formatCount(summary[key])],
       ]);
       const glossNodes = renderEstimateGloss(summary);
@@ -473,7 +475,7 @@
           glossNodes,
         }));
       }
-      if (summary.paused) note(review, msg('import.bulk.paused'));
+      if (summary.paused) note(review, render('journal.window.import.bulk.paused'));
       note(review, t('trust'));
 
       const controls = actions(review);
@@ -530,7 +532,7 @@
       if (!b.connected) { note(body, state('disconnected')); return; }
       for (const [key, name] of Object.entries(b.accounts)) note(body, key === 'cash' ? t('cash') : name);
       if (b.checked) body.appendChild(frame.renderFactsList(doc, [{
-        label: msg('sources.email.steady.fact.last.checked'),
+        label: render('journal.window.sources.email.steady.fact.last.checked'),
         value: frame.formatDateTime(b.checked * 1000, ctx.timeZone),
       }]));
       if (b.paused) {
@@ -551,15 +553,15 @@
       const row = actions(body);
       const params = { id: b.id };
       if (!b.paused) {
-        const { btn } = button(row, msg('sources.email.steady.action.check'), () => manage('sync', params), true, 'button', { 'data-lm-check': String(b.id) }, body);
+        const { btn } = button(row, render('journal.window.sources.email.steady.action.check'), () => manage('sync', params), true, 'button', { 'data-lm-check': String(b.id) }, body);
         if (b.syncing) {
           btn.disabled = true;
           btn.setAttribute('disabled', 'disabled');
         }
       }
       const toggle = b.paused ? 'resume' : 'pause';
-      button(row, msg('sources.photos.action.' + toggle), () => manage(toggle, params), false, 'button', null, body);
-      plainButton(row, msg('sources.syncs.action.reconnect'), () => {
+      button(row, render('journal.window.sources.photos.action.' + toggle), () => manage(toggle, params), false, 'button', null, body);
+      plainButton(row, render('journal.window.sources.syncs.action.reconnect'), () => {
         clearSyncTimer();
         setup(panel('ready_to_set_up'), true, b.id);
       }, false, { 'data-lm-reconnect': String(b.id) });
