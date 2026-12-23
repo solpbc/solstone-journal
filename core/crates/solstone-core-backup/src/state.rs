@@ -808,6 +808,46 @@ pub fn record_prune_result(
     )
 }
 
+/// Whether a backup is set up here. Turning it off clears all of these.
+pub fn backup_set_up(backup: &Map<String, Value>) -> bool {
+    backup.get("enabled") == Some(&Value::Bool(true))
+        || backup.get("mode").and_then(Value::as_str) == Some("operated")
+        || backup
+            .get("destination")
+            .and_then(|destination| destination.get("repository"))
+            .is_some_and(|repository| !repository.is_null())
+}
+
+/// When a run last listed files, as this record tells it. A record without the
+/// key was written before there was one, and counts by its own time.
+fn last_marked_time(record: Option<&Map<String, Value>>) -> Value {
+    let Some(record) = record else {
+        return Value::Null;
+    };
+    ["last_marked_time", "last_ok_time", "time"]
+        .into_iter()
+        .take(if record.contains_key("last_marked_time") {
+            1
+        } else {
+            3
+        })
+        .filter_map(|key| record.get(key))
+        .find(|time| !time.is_null())
+        .cloned()
+        .unwrap_or(Value::Null)
+}
+
+/// What an earlier run archived, as the offload ledger tells it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct EarlierOffload {
+    pub time: i64,
+    pub files: u64,
+    pub bytes: u64,
+}
+
+/// Record how an offload run ended. `earlier` keeps a run that listed nothing
+/// from saying that none ever did. Nothing is written once backup is off.
+#[allow(clippy::too_many_arguments)]
 pub fn record_offload_result(
     journal: &Path,
     status: &str,
@@ -816,11 +856,15 @@ pub fn record_offload_result(
     files_marked: Value,
     bytes_marked: Value,
     ran_out_of_markable_media: Value,
+    earlier: Option<EarlierOffload>,
 ) -> Result<(), BackupError> {
     if !OFFLOAD_STATUSES.contains(&status) {
         return Err(BackupError::InvalidOffloadStatus);
     }
     mutate_backup_section(journal, |backup| {
+        if !backup_set_up(backup) {
+            return Ok((false, ()));
+        }
         let prior = backup.get("last_offload").and_then(Value::as_object);
         let last_ok = if status == "ok" {
             time.clone()
@@ -830,6 +874,14 @@ pub fn record_offload_result(
                 .cloned()
                 .unwrap_or(Value::Null)
         };
+        let last_marked = if files_marked.as_u64().is_some_and(|files| files > 0) {
+            time.clone()
+        } else {
+            match last_marked_time(prior) {
+                Value::Null => earlier.map_or(Value::Null, |earlier| Value::from(earlier.time)),
+                time => time,
+            }
+        };
         set_value(
             backup,
             "last_offload",
@@ -838,6 +890,7 @@ pub fn record_offload_result(
                 ("status".into(), Value::String(status.into())),
                 ("reason".into(), reason),
                 ("last_ok_time".into(), last_ok),
+                ("last_marked_time".into(), last_marked),
                 ("files_marked".into(), files_marked),
                 ("bytes_marked".into(), bytes_marked),
                 (
@@ -847,6 +900,59 @@ pub fn record_offload_result(
             ])),
         )
     })
+}
+
+/// Record that an earlier run archived something, for a journal whose record
+/// doesn't say so. A record that is there keeps everything it says.
+pub fn record_earlier_offload(journal: &Path, earlier: EarlierOffload) -> Result<(), BackupError> {
+    mutate_backup_section(journal, |backup| {
+        if !backup_set_up(backup) {
+            return Ok((false, ()));
+        }
+        let time = Value::from(earlier.time);
+        let prior = backup.get("last_offload").and_then(Value::as_object);
+        if prior.is_some_and(|prior| {
+            prior
+                .get("last_marked_time")
+                .is_some_and(|marked| !marked.is_null())
+        }) {
+            return Ok((false, ()));
+        }
+        let record = match prior
+            .filter(|prior| prior.get("status").is_some_and(|status| !status.is_null()))
+        {
+            Some(prior) => {
+                let mut record = prior.clone();
+                record.insert("last_marked_time".into(), time);
+                record
+            }
+            None => Map::from_iter([
+                ("time".into(), time.clone()),
+                ("status".into(), Value::String("ok".into())),
+                ("reason".into(), Value::Null),
+                ("last_ok_time".into(), time.clone()),
+                ("last_marked_time".into(), time),
+                ("files_marked".into(), Value::from(earlier.files)),
+                ("bytes_marked".into(), Value::from(earlier.bytes)),
+                ("ran_out_of_markable_media".into(), Value::Bool(false)),
+            ]),
+        };
+        set_value(backup, "last_offload", Value::Object(record))
+    })
+}
+
+/// Whether the settings say files were ever listed for offload. A record written
+/// before it kept that says so by its time or its count.
+pub fn offload_marked(backup: &Map<String, Value>) -> bool {
+    let Some(last) = backup.get("last_offload").and_then(Value::as_object) else {
+        return false;
+    };
+    !last_marked_time(Some(last)).is_null()
+        || (!last.contains_key("last_marked_time")
+            && last
+                .get("files_marked")
+                .and_then(Value::as_u64)
+                .is_some_and(|files| files > 0))
 }
 
 /// Check results that stop offload: the backup is damaged, gone or can't be opened.
@@ -1431,6 +1537,7 @@ mod tests {
                 json!(1),
                 json!(2),
                 json!(false),
+                None,
             )
         });
     }
@@ -1590,7 +1697,7 @@ mod tests {
         let journal = journal();
         write_config(
             journal.path(),
-            json!({"backup": {"last_offload": {"last_ok_time": 99}}}),
+            json!({"backup": {"enabled": true, "last_offload": {"last_ok_time": 99}}}),
         );
         record_offload_result(
             journal.path(),
@@ -1600,6 +1707,7 @@ mod tests {
             json!(false),
             json!(-1),
             json!("not-bool"),
+            None,
         )
         .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
@@ -1618,6 +1726,7 @@ mod tests {
             json!(0),
             json!(0),
             json!(false),
+            None,
         )
         .unwrap();
         assert_eq!(
@@ -1632,6 +1741,7 @@ mod tests {
             json!(0),
             json!(0),
             json!(false),
+            None,
         )
         .unwrap();
         record_offload_result(
@@ -1642,6 +1752,7 @@ mod tests {
             json!(0),
             json!(0),
             json!(false),
+            None,
         )
         .unwrap();
         assert_eq!(

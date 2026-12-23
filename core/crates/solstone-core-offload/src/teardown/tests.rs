@@ -357,6 +357,9 @@ mod unix {
             json!({"mode":"byo","offload":{"enabled":false},
                 "last_offload":{"time":"2026-01-01T00:00:00Z","files_marked":0}}),
             json!({"mode":"byo","last_offload":{"time":null,"files_marked":2}}),
+            // A later run that listed nothing doesn't undo an earlier one that did.
+            json!({"mode":"byo","last_offload":
+                {"time":3,"last_ok_time":3,"last_marked_time":2,"files_marked":0}}),
         ] {
             let f = Fixture::with_backup(backup.clone());
             let admission = f.admit();
@@ -368,10 +371,15 @@ mod unix {
             fs::write(f.archive(true), b"abc").unwrap();
             assert_eq!(check(&f.admit()), Ok(()), "{backup}");
         }
-        // Offload that was never on and never ran needs no ledger.
-        let f = Fixture::with_backup(json!({"mode":"byo","offload":{"enabled":false},
-            "last_offload":{"time":null,"last_ok_time":null,"files_marked":0}}));
-        assert_eq!(check(&f.admit()), Ok(()));
+        // Offload that was never on, or ran and never listed a file, needs no ledger.
+        for last in [
+            json!({"time":null,"last_ok_time":null,"files_marked":0}),
+            json!({"time":3,"last_ok_time":3,"last_marked_time":null,"files_marked":0}),
+        ] {
+            let f = Fixture::with_backup(json!({"mode":"byo","offload":{"enabled":false},
+                "last_offload":last}));
+            assert_eq!(check(&f.admit()), Ok(()));
+        }
     }
 
     #[test]

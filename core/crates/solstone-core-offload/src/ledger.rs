@@ -12,6 +12,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use solstone_core_backup::EarlierOffload;
 use solstone_core_journal_io::append_jsonl;
 use solstone_core_retention::archive_catalog::{
     DayCatalog, JournalCatalog, OffloadFile, SegmentCatalog,
@@ -401,6 +402,34 @@ pub fn summarize_journal(journal: &Path) -> JournalOffloadSummary {
         unreadable_ledgers: catalog.unreadable_ledgers,
         days,
     }
+}
+
+/// What the ledger says offload archived here, if anything: when it last did,
+/// and what is only in the backup now. Lines that can't be read are passed over.
+pub fn earlier_offload(journal: &Path) -> Option<EarlierOffload> {
+    #[derive(serde::Deserialize)]
+    struct Row {
+        event_kind: String,
+        time: i64,
+    }
+    let time = fs::read_dir(journal.join("health/offload"))
+        .ok()?
+        .filter_map(|entry| fs::read(entry.ok()?.path()).ok())
+        .flat_map(|bytes| {
+            bytes
+                .split(|byte| *byte == b'\n')
+                .filter_map(|line| serde_json::from_slice::<Row>(line).ok())
+                .filter(|row| matches!(row.event_kind.as_str(), "offload" | "offload_archive_v2"))
+                .map(|row| row.time)
+                .collect::<Vec<_>>()
+        })
+        .max()?;
+    let summary = summarize_journal(journal);
+    Some(EarlierOffload {
+        time,
+        files: summary.offloaded_file_count,
+        bytes: summary.offloaded_bytes,
+    })
 }
 
 #[cfg(test)]

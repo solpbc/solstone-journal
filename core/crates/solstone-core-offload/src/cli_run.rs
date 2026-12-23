@@ -28,9 +28,12 @@ use solstone_core_retention::remove_marked::recover_interrupted_removals;
 use solstone_core_retention::restore_intent::recover_abandoned_restores;
 
 use crate::run::{
-    OwnedOffloadPlanFinish, OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure,
-    OwnedOffloadPlanInputs, SettledOffloadPlanReport, create_owned_planned_offload_offers,
-    prepare_owned_offload_plan,
+    OFFLOAD_STALL_ARCHIVE_FAILED, OFFLOAD_STALL_UNEXPECTED_ERROR, OwnedOffloadPlanFinish,
+    OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure, OwnedOffloadPlanInputs,
+    SettledOffloadPlanReport, create_owned_planned_offload_offers, prepare_owned_offload_plan,
+};
+use crate::run_record::{
+    RunEnd, RunRecord, record_earlier_runs, refused_admission, refused_by_archive, refused_plan,
 };
 
 mod report;
@@ -248,6 +251,51 @@ impl OwnedOffloadCliRun {
         }
     }
 
+    /// Add what this batch listed to the run's record.
+    fn listed(&self, record: &mut RunRecord) {
+        if let Some(report) = self.settled_report() {
+            record.settled(report);
+        } else if let Some(plan) = self.plan_hold() {
+            record.held(plan);
+        }
+    }
+
+    /// How the run ended, if this was its last batch.
+    fn end(&self, record: &RunRecord) -> RunEnd {
+        match &self.custody {
+            Custody::Prelaunch { refusal, .. } => match refusal {
+                CliPrelaunchRefusal::DryRun
+                | CliPrelaunchRefusal::UnsupportedPlatform
+                | CliPrelaunchRefusal::NamespaceCooperationHeld
+                | CliPrelaunchRefusal::Root(_) => RunEnd::NotRun,
+                CliPrelaunchRefusal::Budget(error) => refused_admission(*error),
+                CliPrelaunchRefusal::Recovery(_) => RunEnd::Stalled(OFFLOAD_STALL_UNEXPECTED_ERROR),
+            },
+            Custody::Skipped { .. } => RunEnd::NotRun,
+            Custody::PreparationFailure { failure, .. } => refused_admission(failure.reason()),
+            Custody::PreparedHold { refusal, .. } => match refusal {
+                CliPreparedRefusal::Planning(failure) => {
+                    refused_plan(Some(failure.reason()), failure.planning())
+                }
+                CliPreparedRefusal::Operation(error) => refused_admission(*error),
+                CliPreparedRefusal::Executable(_) | CliPreparedRefusal::Member(_) => {
+                    RunEnd::Stalled(OFFLOAD_STALL_ARCHIVE_FAILED)
+                }
+                CliPreparedRefusal::Timestamp | CliPreparedRefusal::Custody(_) => {
+                    RunEnd::Stalled(OFFLOAD_STALL_UNEXPECTED_ERROR)
+                }
+            },
+            Custody::AdmissionFailure { failure, .. } => refused_by_archive(failure.error()),
+            Custody::PlanHold { plan, .. } => refused_plan(plan.reason(), plan.planning()),
+            Custody::Finished { report, .. } if self.exit_code == 0 => {
+                record.done(report.planning())
+            }
+            Custody::Finished { .. } | Custody::Unknown { .. } => {
+                RunEnd::Stalled(OFFLOAD_STALL_UNEXPECTED_ERROR)
+            }
+        }
+    }
+
     fn receive(custody: Custody, observed: CliObservedEffects, locale: &str) -> Self {
         let mut run = Self {
             custody,
@@ -309,9 +357,17 @@ pub fn run_cli_offload_in(
     let mut earlier = String::new();
     let mut batch = 1usize;
     let mut projected = u64::MAX;
+    let mut record = RunRecord::default();
+    // Nothing writes settings from the first batch's reading of them until the
+    // last batch has returned.
+    let mut record_failures = Vec::new();
+    if !dry_run && PRODUCER_SUPPORTED {
+        record_failures.extend(record_earlier_runs(journal));
+    }
     loop {
         let (custody, observed) = run_cli_offload_batch(journal, Arc::clone(&clock), dry_run);
         let mut run = OwnedOffloadCliRun::receive(custody, observed, locale);
+        run.listed(&mut record);
         let next = (run.phase() == CliRunPhase::Finished && run.exit_code == 0)
             .then(|| run.settled_report())
             .flatten()
@@ -331,6 +387,10 @@ pub fn run_cli_offload_in(
         }
         let Some(next) = next else {
             run.stdout.insert_str(0, &earlier);
+            record_failures.extend(record.write(journal, || clock.now_unix(), run.end(&record)));
+            for failure in record_failures {
+                run.stdout.push_str(&format!("record_failed={failure}\n"));
+            }
             return run;
         };
         earlier.push_str(&run.stdout);

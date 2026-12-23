@@ -9,7 +9,10 @@ use std::sync::Arc;
 use jiff::{Timestamp, tz::Offset};
 use solstone_core_backup::archive_admission::ArchiveConfiguration;
 use solstone_core_journal_io::JournalRoot;
+use solstone_core_offload::run::OFFLOAD_STALL_ARCHIVE_FAILED;
+use solstone_core_offload::run_record::{RunEnd, record_earlier_runs};
 
+use crate::archive_worker::offload::PlannedRun;
 use crate::{BackupWebDeps, archive_worker, operation};
 
 /// The current run's disposition; stored previous success is not consulted.
@@ -98,6 +101,14 @@ pub fn run_planned_offload(
             Some("operation_admission_refused"),
         );
     }
+    // Nothing writes settings between a run's reading of them and its return.
+    let journal = root.canonical_path();
+    let record = |planned: PlannedRun| {
+        planned
+            .record
+            .write(journal, || deps.clock.now_unix(), planned.end);
+    };
+    record_earlier_runs(journal);
     if let Ok(configuration) = ArchiveConfiguration::capture(&root)
         && (!configuration.offload_enabled() || configuration.paused())
     {
@@ -135,6 +146,10 @@ pub fn run_planned_offload(
     let tools = match crate::resolve_tools(deps) {
         Ok(restic) => restic,
         Err(_) => {
+            record(PlannedRun {
+                end: RunEnd::Stalled(OFFLOAD_STALL_ARCHIVE_FAILED),
+                ..PlannedRun::default()
+            });
             return outcome(
                 PlannedOffloadDisposition::Refused,
                 Some("archive_tools_unavailable"),
@@ -185,11 +200,15 @@ pub fn run_planned_offload(
             begin,
             solstone_core_time::at_offset(at, Offset::UTC),
             tools.restic.invocation(),
-        );
+        )
     }));
     let mut result = outcome(PlannedOffloadDisposition::Held, None);
     result.generation = Some(generation);
-    if returned.is_err() {
+    let unwound = returned.is_err();
+    if root.revalidate_canonical_binding().is_ok() {
+        record(returned.unwrap_or_default());
+    }
+    if unwound {
         result.reason = Some("worker_unwound");
         return result;
     }
@@ -216,6 +235,7 @@ pub fn run_planned_offload(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use solstone_core_offload::run::OFFLOAD_STALL_BACKUP_NOT_READY;
     use std::fs;
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -242,6 +262,106 @@ mod tests {
         assert_eq!(result.exit_code(), 0);
         assert_eq!(result.generation(), None);
         assert!(deps.operations.lock().unwrap().current.is_none());
+    }
+
+    #[test]
+    fn a_phone_run_records_earlier_runs_and_why_it_stopped() {
+        use solstone_core_offload::ledger::append_offload_event;
+        use solstone_core_retention::archive_catalog::OffloadFile;
+        // The stand-in tools are a Unix payload.
+        for (enabled, tools) in [(false, false), (true, false), (true, cfg!(unix))] {
+            let (directory, root, mut deps) = root();
+            let payload = tempfile::tempdir().unwrap();
+            if tools {
+                crate::test_support::write_ready_restic(payload.path());
+                deps.executable = payload.path().join("bin/solstone");
+            }
+            let settings = directory.path().join("config/journal.json");
+            fs::write(
+                &settings,
+                serde_json::json!({"backup":{"enabled":true, "mode":"byo",
+                    "offload":{"enabled":enabled, "budget_bytes":1, "floor_bytes":1}}})
+                .to_string(),
+            )
+            .unwrap();
+            append_offload_event(
+                directory.path(),
+                "20260101",
+                "_default",
+                "010000_001",
+                "snapshot",
+                &[OffloadFile {
+                    name: "clip.webm".into(),
+                    bytes: 3,
+                    sha256: "a".repeat(64),
+                }],
+                7,
+            )
+            .unwrap();
+            let before = fs::read(&settings).unwrap();
+            let stopped = Arc::new(|| Err("task stopped".into()));
+            drop(run_planned_offload(Arc::clone(&root), &deps, stopped));
+            assert_eq!(fs::read(&settings).unwrap(), before);
+            let result = run_planned_offload(root, &deps, Arc::new(|| Ok(())));
+            let last =
+                solstone_core_backup::get_backup_config(directory.path()).unwrap()["last_offload"]
+                    .clone();
+            assert_eq!(last["last_marked_time"], 7);
+            if enabled {
+                let (reason, stalled) = if tools {
+                    (Some("failed"), OFFLOAD_STALL_BACKUP_NOT_READY)
+                } else {
+                    (
+                        Some("archive_tools_unavailable"),
+                        OFFLOAD_STALL_ARCHIVE_FAILED,
+                    )
+                };
+                assert_eq!(result.reason(), reason);
+                assert_eq!(last["status"], "stalled");
+                assert_eq!(last["reason"], stalled);
+                assert_ne!(last["time"], 7);
+            } else {
+                assert_eq!(result.reason(), Some("offload_off"));
+                assert_eq!(last["status"], "ok");
+                assert_eq!(last["time"], 7);
+                assert_eq!(last["files_marked"], 1);
+            }
+        }
+    }
+
+    /// The refusal here is a tool's, so only the stop itself says it was stopped.
+    #[test]
+    #[cfg(unix)]
+    fn a_phone_run_that_was_stopped_is_not_recorded_as_a_failed_one() {
+        use std::sync::atomic::AtomicUsize;
+        let run = |stop_at: usize| {
+            let (directory, root, mut deps) = root();
+            let payload = tempfile::tempdir().unwrap();
+            crate::test_support::write_ready_restic(payload.path());
+            deps.executable = payload.path().join("bin/solstone");
+            fs::write(
+                directory.path().join("config/journal.json"),
+                serde_json::json!({"backup":{"enabled":true, "mode":"byo",
+                    "offload":{"enabled":true, "budget_bytes":1, "floor_bytes":1}}})
+                .to_string(),
+            )
+            .unwrap();
+            let checks = Arc::new(AtomicUsize::new(0));
+            let counted = Arc::clone(&checks);
+            let task = Arc::new(move || {
+                if counted.fetch_add(1, Ordering::AcqRel) + 1 >= stop_at {
+                    return Err("task stopped".to_owned());
+                }
+                Ok(())
+            });
+            drop(run_planned_offload(root, &deps, task));
+            let settings = solstone_core_backup::get_backup_config(directory.path()).unwrap();
+            let status = settings["last_offload"]["status"].clone();
+            (checks.load(Ordering::Acquire), status)
+        };
+        let (last_check, status) = run(usize::MAX);
+        assert_eq!(status, "stalled");
+        assert_eq!(run(last_check).1, serde_json::Value::Null);
     }
 
     #[test]

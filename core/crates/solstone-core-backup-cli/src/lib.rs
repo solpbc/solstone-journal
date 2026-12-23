@@ -1139,17 +1139,13 @@ fn new_repository_warning(journal: &Path, config: &Map<String, Value>) -> String
     let mut text = copy::text("journal.cli.backup.destination.switch.lead");
     // Days offloaded earlier stay only in that backup even after offload is
     // turned off, so the count is read whenever offload has ever run.
-    let ever_offloaded = config
-        .get("offload")
-        .and_then(|offload| offload.get("enabled"))
-        == Some(&Value::Bool(true))
-        || config
-            .get("last_offload")
-            .and_then(|last| last.get("time"))
-            .is_some_and(|time| !time.is_null());
-    if ever_offloaded {
-        let totals = build_checked_offload_status(journal)
-            .ok()
+    let listed = solstone_core_offload::ledger::earlier_offload(journal).is_some();
+    if listed || solstone_core_offload::teardown::offload_recorded(config) {
+        // A list that was lost reads as one with nothing in it.
+        let known = listed || !solstone_core_backup::offload_marked(config);
+        let totals = known
+            .then(|| build_checked_offload_status(journal).ok())
+            .flatten()
             .and_then(|status| {
                 let backup_only = status.value.get("backup_only")?.clone();
                 (backup_only.get("degraded") == Some(&Value::Bool(false))).then_some(())?;
@@ -2688,6 +2684,53 @@ mod tests {
         assert_eq!(
             get_destination(journal.path()).unwrap().unwrap().repository,
             "s3:host/bucket/old"
+        );
+    }
+
+    #[test]
+    fn the_new_repository_warning_counts_days_offloaded_before_there_was_a_record() {
+        let journal = journal_with_own_storage_on();
+        let warning = || {
+            let config = get_backup_config(journal.path()).unwrap();
+            assert!(
+                config["last_offload"]["time"].is_null(),
+                "no run was recorded"
+            );
+            new_repository_warning(journal.path(), &config)
+        };
+        let none = warning();
+        fs::create_dir_all(journal.path().join("chronicle/20260101/010000_001")).unwrap();
+        let ledger =
+            solstone_core_offload::ledger_path_for_day(journal.path(), "20260101").unwrap();
+        fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        let row = json!({
+            "event_kind":"offload_archive_v2", "schema_version":2, "time":7,
+            "day":"20260101", "stream":"_default", "segment":"010000_001",
+            "segment_dir":"010000_001", "layout":"direct",
+            "journal_id":"native-root-v1:unix:0000000000000001:0000000000000002",
+            "repository_id":"c".repeat(64), "snapshot_id":"b".repeat(64),
+            "manifest_id":"manifest", "files":[{
+                "witness_id":"witness", "name":"clip.webm", "bytes":3,
+                "sha256":"a".repeat(64), "archive_path":"/stage/clip.webm",
+                "processing":{"record":null,"has_analysis_row":true}
+            }]
+        });
+        fs::write(&ledger, format!("{row}\n")).unwrap();
+        let some = warning();
+        assert_ne!(some, none);
+        assert!(some.contains(&human_bytes(3)), "{some}");
+
+        // Once the list is lost, only the record is left to say there were any.
+        solstone_core_offload::run_record::record_earlier_runs(journal.path());
+        fs::remove_dir_all(journal.path().join("health/offload")).unwrap();
+        let config = get_backup_config(journal.path()).unwrap();
+        let lost = new_repository_warning(journal.path(), &config);
+        assert!(
+            lost.contains(&window::text(
+                copy::cli_locale(),
+                "journal.window.backup.copy.destination.edit.confirm.days.unavailable",
+            )),
+            "{lost}"
         );
     }
 

@@ -24,6 +24,9 @@ use solstone_core_offload::run::{
     OwnedOffloadInputs, OwnedOffloadPlanFinish, OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure,
     OwnedOffloadPlanInputs, SettledOffloadCreationReport, SettledOffloadPlanReport,
 };
+use solstone_core_offload::run_record::{
+    RunEnd, RunRecord, refused_admission, refused_by_archive, refused_plan,
+};
 use solstone_core_retention::archive_offer::OffloadOfferSelection;
 
 use super::{
@@ -415,7 +418,23 @@ pub fn create_selected<'a>(
             now,
         },
         restic.into(),
+        &mut PlannedRun::default(),
     );
+}
+
+/// What a planned run leaves to be recorded, kept apart from its owners.
+pub struct PlannedRun {
+    pub record: RunRecord,
+    pub end: RunEnd,
+}
+
+impl Default for PlannedRun {
+    fn default() -> Self {
+        Self {
+            record: RunRecord::default(),
+            end: RunEnd::Stalled(run::OFFLOAD_STALL_UNEXPECTED_ERROR),
+        }
+    }
 }
 
 /// Execute planning synchronously; metadata-only settlement uses the same owner.
@@ -424,8 +443,23 @@ pub fn create_planned<'a>(
     begin: OwnedArchiveBegin,
     at: ZonedDateTime,
     restic: impl Into<solstone_core_backup_runtime::ResticInvocation<'a>>,
-) {
-    execute(slot, begin, Request::Planned(at), restic.into());
+) -> PlannedRun {
+    let mut planned = PlannedRun::default();
+    let cancellation = begin.budget.cancellation().cloned();
+    execute(
+        slot,
+        begin,
+        Request::Planned(at),
+        restic.into(),
+        &mut planned,
+    );
+    // Not every refusal along the way says that it was a stop that caused it.
+    if cancellation.is_some_and(|stop| stop.is_cancelled())
+        && matches!(planned.end, RunEnd::Stalled(_))
+    {
+        planned.end = RunEnd::NotRun;
+    }
+    planned
 }
 
 fn execute(
@@ -433,8 +467,10 @@ fn execute(
     begin: OwnedArchiveBegin,
     request: Request,
     restic: solstone_core_backup_runtime::ResticInvocation<'_>,
+    planned: &mut PlannedRun,
 ) {
     if !start_owned_worker(slot, &begin.ticket) {
+        planned.end = RunEnd::NotRun;
         let ticket = ArchiveTicket(Arc::clone(&begin.ticket.0));
         return return_owned(
             slot,
@@ -448,6 +484,7 @@ fn execute(
     let (input, custody) = match OwnedArchivePreparationInput::capture(root, budget, clock) {
         Ok(pair) => pair,
         Err(failure) => {
+            planned.end = refused_admission(failure.reason());
             let mut terminal = Terminal::error("failed");
             terminal.report = Some(super::preparation_refused_report(&failure));
             return return_owned(
@@ -464,6 +501,7 @@ fn execute(
     // Original lease custody stays outside preparation, preflight and admission.
     let admitted = catch_unwind(AssertUnwindSafe(|| {
         let prepared = input.prepare().map_err(|failure| {
+            planned.end = refused_admission(failure.reason());
             terminal.report = Some(super::preparation_refused_report(&failure));
             ArchivePayload::PreparationFailure(Box::new(failure))
         })?;
@@ -488,6 +526,9 @@ fn execute(
         } {
             Ok(ready) => ready,
             Err(failure) => {
+                if let InputFailure::Planned(failure) = &failure {
+                    planned.end = refused_plan(Some(failure.reason()), failure.planning());
+                }
                 terminal.report = Some(failure.facts());
                 return Err(ArchivePayload::Offload(Box::new(OffloadReturn {
                     state: ReturnState::Preflight {
@@ -519,6 +560,7 @@ fn execute(
         ) {
             Ok(installed) => Ok((ready, installed)),
             Err(failure) => {
+                planned.end = refused_by_archive(failure.error());
                 if let Some(report) = terminal.report.as_mut() {
                     report["admission"] = offload_report::admission_failure(&failure);
                 }
@@ -564,6 +606,9 @@ fn execute(
         entry_current(slot, &ticket)
     };
     if let Err(reason) = entrance {
+        if reason == "cancelled" {
+            planned.end = RunEnd::NotRun;
+        }
         terminal.reason_code = Some(reason.into());
         return return_owned(
             slot,
@@ -607,11 +652,14 @@ fn execute(
             tests::after_actor();
             match actor.finish() {
                 OwnedOffloadPlanFinish::Held(hold) => {
+                    planned.record.held(&hold);
+                    planned.end = refused_plan(hold.reason(), hold.planning());
                     terminal.report = Some(offload_report::plan_hold(&hold));
                     Err(ActorHold::Planned(hold))
                 }
                 OwnedOffloadPlanFinish::Settled(settled) => {
                     let (read, report) = settled.into_parts();
+                    planned.record.settled(&report);
                     terminal.report = Some(offload_report::plan_settled(&report));
                     Ok((read, SettledReport::Planned(Box::new(report))))
                 }
@@ -635,6 +683,9 @@ fn execute(
                     if runtime.state() == DirectReadFinishState::Completed {
                         terminal.phase = "done".into();
                         terminal.reason_code = None;
+                        if let SettledReport::Planned(report) = &report {
+                            planned.end = planned.record.done(report.planning());
+                        }
                     }
                     ReturnState::Finished { report, runtime }
                 }

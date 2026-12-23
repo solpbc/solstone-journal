@@ -123,6 +123,7 @@ fn owning_planner_partial_credit_preserves_whole_existing_mark_capture() {
         (projection.eligible_bytes, projection.projected_local_bytes),
         (3, 20)
     );
+    assert!(report.covered);
     let observed = result.observed().unwrap();
     assert_eq!(observed.groups().len(), 1);
     let group = &observed.groups()[0];
@@ -499,6 +500,26 @@ fn owned_planner_closed_and_settled_fields_are_send_static() {
     require::<CurrentOffloadReport>();
 }
 
+#[test]
+fn owning_planner_keeps_which_check_of_the_backup_stopped_it() {
+    use crate::run_record::{RunEnd, refused_plan};
+    let fixture = CurrentFixture::new(SegmentLayout::Direct);
+    fixture.save(&[]);
+    fixture.change_config(|config| {
+        config["backup"]["offload"]["budget_bytes"] = json!(1);
+        config["backup"]["last_verification"] = Value::Null;
+    });
+    let clock = TestClock { now: CURRENT_NOW };
+    let operation = prepare(&fixture, &clock);
+    let runner = runner();
+    let services = services(&runner, &Http, &clock, &Maintenance);
+    let result = create_planned_offload_offers(operation, &services, at());
+    assert_eq!(
+        refused_plan(result.reason(), result.planning().unwrap()),
+        RunEnd::Stalled(OFFLOAD_STALL_VERIFICATION_MISSING)
+    );
+}
+
 /// One plan holds every selected segment open until its offers publish, so a
 /// plan stops at what one run can hold: open handles and a staged copy.
 #[test]
@@ -538,8 +559,13 @@ fn owning_planner_takes_a_batch_one_run_can_hold() {
             create_planned_offload_offers(operation, &services, at())
         });
         let groups = result.observed().map(|observed| observed.groups().len());
-        let limited = result.planning().unwrap().batch_limited();
-        assert_eq!((groups, limited), (Some(expected.0), expected.1));
+        let planning = result.planning().unwrap();
+        assert_eq!(
+            (groups, planning.batch_limited()),
+            (Some(expected.0), expected.1)
+        );
+        // One of the fixture's files isn't processed, so not even all is enough.
+        assert!(!planning.covered);
         // The estimate covers what the captured batch actually holds open.
         #[cfg(target_os = "linux")]
         if handles != u64::MAX {

@@ -95,6 +95,7 @@ pub struct OffloadPlanning {
     decision: Option<CurrentOffloadDecision>,
     initial_projection: Option<ProposedRelief>,
     batch_limited: bool,
+    pub(crate) covered: bool,
 }
 
 impl OffloadPlanning {
@@ -107,6 +108,7 @@ impl OffloadPlanning {
             decision: None,
             initial_projection: None,
             batch_limited: false,
+            covered: false,
         }
     }
     /// This plan stopped selecting at its batch limit while relief was still needed.
@@ -150,6 +152,7 @@ impl OffloadPlanning {
             decision: self.decision.map(CurrentOffloadDecision::into_report),
             initial_projection: self.initial_projection,
             batch_limited: self.batch_limited,
+            covered: self.covered,
         })
     }
 }
@@ -163,6 +166,7 @@ pub struct OffloadPlanningReport {
     decision: Option<CurrentOffloadReport>,
     initial_projection: Option<ProposedRelief>,
     batch_limited: bool,
+    covered: bool,
 }
 impl OffloadPlanningReport {
     pub fn phase(&self) -> OffloadPlanningPhase {
@@ -171,6 +175,11 @@ impl OffloadPlanningReport {
     /// Offers were published for one bounded batch and more relief is still needed.
     pub fn batch_limited(&self) -> bool {
         self.batch_limited
+    }
+    /// What this plan selected was all the relief that was needed. If it wasn't,
+    /// and no batch limit stopped it, there was nothing more to select.
+    pub fn covered(&self) -> bool {
+        self.covered
     }
     pub fn reconciliation(&self) -> &OffloadReconciliationReport {
         &self.reconciliation
@@ -300,11 +309,12 @@ mod bound {
     /// the batch reaches what one run can hold: open handles within the process
     /// limit, and a staged copy within free space. A batch always takes its first
     /// segment, so a run makes progress or refuses with the real capacity reason.
+    /// Returns what was selected, and whether it was limited and whether it covers.
     pub(super) fn candidates(
         admitted: CurrentArchive<'_, '_>,
         report: &OffloadPlanning,
         at: &ZonedDateTime,
-    ) -> Result<(Vec<OffloadOfferSelection>, bool), OffloadCreationRefusal> {
+    ) -> Result<(Vec<OffloadOfferSelection>, bool, bool), OffloadCreationRefusal> {
         let local = report.local.as_ref().expect("complete local population");
         let decision = report.decision.as_ref().expect("current inspection");
         let projection = report
@@ -442,7 +452,7 @@ mod bound {
         admitted
             .revalidate()
             .map_err(OffloadCreationRefusal::Archive)?;
-        Ok((selected, limited))
+        Ok((selected, limited, additional >= needed))
     }
 
     pub(super) fn preflight(
@@ -512,8 +522,9 @@ mod bound {
         {
             return Ok(None);
         }
-        let (selected, limited) = candidates(admitted, report, at)?;
+        let (selected, limited, covered) = candidates(admitted, report, at)?;
         report.batch_limited = limited;
+        report.covered = covered;
         Ok(Some(selected))
     }
 

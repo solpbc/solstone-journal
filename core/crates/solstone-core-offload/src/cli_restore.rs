@@ -282,7 +282,8 @@ pub(crate) fn run_cli_restore_with_cancellation(
             );
         }
     };
-    let mut run = run_captured_root(root, clock, day, cancellation);
+    let mut run = run_captured_root(root, Arc::clone(&clock), day, cancellation);
+    crate::run_record::record_bring_back(journal, clock.now_unix(), run.result(), run.completed());
     run._target_use = Some(target_use);
     run
 }

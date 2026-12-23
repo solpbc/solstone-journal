@@ -34,6 +34,7 @@ use solstone_core_offload::restore::owned::{
     self, OwnedRestoreFinishHold, OwnedRestoreRunOutcome, RestoreFinishRefusal,
     SettledRestoreReport,
 };
+use solstone_core_offload::run_record::record_bring_back;
 
 use super::{ArchivePayload, PreparedArchiveWorker, entry, return_owned, runtime_facts};
 use crate::operation::{SharedOperationSlot, Terminal};
@@ -630,6 +631,9 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
         );
     }
     let mut terminal = Terminal::error("failed");
+    let mut ended = None;
+    let clock = Arc::clone(&ticket.0.clock);
+    let root = Arc::clone(&ticket.0.root);
     let actor = catch_unwind(AssertUnwindSafe(|| {
         let native = match day {
             Some(day) => owned::restore_owned_day(read, day, now),
@@ -639,6 +643,7 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
         // cleanup unwinds before a final held/settled projection returns.
         project(
             &mut terminal,
+            &mut ended,
             native.report(),
             restore_report::active(&native),
         );
@@ -652,6 +657,7 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
             Err(native) => {
                 project(
                     &mut terminal,
+                    &mut ended,
                     native.report(),
                     restore_report::held(&native),
                 );
@@ -680,6 +686,7 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
             Ok((settled, report)) => {
                 project(
                     &mut terminal,
+                    &mut ended,
                     report.report(),
                     restore_report::settled(&report),
                 );
@@ -757,6 +764,20 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
             }
         }
     };
+    // Before the page is told it ended, so that what it reads next has this.
+    if let Some(mut ended) = ended {
+        if terminal.phase == "error" {
+            ended.status = "error".into();
+            ended.reason.clone_from(&terminal.reason_code);
+        }
+        let finished = matches!(
+            &payload,
+            ArchivePayload::NativeFinished { runtime, .. }
+                if runtime.state()
+                    == solstone_core_backup_runtime::DirectReadFinishState::Completed
+        );
+        record_bring_back(root.canonical_path(), clock.now_unix(), &ended, finished);
+    }
     return_owned(slot, ticket, Some(custody), payload, terminal);
 }
 
@@ -782,7 +803,13 @@ fn settle(
     native.settle_direct()
 }
 
-fn project(terminal: &mut Terminal, result: &RestoreResult, report: Value) {
+fn project(
+    terminal: &mut Terminal,
+    ended: &mut Option<RestoreResult>,
+    result: &RestoreResult,
+    report: Value,
+) {
+    *ended = Some(result.clone());
     let phase = match result.status.as_str() {
         "ok" | "no_op" => "done",
         "refused" => "refused",

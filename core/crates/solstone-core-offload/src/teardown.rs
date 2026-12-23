@@ -213,22 +213,14 @@ pub fn read_teardown_coverage(
     }
 }
 
-/// Local evidence that offload was ever on or ever ran on this journal.
-fn offload_recorded(backup: &Map<String, Value>) -> bool {
+/// Local evidence that offload is on, or ever listed files on this journal.
+pub fn offload_recorded(backup: &Map<String, Value>) -> bool {
     let enabled = backup
         .get("offload")
         .and_then(|offload| offload.get("enabled"))
         .and_then(Value::as_bool)
         == Some(true);
-    let ran = backup.get("last_offload").is_some_and(|last| {
-        !last.get("time").unwrap_or(&Value::Null).is_null()
-            || !last.get("last_ok_time").unwrap_or(&Value::Null).is_null()
-            || last
-                .get("files_marked")
-                .and_then(Value::as_u64)
-                .is_some_and(|files| files > 0)
-    });
-    enabled || ran
+    enabled || solstone_core_backup::offload_marked(backup)
 }
 
 enum Coverage {

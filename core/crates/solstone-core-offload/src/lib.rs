@@ -20,6 +20,7 @@ mod restore_intent_store;
 #[allow(dead_code)]
 mod restore_prepared;
 pub mod run;
+pub mod run_record;
 pub mod status;
 pub mod teardown;
 #[cfg(all(test, feature = "full-tests"))]
