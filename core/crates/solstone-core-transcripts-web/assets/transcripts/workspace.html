@@ -4044,7 +4044,8 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   .tr-panel { padding: 8px; }
   .tr-entry { flex-direction: column; gap: 6px; padding: 10px 4px; }
   .tr-entry-time { width: auto; }
-  .tr-folder-event { grid-template-columns: auto auto; }
+  .tr-folder-event { grid-template-columns: auto minmax(0, 1fr); }
+  .tr-folder-verb { justify-self: start; }
   .tr-folder-ev-body { grid-column: 1 / -1; }
 }
 

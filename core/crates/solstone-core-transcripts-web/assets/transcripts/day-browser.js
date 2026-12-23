@@ -67,7 +67,11 @@
 
   const batchLimit = 24;
   function provenance(cue) {
-    if (cue.provenance === 'metadata') return window.JournalI18n.render('journal.window.transcripts.folder.details.only');
+    // A folder's file that came in without its contents. A place or a meeting
+    // title is metadata too, and has nothing missing to name.
+    if (cue.provenance === 'metadata') {
+      return cue.modality === 'folder_activity' ? window.JournalI18n.render('journal.window.transcripts.folder.details.only') : '';
+    }
     if (cue.provenance === 'described') return render('generated');
     if (cue.provenance === 'extracted') return render('screen');
     return '';
@@ -545,7 +549,10 @@
         const stillOnly = r.kind === 'image' && cue?.provenance === 'described'
           && data.lines.length === 1 && data.state === 'ready' && !data.incomplete;
         words.classList.toggle('tr-b-still-only', stillOnly);
-        if (cue?.by) {
+        // A list row's label sits beside the source and speaks for the whole
+        // entry, so one file without contents does not label a folder with some.
+        const someContents = style === 'row' && cue?.modality === 'folder_activity' && r.seg?.folder?.content_count > 0;
+        if (cue?.by && !someContents) {
           const by = element('small', 'by', cue.by);
           if (style === 'row') label.append(by);
           else words.append(by);

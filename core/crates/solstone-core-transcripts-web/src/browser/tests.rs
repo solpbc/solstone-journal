@@ -2205,6 +2205,116 @@ async fn browser_window_real_producer_formats_provenance_tabs_32kib_and_location
 }
 
 #[tokio::test]
+async fn browser_folder_lines_say_whether_the_contents_came_in() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let base = root.join("chronicle").join(day).join("downloads");
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let seed = |key: &str, name: &str, events: &[(&str, &str, bool)]| {
+        let events: Vec<Value> = events
+            .iter()
+            .enumerate()
+            .map(|(idx, (event, path, landed))| {
+                let mut row = json!({
+                    "key": format!("e{idx}"),
+                    "event": event,
+                    "path": path,
+                    "at": "2026-03-04T09:00:05Z",
+                    "at_ms": 1_772_614_805_000i64,
+                    "offset_ms": 5000,
+                });
+                if *landed {
+                    row["kind"] = json!("documents");
+                    row["landed_file"] = json!("document_transcript.md");
+                }
+                row
+            })
+            .collect();
+        let body = json!({"v": 1, "folder_id": name, "folder_name": name, "events": events});
+        write_file(
+            &base.join(key).join("talents/folder_activity.json"),
+            body.to_string(),
+        );
+        body.to_string().len()
+    };
+    seed(
+        "090000_300",
+        "Mixed",
+        &[("added", "walk.mov", false), ("added", "lease.pdf", true)],
+    );
+    // Both events read "Notes: plan.md", so they share one line.
+    seed(
+        "100000_300",
+        "Notes",
+        &[("renamed", "plan.md", false), ("changed", "plan.md", true)],
+    );
+    seed(
+        "110000_300",
+        "Moves",
+        &[("added", "a.dmg", false), ("removed", "a.dmg", false)],
+    );
+    // Too large to read for a preview: one line speaks for the whole folder.
+    let names: Vec<String> = (0..220)
+        .map(|idx| format!("nested/subdir/file_with_long_name_{idx:04}.txt"))
+        .collect();
+    let many = |landed: bool| -> Vec<(&str, &str, bool)> {
+        names
+            .iter()
+            .enumerate()
+            .map(|(idx, path)| ("added", path.as_str(), landed && idx == 219))
+            .collect()
+    };
+    assert!(seed("120000_300", "BigSome", &many(true)) > 32_768);
+    assert!(seed("130000_300", "BigNone", &many(false)) > 32_768);
+
+    for max_lines in [3, 1] {
+        let (status, body, _) = get_json(
+            test_router(root, now),
+            &format!(
+                "/app/transcripts/api/browser/window/{day}?mode=window&from_min=540&to_min=840&max_lines={max_lines}"
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let lines = |key: &str| -> Vec<(String, String)> {
+            let item = body["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|item| item["key"] == key)
+                .unwrap_or_else(|| panic!("missing {key} in {body}"));
+            item["lines"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|line| {
+                    let field = |name: &str| line[name].as_str().unwrap().to_owned();
+                    (field("text"), field("provenance"))
+                })
+                .collect()
+        };
+        let line = |text: &str, provenance: &str| (text.to_owned(), provenance.to_owned());
+        let mixed = [
+            line("Mixed: walk.mov", "metadata"),
+            line("Mixed: lease.pdf", "recorded"),
+        ];
+        assert_eq!(lines("090000_300"), mixed[..max_lines.min(2)]);
+        assert_eq!(lines("100000_300"), [line("Notes: plan.md", "recorded")]);
+        assert_eq!(lines("110000_300"), [line("Moves: a.dmg", "metadata")]);
+        assert_eq!(
+            lines("120000_300"),
+            [line("BigSome (220 files)", "recorded")]
+        );
+        assert_eq!(
+            lines("130000_300"),
+            [line("BigNone (220 files)", "metadata")]
+        );
+    }
+}
+
+#[tokio::test]
 async fn browser_window_location_day_beside_positive_and_hidden_twins() {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path();

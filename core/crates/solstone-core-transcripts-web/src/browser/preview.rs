@@ -2565,6 +2565,15 @@ fn extract_markdown_lines(
     }
 }
 
+/// A folder line is `metadata` when only the file's details came in.
+fn folder_provenance(contents_came_in: bool) -> &'static str {
+    if contents_came_in {
+        "recorded"
+    } else {
+        "metadata"
+    }
+}
+
 fn extract_folder_preview(
     dir: &Path,
     seg: &BrowserSegment,
@@ -2591,7 +2600,7 @@ fn extract_folder_preview(
                         "{} ({} files)",
                         folder.folder_name, folder.file_count
                     )),
-                    provenance: "metadata",
+                    provenance: folder_provenance(folder.content_count > 0),
                     modality: "folder_activity".to_owned(),
                     offset_sec: None,
                     clock: None,
@@ -2602,10 +2611,10 @@ fn extract_folder_preview(
         return;
     };
     let folder_name = clean_line(&activity.folder_name);
+    // Events with the same words share one line (a file renamed, then edited),
+    // so read them all before saying whether its contents came in.
+    let mut summaries = Vec::<(String, bool)>::new();
     for event in &activity.events {
-        if lines.len() >= max_lines {
-            break;
-        }
         let path_name = Path::new(&event.path)
             .file_name()
             .and_then(|n| n.to_str())
@@ -2615,12 +2624,19 @@ fn extract_folder_preview(
         } else {
             clean_line(&format!("{folder_name}: {path_name}"))
         };
+        let landed = event.landed_file.is_some();
+        match summaries.iter_mut().find(|(text, _)| *text == summary) {
+            Some((_, any_landed)) => *any_landed |= landed,
+            None => summaries.push((summary, landed)),
+        }
+    }
+    for (text, landed) in summaries {
         push_unique_line(
             lines,
             max_lines,
             PreviewLine {
-                text: summary,
-                provenance: "metadata",
+                text,
+                provenance: folder_provenance(landed),
                 modality: "folder_activity".to_owned(),
                 offset_sec: None,
                 clock: None,

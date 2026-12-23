@@ -686,6 +686,7 @@
 
     // Parse literal civil HH:MM:SS[.mmm] from opened_at (falling back to
     // segment_key HHMMSS_), never reinterpreting in browser/journal timezone.
+    // Folder events have no opened_at, so theirs is segment_key plus offset_ms.
     function glowItemClock(data, atMs) {
       const offsetMs = Math.max(0, Math.round(Number(atMs) || 0));
       let baseMs = 0;
@@ -4240,9 +4241,7 @@
 
         const timeEl = document.createElement('span');
         timeEl.className = 'tr-folder-ev-time';
-        timeEl.textContent = window.JournalFormat && typeof window.JournalFormat.timeOfDay === 'function'
-          ? window.JournalFormat.timeOfDay(ev.at)
-          : String(ev.at || '');
+        timeEl.textContent = glowItemClock(data, ev.offset_ms);
         li.appendChild(timeEl);
 
         const verbKey = Object.prototype.hasOwnProperty.call(FOLDER_VERB_KEYS, ev.verb)

@@ -5461,6 +5461,33 @@ test('a clocked written preview reveals the right message within a shared minute
   assert.ok(entries[1].classList.contains('tr-entry-active'));
 });
 
+test('Memories marks a folder line only where contents are missing, and never a place or a meeting title', async () => {
+  const folder = content_count => ({ folder_id: 'f', folder_name: 'House', file_count: 2, content_count,
+    details_only_count: 2 - content_count, activity_only: content_count === 0, kinds: [], facet: null });
+  const cases = [
+    { stream: 'none', folder: folder(0), cue: ['metadata', 'folder_activity'], card: true, row: true },
+    { stream: 'some', folder: folder(1), cue: ['metadata', 'folder_activity'], card: true, row: false },
+    { stream: 'came', folder: folder(1), cue: ['recorded', 'folder_activity'], card: false, row: false },
+    { stream: 'place', cue: ['metadata', 'location'], card: false, row: false },
+    { stream: 'meeting', cue: ['metadata', 'audio'], card: false, row: false },
+  ];
+  const segments = cases.map((item, i) => ({ stream: item.stream, key: `090${i}00_60`, start: `09:0${i}`, end: `09:0${i + 1}`,
+    types: ['audio'], timing: 'span', start_sec: 32400 + 60 * i, end_sec: 32460 + 60 * i, folder: item.folder }));
+  for (const [view, style] of [['previews', 'card'], ['list', 'row']]) {
+    const env = await createEnvironment(`https://journal.example/app/memories/20200115?view=${view}&from=540&span=60`,
+      'analyzed', false, segments, { visibleTiles: true, previewAnswer: picks => picks.map(([stream, key]) => {
+        const [provenance, modality] = cases.find(item => item.stream === stream).cue;
+        return { stream, key, preview_state: 'ready', lines: [{ text: 'cue ' + stream, provenance, modality }] };
+      }) });
+    const entries = () => Array.from(env.doc.querySelectorAll('.tr-b-' + style));
+    for (let i = 0; i < 100 && !entries().every(el => el.textContent.includes('cue ')); i++) await new Promise(r => setTimeout(r, 10));
+    assert.strictEqual(entries().length, cases.length);
+    const marked = Object.fromEntries(entries().map(el =>
+      [cases.find(item => el.textContent.includes('cue ' + item.stream)).stream, !!el.querySelector('.tr-b-by')]));
+    assert.deepStrictEqual({ view, marked }, { view, marked: Object.fromEntries(cases.map(item => [item.stream, item[style]])) });
+  }
+});
+
 test('the day browser keeps photo groups scoped to visible members on the same stream', async () => {
   const frames = ['114500_0', '114600_0'].map((key, i) => ({
     stream: 'import.image', key, start: '11:4' + (5 + i), end: '11:4' + (5 + i),
@@ -6472,6 +6499,7 @@ test('folder segments render chronological activity, inline cards, hide tab stri
         },
       },
     ],
+    { journalClock: seededJournalClock('America/Denver') },
   );
   const pills = getZoomPills(env.doc);
   assert.strictEqual(pills.length, 2);
@@ -6498,8 +6526,8 @@ test('folder segments render chronological activity, inline cards, hide tab stri
           verb: 'added',
           path: 'installer.dmg',
           previous_path: null,
-          at: '2020-01-15T10:42:00Z',
-          offset_ms: 120000,
+          at: '2020-01-15T10:42:17+05:45',
+          offset_ms: 137000,
           size: 58000000,
           origin_domain: 'mozilla.org',
           details_only: true,
@@ -6513,6 +6541,8 @@ test('folder segments render chronological activity, inline cards, hide tab stri
   assert.ok(!env.doc.querySelector('#trTabs').classList.contains('visible'), 'activity-only folder hides tab strip');
   assert.ok(env.doc.querySelector('#trPanel .tr-folder-activity-card'), 'renders folder activity card');
   assert.ok(env.doc.querySelector('#trPanel .tr-folder-ev-details'), 'renders details-only pill');
+  const eventTimes = () => Array.from(env.doc.querySelectorAll('#trPanel .tr-folder-ev-time')).map(el => el.textContent);
+  assert.deepStrictEqual(eventTimes(), ['10:42:17'], 'an event reads on the clock its segment is keyed on');
   assert.strictEqual(env.doc.querySelectorAll('#trPanel .tr-folder-inline-card').length, 0);
 
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click', bubbles: true });
@@ -6577,6 +6607,7 @@ test('folder segments render chronological activity, inline cards, hide tab stri
       ],
     },
   });
+  assert.deepStrictEqual(eventTimes(), ['11:01:00', '11:02:00']);
   assert.strictEqual(env.doc.querySelectorAll('#trPanel .tr-folder-inline-card').length, 1);
   assert.ok(env.doc.querySelector('#trPanel .tr-folder-pill.is-revision'), 'renders revision badge');
 });
