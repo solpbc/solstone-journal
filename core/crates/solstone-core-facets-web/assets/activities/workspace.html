@@ -684,6 +684,12 @@
   gap: 1.1rem;
 }
 
+/* Holds a correction step or the edit form. In the side panel, the panel itself
+   pads and scrolls; in the bottom sheet, this does. */
+.act-panel-step {
+  display: contents;
+}
+
 .act-panel-actions {
   position: sticky;
   /* Reach through .act-panel's bottom padding, so nothing scrolls into view below the bar. */
@@ -1150,7 +1156,17 @@
     margin: 0;
   }
 
-  .act-panel-scroll {
+  .act-panel-step {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 1.1rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .act-panel-scroll,
+  .act-panel-step {
     padding: 12px 16px 16px;
   }
 
@@ -3064,10 +3080,15 @@
     }
   }
 
+  function panelStepHtml(html) {
+    const top = isMobile() ? '<div class="act-panel-top"><div class="act-panel-grab"></div></div>' : '';
+    return `${top}<div class="act-panel-step">${html}</div>`;
+  }
+
   function renderEditForm(panelArea, item) {
     const scopeKey = item && item.source === 'body' ? 'edit-scope-helper-body' : 'edit-scope-helper';
     let fhtml = `<form class="act-form" data-edit-form><p class="act-form-helper" data-copy-key="${scopeKey}">${esc(STRINGS[scopeKey])}</p><div class="act-form-field"><label class="act-form-label" for="act-edit-title" data-copy-key="label-title">${esc(STRINGS['label-title'])}</label><input type="text" class="act-form-input" id="act-edit-title" name="title" value="${esc(item.title || '')}" required /></div><div class="act-form-field"><label class="act-form-label" for="act-edit-description" data-copy-key="label-description">${esc(STRINGS['label-description'])}</label><textarea class="act-form-textarea" id="act-edit-description" name="description">${esc(item.description || '')}</textarea></div><div class="act-form-field"><label class="act-form-label" for="act-edit-details" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><textarea class="act-form-textarea" id="act-edit-details" name="details" placeholder="${esc(STRINGS['account-hint'])}">${esc(item.details || '')}</textarea></div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="cancel" data-form-cancel>${esc(STRINGS['cancel'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
-    panelArea.innerHTML = fhtml;
+    panelArea.innerHTML = panelStepHtml(fhtml);
 
     const form = panelArea.querySelector('[data-edit-form]');
     const titleInput = form.querySelector('input[name="title"]');
@@ -3430,13 +3451,15 @@
 
   function renderCorrect(panelArea, item) {
     const step = state.correct.step;
-    let html = isMobile() ? '<div class="act-panel-grab"></div>' : '';
-    html += `<div class="act-panel-header"><h2 class="act-panel-title act-panel-title--correcting">${renderInlineBackticks(item.title)}</h2></div>`;
+    let html = `<div class="act-panel-header"><h2 class="act-panel-title act-panel-title--correcting">${renderInlineBackticks(item.title)}</h2></div>`;
     if (step === 'who') html += correctLinesHtml(item);
     else if (step === 'what') html += correctAccountHtml(item);
     else if (step === 'playback') html += correctPlaybackHtml(item);
     else html += correctChooserHtml(item);
-    window.Drawer.preserveOpen(panelArea, () => { panelArea.innerHTML = html; });
+    // Redrawing the step the owner is on keeps their place in the sheet.
+    const place = panelArea.querySelector(`[data-correct-step="${step}"]`) ? panelArea.querySelector('.act-panel-step').scrollTop : 0;
+    window.Drawer.preserveOpen(panelArea, () => { panelArea.innerHTML = panelStepHtml(html); });
+    if (place) panelArea.querySelector('.act-panel-step').scrollTop = place;
     const lineOnly = panelArea.querySelector('[data-copy-key="lines-only-body"]');
     if (lineOnly) {
       const speakers = document.createElement('a');

@@ -65,6 +65,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map view, a stay over several nights now shows on every day it covers, with the same arrival, departure and place, and counts as one stay.
 - on the map view, month, week and places now show their heading and tabs right away, so you can move on while one loads. threads on the year view does the same.
 - on the more view, a pin that couldn't be saved now says so on its own card.
+- on the activities view, on a phone or tablet, or in a narrow window, the edit form and the steps after "that's not right" now scroll to the end and have side margins. before, when you were fixing who said something, some of the people to choose from and the "back" button could be cut off.
 - on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
 - when a connected agent lists your activities or reads your week, an activity that runs past midnight now has the right end time. before, it ended at 23:59:59.
 - in Italian, when your journal's sync folder has too many items to check, the terminal now tells you to move out items that don't belong there until 256 or fewer remain. before, it told you to keep moving them for as long as 256 or fewer remained.
