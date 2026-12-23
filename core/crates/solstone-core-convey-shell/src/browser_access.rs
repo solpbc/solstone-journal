@@ -830,6 +830,51 @@ mod tests {
         assert!(access.session_locale(&headers).is_none());
     }
 
+    /// A browser that loses the answer can send the change again by itself. It
+    /// never got the new cookie, so the gate answers, ahead of the change's name.
+    #[tokio::test]
+    async fn a_second_copy_of_closing_hears_from_the_gate_that_access_is_closed() {
+        let root = tempfile::tempdir().unwrap();
+        let mut access = access(true, true);
+        Arc::get_mut(&mut access).unwrap().journal_root = root.path().to_path_buf();
+        let old = access.new_session(ENGLISH).unwrap();
+        let app = crate::change_once::apply(setting_routes(access.clone()))
+            .layer(from_fn_with_state(access.clone(), gate));
+        let request = |method: &str, cookie: &str| {
+            HttpRequest::builder()
+                .method(method)
+                .uri(SETTING_ROUTE)
+                .header(COOKIE, cookie)
+                .header(CONTENT_TYPE, "application/json")
+                .header("sec-fetch-site", "same-origin")
+                .header("x-solstone-change", "00112233445566778899aabbccddeeff")
+                .body(Body::from(r#"{"open":false}"#))
+                .unwrap()
+        };
+        async fn said(response: Response) -> (StatusCode, Value) {
+            let status = response.status();
+            let body = axum::body::to_bytes(response.into_body(), 8192).await;
+            (status, serde_json::from_slice(&body.unwrap()).unwrap())
+        }
+        let old = format!("solstone_authz_5015={old}");
+        let first = call(&app, request("PUT", &old)).await;
+        assert_eq!(first.status(), StatusCode::OK);
+        let new = first.headers()[SET_COOKIE].to_str().unwrap();
+        let new = new.split(';').next().unwrap().to_owned();
+        assert!(access.closed());
+        for method in ["PUT", "GET"] {
+            let (status, body) = said(call(&app, request(method, &old)).await).await;
+            assert_eq!(status, StatusCode::CONFLICT, "{method}");
+            assert_eq!(body["reason_code"], "local_access_closed", "{method}");
+        }
+        // With the cookie the copy gets as far as its name, and changes nothing.
+        let (status, body) = said(call(&app, request("PUT", &new)).await).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(body["reason_code"], "change_already_taken");
+        let (status, body) = said(call(&app, request("GET", &new)).await).await;
+        assert_eq!((status, &body["open"]), (StatusCode::OK, &json!(false)));
+    }
+
     #[tokio::test]
     async fn turning_local_access_on_needs_consent() {
         let access = access(false, true);

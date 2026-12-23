@@ -571,6 +571,20 @@ asyncCase('outcomes: a refusal is denied, even when its body is lost', async () 
   }
 });
 
+asyncCase('outcomes: the closed gate never refuses a change for the endpoint', async () => {
+  const refusals = { 'its status': [400, 409], 'a function': () => true, 'its reason': ['local_access_closed', 'changed'] };
+  for (const [name, refused] of Object.entries(refusals)) {
+    for (const [reason, expected] of [['local_access_closed', 'denied'], ['changed', 'refused']]) {
+      const page = makePage({ scripts: ['api.js'] });
+      const write = settledState(page.window.apiJson('/app/thing', { ...quiet, method: 'PUT' }));
+      await flush();
+      page.server.calls[0].respond(409, JSON.stringify({ reason_code: reason }), JSON_TYPE);
+      await flush();
+      assert.strictEqual(page.window.writeOutcome(write.error, { refused }), expected, `${name}, ${reason}`);
+    }
+  }
+});
+
 asyncCase('outcomes: an answer that is no use is failed, even when its body is lost', async () => {
   const ends = {
     '500': [(call) => call.respond(500, '{"error":"no"}', JSON_TYPE)],
