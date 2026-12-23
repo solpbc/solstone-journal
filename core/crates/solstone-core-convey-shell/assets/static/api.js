@@ -1088,6 +1088,10 @@
 
   function writeOutcome(error, { refused = [] } = {}) {
     if (error instanceof ApiError) {
+      // No endpoint's answer, whatever its status: the gate turned the page away.
+      // Closing local access ends the access of the page that asked for it, so a
+      // second copy of that very change is answered like this too.
+      if (error.reasonCode === GATE_CLOSED) return 'denied';
       const listed = typeof refused === 'function' ? refused(error) === true
         : refused.some((entry) => (typeof entry === 'number'
           ? entry === error.status && entry < 500
@@ -1097,10 +1101,12 @@
     return writeFailures.get(error) || 'unknown';
   }
 
+  // How a closed local port answers everything once the browser's access ends.
+  const GATE_CLOSED = 'local_access_closed';
+
   function statusOutcome(status, reasonCode) {
     if (status === 401 || status === 403) return 'denied';
-    // How a closed local port answers every read once the browser's access ends.
-    if (reasonCode === 'local_access_closed') return 'denied';
+    if (reasonCode === GATE_CLOSED) return 'denied';
     return status === 0 || GATEWAY_STATUSES.has(status) ? 'transient' : 'failed';
   }
 
@@ -1108,7 +1114,9 @@
   // on its way. The browser may then send it again by itself, and a refusal of the
   // second copy says nothing about the first. The change's name settles that for
   // the journal's own refusals, unless a restart, which loses the link, has made
-  // it forget the name. The phone's proxy knows no names.
+  // it forget the name. It doesn't for whoever decides on access before the names
+  // are looked at: that is `denied`, not a refusal of the change. And the phone's
+  // proxy knows no names.
   let cuts = null;
   function cutsSoFar() {
     if (!cuts) {
