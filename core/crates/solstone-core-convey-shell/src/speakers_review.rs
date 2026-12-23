@@ -351,6 +351,8 @@ fn lookup_read_segment(
     }
 }
 
+const DAY_SECONDS: i64 = 86_400;
+
 fn load_sentences(
     segment_dir: &Path,
     segment_key: &str,
@@ -367,6 +369,7 @@ fn load_sentences(
         return Ok((Vec::new(), None));
     }
     let segment_start = segment_start_seconds(segment_key).unwrap_or(0);
+    let reaches_midnight = reaches_midnight(segment_key, segment_start);
     let mut sentences = Vec::new();
     let mut ordinal = 0;
     for (index, line) in lines.into_iter().skip(1).enumerate() {
@@ -390,7 +393,7 @@ fn load_sentences(
         sentences.push(json!({
             "id": id,
             "record": (coordinate == id).then_some(entry),
-            "offset": absolute_start - segment_start,
+            "offset": line_offset(absolute_start, segment_start, reaches_midnight),
             "text": text,
         }));
     }
@@ -573,6 +576,26 @@ fn segment_start_seconds(key: &str) -> Option<i64> {
     )
 }
 
+fn reaches_midnight(key: &str, segment_start: i64) -> bool {
+    key.split('_')
+        .nth(1)
+        .and_then(|length| length.parse::<i64>().ok())
+        .and_then(|length| segment_start.checked_add(length))
+        .is_some_and(|end| end >= DAY_SECONDS)
+}
+
+/// Seconds from the segment's start to a line. A line's clock starts again at
+/// midnight, so in a segment that reaches it, a clock far behind the start is
+/// the next day's. One just behind the start stays before it.
+fn line_offset(line_clock: i64, segment_start: i64, reaches_midnight: bool) -> i64 {
+    let offset = line_clock - segment_start;
+    if reaches_midnight && offset < -DAY_SECONDS / 2 {
+        offset + DAY_SECONDS
+    } else {
+        offset
+    }
+}
+
 fn parsed_time_key(name: &str) -> Option<String> {
     let (time, rest) = name.split_once('_')?;
     let duration = rest.split('_').next()?;
@@ -680,7 +703,51 @@ mod tests {
 
     use serde_json::json;
 
-    use super::{VoiceNames, add_label_fields, find_matching_entity};
+    use super::{VoiceNames, add_label_fields, find_matching_entity, load_sentences};
+
+    fn line_offsets(segment_key: &str, clocks: &[&str]) -> Vec<i64> {
+        let segment = tempfile::tempdir().expect("segment directory");
+        let mut lines = vec![json!({"raw": "audio.flac"}).to_string()];
+        lines.extend(
+            clocks
+                .iter()
+                .map(|clock| json!({"start": clock, "text": "a line"}).to_string()),
+        );
+        std::fs::write(segment.path().join("audio.jsonl"), lines.join("\n"))
+            .expect("transcript is written");
+        let (sentences, _) =
+            load_sentences(segment.path(), segment_key, "audio").expect("lines load");
+        sentences
+            .iter()
+            .map(|sentence| sentence["offset"].as_i64().expect("offset"))
+            .collect()
+    }
+
+    #[test]
+    fn a_line_after_midnight_is_offset_from_a_segment_that_began_before_it() {
+        // The segment starts at 86,292 s; its lines are at 86,290, 86,300, 0 and 100 s.
+        assert_eq!(
+            line_offsets(
+                "235812_302",
+                &["23:58:10", "23:58:20", "00:00:00", "00:01:40"]
+            ),
+            [-2, 8, 108, 208]
+        );
+        // One that ends exactly at midnight can still hold a line at its end.
+        assert_eq!(
+            line_offsets("235500_300", &["23:59:59", "00:00:00"]),
+            [299, 300]
+        );
+    }
+
+    #[test]
+    fn a_line_in_a_segment_within_one_day_never_moves_a_day() {
+        assert_eq!(
+            line_offsets("092000_303", &["09:20:05", "09:25:00"]),
+            [5, 300]
+        );
+        assert_eq!(line_offsets("130000_300", &["00:00:10"]), [-46_790]);
+    }
 
     #[test]
     fn matching_excludes_non_person_and_blocked_entities() {
