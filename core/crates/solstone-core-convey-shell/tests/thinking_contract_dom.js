@@ -2140,6 +2140,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     await pressFrom(p, 'chatgptCardManage', 200);
     await pressFrom(p, 'chatgptPanelStartOver', 200);
     assert.ok(!p.byId('chatgptPanelUnlinkConfirm').hidden, 'panel unlink confirm opens');
+    assert.strictEqual(p.byId('chatgptPanelTraining').querySelector('a').href, 'https://chatgpt.com/settings/data-controls', 'model step links ChatGPT data controls');
     assert.strictEqual(
       p.byId('chatgptPanelUnlinkBody').textContent,
       p.context.window.JournalI18n.render('journal.window.thinking.chatgpt.unlink.confirm.body.inactive'),
@@ -2173,6 +2174,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(!p.byId('localLaneScheduleChip').hidden && p.byId('localLaneScheduleChip').textContent.includes('02:00'), 'local schedule chip renders off-hours window');
     assert.ok(!p.byId('byoLaneChatGptQuickstart').hidden, 'byo lane ChatGPT quick-start visible when signed out');
     assert.ok(p.byId('byoLaneChatGptReminder').textContent.length > 0, 'OpenAI visibility reminder shown beside Continue with ChatGPT');
+    assert.strictEqual(p.byId('byoLaneChatGptTraining').querySelector('a').href, 'https://chatgpt.com/settings/data-controls', 'lane quick-start links ChatGPT data controls');
     // Keyboard Enter on nested Continue with ChatGPT must not trigger parent #lane-byo openLane.
     p.doc.dispatch(p.byId('byoLaneChatGptContinue'), { type: 'keydown', key: 'Enter' });
     await settle();
@@ -2180,6 +2182,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     // Clicking Continue with ChatGPT opens byo-setup and launches sign-in.
     await pressFrom(p, 'byoLaneChatGptContinue', 200);
     assert.ok(p.calls.some((c) => c.method === 'POST' && c.url === '/app/thinking/api/chatgpt/sign-in'), 'quick-start launches ChatGPT sign-in');
+    assert.strictEqual(p.byId('chatgptCardTraining').querySelector('a').href, 'https://chatgpt.com/settings/data-controls', 'ChatGPT card links its data controls');
   });
 
   await test('local setup schedule card validates equal times, hides battery on desktop, and saves via PUT /app/settings/api/config', async () => {

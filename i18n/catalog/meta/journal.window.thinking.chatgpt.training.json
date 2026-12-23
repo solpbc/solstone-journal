@@ -1,0 +1,25 @@
+{
+  "description": "Thinking view, under 'OpenAI will see the parts of your journal that processing uses' wherever the ChatGPT sign-in shows: what OpenAI may do with it on a personal ChatGPT plan, and the setting an owner can turn off.",
+  "context": "Journal window, Thinking view. A data-handling claim taken from OpenAI's terms for individuals. 'Personal' means a plan for one person (Free, Go, Plus, Pro), not Business, Enterprise or Edu. Keep 'may' and keep the plan scope. Keep the last clause: OpenAI does not say whether the setting covers requests from apps like the journal, so nothing may promise that turning it off stops training. \"Improve the model for everyone\" is the name of a setting in ChatGPT: use the name ChatGPT shows in this language, or keep the English. The text between controls_start and controls_end is a link to ChatGPT's data controls page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "controls_start",
+      "type": "string"
+    },
+    {
+      "name": "controls_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "09b6fdaca2f1206be59346e0078fe3632cdcd90eb54ca2da8a1f2ade30cf3472",
+  "max_length": 1000,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

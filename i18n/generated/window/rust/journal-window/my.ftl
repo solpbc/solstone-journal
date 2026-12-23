@@ -28862,6 +28862,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = ChatGPT မှ ထွက်မည်လား။
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = on a personal ChatGPT plan, OpenAI may use what your journal sends to train its AI. you can turn off "Improve the model for everyone" in { $controls_start }ChatGPT's data controls{ $controls_end }, though OpenAI doesn't say whether that covers apps like this one.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = အကောင့် ချိတ်ဆက်မှု ဖြတ်
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e626f6479 = စဉ်းစားမှုကို ရပ်ပြီး ChatGPT အကောင့် ချိတ်ဆက်မှုကို ချက်ချင်း ဖြတ်မည်။ နောက်ပေါ်လာသည့် လက်မှတ်ထိုးဝင်ရန် တဘ်ကို ပိတ်လျှင်လည်း ချက်ချင်း ဖြတ်မည်။ ပြန်လက်မှတ်ထိုးဝင်ရန် ချိတ်ဆက်မှုကို ဆက်ထားလိုလျှင် "စနစ်မှ ထွက်" ကို သုံးပါ။

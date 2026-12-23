@@ -32008,6 +32008,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = ¿cerrar sesión en ChatGPT?
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = on a personal ChatGPT plan, OpenAI may use what your journal sends to train its AI. you can turn off "Improve the model for everyone" in { $controls_start }ChatGPT's data controls{ $controls_end }, though OpenAI doesn't say whether that covers apps like this one.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = desvincular cuenta
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e626f6479 = pausa el razonamiento y desvincula tu cuenta de ChatGPT de inmediato, aunque cierres la siguiente pestaña de inicio de sesión. usa "cerrar sesión" para conservar el vínculo y poder volver a iniciar sesión.

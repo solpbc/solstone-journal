@@ -233562,6 +233562,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.thinking.chatgpt.training",
+      "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67",
+      "namespace": "journal.window.thinking.chatgpt",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "controls_start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "controls_end",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.thinking.chatgpt.unlink.confirm.action",
       "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e",
       "namespace": "journal.window.thinking.chatgpt.unlink.confirm",

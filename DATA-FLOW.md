@@ -56,7 +56,7 @@ each provider states its own data-use and retention terms; because you bring you
 
 - Anthropic (developer API): https://www.anthropic.com/legal/commercial-terms and https://privacy.anthropic.com
 - OpenAI (platform/API): https://openai.com/policies/services-agreement/ and https://platform.openai.com/docs/guides/your-data
-- OpenAI (ChatGPT plan usage and settings): https://chatgpt.com/settings/usage
+- OpenAI (ChatGPT plan usage and data controls): https://chatgpt.com/settings/usage and https://chatgpt.com/settings/data-controls
 - Google (Gemini API): https://ai.google.dev/gemini-api/terms
 
 solstone's job is to make the choice — and its consequences — legible. the choice itself is yours.

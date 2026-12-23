@@ -14948,6 +14948,8 @@ journal.window.thinking.chatgpt.signout.confirm.cancel = stay signed in
 
 journal.window.thinking.chatgpt.signout.confirm.title = sign out of ChatGPT?
 
+journal.window.thinking.chatgpt.training = on a personal ChatGPT plan, OpenAI may use what your journal sends to train its AI. you can turn off "Improve the model for everyone" in { $controls_start }ChatGPT's data controls{ $controls_end }, though OpenAI doesn't say whether that covers apps like this one.
+
 journal.window.thinking.chatgpt.unlink.confirm.action = unlink account
 
 journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.

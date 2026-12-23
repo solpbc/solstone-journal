@@ -3167,6 +3167,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
       setHidden('chatgptGlancePlan', true);
       setHidden('chatgptGlanceReminder', true);
+      setHidden('chatgptGlanceTraining', true);
       setHidden('chatgptGlanceContinue', true);
       setHidden('chatgptGlanceUsage', true);
       setHidden('chatgptGlanceStartOver', true);
@@ -3210,10 +3211,13 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         externalLink($('chatgptGlancePlanManage'), 'https://chatgpt.com/settings/usage');
         setHidden('chatgptGlanceReminder', false);
         setText('chatgptGlanceReminder', chatgptText.reminder || '');
+        setHidden('chatgptGlanceTraining', false);
+        drawChatGptTraining('chatgptGlanceTraining');
       }
     } else {
       setHidden('chatgptGlancePlan', true);
       setHidden('chatgptGlanceReminder', true);
+      setHidden('chatgptGlanceTraining', true);
       setHidden('chatgptGlanceContinue', true);
       setHidden('chatgptGlanceUsage', true);
       setHidden('chatgptGlanceStartOver', true);
@@ -3731,6 +3735,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (showLaneChatGptQuickstart) {
       setText('byoLaneChatGptContinueLabel', chatgptContinueLabel);
       setText('byoLaneChatGptReminder', chatgptReminder);
+      drawChatGptTraining('byoLaneChatGptTraining');
     }
     setHidden('byoLaneChatGptPlan', !showLaneChatGptPlan);
     if (showLaneChatGptPlan) {
@@ -3946,6 +3951,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
     setText('chatgptCardBody', chatgptText.card_body || '');
     setText('chatgptCardReminder', chatgptText.reminder || '');
+    drawChatGptTraining('chatgptCardTraining');
     writeMessage($('chatgptCardStatus'), state.chatgpt.notice?.text || '', state.chatgpt.notice?.tone || '');
     const signedIn = !!state.chatgpt.status?.signed_in;
     setHidden('chatgptCardManage', !signedIn);
@@ -4034,6 +4040,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     setText('chatgptPanelManageUsage', chatgptText.manage_usage_link || '');
     externalLink($('chatgptPanelManageUsage'), 'https://chatgpt.com/settings/usage');
     setText('chatgptPanelReminder', chatgptText.reminder || '');
+    drawChatGptTraining('chatgptPanelTraining');
     setButtonText('chatgptUseModel', chatgptText.model_save || '');
     writeDisabled($('chatgptUseModel'), !state.chatgpt.selectedModel);
     setButtonText('chatgptPanelStartOver', chatgptText.start_over || '');
@@ -4074,6 +4081,20 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       el.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.thinking.keys.provider.processing.terms', [
         ['provider_name', company]
       ], { fixed: { terms_link: link } }));
+    });
+  }
+
+  // Drawn wherever the ChatGPT visibility reminder is: seeing the content and
+  // being able to train on it are two different things to an owner.
+  function drawChatGptTraining(id) {
+    const el = $(id);
+    drawPart(el, [id], () => {
+      const link = document.createElement('a');
+      link.className = 'textlink';
+      link.href = 'https://chatgpt.com/settings/data-controls';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      el.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.thinking.chatgpt.training', [], { elements: { controls: link } }));
     });
   }
 

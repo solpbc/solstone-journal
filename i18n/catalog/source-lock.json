@@ -817814,6 +817814,13 @@
       ]
     },
     {
+      "id": "journal.window.thinking.chatgpt.training",
+      "source": "09b6fdaca2f1206be59346e0078fe3632cdcd90eb54ca2da8a1f2ade30cf3472",
+      "contract": "d7df7e000a080d4c14eca2c94eaf906b924beaad1f24886abce38be5cd10a7e4",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.thinking.chatgpt.unlink.confirm.action",
       "source": "dab9f92bc9070ff1f8035a2150906489cb464980b2c8cf6235565db5a1286678",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
