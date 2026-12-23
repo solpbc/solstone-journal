@@ -1776,7 +1776,7 @@ journal.window.thinking.chatgpt.model.lightness = model yang lebih kecil dan leb
 
 journal.window.thinking.chatgpt.signout.confirm.action = keluar
 
-journal.window.thinking.chatgpt.signout.confirm.body = menjeda pemikiran sampai Anda masuk kembali atau memilih penyiapan lain. tautan ChatGPT Anda tetap siap untuk masuk kembali, dan semua yang sudah ada di jurnal Anda tetap tidak tersentuh.
+journal.window.thinking.chatgpt.signout.confirm.body = tindakan ini menjeda pemikiran sampai Anda masuk kembali atau memilih penyiapan lain. tautan ChatGPT Anda tetap siap untuk masuk kembali, dan semua yang sudah ada di jurnal Anda tetap tidak tersentuh.
 
 journal.window.thinking.chatgpt.signout.confirm.cancel = tetap masuk
 
@@ -1786,11 +1786,11 @@ journal.window.thinking.chatgpt.training = pada paket ChatGPT pribadi, OpenAI mu
 
 journal.window.thinking.chatgpt.unlink.confirm.action = lepaskan kaitan akun
 
-journal.window.thinking.chatgpt.unlink.confirm.body = menjeda pemikiran dan melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body = tindakan ini menjeda pemikiran dan melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = tetap tertaut
 
@@ -2360,7 +2360,7 @@ journal.window.thinking.disclosure.label.show.the.numbers = tampilkan angkanya
 
 journal.window.thinking.endpoint.clear.confirm.action = hapus endpoint
 
-journal.window.thinking.endpoint.clear.confirm.body = menghapus pengaturan endpoint Anda dan mengalihkan pemikiran kembali ke model lokal Anda, atau menjeda pemikiran jika lokal belum disiapkan. semua yang sudah ada di jurnal Anda tetap tidak tersentuh.
+journal.window.thinking.endpoint.clear.confirm.body = tindakan ini menghapus pengaturan endpoint Anda dan mengalihkan pemikiran kembali ke model lokal Anda, atau menjeda pemikiran jika lokal belum disiapkan. semua yang sudah ada di jurnal Anda tetap tidak tersentuh.
 
 journal.window.thinking.endpoint.clear.confirm.cancel = pertahankan endpoint
 
@@ -2572,9 +2572,9 @@ journal.window.thinking.local.hardware.gpu.required = komputer jurnal Anda belum
 
 journal.window.thinking.local.install.button.sized = instal model lokal ({ $size })
 
-journal.window.thinking.local.install.note.sized = mengunduh sekitar { $size } ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
+journal.window.thinking.local.install.note.sized = sekitar { $size } akan diunduh ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
 
-journal.window.thinking.local.install.note.unsized = mengunduh model lokal ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
+journal.window.thinking.local.install.note.unsized = model lokal akan diunduh ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
 
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } atau gunakan { $own_model_button }
 
@@ -2852,7 +2852,7 @@ journal.window.thinking.schedule.awake.other = jurnal Anda hanya melakukan pemro
 
 journal.window.thinking.schedule.battery.label = jeda pemrosesan saat menggunakan baterai
 
-journal.window.thinking.schedule.battery.note = menahan pemikiran dan melepaskan model lokal dari memori sampai komputer jurnal Anda terhubung ke daya.
+journal.window.thinking.schedule.battery.note = pemikiran ditahan dan model lokal dilepaskan dari memori sampai komputer jurnal Anda terhubung ke daya.
 
 journal.window.thinking.schedule.display.label = saat layar tidur
 
@@ -2882,7 +2882,7 @@ journal.window.thinking.schedule.saved = jadwal disimpan.
 
 journal.window.thinking.schedule.unload.label = lepaskan model lokal dari memori saat tidak berpikir
 
-journal.window.thinking.schedule.unload.note = membebaskan memori model lokal setelah 10 menit tanpa aktivitas atau selama jam aktif, dan memuat ulang secara otomatis saat diperlukan.
+journal.window.thinking.schedule.unload.note = memori model lokal dibebaskan setelah 10 menit tanpa aktivitas atau selama jam aktif, dan model dimuat ulang secara otomatis saat diperlukan.
 
 journal.window.thinking.schedule.window.from = dari
 
