@@ -4532,7 +4532,7 @@ m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e66696c65 = `{
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e6167656e74 = si c’est voulu, redémarre le service toi-même avec `{ $step }`.
 
-m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = si c’est voulu, redémarre le service toi-même avec `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, puis confirme la build en cours d’exécution avec `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
+m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e726573746172742e756e6974 = si c’est voulu, redémarre le service toi-même avec `{ "systemctl --user daemon-reload && systemctl --user restart solstone.service" }`, puis confirme le build en cours d’exécution avec `{ "readlink /proc/$(systemctl --user show solstone.service -p MainPID --value)/exe" }`.
 
 m6a6f75726e616c2e636c692e686f73742e736572766963652e726566757365642e72756e = si c’est voulu, exécute `{ $step }` toi-même.
 

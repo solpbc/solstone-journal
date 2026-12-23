@@ -4474,7 +4474,7 @@ journal.window.network.free.mode.hosted.desc = कहीं से भी अप
 
 journal.window.network.free.detail.summary = इसे सुरक्षित कैसे रखा जाता है
 
-journal.window.network.free.detail.p1 = { $slot1 } यह रिले { $slot2 } पर चलाता है और इसके लिए ज़िम्मेदार है। यह रिले सिर्फ़ एन्क्रिप्टेड बाइट आगे भेजता है जिन्हें वह पढ़ नहीं सकता। { $slot3 } और { $slot4 } नेटवर्क पते, समय और कितना एन्क्रिप्टेड डेटा गुज़रा यह देख सकते हैं, और अंदर का कुछ नहीं। निजी नेटवर्क साइन-इन नहीं माँगता।
+journal.window.network.free.detail.p1 = { $slot1 } यह रिले { $slot2 } पर चलाता है और इसके लिए ज़िम्मेदार है। यह रिले ऐसे एन्क्रिप्टेड बाइट आगे भेजता है जिन्हें वह पढ़ नहीं सकता। { $slot3 } और { $slot4 } नेटवर्क पते, समय और कितना एन्क्रिप्टेड डेटा गुज़रा यह देख सकते हैं, और अंदर का कुछ नहीं। निजी नेटवर्क साइन-इन नहीं माँगता।
 
 journal.window.network.free.detail.p2 = जब आप बाहर हों तब डिवाइस आपके जर्नल तक पहुँच सकें, इसके लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है उसका स्लीप में न रहना अब भी ज़रूरी है।
 
@@ -4582,7 +4582,7 @@ journal.window.agents.activity.asked.nothing = इसने खोज के ल
 
 journal.window.agents.activity.asked.query = "{ $query }"
 
-journal.window.agents.activity.asked.range = { $day_from } से { $day_to }
+journal.window.agents.activity.asked.range = { $day_from } से { $day_to } तक
 
 journal.window.agents.activity.asked.since = { $day_from } से
 
@@ -4646,7 +4646,7 @@ journal.window.stats.backlog.waiting.count = { $quantity ->
 
 journal.window.thinking.chatgpt.training = व्यक्तिगत ChatGPT प्लान पर OpenAI अपने AI को प्रशिक्षित करने के लिए वह इस्तेमाल कर सकता है जो आपका जर्नल भेजता है। आप { $controls_start }ChatGPT के डेटा कंट्रोल{ $controls_end } में "Improve the model for everyone" बंद कर सकते हैं, हालाँकि OpenAI यह नहीं बताता कि यह सेटिंग इस जैसे ऐप पर लागू होती है या नहीं।
 
-journal.window.thinking.keys.google.free.use = मुफ़्त Google कुंजी (जिस पर API बिलिंग चालू न हो) के साथ, Google अपने उत्पाद बेहतर बनाने और अपने AI को प्रशिक्षित करने के लिए वह इस्तेमाल कर सकता है जो आपका जर्नल भेजता है, और लोग इसे पढ़ सकते हैं। Google की शर्तें कहती हैं कि मुफ़्त कुंजियों का इस्तेमाल व्यक्तिगत, गोपनीय या संवेदनशील जानकारी के लिए न किया जाए, और आपके जर्नल में ये तीनों हो सकती हैं। हमारा सुझाव है कि API बिलिंग चालू करें: Google कहता है कि इसके बाद वह अपने उत्पाद बेहतर बनाने के लिए भेजे गए डेटा का इस्तेमाल नहीं करता। EEA, स्विट्ज़रलैंड और UK में Google यह बात मुफ़्त कुंजियों पर भी लागू करता है।
+journal.window.thinking.keys.google.free.use = मुफ़्त Google कुंजी (जिस पर API बिलिंग चालू न हो) के साथ, Google अपने उत्पाद बेहतर बनाने और अपने AI को प्रशिक्षित करने के लिए वह इस्तेमाल कर सकता है जो आपका जर्नल भेजता है, और लोग इसे पढ़ सकते हैं। Google की शर्तें कहती हैं कि मुफ़्त कुंजियों का इस्तेमाल व्यक्तिगत, गोपनीय या संवेदनशील जानकारी के लिए न किया जाए, और आपके जर्नल में ये तीनों हो सकती हैं। हमारा सुझाव है कि API बिलिंग चालू करें: Google कहता है कि इसके बाद वह आपके जर्नल से भेजे गए डेटा का इस्तेमाल अपने उत्पाद बेहतर बनाने के लिए नहीं करता। EEA, स्विट्ज़रलैंड और UK में Google यह बात मुफ़्त कुंजियों पर भी लागू करता है।
 
 journal.window.thinking.run.read.activities = { $quantity ->
     [one] इसने { $day } की { $count } गतिविधि पढ़ी।

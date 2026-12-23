@@ -5218,7 +5218,7 @@ journal.window.health.glance.work.retry = { $quantity ->
    *[other] अलग रखे गए { $count } आइटम फिर आज़माए जा सकते हैं।
     }
 
-journal.window.health.integrity.facets.body = कोई पहलू जोड़ने पर वह आपके व्यू में वापस आ जाता है। उसे ट्रैश में भेजने पर उसके अंदर सहेजी गई हर चीज़ भी चली जाती है, और आप उसे मिटने की तारीख तक वहाँ से वापस ला सकते हैं।
+journal.window.health.integrity.facets.body = कोई पहलू जोड़ने पर वह आपके व्यू में वापस आ जाता है। उसे ट्रैश में भेजने पर उसके अंदर सहेजी गई हर चीज़ भी चली जाती है, और आप उसे पूरी तरह मिटाए जाने की तारीख तक वहाँ से वापस ला सकते हैं।
 
 journal.window.health.integrity.facets.files = { $quantity ->
     [one] { $count } फ़ाइल
@@ -5288,7 +5288,7 @@ journal.window.notifications.settled.day = यहाँ अब कुछ कर�
 
 journal.window.notifications.unread.count = { $count ->
     [one] { $count } बिना पढ़ी
-   *[other] { $count } बिना पढ़ीं
+   *[other] { $count } बिना पढ़ी
     }
 
 journal.window.speakers.day.discovery.more = { $count_quantity ->

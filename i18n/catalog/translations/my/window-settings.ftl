@@ -1025,7 +1025,7 @@ journal.window.settings.field.label.name = အမည်
 
 journal.window.settings.field.label.older.than = ဤထက် ပိုဟောင်းသော
 
-journal.window.settings.field.label.open.to.this.computer = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ လူတိုင်းအတွက် ဖွင့်ထားသည်
+journal.window.settings.field.label.open.to.this.computer = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ လူတိုင်းအတွက် ဖွင့်ထား
 
 journal.window.settings.field.label.operational.logs = လည်ပတ်မှုမှတ်တမ်းများ
 
@@ -2984,7 +2984,7 @@ journal.window.settings.state.stt.detected.memory.template = သင့်ဂျ�
 
 journal.window.settings.state.stt.detected.memory.unknown = သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင် လွတ်နေသည့် မမ်မိုရီကို မသိနိုင်ပါ။
 
-journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီသည် { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံကို စာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် သင့်ဂျာနယ်၏ ကွန်ပျူတာ နှေးနိုင် သို့မဟုတ် မတည်ငြိမ်နိုင်ပါ။
+journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီသည် { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံကို စာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် သင့်ဂျာနယ်၏ ကွန်ပျူတာ နှေးနိုင်သည် သို့မဟုတ် မတည်ငြိမ်ဖြစ်နိုင်သည်။
 
 journal.window.settings.state.stt.local.requirements.template = စက်တွင်း အသံကို စာသားပြောင်းရန် စက်ပေါ်ရှိ မော်ဒယ်အတွက် မမ်မိုရီ { $slot1 } { $slot2 } ခန့် လွတ်ရန် လိုသည် (စာသားပြောင်းမှု၊ ပြောသူအညွှန်းနှင့် စကားသံထပ်မှု ရှာဖွေမှု)။
 
@@ -3746,7 +3746,7 @@ journal.window.settings.visible.text.overview = အကျဉ်းမြင်�
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } နှင့် ၎င်း၏ စကားသံမော်ဒယ်သည် ဂျာနယ်နှင့်အတူ ပါလာပြီး သင့်ဂျာနယ်၏{ $slot2 }{ $slot3 }ကွန်ပျူတာရှိ ပရိုဆက်ဆာပေါ်တွင် လည်ပတ်သဖြင့် ထည့်သွင်းစရာ မလိုပါ။ { $slot4 } ကို ကြည့်ပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်{ $slot3 }{ $slot4 }အသံကို စာသားပြောင်းရန် "{ $slot2 } - local processing" ကို ရွေးပါ။
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်{ $slot3 }{ $slot4 }အသံကို စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ကို ရွေးပါ။
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်က စကားသံမော်ဒယ် ({ $slot2 }) ကို { $slot3 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ် ထဲသို့ ရယူသည်။ { $slot4 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် —
 
@@ -7473,7 +7473,7 @@ journal.window.settings.storage.whole.only = အမှိုက်ပုံး �
 
 journal.window.settings.storage.whole.total = အမှိုက်ပုံး မပါဘဲ ကျန်သည့် ဂျာနယ်အပိုင်းအတွက် { $rest } ထပ်ပေါင်းထားသည်။ စုစုပေါင်း { $total } ဖြစ်ပြီး အပြည့်အစုံ ထုတ်ယူဖိုင်၏ အရွယ်အစားခန့် ဖြစ်သည်။
 
-journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမပါဘဲ မည်သည့်ပရိုဂရမ်များက သင့်ဂျာနယ်ကို ချိတ်ဆက်ခဲ့သည်ကို စစ်ဆေးမရခဲ့ပါ။ ထိုသို့ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များ ရှိပါက အပ်ဒိတ်မလုပ်မချင်း အလုပ်မလုပ်တော့မည်။
+journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမပါဘဲ မည်သည့်ပရိုဂရမ်များက သင့်ဂျာနယ်ကို ချိတ်ဆက်ခဲ့သည်ကို စစ်ဆေးမရခဲ့ပါ။ ထိုသို့ ချိတ်ဆက်ခဲ့သည့် ပရိုဂရမ်များ ရှိပါက အပ်ဒိတ်မလုပ်မချင်း အလုပ်လုပ်တော့မည် မဟုတ်ပါ။
 
 journal.window.settings.vision.category.ignored = ဤမျက်နှာပြင်အမျိုးအစားကို လျစ်လျူရှုထားသဖြင့် ၎င်း၏ ညွှန်ကြားချက်ကို မသုံးပါ။
 

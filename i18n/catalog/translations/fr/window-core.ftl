@@ -5258,7 +5258,7 @@ journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
    *[other] rédigé à partir de { $count } activités aujourd’hui et de ce que ton journal a traité depuis { $start_time }.
     }
 
-journal.window.home.originals.group.delete.heading = supprimer les originaux de { $group_name } ?
+journal.window.home.originals.group.delete.heading = { $group_name } : supprimer les originaux ?
 
 journal.window.home.originals.group.delete.permanent = { $quantity ->
     [one] { $original_count } original ({ $size }) est supprimé maintenant, sans passer par la corbeille.
@@ -5284,9 +5284,9 @@ journal.window.home.originals.group.keep.count = { $quantity ->
    *[other] { $original_count } originaux ({ $size }) restent à leur place.
     }
 
-journal.window.home.originals.group.keep.heading = conserver les originaux de { $group_name } pour l’instant ?
+journal.window.home.originals.group.keep.heading = { $group_name } : conserver les originaux pour l’instant ?
 
-journal.window.home.originals.group.keep.retention = ceux que tes paramètres de conservation ont marqués reviendront dans cette liste à sa prochaine reconstruction, soit chaque jour.
+journal.window.home.originals.group.keep.retention = ceux que tes paramètres de conservation ont marqués reviendront dans cette liste à sa prochaine reconstruction, qui a lieu chaque jour.
 
 journal.window.home.originals.group.left.count = { $quantity ->
     [one] il reste { $original_count } original.
@@ -5336,15 +5336,15 @@ journal.window.home.originals.group.stopped.hidden = cela s’est arrêté, car 
 
 journal.window.home.originals.group.stopped.left = { $group_name } : cela s’est arrêté quand tu as quitté cette page. les originaux déjà en cours ont peut-être été terminés. la liste ci-dessous montre ce qu’il reste.
 
-journal.window.home.originals.group.stopped.look = examiner celui-ci séparément :
+journal.window.home.originals.group.stopped.look = examine celui-ci séparément :
 
 journal.window.home.originals.group.stopped.notkept = cela s’est arrêté, car certains de ces éléments n’ont pas pu être retirés de la liste.
 
 journal.window.home.originals.group.stopped.owner = tu l’as arrêté.
 
-journal.window.home.originals.group.stopped.partial = cela s’est arrêté, car l’un de ces éléments ne s’est pas déroulé comme prévu.
+journal.window.home.originals.group.stopped.partial = cela s’est arrêté, car l’une de ces suppressions ne s’est pas déroulée comme prévu.
 
-journal.window.home.originals.group.stopped.refused = cela s’est arrêté, car impossible de démarrer sur les suivants. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou un autre onglet.
+journal.window.home.originals.group.stopped.refused = cela s’est arrêté, car il a été impossible de passer aux suivants. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou un autre onglet.
 
 journal.window.home.originals.group.stopped.unknown = cela s’est arrêté, car on ne sait pas ce qui est arrivé aux derniers.
 

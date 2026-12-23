@@ -3483,7 +3483,7 @@ journal.cli.host.service.refused.agent.other = `{ $command }` पूरा न�
 
 journal.cli.host.service.refused.agent.program = `{ $command }` पूरा नहीं हुआ: लॉन्च एजेंट का प्रोग्राम जर्नल लॉन्चर नहीं है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
 
-journal.cli.host.service.refused.file = `{ $command }` पूरा नहीं हुआ: { $path } आपके जर्नल की बनाई सर्विस फ़ाइल नहीं है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
+journal.cli.host.service.refused.file = `{ $command }` पूरा नहीं हुआ: { $path } आपके जर्नल की बनाई सेवा फ़ाइल नहीं है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
 
 journal.cli.host.service.refused.restart.agent = अगर यह जानबूझकर है, तो `{ $step }` चलाकर सेवा को खुद रीस्टार्ट करें।
 
@@ -3501,6 +3501,6 @@ journal.cli.host.service.refused.unit.name = `{ $command }` पूरा नह�
 
 journal.cli.host.service.refused.unit.state = `{ $command }` पूरा नहीं हुआ: यूनिट अनपेक्षित स्थिति में है। आपके जर्नल ने उसे वैसा ही छोड़ दिया।
 
-journal.cli.host.service.unchecked.file = `{ $command }` { $path } पर सर्विस फ़ाइल की जाँच नहीं कर सका: { $cause }
+journal.cli.host.service.unchecked.file = `{ $command }` { $path } पर सेवा फ़ाइल की जाँच नहीं कर सका: { $cause }
 
-journal.cli.host.service.unchecked.registration = `{ $command }` सर्विस रजिस्ट्रेशन की जाँच नहीं कर सका: { $cause }
+journal.cli.host.service.unchecked.registration = `{ $command }` सेवा के रजिस्ट्रेशन की जाँच नहीं कर सका: { $cause }

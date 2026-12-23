@@ -2731,9 +2731,9 @@ journal.window.speakers.discovery.labels.busy = impossible de mettre à jour les
 
 journal.window.speakers.discovery.not.ran = aucune recherche de voix sans nom n’a encore été lancée. utilise "rechercher des voix sans nom" ci-dessus pour commencer.
 
-journal.window.speakers.discovery.owner.identity.invalid = impossible de lancer la recherche de voix sans nom, car l’identité configurée du propriétaire est à vérifier.
+journal.window.speakers.discovery.owner.identity.invalid = impossible de lancer la recherche de voix sans nom, car ton identité de propriétaire configurée est à vérifier.
 
-journal.window.speakers.discovery.owner.voice.unavailable = ta voix doit être configurée avant de pouvoir lancer la recherche de voix sans nom.
+journal.window.speakers.discovery.owner.voice.unavailable = ta voix doit être configurée avant que la recherche de voix sans nom puisse commencer.
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
     [one] { $count } échantillon
@@ -5529,7 +5529,7 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 journal.window.transcripts.glow.delete.part.tapped = notes saisies par appui
 journal.window.transcripts.glow.tapped.label = saisi par appui
 
-journal.window.health.devices.recently.quiet = calme récemment
+journal.window.health.devices.recently.quiet = calmes récemment
 
 journal.window.health.glance.work.retry = { $quantity ->
     [one] { $count } élément mis de côté peut être réessayé.
@@ -5627,9 +5627,9 @@ journal.window.speakers.day.discovery.more = { $count_quantity ->
    *[other] afficher { $count } de plus
     }
 
-journal.window.speakers.owner.reveal.evidence.standard = preuves standard
+journal.window.speakers.owner.reveal.evidence.standard = éléments de preuve standard
 
-journal.window.speakers.owner.reveal.evidence.strong = preuves solides
+journal.window.speakers.owner.reveal.evidence.strong = éléments de preuve solides
 
 journal.window.speakers.quality.details = détails
 

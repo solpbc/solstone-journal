@@ -4544,7 +4544,7 @@ journal.window.network.mode.byo.summary = မူလသတ်မှတ်ချ�
 journal.window.network.mode.byo.summary.closed = သင့်စက်များအတွက် ဖွင့်လိုက်သည်နှင့် ကိုယ်ပိုင် Wi-Fi သို့မဟုတ် VPN မှတစ်ဆင့်သာ၊ { $company } မှတစ်ဆင့် မည်သည့်အခါမျှ မသွားပါ။
 
 journal.window.stats.backlog.older.waiting.count = { $quantity ->
-   *[other] ပြီးခဲ့သည့် 30 ရက် မတိုင်မီမှ အရာ { $count } ခုသည် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက် ရေးရန် စောင့်နေဆဲ ဖြစ်သည်။
+   *[other] ပြီးခဲ့သည့် ရက် 30 မတိုင်မီမှ အရာ { $count } ခုသည် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက် ရေးရန် စောင့်နေဆဲ ဖြစ်သည်။
     }
 
 journal.window.stats.backlog.waiting.count = { $quantity ->

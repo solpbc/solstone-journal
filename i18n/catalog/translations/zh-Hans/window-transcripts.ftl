@@ -4666,7 +4666,7 @@ journal.window.health.integrity.facets.more = { $quantity ->
    *[other] 再显示 { $count } 个
     }
 
-journal.window.health.integrity.facets.newest = 最新 { $day }
+journal.window.health.integrity.facets.newest = 最新：{ $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->
    *[other] 你的 journal 里有 { $count } 个分面不在设置中
@@ -4674,9 +4674,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = 查看暂放的项
 
-journal.window.health.work.done = 你的 journal 已跟上，一直回到 { $day }。
+journal.window.health.work.done = 你的 journal 从{ $day }至今已跟上。
 
-journal.window.health.work.done.aside = 你的 journal 从 { $day } 至今已跟上，下方的暂放项除外。
+journal.window.health.work.done.aside = 你的 journal 从{ $day }至今已跟上，下方的暂放项除外。
 
 journal.window.health.work.hold.day.count = { $quantity ->
    *[other] { $day }：{ $count } 个步骤未完成。
@@ -4701,7 +4701,7 @@ journal.window.health.work.inspection.incomplete.days = { $quantity ->
 journal.window.health.work.unchecked.days = 无法检查 { $days }。
 
 journal.window.health.work.unchecked.more = { $quantity ->
-   *[other] 无法检查 { $days } 以及另外 { $count } 天。
+   *[other] 无法检查{ $days }以及另外 { $count } 天。
     }
 
 journal.window.notifications.mark.all = { $count ->
@@ -4712,7 +4712,7 @@ journal.window.notifications.notice.unread = 未读
 
 journal.window.notifications.settled = 这里没有需要处理的事了。
 
-journal.window.notifications.settled.day = 这里没有需要处理的事了。已于 { $day } 解决。
+journal.window.notifications.settled.day = 这里没有需要处理的事了。已于 { $day }解决。
 
 journal.window.notifications.unread.count = { $count ->
    *[other] { $count } 条未读

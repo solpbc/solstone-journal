@@ -4873,7 +4873,7 @@ journal.window.backup.verification.passed = जाँचे गए डेटा 
 
 journal.window.import.history.label.added = जोड़ा गया
 
-journal.window.backup.copy.operation.reason.labels.backup.running = बैकअप का एक काम चल रहा है, इसलिए कुछ भी बंद नहीं किया गया या नहीं मिटाया गया। इसके पूरा होने की प्रतीक्षा करें, फिर कोशिश करें।
+journal.window.backup.copy.operation.reason.labels.backup.running = बैकअप का एक काम चल रहा है, इसलिए कुछ भी बंद नहीं किया गया और न ही मिटाया गया। इसके पूरा होने की प्रतीक्षा करें, फिर कोशिश करें।
 
 journal.window.backup.copy.operation.reason.labels.teardown.not.started = आपका बैकअप बंद करने और मिटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं हुआ।
 

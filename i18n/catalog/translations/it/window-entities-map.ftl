@@ -4358,7 +4358,7 @@ journal.window.facets.activities.history.undo.receipt.body = modifica annullata.
 
 journal.window.facets.activities.history.undo.subline = ripristina anche le attività sovrapposte.
 
-journal.window.facets.curation.facet.create.scope = una parte del tuo diario non si adatta bene alle tue faccette. una nuova faccetta parte vuota e si riempie dai giorni successivi. le attività passate restano dove sono e puoi sempre crearne una più tardi nelle impostazioni.
+journal.window.facets.curation.facet.create.scope = una parte del tuo diario non si adatta bene alle tue faccette. una nuova faccetta parte vuota e si riempie dai giorni successivi. le attività passate restano dove sono e puoi sempre creare una faccetta più tardi nelle impostazioni.
 
 journal.window.facets.curation.pair.combined.receipt = unite in una sola voce.
 
@@ -5688,6 +5688,6 @@ journal.window.map.place.recorded.range = da { $first } a { $last }
 
 journal.window.map.place.recorded.range.today = da { $first } a oggi
 
-journal.window.map.visible.text.a.night.counts = una notte conta quando una visita o una permanenza in un luogo copre almeno due ore tra { $from } e { $to }.
+journal.window.map.visible.text.a.night.counts = una notte conta quando una visita o una permanenza in un luogo copre almeno due ore tra le { $from } e le { $to }.
 
 journal.window.map.visible.text.one.stop.one.row = quando più di un tuo dispositivo si trovava nello stesso luogo durante una sosta, risulta una sola riga. le letture effettuate lì in quel momento vengono conteggiate insieme.

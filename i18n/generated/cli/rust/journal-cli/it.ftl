@@ -332,7 +332,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = ripris
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = ripristino terminato con un problema: { $counters }. il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo ({ "reason_code=" }{ $code }).
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = ripristino terminato con un problema: { $counters }; il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è impostato sul backup ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = ripristino terminato con un problema: { $counters }; il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è stato configurato per usarlo ({ "reason_code=" }{ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = ripristino terminato con un problema: { $counters }. il ripristino è completo, ma le prove sono parziali ({ "reason_code=" }{ $code }).
 

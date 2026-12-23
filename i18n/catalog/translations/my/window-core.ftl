@@ -4613,7 +4613,7 @@ journal.setup.restore.starting = ပြန်ယူမှု စတင်နေ�
 journal.setup.thinking.requirements = လိုအပ်ချက်များ
 journal.window.search.transactions.only = ငွေကြေး လုပ်ဆောင်မှုများသာ
 
-journal.setup.recovery.unfinished.storage = ပြန်ယူမှု မပြီးသေးပါ။ ဆက်လုပ်ရန် သင့်ပြန်ရယူကီးနှင့် သိုလှောင်မှု အထောက်အထားနှစ်ခုလုံးကို ထည့်ပါ။
+journal.setup.recovery.unfinished.storage = ပြန်ယူမှု မပြီးသေးပါ။ ဆက်လုပ်ရန် သင့်ပြန်ရယူကီးအပြင် သိုလှောင်မှု အထောက်အထား နှစ်ခုလုံးကိုပါ ထည့်ပါ။
 
 journal.window.body.empty.choice.apple = Apple Health ထုတ်ယူဖိုင် ထည့်သွင်း
 
@@ -4655,7 +4655,7 @@ journal.window.home.originals.group.keep.count = { $quantity ->
    *[other] မူရင်းဖိုင် { $original_count } ဖိုင် ({ $size }) သည် မူလနေရာတွင် ဆက်ရှိနေမည်။
     }
 
-journal.window.home.originals.group.keep.heading = { $group_name } မှ မူရင်းဖိုင်များကို ယခု သိမ်းထားမည်လား။
+journal.window.home.originals.group.keep.heading = { $group_name } မှ မူရင်းဖိုင်များကို လောလောဆယ် သိမ်းထားမည်လား။
 
 journal.window.home.originals.group.keep.retention = သိမ်းထားမှု ဆက်တင်များက မှတ်သားထားသည့် ဖိုင်များသည် နေ့စဉ် ပြန်တည်ဆောက်ချိန်တွင် ဤစာရင်းသို့ ပြန်ပေါ်လာမည်။
 
@@ -4687,7 +4687,7 @@ journal.window.home.originals.group.show.all = မူရင်းဖိုင်
 
 journal.window.home.originals.group.show.more = နောက်ထပ် { $group_count } ခု ပြ
 
-journal.window.home.originals.group.stay.open = ပြီးဆုံးသည်အထိ ဤစာမျက်နှာကို ဖွင့်ထားပါ။ ထွက်သွားပါက သို့မဟုတ် အခြားနေရာ ပြောင်းပါက ရပ်သွားမည်။
+journal.window.home.originals.group.stay.open = ပြီးဆုံးသည်အထိ ဤစာမျက်နှာကို မြင်ကွင်းတွင် ဖွင့်ထားပါ။ ထွက်သွားပါက သို့မဟုတ် အခြားနေရာ ပြောင်းပါက ရပ်သွားမည်။
 
 journal.window.home.originals.group.stop = ရပ်
 
@@ -4707,7 +4707,7 @@ journal.window.home.originals.group.stopped.owner = သင် ရပ်လို
 
 journal.window.home.originals.group.stopped.partial = ဤအရာများထဲမှ တစ်ခု စီစဉ်ထားသည့်အတိုင်း မဖြစ်ခဲ့သဖြင့် ရပ်သွားသည်။
 
-journal.window.home.originals.group.stopped.refused = နောက်အရာများကို စတင်မရသဖြင့် ရပ်သွားသည်။ အရန်မိတ္တူ သို့မဟုတ် အခြားတဘ်ကဲ့သို့ အခြားတစ်ခုက ဤမူရင်းဖိုင်များကို သုံးနေနိုင်သည်။
+journal.window.home.originals.group.stopped.refused = နောက်အရာများကို စတင်မရသဖြင့် ရပ်သွားသည်။ အရန်သိမ်းမှု သို့မဟုတ် အခြားတဘ်ကဲ့သို့ အခြားတစ်ခုက ဤမူရင်းဖိုင်များကို သုံးနေနိုင်သည်။
 
 journal.window.home.originals.group.stopped.unknown = နောက်ဆုံးအရာများ မည်သို့ဖြစ်သွားသည်ကို မရှင်းလင်းသဖြင့် ရပ်သွားသည်။
 
@@ -4724,7 +4724,7 @@ journal.window.home.originals.group.unread = ဤမူရင်းဖိုင�
 journal.window.home.originals.group.wait = ဖျက်ခြင်းတစ်ခု လည်ပတ်နေသည်။ ပြီးဆုံးချိန်တွင် ထပ်ဖျက် သို့မဟုတ် ထပ်သိမ်းထားနိုင်သည်။
 
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
-   *[other] မူရင်းဖိုင် { $original_count } ဖိုင်ကို ဖျက်ခဲ့သည် သို့မဟုတ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်။ အမှိုက်ပုံးကို ဖတ်မရသဖြင့် မည်သည့်အရာ ဖြစ်သည်ကို မသေချာပါ။
+   *[other] မူရင်းဖိုင် { $original_count } ဖိုင်ကို ဖျက်ခဲ့သည် သို့မဟုတ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်။ အမှိုက်ပုံးကို ဖတ်မရသဖြင့် ထိုနှစ်ခုအနက် မည်သည်ဖြစ်ကြောင်း မသေချာပါ။
     }
 
 journal.window.home.originals.row.open.transcripts = အသံမှ ကူးထားသည့်စာတွင် ဖွင့်
@@ -4745,7 +4745,7 @@ journal.window.home.originals.row.says.shown = မျက်နှာပြင်
 
 journal.window.home.originals.row.says.unreadable = စာသားများကို ဖတ်မရပါ။
 
-journal.window.home.week.days.no.memory = { $days } မှ အမှတ်တရ မရှိပါ။
+journal.window.home.week.days.no.memory = ဤနေရာတွင် { $days } မှ အမှတ်တရ မရှိပါ။
 
 journal.window.home.week.days.nothing.shared = { $days } မှ သင့်ဂျာနယ်ထဲတွင် ဘာမှမရှိပါ။
 
@@ -4753,7 +4753,7 @@ journal.window.items.filters.toggle = စစ်ထုတ်
 
 journal.window.items.filters.toggle.on = စစ်ထုတ်: ဖွင့်
 
-journal.window.items.reader.imported = { $day } တွင် ထည့်သွင်းခဲ့သည်
+journal.window.items.reader.imported = ထည့်သွင်းခဲ့သည်: { $day }
 
 journal.window.items.screenshot.untitled = မျက်နှာပြင်ပုံ
 

@@ -4862,9 +4862,9 @@ journal.window.facets.experiences.empty.day.today.heading = 今天还没有经�
 
 journal.window.map.disclosure.label.how.nights.are.counted = 如何计算晚数
 
-journal.window.map.place.recorded.range = { $first } 至 { $last }
+journal.window.map.place.recorded.range = { $first }至{ $last }
 
-journal.window.map.place.recorded.range.today = { $first } 至今
+journal.window.map.place.recorded.range.today = { $first }至今
 
 journal.window.map.visible.text.a.night.counts = 在某地点的经过或停留在 { $from } 至 { $to } 之间至少覆盖 2 小时，即计为 1 晚。
 

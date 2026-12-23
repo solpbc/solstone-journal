@@ -4384,7 +4384,7 @@ journal.window.network.free.mode.hosted.desc = เชื่อมต่อกั
 
 journal.window.network.free.detail.summary = วิธีปกป้องการเชื่อมต่อนี้
 
-journal.window.network.free.detail.p1 = { $slot1 } ดำเนินการรีเลย์นี้บน { $slot2 } และเป็นผู้รับผิดชอบรีเลย์นี้ รีเลย์ส่งต่อไบต์ที่เข้ารหัสซึ่งอ่านไม่ได้ { $slot3 } และ { $slot4 } สามารถเห็นที่อยู่เครือข่าย เวลา และปริมาณข้อมูลที่เข้ารหัสที่ส่งผ่าน แต่ไม่เห็นสิ่งใดภายใน เครือข่ายส่วนตัวไม่ขอให้ลงชื่อเข้าใช้
+journal.window.network.free.detail.p1 = { $slot1 } ดำเนินการรีเลย์นี้บน { $slot2 } และเป็นผู้รับผิดชอบรีเลย์นี้ รีเลย์ส่งต่อไบต์ที่เข้ารหัสซึ่งรีเลย์อ่านไม่ได้ { $slot3 } และ { $slot4 } สามารถเห็นที่อยู่เครือข่าย เวลา และปริมาณข้อมูลที่เข้ารหัสที่ส่งผ่าน แต่ไม่เห็นสิ่งใดภายใน เครือข่ายส่วนตัวไม่ขอให้ลงชื่อเข้าใช้
 
 journal.window.network.free.detail.p2 = เครื่องที่เปิด journal ของคุณยังต้องไม่พักเครื่อง เพื่อให้อุปกรณ์เชื่อมต่อได้เมื่อคุณไม่อยู่
 
@@ -4522,7 +4522,7 @@ journal.window.agents.activity.item.transcript = ข้อความถอด�
 journal.window.agents.activity.item.week = สัปดาห์ของวันที่ { $day }
 
 journal.window.agents.activity.released.count = { $quantity ->
-   *[other] ส่งออกให้เอเจนต์ { $count } รายการ
+   *[other] ส่งให้เอเจนต์ { $count } รายการ
     }
 
 journal.window.agents.activity.released.more = { $quantity ->

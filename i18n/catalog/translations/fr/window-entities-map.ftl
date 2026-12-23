@@ -1565,17 +1565,17 @@ journal.window.entities.observation.coverage = { $observations_quantity ->
     }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-    [one] { $visible } note la plus récente sur { $total_quantity ->
+    [one] note la plus récente affichée : { $visible } sur { $total_quantity ->
             [one] { $total } note
             [many] { $total } de notes
            *[other] { $total } notes
         }
-    [many] { $visible } de notes les plus récentes sur { $total_quantity ->
+    [many] notes les plus récentes affichées : { $visible } sur { $total_quantity ->
             [one] { $total } note
             [many] { $total } de notes
            *[other] { $total } notes
         }
-   *[other] { $visible } notes les plus récentes sur { $total_quantity ->
+   *[other] notes les plus récentes affichées : { $visible } sur { $total_quantity ->
             [one] { $total } note
             [many] { $total } de notes
            *[other] { $total } notes
@@ -5660,9 +5660,9 @@ journal.window.facets.experiences.empty.day.today.heading = aucune expérience a
 
 journal.window.map.disclosure.label.how.nights.are.counted = comment les nuits sont comptées
 
-journal.window.map.place.recorded.range = de { $first } à { $last }
+journal.window.map.place.recorded.range = { $first } – { $last }
 
-journal.window.map.place.recorded.range.today = de { $first } à aujourd’hui
+journal.window.map.place.recorded.range.today = depuis { $first }
 
 journal.window.map.visible.text.a.night.counts = une nuit compte lorsqu’une visite ou un séjour en un lieu couvre au moins deux heures entre { $from } et { $to }.
 

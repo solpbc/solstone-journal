@@ -5433,7 +5433,7 @@ journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
    *[other] scritto a partire da { $count } attività di oggi e da ciò che il tuo diario ha elaborato dal { $start_time }.
     }
 
-journal.window.home.originals.group.delete.heading = eliminare gli originali da { $group_name }?
+journal.window.home.originals.group.delete.heading = eliminare gli originali di { $group_name }?
 
 journal.window.home.originals.group.delete.permanent = { $quantity ->
     [one] 1 originale ({ $size }) viene eliminato ora, senza passare dal cestino.
@@ -5451,7 +5451,7 @@ journal.window.home.originals.group.delete.trash = { $quantity ->
 
 journal.window.home.originals.group.heading = per mese e dispositivo
 
-journal.window.home.originals.group.keep.backup = quelli copiati dal tuo backup torneranno in questo elenco dopo il prossimo backup.
+journal.window.home.originals.group.keep.backup = quelli che il tuo backup ha copiato torneranno in questo elenco dopo il prossimo backup.
 
 journal.window.home.originals.group.keep.count = { $quantity ->
     [one] 1 originale ({ $size }) resta dov'è.
@@ -5497,7 +5497,7 @@ journal.window.home.originals.group.progress.keep = { $quantity ->
 
 journal.window.home.originals.group.show.all = mostra tutti gli originali
 
-journal.window.home.originals.group.show.more = mostra altri { $group_count }
+journal.window.home.originals.group.show.more = mostra altro ({ $group_count })
 
 journal.window.home.originals.group.stay.open = tieni questa pagina visibile finché non termina. si ferma se la lasci o passi ad altro.
 
@@ -5511,7 +5511,7 @@ journal.window.home.originals.group.stopped.hidden = si è fermata perché quest
 
 journal.window.home.originals.group.stopped.left = { $group_name }: si è fermata quando hai lasciato questa pagina. potrebbe aver finito gli originali su cui stava già lavorando. ciò che è elencato qui è quello che resta.
 
-journal.window.home.originals.group.stopped.look = rivedi questo da solo:
+journal.window.home.originals.group.stopped.look = rivedi a parte questa registrazione:
 
 journal.window.home.originals.group.stopped.notkept = si è fermata perché non è stato possibile togliere alcuni di questi dall'elenco.
 
@@ -5561,9 +5561,9 @@ journal.window.home.originals.row.says.shown = sullo schermo: "{ $words }"
 
 journal.window.home.originals.row.says.unreadable = non è stato possibile leggere le parole.
 
-journal.window.home.week.days.no.memory = nessun ricordo qui da { $days }.
+journal.window.home.week.days.no.memory = nessun ricordo qui per { $days }.
 
-journal.window.home.week.days.nothing.shared = niente nel tuo diario da { $days }.
+journal.window.home.week.days.nothing.shared = niente nel tuo diario per { $days }.
 
 journal.window.items.filters.toggle = filtra
 

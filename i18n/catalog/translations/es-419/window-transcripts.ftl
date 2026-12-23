@@ -5655,7 +5655,7 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 journal.window.transcripts.glow.delete.part.tapped = notas por toque
 journal.window.transcripts.glow.tapped.label = por toque
 
-journal.window.health.devices.recently.quiet = en silencio hace poco
+journal.window.health.devices.recently.quiet = en silencio desde hace poco
 
 journal.window.health.glance.work.retry = { $quantity ->
         [one] { $count } elemento apartado se puede volver a intentar.
@@ -5721,12 +5721,12 @@ journal.window.health.work.inspection.incomplete.days = { $quantity ->
        *[other] { $checked } de { $total } días revisados ({ $range }).
     }
 
-journal.window.health.work.unchecked.days = no se pudo revisar { $days }.
+journal.window.health.work.unchecked.days = no se pudo completar la revisión de { $days }.
 
 journal.window.health.work.unchecked.more = { $quantity ->
-        [one] no se pudo revisar { $days } y { $count } día más.
-        [many] no se pudo revisar { $days } y { $count } de días más.
-       *[other] no se pudo revisar { $days } y { $count } días más.
+        [one] no se pudieron revisar { $days } y { $count } día más.
+        [many] no se pudieron revisar { $days } y { $count } de días más.
+       *[other] no se pudieron revisar { $days } y { $count } días más.
     }
 
 journal.window.notifications.mark.all = { $count ->

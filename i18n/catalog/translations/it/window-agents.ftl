@@ -4039,7 +4039,7 @@ journal.window.stats.backlog.waiting.count = { $quantity ->
 
 journal.window.thinking.chatgpt.training = con un piano ChatGPT personale, OpenAI potrebbe usare ciò che il tuo diario invia per addestrare la propria IA. puoi disattivare "Migliora il modello per tutti" in { $controls_start }Controlli dei dati di ChatGPT{ $controls_end }, anche se OpenAI non dice se questo riguardi app come questa.
 
-journal.window.thinking.keys.google.free.use = con una chiave Google gratuita (cioè senza fatturazione API attiva), Google potrebbe usare ciò che il tuo diario invia per migliorare i propri prodotti e addestrare la propria IA, e potrebbe essere letto da persone. i termini di Google dicono di non usare chiavi gratuite per informazioni personali, riservate o sensibili, e il tuo diario può contenere tutte e tre. ti consigliamo di attivare la fatturazione API: Google dice che in quel caso non usa ciò che il tuo diario invia per migliorare i propri prodotti. nello SEE, in Svizzera e nel Regno Unito, Google applica questa regola anche alle chiavi gratuite.
+journal.window.thinking.keys.google.free.use = con una chiave Google gratuita (cioè senza fatturazione API attiva), Google potrebbe usare ciò che il tuo diario invia per migliorare i propri prodotti e addestrare la propria IA, e quei contenuti potrebbero essere letti da persone. i termini di Google dicono di non usare chiavi gratuite per informazioni personali, riservate o sensibili, e il tuo diario può contenere tutte e tre. ti consigliamo di attivare la fatturazione API: Google dice che in quel caso non usa ciò che il tuo diario invia per migliorare i propri prodotti. nello SEE, in Svizzera e nel Regno Unito, Google applica questa regola anche alle chiavi gratuite.
 
 journal.window.thinking.run.read.activities = { $quantity ->
     [one] ha letto { $count } attività di { $day }.
@@ -4117,7 +4117,7 @@ journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
    *[other] { $runs_count } esecuzioni { $talent_name } non riuscite su { $model_name }, { $duration } ciascuna.
     }
 
-journal.window.thinking.runs.group.model.line = eseguita su { $model_name }.
+journal.window.thinking.runs.group.model.line = eseguite su { $model_name }.
 
 journal.window.thinking.runs.group.running = { $runs_quantity ->
     [one] { $runs_count } esecuzione { $talent_name } ancora in corso.

@@ -4979,7 +4979,7 @@ journal.window.home.originals.group.stopped.days = यह रुक गया �
 
 journal.window.home.originals.group.stopped.hidden = यह रुक गया क्योंकि यह पेज सामने नहीं था।
 
-journal.window.home.originals.group.stopped.left = { $group_name }: जब आप यह पेज छोड़कर गए, तब यह रुक गया। हो सकता है इसने उन मूल प्रतियों का काम पूरा कर लिया हो जिन पर यह पहले से काम कर रहा था। यहाँ जो सूची है, वह बाकी बची हुई है।
+journal.window.home.originals.group.stopped.left = { $group_name }: जब आप यह पेज छोड़कर गए, तब यह रुक गया। हो सकता है इसने उन मूल प्रतियों का काम पूरा कर लिया हो जिन पर यह पहले से काम कर रहा था। यहाँ सूची में जो हैं, वही बाकी बची हैं।
 
 journal.window.home.originals.group.stopped.look = इसकी अलग से समीक्षा करें:
 
@@ -4989,7 +4989,7 @@ journal.window.home.originals.group.stopped.owner = आपने इसे र�
 
 journal.window.home.originals.group.stopped.partial = यह रुक गया क्योंकि इनमें से किसी में काम तय तरीके से नहीं हुआ।
 
-journal.window.home.originals.group.stopped.refused = यह रुक गया क्योंकि अगली प्रतियों पर काम शुरू नहीं हो सका। हो सकता है कोई और चीज़, जैसे बैकअप या दूसरा टैब, इन मूल प्रतियों का इस्तेमाल कर रहा हो।
+journal.window.home.originals.group.stopped.refused = यह रुक गया क्योंकि अगली प्रतियों पर काम शुरू नहीं हो सका। हो सकता है कोई और चीज़, जैसे बैकअप या दूसरा टैब, इन मूल प्रतियों का इस्तेमाल कर रही हो।
 
 journal.window.home.originals.group.stopped.unknown = यह रुक गया क्योंकि यह साफ़ नहीं है कि पिछली प्रतियों के साथ क्या हुआ।
 
@@ -5031,13 +5031,13 @@ journal.window.home.originals.row.says.unreadable = शब्द पढ़े �
 
 journal.window.home.week.days.no.memory = { $days } की कोई याद यहाँ नहीं है।
 
-journal.window.home.week.days.nothing.shared = { $days } से आपके जर्नल में कुछ नहीं है।
+journal.window.home.week.days.nothing.shared = { $days } का आपके जर्नल में कुछ नहीं है।
 
 journal.window.items.filters.toggle = फ़िल्टर
 
 journal.window.items.filters.toggle.on = फ़िल्टर: चालू
 
-journal.window.items.reader.imported = { $day } को इंपोर्ट किया गया
+journal.window.items.reader.imported = इंपोर्ट: { $day }
 
 journal.window.items.screenshot.untitled = स्क्रीनशॉट
 

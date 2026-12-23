@@ -3624,7 +3624,7 @@ journal.cli.host.service.refused.file = `{ $command }` n’a pas abouti : { $pa
 
 journal.cli.host.service.refused.restart.agent = si c’est voulu, redémarre le service toi-même avec `{ $step }`.
 
-journal.cli.host.service.refused.restart.unit = si c’est voulu, redémarre le service toi-même avec `{ $step }`, puis confirme la build en cours d’exécution avec `{ $check }`.
+journal.cli.host.service.refused.restart.unit = si c’est voulu, redémarre le service toi-même avec `{ $step }`, puis confirme le build en cours d’exécution avec `{ $check }`.
 
 journal.cli.host.service.refused.run = si c’est voulu, exécute `{ $step }` toi-même.
 

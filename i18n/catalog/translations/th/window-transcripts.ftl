@@ -4674,9 +4674,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = ดูรายการที่พักไว้
 
-journal.window.health.work.done = journal ของคุณตามทันแล้ว ย้อนไปถึงวันที่ { $day }
+journal.window.health.work.done = journal ของคุณตามทันแล้ว ย้อนไปถึง { $day }
 
-journal.window.health.work.done.aside = journal ของคุณตามทันแล้ว ย้อนไปถึงวันที่ { $day } ยกเว้นรายการที่พักไว้ด้านล่าง
+journal.window.health.work.done.aside = journal ของคุณตามทันแล้ว ย้อนไปถึง { $day } ยกเว้นรายการที่พักไว้ด้านล่าง
 
 journal.window.health.work.hold.day.count = { $quantity ->
    *[other] { $day }: มี { $count } ขั้นตอนทำไม่สำเร็จ

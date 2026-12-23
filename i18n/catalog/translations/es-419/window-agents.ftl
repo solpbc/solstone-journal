@@ -4001,7 +4001,7 @@ journal.window.agents.activity.released.partial = esta lista se recortó, así q
 
 journal.window.agents.activity.technical.note = la solicitud y el resultado tal como los registró tu diario.
 
-journal.window.agents.permission.changes.apply = los cambios aplican desde su próxima solicitud.
+journal.window.agents.permission.changes.apply = los cambios se aplican a partir de su próxima solicitud.
 
 journal.window.stats.backlog.older.waiting.count = { $quantity ->
         [one] { $count } elemento de antes de los últimos 30 días sigue en espera de redactarse.
@@ -4095,7 +4095,7 @@ journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
    *[other] { $runs_count } ejecuciones de { $talent_name } fallaron en { $model_name }, { $duration } cada una.
     }
 
-journal.window.thinking.runs.group.model.line = se ejecutó en { $model_name }.
+journal.window.thinking.runs.group.model.line = se ejecutaron en { $model_name }.
 
 journal.window.thinking.runs.group.running = { $runs_quantity ->
     [one] { $runs_count } ejecución de { $talent_name } sigue en curso.

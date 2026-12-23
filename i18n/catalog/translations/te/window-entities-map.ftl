@@ -5273,11 +5273,11 @@ journal.window.facets.activities.title.show.all = పూర్తి శీర�
 
 journal.window.facets.activities.title.show.less = తక్కువ చూపండి
 
-journal.window.facets.activities.unhide.failed = దీన్ని మళ్ళీ చూపడం సాధ్యం కాలేదు. ఇది ఇంకా దాచబడింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.activities.unhide.failed = దీన్ని మళ్ళీ చూపడం సాధ్యం కాలేదు. ఇది ఇంకా దాచబడి ఉంది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.curation.pair.more = మరిన్ని రికార్డింగ్‌లు, వివరాలు
 
-journal.window.facets.experiences.empty.day.today = ఈ రోజు ముఖ్యమైన సంఘటనలు రోజు ముగిసిన తర్వాత కనిపిస్తాయి, లేదా మీరే ఒకదాన్ని స్టార్ట్ చేయవచ్చు.
+journal.window.facets.experiences.empty.day.today = ఈ రోజు ముఖ్యమైన సంఘటనలు ఏవైనా ఉంటే, రోజు ముగిసిన తర్వాత కనిపిస్తాయి, లేదా మీరే ఒకదాన్ని స్టార్ట్ చేయవచ్చు.
 
 journal.window.facets.experiences.empty.day.today.heading = ఈ రోజు అనుభవాలు ఇంకా ఏవీ లేవు
 

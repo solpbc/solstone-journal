@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = ripristino completato: { $counters }, { $i
 
 journal.cli.backup.restore.degraded.integrity.failed = ripristino terminato con un problema: { $counters }. il backup non ha superato il controllo di integrità e potrebbe essere danneggiato. il tuo diario non è stato configurato per usarlo ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = ripristino terminato con un problema: { $counters }; il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è impostato sul backup ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = ripristino terminato con un problema: { $counters }; il controllo successivo non ha potuto confermare che il backup sia integro, quindi il tuo diario non è stato configurato per usarlo ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = ripristino terminato con un problema: { $counters }. il ripristino è completo, ma le prove sono parziali ({ $reason_field }{ $code }).
 

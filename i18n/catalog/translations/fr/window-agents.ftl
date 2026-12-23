@@ -4759,7 +4759,7 @@ journal.window.network.free.relay.sees = { $company } voit qu’il y a eu une co
 
 journal.window.network.mode.byo.summary = par défaut : via ton propre Wi-Fi ou VPN, jamais par { $company }.
 
-journal.window.network.mode.byo.summary.closed = via ton propre Wi-Fi ou VPN une fois ouvert à tes appareils, jamais par { $company }.
+journal.window.network.mode.byo.summary.closed = via ton propre Wi-Fi ou VPN une fois ton journal ouvert à tes appareils, jamais par { $company }.
 
 journal.window.stats.backlog.older.waiting.count = { $quantity ->
     [one] { $count } élément antérieur aux 30 derniers jours attend encore d’être rédigé.
@@ -4853,7 +4853,7 @@ journal.window.thinking.runs.group.failed.model.duration = { $runs_quantity ->
    *[other] { $runs_count } exécutions du talent { $talent_name } en échec avec { $model_name }, { $duration } chacune.
     }
 
-journal.window.thinking.runs.group.model.line = exécuté avec { $model_name }.
+journal.window.thinking.runs.group.model.line = exécutées avec { $model_name }.
 
 journal.window.thinking.runs.group.running = { $runs_quantity ->
     [one] { $runs_count } exécution du talent { $talent_name } encore en cours.

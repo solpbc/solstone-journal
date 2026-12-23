@@ -3165,7 +3165,7 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 在这台设备上运行，使用应用中附带的语音模型。
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 在你的 journal 所在电脑上本机（linux 和 windows）
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 在你的 journal 所在电脑上本地运行（linux 和 windows）
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = 这台设备本地
 

@@ -820,7 +820,7 @@ journal.window.speakers.discovery.invalid.embeddings = algumas amostras de voz f
 
 journal.window.speakers.discovery.labels.busy = não foi possível atualizar os rótulos de quem falou porque outra atualização está em andamento.
 
-journal.window.speakers.discovery.not.ran = nada procurou vozes sem nome ainda. use "procurar vozes sem nome" acima para começar.
+journal.window.speakers.discovery.not.ran = ainda não houve nenhuma busca por vozes sem nome. use "procurar vozes sem nome" acima para começar.
 
 journal.window.speakers.discovery.owner.identity.invalid = a busca por vozes sem nome não pôde começar porque a sua identidade configurada precisa de atenção.
 
@@ -1502,7 +1502,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = nenhuma pessoa que falou foi descoberta hoje
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = nada procurou vozes sem nome ainda.
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = ainda não houve nenhuma busca por vozes sem nome.
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = algo deu errado. tente novamente
 

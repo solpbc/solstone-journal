@@ -3381,7 +3381,7 @@ journal.window.import.source.journal.archive.name = journal
 
 journal.window.import.source.journal.archive.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot1 } ของ journal
 
-journal.window.import.source.linkedin.description = โพสต์ ความคิดเห็น การเชื่อมต่อ งานกิจกรรม และข้อความจากไฟล์ส่งออกของ { $slot1 }
+journal.window.import.source.linkedin.description = โพสต์ ความคิดเห็น คนรู้จัก งานกิจกรรม และข้อความจากไฟล์ส่งออกของ { $slot1 }
 
 journal.window.import.source.linkedin.name = { $slot1 }
 

@@ -332,7 +332,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e636f6d706c657465 = Wieder
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e6661696c6564 = Wiederherstellung mit einem Problem beendet: { $counters }. die Sicherung hat die Integritätsprüfung nicht bestanden und ist möglicherweise beschädigt. dein Journal wurde nicht auf diese Sicherung umgestellt ({ "reason_code=" }{ $code }).
 
-m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = Wiederherstellung mit einem Problem beendet: { $counters }; die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher ist dein Journal nicht auf die Sicherung eingestellt ({ "reason_code=" }{ $code }).
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e696e746567726974792e756e7665726966696564 = Wiederherstellung mit einem Problem beendet: { $counters }; die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher wurde dein Journal nicht auf diese Sicherung umgestellt ({ "reason_code=" }{ $code }).
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e6f74686572 = Wiederherstellung mit einem Problem beendet: { $counters }. die Wiederherstellung wurde abgeschlossen, ist aber nur eingeschränkt belegt ({ "reason_code=" }{ $code }).
 
@@ -1806,7 +1806,7 @@ m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6572726f722e7472756e636
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e626f756e646564 = [{ "solstone" }: Extraktionsausgabe vor dem Schreiben ins Journal begrenzt. ungewöhnliche Länge bereinigt oder gekürzt]
 
-m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = Erkannter Text deiner Bildschirme. Erkennungsfehler sind möglich. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden nach Möglichkeit maskiert; was du aus Bildschirmbeschreibungen auslässt, wird aus diesem Text nicht entfernt.
+m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6e6f74652e6f6372 = erkannter Text deiner Bildschirme. Erkennungsfehler sind möglich. er zeigt, was sichtbar war, nicht was du gelesen, getippt oder getan hast. Passwörter und andere Geheimnisse werden nach Möglichkeit maskiert; was du aus Bildschirmbeschreibungen auslässt, wird aus diesem Text nicht entfernt.
 
 m6a6f75726e616c2e636c692e64657363726962652e73746f7265642e6f63722e68656164696e67 = { $clock } · { $category }
 

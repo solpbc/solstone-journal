@@ -4491,9 +4491,9 @@ journal.window.agents.activity.asked.nothing = 它没有提供搜索词或日期
 
 journal.window.agents.activity.asked.query = “{ $query }”
 
-journal.window.agents.activity.asked.range = { $day_from } 至 { $day_to }
+journal.window.agents.activity.asked.range = { $day_from }至{ $day_to }
 
-journal.window.agents.activity.asked.since = 从 { $day_from } 起
+journal.window.agents.activity.asked.since = 从 { $day_from }起
 
 journal.window.agents.activity.asked.through = 截至 { $day_to }
 
@@ -4519,7 +4519,7 @@ journal.window.agents.activity.item.summary = 摘要
 
 journal.window.agents.activity.item.transcript = 转写
 
-journal.window.agents.activity.item.week = { $day } 所在那周
+journal.window.agents.activity.item.week = { $day }所在那周
 
 journal.window.agents.activity.released.count = { $quantity ->
    *[other] 交出了 { $count } 项
@@ -4554,19 +4554,19 @@ journal.window.thinking.chatgpt.training = 在个人 ChatGPT 方案下，OpenAI 
 journal.window.thinking.keys.google.free.use = 使用免费的 Google 密钥（未开启 API 计费的密钥）时，Google 可能会使用你的 journal 发送的内容来改进其产品并训练其 AI，而且人工可能会阅读这些内容。Google 的条款规定，不得将免费密钥用于个人、机密或敏感信息，而你的 journal 可能包含这三类信息。我们建议开启 API 计费：Google 表示开启后不会使用你的 journal 发送的内容来改进其产品。在欧洲经济区、瑞士和英国，Google 也将这一政策适用于免费密钥。
 
 journal.window.thinking.run.read.activities = { $quantity ->
-   *[other] 读取了 { $day } 的 { $count } 项活动。
+   *[other] 读取了{ $day }的 { $count } 项活动。
     }
 
 journal.window.thinking.run.read.activities.since = { $quantity ->
-   *[other] 读取了 { $day } 的 { $count } 项活动，以及你的 journal 自 { $start_time } 以来处理的内容。
+   *[other] 读取了{ $day }的 { $count } 项活动，以及你的 journal 自 { $start_time } 以来处理的内容。
     }
 
 journal.window.thinking.run.read.activities.stories = { $quantity ->
-   *[other] 读取了 { $day } 的 { $count } 项活动，以及其中 { $stories } 项的完整经过。
+   *[other] 读取了{ $day }的 { $count } 项活动，以及其中 { $stories } 项的完整经过。
     }
 
 journal.window.thinking.run.read.entries = { $quantity ->
-   *[other] 读取了 { $day } 的 { $count } 个条目。
+   *[other] 读取了{ $day }的 { $count } 个条目。
     }
 
 journal.window.thinking.run.read.incomplete = 未能读取那一天的全部内容。

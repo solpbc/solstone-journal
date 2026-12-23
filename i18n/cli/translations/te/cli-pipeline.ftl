@@ -3539,7 +3539,7 @@ journal.cli.importer.linkedin.partial = చదవలేకపోయిన ఫై
 
 journal.cli.importer.linkedin.post = LinkedIn పోస్ట్
 
-journal.cli.importer.linkedin.reach = LinkedIn సందేశాలను ఎంత పాతవి వరకు తీసుకురావాలి
+journal.cli.importer.linkedin.reach = ఎంత పాత LinkedIn సందేశాల వరకు తీసుకురావాలి
 
 journal.cli.importer.linkedin.reaction = LinkedIn ప్రతిస్పందన
 

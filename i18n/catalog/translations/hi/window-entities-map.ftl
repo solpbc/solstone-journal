@@ -5220,15 +5220,15 @@ journal.window.facets.activities.title.show.less = कम दिखाएँ
 
 journal.window.facets.activities.unhide.failed = इसे फिर से दिखाया नहीं जा सका। यह अब भी छिपा है। फिर कोशिश करें।
 
-journal.window.facets.curation.pair.more = और रिकॉर्डिंग और विवरण
+journal.window.facets.curation.pair.more = अन्य रिकॉर्डिंग और विवरण
 
-journal.window.facets.experiences.empty.day.today = आज की कोई खास कड़ी दिन पूरा होने के बाद दिखेगी, या आप खुद भी एक शुरू कर सकते हैं।
+journal.window.facets.experiences.empty.day.today = आज की जो भी खास कड़ियाँ हों, वे दिन पूरा होने के बाद दिखती हैं, या आप खुद भी एक शुरू कर सकते हैं।
 
 journal.window.facets.experiences.empty.day.today.heading = आज का कोई अनुभव अभी नहीं है
 
 journal.window.map.disclosure.label.how.nights.are.counted = रातों की गिनती कैसे होती है
 
-journal.window.map.place.recorded.range = { $first } से { $last }
+journal.window.map.place.recorded.range = { $first } से { $last } तक
 
 journal.window.map.place.recorded.range.today = { $first } से आज तक
 

@@ -4663,7 +4663,7 @@ journal.window.transcripts.glow.tapped.label = နှိပ်ထည့်ထာ
 journal.window.health.devices.recently.quiet = မကြာသေးမီက တိတ်ဆိတ်နေသည်
 
 journal.window.health.glance.work.retry = { $quantity ->
-   *[other] ဖယ်ထားသည့် အရာ { $count } ခုကို ထပ်စမ်းနိုင်သည်။
+   *[other] သီးသန့်ထားသည့် အရာ { $count } ခုကို ထပ်စမ်းနိုင်သည်။
     }
 
 journal.window.health.integrity.facets.body = ကဏ္ဍတစ်ခုကို ထည့်လိုက်ပါက မြင်ကွင်းများထဲသို့ ပြန်ရောက်လာမည်။ အမှိုက်ပုံးသို့ ရွှေ့ပါက ၎င်းအထဲတွင် သိမ်းထားသမျှပါ လိုက်ရွှေ့သွားမည်ဖြစ်ပြီး အပြီးဖျက်မည့် ရက်မတိုင်မီ ပြန်လည်ရယူနိုင်သည်။
@@ -4684,9 +4684,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = သီးသန့်ထားသည့် အရာများ ကြည့်
 
-journal.window.health.work.done = သင့်ဂျာနယ်သည် { $day } ကတည်းက အားလုံး ပြီးပြီ။
+journal.window.health.work.done = သင့်ဂျာနယ်သည် { $day } အထိ နောက်ကြောင်းပြန်၍ အားလုံး ပြီးပြီ။
 
-journal.window.health.work.done.aside = အောက်ပါ ဖယ်ထားသည့် အရာများမှလွဲ၍ သင့်ဂျာနယ်သည် { $day } ကတည်းက အားလုံး ပြီးပြီ။
+journal.window.health.work.done.aside = အောက်ပါ သီးသန့်ထားသည့် အရာများမှလွဲ၍ သင့်ဂျာနယ်သည် { $day } အထိ နောက်ကြောင်းပြန်၍ အားလုံး ပြီးပြီ။
 
 journal.window.health.work.hold.day.count = { $quantity ->
    *[other] { $day }: အဆင့် { $count } ခု မပြီးဆုံးခဲ့ပါ။

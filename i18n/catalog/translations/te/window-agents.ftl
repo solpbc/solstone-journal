@@ -3938,7 +3938,7 @@ journal.window.thinking.run.read.entries = { $quantity ->
    *[other] ఇది { $day } నాటి { $count } ఎంట్రీలను చదివింది.
     }
 
-journal.window.thinking.run.read.incomplete = ఆ రోజులోని అన్నింటినీ ఇది చదవడం సాధ్యం కాలేదు.
+journal.window.thinking.run.read.incomplete = ఆ రోజులోని అన్నింటినీ ఇది చదవలేకపోయింది.
 
 journal.window.thinking.runs.column.ran = నడిచిన సమయం
 

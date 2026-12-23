@@ -4805,7 +4805,7 @@ journal.window.import.guide.daylio.share = condividi il file con l'app di solsto
 
 journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 }
 
-journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le segnalazioni, il profilo e le chat in cui hai scritto.
+journal.window.import.guide.linkedin.also = questa importazione include anche i tuoi articoli, le referenze, il profilo e le chat in cui hai scritto.
 
 journal.window.import.guide.linkedin.choose = scegli l'archivio dati più grande, poi richiedilo. le scelte più piccole lasciano fuori i tuoi post, i commenti e le reazioni.
 

@@ -3374,9 +3374,9 @@ journal.cli.host.service.refused.agent.program = `{ $command }` ไม่สำ�
 
 journal.cli.host.service.refused.file = `{ $command }` ไม่สำเร็จ: { $path } ไม่ใช่ไฟล์บริการที่ journal สร้าง จึงปล่อยไว้ตามเดิม
 
-journal.cli.host.service.refused.restart.agent = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่ด้วยตนเองด้วย `{ $step }`
+journal.cli.host.service.refused.restart.agent = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่เองโดยใช้ `{ $step }`
 
-journal.cli.host.service.refused.restart.unit = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่ด้วยตนเองด้วย `{ $step }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $check }`
+journal.cli.host.service.refused.restart.unit = หากตั้งใจให้เป็นเช่นนั้น ให้เริ่มบริการใหม่เองโดยใช้ `{ $step }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $check }`
 
 journal.cli.host.service.refused.run = หากตั้งใจให้เป็นเช่นนั้น ให้รัน `{ $step }` ด้วยตนเอง
 

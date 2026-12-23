@@ -8206,6 +8206,6 @@ journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached 
 
 journal.window.settings.vision.category.ignored = ce type d’écran est ignoré, son instruction n’est donc pas utilisée.
 
-journal.window.settings.vision.category.instruction = instruction pour { $label }
+journal.window.settings.vision.category.instruction = instruction pour le type { $label }
 
-journal.window.settings.vision.category.level = importance de { $label }
+journal.window.settings.vision.category.level = importance du type { $label }

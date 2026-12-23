@@ -260,7 +260,7 @@ journal.cli.backup.restore.complete = Wiederherstellung abgeschlossen: { $counte
 
 journal.cli.backup.restore.degraded.integrity.failed = Wiederherstellung mit einem Problem beendet: { $counters }. die Sicherung hat die Integritätsprüfung nicht bestanden und ist möglicherweise beschädigt. dein Journal wurde nicht auf diese Sicherung umgestellt ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = Wiederherstellung mit einem Problem beendet: { $counters }; die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher ist dein Journal nicht auf die Sicherung eingestellt ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = Wiederherstellung mit einem Problem beendet: { $counters }; die Integritätsprüfung danach konnte nicht bestätigen, dass die Sicherung unversehrt ist, daher wurde dein Journal nicht auf diese Sicherung umgestellt ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = Wiederherstellung mit einem Problem beendet: { $counters }. die Wiederherstellung wurde abgeschlossen, ist aber nur eingeschränkt belegt ({ $reason_field }{ $code }).
 

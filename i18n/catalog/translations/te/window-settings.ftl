@@ -1727,7 +1727,7 @@ journal.window.settings.field.label.name = పేరు
 
 journal.window.settings.field.label.older.than = కంటే పాతది
 
-journal.window.settings.field.label.open.to.this.computer = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని అందరికీ తెరిచి ఉంది
+journal.window.settings.field.label.open.to.this.computer = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని అందరికీ తెరవండి
 
 journal.window.settings.field.label.operational.logs = ఆపరేషన్ లాగ్‌లు
 
@@ -4521,7 +4521,7 @@ journal.window.settings.visible.text.identity = గుర్తింపు
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఇన్‌స్టాల్ అయిన { $slot1 } మోడల్ వెర్షన్
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = ఈ నియమాలు మీ స్క్రీన్‌ల నుండి చదివిన వచనాన్ని తొలగించవు; అందులో ఇంకా పాస్‌వర్డ్‌లు, ఇతర రహస్యాలు ఉండవచ్చు. మీ జర్నల్ వాటిలో కొన్నింటిని మాస్క్ చేస్తుంది, కానీ కొన్నింటిని తప్పిపోవచ్చు. స్క్రీన్‌ను వివరించేటప్పుడు దేన్ని మినహాయించాలో ప్రతి నియమం మోడల్‌కు చెబుతుంది. సవరించడానికి ఒక నియమాన్ని ఎంచుకోండి.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = ఈ నియమాలు మీ స్క్రీన్‌ల నుండి చదివిన వచనాన్ని తొలగించవు; అందులో ఇంకా పాస్‌వర్డ్‌లు, ఇతర రహస్యాలు ఉండవచ్చు. మీ జర్నల్ వాటిలో కొన్నింటిని మాస్క్ చేస్తుంది, కానీ మరికొన్ని తప్పిపోవచ్చు. స్క్రీన్‌ను వివరించేటప్పుడు దేన్ని మినహాయించాలో ప్రతి నియమం మోడల్‌కు చెబుతుంది. సవరించడానికి ఒక నియమాన్ని ఎంచుకోండి.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒంటరిగా కనిపించిన ముఖాన్నే ఆ వ్యక్తితో జత చేస్తుంది. మీరు ఎంచుకున్నాకే ఆ చిత్రం వారి ప్రొఫైల్‌కు చేరుతుంది.
 
@@ -4709,9 +4709,9 @@ journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = ఒక ఆడియో భాగంలో మాట కనబడకపోతే, అసలు మీడియాకు మీరు ఎంచుకున్నది ఏదైనా, ప్రతి ప్రవాహం ఓవర్‌రైడ్‌లతో సహా, ప్రాసెసింగ్ తర్వాత అది ఉంచబడుతుందా, లేదా తీసివేతకు జాబితా అవుతుందా అని ఈ సెట్టింగ్ నిర్ణయిస్తుంది. మీరు చెప్పే వరకు ఏదీ తొలగించబడదు.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ నుండి లింక్ లేకుండా మీ జర్నల్‌ను తెరవగలవా.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ నుండి లింక్ లేకుండా మీ జర్నల్‌ను తెరవగలవా లేదా అనేది.
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ జర్నల్‌ను తెరవగలవా.
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని ఇతర ఖాతాలు, ప్రోగ్రామ్‌లు మీ జర్నల్‌ను తెరవగలవా లేదా అనేది.
 
 journal.window.settings.visible.text.you.can.change.all.of.these.later = వీటన్నిటినీ మీరు తర్వాత మార్చవచ్చు.
 
@@ -8517,11 +8517,11 @@ journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = మర�
 
 journal.window.settings.facet.color.name.blue = నీలం
 
-journal.window.settings.facet.color.name.brown = గోధుమ
+journal.window.settings.facet.color.name.brown = గోధుమ రంగు
 
-journal.window.settings.facet.color.name.gold = బంగారు
+journal.window.settings.facet.color.name.gold = బంగారు రంగు
 
-journal.window.settings.facet.color.name.gray = బూడిద
+journal.window.settings.facet.color.name.gray = బూడిద రంగు
 
 journal.window.settings.facet.color.name.green = ఆకుపచ్చ
 
@@ -8552,7 +8552,7 @@ journal.window.settings.storage.whole.total = ట్రాష్‌ను లె
 
 journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached = మీ జర్నల్ మొదలైనప్పటి నుండి బ్రౌజర్ లేకుండా ఏ ప్రోగ్రామ్‌లు దాన్ని చేరాయో తనిఖీ చేయడం సాధ్యం కాలేదు. అలా చేరినవి ఏవైనా ఉంటే అవి అప్‌డేట్ అయ్యే వరకు పని చేయడం ఆగుతాయి.
 
-journal.window.settings.vision.category.ignored = ఈ రకం స్క్రీన్‌ను విస్మరిస్తుంది, కాబట్టి దాని సూచన వాడదు.
+journal.window.settings.vision.category.ignored = ఈ రకం స్క్రీన్‌ను విస్మరిస్తారు, కాబట్టి దాని సూచనను వాడరు.
 
 journal.window.settings.vision.category.instruction = { $label } కోసం సూచన
 

@@ -7891,7 +7891,7 @@ journal.window.settings.about.devices.unversioned = { $quantity ->
    *[other] { $count } डिवाइसों ने वर्शन नहीं भेजा है
     }
 
-journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = आपके बैकअप स्टोरेज की किसी फ़ाइल में वह चीज़ हो सकती है जिसे आपने पूरी तरह मिटा दिया है। जिस चीज़ को आपने रखा है, या आपके जर्नल की किसी दूसरी कॉपी को इसकी अब भी ज़रूरत हो सकती है, इसलिए वह फ़ाइल बनी रहती है।
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = आपके बैकअप स्टोरेज की किसी फ़ाइल में वह चीज़ हो सकती है जिसे आपने पूरी तरह मिटा दिया है। आपकी रखी हुई किसी चीज़ को, या आपके जर्नल की किसी दूसरी कॉपी को, इसकी अब भी ज़रूरत हो सकती है, इसलिए वह फ़ाइल बनी रहती है।
 
 journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = किसी दूसरे जर्नल को मिलाने के लिए आपने जो ZIP अपलोड की थी, उसमें वह चीज़ हो सकती है जिसे आपने पूरी तरह मिटा दिया है। आपका जर्नल किसी ZIP में से सिर्फ़ एक चीज़ नहीं निकाल सकता, इसलिए वह ZIP जैसी है वैसी ही रहती है, और आपके बैकअप में मौजूद उसकी कॉपियाँ भी।
 

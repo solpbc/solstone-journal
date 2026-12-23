@@ -4840,7 +4840,7 @@ journal.window.home.originals.group.left.count = { $quantity ->
 journal.window.home.originals.group.left.none = 这里没有剩下需要决定的内容。
 
 journal.window.home.originals.group.left.out = { $quantity ->
-   *[other] { $recording_count } 个录下的文件不在此范围内，逐个检查它们。
+   *[other] { $recording_count } 个录下的文件不在此范围内，需要单独检查。
     }
 
 journal.window.home.originals.group.nothing.done = 没有删除任何内容，也没有从列表中移除任何内容。
@@ -4861,7 +4861,7 @@ journal.window.home.originals.group.show.all = 显示全部原始文件
 
 journal.window.home.originals.group.show.more = 再显示 { $group_count } 组
 
-journal.window.home.originals.group.stay.open = 完成前保持此页面在前台显示。离开或切换离开时，操作会停止。
+journal.window.home.originals.group.stay.open = 完成前保持此页面在前台显示。如果离开此页面或切换到别处，操作会停止。
 
 journal.window.home.originals.group.stop = 停止
 
@@ -4919,7 +4919,7 @@ journal.window.home.originals.row.says.shown = 屏幕上：“{ $words }”
 
 journal.window.home.originals.row.says.unreadable = 文字无法读取。
 
-journal.window.home.week.days.no.memory = { $days }没有记忆。
+journal.window.home.week.days.no.memory = 这一页没有{ $days }的记忆。
 
 journal.window.home.week.days.nothing.shared = 你的 journal 里没有{ $days }的内容。
 
@@ -4927,7 +4927,7 @@ journal.window.items.filters.toggle = 过滤
 
 journal.window.items.filters.toggle.on = 过滤：已开启
 
-journal.window.items.reader.imported = 导入于 { $day }
+journal.window.items.reader.imported = 导入于{ $day }
 
 journal.window.items.screenshot.untitled = 截图
 

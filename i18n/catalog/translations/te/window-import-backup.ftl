@@ -2552,7 +2552,7 @@ journal.window.import.guide.journal.archive.v2.step2 = ఆ .zip ఫైల్‌�
 
 journal.window.import.guide.journal.archive.v2.step3 = దానిలో ఏముందో సరిచూడటానికి ప్రివ్యూ ఎంచుకోండి. ఆపై ఈ జర్నల్‌లో జత చేయడానికి నిర్ధారించండి.
 
-journal.window.import.guide.linkedin.also = ఈ దిగుమతి మీ వ్యాసాలు, సిఫార్సులు, ప్రొఫైల్‌తో పాటు మీరు రాసిన చాట్‌లను కూడా తీసుకువస్తుంది.
+journal.window.import.guide.linkedin.also = ఈ దిగుమతి మీ వ్యాసాలు, సిఫార్సులు, ప్రొఫైల్‌తో పాటు మీరు సందేశాలు రాసిన చాట్‌లను కూడా తీసుకువస్తుంది.
 
 journal.window.import.guide.linkedin.choose = పెద్ద డేటా ఆర్కైవ్‌ను ఎంచుకుని, దాన్ని అభ్యర్థించండి. చిన్న ఎంపికల్లో మీ పోస్ట్‌లు, వ్యాఖ్యలు, ప్రతిస్పందనలు ఉండవు.
 

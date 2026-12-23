@@ -1919,7 +1919,7 @@ journal.window.home.integrity.not.checked.yet = es wurde noch keine Integritäts
 
 journal.window.home.integrity.unavailable = die letzte Integritätsprüfung konnte nicht gelesen werden.
 
-journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
+journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb sind Transkripte davon nicht lesbar.
 
 journal.window.home.languages.unsupported.heading = solstone gibt es jetzt auf { $language }
 
@@ -4998,7 +4998,7 @@ journal.window.home.originals.group.show.all = alle Originale anzeigen
 
 journal.window.home.originals.group.show.more = { $group_count } weitere anzeigen
 
-journal.window.home.originals.group.stay.open = lasse diese Seite geöffnet, bis es fertig ist. es stoppt, wenn du sie verlässt oder zu etwas anderem wechselst.
+journal.window.home.originals.group.stay.open = lass diese Seite sichtbar, bis es fertig ist. es stoppt, wenn du sie verlässt oder zu etwas anderem wechselst.
 
 journal.window.home.originals.group.stop = stoppen
 
@@ -5052,7 +5052,7 @@ journal.window.home.originals.row.says.nothing.heard = nichts Gesprochenes gefun
 
 journal.window.home.originals.row.says.nothing.shown = keine Wörter auf dem Bildschirm gefunden.
 
-journal.window.home.originals.row.says.private = du hast gewählt, das auszulassen, daher gibt es keine Wörter anzuzeigen.
+journal.window.home.originals.row.says.private = du hast dich entschieden, das auszulassen, daher gibt es keine Wörter anzuzeigen.
 
 journal.window.home.originals.row.says.shown = auf dem Bildschirm: "{ $words }"
 

@@ -2880,12 +2880,12 @@ journal.window.speakers.segment.speakers = { $speakers_quantity ->
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
     [one] { $start_time } నుండి { $end_time } వరకు, { $speakers } మాట్లాడిన వారు, { $review_quantity ->
-        [one] { $needs_review } సమీక్షించడానికి
-       *[other] { $needs_review } సమీక్షించడానికి
+        [one] సమీక్షించాల్సినవి: { $needs_review }
+       *[other] సమీక్షించాల్సినవి: { $needs_review }
     }
    *[other] { $start_time } నుండి { $end_time } వరకు, { $speakers } మంది మాట్లాడిన వారు, { $review_quantity ->
-        [one] { $needs_review } సమీక్షించడానికి
-       *[other] { $needs_review } సమీక్షించడానికి
+        [one] సమీక్షించాల్సినవి: { $needs_review }
+       *[other] సమీక్షించాల్సినవి: { $needs_review }
     }
     }
 
@@ -5121,9 +5121,9 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.label.view.set.aside = పక్కన పెట్టిన అంశాలు చూడండి
 
-journal.window.health.work.done = { $day } వరకు మీ జర్నల్‌లో అన్నీ తాజాగా ఉన్నాయి.
+journal.window.health.work.done = { $day } నుండి ఇప్పటివరకు మీ జర్నల్‌లో అన్నీ తాజాగా ఉన్నాయి.
 
-journal.window.health.work.done.aside = కింద పక్కన పెట్టిన అంశాలు తప్ప, { $day } వరకు మీ జర్నల్‌లో అన్నీ తాజాగా ఉన్నాయి.
+journal.window.health.work.done.aside = కింద పక్కన పెట్టిన అంశాలు తప్ప, { $day } నుండి ఇప్పటివరకు మీ జర్నల్‌లో అన్నీ తాజాగా ఉన్నాయి.
 
 journal.window.health.work.hold.day.count = { $quantity ->
     [one] { $day }: { $count } దశ పూర్తి కాలేదు.
@@ -5150,7 +5150,7 @@ journal.window.health.work.inspection.incomplete.days = { $quantity ->
    *[other] { $total } రోజులలో { $checked } తనిఖీ అయ్యాయి ({ $range }).
     }
 
-journal.window.health.work.unchecked.days = { $days } రోజులను తనిఖీ చేయడం సాధ్యం కాలేదు.
+journal.window.health.work.unchecked.days = { $days } నాటి వాటిని తనిఖీ చేయడం సాధ్యం కాలేదు.
 
 journal.window.health.work.unchecked.more = { $quantity ->
     [one] { $days }, మరో { $count } రోజును తనిఖీ చేయడం సాధ్యం కాలేదు.

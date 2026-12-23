@@ -1437,7 +1437,7 @@ journal.window.facets.curation.facet.additional.names = también aparece como { 
 
 journal.window.facets.curation.facet.create.question = ¿crear la faceta "{ $facet_name }"?
 
-journal.window.facets.curation.facet.create.scope = parte de tu diario no encaja bien en tus facetas. una faceta nueva empieza vacía y se llena con los días futuros. las actividades pasadas se quedan donde están, y puedes crear una más adelante en configuración.
+journal.window.facets.curation.facet.create.scope = parte de tu diario no encaja bien en tus facetas. una faceta nueva empieza vacía y se llena con los días futuros. las actividades pasadas se quedan donde están, y todavía puedes crear una faceta más adelante en configuración.
 
 journal.window.facets.curation.facet.dismissed.receipt = se descartó "{ $facet_name }". no se volverá a sugerir.
 

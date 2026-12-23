@@ -6941,17 +6941,17 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e636f766
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e646973636c6f73757265 = { $i18nCategory ->
-    [one] { $visible } note la plus récente sur { $i18nCategory-total_quantity ->
+    [one] note la plus récente affichée : { $visible } sur { $i18nCategory-total_quantity ->
         [one] { $total } note
         [many] { $total } de notes
        *[other] { $total } notes
     }
-    [many] { $visible } de notes les plus récentes sur { $i18nCategory-total_quantity ->
+    [many] notes les plus récentes affichées : { $visible } sur { $i18nCategory-total_quantity ->
         [one] { $total } note
         [many] { $total } de notes
        *[other] { $total } notes
     }
-   *[other] { $visible } notes les plus récentes sur { $i18nCategory-total_quantity ->
+   *[other] notes les plus récentes affichées : { $visible } sur { $i18nCategory-total_quantity ->
         [one] { $total } note
         [many] { $total } de notes
        *[other] { $total } notes
@@ -10582,7 +10582,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e75706c6f61642e756e6b6e6f776e2e736f757263652e73696e6365 = { $source } : un envoi a été refusé depuis le { $day }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e646576696365732e726563656e746c792e7175696574 = calme récemment
+m6a6f75726e616c2e77696e646f772e6865616c74682e646576696365732e726563656e746c792e7175696574 = calmes récemment
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e646973636c6f737572652e6c6162656c2e696e7370656374696f6e2e64657461696c73 = détails de l’inspection
 
@@ -13310,7 +13310,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e726f772e6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e726f772e6b656570 = conserver pour l’instant
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e64656c6574652e68656164696e67 = supprimer les originaux de { $group_name } ?
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e64656c6574652e68656164696e67 = { $group_name } : supprimer les originaux ?
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e64656c6574652e7065726d616e656e74 = { $i18nCategory ->
     [one] { $original_count } original ({ $size }) est supprimé maintenant, sans passer par la corbeille.
@@ -13336,9 +13336,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e6b65657
    *[other] { $original_count } originaux ({ $size }) restent à leur place.
 }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e6b6565702e68656164696e67 = conserver les originaux de { $group_name } pour l’instant ?
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e6b6565702e68656164696e67 = { $group_name } : conserver les originaux pour l’instant ?
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e6b6565702e726574656e74696f6e = ceux que tes paramètres de conservation ont marqués reviendront dans cette liste à sa prochaine reconstruction, soit chaque jour.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e6b6565702e726574656e74696f6e = ceux que tes paramètres de conservation ont marqués reviendront dans cette liste à sa prochaine reconstruction, qui a lieu chaque jour.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e6c6566742e636f756e74 = { $i18nCategory ->
     [one] il reste { $original_count } original.
@@ -13388,15 +13388,15 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f7
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e6c656674 = { $group_name } : cela s’est arrêté quand tu as quitté cette page. les originaux déjà en cours ont peut-être été terminés. la liste ci-dessous montre ce qu’il reste.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e6c6f6f6b = examiner celui-ci séparément :
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e6c6f6f6b = examine celui-ci séparément :
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e6e6f746b657074 = cela s’est arrêté, car certains de ces éléments n’ont pas pu être retirés de la liste.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e6f776e6572 = tu l’as arrêté.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e7061727469616c = cela s’est arrêté, car l’un de ces éléments ne s’est pas déroulé comme prévu.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e7061727469616c = cela s’est arrêté, car l’une de ces suppressions ne s’est pas déroulée comme prévu.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e72656675736564 = cela s’est arrêté, car impossible de démarrer sur les suivants. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou un autre onglet.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e72656675736564 = cela s’est arrêté, car il a été impossible de passer aux suivants. quelque chose d’autre utilise peut-être ces originaux, comme une sauvegarde ou un autre onglet.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f707065642e756e6b6e6f776e = cela s’est arrêté, car on ne sait pas ce qui est arrivé aux derniers.
 
@@ -16502,7 +16502,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e756e636f6e6669726d6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e756e636f6e6669726d65642e696d706f72742e756e636f6e6669726d6564 = importation non confirmée
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e756e74696d65642e7472616e736372697074 = aucune heure de tour trouvée dans ce fichier ; il a donc été placé en un seul segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent les heures d’une façon que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
+m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e756e74696d65642e7472616e736372697074 = aucune heure de tour de parole trouvée dans ce fichier ; il a donc été placé en un seul segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent les heures d’une façon que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e75706c6f61642e66616374732e75706c6f61642e6661637473 = détails du téléversement
 
@@ -18078,9 +18078,9 @@ m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e6e616d65642e6c696e6b = un lie
 
 m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e6e616d65642e726561736f6e = tu as nommé ce lieu "{ $name }".
 
-m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e7265636f726465642e72616e6765 = de { $first } à { $last }
+m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e7265636f726465642e72616e6765 = { $first } – { $last }
 
-m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e7265636f726465642e72616e67652e746f646179 = de { $first } à aujourd’hui
+m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e7265636f726465642e72616e67652e746f646179 = depuis { $first }
 
 m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e73746179732e73686f772e6d6f7265 = afficher plus (encore { $remaining })
 
@@ -18998,7 +18998,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e6e616d65 = le t
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e73756d6d617279 = par défaut : via ton propre Wi-Fi ou VPN, jamais par { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e73756d6d6172792e636c6f736564 = via ton propre Wi-Fi ou VPN une fois ouvert à tes appareils, jamais par { "sol pbc" }.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e73756d6d6172792e636c6f736564 = via ton propre Wi-Fi ou VPN une fois ton journal ouvert à tes appareils, jamais par { "sol pbc" }.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e686f737465642e64657363 = joins ton journal de n’importe où, via un relais qu’exploite { "sol pbc" } pour toi.
 
@@ -25552,7 +25552,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e796f7
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e69676e6f726564 = ce type d’écran est ignoré, son instruction n’est donc pas utilisée.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e696e737472756374696f6e = instruction pour { $label }
+m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e696e737472756374696f6e = instruction pour le type { $label }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6162656c2e62726f7773696e67 = navigation web
 
@@ -25578,7 +25578,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6162656c2e7465726d696e616c = terminal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6576656c = importance de { $label }
+m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6576656c = importance du type { $label }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6d616e79 = { $count }{ " " }catégories
 
@@ -29948,9 +29948,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e6c6162656c7
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e6e6f742e72616e = aucune recherche de voix sans nom n’a encore été lancée. utilise "rechercher des voix sans nom" ci-dessus pour commencer.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e6f776e65722e6964656e746974792e696e76616c6964 = impossible de lancer la recherche de voix sans nom, car l’identité configurée du propriétaire est à vérifier.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e6f776e65722e6964656e746974792e696e76616c6964 = impossible de lancer la recherche de voix sans nom, car ton identité de propriétaire configurée est à vérifier.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e6f776e65722e766f6963652e756e617661696c61626c65 = ta voix doit être configurée avant de pouvoir lancer la recherche de voix sans nom.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e6f776e65722e766f6963652e756e617661696c61626c65 = ta voix doit être configurée avant que la recherche de voix sans nom puisse commencer.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e646973636f766572792e73616d706c652e636f756e74 = { $i18nCategory ->
     [one] { $count } échantillon
@@ -30232,9 +30232,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72656c6162656c2e756
     }
 }
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374616e64617264 = preuves standard
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374616e64617264 = éléments de preuve standard
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374726f6e67 = preuves solides
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e65766964656e63652e7374726f6e67 = éléments de preuve solides
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6f776e65722e72657665616c2e73747265616d2e636f756e74 = { $i18nCategory ->
     [one] apparaît à { $streams } endroit
@@ -33274,7 +33274,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6661696c6
    *[other] { $runs_count } exécutions du talent { $talent_name } en échec avec { $model_name }, { $duration } chacune.
 }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6d6f64656c2e6c696e65 = exécuté avec { $model_name }.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e6d6f64656c2e6c696e65 = exécutées avec { $model_name }.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e72756e6e696e67 = { $i18nCategory ->
     [one] { $runs_count } exécution du talent { $talent_name } encore en cours.

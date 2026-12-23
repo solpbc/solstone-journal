@@ -4023,7 +4023,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importation non confirmée
 
-journal.window.import.strings.untimed.transcript = aucune heure de tour trouvée dans ce fichier ; il a donc été placé en un seul segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent les heures d’une façon que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
+journal.window.import.strings.untimed.transcript = aucune heure de tour de parole trouvée dans ce fichier ; il a donc été placé en un seul segment à l’heure de début de l’importation, chaque ligne telle qu’écrite. si tes transcriptions marquent les heures d’une façon que le journal ne lit pas encore, { $ask_start }demande-nous de l’ajouter{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = détails du téléversement
 

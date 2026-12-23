@@ -8710,7 +8710,7 @@ journal.window.network.free.relay.sees = { $company } ve que hubo una conexión.
 
 journal.window.network.mode.byo.summary = opción predeterminada: por tu propia wifi o VPN, nunca a través de { $company }.
 
-journal.window.network.mode.byo.summary.closed = por tu propia wifi o VPN cuando lo abres a tus dispositivos, nunca a través de { $company }.
+journal.window.network.mode.byo.summary.closed = por tu propia wifi o VPN una vez que abras tu diario a tus dispositivos, nunca a través de { $company }.
 
 journal.window.settings.about.devices.unversioned = { $quantity ->
         [one] 1 dispositivo no envió una versión
@@ -8764,4 +8764,4 @@ journal.window.settings.vision.category.ignored = este tipo de pantalla se ignor
 
 journal.window.settings.vision.category.instruction = instrucción para { $label }
 
-journal.window.settings.vision.category.level = cuánto importa { $label }
+journal.window.settings.vision.category.level = importancia de { $label }

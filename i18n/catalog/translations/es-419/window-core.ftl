@@ -4394,7 +4394,7 @@ journal.window.pin.offer.map.text = tu diario ya tiene lugares en mapa.
 
 journal.window.pin.offer.map.location.text = tu diario ya tiene datos de ubicación en mapa.
 
-journal.window.pin.offer.speakers.text = tu diario ahora tiene voces sin nombre en los hablantes.
+journal.window.pin.offer.speakers.text = tu diario ahora tiene voces sin nombre en la página de hablantes.
 
 journal.window.pin.offer.speakers.named.text = tu diario ya tiene voces en hablantes.
 
@@ -5261,7 +5261,7 @@ journal.window.home.originals.group.show.all = mostrar todos los originales
 
 journal.window.home.originals.group.show.more = mostrar { $group_count } más
 
-journal.window.home.originals.group.stay.open = mantén esta página a la vista hasta que termine. se detiene si sales o cambias de página.
+journal.window.home.originals.group.stay.open = mantén esta página a la vista hasta que termine. se detiene si sales de ella o cambias a otra cosa.
 
 journal.window.home.originals.group.stop = detener
 
@@ -5325,7 +5325,7 @@ journal.window.home.originals.row.says.unreadable = no se pudieron leer las pala
 
 journal.window.home.week.days.no.memory = no hay ningún recuerdo aquí de { $days }.
 
-journal.window.home.week.days.nothing.shared = no hay nada en tu diario de { $days }.
+journal.window.home.week.days.nothing.shared = en tu diario no hay nada del { $days }.
 
 journal.window.items.filters.toggle = filtrar
 

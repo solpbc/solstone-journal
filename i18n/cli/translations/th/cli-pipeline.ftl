@@ -1464,7 +1464,7 @@ journal.cli.importer.linkedin.connections = คนรู้จักใหม่
 
 journal.cli.importer.linkedin.course = หลักสูตร LinkedIn Learning ที่เรียนจบแล้ว
 
-journal.cli.importer.linkedin.description = นำเข้าโพสต์ ความคิดเห็น การเชื่อมต่อ งานกิจกรรม และข้อความของคุณจากไฟล์ส่งออกของ LinkedIn
+journal.cli.importer.linkedin.description = นำเข้าโพสต์ ความคิดเห็น คนรู้จัก งานกิจกรรม และข้อความของคุณจากไฟล์ส่งออกของ LinkedIn
 
 journal.cli.importer.linkedin.drafts = ฉบับร่างบทความ ที่เว้นไว้: { $value }
 

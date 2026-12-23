@@ -8,7 +8,7 @@ journal.window.host.disk.low.message = libera un po' di spazio sul disco.
 
 journal.window.host.disk.low.title = il disco del tuo diario sta esaurendo lo spazio
 
-journal.window.local.access.consent.needed = aprendo l'accesso locale, qualsiasi account sul computer del tuo diario, e qualsiasi programma in esecuzione lì, può aprire il tuo diario senza chiedere. conferma per attivarlo.
+journal.window.local.access.consent.needed = se apri l'accesso locale, qualsiasi account sul computer del tuo diario, e qualsiasi programma in esecuzione lì, può aprire il tuo diario senza chiedere. conferma per attivarlo.
 
 journal.window.local.access.heading = apri il tuo diario
 
@@ -8715,7 +8715,7 @@ journal.window.settings.about.devices.unversioned = { $quantity ->
 
 journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = un file nel tuo spazio di archiviazione del backup potrebbe contenere ciò che hai cancellato. qualcosa che hai tenuto, o un'altra copia del tuo diario, potrebbe averne ancora bisogno, quindi quel file resta.
 
-journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = un file ZIP che hai caricato per unire un altro diario potrebbe contenere ciò che hai cancellato. il tuo diario non può estrarre un solo elemento da un file ZIP, quindi quel file ZIP resta com'è, e lo stesso vale per le sue copie nei backup.
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = un file ZIP che hai caricato per unire un altro diario potrebbe contenere ciò che hai cancellato. il tuo diario non può rimuovere un solo elemento da un file ZIP, quindi quel file ZIP resta com'è, e lo stesso vale per le sue copie nei backup.
 
 journal.window.settings.facet.color.name.blue = blu
 
@@ -8759,4 +8759,4 @@ journal.window.settings.vision.category.ignored = questo tipo di schermo è igno
 
 journal.window.settings.vision.category.instruction = istruzione per { $label }
 
-journal.window.settings.vision.category.level = quanto conta { $label }
+journal.window.settings.vision.category.level = importanza: { $label }

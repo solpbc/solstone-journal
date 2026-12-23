@@ -3475,7 +3475,7 @@ journal.window.pin.offer.pinned = { $view ->
 
 journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes em quem falou.
 
-journal.window.pin.offer.speakers.text = seu diário agora tem vozes sem nome em quem falou.
+journal.window.pin.offer.speakers.text = seu diário agora tem vozes sem nome na página de quem falou.
 
 journal.window.pin.offer.undo = desfazer
 

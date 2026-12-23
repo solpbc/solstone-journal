@@ -12106,7 +12106,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb sind Transkripte davon nicht lesbar.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e68656164696e67 = solstone gibt es jetzt auf { $language }
 
@@ -12512,7 +12512,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73686f7
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73686f772e6d6f7265 = { $group_count } weitere anzeigen
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e737461792e6f70656e = lasse diese Seite geöffnet, bis es fertig ist. es stoppt, wenn du sie verlässt oder zu etwas anderem wechselst.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e737461792e6f70656e = lass diese Seite sichtbar, bis es fertig ist. es stoppt, wenn du sie verlässt oder zu etwas anderem wechselst.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e67726f75702e73746f70 = stoppen
 
@@ -12648,7 +12648,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e6e6f7468696e672e73686f776e = keine Wörter auf dem Bildschirm gefunden.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e70726976617465 = du hast gewählt, das auszulassen, daher gibt es keine Wörter anzuzeigen.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e70726976617465 = du hast dich entschieden, das auszulassen, daher gibt es keine Wörter anzuzeigen.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e73686f776e = auf dem Bildschirm: "{ $words }"
 
@@ -17717,7 +17717,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = Support kontaktieren
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } betreibt dieses Relay auf { "Cloudflare" } und ist dafür verantwortlich. das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { "sol pbc" } und { "Cloudflare" } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, und nichts darin. das private Netzwerk verlangt keine Anmeldung.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } betreibt dieses Relay auf { "Cloudflare" } und ist dafür verantwortlich. das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { "sol pbc" } und { "Cloudflare" } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, aber nichts vom Inhalt. das private Netzwerk verlangt keine Anmeldung.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = der Computer, auf dem dein Journal läuft, muss weiterhin wach sein, damit Geräte es erreichen können, wenn du unterwegs bist.
 
@@ -17831,7 +17831,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e6e616d65 = dein
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e73756d6d617279 = der Standard: über dein eigenes WLAN oder VPN, nie über { "sol pbc" }.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e73756d6d6172792e636c6f736564 = über dein eigenes WLAN oder VPN, sobald du es für deine Geräte öffnest, nie über { "sol pbc" }.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e62796f2e73756d6d6172792e636c6f736564 = über dein eigenes WLAN oder VPN, sobald du dein Journal für deine Geräte öffnest, nie über { "sol pbc" }.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6d6f64652e686f737465642e64657363 = dein Journal von überall erreichen, über ein Relay, das { "sol pbc" } für dich betreibt.
 
@@ -19840,7 +19840,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e756e6e616d65642e617263686976652e796f75722e6261636b75702e73746f726167652e6d61792e686f6c64 = eine Datei in deinem Sicherungsspeicher enthält möglicherweise, was du endgültig gelöscht hast. etwas, das du behalten hast, oder eine andere Kopie deines Journals braucht sie möglicherweise noch, deshalb bleibt diese Datei.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e75706c6f616465642e7a69702e6d657267652e6d61792e686f6c64 = ein ZIP, das du hochgeladen hast, um ein anderes Journal zusammenzuführen, enthält möglicherweise, was du endgültig gelöscht hast. dein Journal kann nicht eine einzelne Sache aus einem ZIP entfernen, deshalb bleibt dieses ZIP, wie es ist, und auch seine Kopien in deinen Sicherungen.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e75706c6f616465642e7a69702e6d657267652e6d61792e686f6c64 = ein ZIP, das du hochgeladen hast, um ein anderes Journal mit deinem zusammenzuführen, enthält möglicherweise, was du endgültig gelöscht hast. dein Journal kann keine einzelne Sache aus einem ZIP entfernen, deshalb bleibt dieses ZIP, wie es ist, und auch seine Kopien in deinen Sicherungen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e76657273696f6e732e796f75722e73746f726167652e6b656570732e6561726c6965722e76657273696f6e732e6f66 = dein Speicher behält frühere Versionen gelöschter Dateien, also bleiben die Kopien in deinem Bucket, bis du diese Versionen löschst oder die eigenen Regeln deines Anbieters sie entfernen.
 
@@ -23149,7 +23149,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e64657465637
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e64657465637465642e6d656d6f72792e756e6b6e6f776e = der freie Arbeitsspeicher auf dem Computer deines Journals konnte nicht erkannt werden.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e6578706c696369742e6c6f63616c2e6c6f772e74656d706c617465 = der freie Arbeitsspeicher liegt unter { "{ram_gb}" } { "GB" }. lokale Transkription kann weiter laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e6578706c696369742e6c6f63616c2e6c6f772e74656d706c617465 = der freie Arbeitsspeicher liegt unter { "{ram_gb}" } { "GB" }. lokale Transkription kann weiterhin laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e6c6f63616c2e726571756972656d656e74732e74656d706c617465 = lokale Transkription braucht etwa { "{ram_gb}" } { "GB" } freien Arbeitsspeicher für das lokale Modell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
 
@@ -23815,7 +23815,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c69636b2e746f2e63686f6f73652e612e636f6c6f72 = zum Auswählen einer Farbe klicken
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c6f7365642e6f6e6c792e796f75722e6163636f756e742e6f6e2e74686973 = geschlossen: nur dein Konto auf dem Computer deines Journals kann dein Journal öffnen. andere Konten sehen eine Seite, die nichts daraus zeigt. Programme als Dienst, unter einem anderen Konto oder in WSL können es nicht erreichen. Agenten, die du verbunden hast, und Geräte, die du gekoppelt hast, behalten ihren eigenen Zugriff. ein Administrator auf diesem Computer kann weiterhin auf den Ordner deines Journals zugreifen.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c6f7365642e6f6e6c792e796f75722e6163636f756e742e6f6e2e74686973 = geschlossen: nur dein Konto auf dem Computer deines Journals kann dein Journal öffnen. andere Konten sehen eine Seite, die nichts daraus zeigt. Programme, die als Dienst, unter einem anderen Konto oder in WSL laufen, können es nicht erreichen. Agenten, die du verbunden hast, und Geräte, die du gekoppelt hast, behalten ihren eigenen Zugriff. ein Administrator auf diesem Computer kann weiterhin auf den Ordner deines Journals zugreifen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e636c6f7365642e746f2e6f70656e2e796f75722e6a6f75726e616c2e696e = geschlossen: um dein Journal in einem Browser zu öffnen, nutze einen Einmallink aus der Journal-App auf einem Mac oder aus solstone journal open. andere Konten auf dem Computer deines Journals sehen eine Seite, die nichts aus deinem Journal zeigt.
 
@@ -24019,7 +24019,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f2
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f7468696e672e6e65772e746f2e6164642e746f2e746865 = nichts Neues zum Hinzufügen zur Liste.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f7468696e672e6f6e2e746869732e636f6d70757465722e6861732e72656163686564 = seit dem Start deines Journals hat nichts auf dem Computer deines Journals es ohne Browser erreicht.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f7468696e672e6f6e2e746869732e636f6d70757465722e6861732e72656163686564 = nichts auf dem Computer deines Journals hat dein Journal seit dessen Start ohne Browser erreicht.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6e6f74696669636174696f6e73 = Benachrichtigungen
 
@@ -24185,7 +24185,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6162656c2e7465726d696e616c = Terminal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6576656c = wie wichtig { $label } ist
+m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6c6576656c = Wichtigkeit: { $label }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e766973696f6e2e63617465676f72792e6d616e79 = { $count }{ " " }Kategorien
 

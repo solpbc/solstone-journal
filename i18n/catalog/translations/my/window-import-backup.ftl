@@ -3669,7 +3669,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = ထည့်သွင်းမှုကို အတည်မပြုရသေးပါ
 
-journal.window.import.strings.untimed.transcript = ဤဖိုင်ထဲတွင် စကားပြောအလှည့် အချိန်များ မတွေ့သဖြင့် စာကြောင်းတိုင်းကို ရေးထားသည့်အတိုင်း ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုအဖြစ် သိမ်းထားသည်။ သင့်အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်နိုင်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားပါက { $ask_start }ထည့်ပေးရန် တောင်းဆိုပါ{ $ask_end }။
+journal.window.import.strings.untimed.transcript = ဤဖိုင်ထဲတွင် စကားပြောအလှည့် အချိန်များ မတွေ့သဖြင့် ဖိုင်တစ်ခုလုံးကို ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုတည်းအဖြစ် သိမ်းထားပြီး စာကြောင်းတိုင်း ရေးထားသည့်အတိုင်း ရှိသည်။ သင့်အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်နိုင်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားပါက { $ask_start }ထည့်ပေးရန် တောင်းဆိုပါ{ $ask_end }။
 
 journal.window.import.strings.upload.facts.upload.facts = အပ်လုဒ် အသေးစိတ်
 

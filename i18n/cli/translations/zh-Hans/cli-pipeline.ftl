@@ -3621,6 +3621,6 @@ journal.cli.setup.retarget.rollback.failed = 首次设置失败，且无法还�
 
 journal.cli.client.error.port.closed = 此端口的本地访问已关闭。使用运行 journal 的账户，确认选中了正确的 journal，然后取消设置 { $variable } 并重试。
 
-journal.cli.backup.restore.begun.backup.not.found = 恢复失败：先前的恢复中途停止了，而它正在复制的备份不在你输入的存储位置。如果第一次输入了存储详细信息，输入相同的详细信息；如果没有输入，运行 `solstone journal recovery retry`。或者启动新 journal，并在首次设置时选择恢复。
+journal.cli.backup.restore.begun.backup.not.found = 恢复失败：先前的恢复中途停止了，而它正在复制的备份不在你输入的存储位置。如果第一次输入了存储详细信息，输入相同的详细信息；如果没有输入，运行 `solstone journal recovery retry`。或者新建一个 journal，并在首次设置时选择恢复。
 
 journal.cli.backup.skipped.turning.off = 你的备份正在关闭并删除，因此未运行此操作。

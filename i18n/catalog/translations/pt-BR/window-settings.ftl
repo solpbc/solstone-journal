@@ -4680,4 +4680,4 @@ journal.window.settings.vision.category.ignored = este tipo de tela é ignorado,
 
 journal.window.settings.vision.category.instruction = instrução para { $label }
 
-journal.window.settings.vision.category.level = quanto { $label } importa
+journal.window.settings.vision.category.level = importância de { $label }

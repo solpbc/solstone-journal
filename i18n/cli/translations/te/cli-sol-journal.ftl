@@ -3995,4 +3995,4 @@ journal.cli.sol.link.status.access.open = యాక్సెస్: ఈ కం�
 journal.cli.sol.link.status.access.private = యాక్సెస్: మీ ఖాతా మాత్రమే, { $endpoint } వద్ద{ $line_break }
 journal.cli.sol.link.status.unverified = స్థితి: ధృవీకరించబడలేదు: దీని ప్రైవేట్ endpoint వద్ద ఏదో ఉంది, కానీ అది మీదేనని నిర్ధారించడం సాధ్యం కాలేదు{ $line_break }
 
-journal.cli.journal.recovery.retry.storage.needed = ఈ రీస్టోర్ మీ సొంత నిల్వ నుండి కాపీ చేస్తోంది, మీ జర్నల్ వద్ద నిల్వ క్రెడెన్షియల్స్ లేవు. బ్రౌజర్‌లో మీ జర్నల్‌ను తెరిచి వాటిని అక్కడ నమోదు చేయండి. లేదా మీరు మొదలుపెట్టిన నిల్వ వివరాలను `repository`, `backend`, `credentials` తో ఒక JSON ఫైల్‌లో ఉంచి, `--byo-credentials-file` తో పాటు ఆ ఫైల్ పాత్ ఇచ్చి దీన్ని మళ్ళీ నడపండి.
+journal.cli.journal.recovery.retry.storage.needed = ఈ రీస్టోర్ మీ సొంత నిల్వ నుండి కాపీ చేస్తోంది, మీ జర్నల్ వద్ద నిల్వ క్రెడెన్షియల్స్ లేవు. బ్రౌజర్‌లో మీ జర్నల్‌ను తెరిచి వాటిని అక్కడ నమోదు చేయండి. లేదా మీరు మొదట వాడిన నిల్వ వివరాలను `repository`, `backend`, `credentials` తో ఒక JSON ఫైల్‌లో ఉంచి, `--byo-credentials-file` తో పాటు ఆ ఫైల్ పాత్ ఇచ్చి దీన్ని మళ్ళీ నడపండి.

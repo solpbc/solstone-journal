@@ -4618,11 +4618,11 @@ journal.window.import.detail.merge.facets.merged = { $quantity ->
     }
 
 journal.window.import.detail.merge.imports.copied = { $quantity ->
-   *[other] 复制了 { $count } 次
+   *[other] { $count } 项已复制
     }
 
 journal.window.import.detail.merge.imports.skipped = { $quantity ->
-   *[other] 跳过了 { $count } 次
+   *[other] { $count } 项已跳过
     }
 
 journal.window.stored.body.summary.retained.unfiled = { $quantity ->

@@ -4684,7 +4684,7 @@ journal.window.home.originals.group.show.all = แสดงไฟล์ต้น
 
 journal.window.home.originals.group.show.more = แสดงเพิ่มอีก { $group_count } กลุ่ม
 
-journal.window.home.originals.group.stay.open = เปิดหน้านี้ค้างไว้จนกว่าจะเสร็จ งานจะหยุดหากคุณออกจากหน้านี้หรือสลับไปหน้าอื่น
+journal.window.home.originals.group.stay.open = ให้หน้านี้แสดงอยู่บนหน้าจอจนกว่าจะเสร็จ งานจะหยุดหากคุณออกจากหน้านี้หรือสลับไปใช้อย่างอื่น
 
 journal.window.home.originals.group.stop = หยุด
 
@@ -4750,7 +4750,7 @@ journal.window.items.filters.toggle = ตัวกรอง
 
 journal.window.items.filters.toggle.on = ตัวกรอง: เปิด
 
-journal.window.items.reader.imported = นำเข้าเมื่อ { $day }
+journal.window.items.reader.imported = นำเข้า { $day }
 
 journal.window.items.screenshot.untitled = ภาพหน้าจอ
 

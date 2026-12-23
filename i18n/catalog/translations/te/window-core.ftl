@@ -5002,7 +5002,7 @@ journal.window.home.originals.group.show.all = అన్ని అసలు ప�
 
 journal.window.home.originals.group.show.more = మరో { $group_count } చూపండి
 
-journal.window.home.originals.group.stay.open = ఇది పూర్తయ్యే వరకు ఈ పేజీని తెరిచి ఉంచండి. మీరు పేజీని వదిలి వెళితే లేదా వేరే పేజీకి మారితే ఇది ఆగిపోతుంది.
+journal.window.home.originals.group.stay.open = ఇది పూర్తయ్యే వరకు ఈ పేజీ కనిపించేలా ఉంచండి. మీరు ఈ పేజీని వదిలి వెళ్ళినా లేదా వేరేదానికి మారినా ఇది ఆగిపోతుంది.
 
 journal.window.home.originals.group.stop = ఆపండి
 
@@ -5012,7 +5012,7 @@ journal.window.home.originals.group.stopped.days = మీరు సమాధా�
 
 journal.window.home.originals.group.stopped.hidden = ఈ పేజీ కనిపించకుండా పోయినందున ఇది ఆగిపోయింది.
 
-journal.window.home.originals.group.stopped.left = { $group_name }: మీరు ఈ పేజీని వదిలి వెళ్ళినప్పుడు ఇది ఆగిపోయింది. అప్పటికే పని చేస్తున్న అసలు ప్రతులను పూర్తి చేసి ఉండవచ్చు. ఇక్కడ జాబితా చేసినవి ఇంకా మిగిలి ఉన్నవి.
+journal.window.home.originals.group.stopped.left = { $group_name }: మీరు ఈ పేజీని వదిలి వెళ్ళినప్పుడు ఇది ఆగిపోయింది. అది అప్పటికే పని మొదలుపెట్టిన అసలు ప్రతులను పూర్తి చేసి ఉండవచ్చు. ఇక్కడ జాబితా చేసినవి ఇంకా మిగిలి ఉన్నవి.
 
 journal.window.home.originals.group.stopped.look = దీన్ని విడిగా సమీక్షించండి:
 
@@ -5070,7 +5070,7 @@ journal.window.items.filters.toggle = ఫిల్టర్
 
 journal.window.items.filters.toggle.on = ఫిల్టర్: ఆన్
 
-journal.window.items.reader.imported = { $day } న దిగుమతి అయింది
+journal.window.items.reader.imported = దిగుమతి అయింది: { $day }
 
 journal.window.items.screenshot.untitled = స్క్రీన్‌షాట్
 

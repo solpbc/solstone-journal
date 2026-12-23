@@ -3735,7 +3735,7 @@ journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2
 
 journal.window.settings.state.stt.detected.memory.unknown = der freie Arbeitsspeicher auf dem Computer deines Journals konnte nicht erkannt werden.
 
-journal.window.settings.state.stt.explicit.local.low.template = der freie Arbeitsspeicher liegt unter { $slot1 } { $slot2 }. lokale Transkription kann weiter laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
+journal.window.settings.state.stt.explicit.local.low.template = der freie Arbeitsspeicher liegt unter { $slot1 } { $slot2 }. lokale Transkription kann weiterhin laufen, aber der Computer deines Journals kann dabei langsam oder instabil sein.
 
 journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher für das lokale Modell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
 
@@ -4369,7 +4369,7 @@ journal.window.settings.visible.text.click.to.change.emoji = zum Ändern des Emo
 
 journal.window.settings.visible.text.click.to.choose.a.color = zum Auswählen einer Farbe klicken
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = geschlossen: nur dein Konto auf dem Computer deines Journals kann dein Journal öffnen. andere Konten sehen eine Seite, die nichts daraus zeigt. Programme als Dienst, unter einem anderen Konto oder in WSL können es nicht erreichen. Agenten, die du verbunden hast, und Geräte, die du gekoppelt hast, behalten ihren eigenen Zugriff. ein Administrator auf diesem Computer kann weiterhin auf den Ordner deines Journals zugreifen.
+journal.window.settings.visible.text.closed.only.your.account.on.this = geschlossen: nur dein Konto auf dem Computer deines Journals kann dein Journal öffnen. andere Konten sehen eine Seite, die nichts daraus zeigt. Programme, die als Dienst, unter einem anderen Konto oder in WSL laufen, können es nicht erreichen. Agenten, die du verbunden hast, und Geräte, die du gekoppelt hast, behalten ihren eigenen Zugriff. ein Administrator auf diesem Computer kann weiterhin auf den Ordner deines Journals zugreifen.
 
 journal.window.settings.visible.text.closed.to.open.your.journal.in = geschlossen: um dein Journal in einem Browser zu öffnen, nutze einen Einmallink aus der Journal-App auf einem Mac oder aus solstone journal open. andere Konten auf dem Computer deines Journals sehen eine Seite, die nichts aus deinem Journal zeigt.
 
@@ -4583,7 +4583,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = heute nichts Ges
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = nichts Neues zum Hinzufügen zur Liste.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = seit dem Start deines Journals hat nichts auf dem Computer deines Journals es ohne Browser erreicht.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = nichts auf dem Computer deines Journals hat dein Journal seit dessen Start ohne Browser erreicht.
 
 journal.window.settings.visible.text.notifications = Benachrichtigungen
 
@@ -7597,7 +7597,7 @@ journal.window.network.free.mode.hosted.desc = dein Journal von überall erreich
 
 journal.window.network.free.detail.summary = wie das geschützt ist
 
-journal.window.network.free.detail.p1 = { $slot1 } betreibt dieses Relay auf { $slot2 } und ist dafür verantwortlich. das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { $slot3 } und { $slot4 } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, und nichts darin. das private Netzwerk verlangt keine Anmeldung.
+journal.window.network.free.detail.p1 = { $slot1 } betreibt dieses Relay auf { $slot2 } und ist dafür verantwortlich. das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { $slot3 } und { $slot4 } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, aber nichts vom Inhalt. das private Netzwerk verlangt keine Anmeldung.
 
 journal.window.network.free.detail.p2 = der Computer, auf dem dein Journal läuft, muss weiterhin wach sein, damit Geräte es erreichen können, wenn du unterwegs bist.
 
@@ -8491,7 +8491,7 @@ journal.window.network.free.relay.sees = { $company } sieht, dass eine Verbindun
 
 journal.window.network.mode.byo.summary = der Standard: über dein eigenes WLAN oder VPN, nie über { $company }.
 
-journal.window.network.mode.byo.summary.closed = über dein eigenes WLAN oder VPN, sobald du es für deine Geräte öffnest, nie über { $company }.
+journal.window.network.mode.byo.summary.closed = über dein eigenes WLAN oder VPN, sobald du dein Journal für deine Geräte öffnest, nie über { $company }.
 
 journal.window.settings.about.devices.unversioned = { $quantity ->
     [one] 1 Gerät hat keine Version gesendet
@@ -8500,7 +8500,7 @@ journal.window.settings.about.devices.unversioned = { $quantity ->
 
 journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = eine Datei in deinem Sicherungsspeicher enthält möglicherweise, was du endgültig gelöscht hast. etwas, das du behalten hast, oder eine andere Kopie deines Journals braucht sie möglicherweise noch, deshalb bleibt diese Datei.
 
-journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = ein ZIP, das du hochgeladen hast, um ein anderes Journal zusammenzuführen, enthält möglicherweise, was du endgültig gelöscht hast. dein Journal kann nicht eine einzelne Sache aus einem ZIP entfernen, deshalb bleibt dieses ZIP, wie es ist, und auch seine Kopien in deinen Sicherungen.
+journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = ein ZIP, das du hochgeladen hast, um ein anderes Journal mit deinem zusammenzuführen, enthält möglicherweise, was du endgültig gelöscht hast. dein Journal kann keine einzelne Sache aus einem ZIP entfernen, deshalb bleibt dieses ZIP, wie es ist, und auch seine Kopien in deinen Sicherungen.
 
 journal.window.settings.facet.color.name.blue = blau
 
@@ -8543,4 +8543,4 @@ journal.window.settings.vision.category.ignored = diese Art von Bildschirm wird 
 
 journal.window.settings.vision.category.instruction = Anweisung für { $label }
 
-journal.window.settings.vision.category.level = wie wichtig { $label } ist
+journal.window.settings.vision.category.level = Wichtigkeit: { $label }
