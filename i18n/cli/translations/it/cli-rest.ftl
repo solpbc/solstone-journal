@@ -1422,32 +1422,6 @@ journal.cli.offload.guidance.tool = usa il comando { $solstone } installato con 
 
 journal.cli.offload.guidance.unfinished = il trasferimento non è finito. tieni i suoi file di recupero e rivedi gli effetti documentati prima di riprovare.
 
-journal.cli.offload.result.archive.failed = il passaggio di archiviazione del trasferimento non si è completato
-
-journal.cli.offload.result.backup.failing = il tuo ultimo backup non si è completato correttamente
-
-journal.cli.offload.result.backup.not.ready = il tuo backup non è configurato o non è ancora andato a buon fine.
-
-journal.cli.offload.result.budget.already.satisfied = il budget del trasferimento era già stato raggiunto, quindi non serviva segnare nulla per il rilascio
-
-journal.cli.offload.result.budget.satisfied = sono stati segnati per il rilascio media sufficienti a raggiungere il budget del trasferimento
-
-journal.cli.offload.result.confirm.failed = non è stato possibile confermare che i file archiviati siano arrivati davvero al backup
-
-journal.cli.offload.result.confirm.tool.failed = non è stato possibile completare il controllo dell'archivio del trasferimento
-
-journal.cli.offload.result.markable.media.exhausted = ogni file idoneo era già stato controllato; non si può segnare altro per il rilascio ora
-
-journal.cli.offload.result.other = fermato senza un motivo ({ $reason })
-
-journal.cli.offload.result.unexpected.error = qualcosa di imprevisto ha interrotto il trasferimento
-
-journal.cli.offload.result.verification.failed = l'ultima verifica del backup ha trovato un problema di integrità del backup
-
-journal.cli.offload.result.verification.missing = nessuna verifica del backup è stata ancora completata
-
-journal.cli.offload.result.verification.overdue = è passato troppo tempo dall'ultima verifica riuscita del backup
-
 journal.cli.offload.stopped.archive.activity.busy = trasferimento interrotto: è già in corso un altro backup o ripristino.
 
 journal.cli.offload.stopped.archive.activity.unavailable = trasferimento interrotto: impossibile predisporre il backup o il ripristino.
@@ -1529,8 +1503,6 @@ journal.cli.offload.stopped.record = trasferimento fermato: il salvataggio del r
 journal.cli.offload.stopped.selection = trasferimento fermato: non è stato possibile confermare le registrazioni selezionate.
 
 journal.cli.offload.stopped.temporary.copy = trasferimento fermato: la creazione di una copia temporanea non è riuscita.
-
-journal.cli.offload.stopped.tool.reason = trasferimento fermato: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = trasferimento fermato: il tuo diario ha ancora del lavoro non finito.
 

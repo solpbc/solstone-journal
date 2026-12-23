@@ -860,32 +860,6 @@ journal.cli.offload.guidance.tool = use o comando { $solstone } instalado com a 
 
 journal.cli.offload.guidance.unfinished = a liberação de espaço não terminou. guarde os arquivos de recuperação dela e revise os efeitos registrados antes de tentar novamente.
 
-journal.cli.offload.result.archive.failed = a etapa de arquivamento da liberação de espaço não foi concluída
-
-journal.cli.offload.result.backup.failing = seu último backup não foi concluído com sucesso
-
-journal.cli.offload.result.backup.not.ready = seu backup não está configurado ou ainda não concluiu uma execução com sucesso
-
-journal.cli.offload.result.budget.already.satisfied = o limite de armazenamento local já estava atendido, então nada precisou ser marcado para liberação
-
-journal.cli.offload.result.budget.satisfied = mídia suficiente foi marcada para liberação para atender ao limite de armazenamento local
-
-journal.cli.offload.result.confirm.failed = a liberação de espaço não conseguiu confirmar que os arquivos arquivados realmente chegaram ao backup
-
-journal.cli.offload.result.confirm.tool.failed = a verificação que confirma um arquivamento da liberação de espaço não pôde ser concluída
-
-journal.cli.offload.result.markable.media.exhausted = todos os arquivos elegíveis já foram verificados; nada mais pode ser marcado para liberação agora
-
-journal.cli.offload.result.other = parou sem informar o motivo ({ $reason })
-
-journal.cli.offload.result.unexpected.error = algo inesperado interrompeu a liberação de espaço
-
-journal.cli.offload.result.verification.failed = a última verificação do backup encontrou um problema de integridade no backup
-
-journal.cli.offload.result.verification.missing = nenhuma verificação do backup foi concluída ainda
-
-journal.cli.offload.result.verification.overdue = a verificação do backup não teve sucesso recentemente o bastante
-
 journal.cli.offload.stopped.archive.activity.busy = liberação de espaço interrompida: outra operação de backup ou restauração já está em andamento.
 
 journal.cli.offload.stopped.archive.activity.unavailable = liberação de espaço interrompida: não foi possível preparar o trabalho de backup ou restauração.
@@ -967,8 +941,6 @@ journal.cli.offload.stopped.record = liberação de espaço interrompida: não f
 journal.cli.offload.stopped.selection = liberação de espaço interrompida: não foi possível confirmar as gravações selecionadas.
 
 journal.cli.offload.stopped.temporary.copy = liberação de espaço interrompida: não foi possível fazer uma cópia temporária.
-
-journal.cli.offload.stopped.tool.reason = liberação de espaço interrompida: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = liberação de espaço interrompida: seu diário ainda tem trabalhos não concluídos.
 

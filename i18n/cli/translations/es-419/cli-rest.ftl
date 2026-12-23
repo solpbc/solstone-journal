@@ -664,32 +664,6 @@ journal.cli.offload.guidance.tool = usa el comando { $solstone } instalado con s
 
 journal.cli.offload.guidance.unfinished = el traslado no terminó. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
 
-journal.cli.offload.result.archive.failed = no se pudo completar el paso de archivado del traslado
-
-journal.cli.offload.result.backup.failing = tu última copia de seguridad no se pudo completar con éxito
-
-journal.cli.offload.result.backup.not.ready = tu copia de seguridad no está configurada o todavía no completó una ejecución con éxito
-
-journal.cli.offload.result.budget.already.satisfied = el presupuesto del traslado ya se cumplió, así que no hizo falta marcar nada para liberar
-
-journal.cli.offload.result.budget.satisfied = se marcó suficiente contenido multimedia para liberar y cumplir el presupuesto del traslado
-
-journal.cli.offload.result.confirm.failed = el traslado no pudo confirmar que los archivos archivados llegaran realmente a la copia de seguridad
-
-journal.cli.offload.result.confirm.tool.failed = no se pudo completar la revisión del archivo del traslado.
-
-journal.cli.offload.result.markable.media.exhausted = ya se revisó cada archivo elegible; ahora no se puede marcar nada más para liberar
-
-journal.cli.offload.result.other = se detuvo sin un motivo ({ $reason })
-
-journal.cli.offload.result.unexpected.error = algo inesperado interrumpió el traslado
-
-journal.cli.offload.result.verification.failed = la última verificación de la copia de seguridad encontró un problema con su integridad
-
-journal.cli.offload.result.verification.missing = todavía no se completó ninguna verificación de la copia de seguridad
-
-journal.cli.offload.result.verification.overdue = hace demasiado que no se verifica con éxito la copia de seguridad
-
 journal.cli.offload.stopped.archive.activity.busy = se detuvo el traslado: ya hay una copia de seguridad o restauración en curso.
 
 journal.cli.offload.stopped.archive.activity.unavailable = se detuvo el traslado: no se pudo preparar la copia de seguridad o restauración.
@@ -771,8 +745,6 @@ journal.cli.offload.stopped.record = traslado detenido: no se pudo guardar el re
 journal.cli.offload.stopped.selection = traslado detenido: no se pudieron confirmar las grabaciones seleccionadas.
 
 journal.cli.offload.stopped.temporary.copy = traslado detenido: no se pudo hacer una copia temporal.
-
-journal.cli.offload.stopped.tool.reason = traslado detenido: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = traslado detenido: tu diario todavía tiene trabajo sin terminar.
 

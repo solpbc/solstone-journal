@@ -8806,32 +8806,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = usa el com
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = el traslado no terminó. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e617263686976652e6661696c6564 = no se pudo completar el paso de archivado del traslado
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6661696c696e67 = tu última copia de seguridad no se pudo completar con éxito
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6e6f742e7265616479 = tu copia de seguridad no está configurada o todavía no completó una ejecución con éxito
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e616c72656164792e736174697366696564 = el presupuesto del traslado ya se cumplió, así que no hizo falta marcar nada para liberar
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e736174697366696564 = se marcó suficiente contenido multimedia para liberar y cumplir el presupuesto del traslado
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = el traslado no pudo confirmar que los archivos archivados llegaran realmente a la copia de seguridad
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e746f6f6c2e6661696c6564 = no se pudo completar la revisión del archivo del traslado.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6d61726b61626c652e6d656469612e657868617573746564 = ya se revisó cada archivo elegible; ahora no se puede marcar nada más para liberar
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6f74686572 = se detuvo sin un motivo ({ $reason })
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e756e65787065637465642e6572726f72 = algo inesperado interrumpió el traslado
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6661696c6564 = la última verificación de la copia de seguridad encontró un problema con su integridad
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6d697373696e67 = todavía no se completó ninguna verificación de la copia de seguridad
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6f766572647565 = hace demasiado que no se verifica con éxito la copia de seguridad
-
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = se detuvo el traslado: ya hay una copia de seguridad o restauración en curso.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e756e617661696c61626c65 = se detuvo el traslado: no se pudo preparar la copia de seguridad o restauración.
@@ -8923,8 +8897,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e7265636f7264 = traslado
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e73656c656374696f6e = traslado detenido: no se pudieron confirmar las grabaciones seleccionadas.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e74656d706f726172792e636f7079 = traslado detenido: no se pudo hacer una copia temporal.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e746f6f6c2e726561736f6e = traslado detenido: { $reason }.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e756e66696e69736865642e776f726b = traslado detenido: tu diario todavía tiene trabajo sin terminar.
 

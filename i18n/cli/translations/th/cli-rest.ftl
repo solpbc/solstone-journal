@@ -1384,32 +1384,6 @@ journal.cli.offload.guidance.tool = ใช้คำสั่ง { $solstone } �
 
 journal.cli.offload.guidance.unfinished = ย้ายออกจากเครื่องไม่เสร็จ เก็บไฟล์กู้คืนไว้และตรวจผลที่บันทึกไว้ก่อนลองอีกครั้ง
 
-journal.cli.offload.result.archive.failed = ขั้นตอนเก็บถาวรในการย้ายออกจากเครื่องยังไม่เสร็จ
-
-journal.cli.offload.result.backup.failing = การสำรองข้อมูลครั้งล่าสุดของคุณไม่สำเร็จ
-
-journal.cli.offload.result.backup.not.ready = ยังไม่ได้ตั้งค่าการสำรองข้อมูลของคุณ หรือยังสำรองข้อมูลไม่สำเร็จสักครั้ง
-
-journal.cli.offload.result.budget.already.satisfied = อยู่ในขีดจำกัดพื้นที่จัดเก็บบนเครื่องแล้ว จึงไม่ต้องทำเครื่องหมายเพื่อนำรายการใดออก
-
-journal.cli.offload.result.budget.satisfied = ทำเครื่องหมายสื่อที่จะนำออกไว้เพียงพอที่จะอยู่ในขีดจำกัดพื้นที่จัดเก็บบนเครื่องแล้ว
-
-journal.cli.offload.result.confirm.failed = ยืนยันไม่ได้ว่าไฟล์ที่เก็บถาวรไปถึงที่สำรองข้อมูลแล้ว
-
-journal.cli.offload.result.confirm.tool.failed = ตรวจยืนยันไฟล์เก็บถาวรสำหรับการย้ายออกจากเครื่องไม่เสร็จ
-
-journal.cli.offload.result.markable.media.exhausted = ตรวจไฟล์ที่เข้าเกณฑ์ครบแล้ว ขณะนี้ทำเครื่องหมายเพื่อนำไฟล์อื่นออกไม่ได้
-
-journal.cli.offload.result.other = หยุดโดยไม่ระบุสาเหตุ ({ $reason })
-
-journal.cli.offload.result.unexpected.error = การย้ายออกจากเครื่องหยุดชะงักโดยไม่คาดคิด
-
-journal.cli.offload.result.verification.failed = การตรวจสอบข้อมูลสำรองครั้งล่าสุดพบปัญหาความสมบูรณ์ของข้อมูลสำรอง
-
-journal.cli.offload.result.verification.missing = ยังตรวจสอบข้อมูลสำรองไม่เสร็จสักครั้ง
-
-journal.cli.offload.result.verification.overdue = เว้นช่วงนานเกินไปนับจากตรวจสอบข้อมูลสำรองสำเร็จครั้งล่าสุด
-
 journal.cli.offload.stopped.archive.activity.busy = หยุดการย้ายออกจากเครื่อง: กำลังสำรองหรือกู้คืนข้อมูลอยู่แล้ว
 
 journal.cli.offload.stopped.archive.activity.unavailable = หยุดการย้ายออกจากเครื่อง: เตรียมงานสำรองหรือกู้คืนข้อมูลไม่ได้
@@ -1491,8 +1465,6 @@ journal.cli.offload.stopped.record = หยุดการย้ายออก�
 journal.cli.offload.stopped.selection = หยุดการย้ายออกจากเครื่อง: ยืนยันไฟล์ที่บันทึกไว้ซึ่งคุณเลือกไม่ได้
 
 journal.cli.offload.stopped.temporary.copy = หยุดการย้ายออกจากเครื่อง: สร้างสำเนาชั่วคราวไม่สำเร็จ
-
-journal.cli.offload.stopped.tool.reason = หยุดการย้ายออกจากเครื่อง: { $reason }
 
 journal.cli.offload.stopped.unfinished.work = หยุดการย้ายออกจากเครื่อง: journal ของคุณยังมีงานค้างอยู่
 

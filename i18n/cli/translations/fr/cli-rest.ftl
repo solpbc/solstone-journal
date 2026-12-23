@@ -1422,32 +1422,6 @@ journal.cli.offload.guidance.tool = utilise la commande { $solstone } installée
 
 journal.cli.offload.guidance.unfinished = la libération d’espace n’a pas abouti. garde les fichiers de récupération et vérifie les effets consignés avant de réessayer.
 
-journal.cli.offload.result.archive.failed = l’étape d’archivage de la libération d’espace n’a pas abouti
-
-journal.cli.offload.result.backup.failing = ta dernière sauvegarde n’a pas abouti
-
-journal.cli.offload.result.backup.not.ready = ta sauvegarde n’est pas configurée ou n’a encore jamais abouti
-
-journal.cli.offload.result.budget.already.satisfied = la limite de stockage local était déjà respectée. rien n’avait besoin d’être marqué pour libérer de l’espace
-
-journal.cli.offload.result.budget.satisfied = assez de médias ont été marqués pour libérer de l’espace et respecter la limite de stockage local
-
-journal.cli.offload.result.confirm.failed = la libération d’espace n’a pas pu confirmer que les fichiers archivés sont bien arrivés dans ta sauvegarde
-
-journal.cli.offload.result.confirm.tool.failed = la vérification de l’archive pour la libération d’espace n’a pas abouti
-
-journal.cli.offload.result.markable.media.exhausted = tous les fichiers admissibles ont déjà été vérifiés. aucun autre ne peut être marqué pour libérer de l’espace maintenant
-
-journal.cli.offload.result.other = arrêt sans motif ({ $reason })
-
-journal.cli.offload.result.unexpected.error = un problème inattendu a interrompu la libération d’espace
-
-journal.cli.offload.result.verification.failed = la dernière vérification a détecté un problème d’intégrité de la sauvegarde
-
-journal.cli.offload.result.verification.missing = aucune vérification de sauvegarde n’a encore abouti
-
-journal.cli.offload.result.verification.overdue = aucune vérification de sauvegarde n’a réussi assez récemment
-
 journal.cli.offload.stopped.archive.activity.busy = libération d’espace interrompue : une sauvegarde ou une restauration est déjà en cours.
 
 journal.cli.offload.stopped.archive.activity.unavailable = libération d’espace interrompue : impossible de préparer la sauvegarde ou la restauration.
@@ -1529,8 +1503,6 @@ journal.cli.offload.stopped.record = libération d’espace interrompue : éche
 journal.cli.offload.stopped.selection = libération d’espace interrompue : impossible de confirmer les enregistrements sélectionnés.
 
 journal.cli.offload.stopped.temporary.copy = libération d’espace interrompue : échec de la création d’une copie temporaire.
-
-journal.cli.offload.stopped.tool.reason = libération d’espace interrompue : { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = libération d’espace interrompue : ton journal a encore des tâches inachevées.
 

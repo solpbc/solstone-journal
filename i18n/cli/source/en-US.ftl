@@ -2338,32 +2338,6 @@ journal.cli.offload.guidance.tool = use the installed { $solstone } command with
 
 journal.cli.offload.guidance.unfinished = offload did not finish. keep its recovery files and review the recorded effects before retrying.
 
-journal.cli.offload.result.archive.failed = the archive step of the offload didn't complete
-
-journal.cli.offload.result.backup.failing = your last backup didn't complete successfully
-
-journal.cli.offload.result.backup.not.ready = your backup isn't set up or hasn't completed a successful run yet
-
-journal.cli.offload.result.budget.already.satisfied = the offload budget was already met, so nothing needed to be marked for release
-
-journal.cli.offload.result.budget.satisfied = enough media has been marked for release to meet the offload budget
-
-journal.cli.offload.result.confirm.failed = the offload couldn't confirm the archived files actually reached the backup
-
-journal.cli.offload.result.confirm.tool.failed = the check that confirms an offload archive couldn't complete
-
-journal.cli.offload.result.markable.media.exhausted = every eligible file was already checked; nothing more can be marked for release right now
-
-journal.cli.offload.result.other = stopped without a reason ({ $reason })
-
-journal.cli.offload.result.unexpected.error = something unexpected interrupted the offload
-
-journal.cli.offload.result.verification.failed = the last backup verification found a problem with the backup's integrity
-
-journal.cli.offload.result.verification.missing = no backup verification has completed yet
-
-journal.cli.offload.result.verification.overdue = backup verification hasn't succeeded recently enough
-
 journal.cli.offload.stopped.archive.activity.busy = offload stopped: another backup or restore operation is already running.
 
 journal.cli.offload.stopped.archive.activity.unavailable = offload stopped: backup or restore work could not be prepared.
@@ -2455,8 +2429,6 @@ journal.cli.offload.stopped.record = offload stopped: saving offload's record fa
 journal.cli.offload.stopped.selection = offload stopped: the selected recordings could not be confirmed.
 
 journal.cli.offload.stopped.temporary.copy = offload stopped: making a temporary copy failed.
-
-journal.cli.offload.stopped.tool.reason = offload stopped: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = offload stopped: your journal still has unfinished work.
 

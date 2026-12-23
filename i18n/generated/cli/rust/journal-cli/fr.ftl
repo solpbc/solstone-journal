@@ -8806,32 +8806,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = utilise la
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = la libération d’espace n’a pas abouti. garde les fichiers de récupération et vérifie les effets consignés avant de réessayer.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e617263686976652e6661696c6564 = l’étape d’archivage de la libération d’espace n’a pas abouti
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6661696c696e67 = ta dernière sauvegarde n’a pas abouti
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6e6f742e7265616479 = ta sauvegarde n’est pas configurée ou n’a encore jamais abouti
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e616c72656164792e736174697366696564 = la limite de stockage local était déjà respectée. rien n’avait besoin d’être marqué pour libérer de l’espace
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e736174697366696564 = assez de médias ont été marqués pour libérer de l’espace et respecter la limite de stockage local
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = la libération d’espace n’a pas pu confirmer que les fichiers archivés sont bien arrivés dans ta sauvegarde
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e746f6f6c2e6661696c6564 = la vérification de l’archive pour la libération d’espace n’a pas abouti
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6d61726b61626c652e6d656469612e657868617573746564 = tous les fichiers admissibles ont déjà été vérifiés. aucun autre ne peut être marqué pour libérer de l’espace maintenant
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6f74686572 = arrêt sans motif ({ $reason })
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e756e65787065637465642e6572726f72 = un problème inattendu a interrompu la libération d’espace
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6661696c6564 = la dernière vérification a détecté un problème d’intégrité de la sauvegarde
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6d697373696e67 = aucune vérification de sauvegarde n’a encore abouti
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6f766572647565 = aucune vérification de sauvegarde n’a réussi assez récemment
-
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = libération d’espace interrompue : une sauvegarde ou une restauration est déjà en cours.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e756e617661696c61626c65 = libération d’espace interrompue : impossible de préparer la sauvegarde ou la restauration.
@@ -8923,8 +8897,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e7265636f7264 = libérat
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e73656c656374696f6e = libération d’espace interrompue : impossible de confirmer les enregistrements sélectionnés.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e74656d706f726172792e636f7079 = libération d’espace interrompue : échec de la création d’une copie temporaire.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e746f6f6c2e726561736f6e = libération d’espace interrompue : { $reason }.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e756e66696e69736865642e776f726b = libération d’espace interrompue : ton journal a encore des tâches inachevées.
 

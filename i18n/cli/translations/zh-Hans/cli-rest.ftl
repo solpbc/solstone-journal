@@ -1384,32 +1384,6 @@ journal.cli.offload.guidance.tool = 使用已安装的 { $solstone } 命令及�
 
 journal.cli.offload.guidance.unfinished = 移出本机没有完成。重试之前保留它的恢复文件，并复查记下的效果。
 
-journal.cli.offload.result.archive.failed = 移出本机的归档步骤没有完成
-
-journal.cli.offload.result.backup.failing = 你最近一次备份没有成功完成
-
-journal.cli.offload.result.backup.not.ready = 你的备份尚未设置，或还没有一次成功的运行
-
-journal.cli.offload.result.budget.already.satisfied = 已经满足本机存储上限要求，无需标记任何待移除的内容
-
-journal.cli.offload.result.budget.satisfied = 已标记足够的媒体供后续移除，可满足本机存储上限要求
-
-journal.cli.offload.result.confirm.failed = 移出本机无法确认已归档文件确实到达了备份
-
-journal.cli.offload.result.confirm.tool.failed = 确认移出本机归档的检查没有完成
-
-journal.cli.offload.result.markable.media.exhausted = 所有符合条件的文件都已检查，目前无法再标记更多待移除的内容
-
-journal.cli.offload.result.other = 操作已停止，未能确定原因（{ $reason }）
-
-journal.cli.offload.result.unexpected.error = 意外情况打断了移出本机
-
-journal.cli.offload.result.verification.failed = 最近一次备份校验发现备份的完整性有问题
-
-journal.cli.offload.result.verification.missing = 还没有完成过备份校验
-
-journal.cli.offload.result.verification.overdue = 备份校验已经太久没有成功
-
 journal.cli.offload.stopped.archive.activity.busy = 移出本机已停止：已有另一项备份或恢复操作正在运行。
 
 journal.cli.offload.stopped.archive.activity.unavailable = 移出本机已停止：无法准备备份或恢复工作。
@@ -1491,8 +1465,6 @@ journal.cli.offload.stopped.record = 移出本机已停止：保存移出本机�
 journal.cli.offload.stopped.selection = 移出本机已停止：无法确认选中的录音。
 
 journal.cli.offload.stopped.temporary.copy = 移出本机已停止：制作临时副本失败。
-
-journal.cli.offload.stopped.tool.reason = 移出本机已停止：{ $reason }。
 
 journal.cli.offload.stopped.unfinished.work = 移出本机已停止：你的 journal 还有未完成的工作。
 

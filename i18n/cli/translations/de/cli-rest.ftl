@@ -1400,32 +1400,6 @@ journal.cli.offload.guidance.tool = verwend den installierten Befehl { $solstone
 
 journal.cli.offload.guidance.unfinished = die Auslagerung wurde nicht abgeschlossen. behalte ihre Wiederherstellungsdateien und sieh die aufgezeichneten Auswirkungen durch, bevor du es erneut versuchst.
 
-journal.cli.offload.result.archive.failed = der Archivierungsschritt der Auslagerung wurde nicht abgeschlossen
-
-journal.cli.offload.result.backup.failing = deine letzte Sicherung wurde nicht erfolgreich abgeschlossen
-
-journal.cli.offload.result.backup.not.ready = deine Sicherung ist nicht eingerichtet oder hat noch keinen erfolgreichen Lauf abgeschlossen
-
-journal.cli.offload.result.budget.already.satisfied = das Auslagerungsbudget war bereits erreicht, also musste nichts zur Freigabe markiert werden
-
-journal.cli.offload.result.budget.satisfied = genug Medien wurden zur Freigabe markiert, um das Auslagerungsbudget zu erreichen
-
-journal.cli.offload.result.confirm.failed = die Auslagerung konnte nicht bestätigen, dass die archivierten Dateien die Sicherung tatsächlich erreicht haben
-
-journal.cli.offload.result.confirm.tool.failed = die Prüfung, die ein Auslagerungsarchiv bestätigt, konnte nicht abgeschlossen werden
-
-journal.cli.offload.result.markable.media.exhausted = jede geeignete Datei wurde bereits geprüft; nichts Weiteres kann gerade zur Freigabe markiert werden
-
-journal.cli.offload.result.other = ohne Grund gestoppt ({ $reason })
-
-journal.cli.offload.result.unexpected.error = etwas Unerwartetes hat die Auslagerung unterbrochen
-
-journal.cli.offload.result.verification.failed = die letzte Überprüfung der Sicherung hat ein Problem mit der Integrität der Sicherung gefunden
-
-journal.cli.offload.result.verification.missing = noch keine Überprüfung der Sicherung wurde abgeschlossen
-
-journal.cli.offload.result.verification.overdue = die letzte erfolgreiche Überprüfung der Sicherung liegt zu weit zurück
-
 journal.cli.offload.stopped.archive.activity.busy = Auslagerung gestoppt: eine andere Sicherung oder Wiederherstellung läuft bereits.
 
 journal.cli.offload.stopped.archive.activity.unavailable = Auslagerung gestoppt: Sicherung oder Wiederherstellung konnte nicht vorbereitet werden.
@@ -1507,8 +1481,6 @@ journal.cli.offload.stopped.record = die Auslagerung wurde gestoppt: das Speiche
 journal.cli.offload.stopped.selection = die Auslagerung wurde gestoppt: die ausgewählten Aufnahmen konnten nicht bestätigt werden.
 
 journal.cli.offload.stopped.temporary.copy = die Auslagerung wurde gestoppt: das Erstellen einer temporären Kopie ist nicht gelungen.
-
-journal.cli.offload.stopped.tool.reason = die Auslagerung wurde gestoppt: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = die Auslagerung wurde gestoppt: dein Journal hat noch unabgeschlossene Arbeit.
 

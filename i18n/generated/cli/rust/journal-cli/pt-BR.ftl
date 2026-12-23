@@ -8806,32 +8806,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = use o coma
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = a liberação de espaço não terminou. guarde os arquivos de recuperação dela e revise os efeitos registrados antes de tentar novamente.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e617263686976652e6661696c6564 = a etapa de arquivamento da liberação de espaço não foi concluída
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6661696c696e67 = seu último backup não foi concluído com sucesso
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6e6f742e7265616479 = seu backup não está configurado ou ainda não concluiu uma execução com sucesso
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e616c72656164792e736174697366696564 = o limite de armazenamento local já estava atendido, então nada precisou ser marcado para liberação
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e736174697366696564 = mídia suficiente foi marcada para liberação para atender ao limite de armazenamento local
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = a liberação de espaço não conseguiu confirmar que os arquivos arquivados realmente chegaram ao backup
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e746f6f6c2e6661696c6564 = a verificação que confirma um arquivamento da liberação de espaço não pôde ser concluída
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6d61726b61626c652e6d656469612e657868617573746564 = todos os arquivos elegíveis já foram verificados; nada mais pode ser marcado para liberação agora
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6f74686572 = parou sem informar o motivo ({ $reason })
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e756e65787065637465642e6572726f72 = algo inesperado interrompeu a liberação de espaço
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6661696c6564 = a última verificação do backup encontrou um problema de integridade no backup
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6d697373696e67 = nenhuma verificação do backup foi concluída ainda
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6f766572647565 = a verificação do backup não teve sucesso recentemente o bastante
-
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = liberação de espaço interrompida: outra operação de backup ou restauração já está em andamento.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e756e617661696c61626c65 = liberação de espaço interrompida: não foi possível preparar o trabalho de backup ou restauração.
@@ -8923,8 +8897,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e7265636f7264 = liberaç
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e73656c656374696f6e = liberação de espaço interrompida: não foi possível confirmar as gravações selecionadas.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e74656d706f726172792e636f7079 = liberação de espaço interrompida: não foi possível fazer uma cópia temporária.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e746f6f6c2e726561736f6e = liberação de espaço interrompida: { $reason }.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e756e66696e69736865642e776f726b = liberação de espaço interrompida: seu diário ainda tem trabalhos não concluídos.
 

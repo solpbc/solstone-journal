@@ -685,32 +685,6 @@ journal.cli.offload.guidance.tool = ప్యాకేజీ చేసిన బ
 
 journal.cli.offload.guidance.unfinished = బయటికి తరలించడం పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించే ముందు దాని రికవరీ ఫైల్‌లను ఉంచుకోండి మరియు నమోదు అయిన ప్రభావాలను సమీక్షించండి.
 
-journal.cli.offload.result.archive.failed = బయటికి తరలించడం ఆర్కైవ్ దశ పూర్తి కాలేదు
-
-journal.cli.offload.result.backup.failing = మీ చివరి బ్యాకప్ విజయవంతంగా పూర్తి కాలేదు
-
-journal.cli.offload.result.backup.not.ready = మీ బ్యాకప్ సెటప్ కాలేదు లేదా ఇంకా విజయవంతమైన రన్ పూర్తి కాలేదు
-
-journal.cli.offload.result.budget.already.satisfied = స్థానిక నిల్వ ఇప్పటికే పరిమితిలో ఉంది. కాబట్టి విడుదల కోసం ఏదీ గుర్తు పెట్టాల్సిన అవసరం లేదు
-
-journal.cli.offload.result.budget.satisfied = స్థానిక నిల్వను పరిమితిలో ఉంచడానికి సరిపడా మీడియాను విడుదల కోసం గుర్తు పెట్టాం
-
-journal.cli.offload.result.confirm.failed = ఆర్కైవ్ అయిన ఫైల్‌లు నిజంగా బ్యాకప్‌కు చేరాయని బయటికి తరలించడం నిర్ధారించలేకపోయింది
-
-journal.cli.offload.result.confirm.tool.failed = బయటికి తరలించిన డేటా ఆర్కైవ్‌ను నిర్ధారించే తనిఖీ పూర్తి కాలేదు
-
-journal.cli.offload.result.markable.media.exhausted = అర్హమైన ప్రతి ఫైల్ ఇప్పటికే తనిఖీ చేయబడింది; ఇప్పుడు విడుదల కోసం ఇంకేమీ గుర్తు పెట్టలేం
-
-journal.cli.offload.result.other = కారణం లేకుండా ఆగింది ({ $reason })
-
-journal.cli.offload.result.unexpected.error = బయటికి తరలించడానికి ఊహించని అంతరాయం కలిగింది
-
-journal.cli.offload.result.verification.failed = చివరి బ్యాకప్ ధృవీకరణ బ్యాకప్ సమగ్రతలో ఒక సమస్యను కనుగొంది
-
-journal.cli.offload.result.verification.missing = బ్యాకప్ ధృవీకరణ ఇంకా ఏదీ పూర్తి కాలేదు
-
-journal.cli.offload.result.verification.overdue = బ్యాకప్‌ను విజయవంతంగా ధృవీకరించి చాలా కాలమైంది
-
 journal.cli.offload.stopped.archive.activity.busy = బయటికి తరలించడం ఆగింది: మరో బ్యాకప్ లేదా రీస్టోర్ ఆపరేషన్ ఇప్పటికే నడుస్తోంది.
 
 journal.cli.offload.stopped.archive.activity.unavailable = బయటికి తరలించడం ఆగింది: బ్యాకప్ లేదా రీస్టోర్ పనిని సిద్ధం చేయలేకపోయింది.
@@ -792,8 +766,6 @@ journal.cli.offload.stopped.record = బయటికి తరలించడం
 journal.cli.offload.stopped.selection = బయటికి తరలించడం ఆగింది: ఎంచుకున్న రికార్డింగ్‌లను నిర్ధారించలేకపోయింది.
 
 journal.cli.offload.stopped.temporary.copy = బయటికి తరలించడం ఆగింది: తాత్కాలిక కాపీ చేయడం విఫలమైంది.
-
-journal.cli.offload.stopped.tool.reason = బయటికి తరలించడం ఆగింది: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = బయటికి తరలించడం ఆగింది: మీ జర్నల్‌లో ఇంకా పూర్తి కాని పని ఉంది.
 

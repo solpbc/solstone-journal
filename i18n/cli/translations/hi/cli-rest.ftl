@@ -1401,32 +1401,6 @@ journal.cli.offload.guidance.tool = इंस्टॉल किया गया
 
 journal.cli.offload.guidance.unfinished = मीडिया दूसरी जगह ले जाने का काम पूरा नहीं हुआ। उसकी रिकवरी फ़ाइलें रखें और फिर कोशिश करने से पहले दर्ज असर की समीक्षा करें।
 
-journal.cli.offload.result.archive.failed = मीडिया दूसरी जगह ले जाने का आर्काइव चरण पूरा नहीं हुआ
-
-journal.cli.offload.result.backup.failing = आपका पिछला बैकअप सफलतापूर्वक पूरा नहीं हुआ
-
-journal.cli.offload.result.backup.not.ready = आपका बैकअप सेट अप नहीं है या अब तक एक बार भी सफलतापूर्वक पूरा नहीं हुआ
-
-journal.cli.offload.result.budget.already.satisfied = स्थानीय स्टोरेज की सीमा पहले से पूरी थी, इसलिए कुछ भी जगह खाली करने के लिए चिह्नित नहीं करना पड़ा
-
-journal.cli.offload.result.budget.satisfied = स्थानीय स्टोरेज की सीमा पूरी करने के लिए काफ़ी मीडिया जगह खाली करने के लिए चिह्नित किया गया है
-
-journal.cli.offload.result.confirm.failed = पुष्टि नहीं हो सकी कि आर्काइव की फ़ाइलें वास्तव में बैकअप तक पहुँचीं
-
-journal.cli.offload.result.confirm.tool.failed = मीडिया दूसरी जगह ले जाने के आर्काइव की पुष्टि करने वाली जाँच पूरी नहीं हो सकी
-
-journal.cli.offload.result.markable.media.exhausted = हर योग्य फ़ाइल की जाँच हो चुकी थी। अभी हटाने के लिए और कुछ चिह्नित नहीं किया जा सकता
-
-journal.cli.offload.result.other = कारण बताए बिना रुका ({ $reason })
-
-journal.cli.offload.result.unexpected.error = एक अनपेक्षित समस्या से मीडिया दूसरी जगह ले जाने का काम बीच में रुक गया
-
-journal.cli.offload.result.verification.failed = बैकअप के पिछले सत्यापन में उसकी अखंडता की समस्या मिली
-
-journal.cli.offload.result.verification.missing = बैकअप का कोई सत्यापन अभी तक पूरा नहीं हुआ
-
-journal.cli.offload.result.verification.overdue = बैकअप का सत्यापन ज़रूरत के मुताबिक हाल में सफल नहीं हुआ
-
 journal.cli.offload.stopped.archive.activity.busy = मीडिया दूसरी जगह ले जाना रुका: कोई और बैकअप या रिकवरी पहले से जारी है।
 
 journal.cli.offload.stopped.archive.activity.unavailable = मीडिया दूसरी जगह ले जाना रुका: बैकअप या रिकवरी का काम तैयार नहीं किया जा सका।
@@ -1508,8 +1482,6 @@ journal.cli.offload.stopped.record = मीडिया दूसरी जग�
 journal.cli.offload.stopped.selection = मीडिया दूसरी जगह ले जाना रुका: चुनी हुई रिकॉर्डिंग की पुष्टि नहीं हो सकी।
 
 journal.cli.offload.stopped.temporary.copy = मीडिया दूसरी जगह ले जाना रुका: अस्थायी कॉपी नहीं बन सकी।
-
-journal.cli.offload.stopped.tool.reason = मीडिया दूसरी जगह ले जाना रुका: { $reason }।
 
 journal.cli.offload.stopped.unfinished.work = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल में अब भी काम अधूरा है।
 

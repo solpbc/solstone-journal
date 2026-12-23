@@ -8565,32 +8565,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = verwend de
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = die Auslagerung wurde nicht abgeschlossen. behalte ihre Wiederherstellungsdateien und sieh die aufgezeichneten Auswirkungen durch, bevor du es erneut versuchst.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e617263686976652e6661696c6564 = der Archivierungsschritt der Auslagerung wurde nicht abgeschlossen
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6661696c696e67 = deine letzte Sicherung wurde nicht erfolgreich abgeschlossen
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6e6f742e7265616479 = deine Sicherung ist nicht eingerichtet oder hat noch keinen erfolgreichen Lauf abgeschlossen
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e616c72656164792e736174697366696564 = das Auslagerungsbudget war bereits erreicht, also musste nichts zur Freigabe markiert werden
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e736174697366696564 = genug Medien wurden zur Freigabe markiert, um das Auslagerungsbudget zu erreichen
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = die Auslagerung konnte nicht bestätigen, dass die archivierten Dateien die Sicherung tatsächlich erreicht haben
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e746f6f6c2e6661696c6564 = die Prüfung, die ein Auslagerungsarchiv bestätigt, konnte nicht abgeschlossen werden
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6d61726b61626c652e6d656469612e657868617573746564 = jede geeignete Datei wurde bereits geprüft; nichts Weiteres kann gerade zur Freigabe markiert werden
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6f74686572 = ohne Grund gestoppt ({ $reason })
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e756e65787065637465642e6572726f72 = etwas Unerwartetes hat die Auslagerung unterbrochen
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6661696c6564 = die letzte Überprüfung der Sicherung hat ein Problem mit der Integrität der Sicherung gefunden
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6d697373696e67 = noch keine Überprüfung der Sicherung wurde abgeschlossen
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6f766572647565 = die letzte erfolgreiche Überprüfung der Sicherung liegt zu weit zurück
-
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = Auslagerung gestoppt: eine andere Sicherung oder Wiederherstellung läuft bereits.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e756e617661696c61626c65 = Auslagerung gestoppt: Sicherung oder Wiederherstellung konnte nicht vorbereitet werden.
@@ -8682,8 +8656,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e7265636f7264 = die Ausl
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e73656c656374696f6e = die Auslagerung wurde gestoppt: die ausgewählten Aufnahmen konnten nicht bestätigt werden.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e74656d706f726172792e636f7079 = die Auslagerung wurde gestoppt: das Erstellen einer temporären Kopie ist nicht gelungen.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e746f6f6c2e726561736f6e = die Auslagerung wurde gestoppt: { $reason }.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e756e66696e69736865642e776f726b = die Auslagerung wurde gestoppt: dein Journal hat noch unabgeschlossene Arbeit.
 

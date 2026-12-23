@@ -8806,32 +8806,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = usa il com
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = il trasferimento non è finito. tieni i suoi file di recupero e rivedi gli effetti documentati prima di riprovare.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e617263686976652e6661696c6564 = il passaggio di archiviazione del trasferimento non si è completato
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6661696c696e67 = il tuo ultimo backup non si è completato correttamente
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6261636b75702e6e6f742e7265616479 = il tuo backup non è configurato o non è ancora andato a buon fine.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e616c72656164792e736174697366696564 = il budget del trasferimento era già stato raggiunto, quindi non serviva segnare nulla per il rilascio
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6275646765742e736174697366696564 = sono stati segnati per il rilascio media sufficienti a raggiungere il budget del trasferimento
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e6661696c6564 = non è stato possibile confermare che i file archiviati siano arrivati davvero al backup
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e636f6e6669726d2e746f6f6c2e6661696c6564 = non è stato possibile completare il controllo dell'archivio del trasferimento
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6d61726b61626c652e6d656469612e657868617573746564 = ogni file idoneo era già stato controllato; non si può segnare altro per il rilascio ora
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e6f74686572 = fermato senza un motivo ({ $reason })
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e756e65787065637465642e6572726f72 = qualcosa di imprevisto ha interrotto il trasferimento
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6661696c6564 = l'ultima verifica del backup ha trovato un problema di integrità del backup
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6d697373696e67 = nessuna verifica del backup è stata ancora completata
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e726573756c742e766572696669636174696f6e2e6f766572647565 = è passato troppo tempo dall'ultima verifica riuscita del backup
-
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = trasferimento interrotto: è già in corso un altro backup o ripristino.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e756e617661696c61626c65 = trasferimento interrotto: impossibile predisporre il backup o il ripristino.
@@ -8923,8 +8897,6 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e7265636f7264 = trasferi
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e73656c656374696f6e = trasferimento fermato: non è stato possibile confermare le registrazioni selezionate.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e74656d706f726172792e636f7079 = trasferimento fermato: la creazione di una copia temporanea non è riuscita.
-
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e746f6f6c2e726561736f6e = trasferimento fermato: { $reason }.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e756e66696e69736865642e776f726b = trasferimento fermato: il tuo diario ha ancora del lavoro non finito.
 

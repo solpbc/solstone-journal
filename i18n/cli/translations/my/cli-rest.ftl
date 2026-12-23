@@ -1328,32 +1328,6 @@ journal.cli.offload.guidance.tool = ထည့်သွင်းထားသည�
 
 journal.cli.offload.guidance.unfinished = ရွှေ့သိမ်းမှု မပြီးပါ။ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်ထားသည့် သက်ရောက်မှုများကို စစ်ပြီးမှ ထပ်စမ်းပါ။
 
-journal.cli.offload.result.archive.failed = ရွှေ့သိမ်းမှု၏ စုစည်းသိမ်းဆည်းသည့် အဆင့် မပြီးပါ
-
-journal.cli.offload.result.backup.failing = နောက်ဆုံး အရန်သိမ်းမှု မအောင်မြင်ပါ
-
-journal.cli.offload.result.backup.not.ready = အရန်သိမ်းရန် စီစဉ်မထားပါ သို့မဟုတ် အောင်မြင်သည့် အရန်သိမ်းမှု မပြီးသေးပါ
-
-journal.cli.offload.result.budget.already.satisfied = စက်တွင်း ရွှေ့သိမ်းနိုင်သည့် ပမာဏ ပြည့်ပြီးဖြစ်၍ နေရာလွတ်ရန် ဘာကိုမျှ မှတ်စရာမလိုပါ
-
-journal.cli.offload.result.budget.satisfied = စက်တွင်း ရွှေ့သိမ်းနိုင်သည့် ပမာဏပြည့်ရန် မီဒီယာ လုံလောက်စွာ မှတ်ထားပြီး
-
-journal.cli.offload.result.confirm.failed = စုစည်းသိမ်းထားသည့် ဖိုင်များ အရန်သိမ်းရာသို့ ရောက်ကြောင်း ရွှေ့သိမ်းမှုက အတည်မပြုနိုင်ပါ
-
-journal.cli.offload.result.confirm.tool.failed = ရွှေ့သိမ်းထားသည့် ဖိုင်စုကို အတည်ပြုသည့် စစ်ဆေးမှု မပြီးပါ
-
-journal.cli.offload.result.markable.media.exhausted = အကျုံးဝင်သည့် ဖိုင်အားလုံးကို စစ်ပြီးပါပြီ။ ယခု နေရာလွတ်ရန် ထပ်မှတ်၍မရပါ
-
-journal.cli.offload.result.other = အကြောင်းရင်း မပါဘဲ ရပ်သွားသည် ({ $reason })
-
-journal.cli.offload.result.unexpected.error = မမျှော်လင့်သည့် ပြဿနာကြောင့် ရွှေ့သိမ်းမှု ပြတ်တောက်သွားသည်
-
-journal.cli.offload.result.verification.failed = နောက်ဆုံး အရန်မိတ္တူ စစ်ဆေးမှုတွင် အရန်မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှု ပြဿနာ တွေ့သည်
-
-journal.cli.offload.result.verification.missing = အရန်မိတ္တူ စစ်ဆေးမှု တစ်ခုမျှ မပြီးသေးပါ
-
-journal.cli.offload.result.verification.overdue = အရန်မိတ္တူကို မကြာသေးမီက အောင်မြင်စွာ မစစ်ရသေးပါ
-
 journal.cli.offload.stopped.archive.activity.busy = ရွှေ့သိမ်းမှု ရပ်သွားသည်: အခြား အရန်သိမ်းမှု သို့မဟုတ် ပြန်လည်ရယူမှု လုပ်နေသည်။
 
 journal.cli.offload.stopped.archive.activity.unavailable = ရွှေ့သိမ်းမှု ရပ်သွားသည်: အရန်သိမ်းရန် သို့မဟုတ် ပြန်လည်ရယူရန် အလုပ်ကို မပြင်ဆင်နိုင်ပါ။
@@ -1435,8 +1409,6 @@ journal.cli.offload.stopped.record = ရွှေ့သိမ်းမှု ရ
 journal.cli.offload.stopped.selection = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွေးထားသည့် အသံဖိုင်များကို အတည်မပြုနိုင်ပါ။
 
 journal.cli.offload.stopped.temporary.copy = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ယာယီမိတ္တူ မပြုလုပ်နိုင်ပါ။
-
-journal.cli.offload.stopped.tool.reason = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $reason }။
 
 journal.cli.offload.stopped.unfinished.work = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဂျာနယ်တွင် မပြီးသေးသော အလုပ်ရှိသည်။
 
