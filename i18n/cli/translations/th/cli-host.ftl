@@ -2232,8 +2232,6 @@ journal.cli.host.service.inspect.service.health.directory = ตรวจสอ�
 
 journal.cli.host.service.inspect.service.journal.root = ตรวจสอบราก journal ของบริการ: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = ตรวจสอบยูนิต { $launchd } ที่ล้าสมัย: { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = การติดตั้งเปลี่ยนไประหว่างรอโฟลเดอร์ journal ใหม่
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } รับคำขอยกเลิกการโหลดแล้ว แต่บริการยังอยู่
@@ -2293,8 +2291,6 @@ journal.cli.host.service.metadata = ข้อมูลกำกับ: { $error 
 journal.cli.host.service.open.your.journal = เปิด journal ของคุณ: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = เปิด journal ของคุณ: { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = แยกวิเคราะห์ยูนิต { $launchd } ที่ล้าสมัย: { $error }
 
 journal.cli.host.service.port.invalid = ข้อผิดพลาด: พอร์ต "{ $value }" ไม่ถูกต้อง
 
@@ -2421,18 +2417,6 @@ journal.cli.host.service.service.was.not.installed = ยังไม่ได้
 journal.cli.host.service.sign.in.invalid = ข้อผิดพลาด: { $flag } ต้องใช้ { $literal } หรือ { $literal_3 }
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = ไฟล์ plist ของ { $launchd } ที่ล้าสมัยเปลี่ยนระหว่างล้าง จึงเก็บ { $path } ไว้
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = ยูนิต { $launchd } ที่ล้าสมัยมีป้ายกำกับจากที่อื่น
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = ยูนิต { $launchd } ที่ล้าสมัยมีฟิลด์โปรแกรมที่ขัดแย้งกัน
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = ยูนิต { $launchd } ที่ล้าสมัยไม่มีป้ายกำกับ
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = ยูนิต { $launchd } ที่ล้าสมัยไม่มีตัวเรียกใช้งาน
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = ยูนิต { $launchd } ที่ล้าสมัยมาจากที่อื่นหรือไม่รู้จัก
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = ยูนิต { $launchd } ที่ล้าสมัยไม่ใช่ดิกชันนารี
 
 journal.cli.host.service.state.running = สถานะ: กำลังทำงาน ({ $manager })
 

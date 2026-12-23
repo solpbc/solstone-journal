@@ -2340,8 +2340,6 @@ journal.cli.host.service.inspect.service.health.directory = Zustandsverzeichnis 
 
 journal.cli.host.service.inspect.service.journal.root = Journal-Wurzel des Dienstes untersuchen: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = veraltete { $launchd }-Unit untersuchen: { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = die Installation hat sich geändert, während auf den neuen Journal-Ordner gewartet wurde
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } hat die Entladeanfrage angenommen, aber der Dienst ist noch vorhanden
@@ -2401,8 +2399,6 @@ journal.cli.host.service.metadata = Metadaten: { $error }
 journal.cli.host.service.open.your.journal = öffne dein Journal: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = öffne dein Journal: { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = veraltete { $launchd }-Unit einlesen: { $error }
 
 journal.cli.host.service.port.invalid = Fehler: ungültiger Port '{ $value }'
 
@@ -2529,18 +2525,6 @@ journal.cli.host.service.service.was.not.installed = Dienst war nicht installier
 journal.cli.host.service.sign.in.invalid = Fehler: { $flag } erwartet { $literal } oder { $literal_3 }
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = veraltete { $launchd }-Plist hat sich bei der Bereinigung geändert. { $path } blieb erhalten
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = veraltete { $launchd }-Unit hat ein fremdes Label
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = veraltete { $launchd }-Unit hat widersprüchliche Programmfelder
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = veraltete { $launchd }-Unit hat kein Label
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = veraltete { $launchd }-Unit hat keinen Launcher
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = veraltete { $launchd }-Unit ist fremd oder unerkannt
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = veraltete { $launchd }-Unit enthält kein Dictionary
 
 journal.cli.host.service.state.running = Zustand: läuft ({ $manager })
 

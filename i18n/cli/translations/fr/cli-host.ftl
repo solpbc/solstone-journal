@@ -2474,8 +2474,6 @@ journal.cli.host.service.inspect.service.health.directory = examen du répertoir
 
 journal.cli.host.service.inspect.service.journal.root = examen de la racine du journal du service : { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = examen de l’unité { $launchd } périmée : { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = l’installation a changé pendant l’attente du nouveau dossier du journal
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } a accepté la demande de déchargement, mais le service est toujours présent
@@ -2535,8 +2533,6 @@ journal.cli.host.service.metadata = métadonnées : { $error }
 journal.cli.host.service.open.your.journal = ouvre ton journal : { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = ouvre ton journal : { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = analyse de l’unité { $launchd } périmée : { $error }
 
 journal.cli.host.service.port.invalid = erreur : port invalide "{ $value }"
 
@@ -2663,18 +2659,6 @@ journal.cli.host.service.service.was.not.installed = le service n’était pas i
 journal.cli.host.service.sign.in.invalid = erreur : { $flag } attend { $literal } ou { $literal_3 }
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = le plist { $launchd } périmé a changé pendant le nettoyage ; { $path } conservé
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = l’unité { $launchd } périmée porte un nom externe
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = l’unité { $launchd } périmée contient des champs de programme contradictoires
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = l’unité { $launchd } périmée n’a pas de nom
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = l’unité { $launchd } périmée n’a pas de lanceur
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = l’unité { $launchd } périmée est externe ou inconnue
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = l’unité { $launchd } périmée n’est pas un dictionnaire
 
 journal.cli.host.service.state.running = état : en cours d’exécution ({ $manager })
 

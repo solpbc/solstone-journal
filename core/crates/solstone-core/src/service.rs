@@ -1908,67 +1908,35 @@ fn cleanup_stale_launchd(home: &Path) -> Result<(), String> {
         if candidate != canonical && !stale_launchd_name(&candidate) {
             continue;
         }
-        let snapshot = read_unit_snapshot(&candidate).map_err(|error| {
-            display_for(
-                crate::host_locale(),
-                "journal.cli.host.service.inspect.stale.launchd.unit",
-                [("error", &(error))],
-            )
-        })?;
-        let value = plist::Value::from_reader_xml(snapshot.bytes.as_slice()).map_err(|error| {
-            display_for(
-                crate::host_locale(),
-                "journal.cli.host.service.parse.stale.launchd.unit",
-                [("error", &(error))],
-            )
-        })?;
-        let dictionary = value.as_dictionary().ok_or_else(|| {
-            render_for(
-                crate::host_locale(),
-                "journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary",
-                &[],
-            )
-        })?;
+        // The file's path says which of several agents stopped the install.
+        let refused = |truth| truth_error(OwnerCommand::Install, &candidate, &truth);
+        let snapshot =
+            read_unit_snapshot(&candidate).map_err(|error| refused(UnitTruth::Unknown(error)))?;
+        let value = plist::Value::from_reader_xml(snapshot.bytes.as_slice())
+            .map_err(|error| refused(UnitTruth::Unknown(error.to_string())))?;
+        let dictionary = value
+            .as_dictionary()
+            .ok_or_else(|| refused(UnitTruth::Foreign))?;
         let label = dictionary
             .get("Label")
             .and_then(plist::Value::as_string)
-            .ok_or_else(|| {
-                render_for(
-                    crate::host_locale(),
-                    "journal.cli.host.service.stale.launchd.unit.has.no.label",
-                    &[],
-                )
-            })?;
+            .ok_or_else(|| refused(UnitTruth::Foreign))?;
         if label != LABEL && !label.starts_with(&format!("{LABEL}.")) {
-            return Err(render_for(
-                crate::host_locale(),
-                "journal.cli.host.service.stale.launchd.unit.has.a.foreign.label",
-                &[],
-            ));
+            return Err(refused(UnitTruth::Foreign));
         }
         let arguments = dictionary
             .get("ProgramArguments")
             .and_then(plist::Value::as_array);
         let program = dictionary.get("Program").and_then(plist::Value::as_string);
         if arguments.is_some() && program.is_some() {
-            return Err(render_for(
-                crate::host_locale(),
-                "journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields",
-                &[],
-            ));
+            return Err(refused(UnitTruth::Foreign));
         }
         let launcher = arguments
             .and_then(|arguments| arguments.first())
             .and_then(plist::Value::as_string)
             .or(program)
             .map(PathBuf::from)
-            .ok_or_else(|| {
-                render_for(
-                    crate::host_locale(),
-                    "journal.cli.host.service.stale.launchd.unit.has.no.launcher",
-                    &[],
-                )
-            })?;
+            .ok_or_else(|| refused(UnitTruth::Foreign))?;
         let current_launchers = [
             home.join(".local/bin/journal"),
             home.join(".local/bin/solstone"),
@@ -1983,11 +1951,7 @@ fn cleanup_stale_launchd(home: &Path) -> Result<(), String> {
             Some("journal" | "solstone" | "sol")
         ) || !stale_launchd_managed(dictionary, label, &launcher)
         {
-            return Err(render_for(
-                crate::host_locale(),
-                "journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized",
-                &[],
-            ));
+            return Err(refused(UnitTruth::Foreign));
         }
         let launchers = [launcher.clone(), launcher.clone()];
         match observe_launchd_registration(label, &candidate, &launchers, program_only)? {
@@ -4284,6 +4248,37 @@ mod tests {
         assert!(!older.contains("launchctl"), "{older}");
         let main = stale_launchd_error(LABEL, foreign());
         assert!(main.contains("`launchctl kickstart -k "), "{main}");
+    }
+
+    #[test]
+    fn install_names_the_launch_agent_file_it_left_alone() {
+        const PLIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">BODY</plist>"#;
+        for body in [
+            "<string>not a service</string>",
+            "<dict></dict>",
+            "<dict><key>Label</key><string>com.example.other</string></dict>",
+            "<dict><key>Label</key><string>LABEL</string></dict>",
+            "<dict><key>Label</key><string>LABEL</string><key>Program</key><string>/opt/other</string></dict>",
+            "<dict><key>Label</key><string>LABEL</string><key>Program</key><string>/opt/journal</string><key>ProgramArguments</key><array><string>/opt/journal</string></array></dict>",
+            "<dict",
+        ] {
+            let home = tempfile::tempdir().unwrap();
+            let home = home.path().canonicalize().unwrap();
+            let agents = home.join("Library/LaunchAgents");
+            fs::create_dir_all(&agents).unwrap();
+            let file = agents.join(format!("{LABEL}.plist"));
+            let written = PLIST.replace("BODY", body).replace("LABEL", LABEL);
+            fs::write(&file, &written).unwrap();
+
+            let refusal = cleanup_stale_launchd(&home).unwrap_err();
+            assert!(
+                refusal.contains("`solstone journal service install`"),
+                "{body}: {refusal}"
+            );
+            assert!(refusal.contains(&path_display(&file)), "{body}: {refusal}");
+            assert_eq!(fs::read_to_string(&file).unwrap(), written);
+        }
     }
 
     #[cfg(feature = "full-tests")]

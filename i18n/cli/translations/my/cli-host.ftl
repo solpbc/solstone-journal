@@ -2192,8 +2192,6 @@ journal.cli.host.service.inspect.service.health.directory = ဝန်ဆော�
 
 journal.cli.host.service.inspect.service.journal.root = ဝန်ဆောင်မှု၏ ဂျာနယ် အမြစ်နေရာ စစ်ဆေးခြင်း။ { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = ဟောင်းနေသော { $launchd } ယူနစ် စစ်ဆေးခြင်း။ { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = ဂျာနယ် ဖိုင်လမ်းညွှန်အသစ်ကို စောင့်နေစဉ် ထည့်သွင်းမှု ပြောင်းသွားသည်။
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } က ဖြုတ်ချရန် တောင်းဆိုချက်ကို လက်ခံသော်လည်း ဝန်ဆောင်မှု ရှိနေဆဲ ဖြစ်သည်။
@@ -2253,8 +2251,6 @@ journal.cli.host.service.metadata = မက်တာဒေတာ။ { $error }
 journal.cli.host.service.open.your.journal = ဂျာနယ်ကို ဖွင့်ပါ: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = ဂျာနယ်ကို ဖွင့်ရန် { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = ဟောင်းနေသော { $launchd } ယူနစ်ကို ခွဲဖတ်ခြင်း။ { $error }
 
 journal.cli.host.service.port.invalid = အမှား။ ပေါ့တ် '{ $value }' မမှန်ပါ။
 
@@ -2381,18 +2377,6 @@ journal.cli.host.service.service.was.not.installed = ဝန်ဆောင်မ
 journal.cli.host.service.sign.in.invalid = အမှား။ { $flag } တွင် { $literal } သို့မဟုတ် { $literal_3 } လိုသည်။
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = ဟောင်းနေသော { $launchd } plist သည် ရှင်းလင်းနေစဉ် ပြောင်းသွားသည်။ { $path } ကို မပြောင်းဘဲ ထားခဲ့သည်။
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = ဟောင်းနေသော { $launchd } ယူနစ်တွင် အခြားစနစ်ပိုင် အမည် ပါသည်။
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = ဟောင်းနေသော { $launchd } ယူနစ်တွင် ပရိုဂရမ်အကွက်များ အချင်းချင်း မကိုက်ပါ။
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = ဟောင်းနေသော { $launchd } ယူနစ်တွင် အမည် မပါပါ။
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = ဟောင်းနေသော { $launchd } ယူနစ်တွင် စတင်ပေးသည့် ပရိုဂရမ် မပါပါ။
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = ဟောင်းနေသော { $launchd } ယူနစ်သည် အခြားစနစ်ပိုင် ဖြစ်သည် သို့မဟုတ် မသိရပါ။
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = ဟောင်းနေသော { $launchd } ယူနစ်သည် dictionary မဟုတ်ပါ။
 
 journal.cli.host.service.state.running = state: လည်ပတ်နေသည် ({ $manager })
 

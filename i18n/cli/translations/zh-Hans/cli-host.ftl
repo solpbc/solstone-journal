@@ -2258,8 +2258,6 @@ journal.cli.host.service.inspect.service.health.directory = 查看服务运行�
 
 journal.cli.host.service.inspect.service.journal.root = 查看服务的 journal 根目录：{ $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = 查看已过时的 { $launchd } 单元：{ $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = 等待新 journal 文件夹期间，安装发生了变化
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } 已接受卸载请求，但服务仍然存在
@@ -2319,8 +2317,6 @@ journal.cli.host.service.metadata = 元数据：{ $error }
 journal.cli.host.service.open.your.journal = 打开你的 journal：{ $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = 打开你的 journal：{ $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = 解析已过时的 { $launchd } 单元：{ $error }
 
 journal.cli.host.service.port.invalid = error: 无效的端口 '{ $value }'
 
@@ -2447,18 +2443,6 @@ journal.cli.host.service.service.was.not.installed = 服务未曾安装
 journal.cli.host.service.sign.in.invalid = 错误：{ $flag } 期望 { $literal } 或 { $literal_3 }
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = 已过时的 { $launchd } plist 在清理时发生变化；已保留 { $path }
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = 已过时的 { $launchd } 单元有一个外来标签
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = 已过时的 { $launchd } 单元的程序字段互相冲突
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = 已过时的 { $launchd } 单元没有标签
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = 已过时的 { $launchd } 单元没有启动器
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = 已过时的 { $launchd } 单元是外来的或无法识别
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = 已过时的 { $launchd } 单元不是字典
 
 journal.cli.host.service.state.running = 状态：正在运行（{ $manager }）
 

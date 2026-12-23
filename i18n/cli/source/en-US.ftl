@@ -10826,8 +10826,6 @@ journal.cli.host.service.inspect.service.health.directory = inspect service heal
 
 journal.cli.host.service.inspect.service.journal.root = inspect service journal root: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = inspect stale { $launchd } unit: { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = installation changed while waiting for the new journal folder
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } accepted the unload request, but the service is still present
@@ -10887,8 +10885,6 @@ journal.cli.host.service.metadata = metadata: { $error }
 journal.cli.host.service.open.your.journal = open your journal: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = open your journal: { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = parse stale { $launchd } unit: { $error }
 
 journal.cli.host.service.port.invalid = error: invalid port '{ $value }'
 
@@ -11037,18 +11033,6 @@ journal.cli.host.service.service.was.not.installed = service was not installed
 journal.cli.host.service.sign.in.invalid = error: { $flag } expects { $literal } or { $literal_3 }
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = stale { $launchd } plist changed during cleanup; preserved { $path }
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = stale { $launchd } unit has a foreign label
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = stale { $launchd } unit has conflicting program fields
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = stale { $launchd } unit has no label
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = stale { $launchd } unit has no launcher
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = stale { $launchd } unit is foreign or unrecognized
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = stale { $launchd } unit is not a dictionary
 
 journal.cli.host.service.state.running = state: running ({ $manager })
 

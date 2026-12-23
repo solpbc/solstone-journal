@@ -2338,8 +2338,6 @@ journal.cli.host.service.inspect.service.health.directory = सेवा की 
 
 journal.cli.host.service.inspect.service.journal.root = सेवा के जर्नल रूट की जाँच में त्रुटि: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = पुरानी { $launchd } यूनिट की जाँच में त्रुटि: { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = नए जर्नल फ़ोल्डर के इंतज़ार में इंस्टॉलेशन बदल गया।
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } ने अनलोड करने का अनुरोध स्वीकार किया, पर सेवा अब भी मौजूद है।
@@ -2399,8 +2397,6 @@ journal.cli.host.service.metadata = मेटाडेटा: { $error }
 journal.cli.host.service.open.your.journal = अपना जर्नल खोलें: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = अपना जर्नल खोलें: { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = पुरानी { $launchd } यूनिट का फ़ॉर्मैट पढ़ने में त्रुटि: { $error }
 
 journal.cli.host.service.port.invalid = त्रुटि: अमान्य पोर्ट '{ $value }'
 
@@ -2527,18 +2523,6 @@ journal.cli.host.service.service.was.not.installed = सेवा इंस्�
 journal.cli.host.service.sign.in.invalid = त्रुटि: { $flag } के लिए { $literal } या { $literal_3 } चाहिए
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = सफ़ाई के दौरान पुरानी { $launchd } plist बदल गई। { $path } जस की तस रखी गई।
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = पुरानी { $launchd } यूनिट का लेबल किसी और की यूनिट का है।
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = पुरानी { $launchd } यूनिट के प्रोग्राम फ़ील्ड एक-दूसरे से टकराते हैं।
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = पुरानी { $launchd } यूनिट में लेबल नहीं है।
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = पुरानी { $launchd } यूनिट में लॉन्चर नहीं है।
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = पुरानी { $launchd } यूनिट किसी और की है या पहचानी नहीं गई।
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = पुरानी { $launchd } यूनिट डिक्शनरी नहीं है।
 
 journal.cli.host.service.state.running = state: चल रही है ({ $manager })
 

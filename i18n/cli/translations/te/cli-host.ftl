@@ -2477,8 +2477,6 @@ journal.cli.host.service.inspect.service.health.directory = సర్వీస�
 
 journal.cli.host.service.inspect.service.journal.root = సర్వీస్ జర్నల్ రూట్ పరిశీలించలేకపోయాం: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = పాతబడిన { $launchd } యూనిట్ పరిశీలించలేకపోయాం: { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = కొత్త జర్నల్ ఫోల్డర్ కోసం వేచి ఉండగా ఇన్‌స్టాల్ మారింది
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } అన్‌లోడ్ అభ్యర్థనను అంగీకరించింది, కానీ సర్వీస్ ఇంకా ఉంది
@@ -2538,8 +2536,6 @@ journal.cli.host.service.metadata = మెటాడేటా: { $error }
 journal.cli.host.service.open.your.journal = మీ జర్నల్ తెరవండి: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = మీ జర్నల్ తెరవండి: { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = పాతబడిన { $launchd } యూనిట్ పార్స్: { $error }
 
 journal.cli.host.service.port.invalid = లోపం: పోర్ట్ తప్పు '{ $value }'
 
@@ -2666,18 +2662,6 @@ journal.cli.host.service.service.was.not.installed = సర్వీస్ ఇ�
 journal.cli.host.service.sign.in.invalid = లోపం: { $flag } కు { $literal } లేదా { $literal_3 } కావాలి
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = క్లీనప్ జరుగుతుండగా పాత { $launchd } plist మారింది. { $path } అలాగే ఉంది
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = పాత { $launchd } యూనిట్‌లో వేరే లేబుల్ ఉంది
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = పాత { $launchd } యూనిట్‌లోని ప్రోగ్రామ్ ఫీల్డ్‌లు ఒకదానితో ఒకటి సరిపోలడం లేదు
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = పాతబడిన { $launchd } యూనిట్‌కు లేబుల్ లేదు
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = పాతబడిన { $launchd } యూనిట్‌కు లాంచర్ లేదు
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = పాతబడిన { $launchd } యూనిట్ బయటిది లేదా గుర్తించనిది
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = పాతబడిన { $launchd } యూనిట్ డిక్షనరీ కాదు
 
 journal.cli.host.service.state.running = స్థితి: నడుస్తోంది ({ $manager })
 

@@ -2601,8 +2601,6 @@ journal.cli.host.service.inspect.service.health.directory = inspeccionar el dire
 
 journal.cli.host.service.inspect.service.journal.root = inspeccionar la raíz del diario del servicio: { $error }
 
-journal.cli.host.service.inspect.stale.launchd.unit = inspeccionar la unidad desactualizada de { $launchd }: { $error }
-
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = la instalación cambió mientras se esperaba la nueva carpeta del diario
 
 journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = { $launchd } aceptó la solicitud para retirar el servicio, pero el servicio sigue registrado
@@ -2662,8 +2660,6 @@ journal.cli.host.service.metadata = metadatos: { $error }
 journal.cli.host.service.open.your.journal = abre tu diario: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = abre tu diario: { $open }
-
-journal.cli.host.service.parse.stale.launchd.unit = analizar la unidad desactualizada de { $launchd }: { $error }
 
 journal.cli.host.service.port.invalid = error: puerto no válido '{ $value }'
 
@@ -2790,18 +2786,6 @@ journal.cli.host.service.service.was.not.installed = el servicio no estaba insta
 journal.cli.host.service.sign.in.invalid = error: { $flag } requiere { $literal } o { $literal_3 }
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = el plist desactualizado de { $launchd } cambió durante la limpieza; se conservó { $path }
-
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = la unidad desactualizada de { $launchd } tiene una etiqueta ajena
-
-journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = la unidad desactualizada de { $launchd } tiene campos de programa en conflicto
-
-journal.cli.host.service.stale.launchd.unit.has.no.label = la unidad desactualizada de { $launchd } no tiene etiqueta
-
-journal.cli.host.service.stale.launchd.unit.has.no.launcher = la unidad desactualizada de { $launchd } no tiene lanzador
-
-journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = la unidad desactualizada de { $launchd } es ajena o no se reconoce
-
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = la unidad desactualizada de { $launchd } no es un diccionario
 
 journal.cli.host.service.state.running = estado: en ejecución ({ $manager })
 
