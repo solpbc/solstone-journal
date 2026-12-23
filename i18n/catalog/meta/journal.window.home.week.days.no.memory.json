@@ -1,0 +1,21 @@
+{
+  "description": "Names the days of the week that have no memory on this page. days is the formatted list of weekday names.",
+  "context": "Journal window, a week's page, one line under the row of day marks.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "64d08686a85f958c6422efc2d87532474dbd1c711a2927c3f3bebb08fad49a1d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

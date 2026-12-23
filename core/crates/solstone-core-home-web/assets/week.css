@@ -81,19 +81,7 @@
   transform: rotate(45deg);
   background: var(--ink-soft);
 }
-.week-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-.week-legend-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.week-from-line, .week-left-out-notice, .week-said-unreadable {
+.week-missing-line, .week-left-out-notice, .week-said-unreadable {
   font-size: 0.95rem;
   color: var(--ink-soft);
   margin: 0;

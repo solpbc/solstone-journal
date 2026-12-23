@@ -3960,6 +3960,10 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, couldn't be read
 
+journal.window.home.week.days.no.memory = no memory here from { $days }.
+
+journal.window.home.week.days.nothing.shared = nothing in your journal from { $days }.
+
 journal.window.home.week.days.unready = { $quantity ->
         [one] { $days } wasn't ready in time.
        *[other] { $days } weren't ready in time.
@@ -12081,16 +12085,6 @@ journal.window.home.week.card.next.choose = your next week comes once you choose
 
 journal.window.home.week.card.unchecked = your week couldn't be checked.
 
-journal.window.home.week.cell.left.out = in your journal, no memory on this page
-
-journal.window.home.week.cell.memory = a memory from this day
-
-journal.window.home.week.cell.not.ready = wasn't ready in time
-
-journal.window.home.week.cell.nothing.shared = nothing in your journal
-
-journal.window.home.week.cell.unreadable = couldn't be read
-
 journal.window.home.week.day.long.friday = friday
 
 journal.window.home.week.day.long.monday = monday
@@ -12122,8 +12116,6 @@ journal.window.home.week.day.short.wed = wed
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }and{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = from{ $slot1 }{ $days }.
 
 journal.window.home.week.days.unreadable = something from{ $slot1 }{ $days }{ $slot2 }couldn't be read.
 

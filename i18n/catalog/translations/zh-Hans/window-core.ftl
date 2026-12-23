@@ -2587,16 +2587,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day }，{ $le
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }，无法读取
 
-journal.window.home.week.cell.left.out = 在你的 journal 里，这一页没有记忆
-
-journal.window.home.week.cell.memory = 这一天的一条记忆
-
-journal.window.home.week.cell.not.ready = 没有及时准备好
-
-journal.window.home.week.cell.nothing.shared = 你的 journal 里没有内容
-
-journal.window.home.week.cell.unreadable = 无法读取
-
 journal.window.home.week.day.activities.summary = { $quantity ->
    *[other] 这一天的活动（{ $count }）
 
@@ -2635,8 +2625,6 @@ journal.window.home.week.day.short.wed = 周三
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }和{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = 从{ $slot1 }{ $days }。
 
 journal.window.home.week.days.heading = 逐日
 

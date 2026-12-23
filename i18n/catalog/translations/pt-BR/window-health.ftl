@@ -4224,16 +4224,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, não foi possível ler
 
-journal.window.home.week.cell.left.out = no seu diário, sem lembrança nesta página
-
-journal.window.home.week.cell.memory = uma lembrança deste dia
-
-journal.window.home.week.cell.not.ready = não ficou pronto a tempo
-
-journal.window.home.week.cell.nothing.shared = nada no seu diário
-
-journal.window.home.week.cell.unreadable = não foi possível ler
-
 journal.window.home.week.day.activities.summary =
     { $quantity ->
         [one] atividades neste dia ({ $count })
@@ -4274,8 +4264,6 @@ journal.window.home.week.day.short.wed = qua
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }e{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = de{ $slot1 }{ $days }.
 
 journal.window.home.week.days.heading = dia a dia
 

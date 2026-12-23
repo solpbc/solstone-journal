@@ -2145,16 +2145,6 @@ journal.window.home.week.card.next.choose = tu próximo resumen semanal llega cu
 
 journal.window.home.week.card.unchecked = no se pudo revisar tu semana.
 
-journal.window.home.week.cell.left.out = en tu diario, ningún recuerdo en esta página
-
-journal.window.home.week.cell.memory = un recuerdo de este día
-
-journal.window.home.week.cell.not.ready = no estuvo listo a tiempo
-
-journal.window.home.week.cell.nothing.shared = nada en tu diario
-
-journal.window.home.week.cell.unreadable = no se pudo leer
-
 journal.window.home.week.day.long.friday = viernes
 
 journal.window.home.week.day.long.monday = lunes
@@ -2186,8 +2176,6 @@ journal.window.home.week.day.short.wed = mié
 journal.window.home.week.day.short.with.number = { $weekday}{ $slot1}{ $day}
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }y{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = de{ $slot1 }{ $days }.
 
 journal.window.home.week.days.unreadable = algo de{ $slot1 }{ $days }{ $slot2 }no se pudo leer.
 

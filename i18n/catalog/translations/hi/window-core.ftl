@@ -2635,16 +2635,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, पढ़ा नहीं जा सका
 
-journal.window.home.week.cell.left.out = आपके जर्नल में है, इस पेज पर कोई याद नहीं
-
-journal.window.home.week.cell.memory = इस दिन की एक याद
-
-journal.window.home.week.cell.not.ready = समय पर तैयार नहीं हुआ
-
-journal.window.home.week.cell.nothing.shared = आपके जर्नल में कुछ नहीं
-
-journal.window.home.week.cell.unreadable = पढ़ा नहीं जा सका
-
 journal.window.home.week.day.activities.summary = { $quantity ->
     [one] इस दिन की गतिविधियाँ (1)
    *[other] इस दिन की गतिविधियाँ ({ $count })
@@ -2683,8 +2673,6 @@ journal.window.home.week.day.short.wed = बुध
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }और{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = { $days }{ $slot1 }की सामग्री।
 
 journal.window.home.week.days.heading = दिन-ब-दिन
 

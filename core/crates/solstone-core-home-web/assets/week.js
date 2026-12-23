@@ -251,21 +251,9 @@
       html += '</div>';
     }
 
-    // Legend
-    if (model.legend && model.legend.length > 0) {
-      html += '<div class="week-legend">';
-      model.legend.forEach(function (l) {
-        html += '<div class="week-legend-item">';
-        html += '<span class="week-cell-mark ' + esc(l.state) + `" aria-hidden="true"></span>`;
-        html += '<span>' + esc(l.label) + '</span>';
-        html += '</div>';
-      });
-      html += '</div>';
-    }
-
-    // From-line
-    if (model.from_line) {
-      html += '<p class="week-from-line">' + esc(model.from_line) + '</p>';
+    // The days without a memory. A full week needs no line: the dots show it.
+    if (model.missing_line) {
+      html += '<p class="week-missing-line">' + esc(model.missing_line) + '</p>';
     }
 
     // Notice

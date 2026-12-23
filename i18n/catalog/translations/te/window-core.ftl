@@ -2662,16 +2662,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, చదవలేకపోయింది
 
-journal.window.home.week.cell.left.out = జ్ఞాపకం మీ జర్నల్‌లో ఉంది, ఈ పేజీలో లేదు
-
-journal.window.home.week.cell.memory = ఈ తేదీ నుండి ఒక జ్ఞాపకం
-
-journal.window.home.week.cell.not.ready = సమయానికి సిద్ధం కాలేదు
-
-journal.window.home.week.cell.nothing.shared = మీ జర్నల్‌లో ఏమీ లేదు
-
-journal.window.home.week.cell.unreadable = చదవలేకపోయింది
-
 journal.window.home.week.day.activities.summary =
     { $quantity ->
         [one] ఈ రోజు కార్యకలాపాలు (1)
@@ -2711,8 +2701,6 @@ journal.window.home.week.day.short.wed = బుధ
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }మరియు{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = { $days }{ $slot1 } నుండి.
 
 journal.window.home.week.days.heading = రోజు వారీగా
 

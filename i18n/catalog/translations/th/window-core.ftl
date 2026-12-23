@@ -2452,16 +2452,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day } อ่านข้อมูลไม่ได้
 
-journal.window.home.week.cell.left.out = มีข้อมูลใน journal ของคุณ แต่ไม่มีความทรงจำในหน้านี้
-
-journal.window.home.week.cell.memory = ความทรงจำจากวันนั้น
-
-journal.window.home.week.cell.not.ready = พร้อมไม่ทันเวลา
-
-journal.window.home.week.cell.nothing.shared = ไม่มีข้อมูลใน journal ของคุณ
-
-journal.window.home.week.cell.unreadable = อ่านข้อมูลไม่ได้
-
 journal.window.home.week.day.activities.summary = { $quantity ->
    *[other] กิจกรรมของวันนั้น ({ $count })
 }
@@ -2499,8 +2489,6 @@ journal.window.home.week.day.short.wed = พ.
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }และ{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = จาก{ $slot1 }{ $days }
 
 journal.window.home.week.days.heading = แต่ละวัน
 

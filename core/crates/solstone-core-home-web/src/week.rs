@@ -9,6 +9,7 @@ use axum::extract::Path as AxumPath;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_convey_http::cant_open::cant_open_response_for;
@@ -21,12 +22,8 @@ use solstone_core_home::weekly::{Said, WeekJudgment, judge, page_model_in, week_
 
 use crate::Clock;
 
-fn owner_year(journal: &Path, now: Timestamp) -> i32 {
-    i32::from(
-        solstone_core_home::HomeContext::new(journal, now)
-            .local_date()
-            .year(),
-    )
+fn owner_today(journal: &Path, now: Timestamp) -> Date {
+    solstone_core_home::HomeContext::new(journal, now).local_date()
 }
 
 #[derive(Deserialize)]
@@ -106,8 +103,8 @@ pub async fn week_api(
 
     spawn_blocking_response(OwnerReadRole::HomeWeek, move || {
         let now = clock.now();
-        let year = owner_year(&journal_root, now);
-        match page_model_in(&journal_root, &week, year, &is_moment, locale) {
+        let today = owner_today(&journal_root, now);
+        match page_model_in(&journal_root, &week, today, &is_moment, locale) {
             Ok(model) => Json(model).into_response(),
             Err(WeekJudgment::Absent) => cant_open_response_for(
                 locale,
@@ -153,8 +150,8 @@ pub async fn week_leave_out(
 
     let res = tokio::task::spawn_blocking(move || {
         let now = clock.now();
-        let year = owner_year(&journal_root, now);
-        let saved = save_left_out(&journal_root, &week, req, year, is_moment, locale);
+        let today = owner_today(&journal_root, now);
+        let saved = save_left_out(&journal_root, &week, req, today, is_moment, locale);
         // Every call queues the page, changed or not, so a retry after a lost
         // queue puts search right.
         let queued = queue_week_page(&journal_root, &week);
@@ -217,7 +214,7 @@ pub fn save_left_out(
     journal_root: &Path,
     week: &str,
     req: LeaveOutRequest,
-    current_year: i32,
+    today: Date,
     is_moment: fn(&str) -> bool,
     locale: &str,
 ) -> Result<Value, (StatusCode, &'static str)> {
@@ -279,7 +276,7 @@ pub fn save_left_out(
 
     drop(guard);
 
-    page_model_in(journal_root, week, current_year, &is_moment, locale).map_err(|_| {
+    page_model_in(journal_root, week, today, &is_moment, locale).map_err(|_| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
             "journal.window.link.read.error",

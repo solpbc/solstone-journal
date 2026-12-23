@@ -2787,16 +2787,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday }{ $legacy_space }
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, lecture impossible
 
-journal.window.home.week.cell.left.out = dans ton journal, aucun souvenir sur cette page
-
-journal.window.home.week.cell.memory = un souvenir de ce jour
-
-journal.window.home.week.cell.not.ready = pas prêt à temps
-
-journal.window.home.week.cell.nothing.shared = rien dans ton journal
-
-journal.window.home.week.cell.unreadable = lecture impossible
-
 journal.window.home.week.day.activities.summary = { $quantity ->
     [one] activité de ce jour ({ $count })
     [many] activités de ce jour ({ $count })
@@ -2836,8 +2826,6 @@ journal.window.home.week.day.short.wed = mer.
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }et{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = de{ $slot1 }{ $days }.
 
 journal.window.home.week.days.heading = jour par jour
 

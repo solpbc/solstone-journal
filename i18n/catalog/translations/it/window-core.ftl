@@ -2505,16 +2505,6 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, non è stato possibile leggerlo
 
-journal.window.home.week.cell.left.out = nel tuo diario, nessun ricordo in questa pagina
-
-journal.window.home.week.cell.memory = un ricordo di questo giorno
-
-journal.window.home.week.cell.not.ready = non era pronto in tempo
-
-journal.window.home.week.cell.nothing.shared = niente nel tuo diario
-
-journal.window.home.week.cell.unreadable = non è stato possibile leggerlo
-
 journal.window.home.week.day.long.friday = venerdì
 
 journal.window.home.week.day.long.monday = lunedì
@@ -2546,8 +2536,6 @@ journal.window.home.week.day.short.wed = mer
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }e{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = da{ $slot1 }{ $days }.
 
 journal.window.home.week.days.unreadable = qualcosa da{ $slot1 }{ $days },{ $slot2 }non è stato possibile leggerlo.
 

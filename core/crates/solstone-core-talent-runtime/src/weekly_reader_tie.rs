@@ -122,14 +122,12 @@ fn producer_week_opens_in_the_reader() {
 
         let model = page_model(root.path(), &start_day, 2026, &|_| false).unwrap();
         let cells = model["cells"].as_array().unwrap();
-        let legend = model["legend"].as_array().unwrap();
         let doc_days = doc["days"].as_array().unwrap();
         assert_eq!(cells.len(), 7);
         assert_eq!(doc_days.len(), 7);
         for (offset, cell) in cells.iter().enumerate() {
             assert_eq!(cell["state"], doc_days[offset]["state"]);
             assert_eq!(cell["state"].as_str().unwrap(), chunk[offset].1);
-            assert!(legend.iter().any(|item| item["state"] == cell["state"]));
             let name = cell["accessible_name"].as_str().unwrap();
             let phrase = name.split_once(", ").map(|(_, phrase)| phrase).unwrap();
             assert!(!phrase.is_empty());

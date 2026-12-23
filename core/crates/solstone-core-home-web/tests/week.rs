@@ -141,7 +141,10 @@ async fn week_api_serves_valid_page_model() {
     assert_eq!(model["day"], "20260809");
     assert_eq!(model["title"], "week of august 9");
     assert_eq!(model["cells"].as_array().expect("cells").len(), 7);
-    assert_eq!(model["from_line"], "from monday.");
+    assert_eq!(
+        model["missing_line"],
+        "nothing in your journal from sunday, tuesday, wednesday, thursday, friday and saturday."
+    );
     let rows = model["rows"].as_array().expect("rows");
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0]["day_label"], "mon 10");

@@ -2453,16 +2453,6 @@ journal.window.home.week.cell.accessible.unknown = { $day } ရက်၊ { $week
 
 journal.window.home.week.cell.accessible.unreadable = { $day } ရက်၊ { $weekday }။ ဖတ်မရပါ
 
-journal.window.home.week.cell.left.out = ဂျာနယ်ထဲတွင် ရှိသည်။ ဤစာမျက်နှာတွင် အမှတ်တရ မရှိပါ
-
-journal.window.home.week.cell.memory = ဤရက်မှ အမှတ်တရတစ်ခု
-
-journal.window.home.week.cell.not.ready = အချိန်မီ အဆင်သင့် မဖြစ်ခဲ့ပါ
-
-journal.window.home.week.cell.nothing.shared = ဂျာနယ်ထဲတွင် ဘာမှ မရှိပါ
-
-journal.window.home.week.cell.unreadable = ဖတ်မရပါ
-
 journal.window.home.week.day.activities.summary = { $quantity ->
    *[other] ဤရက်၏ လုပ်ဆောင်ချက်များ ({ $count })
 }
@@ -2500,8 +2490,6 @@ journal.window.home.week.day.short.wed = ဟူး
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }နှင့်{ $slot2 }{ $last }
-
-journal.window.home.week.days.from = { $days }{ $slot1 }မှ ဖြစ်သည်။
 
 journal.window.home.week.days.heading = ရက်အလိုက်
 

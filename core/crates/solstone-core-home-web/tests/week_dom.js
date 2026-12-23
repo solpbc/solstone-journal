@@ -667,8 +667,8 @@ async function runTests() {
     assert.strictEqual(title.textContent, primaryModel.title, 'exact title');
     const intro = surface.querySelector('.week-intro');
     assert.strictEqual(intro.textContent, primaryModel.intro, 'exact intro');
-    const fromLine = surface.querySelector('.week-from-line');
-    assert.strictEqual(fromLine.textContent, primaryModel.from_line, 'exact from_line');
+    const missingLine = surface.querySelector('.week-missing-line');
+    assert.strictEqual(missingLine.textContent, primaryModel.missing_line, 'exact missing_line');
 
     // 7 cells with role="img" and accessible names
     const cells = surface.querySelectorAll('.week-cell');
@@ -1213,8 +1213,7 @@ async function runTests() {
       title: 'week of march 8',
       intro: intro,
       cells: [],
-      legend: [],
-      from_line: null,
+      missing_line: null,
       rows: [{
         key: 'mem',
         text: markup,

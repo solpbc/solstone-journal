@@ -1,0 +1,21 @@
+{
+  "description": "Names the days of the week your journal holds nothing from. days is the formatted list of weekday names.",
+  "context": "Journal window, a week's page, one line under the row of day marks.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "85295986c7ec3d61907a1c9e6364fb0543c2c6fb14aa7f5f701f1c59c5312e57",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

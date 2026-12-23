@@ -1201,7 +1201,8 @@ pub fn page_model(
     current_year: i32,
     is_moment: &dyn Fn(&str) -> bool,
 ) -> Result<Value, WeekJudgment> {
-    page_model_in(journal, day, current_year, is_moment, ENGLISH)
+    let today = jiff::civil::date(i16::try_from(current_year).unwrap_or(i16::MAX), 12, 31);
+    page_model_in(journal, day, today, is_moment, ENGLISH)
 }
 
 #[allow(
@@ -1211,19 +1212,20 @@ pub fn page_model(
 pub fn page_model_in(
     journal: &Path,
     day: &str,
-    current_year: i32,
+    today: Date,
     is_moment: &dyn Fn(&str) -> bool,
     locale: &str,
 ) -> Result<Value, WeekJudgment> {
     let mut trusted = match judge(journal, day) {
         WeekJudgment::Page(t) => t,
         WeekJudgment::Absent if has_factual_week_data(journal, day) => {
-            return factual_page_model_in(journal, day, current_year, locale);
+            return factual_page_model_in(journal, day, today, locale);
         }
         other => return Err(other),
     };
 
     recheck_said(journal, &mut trusted.said);
+    let current_year = i32::from(today.year());
     let start_date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
     let title = format_week_title(start_date, current_year, locale);
 
@@ -1328,9 +1330,9 @@ pub fn page_model_in(
         .unwrap_or(Value::Null);
     let said_model = said_model(&trusted.said, left_out_keys, start_date, locale);
 
-    let mut present_states = BTreeSet::new();
     let mut cells = Vec::with_capacity(7);
-    let mut memory_day_names = Vec::new();
+    let mut left_out_day_names = Vec::new();
+    let mut nothing_shared_day_names = Vec::new();
     let mut unreadable_day_names = Vec::new();
     let mut not_ready_day_names = Vec::new();
 
@@ -1346,15 +1348,16 @@ pub fn page_model_in(
             .map(|m| m.key.as_str());
         let cell_state = resolve_day_cell_state(d.state.as_str(), memory_key, left_out_keys);
 
-        present_states.insert(cell_state);
-
         let accessible_status = match cell_state {
-            "memory" => {
-                memory_day_names.push(weekday.clone());
-                "memory"
+            "memory" => "memory",
+            "not_on_page" => {
+                left_out_day_names.push(weekday.clone());
+                "left.out"
             }
-            "not_on_page" => "left.out",
-            "nothing_shared" => "nothing.shared",
+            "nothing_shared" => {
+                nothing_shared_day_names.push(weekday.clone());
+                "nothing.shared"
+            }
             "unreadable" => {
                 unreadable_day_names.push(weekday.clone());
                 "unreadable"
@@ -1374,35 +1377,32 @@ pub fn page_model_in(
         }));
     }
 
-    let mut legend = Vec::new();
-    for (state, label) in [
-        ("memory", "journal.window.home.week.cell.memory"),
-        ("not_on_page", "journal.window.home.week.cell.left.out"),
-        (
-            "nothing_shared",
-            "journal.window.home.week.cell.nothing.shared",
-        ),
-        ("unreadable", "journal.window.home.week.cell.unreadable"),
-        ("not_ready", "journal.window.home.week.cell.not.ready"),
-    ] {
-        if present_states.contains(state) {
-            legend.push(json!({
-                "state": state,
-                "label": text(locale, label),
-            }));
+    // Only the days without a memory are named: the dots and the rows below
+    // already show the others. An empty week says so in its intro, so there
+    // only a day with something wrong is worth naming.
+    let mut missing_parts = Vec::new();
+    if shown_count > 0 || shown_quotes > 0 {
+        for (id, names) in [
+            (
+                "journal.window.home.week.days.no.memory",
+                &left_out_day_names,
+            ),
+            (
+                "journal.window.home.week.days.nothing.shared",
+                &nothing_shared_day_names,
+            ),
+        ] {
+            if !names.is_empty() {
+                missing_parts.push(strings(
+                    locale,
+                    id,
+                    [("days", &format_days_conjunction(names, locale))],
+                ));
+            }
         }
     }
-
-    let mut from_parts = Vec::new();
-    if !memory_day_names.is_empty() {
-        from_parts.push(strings(
-            locale,
-            "journal.window.home.week.days.from",
-            [("days", &format_days_conjunction(&memory_day_names, locale))],
-        ));
-    }
     if !unreadable_day_names.is_empty() {
-        from_parts.push(strings(
+        missing_parts.push(strings(
             locale,
             "journal.window.home.week.days.unreadable",
             [(
@@ -1413,7 +1413,7 @@ pub fn page_model_in(
     }
     if !not_ready_day_names.is_empty() {
         let count = not_ready_day_names.len() as i64;
-        from_parts.push(render(
+        missing_parts.push(render(
             locale,
             "journal.window.home.week.days.unready",
             &[
@@ -1426,10 +1426,10 @@ pub fn page_model_in(
         ));
     }
 
-    let from_line = if from_parts.is_empty() {
+    let missing_line = if missing_parts.is_empty() {
         Value::Null
     } else {
-        Value::String(from_parts.join(" "))
+        Value::String(missing_parts.join(" "))
     };
 
     let nav = trusted_neighbors(journal, day);
@@ -1471,8 +1471,7 @@ pub fn page_model_in(
         "day": day,
         "intro": intro,
         "cells": cells,
-        "legend": legend,
-        "from_line": from_line,
+        "missing_line": missing_line,
         "rows": rows,
         "week_days": week_days,
         "said": said_model,
@@ -1739,11 +1738,11 @@ fn factual_activity_has_live_source(
 fn factual_page_model_in(
     journal: &Path,
     day: &str,
-    current_year: i32,
+    today: Date,
     locale: &str,
 ) -> Result<Value, WeekJudgment> {
     let start_date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
-    let title = format_week_title(start_date, current_year, locale);
+    let title = format_week_title(start_date, i32::from(today.year()), locale);
     let enabled_facets = solstone_core_facets::observe_declared_facet_inventory(journal)
         .map(|inv| inv.enabled)
         .unwrap_or_default();
@@ -1751,8 +1750,7 @@ fn factual_page_model_in(
     let peek_label = text(locale, "journal.window.home.week.peek.moment");
 
     let mut rows = Vec::new();
-    let mut memory_day_names = Vec::new();
-    let mut shown_days = 0_usize;
+    let mut shown = BTreeSet::new();
 
     for offset in 0..7_i64 {
         let Ok(date) = start_date.checked_add(jiff::Span::new().days(offset)) else {
@@ -1819,8 +1817,7 @@ fn factual_page_model_in(
         if summary_text.trim().is_empty() {
             continue;
         }
-        shown_days += 1;
-        memory_day_names.push(weekday_name(date, locale));
+        shown.insert(date);
         let day_label = short_day_label(date, locale);
         let peek_href = activity_href(facet, &d, &id, false);
         let menu_href = activity_href(facet, &d, &id, true);
@@ -1842,16 +1839,22 @@ fn factual_page_model_in(
         return Err(WeekJudgment::Absent);
     }
 
-    let intro = format_week_intro_in(shown_days, 0, locale)
+    let intro = format_week_intro_in(shown.len(), 0, locale)
         .map(Value::String)
         .unwrap_or(Value::Null);
-    let from_line = if memory_day_names.is_empty() {
+    // A week still under way has days that haven't come yet, not missing ones.
+    let missing_day_names = (0..7_i64)
+        .filter_map(|offset| start_date.checked_add(jiff::Span::new().days(offset)).ok())
+        .filter(|date| *date < today && !shown.contains(date))
+        .map(|date| weekday_name(date, locale))
+        .collect::<Vec<_>>();
+    let missing_line = if shown.is_empty() || missing_day_names.is_empty() {
         Value::Null
     } else {
         Value::String(strings(
             locale,
-            "journal.window.home.week.days.from",
-            [("days", &format_days_conjunction(&memory_day_names, locale))],
+            "journal.window.home.week.days.no.memory",
+            [("days", &format_days_conjunction(&missing_day_names, locale))],
         ))
     };
 
@@ -1860,8 +1863,7 @@ fn factual_page_model_in(
         "day": day,
         "intro": intro,
         "cells": [],
-        "legend": [],
-        "from_line": from_line,
+        "missing_line": missing_line,
         "rows": rows,
         "week_days": week_days,
         "said": Value::Null,
@@ -2201,12 +2203,10 @@ mod tests {
             "wednesday 11, nothing in your journal"
         );
 
-        let legend = model["legend"].as_array().unwrap();
-        assert_eq!(legend.len(), 2);
-        assert_eq!(legend[0]["state"], "memory");
-        assert_eq!(legend[1]["state"], "nothing_shared");
-
-        assert_eq!(model["from_line"], "from sunday, monday and tuesday.");
+        assert_eq!(
+            model["missing_line"],
+            "nothing in your journal from wednesday, thursday, friday and saturday."
+        );
         assert_eq!(model["rows"].as_array().unwrap().len(), 3);
     }
 
@@ -2240,7 +2240,7 @@ mod tests {
     }
 
     #[test]
-    fn from_line_conjunctions_and_omission() {
+    fn missing_line_conjunctions() {
         assert_eq!(format_days_conjunction(&["sunday"], ENGLISH), "sunday");
         assert_eq!(
             format_days_conjunction(&["sunday", "monday"], ENGLISH),
@@ -2253,7 +2253,7 @@ mod tests {
     }
 
     #[test]
-    fn from_line_variants_and_all_nothing_shared() {
+    fn missing_line_variants_and_all_nothing_shared() {
         let root = TempDir::new().unwrap();
 
         // 1 unreadable
@@ -2274,7 +2274,10 @@ mod tests {
         );
         write(root.path(), "reflections/weekly/20260308.json", &json1);
         let m1 = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
-        assert_eq!(m1["from_line"], "something from monday couldn't be read.");
+        assert_eq!(
+            m1["missing_line"],
+            "something from monday couldn't be read."
+        );
 
         // 2 unreadable
         days = (0..7)
@@ -2295,7 +2298,7 @@ mod tests {
         write(root.path(), "reflections/weekly/20260308.json", &json2);
         let m2 = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
         assert_eq!(
-            m2["from_line"],
+            m2["missing_line"],
             "something from monday and tuesday couldn't be read."
         );
 
@@ -2317,7 +2320,7 @@ mod tests {
         );
         write(root.path(), "reflections/weekly/20260308.json", &json3);
         let m3 = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
-        assert_eq!(m3["from_line"], "sunday wasn't ready in time.");
+        assert_eq!(m3["missing_line"], "sunday wasn't ready in time.");
 
         // 2 not ready ("weren't")
         days = (0..7)
@@ -2337,9 +2340,12 @@ mod tests {
         );
         write(root.path(), "reflections/weekly/20260308.json", &json4);
         let m4 = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
-        assert_eq!(m4["from_line"], "sunday and monday weren't ready in time.");
+        assert_eq!(
+            m4["missing_line"],
+            "sunday and monday weren't ready in time."
+        );
 
-        // All nothing_shared -> from_line is null
+        // All nothing_shared -> missing_line is null
         days = (0..7)
             .map(|i| {
                 let d = format!("202603{:02}", 8 + i);
@@ -2352,8 +2358,72 @@ mod tests {
         );
         write(root.path(), "reflections/weekly/20260308.json", &json5);
         let m5 = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
-        assert!(m5["from_line"].is_null());
+        assert!(m5["missing_line"].is_null());
         assert_eq!(m5["intro"], "nothing from this week is on this page.");
+    }
+
+    #[test]
+    fn a_memory_from_every_day_names_no_days() {
+        let root = TempDir::new().unwrap();
+        let mut week: Value = serde_json::from_str(&valid_week_json("20260308")).unwrap();
+        let memory = week["memories"][0].clone();
+        week["memories"] = (0..7)
+            .map(|i| {
+                let day = format!("202603{:02}", 8 + i);
+                let mut memory = memory.clone();
+                memory["id"] = json!(format!("m{i}"));
+                memory["key"] = json!(format!("k{i}"));
+                memory["day"] = json!(day);
+                memory["source"]["briefing_day"] = json!(day);
+                memory["source"]["uri"] =
+                    json!(format!("sol://chronicle/{day}/talents/morning_briefing"));
+                memory
+            })
+            .collect();
+        week["days"] = (0..7)
+            .map(|i| json!({"day": format!("202603{:02}", 8 + i), "state": "memory", "memory_id": format!("m{i}")}))
+            .collect();
+        write(
+            root.path(),
+            "reflections/weekly/20260308.json",
+            &week.to_string(),
+        );
+
+        let model = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
+        assert_eq!(model["intro"], "your week, a memory from each of 7 days.");
+        assert!(model["missing_line"].is_null());
+        for cell in model["cells"].as_array().unwrap() {
+            let name = cell["accessible_name"].as_str().unwrap();
+            assert!(name.ends_with(", a memory from this day"), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_week_without_a_reflection_names_only_days_that_have_passed() {
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "facets/work/facet.json",
+            r#"{"name":"work","title":"Work"}"#,
+        );
+        write(
+            root.path(),
+            "facets/work/activities/20260309.jsonl",
+            r#"{"id":"a1","title":"Repair proposal","description":"Rowan proposed a repair.","source":"user"}"#,
+        );
+        let missing = |today: Date| {
+            page_model_in(root.path(), "20260308", today, &|_| false, ENGLISH).unwrap()
+                ["missing_line"]
+                .clone()
+        };
+        assert_eq!(
+            missing(jiff::civil::date(2026, 3, 11)),
+            "no memory here from sunday and tuesday."
+        );
+        assert_eq!(
+            missing(jiff::civil::date(2026, 4, 1)),
+            "no memory here from sunday, tuesday, wednesday, thursday, friday and saturday."
+        );
     }
 
     #[test]
@@ -2385,7 +2455,10 @@ mod tests {
             model["cells"][0]["accessible_name"],
             "sunday 8, in your journal, no memory on this page"
         );
-        assert_eq!(model["from_line"], "from monday and tuesday.");
+        assert_eq!(
+            model["missing_line"],
+            "no memory here from sunday. nothing in your journal from wednesday, thursday, friday and saturday."
+        );
 
         // All memories left out (N=0)
         keys.insert("83bb27460e2148f3".to_string());
