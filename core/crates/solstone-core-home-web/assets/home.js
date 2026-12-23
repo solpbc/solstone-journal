@@ -41,6 +41,8 @@
     let at = 0;
     let moving = false;
     let still = null;
+    // Our own redraw is laid out next, and no one has touched the page.
+    let drew = false;
     // After a back, the router holds the page at the place it was left until
     // the reader's first input, or for this long.
     let restoring = window.solRouter?.arrival?.() === 'pop';
@@ -120,15 +122,19 @@
     }
 
     function hold() {
+      const ours = drew;
+      drew = false;
       if (moving || restoring) return;
       if (!seen.length) { wait(); return; }
       const now = window.scrollY || 0;
       const page = document.scrollingElement || document.documentElement;
       // Something else has moved the page since: the reader, a focus, or the
       // browser's own anchoring. That stands, so look again rather than undo it.
+      // In our own redraw it can only be the anchoring, which may have followed
+      // something the reader wasn't on: what is remembered says where they were.
       // A page that got too short for the place it was at is no one's move. The
       // end of a page can be part of a pixel past what its whole height says.
-      if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
+      if (!ours && Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
       const here = finder();
       const found = standing(here);
       if (!found) { look(); return; }
@@ -187,7 +193,7 @@
     // Part of the page was drawn again. Watching afresh always reports once,
     // after the whole change is laid out and before it is seen, even when the
     // page came out the same height.
-    return { check() { watcher.unobserve(root); watcher.observe(root); } };
+    return { check() { drew = !moving; watcher.unobserve(root); watcher.observe(root); } };
   }
 
   function mountHome(ctx) {

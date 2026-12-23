@@ -836,7 +836,7 @@ function placed({ y = 500, arrival = null, observes = true } = {}) {
     querySelectorAll: (selector) => (selector.startsWith('[data-') ? lists : [...elements, ...lists.flatMap((list) => list.rows)]),
     querySelector: () => row,
   };
-  home.keepPlace(ctx, root);
+  const place = home.keepPlace(ctx, root);
   return {
     window, make,
     // The page gets this much shorter, and the browser clamps where it was.
@@ -850,6 +850,8 @@ function placed({ y = 500, arrival = null, observes = true } = {}) {
     fire: (type) => (on[type] || []).forEach((fn) => fn()),
     rest: (ms = 150) => timers.splice(0).forEach((timer) => { if (timer && timer.ms <= ms) timer.fn(); }),
     resize: () => act(resized),
+    // The page was drawn again by the view itself, and is now laid out.
+    redrawn: () => act(() => { place.check(); resized(); }),
     top: (el) => el.getBoundingClientRect().top,
   };
 }
@@ -1230,13 +1232,45 @@ const places = {
   'two lists that push off the same way are told apart'() {
     const six = ['one', 'two', 'three', 'four', 'five', 'six'];
     const p = placed();
-    p.list('calendar', -700, ['someone'], 6);
+    p.list('names', -240, six, 6);
+    p.list('calendar', 400, ['someone'], 6);
+    p.fire('wheel'); p.rest();
+    p.list('names', -240 + 92, ['new', ...six], 6);
+    p.list('calendar', 400 + 92, ['someone'], 6);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 592, 'held by its own list, not by the one drawn after it');
+  },
+  'a list held on a page too short for it finds its way back'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed({ y: 4000 });
     p.list('names', -240, six, 6);
     p.fire('wheel'); p.rest();
-    p.list('calendar', -700, ['someone', 'someone else'], 6);
-    p.list('names', -240 + 92, ['new', ...six], 6);
+    p.list('names', -240, ['new', ...six], 6);
+    p.shorten(500);
     p.resize();
-    assert.strictEqual(p.window.scrollY, 592, 'the list being read moved down by the one above it');
+    assert.strictEqual(p.window.scrollY, 3700, 'control: the page cannot reach');
+    p.shorten(-500);
+    p.resize();
+    assert.strictEqual(p.window.scrollY, 4000);
+  },
+  'in a redraw of the page\'s own, a browser that followed something else is put right'() {
+    const six = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const p = placed();
+    p.list('names', -56, six, 6); // the fourth is being read, at 220
+    p.fire('wheel'); p.rest();
+    p.list('names', -56 + 120, ['new', ...six], 6);
+    p.window.scrollY = 620; // the browser kept to the list, not to the name
+    p.redrawn();
+    assert.strictEqual(p.window.scrollY, 712);
+
+    p.window.scrollY = 650; // a move with no redraw is someone's, and stands
+    p.resize(); p.rest();
+    assert.strictEqual(p.window.scrollY, 650);
+
+    p.fire('touchstart');
+    p.window.scrollY = 400; // so does the reader's during one
+    p.redrawn();
+    assert.strictEqual(p.window.scrollY, 400);
   },
   'words that arrive are held by too'() {
     const p = placed();
