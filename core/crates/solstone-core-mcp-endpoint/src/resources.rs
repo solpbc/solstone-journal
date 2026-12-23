@@ -15,7 +15,7 @@ use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_indexer_query::AdmittedCategory;
-use solstone_core_journal_io::paths::{PathOrDay, iter_segments_skipping_unreadable_streams};
+use solstone_core_journal_io::paths::Segment;
 use solstone_core_mcp_audit::{Admission, AuditCoordinates, Outcome, ToolName, result_shape};
 use solstone_core_observe_audio::{MAX_CLIP_DURATION_MS, MIN_CLIP_DURATION_MS};
 
@@ -987,7 +987,7 @@ fn resolve_segment_reference(
         message: "resource not found".to_owned(),
     };
     if crate::names::is_name(reference) {
-        return crate::names::resolve_segment(journal_root, reference).ok_or_else(not_found);
+        return crate::names::resolve_segment(journal_root, reference).map_err(segment_error);
     }
     match codec()
         .resolve_segment_or_span(reference, principal.connection, snapshot.generation)
@@ -998,6 +998,34 @@ fn resolve_segment_reference(
             ResourceError::InvalidParams("pass a single segment reference, not a span".to_owned()),
         ),
         _ => Err(not_found()),
+    }
+}
+
+fn segment_at(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    address: &SegmentAddress,
+) -> Result<Segment, ResourceError> {
+    crate::may_see::segment_at(
+        journal_root,
+        snapshot,
+        &address.day,
+        &address.stream,
+        &address.segment,
+    )
+    .map_err(segment_error)
+}
+
+fn segment_error(error: ToolError) -> ResourceError {
+    match error {
+        ToolError::FileUnreadable => ResourceError::Failed {
+            reason: "unreadable",
+            message: "the journal could not read this segment".to_owned(),
+        },
+        _ => ResourceError::NotFound {
+            reason: "not_found",
+            message: "resource not found".to_owned(),
+        },
     }
 }
 
@@ -1014,16 +1042,7 @@ fn read_screen_resource(
         message: "resource not found".to_owned(),
     };
     let address = resolve_segment_reference(journal_root, principal, snapshot, reference)?;
-    let segment =
-        iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&address.day))
-            .map_err(|_| not_found())?
-            .into_iter()
-            .find(|segment| {
-                segment
-                    .record_identity()
-                    .is_ok_and(|id| id.stream == address.stream && id.name == address.segment)
-            })
-            .ok_or_else(not_found)?;
+    let segment = segment_at(journal_root, snapshot, &address)?;
     if segment
         .path()
         .join("glow.json")
@@ -1125,16 +1144,7 @@ fn read_audio_resource(
         message: "resource not found".to_owned(),
     };
     let address = resolve_segment_reference(journal_root, principal, snapshot, reference)?;
-    let segment =
-        iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&address.day))
-            .map_err(|_| not_found())?
-            .into_iter()
-            .find(|segment| {
-                segment
-                    .record_identity()
-                    .is_ok_and(|id| id.stream == address.stream && id.name == address.segment)
-            })
-            .ok_or_else(not_found)?;
+    let segment = segment_at(journal_root, snapshot, &address)?;
     if segment
         .path()
         .join("glow.json")

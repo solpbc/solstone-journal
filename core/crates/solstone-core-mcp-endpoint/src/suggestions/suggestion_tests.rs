@@ -1404,7 +1404,7 @@ fn speaker_suggestion_status_uses_only_admitted_voice_evidence() {
 
 #[test]
 fn anonymous_speaker_label_shapes_do_not_validate_guesses() {
-    use solstone_core_journal_io::paths::{PathOrDay, iter_segments_skipping_unreadable_streams};
+    use solstone_core_journal_io::paths::{PathOrDay, iter_segments};
     set_test_suggestions_ready(true);
     for shape in [
         "absent",
@@ -1442,7 +1442,7 @@ fn anonymous_speaker_label_shapes_do_not_validate_guesses() {
             "090000_300",
             &[("09:00:10", "A synthetic sentence")],
         );
-        let segment = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day("20261114"))
+        let segment = iter_segments(root, PathOrDay::Day("20261114"))
             .unwrap()
             .pop()
             .unwrap();

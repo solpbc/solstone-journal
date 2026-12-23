@@ -9156,7 +9156,9 @@ mod tests {
         assert_eq!(scanned[0].types, vec!["folder_activity"]);
         assert!(!screen_ranges.is_empty());
         assert!(
-            solstone_core_system::activity_state::active_facets(root.path(), day).is_empty(),
+            solstone_core_system::activity_state::active_facets(root.path(), day)
+                .unwrap()
+                .is_empty(),
             "activity-only folder segments must not wake daily facet talents"
         );
         let work = inspect_day(

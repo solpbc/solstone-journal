@@ -67,6 +67,13 @@ pub(crate) fn allows_source_release(
     }
 }
 
+/// Whether an indexed file is there, or may be, and can't be opened.
+pub(crate) fn cant_be_opened(journal_root: &Path, path: &str) -> bool {
+    let rel = path.strip_prefix("chronicle/").unwrap_or(path);
+    std::fs::File::open(journal_root.join("chronicle").join(rel))
+        .is_err_and(|error| !solstone_core_journal_io::is_not_there(&error))
+}
+
 pub(crate) fn check_indexed_source_release(journal_root: &Path, path: &str) -> bool {
     let rel_path = path.strip_prefix("chronicle/").unwrap_or(path);
     let parts: Vec<&str> = rel_path.split('/').collect();

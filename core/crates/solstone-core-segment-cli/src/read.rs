@@ -9,7 +9,7 @@ use solstone_core_cli_copy as copy;
 use solstone_core_format::segment::{is_date_key, segment_parse};
 use solstone_core_segment::{
     DEFAULT_STREAM, DirEntryKind, Segment, SegmentIdentityError, StreamLocation, list_days,
-    list_dir_entries, list_segments, list_segments_in, read_stream_record, read_text,
+    list_dir_entries, list_segments, list_segments_in, read_bytes, read_stream_record, read_text,
 };
 use solstone_core_time::{day_key, parse_day};
 
@@ -234,6 +234,26 @@ fn require_discovered(
     })
 }
 
+/// The segments on `day` whose marker says they are in `stream`'s chain, with
+/// that marker. A damaged marker names no chain.
+fn chain_segments(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+) -> Result<Vec<(Segment, Value)>, String> {
+    let mut found = Vec::new();
+    for segment in list_segments(journal, day).map_err(|error| error.to_string())? {
+        let bytes = read_bytes(segment.path().join("stream.json"), Vec::new())
+            .map_err(|error| error.to_string())?;
+        if let Ok(marker) = serde_json::from_slice::<Value>(&bytes)
+            && marker_stream(&marker) == Some(stream)
+        {
+            found.push((segment, marker));
+        }
+    }
+    Ok(found)
+}
+
 pub(crate) fn successors(
     journal: &Path,
     day: &str,
@@ -242,13 +262,9 @@ pub(crate) fn successors(
     locale: &str,
 ) -> Result<Vec<SegmentLocation>, String> {
     let mut result = Vec::new();
-    for (scan_day, _) in list_days(journal).unwrap_or_default() {
-        for candidate in list_segments(journal, &scan_day).unwrap_or_default() {
-            let Ok(Some(marker)) = read_marker(candidate.path()) else {
-                continue;
-            };
-            if marker_stream(&marker) != Some(stream)
-                || marker.get("prev_day").and_then(Value::as_str) != Some(day)
+    for (scan_day, _) in list_days(journal).map_err(|error| error.to_string())? {
+        for (candidate, marker) in chain_segments(journal, &scan_day, stream)? {
+            if marker.get("prev_day").and_then(Value::as_str) != Some(day)
                 || marker.get("prev_segment").and_then(Value::as_str) != Some(segment)
             {
                 continue;
@@ -269,12 +285,8 @@ fn next_segment(
 ) -> Result<Option<SegmentLocation>, String> {
     let days = std::iter::once(day.to_owned()).chain(next_day(day));
     for scan_day in days {
-        for candidate in list_segments(journal, &scan_day).unwrap_or_default() {
-            let Ok(Some(marker)) = read_marker(candidate.path()) else {
-                continue;
-            };
-            if marker_stream(&marker) == Some(stream)
-                && marker.get("prev_day").and_then(Value::as_str) == Some(day)
+        for (candidate, marker) in chain_segments(journal, &scan_day, stream)? {
+            if marker.get("prev_day").and_then(Value::as_str) == Some(day)
                 && marker.get("prev_segment").and_then(Value::as_str) == Some(segment)
             {
                 return Ok(Some(require_discovered(&scan_day, &candidate, locale)?));
@@ -305,27 +317,19 @@ fn chain_location(
     day: &str,
     stream: &str,
     segment: &str,
-) -> Option<SegmentLocation> {
-    list_segments(journal, day)
-        .ok()?
-        .into_iter()
-        .find_map(|candidate| {
-            if candidate.key() != segment {
-                return None;
-            }
-            let Ok(Some(marker)) = read_marker(candidate.path()) else {
-                return None;
-            };
-            (marker_stream(&marker) == Some(stream))
-                .then(|| require_discovered(day, &candidate, copy::ENGLISH).ok())
-                .flatten()
-        })
+) -> Result<Option<SegmentLocation>, String> {
+    Ok(chain_segments(journal, day, stream)?
+        .iter()
+        .filter(|(candidate, _)| candidate.key() == segment)
+        .find_map(|(candidate, _)| require_discovered(day, candidate, copy::ENGLISH).ok()))
 }
 
 enum PreviousLink {
     None,
     Present(String),
     Missing(String),
+    /// Whether it is there couldn't be read, and why.
+    Unread(String, String),
 }
 
 impl PreviousLink {
@@ -334,16 +338,17 @@ impl PreviousLink {
             Self::None => "(none)".to_owned(),
             Self::Present(path) => path.clone(),
             Self::Missing(path) => format!("{path} [MISSING]"),
+            Self::Unread(path, _) => format!("{path} [UNREADABLE]"),
         }
     }
 
     fn line(&self, locale: &str) -> String {
         match self {
             Self::None => copy::render_for(locale, "journal.cli.segment.inspect.prev.none", &[]),
-            Self::Present(path) => copy::display_for(
+            Self::Present(said) | Self::Unread(_, said) => copy::display_for(
                 locale,
                 "journal.cli.segment.inspect.prev",
-                [("previous", path)],
+                [("previous", said)],
             ),
             Self::Missing(path) => copy::display_for(
                 locale,
@@ -369,8 +374,9 @@ fn previous_link(
         .unwrap_or(&location.day);
     let path = format!("{day}/{stream}/{previous}");
     match chain_location(journal, day, stream, previous) {
-        Some(previous_location) if previous_location.path.is_dir() => PreviousLink::Present(path),
-        _ => PreviousLink::Missing(path),
+        Ok(Some(previous)) if previous.path.is_dir() => PreviousLink::Present(path),
+        Ok(_) => PreviousLink::Missing(path),
+        Err(why) => PreviousLink::Unread(path, why),
     }
 }
 
@@ -428,14 +434,8 @@ fn resolve_forward(
         .and_then(|seq| seq.checked_add(1))
     {
         let mut candidates = Vec::new();
-        for (scan_day, _) in list_days(journal).unwrap_or_default() {
-            for candidate in list_segments(journal, &scan_day).unwrap_or_default() {
-                let Ok(Some(candidate_marker)) = read_marker(candidate.path()) else {
-                    continue;
-                };
-                if marker_stream(&candidate_marker) != Some(stream) {
-                    continue;
-                }
+        for (scan_day, _) in list_days(journal).map_err(|error| error.to_string())? {
+            for (candidate, candidate_marker) in chain_segments(journal, &scan_day, stream)? {
                 if candidate_marker.get("seq").and_then(Value::as_u64) != Some(target_seq) {
                     continue;
                 }
@@ -543,7 +543,8 @@ pub(crate) fn checks_in(journal: &Path, location: &SegmentLocation, locale: &str
                 .and_then(Value::as_str),
         ) {
             (Some(day), Some(segment)) => match chain_location(journal, day, stream, segment) {
-                Some(previous) if previous.path.is_dir() => (
+                Err(why) => (false, why),
+                Ok(Some(previous)) if previous.path.is_dir() => (
                     true,
                     copy::render_for(locale, "journal.cli.segment.check.chain.previous", &[]),
                 ),
@@ -735,7 +736,7 @@ pub(crate) fn list_output(
     json_output: bool,
 ) -> Result<String, String> {
     let locale = crate::output_locale(json_output);
-    let mut segments = list_segments(journal, day).unwrap_or_default();
+    let mut segments = list_segments(journal, day).map_err(|error| format!("{error}\n"))?;
     segments.retain(|segment| stream_filter.is_none_or(|stream| segment.stream().matches(stream)));
     // The reference leaves equal segment keys in filesystem order.  Make that
     // unspecified cross-stream case deterministic with the stream tie-breaker.
@@ -1016,7 +1017,8 @@ pub(crate) fn day_segments(
         return Ok(Vec::new());
     };
     let mut segments = Vec::new();
-    for segment in list_segments_in(journal, &day_path).unwrap_or_default() {
+    let listed = list_segments_in(journal, &day_path).map_err(|error| format!("{error}\n"))?;
+    for segment in listed {
         segments.push(require_discovered(day, &segment, locale)?);
     }
     segments.sort_by(|left, right| {

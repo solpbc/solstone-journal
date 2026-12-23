@@ -12,22 +12,192 @@
 //! one caller.
 
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::path::Path;
 
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::body_records::BODY_RECORDS_FILE;
-use solstone_core_journal_io::paths::Segment;
+use solstone_core_journal_io::paths::{
+    DEFAULT_STREAM, PathOrDay, Segment, day_path, is_day_key, read_day_segments, segment_key_os,
+};
 
 use crate::body_source::BodyHides;
-use solstone_core_indexer_query::ConnectionBoundary;
+use solstone_core_format::content::body_records::BODY_RECORD_STREAMS;
+use solstone_core_format::content::segment_items::{home_source, social_source};
+use solstone_core_format::content::strava_body::STRAVA_STREAM;
+use solstone_core_indexer_query::{AdmittedCategory, ConnectionBoundary, ConnectionScope};
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
 
 use crate::dispatch::{
-    activity_source_boundary, available_facets, live_allows, segment_assignment_probe_path,
-    segment_boundary,
+    DispatchError, activity_source_boundary, available_facets, live_allows,
+    segment_assignment_probe_path, segment_boundary,
 };
 use crate::permissions::ConnectionReadSnapshot;
+use crate::tools::ToolError;
+use solstone_core_transcripts::{SegmentClock, segment_clock};
+
+/// Whether a connection is told that a folder of recordings couldn't be read.
+///
+/// ⛔ Only one that sees the whole journal. Which facets a recording is in is
+/// written inside its folder, so for one limited to some facets the folder
+/// can't be judged: it gets what reads, and no word of the rest.
+pub(crate) fn told_of_unread(snapshot: &ConnectionReadSnapshot) -> bool {
+    snapshot.scope == ConnectionScope::WholeJournal
+}
+
+/// [`told_of_unread`] for one stream's folder on a day. Never of a source the
+/// lists don't show, one this connection has no permission for, or body data
+/// the owner hid that day: each reads as not there.
+pub(crate) fn told_of_unread_stream(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    day: &str,
+    stream: &str,
+) -> bool {
+    if !told_of_unread(snapshot) || solstone_core_segment::is_calendar_stream(journal_root, stream)
+    {
+        return false;
+    }
+    if is_body_stream(stream) {
+        return crate::body_source::holds_body(snapshot)
+            && !BodyHides::read(journal_root).day_hidden(day);
+    }
+    let probe = segment_assignment_probe_path(day, stream, "000000_0");
+    // Kinds whose folders a list never mentions to a connection without them.
+    let own_kind = if social_source(stream) {
+        Some(AdmittedCategory::Social)
+    } else if home_source(stream) {
+        Some(AdmittedCategory::Home)
+    } else if solstone_core_segment::may_be_glow_stream(journal_root, stream) {
+        Some(AdmittedCategory::Glows)
+    } else {
+        None
+    };
+    segment_boundary(snapshot, None).is_some_and(|boundary| {
+        own_kind.is_none_or(|kind| boundary.categories().contains(&kind))
+            && FacetDeclarationSet::from_journal(journal_root).is_ok_and(|declarations| {
+                let source = classify_source(journal_root, &probe, Some(stream), &declarations);
+                boundary.allows_scope(&source)
+            })
+    })
+}
+
+/// The segment a reference names. Only its own stream's folder is opened, so
+/// another that can't be read never hides it.
+pub(crate) fn segment_at(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    day: &str,
+    stream: &str,
+    name: &str,
+) -> Result<Segment, ToolError> {
+    if !is_day_key(day) {
+        return Err(ToolError::ReferenceNotFound);
+    }
+    let unread = || match told_of_unread_stream(journal_root, snapshot, day, stream) {
+        true => ToolError::FileUnreadable,
+        false => ToolError::ReferenceNotFound,
+    };
+    let listed = read_day_segments(journal_root, PathOrDay::Day(day), |folder| folder == stream)
+        .map_err(|_| unread())?;
+    let named = |segment: &Segment| {
+        (segment.record_identity()).is_ok_and(|id| id.stream == stream && id.name == name)
+    };
+    match listed.segments.into_iter().find(named) {
+        Some(found) if !is_shut(&found) => Ok(found),
+        None if listed.unread.is_empty() => Err(ToolError::ReferenceNotFound),
+        _ => Err(unread()),
+    }
+}
+
+/// Whether a segment's folder is there and can't be looked into.
+pub(crate) fn is_shut(segment: &Segment) -> bool {
+    segment.path().join("glow.json").try_exists().is_err()
+}
+
+/// Whether a stream holds body records or Strava workouts.
+pub(crate) fn is_body_stream(stream: &str) -> bool {
+    BODY_RECORD_STREAMS.contains(&stream) || stream == STRAVA_STREAM
+}
+
+/// A day's segments for a list of what was recorded, and how many of the day's
+/// folders it couldn't read and may say so. What `admits` turns away isn't
+/// counted: it is asked with a source, and with the clock of the one recording
+/// when that is all that couldn't be read.
+///
+/// A day that can't be opened is an error for every connection that lists it.
+/// It says nothing of what is in the day, and an empty answer would read as a
+/// quiet one.
+pub(crate) fn listed_day(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    day: &str,
+    admits: impl Fn(&str, Option<&SegmentClock>) -> bool,
+) -> Result<(Vec<Segment>, usize), DispatchError> {
+    listed(journal_root, snapshot, day, |_| true, admits)
+}
+
+/// [`listed_day`] for one stream and span of the day, opening no other stream.
+/// A recording outside the span is still listed.
+pub(crate) fn listed_stream(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    day: &str,
+    stream: &str,
+    (from, to): (u32, u32),
+) -> Result<(Vec<Segment>, usize), DispatchError> {
+    let (mut segments, unread) = listed(
+        journal_root,
+        snapshot,
+        day,
+        |folder| folder == stream,
+        |found, clock| found == stream && clock.is_none_or(|clock| clock.overlaps(from, to)),
+    )?;
+    segments.retain(|segment| {
+        segment
+            .record_identity()
+            .is_ok_and(|id| id.stream == stream)
+    });
+    Ok((segments, unread))
+}
+
+fn listed(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    day: &str,
+    opens: impl Fn(&OsStr) -> bool,
+    admits: impl Fn(&str, Option<&SegmentClock>) -> bool,
+) -> Result<(Vec<Segment>, usize), DispatchError> {
+    let unreadable = || DispatchError::Tool(ToolError::FileUnreadable);
+    let day_dir = day_path(journal_root, day, false).map_err(|_| unreadable())?;
+    let mut listed = read_day_segments(journal_root, PathOrDay::Directory(&day_dir), opens)
+        .map_err(|_| unreadable())?;
+    let mut unread = 0;
+    let mut count = |stream: &str, clock: Option<SegmentClock>| {
+        let told = admits(stream, clock.as_ref())
+            && told_of_unread_stream(journal_root, snapshot, day, stream);
+        unread += usize::from(told);
+    };
+    for (path, _) in &listed.unread {
+        let Some(folder) = (path.strip_prefix(&day_dir).ok()).and_then(|rel| rel.iter().next())
+        else {
+            return Err(unreadable());
+        };
+        match segment_key_os(folder) {
+            Some(key) => count(DEFAULT_STREAM, segment_clock(key)),
+            None => count(folder.to_str().unwrap_or_default(), None),
+        }
+    }
+    listed.segments.retain(|segment| {
+        let shut = is_shut(segment);
+        if shut && let Ok(id) = segment.record_identity() {
+            count(id.stream, segment_clock(id.name));
+        }
+        !shut
+    });
+    Ok((listed.segments, unread))
+}
 
 /// Whether a connection sees one activity record.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -370,12 +540,14 @@ fn segment_scope_within(
 /// segments, so an activity made of them has sources out of its reach on
 /// every ask. Only a settled no answers true: a whole-journal connection, no
 /// segments at all, and a segment whose scope can't be decided answer false.
+/// One that can't be looked into counts as not there.
 pub(crate) fn segments_all_out_of_scope(
     journal_root: &Path,
     snapshot: &ConnectionReadSnapshot,
     day: &str,
     segments: &[Segment],
 ) -> bool {
+    let segments: Vec<_> = segments.iter().filter(|one| !is_shut(one)).collect();
     if segments.is_empty()
         || matches!(
             snapshot.scope,

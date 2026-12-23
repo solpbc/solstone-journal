@@ -106,7 +106,7 @@ pub use calendar::{
     is_activity_only_folder_dir, is_activity_only_folder_segment, is_backfill_stream,
     is_calendar_segment, is_calendar_stream, is_email_stream, is_folder_stream, is_obsidian_stream,
     is_photos_stream, is_screenshots_stream, is_syncing_source_name, is_syncing_source_stream,
-    setup_completed_at_ms, stream_arrived_as_history_on_day,
+    may_be_glow_stream, setup_completed_at_ms, stream_arrived_as_history_on_day,
 };
 pub use content_name::{
     ContentName, ContentNameError, RESERVED_SEGMENT_FILENAMES, is_reserved_name,
@@ -139,9 +139,9 @@ pub use segment_dir::{
     segment_live, segment_removed, stream_segment_dir, tombstone_matches_cid,
 };
 pub use solstone_core_journal_io::{
-    DEFAULT_STREAM, DirEntryKind, LockOptions, PathOrDay, RecordIdentity, Segment,
+    DEFAULT_STREAM, DirEntryKind, LockOptions, PathError, PathOrDay, RecordIdentity, Segment,
     SegmentIdentityError, StreamLocation, check_record_identities, day_path, hold_lock,
-    iter_segments, list_dir_entries, read_text,
+    is_not_there, iter_segments, list_dir_entries, read_bytes, read_text,
 };
 pub use source_mutation::{hold_agent_memory_mutation, hold_source_mutation};
 pub use stream_record::{

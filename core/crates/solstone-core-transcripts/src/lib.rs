@@ -19,7 +19,7 @@ use solstone_core_format::content::{
     produce_raw_percept_chunks_by_shape, produce_screen_talent_raw_screen_chunks,
 };
 use solstone_core_format::segment::segment_parse;
-use solstone_core_journal_io::paths::{PathOrDay, StreamLocation, iter_segments};
+use solstone_core_journal_io::paths::{PathOrDay, StreamLocation, is_not_there, read_day_segments};
 use solstone_core_memory_original::{OriginalRead, read_original};
 
 pub mod derived_speech;
@@ -256,6 +256,9 @@ pub struct SourceCounts {
 pub struct MemoryContext {
     pub sources: Vec<solstone_core_format::content::ConsumedOriginal>,
     pub incomplete: bool,
+    /// A folder or transcript file of the day couldn't be read, so what was
+    /// recorded can be more than the text says.
+    pub unread: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -590,6 +593,7 @@ fn cluster_with_projection_and_memory(
     // cluster.py:794-797 checks it. Native reads stay non-creating: native think creates
     // day directories before dispatch, while an owner's read must not create chronicle state.
     if !day_dir.is_dir() {
+        memory.unread = all_segments(root, day, None).1;
         return (
             ScreenTranscript::plain(format!("Day folder not found: {}", day_dir.display())),
             SourceCounts::default(),
@@ -716,8 +720,12 @@ pub fn cluster_period_with_projection_and_memory(
     stream: Option<&str>,
     projection: PerceptProjection,
 ) -> (ScreenTranscript, SourceCounts, MemoryContext) {
-    let mut memory = MemoryContext::default();
-    let Some(segment) = find_segment(root, day, key, stream) else {
+    let (segment, unread) = find_segment(root, day, key, stream);
+    let mut memory = MemoryContext {
+        unread,
+        ..MemoryContext::default()
+    };
+    let Some(segment) = segment else {
         return (
             ScreenTranscript::plain(format!("Segment folder not found: {day}/{key}")),
             SourceCounts::default(),
@@ -734,7 +742,8 @@ pub fn cluster_period_with_projection_and_memory(
         PerceptProjection::ScreenTalent | PerceptProjection::TerminalSense
     ) && sources.percepts)
         .then(|| {
-            let prior = all_segments(root, day)
+            let prior = all_segments(root, day, None)
+                .0
                 .into_iter()
                 .filter(|other| other.stream == segment.stream && other.key < segment.key)
                 .max_by(|left, right| left.key.cmp(&right.key));
@@ -871,12 +880,18 @@ fn cluster_span_with_projection(
         })
 }
 
+/// The segments a span names that weren't found, and whether some of the day
+/// couldn't be read, where they may be.
 #[derive(Debug)]
-pub struct MissingSegments(pub Vec<String>);
+pub struct MissingSegments(pub Vec<String>, pub bool);
 
 impl fmt::Display for MissingSegments {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Segment directories not found: {}", self.0.join(", "))
+        write!(f, "Segment directories not found: {}", self.0.join(", "))?;
+        if self.1 {
+            write!(f, ". {UNREAD_NOTICE}")?;
+        }
+        Ok(())
     }
 }
 
@@ -922,7 +937,7 @@ pub fn speech_evidence_for_span(
         candidate_labels: None,
         strava_tiles: false,
     };
-    let (entries, _) = span_entries(
+    let (entries, memory) = span_entries(
         root,
         day,
         span,
@@ -931,6 +946,9 @@ pub fn speech_evidence_for_span(
         PerceptProjection::SpeechEvidence,
     )
     .map_err(|error| error.to_string())?;
+    if memory.unread {
+        return Err(UNREAD_NOTICE.to_owned());
+    }
     entries
         .into_iter()
         .filter_map(|entry| entry.speech_evidence)
@@ -951,17 +969,11 @@ pub fn span_has_meeting_evidence(
         return false;
     }
     let stream = stream.filter(|stream| !stream.is_empty());
-    let segments = all_segments(root, day);
+    let segments = all_segments(root, day, stream).0;
     span.iter().any(|key| {
         segments
             .iter()
-            .find(|segment| {
-                segment.key == *key
-                    && match stream {
-                        Some(stream) => segment.stream.matches(stream),
-                        None => !segment.is_body_window(),
-                    }
-            })
+            .find(|segment| segment.key == *key && (stream.is_some() || !segment.is_body_window()))
             .is_some_and(|segment| segment_has_meeting_evidence(segment, day, include_speech))
     })
 }
@@ -1086,18 +1098,22 @@ fn span_entries(
 ) -> Result<(Vec<Entry>, MemoryContext), MissingSegments> {
     let mut found = Vec::new();
     let mut missing = Vec::new();
+    let mut unread = false;
     for key in span {
-        match find_segment(root, day, key, stream) {
+        let (segment, unsure) = find_segment(root, day, key, stream);
+        unread |= unsure;
+        match segment {
             Some(segment) => found.push(segment),
             None => missing.push((*key).to_owned()),
         }
     }
     if !missing.is_empty() {
-        return Err(MissingSegments(missing));
+        return Err(MissingSegments(missing, unread));
     }
     let marked = (projection == PerceptProjection::StoryScreenAge && sources.percepts).then(|| {
         let prior = found.first().and_then(|first| {
-            all_segments(root, day)
+            all_segments(root, day, None)
+                .0
                 .into_iter()
                 .filter(|segment| segment.stream == first.stream && segment.key < first.key)
                 .max_by(|left, right| left.key.cmp(&right.key))
@@ -1112,7 +1128,10 @@ fn span_entries(
             true,
         )
     });
-    let mut memory = MemoryContext::default();
+    let mut memory = MemoryContext {
+        unread,
+        ..MemoryContext::default()
+    };
     let mut entries = found
         .iter()
         .flat_map(|segment| {
@@ -1146,13 +1165,13 @@ pub fn cluster_range(
         DateTime::strptime("%Y%m%d%H%M%S", format!("{day_key}{start}")).map_err(range_error)?;
     let end = DateTime::strptime("%Y%m%d%H%M%S", format!("{day_key}{end}")).map_err(range_error)?;
     let stream = stream.filter(|stream| !stream.is_empty());
-    let segments = all_segments(root, day);
+    let (segments, unread) = all_segments(root, day, stream);
     if let Some(stream) = stream
-        && !segments
-            .iter()
-            .any(|segment| segment.stream.matches(stream))
+        && !unread
+        && segments.is_empty()
     {
-        let mut streams = segments
+        let mut streams = all_segments(root, day, None)
+            .0
             .iter()
             .map(|segment| {
                 segment.stream.directory().map_or(
@@ -1168,10 +1187,12 @@ pub fn cluster_range(
             streams.join(", ")
         )));
     }
-    let mut memory = MemoryContext::default();
+    let mut memory = MemoryContext {
+        unread,
+        ..MemoryContext::default()
+    };
     let mut entries = segments
         .into_iter()
-        .filter(|segment| stream.is_none_or(|stream| segment.stream.matches(stream)))
         .flat_map(|segment| {
             process_segment(
                 root,
@@ -1200,7 +1221,9 @@ fn load_day(
     projection: PerceptProjection,
     memory: &mut MemoryContext,
 ) -> Vec<Entry> {
-    let mut entries = all_segments(root, day)
+    let (segments, unread) = all_segments(root, day, None);
+    memory.unread |= unread;
+    let mut entries = segments
         .into_iter()
         .flat_map(|segment| process_segment(root, &segment, day, sources, projection, memory, None))
         .collect::<Vec<_>>();
@@ -1249,6 +1272,7 @@ fn process_segment(
     if !sources.strava_tiles && segment.is_strava_tile() {
         return Vec::new();
     }
+    memory.unread |= holds_unread(&segment.path);
     let stream = segment
         .record_stream()
         .map(str::to_owned)
@@ -2849,16 +2873,22 @@ fn remember_memory_source(
 }
 
 const INCOMPLETE_MEMORY_NOTICE: &str = "agent memory context is incomplete.";
+const UNREAD_NOTICE: &str = "some of what was recorded then couldn't be read.";
 
 fn disclose_memory_incomplete(
     mut transcript: ScreenTranscript,
     memory: &MemoryContext,
 ) -> ScreenTranscript {
-    if memory.incomplete && transcript.text.lines().last() != Some(INCOMPLETE_MEMORY_NOTICE) {
-        if !transcript.text.is_empty() && !transcript.text.ends_with('\n') {
-            transcript.text.push('\n');
+    for (applies, notice) in [
+        (memory.unread, UNREAD_NOTICE),
+        (memory.incomplete, INCOMPLETE_MEMORY_NOTICE),
+    ] {
+        if applies && transcript.text.lines().last() != Some(notice) {
+            if !transcript.text.is_empty() && !transcript.text.ends_with('\n') {
+                transcript.text.push('\n');
+            }
+            transcript.text.push_str(notice);
         }
-        transcript.text.push_str(INCOMPLETE_MEMORY_NOTICE);
     }
     transcript
 }
@@ -3064,10 +3094,20 @@ impl Segment {
     }
 }
 
-fn all_segments(root: &Path, day: &str) -> Vec<Segment> {
-    let mut segments = iter_segments(root, PathOrDay::Day(day))
-        .unwrap_or_default()
+/// The day's segments, or one stream's, and whether some of them couldn't be
+/// read.
+fn all_segments(root: &Path, day: &str, stream: Option<&str>) -> (Vec<Segment>, bool) {
+    let listed = read_day_segments(root, PathOrDay::Day(day), |name| {
+        stream.is_none_or(|stream| name.to_str() == Some(stream))
+    })
+    .unwrap_or_default();
+    for (path, error) in &listed.unread {
+        log::warn!("unable to read {}: {error}", path.display());
+    }
+    let mut segments = listed
+        .segments
         .into_iter()
+        .filter(|segment| stream.is_none_or(|stream| segment.stream().matches(stream)))
         .map(|segment| Segment {
             path: segment.path().to_path_buf(),
             stream: segment.stream().clone(),
@@ -3084,19 +3124,25 @@ fn all_segments(root: &Path, day: &str) -> Vec<Segment> {
             }
         })
     });
-    segments
+    (segments, !listed.unread.is_empty())
 }
 
+/// The segment a key names, and whether what couldn't be read may hold the one
+/// that was meant: any of the day when no stream is named, whatever was found.
 /// With no stream, a body window never answers: its key can match a capture's.
-fn find_segment(root: &Path, day: &str, key: &str, stream: Option<&str>) -> Option<Segment> {
+fn find_segment(
+    root: &Path,
+    day: &str,
+    key: &str,
+    stream: Option<&str>,
+) -> (Option<Segment>, bool) {
     let stream = stream.filter(|stream| !stream.is_empty());
-    all_segments(root, day).into_iter().find(|segment| {
-        segment.key == key
-            && match stream {
-                Some(stream) => segment.stream.matches(stream),
-                None => !segment.is_body_window(),
-            }
-    })
+    let (segments, unread) = all_segments(root, day, stream);
+    let found = segments
+        .into_iter()
+        .find(|segment| segment.key == key && (stream.is_some() || !segment.is_body_window()));
+    let unsure = unread && (found.is_none() || stream.is_none());
+    (found, unsure)
 }
 
 struct EmailAttachmentMeta {
@@ -3209,6 +3255,26 @@ fn format_email_attachment_header(meta: Option<&EmailAttachmentMeta>, partial: b
             ..
         })
         | None => format!("[Attached file · sender unknown{suffix}]"),
+    }
+}
+
+/// Whether the folder, or a transcript file in it or among its attachments, is
+/// there and can't be read.
+fn holds_unread(dir: &Path) -> bool {
+    let unread = |error| !is_not_there(&error);
+    match fs::read_dir(dir) {
+        Err(error) => unread(error),
+        Ok(mut entries) => entries.any(|entry| {
+            entry.map_or(true, |entry| {
+                let path = entry.path();
+                if path.ends_with("items") || dir.ends_with("items") {
+                    return holds_unread(&path);
+                }
+                path.extension()
+                    .is_some_and(|kind| kind == "jsonl" || kind == "md")
+                    && fs::File::open(&path).is_err_and(unread)
+            })
+        }),
     }
 }
 
@@ -3774,6 +3840,7 @@ mod tests {
         let incomplete = MemoryContext {
             sources: Vec::new(),
             incomplete: true,
+            unread: false,
         };
         let transcript = disclose_memory_incomplete(
             ScreenTranscript::plain("existing text".to_owned()),
@@ -3799,13 +3866,124 @@ mod tests {
         assert_eq!(complete.text, "complete text");
     }
 
+    /// Every place part of a day can be shut: the text keeps what reads, says
+    /// the rest couldn't be read, and is itself again once it can.
+    #[cfg(unix)]
+    #[test]
+    fn a_part_of_a_day_that_cant_be_read_is_said_and_never_read_as_nothing() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = TempDir::new().unwrap();
+        let day = root.path().join("chronicle").join(DAY);
+        for (place, words) in [
+            ("desk/090000_60", "kept words"),
+            ("phone/100000_60", "shut words"),
+        ] {
+            fs::create_dir_all(day.join(place)).unwrap();
+            fs::write(
+                day.join(place).join("audio.jsonl"),
+                format!("{{}}\n{{\"start\":\"00:00:01\",\"text\":\"{words}\"}}\n"),
+            )
+            .unwrap();
+        }
+        let sources = sources(true, false, TalentSource::Disabled);
+        let whole = || cluster_with_memory(root.path(), DAY, &sources);
+        let range = |stream| {
+            cluster_range(root.path(), DAY, "090000", "110000", &sources, stream)
+                .map_err(|error| format!("{error:?}"))
+        };
+        let one =
+            || cluster_period_with_memory(root.path(), DAY, "100000_60", &sources, Some("phone"));
+        let before = (whole().0.text, range(None).unwrap(), one().0.text);
+        assert!(before.0.contains("shut words") && before.1.contains("shut words"));
+        assert!(!before.1.contains(UNREAD_NOTICE), "{}", before.1);
+        assert!(!whole().2.unread && !one().2.unread);
+
+        for shut in ["phone", "phone/100000_60", "phone/100000_60/audio.jsonl"] {
+            let path = day.join(shut);
+            let mode = fs::metadata(&path).unwrap().permissions();
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::File::open(&path).is_err(), "run without root");
+            let read = (whole(), range(None), range(Some("phone")), one());
+            let named = cluster_span(root.path(), DAY, &["100000_60"], &sources, None);
+            let spoken =
+                speech_evidence_for_span(root.path(), DAY, &["100000_60"], None, Some("phone"));
+            fs::set_permissions(&path, mode).unwrap();
+            assert!(spoken.unwrap_err().ends_with(UNREAD_NOTICE), "{shut}");
+            let ((text, _, memory), all, phone, (_, counts, period)) = read;
+            let named = named.map_or_else(|error| error, |(text, _)| text);
+            assert!(named.ends_with(UNREAD_NOTICE), "{shut}: {named}");
+            assert!(text.text.contains("kept words"), "{shut}: {}", text.text);
+            assert!(!text.text.contains("shut words"), "{shut}: {}", text.text);
+            assert!(memory.unread, "{shut}");
+            assert!(period.unread && counts.transcripts == 0, "{shut}");
+            for range in [all.unwrap(), phone.unwrap()] {
+                assert!(range.ends_with(UNREAD_NOTICE), "{shut}: {range}");
+            }
+        }
+        assert_eq!((whole().0.text, range(None).unwrap(), one().0.text), before);
+
+        // The desk has a recording of the same key. Asked for by its stream it
+        // is the one meant, and with none named the shut one may have been.
+        let twin = day.join("desk/100000_60");
+        fs::create_dir_all(&twin).unwrap();
+        fs::write(
+            twin.join("audio.jsonl"),
+            "{}\n{\"start\":\"00:00:01\",\"text\":\"twin words\"}\n",
+        )
+        .unwrap();
+        fs::set_permissions(day.join("phone"), fs::Permissions::from_mode(0o000)).unwrap();
+        let read =
+            |stream| cluster_period_with_memory(root.path(), DAY, "100000_60", &sources, stream);
+        let ((named, _, sure), (any, _, unsure)) = (read(Some("desk")), read(None));
+        let desk = range(Some("desk")).unwrap();
+        fs::set_permissions(day.join("phone"), fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(named.text.contains("twin words") && any.text.contains("twin words"));
+        assert_eq!((sure.unread, unsure.unread), (false, true));
+        assert!(
+            desk.contains("twin words") && !desk.contains(UNREAD_NOTICE),
+            "{desk}"
+        );
+        assert!(
+            range(Some("tablet")).is_err(),
+            "a stream the day hasn't got"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_attachment_that_cant_be_read_is_said() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = TempDir::new().unwrap();
+        let segment = (root.path().join("chronicle").join(DAY)).join("import.email/100000_60");
+        let item = segment.join("items/att_0123456789abcdef");
+        fs::create_dir_all(&item).unwrap();
+        fs::write(segment.join("email_transcript.md"), "the letter\n").unwrap();
+        fs::write(item.join("document_transcript.md"), "the page\n").unwrap();
+        let sources = sources(true, false, TalentSource::Disabled);
+        let unread = || cluster_with_memory(root.path(), DAY, &sources).2.unread;
+        assert!(!unread());
+        for shut in [
+            item.parent().unwrap(),
+            &item,
+            &item.join("document_transcript.md"),
+        ] {
+            let mode = fs::metadata(shut).unwrap().permissions();
+            fs::set_permissions(shut, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::File::open(shut).is_err(), "run without root");
+            let said = unread();
+            fs::set_permissions(shut, mode).unwrap();
+            assert!(said, "{}", shut.display());
+        }
+        assert!(!unread());
+    }
+
     #[test]
     fn all_segments_includes_legacy_default_stream_segments() {
         let root = TempDir::new().unwrap();
         fs::create_dir_all(root.path().join("chronicle/20260731/090000_60")).unwrap();
         fs::create_dir_all(root.path().join("chronicle/20260731/field/100000_60")).unwrap();
 
-        let found = all_segments(root.path(), "20260731");
+        let found = all_segments(root.path(), "20260731", None).0;
         assert_eq!(found.len(), 2);
         assert!(found[0].stream.is_direct());
         assert_eq!(found[0].key, "090000_60");
@@ -3835,7 +4013,7 @@ mod tests {
         )
         .unwrap();
 
-        let found = all_segments(root.path(), DAY);
+        let found = all_segments(root.path(), DAY, None).0;
         assert_eq!(found.len(), 2);
         let direct_segment = found
             .iter()
@@ -3926,7 +4104,7 @@ mod tests {
         )
         .unwrap();
 
-        let found = all_segments(root.path(), DAY);
+        let found = all_segments(root.path(), DAY, None).0;
         assert_eq!(found.len(), 2);
         assert_ne!(found[0].path, found[1].path);
         assert_ne!(found[0].stream, found[1].stream);

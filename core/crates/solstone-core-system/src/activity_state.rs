@@ -78,36 +78,25 @@ pub fn activity_state_path(journal: &Path, stream: Option<&str>) -> PathBuf {
 /// This is deliberately independent of `activity_state.json`: a day's active
 /// facets come only from that day's segments' `talents/facets.json`, so a
 /// previous day's durable activity state must not make a facet active today.
-pub fn active_facets(journal: &Path, day: &str) -> BTreeSet<String> {
-    let day_dir = journal.join("chronicle").join(day);
-    let Ok(entries) = fs::read_dir(day_dir) else {
-        return BTreeSet::new();
-    };
+///
+/// A day that can't be read is an error, never a day with no facets. Unlike
+/// [`active_facets_checked`] this sets no damaged file aside, so a dry run can
+/// use it: a damaged `facets.json` names none.
+pub fn active_facets(journal: &Path, day: &str) -> Result<BTreeSet<String>, String> {
+    let segments = solstone_core_journal_io::iter_segments(
+        journal,
+        solstone_core_journal_io::PathOrDay::Day(day),
+    )
+    .map_err(|error| error.to_string())?;
     let mut active = BTreeSet::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        collect_segment_facets(&path, &mut active);
-        if path.join("talents").is_dir() {
-            continue;
-        }
-        if let Ok(stream_entries) = fs::read_dir(path) {
-            let stream = entry.file_name();
-            for segment in stream_entries.flatten() {
-                if segment.path().is_dir()
-                    && !stream.to_str().is_some_and(|stream| {
-                        solstone_core_segment::is_body_only_dir(stream, &segment.path())
-                    })
-                    && !solstone_core_segment::is_activity_only_folder_dir(&segment.path())
-                {
-                    collect_segment_facets(&segment.path(), &mut active);
-                }
-            }
+    for segment in segments {
+        if !solstone_core_segment::is_body_only_segment(&segment)
+            && !solstone_core_segment::is_activity_only_folder_segment(&segment)
+        {
+            collect_segment_facets(segment.path(), &mut active)?;
         }
     }
-    with_live_facets(journal, active)
+    Ok(with_live_facets(journal, active))
 }
 
 /// Add, for every recorded facet name, the live facet it now belongs to: a
@@ -225,13 +214,15 @@ pub(crate) fn facet_is_historical_backfill_only(
     }
 }
 
-fn collect_segment_facets(segment: &Path, active: &mut BTreeSet<String>) {
+fn collect_segment_facets(segment: &Path, active: &mut BTreeSet<String>) -> Result<(), String> {
     let path = segment.join("talents/facets.json");
-    let Ok(bytes) = fs::read(path) else {
-        return;
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if solstone_core_journal_io::paths::is_not_there(&error) => return Ok(()),
+        Err(error) => return Err(format!("{}: {error}", path.display())),
     };
     let Ok(Value::Array(rows)) = serde_json::from_slice::<Value>(&bytes) else {
-        return;
+        return Ok(());
     };
     active.extend(rows.into_iter().filter_map(|row| {
         row.get("facet")
@@ -239,6 +230,7 @@ fn collect_segment_facets(segment: &Path, active: &mut BTreeSet<String>) {
             .filter(|facet| !facet.is_empty())
             .map(ToOwned::to_owned)
     }));
+    Ok(())
 }
 
 pub fn make_activity_id(activity_type: &str, since_segment: &str) -> String {
@@ -1528,7 +1520,7 @@ mod tests {
         fs::create_dir_all(body.join("talents")).unwrap();
         fs::write(body.join("body.jsonl"), "{}\n").unwrap();
         fs::write(body.join("talents/facets.json"), r#"[{"facet":"health"}]"#).unwrap();
-        assert!(active_facets(root.path(), "20261010").is_empty());
+        assert!(active_facets(root.path(), "20261010").unwrap().is_empty());
         assert!(
             active_facets_checked(root.path(), "20261010")
                 .unwrap()
@@ -1544,7 +1536,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            active_facets(root.path(), "20261010"),
+            active_facets(root.path(), "20261010").unwrap(),
             std::collections::BTreeSet::from(["work".to_owned()])
         );
         assert_eq!(
@@ -1612,6 +1604,45 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn active_facets_fails_on_what_it_cant_read_and_moves_no_damaged_file() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let day = root.path().join("chronicle/20260101");
+        for (place, rows) in [
+            ("desk/090000_60", r#"[{"facet":"work"}]"#),
+            ("phone/100000_60", r#"[{"facet":"home"}]"#),
+            ("desk/110000_60", "not json"),
+        ] {
+            fs::create_dir_all(day.join(place).join("talents")).unwrap();
+            fs::write(day.join(place).join("talents/facets.json"), rows).unwrap();
+        }
+        let read = || active_facets(root.path(), "20260101");
+        let both = std::collections::BTreeSet::from(["home".to_owned(), "work".to_owned()]);
+        assert_eq!(read().unwrap(), both);
+        for shut in [
+            "phone",
+            "phone/100000_60",
+            "phone/100000_60/talents/facets.json",
+        ] {
+            let path = day.join(shut);
+            let mode = fs::metadata(&path).unwrap().permissions();
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::File::open(&path).is_err(), "run without root");
+            let found = read();
+            fs::set_permissions(&path, mode).unwrap();
+            assert!(found.is_err(), "{shut}: {found:?}");
+        }
+        assert_eq!(read().unwrap(), both);
+        let talents = day.join("desk/110000_60/talents");
+        assert_eq!(fs::read_dir(&talents).unwrap().count(), 1);
+        assert_eq!(
+            fs::read_to_string(talents.join("facets.json")).unwrap(),
+            "not json"
+        );
+    }
+
     #[test]
     fn active_facets_is_day_specific_and_reads_segment_facet_outputs() {
         // Source-derived, not measured: thinking.py:614-631 scans the requested
@@ -1634,11 +1665,11 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            active_facets(root.path(), "20260101"),
+            active_facets(root.path(), "20260101").unwrap(),
             std::collections::BTreeSet::from(["work".to_owned()])
         );
         assert_eq!(
-            active_facets(root.path(), "20260102"),
+            active_facets(root.path(), "20260102").unwrap(),
             std::collections::BTreeSet::from(["home".to_owned()])
         );
     }
@@ -1691,7 +1722,7 @@ mod tests {
         .to_string();
         let root = merged_facet_journal(&retired);
         let expected = names(&["gone", "home", "old", "project", "team"]);
-        assert_eq!(active_facets(root.path(), "20260101"), expected);
+        assert_eq!(active_facets(root.path(), "20260101").unwrap(), expected);
         assert_eq!(
             active_facets_checked(root.path(), "20260101").unwrap(),
             expected
@@ -1702,7 +1733,7 @@ mod tests {
     fn a_damaged_facet_record_keeps_exactly_the_recorded_names() {
         let root = merged_facet_journal("{not json");
         let recorded = names(&["gone", "home", "old", "project"]);
-        assert_eq!(active_facets(root.path(), "20260101"), recorded);
+        assert_eq!(active_facets(root.path(), "20260101").unwrap(), recorded);
         assert_eq!(
             active_facets_checked(root.path(), "20260101").unwrap(),
             recorded

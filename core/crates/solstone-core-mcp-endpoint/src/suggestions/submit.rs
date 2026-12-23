@@ -8,7 +8,6 @@ use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity_matching::normalize_resolution_query;
-use solstone_core_journal_io::paths::{PathOrDay, iter_segments_skipping_unreadable_streams};
 use solstone_core_journal_link::Place;
 use solstone_core_speaker_resolve::pair_answers::{PairState, pair_state};
 use unicode_general_category::{GeneralCategory, get_general_category};
@@ -472,6 +471,16 @@ fn existing_result(
     Prepared::new(result, 1, Vec::new())
 }
 
+/// What was found, or nothing when it isn't there. One that can't be read is
+/// an error.
+fn or_absent<T>(found: Result<T, ToolError>) -> Result<Option<T>, DispatchError> {
+    match found {
+        Ok(found) => Ok(Some(found)),
+        Err(ToolError::ReferenceNotFound) => Ok(None),
+        Err(error) => Err(DispatchError::Tool(error)),
+    }
+}
+
 pub(crate) fn execute(
     root: &Path,
     principal: DispatchPrincipal<'_>,
@@ -479,9 +488,11 @@ pub(crate) fn execute(
     request: ValidatedSuggestCorrection,
     now: Timestamp,
 ) -> Result<Prepared, DispatchError> {
+    let mut by_name = false;
     let line = if let ValidatedTarget::Lines { segment, .. } = &request.target {
-        if crate::names::is_name(segment) {
-            crate::names::resolve_segment(root, segment)
+        by_name = crate::names::is_name(segment);
+        if by_name {
+            or_absent(crate::names::resolve_segment(root, segment))?
                 .map(|address| (address.day, address.stream, address.segment))
         } else {
             match crate::dispatch::codec().resolve(
@@ -498,6 +509,15 @@ pub(crate) fn execute(
         }
     } else {
         None
+    };
+    // Before anything is said of it: one this connection can't be told of is
+    // answered as one that isn't there.
+    let line = match line {
+        Some((day, stream, name)) => {
+            let found = crate::may_see::segment_at(root, snapshot, &day, &stream, &name);
+            (or_absent(found)?.is_some() || !by_name).then_some((day, stream, name))
+        }
+        None => None,
     };
     let operation = request.operation_id.clone();
     let released = || {
@@ -932,7 +952,8 @@ fn execute_admitted(
                 return refusal;
             };
             let (seg_day, seg_stream, seg_segment) = if crate::names::is_name(segment) {
-                let Some(addr) = crate::names::resolve_segment(journal_root, segment) else {
+                let Some(addr) = or_absent(crate::names::resolve_segment(journal_root, segment))?
+                else {
                     return refusal;
                 };
                 (addr.day, addr.stream, addr.segment)
@@ -948,31 +969,34 @@ fn execute_admitted(
                 (seg_ref.day, seg_ref.stream, seg_ref.segment)
             };
 
+            let transcripts = solstone_core_indexer_query::AdmittedCategory::Transcripts;
+            if !snapshot.categories.contains(&transcripts) {
+                return refusal;
+            }
+
             // Locate segment directory
-            let day_segments =
-                iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&seg_day))
-                    .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?;
-            let Some(seg_entry) = day_segments.into_iter().find(|s| {
-                s.record_identity()
-                    .is_ok_and(|id| id.stream == seg_stream && id.name == seg_segment)
-            }) else {
+            let Some(seg_entry) = or_absent(crate::may_see::segment_at(
+                journal_root,
+                snapshot,
+                &seg_day,
+                &seg_stream,
+                &seg_segment,
+            ))?
+            else {
                 return refusal;
             };
 
-            if !snapshot
-                .categories
-                .contains(&solstone_core_indexer_query::AdmittedCategory::Transcripts)
-                || crate::may_see::segment_shown(
-                    journal_root,
-                    snapshot,
-                    &crate::body_source::BodyHides::read(journal_root),
-                    None,
-                    &seg_day,
-                    &seg_stream,
-                    &seg_segment,
-                    &seg_entry,
-                )
-                .is_none()
+            if crate::may_see::segment_shown(
+                journal_root,
+                snapshot,
+                &crate::body_source::BodyHides::read(journal_root),
+                None,
+                &seg_day,
+                &seg_stream,
+                &seg_segment,
+                &seg_entry,
+            )
+            .is_none()
             {
                 return refusal;
             }

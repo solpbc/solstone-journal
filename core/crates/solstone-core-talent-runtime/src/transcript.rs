@@ -16,8 +16,7 @@ use solstone_core_talent_config::{get_output_name, get_talent_filter, source_is_
 use solstone_core_transcripts::{
     EntrySource, MemoryContext, ScreenCut, SourceCounts, Sources, TalentSource, TranscriptLayout,
     VoiceNames, cluster_for_screen_talent_with_memory,
-    cluster_period_for_screen_talent_with_memory, cluster_period_with_memory,
-    cluster_span_with_memory, cluster_with_memory,
+    cluster_period_for_screen_talent_with_memory, cluster_period_with_memory, cluster_with_memory,
 };
 
 pub(crate) struct LoadedTranscript {
@@ -392,6 +391,7 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
         };
         cluster_span_with_projection_and_memory(journal, day, &span, &sources, stream, projection)
             .map_err(|error| match display_locale {
+            _ if error.1 => unreadable(display_locale),
             Some(locale) => {
                 let count = error.0.len();
                 solstone_core_cli_copy::render_for(
@@ -441,7 +441,11 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
     let MemoryContext {
         sources: memory_sources,
         incomplete: memory_incomplete,
+        unread,
     } = memory;
+    if unread {
+        return Err(unreadable(display_locale));
+    }
     Ok(LoadedTranscript {
         text: transcript.text,
         counts,
@@ -455,6 +459,15 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
     })
 }
 
+/// Why nothing runs on a transcript that couldn't be read whole.
+pub(crate) fn unreadable(locale: Option<&str>) -> String {
+    solstone_core_cli_copy::render_for(
+        locale.unwrap_or(solstone_core_cli_copy::ENGLISH),
+        "journal.cli.talent.path.unreadable",
+        &[],
+    )
+}
+
 pub(crate) fn load_segment_transcript(
     journal: &Path,
     day: &str,
@@ -466,27 +479,6 @@ pub(crate) fn load_segment_transcript(
     let (transcript, counts, memory) =
         cluster_period_with_memory(journal, day, segment, &sources, stream);
     (transcript.text, counts, memory)
-}
-
-/// Render verbatim transcript text for an activity's segments without LLM generation.
-pub fn activity_span_transcript(
-    journal: &Path,
-    day: &str,
-    span: &[&str],
-    stream: Option<&str>,
-) -> Result<String, String> {
-    let sources = Sources {
-        transcripts: true,
-        percepts: false,
-        talents: TalentSource::Disabled,
-        voices: None,
-        heard_owner: None,
-        candidate_labels: None,
-        strava_tiles: false,
-    };
-    let (transcript, _counts, _memory) =
-        cluster_span_with_memory(journal, day, span, &sources, stream)?;
-    Ok(transcript.text)
 }
 
 fn talent_source(value: Option<&Value>) -> TalentSource {

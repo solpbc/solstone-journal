@@ -70,9 +70,7 @@ mod test_support;
 
 use contract::{CommitDisposition, GateDecision, PrePostState, resolve_hook};
 pub use terminal_reading::{ShownLines, terminal_shown_lines};
-pub use transcript::{
-    activity_span_transcript, agent_speakers, voice_names, voice_names_checked, voice_names_in,
-};
+pub use transcript::{agent_speakers, voice_names, voice_names_checked, voice_names_in};
 
 /// Config key honored by the speaker_attribution and possible-names pre-steps,
 /// which then write nothing. Not a general per-stage dry-run flag.
@@ -574,7 +572,7 @@ pub fn check_segment_has_no_input(
     }
     let (text, counts, memory) =
         transcript::load_segment_transcript(journal, day, segment, stream, sources);
-    if memory.incomplete {
+    if memory.incomplete || memory.unread {
         return false;
     }
     if solstone_core_transcripts::is_no_input(&text, &counts) {
@@ -3866,6 +3864,54 @@ mod tests {
             &sources,
             Timestamp::now(),
         ));
+    }
+
+    /// "No input" is saved for good, so it is never said of what can't be read.
+    #[cfg(unix)]
+    #[test]
+    fn a_segment_that_cant_be_read_never_has_no_input() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let day = root.path().join("chronicle/20260103");
+        let recording = day.join("desk/090000_60/audio.jsonl");
+        fs::create_dir_all(recording.parent().unwrap()).unwrap();
+        fs::write(&recording, r#"{"_solstone_processing":{"state":"empty"}}"#).unwrap();
+        let sources = source_config(json!({"transcripts": true}));
+        let empty = || {
+            check_segment_has_no_input(
+                root.path(),
+                "20260103",
+                "090000_60",
+                Some("desk"),
+                &sources,
+                Timestamp::now(),
+            )
+        };
+        assert!(empty());
+        // Nor does a run start on it.
+        let runs = || {
+            [
+                json!({"day": "20260103"}),
+                json!({"day": "20260103", "segment": "090000_60", "stream": "desk"}),
+                json!({"day": "20260103", "span": ["090000_60"], "stream": "desk"}),
+            ]
+            .map(|mut run| {
+                run["sources"] = json!({"transcripts": true});
+                transcript::load_transcript(root.path(), run.as_object().unwrap())
+                    .map_or_else(|error| error, |_| "ran".to_owned())
+            })
+        };
+        assert_eq!(runs(), ["ran"; 3]);
+        for shut in recording.ancestors().take(4) {
+            let mode = fs::metadata(shut).unwrap().permissions();
+            fs::set_permissions(shut, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::File::open(shut).is_err(), "run without root");
+            let (said, runs) = (empty(), runs());
+            fs::set_permissions(shut, mode).unwrap();
+            assert!(!said, "{shut:?}");
+            assert_eq!(runs, ["journal path is not readable"; 3], "{shut:?}");
+        }
+        assert!(empty());
     }
 
     #[test]

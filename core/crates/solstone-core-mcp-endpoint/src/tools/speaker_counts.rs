@@ -85,7 +85,9 @@ pub(crate) fn read(
     let mut unreadable_segments = 0;
     let mut targets = Vec::new();
     for day in &days {
-        for item in day_segments(root, day, None, None, None)? {
+        let (segments, unread) = day_segments(root, snapshot, day, None, None, None)?;
+        unreadable_segments += unread;
+        for item in segments {
             let released = || {
                 crate::source_release::check_segment_transcript_release(
                     root,

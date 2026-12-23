@@ -7,7 +7,8 @@ use solstone_core_cli_copy as copy;
 use std::path::Path;
 
 use solstone_core_segment::{
-    LockOptions, SupervisorRefusal, is_solstone_up, require_solstone_with,
+    LockOptions, PathError, SegmentError, SupervisorRefusal, is_not_there, is_solstone_up,
+    require_solstone_with,
 };
 
 mod index;
@@ -386,47 +387,43 @@ fn help(name: &str) -> String {
     format!("{}\n", copy::text(id))
 }
 
+fn missing(path: &str, locale: &str) -> String {
+    let said = copy::display_for(locale, "journal.cli.segment.missing", [("path", &path)]);
+    format!("{said}\n")
+}
+
+/// The segment `path` names, and whether its folder is there. One that can't be
+/// read is an error with its reason, never a missing segment.
+fn locate(journal: &Path, path: &str, locale: &str) -> Result<(SegmentLocation, bool), String> {
+    let (day, stream, segment) =
+        split_path(path, locale).map_err(|message| format!("{message}\n"))?;
+    let location =
+        SegmentLocation::resolve(journal, day, stream, segment).map_err(|error| match error {
+            SegmentError::Path(PathError::Io { .. }) => format!("{error}\n"),
+            _ => missing(path, locale),
+        })?;
+    match std::fs::read_dir(&location.path) {
+        Ok(_) => Ok((location, true)),
+        Err(error) if is_not_there(&error) => Ok((location, false)),
+        Err(error) => Err(format!("{}: {error}\n", location.path.display())),
+    }
+}
+
 fn inspect(journal: &Path, path: &str, json: bool) -> CliRun {
     let locale = output_locale(json);
-    let (day, stream, segment) = match split_path(path, locale) {
-        Ok(parts) => parts,
-        Err(message) => return failure("", &format!("{message}\n"), 1),
-    };
-    let location = match SegmentLocation::resolve(journal, day, stream, segment) {
-        Ok(location) if location.path.is_dir() => location,
-        _ => {
-            return failure(
-                "",
-                &format!(
-                    "{}\n",
-                    copy::display_for(locale, "journal.cli.segment.missing", [("path", &path)])
-                ),
-                1,
-            );
-        }
-    };
-    success(inspect_output(journal, &location, json))
+    match locate(journal, path, locale) {
+        Ok((location, true)) => success(inspect_output(journal, &location, json)),
+        Ok((_, false)) => failure("", &missing(path, locale), 1),
+        Err(message) => failure("", &message, 1),
+    }
 }
 
 fn verify(journal: &Path, path: Option<&str>, day: Option<&str>, json: bool) -> CliRun {
     let locale = output_locale(json);
     if let Some(path) = path {
-        let (day, stream, segment) = match split_path(path, locale) {
-            Ok(parts) => parts,
-            Err(message) => return failure("", &format!("{message}\n"), 1),
-        };
-        let location = match SegmentLocation::resolve(journal, day, stream, segment) {
-            Ok(location) => location,
-            Err(_) => {
-                return failure(
-                    "",
-                    &format!(
-                        "{}\n",
-                        copy::display_for(locale, "journal.cli.segment.missing", [("path", &path)])
-                    ),
-                    1,
-                );
-            }
+        let location = match locate(journal, path, locale) {
+            Ok((location, _)) => location,
+            Err(message) => return failure("", &message, 1),
         };
         let results = checks_in(journal, &location, locale);
         let passed = results.iter().filter(|check| check.passed).count();
@@ -556,22 +553,10 @@ fn move_segment(
     operations: &dyn SegmentOperations,
 ) -> CliRun {
     let locale = copy::cli_locale();
-    let (day, stream, segment) = match split_path(path, locale) {
-        Ok(parts) => parts,
-        Err(message) => return failure("", &format!("{message}\n"), 1),
-    };
-    let source = match SegmentLocation::resolve(journal, day, stream, segment) {
-        Ok(location) if location.path.is_dir() => location,
-        _ => {
-            return failure(
-                "",
-                &format!(
-                    "{}\n",
-                    copy::display_for(locale, "journal.cli.segment.missing", [("path", &path)])
-                ),
-                1,
-            );
-        }
+    let source = match locate(journal, path, locale) {
+        Ok((location, true)) => location,
+        Ok((_, false)) => return failure("", &missing(path, locale), 1),
+        Err(message) => return failure("", &message, 1),
     };
     let plan = match build_plan(journal, source, to_day, to_time) {
         Ok(plan) => plan,
@@ -1154,6 +1139,80 @@ mod tests {
         let unmarked = bypass(&["inspect", "20260304/work/110000_60"], root.path());
         assert!(unmarked.stdout.contains("Stream:  work"));
         assert!(unmarked.stdout.contains("next: (none)"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_cant_be_read_is_never_a_missing_link_or_an_empty_day() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = TempDir::new().unwrap();
+        let first = json!({"stream":"work","seq":1});
+        let second =
+            json!({"stream":"work","seq":2,"prev_day":"20260304","prev_segment":"090000_60"});
+        let source = segment(root.path(), "20260304", "work", "090000_60", Some(first));
+        segment(root.path(), "20260305", "work", "100000_60", Some(second));
+        stream_state(root.path(), "work", "20260305", "100000_60", 2);
+        seed_index(root.path(), "20260304/work/090000_60");
+        let after = ["inspect", "20260305/work/100000_60"];
+        let before = ["inspect", "20260304/work/090000_60"];
+        let away = ["move", "20260304/work/090000_60", "--to-day", "20260307"];
+        let shut = |folder: &str, values: &[&str]| {
+            let path = root.path().join("chronicle").join(folder);
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::read_dir(&path).is_err(), "run without root");
+            let ran = bypass(values, root.path());
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+            ran
+        };
+        let whole = (
+            bypass(&after, root.path()).stdout,
+            bypass(&before, root.path()).stdout,
+        );
+        for folder in ["20260304/work", "20260304/work/090000_60"] {
+            let said = shut(folder, &after).stdout;
+            assert!(!said.contains("[MISSING]"), "{folder}: {said}");
+            assert!(said.contains("ermission denied"), "{folder}: {said}");
+            let said = shut(folder, &[&after[..], &["--json"]].concat()).stdout;
+            let said: Value = serde_json::from_str(&said).unwrap();
+            assert_eq!(
+                said["chain"]["prev"], "20260304/work/090000_60 [UNREADABLE]",
+                "{folder}"
+            );
+        }
+        for folder in ["20260305/work", "20260305/work/100000_60"] {
+            let said = shut(folder, &before).stdout;
+            assert!(!said.contains("next: (none)"), "{folder}: {said}");
+            assert_ne!(said, whole.1, "{folder}");
+            // The recording after this one names it, so it stays put.
+            let refused = shut(folder, &away);
+            assert_ne!(refused.exit_code, 0, "{folder}: {}", refused.stdout);
+            assert!(source.is_dir(), "{folder}");
+        }
+        for values in [
+            &["list", "20260305"][..],
+            &["verify", "--day", "20260305"],
+            &["verify", "20260305/work/100000_60"],
+            &["inspect", "20260305/work/100000_60"],
+            &["move", "20260305/work/100000_60", "--to-day", "20260307"],
+        ] {
+            let ran = shut("20260305/work", values);
+            assert_eq!(ran.exit_code, 1, "{values:?}: {}", ran.stdout);
+            assert!(ran.stdout.is_empty(), "{values:?}: {}", ran.stdout);
+            let said = ran.stderr;
+            assert!(said.contains("ermission denied"), "{values:?}: {said}");
+        }
+        for values in [&after[..], &["verify", "20260305/work/100000_60"]] {
+            let ran = shut("20260305/work/100000_60", values);
+            assert_eq!(ran.exit_code, 1, "{values:?}: {}", ran.stdout);
+            let said = ran.stderr;
+            assert!(said.contains("ermission denied"), "{values:?}: {said}");
+        }
+        assert_eq!(bypass(&after, root.path()).stdout, whole.0);
+        // A marker that reads but is damaged names no chain, and stops nothing.
+        let other = segment(root.path(), "20260306", "desk", "110000_60", None);
+        fs::write(other.join("stream.json"), b"\xff\xfe").unwrap();
+        let moved = bypass(&away, root.path());
+        assert_eq!(moved.exit_code, 0, "{}{}", moved.stdout, moved.stderr);
     }
 
     #[cfg(target_os = "linux")]

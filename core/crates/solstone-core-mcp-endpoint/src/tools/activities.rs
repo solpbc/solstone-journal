@@ -2908,6 +2908,11 @@ pub(crate) fn sources_of(
         };
         let stream = identity.stream;
         let seg_key = identity.name;
+        // The same as one that isn't there.
+        if crate::may_see::is_shut(&segment) {
+            any_unreadable = true;
+            continue;
+        }
         // Scope first, before anything of the segment is opened.
         match crate::may_see::activity_segment_scope(
             journal_root,

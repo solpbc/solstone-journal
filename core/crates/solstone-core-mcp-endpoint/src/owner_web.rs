@@ -29,6 +29,7 @@ use solstone_core_journal_config::{
 use solstone_core_journal_config_write::{
     JournalConfigMutation, LockOptions, mutate_journal_config,
 };
+use solstone_core_journal_io::paths::{PathOrDay, read_day_segments};
 use x509_parser::prelude::parse_x509_certificate;
 
 pub fn owner_routes(journal_root: PathBuf) -> Router {
@@ -1191,14 +1192,12 @@ fn journal_transcript_day_flags(root: &std::path::Path, days: &[String]) -> (boo
     let mut segments_checked = 0usize;
 
     for day in days {
-        let Ok(day_segments) = solstone_core_journal_io::iter_segments_skipping_unreadable_streams(
-            root,
-            solstone_core_journal_io::PathOrDay::Day(day),
-        ) else {
+        // Only which example questions to offer: what reads is enough.
+        let Ok(listed) = read_day_segments(root, PathOrDay::Day(day), |_| true) else {
             continue;
         };
         let mut day_matched = false;
-        for segment in day_segments {
+        for segment in listed.segments {
             segments_checked += 1;
             if segments_checked > MAX_SEGMENTS_SCAN {
                 return (transcript_days >= 1, false);
@@ -1402,13 +1401,9 @@ fn journal_has_places(root: &std::path::Path, days: &[String]) -> bool {
             return true;
         }
         if idx < 14
-            && let Ok(day_segments) =
-                solstone_core_journal_io::iter_segments_skipping_unreadable_streams(
-                    root,
-                    solstone_core_journal_io::PathOrDay::Day(day),
-                )
+            && let Ok(listed) = read_day_segments(root, PathOrDay::Day(day), |_| true)
         {
-            for segment in day_segments.into_iter().take(64) {
+            for segment in listed.segments.into_iter().take(64) {
                 let Ok(identity) = segment.record_identity() else {
                     continue;
                 };

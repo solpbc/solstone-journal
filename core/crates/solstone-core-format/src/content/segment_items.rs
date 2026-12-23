@@ -167,6 +167,11 @@ pub fn social_source(stream: &str) -> bool {
     matches!(stream, "import.facebook" | "import.linkedin") || social_stream(stream)
 }
 
+/// Whether everything on a stream is what Home Assistant reported.
+pub fn home_source(stream: &str) -> bool {
+    stream.starts_with("import.home-assistant.")
+}
+
 /// The people an import says the owner connected with, as text and as rows.
 pub const CONNECTIONS_PASSAGE: &str = "connections_transcript.md";
 pub const CONNECTIONS_ROWS: &str = "connections.jsonl";

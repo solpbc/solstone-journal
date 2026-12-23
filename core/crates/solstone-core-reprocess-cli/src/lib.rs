@@ -14,7 +14,7 @@ use solstone_core_cli_copy as copy;
 use solstone_core_journal_config::TimeZone;
 use solstone_core_journal_config::work_priority::WorkBand;
 use solstone_core_segment::{PathOrDay, day_path, iter_segments, touch_stream_health_marker};
-use solstone_core_system_health::{FilesystemSegmentSource, scan_day};
+use solstone_core_system_health::{FilesystemSegmentSource, HealthError, scan_day};
 
 // ⛔ `journal up`, not `journal start`. `journal start` runs the supervisor
 // in the FOREGROUND (SKILL.md: "starts the supervisor runtime only"), so an
@@ -178,7 +178,11 @@ where
         if through < start {
             return failure(&copy::text("journal.cli.reprocess.through.order"));
         }
-        let days = enumerate_range_days(journal_path, start, through, now);
+        // One day that can't be read stops the range before any day is queued.
+        let days = match enumerate_range_days(journal_path, start, through, now) {
+            Ok(days) => days,
+            Err((day, error)) => return render_day_outcome(&day, DayOutcome::Failed(error)),
+        };
         if data_days(&days).is_empty() {
             return failure(&copy::strings(
                 "journal.cli.reprocess.empty.range",
@@ -415,8 +419,12 @@ where
     let Ok(day_directory) = day_path(journal, day, false) else {
         return DayOutcome::Malformed;
     };
+    let segments = match iter_segments(journal, PathOrDay::Day(day)) {
+        Ok(segments) => segments,
+        Err(error) => return DayOutcome::Failed(error.to_string()),
+    };
     let has_data = day_directory.is_dir()
-        && iter_segments(journal, PathOrDay::Day(day)).is_ok_and(|segments| !segments.is_empty())
+        && !segments.is_empty()
         && !solstone_core_segment::day_holds_nothing_the_owner_did(journal, day);
     if !has_data {
         return DayOutcome::NoData;
@@ -512,18 +520,27 @@ fn enumerate_range_days(
     start: Date,
     through: Date,
     now: Timestamp,
-) -> Vec<RangeDay> {
+) -> Result<Vec<RangeDay>, (String, String)> {
     let mut days = Vec::new();
     let mut current = start;
     while current <= through {
         let day = solstone_core_time::day_key(current);
-        let segments = iter_segments(journal, PathOrDay::Day(&day)).unwrap_or_default();
-        let has_iter_segments_data =
-            day_path(journal, &day, false).is_ok_and(|path| path.is_dir()) && !segments.is_empty();
+        let failed = |error: String| (day.clone(), error);
+        let segments = iter_segments(journal, PathOrDay::Day(&day))
+            .map_err(|error| failed(error.to_string()))?;
+        let has_iter_segments_data = !segments.is_empty();
         let scan_day_segment_count = if has_iter_segments_data {
-            scan_day(&FilesystemSegmentSource, journal, &day, now)
-                .map(|(_, _, scanned)| scanned.len())
-                .unwrap_or(0)
+            match scan_day(&FilesystemSegmentSource, journal, &day, now) {
+                Ok((_, _, scanned)) => scanned.len(),
+                // A folder this scan has no name for leaves the count short,
+                // and the day still runs.
+                Err(
+                    HealthError::UnrepresentableSegment { .. }
+                    | HealthError::AmbiguousNamedDefault { .. }
+                    | HealthError::Identity(_),
+                ) => 0,
+                Err(error) => return Err(failed(error.to_string())),
+            }
         } else {
             0
         };
@@ -536,7 +553,7 @@ fn enumerate_range_days(
             .tomorrow()
             .expect("range day advances within date bounds");
     }
-    days
+    Ok(days)
 }
 
 fn data_days(days: &[RangeDay]) -> Vec<&RangeDay> {
@@ -1429,6 +1446,57 @@ mod tests {
             result.stdout,
             "from-scratch reprocess plan:\n1 day with data (0 segments) will be queued. Progress will be visible in solstone journal top or solstone journal health. Requests survive a supervisor restart; a day that cannot finish from scratch finishes as an ordinary reprocess.\nThis day can take hours; today's work goes first between tasks.\nre-run with --yes to proceed\n"
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_day_that_cant_be_read_is_never_no_data_and_stops_its_range_unqueued() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = TempDir::new().unwrap();
+        write_test_provider(root.path());
+        for day in ["20251231", DAY] {
+            fs::write(
+                segment(root.path(), day, "phone/090000_60").join("audio.jsonl"),
+                "{}\n{\"start\":0,\"text\":\"fixture speech\"}\n",
+            )
+            .unwrap();
+        }
+        let shut = root.path().join("chronicle").join(DAY).join("phone");
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(fs::read_dir(&shut).is_err(), "run without root");
+        let mut calls = 0;
+        let runs = [
+            vec![DAY],
+            vec!["20251231", "--through", DAY, "--from-scratch", "--yes"],
+        ]
+        .map(|arguments| {
+            let count = |_: &_| {
+                calls += 1;
+                true
+            };
+            run_cli_with(
+                &words(&arguments),
+                root.path(),
+                now(),
+                &TimeZone::UTC,
+                count,
+            )
+        });
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+        for run in runs {
+            assert_eq!(run.exit_code, 1, "{}", run.stderr);
+            assert!(run.stderr.contains("phone"), "{}", run.stderr);
+            assert!(!run.stderr.contains("no data"), "{}", run.stderr);
+        }
+        assert_eq!(calls, 0);
+        assert!(!root.path().join("health").exists(), "a day was queued");
+        // A folder the count has no name for isn't one that can't be read.
+        let day = DAY.parse().unwrap();
+        let odd = shut.with_file_name("_default").join("100000_60");
+        fs::create_dir_all(&odd).unwrap();
+        fs::copy(shut.join("090000_60/audio.jsonl"), odd.join("audio.jsonl")).unwrap();
+        let days = enumerate_range_days(root.path(), day, day, now()).unwrap();
+        assert!(days[0].has_iter_segments_data && days[0].scan_day_segment_count == 0);
     }
 
     #[test]

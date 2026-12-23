@@ -11,9 +11,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_format::content::{ContentResolution, Family, classify};
 use solstone_core_indexer_store::classification::FacetDeclarationSet;
 use solstone_core_journal_io::is_day_key;
-use solstone_core_journal_io::paths::{
-    PathOrDay, Segment, iter_segments_skipping_unreadable_streams,
-};
+use solstone_core_journal_io::paths::{PathOrDay, Segment, read_day_segments};
 use solstone_core_transcripts::segment_clock;
 
 use crate::dispatch::{DispatchPrincipal, differing_capture_zone, source_label, source_labels};
@@ -543,8 +541,10 @@ fn get_day_segments<'a>(
         .entry(day.to_string())
         .or_insert_with(|| {
             // A calendar segment holds no transcript, so it is never linked.
-            iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(day))
+            // One in a folder that can't be read only goes without its link.
+            read_day_segments(journal_root, PathOrDay::Day(day), |_| true)
                 .unwrap_or_default()
+                .segments
                 .into_iter()
                 .filter(|segment| {
                     !solstone_core_segment::is_calendar_segment(journal_root, segment)

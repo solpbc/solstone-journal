@@ -277,10 +277,10 @@ pub use paths::{
     RecordIdentity, Segment, SegmentLayout, SegmentLocatorIdentity, StreamLocation,
     check_record_identities, check_unique_record_keys, contained_path, create_directory_with_mode,
     day_dirs, day_path, ensure_directory, inspect_contained_child_file, is_day_key, is_not_there,
-    iter_segments, iter_segments_skipping_unreadable_streams, iter_segments_with_stream_filter,
-    iter_stream_segments, list_dir_entries, list_dir_entries_bounded, path_lexists,
-    read_day_segments, realpath_non_strict, resolve_configured_journal, resolve_journal_path,
-    same_directory, segment_key_os, segment_origin, segment_path, utf8_identities,
+    iter_segments, iter_segments_with_stream_filter, iter_stream_segments, list_dir_entries,
+    list_dir_entries_bounded, path_lexists, read_day_segments, realpath_non_strict,
+    resolve_configured_journal, resolve_journal_path, same_directory, segment_key_os,
+    segment_origin, segment_path, utf8_identities,
 };
 #[cfg(unix)]
 pub use readers::read_bytes_bound;

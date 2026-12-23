@@ -1380,3 +1380,608 @@ fn a_sealed_reference_still_reads() {
     assert!(refused(&read(root, "fetch", &activity)));
     assert!(read(root, "fetch", &format!("{DAY}/work/meeting_1")).is_ok());
 }
+
+/// Every answer about a day while one of its folders can't be opened.
+#[cfg(unix)]
+mod unreadable {
+    use std::os::unix::fs::PermissionsExt;
+
+    use super::*;
+
+    const KEYS: [&str; 2] = ["090000_300", "100000_300"];
+
+    /// The desk's morning, and the phone's an hour later.
+    fn two_streams() -> tempfile::TempDir {
+        let journal = journal();
+        let day = journal.path().join("chronicle").join(DAY);
+        for entry in fs::read_dir(&day).unwrap() {
+            fs::remove_dir_all(entry.unwrap().path()).unwrap();
+        }
+        for (key, words) in KEYS.into_iter().zip(["desk words", "phone words"]) {
+            spoken(journal.path(), key, Some("work"), words);
+        }
+        fs::create_dir_all(day.join("phone")).unwrap();
+        fs::rename(
+            day.join("desk").join(KEYS[1]),
+            day.join("phone").join(KEYS[1]),
+        )
+        .unwrap();
+        journal
+    }
+
+    fn shut<T>(root: &Path, folder: &str, read: impl FnOnce() -> T) -> T {
+        let path = root.join("chronicle").join(DAY).join(folder);
+        let mode = fs::metadata(&path).unwrap().permissions();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(fs::read_dir(&path).is_err(), "run without root");
+        let answer = read();
+        fs::set_permissions(&path, mode).unwrap();
+        answer
+    }
+
+    /// Everything that lists or counts a day's recordings, without the span's
+    /// reference, which is sealed anew each time.
+    fn answers(root: &Path) -> Vec<(&'static str, Value)> {
+        let day = json!({ "day": DAY });
+        [
+            ("list", "list_transcripts", day.clone()),
+            (
+                "summary",
+                "list_transcripts",
+                json!({"day_from": DAY, "day_to": DAY, "summary": true}),
+            ),
+            (
+                "speakers",
+                "list_transcripts",
+                json!({"day": DAY, "group_by": "speaker"}),
+            ),
+        ]
+        .map(|(what, tool, arguments)| {
+            let mut answer = run_mcp_probe(root, CONNECTION, tool, &arguments).unwrap();
+            answer.as_object_mut().unwrap().remove("span_reference");
+            (what, answer)
+        })
+        .into()
+    }
+
+    fn unread(answer: &Value) -> u64 {
+        ["unreadable", "unreadable_segments"]
+            .iter()
+            .find_map(|key| answer.get(*key)?.as_u64())
+            .unwrap_or(0)
+    }
+
+    /// The reference a search gives for the entry holding `words`.
+    fn hit(root: &Path, words: &str) -> String {
+        let found = wire(root, "search", json!({ "query": words })).unwrap();
+        let hits = found["results"].as_array().unwrap();
+        let hit = hits.iter().find(|hit| hit.to_string().contains(words));
+        let reference = hit.and_then(|hit| hit["reference"].as_str());
+        reference.unwrap_or_else(|| panic!("{found}")).to_owned()
+    }
+
+    fn name(root: &Path, stream: &str, key: &str) -> String {
+        crate::names::segment_name(root, DAY, stream, key).unwrap()
+    }
+
+    #[test]
+    fn a_connection_to_the_whole_journal_is_told_a_folder_couldnt_be_read() {
+        let journal = two_streams();
+        let root = journal.path();
+        grant(root, ALL, ReadScope::WholeJournal);
+        let before = answers(root);
+        for (what, answer) in &before {
+            assert_eq!(unread(answer), 0, "{what}: {answer}");
+        }
+        let list = run_mcp_probe(root, CONNECTION, "list_transcripts", &json!({ "day": DAY }));
+        let span = list.unwrap()["span_reference"].as_str().unwrap().to_owned();
+        let (desk, phone) = (name(root, "desk", KEYS[0]), name(root, "phone", KEYS[1]));
+        let sources = |answer: &Value| answer["transcripts"].as_array().map_or(0, Vec::len);
+        assert_eq!(sources(&before[0].1), 2);
+
+        let (now, span_read, whole_phone, desk_read) = shut(root, "phone", || {
+            (
+                answers(root),
+                read(root, "get_transcript", &span).unwrap(),
+                read(root, "get_transcript", &phone),
+                read(root, "get_transcript", &desk),
+            )
+        });
+        for (what, answer) in &now {
+            assert_eq!(unread(answer), 1, "{what}: {answer}");
+        }
+        assert_eq!(sources(&now[0].1), 1);
+        assert_eq!(unread(&span_read), 1, "{span_read}");
+        assert!(span_read.to_string().contains("desk words"), "{span_read}");
+        // The one that reads still opens by name, and the other says why not.
+        assert!(desk_read.unwrap().to_string().contains("desk words"));
+        assert!(
+            matches!(
+                whole_phone,
+                Err(DispatchError::Tool(ToolError::FileUnreadable))
+            ),
+            "{whole_phone:?}"
+        );
+        assert_eq!(answers(root), before);
+        assert!(read(root, "get_transcript", &phone).is_ok());
+    }
+
+    /// A page counts the days it reads: the one the page before stopped in, and
+    /// none before that.
+    #[test]
+    fn each_page_counts_only_the_days_it_lists() {
+        let journal = two_streams();
+        let root = journal.path();
+        grant(root, ALL, ReadScope::WholeJournal);
+        let today = root.join("chronicle").join(DAY).join("desk").join(KEYS[0]);
+        for key in KEYS {
+            let earlier = root.join("chronicle/20261009/desk").join(key);
+            fs::create_dir_all(&earlier).unwrap();
+            fs::copy(today.join("audio.jsonl"), earlier.join("audio.jsonl")).unwrap();
+        }
+        let range = json!({"day_from": "20261009", "day_to": DAY, "limit": 1});
+        let counts = shut(root, "phone", || {
+            let pages = pages(root, "list_transcripts", range);
+            pages.iter().map(unread).collect::<Vec<_>>()
+        });
+        assert_eq!(counts, [1, 1, 0]);
+    }
+
+    /// Body data asked for by its source: the same rule.
+    #[test]
+    fn a_body_source_that_cant_be_read_is_said_only_to_the_whole_journal() {
+        let journal = journal();
+        let root = journal.path();
+        let body = || {
+            wire(
+                root,
+                "list_transcripts",
+                json!({"day": DAY, "source": BODY_LABEL}),
+            )
+        };
+        grant(root, ALL, ReadScope::WholeJournal);
+        assert!(body().is_ok());
+        let whole = shut(root, BODY_STREAM, body);
+        assert!(
+            matches!(whole, Err(DispatchError::Tool(ToolError::FileUnreadable))),
+            "{whole:?}"
+        );
+        // One window that can't be opened leaves the rest, and is counted.
+        let one = format!("{BODY_STREAM}/063000_300");
+        let part = shut(root, &one, || {
+            let list = body().unwrap();
+            let span = list["span_reference"].as_str().unwrap().to_owned();
+            [list, read(root, "get_transcript", &span).unwrap()]
+        });
+        assert_eq!(part[0]["transcripts"].as_array().unwrap().len(), 1);
+        assert_eq!(part[1]["entries"].as_array().unwrap().len(), 1);
+        assert_eq!(part.each_ref().map(unread), [1, 1], "{part:?}");
+        // In its own hour nothing reads, and neither answer calls that complete.
+        // Hours it can't reach leave it out.
+        let between = |from: &str, to: &str| {
+            let hours = json!({"day": DAY, "source": BODY_LABEL, "time_from": from, "time_to": to});
+            let list = run_mcp_probe(root, CONNECTION, "list_transcripts", &hours).unwrap();
+            let span = json!({"reference": list["span_reference"]});
+            let span = run_mcp_probe(root, CONNECTION, "get_transcript", &span).unwrap();
+            [list, span]
+        };
+        let own = shut(root, &one, || between("06:30", "06:35"));
+        for answer in &own {
+            assert_eq!(unread(answer), 1, "{answer}");
+            assert_eq!(answer["note"], crate::dispatch::EMPTY_BUT_UNREADABLE);
+        }
+        let later = shut(root, &one, || between("12:00", "13:00"));
+        assert_eq!(later.each_ref().map(unread), [0, 0], "{later:?}");
+        // With nothing else that day, no hours of it read as a source with nothing.
+        let other = root.join("chronicle").join(DAY).join(BODY_STREAM);
+        let (other, away) = (other.join("064000_300"), root.join("away"));
+        fs::rename(&other, &away).unwrap();
+        let noon = json!({"day": DAY, "source": BODY_LABEL, "time_from": "12:00"});
+        let noon = shut(root, &one, || wire(root, "list_transcripts", noon));
+        fs::rename(&away, &other).unwrap();
+        assert!(
+            matches!(noon, Err(DispatchError::Tool(ToolError::FileUnreadable))),
+            "{noon:?}"
+        );
+        let ids = vec![HEALTH.to_owned()];
+        grant(root, ALL, ReadScope::Facets { ids });
+        assert_eq!(unread(&shut(root, &one, body).unwrap()), 0);
+        let limited = shut(root, BODY_STREAM, body);
+        fs::remove_dir_all(root.join("chronicle").join(DAY).join(BODY_STREAM)).unwrap();
+        assert_eq!(format!("{limited:?}"), format!("{:?}", body()));
+        // Without the body permission it is told nothing either.
+        fs::create_dir_all(root.join("chronicle").join(DAY).join(BODY_STREAM)).unwrap();
+        grant(root, &["transcripts"], ReadScope::WholeJournal);
+        let unheld = shut(root, BODY_STREAM, body);
+        assert_eq!(format!("{unheld:?}"), format!("{:?}", body()));
+    }
+
+    /// A suggestion says the same of a folder that can't be read as of one that
+    /// isn't there, unless this connection may be told of it.
+    #[test]
+    fn a_suggestion_tells_no_more_than_a_list_does() {
+        let journal = two_streams();
+        let root = journal.path();
+        let day = root.join("chronicle").join(DAY);
+        const CALENDAR: &str = "phone_calendar";
+        fs::create_dir_all(day.join(CALENDAR).join(KEYS[1])).unwrap();
+        crate::suggestions::set_test_suggestions_ready(true);
+        let suggest = |reference: &str, id: &str| {
+            let lines = json!([{"time": "10:00:00", "starts_with": "phone words"}]);
+            let mut said = wire(
+                root,
+                "suggest_correction",
+                json!({
+                    "kind": "who_said_it",
+                    "target": {"reference": reference, "lines": lines},
+                    "value": {"speaker": "owner"},
+                    "basis": "owner_said",
+                    "reason": "the owner said so",
+                    "operation_id": id,
+                }),
+            )?;
+            said.as_object_mut().unwrap().remove("operation_id");
+            Ok::<_, DispatchError>(said)
+        };
+        let some = ReadScope::Facets {
+            ids: vec![WORK.to_owned()],
+        };
+        let whole = ReadScope::WholeJournal;
+        let one = format!("phone/{}", KEYS[1]);
+        for (at, (folder, kinds, scope, told)) in [
+            ("phone", ALL, whole.clone(), true),
+            (&one, ALL, whole.clone(), true),
+            ("phone", ALL, some.clone(), false),
+            (&one, ALL, some, false),
+            ("phone", &["entities"][..], whole.clone(), false),
+            (&one, &["entities"][..], whole.clone(), false),
+            (CALENDAR, ALL, whole, false),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            grant(root, kinds, scope);
+            let name = name(root, folder.split('/').next().unwrap(), KEYS[1]);
+            let locked = shut(root, folder, || suggest(&name, &format!("shut-{at}")));
+            let away = root.join("away");
+            fs::rename(day.join(folder), &away).unwrap();
+            let absent = suggest(&name, &format!("absent-{at}"));
+            fs::rename(&away, day.join(folder)).unwrap();
+            if told {
+                let unreadable =
+                    matches!(locked, Err(DispatchError::Tool(ToolError::FileUnreadable)));
+                assert!(unreadable, "{locked:?}");
+            } else {
+                assert_eq!(format!("{locked:?}"), format!("{absent:?}"), "{at}");
+            }
+            if kinds == ALL {
+                assert_eq!(absent.unwrap()["status"], "refused");
+            }
+        }
+    }
+
+    /// One recording that can't be looked at doesn't hide the rest of its source.
+    #[test]
+    fn a_recording_opens_beside_one_that_cant_be_read() {
+        let journal = two_streams();
+        let root = journal.path();
+        let day = root.join("chronicle").join(DAY);
+        fs::create_dir_all(day.join("aside/inside")).unwrap();
+        for link in ["phone/110000_300", "110000_300"] {
+            std::os::unix::fs::symlink(day.join("aside/inside"), day.join(link)).unwrap();
+        }
+        for scope in [
+            ReadScope::WholeJournal,
+            ReadScope::Facets {
+                ids: vec![WORK.to_owned()],
+            },
+        ] {
+            grant(root, ALL, scope);
+            let phone = name(root, "phone", KEYS[1]);
+            let read = shut(root, "aside", || read(root, "get_transcript", &phone));
+            assert!(read.unwrap().to_string().contains("phone words"));
+        }
+        grant(root, ALL, ReadScope::WholeJournal);
+        for stream in ["phone", solstone_core_journal_io::paths::DEFAULT_STREAM] {
+            let linked = name(root, stream, "110000_300");
+            let linked = shut(root, "aside", || read(root, "get_transcript", &linked));
+            assert!(
+                matches!(linked, Err(DispatchError::Tool(ToolError::FileUnreadable))),
+                "{stream}: {linked:?}"
+            );
+        }
+    }
+
+    /// One recording that can't be opened, by each way to ask for it: in the
+    /// list, by name, by an earlier search, and as an activity's source.
+    #[test]
+    fn one_recording_that_cant_be_read_is_said_to_the_whole_journal_alone() {
+        let journal = two_streams();
+        let root = journal.path();
+        let one = format!("phone/{}", KEYS[1]);
+        let away = root.join("away");
+        let place = root.join("chronicle").join(DAY).join(&one);
+        activities(
+            root,
+            "work",
+            &[
+                json!({"id": "call_1", "activity": "meeting", "title": "Call",
+                "stream": "phone", "segments": [KEYS[1]], "created_at": 2}),
+                json!({"id": "walk_1", "activity": "walking", "title": "Walk",
+                "segments": ["110000_300", KEYS[1]], "created_at": 1}),
+            ],
+        );
+        spoken(root, "110000_300", Some("health"), "walk words");
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        for whole in [true, false] {
+            let ids = vec![WORK.to_owned()];
+            let scope = match whole {
+                true => ReadScope::WholeJournal,
+                false => ReadScope::Facets { ids },
+            };
+            grant(root, ALL, scope);
+            let listed = wire(root, "list_activities", json!({"day": DAY})).unwrap();
+            let call = (listed["activities"].as_array().unwrap().iter())
+                .find(|row| row["title"] == "Call")
+                .unwrap()["reference"]
+                .as_str()
+                .unwrap();
+            // Whether each activity's row says its sources are out of reach.
+            let marks = || {
+                let listed = wire(root, "list_activities", json!({"day": DAY})).unwrap();
+                (listed["activities"].as_array().unwrap().iter())
+                    .map(|row| (row["title"].clone(), row["sources_unreadable"].clone()))
+                    .collect::<Vec<_>>()
+            };
+            let found = hit(root, "phone words");
+            let phone = name(root, "phone", KEYS[1]);
+            let ask = || {
+                [
+                    read(root, "get_transcript", &phone),
+                    read(root, "fetch", &found),
+                    read(root, "get_activity_sources", call),
+                ]
+            };
+            for open in ask() {
+                let open = open.unwrap().to_string();
+                assert!(open.contains("phone words"), "{open}");
+            }
+            let (lists, locked) = shut(root, &one, || ((answers(root), marks()), ask()));
+            let morning = json!({"day": DAY, "time_from": "09:00", "time_to": "09:30"});
+            let morning = shut(root, &one, || wire(root, "list_transcripts", morning));
+            assert_eq!(unread(&morning.unwrap()), 0, "outside the hours asked for");
+            for (what, answer) in &lists.0 {
+                assert_eq!(unread(answer), u64::from(whole), "{what}: {answer}");
+            }
+            let absent = |name: &str| {
+                let snapshot = snapshot(root);
+                crate::may_see::segment_at(root, &snapshot, DAY, "phone", name).unwrap_err()
+            };
+            let other = shut(root, &one, || absent("120000_300"));
+            assert!(matches!(other, ToolError::ReferenceNotFound), "{other:?}");
+            // One whose words alone can't be opened. Its facets read, so both
+            // connections may be told by its name.
+            let words = format!("{one}/audio.jsonl");
+            for (tool, reference, told) in
+                [("get_transcript", &phone, true), ("fetch", &found, whole)]
+            {
+                let words = shut(root, &words, || read(root, tool, reference));
+                let unreadable =
+                    matches!(words, Err(DispatchError::Tool(ToolError::FileUnreadable)));
+                assert!(
+                    unreadable == told && (told || not_found(&words)),
+                    "{tool}: {words:?}"
+                );
+            }
+            fs::rename(&place, &away).unwrap();
+            let gone = ((answers(root), marks()), ask());
+            fs::rename(&away, &place).unwrap();
+            if whole {
+                for answer in &locked {
+                    let unreadable =
+                        matches!(answer, Err(DispatchError::Tool(ToolError::FileUnreadable)));
+                    assert!(unreadable, "{answer:?}");
+                }
+            } else {
+                assert_eq!(lists, gone.0);
+                assert_eq!(format!("{locked:?}"), format!("{:?}", gone.1));
+            }
+        }
+    }
+
+    /// A day that can't be opened is said to every connection, by name as in a
+    /// list: nothing of what is in it is told.
+    #[test]
+    fn a_day_that_cant_be_opened_is_never_a_quiet_one() {
+        let journal = two_streams();
+        let root = journal.path();
+        let ids = vec![WORK.to_owned()];
+        for scope in [ReadScope::WholeJournal, ReadScope::Facets { ids }] {
+            grant(root, ALL, scope);
+            let phone = name(root, "phone", KEYS[1]);
+            let asked = shut(root, "", || {
+                [
+                    wire(root, "list_transcripts", json!({"day": DAY})),
+                    read(root, "get_transcript", &phone),
+                ]
+            });
+            for answer in asked {
+                assert!(
+                    matches!(answer, Err(DispatchError::Tool(ToolError::FileUnreadable))),
+                    "{answer:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_connection_limited_to_some_facets_hears_nothing_of_it() {
+        let journal = two_streams();
+        let root = journal.path();
+        grant(
+            root,
+            ALL,
+            ReadScope::Facets {
+                ids: vec![WORK.to_owned()],
+            },
+        );
+        let phone = name(root, "phone", KEYS[1]);
+        assert!(read(root, "get_transcript", &phone).is_ok());
+        let (now, named) = shut(root, "phone", || {
+            (answers(root), read(root, "get_transcript", &phone))
+        });
+        for (what, answer) in &now {
+            assert_eq!(unread(answer), 0, "{what}: {answer}");
+        }
+        assert!(not_found(&named), "{named:?}");
+        // A folder that is gone looks the same.
+        fs::remove_dir_all(root.join("chronicle").join(DAY).join("phone")).unwrap();
+        assert_eq!(answers(root), now);
+    }
+
+    #[test]
+    fn only_what_a_list_would_show_is_counted() {
+        let journal = two_streams();
+        let root = journal.path();
+        let day = root.join("chronicle").join(DAY);
+        let notes = "agent-memory-0123";
+        let (home, glow) = ("import.home-assistant.abc", "phone_glow");
+        for stream in [notes, BODY_STREAM, home, glow] {
+            fs::create_dir_all(day.join(stream).join("110000_300")).unwrap();
+        }
+        let bound = fs::read_to_string(root.join("streams/phone_calendar.json")).unwrap();
+        let bound = (bound.replace("phone_calendar", glow))
+            .replace(r#""source":"calendar""#, r#""source":"glow""#);
+        assert!(bound.contains(r#""glow""#), "{bound}");
+        let watch = bound.replace(r#""source":"glow""#, r#""source":"watch-glow""#);
+        fs::write(root.join("streams").join(format!("{glow}.json")), bound).unwrap();
+        let counted = |folder: &str| {
+            let list = shut(root, folder, || answers(root).swap_remove(0).1);
+            unread(&list)
+        };
+        grant(root, ALL, ReadScope::WholeJournal);
+        assert_eq!((counted("phone"), counted(notes)), (1, 0));
+        assert_eq!((counted(home), counted(glow)), (0, 0), "kinds not held");
+        assert_eq!(counted("phone/100000_300"), 1, "one recording");
+        for shut in [&format!("{home}/110000_300"), &format!("{glow}/110000_300")] {
+            assert_eq!(counted(shut), 0, "{shut}");
+        }
+        fs::write(root.join("streams").join(format!("{glow}.json")), watch).unwrap();
+        assert_eq!(counted(glow), 0, "from a watch");
+        assert_eq!(counted(BODY_STREAM), 1);
+        // Naming one source asks nothing of another.
+        let label = answers(root)[0].1["transcripts"][0]["source"].clone();
+        let one = shut(root, BODY_STREAM, || {
+            run_mcp_probe(
+                root,
+                CONNECTION,
+                "list_transcripts",
+                &json!({"day": DAY, "source": label}),
+            )
+        });
+        assert_eq!(unread(&one.unwrap()), 0);
+        hide_day(root);
+        assert_eq!(counted(BODY_STREAM), 0, "body data hidden that day");
+        grant(root, &["transcripts"], ReadScope::WholeJournal);
+        assert_eq!((counted("phone"), counted(BODY_STREAM)), (1, 0));
+        grant(root, &["transcripts", "home"], ReadScope::WholeJournal);
+        assert_eq!(counted(home), 1);
+    }
+
+    /// An answer that is empty because nothing else was there to read is never
+    /// called complete.
+    #[test]
+    fn an_empty_answer_says_when_it_couldnt_open_everything() {
+        let journal = two_streams();
+        let root = journal.path();
+        grant(root, ALL, ReadScope::WholeJournal);
+        fs::remove_dir_all(root.join("chronicle").join(DAY).join("desk")).unwrap();
+        let list = json!({"day": DAY});
+        let summary = json!({"day_from": DAY, "day_to": DAY, "summary": true});
+        for arguments in [list, summary] {
+            let answer = shut(root, "phone", || {
+                run_mcp_probe(root, CONNECTION, "list_transcripts", &arguments).unwrap()
+            });
+            assert_eq!(answer["note"], crate::dispatch::EMPTY_BUT_UNREADABLE);
+        }
+    }
+
+    /// Named by an agent, a folder it couldn't have been shown reads as not
+    /// there, shut or open.
+    #[test]
+    fn what_a_connection_may_not_see_is_not_found_though_it_cant_be_read() {
+        let journal = two_streams();
+        let root = journal.path();
+        let day = root.join("chronicle").join(DAY);
+        let named = |folder: &str| {
+            let name = name(root, folder, KEYS[1]);
+            shut(root, folder, || read(root, "get_transcript", &name))
+        };
+        const CALENDAR: &str = "phone_calendar";
+        for stream in [BODY_STREAM, CALENDAR] {
+            fs::create_dir_all(day.join(stream).join(KEYS[1])).unwrap();
+        }
+        let told = |result: Result<Value, DispatchError>| {
+            let unreadable = matches!(result, Err(DispatchError::Tool(ToolError::FileUnreadable)));
+            assert!(unreadable || not_found(&result), "{result:?}");
+            unreadable
+        };
+        grant(root, ALL, ReadScope::WholeJournal);
+        assert!(told(named("phone")) && told(named(BODY_STREAM)));
+        assert!(!told(named(CALENDAR)), "calendar notes");
+        grant(root, &["transcripts"], ReadScope::WholeJournal);
+        assert!(told(named("phone")) && !told(named(BODY_STREAM)));
+        grant(root, ALL, ReadScope::WholeJournal);
+        hide_day(root);
+        assert!(!told(named(BODY_STREAM)), "body data hidden that day");
+    }
+
+    /// A reference from before the owner hid the day's body data says the same
+    /// of a workout that can't be opened as of one that isn't there.
+    #[test]
+    fn a_hidden_workout_reads_as_not_there_though_it_cant_be_opened() {
+        let journal = journal();
+        let root = journal.path();
+        const TILE: &str = "import.strava/070000_300";
+        grant(root, ALL, ReadScope::WholeJournal);
+        let found = hit(root, "Morning Run");
+        let fetch = || read(root, "fetch", &found);
+        assert!(fetch().is_ok());
+        let locked = shut(root, TILE, fetch);
+        assert!(
+            matches!(locked, Err(DispatchError::Tool(ToolError::FileUnreadable))),
+            "{locked:?}"
+        );
+        hide_day(root);
+        let hidden = shut(root, TILE, fetch);
+        assert!(not_found(&hidden), "{hidden:?}");
+    }
+
+    /// Totals over days and sources keep the ones that read.
+    #[test]
+    fn body_totals_keep_what_reads_and_say_what_didnt() {
+        let journal = journal();
+        let root = journal.path();
+        grant(root, ALL, ReadScope::WholeJournal);
+        let other = root.join("chronicle").join(DAY).join("import.garmin");
+        fs::create_dir_all(other.join("000000_300")).unwrap();
+        let range = json!({"day_from": DAY, "day_to": DAY, "include": ["body"]});
+        let week = || wire(root, "get_week", range.clone()).unwrap();
+        let before = week();
+        let day = |answer: &Value| answer["days"][0]["summary"]["body"].clone();
+        assert!(day(&before)["readings"].is_array(), "{before}");
+        assert!(before.get("body_totals_note").is_none(), "{before}");
+        let mut now = shut(root, "import.garmin", week);
+        let note = now.as_object_mut().unwrap().remove("body_totals_note");
+        assert_eq!(note, Some(json!(ToolError::FileUnreadable.agent_message())));
+        assert_eq!(now["body_totals"], before["body_totals"]);
+        assert_eq!(day(&now)["readings"], day(&before)["readings"]);
+        assert!(day(&now)["note"].is_string(), "{now}");
+        // One window, or the file in it, leaves the day's others.
+        for part in ["063000_300", "063000_300/body.jsonl"] {
+            let part = shut(root, &format!("{BODY_STREAM}/{part}"), week);
+            assert!(part["body_totals_note"].is_string(), "{part}");
+            assert!(day(&part)["readings"].is_array(), "{part}");
+        }
+    }
+}

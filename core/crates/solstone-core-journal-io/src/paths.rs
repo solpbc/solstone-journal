@@ -866,25 +866,6 @@ pub fn iter_segments_with_stream_filter(
     read_day_segments(journal, day, include)?.whole()
 }
 
-/// Iterate direct and named segment directories, skipping unreadable stream directories
-/// or stream entries rather than failing the whole day walk. A day folder that can't be
-/// listed is still an error.
-pub fn iter_segments_skipping_unreadable_streams(
-    journal: &Path,
-    day: PathOrDay<'_>,
-) -> Result<Vec<Segment>, PathError> {
-    let day_dir = match day {
-        PathOrDay::Day(day) => day_path(journal, day, false)?,
-        PathOrDay::Directory(path) => path.to_path_buf(),
-    };
-    let mut found = read_day_segments(journal, PathOrDay::Directory(&day_dir), |_| true)?;
-    if let Some(at) = found.unread.iter().position(|(path, _)| *path == day_dir) {
-        let (path, source) = found.unread.swap_remove(at);
-        return Err(path_io(&path, source));
-    }
-    Ok(found.segments)
-}
-
 /// Segment directories of one stream on one day, in name order.
 ///
 /// Reads the day directory for the default stream, or the one named stream
@@ -1421,14 +1402,6 @@ mod tests {
             ["080000_300", "100000_300", "120000_300"]
         );
         assert!(iter_segments(&journal, PathOrDay::Day("20260101")).is_err());
-        assert_eq!(
-            keys(
-                iter_segments_skipping_unreadable_streams(&journal, PathOrDay::Day("20260101"))
-                    .unwrap()
-            )
-            .len(),
-            3
-        );
         let laptop = |name: &OsStr| name == "laptop";
         assert_eq!(
             keys(
@@ -1464,8 +1437,7 @@ mod tests {
         let locked = (
             day_dirs(&journal).is_err(),
             iter_segments(&journal, PathOrDay::Day("20260101")).is_err(),
-            iter_segments_skipping_unreadable_streams(&journal, PathOrDay::Day("20260101"))
-                .is_err(),
+            !read().unread.is_empty(),
         );
         fs::set_permissions(&chronicle, fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(locked, (true, true, true));

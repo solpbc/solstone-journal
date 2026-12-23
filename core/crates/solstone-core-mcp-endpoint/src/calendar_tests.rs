@@ -12,8 +12,12 @@ use std::path::Path;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::dispatch::run_mcp_probe;
+#[cfg(unix)]
+use crate::dispatch::DispatchError;
+use crate::dispatch::{DispatchPrincipal, run_mcp_probe};
 use crate::permissions::{PermissionStore, ReadPermission, ReadScope};
+#[cfg(unix)]
+use crate::tools::ToolError;
 
 const CONNECTION: &str = "bearer:calendar-test";
 const FACET: &str = "123e4567-e89b-42d3-a456-426614174000";
@@ -216,14 +220,38 @@ fn a_whole_journal_connection_fetches_both_hits_and_a_facet_connection_sees_neit
         assert_eq!(hit["calendar"]["changed_at"], "2026-10-19T09:42:00-06:00");
         assert_eq!(hit["date"], day);
         assert!(page["coverage"].get("outside_facets").is_none(), "{page}");
-        let fetched = run_mcp_probe(
-            root,
-            CONNECTION,
-            "fetch",
-            &json!({"reference": hit["reference"]}),
-        )
-        .unwrap();
+        let fetch = || {
+            crate::dispatch::dispatch_authenticated_tool_call(
+                root,
+                DispatchPrincipal {
+                    connection: CONNECTION,
+                    agent_identity: CONNECTION,
+                },
+                crate::jsonrpc::ToolName::Fetch,
+                Some(&json!({"reference": hit["reference"]})),
+                jiff::Timestamp::now(),
+            )
+            .map(|output| output.value)
+        };
+        let fetched = fetch().unwrap();
         assert!(fetched["text"].as_str().unwrap().contains("design review"));
+        // No list of recordings holds a calendar note, but a search finds it,
+        // so one that can't be opened isn't "not found".
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = |mode| {
+                let notes = root.join("chronicle/20261019/phone_calendar");
+                fs::set_permissions(notes, fs::Permissions::from_mode(mode)).unwrap();
+            };
+            mode(0o000);
+            let locked = fetch();
+            mode(0o755);
+            assert!(
+                matches!(locked, Err(DispatchError::Tool(ToolError::FileUnreadable))),
+                "{locked:?}"
+            );
+        }
     }
     grant(
         root,

@@ -608,6 +608,35 @@ async fn a_forged_place_reaches_nothing_the_journal_doesnt_list() {
     }
 }
 
+/// A stream that can't be read is said of its own recordings, never that they
+/// aren't there, and leaves another stream's opening as they did.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_stream_that_cant_be_read_stops_only_its_own_links() {
+    use std::os::unix::fs::PermissionsExt;
+    let journal = journal();
+    let root = journal.path();
+    let (desk, phone) = (
+        recording("desk", "100000_300"),
+        recording("phone", "100000_300"),
+    );
+    let whole = opens_to(root, &desk, "").await;
+    let shut = root.join(format!("chronicle/{DAY}/phone"));
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+    assert!(fs::read_dir(&shut).is_err(), "run without root");
+    let (kept, said) = (opens_to(root, &desk, "").await, refuses(root, &phone).await);
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(kept, whole);
+    assert_eq!(said.0, StatusCode::INTERNAL_SERVER_ERROR);
+    assert!(!said.1.contains(ABSENT), "{}", said.1);
+    opens_to(root, &phone, "").await;
+    let shut = root.join("chronicle");
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+    let said = refuses(root, &desk).await;
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(said.0, StatusCode::INTERNAL_SERVER_ERROR, "{}", said.1);
+}
+
 /// A link opens nothing before the journal is set up: the route is behind
 /// the dashboard's session gate like every page it leads to.
 #[tokio::test]

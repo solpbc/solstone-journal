@@ -9,6 +9,7 @@ use jiff::{Timestamp, ZonedDateTime};
 use serde_json::{Map, Value, json};
 use solstone_core_entity::read_journal_principal;
 use solstone_core_facets::{ConnectionsHorizon, read_connections_horizon};
+use solstone_core_journal_io::paths::{PathOrDay, read_day_segments};
 
 use crate::HomeContext;
 use crate::connections::build_connections_card_in;
@@ -457,13 +458,10 @@ fn map_pin_candidate_kind(journal: &std::path::Path) -> Option<&'static str> {
             }
         } else if !has_location
             && idx < 14
-            && let Ok(segments) =
-                solstone_core_journal_io::iter_segments_skipping_unreadable_streams(
-                    journal,
-                    solstone_core_journal_io::PathOrDay::Day(day),
-                )
+            // Only which hint to offer: what reads is enough.
+            && let Ok(listed) = read_day_segments(journal, PathOrDay::Day(day), |_| true)
         {
-            for segment in segments.into_iter().take(32) {
+            for segment in listed.segments.into_iter().take(32) {
                 if std::fs::symlink_metadata(segment.path().join("location.jsonl"))
                     .is_ok_and(|meta| meta.is_file() && meta.len() > 0)
                 {

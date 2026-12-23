@@ -2,7 +2,6 @@
 // Copyright (c) 2026 sol pbc
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
@@ -11,6 +10,7 @@ use jiff::{Span, Timestamp};
 use serde_json::{Map, Value};
 use solstone_core_cortex_client::{CortexRequest, TimedOutUse, UseEndState, read_use_events};
 use solstone_core_format::segment::segment_start_and_end_seconds;
+use solstone_core_journal_io::paths::{PathOrDay, read_day_segments};
 use solstone_core_talent_config::{TalentConfig, get_output_path};
 
 use crate::context::{DispatchFailure, ThinkContext};
@@ -531,8 +531,18 @@ fn iso_day(day: &str) -> Option<String> {
 }
 
 fn day_input_summary(day_dir: &std::path::Path) -> String {
-    let mut segments = Vec::new();
-    collect_segment_keys(day_dir, &mut segments);
+    let listed = read_day_segments(day_dir, PathOrDay::Directory(day_dir), |_| true);
+    let listed = listed.unwrap_or_default();
+    // A body window is a record of the body, not a recording: it adds no time
+    // here, as it adds none to the day's other inputs. A recording the owner
+    // deleted keeps its folder, with only a marker in it.
+    let segments = (listed.segments.iter())
+        .filter(|segment| {
+            !solstone_core_segment::owner_deleted(segment.path()).unwrap_or(false)
+                && !solstone_core_segment::is_body_only_segment(segment)
+        })
+        .map(|segment| segment.key())
+        .collect::<Vec<_>>();
     // Count each segment only up to the end of its own day, so a long segment
     // never adds the next morning to this day's total.
     let total_seconds = segments
@@ -546,8 +556,17 @@ fn day_input_summary(day_dir: &std::path::Path) -> String {
             )
         })
         .sum::<u64>();
+    let unread = if listed.unread.is_empty() {
+        ""
+    } else {
+        ", and some recordings couldn't be read"
+    };
     if segments.is_empty() {
-        return "No recordings".to_owned();
+        return if unread.is_empty() {
+            "No recordings".to_owned()
+        } else {
+            "Some recordings couldn't be read".to_owned()
+        };
     }
     let duration = if total_seconds < 60 {
         format!("~{total_seconds} seconds")
@@ -559,44 +578,11 @@ fn day_input_summary(day_dir: &std::path::Path) -> String {
     let count = segments.len();
     if count < 5 || total_seconds < 1_800 {
         format!(
-            "Light activity: {count} segment{}, {duration}",
+            "Light activity: {count} segment{}, {duration}{unread}",
             if count == 1 { "" } else { "s" }
         )
     } else {
-        format!("{count} segments, {duration}")
-    }
-}
-
-fn collect_segment_keys(directory: &std::path::Path, keys: &mut Vec<String>) {
-    let Ok(entries) = fs::read_dir(directory) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
-            continue;
-        };
-        if !path.is_dir() {
-            continue;
-        }
-        if name
-            .split_once('_')
-            .is_some_and(|(_, duration)| duration.parse::<u64>().is_ok())
-        {
-            // A body window is a record of the body, not a recording: it adds
-            // no time here, as it adds none to the day's other inputs.
-            let stream = directory
-                .file_name()
-                .and_then(|stream| stream.to_str())
-                .unwrap_or_default();
-            // A recording the owner deleted keeps its folder, with only a marker in it.
-            let deleted = solstone_core_segment::owner_deleted(&path).unwrap_or(false);
-            if !deleted && !solstone_core_segment::is_body_only_dir(stream, &path) {
-                keys.push(name.to_owned());
-            }
-        } else {
-            collect_segment_keys(&path, keys);
-        }
+        format!("{count} segments, {duration}{unread}")
     }
 }
 
@@ -806,6 +792,32 @@ mod tests {
         assert_eq!(
             day_input_summary(day.path()),
             "Light activity: 1 segment, ~5 minutes"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn day_input_summary_says_when_some_recordings_couldnt_be_read() {
+        use std::os::unix::fs::PermissionsExt;
+        let day = tempfile::tempdir().expect("day directory");
+        let phone = day.path().join("phone");
+        fs::create_dir_all(phone.join("090000_300")).expect("segment directory");
+        let shut = || {
+            fs::set_permissions(&phone, fs::Permissions::from_mode(0o000)).expect("shut");
+            assert!(fs::read_dir(&phone).is_err(), "run without root");
+            let summary = day_input_summary(day.path());
+            fs::set_permissions(&phone, fs::Permissions::from_mode(0o755)).expect("open");
+            summary
+        };
+        assert_eq!(shut(), "Some recordings couldn't be read");
+        fs::create_dir_all(day.path().join("desk/100000_300")).expect("segment directory");
+        assert_eq!(
+            shut(),
+            "Light activity: 1 segment, ~5 minutes, and some recordings couldn't be read"
+        );
+        assert_eq!(
+            day_input_summary(day.path()),
+            "Light activity: 2 segments, ~10 minutes"
         );
     }
 

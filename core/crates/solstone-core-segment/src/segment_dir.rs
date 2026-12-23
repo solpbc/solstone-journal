@@ -10,7 +10,7 @@ use solstone_core_journal_io::media::{MediaDirectory, MediaEntry};
 
 use solstone_core_journal_io::{
     DEFAULT_STREAM, JournalEntryKind, PathError, PathEscapeError, PathOrDay, Segment,
-    contained_path, day_dirs, day_path, iter_segments, iter_stream_segments,
+    contained_path, day_dirs, day_path, is_not_there, iter_segments, iter_stream_segments,
 };
 
 use crate::SegmentError;
@@ -505,6 +505,37 @@ mod tests {
     use crate::test_support::TempDir;
 
     use super::*;
+
+    /// A page may repeat what a deleted recording held, so a day that can't be
+    /// read whole counts as one that lost something.
+    #[cfg(unix)]
+    #[test]
+    fn a_day_that_cant_be_read_may_have_lost_a_recording() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = TempDir::new();
+        let segment = root.path().join("chronicle/20260304/desk/090000_300");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(segment.with_file_name("stray"), "a file").unwrap();
+        let lost = || day_has_tombstone(root.path(), "20260304");
+        assert!(!lost() && !day_has_tombstone(root.path(), "20260305"));
+        for shut in segment.ancestors().take(4) {
+            fs::set_permissions(shut, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::read_dir(shut).is_err(), "run without root");
+            let said = lost();
+            fs::set_permissions(shut, fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(said, "{shut:?}");
+        }
+        assert!(!lost());
+        // A source kept behind a link into a folder that can't be opened.
+        let shut = root.path().join("shut");
+        fs::create_dir_all(shut.join("watch")).unwrap();
+        std::os::unix::fs::symlink(shut.join("watch"), segment.with_file_name("120000_300"))
+            .unwrap();
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+        let said = lost();
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(said && !lost());
+    }
 
     #[test]
     fn owner_marker_classification() {
@@ -1191,26 +1222,18 @@ pub fn segment_live(journal: &std::path::Path, day: &str, stream: &str, key: &st
 /// recorded then went to the trash. Unreadable counts as yes.
 pub fn day_has_tombstone(journal: &std::path::Path, day: &str) -> bool {
     let day_dir = journal.join("chronicle").join(day);
-    let marked = |dir: &std::path::Path| dir.join(TOMBSTONE_NAME).is_file();
-    let Ok(entries) = std::fs::read_dir(&day_dir) else {
-        return day_dir.exists();
+    let marked = |dir: &std::path::Path| match std::fs::metadata(dir.join(TOMBSTONE_NAME)) {
+        Ok(found) => found.is_file(),
+        Err(error) => !is_not_there(&error),
     };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        if marked(&path) {
-            return true;
-        }
-        let Ok(inner) = std::fs::read_dir(&path) else {
-            continue;
+    let holds =
+        |dir: &std::path::Path, lost: &dyn Fn(&std::path::Path) -> bool| match std::fs::read_dir(
+            dir,
+        ) {
+            Ok(mut entries) => entries.any(|entry| entry.map_or(true, |entry| lost(&entry.path()))),
+            Err(error) => !is_not_there(&error),
         };
-        if inner.flatten().any(|segment| marked(&segment.path())) {
-            return true;
-        }
-    }
-    false
+    holds(&day_dir, &|stream| marked(stream) || holds(stream, &marked))
 }
 
 /// Resolve the on-disk folder of a live segment named by `key` in `stream` on

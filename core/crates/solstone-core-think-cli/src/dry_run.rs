@@ -414,8 +414,7 @@ fn print_prompt_table(
         solstone_core_facets::list_declared_facet_names(&context.journal).map_err(|error| {
             solstone_core_talent_cli::preview::facet_detail(context.locale(), &error)
         })?;
-    let active =
-        solstone_core_system::activity_state::active_facets(&context.journal, &context.day);
+    let active = crate::weekly::active_facets_for(context, &configs)?;
     let mut total = 0;
     for (priority, items) in grouped(configs) {
         writeln!(

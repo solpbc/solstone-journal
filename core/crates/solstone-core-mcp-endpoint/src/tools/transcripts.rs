@@ -4,16 +4,14 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_format::content::body_records::BODY_RECORDS_FILE;
 use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
-use solstone_core_journal_io::paths::{
-    PathOrDay, day_dirs, iter_segments_skipping_unreadable_streams,
-};
+use solstone_core_journal_io::paths::day_dirs;
 use solstone_core_transcripts::{
     SummaryFileKind, permitted_segment_files_for_summary, segment_clock, segment_withheld_kinds,
 };
@@ -606,9 +604,9 @@ pub(crate) fn execute_summary(
     let mut body_withheld = false;
 
     for day in &days {
-        let day_segments =
-            iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(day))
-                .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+        let (day_segments, unread) =
+            crate::may_see::listed_day(journal_root, snapshot, day, |_, _| true)?;
+        unreadable += unread;
         for segment in day_segments {
             let Ok(identity) = segment.record_identity() else {
                 continue;
@@ -810,6 +808,7 @@ pub(crate) fn execute_summary(
         )
         .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
         let mut released_paths: BTreeMap<String, bool> = BTreeMap::new();
+        let mut shut: BTreeSet<PathBuf> = BTreeSet::new();
         // Track each unique (event, occurrence) with its earliest covered day
         // and source label so multi-day events count once while all covered
         // days count toward active `days`.
@@ -825,6 +824,9 @@ pub(crate) fn execute_summary(
                 crate::source_release::check_indexed_source_release(journal_root, rel)
             });
             if !released {
+                if crate::source_release::cant_be_opened(journal_root, &hit.path) {
+                    shut.extend(Path::new(&hit.path).ancestors().nth(2).map(Path::to_owned));
+                }
                 continue;
             }
             let stream_name = if !hit.stream.is_empty() {
@@ -854,6 +856,7 @@ pub(crate) fn execute_summary(
             all_days.insert(hit.day);
             cal_targets.insert(hit.path);
         }
+        unreadable += shut.len();
 
         if !unique_events.is_empty() {
             let cal_bucket = by_kind
@@ -977,7 +980,9 @@ pub(crate) fn execute_summary(
         );
         response["kinds_note"] = json!(SUMMARY_KINDS_WITHHELD);
     }
-    let empty_note = if !withheld_kinds.is_empty() {
+    let empty_note = if unreadable > 0 {
+        crate::dispatch::EMPTY_BUT_UNREADABLE
+    } else if !withheld_kinds.is_empty() {
         NO_SUMMARY_NOTE_KINDS_WITHHELD
     } else if body_withheld {
         crate::body_source::BODY_NOT_GRANTED
@@ -1302,6 +1307,22 @@ mod tests {
             "removed calendar event excluded"
         );
         assert_eq!(calendar["days"], json!(1));
+        assert!(full.get("unreadable").is_none(), "{full}");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let shut = root.join("chronicle/20250101/calendar");
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::read_dir(&shut).is_err(), "run without root");
+            let part = run_mcp_probe(
+                root,
+                CONN,
+                "list_transcripts",
+                &json!({"day_from": "20250101", "day_to": "20250228", "summary": true}),
+            );
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+            assert_eq!(part.unwrap()["unreadable"], json!(1), "one calendar");
+        }
 
         let by_source = full["by_source"].as_array().unwrap();
         assert!(

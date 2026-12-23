@@ -224,7 +224,9 @@ pub fn day_segment_ref(
     let day_path = solstone_core_journal_io::day_path(journal, day, false)
         .map_err(HealthError::from)
         .map_err(|err| err.to_string())?;
-    if !day_path.is_dir() {
+    if std::fs::read_dir(&day_path)
+        .is_err_and(|error| solstone_core_journal_io::is_not_there(&error))
+    {
         return Ok(None);
     }
     solstone_core_time::parse_day(day)

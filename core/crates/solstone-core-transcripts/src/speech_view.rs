@@ -40,14 +40,15 @@ pub fn speech_view(
     // Each key reads the one recording the talent transcript reads for it,
     // even where a record naming no stream finds the key in several streams.
     let stream = activity.get("stream").and_then(Value::as_str);
-    let recordings = activity
-        .get("segments")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .filter_map(|key| crate::find_segment(journal, day, key, stream))
-        .map(|segment| segment.path);
+    let mut recordings = Vec::new();
+    let keys = activity.get("segments").and_then(Value::as_array);
+    for key in keys.into_iter().flatten().filter_map(Value::as_str) {
+        let (segment, unread) = crate::find_segment(journal, day, key, stream);
+        if unread {
+            return Err(io::Error::other("a recordings folder can't be read"));
+        }
+        recordings.extend(segment.map(|segment| segment.path));
+    }
     let mut digest = Sha256::new();
     digest.update(b"speech-view-v1\0");
     let mut speech = false;

@@ -18,9 +18,7 @@ use jiff::Timestamp;
 use serde_json::{Value, json};
 use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use solstone_core_indexer_store::classification::FacetDeclarationSet;
-use solstone_core_journal_io::paths::{
-    PathOrDay, Segment, day_dirs, iter_segments_skipping_unreadable_streams,
-};
+use solstone_core_journal_io::paths::{Segment, day_dirs};
 use solstone_core_transcripts::{SegmentClock, segment_clock};
 
 use crate::dispatch::{
@@ -101,14 +99,16 @@ impl SpanSegment {
 }
 
 /// The segments a day's list matches, in the list's order, before scope: not
-/// calendar notes, not segments holding only body records.
+/// calendar notes, not segments holding only body records. With how many
+/// folders couldn't be read ([`crate::may_see::listed_day`]).
 pub(crate) fn day_segments(
     journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
     day: &str,
     time_from: Option<&str>,
     time_to: Option<&str>,
     source: Option<&SourceFilter>,
-) -> Result<Vec<SpanSegment>, DispatchError> {
+) -> Result<(Vec<SpanSegment>, usize), DispatchError> {
     let range = (time_from.is_some() || time_to.is_some()).then(|| {
         (
             time_from.and_then(parse_minutes).unwrap_or(0),
@@ -116,9 +116,15 @@ pub(crate) fn day_segments(
         )
     });
     let mut matching = Vec::new();
-    for segment in iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(day))
-        .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?
-    {
+    let admits = |stream: &str, clock: Option<&SegmentClock>| {
+        !crate::may_see::is_body_stream(stream)
+            && source.is_none_or(|source| source.admits(stream))
+            && range
+                .zip(clock)
+                .is_none_or(|((from, to), clock)| clock.overlaps(from, to))
+    };
+    let (listed, unread) = crate::may_see::listed_day(journal_root, snapshot, day, admits)?;
+    for segment in listed {
         let Ok(identity) = segment.record_identity() else {
             continue;
         };
@@ -150,7 +156,7 @@ pub(crate) fn day_segments(
         });
     }
     matching.sort_by(|a, b| a.key().cmp(&b.key()));
-    Ok(matching)
+    Ok((matching, unread))
 }
 
 /// Whether this connection may read the segment now: the test a read of it
@@ -187,7 +193,8 @@ fn readable(
 }
 
 /// Whether the label names anything this connection can read on the day.
-/// Scope comes first: a source it can't read leaves no trace.
+/// Scope comes first: a source it can't read leaves no trace. A source whose
+/// folder can't be read counts, so the list says that rather than nothing.
 pub(crate) fn day_holds_readable(
     journal_root: &Path,
     snapshot: &ConnectionReadSnapshot,
@@ -195,9 +202,9 @@ pub(crate) fn day_holds_readable(
     source: &SourceFilter,
 ) -> Result<bool, DispatchError> {
     let hides = crate::body_source::BodyHides::read(journal_root);
-    Ok(day_segments(journal_root, day, None, None, Some(source))?
-        .iter()
-        .any(|item| readable(journal_root, snapshot, &hides, None, day, item)))
+    let (segments, unread) = day_segments(journal_root, snapshot, day, None, None, Some(source))?;
+    Ok(unread > 0
+        || (segments.iter()).any(|item| readable(journal_root, snapshot, &hides, None, day, item)))
 }
 
 /// The stretches of a day's list no segment this connection can read covers.
@@ -213,7 +220,8 @@ pub(crate) fn day_gaps(
     let from = time_from.and_then(parse_minutes).unwrap_or(0);
     let to = time_to.and_then(parse_minutes).unwrap_or(86_400);
     let hides = crate::body_source::BodyHides::read(journal_root);
-    let spans: Vec<(u32, u32)> = day_segments(journal_root, day, time_from, time_to, source)?
+    let segments = day_segments(journal_root, snapshot, day, time_from, time_to, source)?.0;
+    let spans: Vec<(u32, u32)> = segments
         .iter()
         .filter(|item| readable(journal_root, snapshot, &hides, facet, day, item))
         .filter(|item| !solstone_core_transcripts::transaction_time_unknown(&item.segment))
@@ -322,8 +330,9 @@ pub(crate) fn read_segment_span_with_links(
         .source
         .as_deref()
         .map(|source| SourceFilter::new(journal_root, source));
-    let segments = day_segments(
+    let (segments, unread) = day_segments(
         journal_root,
+        snapshot,
         &reference.day,
         reference.time_from.as_deref(),
         reference.time_to.as_deref(),
@@ -346,7 +355,7 @@ pub(crate) fn read_segment_span_with_links(
     let mut targets = Vec::new();
     let mut entries_served = 0_usize;
     let mut bytes = 0_usize;
-    let mut unreadable = 0_u64;
+    let mut unreadable = unread;
     let mut next: Option<SegmentSpanPosition> = None;
     // Segments this connection reads, counted for the cap. One it can't read
     // neither counts nor earns a cursor, so it leaves no trace in the paging.
@@ -752,7 +761,7 @@ fn read_spoken_range_inner(
     let mut targets = Vec::new();
     let mut entries_served = 0_usize;
     let mut page_wire_bytes = 64_usize;
-    let mut unreadable = 0_u64;
+    let mut unreadable = 0;
     let mut speech_segments_scanned = 0_usize;
     let mut next: Option<TranscriptRangePosition> = None;
 
@@ -762,13 +771,15 @@ fn read_spoken_range_inner(
         {
             continue;
         }
-        let segments = day_segments(
+        let (segments, unread) = day_segments(
             journal_root,
+            snapshot,
             day,
             query.time_from.as_deref(),
             query.time_to.as_deref(),
             source_filter.as_ref(),
         )?;
+        unreadable += unread;
         let lower = position.as_ref().filter(|pos| pos.day == *day).map(|pos| {
             (
                 segment_clock(&pos.segment).map_or(0, |clock| clock.start_seconds),
@@ -1043,16 +1054,14 @@ pub(crate) fn read_spoken_single_segment(
         return Err(not_found());
     }
     let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
-    let segment =
-        iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&reference.day))
-            .map_err(|_| not_found())?
-            .into_iter()
-            .find(|segment| {
-                segment
-                    .record_identity()
-                    .is_ok_and(|id| id.stream == reference.stream && id.name == reference.segment)
-            })
-            .ok_or_else(not_found)?;
+    let segment = crate::may_see::segment_at(
+        journal_root,
+        snapshot,
+        &reference.day,
+        &reference.stream,
+        &reference.segment,
+    )
+    .map_err(DispatchError::Tool)?;
     let _left_out = crate::may_see::segment_shown(
         journal_root,
         snapshot,

@@ -21,14 +21,18 @@
 //!
 //! Paging cursors, spans and search entries stay sealed references.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use ring::hmac;
 use solstone_core_journal_io::is_day_key;
-use solstone_core_journal_io::paths::{PathOrDay, iter_segments_skipping_unreadable_streams};
+use solstone_core_journal_io::paths::{
+    DEFAULT_STREAM, PathOrDay, read_day_segments, segment_key_os,
+};
 use solstone_core_journal_link::root::{WhenAbsent, sub_key};
 
 use crate::references::{ActivityAddress, SegmentAddress};
+use crate::tools::ToolError;
 
 /// The label source codes derive their sub-key under.
 const CODE_KEY_LABEL: &[u8] = b"solstone agent-names source-code v1";
@@ -127,40 +131,50 @@ pub(crate) fn is_segment_name_shape(value: &str) -> bool {
 /// The segment a name asks for, found among the day's segments as the journal
 /// lists them. Two sources sharing the code is refused, never settled by
 /// picking one.
-pub(crate) fn resolve_segment(journal_root: &Path, value: &str) -> Option<SegmentAddress> {
-    let mut parts = value.split('/');
-    let (day, key, code) = (parts.next()?, parts.next()?, parts.next()?);
-    if parts.next().is_some()
-        || !is_day_key(day)
-        || !is_name_part(key)
-        || code.len() != CODE_CHARS
-        || !is_name_part(code)
-    {
-        return None;
+pub(crate) fn resolve_segment(
+    journal_root: &Path,
+    value: &str,
+) -> Result<SegmentAddress, ToolError> {
+    let [day, key, code] = value.split('/').collect::<Vec<_>>()[..] else {
+        return Err(ToolError::ReferenceNotFound);
+    };
+    if !is_day_key(day) || !is_name_part(key) || code.len() != CODE_CHARS || !is_name_part(code) {
+        return Err(ToolError::ReferenceNotFound);
     }
-    let mut found = None;
-    for segment in
-        iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(day)).ok()?
-    {
-        let Ok(identity) = segment.record_identity() else {
-            continue;
-        };
-        if identity.name != key
-            || source_code(journal_root, identity.stream).as_deref() != Some(code)
-        {
-            continue;
-        }
-        if found.is_some() {
-            return None;
-        }
-        found = Some(SegmentAddress {
+    // Only the folders the code stands for are opened, so another that can't
+    // be read never hides this one.
+    let coded = |stream: &str| source_code(journal_root, stream).as_deref() == Some(code);
+    let listed = read_day_segments(journal_root, PathOrDay::Day(day), |name| {
+        name.to_str().is_some_and(coded)
+    })
+    .map_err(|_| ToolError::FileUnreadable)?;
+    let read = (listed.segments.iter())
+        .filter_map(|segment| segment.record_identity().ok())
+        .filter(|identity| identity.name == key && coded(identity.stream))
+        .map(|identity| identity.stream);
+    // One of them that can't be read is still the place the name asks for:
+    // whoever reads it there says that it couldn't.
+    let unread = (listed.unread.iter())
+        .flat_map(|(path, _)| path.ancestors().take(2))
+        .filter_map(|folder| match segment_key_os(folder.file_name()?) {
+            Some(_) => Some(DEFAULT_STREAM),
+            None => folder.file_name()?.to_str(),
+        })
+        .filter(|stream| coded(stream));
+    let mut streams = BTreeSet::from_iter(read.chain(unread));
+    match (streams.pop_first(), streams.is_empty()) {
+        (Some(stream), true) => Ok(SegmentAddress {
             day: day.to_owned(),
-            stream: identity.stream.to_owned(),
-            segment: identity.name.to_owned(),
+            stream: stream.to_owned(),
+            segment: key.to_owned(),
             version: None,
-        });
+        }),
+        // The day itself, so what it holds isn't known.
+        _ if listed.unread.iter().any(|(path, _)| path.ends_with(day)) => {
+            Err(ToolError::FileUnreadable)
+        }
+        _ => Err(ToolError::ReferenceNotFound),
     }
-    found
 }
 
 /// The code that stands for a stream in this journal's names.
@@ -414,7 +428,7 @@ mod tests {
             "20261109/../090000_300".to_owned(),
             format!("{name}/audio.jsonl"),
         ] {
-            assert!(resolve_segment(root, &value).is_none(), "{value}");
+            assert!(resolve_segment(root, &value).is_err(), "{value}");
         }
     }
 

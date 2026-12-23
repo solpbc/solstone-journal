@@ -24,9 +24,7 @@ use solstone_core_format::content::body_records::{
 use solstone_core_format::content::kinds::PlacesPrecision;
 use solstone_core_format::content::strava_body::{STRAVA_SOURCE, STRAVA_TILE_FILE, strava_rows};
 use solstone_core_journal_config::TimeZone;
-use solstone_core_journal_io::paths::{
-    PathOrDay, Segment, iter_segments_skipping_unreadable_streams,
-};
+use solstone_core_journal_io::paths::Segment;
 use solstone_core_location::old_imports::{CoverScope, OldSource, covers_on_day, month_words};
 use solstone_core_transcripts::segment_clock;
 
@@ -50,6 +48,8 @@ const MAX_WINDOWS_PER_READ: usize = 24;
 /// slot it covers, so it needs no looking back. An interval that began further back
 /// isn't found by a narrow span.
 const LOOK_BACK_SECONDS: u32 = 3_600;
+/// Every hour of a day, as a span of it.
+const WHOLE_DAY: (u32, u32) = (0, 86_400);
 /// Entries on one page: what a single segment's page already holds.
 const MAX_ENTRIES_PER_PAGE: usize = solstone_core_transcripts::MAX_TRANSCRIPT_PAGE_ITEMS;
 
@@ -475,62 +475,52 @@ fn readable_windows(
     hides: &BodyHides,
     day: &str,
     stream: &str,
-) -> Result<Vec<Window>, DispatchError> {
+    span: (u32, u32),
+) -> Result<(Vec<Window>, usize), DispatchError> {
     if !holds_body(snapshot) {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), 0));
     }
-    windows_in_scope_with_declarations(journal_root, snapshot, hides, day, stream, None)
+    windows_in_scope_with_declarations(journal_root, snapshot, hides, day, stream, span, None)
 }
 
-fn stream_segments_for_day(
+/// [`windows_in_scope_with_declarations`] for totals over many days and
+/// sources: what can't be read leaves the rest, and sets `unread`. A night
+/// draws on two days, so a day isn't left out whole for one window.
+fn windows_to_total(
     journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    hides: &BodyHides,
     day: &str,
     stream: &str,
-) -> Result<Vec<Segment>, DispatchError> {
-    let day_dir = solstone_core_journal_io::paths::day_path(journal_root, day, false)
-        .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
-    match std::fs::metadata(&day_dir) {
-        Ok(meta) if meta.is_dir() => {}
-        Ok(_) => return Ok(Vec::new()),
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(_) => return Err(DispatchError::Tool(ToolError::FileUnreadable)),
-    }
-    let stream_dir = day_dir.join(stream);
-    match std::fs::metadata(&stream_dir) {
-        Ok(meta) if meta.is_dir() => {}
-        Ok(_) => return Ok(Vec::new()),
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
-            if std::fs::read_dir(&day_dir).is_err() {
-                return Err(DispatchError::Tool(ToolError::FileUnreadable));
-            }
-            return Ok(Vec::new());
-        }
-        Err(_) => return Err(DispatchError::Tool(ToolError::FileUnreadable)),
-    }
-    match solstone_core_journal_io::paths::iter_stream_segments(journal_root, day, stream) {
-        Ok(segments) => Ok(segments),
-        Err(_) => {
-            if std::fs::read_dir(&day_dir).is_err() {
-                Err(DispatchError::Tool(ToolError::FileUnreadable))
-            } else {
-                Ok(Vec::new())
-            }
-        }
-    }
+    declarations: Option<&solstone_core_indexer_store::classification::FacetDeclarationSet>,
+    unread: &mut bool,
+) -> Vec<Window> {
+    let (windows, shut) = windows_in_scope_with_declarations(
+        journal_root,
+        snapshot,
+        hides,
+        day,
+        stream,
+        WHOLE_DAY,
+        declarations,
+    )
+    .unwrap_or((Vec::new(), 1));
+    *unread |= shut > 0;
+    windows
 }
 
 /// The body window a live, in-scope, unreleased segment is, in time order. One
 /// holding only moved rows is left out. This is what the connection would read
-/// with the body permission, whether or not it holds it.
+/// with the body permission, whether or not it holds it. With how many folders
+/// in the span couldn't be read ([`crate::may_see::listed_stream`]).
 fn windows_in_scope(
     journal_root: &Path,
     snapshot: &ConnectionReadSnapshot,
     hides: &BodyHides,
     day: &str,
     stream: &str,
-) -> Result<Vec<Window>, DispatchError> {
-    windows_in_scope_with_declarations(journal_root, snapshot, hides, day, stream, None)
+) -> Result<(Vec<Window>, usize), DispatchError> {
+    windows_in_scope_with_declarations(journal_root, snapshot, hides, day, stream, WHOLE_DAY, None)
 }
 
 fn windows_in_scope_with_declarations(
@@ -539,15 +529,17 @@ fn windows_in_scope_with_declarations(
     hides: &BodyHides,
     day: &str,
     stream: &str,
+    span: (u32, u32),
     declarations: Option<&solstone_core_indexer_store::classification::FacetDeclarationSet>,
-) -> Result<Vec<Window>, DispatchError> {
+) -> Result<(Vec<Window>, usize), DispatchError> {
     // A hidden day's windows aren't there to read, and while which days are
     // hidden can't be read, no day's are.
     if hides.day_hidden(day) {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), 0));
     }
     let transcript_boundary = boundary(snapshot, Some(AdmittedCategory::Body), None);
-    let segments = stream_segments_for_day(journal_root, day, stream)?;
+    let (segments, unread) =
+        crate::may_see::listed_stream(journal_root, snapshot, day, stream, span)?;
     let mut windows = Vec::new();
     for segment in segments {
         let Ok(identity) = segment.record_identity() else {
@@ -603,7 +595,7 @@ fn windows_in_scope_with_declarations(
     windows.sort_by(|left, right| {
         (left.start_seconds, left.name.as_str()).cmp(&(right.start_seconds, right.name.as_str()))
     });
-    Ok(windows)
+    Ok((windows, unread))
 }
 
 /// Page-1 daily body summaries plus full-span held totals and per-month totals
@@ -913,6 +905,7 @@ pub(crate) fn range_totals(
     day_from: &str,
     day_to: &str,
     page_days: &[String],
+    unread: &mut bool,
 ) -> Result<BodyRangeSummary, DispatchError> {
     if !holds_body(snapshot) {
         return Ok(BodyRangeSummary {
@@ -960,14 +953,15 @@ pub(crate) fn range_totals(
             let in_page = page_set.contains(day.as_str());
             let mut movement = BTreeMap::<Option<String>, Movement>::new();
             let mut readings = BTreeMap::<Option<String>, DayReadings>::new();
-            let mut windows = windows_in_scope_with_declarations(
+            let mut windows = windows_to_total(
                 journal,
                 snapshot,
                 &hides,
                 day,
                 stream,
                 declarations.as_ref(),
-            )?;
+                unread,
+            );
             windows.sort_by_key(|window| {
                 (
                     solstone_core_format::content::body_records::copy_rank(&window.name),
@@ -979,6 +973,7 @@ pub(crate) fn range_totals(
                 let path = format!("chronicle/{segment_path}/{BODY_RECORDS_FILE}");
                 let Some(bytes) = crate::activity_admit::read_contained_source(journal, &path)
                 else {
+                    *unread = true;
                     continue;
                 };
                 let text = std::str::from_utf8(&bytes)
@@ -1318,8 +1313,9 @@ pub(crate) fn week_totals(
     journal: &Path,
     snapshot: &ConnectionReadSnapshot,
     days: &[String],
+    unread: &mut bool,
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
-    week_totals_checked(journal, snapshot, days, &|| false, None)
+    week_totals_checked(journal, snapshot, days, &|| false, None, unread)
 }
 
 pub(crate) fn week_totals_checked(
@@ -1328,6 +1324,7 @@ pub(crate) fn week_totals_checked(
     days: &[String],
     cancelled: &dyn Fn() -> bool,
     mut damage: Option<&mut bool>,
+    unread: &mut bool,
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
     let mut summaries = BTreeMap::new();
     let mut targets = Vec::new();
@@ -1347,14 +1344,15 @@ pub(crate) fn week_totals_checked(
             let mut movement = BTreeMap::<Option<String>, Movement>::new();
             let mut readings = BTreeMap::<Option<String>, DayReadings>::new();
             let mut windows = if holds_body(snapshot) {
-                windows_in_scope_with_declarations(
+                windows_to_total(
                     journal,
                     snapshot,
                     &hides,
                     day,
                     stream,
                     declarations.as_ref(),
-                )?
+                    unread,
+                )
             } else {
                 Vec::new()
             };
@@ -1372,6 +1370,7 @@ pub(crate) fn week_totals_checked(
                 let path = format!("chronicle/{segment_path}/{BODY_RECORDS_FILE}");
                 let Some(bytes) = crate::activity_admit::read_contained_source(journal, &path)
                 else {
+                    *unread = true;
                     if let Some(flag) = damage.as_deref_mut() {
                         *flag = true;
                     }
@@ -2137,7 +2136,8 @@ pub(crate) fn other_sources(
         .iter()
         .filter_map(|stream| {
             let label = labels.get(*stream)?;
-            let readable = readable_windows(journal_root, snapshot, hides, day, stream).ok()?;
+            let (readable, _) =
+                readable_windows(journal_root, snapshot, hides, day, stream, WHOLE_DAY).ok()?;
             (!readable.is_empty()).then(|| label.clone())
         })
         .collect()
@@ -2482,7 +2482,7 @@ pub(crate) fn list_source(
     if !holds_body(snapshot) {
         // Said only where the permission is all that stands between the
         // connection and a window: what its scope can't reach leaves no trace.
-        if windows_in_scope(journal_root, snapshot, &hides, day, stream)?.is_empty() {
+        if (windows_in_scope(journal_root, snapshot, &hides, day, stream)?.0).is_empty() {
             return Ok(Prepared::new(json!({ "transcripts": [] }), 0, Vec::new())
                 .when_empty(NOTHING_READABLE));
         }
@@ -2492,14 +2492,6 @@ pub(crate) fn list_source(
             Vec::new(),
         )
         .when_empty(BODY_NOT_GRANTED));
-    }
-    let windows = readable_windows(journal_root, snapshot, &hides, day, stream)?;
-    if windows.is_empty() {
-        let mut response = json!({ "transcripts": [] });
-        if let Some(note) = &earlier {
-            response["gaps_note"] = json!(note);
-        }
-        return Ok(Prepared::new(response, 0, Vec::new()).when_empty(NOTHING_READABLE));
     }
     let from = request
         .time_from
@@ -2511,6 +2503,22 @@ pub(crate) fn list_source(
         .as_deref()
         .and_then(parse_minutes)
         .unwrap_or(86_400);
+    // One that can't be opened may hold what runs into the hours asked for.
+    let reach = from.saturating_sub(LOOK_BACK_SECONDS);
+    let (windows, shut) =
+        readable_windows(journal_root, snapshot, &hides, day, stream, (reach, to))?;
+    // What an empty answer says is of the day, not of the hours asked for.
+    let unread_today = || readable_windows(journal_root, snapshot, &hides, day, stream, WHOLE_DAY);
+    if windows.is_empty() && unread_today()?.1 > 0 {
+        return Err(DispatchError::Tool(ToolError::FileUnreadable));
+    }
+    if windows.is_empty() {
+        let mut response = json!({ "transcripts": [] });
+        if let Some(note) = &earlier {
+            response["gaps_note"] = json!(note);
+        }
+        return Ok(Prepared::new(response, 0, Vec::new()).when_empty(NOTHING_READABLE));
+    }
     let in_range: Vec<&Window> = windows
         .iter()
         .filter(|window| window.start_seconds.max(from) < window.end_seconds.min(to))
@@ -2523,7 +2531,6 @@ pub(crate) fn list_source(
     // A kind keeps only the windows holding it in the span; what no window covers
     // still describes the source, not the kind.
     let kind = request.kind.as_deref();
-    let reach = from.saturating_sub(LOOK_BACK_SECONDS);
     let behind: Vec<&Window> = windows
         .iter()
         .filter(|window| window.start_seconds.max(reach) < window.end_seconds.min(from))
@@ -2532,7 +2539,7 @@ pub(crate) fn list_source(
     let clock = day_date(day).map(|date| Clock::new(journal_root, stream, date));
     let include_womens_health = holds_womens_health(snapshot);
     let places_precision = snapshot.places_precision();
-    let mut unreadable = 0_u64;
+    let mut unreadable = if cursor.is_none() { shut } else { 0 };
     let in_range: Vec<&Window> = match (kind, clock.as_ref()) {
         (Some(kind), Some(clock)) => in_range
             .into_iter()
@@ -2718,7 +2725,11 @@ pub(crate) fn list_source(
     if began_earlier {
         response["began_earlier"] = json!(BEGAN_EARLIER);
     }
-    Ok(Prepared::new(response, count, targets))
+    let prepared = Prepared::new(response, count, targets);
+    Ok(match unreadable > 0 {
+        true => prepared.when_empty(crate::dispatch::EMPTY_BUT_UNREADABLE),
+        false => prepared,
+    })
 }
 
 /// Whether this stream holds, on this day, a segment this connection may read that
@@ -2732,12 +2743,11 @@ fn holds_other_content(
     let Some(transcript_boundary) = crate::dispatch::segment_boundary(snapshot, None) else {
         return Ok(false);
     };
-    let segments = iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(day))
-        .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+    let (segments, _) =
+        crate::may_see::listed_stream(journal_root, snapshot, day, stream, WHOLE_DAY)?;
     Ok(segments.iter().any(|segment| {
         segment.record_identity().is_ok_and(|identity| {
-            identity.stream == stream
-                && !solstone_core_segment::is_body_only_segment(segment)
+            !solstone_core_segment::is_body_only_segment(segment)
                 // A deleted segment has nothing to read, whatever it held.
                 && !matches!(solstone_core_segment::owner_deleted(segment.path()), Ok(true))
                 && live_allows(
@@ -2819,14 +2829,18 @@ pub(crate) fn read_source_span(
         )
     });
     let hides = BodyHides::read(journal_root);
-    let readable = readable_windows(
+    let reach = from.saturating_sub(LOOK_BACK_SECONDS);
+    let (readable, shut) = readable_windows(
         journal_root,
         snapshot,
         &hides,
         &reference.day,
         &reference.stream,
+        (reach, to),
     )?;
-    let reach = from.saturating_sub(LOOK_BACK_SECONDS);
+    if readable.is_empty() && shut > 0 {
+        return Err(DispatchError::Tool(ToolError::FileUnreadable));
+    }
     let windows: Vec<&Window> = readable
         .iter()
         .filter(|window| window.start_seconds.max(reach) < window.end_seconds.min(to))
@@ -2841,7 +2855,8 @@ pub(crate) fn read_source_span(
     let mut waiting: BinaryHeap<Reverse<Keyed>> = BinaryHeap::new();
     let mut entries = Vec::new();
     let mut targets: Vec<String> = Vec::new();
-    let mut unreadable = 0_u64;
+    // Said once, on the first page.
+    let mut unreadable = if position.is_none() { shut } else { 0 };
     let mut next: Option<SourceSpanPosition> = None;
     let mut reached = 0_usize;
     let mut visited = 0_usize;
@@ -2971,6 +2986,8 @@ pub(crate) fn read_source_span(
         .transpose()?;
     let note = if next_cursor.is_some() {
         SPAN_EMPTY_CONTINUES
+    } else if unreadable > 0 {
+        crate::dispatch::EMPTY_BUT_UNREADABLE
     } else {
         SPAN_EMPTY
     };

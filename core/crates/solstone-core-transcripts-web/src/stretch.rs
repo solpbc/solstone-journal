@@ -80,6 +80,7 @@ fn refused(locale: &str, refused: Refused) -> Response {
                 "journal.window.transcripts.response.error.choose.days.or.less",
             ),
         ),
+        Refused::Unreadable => return stopped(locale),
     };
     legacy_error_response(code, message.clone(), message, StatusCode::BAD_REQUEST)
 }

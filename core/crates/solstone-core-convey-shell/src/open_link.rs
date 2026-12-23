@@ -31,12 +31,8 @@ use solstone_core_facets::{
     read_retired_facets, resolve_facet_id, retired_facets_path,
 };
 use solstone_core_format::segment::segment_start_and_end_seconds;
-use solstone_core_journal_io::paths::{
-    DEFAULT_STREAM, PathOrDay, iter_segments_skipping_unreadable_streams,
-};
 use solstone_core_journal_link::{OpenError, Place};
-use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
-use solstone_core_transcripts_web::day_segment_list;
+use solstone_core_transcripts_web::day_segment_ref;
 
 use crate::source_link::{encode_path_component, is_safe_location, redirect_response};
 use crate::window_catalog::{response_locale, text};
@@ -269,31 +265,12 @@ fn resolve_recording(
     moment: Option<Moment>,
     now: Timestamp,
 ) -> Result<Landing, String> {
-    if !is_calendar_day(day) || !journal.join("chronicle").join(day).is_dir() {
+    if !is_calendar_day(day) {
         return Ok(Landing::Absent);
     }
-    // The recording is found among the day's own listing of its segments.
-    let listed = iter_segments_skipping_unreadable_streams(journal, PathOrDay::Day(day))
-        .map_err(|error| error.to_string())?;
-    let Some(found) = listed.iter().find(|candidate| {
-        candidate
-            .record_identity()
-            .is_ok_and(|identity| identity.stream == stream && identity.name == segment)
-    }) else {
-        return Ok(Landing::Absent);
-    };
-    // One the owner deleted is not in the journal, whatever is still on disk.
-    if owner_deletion_state(found.path()).map_err(|error| error.to_string())?
-        != OwnerDeletionState::Live
-    {
-        return Ok(Landing::Absent);
-    }
-    // And it opens only where the transcripts page itself lists it.
-    let direct = stream == DEFAULT_STREAM;
-    if !day_segment_list(journal, day, now)?
-        .iter()
-        .any(|shown| shown.key == segment && shown.direct == direct && shown.stream == stream)
-    {
+    // It opens only where the transcripts page itself lists it, and never once
+    // the owner deleted it, whatever is still on disk.
+    if day_segment_ref(journal, day, stream, segment, now)?.is_none() {
         return Ok(Landing::Absent);
     }
     let mut location = format!(

@@ -111,6 +111,8 @@ pub(super) fn read(ctx: &Context<'_>, q: &Query, p: &Policy) -> Read<Batch> {
             if !boundary.allows_classification(root, &class)
                 || !crate::source_release::check_indexed_source_release(root, path)
             {
+                b.partial |= crate::may_see::told_of_unread(p)
+                    && crate::source_release::cant_be_opened(root, path);
                 continue;
             }
             let category =

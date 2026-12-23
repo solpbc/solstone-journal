@@ -421,6 +421,22 @@ fn live_notes_survive_only_while_the_same_content_exists() {
         };
         assert_eq!(detail()["notes_page"]["returned"], 2);
         assert_eq!(find()["returned"], 2);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = |mode| {
+                let one = base.join("140000_300");
+                fs::set_permissions(one, fs::Permissions::from_mode(mode)).unwrap();
+            };
+            assert_eq!(find()["coverage"], "exact");
+            mode(0o000);
+            let part = find();
+            mode(0o755);
+            assert_eq!(
+                (&part["returned"], &part["coverage"]),
+                (&json!(1), &json!("partial"))
+            );
+        }
         fs::write(&notes, "{\"content\":\"current\"}\n").unwrap();
         fs::write(base.join("130000_300/note_transcript.md"), "replacement").unwrap();
         let r = detail();

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::BTreeSet;
+
 use serde_json::{Map, Value};
 use solstone_core_talent_config::{TalentConfig, TalentFilter};
 
@@ -12,6 +14,19 @@ use crate::dispatch::{
 };
 use crate::helpers;
 use crate::run_log::RunLogWriter;
+
+/// The day's active facets, when one of `configs` runs once for each. No other
+/// talent needs them, so for those a day that can't be read stops nothing.
+pub(crate) fn active_facets_for(
+    context: &ThinkContext,
+    configs: &[TalentConfig],
+) -> Result<BTreeSet<String>, String> {
+    let set = |config: &TalentConfig, key| config.metadata.get(key) == Some(&Value::Bool(true));
+    if !(configs.iter()).any(|config| set(config, "multi_facet") && !set(config, "always")) {
+        return Ok(BTreeSet::new());
+    }
+    solstone_core_system::activity_state::active_facets(&context.journal, &context.day)
+}
 
 /// Port of `thinking.py:2559-2957`: sorted priority groups, multi-facet
 /// expansion, stream exclusion, bounded batches, and a final group drain.
@@ -53,8 +68,7 @@ pub(crate) fn run(
     // Source-derived, not measured: thinking.py:2606-2608 loads this day's
     // active facets before multi-facet expansion, and 2689-2696 records
     // `no_active_facets` for an inactive non-`always` facet.
-    let active_facets =
-        solstone_core_system::activity_state::active_facets(&context.journal, &context.day);
+    let active_facets = active_facets_for(context, &configs)?;
     let runtime = runtime()?;
     let mut total = ModeResult::default();
     for (priority, group) in grouped(configs) {
@@ -401,5 +415,40 @@ mod terminal_event_tests {
         assert_eq!(fail["reason_code"], "agent_stuck");
         assert_eq!(fail["detail"]["retryable"], false);
         assert!(fail["detail"].get("error").is_none());
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unreadable_tests {
+    use std::os::unix::fs::PermissionsExt;
+
+    use super::*;
+
+    #[test]
+    fn a_day_that_cant_be_read_stops_only_a_talent_run_for_each_active_facet() {
+        let root = tempfile::tempdir().unwrap();
+        let day = root.path().join("chronicle/20260921");
+        let shut = day.join("phone");
+        std::fs::create_dir_all(&shut).unwrap();
+        let context =
+            ThinkContext::new(root.path(), "20260921".to_owned(), day, 1_000_000).unwrap();
+        let config = |metadata: Value| TalentConfig {
+            key: "sample".to_owned(),
+            file: String::new(),
+            metadata: metadata.as_object().unwrap().clone(),
+            body: String::new(),
+        };
+        let facets = |metadata| active_facets_for(&context, &[config(metadata)]);
+        std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(std::fs::read_dir(&shut).is_err(), "run without root");
+        let read = [
+            facets(serde_json::json!({})),
+            facets(serde_json::json!({"multi_facet": true, "always": true})),
+            facets(serde_json::json!({"multi_facet": true})),
+        ];
+        std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(read[0].is_ok() && read[1].is_ok(), "{read:?}");
+        assert!(read[2].is_err(), "{read:?}");
+        assert!(facets(serde_json::json!({"multi_facet": true})).is_ok());
     }
 }

@@ -656,6 +656,9 @@ fn load_segment_text_in(
         Some(stream),
         &source_config,
     );
+    if memory.unread {
+        return Err(crate::transcript::unreadable(Some(locale)));
+    }
     if memory.incomplete {
         return Err(solstone_core_cli_copy::render_for(
             locale,

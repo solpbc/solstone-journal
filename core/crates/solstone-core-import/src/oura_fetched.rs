@@ -23,6 +23,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::body_records::{BODY_RECORDS_FILE, RowKind, decode_rows};
+use solstone_core_journal_io::paths::{day_dirs, is_not_there, iter_stream_segments};
 
 /// The Oura record, beside the import folders.
 pub const FETCHED_REL: &str = "imports/.oura-fetched.jsonl";
@@ -116,34 +117,31 @@ impl Fetched {
         Ok(Self { rel, marks })
     }
 
-    /// The first record: every row `stream` holds now, by day.
+    /// The first record: every row `stream` holds now, by day. None starts while
+    /// a folder can't be read: a row left out would come back once deleted.
     fn start_for(journal: &Path, rel: &'static str, stream: &str) -> Result<Self, String> {
         let mut by_day: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let unread = |error: &dyn std::fmt::Display| format!("{rel}: not started: {error}");
+        // A link to a drive that isn't there is not a journal without days.
         let chronicle = journal.join("chronicle");
-        for day in fs::read_dir(&chronicle).into_iter().flatten().flatten() {
-            let Some(day_name) = day.file_name().to_str().map(str::to_owned) else {
-                continue;
-            };
-            for window in fs::read_dir(day.path().join(stream))
-                .into_iter()
-                .flatten()
-                .flatten()
-            {
-                if window
-                    .file_name()
-                    .to_str()
-                    .is_none_or(|name| name.starts_with('.'))
-                    || solstone_core_segment::owner_deleted(&window.path()).unwrap_or(true)
-                {
+        if chronicle.is_symlink() {
+            fs::read_dir(chronicle).map_err(|e| unread(&e))?;
+        }
+        for day in day_dirs(journal).map_err(|e| unread(&e))?.into_keys() {
+            for window in iter_stream_segments(journal, &day, stream).map_err(|e| unread(&e))? {
+                if solstone_core_segment::owner_deleted(window.path()).map_err(|e| unread(&e))? {
                     continue;
                 }
-                let Ok(text) = fs::read_to_string(window.path().join(BODY_RECORDS_FILE)) else {
+                let file = window.path().join(BODY_RECORDS_FILE);
+                let rows = match fs::read(&file) {
+                    Ok(bytes) => String::from_utf8(bytes).ok(),
+                    Err(error) if is_not_there(&error) => None,
+                    Err(error) => return Err(unread(&error)),
+                };
+                let Some(Ok(rows)) = rows.map(|text| decode_rows(&text)) else {
                     continue;
                 };
-                let Ok(rows) = decode_rows(&text) else {
-                    continue;
-                };
-                by_day.entry(day_name.clone()).or_default().extend(
+                by_day.entry(day.clone()).or_default().extend(
                     rows.iter()
                         .filter(|row| row.kind != RowKind::Moved)
                         .map(|row| mark(&row.id)),
@@ -302,6 +300,30 @@ mod tests {
         )
         .unwrap();
         fs::create_dir_all(root.join("imports")).unwrap();
+        #[cfg(unix)]
+        for shut in [
+            &root.join("chronicle"),
+            window.parent().unwrap(),
+            &window,
+            &window.join(BODY_RECORDS_FILE),
+        ] {
+            use std::os::unix::fs::PermissionsExt as _;
+            let mode = |mode| fs::set_permissions(shut, fs::Permissions::from_mode(mode)).unwrap();
+            mode(0o000);
+            let started = Fetched::load(root);
+            mode(0o755);
+            assert!(started.is_err(), "{}", shut.display());
+            assert!(!root.join(FETCHED_REL).exists());
+        }
+        #[cfg(unix)]
+        {
+            let (chronicle, away) = (root.join("chronicle"), root.join("away"));
+            fs::rename(&chronicle, &away).unwrap();
+            std::os::unix::fs::symlink(root.join("drive"), &chronicle).unwrap();
+            assert!(Fetched::load(root).is_err(), "a drive that isn't there");
+            fs::remove_file(&chronicle).unwrap();
+            fs::rename(&away, &chronicle).unwrap();
+        }
         let fetched = Fetched::load(root).unwrap();
         assert!(fetched.contains("r1"));
         assert!(root.join(FETCHED_REL).is_file());

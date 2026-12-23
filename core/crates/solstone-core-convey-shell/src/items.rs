@@ -43,7 +43,7 @@ use solstone_core_format::obsidian::{
 use solstone_core_format::segment::{is_date_key, segment_key};
 use solstone_core_ingest::folder::{FolderState, list_synced_folders};
 use solstone_core_journal_io::paths::{
-    DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments_skipping_unreadable_streams,
+    DEFAULT_STREAM, PathOrDay, StreamLocation, read_day_segments,
 };
 use solstone_core_segment::photo_observation::library_photo_is_private;
 use solstone_core_segment::{
@@ -1383,9 +1383,10 @@ fn scan_day_keys(root: &Path, ctx: &ScanContext, day: &str, locale: &str) -> Cac
     let mut rows_out: Vec<ScannedRow> = Vec::new();
     let mut segment_mtimes: Vec<(PathBuf, Option<SystemTime>, bool)> = Vec::new();
 
-    match iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day)) {
-        Ok(segments) => {
-            for seg in segments {
+    match read_day_segments(root, PathOrDay::Day(day), |_| true) {
+        Ok(listed) => {
+            degraded |= !listed.unread.is_empty();
+            for seg in listed.segments {
                 let seg_path = seg.path().to_path_buf();
                 let (seg_mtime, live) = segment_mtime_and_live(&seg_path);
                 segment_mtimes.push((seg_path.clone(), seg_mtime, live));
@@ -1747,12 +1748,12 @@ fn build_list_response_scanning_with_cache(
     } else {
         let mut facets = FacetBadgeCache::default();
         for day in &days {
-            let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
-            else {
+            let Ok(listed) = read_day_segments(root, PathOrDay::Day(day), |_| true) else {
                 degraded = true;
                 continue;
             };
-            for seg in segments {
+            degraded |= !listed.unread.is_empty();
+            for seg in listed.segments {
                 let stream = stream_name_of(seg.stream());
                 if !segment_is_live(seg.path()) {
                     continue;
@@ -6325,8 +6326,7 @@ mod tests {
         let mut degraded = ctx.degraded;
         let mut key_rows = 0;
         for day in list_live_days(root, today, &mut degraded) {
-            for seg in
-                iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(&day)).unwrap()
+            for seg in solstone_core_journal_io::iter_segments(root, PathOrDay::Day(&day)).unwrap()
             {
                 let stream = stream_name_of(seg.stream());
                 let args = (&day, stream.as_str(), seg.key(), seg.path());
@@ -7330,6 +7330,43 @@ mod tests {
         );
         assert_eq!(recovered["degraded"], false);
         assert!(cache.lock().unwrap().days.contains_key("20261105"));
+
+        // A stream that can't be opened: said each time, and not cached.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let shut = root.join("chronicle/20261105/shut");
+            fs::create_dir_all(shut.join("100000_300")).unwrap();
+            let said = |cache| {
+                let list = |kind, limit| {
+                    build_list_response_cached(
+                        root,
+                        today,
+                        &ScopeQuery::All,
+                        kind,
+                        None,
+                        None,
+                        limit,
+                        0,
+                        "en",
+                        cache,
+                    )["degraded"]
+                        .clone()
+                };
+                [list(Some("transcripts"), 200), list(None, 0)]
+            };
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::read_dir(&shut).is_err(), "run without root");
+            let (cached, scanned) = (said(Some(&cache)), said(None));
+            let kept = cache.lock().unwrap().days.contains_key("20261105");
+            fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+            assert_eq!(
+                [cached, scanned],
+                [[json!(true), json!(true)], [json!(true), json!(true)]]
+            );
+            assert!(!kept);
+            assert_eq!(said(Some(&cache)), [json!(false), json!(false)]);
+        }
     }
 
     #[test]

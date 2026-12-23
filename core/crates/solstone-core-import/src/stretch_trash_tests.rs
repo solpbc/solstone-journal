@@ -450,3 +450,32 @@ fn a_running_import_is_left_out() {
                 && left.key == "141000_300")
     );
 }
+
+/// A folder that can't be opened could hold something from then: the stretch
+/// is refused, never shown as empty or without it.
+#[cfg(unix)]
+#[test]
+fn a_stretch_with_a_folder_that_cant_be_read_is_refused() {
+    use std::os::unix::fs::PermissionsExt;
+    let temp = afternoon();
+    let root = temp.path();
+    let read = || plan(root, at("2026-08-01T14:00"), at("2026-08-01T15:30"));
+    let whole = taken(&read().unwrap());
+    let segment = root.join(seg("phone", "141500_300"));
+    for shut in segment.ancestors().take(3) {
+        fs::set_permissions(shut, fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(fs::read_dir(shut).is_err(), "run without root");
+        let refused = read();
+        fs::set_permissions(shut, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(matches!(refused, Err(Refused::Unreadable)), "{shut:?}");
+    }
+    // Listed but not opened, whether it was deleted can't be read; opened but
+    // not listed, what it holds can't.
+    for mode in [0o444, 0o300] {
+        fs::set_permissions(&segment, fs::Permissions::from_mode(mode)).unwrap();
+        let refused = read();
+        fs::set_permissions(&segment, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(matches!(refused, Err(Refused::Unreadable)), "{mode:o}");
+    }
+    assert_eq!(taken(&read().unwrap()), whole);
+}

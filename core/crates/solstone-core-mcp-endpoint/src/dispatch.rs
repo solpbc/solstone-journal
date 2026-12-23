@@ -27,9 +27,7 @@ use solstone_core_indexer_query::{
     scan_indexed_observation_entries,
 };
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
-use solstone_core_journal_io::paths::{
-    PathOrDay, Segment, day_dirs, iter_segments_skipping_unreadable_streams,
-};
+use solstone_core_journal_io::paths::{Segment, day_dirs};
 use solstone_core_memory_original::{OriginalRead, read_original};
 use solstone_core_possible_names::is_possible_names_path;
 use solstone_core_transcripts::segment_clock;
@@ -109,6 +107,10 @@ const LIST_FACETS_EMPTY: &str = "No facets. This connection can see none.";
 const LIST_ENTITIES_EMPTY: &str = "No entities. This connection can see none that match. This is a complete answer, not an error.";
 pub(crate) const LIST_TRANSCRIPTS_EMPTY: &str = "No transcript segments. This connection can see none that \
 match. This is a complete answer, not an error.";
+/// An empty answer that couldn't open some of what it covers, in place of any
+/// note that would call it complete.
+pub(crate) const EMPTY_BUT_UNREADABLE: &str = "Nothing could be read, and some of what this covers \
+couldn't be opened, so this is not a complete answer. Try again later.";
 // A list that left out a kind says so, so an empty one is never taken for an empty day.
 pub(crate) const LIST_TRANSCRIPTS_KINDS_WITHHELD: &str = "this connection doesn't have the permission for \
 each kind in withheld_kinds, so what this list covers of those kinds isn't shown. the owner can \
@@ -4908,7 +4910,28 @@ fn fetch_with_links(
             let is_screen_text =
                 solstone_core_format::content::screen_text::is_screen_text_path(&entry.path);
             let boundary = boundary(snapshot, None, None);
-            if !live_allows(journal_root, &boundary, &entry.path, Some(&entry.stream)) {
+            let allowed = live_allows(journal_root, &boundary, &entry.path, Some(&entry.stream));
+            // Body data the owner hid that day reads as not there, shut or open.
+            let hidden = || {
+                solstone_core_format::content::body_material::is_body_path(&entry.path)
+                    && crate::body_source::BodyHides::read(journal_root).day_hidden(&entry.day)
+            };
+            // Some kinds are judged by what is in the file, so one that can't be
+            // opened is judged by its source instead. `allowed` alone isn't enough
+            // to tell a connection limited to facets: a path can name its facet.
+            if crate::source_release::cant_be_opened(journal_root, &entry.path)
+                && !hidden()
+                && (allowed && crate::may_see::told_of_unread(snapshot)
+                    || crate::may_see::told_of_unread_stream(
+                        journal_root,
+                        snapshot,
+                        &entry.day,
+                        &entry.stream,
+                    ))
+            {
+                return Err(DispatchError::Tool(ToolError::FileUnreadable));
+            }
+            if !allowed {
                 return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
             }
             if crate::experiences::parse_experience_path(&entry.path).is_some() {
@@ -7462,15 +7485,14 @@ fn linkedin_connection(
     let shown = |fact: &linkedin::Fact| {
         // Matched by name: a resolved path can be spelled differently from a
         // listed one, on Windows or through a symlinked journal.
-        let listed =
-            iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&fact.day))
-                .ok()?
-                .into_iter()
-                .find(|listed| {
-                    listed.name() == fact.segment.as_str()
-                        && listed.stream().directory()
-                            == Some(std::ffi::OsStr::new(linkedin::STREAM))
-                })?;
+        let listed = crate::may_see::segment_at(
+            journal_root,
+            snapshot,
+            &fact.day,
+            linkedin::STREAM,
+            &fact.segment,
+        )
+        .ok()?;
         crate::may_see::segment_shown_within(
             journal_root,
             &segment_boundary(snapshot, None)?,
@@ -7713,9 +7735,17 @@ fn list_transcripts(
     let possible_names = ConnectionPossibleNames::new(journal_root, snapshot);
 
     'outer: for day in &days {
-        let day_segments =
-            iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(day))
-                .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+        let (day_segments, unread) =
+            crate::may_see::listed_day(journal_root, snapshot, day, |stream, clock| {
+                (source_filter.as_ref()).is_none_or(|source| source.admits(stream))
+                    && (time_filter.zip(clock))
+                        .is_none_or(|((from, to), clock)| clock.overlaps(from, to))
+            })?;
+        // Newest day first: a page counts the days it lists from, not those
+        // an earlier page finished.
+        if cursor.as_ref().is_none_or(|cursor| *day <= cursor.last_day) {
+            unreadable += unread;
+        }
 
         let mut matching_segments = Vec::new();
         for segment in day_segments {
@@ -8194,21 +8224,23 @@ fn list_transcripts(
         );
         response_val["kinds_note"] = json!(LIST_TRANSCRIPTS_KINDS_WITHHELD);
     }
-    let empty_note = if body_withheld && other_sources.is_empty() {
-        crate::body_source::BODY_NOT_GRANTED
-    } else if other_sources.is_empty() {
-        if omitted_body && request.day.is_none() {
-            LIST_TRANSCRIPTS_BODY_ELSEWHERE
-        } else if !omitted_workouts.is_empty() {
-            LIST_TRANSCRIPTS_WORKOUTS
-        } else if !withheld_kinds.is_empty() {
-            LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD
-        } else {
-            LIST_TRANSCRIPTS_EMPTY
-        }
-    } else {
+    if !other_sources.is_empty() {
         response_val["other_sources"] = json!(other_sources);
+    }
+    let empty_note = if unreadable > 0 {
+        EMPTY_BUT_UNREADABLE
+    } else if !other_sources.is_empty() {
         LIST_TRANSCRIPTS_OTHER_SOURCES
+    } else if body_withheld {
+        crate::body_source::BODY_NOT_GRANTED
+    } else if omitted_body && request.day.is_none() {
+        LIST_TRANSCRIPTS_BODY_ELSEWHERE
+    } else if !omitted_workouts.is_empty() {
+        LIST_TRANSCRIPTS_WORKOUTS
+    } else if !withheld_kinds.is_empty() {
+        LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD
+    } else {
+        LIST_TRANSCRIPTS_EMPTY
     };
 
     Ok(Prepared::new(response_val, count, targets).when_empty(empty_note))
@@ -8247,7 +8279,7 @@ fn get_transcript_with_links(
     // them, then read as any segment is.
     if crate::names::is_name(&request.reference) {
         let address = crate::names::resolve_segment(journal_root, &request.reference)
-            .ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
+            .map_err(DispatchError::Tool)?;
         if request.speaker.is_some() {
             return crate::segment_span::read_spoken_single_segment(
                 journal_root,
@@ -8374,16 +8406,14 @@ fn read_segment_with_reference(
     owner_links: &mut crate::journal_links::Recordings,
 ) -> Result<Prepared, DispatchError> {
     let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
-    let segment =
-        iter_segments_skipping_unreadable_streams(journal_root, PathOrDay::Day(&reference.day))
-            .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?
-            .into_iter()
-            .find(|segment| {
-                segment
-                    .record_identity()
-                    .is_ok_and(|id| id.stream == reference.stream && id.name == reference.segment)
-            })
-            .ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
+    let segment = crate::may_see::segment_at(
+        journal_root,
+        snapshot,
+        &reference.day,
+        &reference.stream,
+        &reference.segment,
+    )
+    .map_err(DispatchError::Tool)?;
     // The same test every list and link makes before it shows this segment:
     // out of scope, a calendar note, a workout tile and a body window the
     // owner hid all read as one that isn't there. A later day's window leaves
@@ -8522,9 +8552,15 @@ fn read_segment_with_reference(
     if !allowed {
         return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
     }
-    let page = page_res
-        .expect("allowed reads page")
-        .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?;
+    let page = page_res.expect("allowed reads page").map_err(|error| {
+        use solstone_core_transcripts::SegmentTranscriptReadError as Read;
+        DispatchError::Tool(match error {
+            Read::Io | Read::RecordTooLarge => ToolError::FileUnreadable,
+            Read::NoPermittedFiles | Read::Changed | Read::InvalidCursor => {
+                ToolError::ReferenceNotFound
+            }
+        })
+    })?;
     let version = page.version.fingerprint();
     if pinned.is_some_and(|pinned| pinned != version) {
         return Err(DispatchError::Tool(ToolError::ReferenceNotFound));

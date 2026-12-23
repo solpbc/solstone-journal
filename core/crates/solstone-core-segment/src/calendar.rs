@@ -353,6 +353,17 @@ pub fn is_calendar_stream(journal: &Path, stream: &str) -> bool {
         )
 }
 
+/// Whether `stream` holds glows, from a phone or a watch. One whose record is
+/// there and can't be read may.
+pub fn may_be_glow_stream(journal: &Path, stream: &str) -> bool {
+    is_safe_stream_component(stream)
+        && match read_typed_stream_record(&stream_record_path(journal, stream)) {
+            Ok(Some(record)) => matches!(record.source.as_deref(), Some("glow" | "watch-glow")),
+            Ok(None) => false,
+            Err(_) => true,
+        }
+}
+
 /// Whether `stream` is bound to the Obsidian source: note changes reported
 /// from a vault.
 pub fn is_obsidian_stream(journal: &Path, stream: &str) -> bool {

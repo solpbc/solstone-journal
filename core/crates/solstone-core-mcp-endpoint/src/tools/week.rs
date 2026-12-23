@@ -845,13 +845,15 @@ fn project_sunday(
             if let Ok(previous) = sunday.yesterday() {
                 day_keys.insert(0, solstone_core_time::day_key(previous));
             }
-            match crate::body_source::week_totals(journal, snapshot, &day_keys) {
+            let mut unread = false;
+            match crate::body_source::week_totals(journal, snapshot, &day_keys, &mut unread) {
                 Ok((totals, targets)) => {
                     body_days = totals;
                     windows.extend(targets);
                 }
-                Err(_) => body_summary_note = Some(ToolError::FileUnreadable.agent_message()),
+                Err(_) => unread = true,
             }
+            body_summary_note = unread.then(|| ToolError::FileUnreadable.agent_message());
         }
         let mut places = BTreeMap::new();
         let mut places_note = None;
@@ -1243,11 +1245,12 @@ fn build_day_summary(
         } else {
             match kind {
                 AdmittedCategory::Body => {
+                    let mut read = body_days.remove(day).unwrap_or_else(|| json!({}));
+                    // Beside what did read, that some of it didn't.
                     if let Some(note) = body_summary_note {
-                        json!({"note": note})
-                    } else {
-                        body_days.remove(day).unwrap_or_else(|| json!({}))
+                        read["note"] = json!(note);
                     }
+                    read
                 }
                 AdmittedCategory::Places => {
                     if let Some(note) = places_note {
@@ -1770,6 +1773,7 @@ pub(crate) fn project_range(
         && include.contains(&AdmittedCategory::Body)
         && snapshot.categories.contains(&AdmittedCategory::Body)
     {
+        let mut unread = false;
         if cursor.is_none() {
             match crate::body_source::range_totals(
                 journal,
@@ -1777,27 +1781,29 @@ pub(crate) fn project_range(
                 day_from,
                 &effective_end_day,
                 &candidate_day_keys,
+                &mut unread,
             ) {
                 Ok(summary) => {
                     body_days = summary.days;
                     body_totals = Some(summary.totals);
                     body_targets = summary.targets;
                 }
-                Err(_) => body_summary_note = Some(ToolError::FileUnreadable.agent_message()),
+                Err(_) => unread = true,
             }
         } else {
             let mut body_keys = candidate_day_keys.clone();
             if let Ok(previous) = page_start.yesterday() {
                 body_keys.insert(0, solstone_core_time::day_key(previous));
             }
-            match crate::body_source::week_totals(journal, snapshot, &body_keys) {
+            match crate::body_source::week_totals(journal, snapshot, &body_keys, &mut unread) {
                 Ok((totals, targets)) => {
                     body_days = totals;
                     body_targets = targets;
                 }
-                Err(_) => body_summary_note = Some(ToolError::FileUnreadable.agent_message()),
+                Err(_) => unread = true,
             }
         }
+        body_summary_note = unread.then(|| ToolError::FileUnreadable.agent_message());
     }
     let compact_places_mode = compact && include.contains(&AdmittedCategory::Places);
     let mut places = BTreeMap::new();
@@ -2177,7 +2183,8 @@ pub(crate) fn project_range(
     }
     if let Some(totals) = body_totals {
         value["body_totals"] = Value::Array(totals);
-    } else if cursor.is_none()
+    }
+    if cursor.is_none()
         && include.contains(&AdmittedCategory::Body)
         && snapshot.categories.contains(&AdmittedCategory::Body)
         && let Some(note) = body_summary_note

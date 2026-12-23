@@ -31,6 +31,7 @@ use std::path::Path;
 use jiff::SignedDuration;
 use jiff::civil::{DateTime, Time};
 use serde::Serialize;
+use solstone_core_journal_io::paths::is_not_there;
 use solstone_core_removals::{Action, Surface, Unit};
 use solstone_core_trash::{Chosen, SetResult, Stretch, TrashError};
 
@@ -55,6 +56,8 @@ pub enum Refused {
     Backwards,
     /// It is longer than [`MAX_DAYS`].
     TooLong,
+    /// A folder in it can't be read, so what the stretch holds isn't known.
+    Unreadable,
 }
 
 /// One segment the stretch takes.
@@ -169,7 +172,7 @@ pub fn plan(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refuse
     }
     let (mut lo, mut hi) = (from, to);
     loop {
-        let mut plan = plan_once(journal, lo, hi);
+        let mut plan = plan_once(journal, lo, hi)?;
         let taken_lo = plan
             .segments
             .iter()
@@ -199,7 +202,7 @@ pub fn plan(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refuse
 }
 
 /// One reading of `from`..`to`.
-fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Plan {
+fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refused> {
     let listing = segment_trash::listing(journal);
     let mut running: BTreeMap<String, bool> = BTreeMap::new();
     let mut segments = Vec::new();
@@ -209,7 +212,7 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Plan {
     let mut day = from.date().yesterday().unwrap_or(from.date());
     while day <= to.date() {
         let key = solstone_core_time::day_key(day);
-        for (stream, segment, clock) in day_segments(journal, &key) {
+        for (stream, segment, clock) in day_segments(journal, &key)? {
             if stream.starts_with(AGENT_MEMORY_STREAM_PREFIX) {
                 continue;
             }
@@ -221,7 +224,10 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Plan {
             }
             let rel = solstone_core_retention::layout::segment_rel(&key, &stream, &segment);
             let place = journal.join(&rel);
-            if !live(&place) {
+            if std::fs::read_dir(&place).is_err_and(|error| !is_not_there(&error)) {
+                return Err(Refused::Unreadable);
+            }
+            if !live(&place)? {
                 in_trash = in_trash
                     || solstone_core_trash::holders(journal, &rel, "")
                         .is_ok_and(|holders| !holders.is_empty());
@@ -292,7 +298,7 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Plan {
             import.takes = false;
         }
     }
-    Plan {
+    Ok(Plan {
         from: wall(shown_from),
         to: wall(shown_to),
         asked_from: wall(from),
@@ -302,7 +308,7 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Plan {
         left_out,
         imports,
         in_trash,
-    }
+    })
 }
 
 /// Imports a segment waiting in the trash as part of a stretch needs.
@@ -334,13 +340,11 @@ fn part_of(found: &[&Found]) -> Stretch {
 }
 
 /// Every segment directory on `day`: its stream, its directory name and the
-/// key its time is read from, the default stream's included. A day that can't
-/// be read holds none.
-fn day_segments(journal: &Path, day: &str) -> Vec<(String, String, String)> {
-    let Ok(listed) = solstone_core_segment::list_segments(journal, day) else {
-        return Vec::new();
-    };
-    listed
+/// key its time is read from, the default stream's included.
+fn day_segments(journal: &Path, day: &str) -> Result<Vec<(String, String, String)>, Refused> {
+    let listed =
+        solstone_core_segment::list_segments(journal, day).map_err(|_| Refused::Unreadable)?;
+    Ok(listed
         .into_iter()
         .filter_map(|segment| {
             let identity = segment.record_identity().ok()?;
@@ -350,16 +354,14 @@ fn day_segments(journal: &Path, day: &str) -> Vec<(String, String, String)> {
                 identity.key.to_owned(),
             ))
         })
-        .collect()
+        .collect())
 }
 
 /// A live segment: there, and not only what a removal left.
-fn live(place: &Path) -> bool {
-    place.is_dir()
-        && matches!(
-            solstone_core_segment::owner_deletion_state(place),
-            Ok(solstone_core_segment::OwnerDeletionState::Live)
-        )
+fn live(place: &Path) -> Result<bool, Refused> {
+    let state =
+        solstone_core_segment::owner_deletion_state(place).map_err(|_| Refused::Unreadable)?;
+    Ok(place.is_dir() && state == solstone_core_segment::OwnerDeletionState::Live)
 }
 
 /// The import that alone lists `rel`, body imports included: a body window

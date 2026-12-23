@@ -156,14 +156,17 @@ fn body(ctx: &Context<'_>, q: &Query, p: &Policy, b: &mut Batch) -> Read<()> {
     if let Some(date) = solstone_core_time::parse_day(&q.from).and_then(|d| d.yesterday().ok()) {
         days.insert(0, solstone_core_time::day_key(date))
     }
+    let mut unread = false;
     let (summaries, _) = crate::body_source::week_totals_checked(
         ctx.journal_root,
         p,
         &days,
         ctx.cancelled.as_ref(),
         Some(&mut b.partial),
+        &mut unread,
     )
     .map_err(failed)?;
+    b.partial |= unread;
     for (day, v) in summaries {
         if day < q.from || day > q.to {
             continue;
@@ -255,9 +258,10 @@ fn speech(ctx: &Context<'_>, q: &Query, p: &Policy, b: &mut Batch) -> Read<()> {
         if !days.contains_key(&day) {
             continue;
         }
-        for item in
-            crate::segment_span::day_segments(root, &day, None, None, None).map_err(failed)?
-        {
+        let (listed, unread) =
+            crate::segment_span::day_segments(root, p, &day, None, None, None).map_err(failed)?;
+        b.partial |= unread > 0;
+        for item in listed {
             check(ctx)?;
             segments += 1;
             if segments > 4096 {
