@@ -3633,6 +3633,7 @@ fn folder_copy_noise_full() {
 fn attached_direct_copy_recovers_preview_after_off() {
     exercise_folder_copy("off-corrupt");
     exercise_folder_copy("off-missing");
+    exercise_folder_copy("off-path");
 }
 #[test]
 fn attached_direct_copy_survives_redelivery_before_off() {
@@ -4078,7 +4079,16 @@ fn exercise_folder_copy(action: &str) {
                     )
                     .unwrap()
                 };
+                assert_eq!(redelivered.payload_sha256, sha256_hex(&incoming));
                 if edited {
+                    assert_eq!(
+                        redelivered.written_filename,
+                        if original {
+                            "library_photo_original.jpg"
+                        } else {
+                            LIBRARY_PHOTO_RAW
+                        }
+                    );
                     assert_ne!(redelivered.coordinate, coord);
                     let target = journal
                         .join("chronicle")
@@ -4094,6 +4104,24 @@ fn exercise_folder_copy(action: &str) {
                 } else {
                     assert_eq!(redelivered.coordinate, coord);
                 }
+            }
+            "off-path" => {
+                let input =
+                    serde_json::from_slice(&fs::read(dir.join(LIBRARY_PHOTO_INPUT)).unwrap())
+                        .unwrap();
+                let preview = fs::read(&raw).unwrap();
+                fs::remove_file(&raw).unwrap();
+                for wrong in [journal.join(LIBRARY_PHOTO_RAW), dir.join("other.jpg")] {
+                    assert!(crate::raw::restore_direct_preview(journal, &wrong, &input).is_err());
+                    assert!(!wrong.exists());
+                    assert!(!raw.exists());
+                }
+                let equivalent = dir
+                    .join("..")
+                    .join(dir.file_name().unwrap())
+                    .join(LIBRARY_PHOTO_RAW);
+                crate::raw::restore_direct_preview(journal, &equivalent, &input).unwrap();
+                assert_eq!(fs::read(&raw).unwrap(), preview);
             }
             "off-missing" => fs::remove_file(&raw).unwrap(),
             "off-corrupt" => fs::write(&raw, b"damaged").unwrap(),

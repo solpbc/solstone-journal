@@ -64,6 +64,41 @@ fn sha256_hex(bytes: &[u8]) -> String {
     format!("{:x}", h.finalize())
 }
 
+fn assert_photo_descriptor(
+    root: &Path,
+    body: &Value,
+    submitted: &str,
+    written: &str,
+    bytes: &[u8],
+) {
+    let segment = root
+        .join("chronicle")
+        .join(body["day"].as_str().unwrap())
+        .join("photos")
+        .join(body["segment"].as_str().unwrap());
+    let descriptor = &body["file_descriptors"][0];
+    assert_eq!(descriptor["written"], written);
+    assert_eq!(descriptor["submitted"], submitted);
+    assert_eq!(descriptor["size"], bytes.len());
+    assert_eq!(descriptor["sha256"], sha256_hex(bytes));
+    assert_eq!(fs::read(segment.join(written)).unwrap(), bytes);
+    let events = fs::read_to_string(segment.join("events.jsonl")).unwrap();
+    let landed = events
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .find(|e| e["record_type"] == "device_ingest")
+        .unwrap();
+    let file = landed["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|file| file["submitted"] == submitted)
+        .unwrap();
+    for key in ["submitted", "written", "size", "sha256"] {
+        assert_eq!(descriptor[key], file[key]);
+    }
+}
+
 fn make_png(r: u8, g: u8, b: u8) -> Vec<u8> {
     let img = RgbImage::from_fn(24, 24, |x, y| {
         image::Rgb([r.wrapping_add(x as u8), g.wrapping_add(y as u8), b])
@@ -2095,6 +2130,7 @@ async fn ac7_d_zero_item_opt_in_prospective_originals_digest_provenance_and_fall
         post_multipart(&app, LINUX_CID, &env_trip, &[("library_photo.jpg", JPEG)]).await;
     assert_eq!(st_up, StatusCode::OK, "{b_up}");
     assert_eq!(b_up["day"], "20240615");
+    assert_photo_descriptor(root, &b_up, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RAW, JPEG);
     let ack_trip: PixelReceiptAck =
         serde_json::from_value(b_up["pixel_receipt_ack"].clone()).unwrap();
     ack_trip.validate().unwrap();
@@ -2326,7 +2362,53 @@ async fn ac7_d_zero_item_opt_in_prospective_originals_digest_provenance_and_fall
         .join(b_png["day"].as_str().unwrap())
         .join("photos")
         .join(b_png["segment"].as_str().unwrap());
-    assert!(orig_seg.join("library_photo_original.png").is_file());
+    assert_photo_descriptor(
+        root,
+        &b_png,
+        "photo_original.png",
+        "library_photo_original.png",
+        &png_bytes,
+    );
+    let spy = SpyReceiptStore::forwarding(default_photo_receipt_store(root));
+    spy.set_mode(SpyMode::AlreadyLive(PhotoReceiptRecord {
+        schema: PHOTO_RECEIPT_SCHEMA_V2,
+        day: b_png["day"].as_str().unwrap().into(),
+        stream: "photos".into(),
+        segment: b_png["segment"].as_str().unwrap().into(),
+        received_at: "2026-11-01T12:00:00Z".into(),
+        receipt_id: None,
+        source_sha256: Some(png_sha.clone()),
+        source_bytes: Some(png_bytes.len() as u64),
+        owner_suppressed: false,
+        collection_hash: None,
+        rendition: None,
+        digests: ack_png.digests.clone(),
+        source_refs: Vec::new(),
+    }));
+    let retry_app = api_router_with_pdf_and_receipts(
+        root,
+        Arc::new(QuietNotifier),
+        Arc::new(|| DENVER_SPLIT_NOW_MS),
+        Arc::new(crate::folder::SystemFolderPdfReader),
+        spy,
+    );
+    let retry_bytes = make_png(31, 141, 211);
+    let (code, retry) = post_multipart(
+        &retry_app,
+        LINUX_CID,
+        &env_png,
+        &[("photo_original.png", &retry_bytes)],
+    )
+    .await;
+    assert_eq!(code, StatusCode::OK, "{retry}");
+    assert_eq!(retry["file_descriptors"], json!([]));
+    let ack: PixelReceiptAck = serde_json::from_value(retry["pixel_receipt_ack"].clone()).unwrap();
+    ack.validate().unwrap();
+    assert_eq!(ack.digests, ack_png.digests);
+    assert_eq!(
+        ack.receipt_id,
+        Some(format!("rcpt-{}", &sha256_hex(&retry_bytes)[..16]))
+    );
     assert!(orig_seg.join(LIBRARY_PHOTO_RAW).is_file());
 
     // 3. Idempotent turn_off on never-scanned folder creates zero dirs;
@@ -2598,11 +2680,16 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
     let bytes_c = make_jpeg(110, 120, 130);
 
     let upload_photo = |asset_id: &str, wrev: &str, rendition: Value, bytes: &[u8]| {
+        let name = if asset_id == "same-file" {
+            "photo_original.jpeg"
+        } else {
+            "photo_original.png"
+        };
         let env = json!({
             "source": "photos",
             "day": "20200101",
             "segment": "000000_1",
-            "files": [{"submitted": "photo_original.jpg"}],
+            "files": [{"submitted": name}],
             "meta": {
                 "photo": {
                     "v": 1,
@@ -2617,7 +2704,7 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
         });
         let app_ref = app.clone();
         let owned = bytes.to_vec();
-        async move { post_multipart(&app_ref, LINUX_CID, &env, &[("photo_original.jpg", &owned)]).await }
+        async move { post_multipart(&app_ref, LINUX_CID, &env, &[(name, &owned)]).await }
     };
 
     let (st_a, b_a) = upload_photo(
@@ -2667,6 +2754,20 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
     )
     .await;
     assert_eq!(st_t1, StatusCode::OK, "{b_t1}");
+    assert_photo_descriptor(
+        root,
+        &b_a,
+        "photo_original.jpeg",
+        "library_photo_original.jpg",
+        &bytes_a,
+    );
+    assert_photo_descriptor(
+        root,
+        &b_t1,
+        "photo_original.png",
+        "library_photo_original.jpg",
+        &bytes_t1,
+    );
     let coord_t1 = solstone_core_format::photo_collection::PhotoSegmentCoordinate {
         day: b_t1["day"].as_str().unwrap().to_owned(),
         stream: "photos".to_owned(),

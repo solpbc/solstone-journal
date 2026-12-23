@@ -39,6 +39,7 @@ use crate::apple_adapter::{
 };
 use crate::geo::{GeoResolver, parse_utc_ts};
 use crate::received::{PhotoReceipt, ReceivedLedgerSnapshot};
+use crate::scan::{ScanOwner, require_finished_scan_batches, require_scan_owner};
 use crate::selection::aggregate_left_out_buckets;
 use crate::types::{
     AppleSmartAlbumMode, AssetDecision, ChoiceView, DecisionKind, DeviceState, LandedPhotoItem,
@@ -58,7 +59,6 @@ const DEFAULT_LEASE_SECONDS: i64 = 300;
 /// Bounded multi-device exponential backoff once all eligible holding devices report
 /// `icloud_waiting` for an asset: 5 m → 15 m → 1 h → 6 h.
 const ICLOUD_BACKOFF_SECS: [i64; 4] = [300, 900, 3_600, 21_600];
-const SCAN_LEASE_SECONDS: i64 = 300;
 pub const SCAN_BUSY: &str = "A full photo scan is in progress.";
 pub const SCAN_RESTART: &str = "Start a new full photo scan.";
 pub const HIGHER_FIDELITY_SCAN_ACTIVE: &str =
@@ -832,49 +832,6 @@ pub struct HoldingState {
     /// preserve already-acknowledged durable `Received` copies across unpair.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) unpaired_cids: BTreeSet<String>,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-struct ScanOwner {
-    cid: String,
-    scan_id: Option<String>,
-    last_batch_at: String,
-}
-
-impl ScanOwner {
-    fn active(&self, now: Timestamp) -> bool {
-        self.last_batch_at
-            .parse::<Timestamp>()
-            .is_ok_and(|at| now.duration_since(at).as_secs() < SCAN_LEASE_SECONDS)
-    }
-}
-
-impl HoldingState {
-    fn require_scan_owner(
-        &mut self,
-        cid: &str,
-        scan_id: Option<&str>,
-    ) -> Result<&mut ScanOwner, String> {
-        self.scan_owner
-            .as_mut()
-            .filter(|o| self.scan_active && o.cid == cid && o.scan_id.as_deref() == scan_id)
-            .ok_or_else(|| SCAN_RESTART.to_owned())
-    }
-
-    fn require_finished_scan_batches(&self) -> Result<(), String> {
-        if !self.scan_active {
-            return Ok(());
-        }
-        if self
-            .scan_owner
-            .as_ref()
-            .is_some_and(|o| o.active(Timestamp::now()))
-        {
-            Err(SCAN_BUSY.to_owned())
-        } else {
-            Err(SCAN_RESTART.to_owned())
-        }
-    }
 }
 
 /// Durable per-asset wanted/arrival tracking (`config/photos-library/wanted/state.json`).
@@ -3552,7 +3509,7 @@ fn device_contract_options(
 pub fn rebuild_from_plain_json(journal: &Path) -> Result<SelectionOutput, String> {
     let _lock = lock_enabled_holding(journal)?;
     let state = load_holding_state(journal)?;
-    state.require_finished_scan_batches()?;
+    require_finished_scan_batches(state.scan_active, state.scan_owner.as_ref())?;
     rebuild_locked_multi(
         journal,
         &SelectionConfig::v2(),
@@ -4504,11 +4461,7 @@ pub fn scan_start_with_client(
         .iter()
         .any(|c| c != cid);
     state.schema = 1;
-    state.scan_owner = Some(ScanOwner {
-        cid: cid.to_owned(),
-        scan_id: scan_id.map(str::to_owned),
-        last_batch_at: now.clone(),
-    });
+    state.scan_owner = Some(ScanOwner::new(cid, scan_id.map(str::to_owned), &now));
     if !other_committed
         || state
             .last_valid_scan_mode
@@ -4557,7 +4510,7 @@ pub fn scan_batch_for_attempt(
     let _lock = lock_enabled_holding(journal)?;
     let mut state = load_holding_state(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
-    state.require_scan_owner(cid, scan_id)?.last_batch_at = now.clone();
+    require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
     let _root = ensure_holding_dirs(journal)?;
     let devices_for_migrate = load_devices(journal)?;
     migrate_legacy_flat_scan_if_needed(journal, &state, &devices_for_migrate)?;
@@ -4579,6 +4532,13 @@ pub fn scan_batch_for_attempt(
     }
 
     let batch_path = staging.join(format!("batch-{batch_index:06}.json"));
+    let owner = require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
+    if owner.seed_legacy_batch(batch_index, || {
+        Ok(read_json_optional::<ScanBatchFile>(&batch_path)?
+            .map(|batch| batch.rows.iter().filter(|r| !is_hidden_asset(r)).count()))
+    }) {
+        save_holding_state(journal, &state)?;
+    }
     write_json_compact_private(
         &batch_path,
         &ScanBatchFile {
@@ -4593,7 +4553,15 @@ pub fn scan_batch_for_attempt(
         cid: cid.to_owned(),
         ..Default::default()
     });
-    meta.items_checked = items_checked.unwrap_or(meta.items_checked + kept_len);
+    let checked = require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?
+        .record_batch(
+            batch_index,
+            kept_len,
+            state.scan_items_checked,
+            items_checked,
+            &now,
+        );
+    meta.items_checked = checked;
     if meta.items_total < meta.items_checked {
         meta.items_total = meta.items_checked;
     }
@@ -4608,7 +4576,7 @@ pub fn scan_batch_for_attempt(
     write_json_private(&meta_path, &meta)?;
 
     state.scan_paused = false;
-    state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + kept_len);
+    state.scan_items_checked = checked;
     if state.scan_items_total < state.scan_items_checked {
         state.scan_items_total = state.scan_items_checked;
     }
@@ -4666,7 +4634,7 @@ pub fn scan_finish_for_attempt(
     let lock = lock_enabled_holding(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut state = load_holding_state(journal)?;
-    state.require_scan_owner(cid, scan_id)?;
+    require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
     let mut devices = load_devices(journal)?;
     migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
     let staging = device_staging_dir(journal, cid);
@@ -4866,7 +4834,7 @@ pub fn scan_changes_with_client(
     // whether this device has a committed scan.
     recover_interrupted_swap_dirs(journal);
     let mut state = load_holding_state(journal)?;
-    state.require_finished_scan_batches()?;
+    require_finished_scan_batches(state.scan_active, state.scan_owner.as_ref())?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut devices = load_devices(journal)?;
     let cid_has_scan = has_committed_device_scan(journal, cid, &state, &devices);

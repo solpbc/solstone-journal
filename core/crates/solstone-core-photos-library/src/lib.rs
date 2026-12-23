@@ -21,6 +21,7 @@ pub use raw::{
     receive_photo_copy_with_advisory_original,
 };
 pub mod received;
+mod scan;
 pub mod selection;
 pub mod takeout;
 pub mod types;

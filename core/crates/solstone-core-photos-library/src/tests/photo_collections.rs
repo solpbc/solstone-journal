@@ -3478,3 +3478,229 @@ fn legacy_volume_offline_state_json_bytes_heal_on_read() {
     assert_eq!(leased.wanted.len(), 1);
     assert_eq!(leased.wanted[0].candidate_id, "p1");
 }
+
+fn scan_json(path: &Path) -> Value {
+    serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
+}
+
+#[test]
+fn scan_progress_survives_partial_writes_and_merges_only_at_finish() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid = "phone";
+    let state = holding_root(journal).join("state.json");
+    let stage = device_scan_dir(journal, cid).with_extension("staging");
+    let meta = stage.join("meta.json");
+    let row = |key| make_row(key, "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME]);
+    let start = |id| {
+        scan_start_with_activation(
+            journal,
+            cid,
+            "Phone",
+            "iphone",
+            "authorized",
+            0,
+            std_catalog(),
+            true,
+            Some(id),
+        )
+        .unwrap()
+    };
+    let batch =
+        |index, rows, count| scan_batch_for_attempt(journal, cid, index, rows, count, Some("a"));
+    let check = |n: usize| {
+        assert_eq!(scan_json(&state)["scan_items_checked"], n);
+        assert_eq!(scan_json(&meta)["items_checked"], n);
+    };
+    start("a");
+    let mut hidden = row("hidden");
+    hidden.hidden = true;
+    let mut shared = row("own");
+    shared.cloud_id = Some("shared".into());
+    let rows = vec![shared.clone(), hidden];
+    assert_eq!(batch(9, rows.clone(), None).unwrap(), 1);
+    start("a");
+    batch(9, rows.clone(), None).unwrap();
+    check(1);
+    batch(2, vec![row("other")], Some(10)).unwrap();
+    let before = fs::read(&state).unwrap();
+    let old_meta = fs::read(&meta).unwrap();
+    for after_meta in [false, true] {
+        batch(9, vec![shared.clone(), row("more")], None).unwrap();
+        fs::write(&state, &before).unwrap();
+        if !after_meta {
+            fs::write(&meta, &old_meta).unwrap();
+        }
+        batch(9, vec![shared.clone(), row("more")], None).unwrap();
+        check(11);
+        batch(9, rows.clone(), None).unwrap();
+        check(10);
+    }
+    fs::write(&meta, b"{").unwrap();
+    assert!(batch(2, vec![], None).is_err());
+    fs::remove_file(&meta).unwrap();
+    batch(2, vec![], None).unwrap();
+    check(9);
+    scan_finish_for_attempt(journal, cid, None, None, None, None, Some("a")).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 9);
+    assert!(scan_json(&state)["scan_owner"].is_null());
+    scan_start(
+        journal,
+        "tablet",
+        "Tablet",
+        "ipad",
+        "authorized",
+        1,
+        std_catalog(),
+    )
+    .unwrap();
+    scan_batch(journal, "tablet", 0, vec![shared], None).unwrap();
+    scan_finish(journal, "tablet", Some(17), None, None, None).unwrap();
+    assert_eq!(
+        scan_json(&device_scan_dir(journal, "tablet").join("meta.json"))["items_checked"],
+        17
+    );
+    let merged = scan_json(&state);
+    assert_eq!(merged["scan_items_checked"], 1);
+    assert_eq!(merged["scan_items_total"], 1);
+    start("b");
+    scan_batch_for_attempt(journal, cid, 9, vec![row("new")], None, Some("b")).unwrap();
+    check(1);
+}
+
+#[test]
+fn scan_progress_library_counts_replacements_after_supplied_totals() {
+    use solstone_core_format::photo_collection::PhotoCollectionRef;
+    let dir = tempfile::tempdir().unwrap();
+    let j = dir.path();
+    let cid = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let col = PhotoCollectionRef::Library {
+        collection_id: "android-cloud-b".into(),
+        provider: "android_media".into(),
+    };
+    let state = collection_root(j, &col).join("state.json");
+    let id = Some("full");
+    library_collection_scan_start(
+        j,
+        &col,
+        cid,
+        "Pixel",
+        "android",
+        "authorized",
+        0,
+        std_catalog(),
+        true,
+        id,
+        None,
+        None,
+    )
+    .unwrap();
+    let batch =
+        |i, rows, count| library_collection_scan_batch(j, &col, cid, i, rows, count, id).unwrap();
+    let row = |key| make_row(key, "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME]);
+    let mut hidden = row("private");
+    hidden.hidden = true;
+    let rows = vec![row("one"), row("two"), hidden];
+    assert_eq!(batch(u32::MAX, rows.clone(), Some(1)), 2);
+    batch(u32::MAX, rows, None);
+    assert_eq!(scan_json(&state)["scan_items_checked"], 1);
+    batch(u32::MAX, vec![row("one")], None);
+    assert_eq!(scan_json(&state)["scan_items_checked"], 0);
+    batch(1, vec![row("two")], Some(40));
+    batch(1, vec![row("two")], Some(39));
+    assert_eq!(scan_json(&state)["scan_items_checked"], 39);
+    batch(1, vec![row("two"), row("four")], None);
+    assert_eq!(scan_json(&state)["scan_items_checked"], 40);
+    let prior = fs::read(&state).unwrap();
+    batch(0, vec![row("three")], None);
+    fs::write(&state, prior).unwrap();
+    batch(0, vec![row("three")], None);
+    batch(0, vec![row("three")], None);
+    assert_eq!(scan_json(&state)["scan_items_checked"], 41);
+    library_collection_scan_finish(j, &col, cid, None, None, None, None, id).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 41);
+}
+
+#[test]
+fn scan_progress_folder_upgrades_each_legacy_index_before_replacement() {
+    let dir = tempfile::tempdir().unwrap();
+    let j = dir.path();
+    fs::create_dir_all(j.join("config")).unwrap();
+    fs::write(
+        j.join("config/journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+    let cid = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+    let id = Some("a");
+    let col = folder_scan_start(
+        j,
+        cid,
+        FolderScanStartRequest {
+            folder_id: "photos".into(),
+            scan_id: Some("a".into()),
+            activate: true,
+            display_name: None,
+            device_name: None,
+            device_kind: Some("linux".into()),
+            access_state: "authorized".into(),
+            total_items: 0,
+            interpretation: None,
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    let root = collection_root(j, &col);
+    let state = root.join("state.json");
+    let batch = |i, rows, count| folder_scan_batch(j, cid, "photos", id, i, rows, count);
+    let item = |k| folder_cand(k, &format!("{k}.jpg"), "2026-12-01T15:00:00Z");
+    let mut hidden = item("secret");
+    hidden.hidden = true;
+    assert_eq!(batch(4, vec![item("one"), hidden], None).unwrap(), 1);
+    batch(4, vec![item("one")], None).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 1);
+    batch(3, vec![item("two")], Some(14)).unwrap();
+    let mut old = scan_json(&state);
+    let expired = "2020-01-01T00:00:00Z";
+    old["scan_owner"] = json!({"cid":cid,"scan_id":"a","last_batch_at":expired});
+    old["scan_paused"] = true.into();
+    fs::write(&state, serde_json::to_vec(&old).unwrap()).unwrap();
+    let damaged = root.join("scan/batch-000003.json");
+    fs::remove_file(&damaged).unwrap();
+    fs::create_dir(&damaged).unwrap();
+    assert!(batch(3, vec![item("two")], None).is_err());
+    let interrupted = scan_json(&state);
+    assert_eq!(interrupted["scan_owner"]["last_batch_at"], expired);
+    assert_eq!(interrupted["scan_paused"], true);
+    assert_eq!(interrupted["scan_items_checked"], 14);
+    fs::remove_dir(&damaged).unwrap();
+    batch(3, vec![item("two"), item("three")], None).unwrap();
+    fs::write(&state, serde_json::to_vec(&interrupted).unwrap()).unwrap();
+    batch(3, vec![item("two")], None).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 14);
+    batch(3, vec![item("two"), item("three")], None).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 15);
+    batch(4, vec![], None).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 14);
+    batch(1, vec![item("one")], None).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 15);
+    fs::write(&damaged, b"{").unwrap();
+    batch(3, vec![item("two")], None).unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 14);
+    folder_scan_finish(
+        j,
+        cid,
+        "photos",
+        id,
+        None,
+        None,
+        None,
+        None,
+        None,
+        default_photo_receipt_store(j).as_ref(),
+    )
+    .unwrap();
+    assert_eq!(scan_json(&state)["scan_items_checked"], 2);
+}

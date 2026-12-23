@@ -418,7 +418,7 @@ pub(super) fn verify_revision(path: &Path, input: &Input) -> Result<(), String> 
 
 // A direct upload may have released its staging copy. Rebuild only the
 // derived preview, using the original and both digests from this revision.
-pub(super) fn restore_direct_preview(
+pub(crate) fn restore_direct_preview(
     journal: &Path,
     path: &Path,
     input: &Input,
@@ -455,7 +455,9 @@ pub(super) fn restore_direct_preview(
         LockOptions::default(),
     )
     .map_err(|e| e.to_string())?;
-    if path != dir.join(LIBRARY_PHOTO_RAW)
+    let parent = path.parent().ok_or("missing photo segment")?;
+    if path.file_name().and_then(|n| n.to_str()) != Some(LIBRARY_PHOTO_RAW)
+        || !same_directory(&dir, parent).map_err(|e| e.to_string())?
         || !eligible_directory(&dir)
         || !read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)?.is_some_and(|live| {
             live.receipt.same_receipt(&input.receipt)
@@ -466,9 +468,10 @@ pub(super) fn restore_direct_preview(
     {
         return Err("photo input changed during preview repair".into());
     }
-    super::atomic_replace(path, &preview, super::FILE_MODE).map_err(|e| e.to_string())?;
+    let expected = dir.join(LIBRARY_PHOTO_RAW);
+    super::atomic_replace(&expected, &preview, super::FILE_MODE).map_err(|e| e.to_string())?;
     sync_directory(&dir)?;
-    verify_revision(path, input)
+    verify_revision(&expected, input)
 }
 
 fn verify_or_request_replacement(journal: &Path, path: &Path, input: &Input) -> Result<(), String> {
