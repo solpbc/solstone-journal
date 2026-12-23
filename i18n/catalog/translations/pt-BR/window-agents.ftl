@@ -284,7 +284,7 @@ journal.window.agents.activity.tool.read.resource = leitura de mídia
 
 journal.window.agents.activity.tool.read.tiles = leitura de arquivos de tiles
 
-journal.window.agents.activity.tool.recall.memory = encontrar de novo notas do agente
+journal.window.agents.activity.tool.recall.memory = busca de nota do agente
 
 journal.window.agents.activity.tool.save.memory = salvamento de nota do agente
 
