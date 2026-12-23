@@ -79,10 +79,17 @@ fn attached_link(row: &MessageJson, words: &str) -> String {
     };
     let rest = rest.to_lowercase();
     let bare = rest.strip_prefix("www.").unwrap_or(&rest);
-    if words.to_lowercase().contains(bare.trim_end_matches('/')) {
-        return String::new();
-    }
-    link
+    let bare = bare.trim_end_matches('/');
+    // Part of a longer address, or of an email address, is something else. When
+    // that is unclear the link is shown again rather than lost.
+    let words = words.to_lowercase();
+    let held = words.match_indices(bare).any(|(at, _)| {
+        let before = words[..at].chars().next_back();
+        let after = words[at + bare.len()..].trim_start_matches(['/', '.', ',', ')', '!', '?']);
+        before.is_none_or(|c| c.is_whitespace() || ['/', '.', '('].contains(&c))
+            && after.chars().next().is_none_or(char::is_whitespace)
+    });
+    if held { String::new() } else { link }
 }
 
 /// The pictures a message names, each once.
@@ -174,6 +181,9 @@ fn join(export: &mut Export, chat: &mut Chat, more: Vec<Message>, pictured: Vec<
                 let kept = &mut chat.messages[at];
                 if present(export, [&message]) > present(export, [&*kept]) {
                     kept.media = message.media;
+                }
+                if kept.link.is_empty() {
+                    kept.link = message.link;
                 }
             }
             None => chat.messages.push(message),

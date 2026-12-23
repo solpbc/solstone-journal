@@ -351,7 +351,7 @@ fn a_link_sent_with_a_message_comes_in_once_and_never_doubles_it() {
         (
             T + 3 * MINUTE,
             "Sam Reyes",
-            "the other day: example.com/tides?day=4",
+            "the other day: example.com/tides?day=50",
         ),
         (T + 4 * MINUTE, ME, "seen it"),
     ];
@@ -383,12 +383,24 @@ fn a_link_sent_with_a_message_comes_in_once_and_never_doubles_it() {
             "look at this\n\nhttp://www.example.com/tides?day=5",
             "you mean https://example.com/tides?day=5 ?",
             link,
-            "the other day: example.com/tides?day=4\n\nhttp://www.example.com/tides?day=5",
+            "the other day: example.com/tides?day=50\n\nhttp://www.example.com/tides?day=5",
             "seen it",
         ]
     );
     // A copy without the links holds the same messages.
-    assert_eq!(held.review("2", &[profile(ME), plain], &[]).added(), 0);
+    let bare = [profile(ME), plain.clone()];
+    assert_eq!(held.review("2", &bare, &[]).added(), 0);
+    // Two copies in one export keep the link, whichever is read first.
+    for other in ["e2ee_cutover", "message_requests"] {
+        let bare = (plain.0.replace("inbox", other), plain.1.clone());
+        let both = Held::default().review("1", &[profile(ME), bare, linked.clone()], &[]);
+        let said: Vec<_> = both
+            .lines()
+            .iter()
+            .map(|(_, line)| line["text"].clone())
+            .collect();
+        assert_eq!(said, words);
+    }
     assert_eq!(held.review("2", &[profile(ME), linked], &[]).added(), 0);
 }
 
