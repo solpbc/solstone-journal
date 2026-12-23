@@ -95,7 +95,7 @@ function element(document, id) {
 const FULL = ['journal-web-host.js', 'dashboard-lock.js', 'websocket.js', 'continuity.js', 'api.js'];
 const BEFORE_PIN = FULL.slice(0, 2);
 
-function makePage({ start = null, scripts = FULL, pin = false, grant = false, types, frame = false, reply = () => null } = {}) {
+function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = false, grant = false, types, frame = false, reply = () => null } = {}) {
   const clock = makeClock();
   const calls = [];
   const sent = [];
@@ -170,7 +170,7 @@ function makePage({ start = null, scripts = FULL, pin = false, grant = false, ty
   if (grant) stored.set('solstone:dashboard-grant:one', JSON.stringify({ revision: 'r1', activity: 1_800_000_000_000 }));
   let booted = 0;
   if (pin) window.solDeferredDashboardEntry = () => { booted += 1; };
-  const page = { turned: 0, clock, calls, sent, sources, reloads, assigned, document, window, policy, policyAnswers: true };
+  const page = { turned: 0, clock, calls, sent, sources, reloads, assigned, document, window, policy, policyAnswers };
   const context = journalContext({
     window, document, location, fetch, localStorage: window.localStorage, sessionStorage: window.sessionStorage,
     console: { log() {}, debug() {}, warn() {}, error() {} }, Date: FakeDate,
@@ -394,6 +394,78 @@ test('away: "try again" on the lock screen asks, whatever the app says', async (
   assert.strictEqual(policyReads(page), before + 1);
 });
 
+// A read of the policy that is still out when the app says the journal is away.
+const heldRead = async (options) => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, grant: true, policyAnswers: !options.scripts, ...options });
+  await page.clock.advance(0);
+  if (!options.scripts) {
+    page.policyAnswers = false;
+    page.window.solDashboardLock.refresh(true);
+    await flush();
+  }
+  page.held = page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  assert.strictEqual(page.held.length, 1);
+  page.says(state(2, 'visible', 'unavailable'));
+  await flush();
+  return page;
+};
+const OFF = JSON.stringify({ enabled: false, revision: 'off', timeout_seconds: 300, journal_id: null });
+
+test('away: an answer to what was asked before the app said so opens nothing, and starts no reads', async () => {
+  for (const options of [{}, { scripts: BEFORE_PIN }]) {
+    for (const [why, end] of Object.entries({
+      'the PIN was off then': (call) => call.respond(200, OFF),
+      'the policy then': (call, page) => call.respond(200, JSON.stringify(page.policy)),
+      'the proxy answers for the journal': (call) => call.respond(502, '{"error":"unreachable"}'),
+      'half an answer': (call) => call.respond(200, OFF.slice(0, 20)),
+      'its time runs out': () => {},
+    })) {
+      const page = await heldRead(options);
+      const before = policyReads(page);
+      end(page.held[0], page);
+      page.policyAnswers = true;
+      await page.clock.advance(60000);
+      assert.strictEqual(page.covered(), true, why);
+      if (options.scripts) assert.strictEqual(page.booted(), 0, why);
+      assert.strictEqual(policyReads(page), before, why);
+      page.says(state(3, 'visible'));
+      await page.clock.advance(0);
+      assert.strictEqual(policyReads(page), before + 1, why);
+    }
+  }
+});
+
+test('away: "try again" that gets no answer of the journal\'s own leaves the app\'s word standing', async () => {
+  for (const [why, end] of Object.entries({
+    'the proxy answers for the journal': (call) => call.respond(502, '{"error":"unreachable"}'),
+    'half an answer': (call) => call.respond(200, OFF.slice(0, 20)),
+    'the connection ends': (call) => call.fail(),
+    'its time runs out': () => {},
+  })) {
+    const page = makePage({ start: state(1, 'visible', 'unavailable'), pin: true, scripts: BEFORE_PIN });
+    await page.clock.advance(0);
+    page.policyAnswers = false;
+    page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click' });
+    await flush();
+    end(page.of('/api/dashboard-lock').at(-1));
+    page.policyAnswers = true;
+    await page.clock.advance(60000);
+    assert.strictEqual(policyReads(page), 1, why);
+    assert.strictEqual(page.covered(), true, why);
+  }
+});
+
+test('away: "try again" keeps its own read, however slowly it is answered', async () => {
+  const page = makePage({ start: state(1, 'visible', 'unavailable'), pin: true, scripts: BEFORE_PIN, policyAnswers: false });
+  await page.clock.advance(0);
+  page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click' });
+  await page.clock.advance(7000);
+  assert.strictEqual(policyReads(page), 1);
+  page.of('/api/dashboard-lock')[0].respond(200, JSON.stringify(page.policy));
+  await page.clock.advance(0);
+  assert.strictEqual(page.document.getElementById('dashboard-lock-form').hidden, false);
+});
+
 test('away: once the journal has been heard, a move may read the policy, until a read gets no answer', async () => {
   const page = makePage({ start: state(1, 'visible'), pin: true, grant: true });
   await page.clock.advance(0);
@@ -566,10 +638,17 @@ test('proof: while a PIN is being checked, its answer is no proof and the read f
   page.says(state(9, 'visible', 'unavailable'));
   await flush();
   const before = page.of('/api/dashboard-lock').length;
+  const said = () => page.settled().filter((message) => message.answers >= 9).map((message) => [message.answers, message.state]);
   page.of('/api/dashboard-lock/verify', 'POST')[0].respond(401, '{}');
   await flush();
+  // It was asked before the app said that the journal is away.
+  await page.clock.advance(60000);
+  assert.strictEqual(page.of('/api/dashboard-lock').length, before);
+  assert.deepStrictEqual(said(), [[9, 'unverified']]);
+  page.says(state(10, 'visible'));
+  await flush();
   assert.strictEqual(page.of('/api/dashboard-lock').length, before + 1);
-  assert.deepStrictEqual(opened(page).map((message) => message.state), ['locked']);
+  assert.deepStrictEqual(said(), [[9, 'unverified'], [10, 'locked']]);
 });
 
 test('proof: a lock that engages while the view is still loading is what the app hears', async () => {

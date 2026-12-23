@@ -478,9 +478,9 @@
     render(); publishPolicy();
   }
   // Read only the owner's dashboard policy. No error path prints request bodies.
-  // The app's word that the journal is away stands until the journal answers after
-  // it, and again once a read gets no answer. This is the number of the message it
-  // last answered under.
+  // The app's word that the journal is away stands until the journal answers what
+  // was asked after it, and again once a read gets no answer. This is the number of
+  // the message it last answered under.
   let answeredUnder;
   const away = () => hostState?.availability === 'unavailable' && answeredUnder !== hostState.sequence;
   async function request(path, options, again = false) {
@@ -491,6 +491,7 @@
       const headers = { Accept: 'application/json' };
       if (options) headers['Content-Type'] = 'application/json';
       if (root.lang) headers['X-Solstone-Locale'] = root.lang;
+      const under = hostState?.sequence;
       answeredUnder = undefined;
       const response = await fetch('/api/dashboard-lock' + path, {
         method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
@@ -502,8 +503,11 @@
         const reasked = again || (!options && window.recoverFromLoopbackRefusal);
         if (!reasked && await restoreAccess(sent)) return request(path, options, true);
         if (!options) reloadForAccess();
-      } else answeredUnder = hostState?.sequence;
-      return { status: response.status, data: await response.json() };
+      }
+      const data = await response.json();
+      // The phone's proxy answers for a journal it can't reach with a 502.
+      if (response.status < (options ? 500 : 300)) answeredUnder = under;
+      return { status: response.status, data };
     } finally { clearTimeout(deadline); }
   }
   function failed(invalid) {
@@ -523,6 +527,8 @@
     // The app says the journal can't be reached. That is the answer a read would
     // get, so none goes out. The app's next word asks again.
     if (away() && !ask) {
+      // What was asked before the app said so tells nothing of now.
+      if (pending && pendingFor !== hostState.sequence) { sequence++; pending = null; }
       if (!offline && (policy?.enabled || covered())) failed(false);
       return;
     }

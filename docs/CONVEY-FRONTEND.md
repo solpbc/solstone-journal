@@ -532,8 +532,9 @@ that says nothing, `onScreen` is always true and nothing here happens.
   answers `unverified` once. If there is a PIN, the page closes, as it does when a
   read fails. The app's next word that the journal is back starts one read. The
   stream opening and the owner's "try again" still start one too. Once the journal
-  itself has answered, the app's older word no longer counts, until a read gets no
-  answer.
+  itself has answered something asked after the app's word, that word no longer
+  counts, until a read gets no answer. An answer to what was asked before it opens
+  nothing.
 - **A refusal by the phone's proxy** asks the app once to restore access, however
   many requests were refused together. Each read is then asked once more. If the
   app can't restore it, the page reloads once. A refused change isn't sent again
