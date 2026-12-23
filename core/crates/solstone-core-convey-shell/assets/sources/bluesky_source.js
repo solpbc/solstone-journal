@@ -1765,7 +1765,10 @@
       setRoot(shell.card);
     }
 
-    ctx.on(global, 'sol-dashboard-pin-needed', dropCallback);
+    // Only an address the owner typed is still there after a lock.
+    ctx.on(global, 'sol-dashboard-pin-needed', () => {
+      if (state.pendingAttempt) state.pendingAttempt.callbackUrl = '';
+    });
 
     // One read, which starts the poll again: a poll reads on return by itself.
     ctx.onReturn(async () => {

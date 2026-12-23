@@ -434,6 +434,34 @@ module.exports = async function ouraSourceCases(manifestDir) {
     }
   });
 
+  await test('signing in again that Oura refuses, or can\'t be reached for, says so also while it is connected, and nothing is asked next time', async () => {
+    for (const attention of [null, 'auth']) {
+      for (const error of ['sync_lock', 'http_post', 'http_read', 'http_utf8', 'http_response_too_large', 'authorization_exchange', 'authorization_response']) {
+        const h = await ouraPage(manifestDir, { ...CONNECTED, attention_code: attention }, { pending: PENDING });
+        h.mode = { refuse: true, status: 502, body: { error } };
+        h.pending = null;
+        paste(h);
+        await h.settle();
+        assert.ok(h.root.textContent.includes(say(h, 'failed')), error);
+        assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')), error);
+        h.mode = 'ok';
+        button(h, AGAIN).click();
+        await h.settle();
+        assert.strictEqual(h.questions.length, 0);
+        assert.ok(waiting(h));
+        h.dispose();
+      }
+    }
+    // What fails while it saves can have saved.
+    const h = await ouraPage(manifestDir, CONNECTED, { pending: PENDING });
+    h.mode = { refuse: true, status: 502, body: { error: 'token_store' } };
+    h.pending = null;
+    paste(h);
+    await h.settle();
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.dispose();
+  });
+
   await test('signing in again while still connected can\'t be read back: unconfirmed, and its attempt is left alone', async () => {
     const h = await ouraPage(manifestDir, CONNECTED, { pending: PENDING });
     h.mode = 'commit-no-answer';
@@ -517,6 +545,20 @@ module.exports = async function ouraSourceCases(manifestDir) {
     }
   });
 
+  await harness.addressAfterLock(test, {
+    async inApp(mode) {
+      let h = null;
+      h = await ouraPage(manifestDir, { ...NOTHING, has_app: true }, {
+        journalHost: { ...host, send(msg) { if (msg.type === 'auth.authorize') h.mode = mode; return host.send(msg); } },
+      });
+      button(h, CONNECT).click();
+      await h.advance(8000);
+      return h;
+    },
+    finish: CHANGES['finish a sign-in'],
+    secret: 'code=ok',
+  });
+
   await test('that address is gone with its sign-in', async () => {
     const h = await CHANGES['finish a sign-in'].open();
     h.mode = 'never';
@@ -531,8 +573,80 @@ module.exports = async function ouraSourceCases(manifestDir) {
     h.dispose();
   });
 
+  const CHANGE = 'journal.window.settings.button.label.change';
+  const told = (h) => h.notices.map((one) => [one.title, one.message]);
+  await test('a disconnect that ends after the owner went on leaves what is open, and a notice tells it', async () => {
+    const STORAGE = { refuse: true, hold: true, status: 503, body: { error: 'storage' } };
+    const REFUSED = { refuse: true, hold: true, status: 403, body: { error: 'owner_required' } };
+    const words = (h, mode) => (mode === 'slow' ? h.t('journal.window.sources.catalog.sync.status.disconnected')
+      : mode === REFUSED ? say(h, 'failed') : h.unsettled('unconfirmed'));
+    for (const mode of ['slow', STORAGE, REFUSED]) {
+      const on = async (then) => {
+        const h = await ouraPage(manifestDir, CONNECTED);
+        h.mode = mode;
+        CHANGES.disconnect.press(h);
+        await h.settle();
+        button(h, CANCEL).click();
+        await h.settle();
+        assert.ok(button(h, CHANGE));
+        then(h);
+        await h.settle();
+        const form = h.root.querySelector('#oura-client');
+        h.held.shift()();
+        await h.settle();
+        return { h, form };
+      };
+      const typed = await on((h) => { button(h, CHANGE).click(); });
+      assert.ok(typed.form && typed.h.root.querySelector('#oura-client') === typed.form, 'the same form, also with nothing typed');
+      assert.deepStrictEqual(told(typed.h), [[words(typed.h, mode), 'Oura']]);
+      typed.h.dispose();
+      const asking = await on((h) => { button(h, DISCONNECT).click(); });
+      assert.ok(button(asking.h, CANCEL));
+      assert.deepStrictEqual(told(asking.h), [[words(asking.h, mode), 'Oura']]);
+      asking.h.dispose();
+      const { h } = await on(() => {});
+      assert.strictEqual(shownState(h), mode === 'slow' ? 'ready_to_set_up' : 'on');
+      assert.deepStrictEqual(told(h), mode === 'slow' ? [] : [[words(h, mode), 'Oura']]);
+      h.dispose();
+    }
+  });
+
+  await test('a sign-in or a cancel that ends after the owner went on leaves the form that is open', async () => {
+    for (const first of [FINISH, CANCEL]) {
+      const h = await ouraPage(manifestDir, CONNECTED, { pending: PENDING });
+      h.mode = { refuse: true, hold: true, status: 404, body: { error: 'attempt_gone' } };
+      if (first === FINISH) h.type('#oura-return', CALLBACK);
+      button(h, first).click();
+      await h.settle();
+      h.mode = 'ok';
+      if (first === CANCEL) paste(h); else button(h, CANCEL).click();
+      await h.settle();
+      button(h, CHANGE).click();
+      await h.settle();
+      typeApp(h);
+      h.held.shift()();
+      await h.settle();
+      CHANGES['start a sign-in'].kept(h);
+      assert.deepStrictEqual(told(h), first === FINISH ? [[say(h, 'expired'), 'Oura']] : []);
+      h.dispose();
+    }
+  });
+
+  await test('a failure whose own read was overtaken by a cancel is told all the same', async () => {
+    const h = await ouraPage(manifestDir, CONNECTED);
+    h.mode = { refuse: true, status: 403, body: { error: 'owner_required' } };
+    h.readTakes = 3000;
+    CHANGES.disconnect.press(h);
+    await h.settle();
+    button(h, CANCEL).click();
+    await h.advance(8000);
+    assert.strictEqual(shownState(h), 'on');
+    assert.deepStrictEqual(told(h), [[say(h, 'failed'), 'Oura']]);
+    h.dispose();
+  });
+
   await test('a late answer leaves another screen alone, and tells a refusal there in a notice', async () => {
-    for (const [mode, notices] of [['slow', []], [{ refuse: true, hold: true, status: 403, body: { error: 'owner_required' } }, ['failed']]]) {
+    for (const [mode, notices] of [['slow', ['journal.window.sources.catalog.sync.status.disconnected']], [{ refuse: true, hold: true, status: 403, body: { error: 'owner_required' } }, ['failed']]]) {
       const h = await ouraPage(manifestDir, CONNECTED);
       h.mode = mode;
       CHANGES.disconnect.press(h);
@@ -543,7 +657,7 @@ module.exports = async function ouraSourceCases(manifestDir) {
       h.held.shift()();
       await h.settle();
       CHANGES['start a sign-in'].kept(h);
-      assert.deepStrictEqual(h.notices.map((one) => one.title), notices.map((key) => say(h, key)));
+      assert.deepStrictEqual(told(h), notices.map((key) => [key === 'failed' ? say(h, key) : h.t(key), 'Oura']));
       h.dispose();
     }
   });

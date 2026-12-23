@@ -29,6 +29,7 @@
     let look = null; // what the wait for a sign-in reads
     // What is typed, for a form that is drawn again. The address of a sign-in
     // works once: it is kept nowhere but here, and only while its attempt is open.
+    // One the app `handed` over, which the owner never typed, goes with a lock.
     let draft = {}, returned = {};
     // Changes nothing has confirmed yet, by subject. A later status can.
     const unconfirmed = new Map();
@@ -83,16 +84,24 @@
     const readBefore = () => readStatus(true, global.SolWrites.page(),
       { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
     function notify(title, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: copy('name'), action });
+    }
+    // A change has ended, and the owner has gone on since: what is open stays.
+    // `text` tells it, unless the account is there to show it.
+    function passed(text, failed) {
+      const plain = !active && !asking && !editing && !stopFollowing && !draft.client && !draft.secret;
+      if (plain) draw();
+      if (text && (failed || !plain)) notify(text);
     }
     const reason = (result) => (result.state === 'denied' && codeOf(result.error)) || copy(errorKey(codeOf(result.error)));
     // Sends one change and answers with its reply, if it came. Throws what to
     // tell the owner when nothing shows that it was made. `shown` gets what was
     // so before the change if it is `compared` with that, or null when no read
     // said so, and `made` takes over what the change is known to have made.
-    // `over` is asked whether a reason given by the journal is how it ended.
+    // `over` is asked whether a reason given by the journal is how it ended, and
+    // `done` is what tells an owner who has gone on that it was made.
     async function make(path, method, value, {
-      subject, kind, repeatable, shown, compared = false, refused, made = () => {}, over = () => false,
+      subject, kind, repeatable, shown, compared = false, refused, made = () => {}, over = () => false, done,
     }) {
       const request = { method, noAuthRedirect: true };
       if (value !== undefined) {
@@ -118,7 +127,7 @@
         },
         check: () => readStatus(),
         shown: proves,
-        late: (answer) => takeLate(subject, answer, made),
+        late: (answer) => takeLate(subject, answer, made, done),
       });
       if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = codeOf(result.error);
@@ -135,7 +144,9 @@
       if (isOver) global.SolWrites.settled(ctx, subject);
       else if (result.state === 'unconfirmed') unconfirmed.set(subject, proves);
       error.stays = code === 'invalid_callback';
-      error.words = (!isOver && global.SolWrites.unsettledText(result.state)) || reason(result);
+      // Of one that a newer press replaced there is nothing to say.
+      error.words = result.state === 'dropped' ? ''
+        : (!isOver && global.SolWrites.unsettledText(result.state)) || reason(result);
       error.subject = subject;
       throw error;
     }
@@ -150,15 +161,14 @@
       }
     }
     // The answer to a change the owner was told couldn't be confirmed.
-    async function takeLate(subject, result, made) {
+    async function takeLate(subject, result, made, done) {
       unconfirmed.delete(subject);
       if (result.state === 'saved') {
-        const before = JSON.stringify(status);
         made(result.value || {});
         await readStatus().catch(() => {});
         if (ended()) return;
         if (drawn(subject)) draw();
-        else drawChanged(before);
+        else passed(done);
         return;
       }
       if (result.state === 'denied') forgetReturn();
@@ -194,13 +204,15 @@
       if (address) address.value = '';
     }
     async function finishAttempt(id, callbackUrl) {
-      returned = { id, value: callbackUrl };
       try {
         await change('/sign-in/' + encodeURIComponent(id), 'POST', { callback_url: callbackUrl }, {
           subject: 'oura attempt ' + id,
           kind: 'oura-finish',
-          // The last two use the attempt up without connecting anything.
-          refused: ['owner_required', 'attempt_gone', 'invalid_callback', 'authorization_declined', 'authorization_callback'],
+          // After the first three, each uses the attempt up without connecting
+          // anything: it comes before the journal saves what Oura gave it.
+          refused: ['owner_required', 'attempt_gone', 'invalid_callback', 'authorization_declined', 'authorization_callback',
+            'sync_lock', 'http_post', 'http_read', 'http_utf8', 'http_response_too_large', 'authorization_exchange',
+            'authorization_response'],
           compared: true,
           // Already connected, only the fault it takes away can tell.
           shown: (read, before) => Boolean(before) && read.connected && !read.pending_setup
@@ -299,6 +311,7 @@
     function resumePending(pending, notice) {
       const id = pending.attemptId;
       const panel = screen('setting_up');
+      const at = screens;
       if (notice) message(panel, notice);
       panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('waiting')));
       const actions = frame.el(doc, 'div', 'ss-act-row');
@@ -309,9 +322,15 @@
         cancelBtn.disabled = true;
         try {
           await cancelAttempt(id);
-          if (!ended()) await load();
+          if (ended()) return;
+          if (at === screens) await load();
+          else passed();
         } catch (err) {
           if (ended()) return;
+          if (at !== screens) {
+            passed(err.words, true);
+            return;
+          }
           feedback.textContent = err.words;
           told.set(err.subject, feedback);
           cancelBtn.disabled = false;
@@ -334,9 +353,15 @@
         finishing = true;
         try {
           await finishAttempt(id, address.value.trim());
-          if (!ended()) await load();
+          if (ended()) return;
+          if (at === screens) await load();
+          else passed();
         } catch (err) {
           if (ended()) return;
+          if (at !== screens) {
+            passed(err.words, true);
+            return;
+          }
           finishing = false;
           if (!err.stays) {
             await load(err);
@@ -380,7 +405,11 @@
       try {
         if (notice?.message !== 'unconfirmed') await readStatus(fresh);
       } catch (_) { /* Drawn below. */ }
-      if (ended() || at !== screens || asked !== loads) return;
+      if (ended()) return;
+      if (at !== screens || asked !== loads) {
+        if (notice) notify(notice.words || notice);
+        return;
+      }
       draw(notice, editApp);
     }
     // Reads once, and draws only what that changes.
@@ -452,6 +481,8 @@
           const confirm = button(confirmActions, t('journal.window.sources.selective.action.disconnect'), async () => {
             if (confirm.disabled) return;
             confirm.disabled = true;
+            const at = screens;
+            const done = t('journal.window.sources.catalog.sync.status.disconnected');
             let problem = null;
             try {
               await change('', 'DELETE', undefined, {
@@ -464,9 +495,12 @@
                   patch({ connected: false, attention_code: null, pending_setup: null });
                   frame.notifyBadgesRefresh?.();
                 },
+                done,
               });
             } catch (err) { problem = err; }
-            if (!ended()) await load(problem);
+            if (ended()) return;
+            if (at === screens) await load(problem);
+            else passed(problem ? problem.words : done, Boolean(problem));
           });
         });
         return;
@@ -591,6 +625,7 @@
           finish: async ({ attemptId, callbackUrl }) => {
             // From here on the journal decides what becomes of it.
             attempt = null;
+            returned = { id: attemptId, value: callbackUrl, handed: true };
             try { await finishAttempt(attemptId, callbackUrl); } catch (err) {
               if (err.stays) attempt = attemptId;
               throw err;
@@ -621,6 +656,7 @@
       }
       if (!ended()) await load(notice, editApp && Boolean(draft.client));
     }
+    ctx.on(global, 'sol-dashboard-pin-needed', () => { if (returned.handed) forgetReturn(); });
     // A sign-in that is followed reads by itself, unless it is only followed
     // since the page came back.
     ctx.onReturn(() => {

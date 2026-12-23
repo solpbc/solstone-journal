@@ -990,3 +990,47 @@ module.exports.throughLock = async function throughLock(test, screens) {
     }
   }
 };
+
+// The address a sign-in came back to, after a lock. `inApp(mode)` answers with a
+// page whose app has handed it over, with `mode` for what became of that, and
+// `finish` is the same change made by hand. `secret` is a part of the address.
+module.exports.addressAfterLock = async function addressAfterLock(test, { inApp, finish, secret }) {
+  const doubt = (h) => h.root.textContent.includes(h.unsettled('unconfirmed'));
+  const holds = (h) => h.root.textContent.includes(secret)
+    || h.root.querySelectorAll('input').some((input) => input.value.includes(secret));
+
+  for (const [when, mode] of [['while it is out', 'slow'], ['once it is in doubt', 'late']]) {
+    await test(`an address the app handed over, and a lock ${when}: it isn't drawn, and the sign-in is still watched`, async () => {
+      const h = await inApp(mode);
+      const sent = h.sent.length;
+      assert.strictEqual(doubt(h), mode === 'late');
+      assert.strictEqual(holds(h), mode === 'late', 'only a lock takes it away');
+      h.lock();
+      await h.settle();
+      assert.ok(!holds(h), 'nor is it behind the lock');
+      h.unlock();
+      await h.settle();
+      assert.ok(doubt(h), h.root.textContent);
+      assert.ok(!holds(h));
+      await (mode === 'late' ? h.late : h.held).shift()();
+      await h.advance(40000);
+      assert.ok(finish.done(h), h.root.textContent);
+      assert.strictEqual(h.sent.length, sent);
+      h.dispose();
+    });
+  }
+
+  await test('an address the owner typed, and a lock while it is out: it is still there', async () => {
+    const h = await finish.open();
+    h.mode = 'slow';
+    finish.press(h);
+    await h.settle();
+    h.lock();
+    await h.settle();
+    h.unlock();
+    await h.settle();
+    assert.ok(doubt(h), h.root.textContent);
+    finish.kept(h);
+    h.dispose();
+  });
+};
