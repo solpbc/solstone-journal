@@ -1454,7 +1454,7 @@ journal.window.settings.logs.class.facet = log aktivitas faset
 
 journal.window.settings.logs.class.health.diagnostic = log diagnostik
 
-journal.window.settings.logs.class.incomplete.answers = log jawaban belum selesai
+journal.window.settings.logs.class.incomplete.answers = log jawaban yang tidak selesai
 
 journal.window.settings.logs.class.local.inference = log model lokal
 
@@ -1586,7 +1586,7 @@ journal.window.settings.ocr.packs.remove.confirm.commit = keluarkan file { $lang
 
 journal.window.settings.ocr.packs.remove.confirm.frees = tindakan ini menghapus file teks layar dan PDF { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
 
-journal.window.settings.ocr.packs.remove.confirm.keep = simpan file { $language }
+journal.window.settings.ocr.packs.remove.confirm.keep = pertahankan file { $language }
 
 journal.window.settings.ocr.packs.remove.confirm.opt.out = unduhan otomatis tidak akan menginstalnya ulang hingga Anda memilih unduh di sini. tanpanya, teks layar dan PDF pindaian { $language } baru tidak akan dapat dicari dengan andal.
 
@@ -3122,17 +3122,17 @@ journal.window.settings.speech.packs.details.disk.used = disk yang digunakan di 
 
 journal.window.settings.speech.packs.details.origin.note = paket ucapan diunduh dari updates.solstone.app, yang dioperasikan oleh sol pbc; permintaan tersebut meninggalkan jenis log yang sama seperti mengunjungi situs web mana pun. tidak ada rekaman, transkrip, atau pengenal jurnal yang dikirim.
 
-journal.window.settings.speech.packs.details.peak = ruang puncak yang diperlukan selama instalasi: { $peak }
+journal.window.settings.speech.packs.details.peak = ruang maksimum yang diperlukan selama instalasi: { $peak }
 
 journal.window.settings.speech.packs.details.reclaimable = ruang yang dikosongkan jika dikeluarkan: { $reclaimable }
 
 journal.window.settings.speech.packs.error.busy = komputer jurnal Anda sedang sibuk dengan { $language } sekarang. coba lagi sebentar lagi.
 
-journal.window.settings.speech.packs.error.journal.changed = tampilan pengaturan ini menampilkan jurnal yang berbeda. disegarkan dengan status terbaru.
+journal.window.settings.speech.packs.error.journal.changed = tampilan pengaturan ini tadinya menampilkan jurnal lain. sudah disegarkan dengan status terbaru.
 
 journal.window.settings.speech.packs.error.low.disk = ruang kosong disk tidak cukup di komputer jurnal Anda untuk menginstal file ucapan { $language }. kosongkan ruang di sana, lalu coba lagi.
 
-journal.window.settings.speech.packs.error.metered.hold = komputer jurnal Anda berada di koneksi terukur. pilih tetap unduh untuk menjalankan unduhan ini sekarang.
+journal.window.settings.speech.packs.error.metered.hold = komputer jurnal Anda berada di koneksi terukur. pilih "tetap unduh" untuk menjalankan unduhan ini sekarang.
 
 journal.window.settings.speech.packs.error.notices.unavailable = tidak dapat memuat atribusi dan lisensi sekarang.
 
@@ -3148,7 +3148,7 @@ journal.window.settings.speech.packs.heading = paket ucapan
 
 journal.window.settings.speech.packs.intro = file bahasa opsional berada di komputer jurnal Anda. preferensi unduhan Anda ikut bersama jurnal Anda.
 
-journal.window.settings.speech.packs.metered.active = koneksi terukur terdeteksi di komputer jurnal Anda. unduhan otomatis dijeda hingga berada di jaringan tidak terukur.
+journal.window.settings.speech.packs.metered.active = koneksi terukur terdeteksi di komputer jurnal Anda. unduhan otomatis dijeda hingga komputer itu berada di jaringan tidak terukur.
 
 journal.window.settings.speech.packs.metered.unknown = komputer jurnal Anda tidak dapat mengetahui apakah koneksinya terukur. nonaktifkan unduhan otomatis jika koneksi itu memiliki batas data.
 
@@ -3166,25 +3166,25 @@ journal.window.settings.speech.packs.receipt.auto.on = unduhan paket ucapan otom
 
 journal.window.settings.speech.packs.receipt.download.cancelled = unduhan dibatalkan. unduhan otomatis dinonaktifkan untuk { $language } di jurnal ini.
 
-journal.window.settings.speech.packs.receipt.download.started = mulai mengunduh file ucapan { $language } di komputer jurnal Anda.
+journal.window.settings.speech.packs.receipt.download.started = pengunduhan file ucapan { $language } dimulai di komputer jurnal Anda.
 
 journal.window.settings.speech.packs.receipt.install.ready = file ucapan { $language } sudah siap di komputer jurnal Anda.
 
 journal.window.settings.speech.packs.receipt.portable.saved.waiting = pengaturan ini disimpan untuk jurnal Anda. komputer jurnal Anda akan menerapkannya saat siap.
 
-journal.window.settings.speech.packs.receipt.removed.deferred = menonaktifkan { $language } untuk jurnal ini. komputer jurnal Anda akan mengosongkan ruang setelah pekerjaan saat ini selesai.
+journal.window.settings.speech.packs.receipt.removed.deferred = { $language } dinonaktifkan untuk jurnal ini. komputer jurnal Anda akan mengosongkan ruang setelah pekerjaan saat ini selesai.
 
-journal.window.settings.speech.packs.receipt.removed.freed = mengeluarkan file ucapan { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
+journal.window.settings.speech.packs.receipt.removed.freed = file ucapan { $language } dihapus dan sekitar { $reclaimable } dikosongkan di komputer jurnal Anda.
 
-journal.window.settings.speech.packs.receipt.removed.shared = menonaktifkan { $language } untuk jurnal ini (0 MB dikosongkan; file model bersama { $family_size } tetap disimpan).
+journal.window.settings.speech.packs.receipt.removed.shared = { $language } dinonaktifkan untuk jurnal ini (0 MB dikosongkan; file model bersama { $family_size } tetap disimpan).
 
-journal.window.settings.speech.packs.receipt.removed.shared.journal = menonaktifkan { $language } untuk jurnal ini (0 MB dikosongkan; jurnal lain di komputer jurnal Anda masih menggunakan file model bersama { $family_size }).
+journal.window.settings.speech.packs.receipt.removed.shared.journal = { $language } dinonaktifkan untuk jurnal ini (0 MB dikosongkan; jurnal lain di komputer jurnal Anda masih menggunakan file model bersama { $family_size }).
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
-    *[other] menonaktifkan { $language } untuk jurnal ini (0 MB dikosongkan; { $other_languages } masih menggunakan file model bersama { $family_size }).
+    *[other] { $language } dinonaktifkan untuk jurnal ini (0 MB dikosongkan; { $other_languages } masih menggunakan file model bersama { $family_size }).
 }
 
-journal.window.settings.speech.packs.receipt.rolled.back = mengembalikan { $language } ke versi terverifikasi sebelumnya di komputer jurnal Anda.
+journal.window.settings.speech.packs.receipt.rolled.back = { $language } dikembalikan ke versi terverifikasi sebelumnya di komputer jurnal Anda.
 
 journal.window.settings.speech.packs.receipt.update.cancelled = pembaruan dibatalkan. file ucapan { $language } yang terinstal tetap siap di komputer jurnal Anda.
 
@@ -3192,18 +3192,18 @@ journal.window.settings.speech.packs.receipt.update.started = mengunduh pembarua
 
 journal.window.settings.speech.packs.remove.confirm.commit = keluarkan { $language }
 
-journal.window.settings.speech.packs.remove.confirm.frees = mengeluarkan file ucapan { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
+journal.window.settings.speech.packs.remove.confirm.frees = tindakan ini menghapus file ucapan { $language } dan mengosongkan sekitar { $reclaimable } di komputer jurnal Anda.
 
-journal.window.settings.speech.packs.remove.confirm.keep = simpan { $language }
+journal.window.settings.speech.packs.remove.confirm.keep = pertahankan { $language }
 
 journal.window.settings.speech.packs.remove.confirm.opt.out = unduhan otomatis tidak akan menginstal ulang { $language } hingga Anda menginstalnya di sini.
 
 journal.window.settings.speech.packs.remove.confirm.safe = rekaman Anda dan transkrip yang ada tetap tidak berubah.
 
-journal.window.settings.speech.packs.remove.confirm.shared.journal = menonaktifkan { $language } untuk jurnal ini. file model bersama { $family_size } tetap di disk (0 MB dikosongkan) karena jurnal lain di komputer jurnal Anda masih menggunakannya.
+journal.window.settings.speech.packs.remove.confirm.shared.journal = tindakan ini menonaktifkan { $language } untuk jurnal ini. file model bersama { $family_size } tetap di disk (0 MB dikosongkan) karena jurnal lain di komputer jurnal Anda masih menggunakannya.
 
 journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
-    *[other] menonaktifkan { $language } untuk jurnal ini. file model bersama { $family_size } tetap di disk (0 MB dikosongkan) karena { $other_languages } masih menggunakannya.
+    *[other] tindakan ini menonaktifkan { $language } untuk jurnal ini. file model bersama { $family_size } tetap di disk (0 MB dikosongkan) karena { $other_languages } masih menggunakannya.
 }
 
 journal.window.settings.speech.packs.remove.confirm.title = keluarkan file ucapan { $language }?
@@ -3284,9 +3284,9 @@ journal.window.settings.spoken.language.saved = disimpan. rekaman baru yang masu
 
 journal.window.settings.spoken.language.saved.follow = disimpan. rekaman baru yang masuk ke jurnal Anda akan mengikuti bahasa jurnal Anda.
 
-journal.window.settings.spoken.readiness.auto.model.only = komputer jurnal Anda akan mengunduh sekitar { $model_size } file model ucapan { $language } ditambah helper ucapan lokal untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }. tidak ada yang diunduh ke perangkat Anda lainnya untuk melihat jurnal, dan Anda tidak perlu membiarkan halaman ini terbuka.
+journal.window.settings.spoken.readiness.auto.model.only = komputer jurnal Anda akan mengunduh sekitar { $model_size } file model ucapan { $language } ditambah helper ucapan lokal untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }. tidak ada yang diunduh ke perangkat lain yang Anda gunakan untuk melihat jurnal, dan Anda tidak perlu membiarkan halaman ini terbuka.
 
-journal.window.settings.spoken.readiness.auto.total = komputer jurnal Anda akan mengunduh sekitar { $total_size } file ucapan { $language } untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }. tidak ada yang diunduh ke perangkat Anda lainnya untuk melihat jurnal, dan Anda tidak perlu membiarkan halaman ini terbuka.
+journal.window.settings.spoken.readiness.auto.total = komputer jurnal Anda akan mengunduh sekitar { $total_size } file ucapan { $language } untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }. tidak ada yang diunduh ke perangkat lain yang Anda gunakan untuk melihat jurnal, dan Anda tidak perlu membiarkan halaman ini terbuka.
 
 journal.window.settings.spoken.readiness.auto.zero.extra = { $language } berbagi file model ucapan yang sudah ada di komputer jurnal Anda, sehingga tidak diperlukan unduhan model tambahan.
 
@@ -3300,7 +3300,7 @@ journal.window.settings.spoken.readiness.failed = tidak dapat menyiapkan file uc
 
 journal.window.settings.spoken.readiness.hindi.script.note = kata bahasa Inggris dalam ucapan { $language } ditulis dalam aksara Devanagari sesuai pelafalannya.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk mencoba uji coba lokal { $language }.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk memakai uji coba lokal { $language }.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar.
 
@@ -3338,9 +3338,9 @@ journal.window.settings.spoken.readiness.target.unsupported = komputer jurnal An
 
 journal.window.settings.spoken.readiness.unknown = tidak dapat memeriksa apakah file ucapan { $language } sudah siap di komputer jurnal Anda sekarang.
 
-journal.window.settings.spoken.readiness.unsupported.language = transkripsi { $language } belum tersedia di rilis ini. pilihan tersimpan Anda tetap utuh, dan rekaman yang diatur ke { $language } akan menunggu.
+journal.window.settings.spoken.readiness.unsupported.language = transkripsi { $language } tidak tersedia di rilis ini. pilihan tersimpan Anda tetap utuh, dan rekaman yang diatur ke { $language } akan menunggu.
 
-journal.window.settings.spoken.readiness.unsupported.language.follow.dark = transkripsi { $language } belum tersedia di rilis ini, sehingga transkrip ucapan { $language } tidak akan terbaca.
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = transkripsi { $language } tidak tersedia di rilis ini, sehingga transkrip ucapan { $language } tidak akan terbaca.
 
 journal.window.settings.spoken.readiness.verifying = memeriksa file ucapan { $language } di komputer jurnal Anda.
 
@@ -3356,13 +3356,13 @@ journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2
 
 journal.window.settings.state.stt.detected.memory.unknown = memori kosong di komputer jurnal Anda tidak dapat terdeteksi.
 
-journal.window.settings.state.stt.explicit.local.low.template = memori kosong di bawah { $slot1 } { $slot2 }. transkripsi lokal tetap dapat berjalan, tetapi komputer jurnal Anda mungkin lambat atau tidak stabil saat berjalan.
+journal.window.settings.state.stt.explicit.local.low.template = memori kosong di bawah { $slot1 } { $slot2 }. transkripsi lokal tetap dapat berjalan, tetapi komputer jurnal Anda mungkin lambat atau tidak stabil saat transkripsi berjalan.
 
 journal.window.settings.state.stt.local.requirements.template = transkripsi lokal memerlukan sekitar { $slot1 } { $slot2 } memori kosong untuk model di perangkat (transkripsi, label pembicara, dan deteksi tumpang tindih).
 
 journal.window.settings.state.stt.local.unsupported = transkripsi lokal tidak tersedia di platform ini.
 
-journal.window.settings.state.stt.no.local.stt.recovery = kosongkan memori di komputer jurnal Anda atau gunakan platform yang didukung untuk mentranskripsi secara lokal. dengan pemrosesan rahasia aktif, transkripsi berjalan di layanan.
+journal.window.settings.state.stt.no.local.stt.recovery = kosongkan memori di komputer jurnal Anda atau gunakan platform yang didukung untuk mentranskripsi secara lokal. dengan pemrosesan rahasia aktif, transkripsi berjalan di layanan sebagai gantinya.
 
 journal.window.settings.storage.day = hari
 
@@ -3393,7 +3393,7 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
 }
 
 journal.window.settings.storage.mark.summary.added = { $added_quantity ->
-    *[other] menambahkan { $added } item. { $total_quantity ->
+    *[other] { $added } item ditambahkan. { $total_quantity ->
         *[other] { $total } file asli siap ditinjau di halaman file asli.
     }
 }
@@ -3466,7 +3466,7 @@ journal.window.settings.sync.email.title = email
 
 journal.window.settings.timezone.save.action = simpan zona waktu
 
-journal.window.settings.timezone.saved.receipt = zona waktu rumah diatur ke { $tz }. memperbarui tanggal kalender dan waktu pencarian di latar belakang.
+journal.window.settings.timezone.saved.receipt = zona waktu rumah diatur ke { $tz }. tanggal kalender dan waktu pencarian sedang diperbarui di latar belakang.
 
 journal.window.settings.timezone.scope.generic = menyimpan akan memperbarui tanggal acara kalender yang sudah ada di jurnal Anda dan waktu pencarian agar sesuai dengan zona waktu pilihan Anda, serta menggeser waktu pemeliharaan harian. tidak ada yang dikeluarkan.
 
@@ -3511,11 +3511,11 @@ journal.window.settings.transcribe.language.name.zh.hans = Mandarin (Tionghoa Se
 journal.window.settings.transcribe.languages.body = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, transkrip ucapan dalam bahasa lain tidak akan terbaca.
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, transkrip ucapan dalam bahasa yang belum didukung tidak akan terbaca.
+    *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, transkrip ucapan dalam bahasa yang tidak didukung tidak akan terbaca.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, transkrip ucapan dalam bahasa yang belum didukung tidak akan terbaca.
+    *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, transkrip ucapan dalam bahasa yang tidak didukung tidak akan terbaca.
 }
 
 journal.window.settings.transcribe.languages.detail.list = Belanda, Bulgaria, Ceko, Denmark, Estonia, Finlandia, Hungaria, Inggris, Italia, Jerman, Kroasia, Latvia, Lituania, Malta, Polandia, Portugis, Prancis, Rumania, Rusia, Slovakia, Slovenia, Spanyol, Swedia, Ukraina, dan Yunani.
@@ -3554,7 +3554,7 @@ journal.window.settings.trash.backup.refused.count = { $quantity ->
     *[other] tidak ada cadangan yang dapat memulihkan { $remaining } item yang dihapus permanen, tetapi penyimpanan Anda tidak menghapus salinannya.
 }
 
-journal.window.settings.trash.backup.retry.clock = jurnal Anda akan mencoba lagi pada { $time }.
+journal.window.settings.trash.backup.retry.clock = jurnal Anda akan mencoba lagi pukul { $time }.
 
 journal.window.settings.trash.backup.retry.later = jurnal Anda akan mencoba lagi nanti.
 
@@ -3643,15 +3643,15 @@ journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
 }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
-    *[other] { $facets } faset yang Anda pilih memiliki faset lain dengan nama yang sama di jurnal Anda sekarang. memulihkan akan menghapus permanen faset tersebut beserta seluruh isinya, dan mengembalikan faset ini.
+    *[other] untuk { $facets } faset yang Anda pilih, sekarang ada faset lain dengan nama yang sama di jurnal Anda. memulihkan akan menghapus permanen faset lain itu beserta seluruh isinya, dan mengembalikan faset yang Anda pilih.
 }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
-    *[other] { $imports } impor yang dikandungnya, beserta file yang disimpannya, ikut dihapus permanen.
+    *[other] { $imports } impor di dalamnya, beserta file yang disimpannya, ikut dihapus permanen.
 }
 
 journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
-    *[other] { $imports } impor yang dikandungnya ikut dihapus permanen.
+    *[other] { $imports } impor di dalamnya ikut dihapus permanen.
 }
 
 journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
@@ -3671,31 +3671,31 @@ journal.window.settings.trash.copy.selectall.select.all = pilih semua
 journal.window.settings.trash.erase.after.autosave = disimpan otomatis
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
-    *[other] menghapus permanen { $count } entitas dari jurnal Anda.
+    *[other] { $count } entitas dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.facet.count = { $quantity ->
-    *[other] menghapus permanen { $count } faset dari jurnal Anda.
+    *[other] { $count } faset dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.generic.count = { $quantity ->
-    *[other] menghapus permanen { $count } item dari jurnal Anda.
+    *[other] { $count } item dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.import.count = { $quantity ->
-    *[other] menghapus permanen { $count } impor dari jurnal Anda.
+    *[other] { $count } impor dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.memory.count = { $quantity ->
-    *[other] menghapus permanen { $count } kenangan dari jurnal Anda.
+    *[other] { $count } kenangan dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.segment.count = { $quantity ->
-    *[other] menghapus permanen { $count } segmen dari jurnal Anda.
+    *[other] { $count } segmen dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.stretch.count = { $quantity ->
-    *[other] menghapus permanen { $count } periode waktu dari jurnal Anda.
+    *[other] { $count } periode waktu dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.erase.when = { $when ->
@@ -3705,7 +3705,7 @@ journal.window.settings.trash.erase.when = { $when ->
 }
 
 journal.window.settings.trash.erase.workout.count = { $quantity ->
-    *[other] menghapus permanen { $count } olahraga dari jurnal Anda.
+    *[other] { $count } olahraga dihapus permanen dari jurnal Anda.
 }
 
 journal.window.settings.trash.kind.label.entity.entity = entitas
@@ -3714,7 +3714,7 @@ journal.window.settings.trash.kind.label.facet.facet = faset
 
 journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out = file yang tidak disertakan saat penggabungan faset
 
-journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = file dari penggabungan faset yang belum selesai
+journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = file dari penggabungan faset yang tidak selesai
 
 journal.window.settings.trash.kind.label.import.import = impor
 
@@ -3732,70 +3732,70 @@ journal.window.settings.trash.kind.label.quarantined.ingest = file masuk yang di
 
 journal.window.settings.trash.kind.label.segment.segment = segmen
 
-journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = yang disimpan jurnal Anda tentang suara
+journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = apa yang disimpan jurnal Anda tentang suara
 
 journal.window.settings.trash.kind.label.stretch.stretch.of.time = periode waktu
 
 journal.window.settings.trash.kind.label.workout.workout = olahraga
 
 journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
-    *[other] menghapus permanen { $erased } dari { $selected_quantity ->
+    *[other] { $erased } dari { $selected_quantity ->
         *[other] { $selected }
-    }. sisanya tidak dapat dihapus permanen dan masih berada di tong sampah.
+    } dihapus permanen. sisanya tidak dapat dihapus permanen dan masih berada di tong sampah.
 }
 
 journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
-    *[other] menghapus permanen { $erased } dari { $selected_quantity ->
+    *[other] { $erased } dari { $selected_quantity ->
         *[other] { $selected }
-    }. satunya lagi tidak dapat dihapus permanen dan masih berada di tong sampah.
+    } dihapus permanen. satunya lagi tidak dapat dihapus permanen dan masih berada di tong sampah.
 }
 
 journal.window.settings.trash.receipt.gone.additional = { $quantity ->
-    *[other] { $gone } lagi sudah tidak ada lagi di tong sampah.
+    *[other] { $gone } item lagi sudah tidak ada di tong sampah.
 }
 
 journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
-    *[other] memulihkan { $recovered } dari { $selected_quantity ->
+    *[other] { $recovered } dari { $selected_quantity ->
         *[other] { $selected }
-    }. sisanya tidak dapat dipulihkan dan masih berada di tong sampah.
+    } dipulihkan. sisanya tidak dapat dipulihkan dan masih berada di tong sampah.
 }
 
 journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
-    *[other] memulihkan { $recovered } dari { $selected_quantity ->
+    *[other] { $recovered } dari { $selected_quantity ->
         *[other] { $selected }
-    }. satunya lagi tidak dapat dipulihkan dan masih berada di tong sampah.
+    } dipulihkan. satunya lagi tidak dapat dipulihkan dan masih berada di tong sampah.
 }
 
 journal.window.settings.trash.recover.entity.count = { $quantity ->
-    *[other] memulihkan { $count } entitas.
+    *[other] { $count } entitas dipulihkan.
 }
 
 journal.window.settings.trash.recover.facet.count = { $quantity ->
-    *[other] memulihkan { $count } faset.
+    *[other] { $count } faset dipulihkan.
 }
 
 journal.window.settings.trash.recover.generic.count = { $quantity ->
-    *[other] memulihkan { $count } item.
+    *[other] { $count } item dipulihkan.
 }
 
 journal.window.settings.trash.recover.import.count = { $quantity ->
-    *[other] memulihkan { $count } impor.
+    *[other] { $count } impor dipulihkan.
 }
 
 journal.window.settings.trash.recover.memory.count = { $quantity ->
-    *[other] memulihkan { $count } kenangan.
+    *[other] { $count } kenangan dipulihkan.
 }
 
 journal.window.settings.trash.recover.segment.count = { $quantity ->
-    *[other] memulihkan { $count } segmen.
+    *[other] { $count } segmen dipulihkan.
 }
 
 journal.window.settings.trash.recover.stretch.count = { $quantity ->
-    *[other] memulihkan { $count } periode waktu.
+    *[other] { $count } periode waktu dipulihkan.
 }
 
 journal.window.settings.trash.recover.workout.count = { $quantity ->
-    *[other] memulihkan { $count } olahraga.
+    *[other] { $count } olahraga dipulihkan.
 }
 
 journal.window.settings.trash.refusal.facets.named = pulihkan { $facet_name } dari tong sampah terlebih dahulu, baru item ini.
@@ -3807,7 +3807,7 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = pulihkan { $facet_name } dan 1 lainnya dari tong sampah terlebih dahulu, baru item ini.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-    *[other] pulihkan { $imports } impor yang data suaranya dibersihkan terlebih dahulu. impor tersebut ada di tong sampah.
+    *[other] pulihkan terlebih dahulu { $imports } impor yang data suaranya dibersihkan. impor tersebut ada di tong sampah.
 }
 
 journal.window.settings.trash.refusal.people.named = pulihkan { $person_name } dari tong sampah terlebih dahulu, baru item ini.
@@ -3819,7 +3819,7 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = pulihkan { $person_name } dan 1 lainnya dari tong sampah terlebih dahulu, baru item ini.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-    *[other] pulihkan { $segments } segmen yang data suaranya dibersihkan terlebih dahulu. segmen tersebut ada di tong sampah.
+    *[other] pulihkan terlebih dahulu { $segments } segmen yang data suaranya dibersihkan. segmen tersebut ada di tong sampah.
 }
 
 journal.window.settings.trash.replace.item.body.dated = tindakan ini menghapus permanen salinan yang ada di jurnal Anda sekarang untuk selamanya dan mengembalikan salinan yang dibuang ke tong sampah pada { $day }. perubahan yang dibuat sejak saat itu akan hilang.
@@ -3834,7 +3834,7 @@ journal.window.settings.trash.replace.item.title.many = ganti salinan di jurnal 
 
 journal.window.settings.trash.replace.item.title.one = ganti salinan di jurnal Anda?
 
-journal.window.settings.trash.replace.keep.newer = simpan yang ada di jurnal Anda
+journal.window.settings.trash.replace.keep.newer = pertahankan yang ada di jurnal Anda
 
 journal.window.settings.trash.row.cleared.day = dibersihkan { $cleared_day }
 
@@ -3846,7 +3846,7 @@ journal.window.settings.trash.row.import.source.trashed = impornya, { $import_la
 
 journal.window.settings.trash.row.merge.destination = digabungkan ke { $destination }
 
-journal.window.settings.trash.row.merge.destination.live = jika kedua faset memiliki file bernama sama, penggabungan menyimpan file milik { $destination }. memulihkan akan menghapus permanen file milik { $destination } dan mengembalikan file milik faset lain ke tempatnya.
+journal.window.settings.trash.row.merge.destination.live = jika kedua faset memiliki file bernama sama, penggabungan mempertahankan file milik { $destination }. memulihkan akan menghapus permanen file milik { $destination } dan mengembalikan file milik faset lain ke tempatnya.
 
 journal.window.settings.trash.row.merge.destination.trashed = faset tujuan penggabungan ini, { $destination }, ada di tong sampah. pulihkan terlebih dahulu, baru item ini.
 
@@ -3872,7 +3872,7 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.validation.invalid = tidak valid
 
-journal.window.settings.visible.text.a.line.when.you.remove.something = satu baris saat Anda mengeluarkan sesuatu, dan lagi jika item itu kembali dari tong sampah atau dihapus permanen: apa, kapan, dan di mana. riwayat ini tidak pernah menyimpan isinya.
+journal.window.settings.visible.text.a.line.when.you.remove.something = satu baris saat Anda mengeluarkan sesuatu, dan satu baris lagi jika item itu kembali dari tong sampah atau dihapus permanen: apa, kapan, dan di mana. riwayat ini tidak pernah menyimpan isinya.
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = hentikan pekerjaan model { $slot1 } jika melebihi batas waktu ini
 
@@ -3906,7 +3906,7 @@ journal.window.settings.visible.text.backup = cadangan
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = uraian singkat tentang diri Anda yang digunakan dalam ringkasan dan catatan
 
-journal.window.settings.visible.text.build.the.list.of.original.media = membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda. tidak ada yang dikeluarkan hingga Anda menyetujuinya di halaman file asli.
+journal.window.settings.visible.text.build.the.list.of.original.media = tindakan ini membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda. tidak ada yang dikeluarkan hingga Anda menyetujuinya di halaman file asli.
 
 journal.window.settings.visible.text.building.the.list = membuat daftar file asli untuk ditinjau…
 
@@ -3936,7 +3936,7 @@ journal.window.settings.visible.text.closed.to.open.your.journal.in = tertutup: 
 
 journal.window.settings.visible.text.color = warna
 
-journal.window.settings.visible.text.comma.separated.alternative.names.that.may = nama alternatif yang dipisahkan koma yang mungkin muncul di transkrip
+journal.window.settings.visible.text.comma.separated.alternative.names.that.may = nama alternatif, dipisahkan koma, yang mungkin muncul di transkrip
 
 journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = alamat email yang dipisahkan koma untuk deteksi peserta
 
@@ -3970,7 +3970,7 @@ journal.window.settings.visible.text.currently.keep.audio.with.no.speech = saat 
 
 journal.window.settings.visible.text.currently.keep.everything = saat ini: simpan semuanya.
 
-journal.window.settings.visible.text.currently.keep.operational.logs.days = saat ini: simpan log operasional 30 hari
+journal.window.settings.visible.text.currently.keep.operational.logs.days = saat ini: simpan log operasional selama 30 hari
 
 journal.window.settings.visible.text.currently.keep.operational.logs.indefinitely = saat ini: simpan log operasional tanpa batas waktu.
 
@@ -4012,7 +4012,7 @@ journal.window.settings.visible.text.errors = kesalahan
 
 journal.window.settings.visible.text.export = ekspor
 
-journal.window.settings.visible.text.faces.photos.clear.body = tindakan ini menghapus permanen semua data wajah yang ditemukan jurnal Anda di rekaman rapat dan foto Anda, foto profil yang Anda pilih untuk orang dan jawaban Anda tentang wajah, serta saran penggabungan yang berasal dari wajah, termasuk salinan apa pun di tong sampah. tindakan ini tidak dapat diurungkan.
+journal.window.settings.visible.text.faces.photos.clear.body = tindakan ini menghapus permanen semua data wajah yang ditemukan jurnal Anda di rekaman rapat dan foto Anda, foto profil yang Anda pilih untuk orang, jawaban Anda tentang wajah, serta saran penggabungan yang berasal dari wajah, termasuk salinan apa pun di tong sampah. tindakan ini tidak dapat diurungkan.
 
 journal.window.settings.visible.text.faces.photos.clear.stays = orang, nama, rekaman, dan foto Anda tetap ada. cadangan yang dibuat sebelumnya mungkin masih menyimpan data wajah.
 
@@ -4024,19 +4024,19 @@ journal.window.settings.visible.text.faces.photos.how.matching = di rapat, jurna
 
 journal.window.settings.visible.text.faces.photos.how.pace = rekaman rapat Anda yang lalu dibaca sedikit demi sedikit di latar belakang selama masih ada di jurnal Anda, dan foto diperiksa saat masuk.
 
-journal.window.settings.visible.text.faces.photos.how.runs = ini berjalan di tempat jurnal Anda berada, pada frame dari rekaman rapat Anda dan pada foto yang diperiksa atau disimpan jurnal Anda.
+journal.window.settings.visible.text.faces.photos.how.runs = proses ini berjalan di tempat jurnal Anda berada, pada frame dari rekaman rapat Anda dan pada foto yang diperiksa atau disimpan jurnal Anda.
 
 journal.window.settings.visible.text.facet = faset
 
-journal.window.settings.visible.text.facet.description.appearance.hint = memberi tahu jurnal Anda apa yang termasuk di sini dan apa yang tidak, agar jurnal dapat mengelompokkan hari Anda di antara faset. pilih atau tekan Enter untuk mengedit.
+journal.window.settings.visible.text.facet.description.appearance.hint = memberi tahu jurnal Anda apa yang termasuk di sini dan apa yang tidak, agar jurnal dapat memilah hari Anda ke dalam faset. pilih atau tekan Enter untuk mengedit.
 
-journal.window.settings.visible.text.facet.description.hint = memberi tahu jurnal Anda apa yang termasuk di sini dan apa yang tidak, agar jurnal dapat mengelompokkan hari Anda di antara faset.
+journal.window.settings.visible.text.facet.description.hint = memberi tahu jurnal Anda apa yang termasuk di sini dan apa yang tidak, agar jurnal dapat memilah hari Anda ke dalam faset.
 
 journal.window.settings.visible.text.facet.icon.hint = ditampilkan di pengaturan, aktivitas, hari ini, entitas, dan agen.
 
 journal.window.settings.visible.text.facet.no.description.detail.note = tambahkan deskripsi untuk membantu jurnal Anda membedakan "{ $facet_name }" dari faset Anda lainnya.
 
-journal.window.settings.visible.text.facet.no.description.list.hint = belum ada deskripsi. tambahkan satu untuk membantu jurnal Anda membedakan faset ini.
+journal.window.settings.visible.text.facet.no.description.list.hint = belum ada deskripsi. tambahkan deskripsi untuk membantu jurnal Anda membedakan faset ini.
 
 journal.window.settings.visible.text.facets.keep.parts.of.your.life = faset memisahkan berbagai bagian hidup Anda di dalam satu jurnal.
 
@@ -4060,15 +4060,15 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = jurnal mencocokkan wajah dengan seseorang hanya saat wajah berada di samping namanya atau sendirian di petak videonya. sebuah gambar menjadi milik orang tersebut hanya setelah Anda memilihnya.
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = ini berjalan di komputer jurnal Anda, pada frame dari rekaman rapat Anda.
+journal.window.settings.visible.text.it.runs.on.this.computer.on = proses ini berjalan di komputer jurnal Anda, pada frame dari rekaman rapat Anda.
 
-journal.window.settings.visible.text.keeps.your.words.in.your.journal = menyimpan kata-kata Anda di jurnal Anda dan mengecualikan bagian saat hanya orang lain yang berbicara. suara lain mungkin tersisa, dan sebagian kata Anda mungkin terlewat.
+journal.window.settings.visible.text.keeps.your.words.in.your.journal = pengaturan ini menyimpan kata-kata Anda di jurnal Anda dan mengecualikan bagian saat hanya orang lain yang berbicara. suara lain mungkin tersisa, dan sebagian kata Anda mungkin terlewat.
 
 journal.window.settings.visible.text.leave.out.other.voices.is.on = "jangan sertakan suara lain" sedang aktif, jadi jurnal Anda menghapus audio asli setiap rekaman setelah diproses mulai sekarang, dan pengaturan ini tidak mengubah hal tersebut.
 
 journal.window.settings.visible.text.list.originals.for.removal.after.processing = daftarkan file asli untuk dikeluarkan setelah diproses
 
-journal.window.settings.visible.text.lists.original.media.ready.for.removal = membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda.
+journal.window.settings.visible.text.lists.original.media.ready.for.removal = tindakan ini membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda.
 
 journal.window.settings.visible.text.loading = memuat…
 
@@ -4084,7 +4084,7 @@ journal.window.settings.visible.text.local.access.is.closed = akses lokal tertut
 
 journal.window.settings.visible.text.local.access.is.open = akses lokal terbuka.
 
-journal.window.settings.visible.text.local.speech.uses.parakeet = ucapan lokal menggunakan { $slot1 }.
+journal.window.settings.visible.text.local.speech.uses.parakeet = pemrosesan ucapan lokal menggunakan { $slot1 }.
 
 journal.window.settings.visible.text.log.retention.is.off.operational.logs = retensi log nonaktif. log operasional disimpan tanpa batas waktu.
 
@@ -4134,7 +4134,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = tidak ada ucapan
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = tidak ada yang baru untuk ditambahkan ke daftar.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = belum ada di komputer jurnal Anda yang menjangkau jurnal Anda tanpa browser sejak jurnal dimulai.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = belum ada apa pun di komputer jurnal Anda yang menjangkau jurnal Anda tanpa browser sejak jurnal dimulai.
 
 journal.window.settings.visible.text.notifications = notifikasi
 
@@ -4150,7 +4150,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } tidak dapat berjalan di Mac. pilih "{ $slot2 } - pemrosesan lokal" untuk{ $slot3 }{ $slot4 }mentranskripsi di komputer jurnal Anda.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } disertakan bersama jurnal. sebelum dapat berjalan, jurnal Anda mengambil model ucapan ({ $slot2 }) dari { $slot3 } ke dalam cache penyedia jurnal ini. lihat { $slot4 }. instal dengan
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } disertakan bersama jurnal. sebelum dapat dijalankan, jurnal Anda mengambil model ucapan ({ $slot2 }) dari { $slot3 } ke dalam cache penyedia jurnal ini. lihat { $slot4 }. instal dengan
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } berjalan di perangkat ini. model ucapannya disertakan dalam aplikasi.
 
@@ -4170,7 +4170,7 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = jangka
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = tindakan dan perubahan terbaru pada faset ini.
 
-journal.window.settings.visible.text.redaction.rules = yang dikecualikan dari deskripsi layar
+journal.window.settings.visible.text.redaction.rules = apa yang dikecualikan dari deskripsi layar
 
 journal.window.settings.visible.text.results = hasil
 
@@ -4214,13 +4214,13 @@ journal.window.settings.visible.text.thinking = pemikiran
 
 journal.window.settings.visible.text.this.computer = komputer jurnal
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = tindakan ini menghapus permanen setiap wajah yang ditemukan jurnal Anda di rekaman rapat, foto profil yang Anda pilih untuk orang dan jawaban Anda tentang wajah, serta saran penggabungan yang berasal dari wajah, termasuk salinan apa pun di tong sampah. tindakan ini tidak dapat diurungkan.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = tindakan ini menghapus permanen setiap wajah yang ditemukan jurnal Anda di rekaman rapat, foto profil yang Anda pilih untuk orang, jawaban Anda tentang wajah, serta saran penggabungan yang berasal dari wajah, termasuk salinan apa pun di tong sampah. tindakan ini tidak dapat diurungkan.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ini berjalan setelah audio masuk ke jurnal Anda. setelah rekaman diproses, jurnal Anda menghapus audio aslinya, termasuk bagian yang berisi suara Anda. audio yang diproses sebelum Anda mengaktifkannya, serta cadangan yang ada, tidak berubah. cadangan yang dibuat sebelum pemrosesan mungkin masih menyimpan audio asli.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = proses ini berjalan setelah audio masuk ke jurnal Anda. setelah rekaman diproses, jurnal Anda menghapus audio aslinya, termasuk bagian yang berisi suara Anda. audio yang diproses sebelum Anda mengaktifkannya, serta cadangan yang ada, tidak berubah. cadangan yang dibuat sebelum pemrosesan mungkin masih menyimpan audio asli.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = pengaturan ini tidak dapat dibaca. coba lagi sebentar lagi.
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = untuk menghapus permanen data wajah untuk selamanya, nonaktifkan ini terlebih dahulu, lalu pilih "hapus permanen data wajah".
+journal.window.settings.visible.text.to.erase.the.face.data.your = untuk menghapus permanen data wajah, nonaktifkan ini terlebih dahulu, lalu pilih "hapus permanen data wajah".
 
 journal.window.settings.visible.text.try.again = coba lagi
 
@@ -4240,7 +4240,7 @@ journal.window.settings.visible.text.want.a.copy.before.trimming.original.media 
 
 journal.window.settings.visible.text.what.happens.to.the.audio = apa yang terjadi pada audio
 
-journal.window.settings.visible.text.what.the.solstone.app.reads.from = apa yang dibaca aplikasi solstone dari layar Anda, seberapa dekat, dan apa yang masuk ke jurnal Anda.
+journal.window.settings.visible.text.what.the.solstone.app.reads.from = apa yang dibaca aplikasi solstone dari layar Anda, seberapa teliti, dan apa yang masuk ke jurnal Anda.
 
 journal.window.settings.visible.text.when.no.speech.is.found.in = saat tidak ada ucapan terdeteksi di suatu audio, pengaturan ini menentukan apakah audio itu disimpan atau didaftarkan untuk dikeluarkan setelah diproses, apa pun yang Anda pilih untuk media asli, termasuk penimpaan per aliran. tidak ada yang dihapus hingga Anda memintanya.
 
@@ -4310,7 +4310,7 @@ journal.window.settings.vision.category.reset = atur ulang{ $slot1 }{ $label }{ 
 
 journal.window.settings.vision.detail.categories.must.be.an.object = categories harus berupa objek
 
-journal.window.settings.vision.detail.category.config.must.be.an.object = category config harus berupa objek
+journal.window.settings.vision.detail.category.config.must.be.an.object = konfigurasi kategori harus berupa objek
 
 journal.window.settings.vision.detail.each.redact.rule.must.be.characters = setiap aturan harus 200 karakter atau kurang
 
