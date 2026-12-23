@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for sync reason nonregular.",
-  "context": "Journal command-line text for sync reason nonregular.",
+  "context": "The reason an item in the journal's folder can't be checked: it is not an ordinary file. \"kind\" is what the item is, already translated, such as \"directory\" or \"symbolic link\".",
   "bundles": [
     "journal-cli"
   ],

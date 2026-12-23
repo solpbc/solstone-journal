@@ -1164,9 +1164,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = ระบุช�
 
 journal.cli.maintenance.description.speakers.backfill.pool = เติมข้อมูลรายการเสียงจากไฟล์เสียงที่ถอดแล้ว จากนั้นค้นหาเสียงของคุณ
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = ค้นหาคู่ผู้พูดที่อาจตรงกันจากกลุ่มหนาแน่นสำหรับ "ข้อเสนอแนะ"
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = ค้นหาคู่เสียงที่อาจมาจากผู้พูดคนเดียวกัน เพื่อแสดงในหน้า "ข้อเสนอแนะ"
 
-journal.cli.maintenance.description.speakers.consolidate.pool = รวมผู้พูดที่อาจตรงกันจากกลุ่มหนาแน่น
+journal.cli.maintenance.description.speakers.consolidate.pool = รวมเสียงที่ยังไม่ได้ตั้งชื่อและฟังดูเหมือนมาจากผู้พูดคนเดียวกัน
 
 journal.cli.maintenance.description.speakers.discover.voices = รีเฟรชแคชสำหรับค้นหาเสียงที่พบซ้ำ
 

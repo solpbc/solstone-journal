@@ -154,7 +154,7 @@ journal.cli.journal.archive.import.log = { $path } पर फ़ैसलों 
 
 journal.cli.journal.archive.import.magic = आर्काइव का मैजिक नंबर पहचाना नहीं गया
 
-journal.cli.journal.archive.import.marker = आर्काइव की सामग्री प्रकाशित होने के बाद डेटा स्ट्रीम का संकेतक अपडेट नहीं हो सका: { $detail }। प्रकाशित सामग्री वापस नहीं ली गई।
+journal.cli.journal.archive.import.marker = आर्काइव की सामग्री जर्नल में आ गई है, लेकिन उसके बाद जर्नल के रिकॉर्ड अपडेट नहीं हो सके: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -170,7 +170,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } में { $token_
 
 journal.cli.journal.archive.import.path.outside = { $path } जर्नल के बाहर है
 
-journal.cli.journal.archive.import.publish = आर्काइव की मिली हुई सामग्री प्रकाशित नहीं हो सकी: { $detail }
+journal.cli.journal.archive.import.publish = आर्काइव को मिलाने का काम पूरा नहीं हुआ: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = इस जर्नल में '{ $source_id }' को '{ $survivor }' में मिलाया जा चुका है। यह बदलाव वापस नहीं हो सकता, इसलिए आर्काइव इंपोर्ट नहीं हो सकता।
 
@@ -178,9 +178,9 @@ journal.cli.journal.archive.import.redirect.facet = इस जर्नल म�
 
 journal.cli.journal.archive.import.segment = { $path } पर खंड मिलाया नहीं जा सका: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = आर्काइव के प्रकाशित होने से पहले खंड मिला
+journal.cli.journal.archive.import.segment.appeared = इंपोर्ट चलने के दौरान जर्नल में एक खंड आ गया
 
-journal.cli.journal.archive.import.segment.changed = आर्काइव का प्रकाशित खंड बदल गया
+journal.cli.journal.archive.import.segment.changed = इंपोर्ट चलने के दौरान एक खंड बदल गया
 
 journal.cli.journal.archive.import.segment.symlink = खंड में सिमलिंक है
 
@@ -274,7 +274,7 @@ journal.cli.journal.archive.publish.cleanup = आर्काइव की अ�
 
 journal.cli.journal.archive.publish.createtemp = आर्काइव की अस्थायी फ़ाइल बनाना: { $detail }
 
-journal.cli.journal.archive.publish.publish = आर्काइव प्रकाशित करना: { $detail }
+journal.cli.journal.archive.publish.publish = आर्काइव को चुनी गई जगह पर सहेजना: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = आर्काइव डायरेक्टरी सिंक करना: { $detail }
 
@@ -3099,7 +3099,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }औसत अंतराल
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }पिछली बार देखा गया: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }कितने दिन से शांत: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }आखिरी संपर्क के बाद बीते दिन: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3113,7 +3113,7 @@ journal.cli.sol.profile.name = नाम: { $value }
 
 journal.cli.sol.profile.not.found = प्रोफ़ाइल नहीं मिली: { $name }
 
-journal.cli.sol.profile.quiet = कितने दिन से शांत: { $value }
+journal.cli.sol.profile.quiet = आखिरी संपर्क के बाद बीते दिन: { $value }
 
 journal.cli.sol.profile.type = प्रकार: { $value }
 
@@ -3208,7 +3208,7 @@ journal.cli.sol.skills.journal.resolved = जर्नल के लिए म�
 
 journal.cli.sol.skills.operation.error = त्रुटि: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = { $path } पर मालिक का आधार पाथ नहीं बनाया जा सका: { $detail }
+journal.cli.sol.skills.owner.base = { $path } को आपकी होम डायरेक्टरी के रूप में इस्तेमाल नहीं किया जा सका: { $detail }
 
 journal.cli.sol.skills.path.absolute = पाथ निरपेक्ष होना चाहिए
 

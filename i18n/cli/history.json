@@ -38290,8 +38290,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6576616c756174696f6e",
       "namespace": "journal.cli.host.mcp.permission",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.mcp.permission.status",
       "format_intent": "text",
       "arguments": [
         {
@@ -38393,8 +38393,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e666163657473",
       "namespace": "journal.cli.host.mcp.permission.list",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.mcp.permission.list.facets.v2",
       "format_intent": "text",
       "arguments": [
         {
@@ -38436,12 +38436,68 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.mcp.permission.list.facets.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6661636574732e7632",
+      "namespace": "journal.cli.host.mcp.permission.list.facets",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "connection",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "generation",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facets",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "tab",
+          "kind": "whitespace",
+          "value": "\t"
+        }
+      ],
+      "selector": {
+        "name": "state",
+        "type": "string",
+        "enum_values": [
+          "paused",
+          "active",
+          "unknown"
+        ],
+        "enum_default": "unknown"
+      }
+    },
+    {
       "id": "journal.cli.host.mcp.permission.list.none",
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65",
       "namespace": "journal.cli.host.mcp.permission.list",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.mcp.permission.list.none.v2",
       "format_intent": "text",
       "arguments": [
         {
@@ -38474,6 +38530,55 @@
         }
       ],
       "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.list.none.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e652e7632",
+      "namespace": "journal.cli.host.mcp.permission.list.none",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "connection",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "generation",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "tab",
+          "kind": "whitespace",
+          "value": "\t"
+        }
+      ],
+      "selector": {
+        "name": "state",
+        "type": "string",
+        "enum_values": [
+          "paused",
+          "active",
+          "unknown"
+        ],
+        "enum_default": "unknown"
+      }
     },
     {
       "id": "journal.cli.host.mcp.permission.list.tiles.off",
@@ -38568,8 +38673,8 @@
       "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65",
       "namespace": "journal.cli.host.mcp.permission.list",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.host.mcp.permission.list.whole.v2",
       "format_intent": "text",
       "arguments": [
         {
@@ -38607,6 +38712,60 @@
         }
       ],
       "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.list.whole.v2",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c652e7632",
+      "namespace": "journal.cli.host.mcp.permission.list.whole",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "connection",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "generation",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "tab",
+          "kind": "whitespace",
+          "value": "\t"
+        },
+        {
+          "name": "literal_whole_journal",
+          "kind": "accepted-input",
+          "value": "whole_journal"
+        }
+      ],
+      "selector": {
+        "name": "state",
+        "type": "string",
+        "enum_values": [
+          "paused",
+          "active",
+          "unknown"
+        ],
+        "enum_default": "unknown"
+      }
     },
     {
       "id": "journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured",
@@ -39568,6 +39727,35 @@
         }
       ],
       "selector": null
+    },
+    {
+      "id": "journal.cli.host.mcp.permission.status",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e737461747573",
+      "namespace": "journal.cli.host.mcp.permission",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "state",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "state",
+        "type": "string",
+        "enum_values": [
+          "paused",
+          "active",
+          "unknown"
+        ],
+        "enum_default": "unknown"
+      }
     },
     {
       "id": "journal.cli.host.mcp.permission.tiles.off",

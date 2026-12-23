@@ -1,12 +1,12 @@
 {
   "description": "Journal host output for windows service the installed solstone exe facade is unavailable.",
-  "context": "Journal host output for windows service the installed solstone exe facade is unavailable.",
+  "context": "Windows only. \"solstone.exe\" is the main program file and must sit in the same folder as the program that is running. Shown when that file isn't there.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "662c3b099de88aa6ed8930a90f83418ce23fc9edbd518669e6440e82562ca457",
+  "source_revision": "7204a67e37fcfa964aa5267f4b71719f4622176442c69ee163533a2f49943e50",
   "max_length": 144,
   "risk": "routine",
   "auto_merge": true,

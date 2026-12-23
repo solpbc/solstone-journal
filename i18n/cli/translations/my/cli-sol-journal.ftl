@@ -146,7 +146,7 @@ journal.cli.journal.archive.import.log = { $path } တွင် ဆုံးဖ�
 
 journal.cli.journal.archive.import.magic = စုစည်းဖိုင်၏ ပုံစံသတ်မှတ်ဘိုက်များကို မသိပါ
 
-journal.cli.journal.archive.import.marker = စုစည်းဖိုင်ထဲမှ အကြောင်းအရာကို ထုတ်ဝေပြီးနောက် စီးကြောင်းအမှတ်အသားကို အပ်ဒိတ်လုပ်၍မရပါ: { $detail }။ ထုတ်ဝေထားသည်ကို ပြန်မဖျက်ပါ
+journal.cli.journal.archive.import.marker = စုစည်းဖိုင်ထဲမှ အကြောင်းအရာသည် ဂျာနယ်ထဲတွင် ရှိနေပါပြီ။ သို့သော် ဂျာနယ်၏ မှတ်တမ်းများကို အပ်ဒိတ်လုပ်သည့် နောက်ဆက်တွဲအဆင့် မအောင်မြင်ပါ: { $detail }
 
 journal.cli.journal.archive.import.merge = { $path } တွင် တင်သွင်းမှုကို ပေါင်းစည်း၍မရပါ: { $detail }
 
@@ -160,7 +160,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } သည် { $token_
 
 journal.cli.journal.archive.import.path.outside = { $path } သည် ဂျာနယ်၏ အပြင်ဘက်တွင် ရှိသည်
 
-journal.cli.journal.archive.import.publish = စုစည်းဖိုင် ပေါင်းစည်းမှုကို ထုတ်ဝေ၍မရပါ: { $detail }
+journal.cli.journal.archive.import.publish = စုစည်းဖိုင် ပေါင်းစည်းမှု မပြီးဆုံးခဲ့ပါ: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = ဤဂျာနယ်က '{ $source_id }' ကို '{ $survivor }' ထဲသို့ ပေါင်းစည်းထားသည်။ ပေါင်းစည်းခြင်းကို ပြန်ဖျက်၍မရသဖြင့် ဤစုစည်းဖိုင်ကို တင်သွင်း၍မရပါ။
 
@@ -168,9 +168,9 @@ journal.cli.journal.archive.import.redirect.facet = ဤဂျာနယ်တွ�
 
 journal.cli.journal.archive.import.segment = { $path } တွင် အပိုင်းကို ပေါင်းစည်း၍မရပါ: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = စုစည်းဖိုင်ကို မထုတ်ဝေရသေးမီ အပိုင်း ပေါ်လာသည်
+journal.cli.journal.archive.import.segment.appeared = ထည့်သွင်းနေစဉ် ဂျာနယ်တွင် အပိုင်းတစ်ခု ပေါ်လာသည်
 
-journal.cli.journal.archive.import.segment.changed = ထုတ်ဝေပြီးသည့် စုစည်းဖိုင်မှ အပိုင်း ပြောင်းသွားသည်
+journal.cli.journal.archive.import.segment.changed = ထည့်သွင်းနေစဉ် အပိုင်းတစ်ခု ပြောင်းသွားသည်
 
 journal.cli.journal.archive.import.segment.symlink = အပိုင်းထဲတွင် သင်္ကေတလင့်ခ် ရှိသည်
 
@@ -260,7 +260,7 @@ journal.cli.journal.archive.publish.cleanup = စုစည်းဖိုင်�
 
 journal.cli.journal.archive.publish.createtemp = စုစည်းဖိုင်အတွက် ယာယီဖိုင် ဖန်တီးရာတွင်: { $detail }
 
-journal.cli.journal.archive.publish.publish = စုစည်းဖိုင် ထုတ်ဝေရာတွင်: { $detail }
+journal.cli.journal.archive.publish.publish = စုစည်းဖိုင်ကို သတ်မှတ်ထားသည့် နေရာတွင် သိမ်းခြင်း: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = စုစည်းဖိုင်၏ ဖိုင်လမ်းညွှန်ကို ထပ်တူညှိရာတွင်: { $detail }
 
@@ -2064,7 +2064,7 @@ journal.cli.sol.help.command.settings.keys.set = ဂျာနယ် ဖွဲ့
 
 journal.cli.sol.help.command.settings.keys.show = သတ်မှတ်ထားသည့် API ကီးများ၏ အခြေအနေကို ပြပါ။
 
-journal.cli.sol.help.command.settings.keys.validate = သတ်မှတ်ထားသည့် API ကီးအားလုံးကို စစ်ပါ။ ပုံမှန်အားဖြင့် ရလဒ်ကို မသိမ်းပါ။
+journal.cli.sol.help.command.settings.keys.validate = သတ်မှတ်ထားသည့် API ကီးအားလုံးကို စစ်ဆေးပါ။ မူလသတ်မှတ်ချက်အရ စစ်ဆေးမှုရလဒ်များကို မသိမ်းပါ။
 
 journal.cli.sol.help.command.settings.processing.set = နောက်မှ စီမံလုပ်ဆောင်မည့် စနစ်နှင့် စောင့်ဆိုင်းအလုပ်များ ရှင်းမည့် အချိန်ပိုင်းကို သတ်မှတ်ပါ။
 
@@ -2730,7 +2730,7 @@ journal.cli.sol.skills.journal.resolved = သတ်မှတ်ပြီးသ�
 
 journal.cli.sol.skills.operation.error = အမှား: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = { $path } တွင် ပိုင်ရှင်၏ အခြေခံလမ်းကြောင်းကို ဖွဲ့၍မရပါ: { $detail }
+journal.cli.sol.skills.owner.base = { $path } ကို ပင်မဖိုင်လမ်းညွှန်အဖြစ် သုံး၍မရပါ: { $detail }
 
 journal.cli.sol.skills.path.absolute = လမ်းကြောင်းသည် လမ်းကြောင်းအပြည့် ဖြစ်ရမည်
 
@@ -3717,7 +3717,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }ပျမ်းမျှ က
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }နောက်ဆုံး တွေ့ရသည့်အချိန်: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }တိတ်ဆိတ်သွားသည့်အချိန်: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }နောက်ဆုံးဆက်သွယ်မှုမှစ၍ ကြာသည့် ရက်အရေအတွက်: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3727,7 +3727,7 @@ journal.cli.sol.profile.interval = ပျမ်းမျှ ကြားကာ�
 
 journal.cli.sol.profile.last.seen = နောက်ဆုံး တွေ့ရသည့်အချိန်: { $value }
 
-journal.cli.sol.profile.quiet = တိတ်ဆိတ်သွားသည့်အချိန်: { $value }
+journal.cli.sol.profile.quiet = နောက်ဆုံးဆက်သွယ်မှုမှစ၍ ကြာသည့် ရက်အရေအတွက်: { $value }
 
 journal.cli.sol.skills.usage = အသုံးပြုပုံ: { $syntax }
 

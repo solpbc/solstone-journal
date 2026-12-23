@@ -1063,7 +1063,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = suggestions de noms pour les personnes qui parlent
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = effacement de la corbeille
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = effacement des éléments expirés de la corbeille
 
 journal.window.health.schedule.next.duration = dans { $duration }
 

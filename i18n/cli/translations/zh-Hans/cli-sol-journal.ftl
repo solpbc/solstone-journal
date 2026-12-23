@@ -148,7 +148,7 @@ journal.cli.journal.archive.import.log = { $path } 处决策日志写入失败�
 
 journal.cli.journal.archive.import.magic = 无法识别归档文件魔数
 
-journal.cli.journal.archive.import.marker = 归档内容发布后，数据流标记更新失败：{ $detail }；已发布的内容未回滚
+journal.cli.journal.archive.import.marker = 归档文件的内容已在 journal 中，但之后更新 journal 的记录失败：{ $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }：{ $detail }
 
@@ -164,7 +164,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } 不是 { $token_utf
 
 journal.cli.journal.archive.import.path.outside = { $path } 在 journal 之外
 
-journal.cli.journal.archive.import.publish = 归档合并发布失败：{ $detail }
+journal.cli.journal.archive.import.publish = 归档文件合并未完成：{ $detail }
 
 journal.cli.journal.archive.import.redirect.entity = 这个 journal 已把 "{ $source_id }" 合并进 "{ $survivor }"，而且合并无法撤销，所以无法导入这个归档文件
 
@@ -172,9 +172,9 @@ journal.cli.journal.archive.import.redirect.facet = 这个 journal 有过一个�
 
 journal.cli.journal.archive.import.segment = { $path } 处段合并失败：{ $detail }
 
-journal.cli.journal.archive.import.segment.appeared = 段在归档发布之前出现
+journal.cli.journal.archive.import.segment.appeared = 导入期间，journal 中多出了一段内容
 
-journal.cli.journal.archive.import.segment.changed = 已发布的归档段已更改
+journal.cli.journal.archive.import.segment.changed = 导入期间，有一段内容被更改了
 
 journal.cli.journal.archive.import.segment.symlink = 段中有符号链接
 
@@ -264,7 +264,7 @@ journal.cli.journal.archive.publish.cleanup = 清理归档临时文件：{ $deta
 
 journal.cli.journal.archive.publish.createtemp = 创建归档临时文件：{ $detail }
 
-journal.cli.journal.archive.publish.publish = 发布归档文件：{ $detail }
+journal.cli.journal.archive.publish.publish = 将归档文件保存到目标位置：{ $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = 同步归档目录：{ $detail }
 
@@ -2899,7 +2899,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }平均间隔天数：{ $valu
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }上次出现：{ $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }沉寂始于：{ $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }沉寂天数：{ $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -2913,7 +2913,7 @@ journal.cli.sol.profile.name = 名称：{ $value }
 
 journal.cli.sol.profile.not.found = 未找到档案：{ $name }
 
-journal.cli.sol.profile.quiet = 沉寂始于：{ $value }
+journal.cli.sol.profile.quiet = 沉寂天数：{ $value }
 
 journal.cli.sol.profile.type = 类型：{ $value }
 
@@ -3007,7 +3007,7 @@ journal.cli.sol.skills.journal.resolved = 解析后的 journal 路径不是绝�
 
 journal.cli.sol.skills.operation.error = 错误：{ $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = 无法在 { $path } 确定拥有者的基目录：{ $detail }
+journal.cli.sol.skills.owner.base = 无法将 { $path } 用作你的主目录：{ $detail }
 
 journal.cli.sol.skills.path.absolute = 路径必须是绝对路径
 

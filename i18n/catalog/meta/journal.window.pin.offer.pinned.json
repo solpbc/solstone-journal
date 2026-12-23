@@ -1,6 +1,6 @@
 {
   "description": "In-place confirmation text shown after pinning a view from a one-time pin offer bar.",
-  "context": "Journal window. In-place confirmation text shown after pinning a view from a one-time pin offer bar.",
+  "context": "\"body view\" is the page of the journal window named \"body\" in the side rail, which shows sleep, workouts and measurements. Word it so it can only mean that page, never the owner's body. Use the same page name as \"journal.window.import.link.label.see.it.in.the.body.app\". The \"body\" branch is that page. The other branches name other pages.",
   "bundles": [
     "journal-window"
   ],
@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "45274daefba0a0aa5f3a72d0ab537cdf5250c58d172e998d2c4048f7caf5a8e3",
+  "source_revision": "506590517fcb750201353e515ce96dec065506bbcd121d5961daa534d0ee1810",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

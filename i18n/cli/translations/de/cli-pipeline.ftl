@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = kanonischer Wiederherstell
 
 journal.cli.backup.config.entropy = Sicherungsschlüssel konnte nicht erzeugt werden.
 
-journal.cli.backup.config.hosted.delete = gehostete Bindung konnte nicht gelöscht werden.
+journal.cli.backup.config.hosted.delete = die gespeicherten Angaben zu deiner verschlüsselten Sicherung konnten nicht gelöscht werden.
 
-journal.cli.backup.config.hosted.read = gehostete Bindung konnte nicht gelesen werden.
+journal.cli.backup.config.hosted.read = die gespeicherten Angaben zu deiner verschlüsselten Sicherung konnten nicht gelesen werden.
 
-journal.cli.backup.config.hosted.write = gehostete Bindung konnte nicht gespeichert werden.
+journal.cli.backup.config.hosted.write = die Angaben zu deiner verschlüsselten Sicherung konnten nicht gespeichert werden.
 
 journal.cli.backup.config.invalid.destination.shape = Sicherungsziel muss ein { $JSON }-Objekt sein
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = Wiederherstellungsschlüssel muss nac
 
 journal.cli.backup.config.stored.keys = Sicherungsschlüssel müssen Zeichenketten sein, wenn sie vorhanden sind
 
-journal.cli.backup.config.teardown.recovery.corrupt = Wiederherstellungsdatensatz zum Abschalten der Sicherung beschädigt oder ungültig.
+journal.cli.backup.config.teardown.recovery.corrupt = der Datensatz zum Ausschalten und Löschen deiner Sicherung ist beschädigt oder ungültig.
 
-journal.cli.backup.config.teardown.recovery.delete = Wiederherstellungsdatensatz zum Abschalten der Sicherung nicht gelöscht.
+journal.cli.backup.config.teardown.recovery.delete = der Datensatz zum Ausschalten und Löschen deiner Sicherung konnte nicht gelöscht werden.
 
-journal.cli.backup.config.teardown.recovery.read = Wiederherstellungsdatensatz zum Abschalten der Sicherung nicht lesbar.
+journal.cli.backup.config.teardown.recovery.read = der Datensatz zum Ausschalten und Löschen deiner Sicherung konnte nicht gelesen werden.
 
-journal.cli.backup.config.teardown.recovery.write = Wiederherstellungsdatensatz zum Abschalten der Sicherung nicht gespeichert.
+journal.cli.backup.config.teardown.recovery.write = der Datensatz zum Ausschalten und Löschen deiner Sicherung konnte nicht gespeichert werden.
 
 journal.cli.backup.config.unsupported.backend = nicht unterstütztes Sicherungs-Backend
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = Gib einen Tag oder { $all_flag
 
 journal.cli.backup.offload.restore.heading = ausgelagerte Dateien wiederherstellen:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = der Sicherungsdatensatz nennt das Archiv nicht, das zum Wiederherstellen dieser Dateien nötig ist
+journal.cli.backup.offload.restore.reason.archive.unbound = im Sicherungsdatensatz steht nicht, in welchem Repository der Sicherung diese Dateien liegen
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = deine Sicherung ist nicht eingerichtet, die ausgelagerten Dateien können also nicht zurückgeholt werden
 

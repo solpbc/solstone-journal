@@ -88,7 +88,7 @@ journal.cli.backup.offload.restore.day.required = ఒక రోజు లేద�
 
 journal.cli.backup.offload.restore.heading = బ్యాకప్‌కు బయటికి తరలించిన ఫైల్‌ల రీస్టోర్:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = ఈ ఫైల్‌లను రీస్టోర్ చేయడానికి కావలసిన ఆర్కైవ్‌ను బ్యాకప్ నమోదు గుర్తించదు
+journal.cli.backup.offload.restore.reason.archive.unbound = ఈ ఫైల్‌లు ఏ బ్యాకప్ రిపోజిటరీలో ఉన్నాయో బ్యాకప్ నమోదులో లేదు
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = మీ బ్యాకప్ సెటప్ కాలేదు, అందుకే బయటికి తరలించిన ఫైల్‌లను తిరిగి తీసుకురాలేం
 
@@ -470,11 +470,11 @@ journal.cli.backup.config.canonical.recovery.length = క్యానాని�
 
 journal.cli.backup.config.entropy = బ్యాకప్ కీని రూపొందించడం సాధ్యం కాలేదు.
 
-journal.cli.backup.config.hosted.delete = హోస్ట్ చేసిన బైండింగ్‌ను తొలగించలేకపోయింది.
+journal.cli.backup.config.hosted.delete = మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు సంబంధించి సేవ్ అయిన వివరాలను తొలగించలేకపోయింది.
 
-journal.cli.backup.config.hosted.read = హోస్ట్ చేసిన బైండింగ్‌ను చదవలేకపోయింది.
+journal.cli.backup.config.hosted.read = మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు సంబంధించి సేవ్ అయిన వివరాలను చదవలేకపోయింది.
 
-journal.cli.backup.config.hosted.write = హోస్ట్ చేసిన బైండింగ్‌ను సేవ్ చేయలేకపోయింది.
+journal.cli.backup.config.hosted.write = మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వివరాలను సేవ్ చేయలేకపోయింది.
 
 journal.cli.backup.config.invalid.destination.shape = బ్యాకప్ గమ్యం { $JSON } ఆబ్జెక్ట్ అయి ఉండాలి
 
@@ -508,13 +508,13 @@ journal.cli.backup.config.recovery.parse = క్లీనప్ తర్వా
 
 journal.cli.backup.config.stored.keys = ఉన్నప్పుడు బ్యాకప్ కీలు స్ట్రింగ్‌లు అయి ఉండాలి
 
-journal.cli.backup.config.teardown.recovery.corrupt = బ్యాకప్ ఆఫ్ చేసే ప్రక్రియకు సంబంధించిన రికవరీ నమోదు పాడైంది లేదా చెల్లదు.
+journal.cli.backup.config.teardown.recovery.corrupt = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ నమోదు పాడైంది లేదా చెల్లదు.
 
-journal.cli.backup.config.teardown.recovery.delete = బ్యాకప్ ఆఫ్ చేసే రికవరీ నమోదును తొలగించడం సాధ్యం కాలేదు.
+journal.cli.backup.config.teardown.recovery.delete = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ నమోదును తొలగించలేకపోయింది.
 
-journal.cli.backup.config.teardown.recovery.read = బ్యాకప్ ఆఫ్ చేసే రికవరీ నమోదును చదవడం సాధ్యం కాలేదు.
+journal.cli.backup.config.teardown.recovery.read = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ నమోదును చదవలేకపోయింది.
 
-journal.cli.backup.config.teardown.recovery.write = బ్యాకప్ ఆఫ్ చేసే రికవరీ నమోదును సేవ్ చేయడం సాధ్యం కాలేదు.
+journal.cli.backup.config.teardown.recovery.write = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ నమోదును సేవ్ చేయలేకపోయింది.
 
 journal.cli.backup.config.unsupported.backend = మద్దతు లేని బ్యాకప్ backend
 

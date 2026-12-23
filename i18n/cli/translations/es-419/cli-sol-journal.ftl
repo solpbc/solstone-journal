@@ -150,7 +150,7 @@ journal.cli.sol.skills.journal.resolved = la ruta resuelta del diario no es abso
 
 journal.cli.sol.skills.operation.error = error: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = no se pudo establecer el directorio base en { $path }: { $detail }
+journal.cli.sol.skills.owner.base = no se pudo usar { $path } como tu directorio personal: { $detail }
 
 journal.cli.sol.skills.path.absolute = la ruta debe ser absoluta
 
@@ -733,7 +733,7 @@ journal.cli.journal.archive.import.log = falló la escritura del registro de dec
 
 journal.cli.journal.archive.import.magic = firma no reconocida del archivo comprimido
 
-journal.cli.journal.archive.import.marker = se aplicó el contenido del archivo comprimido, pero no se pudo actualizar el marcador del flujo: { $detail }. El contenido aplicado no se revirtió
+journal.cli.journal.archive.import.marker = el contenido del archivo comprimido ya está en el diario, pero después falló la actualización de los registros del diario: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -749,7 +749,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } no es { $token_utf_
 
 journal.cli.journal.archive.import.path.outside = { $path } está fuera del diario
 
-journal.cli.journal.archive.import.publish = no se pudo aplicar la fusión del archivo comprimido: { $detail }
+journal.cli.journal.archive.import.publish = la fusión del archivo comprimido no terminó: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = este diario fusionó '{ $source_id }' en '{ $survivor }', y las fusiones no se pueden deshacer, así que este archivo comprimido no se puede importar
 
@@ -757,9 +757,9 @@ journal.cli.journal.archive.import.redirect.facet = la faceta '{ $facet }' de es
 
 journal.cli.journal.archive.import.segment = falló la fusión del segmento en { $path }: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = el segmento apareció antes de aplicar el archivo comprimido
+journal.cli.journal.archive.import.segment.appeared = apareció un segmento en el diario mientras se ejecutaba la importación
 
-journal.cli.journal.archive.import.segment.changed = cambió un segmento que se incorporó desde el archivo comprimido
+journal.cli.journal.archive.import.segment.changed = cambió un segmento mientras se ejecutaba la importación
 
 journal.cli.journal.archive.import.segment.symlink = enlace simbólico en el segmento
 
@@ -2237,7 +2237,7 @@ journal.cli.sol.help.command.settings.keys.set = Definir una clave de API en la 
 
 journal.cli.sol.help.command.settings.keys.show = Mostrar el estado de las claves de API configuradas.
 
-journal.cli.sol.help.command.settings.keys.validate = Validar todas las claves de API configuradas sin guardar de manera predeterminada.
+journal.cli.sol.help.command.settings.keys.validate = Validar todas las claves de API configuradas sin guardar los resultados de manera predeterminada.
 
 journal.cli.sol.help.command.settings.processing.set = Configurar el modo de procesamiento diferido y el horario para vaciar la cola.
 
@@ -3585,7 +3585,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }intervalo promedio en días:
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }última vez que se vio: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }en silencio desde hace (días): { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }días desde el último contacto: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3599,7 +3599,7 @@ journal.cli.sol.profile.name = nombre: { $value }
 
 journal.cli.sol.profile.not.found = no se encontró el perfil: { $name }
 
-journal.cli.sol.profile.quiet = en silencio desde hace (días): { $value }
+journal.cli.sol.profile.quiet = días desde el último contacto: { $value }
 
 journal.cli.sol.profile.type = tipo: { $value }
 

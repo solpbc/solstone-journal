@@ -5119,6 +5119,16 @@ const fn oauth_store_error_exit(error: &OAuthStoreError) -> u8 {
     }
 }
 
+/// A connection's state as the server decides it, not the stored guard word.
+#[cfg(feature = "journal-mcp-endpoint")]
+fn permission_state(journal: &Path, connection: &str) -> &'static str {
+    match solstone_core::connection_paused(journal, connection) {
+        Ok(true) => "paused",
+        Ok(false) => "active",
+        Err(_) => "unknown",
+    }
+}
+
 #[cfg(feature = "journal-mcp-endpoint")]
 fn permission_facet_names(journal: &Path, ids: &[String]) -> String {
     ids.iter()
@@ -5232,28 +5242,37 @@ fn run_mcp_permission_at(journal_path: &Path, command: McpPermissionCommand) -> 
                         for perm in file.permissions {
                             let row = match perm.read.as_ref().map(|read| &read.scope) {
                                 Some(solstone_core::ReadScope::WholeJournal) => host_display(
-                                    "journal.cli.host.mcp.permission.list.whole",
+                                    "journal.cli.host.mcp.permission.list.whole.v2",
                                     [
                                         ("connection", &(perm.connection)),
                                         ("generation", &(perm.generation)),
-                                        ("evaluation", &(perm.evaluation)),
+                                        (
+                                            "state",
+                                            &permission_state(journal_path, &perm.connection),
+                                        ),
                                     ],
                                 ),
                                 Some(solstone_core::ReadScope::Facets { ids }) => host_display(
-                                    "journal.cli.host.mcp.permission.list.facets",
+                                    "journal.cli.host.mcp.permission.list.facets.v2",
                                     [
                                         ("connection", &(perm.connection)),
                                         ("generation", &(perm.generation)),
-                                        ("evaluation", &(perm.evaluation)),
+                                        (
+                                            "state",
+                                            &permission_state(journal_path, &perm.connection),
+                                        ),
                                         ("facets", &(permission_facet_names(journal_path, ids))),
                                     ],
                                 ),
                                 None => host_display(
-                                    "journal.cli.host.mcp.permission.list.none",
+                                    "journal.cli.host.mcp.permission.list.none.v2",
                                     [
                                         ("connection", &(perm.connection)),
                                         ("generation", &(perm.generation)),
-                                        ("evaluation", &(perm.evaluation)),
+                                        (
+                                            "state",
+                                            &permission_state(journal_path, &perm.connection),
+                                        ),
                                     ],
                                 ),
                             };
@@ -5328,8 +5347,8 @@ fn run_mcp_permission_at(journal_path: &Path, command: McpPermissionCommand) -> 
                             println!(
                                 "{}",
                                 host_display(
-                                    "journal.cli.host.mcp.permission.evaluation",
-                                    [("evaluation", &(perm.evaluation))]
+                                    "journal.cli.host.mcp.permission.status",
+                                    [("state", &permission_state(journal_path, &perm.connection))]
                                 )
                             );
                             match perm.read {
@@ -7982,6 +8001,40 @@ mod mcp_pairing_cli_tests {
         );
         assert_eq!(code, ExitCode::from(EXIT_NOINPUT));
         assert_eq!(fs::read(&oauth_path).unwrap(), before_bytes);
+    }
+
+    #[cfg(feature = "journal-mcp-endpoint")]
+    #[test]
+    fn permission_state_is_active_only_for_a_connection_that_checks_out() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        let tokens = TokenStore::open(root);
+        tokens.create("agent-a").unwrap();
+        let id = tokens.list().unwrap().remove(0).id;
+        let key = format!("bearer:{id}");
+        assert_eq!(permission_state(root, &key), "active");
+
+        // The owner paused it.
+        let state = root.join("mcp-endpoint/agent-state.json");
+        let paused = serde_json::json!({"schema": 1, "entries": [{
+            "kind": "owner_pause",
+            "connection": key,
+            "pause_id": "0123456789abcdef0123456789abcdef",
+            "since": "2026-01-01T00:00:00Z",
+        }]});
+        fs::write(&state, paused.to_string()).unwrap();
+        assert_eq!(permission_state(root, &key), "paused");
+
+        // What the server reads for a pause can't be read.
+        fs::write(&state, b"{").unwrap();
+        assert_eq!(permission_state(root, &key), "unknown");
+        fs::remove_file(&state).unwrap();
+        assert_eq!(permission_state(root, &key), "active");
+
+        // A permission row can outlive the credential it was for.
+        assert!(tokens.revoke_by_id(&id).unwrap());
+        assert_eq!(permission_state(root, &key), "unknown");
+        assert_eq!(permission_state(root, "oauth:gone"), "unknown");
     }
 
     #[cfg(feature = "journal-mcp-endpoint")]

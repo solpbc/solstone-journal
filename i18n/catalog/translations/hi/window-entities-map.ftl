@@ -1799,8 +1799,8 @@ journal.window.entities.tooltip.last.mentioned.full.day = आखिरी ज़
 journal.window.entities.tooltip.last.mentioned.short.day = आखिरी बार { $day } को ज़िक्र हुआ
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    [one] { $mentions } ज़िक्र: पिछले 30 दिनों में जितने दिन पता चला
-    *[other] { $mentions } ज़िक्र: पिछले 30 दिनों में जितने दिन पता चला
+        [one] पिछले 30 दिनों में { $mentions } दिन इसके मिलने का रिकॉर्ड है
+       *[other] पिछले 30 दिनों में { $mentions } दिन इसके मिलने का रिकॉर्ड है
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = यह पहचानी गई इकाई छिपी है

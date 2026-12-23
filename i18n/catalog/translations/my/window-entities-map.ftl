@@ -1615,7 +1615,7 @@ journal.window.entities.tooltip.last.mentioned.full.day = နောက်ဆု�
 journal.window.entities.tooltip.last.mentioned.short.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် — { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    *[other] ထည့်ပြောထားသည် { $mentions } ရက် — ပြီးခဲ့သည့် ရက် 30 အတွင်း တွေ့ရှိခဲ့သည့် ရက်အရေအတွက်
+       *[other] ပြီးခဲ့သည့် ရက် 30 အတွင်း တွေ့ရှိခဲ့သည့် ရက်အရေအတွက်: { $mentions }
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = ဤမှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်

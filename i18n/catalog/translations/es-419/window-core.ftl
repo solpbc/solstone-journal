@@ -4388,7 +4388,7 @@ journal.window.shell.badge.review = ({ $count } por revisar)
 
 journal.window.shell.badge.uncertain = (estado sin confirmar)
 
-journal.window.pin.offer.body.text = tu diario ya tiene entradas en la vista del cuerpo.
+journal.window.pin.offer.body.text = tu diario ya tiene entradas en la vista "cuerpo".
 
 journal.window.pin.offer.map.text = tu diario ya tiene lugares en mapa.
 
@@ -4398,28 +4398,28 @@ journal.window.pin.offer.speakers.text = tu diario ahora tiene voces sin nombre 
 
 journal.window.pin.offer.speakers.named.text = tu diario ya tiene voces en hablantes.
 
-journal.window.pin.offer.import.apple.text = tu exportación de Apple Health agregó entradas a la vista del cuerpo.
+journal.window.pin.offer.import.apple.text = tu exportación de Apple Health agregó entradas a la vista "cuerpo".
 
-journal.window.pin.offer.import.strava.text = tu exportación de Strava agregó entradas a la vista del cuerpo.
+journal.window.pin.offer.import.strava.text = tu exportación de Strava agregó entradas a la vista "cuerpo".
 
-journal.window.pin.offer.open.body = abrir cuerpo
+journal.window.pin.offer.open.body = abrir la vista "cuerpo"
 
 journal.window.pin.offer.not.now = ahora no
 
 journal.window.pin.offer.undo = deshacer
 
 journal.window.pin.offer.action.pin = { $view ->
-    [body] anclar cuerpo
+    [body] anclar la vista "cuerpo"
     [map] anclar mapa
     [speakers] anclar hablantes
    *[other] anclar { $view_name }
 }
 
 journal.window.pin.offer.pinned = { $view ->
-    [body] se ancló cuerpo.
-    [map] se ancló mapa.
-    [speakers] se ancló hablantes.
-   *[other] se ancló { $view_name }.
+    [body] se ancló la vista "cuerpo".
+    [map] se ancló la vista "mapa".
+    [speakers] se ancló la vista "hablantes".
+   *[other] se ancló la vista "{ $view_name }".
 }
 
 journal.window.view.status.label = estado
@@ -4547,7 +4547,7 @@ journal.window.home.action.see.status = ver estado →
 
 journal.window.home.link.label.check.journal.status = revisar el estado del diario →
 
-journal.window.home.status.backup.auth.failed = la clave de tu copia de seguridad no pudo abrir su destino. revisa la copia de seguridad en estado.
+journal.window.home.status.backup.auth.failed = la clave de tu copia de seguridad no pudo abrir su destino. revisa la copia de seguridad en la página de estado.
 
 journal.window.home.status.backup.attention = la copia de seguridad cifrada necesita atención.
 

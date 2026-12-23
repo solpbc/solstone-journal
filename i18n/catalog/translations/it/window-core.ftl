@@ -4387,7 +4387,7 @@ journal.window.shell.badge.review = ({ $count } da rivedere)
 
 journal.window.shell.badge.uncertain = (stato non confermato)
 
-journal.window.pin.offer.body.text = ora il tuo diario contiene voci in corpo.
+journal.window.pin.offer.body.text = ora il tuo diario contiene elementi nella vista "corpo".
 
 journal.window.pin.offer.map.text = ora il tuo diario contiene luoghi in mappa.
 
@@ -4397,28 +4397,28 @@ journal.window.pin.offer.speakers.text = il tuo diario ora ha voci senza nome ne
 
 journal.window.pin.offer.speakers.named.text = ora il tuo diario contiene voci in parlanti.
 
-journal.window.pin.offer.import.apple.text = l'esportazione da Apple Health ha aggiunto voci in corpo.
+journal.window.pin.offer.import.apple.text = l'esportazione da Apple Health ha aggiunto elementi alla vista "corpo".
 
-journal.window.pin.offer.import.strava.text = l'esportazione da Strava ha aggiunto voci in corpo.
+journal.window.pin.offer.import.strava.text = l'esportazione da Strava ha aggiunto elementi alla vista "corpo".
 
-journal.window.pin.offer.open.body = apri corpo
+journal.window.pin.offer.open.body = apri la vista "corpo"
 
 journal.window.pin.offer.not.now = non ora
 
 journal.window.pin.offer.undo = annulla
 
 journal.window.pin.offer.action.pin = { $view ->
-    [body] fissa corpo
+    [body] fissa la vista "corpo"
     [map] fissa mappa
     [speakers] fissa parlanti
    *[other] fissa { $view_name }
     }
 
 journal.window.pin.offer.pinned = { $view ->
-    [body] corpo è nella barra laterale.
-    [map] mappa è nella barra laterale.
-    [speakers] parlanti è nella barra laterale.
-   *[other] { $view_name } è nella barra laterale.
+    [body] la vista "corpo" è fissata nella barra laterale.
+    [map] la vista "mappa" è fissata nella barra laterale.
+    [speakers] la vista "parlanti" è fissata nella barra laterale.
+   *[other] la vista "{ $view_name }" è fissata nella barra laterale.
     }
 
 journal.window.view.status.label = stato

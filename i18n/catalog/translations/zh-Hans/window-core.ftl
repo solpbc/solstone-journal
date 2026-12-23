@@ -3061,19 +3061,19 @@ journal.window.more.window.explanation.what.your.journal.keeps = 你的 journal 
 journal.window.more.window.explanation.your.days.as.your.journal.holds = 你的 journal 留下的每一天
 
 journal.window.pin.offer.action.pin = { $view ->
-        [body] 固定身体
+        [body] 固定身体视图
         [map] 固定地图
         [speakers] 固定说话人
        *[other] 固定 { $view_name }
     }
 
-journal.window.pin.offer.body.text = 你的 journal 现在有身体数据条目了。
+journal.window.pin.offer.body.text = 你的 journal 的身体视图中现在有条目了。
 
 journal.window.pin.offer.experiences.text = 你的 journal 现在有经历了。
 
-journal.window.pin.offer.import.apple.text = 你的 Apple Health 导出文件已为身体数据添加条目。
+journal.window.pin.offer.import.apple.text = 你的 Apple Health 导出文件已在身体视图中添加条目。
 
-journal.window.pin.offer.import.strava.text = 你的 Strava 导出文件已为身体数据添加条目。
+journal.window.pin.offer.import.strava.text = 你的 Strava 导出文件已在身体视图中添加条目。
 
 journal.window.pin.offer.items.text = 你的 journal 现在有可按类别浏览的内容了。
 
@@ -3083,10 +3083,10 @@ journal.window.pin.offer.map.text = 你的 journal 现在在地图里有地点�
 
 journal.window.pin.offer.not.now = 暂不
 
-journal.window.pin.offer.open.body = 打开身体
+journal.window.pin.offer.open.body = 打开身体视图
 
 journal.window.pin.offer.pinned = { $view ->
-        [body] 身体已固定。
+        [body] 身体视图已固定。
         [map] 地图已固定。
         [speakers] 说话人已固定。
        *[other] { $view_name } 已固定。

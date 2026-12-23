@@ -1164,9 +1164,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = nomina i parlanti
 
 journal.cli.maintenance.description.speakers.backfill.pool = completa la lista delle voci dall'audio già trascritto, poi cerca la tua voce.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Trova coppie di candidati a parlante con abbastanza campioni per Suggerimenti.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = trova coppie di voci che potrebbero essere della stessa persona, per la vista dei suggerimenti.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolida i candidati a parlante con abbastanza campioni.
+journal.cli.maintenance.description.speakers.consolidate.pool = unisci le voci senza nome che sembrano della stessa persona.
 
 journal.cli.maintenance.description.speakers.discover.voices = Aggiorna la cache di scoperta delle voci ricorrenti.
 

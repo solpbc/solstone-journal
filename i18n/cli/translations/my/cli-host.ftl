@@ -384,9 +384,9 @@ journal.cli.doctor.config.dir.readable.home.missing = ပင်မ ဖိုင�
 
 journal.cli.doctor.config.dir.readable.home.unusable = ပင်မ ဖိုင်လမ်းညွှန်ကို ဖတ်၍ရေး၍ မရပါ။ { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = ပိုင်ရှင်၏ အခြေခံ ဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ။ { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = ပင်မဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = Windows ပိုင်ရှင်၏ အခြေခံ ဖိုင်လမ်းညွှန်ကို Windows ပေါ်တွင်သာ ဖတ်နိုင်သည်။
+journal.cli.doctor.config.dir.readable.owner.windows = Windows ပင်မဖိုင်လမ်းညွှန်ကို Windows ပေါ်တွင်သာ ဖတ်နိုင်သည်
 
 journal.cli.doctor.config.restore = { $config_file } ကို ပြုပြင်ပါ သို့မဟုတ် အရန်မိတ္တူမှ ပြန်ယူပါ။
 
@@ -496,7 +496,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] မျိုးဆက် { $successor } ဖြစ်လာသော စတင်မှုက မျိုးဆက် { $generation } ကို ပိတ်ခဲ့သည် (unix { $time })။ ခွင့်ပြုချက် { $total } ခု၊ ထွက်ပြီး { $exited } ခု၊ ဂျာနယ်က ရပ်ခဲ့သည် { $retired } ခု၊ ခွင့်မပြုခဲ့သည် { $never } ခု။ ထို့နောက် ကွန်ပျူတာကို ပြန်စထားသည်။
 }
 
-journal.cli.doctor.durability.heading.aside = သီးသန့်ဖယ်ထားသော စာရင်းမှတ်တမ်း ({ $count })
+journal.cli.doctor.durability.heading.aside = သီးသန့်ဖယ်ထားသော အတွင်းပိုင်းဖိုင်များ ({ $count })
 
 journal.cli.doctor.durability.heading.closed = နောက်တစ်ကြိမ် စတင်မှုက ပိတ်ခဲ့သော လုပ်ဆောင်မှုများ ({ $count })
 
@@ -990,7 +990,7 @@ journal.cli.doctor.sync.reason.oversized = သာမန်ဖိုင်သည�
 
 journal.cli.doctor.sync.reason.read = စစ်ဆေးထားသော ဖိုင်ကို ဖတ်၍မရပါ။
 
-journal.cli.doctor.sync.size = အဆင့်တစ်ဆင့်တည်းရှိ ဖိုင်လမ်းညွှန်ထဲမှ အရာသည် စစ်ဆေးဖတ်ရှုနိုင်သည့် ကန့်သတ်ချက် ကျော်နေသည်။ { $path } သည် { $kind } ဖြစ်ပြီး { $size } ဘိုက်သည် { $limit } ထက် ပိုသည်။
+journal.cli.doctor.sync.size = စစ်ဆေးရန် ကြီးလွန်းသည်: { $path } ({ $kind }) သည် { $size } ဘိုက်ရှိပြီး ကန့်သတ်ချက် { $limit } ထက် ပိုသည်
 
 journal.cli.doctor.sync.symlink = အဆင့်တစ်ဆင့်တည်းရှိ ဖိုင်လမ်းညွှန်အောက်မှ အရာသည် သင်္ကေတလင့်ခ် ဖြစ်သည်။ { $path }
 
@@ -1130,7 +1130,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: အထောက်အထားကို လက်ခံခွင့် မပြုပါ။ { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: အထောက်အထား၏ ပိုင်ရှင်ကို လက်မခံပါ။ { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: ပင်မဖိုင်လမ်းညွှန်ကို သုံး၍မရပါ: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: အထောက်အထား၏ အမြစ်ဖိုင်လမ်းညွှန်ကို လက်မခံပါ။ { $error }
 
@@ -1816,9 +1816,13 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = ချိတ
 
 journal.cli.host.mcp.permission.connection = ချိတ်ဆက်မှု: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = စစ်ဆေးသုံးသပ်မှု: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] အခြေအနေ: ခဏရပ်ထားသည်
+        [active] အခြေအနေ: ခဏရပ်မထားပါ
+       *[unknown] အခြေအနေ: မသိရသေးပါ
+    }
 
-journal.cli.host.mcp.permission.generation = မျိုးဆက်: { $generation }
+journal.cli.host.mcp.permission.generation = ဖတ်ခွင့်ဗားရှင်း: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }ချိတ်ဆက်မှုများ၏ ခွင့်ပြုချက်များကို စီမံပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $line_break }ကွန်မန်းခွဲများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ချိတ်ဆက်မှုအားလုံး သို့မဟုတ် တစ်ခု၏ ခွင့်ပြုချက်များကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }ချိတ်ဆက်မှုတစ်ခု၏ ခွင့်ပြုချက်များကို သတ်မှတ်သည်{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ချိတ်ဆက်မှုတစ်ခု၏ ခွင့်ပြုချက်များကို ဖယ်သည်{ $line_break }
 
@@ -2646,7 +2650,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = လက�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = ထည့်သွင်းမှု တွဲချိတ်သတ်မှတ်ချက်ကို မတင်နိုင်ပါ။ { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = ပိုင်ရှင်၏ အခြေခံ ဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ။ { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = ပင်မဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows } ဝင်ရောက်ချိန် ဆက်လုပ်ရန် မပြင်ဆင်နိုင်ပါ။ { $error }
 
@@ -2778,7 +2782,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = အလု�
 
 journal.cli.host.windows.service.task.xml.readback.missing = အလုပ်၏ XML ပြန်ဖတ်စစ်သည့် ရလဒ် မရှိပါ။
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ထည့်သွင်းထားသော solstone.exe ကြားခံပရိုဂရမ် မရနိုင်ပါ။
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ထည့်သွင်းထားသော solstone.exe ကို မတွေ့ပါ
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = မှတ်ပုံတင်ထားသော အချိန်သတ်မှတ်အလုပ်တွင် ဖတ်နိုင်သည့် သတ်မှတ်ချက် မပါပါ။
 
@@ -3254,11 +3258,23 @@ journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } အကူပရ�
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ သင့်ဂျာနယ်သည် စကားသံမော်ဒယ် ({ $literal_4 }) ကို { $literal_2 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ် ထဲသို့ ရယူသည်။ { $literal_1 } ကို ကြည့်ပါ။
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့်: ကဏ္ဍများ ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: ခဏရပ်ထားသည်{ $tab }ဖတ်ခွင့်: ကဏ္ဍများ ({ $facets })
+        [active] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: ခဏရပ်မထားပါ{ $tab }ဖတ်ခွင့်: ကဏ္ဍများ ({ $facets })
+       *[unknown] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: မသိရသေးပါ{ $tab }ဖတ်ခွင့်: ကဏ္ဍများ ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့် မရှိပါ
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: ခဏရပ်ထားသည်{ $tab }ဖတ်ခွင့် မရှိပါ
+        [active] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: ခဏရပ်မထားပါ{ $tab }ဖတ်ခွင့် မရှိပါ
+       *[unknown] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: မသိရသေးပါ{ $tab }ဖတ်ခွင့် မရှိပါ
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့်: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: ခဏရပ်ထားသည်{ $tab }ဖတ်ခွင့်: { $literal_whole_journal }
+        [active] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: ခဏရပ်မထားပါ{ $tab }ဖတ်ခွင့်: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }ဖတ်ခွင့်ဗားရှင်း: { $generation }{ $tab }အခြေအနေ: မသိရသေးပါ{ $tab }ဖတ်ခွင့်: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.read.no.read.permission.configured = ဖတ်ခွင့်:{ $space_7 }မသတ်မှတ်ထားပါ
 

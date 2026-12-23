@@ -1,12 +1,12 @@
 {
   "description": "Maintenance list description for speakers:candidate-pair-suggestions.",
-  "context": "Maintenance list description for speakers:candidate-pair-suggestions.",
+  "context": "Description of one maintenance task in a command-line list. It compares voices heard in recordings and offers likely matches in the suggestions view, a page of the journal window.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "a79020f318766ed8653bbc9eac72028389d319a624bec6aa629b71d756e4d055",
+  "source_revision": "07fbfeaa37277ea138153b1904f68e35c39eba5ee3a828c155e8f06bc9cb6c03",
   "max_length": 83,
   "risk": "routine",
   "auto_merge": true,

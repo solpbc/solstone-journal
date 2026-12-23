@@ -435,9 +435,9 @@ journal.cli.doctor.config.dir.readable.home.missing = होम डायरे�
 
 journal.cli.doctor.config.dir.readable.home.unusable = होम डायरेक्टरी पढ़ने और लिखने के लिए उपलब्ध नहीं है: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = जर्नल के मालिक की आधार डायरेक्टरी नहीं मिली: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = आपकी होम डायरेक्टरी नहीं मिली: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = Windows में मालिक की आधार डायरेक्टरी सिर्फ़ Windows पर पढ़ी जा सकती है।
+journal.cli.doctor.config.dir.readable.owner.windows = Windows की होम डायरेक्टरी सिर्फ़ Windows पर पढ़ी जा सकती है
 
 journal.cli.doctor.config.restore = { $config_file } ठीक करें या किसी बैकअप से रीस्टोर करें।
 
@@ -552,7 +552,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
        *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
     }
 
-journal.cli.doctor.durability.heading.aside = अलग रखे गए हिसाब के रिकॉर्ड ({ $count }):
+journal.cli.doctor.durability.heading.aside = अलग रखी गई आंतरिक फ़ाइलें ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = बाद की शुरुआत से बंद हुए रन ({ $count }):
 
@@ -1098,7 +1098,7 @@ journal.cli.doctor.sync.reason.oversized = सामान्य फ़ाइल
 
 journal.cli.doctor.sync.reason.read = जाँच में मिली फ़ाइल नहीं पढ़ी जा सकी
 
-journal.cli.doctor.sync.size = फ़्लैट डायरेक्टरी की प्रविष्टि पठन सीमा से बड़ी है: { $path } ({ $kind }) के { $size } बाइट, { $limit } की सीमा से ज़्यादा हैं।
+journal.cli.doctor.sync.size = जाँच नहीं की जा सकती: { $path } ({ $kind }) का आकार { $size } बाइट है, जो { $limit } बाइट की सीमा से ज़्यादा है
 
 journal.cli.doctor.sync.symlink = फ़्लैट डायरेक्टरी के नीचे की प्रविष्टि सिमलिंक है: { $path }
 
@@ -1249,7 +1249,7 @@ journal.cli.host.check.usage = इस्तेमाल: { $syntax }{ $line_brea
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: पहचान स्वीकार नहीं हुई: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: पहचान का मालिक स्वीकार नहीं हुआ: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: आपकी होम डायरेक्टरी इस्तेमाल नहीं की जा सकी: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: पहचान का रूट स्वीकार नहीं हुआ: { $error }
 
@@ -1950,17 +1950,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = कनेक
 
 journal.cli.host.mcp.permission.connection = कनेक्शन: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = मूल्यांकन: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] स्थिति: रुका है
+        [active] स्थिति: चालू है
+       *[unknown] स्थिति: मालूम नहीं
+    }
 
 journal.cli.host.mcp.permission.generation = पीढ़ी: { $generation }
 
 journal.cli.host.mcp.permission.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }कनेक्शन की अनुमतियाँ सँभालें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $line_break }सबकमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }सभी या एक कनेक्शन की अनुमतियाँ दिखाएँ{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }एक कनेक्शन की अनुमतियाँ सेट करें{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }एक कनेक्शन की अनुमतियाँ हटाएँ{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }जनरेशन: { $generation }{ $tab }मूल्यांकन: { $evaluation }{ $tab }पढ़ना: पहलू ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: रुका है{ $tab }पढ़ना: पहलू ({ $facets })
+        [active] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: चालू है{ $tab }पढ़ना: पहलू ({ $facets })
+       *[unknown] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: मालूम नहीं{ $tab }पढ़ना: पहलू ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }जनरेशन: { $generation }{ $tab }मूल्यांकन: { $evaluation }{ $tab }पढ़ने की अनुमति नहीं
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: रुका है{ $tab }पढ़ने की अनुमति नहीं
+        [active] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: चालू है{ $tab }पढ़ने की अनुमति नहीं
+       *[unknown] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: मालूम नहीं{ $tab }पढ़ने की अनुमति नहीं
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }जनरेशन: { $generation }{ $tab }मूल्यांकन: { $evaluation }{ $tab }पढ़ना: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: रुका है{ $tab }पढ़ना: { $literal_whole_journal }
+        [active] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: चालू है{ $tab }पढ़ना: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }पीढ़ी: { $generation }{ $tab }स्थिति: मालूम नहीं{ $tab }पढ़ना: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = { $literal_mcp } कनेक्शन की कोई अनुमति सेट नहीं है।
 
@@ -2793,7 +2809,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = मौ�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = इंस्टॉलेशन की बाइंडिंग लोड नहीं हुई: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = जर्नल के मालिक की आधार डायरेक्टरी नहीं मिली: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = आपकी होम डायरेक्टरी नहीं मिली: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows } में साइन इन पर फिर शुरू करने की व्यवस्था तैयार नहीं हुई: { $error }
 
@@ -2925,7 +2941,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = शेड�
 
 journal.cli.host.windows.service.task.xml.readback.missing = शेड्यूल किए गए काम का XML वापस पढ़कर जाँचने के लिए नहीं मिला।
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = इंस्टॉल किया गया मुख्य प्रवेश प्रोग्राम solstone.exe उपलब्ध नहीं है।
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = इंस्टॉल की गई solstone.exe फ़ाइल नहीं मिली
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = रजिस्टर किए गए काम की परिभाषा पढ़ी नहीं जा सकती।
 

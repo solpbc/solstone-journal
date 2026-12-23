@@ -508,7 +508,7 @@ journal.window.backup.copy.offload.prepare.hint = bereite verschlüsselte Kopien
 
 journal.window.backup.copy.offload.reason.unavailable = der Grund ist hier nicht verfügbar.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = der Sicherungsdatensatz nennt das Archiv zum Wiederherstellen dieser Dateien nicht.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = im Sicherungsdatensatz steht nicht, in welchem Repository der Sicherung diese Dateien liegen.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = die verschlüsselte Sicherung hat den Wiederherstellungsschlüssel oder die Zugangsdaten abgelehnt.
 
@@ -2203,7 +2203,7 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = dieses Journal gehört { $journal_owner }, und das importierte Journal markiert { $archive_owner } als die Person, der es gehört. wem dieses Journal gehört, ändert sich nicht; die andere Person wurde als normale Entität übernommen.
 
-journal.window.import.detail.merge.owner.collision.staged = dieses Journal gehört { $journal_owner }. im importierten Journal ist { $archive_owner } als Eigentümer eingetragen. wem dieses Journal gehört, bleibt unverändert. die andere Person wurde vorgemerkt und nicht hinzugefügt.
+journal.window.import.detail.merge.owner.collision.staged = dieses Journal gehört { $journal_owner }. im importierten Journal ist vermerkt, dass es { $archive_owner } gehört. daran, wem dieses Journal gehört, ändert sich nichts. die Angaben zur anderen Person wurden zurückgehalten und nicht hinzugefügt.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
         [one] { $count } übersprungen
@@ -2211,13 +2211,13 @@ journal.window.import.detail.merge.skipped = { $quantity ->
     }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-        [one] { $count } vorgemerkt
-       *[other] { $count } vorgemerkt
+        [one] { $count } zurückgehalten, nicht hinzugefügt
+       *[other] { $count } zurückgehalten, nicht hinzugefügt
     }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-        [one] { $count } weitere vorgemerkt
-       *[other] { $count } weitere vorgemerkt
+        [one] { $count } weitere zurückgehalten
+       *[other] { $count } weitere zurückgehalten
     }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
@@ -3818,7 +3818,7 @@ journal.window.import.strings.setting.setting = Kontext
 
 journal.window.import.strings.source.source = Quelle
 
-journal.window.import.strings.staged.entities.staged.entities = vorgemerkte Entitäten
+journal.window.import.strings.staged.entities.staged.entities = zurückgehaltene Entitäten, nicht hinzugefügt
 
 journal.window.import.strings.staging.staging = Vormerkungen
 

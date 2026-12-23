@@ -3146,21 +3146,21 @@ journal.window.more.window.explanation.what.your.journal.keeps = మీ జర�
 
 journal.window.more.window.explanation.your.days.as.your.journal.holds = మీ రోజులు, మీ జర్నల్ ఉంచుకున్నట్లు
 
-journal.window.pin.offer.action.pin =
+journal.window.pin.offer.action.pin = 
     { $view ->
-        [body] శరీరం పిన్ చేయండి
+        [body] శరీరం వ్యూను పిన్ చేయండి
         [map] మ్యాప్ పిన్ చేయండి
         [speakers] మాట్లాడిన వారి విభాగాన్ని పిన్ చేయండి
        *[other] పిన్ చేయండి: { $view_name }
     }
 
-journal.window.pin.offer.body.text = ఇప్పుడు మీ జర్నల్‌లో శరీరం కింద ఎంట్రీలు ఉన్నాయి.
+journal.window.pin.offer.body.text = ఇప్పుడు మీ జర్నల్‌లోని శరీరం వ్యూలో ఎంట్రీలు ఉన్నాయి.
 
 journal.window.pin.offer.experiences.text = ఇప్పుడు మీ జర్నల్‌లో అనుభవాలు ఉన్నాయి.
 
-journal.window.pin.offer.import.apple.text = మీ Apple Health ఎగుమతి శరీరం కింద ఎంట్రీలను చేర్చింది.
+journal.window.pin.offer.import.apple.text = మీ Apple Health ఎగుమతి శరీరం వ్యూలో ఎంట్రీలను చేర్చింది.
 
-journal.window.pin.offer.import.strava.text = మీ Strava ఎగుమతి శరీరం కింద ఎంట్రీలను చేర్చింది.
+journal.window.pin.offer.import.strava.text = మీ Strava ఎగుమతి శరీరం వ్యూలో ఎంట్రీలను చేర్చింది.
 
 journal.window.pin.offer.items.text = ఇప్పుడు మీ జర్నల్‌లో రకం వారీగా చూడటానికి అంశాలు ఉన్నాయి.
 
@@ -3170,11 +3170,11 @@ journal.window.pin.offer.map.text = ఇప్పుడు మీ జర్నల
 
 journal.window.pin.offer.not.now = ఇప్పుడు వద్దు
 
-journal.window.pin.offer.open.body = శరీరం తెరవండి
+journal.window.pin.offer.open.body = శరీరం వ్యూ తెరవండి
 
-journal.window.pin.offer.pinned =
+journal.window.pin.offer.pinned = 
     { $view ->
-        [body] శరీరం పిన్ అయింది.
+        [body] శరీరం వ్యూ పిన్ అయింది.
         [map] మ్యాప్ పిన్ అయింది.
         [speakers] మాట్లాడిన వారి విభాగం పిన్ అయింది.
        *[other] పిన్ అయింది: { $view_name }.

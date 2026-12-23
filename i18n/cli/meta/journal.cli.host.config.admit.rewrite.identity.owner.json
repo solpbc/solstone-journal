@@ -1,6 +1,6 @@
 {
   "description": "Native config command, admit rewrite. Preserve terminal syntax and supplied data.",
-  "context": "Native config command, admit rewrite. Preserve terminal syntax and supplied data.",
+  "context": "\"home directory\" is the folder the operating system keeps for the person signed in to this computer. On Windows the journal uses the AppData folder inside it. Use the same words as \"journal.cli.setup.error.home.dir\". It is not the journal folder. \"solstone journal config\" is the command and stays as typed.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "22755ca4aae2df275ba8adad4d5542a5d65d3c211a35a006e697e235f829a918",
+  "source_revision": "1c58ced3557718cb43815bcc308a7d4dea14b39b93dfa448e0d368dbae777cff",
   "max_length": 177,
   "risk": "routine",
   "auto_merge": true,

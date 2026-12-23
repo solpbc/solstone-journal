@@ -1,12 +1,12 @@
 {
   "description": "Journal command-line text for config dir readable the windows owner base is only readable on windows.",
-  "context": "Journal command-line text for config dir readable the windows owner base is only readable on windows.",
+  "context": "\"home directory\" is the folder the operating system keeps for the person signed in to this computer. On Windows the journal uses the AppData folder inside it. Use the same words as \"journal.cli.setup.error.home.dir\". It is not the journal folder.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "d0dd8e2db168a30091e7d4aa8c7045d3ed4c7b5f92719f32cbcc5860df6c3d5a",
+  "source_revision": "7dbd60ba97091dc564ce39b9a8cf5e0c2cffd885b171f5192385a600bc0cb397",
   "max_length": 82,
   "risk": "routine",
   "auto_merge": true,

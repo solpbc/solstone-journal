@@ -1,12 +1,12 @@
 {
   "description": "Journal command-line text for offload restore reason archive unbound.",
-  "context": "Journal command-line text for offload restore reason archive unbound.",
+  "context": "Why files moved out to the backup can't be brought back. \"backup repository\" is the store the encrypted backup is kept in, as in \"journal.window.backup.copy.offload.restore.reason.labels.repo.missing\". It is not a compressed file.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "08fa82a590662645f2ce89f1524a9faf8786c0e9bfe59d8700be35ef2c8e829d",
+  "source_revision": "d9771c85b89065484291b894c21c3af65845e16bfcc94cc8b6853f926812a708",
   "max_length": 108,
   "risk": "routine",
   "auto_merge": true,

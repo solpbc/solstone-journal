@@ -435,9 +435,9 @@ journal.cli.doctor.config.dir.readable.home.missing = Home-Verzeichnis existiert
 
 journal.cli.doctor.config.dir.readable.home.unusable = Home-Verzeichnis ist nicht les- und beschreibbar: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = das Basisverzeichnis des Benutzerkontos konnte nicht gefunden werden: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = dein Home-Verzeichnis konnte nicht gefunden werden: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = das Basisverzeichnis des Windows-Benutzerkontos ist nur unter Windows lesbar
+journal.cli.doctor.config.dir.readable.owner.windows = ein Windows-Home-Verzeichnis lässt sich nur unter Windows lesen
 
 journal.cli.doctor.config.restore = repariere { $config_file } oder stelle die Datei aus einer Sicherung wieder her
 
@@ -552,7 +552,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
     *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde (unix { $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
 }
 
-journal.cli.doctor.durability.heading.aside = interne Verwaltungsdaten beiseitegelegt ({ $count }):
+journal.cli.doctor.durability.heading.aside = interne Dateien beiseitegelegt ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = Läufe, die ein späterer Start geschlossen hat ({ $count }):
 
@@ -1098,7 +1098,7 @@ journal.cli.doctor.sync.reason.oversized = reguläre Datei ist { $size } Bytes g
 
 journal.cli.doctor.sync.reason.read = beobachtete Datei konnte nicht gelesen werden
 
-journal.cli.doctor.sync.size = Eintrag im flachen Verzeichnis überschreitet die Lesegrenze für die Prüfung: { $path } ist { $kind }, { $size } Bytes überschreiten { $limit }
+journal.cli.doctor.sync.size = zu groß zum Prüfen: { $path } ({ $kind }) überschreitet mit { $size } Byte die Grenze von { $limit } Byte
 
 journal.cli.doctor.sync.symlink = Nachfahre im flachen Verzeichnis ist ein symbolischer Link: { $path }
 
@@ -1249,7 +1249,7 @@ journal.cli.host.check.usage = Verwendung: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: Identitätszulassung abgelehnt: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: Basisverzeichnis des Benutzerkontos für die Installationsidentität abgelehnt: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: dein Home-Verzeichnis konnte nicht verwendet werden: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: Identitätswurzel abgelehnt: { $error }
 
@@ -1952,17 +1952,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = Berechtigung
 
 journal.cli.host.mcp.permission.connection = Verbindung: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = Auswertung: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] Status: pausiert
+        [active] Status: aktiv
+       *[unknown] Status: unbekannt
+    }
 
 journal.cli.host.mcp.permission.generation = Generation: { $generation }
 
 journal.cli.host.mcp.permission.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Berechtigungen von Verbindungen verwalten.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfe anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Berechtigungen anzeigen, für jede Verbindung oder eine{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }Berechtigungen einer Verbindung festlegen{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }Berechtigungen einer Verbindung aufheben{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }Generation: { $generation }{ $tab }Auswertung: { $evaluation }{ $tab }Lesen: Facetten ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: pausiert{ $tab }Lesen: Facetten ({ $facets })
+        [active] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: aktiv{ $tab }Lesen: Facetten ({ $facets })
+       *[unknown] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: unbekannt{ $tab }Lesen: Facetten ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }Generation: { $generation }{ $tab }Auswertung: { $evaluation }{ $tab }keine Leseberechtigung
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: pausiert{ $tab }keine Leseberechtigung
+        [active] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: aktiv{ $tab }keine Leseberechtigung
+       *[unknown] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: unbekannt{ $tab }keine Leseberechtigung
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }Generation: { $generation }{ $tab }Auswertung: { $evaluation }{ $tab }Lesen: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: pausiert{ $tab }Lesen: { $literal_whole_journal }
+        [active] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: aktiv{ $tab }Lesen: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }Generation: { $generation }{ $tab }Status: unbekannt{ $tab }Lesen: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Keine { $literal_mcp }-Verbindungsberechtigungen konfiguriert.
 
@@ -2795,7 +2811,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = aktuelle
 
 journal.cli.host.windows.service.could.not.load.installation.binding = Installationsbindung konnte nicht geladen werden: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = Basisverzeichnis des Benutzers konnte nicht ermittelt werden: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = dein Home-Verzeichnis konnte nicht gefunden werden: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = Fortsetzung des Dienstes bei der { $literal_windows }-Anmeldung konnte nicht eingerichtet werden: { $error }
 
@@ -2952,7 +2968,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = die Aufgabe
 
 journal.cli.host.windows.service.task.xml.readback.missing = ausgelesenes Aufgaben-XML fehlt
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = die installierte solstone.exe-Fassade ist nicht verfügbar
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = die installierte solstone.exe fehlt
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = die registrierte Aufgabe hat keine lesbare Definition
 

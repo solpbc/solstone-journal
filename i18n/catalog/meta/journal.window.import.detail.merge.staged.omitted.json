@@ -1,6 +1,6 @@
 {
   "description": "Further staged entities beyond the items shown.",
-  "context": "Journal window. Further staged entities beyond the items shown.",
+  "context": "An archive merge holds back a person or thing it can't match safely: it is saved in a separate folder and NOT added to the journal. Do not use a word that means prepared, ready, selected or scheduled. Last line of the list of held-back entities: how many more there are than the list shows.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "a5a833137c78fa04e6f3fceceeab3bd8b602bdc785a123d10c7acb4bf1a1179d",
+  "source_revision": "c17fe9aa5c4d11aa59e7996e94108e2d3a4ef182fbc7c0470db2685cea7290d2",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

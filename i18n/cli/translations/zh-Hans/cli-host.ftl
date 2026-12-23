@@ -392,9 +392,9 @@ journal.cli.doctor.config.dir.readable.home.missing = 主目录不存在：{ $pa
 
 journal.cli.doctor.config.dir.readable.home.unusable = 主目录未同时具备读写权限：{ $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = 无法定位拥有者基目录：{ $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = 找不到你的主目录：{ $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = Windows 的拥有者基目录只能在 Windows 上读取
+journal.cli.doctor.config.dir.readable.owner.windows = Windows 主目录只能在 Windows 上读取
 
 journal.cli.doctor.config.restore = 修复 { $config_file }，或从备份恢复该文件
 
@@ -504,7 +504,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] 启动第 { $successor } 代时结束了第 { $generation } 代（unix { $time }）：{ $total } 次准入，{ $exited } 次已退出，{ $retired } 次由 journal 停止，{ $never } 次从未准入；自那以后电脑重启过
 }
 
-journal.cli.doctor.durability.heading.aside = 暂留的状态记录（{ $count }）：
+journal.cli.doctor.durability.heading.aside = 移出另存的内部文件（{ $count }）：
 
 journal.cli.doctor.durability.heading.closed = 由后续启动结束的运行（{ $count }）：
 
@@ -1026,7 +1026,7 @@ journal.cli.doctor.sync.reason.oversized = 普通文件是 { $size } 字节，�
 
 journal.cli.doctor.sync.reason.read = 无法读取检查到的文件
 
-journal.cli.doctor.sync.size = 扁平目录条目超出读取上限：{ $path } 的类型为 { $kind }，大小为 { $size } 字节，超过上限 { $limit }
+journal.cli.doctor.sync.size = 过大，无法检查：{ $path }（{ $kind }）大小为 { $size } 字节，超过了 { $limit } 字节的上限
 
 journal.cli.doctor.sync.symlink = 扁平目录的下级是符号链接：{ $path }
 
@@ -1170,7 +1170,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: 身份准入被拒绝：{ $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: 身份所属账户检查未通过：{ $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: 无法使用你的主目录：{ $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: 身份根目录检查未通过：{ $error }
 
@@ -1870,17 +1870,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = 已清除连
 
 journal.cli.host.mcp.permission.connection = 连接：{ $connection }
 
-journal.cli.host.mcp.permission.evaluation = 评估：{ $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] 状态：已暂停
+        [active] 状态：未暂停
+       *[unknown] 状态：未知
+    }
 
-journal.cli.host.mcp.permission.generation = 第 { $generation } 代
+journal.cli.host.mcp.permission.generation = 权限版本号：{ $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }管理连接的权限。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }显示所有连接或单个连接的权限{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }设置一个连接的权限{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }清除一个连接的权限{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }读取：分面（{ $facets }）
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：已暂停{ $tab }读取：分面（{ $facets }）
+        [active] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：未暂停{ $tab }读取：分面（{ $facets }）
+       *[unknown] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：未知{ $tab }读取：分面（{ $facets }）
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }无读取权限
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：已暂停{ $tab }无读取权限
+        [active] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：未暂停{ $tab }无读取权限
+       *[unknown] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：未知{ $tab }无读取权限
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }读取：{ $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：已暂停{ $tab }读取：{ $literal_whole_journal }
+        [active] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：未暂停{ $tab }读取：{ $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }权限版本号：{ $generation }{ $tab }状态：未知{ $tab }读取：{ $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = 尚未配置任何 { $literal_mcp } 连接的权限。
 
@@ -2713,7 +2729,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = 无法�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = 无法加载安装绑定：{ $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = 无法定位拥有者基目录：{ $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = 找不到你的主目录：{ $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = 无法设置在 { $literal_windows } 登录后恢复运行：{ $error }
 
@@ -2845,7 +2861,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = 任务请�
 
 journal.cli.host.windows.service.task.xml.readback.missing = 缺少计划任务 XML 读回
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = 已安装的 solstone.exe 入口程序不可用
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = 缺少已安装的 solstone.exe
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = 已注册的计划任务没有可读的定义
 

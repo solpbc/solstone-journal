@@ -480,7 +480,7 @@ journal.window.backup.copy.offload.prepare.hint = 准备加密副本以供检查
 
 journal.window.backup.copy.offload.reason.unavailable = 原因在这里不可用。
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = 备份记录没有标明恢复这些文件所需的归档文件。
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = 备份记录没有标明这些文件在哪个备份库中。
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = 加密备份拒绝了恢复密钥或凭据。
 
@@ -2123,18 +2123,18 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人已作为普通实体被导入。
 
-journal.window.import.detail.merge.owner.collision.staged = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人已选中待合并，没有被添加。
+journal.window.import.detail.merge.owner.collision.staged = 这个 journal 属于 { $journal_owner }，导入的 journal 把 { $archive_owner } 标为拥有者。这个 journal 的拥有者没有改变；另一个人的详细信息已暂留，没有被添加。
 
 journal.window.import.detail.merge.skipped = { $quantity ->
    *[other] { $count } 项已跳过
     }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-   *[other] { $count } 项已暂存
+       *[other] { $count } 个实体已暂留，未添加
     }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-   *[other] 另有 { $count } 项已暂存
+       *[other] 另有 { $count } 个暂留的实体
     }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
@@ -3623,7 +3623,7 @@ journal.window.import.strings.setting.setting = 情境
 
 journal.window.import.strings.source.source = 来源
 
-journal.window.import.strings.staged.entities.staged.entities = 已暂存的实体
+journal.window.import.strings.staged.entities.staged.entities = 暂留、未添加的实体
 
 journal.window.import.strings.staging.staging = 暂存
 

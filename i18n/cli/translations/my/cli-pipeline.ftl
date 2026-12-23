@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = စံပုံစံ ပ�
 
 journal.cli.backup.config.entropy = အရန်သိမ်းကီးကို ဖန်တီး၍မရပါ။
 
-journal.cli.backup.config.hosted.delete = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို ဖျက်၍မရပါ။
+journal.cli.backup.config.hosted.delete = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူအတွက် သိမ်းထားသည့် အသေးစိတ်ကို ဖျက်၍မရပါ။
 
-journal.cli.backup.config.hosted.read = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို ဖတ်၍မရပါ။
+journal.cli.backup.config.hosted.read = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူအတွက် သိမ်းထားသည့် အသေးစိတ်ကို ဖတ်၍မရပါ။
 
-journal.cli.backup.config.hosted.write = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို သိမ်း၍မရပါ။
+journal.cli.backup.config.hosted.write = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူအတွက် အသေးစိတ်ကို သိမ်း၍မရပါ။
 
 journal.cli.backup.config.invalid.destination.shape = အရန်သိမ်းရာနေရာသည် { $JSON } object ဖြစ်ရမည်
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = ပြန်ရယူကီးကိ�
 
 journal.cli.backup.config.stored.keys = အရန်သိမ်းကီးများ ထည့်ထားလျှင် စာသားတန်ဖိုးများ ဖြစ်ရမည်
 
-journal.cli.backup.config.teardown.recovery.corrupt = အရန်သိမ်းခြင်းကို ဖျက်သိမ်းပြီးနောက် ပြန်လည်ရယူရန် မှတ်တမ်း ပျက်စီးနေသည် သို့မဟုတ် မမှန်ပါ။
+journal.cli.backup.config.teardown.recovery.corrupt = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်သည့် မှတ်တမ်း ပျက်စီးနေသည် သို့မဟုတ် မမှန်ပါ။
 
-journal.cli.backup.config.teardown.recovery.delete = အရန်သိမ်းခြင်းကို ဖျက်သိမ်းပြီးနောက် ပြန်လည်ရယူရန် မှတ်တမ်းကို ဖျက်၍မရပါ။
+journal.cli.backup.config.teardown.recovery.delete = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်သည့် မှတ်တမ်းကို ဖျက်၍မရပါ။
 
-journal.cli.backup.config.teardown.recovery.read = အရန်သိမ်းခြင်းကို ဖျက်သိမ်းပြီးနောက် ပြန်လည်ရယူရန် မှတ်တမ်းကို ဖတ်၍မရပါ။
+journal.cli.backup.config.teardown.recovery.read = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်သည့် မှတ်တမ်းကို ဖတ်၍မရပါ။
 
-journal.cli.backup.config.teardown.recovery.write = အရန်သိမ်းခြင်းကို ဖျက်သိမ်းပြီးနောက် ပြန်လည်ရယူရန် မှတ်တမ်းကို သိမ်း၍မရပါ။
+journal.cli.backup.config.teardown.recovery.write = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်သည့် မှတ်တမ်းကို သိမ်း၍မရပါ။
 
 journal.cli.backup.config.unsupported.backend = ဤအရန်သိမ်းရာ အမျိုးအစားကို မပံ့ပိုးပါ
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = ရက်စွဲ သို�
 
 journal.cli.backup.offload.restore.heading = ရွှေ့သိမ်းထားသည်ကို အရန်မိတ္တူမှ ပြန်ယူခြင်း:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = ဤဖိုင်များကို ပြန်ယူရန် လိုအပ်သည့် စုစည်းဖိုင်ကို အရန်သိမ်းမှတ်တမ်းတွင် မဖော်ပြထားပါ
+journal.cli.backup.offload.restore.reason.archive.unbound = ဤဖိုင်များ မည်သည့် အရန်သိမ်း သိုလှောင်ရာတွင် ရှိသည်ကို အရန်မိတ္တူမှတ်တမ်းတွင် မဖော်ပြထားပါ
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = အရန်သိမ်းရန် မပြင်ဆင်ရသေးသဖြင့် ရွှေ့သိမ်းထားသည့် ဖိုင်များကို ပြန်ရယူ၍မရပါ
 
@@ -3362,7 +3362,7 @@ journal.cli.importer.blog.originals = ပူးတွဲမီဒီယာ မ�
 
 journal.cli.importer.blog.orphans = ဤထုတ်ယူဖိုင်တွင် ကိုက်ညီသည့် ပို့စ် မရှိသော ပြန်စာများ: { $value }
 
-journal.cli.importer.blog.other = အခြား ဝဘ်ဆိုက်
+journal.cli.importer.blog.other = အခြား ဘလော့ဂ် ဝဘ်ဆိုက်
 
 journal.cli.importer.blog.partial = အထက်ပါ စာရင်းထဲရှိ အရာများ မပါဘဲ ဆက်လုပ်မည်လား။
 

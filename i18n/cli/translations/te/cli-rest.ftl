@@ -2546,9 +2546,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = ఇంకా మ�
 
 journal.cli.maintenance.description.speakers.backfill.pool = ఇప్పటికే ట్రాన్స్క్రిప్ట్ చేసిన ఆడియోతో గొంతుల జాబితాను అప్‌డేట్ చేసి, తర్వాత మీ గొంతును వెతకండి.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = సూచనల కోసం తగినన్ని నమూనాలున్న మాట్లాడిన వారి అభ్యర్థి జతలను కనుగొనండి.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = సూచనల వ్యూ కోసం ఒకే వ్యక్తివి కావచ్చనిపించే గొంతుల జతలను కనుగొనండి.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = తగినన్ని నమూనాలున్న మాట్లాడిన వారి అభ్యర్థులను కన్సాలిడేట్ చేయండి.
+journal.cli.maintenance.description.speakers.consolidate.pool = ఒకే వ్యక్తివిగా వినిపించే పేరు లేని గొంతులను జత చేయండి.
 
 journal.cli.maintenance.description.speakers.discover.voices = తిరిగి వచ్చే గొంతు కనుగొనే కాష్‌ను రిఫ్రెష్ చేయండి.
 

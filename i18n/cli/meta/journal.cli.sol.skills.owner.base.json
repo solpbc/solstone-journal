@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for skills owner base.",
-  "context": "Journal command-line text for skills owner base.",
+  "context": "\"home directory\" is the folder the operating system keeps for the person signed in to this computer. On Windows the journal uses the AppData folder inside it. Use the same words as \"journal.cli.setup.error.home.dir\". It is not the journal folder.",
   "bundles": [
     "journal-cli"
   ],
@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "0f2b38f21b5601c2aa3b8405bc8998ef92a14eaf68d22a475183f7cb36cfc012",
+  "source_revision": "6ffdd582ee7dbd7c06a88615539fa44a4bb8194b6eec8172e79194057153da7f",
   "max_length": 80,
   "risk": "routine",
   "auto_merge": true,

@@ -4866,7 +4866,7 @@ journal.window.sources.syncs.garmin.expiring = la clave vence pronto
 
 journal.window.settings.http.detail.status = algo salió mal. vuelve a intentarlo y, si sigue ocurriendo, revisa el estado del diario.
 
-journal.window.settings.visible.text.see.in.status = ver en estado ›
+journal.window.settings.visible.text.see.in.status = ver en la página de estado ›
 
 journal.window.settings.storage.originals.summary = { $quantity ->
     [one] { $raw } con originales · { $purged_quantity ->
@@ -5499,7 +5499,7 @@ journal.window.sources.email.fetch.progress = { $done } de { $total } mensajes e
 
 journal.window.sources.email.fetch.explanation = tu diario obtiene los mensajes elegidos del más nuevo al más antiguo. después procesa los días anteriores, luego de la actividad de hoy.
 
-journal.window.sources.email.fetch.status.link = seguir y pausar el historial anterior en estado
+journal.window.sources.email.fetch.status.link = seguir y pausar el historial anterior en la página de estado
 
 journal.window.sources.email.steady.fact.sent = mensajes enviados encontrados
 
@@ -7877,7 +7877,7 @@ journal.window.sources.bluesky.row.syncing.known = { $account }: trayendo { $don
 
 journal.window.sources.bluesky.row.syncing.open = { $account }: trayendo { $done } elementos hasta ahora.
 
-journal.window.sources.bluesky.row.syncing.link = seguir el historial anterior en estado
+journal.window.sources.bluesky.row.syncing.link = seguir el historial anterior en la página de estado
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 elementos · última revisión: { $when }
 
@@ -8065,7 +8065,7 @@ journal.window.sources.bluesky.prog.col.repost = leyendo republicaciones
 
 journal.window.sources.bluesky.prog.col.like = leyendo me gusta
 
-journal.window.sources.bluesky.prog.separate = los elementos se obtienen aquí; el procesamiento del historial anterior corre por separado y puedes pausarlo en { $status_start }estado{ $status_end }. los elementos nuevos de hoy siguen llegando mientras el procesamiento del historial anterior está en pausa.
+journal.window.sources.bluesky.prog.separate = los elementos se obtienen aquí; el procesamiento del historial anterior corre por separado y puedes pausarlo en { $status_start }la página de estado{ $status_end }. los elementos nuevos de hoy siguen llegando mientras el procesamiento del historial anterior está en pausa.
 
 journal.window.sources.bluesky.state.empty = conectada y al día. esta cuenta tiene 0 elementos que coincidan hasta ahora.
 
@@ -8662,12 +8662,12 @@ journal.window.network.reach.bar.closed = cerrado para otros dispositivos en tu 
 journal.window.network.reach.bar.hosted = accesible desde cualquier lugar · red privada
 journal.window.network.reach.bar.local = accesible en tu propia red
 journal.window.network.reach.bar.settings = configuración de conexión
-journal.window.sources.bluesky.confirm.est.gloss = el historial anterior se procesa de lo más reciente a lo más antiguo y cede el paso al trabajo de hoy en tu diario. puedes pausarlo en estado.
-journal.window.sources.bluesky.confirm.est.unknown.gloss = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede el paso al trabajo de hoy y se puede pausar en estado.
+journal.window.sources.bluesky.confirm.est.gloss = el historial anterior se procesa de lo más reciente a lo más antiguo y cede el paso al trabajo de hoy en tu diario. puedes pausarlo en la página de estado.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede el paso al trabajo de hoy y se puede pausar en la página de estado.
 journal.window.sources.bluesky.err.storage = no se pudo guardar esto en tu diario. revisa que tu diario tenga espacio libre y vuelve a intentarlo.
 journal.window.sources.bluesky.row.action.choose = elegir qué entra
 journal.window.sources.bluesky.row.setting.up = sesión iniciada como { $account }. elige qué entra antes de guardar nada.
-journal.window.sources.email.choose.estimate.gloss2 = el correo anterior se procesa de lo más reciente a lo más antiguo, detrás de la actividad de hoy. puedes pausarlo o reanudarlo en cualquier momento en estado.
+journal.window.sources.email.choose.estimate.gloss2 = el correo anterior se procesa de lo más reciente a lo más antiguo, después de la actividad de hoy. puedes pausarlo o reanudarlo en cualquier momento en la página de estado.
 journal.window.sources.folders.photos.estimate.gloss.two = los días anteriores se procesan de lo más reciente a lo más antiguo, detrás de los días recientes. puedes pausar o reanudar el historial anterior en cualquier momento en la página de estado.
 journal.window.sources.lunchmoney.back = cambiar cuentas
 journal.window.sources.lunchmoney.backfill.incomplete = todavía hay historial anterior en espera de entrar. tu diario continuará donde se quedó en la próxima revisión, o puedes revisar ahora.

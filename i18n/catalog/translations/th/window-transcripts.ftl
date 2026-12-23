@@ -855,7 +855,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = ชื่อผู้พูดที่แนะนำ
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ลบรายการในถังขยะถาวร
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ลบถาวรเฉพาะรายการในถังขยะที่หมดอายุแล้ว
 
 journal.window.health.schedule.next.duration = ในอีก { $duration }
 

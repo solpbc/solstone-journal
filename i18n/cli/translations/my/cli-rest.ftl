@@ -1136,9 +1136,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = ပြောသ�
 
 journal.cli.maintenance.description.speakers.backfill.pool = စာသားပြောင်းပြီးသော အသံမှ အသံစာရင်းကို ဖြည့်ပြီး ကိုယ်ပိုင်အသံကို ရှာပါ။
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = အကြံပြုချက်များအတွက် နီးကပ်သော ပြောသူ ရွေးစရာအတွဲများကို ရှာပါ။
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = အကြံပြုချက်များ မြင်ကွင်းအတွက် လူတစ်ဦးတည်း၏ အသံဖြစ်နိုင်သည့် အသံအတွဲများကို ရှာပါ။
 
-journal.cli.maintenance.description.speakers.consolidate.pool = နီးကပ်သော ပြောသူ ရွေးစရာများကို စုစည်းပါ။
+journal.cli.maintenance.description.speakers.consolidate.pool = လူတစ်ဦးတည်း၏ အသံဟု ထင်ရသည့် အမည်မပေးရသေးသော အသံများကို ပေါင်းစည်းပါ။
 
 journal.cli.maintenance.description.speakers.discover.voices = ပြန်ပေါ်လာသည့် အသံများ ရှာဖွေမှု ယာယီမှတ်သားချက်ကို မွမ်းမံပါ။
 

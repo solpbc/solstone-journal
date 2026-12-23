@@ -150,7 +150,7 @@ journal.cli.sol.skills.journal.resolved = రిజల్వ్ చేసిన 
 
 journal.cli.sol.skills.operation.error = లోపం: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = { $path } వద్ద యూజర్ ఖాతా బేస్ డైరెక్టరీని ఏర్పాటు చేయలేకపోయింది: { $detail }
+journal.cli.sol.skills.owner.base = { $path } అనే పాత్‌ను మీ హోమ్ డైరెక్టరీగా ఉపయోగించలేకపోయింది: { $detail }
 
 journal.cli.sol.skills.path.absolute = పాత్ సంపూర్ణంగా ఉండాలి
 
@@ -764,7 +764,7 @@ journal.cli.journal.archive.import.log = { $path } వద్ద నిర్ణ�
 
 journal.cli.journal.archive.import.magic = ఆర్కైవ్ ఫైల్ సిగ్నేచర్ గుర్తించబడలేదు
 
-journal.cli.journal.archive.import.marker = ఆర్కైవ్ కంటెంట్‌ను జర్నల్‌లో చేర్చాక ప్రవాహ గుర్తును అప్‌డేట్ చేయడం సాధ్యం కాలేదు: { $detail }. చేర్చిన కంటెంట్‌ను వెనక్కి తిప్పలేదు
+journal.cli.journal.archive.import.marker = ఆర్కైవ్ కంటెంట్ జర్నల్‌లో చేరింది, కానీ ఆ తర్వాత జర్నల్ నమోదులను అప్‌డేట్ చేయడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -780,7 +780,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } { $token_utf_8 } �
 
 journal.cli.journal.archive.import.path.outside = { $path } జర్నల్‌కు వెలుపల ఉంది
 
-journal.cli.journal.archive.import.publish = ఆర్కైవ్ జత ఫలితాన్ని జర్నల్‌లో చేర్చడం సాధ్యం కాలేదు: { $detail }
+journal.cli.journal.archive.import.publish = ఆర్కైవ్‌ను జర్నల్‌తో జత చేసే ప్రక్రియ పూర్తి కాలేదు: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = ఈ జర్నల్ '{ $source_id }' ను '{ $survivor }' లోకి జత చేసింది, మరియు జతలను అన్‌డూ చేయడం సాధ్యం కాదు, కాబట్టి ఈ ఆర్కైవ్‌ను దిగుమతి చేయలేం
 
@@ -788,9 +788,9 @@ journal.cli.journal.archive.import.redirect.facet = ఈ జర్నల్‌ల
 
 journal.cli.journal.archive.import.segment = { $path } వద్ద సెగ్మెంట్ జత సాధ్యం కాలేదు: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = ఆర్కైవ్‌ను జర్నల్‌లో చేర్చకముందే సెగ్మెంట్ కనిపించింది
+journal.cli.journal.archive.import.segment.appeared = దిగుమతి జరుగుతుండగా జర్నల్‌లో ఒక సెగ్మెంట్ కనిపించింది
 
-journal.cli.journal.archive.import.segment.changed = ఆర్కైవ్ నుంచి జర్నల్‌లో చేర్చిన సెగ్మెంట్ మారింది
+journal.cli.journal.archive.import.segment.changed = దిగుమతి జరుగుతుండగా ఒక సెగ్మెంట్ మారింది
 
 journal.cli.journal.archive.import.segment.symlink = సెగ్మెంట్‌లో సింలింక్
 
@@ -870,7 +870,7 @@ journal.cli.journal.archive.publish.cleanup = ఆర్కైవ్ తాత్
 
 journal.cli.journal.archive.publish.createtemp = ఆర్కైవ్ తాత్కాలిక ఫైల్ సృష్టించడం: { $detail }
 
-journal.cli.journal.archive.publish.publish = గమ్యస్థానంలో ఆర్కైవ్‌ను సేవ్ చేయడం: { $detail }
+journal.cli.journal.archive.publish.publish = ఆర్కైవ్‌ను దాని గమ్యంలో సేవ్ చేయడం: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = ఆర్కైవ్ డైరెక్టరీ సింక్: { $detail }
 
@@ -2242,7 +2242,7 @@ journal.cli.sol.help.command.settings.keys.set = జర్నల్ కాన్
 
 journal.cli.sol.help.command.settings.keys.show = సెట్ చేసిన API కీ స్థితి చూపండి.
 
-journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ డిఫాల్ట్‌గా సేవ్ చేయకుండా తనిఖీ చేయండి.
+journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ తనిఖీ చేయండి. డిఫాల్ట్‌గా ఫలితాలు సేవ్ కావు.
 
 journal.cli.sol.help.command.settings.processing.set = వాయిదా ప్రాసెసింగ్ మోడ్, క్యూలోని పనులు పూర్తి చేసే సమయం సెట్ చేయండి.
 
@@ -3423,7 +3423,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }సగటు విరామ
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }చివరిగా కనిపించింది: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }నిశ్శబ్దంగా ఉన్నప్పటి నుండి: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }చివరి సంప్రదింపు తర్వాత గడిచిన రోజులు: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3437,7 +3437,7 @@ journal.cli.sol.profile.name = పేరు: { $value }
 
 journal.cli.sol.profile.not.found = ప్రొఫైల్ దొరకలేదు: { $name }
 
-journal.cli.sol.profile.quiet = నిశ్శబ్దంగా ఉన్నప్పటి నుండి: { $value }
+journal.cli.sol.profile.quiet = చివరి సంప్రదింపు తర్వాత గడిచిన రోజులు: { $value }
 
 journal.cli.sol.profile.type = రకం: { $value }
 

@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for archive publish publish.",
-  "context": "Journal command-line text for archive publish publish.",
+  "context": "Names the step that failed while exporting the journal to an archive file: moving the finished file to the place the owner chose. The file stays on the owner's own storage. Nothing is made public.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "549236b83bc2bb242dcd45d19ae985c33fc7d5060f7d0fffefd3ba4a52bd1fe8",
+  "source_revision": "be7634862527ea190a2281418ea8fa084a9323a9b8c24fc07c69fc323ecc013c",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

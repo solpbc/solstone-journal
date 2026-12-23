@@ -1841,9 +1841,9 @@ journal.window.entities.tooltip.last.mentioned.full.day = ultima menzione: { $da
 journal.window.entities.tooltip.last.mentioned.short.day = ultima menzione { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    [one] { $mentions } giorno con menzioni negli ultimi 30 giorni
-    [many] { $mentions } di giorni con menzioni negli ultimi 30 giorni
-   *[other] { $mentions } giorni con menzioni negli ultimi 30 giorni
+    [one] { $mentions } giorno con almeno un rilevamento negli ultimi 30 giorni
+    [many] { $mentions } di giorni con almeno un rilevamento negli ultimi 30 giorni
+   *[other] { $mentions } giorni con almeno un rilevamento negli ultimi 30 giorni
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = questa entità è nascosta

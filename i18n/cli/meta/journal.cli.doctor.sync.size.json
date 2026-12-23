@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for sync size.",
-  "context": "Journal command-line text for sync size.",
+  "context": "An item in the journal's folder is larger than the check will read. \"kind\" is what the item is, such as \"regular file\". \"limit\" is a number of bytes.",
   "bundles": [
     "journal-cli"
   ],
@@ -23,7 +23,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "60969f100cb550a0bd94e213ff633542a63754e5400eaf53742c71b6241222de",
+  "source_revision": "576363bb51dc01a251ae2b06f9bfadfe5fd69cfa008461df8bdca6ff59148ffe",
   "max_length": 140,
   "risk": "routine",
   "auto_merge": true,

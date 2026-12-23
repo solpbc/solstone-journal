@@ -1164,9 +1164,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = nommer les person
 
 journal.cli.maintenance.description.speakers.backfill.pool = mettre à jour la liste des voix à partir de l’audio déjà transcrit, puis rechercher ta voix.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Trouver les paires de voix candidates denses pour les suggestions.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = trouver, pour la vue suggestions, les paires de voix qui pourraient être celles d’une même personne.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolider les voix candidates denses.
+journal.cli.maintenance.description.speakers.consolidate.pool = fusionner les voix sans nom qui semblent être celles d’une même personne.
 
 journal.cli.maintenance.description.speakers.discover.voices = Actualiser le cache de découverte des voix récurrentes.
 

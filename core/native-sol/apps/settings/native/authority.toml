@@ -94,7 +94,7 @@ params = []
 [[entries]]
 path = ["settings", "keys", "validate"]
 kind = "command"
-help = "Validate all configured API keys without persisting by default."
+help = "Validate all configured API keys without saving the results by default."
 operation_id = "settings.keys.validate"
 entry_type = "http"
 method = "GET"

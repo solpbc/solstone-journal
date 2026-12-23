@@ -1,12 +1,12 @@
 {
   "description": "Link label in the post-import Body pin offer bar.",
-  "context": "Journal window. Link label in the post-import Body pin offer bar.",
+  "context": "\"body view\" is the page of the journal window named \"body\" in the side rail, which shows sleep, workouts and measurements. Word it so it can only mean that page, never the owner's body. Use the same page name as \"journal.window.import.link.label.see.it.in.the.body.app\".",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "5b56ef2bd719f627670fd7d149e75ed2b7299358695a15fe53e36b0281ece1c3",
+  "source_revision": "e883a77a6e1923a1a7ad2cd191d977e2122a3fe410fcdda76012322027a2f6eb",
   "max_length": 80,
   "risk": "routine",
   "auto_merge": true,

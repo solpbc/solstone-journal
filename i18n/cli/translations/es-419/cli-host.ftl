@@ -58,7 +58,7 @@ journal.cli.doctor.client.transport.refusal.healthy = ningún dispositivo tuvo s
 
 journal.cli.doctor.client.transport.refusal.repair = esta conexión está ocupada, no se perdió; repórtalo si sigue pasando
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = no se pudo encontrar el directorio base de la cuenta: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = no se pudo encontrar tu directorio personal: { $error }
 
 journal.cli.doctor.config.dir.readable.config.writable = se puede escribir en el directorio personal y en el directorio de configuración del servicio ({ $path })
 
@@ -70,7 +70,7 @@ journal.cli.doctor.config.dir.readable.config.will.create = se puede escribir en
 
 journal.cli.doctor.config.dir.readable.config.unwritable = no se puede escribir en el directorio de configuración del servicio: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.windows = el directorio base de la cuenta de Windows solo se puede leer en Windows
+journal.cli.doctor.config.dir.readable.owner.windows = un directorio personal de Windows solo se puede leer en Windows
 
 journal.cli.doctor.config.restore = repara o restaura { $config_file } desde una copia de seguridad
 
@@ -904,7 +904,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
 }
 
-journal.cli.doctor.durability.heading.aside = registros internos apartados ({ $count }):
+journal.cli.doctor.durability.heading.aside = archivos internos apartados ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = ejecuciones cerradas por un inicio posterior ({ $count }):
 
@@ -1106,7 +1106,7 @@ journal.cli.doctor.sync.reason.oversized = el archivo regular tiene { $size } by
 
 journal.cli.doctor.sync.reason.read = no se pudo leer el archivo observado
 
-journal.cli.doctor.sync.size = la entrada supera el límite de lectura del directorio plano: { $path } es { $kind }, { $size } bytes superan { $limit }
+journal.cli.doctor.sync.size = no se puede revisar porque es demasiado grande: { $path } ({ $kind }) tiene { $size } bytes y supera el límite de { $limit }
 
 journal.cli.doctor.sync.symlink = un descendiente del directorio plano es un enlace simbólico: { $path }
 
@@ -1561,7 +1561,7 @@ journal.cli.host.check.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: se rechazó la admisión de identidad: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: se rechazó el directorio base de la cuenta para la identidad de instalación: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: no se pudo usar tu directorio personal: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: se rechazó la raíz de la identidad: { $error }
 
@@ -2231,7 +2231,11 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = Se quitó el
 
 journal.cli.host.mcp.permission.connection = Conexión: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = Evaluación: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] Estado: en pausa
+        [active] Estado: activa
+       *[unknown] Estado: desconocido
+    }
 
 journal.cli.host.mcp.permission.generation = Generación: { $generation }
 
@@ -3057,7 +3061,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = no se pu
 
 journal.cli.host.windows.service.could.not.load.installation.binding = no se pudo cargar la asociación de instalación: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = no se pudo localizar el directorio base del usuario: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = no se pudo encontrar tu directorio personal: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = no se pudo preparar la reanudación del servicio al iniciar sesión en { $literal_windows }: { $error }
 
@@ -3189,7 +3193,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = la solicitu
 
 journal.cli.host.windows.service.task.xml.readback.missing = falta el XML leído de la tarea
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = la fachada solstone.exe instalada no está disponible
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = falta el archivo solstone.exe instalado
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = la tarea registrada no tiene una definición legible
 
@@ -3563,11 +3567,23 @@ journal.cli.doctor.parakeet.helper.unreachable = no se puede conectar con el aux
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } viene con el diario. antes de que ese componente pueda ejecutarse, tu diario descarga el modelo de habla ({ $literal_4 }) desde { $literal_2 } en la caché de proveedores de este diario. consulta { $literal_1 }.
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }lectura: facetas ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }generación: { $generation }{ $tab }estado: en pausa{ $tab }lectura: facetas ({ $facets })
+        [active] { $connection }{ $tab }generación: { $generation }{ $tab }estado: activa{ $tab }lectura: facetas ({ $facets })
+       *[unknown] { $connection }{ $tab }generación: { $generation }{ $tab }estado: desconocido{ $tab }lectura: facetas ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }sin permiso de lectura
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }generación: { $generation }{ $tab }estado: en pausa{ $tab }sin permiso de lectura
+        [active] { $connection }{ $tab }generación: { $generation }{ $tab }estado: activa{ $tab }sin permiso de lectura
+       *[unknown] { $connection }{ $tab }generación: { $generation }{ $tab }estado: desconocido{ $tab }sin permiso de lectura
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }lectura: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }generación: { $generation }{ $tab }estado: en pausa{ $tab }lectura: { $literal_whole_journal }
+        [active] { $connection }{ $tab }generación: { $generation }{ $tab }estado: activa{ $tab }lectura: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }generación: { $generation }{ $tab }estado: desconocido{ $tab }lectura: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.read.no.read.permission.configured = Lectura:{ $space_7 }no hay un permiso de lectura configurado
 

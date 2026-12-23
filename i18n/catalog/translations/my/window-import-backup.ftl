@@ -480,7 +480,7 @@ journal.window.backup.copy.offload.prepare.hint = စစ်ဆေးရန် �
 
 journal.window.backup.copy.offload.reason.unavailable = အကြောင်းရင်းကို ဤနေရာတွင် မကြည့်နိုင်ပါ။
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = ဤဖိုင်များ ပြန်ယူရန် လိုသည့် စုစည်းဖိုင်ကို အရန်မိတ္တူမှတ်တမ်းက မဖော်ပြပါ။
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = ဤဖိုင်များ မည်သည့် အရန်သိမ်း သိုလှောင်ရာတွင် ရှိသည်ကို အရန်မိတ္တူမှတ်တမ်းက မဖော်ပြပါ။
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = ပြန်ရယူကီး သို့မဟုတ် အထောက်အထားများကို ကုဒ်ဝှက် အရန်သိမ်းစနစ်က လက်မခံပါ။
 
@@ -2132,19 +2132,19 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူကို သာမန် မှတ်သားထားသည့် အရာအဖြစ် ထည့်ထားသည်။
 
-journal.window.import.detail.merge.owner.collision.staged = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူကို ပေါင်းစည်းရန် ရွေးထားပြီး ယခု မထည့်ခဲ့ပါ။
+journal.window.import.detail.merge.owner.collision.staged = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူ၏ အချက်အလက်ကို ဆိုင်းထားပြီး မထည့်ခဲ့ပါ။
 
 journal.window.import.detail.merge.skipped = { $quantity ->
     *[other] { $count } ခု ကျော်သွားသည်
 }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-    *[other] { $count } ခု ပြင်ဆင်ထားသည်
-}
+       *[other] { $count } ခု ဆိုင်းထားပြီး မထည့်ခဲ့ပါ
+    }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-    *[other] နောက်ထပ် { $count } ခု ပြင်ဆင်ထားသည်
-}
+       *[other] နောက်ထပ် { $count } ခု ဆိုင်းထားသည်
+    }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
 
@@ -3637,7 +3637,7 @@ journal.window.import.strings.setting.setting = ဆက်တင်
 
 journal.window.import.strings.source.source = ရင်းမြစ်
 
-journal.window.import.strings.staged.entities.staged.entities = ပေါင်းစည်းရန် ရွေးထားသည့် အရာများ
+journal.window.import.strings.staged.entities.staged.entities = မှတ်သားထားသည့် အရာများ (ဆိုင်းထားပြီး မထည့်ခဲ့ပါ)
 
 journal.window.import.strings.staging.staging = ကြိုတင်ပြင်ဆင်မှု
 

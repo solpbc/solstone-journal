@@ -1081,7 +1081,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = sugerencias de nombres de hablantes
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = borrado de la papelera
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = borrado de elementos de la papelera con plazo vencido
 
 journal.window.health.section.heading.backup = copia de seguridad
 

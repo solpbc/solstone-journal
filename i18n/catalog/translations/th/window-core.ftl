@@ -2923,7 +2923,7 @@ journal.window.more.window.explanation.what.your.journal.keeps = สิ่งท
 journal.window.more.window.explanation.your.days.as.your.journal.holds = เรื่องราวในแต่ละวันที่ journal ของคุณเก็บไว้
 
 journal.window.pin.offer.action.pin = { $view ->
-    [body] ปักหมุดร่างกาย
+    [body] ปักหมุดหน้าร่างกาย
     [map] ปักหมุดแผนที่
     [speakers] ปักหมุดผู้พูด
    *[other] ปักหมุด { $view_name }
@@ -2948,7 +2948,7 @@ journal.window.pin.offer.not.now = ไว้ทีหลัง
 journal.window.pin.offer.open.body = เปิดหน้าร่างกาย
 
 journal.window.pin.offer.pinned = { $view ->
-    [body] ปักหมุดร่างกายแล้ว
+    [body] ปักหมุดหน้าร่างกายแล้ว
     [map] ปักหมุดแผนที่แล้ว
     [speakers] ปักหมุดผู้พูดแล้ว
    *[other] ปักหมุด { $view_name } แล้ว

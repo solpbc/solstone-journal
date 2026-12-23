@@ -138,7 +138,7 @@ journal.cli.doctor.client.transport.refusal.healthy = no devices had requests tu
 
 journal.cli.doctor.client.transport.refusal.repair = this is a busy connection, not a lost one; report it if it keeps happening
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = could not locate the owner base: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = could not find your home directory: { $error }
 
 journal.cli.doctor.config.dir.readable.config.writable = home and service config dir are writable ({ $path })
 
@@ -150,7 +150,7 @@ journal.cli.doctor.config.dir.readable.config.will.create = home is writable; in
 
 journal.cli.doctor.config.dir.readable.config.unwritable = service config directory is not writable: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.windows = the Windows owner base is only readable on Windows
+journal.cli.doctor.config.dir.readable.owner.windows = a Windows home directory can only be read on Windows
 
 journal.cli.doctor.config.restore = repair or restore { $config_file } from a backup
 
@@ -901,7 +901,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] generation { $generation } was closed by the start that became generation { $successor } (unix { $time }): { $total } admissions, { $exited } already exited, { $retired } stopped by the journal, { $never } never admitted; the computer had restarted since
 }
 
-journal.cli.doctor.durability.heading.aside = bookkeeping set aside ({ $count }):
+journal.cli.doctor.durability.heading.aside = internal files set aside ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = runs closed by a later start ({ $count }):
 
@@ -1103,7 +1103,7 @@ journal.cli.doctor.sync.reason.oversized = regular file is { $size } bytes, limi
 
 journal.cli.doctor.sync.reason.read = could not read observed file
 
-journal.cli.doctor.sync.size = flat-directory entry exceeds observed-read limit: { $path } is { $kind }, { $size } bytes exceeds { $limit }
+journal.cli.doctor.sync.size = too large to check: { $path } ({ $kind }) is { $size } bytes, over the limit of { $limit }
 
 journal.cli.doctor.sync.symlink = flat-directory descendant is a symlink: { $path }
 
@@ -1882,7 +1882,7 @@ journal.cli.backup.offload.restore.day.required = Provide a day or { $all_flag }
 
 journal.cli.backup.offload.restore.heading = backup offload restore:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = the backup record doesn't identify the archive needed to restore these files
+journal.cli.backup.offload.restore.reason.archive.unbound = the backup record doesn't say which backup repository these files are in
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = your backup isn't set up, so the offloaded files can't be fetched back
 
@@ -2268,11 +2268,11 @@ journal.cli.backup.config.canonical.recovery.length = canonical recovery key mus
 
 journal.cli.backup.config.entropy = could not generate backup key.
 
-journal.cli.backup.config.hosted.delete = could not delete hosted binding.
+journal.cli.backup.config.hosted.delete = could not delete the saved details of your encrypted backup.
 
-journal.cli.backup.config.hosted.read = could not read hosted binding.
+journal.cli.backup.config.hosted.read = could not read the saved details of your encrypted backup.
 
-journal.cli.backup.config.hosted.write = could not save hosted binding.
+journal.cli.backup.config.hosted.write = could not save the details of your encrypted backup.
 
 journal.cli.backup.config.invalid.destination.shape = backup destination must be a { $JSON } object
 
@@ -2306,13 +2306,13 @@ journal.cli.backup.config.recovery.parse = recovery key must contain exactly 64 
 
 journal.cli.backup.config.stored.keys = backup keys must be strings when present
 
-journal.cli.backup.config.teardown.recovery.corrupt = teardown recovery record corrupt or invalid.
+journal.cli.backup.config.teardown.recovery.corrupt = the record of turning off and deleting your backup is damaged or invalid.
 
-journal.cli.backup.config.teardown.recovery.delete = could not delete teardown recovery record.
+journal.cli.backup.config.teardown.recovery.delete = could not delete the record of turning off and deleting your backup.
 
-journal.cli.backup.config.teardown.recovery.read = could not read teardown recovery record.
+journal.cli.backup.config.teardown.recovery.read = could not read the record of turning off and deleting your backup.
 
-journal.cli.backup.config.teardown.recovery.write = could not save teardown recovery record.
+journal.cli.backup.config.teardown.recovery.write = could not save the record of turning off and deleting your backup.
 
 journal.cli.backup.config.unsupported.backend = unsupported backup backend
 
@@ -5264,7 +5264,7 @@ journal.cli.sol.skills.journal.resolved = resolved journal path is not absolute
 
 journal.cli.sol.skills.operation.error = error: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = cannot form owner base at { $path }: { $detail }
+journal.cli.sol.skills.owner.base = could not use { $path } as your home directory: { $detail }
 
 journal.cli.sol.skills.path.absolute = path must be absolute
 
@@ -5876,7 +5876,7 @@ journal.cli.journal.archive.import.log = decision log write failed at { $path }:
 
 journal.cli.journal.archive.import.magic = unrecognized archive magic
 
-journal.cli.journal.archive.import.marker = stream marker update failed after archive content was published: { $detail }; published content was not rolled back
+journal.cli.journal.archive.import.marker = the archive's content is in the journal, but updating the journal's records afterward failed: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -5892,7 +5892,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } is not { $token_utf
 
 journal.cli.journal.archive.import.path.outside = { $path } is outside the journal
 
-journal.cli.journal.archive.import.publish = archive merge publish failed: { $detail }
+journal.cli.journal.archive.import.publish = the archive merge didn't finish: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = this journal merged '{ $source_id }' into '{ $survivor }', and merges can't be undone, so this archive can't be imported
 
@@ -5900,9 +5900,9 @@ journal.cli.journal.archive.import.redirect.facet = this journal had a facet nam
 
 journal.cli.journal.archive.import.segment = segment merge failed at { $path }: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = segment appeared before archive publication
+journal.cli.journal.archive.import.segment.appeared = a segment appeared in the journal while the import was running
 
-journal.cli.journal.archive.import.segment.changed = published archive segment changed
+journal.cli.journal.archive.import.segment.changed = a segment changed while the import was running
 
 journal.cli.journal.archive.import.segment.symlink = symbolic link in segment
 
@@ -5982,7 +5982,7 @@ journal.cli.journal.archive.publish.cleanup = clean archive temporary file: { $d
 
 journal.cli.journal.archive.publish.createtemp = create archive temporary file: { $detail }
 
-journal.cli.journal.archive.publish.publish = publish archive: { $detail }
+journal.cli.journal.archive.publish.publish = save archive at its destination: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = sync archive directory: { $detail }
 
@@ -7718,7 +7718,7 @@ journal.cli.sol.help.command.settings.keys.set = Set an API key in journal confi
 
 journal.cli.sol.help.command.settings.keys.show = Show configured API key status.
 
-journal.cli.sol.help.command.settings.keys.validate = Validate all configured API keys without persisting by default.
+journal.cli.sol.help.command.settings.keys.validate = Validate all configured API keys without saving the results by default.
 
 journal.cli.sol.help.command.settings.processing.set = Set deferred-processing mode and drain window.
 
@@ -9336,7 +9336,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value 
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_days: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -9350,7 +9350,7 @@ journal.cli.sol.profile.name = name: { $value }
 
 journal.cli.sol.profile.not.found = profile not found: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = gone_quiet_days: { $value }
 
 journal.cli.sol.profile.type = type: { $value }
 
@@ -9810,7 +9810,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: identity admission refused: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: identity owner refused: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: could not use your home directory: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: identity root refused: { $error }
 
@@ -10470,17 +10470,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = Cleared perm
 
 journal.cli.host.mcp.permission.connection = Connection: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = Evaluation: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] Status: paused
+        [active] Status: active
+       *[unknown] Status: unknown
+    }
 
 journal.cli.host.mcp.permission.generation = Generation: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }manage connection permissions.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }show this help message and exit{ $line_break }{ $line_break }subcommands:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }show permissions, for every connection or one{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }set one connection's permissions{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }clear one connection's permissions{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: facets ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }generation: { $generation }{ $tab }status: paused{ $tab }read: facets ({ $facets })
+        [active] { $connection }{ $tab }generation: { $generation }{ $tab }status: active{ $tab }read: facets ({ $facets })
+       *[unknown] { $connection }{ $tab }generation: { $generation }{ $tab }status: unknown{ $tab }read: facets ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }no read permission
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }generation: { $generation }{ $tab }status: paused{ $tab }no read permission
+        [active] { $connection }{ $tab }generation: { $generation }{ $tab }status: active{ $tab }no read permission
+       *[unknown] { $connection }{ $tab }generation: { $generation }{ $tab }status: unknown{ $tab }no read permission
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }generation: { $generation }{ $tab }status: paused{ $tab }read: { $literal_whole_journal }
+        [active] { $connection }{ $tab }generation: { $generation }{ $tab }status: active{ $tab }read: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }generation: { $generation }{ $tab }status: unknown{ $tab }read: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = No { $literal_mcp } connection permissions configured.
 
@@ -11333,7 +11349,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = could no
 
 journal.cli.host.windows.service.could.not.load.installation.binding = could not load installation binding: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = could not locate owner base: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = could not find your home directory: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = could not prepare { $literal_windows } sign-in resume: { $error }
 
@@ -11465,7 +11481,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = task reques
 
 journal.cli.host.windows.service.task.xml.readback.missing = task XML readback missing
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = the installed solstone.exe facade is unavailable
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = the installed solstone.exe is missing
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = the registered task has no readable definition
 
@@ -11675,9 +11691,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = name the speakers
 
 journal.cli.maintenance.description.speakers.backfill.pool = catch up the voice list from audio already transcribed, then look for your voice.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Find dense speaker candidate pairs for Suggestions.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = find pairs of voices that may be the same person, for the suggestions view.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolidate dense speaker candidates.
+journal.cli.maintenance.description.speakers.consolidate.pool = merge unnamed voices that sound like the same person.
 
 journal.cli.maintenance.description.speakers.discover.voices = Refresh recurring voice discovery cache.
 
@@ -13575,10 +13591,10 @@ journal.cli.importer.keep.media.failed = couldn't read { $value }. your upload i
 journal.cli.importer.keep.additional = other details found in these notes: { $value }
 
 journal.cli.importer.blog.kept = your journal kept a copy of your blog export
-journal.cli.importer.blog.platform = where did this journal come from?
+journal.cli.importer.blog.platform = where did this blog come from?
 journal.cli.importer.blog.livejournal = LiveJournal
 journal.cli.importer.blog.dreamwidth = Dreamwidth
-journal.cli.importer.blog.other = another journal site
+journal.cli.importer.blog.other = another blog site
 journal.cli.importer.blog.description = bring posts and comments from an old blog into your journal
 journal.cli.importer.blog.yes = yes
 journal.cli.importer.blog.no = no

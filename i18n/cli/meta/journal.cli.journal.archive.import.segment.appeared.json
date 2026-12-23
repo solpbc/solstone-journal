@@ -1,12 +1,12 @@
 {
   "description": "Journal command-line text for archive import segment appeared.",
-  "context": "Journal command-line text for archive import segment appeared.",
+  "context": "Printed when \"solstone journal archive merge\" or an import of a journal archive stops. The archive is a file exported from another journal, and its content is being added to this journal on this computer. Nothing is sent anywhere or made public. Sometimes a path comes before it and sometimes nothing does, so write \"a segment\", not \"this segment\". Something else wrote a segment to the same place first.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "04e3d5625fcfdec73d8ecc4d3976f3627668f45b14aae36958402ba48401f543",
+  "source_revision": "0298ba737b80865d05d01f971b76dd8e269205bbaf9b554230fecdbd543e01c7",
   "max_length": 75,
   "risk": "routine",
   "auto_merge": true,

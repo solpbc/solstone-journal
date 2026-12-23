@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = คีย์กู้ค�
 
 journal.cli.backup.config.entropy = สร้างคีย์สำรองข้อมูลไม่ได้
 
-journal.cli.backup.config.hosted.delete = ลบการผูกกับบริการที่มีผู้ดูแลไม่ได้
+journal.cli.backup.config.hosted.delete = ลบรายละเอียดที่บันทึกไว้ของข้อมูลสำรองที่เข้ารหัสของคุณไม่ได้
 
-journal.cli.backup.config.hosted.read = อ่านการผูกกับบริการที่มีผู้ดูแลไม่ได้
+journal.cli.backup.config.hosted.read = อ่านรายละเอียดที่บันทึกไว้ของข้อมูลสำรองที่เข้ารหัสของคุณไม่ได้
 
-journal.cli.backup.config.hosted.write = บันทึกการผูกกับบริการที่มีผู้ดูแลไม่ได้
+journal.cli.backup.config.hosted.write = บันทึกรายละเอียดของข้อมูลสำรองที่เข้ารหัสของคุณไม่ได้
 
 journal.cli.backup.config.invalid.destination.shape = ปลายทางของข้อมูลสำรองต้องเป็นออบเจ็กต์ { $JSON }
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = หลังตัดส่วนเ�
 
 journal.cli.backup.config.stored.keys = หากมีคีย์สำรองข้อมูล คีย์ต้องเป็นสตริง
 
-journal.cli.backup.config.teardown.recovery.corrupt = บันทึกการกู้คืนการปิดและลบข้อมูลสำรองเสียหายหรือไม่ถูกต้อง
+journal.cli.backup.config.teardown.recovery.corrupt = บันทึกการปิดและลบข้อมูลสำรองของคุณเสียหายหรือไม่ถูกต้อง
 
-journal.cli.backup.config.teardown.recovery.delete = ลบบันทึกการกู้คืนการปิดและลบข้อมูลสำรองไม่ได้
+journal.cli.backup.config.teardown.recovery.delete = ลบบันทึกการปิดและลบข้อมูลสำรองของคุณไม่ได้
 
-journal.cli.backup.config.teardown.recovery.read = อ่านบันทึกการกู้คืนการปิดและลบข้อมูลสำรองไม่ได้
+journal.cli.backup.config.teardown.recovery.read = อ่านบันทึกการปิดและลบข้อมูลสำรองของคุณไม่ได้
 
-journal.cli.backup.config.teardown.recovery.write = บันทึกข้อมูลการกู้คืนการปิดและลบข้อมูลสำรองไม่ได้
+journal.cli.backup.config.teardown.recovery.write = บันทึกข้อมูลการปิดและลบข้อมูลสำรองของคุณไม่ได้
 
 journal.cli.backup.config.unsupported.backend = ไม่รองรับแบ็กเอนด์สำรองข้อมูล
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = ระบุวันหรื
 
 journal.cli.backup.offload.restore.heading = กู้คืนไฟล์ที่ย้ายออกไปยังข้อมูลสำรอง:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = บันทึกการสำรองข้อมูลไม่ได้ระบุไฟล์เก็บถาวรที่ต้องใช้กู้คืนไฟล์เหล่านี้
+journal.cli.backup.offload.restore.reason.archive.unbound = บันทึกการสำรองข้อมูลไม่ได้ระบุว่าไฟล์เหล่านี้อยู่ในที่เก็บข้อมูลสำรองใด
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = คุณยังไม่ได้ตั้งค่าการสำรองข้อมูล จึงเรียกไฟล์ที่ย้ายออกกลับมาไม่ได้
 
@@ -898,11 +898,11 @@ journal.cli.importer.blog.originals = เก็บสำเนาของสื
 
 journal.cli.importer.blog.orphans = การตอบกลับที่ไม่มีโพสต์ตรงกันในไฟล์ส่งออกนี้: { $value }
 
-journal.cli.importer.blog.other = เว็บไซต์บันทึกออนไลน์อื่น
+journal.cli.importer.blog.other = เว็บไซต์บล็อกอื่น
 
 journal.cli.importer.blog.partial = ดำเนินการต่อโดยไม่รวมรายการด้านบนไหม?
 
-journal.cli.importer.blog.platform = บันทึกออนไลน์นี้มาจากเว็บไซต์ใด?
+journal.cli.importer.blog.platform = บล็อกนี้มาจากเว็บไซต์ใด?
 
 journal.cli.importer.blog.reply = ตอบกลับ
 

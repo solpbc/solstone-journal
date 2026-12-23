@@ -1,12 +1,12 @@
 {
   "description": "strings staged_entities in the journal's import view.",
-  "context": "Journal window, import view. strings staged_entities.",
+  "context": "An archive merge holds back a person or thing it can't match safely: it is saved in a separate folder and NOT added to the journal. Do not use a word that means prepared, ready, selected or scheduled. Heading above a list of their names.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "6a723b3fba7cffd560c6608b9661d0557ab4daff19a044c842449facd5db7dd5",
+  "source_revision": "3d68d9638431b6d4181d75f77da3b740952e53a6366dba06ef0478258ed2f4ac",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

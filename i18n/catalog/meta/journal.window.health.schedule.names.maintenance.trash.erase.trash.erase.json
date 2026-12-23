@@ -1,12 +1,12 @@
 {
   "description": "Schedule names 'maintenance:trash:erase' in the journal's health view.",
-  "context": "Journal window, health view. Schedule names 'maintenance:trash:erase'.",
+  "context": "Name of a scheduled task on the status page, in a list beside \"backup cleanup\" and \"log cleanup\". The task permanently erases only the things in the trash whose waiting days are over. It never empties the whole trash.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "cb41ea09c024bc2756c4d995b738c046e23baba1aeeb1adc2bcc686ca1f51565",
+  "source_revision": "bc7fcc93cd36708c11f525b96cd3c7501dfa8ef82eabbd41e042642ce1e5ebf8",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

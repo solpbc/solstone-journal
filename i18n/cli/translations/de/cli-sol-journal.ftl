@@ -151,7 +151,7 @@ journal.cli.journal.archive.import.log = das Entscheidungsprotokoll bei { $path 
 
 journal.cli.journal.archive.import.magic = unbekannte Archivsignatur
 
-journal.cli.journal.archive.import.marker = der Archivinhalt wurde eingespielt und nicht zurückgesetzt. Die Markierung des Datenstroms ließ sich nicht aktualisieren: { $detail }
+journal.cli.journal.archive.import.marker = der Archivinhalt ist im Journal, aber die anschließende Aktualisierung der Datensätze des Journals ist nicht gelungen: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -167,7 +167,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } ist nicht { $token_
 
 journal.cli.journal.archive.import.path.outside = { $path } liegt außerhalb des Journals
 
-journal.cli.journal.archive.import.publish = das Einspielen der Archivzusammenführung ist fehlgeschlagen: { $detail }
+journal.cli.journal.archive.import.publish = die Archivzusammenführung wurde nicht abgeschlossen: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = dieses Journal hat '{ $source_id }' in '{ $survivor }' zusammengeführt, und Zusammenführungen lassen sich nicht rückgängig machen, deshalb kann dieses Archiv nicht importiert werden
 
@@ -175,9 +175,9 @@ journal.cli.journal.archive.import.redirect.facet = dieses Journal hatte eine Fa
 
 journal.cli.journal.archive.import.segment = das Segment bei { $path } konnte nicht zusammengeführt werden: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = das Segment erschien vor dem Einspielen des Archivs
+journal.cli.journal.archive.import.segment.appeared = während des Imports ist im Journal ein Segment aufgetaucht
 
-journal.cli.journal.archive.import.segment.changed = das eingespielte Archivsegment hat sich geändert
+journal.cli.journal.archive.import.segment.changed = während des Imports hat sich ein Segment geändert
 
 journal.cli.journal.archive.import.segment.symlink = Symlink im Segment
 
@@ -3042,7 +3042,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }durchschnittliches Intervall
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }zuletzt gesehen: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }inaktiv seit (Tage): { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }Tage seit dem letzten Kontakt: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3056,7 +3056,7 @@ journal.cli.sol.profile.name = Name: { $value }
 
 journal.cli.sol.profile.not.found = Profil nicht gefunden: { $name }
 
-journal.cli.sol.profile.quiet = inaktiv seit (Tage): { $value }
+journal.cli.sol.profile.quiet = Tage seit dem letzten Kontakt: { $value }
 
 journal.cli.sol.profile.type = Typ: { $value }
 
@@ -3150,7 +3150,7 @@ journal.cli.sol.skills.journal.resolved = der aufgelöste Journal-Pfad ist nicht
 
 journal.cli.sol.skills.operation.error = Fehler: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = Basisverzeichnis unter { $path } konnte nicht eingerichtet werden: { $detail }
+journal.cli.sol.skills.owner.base = { $path } konnte nicht als dein Home-Verzeichnis verwendet werden: { $detail }
 
 journal.cli.sol.skills.path.absolute = der Pfad muss absolut sein
 

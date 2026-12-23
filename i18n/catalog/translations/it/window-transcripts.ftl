@@ -617,7 +617,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = suggerimenti di nomi dei parlanti
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = cancellazione del cestino
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = cancellazione degli elementi scaduti nel cestino
 
 journal.window.health.schedule.next.duration = tra { $duration }
 

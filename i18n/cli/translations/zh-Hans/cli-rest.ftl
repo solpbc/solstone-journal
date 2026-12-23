@@ -1164,9 +1164,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = 不用模型，�
 
 journal.cli.maintenance.description.speakers.backfill.pool = 根据已经转写的音频补齐声音列表，然后寻找你的声音。
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = 为“建议”查找高密度的说话人候选对。
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = 将可能来自同一个人的声音两两配对，供“建议”视图显示。
 
-journal.cli.maintenance.description.speakers.consolidate.pool = 合并高密度的说话人候选项。
+journal.cli.maintenance.description.speakers.consolidate.pool = 合并听起来像同一个人的未命名声音。
 
 journal.cli.maintenance.description.speakers.discover.voices = 刷新常见声音的发现缓存。
 

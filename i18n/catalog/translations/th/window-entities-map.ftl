@@ -1613,7 +1613,7 @@ journal.window.entities.tooltip.last.mentioned.full.day = กล่าวถึ�
 journal.window.entities.tooltip.last.mentioned.short.day = กล่าวถึงล่าสุด { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    *[other] กล่าวถึงใน { $mentions } วัน: จำนวนวันที่ตรวจพบในช่วง 30 วันที่ผ่านมา
+    *[other] ตรวจพบใน { $mentions } วันจาก 30 วันที่ผ่านมา
 }
 
 journal.window.entities.tooltip.this.entity.is.hidden = ซ่อนเอนทิตีนี้อยู่

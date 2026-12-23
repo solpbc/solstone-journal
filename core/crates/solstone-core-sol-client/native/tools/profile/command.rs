@@ -463,7 +463,7 @@ mod tests {
                 "  last_seen: 20261010".to_string(),
                 "  recent_interactions_count_30d: 2".to_string(),
                 "  avg_interval_days: 3.0".to_string(),
-                "  gone_quiet_since: None".to_string(),
+                "  gone_quiet_days: None".to_string(),
             ]
         );
     }

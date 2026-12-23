@@ -855,7 +855,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = 说话人名称建议
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = 回收站抹掉
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = 抹掉回收站中已过期的内容
 
 journal.window.health.schedule.next.duration = { $duration }后
 

@@ -3120,19 +3120,19 @@ journal.window.more.window.explanation.what.your.journal.keeps = आपका �
 journal.window.more.window.explanation.your.days.as.your.journal.holds = आपके दिन, जैसे आपका जर्नल उन्हें रखता है
 
 journal.window.pin.offer.action.pin = { $view ->
-    [body] "शरीर" पिन करें
-    [map] मैप पिन करें
+    [body] "शरीर" व्यू पिन करें
+    [map] "मैप" पिन करें
     [speakers] "वक्ता" पिन करें
-   *[other] { $view_name } पिन करें
+   *[other] "{ $view_name }" पिन करें
 }
 
 journal.window.pin.offer.body.text = अब आपके जर्नल के "शरीर" व्यू में प्रविष्टियाँ हैं।
 
 journal.window.pin.offer.experiences.text = अब आपके जर्नल में अनुभव हैं।
 
-journal.window.pin.offer.import.apple.text = आपकी Apple Health एक्सपोर्ट फ़ाइल से "शरीर" में प्रविष्टियाँ आई हैं।
+journal.window.pin.offer.import.apple.text = आपकी Apple Health एक्सपोर्ट फ़ाइल से "शरीर" व्यू में प्रविष्टियाँ आई हैं।
 
-journal.window.pin.offer.import.strava.text = आपकी Strava एक्सपोर्ट फ़ाइल से "शरीर" में प्रविष्टियाँ आई हैं।
+journal.window.pin.offer.import.strava.text = आपकी Strava एक्सपोर्ट फ़ाइल से "शरीर" व्यू में प्रविष्टियाँ आई हैं।
 
 journal.window.pin.offer.items.text = अब आपके जर्नल में प्रकार के हिसाब से देखने के लिए आइटम हैं।
 
@@ -3142,13 +3142,13 @@ journal.window.pin.offer.map.text = अब आपके जर्नल के �
 
 journal.window.pin.offer.not.now = अभी नहीं
 
-journal.window.pin.offer.open.body = "शरीर" खोलें
+journal.window.pin.offer.open.body = "शरीर" व्यू खोलें
 
 journal.window.pin.offer.pinned = { $view ->
-    [body] "शरीर" पिन हो गया।
-    [map] मैप पिन हो गया।
+    [body] "शरीर" व्यू पिन हो गया।
+    [map] "मैप" पिन हो गया।
     [speakers] "वक्ता" पिन हो गया।
-   *[other] { $view_name } पिन हो गया।
+   *[other] "{ $view_name }" व्यू पिन हो गया।
 }
 
 journal.window.pin.offer.speakers.named.text = अब आपके जर्नल के "वक्ता" व्यू में आवाज़ें हैं।

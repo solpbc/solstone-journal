@@ -1,6 +1,6 @@
 {
   "description": "Import progress for recordings held for review, with a link to Status.",
-  "context": "Journal window. Import progress for recordings held for review, with a link to Status.",
+  "context": "Journal window. How many segments of an import are held for review, with a link to the status page. It follows \"3 of 5 segments ready to find\" on the same line, so words that agree with a noun agree with \"segment\".",
   "bundles": [
     "journal-window"
   ],

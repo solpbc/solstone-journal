@@ -2205,8 +2205,8 @@ journal.window.entities.tooltip.last.mentioned.full.day = last mentioned: { $day
 journal.window.entities.tooltip.last.mentioned.short.day = last mentioned { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-        [one] { $mentions } mention: days detected in the last 30 days
-       *[other] { $mentions } mentions: days detected in the last 30 days
+        [one] detected on { $mentions } day in the last 30 days
+       *[other] detected on { $mentions } days in the last 30 days
     }
 
 journal.window.entities.tooltip.view.in.facet = Click to view in { $facet_name }
@@ -4165,7 +4165,7 @@ journal.window.import.detail.merge.entities.merged = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = this journal belongs to { $journal_owner }, and the imported journal marks { $archive_owner } as its owner. this journal's owner is unchanged; the other person came in as a regular entity.
 
-journal.window.import.detail.merge.owner.collision.staged = this journal belongs to { $journal_owner }, and the imported journal marks { $archive_owner } as its owner. this journal's owner is unchanged; the other person was staged and wasn't added.
+journal.window.import.detail.merge.owner.collision.staged = this journal belongs to { $journal_owner }, and the imported journal marks { $archive_owner } as its owner. this journal's owner is unchanged; the other person's details were held back and weren't added.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
     [one] { $count } skipped
@@ -4178,14 +4178,14 @@ journal.window.import.detail.merge.imports.skipped = { $quantity ->
 }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-    [one] { $count } staged
-   *[other] { $count } staged
-}
+        [one] { $count } held back, not added
+       *[other] { $count } held back, not added
+    }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-    [one] { $count } more staged
-   *[other] { $count } more staged
-}
+        [one] { $count } more held back
+       *[other] { $count } more held back
+    }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
 
@@ -8540,7 +8540,7 @@ journal.window.backup.copy.offload.prepare.hint = prepare encrypted copies for r
 
 journal.window.backup.copy.offload.reason.unavailable = the reason isn't available here.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = the backup record doesn't identify the archive needed to restore these files.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = the backup record doesn't say which backup repository these files are in.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = encrypted backup rejected the recovery key or credentials.
 
@@ -11319,7 +11319,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = speaker name suggestions
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = trash erase
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = erasing expired trash
 
 journal.window.health.section.heading.backup = backup
 
@@ -21119,7 +21119,7 @@ journal.window.import.strings.setting.setting = setting
 
 journal.window.import.strings.source.source = source
 
-journal.window.import.strings.staged.entities.staged.entities = staged entities
+journal.window.import.strings.staged.entities.staged.entities = entities held back, not added
 
 journal.window.import.strings.staging.staging = staging
 
@@ -24519,7 +24519,7 @@ journal.window.shell.badge.review = ({ $count } to review)
 
 journal.window.shell.badge.uncertain = (status unconfirmed)
 
-journal.window.pin.offer.body.text = your journal now has entries in body.
+journal.window.pin.offer.body.text = your journal now has entries in the body view.
 
 journal.window.pin.offer.map.text = your journal now has places in map.
 
@@ -24529,25 +24529,25 @@ journal.window.pin.offer.speakers.text = your journal now has unnamed voices in 
 
 journal.window.pin.offer.speakers.named.text = your journal now has voices in speakers.
 
-journal.window.pin.offer.import.apple.text = your Apple Health export added entries to body.
+journal.window.pin.offer.import.apple.text = your Apple Health export added entries to the body view.
 
-journal.window.pin.offer.import.strava.text = your Strava export added entries to body.
+journal.window.pin.offer.import.strava.text = your Strava export added entries to the body view.
 
-journal.window.pin.offer.open.body = open body
+journal.window.pin.offer.open.body = open body view
 
 journal.window.pin.offer.not.now = not now
 
 journal.window.pin.offer.undo = undo
 
 journal.window.pin.offer.action.pin = { $view ->
-        [body] pin body
+        [body] pin body view
         [map] pin map
         [speakers] pin speakers
        *[other] pin { $view_name }
     }
 
 journal.window.pin.offer.pinned = { $view ->
-        [body] body is pinned.
+        [body] the body view is pinned.
         [map] map is pinned.
         [speakers] speakers is pinned.
        *[other] { $view_name } is pinned.

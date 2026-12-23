@@ -970,7 +970,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = Vorschläge für Sprechernamen
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = Papierkorb endgültig löschen
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = endgültiges Löschen abgelaufener Papierkorbinhalte
 
 journal.window.health.schedule.next.duration = in { $duration }
 

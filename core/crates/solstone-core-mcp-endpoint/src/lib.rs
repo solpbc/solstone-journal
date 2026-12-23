@@ -165,6 +165,32 @@ pub use permissions::{
     resolve_permission_facet_names, resolve_permission_facet_names_for,
 };
 
+/// Whether requests from this connection are refused as paused right now: the
+/// owner paused it, or its sign-in went unused too long. This is the check the
+/// server makes; the stored `evaluation` word is not. `Err` when it can't be
+/// read, or when no credential for the connection is left: the server refuses
+/// that one before it looks for a pause.
+pub fn connection_paused(journal_root: &std::path::Path, connection: &str) -> Result<bool, String> {
+    let has_credential = match connection.split_once(':') {
+        Some(("bearer", id)) => TokenStore::open(journal_root)
+            .list()
+            .map_err(|e| e.to_string())?
+            .iter()
+            .any(|token| token.id == id),
+        Some(("oauth", id)) => OAuthStore::open(journal_root)
+            .grant_refresh_expires_at(id)
+            .map_err(|e| e.to_string())?
+            .is_some(),
+        _ => false,
+    };
+    if !has_credential {
+        return Err(format!("no credential for {connection}"));
+    }
+    server::check_connection_pause(journal_root, connection)
+        .map(|pause| pause.is_some())
+        .map_err(|e| e.to_string())
+}
+
 /// Ensure pre-upgrade MCP connections have their tile access recorded once in `agent-state.json`.
 pub fn ensure_tile_permission_migrated(journal_root: &std::path::Path) -> Result<(), String> {
     agent_state::ensure_tile_permission_migrated(journal_root, false).map_err(|e| e.to_string())

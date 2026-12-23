@@ -7323,6 +7323,17 @@ mod tests {
             "idle refresh must not write owner_pause or attempt entries: {state_after_b:?}"
         );
 
+        // What the owner is told matches what the server does: B is paused, A is not.
+        let connection_b = format!("oauth:{}", tokens_b.token_id);
+        assert_eq!(
+            crate::connection_paused(journal_a.path(), &format!("oauth:{}", tokens_a.token_id)),
+            Ok(false)
+        );
+        assert_eq!(
+            crate::connection_paused(journal_b.path(), &connection_b),
+            Ok(true)
+        );
+
         // A second refresh at start+60 days still returns Ok and leaves refresh_expires_at at start+30 days.
         set_now((start + SignedDuration::from_hours(24 * 60)).as_second());
         let refreshed_b2 = store_b
@@ -7349,6 +7360,10 @@ mod tests {
                 .unwrap(),
             Some(now_60 + SignedDuration::from_secs(super::REFRESH_TTL_SECS))
         );
+        assert_eq!(
+            crate::connection_paused(journal_b.path(), &connection_b),
+            Ok(false)
+        );
     }
 
     #[test]
@@ -7373,7 +7388,9 @@ mod tests {
 
         let conn = format!("oauth:{}", tokens.token_id);
         let random = crate::tokens::SystemRandomSource;
+        assert_eq!(crate::connection_paused(journal.path(), &conn), Ok(false));
         crate::agent_state::set_owner_pause(journal.path(), &conn, start, &random).unwrap();
+        assert_eq!(crate::connection_paused(journal.path(), &conn), Ok(true));
 
         let recorded_expiry = store.grant_refresh_expires_at(&tokens.token_id).unwrap();
 

@@ -1613,8 +1613,8 @@ journal.window.entities.tooltip.last.mentioned.full.day = 最近提到：{ $day 
 journal.window.entities.tooltip.last.mentioned.short.day = 最近提到 { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    *[other] { $mentions } 次提及：过去 30 天内检测到该名称的天数
-}
+       *[other] 过去 30 天内有 { $mentions } 天检测到该实体
+    }
 
 journal.window.entities.tooltip.this.entity.is.hidden = 此实体已隐藏
 

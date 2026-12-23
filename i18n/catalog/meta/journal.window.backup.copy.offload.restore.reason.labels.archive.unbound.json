@@ -1,12 +1,12 @@
 {
   "description": "Backup archive unbound in the journal's backup view.",
-  "context": "Journal window, backup view. Backup archive unbound.",
+  "context": "Why files moved out to the backup can't be brought back. \"backup repository\" is the store the encrypted backup is kept in, as in \"journal.window.backup.copy.offload.restore.reason.labels.repo.missing\". It is not a compressed file.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "304b985b61c1d4125235212d704a7a0f656ad31f4ee128c5f9dd64f65f9f26ce",
+  "source_revision": "23143a6b6c8813f33ad53a53b111197eff1ebb52c7f3533d8f5257e2d714bc48",
   "max_length": 107,
   "risk": "routine",
   "auto_merge": true,

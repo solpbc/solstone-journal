@@ -506,7 +506,7 @@ journal.window.backup.copy.offload.prepare.hint = prepara copie cifrate da rived
 
 journal.window.backup.copy.offload.reason.unavailable = il motivo non è disponibile qui.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = il registro del backup non identifica l'archivio compresso necessario per ripristinare questi file.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = il registro del backup non indica in quale repository di backup si trovano questi file.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = il backup cifrato ha rifiutato la chiave di ripristino o le credenziali.
 
@@ -1682,7 +1682,7 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = questo diario appartiene a { $journal_owner }, e il diario importato indica { $archive_owner } come suo titolare. il titolare di questo diario non cambia; l'altra persona è entrata come entità normale.
 
-journal.window.import.detail.merge.owner.collision.staged = questo diario appartiene a { $journal_owner } e quello importato indica { $archive_owner } come titolare. chi possiede questo diario resta la stessa persona. l'altra è stata preparata per l'importazione e non è stata aggiunta.
+journal.window.import.detail.merge.owner.collision.staged = questo diario appartiene a { $journal_owner } e quello importato indica { $archive_owner } come titolare. chi possiede questo diario resta la stessa persona. i dati dell'altra persona sono stati trattenuti e non sono stati aggiunti.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
     [one] { $count } saltato
@@ -1691,16 +1691,16 @@ journal.window.import.detail.merge.skipped = { $quantity ->
 }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-    [one] { $count } preparata
-    [many] { $count } preparate
-   *[other] { $count } preparate
-}
+        [one] { $count } trattenuta, non aggiunta
+        [many] { $count } trattenute, non aggiunte
+       *[other] { $count } trattenute, non aggiunte
+    }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-    [one] { $count } altra preparata
-    [many] { $count } altre preparate
-   *[other] { $count } altre preparate
-}
+        [one] { $count } altra trattenuta
+        [many] { $count } altre trattenute
+       *[other] { $count } altre trattenute
+    }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
 
@@ -2491,9 +2491,9 @@ journal.window.import.progress.repeat.image = importa un'altra immagine
 journal.window.import.progress.stage.saving = Salvataggio…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-    [one] { $count } trattenuto · { $health_link_start }rivedi in stato{ $health_link_end }
-    [many] { $count } trattenuti · { $health_link_start }rivedi in stato{ $health_link_end }
-   *[other] { $count } trattenuti · { $health_link_start }rivedi in stato{ $health_link_end }
+    [one] { $count } trattenuto · { $health_link_start }rivedi nella pagina stato{ $health_link_end }
+    [many] { $count } trattenuti · { $health_link_start }rivedi nella pagina stato{ $health_link_end }
+   *[other] { $count } trattenuti · { $health_link_start }rivedi nella pagina stato{ $health_link_end }
 }
 
 journal.window.import.progress.thinking.ready =
@@ -3205,7 +3205,7 @@ journal.window.import.strings.setting.setting = contesto
 
 journal.window.import.strings.source.source = fonte
 
-journal.window.import.strings.staged.entities.staged.entities = entità preparate
+journal.window.import.strings.staged.entities.staged.entities = entità trattenute, non aggiunte
 
 journal.window.import.strings.staging.staging = preparazione
 
@@ -4139,12 +4139,12 @@ journal.window.import.switcher.lede = file ed esportazioni che hai scelto di imp
 
 journal.window.import.switcher.review.sr = ({ $count } da rivedere)
 
-journal.window.backup.link.label.backup.details.in.status = dettagli del backup nello stato →
+journal.window.backup.link.label.backup.details.in.status = dettagli del backup nella pagina stato →
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
-    [one] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
-    [many] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
-   *[other] { $count } in attesa · { $health_link_start }rivedi in stato{ $health_link_end }
+    [one] { $count } trattenuto · { $health_link_start }rivedi nella pagina stato{ $health_link_end }
+    [many] { $count } trattenuti · { $health_link_start }rivedi nella pagina stato{ $health_link_end }
+   *[other] { $count } trattenuti · { $health_link_start }rivedi nella pagina stato{ $health_link_end }
     }
 
 journal.window.import.transfer.receiving.device = ricezione dal tuo { $device } in corso

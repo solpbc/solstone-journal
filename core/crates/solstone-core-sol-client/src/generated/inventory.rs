@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: a480c4b90a5e69f4eed39bd361bd38ccf347fbca16cded40313768d46a8a56bc
+// authority-source-sha256: a4627265ae501e42c97cd213e28e775fefc79ec082e541de86eaebe8802304a7
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -975,7 +975,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         surface: "sol-call",
         path: &["settings", "keys", "validate"],
         kind: "command",
-        help: "Validate all configured API keys without persisting by default.",
+        help: "Validate all configured API keys without saving the results by default.",
         authority_path: "core/native-sol/apps/settings/native/authority.toml",
         params_json: "[{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"cache_result\",\"nargs\":1,\"options\":[\"--cache-result\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
         entry_type: "http",

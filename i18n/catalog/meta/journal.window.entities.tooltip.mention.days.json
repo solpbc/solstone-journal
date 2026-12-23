@@ -1,6 +1,6 @@
 {
   "description": "Entities view. tooltip mention days.",
-  "context": "Journal window. Entities view. tooltip mention days.",
+  "context": "Tooltip on a person, place or thing in the entities view. The number counts DAYS on which it was detected, not how many times it was mentioned.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "c8c07caaf84b5e844a2e2399ecb8c3f4a4df602471d59948cec35f7fcabd4e9a",
+  "source_revision": "01e7f3e1a20c54de8eb31ab57c1c03ac6551e6c44d23c1c26b1118cb6324820a",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

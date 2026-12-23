@@ -3046,7 +3046,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = le motif est indisponible ici.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = l’inventaire de la sauvegarde n’indique pas l’archive requise pour restaurer ces fichiers.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = l’inventaire de la sauvegarde n’indique pas dans quel dépôt de sauvegarde se trouvent ces fichiers.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = la sauvegarde chiffrée a refusé la clé de récupération ou les identifiants.
 
@@ -7405,9 +7405,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6c6173742e6d656
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6c6173742e6d656e74696f6e65642e73686f72742e646179 = dernière mention le { $day }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6d656e74696f6e2e64617973 = { $i18nCategory ->
-    [one] { $mentions } mention : jour de détection sur les 30 derniers jours
-    [many] { $mentions } de mentions : jours de détection sur les 30 derniers jours
-   *[other] { $mentions } mentions : jours de détection sur les 30 derniers jours
+    [one] { $mentions } jour de détection au cours des 30 derniers jours
+    [many] { $mentions } de jours de détection au cours des 30 derniers jours
+   *[other] { $mentions } jours de détection au cours des 30 derniers jours
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e746869732e656e746974792e69732e68696464656e = cette entité est masquée
@@ -11368,7 +11368,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d616
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e737065616b6572732e6e616d652e76617269616e74732e737065616b65722e6e616d652e73756767657374696f6e73 = suggestions de noms pour les personnes qui parlent
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e74726173682e65726173652e74726173682e6572617365 = effacement de la corbeille
+m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e74726173682e65726173652e74726173682e6572617365 = effacement des éléments expirés de la corbeille
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e6578742e6475726174696f6e = dans { $duration }
 
@@ -14680,7 +14680,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été ajoutée comme entité ordinaire.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e2e737461676564 = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été mise de côté, sans être ajoutée.
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e2e737461676564 = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. les informations sur l’autre personne ont été mises de côté, sans être ajoutées.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e736b6970706564 = { $i18nCategory ->
     [one] { $count } ignoré
@@ -14689,15 +14689,15 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e736b69707
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e737461676564 = { $i18nCategory ->
-    [one] { $count } en attente de fusion
-    [many] { $count } en attente de fusion
-   *[other] { $count } en attente de fusion
+    [one] { $count } mise de côté, non ajoutée
+    [many] { $count } mises de côté, non ajoutées
+   *[other] { $count } mises de côté, non ajoutées
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e7374616765642e6f6d6974746564 = { $i18nCategory ->
-    [one] { $count } de plus en attente de fusion
-    [many] { $count } de plus en attente de fusion
-   *[other] { $count } de plus en attente de fusion
+    [one] { $count } autre entité mise de côté
+    [many] { $count } d’autres entités mises de côté
+   *[other] { $count } autres entités mises de côté
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6f7574636f6d652e6e6578742e636865636b2e6265666f72652e7265696d706f7274 = vérifie dans ton journal si quelque chose de ce fichier s’y trouve déjà avant de l’importer à nouveau.
@@ -16470,7 +16470,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e736f757263652e736f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e73746167652e7374616765 = étape
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e7374616765642e656e7469746965732e7374616765642e656e746974696573 = entités préparées
+m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e7374616765642e656e7469746965732e7374616765642e656e746974696573 = entités mises de côté, non ajoutées
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e73746167696e672e73746167696e67 = préparation
 
@@ -19816,7 +19816,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e737465702e74776f2e7265636f6e6e656374 
 
 m6a6f75726e616c2e77696e646f772e6f617574682e77726f6e672e636f6465 = ce code ne correspond pas. saisis-le de nouveau, ou génère un nouveau code dans la vue agents, puis relance la connexion dans ton agent.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = épingler le corps
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = épingler la vue corps
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6d6170 = épingler la carte
 
@@ -19824,13 +19824,13 @@ m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v7370656
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6f74686572 = épingler { $view_name }
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e626f64792e74657874 = ton journal contient maintenant des entrées dans le corps.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e626f64792e74657874 = ton journal contient maintenant des entrées dans la vue corps.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e657870657269656e6365732e74657874 = ton journal contient maintenant des expériences.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e6170706c652e74657874 = ton export Apple Health a ajouté des entrées dans le corps.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e6170706c652e74657874 = l’exportation de tes données Apple Health a ajouté des entrées dans la vue corps.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e7374726176612e74657874 = ton export Strava a ajouté des entrées dans le corps.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e7374726176612e74657874 = l’exportation de tes données Strava a ajouté des entrées dans la vue corps.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6974656d732e74657874 = ton journal contient maintenant des éléments à parcourir par type.
 
@@ -19840,9 +19840,9 @@ m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6d61702e74657874 = ton journa
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6e6f742e6e6f77 = pas maintenant
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6f70656e2e626f6479 = ouvrir le corps
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6f70656e2e626f6479 = ouvrir la vue corps
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v626f6479 = le corps est épinglé.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v626f6479 = la vue corps est épinglée.
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6d6170 = la carte est épinglée.
 

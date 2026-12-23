@@ -1164,9 +1164,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = जिस ऑड�
 
 journal.cli.maintenance.description.speakers.backfill.pool = पहले से टेक्स्ट में बदले ऑडियो से आवाज़ों की सूची पूरी करें, फिर अपनी आवाज़ ढूँढें।
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = सुझावों के लिए पर्याप्त नमूनों वाले संभावित वक्ताओं के जोड़े ढूँढें।
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = "सुझाव" व्यू के लिए ऐसी आवाज़ों के जोड़े ढूँढें जो एक ही व्यक्ति की हो सकती हैं।
 
-journal.cli.maintenance.description.speakers.consolidate.pool = पर्याप्त नमूनों वाले संभावित वक्ताओं को मिलाएँ।
+journal.cli.maintenance.description.speakers.consolidate.pool = बिना नाम की ऐसी आवाज़ें मिलाएँ जो एक ही व्यक्ति की लगती हैं।
 
 journal.cli.maintenance.description.speakers.discover.voices = बार-बार आने वाली आवाज़ों की पहचान का कैश अपडेट करें।
 

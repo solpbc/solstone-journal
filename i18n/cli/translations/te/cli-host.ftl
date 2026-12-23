@@ -58,7 +58,7 @@ journal.cli.doctor.client.transport.refusal.healthy = గత 7 రోజుల�
 
 journal.cli.doctor.client.transport.refusal.repair = ఇది పోయిన కనెక్షన్ కాదు, బిజీగా ఉన్న కనెక్షన్; ఇలాగే ఉంటే నివేదించండి
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = యూజర్ ఖాతా ప్రధాన డైరెక్టరీ దొరకలేదు: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = మీ హోమ్ డైరెక్టరీ దొరకలేదు: { $error }
 
 journal.cli.doctor.config.dir.readable.config.writable = హోమ్ డైరెక్టరీలో, సర్వీస్ కాన్ఫిగరేషన్ డైరెక్టరీలో రాయవచ్చు ({ $path })
 
@@ -70,7 +70,7 @@ journal.cli.doctor.config.dir.readable.config.will.create = హోమ్ డై�
 
 journal.cli.doctor.config.dir.readable.config.unwritable = సర్వీస్ కాన్ఫిగ్ డైరెక్టరీలో రాయలేం: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.windows = Windows యూజర్ ఖాతా ప్రధాన డైరెక్టరీని Windowsలో మాత్రమే చదవగలరు
+journal.cli.doctor.config.dir.readable.owner.windows = Windows హోమ్ డైరెక్టరీని Windowsలో మాత్రమే చదవగలరు
 
 journal.cli.doctor.config.restore = { $config_file } బాగుచేయండి లేదా బ్యాకప్ నుండి రీస్టోర్ చేయండి
 
@@ -821,7 +821,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] జనరేషన్ { $generation } ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది (unix { $time }): { $total } అంగీకారాలు, { $exited } ఇప్పటికే ఎగ్జిట్ అయింది, { $retired } జర్నల్ ఆపింది, { $never } ఎప్పుడూ అంగీకరించబడలేదు; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
 }
 
-journal.cli.doctor.durability.heading.aside = బుక్‌కీపింగ్ పక్కన పెట్టబడింది ({ $count }):
+journal.cli.doctor.durability.heading.aside = పక్కన పెట్టిన అంతర్గత ఫైల్‌లు ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = తర్వాతి స్టార్ట్ మూసివేసిన రన్‌లు ({ $count }):
 
@@ -1023,7 +1023,7 @@ journal.cli.doctor.sync.reason.oversized = సాధారణ ఫైల్ { $si
 
 journal.cli.doctor.sync.reason.read = పరిశీలించిన ఫైల్ చదవలేకపోయింది
 
-journal.cli.doctor.sync.size = ఫ్లాట్-డైరెక్టరీ ఎంట్రీ పరిశీలించి చదివే పరిమితిని దాటింది: { $path } { $kind }, { $size } బైట్‌లు { $limit } దాటాయి
+journal.cli.doctor.sync.size = తనిఖీ చేయలేనంత పెద్దది: { $path } ({ $kind }): బైట్‌ల సంఖ్య { $size }, పరిమితి { $limit }
 
 journal.cli.doctor.sync.symlink = ఫ్లాట్-డైరెక్టరీలోని ఎంట్రీ సింలింక్: { $path }
 
@@ -1435,7 +1435,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: గుర్తింపు అంగీకారం నిరాకరించబడింది: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: ఇన్‌స్టాలేషన్ గుర్తింపు కోసం ఇచ్చిన యూజర్ ఖాతా ప్రధాన డైరెక్టరీ తిరస్కరించబడింది: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: మీ హోమ్ డైరెక్టరీని ఉపయోగించలేకపోయింది: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: గుర్తింపు రూట్ నిరాకరించబడింది: { $error }
 
@@ -2095,17 +2095,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = { $connectio
 
 journal.cli.host.mcp.permission.connection = కనెక్షన్: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = మూల్యాంకనం: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] స్థితి: పాజ్ అయి ఉంది
+        [active] స్థితి: యాక్టివ్‌గా ఉంది
+       *[unknown] స్థితి: తెలియదు
+    }
 
 journal.cli.host.mcp.permission.generation = జనరేషన్: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }కనెక్షన్ అనుమతులను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }అనుమతులు చూపండి, ప్రతి కనెక్షన్‌కు లేదా ఒకదానికి{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }ఒక కనెక్షన్ అనుమతులను సెట్ చేయండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ఒక కనెక్షన్ అనుమతులను తీసివేయండి{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }మూల్యాంకనం: { $evaluation }{ $tab }చదవడం: ఫాసెట్‌లు ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: పాజ్ అయి ఉంది{ $tab }చదవడం: ఫాసెట్‌లు ({ $facets })
+        [active] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: యాక్టివ్‌గా ఉంది{ $tab }చదవడం: ఫాసెట్‌లు ({ $facets })
+       *[unknown] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: తెలియదు{ $tab }చదవడం: ఫాసెట్‌లు ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }మూల్యాంకనం: { $evaluation }{ $tab }చదివే అనుమతి లేదు
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: పాజ్ అయి ఉంది{ $tab }చదివే అనుమతి లేదు
+        [active] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: యాక్టివ్‌గా ఉంది{ $tab }చదివే అనుమతి లేదు
+       *[unknown] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: తెలియదు{ $tab }చదివే అనుమతి లేదు
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }మూల్యాంకనం: { $evaluation }{ $tab }చదవడం: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: పాజ్ అయి ఉంది{ $tab }చదవడం: { $literal_whole_journal }
+        [active] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: యాక్టివ్‌గా ఉంది{ $tab }చదవడం: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }స్థితి: తెలియదు{ $tab }చదవడం: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = { $literal_mcp } కనెక్షన్ అనుమతులు కాన్ఫిగర్ కాలేదు.
 
@@ -2932,7 +2948,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = ప్�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = ఇన్‌స్టాల్ బైండింగ్‌ను లోడ్ చేయలేకపోయింది: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = యూజర్ ఖాతా బేస్ డైరెక్టరీని గుర్తించలేకపోయాం: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = మీ హోమ్ డైరెక్టరీ దొరకలేదు: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows }లో సైన్ ఇన్ చేసినప్పుడు సర్వీస్ మళ్లీ నడిచేలా సిద్ధం చేయలేకపోయాం: { $error }
 
@@ -3064,7 +3080,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = పని �
 
 journal.cli.host.windows.service.task.xml.readback.missing = పని నుంచి చదివిన XML లేదు
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ఇన్‌స్టాల్ అయిన solstone.exe ఫసాడ్ అందుబాటులో లేదు
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ఇన్‌స్టాల్ చేసిన solstone.exe కనిపించలేదు
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = రిజిస్టర్ అయిన పనికి చదవగల నిర్వచనం లేదు
 

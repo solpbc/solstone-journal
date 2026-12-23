@@ -981,7 +981,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = वक्ताओं के नाम के सुझाव
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ट्रैश से पूरी तरह मिटाना
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ट्रैश में तय समय पूरा कर चुकी चीज़ों को पूरी तरह मिटाना
 
 journal.window.health.schedule.next.duration = { $duration } में
 

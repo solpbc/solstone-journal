@@ -86,7 +86,7 @@ journal.cli.backup.offload.restore.day.required = Proporciona un día o { $all_f
 
 journal.cli.backup.offload.restore.heading = restauración de archivos trasladados a la copia de seguridad:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = el registro de la copia de seguridad no identifica el archivo comprimido necesario para restaurar estos archivos
+journal.cli.backup.offload.restore.reason.archive.unbound = el registro de la copia de seguridad no indica en qué repositorio de copias de seguridad están estos archivos
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = tu copia de seguridad no está configurada, así que no se pueden recuperar los archivos trasladados
 
@@ -472,11 +472,11 @@ journal.cli.backup.config.canonical.recovery.length = la clave de recuperación 
 
 journal.cli.backup.config.entropy = no se pudo generar la clave de copia de seguridad.
 
-journal.cli.backup.config.hosted.delete = no se pudo eliminar la asociación alojada.
+journal.cli.backup.config.hosted.delete = no se pudo eliminar la información guardada sobre tu copia de seguridad cifrada.
 
-journal.cli.backup.config.hosted.read = no se pudo leer la asociación alojada.
+journal.cli.backup.config.hosted.read = no se pudo leer la información guardada sobre tu copia de seguridad cifrada.
 
-journal.cli.backup.config.hosted.write = no se pudo guardar la asociación alojada.
+journal.cli.backup.config.hosted.write = no se pudo guardar la información sobre tu copia de seguridad cifrada.
 
 journal.cli.backup.config.invalid.destination.shape = el destino de la copia de seguridad debe ser un objeto { $JSON }
 
@@ -510,13 +510,13 @@ journal.cli.backup.config.recovery.parse = una vez normalizada, la clave de recu
 
 journal.cli.backup.config.stored.keys = si se especifican, las claves de copia de seguridad deben ser cadenas
 
-journal.cli.backup.config.teardown.recovery.corrupt = el registro de recuperación al desactivar la copia está dañado o no es válido.
+journal.cli.backup.config.teardown.recovery.corrupt = el registro de la desactivación y eliminación de tu copia de seguridad está dañado o no es válido.
 
-journal.cli.backup.config.teardown.recovery.delete = no se pudo eliminar el registro de recuperación al desactivar la copia.
+journal.cli.backup.config.teardown.recovery.delete = no se pudo eliminar el registro de la desactivación y eliminación de tu copia de seguridad.
 
-journal.cli.backup.config.teardown.recovery.read = no se pudo leer el registro de recuperación al desactivar la copia.
+journal.cli.backup.config.teardown.recovery.read = no se pudo leer el registro de la desactivación y eliminación de tu copia de seguridad.
 
-journal.cli.backup.config.teardown.recovery.write = no se pudo guardar el registro de recuperación al desactivar la copia.
+journal.cli.backup.config.teardown.recovery.write = no se pudo guardar el registro de la desactivación y eliminación de tu copia de seguridad.
 
 journal.cli.backup.config.unsupported.backend = tipo de almacenamiento para la copia de seguridad no admitido
 
@@ -3593,11 +3593,11 @@ journal.cli.importer.blog.originals = conservar copias del contenido multimedia 
 
 journal.cli.importer.blog.orphans = respuestas sin una publicación coincidente en esta exportación: { $value }
 
-journal.cli.importer.blog.other = otro sitio de diario
+journal.cli.importer.blog.other = otro sitio de blogs
 
 journal.cli.importer.blog.partial = ¿continuar sin los elementos listados arriba?
 
-journal.cli.importer.blog.platform = ¿de dónde proviene este diario?
+journal.cli.importer.blog.platform = ¿de dónde proviene este blog?
 
 journal.cli.importer.blog.reply = respuesta
 

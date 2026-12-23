@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for archive import marker.",
-  "context": "Journal command-line text for archive import marker.",
+  "context": "Printed when \"solstone journal archive merge\" or an import of a journal archive stops. The archive is a file exported from another journal, and its content is being added to this journal on this computer. Nothing is sent anywhere or made public. Here the content did reach the journal and stays there. Only the follow-up update of the journal's own records failed. \"detail\" lists the days and reasons.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "8dff244c7d4f1ccbc92b5678b5a6232cc1c6b4b339b076f7e0a651db6f04cb5d",
+  "source_revision": "ff84e8ab0bf731074c24637edb31005c9bef6d03d28fffa6d0459ec96c898b94",
   "max_length": 147,
   "risk": "routine",
   "auto_merge": true,

@@ -970,7 +970,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = మాట్లాడిన వారికి పేర్ల సూచనలు
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ట్రాష్ తుడిచివేత
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = గడువు ముగిసిన ట్రాష్ అంశాల తుడిచివేత
 
 journal.window.health.schedule.next.duration = { $duration } లో
 

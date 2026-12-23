@@ -1038,7 +1038,7 @@ fn post_json_rpc_with_origin(
                     message.to_owned(),
                 ));
             }
-            if check_connection_pause(journal_root, verified).is_err() {
+            if check_connection_pause(journal_root, &verified.id).is_err() {
                 return json_rpc_response(JsonRpcResponse::permission_denied(
                     json_request.id.as_ref(),
                     "no_permission",
@@ -1058,7 +1058,7 @@ fn post_json_rpc_with_origin(
                     message.to_owned(),
                 ));
             }
-            let pause = match check_connection_pause(journal_root, verified) {
+            let pause = match check_connection_pause(journal_root, &verified.id) {
                 Ok(p) => p,
                 Err(_) => {
                     return json_rpc_response(JsonRpcResponse::permission_denied(
@@ -1082,7 +1082,7 @@ fn post_json_rpc_with_origin(
             ))
         }
         Ok(McpMethod::ResourcesRead) => {
-            let pause = match check_connection_pause(journal_root, verified) {
+            let pause = match check_connection_pause(journal_root, &verified.id) {
                 Ok(p) => p,
                 Err(_) => {
                     return json_rpc_response(JsonRpcResponse::permission_denied(
@@ -1168,7 +1168,7 @@ fn post_json_rpc_with_origin(
         Ok(McpMethod::ToolsList) => {
             #[cfg(feature = "tiles-dev")]
             let _ = crate::agent_state::ensure_tile_permission_migrated(journal_root, false);
-            let pause = match check_connection_pause(journal_root, verified) {
+            let pause = match check_connection_pause(journal_root, &verified.id) {
                 Ok(p) => p,
                 Err(_) => {
                     return json_rpc_response(JsonRpcResponse::permission_denied(
@@ -1210,7 +1210,7 @@ fn post_json_rpc_with_origin(
         Ok(McpMethod::ToolsCall(tool_name)) => {
             #[cfg(feature = "tiles-dev")]
             let _ = crate::agent_state::ensure_tile_permission_migrated(journal_root, false);
-            let pause = match check_connection_pause(journal_root, verified) {
+            let pause = match check_connection_pause(journal_root, &verified.id) {
                 Ok(p) => p,
                 Err(_) => {
                     return json_rpc_response(JsonRpcResponse::permission_denied(
@@ -1307,7 +1307,7 @@ fn post_json_rpc_with_origin(
         }
         #[cfg(feature = "tiles-dev")]
         Ok(McpMethod::DeniedTileAction(verb)) => {
-            let pause = match check_connection_pause(journal_root, verified) {
+            let pause = match check_connection_pause(journal_root, &verified.id) {
                 Ok(p) => p,
                 Err(_) => {
                     return json_rpc_response(JsonRpcResponse::permission_denied(
@@ -1344,22 +1344,21 @@ fn post_json_rpc_with_origin(
     }
 }
 
-enum ConnectionPause {
+pub(crate) enum ConnectionPause {
     Owner { pause_id: String },
     Idle { refresh_expires_at: i64 },
 }
 
-fn check_connection_pause(
+pub(crate) fn check_connection_pause(
     journal_root: &std::path::Path,
-    verified: &VerifiedToken,
+    connection: &str,
 ) -> Result<Option<ConnectionPause>, crate::agent_state::AgentStateError> {
-    if let Some(op) = crate::agent_state::is_owner_paused(journal_root, &verified.id)? {
+    if let Some(op) = crate::agent_state::is_owner_paused(journal_root, connection)? {
         return Ok(Some(ConnectionPause::Owner {
             pause_id: op.pause_id,
         }));
     }
-    if verified.id.starts_with("oauth:") {
-        let grant_id = &verified.id["oauth:".len()..];
+    if let Some(grant_id) = connection.strip_prefix("oauth:") {
         let store = OAuthStore::open(journal_root);
         let refresh_expires_at = store
             .grant_refresh_expires_at(grant_id)

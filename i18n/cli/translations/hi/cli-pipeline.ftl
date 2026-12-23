@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = मानक रिकव�
 
 journal.cli.backup.config.entropy = बैकअप कुंजी नहीं बन सकी।
 
-journal.cli.backup.config.hosted.delete = होस्ट की गई बाइंडिंग हटाई नहीं जा सकी।
+journal.cli.backup.config.hosted.delete = आपके एन्क्रिप्टेड बैकअप के सहेजे गए विवरण मिटाए नहीं जा सके।
 
-journal.cli.backup.config.hosted.read = होस्ट की गई बाइंडिंग पढ़ी नहीं जा सकी।
+journal.cli.backup.config.hosted.read = आपके एन्क्रिप्टेड बैकअप के सहेजे गए विवरण पढ़े नहीं जा सके।
 
-journal.cli.backup.config.hosted.write = होस्ट की गई बाइंडिंग सहेजी नहीं जा सकी।
+journal.cli.backup.config.hosted.write = आपके एन्क्रिप्टेड बैकअप के विवरण सहेजे नहीं जा सके।
 
 journal.cli.backup.config.invalid.destination.shape = बैकअप का गंतव्य { $JSON } ऑब्जेक्ट होना चाहिए।
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = सफ़ाई के बाद र�
 
 journal.cli.backup.config.stored.keys = बैकअप कुंजियाँ मौजूद हों तो वे स्ट्रिंग होनी चाहिए।
 
-journal.cli.backup.config.teardown.recovery.corrupt = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड क्षतिग्रस्त या अमान्य है।
+journal.cli.backup.config.teardown.recovery.corrupt = आपका बैकअप बंद करके हटाने का रिकॉर्ड क्षतिग्रस्त या अमान्य है।
 
-journal.cli.backup.config.teardown.recovery.delete = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड मिटाया नहीं जा सका।
+journal.cli.backup.config.teardown.recovery.delete = आपका बैकअप बंद करके हटाने का रिकॉर्ड मिटाया नहीं जा सका।
 
-journal.cli.backup.config.teardown.recovery.read = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड पढ़ा नहीं जा सका।
+journal.cli.backup.config.teardown.recovery.read = आपका बैकअप बंद करके हटाने का रिकॉर्ड पढ़ा नहीं जा सका।
 
-journal.cli.backup.config.teardown.recovery.write = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड सहेजा नहीं जा सका।
+journal.cli.backup.config.teardown.recovery.write = आपका बैकअप बंद करके हटाने का रिकॉर्ड सहेजा नहीं जा सका।
 
 journal.cli.backup.config.unsupported.backend = बैकअप का यह स्टोरेज प्रकार समर्थित नहीं है।
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = कोई दिन या { $
 
 journal.cli.backup.offload.restore.heading = दूसरी जगह भेजी गई फ़ाइलें बैकअप से रीस्टोर करना:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = बैकअप रिकॉर्ड में इन फ़ाइलों को रीस्टोर करने के लिए ज़रूरी आर्काइव की पहचान नहीं है
+journal.cli.backup.offload.restore.reason.archive.unbound = बैकअप रिकॉर्ड में यह नहीं बताया गया कि ये फ़ाइलें किस बैकअप रिपॉज़िटरी में हैं
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = आपका बैकअप सेट अप नहीं है, इसलिए दूसरी जगह भेजी गई फ़ाइलें वापस नहीं लाई जा सकतीं
 
@@ -908,11 +908,11 @@ journal.cli.importer.blog.originals = जुड़े मीडिया की 
 
 journal.cli.importer.blog.orphans = इस एक्सपोर्ट में बिना मेल खाने वाली पोस्ट के जवाब: { $value }
 
-journal.cli.importer.blog.other = कोई दूसरी जर्नल साइट
+journal.cli.importer.blog.other = कोई दूसरी ब्लॉग साइट
 
 journal.cli.importer.blog.partial = ऊपर सूचीबद्ध आइटमों के बिना आगे बढ़ें?
 
-journal.cli.importer.blog.platform = यह जर्नल कहाँ से आया?
+journal.cli.importer.blog.platform = यह ब्लॉग कहाँ से आया?
 
 journal.cli.importer.blog.reply = जवाब
 

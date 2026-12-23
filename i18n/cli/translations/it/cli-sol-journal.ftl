@@ -154,7 +154,7 @@ journal.cli.journal.archive.import.log = non è stato possibile scrivere il regi
 
 journal.cli.journal.archive.import.magic = firma dell'archivio compresso non riconosciuta
 
-journal.cli.journal.archive.import.marker = il contenuto dell'archivio compresso è stato applicato, ma non è stato possibile aggiornare il marcatore del flusso: { $detail }. le modifiche restano applicate
+journal.cli.journal.archive.import.marker = il contenuto dell'archivio compresso è nel diario, ma l'aggiornamento successivo dei registri del diario non è riuscito: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -170,7 +170,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } non è { $token_utf
 
 journal.cli.journal.archive.import.path.outside = { $path } è fuori dal diario
 
-journal.cli.journal.archive.import.publish = non è stato possibile applicare l'unione dell'archivio compresso: { $detail }
+journal.cli.journal.archive.import.publish = l'unione dell'archivio compresso non è stata completata: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = questo diario ha unito '{ $source_id }' in '{ $survivor }', e le unioni non si possono annullare, quindi questo archivio compresso non si può importare
 
@@ -178,9 +178,9 @@ journal.cli.journal.archive.import.redirect.facet = questo diario aveva una facc
 
 journal.cli.journal.archive.import.segment = non è stato possibile unire il segmento in { $path }: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = il segmento è comparso prima che venisse applicato l'archivio compresso
+journal.cli.journal.archive.import.segment.appeared = durante l'importazione è comparso un segmento nel diario
 
-journal.cli.journal.archive.import.segment.changed = è cambiato un segmento applicato dall'archivio compresso
+journal.cli.journal.archive.import.segment.changed = durante l'importazione è cambiato un segmento
 
 journal.cli.journal.archive.import.segment.symlink = collegamento simbolico nel segmento
 
@@ -274,7 +274,7 @@ journal.cli.journal.archive.publish.cleanup = pulizia del file temporaneo dell'a
 
 journal.cli.journal.archive.publish.createtemp = creazione del file temporaneo dell'archivio compresso: { $detail }
 
-journal.cli.journal.archive.publish.publish = salvataggio dell'archivio compresso: { $detail }
+journal.cli.journal.archive.publish.publish = salvataggio dell'archivio compresso nel percorso di destinazione: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = sincronizzazione della directory dell'archivio compresso: { $detail }
 
@@ -2652,7 +2652,7 @@ journal.cli.sol.help.command.settings.keys.set = Imposta una chiave API nella co
 
 journal.cli.sol.help.command.settings.keys.show = Mostra lo stato della chiave API configurata.
 
-journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza salvare il risultato per impostazione predefinita.
+journal.cli.sol.help.command.settings.keys.validate = Verifica tutte le chiavi API configurate senza salvare i risultati per impostazione predefinita.
 
 journal.cli.sol.help.command.settings.processing.set = Imposta la modalità differita e la finestra per elaborare i lavori in coda.
 
@@ -3248,7 +3248,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value 
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_days: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3262,7 +3262,7 @@ journal.cli.sol.profile.name = nome: { $value }
 
 journal.cli.sol.profile.not.found = profilo non trovato: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = gone_quiet_days: { $value }
 
 journal.cli.sol.profile.type = tipo: { $value }
 
@@ -3356,7 +3356,7 @@ journal.cli.sol.skills.journal.resolved = il percorso risolto del diario non è 
 
 journal.cli.sol.skills.operation.error = errore: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = impossibile impostare la directory di base in { $path }: { $detail }
+journal.cli.sol.skills.owner.base = non è stato possibile usare { $path } come tua directory home: { $detail }
 
 journal.cli.sol.skills.path.absolute = il percorso deve essere assoluto
 

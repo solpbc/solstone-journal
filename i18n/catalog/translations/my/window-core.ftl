@@ -2926,19 +2926,19 @@ journal.window.more.window.explanation.what.your.journal.keeps = ဂျာနယ
 journal.window.more.window.explanation.your.days.as.your.journal.holds = ဂျာနယ်တွင် သိမ်းထားသည့် တစ်နေ့တာများ
 
 journal.window.pin.offer.action.pin = { $view ->
-    [body] ခန္ဓာကိုယ်ကို တွယ်ထား
+    [body] ခန္ဓာကိုယ် မြင်ကွင်းကို တွယ်ထား
     [map] မြေပုံကို တွယ်ထား
     [speakers] ပြောသူများကို တွယ်ထား
    *[other] { $view_name } ကို တွယ်ထား
 }
 
-journal.window.pin.offer.body.text = ဂျာနယ်၏ ခန္ဓာကိုယ်တွင် ထည့်သွင်းချက်များ ရှိလာပြီ။
+journal.window.pin.offer.body.text = ဂျာနယ်၏ ခန္ဓာကိုယ် မြင်ကွင်းတွင် ထည့်သွင်းချက်များ ရှိလာပြီ။
 
 journal.window.pin.offer.experiences.text = ဂျာနယ်တွင် အတွေ့အကြုံများ ရှိလာပြီ။
 
-journal.window.pin.offer.import.apple.text = Apple Health ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်များ ဝင်လာပြီ။
+journal.window.pin.offer.import.apple.text = ခန္ဓာကိုယ် မြင်ကွင်းတွင် Apple Health ထုတ်ယူဖိုင်မှ ထည့်သွင်းချက်များ ရှိလာပြီ။
 
-journal.window.pin.offer.import.strava.text = Strava ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်များ ဝင်လာပြီ။
+journal.window.pin.offer.import.strava.text = ခန္ဓာကိုယ် မြင်ကွင်းတွင် Strava ထုတ်ယူဖိုင်မှ ထည့်သွင်းချက်များ ရှိလာပြီ။
 
 journal.window.pin.offer.items.text = ဂျာနယ်တွင် အမျိုးအစားအလိုက် ရှာကြည့်နိုင်သည့် အရာများ ယခု ရှိနေပြီ။
 
@@ -2948,10 +2948,10 @@ journal.window.pin.offer.map.text = ဂျာနယ်၏ မြေပုံတ�
 
 journal.window.pin.offer.not.now = ယခု မလုပ်သေးပါ
 
-journal.window.pin.offer.open.body = ခန္ဓာကိုယ် ဖွင့်
+journal.window.pin.offer.open.body = ခန္ဓာကိုယ် မြင်ကွင်းကို ဖွင့်
 
 journal.window.pin.offer.pinned = { $view ->
-    [body] ခန္ဓာကိုယ်ကို တွယ်ထားသည်။
+    [body] ခန္ဓာကိုယ် မြင်ကွင်းကို တွယ်ထားသည်။
     [map] မြေပုံကို တွယ်ထားသည်။
     [speakers] ပြောသူများကို တွယ်ထားသည်။
    *[other] { $view_name } ကို တွယ်ထားသည်။

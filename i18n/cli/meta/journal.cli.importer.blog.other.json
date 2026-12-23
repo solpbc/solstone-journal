@@ -1,12 +1,12 @@
 {
   "description": "Blog export import and review.",
-  "context": "Shown when choosing or reviewing a blog export for the journal.",
+  "context": "An answer to \"where did this blog come from?\", below LiveJournal and Dreamwidth: some other blog site. It is not about the owner's solstone journal, so do not use the word used for that journal.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "98033bfd3e1399f37040b37a535c45f8c9889858dcfb3f9bcbd42dc83b752248",
+  "source_revision": "a06830100ac685835141549080748efab4de054841933ea235616bc28a0c84d8",
   "max_length": 140,
   "risk": "routine",
   "auto_merge": true,

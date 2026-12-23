@@ -1,0 +1,46 @@
+{
+  "description": "Permission list row for a connection that may not read the journal.",
+  "context": "One row of the list printed by \"solstone journal mcp permission list\", for one app or agent connected to the journal. The parts are separated by tabs. \"no read permission\" means this connection cannot read anything. \"generation\" is a version number that goes up by one each time what this connection may read is changed. It is not an age group or something being created. \"state\" says whether this connection is paused right now. \"paused\" means its requests are refused: the owner paused it, or it signed in through a browser and went unused for 30 days. \"active\" means it is not paused. \"unknown\" means the journal could not check, or the connection's own access is gone. It describes the connection.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "connection",
+      "type": "string"
+    },
+    {
+      "name": "generation",
+      "type": "string"
+    },
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "a5dafafae5c26c42a09eed2f3b2fd1802cb49e13f0db5840a0cd459029f6062e",
+  "max_length": 333,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tab",
+      "kind": "whitespace",
+      "value": "\t"
+    }
+  ],
+  "selector": {
+    "name": "state",
+    "type": "string",
+    "enum_values": [
+      "paused",
+      "active",
+      "unknown"
+    ],
+    "enum_default": "unknown"
+  }
+}

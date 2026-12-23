@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = 规范恢复密钥必须�
 
 journal.cli.backup.config.entropy = 无法生成备份密钥。
 
-journal.cli.backup.config.hosted.delete = 无法删除托管绑定。
+journal.cli.backup.config.hosted.delete = 无法删除为加密备份保存的详细信息。
 
-journal.cli.backup.config.hosted.read = 无法读取托管绑定。
+journal.cli.backup.config.hosted.read = 无法读取为加密备份保存的详细信息。
 
-journal.cli.backup.config.hosted.write = 无法保存托管绑定。
+journal.cli.backup.config.hosted.write = 无法保存加密备份的详细信息。
 
 journal.cli.backup.config.invalid.destination.shape = 备份目的地必须是 { $JSON } 对象
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = 清理后，恢复密钥必须恰好�
 
 journal.cli.backup.config.stored.keys = 备份密钥如有设置，必须是字符串
 
-journal.cli.backup.config.teardown.recovery.corrupt = “删除备份”恢复记录已损坏或无效。
+journal.cli.backup.config.teardown.recovery.corrupt = “关闭并删除备份”的记录已损坏或无效。
 
-journal.cli.backup.config.teardown.recovery.delete = 无法删除“删除备份”恢复记录。
+journal.cli.backup.config.teardown.recovery.delete = 无法删除“关闭并删除备份”的记录。
 
-journal.cli.backup.config.teardown.recovery.read = 无法读取“删除备份”恢复记录。
+journal.cli.backup.config.teardown.recovery.read = 无法读取“关闭并删除备份”的记录。
 
-journal.cli.backup.config.teardown.recovery.write = 无法保存“删除备份”恢复记录。
+journal.cli.backup.config.teardown.recovery.write = 无法保存“关闭并删除备份”的记录。
 
 journal.cli.backup.config.unsupported.backend = 不支持此备份存储类型
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = 提供一个日期或 { $all_f
 
 journal.cli.backup.offload.restore.heading = 备份移出本机恢复：
 
-journal.cli.backup.offload.restore.reason.archive.unbound = 备份记录没有标明恢复这些文件所需的归档文件
+journal.cli.backup.offload.restore.reason.archive.unbound = 备份记录没有标明这些文件在哪个备份库中
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = 你的备份尚未设置，所以无法取回已移出本机的文件
 

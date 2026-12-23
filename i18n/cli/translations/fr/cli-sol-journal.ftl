@@ -154,7 +154,7 @@ journal.cli.journal.archive.import.log = impossible d’écrire le log des déci
 
 journal.cli.journal.archive.import.magic = signature de format d’archive inconnue
 
-journal.cli.journal.archive.import.marker = échec de la mise à jour du repère de flux après publication du contenu de l’archive : { $detail } ; le contenu publié n’a pas été annulé
+journal.cli.journal.archive.import.marker = le contenu de l’archive est dans le journal, mais la mise à jour du registre du journal a ensuite échoué : { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day } : { $detail }
 
@@ -170,7 +170,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } n’est pas en { $t
 
 journal.cli.journal.archive.import.path.outside = { $path } se trouve hors du journal
 
-journal.cli.journal.archive.import.publish = impossible de publier la fusion d’archive : { $detail }
+journal.cli.journal.archive.import.publish = la fusion de l’archive ne s’est pas terminée : { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = ce journal a fusionné "{ $source_id }" dans "{ $survivor }". Les fusions sont définitives, donc cette archive ne peut pas être importée
 
@@ -178,9 +178,9 @@ journal.cli.journal.archive.import.redirect.facet = ce journal avait une facette
 
 journal.cli.journal.archive.import.segment = impossible de fusionner le segment à { $path } : { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = un segment est apparu avant la publication de l’archive
+journal.cli.journal.archive.import.segment.appeared = un segment est apparu dans le journal pendant l’importation
 
-journal.cli.journal.archive.import.segment.changed = un segment publié de l’archive a changé
+journal.cli.journal.archive.import.segment.changed = un segment a changé pendant l’importation
 
 journal.cli.journal.archive.import.segment.symlink = lien symbolique dans le segment
 
@@ -274,7 +274,7 @@ journal.cli.journal.archive.publish.cleanup = nettoyage du fichier temporaire d�
 
 journal.cli.journal.archive.publish.createtemp = création du fichier temporaire d’archive : { $detail }
 
-journal.cli.journal.archive.publish.publish = publication de l’archive : { $detail }
+journal.cli.journal.archive.publish.publish = enregistrement de l’archive à son emplacement final : { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = synchronisation du répertoire d’archive : { $detail }
 
@@ -2652,7 +2652,7 @@ journal.cli.sol.help.command.settings.keys.set = Définir une clé d’API dans 
 
 journal.cli.sol.help.command.settings.keys.show = Afficher l’état des clés d’API configurées.
 
-journal.cli.sol.help.command.settings.keys.validate = Vérifier toutes les clés d’API configurées sans enregistrer par défaut.
+journal.cli.sol.help.command.settings.keys.validate = Vérifier toutes les clés d’API configurées sans enregistrer les résultats par défaut.
 
 journal.cli.sol.help.command.settings.processing.set = Configurer le mode de traitement différé et sa plage d’exécution.
 
@@ -3248,7 +3248,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }intervalle moyen en jours :
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }dernière apparition : { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }sans activité depuis (jours) : { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }jours depuis le dernier contact : { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -3262,7 +3262,7 @@ journal.cli.sol.profile.name = nom : { $value }
 
 journal.cli.sol.profile.not.found = profil introuvable : { $name }
 
-journal.cli.sol.profile.quiet = sans activité depuis (jours) : { $value }
+journal.cli.sol.profile.quiet = jours depuis le dernier contact : { $value }
 
 journal.cli.sol.profile.type = type : { $value }
 
@@ -3356,7 +3356,7 @@ journal.cli.sol.skills.journal.resolved = le chemin résolu du journal n’est p
 
 journal.cli.sol.skills.operation.error = erreur : { $operation } { $path } : { $detail }
 
-journal.cli.sol.skills.owner.base = impossible d’établir le répertoire de base du propriétaire à { $path } : { $detail }
+journal.cli.sol.skills.owner.base = impossible d’utiliser { $path } comme répertoire personnel : { $detail }
 
 journal.cli.sol.skills.path.absolute = le chemin doit être absolu
 

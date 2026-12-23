@@ -3132,19 +3132,19 @@ journal.window.more.window.explanation.what.your.journal.keeps = ce que ton jour
 journal.window.more.window.explanation.your.days.as.your.journal.holds = tes journées, telles que ton journal les garde
 
 journal.window.pin.offer.action.pin = { $view ->
-        [body] épingler le corps
+        [body] épingler la vue corps
         [map] épingler la carte
         [speakers] épingler les intervenants
        *[other] épingler { $view_name }
     }
 
-journal.window.pin.offer.body.text = ton journal contient maintenant des entrées dans le corps.
+journal.window.pin.offer.body.text = ton journal contient maintenant des entrées dans la vue corps.
 
 journal.window.pin.offer.experiences.text = ton journal contient maintenant des expériences.
 
-journal.window.pin.offer.import.apple.text = ton export Apple Health a ajouté des entrées dans le corps.
+journal.window.pin.offer.import.apple.text = l’exportation de tes données Apple Health a ajouté des entrées dans la vue corps.
 
-journal.window.pin.offer.import.strava.text = ton export Strava a ajouté des entrées dans le corps.
+journal.window.pin.offer.import.strava.text = l’exportation de tes données Strava a ajouté des entrées dans la vue corps.
 
 journal.window.pin.offer.items.text = ton journal contient maintenant des éléments à parcourir par type.
 
@@ -3154,10 +3154,10 @@ journal.window.pin.offer.map.text = ton journal contient maintenant des lieux su
 
 journal.window.pin.offer.not.now = pas maintenant
 
-journal.window.pin.offer.open.body = ouvrir le corps
+journal.window.pin.offer.open.body = ouvrir la vue corps
 
 journal.window.pin.offer.pinned = { $view ->
-        [body] le corps est épinglé.
+        [body] la vue corps est épinglée.
         [map] la carte est épinglée.
         [speakers] les intervenants sont épinglés.
        *[other] épinglage effectué : { $view_name }.

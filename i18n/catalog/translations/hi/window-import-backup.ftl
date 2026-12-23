@@ -508,7 +508,7 @@ journal.window.backup.copy.offload.prepare.hint = समीक्षा के �
 
 journal.window.backup.copy.offload.reason.unavailable = यहाँ वजह उपलब्ध नहीं है।
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = बैकअप के रिकॉर्ड से पता नहीं चलता कि इन फ़ाइलों को रीस्टोर करने के लिए कौन-सा आर्काइव चाहिए।
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = बैकअप के रिकॉर्ड से पता नहीं चलता कि ये फ़ाइलें किस बैकअप रिपॉज़िटरी में हैं।
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = एन्क्रिप्टेड बैकअप ने रिकवरी कुंजी या क्रेडेंशियल स्वीकार नहीं किए।
 
@@ -2202,7 +2202,7 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = यह जर्नल { $journal_owner } का है। इंपोर्ट किए गए जर्नल में { $archive_owner } को उसके मालिक के रूप में दर्ज किया गया है। इस जर्नल का मालिक वही है। दूसरे व्यक्ति को एक सामान्य पहचानी गई इकाई के रूप में शामिल किया गया।
 
-journal.window.import.detail.merge.owner.collision.staged = यह जर्नल { $journal_owner } का है। इंपोर्ट किए गए जर्नल में { $archive_owner } को उसके मालिक के रूप में दर्ज किया गया है। इस जर्नल का मालिक वही है। दूसरे व्यक्ति की जानकारी अलग से तैयार रखी गई और जोड़ी नहीं गई।
+journal.window.import.detail.merge.owner.collision.staged = यह जर्नल अब भी { $journal_owner } का है। इंपोर्ट किए गए जर्नल में { $archive_owner } को मालिक के रूप में दर्ज किया गया है। दूसरे व्यक्ति के विवरण रोककर रखे गए और इस जर्नल में नहीं जोड़े गए।
 
 journal.window.import.detail.merge.skipped = { $quantity ->
     [one] { $count } छोड़े गए
@@ -2210,13 +2210,13 @@ journal.window.import.detail.merge.skipped = { $quantity ->
     }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-    [one] { $count } अलग से तैयार रखे गए
-   *[other] { $count } अलग से तैयार रखे गए
+        [one] { $count } रोककर रखी गई, जोड़ी नहीं गई
+       *[other] { $count } रोककर रखी गईं, जोड़ी नहीं गईं
     }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-    [one] { $count } और अलग से तैयार रखे गए
-   *[other] { $count } और अलग से तैयार रखे गए
+        [one] { $count } और रोककर रखी गई
+       *[other] { $count } और रोककर रखी गईं
     }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
@@ -3819,7 +3819,7 @@ journal.window.import.strings.setting.setting = बातचीत का सं
 
 journal.window.import.strings.source.source = डेटा स्रोत
 
-journal.window.import.strings.staged.entities.staged.entities = अलग से तैयार रखी गई पहचानी गई इकाइयाँ
+journal.window.import.strings.staged.entities.staged.entities = पहचानी गई इकाइयाँ जो रोककर रखी गईं और जोड़ी नहीं गईं
 
 journal.window.import.strings.staging.staging = अलग से तैयारी
 

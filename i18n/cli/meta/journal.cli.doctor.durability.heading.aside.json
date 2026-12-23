@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for durability heading aside.",
-  "context": "Journal command-line text for durability heading aside.",
+  "context": "Heading above a list of file names in the output of \"solstone journal doctor\". The journal moved or copied aside internal files it couldn't use, and carried on without them. They are not the owner's own files.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "4d50249ca9a0a2f8065496d52f1705cf9a098abce84e0272f81e54a93406cb38",
+  "source_revision": "1e51170f89e2e7d063b393862b8e761440c538f0ba470816fd7e0b37d622e506",
   "max_length": 67,
   "risk": "routine",
   "auto_merge": true,

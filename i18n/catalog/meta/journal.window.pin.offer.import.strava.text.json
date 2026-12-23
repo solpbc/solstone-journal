@@ -1,12 +1,12 @@
 {
   "description": "One-time offer prompt shown on import detail after a Strava import writes Body entries.",
-  "context": "Journal window. One-time offer prompt shown on import detail after a Strava import writes Body entries.",
+  "context": "\"body view\" is the page of the journal window named \"body\" in the side rail, which shows sleep, workouts and measurements. Word it so it can only mean that page, never the owner's body. Use the same page name as \"journal.window.import.link.label.see.it.in.the.body.app\".",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "12d1f28c6b2f1bf4d43a311c3a17bbb25467243e336f60b0432b2f48e02471fc",
+  "source_revision": "ca598608d642bcb5e2b55b480bab9a946cff6fefc2813adbb76515f5d8af078d",
   "max_length": 200,
   "risk": "routine",
   "auto_merge": true,

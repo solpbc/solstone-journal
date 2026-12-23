@@ -3184,21 +3184,27 @@ fn days_left_hidden_words(days: usize) -> MessageDetail {
     )
 }
 
+/// What `error` says, for a new [`ImportSourcesError::MergePublishFailed`] to
+/// carry. That error adds its own words when shown, so one already in hand
+/// gives only its detail.
+fn publish_detail(error: ImportSourcesError) -> MessageDetail {
+    match error {
+        ImportSourcesError::MergePublishFailed { detail, .. } => detail,
+        error => error.message(),
+    }
+}
+
 /// `error`, saying how many of the archive's days this merge hid stay hidden.
 /// The journal has changed, so the merge may have changed it.
 fn note_days_left_hidden(error: ImportSourcesError, days: usize) -> ImportSourcesError {
     if days == 0 {
         return error;
     }
-    let detail = match error {
-        ImportSourcesError::MergePublishFailed { detail, .. } => detail,
-        error => error.message(),
-    };
     ImportSourcesError::MergePublishFailed {
         detail: MessageDetail::with_details(
             "journal.cli.journal.archive.import.hidden.details",
             [
-                ("detail", detail),
+                ("detail", publish_detail(error)),
                 ("warning", days_left_hidden_words(days)),
             ],
         ),
@@ -3389,7 +3395,7 @@ fn abort_publish(
     };
     let undo_failures = undo_publish(target, state, release_owned);
     let detail = if undo_failures.is_empty() {
-        error.message()
+        publish_detail(error)
     } else {
         undo_error(error, undo_failures)
     };
@@ -3708,7 +3714,7 @@ fn undo_error(error: ImportSourcesError, failures: Vec<MessageDetail>) -> Messag
     MessageDetail::with_details(
         "journal.cli.journal.archive.import.undo",
         [
-            ("detail", error.message()),
+            ("detail", publish_detail(error)),
             ("failures", MessageDetail::joined(failures, "; ")),
         ],
     )
@@ -5271,7 +5277,15 @@ mod tests {
         );
         // The entity file, then the new facet; fail after both.
         inject_publish_fail_after(Some(2));
-        assert!(merge_journal_archive(&archive, &target, &merge_options(&tree), None).is_err());
+        let error =
+            merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap_err();
+        // The error adds the merge's own words when shown, so its detail must not.
+        let ImportSourcesError::MergePublishFailed { detail, .. } = &error else {
+            panic!("expected MergePublishFailed, got {error:?}");
+        };
+        assert!(detail.context_fields().is_none_or(
+            |(message, ..)| message.id() != "journal.cli.journal.archive.import.publish"
+        ));
         assert_eq!(
             fs::read(target.join("entities/ada/entity.json")).unwrap(),
             original

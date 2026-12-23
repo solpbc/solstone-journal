@@ -295,7 +295,7 @@ fn unsafe_reason(
         SyncUnsafeReason::NonRegular { kind } => solstone_core_cli_copy::display_for(
             locale,
             "journal.cli.doctor.sync.reason.nonregular",
-            [("kind", &(format!("{kind:?}")))],
+            [("kind", &(entry_kind_description(*kind, locale)))],
         ),
         SyncUnsafeReason::OversizedRegular { size, limit } => solstone_core_cli_copy::display_for(
             locale,
@@ -379,7 +379,7 @@ fn flat_directory_reason(error: &FlatDirectoryError, locale: &str) -> String {
             "journal.cli.doctor.sync.size",
             [
                 ("path", &(sanitize_path(path))),
-                ("kind", &(format!("{:?}", kind))),
+                ("kind", &(entry_kind_description(*kind, locale))),
                 ("size", &size),
                 ("limit", &limit),
             ],
@@ -715,7 +715,7 @@ mod tests {
 
         assert_eq!(
             format_sync_scan_failure_copy(&failure),
-            "Installation: needs attention\nyour journal contains an item that can't be checked safely.\nmove the item named under details out of your journal's `health/sync` folder, then try again.\n\ndetails:\npath: journal/health/sync/bad\\xffname\ntype: directory\nreason: not a regular file (Directory)\nname bytes: bad\\xffname"
+            "Installation: needs attention\nyour journal contains an item that can't be checked safely.\nmove the item named under details out of your journal's `health/sync` folder, then try again.\n\ndetails:\npath: journal/health/sync/bad\\xffname\ntype: directory\nreason: not a regular file (directory)\nname bytes: bad\\xffname"
         );
     }
 

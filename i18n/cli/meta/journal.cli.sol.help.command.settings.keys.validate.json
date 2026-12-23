@@ -1,12 +1,12 @@
 {
   "description": "Description of the solstone call settings keys validate command.",
-  "context": "Rendered below the usage line for solstone call settings keys validate, or beside the leaf in its parent command list.",
+  "context": "One line of command-line help. The command tests every saved API key. What isn't saved by default is the result of the test. The keys themselves are already saved and stay saved.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "1e761153966ad5fe51bf8e17ba2c9446df66a48c1fc3baca8845d2b6c6c0d113",
+  "source_revision": "e8fa3a95da7bfd48725cfaa544ca2f3e1cb66c4e42a814d05f673701d805d7f7",
   "max_length": 95,
   "risk": "routine",
   "auto_merge": true,

@@ -384,9 +384,9 @@ journal.cli.doctor.config.dir.readable.home.missing = ไม่มีโฮม�
 
 journal.cli.doctor.config.dir.readable.home.unusable = โฮมไดเรกทอรีอ่านและเขียนไม่ได้: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = ไม่พบไดเรกทอรีฐานของเจ้าของ: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = ไม่พบโฮมไดเรกทอรีของคุณ: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = อ่านไดเรกทอรีฐานของเจ้าของบน Windows ได้จาก Windows เท่านั้น
+journal.cli.doctor.config.dir.readable.owner.windows = อ่านโฮมไดเรกทอรีของ Windows ได้บน Windows เท่านั้น
 
 journal.cli.doctor.config.restore = ซ่อมแซมหรือกู้คืน { $config_file } จากข้อมูลสำรอง
 
@@ -496,7 +496,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] รอบที่เริ่มเป็นรุ่น { $successor } (unix { $time }) ปิดรุ่น { $generation } แล้ว: รายการรับเข้า { $total } รายการ ออกจากการทำงานแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยได้รับอนุญาต { $never } รายการ; คอมพิวเตอร์เริ่มทำงานใหม่แล้วหลังจากนั้น
 }
 
-journal.cli.doctor.durability.heading.aside = รายการบันทึกที่เว้นไว้ ({ $count }):
+journal.cli.doctor.durability.heading.aside = ไฟล์ภายในที่แยกเก็บไว้ ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = รอบที่ปิดด้วยการเริ่มในภายหลัง ({ $count }):
 
@@ -1014,7 +1014,7 @@ journal.cli.doctor.sync.reason.oversized = ไฟล์ปกติมีขน�
 
 journal.cli.doctor.sync.reason.read = อ่านไฟล์ที่สังเกตไม่ได้
 
-journal.cli.doctor.sync.size = รายการในไดเรกทอรีแบบแบนเกินขีดจำกัดการอ่านระหว่างการสังเกต: { $path } เป็น { $kind } ขนาด { $size } ไบต์เกิน { $limit }
+journal.cli.doctor.sync.size = ใหญ่เกินกว่าจะตรวจสอบได้: { $path } ({ $kind }) มีขนาด { $size } ไบต์ เกินขีดจำกัด { $limit }
 
 journal.cli.doctor.sync.symlink = รายการภายในไดเรกทอรีแบบแบนเป็นลิงก์สัญลักษณ์: { $path }
 
@@ -1154,7 +1154,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: ปฏิเสธการรับรองข้อมูลระบุตัว: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: ปฏิเสธเจ้าของตามข้อมูลระบุตัว: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: ใช้โฮมไดเรกทอรีของคุณไม่ได้: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: ปฏิเสธรากตามข้อมูลระบุตัว: { $error }
 
@@ -1844,17 +1844,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = ล้าง
 
 journal.cli.host.mcp.permission.connection = การเชื่อมต่อ: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = ผลประเมิน: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] สถานะ: หยุดไว้ชั่วคราว
+        [active] สถานะ: ใช้งานอยู่
+       *[unknown] สถานะ: ไม่ทราบ
+    }
 
 journal.cli.host.mcp.permission.generation = รุ่น: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }จัดการสิทธิ์ของการเชื่อมต่อ{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }แสดงสิทธิ์ของทุกการเชื่อมต่อหรือรายการเดียว{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }กำหนดสิทธิ์ของการเชื่อมต่อหนึ่งรายการ{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ล้างสิทธิ์ของการเชื่อมต่อหนึ่งรายการ{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }รุ่น: { $generation }{ $tab }ผลประเมิน: { $evaluation }{ $tab }อ่าน: facet ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: หยุดไว้ชั่วคราว{ $tab }อ่าน: facet ({ $facets })
+        [active] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: ใช้งานอยู่{ $tab }อ่าน: facet ({ $facets })
+       *[unknown] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: ไม่ทราบ{ $tab }อ่าน: facet ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }รุ่น: { $generation }{ $tab }ผลประเมิน: { $evaluation }{ $tab }ไม่มีสิทธิ์อ่าน
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: หยุดไว้ชั่วคราว{ $tab }ไม่มีสิทธิ์อ่าน
+        [active] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: ใช้งานอยู่{ $tab }ไม่มีสิทธิ์อ่าน
+       *[unknown] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: ไม่ทราบ{ $tab }ไม่มีสิทธิ์อ่าน
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }รุ่น: { $generation }{ $tab }ผลประเมิน: { $evaluation }{ $tab }อ่าน: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: หยุดไว้ชั่วคราว{ $tab }อ่าน: { $literal_whole_journal }
+        [active] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: ใช้งานอยู่{ $tab }อ่าน: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }รุ่น: { $generation }{ $tab }สถานะ: ไม่ทราบ{ $tab }อ่าน: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = ยังไม่ได้กำหนดสิทธิ์ของการเชื่อมต่อ { $literal_mcp } ไว้
 
@@ -2686,7 +2702,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = ตร�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = โหลดข้อมูลการผูกการติดตั้งไม่ได้: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = ไม่พบไดเรกทอรีฐานของเจ้าของ: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = ไม่พบโฮมไดเรกทอรีของคุณ: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = เตรียมการกลับมาทำงานเมื่อลงชื่อเข้าใช้ { $literal_windows } ไม่ได้: { $error }
 
@@ -2843,7 +2859,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = คำข�
 
 journal.cli.host.windows.service.task.xml.readback.missing = ไม่พบข้อมูล XML ของงานที่อ่านกลับมา
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ใช้ตัวเรียกใช้งานหลัก solstone.exe ที่ติดตั้งไว้ไม่ได้
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ไม่พบ solstone.exe ที่ติดตั้งไว้
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = งานที่ลงทะเบียนไม่มีข้อกำหนดที่อ่านได้
 

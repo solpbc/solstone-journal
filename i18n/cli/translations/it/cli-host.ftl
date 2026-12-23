@@ -502,9 +502,9 @@ journal.cli.doctor.config.dir.readable.home.missing = la directory personale non
 
 journal.cli.doctor.config.dir.readable.home.unusable = la directory personale non è leggibile e scrivibile: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = non è stato possibile trovare la directory di base dell'utente: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = non è stato possibile trovare la tua directory home: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = la directory di base dell'utente Windows è leggibile solo su Windows
+journal.cli.doctor.config.dir.readable.owner.windows = una directory home di Windows può essere letta solo su Windows
 
 journal.cli.doctor.config.restore = ripara o ripristina { $config_file } da un backup
 
@@ -624,7 +624,7 @@ journal.cli.doctor.durability.closed.restarted = { $quantity ->
    *[other] la generazione { $generation } è stata chiusa dall'avvio che è diventato la generazione { $successor } (unix { $time }): { $total } ammissioni, già uscite: { $exited }, fermate dal diario: { $retired }, mai ammesse: { $never }; il computer era stato riavviato nel frattempo
 }
 
-journal.cli.doctor.durability.heading.aside = scritture accantonate ({ $count }):
+journal.cli.doctor.durability.heading.aside = file interni messi da parte ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = esecuzioni chiuse da un avvio successivo ({ $count }):
 
@@ -1204,7 +1204,7 @@ journal.cli.doctor.sync.reason.oversized = il file regolare è di { $size } byte
 
 journal.cli.doctor.sync.reason.read = non è stato possibile leggere il file osservato
 
-journal.cli.doctor.sync.size = l'elemento della directory piatta supera il limite di lettura osservata: { $path } è { $kind }, { $size } byte superano { $limit }
+journal.cli.doctor.sync.size = troppo grande per il controllo: { $path } ({ $kind }) è di { $size } byte, oltre il limite di { $limit }
 
 journal.cli.doctor.sync.symlink = un discendente della directory piatta è un link simbolico: { $path }
 
@@ -1370,7 +1370,7 @@ journal.cli.host.check.usage = uso: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: ammissione dell'identità rifiutata: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: directory di base dell'utente rifiutata per l'identità di installazione: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: non è stato possibile usare la tua directory home: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: radice dell'identità rifiutata: { $error }
 
@@ -2086,17 +2086,33 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = Permesso can
 
 journal.cli.host.mcp.permission.connection = Connessione: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = Stato: { $evaluation }
+journal.cli.host.mcp.permission.status = { $state ->
+        [paused] Stato: in pausa
+        [active] Stato: attiva
+       *[unknown] Stato: sconosciuto
+    }
 
 journal.cli.host.mcp.permission.generation = Generazione: { $generation }
 
 journal.cli.host.mcp.permission.help = uso: { $syntax }{ $line_break }{ $line_break }gestisci i permessi delle connessioni.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $line_break }sottocomandi:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }mostra i permessi, per ogni connessione o una{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }imposta i permessi di una connessione{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }cancella i permessi di una connessione{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generazione: { $generation }{ $tab }stato: { $evaluation }{ $tab }lettura: faccette ({ $facets })
+journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
+        [paused] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: in pausa{ $tab }lettura: faccette ({ $facets })
+        [active] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: attiva{ $tab }lettura: faccette ({ $facets })
+       *[unknown] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: sconosciuto{ $tab }lettura: faccette ({ $facets })
+    }
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generazione: { $generation }{ $tab }stato: { $evaluation }{ $tab }nessun permesso di lettura
+journal.cli.host.mcp.permission.list.none.v2 = { $state ->
+        [paused] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: in pausa{ $tab }nessun permesso di lettura
+        [active] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: attiva{ $tab }nessun permesso di lettura
+       *[unknown] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: sconosciuto{ $tab }nessun permesso di lettura
+    }
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generazione: { $generation }{ $tab }stato: { $evaluation }{ $tab }lettura: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
+        [paused] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: in pausa{ $tab }lettura: { $literal_whole_journal }
+        [active] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: attiva{ $tab }lettura: { $literal_whole_journal }
+       *[unknown] { $connection }{ $tab }generazione: { $generation }{ $tab }stato: sconosciuto{ $tab }lettura: { $literal_whole_journal }
+    }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Nessun permesso configurato per le connessioni { $literal_mcp }.
 
@@ -2930,7 +2946,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = non è s
 
 journal.cli.host.windows.service.could.not.load.installation.binding = non è stato possibile caricare l'associazione di installazione: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = non è stato possibile trovare la directory di base dell'utente: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = non è stato possibile trovare la tua directory home: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = non è stato possibile predisporre la ripresa del servizio all'accesso a { $literal_windows }: { $error }
 
@@ -3087,7 +3103,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = la richiest
 
 journal.cli.host.windows.service.task.xml.readback.missing = manca l'XML riletto dall'attività pianificata
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = la facciata solstone.exe installata non è disponibile
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = il file solstone.exe installato non è presente
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = l'attività pianificata registrata non ha una definizione leggibile
 

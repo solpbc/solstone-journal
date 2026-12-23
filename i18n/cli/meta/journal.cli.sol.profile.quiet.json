@@ -1,6 +1,6 @@
 {
   "description": "Native profile command output for profile quiet. Keep literal arguments and command syntax intact.",
-  "context": "Native profile command output for profile quiet. Keep literal arguments and command syntax intact.",
+  "context": "One line of command-line output about a person: a count of DAYS since the last contact, printed only when that is unusually long. The value is a number such as 8, or None. It is not a date. The English is a field name; if the other lines of this output are translated, translate it as a label that says days.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "0818fde1607e5bcde0f1536a1c03e52becb8af38c31491e9e3ecfc68de800753",
+  "source_revision": "f3d640d85f2cd99a664c43b5412e5ded736fa8ed66e7ec57e3b06110c66e5e6a",
   "max_length": 128,
   "risk": "routine",
   "auto_merge": true,

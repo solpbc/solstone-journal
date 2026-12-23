@@ -25,6 +25,20 @@ pub fn io_message(error: &io::Error) -> Option<MessageDetail> {
     None
 }
 
+fn entry_kind_id(kind: crate::JournalEntryKind) -> &'static str {
+    use crate::JournalEntryKind as Kind;
+    match kind {
+        Kind::RegularFile => "journal.cli.doctor.sync.kind.regularfile",
+        Kind::Directory => "journal.cli.doctor.sync.kind.directory",
+        Kind::Symlink => "journal.cli.doctor.sync.kind.symlink",
+        Kind::Fifo => "journal.cli.doctor.sync.kind.fifo",
+        Kind::Socket => "journal.cli.doctor.sync.kind.socket",
+        Kind::CharacterDevice => "journal.cli.doctor.sync.kind.characterdevice",
+        Kind::BlockDevice => "journal.cli.doctor.sync.kind.blockdevice",
+        Kind::Other => "journal.cli.doctor.sync.kind.other",
+    }
+}
+
 fn source(error: &io::Error) -> MessageDetail {
     io_message(error).unwrap_or_else(|| error.to_string().into())
 }
@@ -300,11 +314,11 @@ pub fn flat_message(error: &crate::FlatDirectoryError) -> MessageDetail {
             kind,
             size,
             limit,
-        } => MessageDetail::message(
+        } => MessageDetail::message(entry_kind_id(*kind), []).context_slot(
             "journal.cli.doctor.sync.size",
+            "kind",
             [
                 ("path", &path.display()),
-                ("kind", &format!("{kind:?}")),
                 ("size", &size),
                 ("limit", &limit),
             ],

@@ -445,16 +445,9 @@ fn archive_marker_failure_is_terminal_after_published_content_is_preserved() {
 
     match error {
         ImportSourcesError::MergePublishFailed { detail, .. } => {
-            assert!(
-                detail.to_string().contains("stream marker update failed"),
-                "{detail}"
-            );
-            assert!(
-                detail
-                    .to_string()
-                    .contains("published content was not rolled back"),
-                "{detail}"
-            );
+            let (message, ..) = detail.context_fields().expect("a wrapped detail");
+            assert_eq!(message.id(), "journal.cli.journal.archive.import.marker");
+            assert!(detail.to_string().contains("20260809"), "{detail}");
         }
         other => panic!("expected MergePublishFailed, got {other:?}"),
     }

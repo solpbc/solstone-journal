@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = la clé de récupération 
 
 journal.cli.backup.config.entropy = impossible de générer la clé de sauvegarde.
 
-journal.cli.backup.config.hosted.delete = impossible de supprimer l’association à la sauvegarde hébergée.
+journal.cli.backup.config.hosted.delete = impossible de supprimer les détails enregistrés pour ta sauvegarde chiffrée.
 
-journal.cli.backup.config.hosted.read = impossible de lire l’association à la sauvegarde hébergée.
+journal.cli.backup.config.hosted.read = impossible de lire les détails enregistrés pour ta sauvegarde chiffrée.
 
-journal.cli.backup.config.hosted.write = impossible d’enregistrer l’association à la sauvegarde hébergée.
+journal.cli.backup.config.hosted.write = impossible d’enregistrer les détails de ta sauvegarde chiffrée.
 
 journal.cli.backup.config.invalid.destination.shape = la destination de sauvegarde doit être un objet { $JSON }
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = la clé de récupération doit conten
 
 journal.cli.backup.config.stored.keys = les clés de sauvegarde doivent être des chaînes lorsqu’elles sont présentes
 
-journal.cli.backup.config.teardown.recovery.corrupt = fiche de récupération du démantèlement corrompue ou non valide.
+journal.cli.backup.config.teardown.recovery.corrupt = le fichier qui consigne la désactivation et la suppression de ta sauvegarde est endommagé ou non valide.
 
-journal.cli.backup.config.teardown.recovery.delete = impossible de supprimer la fiche de récupération du démantèlement.
+journal.cli.backup.config.teardown.recovery.delete = impossible de supprimer le fichier qui consigne la désactivation et la suppression de ta sauvegarde.
 
-journal.cli.backup.config.teardown.recovery.read = impossible de lire la fiche de récupération du démantèlement.
+journal.cli.backup.config.teardown.recovery.read = impossible de lire le fichier qui consigne la désactivation et la suppression de ta sauvegarde.
 
-journal.cli.backup.config.teardown.recovery.write = impossible d’enregistrer la fiche de récupération du démantèlement.
+journal.cli.backup.config.teardown.recovery.write = impossible d’enregistrer le fichier qui consigne la désactivation et la suppression de ta sauvegarde.
 
 journal.cli.backup.config.unsupported.backend = type de stockage de sauvegarde non pris en charge
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = Indique un jour ou { $all_flag
 
 journal.cli.backup.offload.restore.heading = restauration des fichiers déplacés vers la sauvegarde :
 
-journal.cli.backup.offload.restore.reason.archive.unbound = le registre de sauvegarde n’indique pas l’archive nécessaire à la restauration de ces fichiers
+journal.cli.backup.offload.restore.reason.archive.unbound = l’inventaire de la sauvegarde n’indique pas dans quel dépôt de sauvegarde se trouvent ces fichiers
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = ta sauvegarde n’est pas configurée, impossible de récupérer les fichiers déplacés pour libérer de l’espace
 
@@ -918,11 +918,11 @@ journal.cli.importer.blog.originals = garder une copie des médias joints
 
 journal.cli.importer.blog.orphans = réponses sans billet correspondant dans cet export : { $value }
 
-journal.cli.importer.blog.other = un autre site de journal
+journal.cli.importer.blog.other = un autre site de blogs
 
 journal.cli.importer.blog.partial = continuer sans les éléments listés ci-dessus ?
 
-journal.cli.importer.blog.platform = d’où vient ce journal ?
+journal.cli.importer.blog.platform = d’où vient ce blog ?
 
 journal.cli.importer.blog.reply = réponse
 

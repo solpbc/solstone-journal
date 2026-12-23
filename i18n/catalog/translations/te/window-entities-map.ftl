@@ -1803,8 +1803,8 @@ journal.window.entities.tooltip.last.mentioned.full.day = చివరి ప్
 journal.window.entities.tooltip.last.mentioned.short.day = చివరి ప్రస్తావన: { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-        [one] { $mentions } రోజు ప్రస్తావన ఉంది (గత 30 రోజుల్లో)
-       *[other] { $mentions } రోజుల్లో ప్రస్తావనలు ఉన్నాయి (గత 30 రోజుల్లో)
+        [one] గత 30 రోజుల్లో ఈ ఎంటిటీ { $mentions } రోజు గుర్తించబడింది
+       *[other] గత 30 రోజుల్లో ఈ ఎంటిటీ { $mentions } రోజులు గుర్తించబడింది
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = ఈ ఎంటిటీ దాచబడింది

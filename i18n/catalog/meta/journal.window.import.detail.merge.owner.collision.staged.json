@@ -1,6 +1,6 @@
 {
   "description": "Explains a conflicting owner in the imported archive and its resulting treatment.",
-  "context": "Journal window. Explains a conflicting owner in the imported archive and its resulting treatment.",
+  "context": "An archive merge holds back a person or thing it can't match safely: it is saved in a separate folder and NOT added to the journal. Do not use a word that means prepared, ready, selected or scheduled. Here the held-back entity is the person the imported journal says owns it. Say their details were held back, so it can't read as if the person was detained.",
   "bundles": [
     "journal-window"
   ],
@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "279b582e4297748a60538682157fafefcf91e115f26b00adf5ef068eec44c226",
+  "source_revision": "cdc1d3a6363c704f02f4e939e755f4fef948878278dadea3ceb2eaaa06f990df",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

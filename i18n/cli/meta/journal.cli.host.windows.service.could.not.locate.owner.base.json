@@ -1,6 +1,6 @@
 {
   "description": "Journal host output for windows service could not locate owner base.",
-  "context": "Journal host output for windows service could not locate owner base.",
+  "context": "\"home directory\" is the folder the operating system keeps for the person signed in to this computer. On Windows the journal uses the AppData folder inside it. Use the same words as \"journal.cli.setup.error.home.dir\". It is not the journal folder.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "124e84f5d6a4e8a528e493ce105c035f097bdd6c945b62b6c528369e1d271851",
+  "source_revision": "a7d00efe6c14e06ea8e515af48e4a27fae5047dfc5348fa2b7295fa8af97a5e2",
   "max_length": 128,
   "risk": "routine",
   "auto_merge": true,

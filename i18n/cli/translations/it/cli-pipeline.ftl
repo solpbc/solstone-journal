@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = la chiave di ripristino ca
 
 journal.cli.backup.config.entropy = non è stato possibile generare la chiave di backup.
 
-journal.cli.backup.config.hosted.delete = non è stato possibile eliminare l'associazione ospitata.
+journal.cli.backup.config.hosted.delete = non è stato possibile eliminare i dettagli salvati per il tuo backup cifrato.
 
-journal.cli.backup.config.hosted.read = non è stato possibile leggere l'associazione ospitata.
+journal.cli.backup.config.hosted.read = non è stato possibile leggere i dettagli salvati per il tuo backup cifrato.
 
-journal.cli.backup.config.hosted.write = non è stato possibile salvare l'associazione ospitata.
+journal.cli.backup.config.hosted.write = non è stato possibile salvare i dettagli del tuo backup cifrato.
 
 journal.cli.backup.config.invalid.destination.shape = la destinazione del backup deve essere un oggetto { $JSON }
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = dopo la normalizzazione, la chiave di
 
 journal.cli.backup.config.stored.keys = le chiavi del backup devono essere stringhe se presenti
 
-journal.cli.backup.config.teardown.recovery.corrupt = registro di ripristino per disattivare il backup danneggiato o non valido.
+journal.cli.backup.config.teardown.recovery.corrupt = il registro della disattivazione e dell'eliminazione del tuo backup è danneggiato o non valido.
 
-journal.cli.backup.config.teardown.recovery.delete = non è stato possibile eliminare il registro di ripristino della disattivazione.
+journal.cli.backup.config.teardown.recovery.delete = non è stato possibile eliminare il registro della disattivazione e dell'eliminazione del tuo backup.
 
-journal.cli.backup.config.teardown.recovery.read = non è stato possibile leggere il registro di ripristino della disattivazione.
+journal.cli.backup.config.teardown.recovery.read = non è stato possibile leggere il registro della disattivazione e dell'eliminazione del tuo backup.
 
-journal.cli.backup.config.teardown.recovery.write = non è stato possibile salvare il registro di ripristino della disattivazione.
+journal.cli.backup.config.teardown.recovery.write = non è stato possibile salvare il registro della disattivazione e dell'eliminazione del tuo backup.
 
 journal.cli.backup.config.unsupported.backend = backend di backup non supportato
 
@@ -128,7 +128,7 @@ journal.cli.backup.offload.restore.day.required = Fornisci un giorno o { $all_fl
 
 journal.cli.backup.offload.restore.heading = ripristino dei file trasferiti nel backup:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = il registro del backup non indica l'archivio necessario per ripristinare questi file
+journal.cli.backup.offload.restore.reason.archive.unbound = il registro del backup non indica in quale repository di backup si trovano questi file
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = il tuo backup non è configurato, quindi non è possibile recuperare i file trasferiti
 
@@ -918,11 +918,11 @@ journal.cli.importer.blog.originals = conserva copie dei contenuti multimediali 
 
 journal.cli.importer.blog.orphans = risposte senza un post corrispondente in questa esportazione: { $value }
 
-journal.cli.importer.blog.other = un altro sito di diario
+journal.cli.importer.blog.other = un altro sito di blog
 
 journal.cli.importer.blog.partial = continuare senza gli elementi elencati sopra?
 
-journal.cli.importer.blog.platform = da dove proviene questo diario?
+journal.cli.importer.blog.platform = da dove proviene questo blog?
 
 journal.cli.importer.blog.reply = risposta
 

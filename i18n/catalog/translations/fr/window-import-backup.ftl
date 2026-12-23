@@ -534,7 +534,7 @@ journal.window.backup.copy.offload.prepare.hint = prépare les copies chiffrées
 
 journal.window.backup.copy.offload.reason.unavailable = le motif est indisponible ici.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = l’inventaire de la sauvegarde n’indique pas l’archive requise pour restaurer ces fichiers.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = l’inventaire de la sauvegarde n’indique pas dans quel dépôt de sauvegarde se trouvent ces fichiers.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = la sauvegarde chiffrée a refusé la clé de récupération ou les identifiants.
 
@@ -2255,7 +2255,7 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été ajoutée comme entité ordinaire.
 
-journal.window.import.detail.merge.owner.collision.staged = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été mise de côté, sans être ajoutée.
+journal.window.import.detail.merge.owner.collision.staged = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. les informations sur l’autre personne ont été mises de côté, sans être ajoutées.
 
 journal.window.import.detail.merge.skipped = { $quantity ->
     [one] { $count } ignoré
@@ -2264,15 +2264,15 @@ journal.window.import.detail.merge.skipped = { $quantity ->
     }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-    [one] { $count } en attente de fusion
-    [many] { $count } en attente de fusion
-    *[other] { $count } en attente de fusion
+        [one] { $count } mise de côté, non ajoutée
+        [many] { $count } mises de côté, non ajoutées
+       *[other] { $count } mises de côté, non ajoutées
     }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-    [one] { $count } de plus en attente de fusion
-    [many] { $count } de plus en attente de fusion
-    *[other] { $count } de plus en attente de fusion
+        [one] { $count } autre entité mise de côté
+        [many] { $count } d’autres entités mises de côté
+       *[other] { $count } autres entités mises de côté
     }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
@@ -3991,7 +3991,7 @@ journal.window.import.strings.setting.setting = contexte
 
 journal.window.import.strings.source.source = source
 
-journal.window.import.strings.staged.entities.staged.entities = entités préparées
+journal.window.import.strings.staged.entities.staged.entities = entités mises de côté, non ajoutées
 
 journal.window.import.strings.staging.staging = préparation
 

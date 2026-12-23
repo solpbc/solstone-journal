@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for archive import publish.",
-  "context": "Journal command-line text for archive import publish.",
+  "context": "Printed when \"solstone journal archive merge\" or an import of a journal archive stops. The archive is a file exported from another journal, and its content is being added to this journal on this computer. Nothing is sent anywhere or made public. This wraps every late failure, including ones where some or all of the content did reach the journal, so do not say that nothing was saved. \"detail\" is the reason.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "790dd55cb53d7a275a66b465b2395c66322bffa63c253c24fe43057190a7011d",
+  "source_revision": "c85d862feef2231b0328273fafaca2aac44c31257ec10a79ef9256a69fc1035c",
   "max_length": 73,
   "risk": "routine",
   "auto_merge": true,

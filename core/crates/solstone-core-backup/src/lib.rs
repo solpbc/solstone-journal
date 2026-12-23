@@ -187,21 +187,24 @@ impl fmt::Display for BackupError {
             Self::ConfigLoad(error) => error.fmt(formatter),
             Self::ConfigMutation(error) => error.fmt(formatter),
             Self::Entropy => formatter.write_str("could not generate backup key."),
-            Self::HostedWrite => formatter.write_str("could not save hosted binding."),
-            Self::HostedDelete => formatter.write_str("could not delete hosted binding."),
-            Self::HostedRead => formatter.write_str("could not read hosted binding."),
-            Self::TeardownRecoveryWrite => {
-                formatter.write_str("could not save teardown recovery record.")
+            Self::HostedWrite => {
+                formatter.write_str("could not save the details of your encrypted backup.")
             }
-            Self::TeardownRecoveryDelete => {
-                formatter.write_str("could not delete teardown recovery record.")
+            Self::HostedDelete => {
+                formatter.write_str("could not delete the saved details of your encrypted backup.")
             }
-            Self::TeardownRecoveryRead => {
-                formatter.write_str("could not read teardown recovery record.")
+            Self::HostedRead => {
+                formatter.write_str("could not read the saved details of your encrypted backup.")
             }
-            Self::TeardownRecoveryCorrupt => {
-                formatter.write_str("teardown recovery record corrupt or invalid.")
-            }
+            Self::TeardownRecoveryWrite => formatter
+                .write_str("could not save the record of turning off and deleting your backup."),
+            Self::TeardownRecoveryDelete => formatter
+                .write_str("could not delete the record of turning off and deleting your backup."),
+            Self::TeardownRecoveryRead => formatter
+                .write_str("could not read the record of turning off and deleting your backup."),
+            Self::TeardownRecoveryCorrupt => formatter.write_str(
+                "the record of turning off and deleting your backup is damaged or invalid.",
+            ),
             Self::InvalidMode => formatter.write_str("backup mode must be byo or operated"),
             Self::InvalidRetentionShape => {
                 formatter.write_str("backup retention must include hourly, daily, weekly, monthly")

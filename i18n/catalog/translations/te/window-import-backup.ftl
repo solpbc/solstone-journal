@@ -526,7 +526,7 @@ journal.window.backup.copy.offload.prepare.hint = సమీక్ష కోస�
 
 journal.window.backup.copy.offload.reason.unavailable = కారణం ఇక్కడ అందుబాటులో లేదు.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = ఈ ఫైల్‌లు రీస్టోర్ చేయడానికి కావలసిన ఆర్కైవ్ ఏదో బ్యాకప్ నమోదు చెప్పదు.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = ఈ ఫైల్‌లు ఏ బ్యాకప్ రిపోజిటరీలో ఉన్నాయో బ్యాకప్ నమోదు చెప్పదు.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రికవరీ కీని లేదా క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
 
@@ -2264,7 +2264,7 @@ journal.window.import.detail.merge.links.left.out =
 
 journal.window.import.detail.merge.owner.collision = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. దిగుమతి అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సాధారణ ఎంటిటీగా వచ్చారు.
 
-journal.window.import.detail.merge.owner.collision.staged = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. దిగుమతి అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సూచించబడ్డారు, చేర్చబడలేదు.
+journal.window.import.detail.merge.owner.collision.staged = ఈ జర్నల్ ఇప్పటికీ { $journal_owner } గారిదే. దిగుమతి చేసిన జర్నల్ { $archive_owner } గారిదని అందులో నమోదై ఉంది. ఆ వ్యక్తి వివరాలు విడిగా నిలిచి ఉన్నాయి; వాటిని ఈ జర్నల్‌లో చేర్చలేదు.
 
 journal.window.import.detail.merge.skipped =
     { $quantity ->
@@ -2272,16 +2272,14 @@ journal.window.import.detail.merge.skipped =
        *[other] { $count } దాటవేయబడ్డాయి
     }
 
-journal.window.import.detail.merge.staged =
-    { $quantity ->
-        [one] { $count } సూచించబడింది
-       *[other] { $count } సూచించబడ్డాయి
+journal.window.import.detail.merge.staged = { $quantity ->
+        [one] { $count } విడిగా నిలిచి ఉంది (చేర్చలేదు)
+       *[other] { $count } విడిగా నిలిచి ఉన్నాయి (చేర్చలేదు)
     }
 
-journal.window.import.detail.merge.staged.omitted =
-    { $quantity ->
-        [one] { $count } మరింత సూచించబడింది
-       *[other] { $count } మరిన్ని సూచించబడ్డాయి
+journal.window.import.detail.merge.staged.omitted = { $quantity ->
+        [one] మరో { $count } విడిగా నిలిచి ఉంది
+       *[other] మరో { $count } విడిగా నిలిచి ఉన్నాయి
     }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
@@ -3950,7 +3948,7 @@ journal.window.import.strings.setting.setting = సందర్భం
 
 journal.window.import.strings.source.source = మూలం
 
-journal.window.import.strings.staged.entities.staged.entities = స్టేజ్ అయిన ఎంటిటీలు
+journal.window.import.strings.staged.entities.staged.entities = విడిగా నిలిచి ఉన్న ఎంటిటీలు (జర్నల్‌లో చేర్చలేదు)
 
 journal.window.import.strings.staging.staging = స్టేజింగ్
 

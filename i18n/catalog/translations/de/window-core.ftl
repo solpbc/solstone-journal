@@ -3142,21 +3142,21 @@ journal.window.more.window.explanation.what.your.journal.keeps = was dein Journa
 
 journal.window.more.window.explanation.your.days.as.your.journal.holds = deine Tage, wie dein Journal sie festhält
 
-journal.window.pin.offer.action.pin =
+journal.window.pin.offer.action.pin = 
     { $view ->
-       [body] Körper anheften
+       [body] Ansicht Körper anheften
        [map] Karte anheften
        [speakers] Sprecher anheften
        *[other] { $view_name } anheften
     }
 
-journal.window.pin.offer.body.text = dein Journal hat jetzt Einträge unter Körper.
+journal.window.pin.offer.body.text = dein Journal hat jetzt Einträge in der Ansicht Körper.
 
 journal.window.pin.offer.experiences.text = dein Journal hat jetzt Erlebnisse.
 
-journal.window.pin.offer.import.apple.text = dein Apple Health-Export hat Einträge zu Körper hinzugefügt.
+journal.window.pin.offer.import.apple.text = dein Export aus Apple Health hat der Ansicht Körper Einträge hinzugefügt.
 
-journal.window.pin.offer.import.strava.text = dein Strava-Export hat Einträge zu Körper hinzugefügt.
+journal.window.pin.offer.import.strava.text = dein Strava-Export hat der Ansicht Körper Einträge hinzugefügt.
 
 journal.window.pin.offer.items.text = dein Journal hat jetzt Elemente nach Art zum Durchsuchen.
 
@@ -3166,14 +3166,14 @@ journal.window.pin.offer.map.text = dein Journal hat jetzt Orte unter Karte.
 
 journal.window.pin.offer.not.now = jetzt nicht
 
-journal.window.pin.offer.open.body = Körper öffnen
+journal.window.pin.offer.open.body = Ansicht Körper öffnen
 
-journal.window.pin.offer.pinned =
+journal.window.pin.offer.pinned = 
     { $view ->
-       [body] Körper ist angeheftet.
-       [map] Karte ist angeheftet.
-       [speakers] Sprecher ist angeheftet.
-       *[other] { $view_name } ist angeheftet.
+       [body] die Ansicht Körper ist angeheftet.
+       [map] die Ansicht Karte ist angeheftet.
+       [speakers] die Ansicht Sprecher ist angeheftet.
+       *[other] die Ansicht { $view_name } ist angeheftet.
     }
 
 journal.window.pin.offer.speakers.named.text = dein Journal hat jetzt Stimmen unter Sprecher.

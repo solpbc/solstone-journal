@@ -480,7 +480,7 @@ journal.window.backup.copy.offload.prepare.hint = เตรียมสำเน
 
 journal.window.backup.copy.offload.reason.unavailable = ไม่มีข้อมูลสาเหตุที่นี่
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = บันทึกข้อมูลสำรองไม่ได้ระบุไฟล์เก็บถาวรที่ต้องใช้กู้คืนไฟล์เหล่านี้
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = บันทึกการสำรองข้อมูลไม่ได้ระบุว่าไฟล์เหล่านี้อยู่ในที่เก็บข้อมูลสำรองใด
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = ข้อมูลสำรองที่เข้ารหัสปฏิเสธคีย์กู้คืนหรือข้อมูลยืนยันตัวตน
 
@@ -2123,18 +2123,18 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
 
 journal.window.import.detail.merge.owner.collision = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ส่วนอีกคนเข้ามาเป็นเอนทิตีทั่วไป
 
-journal.window.import.detail.merge.owner.collision.staged = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ส่วนอีกคนเตรียมไว้แล้วและยังไม่ได้เพิ่ม
+journal.window.import.detail.merge.owner.collision.staged = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ข้อมูลของอีกคนถูกพักไว้และไม่ได้เพิ่มลงใน journal นี้
 
 journal.window.import.detail.merge.skipped = { $quantity ->
        *[other] ข้ามแล้ว { $count } รายการ
     }
 
 journal.window.import.detail.merge.staged = { $quantity ->
-       *[other] เตรียมไว้แล้ว { $count } รายการ
+       *[other] พักไว้ { $count } รายการ ไม่ได้เพิ่ม
     }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-       *[other] เตรียมไว้อีก { $count } รายการ
+       *[other] พักไว้อีก { $count } รายการ
     }
 
 journal.window.import.detail.preview.other.units = { $count } { $unit }
@@ -3623,7 +3623,7 @@ journal.window.import.strings.setting.setting = บริบท
 
 journal.window.import.strings.source.source = แหล่งข้อมูล
 
-journal.window.import.strings.staged.entities.staged.entities = เอนทิตีที่เตรียมไว้
+journal.window.import.strings.staged.entities.staged.entities = เอนทิตีที่พักไว้และไม่ได้เพิ่ม
 
 journal.window.import.strings.staging.staging = กำลังเตรียมไว้
 

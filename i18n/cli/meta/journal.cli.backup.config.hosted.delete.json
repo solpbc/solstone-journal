@@ -1,12 +1,12 @@
 {
   "description": "Journal command-line text for config hosted delete.",
-  "context": "Journal command-line text for config hosted delete.",
+  "context": "This is about the encrypted backup sol pbc runs for the owner. The saved details are a small local file that says which account and storage the backup uses. They are not the backup itself.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "42261b62663e5ce8b13e7a29b1a8856809d1aaf3899856e855f8a9940ceeb4a7",
+  "source_revision": "3f72a036953adb0cdfdef64361767cb6335a6455d7687e20a9ce1201c1a9e801",
   "max_length": 64,
   "risk": "routine",
   "auto_merge": true,

@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for config dir readable could not locate the owner base.",
-  "context": "Journal command-line text for config dir readable could not locate the owner base.",
+  "context": "\"home directory\" is the folder the operating system keeps for the person signed in to this computer. On Windows the journal uses the AppData folder inside it. Use the same words as \"journal.cli.setup.error.home.dir\". It is not the journal folder.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "218e8991893103d9983e132857ce5365d27c03ad09af7e8d652acab9837632be",
+  "source_revision": "a7d00efe6c14e06ea8e515af48e4a27fae5047dfc5348fa2b7295fa8af97a5e2",
   "max_length": 75,
   "risk": "routine",
   "auto_merge": true,

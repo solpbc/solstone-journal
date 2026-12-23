@@ -4866,7 +4866,7 @@ journal.window.sources.syncs.garmin.expiring = la chiave scade a breve
 
 journal.window.settings.http.detail.status = qualcosa è andato storto. riprova e, se succede ancora, controlla lo stato del diario.
 
-journal.window.settings.visible.text.see.in.status = vedi nello stato ›
+journal.window.settings.visible.text.see.in.status = vedi nella pagina stato ›
 
 journal.window.settings.storage.originals.summary = { $quantity ->
     [one] { $raw } con originali · { $purged_quantity ->
@@ -5498,7 +5498,7 @@ journal.window.sources.email.fetch.progress = { $done } su { $total } messaggi n
 
 journal.window.sources.email.fetch.explanation = il diario recupera prima i messaggi più recenti tra quelli scelti, poi elabora i giorni meno recenti dopo le attività di oggi.
 
-journal.window.sources.email.fetch.status.link = segui e metti in pausa la cronologia meno recente in stato
+journal.window.sources.email.fetch.status.link = segui e metti in pausa la cronologia meno recente nella pagina stato
 
 journal.window.sources.email.steady.fact.sent = messaggi inviati trovati
 
@@ -7872,7 +7872,7 @@ journal.window.sources.bluesky.row.syncing.known = { $account }: importazione di
 
 journal.window.sources.bluesky.row.syncing.open = { $account }: importazione in corso ({ $done } elementi finora).
 
-journal.window.sources.bluesky.row.syncing.link = segui la cronologia meno recente in stato
+journal.window.sources.bluesky.row.syncing.link = segui la cronologia meno recente nella pagina stato
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 elementi · ultimo controllo { $when }
 
@@ -8060,7 +8060,7 @@ journal.window.sources.bluesky.prog.col.repost = lettura dei repost
 
 journal.window.sources.bluesky.prog.col.like = lettura dei mi piace
 
-journal.window.sources.bluesky.prog.separate = il recupero avviene qui; l'elaborazione della cronologia meno recente procede separatamente e può essere messa in pausa in { $status_start }stato{ $status_end }. i nuovi elementi di oggi continuano ad arrivare mentre l'elaborazione della cronologia meno recente è in pausa.
+journal.window.sources.bluesky.prog.separate = il recupero avviene qui; l'elaborazione della cronologia meno recente procede separatamente e può essere messa in pausa nella { $status_start }pagina stato{ $status_end }. i nuovi elementi di oggi continuano ad arrivare mentre l'elaborazione della cronologia meno recente è in pausa.
 
 journal.window.sources.bluesky.state.empty = collegato e aggiornato. finora questo account ha 0 elementi corrispondenti.
 
@@ -8657,12 +8657,12 @@ journal.window.network.reach.bar.closed = chiuso agli altri dispositivi sulla tu
 journal.window.network.reach.bar.hosted = raggiungibile da ovunque · rete privata
 journal.window.network.reach.bar.local = raggiungibile sulla tua rete
 journal.window.network.reach.bar.settings = impostazioni di connessione
-journal.window.sources.bluesky.confirm.est.gloss = la cronologia meno recente viene elaborata dalla più recente e cede il passo al lavoro di oggi del diario. puoi metterla in pausa in stato.
-journal.window.sources.bluesky.confirm.est.unknown.gloss = il tuo diario conterà segmenti, giorni e ragionamenti mentre legge la cronologia dell'account. la cronologia meno recente cede il passo al lavoro di oggi e può essere messa in pausa in stato.
+journal.window.sources.bluesky.confirm.est.gloss = il diario dà la precedenza al lavoro di oggi ed elabora la cronologia meno recente a partire dagli elementi più nuovi. puoi mettere in pausa questa elaborazione nella pagina stato.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = il tuo diario conterà segmenti, giorni e ragionamenti mentre legge la cronologia dell'account. la cronologia meno recente cede il passo al lavoro di oggi e può essere messa in pausa nella pagina stato.
 journal.window.sources.bluesky.err.storage = non è stato possibile salvare questo nel tuo diario. controlla che il tuo diario abbia spazio libero e riprova.
 journal.window.sources.bluesky.row.action.choose = scegli che cosa entra
 journal.window.sources.bluesky.row.setting.up = accesso effettuato come { $account }. scegli che cosa entra prima che venga salvato qualcosa.
-journal.window.sources.email.choose.estimate.gloss2 = le email meno recenti vengono elaborate dalle più recenti, dopo le attività di oggi. puoi metterle in pausa o riprenderle quando vuoi in stato.
+journal.window.sources.email.choose.estimate.gloss2 = le attività di oggi hanno la precedenza. l'elaborazione delle email meno recenti inizia dalle più nuove. puoi metterla in pausa o riprenderla quando vuoi nella pagina stato.
 journal.window.sources.folders.photos.estimate.gloss.two = i giorni meno recenti vengono elaborati dai più recenti, dopo i giorni recenti. puoi mettere in pausa o riprendere la cronologia meno recente quando vuoi nella pagina stato.
 journal.window.sources.lunchmoney.back = cambia conti
 journal.window.sources.lunchmoney.backfill.incomplete = la cronologia precedente è ancora in attesa di entrare. il tuo diario riprenderà da dove si era interrotto al prossimo controllo, oppure puoi controllare ora.

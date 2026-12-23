@@ -1,12 +1,12 @@
 {
   "description": "Journal command-line text for config teardown recovery corrupt.",
-  "context": "Journal command-line text for config teardown recovery corrupt.",
+  "context": "The owner can turn off backup and delete the stored copies in one step. This small local file records what that step did. It is not a recovery key and it cannot bring a backup back.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "07175d2a6f2a13ac17ad1350af32c9b7051ed84e67d8e4dc2ad075520b9353e9",
+  "source_revision": "b820e3633ceeaffe5d6e7d8aaf3655105c9efcaf0c96d3835f832eb8b6fc382f",
   "max_length": 76,
   "risk": "routine",
   "auto_merge": true,

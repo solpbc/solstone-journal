@@ -3511,7 +3511,7 @@ journal.window.agents.permission.kind.womens.health.description = ciclo menstrua
 
 journal.window.agents.activity.reason.read.womens.health = esta conexión no tiene permiso para leer datos de ciclo y embarazo
 
-journal.window.stats.empty.processing.status.link = { $heading_start }todavía no hay estadísticas. { $heading_end }revisa el procesamiento en { $health_start }estado{ $health_end }.
+journal.window.stats.empty.processing.status.link = { $heading_start }todavía no hay estadísticas. { $heading_end }revisa el procesamiento en { $health_start }la página de estado{ $health_end }.
 
 journal.window.thinking.error.status.generic = algo salió mal. vuelve a intentarlo y, si sigue ocurriendo, revisa el estado del diario.
 

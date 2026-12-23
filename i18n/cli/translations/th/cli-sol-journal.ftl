@@ -148,7 +148,7 @@ journal.cli.journal.archive.import.log = เขียนบันทึกกา
 
 journal.cli.journal.archive.import.magic = ไม่รู้จักไบต์ระบุรูปแบบของไฟล์เก็บถาวร
 
-journal.cli.journal.archive.import.marker = อัปเดตตัวระบุของสตรีมข้อมูลหลังเผยแพร่เนื้อหาจากไฟล์เก็บถาวรไม่สำเร็จ: { $detail } ไม่ได้ย้อนคืนเนื้อหาที่เผยแพร่แล้ว
+journal.cli.journal.archive.import.marker = เนื้อหาจากไฟล์เก็บถาวรอยู่ใน journal แล้ว แต่หลังจากนั้นอัปเดตรายการข้อมูลภายในของ journal ไม่สำเร็จ: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -164,7 +164,7 @@ journal.cli.journal.archive.import.path.encoding = { $path } ไม่ใช่ 
 
 journal.cli.journal.archive.import.path.outside = { $path } อยู่นอก journal
 
-journal.cli.journal.archive.import.publish = เผยแพร่ผลการรวมไฟล์เก็บถาวรไม่สำเร็จ: { $detail }
+journal.cli.journal.archive.import.publish = การรวมไฟล์เก็บถาวรไม่เสร็จสิ้น: { $detail }
 
 journal.cli.journal.archive.import.redirect.entity = journal นี้รวม "{ $source_id }" เข้าใน "{ $survivor }" แล้ว การรวมย้อนกลับไม่ได้ จึงนำเข้าไฟล์เก็บถาวรนี้ไม่ได้
 
@@ -172,9 +172,9 @@ journal.cli.journal.archive.import.redirect.facet = journal นี้เคย�
 
 journal.cli.journal.archive.import.segment = รวมช่วงที่ { $path } ไม่สำเร็จ: { $detail }
 
-journal.cli.journal.archive.import.segment.appeared = พบช่วงเพิ่มขึ้นก่อนเผยแพร่ไฟล์เก็บถาวร
+journal.cli.journal.archive.import.segment.appeared = มีช่วงหนึ่งปรากฏใน journal ระหว่างการนำเข้า
 
-journal.cli.journal.archive.import.segment.changed = ช่วงในไฟล์เก็บถาวรที่เผยแพร่แล้วเปลี่ยนไป
+journal.cli.journal.archive.import.segment.changed = มีช่วงหนึ่งเปลี่ยนไประหว่างการนำเข้า
 
 journal.cli.journal.archive.import.segment.symlink = พบลิงก์สัญลักษณ์ในช่วง
 
@@ -264,7 +264,7 @@ journal.cli.journal.archive.publish.cleanup = ล้างไฟล์เก็�
 
 journal.cli.journal.archive.publish.createtemp = สร้างไฟล์เก็บถาวรชั่วคราว: { $detail }
 
-journal.cli.journal.archive.publish.publish = เผยแพร่ไฟล์เก็บถาวร: { $detail }
+journal.cli.journal.archive.publish.publish = บันทึกไฟล์เก็บถาวรที่ปลายทาง: { $detail }
 
 journal.cli.journal.archive.publish.syncdirectory = ซิงก์ไดเรกทอรีของไฟล์เก็บถาวร: { $detail }
 
@@ -2318,7 +2318,7 @@ journal.cli.sol.help.command.settings.keys.set = ตั้งคีย์ API �
 
 journal.cli.sol.help.command.settings.keys.show = แสดงสถานะคีย์ API ที่ตั้งไว้
 
-journal.cli.sol.help.command.settings.keys.validate = ตรวจสอบคีย์ API ทั้งหมดที่ตั้งไว้ ค่าเริ่มต้นจะไม่บันทึกผล
+journal.cli.sol.help.command.settings.keys.validate = ตรวจสอบคีย์ API ทั้งหมดที่ตั้งไว้ โดยค่าเริ่มต้นจะไม่บันทึกผลการตรวจสอบ
 
 journal.cli.sol.help.command.settings.processing.set = ตั้งโหมดเลื่อนการประมวลผลและช่วงเวลาจัดการคิว
 
@@ -2898,7 +2898,7 @@ journal.cli.sol.profile.full.interval = { $space_2 }ระยะห่างเ�
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }พบล่าสุด: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }ขาดการติดต่อตั้งแต่: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }จำนวนวันที่ขาดการติดต่อ: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -2912,7 +2912,7 @@ journal.cli.sol.profile.name = ชื่อ: { $value }
 
 journal.cli.sol.profile.not.found = ไม่พบโปรไฟล์: { $name }
 
-journal.cli.sol.profile.quiet = ขาดการติดต่อตั้งแต่: { $value }
+journal.cli.sol.profile.quiet = จำนวนวันที่ขาดการติดต่อ: { $value }
 
 journal.cli.sol.profile.type = type: { $value }
 
@@ -3006,7 +3006,7 @@ journal.cli.sol.skills.journal.resolved = พาธ journal ที่ระบ�
 
 journal.cli.sol.skills.operation.error = ข้อผิดพลาด: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = สร้างตำแหน่งฐานของเจ้าของที่ { $path } ไม่ได้: { $detail }
+journal.cli.sol.skills.owner.base = ใช้ { $path } เป็นโฮมไดเรกทอรีของคุณไม่ได้: { $detail }
 
 journal.cli.sol.skills.path.absolute = พาธต้องเป็นพาธสัมบูรณ์
 

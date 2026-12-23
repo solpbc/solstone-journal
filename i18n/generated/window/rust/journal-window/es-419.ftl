@@ -3046,7 +3046,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = la razón no está disponible aquí.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = el registro de la copia de seguridad no identifica el paquete necesario para restaurar estos archivos.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = el registro de la copia de seguridad no indica en qué repositorio de copias de seguridad están estos archivos.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = la copia de seguridad cifrada rechazó la clave de recuperación o las credenciales.
 
@@ -3310,7 +3310,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e686973746f72792e64657461696c73 = so
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702e64657461696c732e696e2e6865616c7468 = detalles de la copia de seguridad en estado →
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702e64657461696c732e696e2e737461747573 = detalles de la copia de seguridad en estado →
+m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702e64657461696c732e696e2e737461747573 = detalles de la copia de seguridad en la página de estado →
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6f70656e2e6578706f7274 = abrir exportación
 
@@ -7405,9 +7405,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6c6173742e6d656
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6c6173742e6d656e74696f6e65642e73686f72742e646179 = última mención { $day }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6d656e74696f6e2e64617973 = { $i18nCategory ->
-    [one] { $mentions } día con menciones en los últimos 30 días
-    [many] { $mentions } días con menciones en los últimos 30 días
-   *[other] { $mentions } días con menciones en los últimos 30 días
+    [one] se detectó en { $mentions } de los últimos 30 días
+    [many] se detectó en { $mentions } de los últimos 30 días
+   *[other] se detectó en { $mentions } de los últimos 30 días
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e746869732e656e746974792e69732e68696464656e = esta entidad está oculta
@@ -11368,7 +11368,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d616
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e737065616b6572732e6e616d652e76617269616e74732e737065616b65722e6e616d652e73756767657374696f6e73 = sugerencias de nombres de hablantes
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e74726173682e65726173652e74726173682e6572617365 = borrado de la papelera
+m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e616d65732e6d61696e74656e616e63652e74726173682e65726173652e74726173682e6572617365 = borrado de elementos de la papelera con plazo vencido
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7363686564756c652e6e6578742e6475726174696f6e = en { $duration }
 
@@ -13596,7 +13596,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73686170652e766f6963652e7465616368 = en
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e6261636b75702e617474656e74696f6e = la copia de seguridad cifrada necesita atención.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e6261636b75702e617574682e6661696c6564 = la clave de tu copia de seguridad no pudo abrir su destino. revisa la copia de seguridad en estado.
+m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e6261636b75702e617574682e6661696c6564 = la clave de tu copia de seguridad no pudo abrir su destino. revisa la copia de seguridad en la página de estado.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7374617475732e6465766963652e616374697665 = { $device } · { $relative }
 
@@ -14680,7 +14680,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e = este diario pertenece a { $journal_owner }, y el diario importado identifica a { $archive_owner } como su propietario. el propietario de este diario no cambia; la otra persona entró como una entidad normal.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e2e737461676564 = este diario pertenece a { $journal_owner }, y el diario importado identifica a { $archive_owner } como su propietario. el propietario de este diario no cambia; la otra persona quedó preparada y no se agregó.
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e2e737461676564 = este diario pertenece a { $journal_owner } y el diario importado indica que pertenece a { $archive_owner }. este diario sigue siendo de la misma persona; se retuvieron los datos de la otra persona y no se agregaron.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e736b6970706564 = { $i18nCategory ->
     [one] { $count } se omitió
@@ -14689,15 +14689,15 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e736b69707
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e737461676564 = { $i18nCategory ->
-    [one] { $count } preparada
-    [many] { $count } preparadas
-   *[other] { $count } preparadas
+    [one] { $count } retenida, no agregada
+    [many] { $count } retenidas, no agregadas
+   *[other] { $count } retenidas, no agregadas
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e7374616765642e6f6d6974746564 = { $i18nCategory ->
-    [one] { $count } más preparada
-    [many] { $count } más preparadas
-   *[other] { $count } más preparadas
+    [one] { $count } entidad retenida más
+    [many] { $count } entidades retenidas más
+   *[other] { $count } entidades retenidas más
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6f7574636f6d652e6e6578742e636865636b2e6265666f72652e7265696d706f7274 = revisa tu diario para ver si ya hay algo de este archivo antes de volver a importarlo.
@@ -15657,15 +15657,15 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7265706561742e696
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e73746167652e736176696e67 = Guardando…
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e68656c64 = { $i18nCategory ->
-    [one] { $count } retenido · { $health_link_start }revisar en estado{ $health_link_end }
-    [many] { $count } de retenidos · { $health_link_start }revisar en estado{ $health_link_end }
-   *[other] { $count } retenidos · { $health_link_start }revisar en estado{ $health_link_end }
+    [one] { $count } retenido · { $health_link_start }revisar en la página de estado{ $health_link_end }
+    [many] { $count } de retenidos · { $health_link_start }revisar en la página de estado{ $health_link_end }
+   *[other] { $count } retenidos · { $health_link_start }revisar en la página de estado{ $health_link_end }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e68656c642e737461747573 = { $i18nCategory ->
-    [one] { $count } en espera · { $health_link_start }revisar en estado{ $health_link_end }
-    [many] { $count } en espera · { $health_link_start }revisar en estado{ $health_link_end }
-   *[other] { $count } en espera · { $health_link_start }revisar en estado{ $health_link_end }
+    [one] { $count } retenido · { $health_link_start }revisar en la página de estado{ $health_link_end }
+    [many] { $count } retenidos · { $health_link_start }revisar en la página de estado{ $health_link_end }
+   *[other] { $count } retenidos · { $health_link_start }revisar en la página de estado{ $health_link_end }
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e7468696e6b696e672e7265616479 = { $i18nCategory ->
@@ -16470,7 +16470,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e736f757263652e736f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e73746167652e7374616765 = etapa
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e7374616765642e656e7469746965732e7374616765642e656e746974696573 = entidades preparadas
+m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e7374616765642e656e7469746965732e7374616765642e656e746974696573 = entidades retenidas, no agregadas
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e737472696e67732e73746167696e672e73746167696e67 = preparación
 
@@ -19816,7 +19816,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e737465702e74776f2e7265636f6e6e656374 
 
 m6a6f75726e616c2e77696e646f772e6f617574682e77726f6e672e636f6465 = ese código no coincidió. ingrésalo de nuevo, o crea uno nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = anclar cuerpo
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v626f6479 = anclar la vista "cuerpo"
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6d6170 = anclar mapa
 
@@ -19824,13 +19824,13 @@ m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v7370656
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e616374696f6e2e70696e_v6f74686572 = anclar { $view_name }
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e626f64792e74657874 = tu diario ya tiene entradas en la vista del cuerpo.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e626f64792e74657874 = tu diario ya tiene entradas en la vista "cuerpo".
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e657870657269656e6365732e74657874 = tu diario ya tiene experiencias.
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e6170706c652e74657874 = tu exportación de Apple Health agregó entradas a la vista del cuerpo.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e6170706c652e74657874 = tu exportación de Apple Health agregó entradas a la vista "cuerpo".
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e7374726176612e74657874 = tu exportación de Strava agregó entradas a la vista del cuerpo.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e696d706f72742e7374726176612e74657874 = tu exportación de Strava agregó entradas a la vista "cuerpo".
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6974656d732e74657874 = tu diario ya tiene elementos para explorar por tipo.
 
@@ -19840,15 +19840,15 @@ m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6d61702e74657874 = tu diario 
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6e6f742e6e6f77 = ahora no
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6f70656e2e626f6479 = abrir cuerpo
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e6f70656e2e626f6479 = abrir la vista "cuerpo"
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v626f6479 = se ancló cuerpo.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v626f6479 = se ancló la vista "cuerpo".
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6d6170 = se ancló mapa.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6d6170 = se ancló la vista "mapa".
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v737065616b657273 = se ancló hablantes.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v737065616b657273 = se ancló la vista "hablantes".
 
-m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6f74686572 = se ancló { $view_name }.
+m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e70696e6e6564_v6f74686572 = se ancló la vista "{ $view_name }".
 
 m6a6f75726e616c2e77696e646f772e70696e2e6f666665722e737065616b6572732e6e616d65642e74657874 = tu diario ya tiene voces en hablantes.
 
@@ -25464,7 +25464,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e73617
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e7365652e696e2e6865616c7468 = ver en estado ›
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e7365652e696e2e737461747573 = ver en estado ›
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e7365652e696e2e737461747573 = ver en la página de estado ›
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e7365676d656e7473 = segmentos
 
@@ -26566,7 +26566,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e64617973 = { $count } días
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e676c6f7373 = el historial anterior se procesa de lo más reciente a lo más antiguo y cede el paso al trabajo de hoy en tu diario. puedes pausarlo en estado.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e676c6f7373 = el historial anterior se procesa de lo más reciente a lo más antiguo y cede el paso al trabajo de hoy en tu diario. puedes pausarlo en la página de estado.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e676c6f73732e6265666f7265 = el historial anterior se procesa del más reciente al más antiguo y cede el paso a la actividad de hoy en tu diario. puedes pausarlo en
 
@@ -26578,7 +26578,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e6265666f7265 = tu diario contará los segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede el paso a la actividad de hoy y puedes pausarlo en
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e676c6f7373 = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede el paso al trabajo de hoy y se puede pausar en estado.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e676c6f7373 = tu diario contará segmentos, días y pensamientos mientras lee el historial de la cuenta. el historial anterior cede el paso al trabajo de hoy y se puede pausar en la página de estado.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e6573742e756e6b6e6f776e2e7469746c65 = todavía no se conoce la estimación
 
@@ -26722,7 +26722,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e6b6e6f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e6f70656e = trayendo elementos ({ $fetched } hasta ahora)
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e7365706172617465 = los elementos se obtienen aquí; el procesamiento del historial anterior corre por separado y puedes pausarlo en { $status_start }estado{ $status_end }. los elementos nuevos de hoy siguen llegando mientras el procesamiento del historial anterior está en pausa.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e7365706172617465 = los elementos se obtienen aquí; el procesamiento del historial anterior corre por separado y puedes pausarlo en { $status_start }la página de estado{ $status_end }. los elementos nuevos de hoy siguen llegando mientras el procesamiento del historial anterior está en pausa.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e616374696f6e2e63686f6f7365 = elegir qué entra
 
@@ -26754,7 +26754,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e737465616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6b6e6f776e = { $account }: trayendo { $done } de { $total } elementos.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6c696e6b = seguir el historial anterior en estado
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6c696e6b = seguir el historial anterior en la página de estado
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6f70656e = { $account }: trayendo { $done } elementos hasta ahora.
 
@@ -27030,7 +27030,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e636f6e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f737331 = los mensajes enviados en momentos cercanos comparten un segmento.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f737332 = el correo anterior se procesa de lo más reciente a lo más antiguo, detrás de la actividad de hoy. puedes pausarlo o reanudarlo en cualquier momento en estado.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e676c6f737332 = el correo anterior se procesa de lo más reciente a lo más antiguo, después de la actividad de hoy. puedes pausarlo o reanudarlo en cualquier momento en la página de estado.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e63686f6f73652e657374696d6174652e7a65726f = 0 segmentos anteriores · 0 días pasados · 0 pensamientos para ponerse al día
 
@@ -27332,7 +27332,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66657463682e686561646
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66657463682e70726f6772657373 = { $done } de { $total } mensajes en tu diario
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66657463682e7374617475732e6c696e6b = seguir y pausar el historial anterior en estado
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66657463682e7374617475732e6c696e6b = seguir y pausar el historial anterior en la página de estado
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e616374696f6e2e6272696e672e696e = agregar al diario
 
@@ -30912,7 +30912,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e6461792e73746174652e756e6b6e6f776e = 
 
 m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e6c696e6b = { $heading_start }todavía no hay estadísticas. { $heading_end }revisa el estado del procesamiento en { $health_start }estado{ $health_end }.
 
-m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e7374617475732e6c696e6b = { $heading_start }todavía no hay estadísticas. { $heading_end }revisa el procesamiento en { $health_start }estado{ $health_end }.
+m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e7374617475732e6c696e6b = { $heading_start }todavía no hay estadísticas. { $heading_end }revisa el procesamiento en { $health_start }la página de estado{ $health_end }.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6661636574732e61636365737369626c65 = gráfico de barras con la distribución por faceta de los últimos 30 días
 

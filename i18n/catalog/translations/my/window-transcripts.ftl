@@ -855,7 +855,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = ပြောသူ အမည် အကြံပြုချက်များ
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = အမှိုက်ပုံးထဲမှ အပြီးဖျက်ခြင်း
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = အမှိုက်ပုံးထဲမှ သက်တမ်းကုန်သည့် အရာများကိုသာ အပြီးဖျက်ခြင်း
 
 journal.window.health.schedule.next.duration = { $duration } ကြာလျှင်
 

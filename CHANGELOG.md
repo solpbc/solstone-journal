@@ -22,6 +22,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, "redaction rules" are now called "what to leave out of screen descriptions", and say first that they don't remove text read from your screens. your rules work as before.
 - on the settings view, the computer your journal lives on is now called "your journal's computer", so it's clear from any device.
 - in Spanish, French, German and Italian, wording across your journal's views and in the terminal is corrected and reads more naturally. a few lines in Telugu, Burmese, Hindi and Simplified Chinese are corrected too.
+- `solstone journal mcp permission list` and `show` now say whether a connection is paused or active, including one paused because it went unused for 30 days. before, they printed "evaluation: hold" or "evaluation: enforce".
+- in the terminal, `solstone call profile` now uses the label `gone_quiet_days` for how many days you've been out of touch with someone. before, it was `gone_quiet_since`, which reads like a date. `--json` still says `gone_quiet_since`.
 
 ### Fixed
 
@@ -63,6 +65,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
 - when a connected agent lists your activities or reads your week, an activity that runs past midnight now has the right end time. before, it ended at 23:59:59.
 - in Italian, when your journal's sync folder has too many items to check, the terminal now tells you to move out items that don't belong there until 256 or fewer remain. before, it told you to keep moving them for as long as 256 or fewer remained.
+- when you merge a journal archive, the results now say which entities were held back and not added. before, they said "staged".
+- on the entities view, pointing at the number beside a name now says how many of the last 30 days it was detected on. before, it read like a count of mentions.
+- lines that offer the body view now say "body view", so they can't be read as your own body.
+- on the status page, "trash erase" is now "erasing expired trash", because it only erases what has waited its full time in the trash.
+- in Spanish and Italian, links to the status page now say it's a page.
 
 ## [2.0.119] - 2026-12-23
 

@@ -52,11 +52,11 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e63616e6f6e6963616c2e7265636
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e656e74726f7079 = Sicherungsschlüssel konnte nicht erzeugt werden.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e64656c657465 = gehostete Bindung konnte nicht gelöscht werden.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e64656c657465 = die gespeicherten Angaben zu deiner verschlüsselten Sicherung konnten nicht gelöscht werden.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e72656164 = gehostete Bindung konnte nicht gelesen werden.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e72656164 = die gespeicherten Angaben zu deiner verschlüsselten Sicherung konnten nicht gelesen werden.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e7772697465 = gehostete Bindung konnte nicht gespeichert werden.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e686f737465642e7772697465 = die Angaben zu deiner verschlüsselten Sicherung konnten nicht gespeichert werden.
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e696e76616c69642e64657374696e6174696f6e2e7368617065 = Sicherungsziel muss ein { "JSON" }-Objekt sein
 
@@ -90,13 +90,13 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e7265636f766572792e706172736
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e73746f7265642e6b657973 = Sicherungsschlüssel müssen Zeichenketten sein, wenn sie vorhanden sind
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e636f7272757074 = Wiederherstellungsdatensatz zum Abschalten der Sicherung beschädigt oder ungültig.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e636f7272757074 = der Datensatz zum Ausschalten und Löschen deiner Sicherung ist beschädigt oder ungültig.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e64656c657465 = Wiederherstellungsdatensatz zum Abschalten der Sicherung nicht gelöscht.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e64656c657465 = der Datensatz zum Ausschalten und Löschen deiner Sicherung konnte nicht gelöscht werden.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e72656164 = Wiederherstellungsdatensatz zum Abschalten der Sicherung nicht lesbar.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e72656164 = der Datensatz zum Ausschalten und Löschen deiner Sicherung konnte nicht gelesen werden.
 
-m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e7772697465 = Wiederherstellungsdatensatz zum Abschalten der Sicherung nicht gespeichert.
+m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e74656172646f776e2e7265636f766572792e7772697465 = der Datensatz zum Ausschalten und Löschen deiner Sicherung konnte nicht gespeichert werden.
 
 m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e6261636b656e64 = nicht unterstütztes Sicherungs-Backend
 
@@ -198,7 +198,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e6461792e7
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e68656164696e67 = ausgelagerte Dateien wiederherstellen:
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617263686976652e756e626f756e64 = der Sicherungsdatensatz nennt das Archiv nicht, das zum Wiederherstellen dieser Dateien nötig ist
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e617263686976652e756e626f756e64 = im Sicherungsdatensatz steht nicht, in welchem Repository der Sicherung diese Dateien liegen
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6261636b75702e6e6f742e7265616479 = deine Sicherung ist nicht eingerichtet, die ausgelagerten Dateien können also nicht zurückgeholt werden
 
@@ -2181,9 +2181,9 @@ m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e6
 
 m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e686f6d652e756e757361626c65 = Home-Verzeichnis ist nicht les- und beschreibbar: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e6f776e65722e756e617661696c61626c65 = das Basisverzeichnis des Benutzerkontos konnte nicht gefunden werden: { $error }
+m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e6f776e65722e756e617661696c61626c65 = dein Home-Verzeichnis konnte nicht gefunden werden: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e6f776e65722e77696e646f7773 = das Basisverzeichnis des Windows-Benutzerkontos ist nur unter Windows lesbar
+m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e6469722e7265616461626c652e6f776e65722e77696e646f7773 = ein Windows-Home-Verzeichnis lässt sich nur unter Windows lesen
 
 m6a6f75726e616c2e636c692e646f63746f722e636f6e6669672e726573746f7265 = repariere { "config/journal.json" } oder stelle die Datei aus einer Sicherung wieder her
 
@@ -2308,7 +2308,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e636c6f7365642e72657
    *[other] Generation { $generation } wurde von dem Start geschlossen, der zu Generation { $successor } wurde (unix { $time }): { $total } Zulassungen, { $exited } bereits beendet, { $retired } vom Journal gestoppt, { $never } nie zugelassen; der Computer war seitdem neu gestartet
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e6173696465 = interne Verwaltungsdaten beiseitegelegt ({ $count }):
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e6173696465 = interne Dateien beiseitegelegt ({ $count }):
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e68656164696e672e636c6f736564 = Läufe, die ein späterer Start geschlossen hat ({ $count }):
 
@@ -2860,7 +2860,7 @@ m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e6f76657273697a656
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e726561736f6e2e72656164 = beobachtete Datei konnte nicht gelesen werden
 
-m6a6f75726e616c2e636c692e646f63746f722e73796e632e73697a65 = Eintrag im flachen Verzeichnis überschreitet die Lesegrenze für die Prüfung: { $path } ist { $kind }, { $size } Bytes überschreiten { $limit }
+m6a6f75726e616c2e636c692e646f63746f722e73796e632e73697a65 = zu groß zum Prüfen: { $path } ({ $kind }) überschreitet mit { $size } Byte die Grenze von { $limit } Byte
 
 m6a6f75726e616c2e636c692e646f63746f722e73796e632e73796d6c696e6b = Nachfahre im flachen Verzeichnis ist ein symbolischer Link: { $path }
 
@@ -3179,7 +3179,7 @@ m6a6f75726e616c2e636c692e686f73742e636865636b2e7573616765 = Verwendung: { "solst
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e61646d69742e726577726974652e6964656e746974792e61646d697373696f6e = solstone journal config: Identitätszulassung abgelehnt: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e61646d69742e726577726974652e6964656e746974792e6f776e6572 = solstone journal config: Basisverzeichnis des Benutzerkontos für die Installationsidentität abgelehnt: { $error }
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e61646d69742e726577726974652e6964656e746974792e6f776e6572 = solstone journal config: dein Home-Verzeichnis konnte nicht verwendet werden: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e61646d69742e726577726974652e6964656e746974792e726f6f74 = solstone journal config: Identitätswurzel abgelehnt: { $error }
 
@@ -3882,15 +3882,21 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e636c65617265642
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e636f6e6e656374696f6e = Verbindung: { $connection }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6576616c756174696f6e = Auswertung: { $evaluation }
-
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e67656e65726174696f6e = Generation: { $generation }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e68656c70 = Verwendung: { "solstone journal mcp permission [-h] {show,set,clear} ..." }{ "\u000a" }{ "\u000a" }Berechtigungen von Verbindungen verwalten.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "\u000a" }Unterbefehle:{ "\u000a" }{ "  " }{ "show" }{ "        " }Berechtigungen anzeigen, für jede Verbindung oder eine{ "\u000a" }{ "  " }{ "set" }{ "         " }Berechtigungen einer Verbindung festlegen{ "\u000a" }{ "  " }{ "clear" }{ "       " }Berechtigungen einer Verbindung aufheben{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e666163657473 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Auswertung: { $evaluation }{ "\u0009" }Lesen: Facetten ({ $facets })
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6661636574732e7632_v706175736564 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: pausiert{ "\u0009" }Lesen: Facetten ({ $facets })
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e65 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Auswertung: { $evaluation }{ "\u0009" }keine Leseberechtigung
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6661636574732e7632_v616374697665 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: aktiv{ "\u0009" }Lesen: Facetten ({ $facets })
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6661636574732e7632_v756e6b6e6f776e = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: unbekannt{ "\u0009" }Lesen: Facetten ({ $facets })
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e652e7632_v706175736564 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: pausiert{ "\u0009" }keine Leseberechtigung
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e652e7632_v616374697665 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: aktiv{ "\u0009" }keine Leseberechtigung
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e6e6f6e652e7632_v756e6b6e6f776e = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: unbekannt{ "\u0009" }keine Leseberechtigung
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e6f6666 = Kacheln: aus
 
@@ -3902,7 +3908,11 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e74696c65732e756e7265616461626c65 = Kacheln: nicht lesbar
 
-m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c65 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Auswertung: { $evaluation }{ "\u0009" }Lesen: { "whole_journal" }
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c652e7632_v706175736564 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: pausiert{ "\u0009" }Lesen: { "whole_journal" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c652e7632_v616374697665 = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: aktiv{ "\u0009" }Lesen: { "whole_journal" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6c6973742e77686f6c652e7632_v756e6b6e6f776e = { $connection }{ "\u0009" }Generation: { $generation }{ "\u0009" }Status: unbekannt{ "\u0009" }Lesen: { "whole_journal" }
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e6e6f2e6d63702e636f6e6e656374696f6e2e7065726d697373696f6e732e636f6e66696775726564 = Keine { "MCP" }-Verbindungsberechtigungen konfiguriert.
 
@@ -3951,6 +3961,12 @@ m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c6
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e7365742e74696c65732e756e617661696c61626c65 = { "solstone journal mcp permission set" }: Kachelberechtigungen sind in diesem Build nicht enthalten
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e73686f772e68656c70 = Verwendung: { "solstone journal mcp permission show [-h] [--token LABEL | --oauth CLIENT_ID [--created TIMESTAMP]]" }{ "\u000a" }{ "\u000a" }Berechtigungen anzeigen, für jede Verbindung oder für eine.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "           " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  " }{ "--token LABEL" }{ "        " }eine Bearer-Token-Verbindung, nach ihrer Bezeichnung{ "\u000a" }{ "  " }{ "--oauth CLIENT_ID" }{ "    " }eine { "OAuth" }-Verbindung, nach ihrer Client-ID{ "\u000a" }{ "  " }{ "--created TIMESTAMP" }{ "  " }mit { "--oauth" }, welche Autorisierung, wenn eine Client-ID mehrere hat{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e737461747573_v706175736564 = Status: pausiert
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e737461747573_v616374697665 = Status: aktiv
+
+m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e737461747573_v756e6b6e6f776e = Status: unbekannt
 
 m6a6f75726e616c2e636c692e686f73742e6d63702e7065726d697373696f6e2e74696c65732e6f6666 = Kacheln: aus
 
@@ -4791,7 +4807,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e6c6f61642e696e7374616c6c6174696f6e2e62696e64696e67 = Installationsbindung konnte nicht geladen werden: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e6c6f636174652e6f776e65722e62617365 = Basisverzeichnis des Benutzers konnte nicht ermittelt werden: { $error }
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e6c6f636174652e6f776e65722e62617365 = dein Home-Verzeichnis konnte nicht gefunden werden: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e636f756c642e6e6f742e707265706172652e77696e646f77732e7369676e2e696e2e726573756d65 = Fortsetzung des Dienstes bei der { "Windows" }-Anmeldung konnte nicht eingerichtet werden: { $error }
 
@@ -4949,7 +4965,7 @@ m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e726
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e786d6c2e726561646261636b2e6d697373696e67 = ausgelesenes Aufgaben-XML fehlt
 
-m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7468652e696e7374616c6c65642e736f6c73746f6e652e6578652e6661636164652e69732e756e617661696c61626c65 = die installierte solstone.exe-Fassade ist nicht verfügbar
+m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7468652e696e7374616c6c65642e736f6c73746f6e652e6578652e6661636164652e69732e756e617661696c61626c65 = die installierte solstone.exe fehlt
 
 m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7468652e726567697374657265642e7461736b2e6861732e6e6f2e7265616461626c652e646566696e6974696f6e = die registrierte Aufgabe hat keine lesbare Definition
 
@@ -6695,7 +6711,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6c6f67 = 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6d61676963 = unbekannte Archivsignatur
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6d61726b6572 = der Archivinhalt wurde eingespielt und nicht zurückgesetzt. Die Markierung des Datenstroms ließ sich nicht aktualisieren: { $detail }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6d61726b6572 = der Archivinhalt ist im Journal, aber die anschließende Aktualisierung der Datensätze des Journals ist nicht gelungen: { $detail }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e6d61726b65722e646179 = { $day }: { $detail }
 
@@ -6711,7 +6727,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e706174682
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e706174682e6f757473696465 = { $path } liegt außerhalb des Journals
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7075626c697368 = das Einspielen der Archivzusammenführung ist fehlgeschlagen: { $detail }
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7075626c697368 = die Archivzusammenführung wurde nicht abgeschlossen: { $detail }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e72656469726563742e656e74697479 = dieses Journal hat '{ $source_id }' in '{ $survivor }' zusammengeführt, und Zusammenführungen lassen sich nicht rückgängig machen, deshalb kann dieses Archiv nicht importiert werden
 
@@ -6719,9 +6735,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e726564697
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e74 = das Segment bei { $path } konnte nicht zusammengeführt werden: { $detail }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e742e6170706561726564 = das Segment erschien vor dem Einspielen des Archivs
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e742e6170706561726564 = während des Imports ist im Journal ein Segment aufgetaucht
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e742e6368616e676564 = das eingespielte Archivsegment hat sich geändert
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e742e6368616e676564 = während des Imports hat sich ein Segment geändert
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e7365676d656e742e73796d6c696e6b = Symlink im Segment
 
@@ -8271,9 +8287,9 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e7370656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e6261636b66696c6c2e706f6f6c = die Stimmenliste mit bereits transkribiertem Audio aktualisieren, dann nach deiner Stimme suchen.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e63616e6469646174652e706169722e73756767657374696f6e73 = Für Vorschläge Paare von Sprecherkandidaten mit genügend Sprachproben finden.
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e63616e6469646174652e706169722e73756767657374696f6e73 = für die Ansicht "Vorschläge" Stimmenpaare finden, die zur selben Person gehören könnten.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e636f6e736f6c69646174652e706f6f6c = Sprecherkandidaten mit genügend Sprachproben zusammenführen.
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e636f6e736f6c69646174652e706f6f6c = unbenannte Stimmen zusammenführen, die nach derselben Person klingen.
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6465736372697074696f6e2e737065616b6572732e646973636f7665722e766f69636573 = Den Zwischenspeicher der Erkennung wiederkehrender Stimmen auffrischen.
 
@@ -11212,7 +11228,7 @@ m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e696e74657276616c = { 
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e6c6173742e7365656e = { "  " }zuletzt gesehen: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e7175696574 = { "  " }inaktiv seit (Tage): { $value }
+m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e66756c6c2e7175696574 = { "  " }Tage seit dem letzten Kontakt: { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6964656e74697479 = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
@@ -11226,7 +11242,7 @@ m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6e616d65 = Name: { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e6e6f742e666f756e64 = Profil nicht gefunden: { $name }
 
-m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e7175696574 = inaktiv seit (Tage): { $value }
+m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e7175696574 = Tage seit dem letzten Kontakt: { $value }
 
 m6a6f75726e616c2e636c692e736f6c2e70726f66696c652e74797065 = Typ: { $value }
 
@@ -11320,7 +11336,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6a6f75726e616c2e7265736f6c766564 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6f7065726174696f6e2e6572726f72 = Fehler: { $operation } { $path }: { $detail }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6f776e65722e62617365 = Basisverzeichnis unter { $path } konnte nicht eingerichtet werden: { $detail }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6f776e65722e62617365 = { $path } konnte nicht als dein Home-Verzeichnis verwendet werden: { $detail }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e706174682e6162736f6c757465 = der Pfad muss absolut sein
 

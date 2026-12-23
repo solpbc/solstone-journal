@@ -1,0 +1,31 @@
+{
+  "description": "One line of the details for one connection's permission.",
+  "context": "Printed by \"solstone journal mcp permission show\". \"state\" says whether this connection is paused right now. \"paused\" means its requests are refused: the owner paused it, or it signed in through a browser and went unused for 30 days. \"active\" means it is not paused. \"unknown\" means the journal could not check, or the connection's own access is gone. It describes the connection.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "5bb7ad61131d77d08ebb27a6fabc6da05e369e56aa49ee905debfaaf00ee5684",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "state",
+    "type": "string",
+    "enum_values": [
+      "paused",
+      "active",
+      "unknown"
+    ],
+    "enum_default": "unknown"
+  }
+}

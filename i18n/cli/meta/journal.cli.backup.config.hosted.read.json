@@ -1,12 +1,12 @@
 {
   "description": "Journal command-line text for config hosted read.",
-  "context": "Journal command-line text for config hosted read.",
+  "context": "This is about the encrypted backup sol pbc runs for the owner. The saved details are a small local file that says which account and storage the backup uses. They are not the backup itself.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "c3e6328ee27fe30ad8f92e17818742772f96916500c0177ca548cbb5fa1d01dd",
+  "source_revision": "7cae8506917e0662798088c644cead619de8c5ebbd04b00aaa5f07bd9b61029b",
   "max_length": 62,
   "risk": "routine",
   "auto_merge": true,

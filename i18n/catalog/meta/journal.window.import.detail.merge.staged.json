@@ -1,6 +1,6 @@
 {
   "description": "Independent count in an archive merge summary.",
-  "context": "Journal window. Independent count in an archive merge summary.",
+  "context": "An archive merge holds back a person or thing it can't match safely: it is saved in a separate folder and NOT added to the journal. Do not use a word that means prepared, ready, selected or scheduled. A count in a row such as \"3 created · 2 merged · 1 held back, not added\". The thing counted is an entity: a person, place, company, project or tool.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "8d430f96fd270bee3127a41b09dfc57a18558f60c4a9ca2f2931329f575b1a02",
+  "source_revision": "25efee1fcaacc9ecb246247209a9f117686a9814453918aea94e8c36741050da",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

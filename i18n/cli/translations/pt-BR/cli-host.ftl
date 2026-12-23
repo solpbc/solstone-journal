@@ -1478,15 +1478,9 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = Permissão d
 
 journal.cli.host.mcp.permission.connection = Conexão: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = Avaliação: { $evaluation }
-
 journal.cli.host.mcp.permission.generation = Geração: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }gerenciar as permissões das conexões.{ $line_break }{ $line_break }opções:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }exibir esta mensagem de ajuda e sair{ $line_break }{ $line_break }subcomandos:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }exibir as permissões, de todas as conexões ou de uma{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }definir as permissões de uma conexão{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }limpar as permissões de uma conexão{ $line_break }
-
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }geração: { $generation }{ $tab }avaliação: { $evaluation }{ $tab }leitura: facetas ({ $facets })
-
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }geração: { $generation }{ $tab }avaliação: { $evaluation }{ $tab }sem permissão de leitura
 
 journal.cli.host.mcp.permission.list.tiles.off = tiles: desativados
 
@@ -1497,8 +1491,6 @@ journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }tiles: 
 journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }tiles: ilegíveis
 
 journal.cli.host.mcp.permission.list.tiles.unreadable = tiles: ilegíveis
-
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }geração: { $generation }{ $tab }avaliação: { $evaluation }{ $tab }leitura: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Nenhuma permissão de conexão { $literal_mcp } configurada.
 

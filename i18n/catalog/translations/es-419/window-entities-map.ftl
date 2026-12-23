@@ -1059,11 +1059,11 @@ journal.window.entities.tooltip.last.mentioned.full.day = última mención: { $d
 
 journal.window.entities.tooltip.last.mentioned.short.day = última mención { $day }
 
-journal.window.entities.tooltip.mention.days =
+journal.window.entities.tooltip.mention.days = 
     { $mentions_quantity ->
-        [one] { $mentions } día con menciones en los últimos 30 días
-        [many] { $mentions } días con menciones en los últimos 30 días
-       *[other] { $mentions } días con menciones en los últimos 30 días
+        [one] se detectó en { $mentions } de los últimos 30 días
+        [many] se detectó en { $mentions } de los últimos 30 días
+       *[other] se detectó en { $mentions } de los últimos 30 días
     }
 
 journal.window.entities.tooltip.view.in.facet = Haz clic para ver en { $facet_name }
