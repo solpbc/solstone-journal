@@ -1445,6 +1445,27 @@ for (const cut of ['the link was lost', 'the page was hidden']) {
   }
 }
 
+test('a listed refusal after a cut can be the answer to a second copy: only a read says what is so', async () => {
+  for (const made of [true, false]) {
+    const page = await makePage();
+    page.journal.next = made ? 'commit-hold' : 'hold';
+    const press = page.add('one', { refused: ['taken'] });
+    await page.clock.advance(100);
+    page.setLink(false);
+    page.journal.waiting.shift()('refuse');
+    await page.clock.advance(1000);
+    page.setLink(true);
+    await page.clock.advance(1000);
+    assert.strictEqual(press.state, made ? 'saved' : 'unconfirmed');
+    assert.strictEqual(page.journal.writes, 1);
+  }
+  const page = await makePage();
+  page.journal.next = 'refuse';
+  const press = page.add('one', { refused: ['taken'] });
+  await flush();
+  assert.strictEqual(press.state, 'refused');
+});
+
 test('a cut before the press says nothing about it: turned away, it is not_sent', async () => {
   const page = await makePage();
   page.press('old');
