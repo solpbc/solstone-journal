@@ -3399,8 +3399,6 @@ journal.window.facets.experiences.heading = अनुभव
 
 journal.window.facets.experiences.heading.moments = पल
 
-journal.window.facets.experiences.hidden.banner = आपने यह अनुभव छिपाया है। इसे फिर दिखाने तक यह खोज और जुड़े एजेंटों से बाहर रहेगा।
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     [one] 1 छिपा अनुभव
     *[other] { $count } छिपे अनुभव
@@ -3412,8 +3410,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
     }
 
 journal.window.facets.experiences.hide.error = यह अनुभव छिपाया नहीं जा सका। कोई बदलाव नहीं हुआ।
-
-journal.window.facets.experiences.hide.receipt = इसे आपके व्यू, खोज और जुड़े एजेंटों से छिपाया गया। इससे जुड़ी गतिविधियाँ वैसी ही रहेंगी। आप इस अनुभव को कभी भी फिर दिखा सकते हैं।
 
 journal.window.facets.experiences.hold.kept = आपने जैसा लिखा था, वैसा ही रखा गया
 

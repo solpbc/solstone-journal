@@ -1936,8 +1936,6 @@ journal.window.facets.experiences.heading = pengalaman
 
 journal.window.facets.experiences.heading.moments = momen
 
-journal.window.facets.experiences.hidden.banner = Anda menyembunyikan pengalaman ini. pengalaman tetap tidak tampil di pencarian dan bagi agen yang terhubung sampai Anda menampilkannya lagi.
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     *[other] { $count } tersembunyi
 }

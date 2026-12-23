@@ -3133,8 +3133,6 @@ journal.window.facets.experiences.heading = ประสบการณ์
 
 journal.window.facets.experiences.heading.moments = ช่วงเวลา
 
-journal.window.facets.experiences.hidden.banner = คุณซ่อนประสบการณ์นี้ไว้ การค้นหาจะไม่แสดงประสบการณ์นี้และเอเจนต์ที่เชื่อมต่อจะเข้าถึงไม่ได้จนกว่าคุณจะเลิกซ่อน
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     *[other] ซ่อนไว้ { $count } รายการ
 }
@@ -3144,8 +3142,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
 }
 
 journal.window.facets.experiences.hide.error = ซ่อนประสบการณ์นี้ไม่ได้ ไม่มีการเปลี่ยนแปลง
-
-journal.window.facets.experiences.hide.receipt = ซ่อนจากมุมมองของคุณและการค้นหาแล้ว เอเจนต์ที่เชื่อมต่อเข้าถึงไม่ได้ กิจกรรมที่เป็นที่มาจะคงเดิม คุณเลิกซ่อนประสบการณ์นี้ได้ทุกเมื่อ
 
 journal.window.facets.experiences.hold.kept = เก็บไว้ตามที่คุณเขียน
 

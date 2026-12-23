@@ -2058,8 +2058,6 @@ journal.window.facets.experiences.heading = vivências
 
 journal.window.facets.experiences.heading.moments = momentos
 
-journal.window.facets.experiences.hidden.banner = você ocultou esta vivência. ela fica fora da busca e dos agentes conectados até você mostrá-la de novo.
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
         [one] { $count } oculta
         [many] { $count } ocultas
@@ -2073,8 +2071,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
     }
 
 journal.window.facets.experiences.hide.error = não foi possível ocultar esta vivência. nada mudou.
-
-journal.window.facets.experiences.hide.receipt = oculta das suas visualizações, da busca e dos agentes conectados. as atividades que a formam continuam como estão, e você pode mostrar esta vivência de novo quando quiser.
 
 journal.window.facets.experiences.hold.kept = mantido como você escreveu
 

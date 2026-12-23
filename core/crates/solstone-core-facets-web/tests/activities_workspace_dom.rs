@@ -38,3 +38,21 @@ fn activities_workspace_dom_contract() {
     );
     println!("{}", stdout.trim());
 }
+
+#[test]
+fn experiences_say_what_a_hide_did_and_whether_a_story_is_coming() {
+    let output = Command::new("node")
+        .arg(format!(
+            "{}/tests/experiences_states_dom.js",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .arg(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("experiences states DOM harness requires node");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && stdout.starts_with("DOM CASES: "),
+        "experiences states DOM harness failed:\nstdout:\n{stdout}\nstderr:\n{}",
+        String::from_utf8_lossy(&output.stderr),
+    );
+}

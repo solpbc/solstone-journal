@@ -3410,8 +3410,6 @@ journal.window.facets.experiences.heading = Erlebnisse
 
 journal.window.facets.experiences.heading.moments = Momente
 
-journal.window.facets.experiences.hidden.banner = du hast dieses Erlebnis ausgeblendet. es bleibt für die Suche und verbundene Agenten ausgeblendet, bis du es wieder einblendest.
-
 journal.window.facets.experiences.hidden.footer.count =
     { $quantity ->
         [one] 1 ausgeblendet
@@ -3425,8 +3423,6 @@ journal.window.facets.experiences.hidden.showing.count =
     }
 
 journal.window.facets.experiences.hide.error = dieses Erlebnis konnte nicht ausgeblendet werden. es wurde nichts geändert.
-
-journal.window.facets.experiences.hide.receipt = in deinen Ansichten, der Suche und für verbundene Agenten ausgeblendet. die zugrunde liegenden Aktivitäten bleiben unverändert. du kannst das Erlebnis jederzeit wieder einblenden.
 
 journal.window.facets.experiences.hold.kept = so behalten, wie du es geschrieben hast
 

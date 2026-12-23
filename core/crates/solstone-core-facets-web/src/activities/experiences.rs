@@ -1419,4 +1419,70 @@ mod tests {
             }
         }
     }
+
+    /// A journal with one activity, `Quokkas`, grouped into an Experience by its
+    /// owner. Returns the Experience as the page reads it.
+    async fn grouped(dir: &TempDir, words: Value) -> (axum::Router, Value) {
+        create_facet(dir.path(), "personal", "Personal", "", "#6366f1", "", None).unwrap();
+        let Value::Object(activity) = json!({
+            "id": "social_180000_600", "stream": "watch", "activity": "social",
+            "description": "Quokkas", "segments": ["180000_600"],
+        }) else {
+            unreachable!()
+        };
+        append_activity_record(dir.path(), "personal", "20260304", activity).unwrap();
+        let app = super::super::routes(dir.path().to_path_buf(), Clock::owner(dir.path()));
+        let mut body = json!({
+            "primary_facet": "personal",
+            "activities": [{"day": "20260304", "stream": "watch", "id": "social_180000_600"}],
+        });
+        body.as_object_mut()
+            .unwrap()
+            .extend(words.as_object().unwrap().clone());
+        let (status, created) =
+            call(&app, "POST", "/app/activities/api/experiences/create", body).await;
+        assert_eq!(status, StatusCode::CREATED, "{created}");
+        (app, created["experience"].clone())
+    }
+
+    async fn call(app: &axum::Router, method: &str, uri: &str, body: Value) -> (StatusCode, Value) {
+        let request = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header("content-type", "application/json")
+            .header(ACTOR_HEADER, ACTOR_OWNER)
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        read_json(app.clone().oneshot(request).await.unwrap()).await
+    }
+
+    #[tokio::test]
+    async fn hiding_an_experience_keeps_its_activities_in_search() {
+        let dir = TempDir::new().unwrap();
+        let (app, created) = grouped(&dir, json!({"summary": "Zebrafinch"})).await;
+        let found = |word: &str| {
+            solstone_core_indexer_store::scan::scan_journal(dir.path(), true).unwrap();
+            solstone_core_indexer_store::open_index_reader(dir.path())
+                .unwrap()
+                .query_row(
+                    "SELECT COUNT(*) FROM chunks WHERE chunks MATCH ? AND path LIKE 'facets/%'",
+                    [word],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+                > 0
+        };
+        assert!(found("Zebrafinch") && found("Quokkas"));
+        let id = created["id"].as_str().unwrap();
+        let mute = format!("/app/activities/api/day/20260304/experience/{id}/mute?facet=personal");
+        let (status, hidden) = call(&app, "POST", &mute, json!({})).await;
+        assert_eq!(status, StatusCode::OK);
+        // What the page tells the owner rests on both.
+        assert_eq!(
+            hidden["experience"]["hydrated"]["activities"][0]["hidden"],
+            false
+        );
+        assert!(!found("Zebrafinch"));
+        assert!(found("Quokkas"));
+    }
 }

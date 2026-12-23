@@ -1,0 +1,30 @@
+{
+  "description": "Message shown after hiding an experience, with undo and a link to its activities beside it. quantity and count are how many activities in it are not hidden.",
+  "context": "Journal window. Message shown after hiding an experience, with undo and a link to its activities beside it. quantity and count are how many activities in it are not hidden.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "502b392e813a1406ebbc5d5a84b1b7bc00c09b969712493294ef561e74a12a21",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

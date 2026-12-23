@@ -3136,8 +3136,6 @@ journal.window.facets.experiences.heading = အတွေ့အကြုံမျ
 
 journal.window.facets.experiences.heading.moments = အခိုက်အတန့်များ
 
-journal.window.facets.experiences.hidden.banner = ဤအတွေ့အကြုံကို ဖျောက်ထားသည်။ ပြန်မပြမချင်း ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသော အေးဂျင့်များတွင် မရနိုင်ပါ။
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     *[other] { $count } ခု ဖျောက်ထားသည်
     }
@@ -3147,8 +3145,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
     }
 
 journal.window.facets.experiences.hide.error = ဤအတွေ့အကြုံကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းလဲပါ။
-
-journal.window.facets.experiences.hide.receipt = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသော အေးဂျင့်များတွင် မတွေ့ရအောင် ဖျောက်ထားသည်။ အခြေခံလုပ်ဆောင်ချက်များက ယခင်အတိုင်း ဆက်ရှိမည်။ ဤအတွေ့အကြုံကို အချိန်မရွေး ပြန်ပြနိုင်သည်။
 
 journal.window.facets.experiences.hold.kept = ရေးထားသည့်အတိုင်း သိမ်းထားသည်
 
