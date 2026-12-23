@@ -1358,6 +1358,65 @@ asyncCase('a pin whose reply was lost and isn\'t there says it can\'t tell, and 
   assert.ok(!root.querySelector('.more-pin-error'));
 });
 
+for (const lands of ['before the lock', 'only after the unlock']) {
+  asyncCase(`a lock while a pin is out, made ${lands}: nothing is told behind it, then the pins the journal holds are read and shown`, async () => {
+    const harness = createHarness({ pinned: ['search'] });
+    renderChrome(harness, 'home');
+    const returns = new Set();
+    harness.window.solContinuity.onReturn = (fn) => { returns.add(fn); return () => returns.delete(fn); };
+    const back = async () => {
+      harness.window.SolWrites.lock();
+      await settle();
+      harness.window.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+      await settle(); // The journal is asked before anything returns.
+      returns.forEach((fn) => fn());
+      await settle();
+      await settle();
+    };
+    const journal = pinJournal(harness, 'ok');
+    const { apiJson } = harness.window;
+    let land;
+    harness.window.apiJson = (url, options) => (url === '/api/shell/pins'
+      ? new Promise((resolve) => { land = () => resolve(apiJson(url, options)); })
+      : apiJson(url, options));
+    const root = await paintMore(harness);
+    const button = root.querySelector('[data-pin-view="map"]');
+    const error = () => root.querySelector('.more-pin-error')?.textContent;
+    button.dispatchEvent(event('click', { bubbles: true }));
+    await settle();
+    if (lands === 'before the lock') journal.pinned = ['search', 'map'];
+    const { reads } = journal;
+    harness.window.SolWrites.lock();
+    await settle();
+    assert.strictEqual(error(), undefined);
+    assert.strictEqual(journal.reads, reads);
+    await back();
+    assert.strictEqual(journal.reads, reads + 1);
+    assert.strictEqual(button.hasAttribute('aria-disabled'), false);
+    if (lands === 'only after the unlock') {
+      assert.strictEqual(error(), harness.window.SolWrites.unsettledText('unconfirmed'));
+      land();
+      await settle();
+      await back();
+      assert.strictEqual(journal.reads, reads + 2);
+    }
+    assert.strictEqual(error(), undefined);
+    assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
+    // Settled: another return has nothing to ask, and the next press works.
+    const settledReads = journal.reads;
+    await back();
+    assert.strictEqual(journal.reads, settledReads);
+    land(); // The first answer, if it hasn't come yet.
+    await settle();
+    harness.window.apiJson = apiJson;
+    button.dispatchEvent(event('click', { bubbles: true }));
+    await settle();
+    await settle();
+    assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
+    assert.ok(!journal.pinned.includes('map'));
+  });
+}
+
 asyncCase('coming back reads each card again, and a missed read keeps what it said', async () => {
   const harness = createHarness({ pinned: [] });
   let reads = 0;

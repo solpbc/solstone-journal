@@ -764,7 +764,15 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.confirm = () => { throw new Error("browser confirm is forbidden"); };
   loadWindowCatalog(context);
   const shell = env.shellDir;
-  window.solContinuity = { onReturn: (fn) => { page.back = fn; return () => {}; }, resting: () => false };
+  const returns = new Set();
+  window.solContinuity = { onReturn: (fn) => { returns.add(fn); return () => returns.delete(fn); }, resting: () => false };
+  page.back = () => returns.forEach((fn) => fn());
+  // As dashboard-lock.js and moves.js do it. The return comes after the unlock.
+  page.lock = () => window.SolWrites.lock();
+  page.unlock = () => {
+    window.fire({ type: 'sol-dashboard-unlocked' });
+    page.back();
+  };
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
@@ -1181,6 +1189,34 @@ module.exports = async function statsContractCases(crateDir) {
     answerHeld(p, isWrite, { status: 'queued' });
     await settle();
     assert.ok(button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === null, 'queued');
+  });
+
+  await test('a lock while a request is out: told as unconfirmed at the unlock, the page read once, and a second one asks first', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    p.press(pick());
+    await settle();
+    const before = p.reads('/app/stats/api/stats?view=dashboard').length;
+    p.lock();
+    await settle();
+    assert.ok(said() !== p.window.SolWrites.unsettledText('unconfirmed'), 'nothing is told behind the lock');
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === before, 'nothing is read behind it');
+    p.unlock();
+    await settle();
+    assert.ok(pick().getAttribute('aria-busy') === null && pick().getAttribute('aria-disabled') === null, 'it can be pressed after the unlock');
+    assert.ok(said() === p.window.SolWrites.unsettledText('unconfirmed'));
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === before + 1, 'the page is read again, once');
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers');
+    p.writes()[0].answer({ status: 'queued' });
+    await settle();
+    assert.ok(p.writes().length === 1 && pick().getAttribute('aria-disabled') === 'true', 'its late answer changes nothing');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2, 'the next press works');
   });
 
   await test('coming back reads the statistics again and keeps the page when that read is missed', async () => {

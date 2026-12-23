@@ -298,6 +298,27 @@ const MORE_STATE_FIELDS = [
 
   function installPins(root, shell, ctx) {
     const busy = new Set();
+    // The pins the owner was told couldn't be confirmed, and what they asked for.
+    const unsure = new Map();
+    // Drawn as the pins the journal names, wherever the owner is by then.
+    const show = (pinned) => applyPinned(here(ctx, root) ? root : null, shell, pinned);
+    const readPins = async () => {
+      const fresh = await ctx.read('/api/shell', { fresh: true, noAuthRedirect: true });
+      if (!Array.isArray(fresh?.pinned)) throw new Error('shell response');
+      show(fresh.pinned);
+      return fresh.pinned;
+    };
+    ctx.onReturn(async () => {
+      if (!unsure.size || busy.size) return;
+      const pinned = await readPins().catch(() => null);
+      if (!pinned || busy.size) return;
+      unsure.forEach(({ button, want }, name) => {
+        if (pinned.includes(name) !== want) return;
+        unsure.delete(name);
+        clearSaveError(button);
+        window.SolWrites.settled(ctx, `pin:${name}`);
+      });
+    });
     root.querySelectorAll('[data-pin-view]').forEach((button) => {
       ctx.on(button, 'click', async () => {
         const name = button.getAttribute('data-pin-view');
@@ -307,14 +328,14 @@ const MORE_STATE_FIELDS = [
         button.setAttribute('aria-disabled', 'true');
         clearSaveError(button);
         const want = button.getAttribute('aria-pressed') !== 'true';
-        // Drawn as the pins the journal names, wherever the owner is by then.
-        const show = (pinned) => applyPinned(here(ctx, root) ? root : null, shell, pinned);
         const tell = (result) => {
           const text = result.state === 'refused' || result.state === 'denied'
             ? window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again')
             : window.SolWrites.unsettledText(result.state);
           if (text) showSaveError(button, text);
           else clearSaveError(button);
+          if (result.state === 'unconfirmed') unsure.set(name, { button, want });
+          else unsure.delete(name);
         };
         const result = await window.SolWrites.settle(ctx, {
           subject: `pin:${name}`,
@@ -337,12 +358,7 @@ const MORE_STATE_FIELDS = [
             pinWrite = settled;
             return request;
           },
-          check: async () => {
-            const fresh = await ctx.read('/api/shell', { fresh: true, noAuthRedirect: true });
-            if (!Array.isArray(fresh?.pinned)) throw new Error('shell response');
-            show(fresh.pinned);
-            return fresh.pinned;
-          },
+          check: readPins,
           shown: (pinned) => pinned.includes(name) === want,
           late: tell
         });

@@ -393,14 +393,19 @@
 
     // Reads the library into the page. Rejects as `ctx.read` does. False when
     // a newer read, or something the owner has open, means it isn't drawn.
-    async function readList(background) {
+    async function readList(background, returned = false) {
       const seq = ++listSeq;
       inFlightCount += 1;
       try {
         const body = await ctx.read(API_LIST, { fresh: true });
         if (!alive() || seq !== listSeq) return false;
         if (!body || !Array.isArray(body.suggested) || !Array.isArray(body.installed)) throw new Error('tiles list');
-        if (background && (state.modal !== null || state.busyKeys.size > 0)) return false;
+        if (returned && inUse()) {
+          owesRead = true;
+          return false;
+        }
+        if (background && !returned && (state.modal !== null || state.busyKeys.size > 0)) return false;
+        owesRead = false;
         state.drawn = true;
         state.loadError = null;
         state.suggested = body.suggested;
@@ -433,7 +438,7 @@
         render();
       }
       try {
-        if (!await readList(background)) return;
+        if (!await readList(background, options?.returned)) return;
       } catch (error) {
         if (!alive() || background) return;
         // No answer says nothing about the library already on the page.
@@ -468,8 +473,9 @@
             state.readOnly = true;
             return false;
           }
-          // What the owner asked for may already be so, from another window.
-          if (shown && ['invalid_state', 'tile_not_found'].includes(result.error.reasonCode)) {
+          // What the owner asked for may already be so, from another window or
+          // from a first copy of this change: a browser may send one twice.
+          if (shown && ['invalid_state', 'tile_not_found', 'duplicate_tile'].includes(result.error.reasonCode)) {
             await loadList();
             if (!alive()) return false;
             if (!state.loadError && shown(state)) {
@@ -514,6 +520,18 @@
         return;
       }
       loadList({ background: true });
+    }
+
+    // Back in use, after a lock too: the library is read again, once no change is
+    // out and no question is open. The add dialog keeps its own fields.
+    const inUse = () => state.busyKeys.size > 0
+      || (state.modal !== null && (state.modal.kind !== 'add' || state.modal.busy === true));
+    let owesRead = false;
+    let away = false;
+    function readAgain() {
+      away = false;
+      owesRead = inUse();
+      if (alive() && !owesRead) loadList({ background: !state.loading, returned: true });
     }
 
     async function runBusy(key, fn) {
@@ -1283,7 +1301,10 @@
 
       const m = state.modal;
       drawnModal = m;
-      if (!m) return;
+      if (!m) {
+        if (owesRead) readAgain();
+        return;
+      }
 
       const backdrop = el(doc, 'div', 'tiles-backdrop');
       backdrop.setAttribute('data-modal-backdrop', '');
@@ -1778,15 +1799,15 @@
       }
     });
 
+    ctx.onReturn(readAgain);
     ctx.on(doc, 'visibilitychange', () => {
-      if (!doc.hidden) {
-        refreshIfIdle();
-      }
+      if (doc.hidden) away = true;
     });
 
     if (typeof global.addEventListener === 'function') {
+      // From another window beside this one. The return reads by itself.
       ctx.on(global, 'focus', () => {
-        refreshIfIdle();
+        if (!away) refreshIfIdle();
       });
       ctx.on(global, 'pageshow', (event) => {
         if (event && event.persisted) {
