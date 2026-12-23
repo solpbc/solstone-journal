@@ -166,6 +166,9 @@
     let closed = false;
     let writeNote = null;
     let batchNote = null;
+    // Read or unread changes nobody could confirm, until a list or a notice
+    // shows them.
+    let unsure = [];
     let weekPhase = null;
     let weekModel = null;
     let weekDay = null;
@@ -188,6 +191,8 @@
     }
     let leftIntent = null;
     let coldSeeded = false;
+    const ANSWER_MS = 30000;
+    const timers = env.ctx && typeof env.ctx.setTimeout === 'function' ? env.ctx : pageWin;
     let batchBusy = false;
     let batchStartRev = null;
     let batchOwnRevs = new Set();
@@ -208,6 +213,37 @@
     function detailIdFromPath() {
       const match = locationPath().match(/^\/app\/notifications\/([0-9a-f]{32})$/);
       return match ? match[1] : null;
+    }
+
+    // Sends one change, once. A reply that takes too long counts as none.
+    async function send(row) {
+      let timer;
+      const silence = new Promise((resolve) => {
+        timer = timers.setTimeout(() => resolve({ status: 0, body: null, uncertain: true }), ANSWER_MS);
+      });
+      const operationId = row.operationId || notice.operationId();
+      const result = await Promise.race([notice.postNoticeWrite({ ...row, operationId, fetch: fetchImpl }), silence]);
+      timers.clearTimeout(timer);
+      return { ...result, operationId };
+    }
+
+    // No answer, or an error of the journal's own: it may have kept the change.
+    function unknown(result) {
+      return !result || result.uncertain || result.status >= 500;
+    }
+
+    function noteText(note) {
+      if (note !== 'unconfirmed') return text('journal.window.notifications.' + note);
+      const shown = unsure.every((row) => {
+        const item = findItem(row.id);
+        return row.op === 'read' && (!item || item.read === row.read);
+      });
+      return shown ? '' : text('journal.window.shared.write.unconfirmed');
+    }
+
+    function noteHtml(note, attribute) {
+      const words = note ? noteText(note) : '';
+      return words ? '<p role="status" ' + attribute + '="' + esc(note) + '">' + esc(words) + '</p>' : '';
     }
 
     function liveText() {
@@ -359,9 +395,7 @@
         html += '<button type="button" class="notices-action" data-action="mark-shown"' + busyAttr + '>' + esc(text(markKey, [['count', shownUnread.length]])) + '</button>';
       }
       html += '</div>';
-      if (batchNote) {
-        html += '<p role="status" data-notice-batch="' + esc(batchNote) + '">' + esc(text('journal.window.notifications.' + batchNote)) + '</p>';
-      }
+      html += noteHtml(batchNote, 'data-notice-batch');
       if (undoRows && undoRows.length) {
         html += '<p class="notices-undo" data-notice-undo="true" data-undo-count="' + esc(String(undoRows.length)) + '">'
           + '<span>' + esc(text('journal.window.notifications.undo.text', [['count', undoRows.length]])) + '</span>'
@@ -488,9 +522,7 @@
       } else if (wide && rows.length) {
         detailHtml = '<div data-notice-state="placeholder"><p class="notices-title">' + esc(text('journal.window.notifications.placeholder.title')) + '</p><p class="notices-body">' + esc(text('journal.window.notifications.placeholder.body')) + '</p></div>';
       }
-      if (writeNote) {
-        detailHtml += '<p role="status" data-notice-write="' + esc(writeNote) + '">' + esc(text('journal.window.notifications.' + writeNote)) + '</p>';
-      }
+      detailHtml += noteHtml(writeNote, 'data-notice-write');
       const showList = !openId || wide;
       const showDetail = Boolean(openId) || (wide && Boolean(detailHtml));
       root.innerHTML = '<div class="notices-split' + (showDetail ? '' : ' notices-split--single') + '">'
@@ -807,6 +839,12 @@
         return;
       }
       const kind = classify(response, body && body.item ? { protocol_version: body.protocol_version } : body);
+      // A missed refresh leaves the notice, and an open week, as they are.
+      if (refreshing && kind === 'offline') {
+        stale = true;
+        paint();
+        return;
+      }
       if (kind !== 'ok' || !body.item || body.item.id !== id) {
         detailNeedsView = null;
         detailNeedsFocus = null;
@@ -956,6 +994,24 @@
       publishSelection();
     }
 
+    // Whether the journal shows a change whose reply said nothing.
+    async function landed(id, op, readFlag) {
+      let response = null;
+      let body = null;
+      try {
+        response = await fetchImpl('/api/notifications/' + id, { method: 'GET' });
+        body = await readJson(response);
+      } catch (_) {
+        return 'unknown';
+      }
+      if (response.status === 404) return 'gone';
+      const item = body && body.item;
+      if (classify(response, item ? { protocol_version: body.protocol_version } : body) !== 'ok' || !item || item.id !== id) return 'unknown';
+      if (closed) return 'unknown';
+      acceptItem(body);
+      return op === 'read' && item.read === readFlag ? 'saved' : 'unknown';
+    }
+
     async function write(op, readFlag) {
       const item = findItem(openId);
       if (!item) return;
@@ -972,27 +1028,39 @@
       if (op === 'read' || op === 'delete') holdLocal(item.id);
       try {
         writeNote = null;
+        unsure = [];
         const held = noticeStore.pending();
         const reuse = Boolean(held && held.id === item.id && held.op === op && (op !== 'read' || held.read === readFlag) && notice.hexId(held.operation_id));
-        const result = await notice.postNoticeWrite({
-          fetch: fetchImpl,
+        const row = {
           id: item.id,
           op,
           read: readFlag,
-          operationId: reuse ? held.operation_id : notice.operationId(),
           generation: reuse && held.generation != null ? held.generation : generation,
           revision: reuse && held.revision != null ? held.revision : item.revision,
           attention_revision: reuse && held.attention_revision != null ? held.attention_revision : item.attention_revision,
-        });
-        const body = result.request;
+        };
+        const result = await send({ ...row, operationId: reuse ? held.operation_id : null });
+        // The journal takes one operation once, so the next press sends this one.
+        const pending = { ...row, operation_id: result.operationId };
         if (closed || ownerIntent !== intent) return;
-        if (result.uncertain) {
-          noticeStore.setPending({ ...body, id: item.id, op, read: readFlag });
-          writeNote = 'offline';
-          paint();
-          return;
+        let status = result.status;
+        if (unknown(result)) {
+          noticeStore.setPending(pending);
+          const now = await landed(item.id, op, readFlag);
+          if (closed || ownerIntent !== intent) return;
+          if (now === 'unknown') {
+            writeNote = 'unconfirmed';
+            unsure = [{ id: item.id, op, read: readFlag }];
+            paint();
+            return;
+          }
+          if (now === 'saved') {
+            noticeStore.setPending(null);
+            paint();
+            return;
+          }
+          status = 404;
         }
-        const status = result.status;
         const payload = result.body;
         if (status === 403 || status === 405) {
           noticeStore.setPending(null);
@@ -1039,8 +1107,8 @@
         if (status === 409) {
           noticeStore.setPending(null);
         } else {
-          noticeStore.setPending({ ...body, id: item.id, op, read: readFlag });
-          writeNote = status === 503 ? 'offline' : 'rejected';
+          noticeStore.setPending(pending);
+          writeNote = 'rejected';
         }
         paint();
       } finally {
@@ -1048,7 +1116,7 @@
       }
     }
 
-    async function loadWeek(id, stamp, day, skipView) {
+    async function loadWeek(id, stamp, day, skipView, quiet) {
       const ticket = ++weekTicket;
       weekSeen = false;
       weekPhase = 'loading';
@@ -1096,7 +1164,7 @@
         return;
       }
       const message = root.querySelector('.notices-message');
-      if (message && typeof message.focus === 'function') message.focus();
+      if (!quiet && message && typeof message.focus === 'function') message.focus();
       publishSelection();
       if (skipView) return;
       void maybeView(id, stamp, weekSnap);
@@ -1173,11 +1241,14 @@
       void maybeView(id, stamp);
     }
 
-    function recordBatchResponse(result, rowId, prevRev) {
-      if (!result || result.uncertain) {
-        batchNote = 'offline';
+    function recordBatchResponse(result, row, prevRev) {
+      const rowId = row.id;
+      if (unknown(result)) {
+        batchNote = 'unconfirmed';
+        unsure.push({ id: rowId, op: 'read', read: row.read });
         batchNeedsRefresh = true;
-        return 'error';
+        // With nothing answering, the rest would only wait as long each.
+        return !result || result.uncertain ? 'silent' : 'error';
       }
       if (result.status === 404) {
         closeDeletedOpen(rowId);
@@ -1189,7 +1260,7 @@
         return 'conflict';
       }
       if (result.status !== 200) {
-        batchNote = result.status === 503 ? 'offline' : 'rejected';
+        batchNote = 'rejected';
         batchNeedsRefresh = true;
         return 'error';
       }
@@ -1210,6 +1281,7 @@
       if (batchBusy || closed) return;
       batchBusy = true;
       batchNote = null;
+      unsure = [];
       batchStartRev = typeof listRevision === 'number' ? listRevision : null;
       batchOwnRevs = new Set();
       batchSseEvents = [];
@@ -1270,8 +1342,7 @@
         holdLocal(row.id);
         let result;
         try {
-          result = await notice.postNoticeWrite({
-            fetch: fetchImpl,
+          result = await send({
             id: row.id,
             op: 'read',
             read: true,
@@ -1283,7 +1354,9 @@
           releaseLocal(row.id);
         }
         if (closed) break;
-        if (recordBatchResponse(result, row.id, prevRev) !== 'ok') continue;
+        const outcome = recordBatchResponse(result, { id: row.id, read: true }, prevRev);
+        if (outcome === 'silent') break;
+        if (outcome !== 'ok') continue;
         const item = result.body && result.body.item;
         const accepted = Boolean(item
           && item.id === row.id
@@ -1315,8 +1388,7 @@
         holdLocal(row.id);
         let result;
         try {
-          result = await notice.postNoticeWrite({
-            fetch: fetchImpl,
+          result = await send({
             id: row.id,
             op: 'read',
             read: false,
@@ -1328,7 +1400,12 @@
           releaseLocal(row.id);
         }
         if (closed) break;
-        if (recordBatchResponse(result, row.id, prevRev) !== 'ok') continue;
+        const outcome = recordBatchResponse(result, { id: row.id, read: false }, prevRev);
+        if (outcome === 'silent') {
+          undoRows = rows.slice(rows.indexOf(row));
+          break;
+        }
+        if (outcome !== 'ok') continue;
         if (result.body && result.body.item && result.body.item.id === row.id) {
           acceptItem(result.body);
         }
@@ -1491,6 +1568,15 @@
       }
     }
 
+    // Back in use: what a missed read left out of date or in error is read again.
+    function onReturn() {
+      if (closed || batchBusy) return;
+      if (stale || phase === 'offline') refreshList();
+      if (!openId) return;
+      if (weekPhase === 'failed' && weekDay) loadWeek(openId, navStamp, weekDay, false, true);
+      else if (stale || detailPhase === 'failed') loadDetail(openId, { focus: false, view: false });
+    }
+
     async function setHost(next) {
       const ticket = ++hostTicket;
       const sameIntent = Boolean(next && host && next.id && next.id === host.id && next.intent === host.intent);
@@ -1551,6 +1637,7 @@
     if (env.ctx && typeof env.ctx.on === 'function') {
       if (typeof env.ctx.listen === 'function') env.ctx.listen('notifications', onChanged);
       if (typeof env.ctx.onConnectionState === 'function') env.ctx.onConnectionState(onConnection);
+      if (typeof env.ctx.onReturn === 'function') env.ctx.onReturn(onReturn);
       env.ctx.on(pageWin, 'solstone:notice-host', onHost);
       env.ctx.on(pageWin, 'popstate', onPop);
       if (typeof env.ctx.onDispose === 'function') {
