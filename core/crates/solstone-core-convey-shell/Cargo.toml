@@ -135,6 +135,11 @@ path = "tests/read_resilience_dom.rs"
 name = "continuity_host_dom"
 path = "tests/continuity_host_dom.rs"
 
+# What a view may say about a change whose reply was lost.
+[[test]]
+name = "writes_dom"
+path = "tests/writes_dom.rs"
+
 # The view contract, the read store and moving between views in the page.
 [[test]]
 name = "view_router_dom"

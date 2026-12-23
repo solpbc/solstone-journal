@@ -1,0 +1,16 @@
+{
+  "description": "Shown beside a control in any dashboard view after the owner made a change (saved, deleted, connected or turned something on or off), the journal's answer was lost, and reading the journal back doesn't show the change yet. It may still have been made. Don't say it failed and don't say it was saved; ask the owner to check first, because repeating some changes does them twice.",
+  "context": "Journal window, any view. A short line under a control or in a notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a986ae7d79c43dcc7fe9df7fe8bf98742e28c3740db04695658a3c77d64b956a",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

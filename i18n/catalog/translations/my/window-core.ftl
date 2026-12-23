@@ -3278,6 +3278,14 @@ journal.window.shared.app.notification.title = အသိပေးချက်
 
 journal.window.shared.app.request.failed = မအောင်မြင်ပါ။ ခဏကြာလျှင် ထပ်စမ်းပါ။
 
+journal.window.shared.write.unconfirmed = ဤပြောင်းလဲမှုကို အတည်မပြုနိုင်ပါ။ ပြီးနေပြီးသား ဖြစ်နိုင်သဖြင့် ထပ်မစမ်းမီ စစ်ပါ။
+
+journal.window.shared.write.not.sent = ဤပြောင်းလဲမှုကို မပို့ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.shared.write.again.question = ဤနေရာရှိ ယခင်ပြောင်းလဲမှုတစ်ခုကို အတည်မပြုနိုင်ပါ။ ပြီးနေပြီးသား ဖြစ်နိုင်သလို နောက်မှ ပြီးသွားနိုင်သည်။ ပြောင်းလဲမှုအသစ်ကို ဆက်လုပ်မလား။
+
+journal.window.shared.write.again.action = ပြောင်းလဲမှုအသစ် လုပ်ရန်
+
 journal.window.shared.app.visible.text.click.to.copy = (ကူးယူရန် နှိပ်ပါ)
 
 journal.window.shared.app.visible.text.copied = (ကူးယူပြီး)
@@ -3605,6 +3613,16 @@ journal.window.shared.import.item.text.unavailable = ပြစရာ စာသ�
 journal.window.shared.mount.workspace.button.label.try.again = ထပ်စမ်းပါ
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ဤအပိုင်းကို ဖွင့်မရပါ
+
+journal.window.shared.move.opening.view = { $view } စာမျက်နှာကို ဖွင့်နေသည်…
+
+journal.window.shared.move.opening.place = { $place } ကို ဖွင့်နေသည်…
+
+journal.window.shared.move.failed.view = { $view } စာမျက်နှာကို ဖွင့်မရပါ
+
+journal.window.shared.move.failed.place = { $place } ကို ဖွင့်မရပါ
+
+journal.window.shared.change.not.saved = သင့်ပြောင်းလဲမှုကို မသိမ်းခဲ့ပါ။ သင့်ဂျာနယ်နှင့် ပြန်ချိတ်ဆက်ပြီးသည့်အခါ ထပ်လုပ်ပါ။
 
 
 journal.window.shared.question.visible.text.cancel = ပယ်ဖျက်

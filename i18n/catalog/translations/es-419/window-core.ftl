@@ -2471,6 +2471,14 @@ journal.window.shared.app.notification.title = Notificación
 
 journal.window.shared.app.request.failed = eso no funcionó. vuelve a intentarlo en un momento.
 
+journal.window.shared.write.unconfirmed = no se pudo confirmar este cambio. puede que ya se haya hecho, así que revisa antes de volver a intentarlo.
+
+journal.window.shared.write.not.sent = este cambio no se envió. vuelve a intentarlo.
+
+journal.window.shared.write.again.question = no se pudo confirmar un cambio anterior aquí. puede que ya se haya hecho o que todavía se haga. ¿hacer el cambio nuevo de todos modos?
+
+journal.window.shared.write.again.action = hacer el cambio nuevo
+
 journal.window.shared.app.visible.text.click.to.copy = (clic para copiar)
 
 journal.window.shared.app.visible.text.copied = (copiado)
@@ -2668,6 +2676,16 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 journal.window.shared.mount.workspace.button.label.try.again = reintentar
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = no se pudo cargar esta sección
+
+journal.window.shared.move.opening.view = abriendo la vista { $view }…
+
+journal.window.shared.move.opening.place = abriendo { $place }…
+
+journal.window.shared.move.failed.view = no se pudo abrir la vista { $view }
+
+journal.window.shared.move.failed.place = no se pudo abrir { $place }
+
+journal.window.shared.change.not.saved = tu cambio no se guardó. vuelve a hacerlo cuando tu diario se reconecte.
 
 
 journal.window.shared.question.visible.text.cancel = cancelar

@@ -359,6 +359,9 @@
         method,
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
+        // Nobody pressed anything for this one, and it is kept until it is
+        // answered, so a lost link is no news to the owner.
+        resumes: env.op === 'view',
       });
       let payload = null;
       try {

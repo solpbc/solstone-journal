@@ -1863,7 +1863,7 @@ window.AppServices = {
         }
 
         // Navigate to the path
-        window.location.href = n.action;
+        if (!window.solRouter.navigate(n.action)) window.location.href = n.action;
 	      };
 	    },
 

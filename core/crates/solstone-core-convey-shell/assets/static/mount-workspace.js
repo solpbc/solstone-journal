@@ -35,8 +35,10 @@
 
   // The app around this page asks how its view stands, once it has settled.
   const viewSettled = [];
-  window.solDashboardHost?.describeView(() => {
-    if (activeMount?.ready) return Promise.resolve(window.SolViews?.current()?.state || activeMount.state);
+  window.solDashboardHost?.describeView(async () => {
+    // router.js, once it is there, brings a page from another day to this one.
+    await window.solRouter?.renew();
+    if (activeMount?.ready) return window.SolViews?.current()?.state || activeMount.state;
     return new Promise((resolve) => viewSettled.push(resolve));
   });
 
@@ -130,7 +132,7 @@
       clone.removeEventListener('load', late);
       clone.removeEventListener('error', late);
       if (event && event.type === 'load') chain.ran = true;
-      else window.recoverFromStaleAsset?.(clone.src);
+      else if (!chain.held) window.recoverFromStaleAsset?.(clone.src);
     };
     clone.addEventListener('load', late);
     clone.addEventListener('error', late);
@@ -159,9 +161,10 @@
         const onError = () => {
           settle();
           // A view script from an older build: reload once for the new one.
-          // A second failure stays on this view's error state.
-          window.recoverFromStaleAsset?.(clone.src);
-          reject(new Error(`Failed to load script ${clone.src}`));
+          // A second failure stays on this view's error state. A move leaves
+          // the page as it is, and loads the address whole instead.
+          if (!chain.held) window.recoverFromStaleAsset?.(clone.src);
+          reject(Object.assign(new Error(`Failed to load script ${clone.src}`), { reason: 'stale' }));
         };
         const timer = setTimeout(() => {
           settle();
@@ -181,9 +184,9 @@
 
   // A script can name the one route it belongs to, so a view with several
   // pages doesn't load every page's code on each of them.
-  function scriptRunsHere(script) {
+  function scriptRunsHere(script, path = window.location.pathname) {
     const prefix = script.getAttribute('data-route-prefix');
-    return !prefix || (window.location.pathname || '').startsWith(prefix);
+    return !prefix || (path || '').startsWith(prefix);
   }
 
   async function replayScripts(target, chain) {
@@ -272,9 +275,9 @@
   // stay in the head. The view itself starts when it is mounted.
   const ranScripts = new Set();
 
-  async function runContractScripts(fragment, chain) {
+  async function runContractScripts(fragment, chain, path) {
     for (const script of Array.from(fragment.querySelectorAll('script'))) {
-      if (!scriptRunsHere(script)) continue;
+      if (!scriptRunsHere(script, path)) continue;
       const key = script.getAttribute('src') || script.textContent;
       if (ranScripts.has(key)) continue;
       const place = document.createElement('template');
@@ -346,7 +349,7 @@
       if (typeof text === 'string') return { html: text, startedEarly: false };
     }
     const request = window.boundedRequest
-      ? await window.boundedRequest(url, { credentials: 'same-origin' })
+      ? await window.boundedRequest(url, { credentials: 'same-origin' }, { signals: [options.signal] })
       : await fetch(url, { credentials: 'same-origin' }).then((response) => ({
         response,
         readText: () => response.text(),
@@ -361,7 +364,7 @@
       // A fragment route redirects only when the whole page belongs
       // elsewhere (first-run setup, for one). Follow it as a page; never
       // mount the page it lands on as if it were this view's fragment.
-      window.location.href = response.url;
+      window.accessEnded(response.url);
       return null;
     }
     if (!response.ok) {
@@ -371,9 +374,82 @@
       error.statusText = response.statusText || '';
       error.url = url;
       error.timestamp = Date.now();
+      window.noteUnanswered?.(error, response);
       throw error;
     }
     return { html: await request.readText(), response };
+  }
+
+  // A view on the contract, ready to be put on the page: its markup, with its
+  // code already run (which only registers it). Nothing the owner sees changes
+  // here, so the view on the page goes on working while this waits.
+  // A `stale` error means the page's own code can't show this view: a file is
+  // gone, or belongs to another build of the journal.
+  async function prepareContractView(appName, html, { path, chain, signal } = {}) {
+    const fragment = parseFragment(window.JournalI18n.renderWorkspace(html));
+    if (fromAnotherBuild(appName, fragment)) {
+      throw Object.assign(new Error('The view is from another build of the journal'), { reason: 'stale' });
+    }
+    // The scripts of the view only register it, so they run first; the view
+    // draws once it is mounted into its markup.
+    await loadStylesheets(fragment);
+    await runContractScripts(fragment, chain, path);
+    if (signal?.aborted) return null;
+    if (!window.SolViews.registered(appName)) {
+      throw new Error(`View ${appName} didn't register`);
+    }
+    return fragment;
+  }
+
+  // A view's fragment for a move, or null when the page is leaving.
+  async function readFragment(url, signal) {
+    const fetched = await fetchFragment(url, { signal });
+    return fetched && fetched.html;
+  }
+
+  // Puts a prepared view on the page in place of the one there.
+  function placeContractView(target, appName, fragment, reportReady) {
+    window.SolViews.dispose();
+    applyStylesheets(fragment);
+    target.replaceChildren(contractMarkup(fragment));
+    performance.mark('workspace:inserted');
+    window.solRouter?.placed?.(target);
+    window.solRouter?.watchLoading?.(target);
+    return window.SolViews.mount(appName, { reportReady });
+  }
+
+  // The router's move to another view, in the two steps `moves.js` needs. The
+  // first touches nothing on the page. `place()` runs as the move commits.
+  async function prepareView(app, { html, path, signal }) {
+    const chain = { ran: false, contract: true, held: true };
+    const fragment = await prepareContractView(app.name, html, { path, chain, signal });
+    if (!fragment) return null;
+    return {
+      async place() {
+        const target = getTarget();
+        window.beginViewGeneration?.();
+        window.claimEarlyView?.(app.name);
+        activeMount = { view: app.name, ready: false };
+        const reportReady = window.createViewReady(app.name);
+        try {
+          await placeContractView(target, app.name, fragment, reportReady);
+        } catch (error) {
+          window.settleEarly?.();
+          if (signal.aborted) return;
+          window.SolViews.dispose();
+          renderFailure(target, () => {
+            mountWorkspaceFragment(app.workspace_url, { appName: app.name, fragmentText: html }).catch(() => {});
+          }, error);
+          reportReady('error');
+          window.logError?.(error, { context: 'workspace-fragment-mount', url: app.workspace_url });
+          return;
+        }
+        if (signal.aborted) return;
+        window.solRouter.keepFragment(app.name, html);
+        performance.mark('view:scripts-loaded');
+        publishWorkspaceMount({ appName: app.name, url: app.workspace_url });
+      }
+    };
   }
 
   // Options:
@@ -382,9 +458,6 @@
   // - `fragmentPending`: a read of the fragment already out, answering with
   //   its text or null; never rejects.
   // - `signal`: a newer navigation took over; stop without drawing.
-  // - `swap(fn)`: runs the step that replaces the page's view (the router
-  //   wraps it in a view transition); resolves when it has run.
-  // - `onContractMount(instance)`: the mounted contract view.
   async function mountWorkspaceFragment(url, options = {}) {
     const target = getTarget(options);
     if (!target) {
@@ -406,7 +479,7 @@
     const superseded = () => !!options.signal?.aborted;
     const retry = () => {
       retryAfter(chain, () => {
-        const again = Object.assign({}, options, { swap: null, signal: null });
+        const again = Object.assign({}, options, { signal: null });
         mountWorkspaceFragment(url, again).catch((error) => {
           if (window.logError) {
             window.logError(error, { context: 'workspace-fragment-retry', url });
@@ -419,47 +492,24 @@
       const fetched = await fetchFragment(url, options);
       if (!fetched || superseded()) return;
       const { html } = fetched;
-      const markup = window.JournalI18n.renderWorkspace(html);
-      const fragment = parseFragment(markup);
       if (contract) {
-        if (fromAnotherBuild(options.appName, fragment)) {
-          if (window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) return;
-          throw new Error('The view is from another build of the journal');
+        let fragment;
+        try {
+          fragment = await prepareContractView(options.appName, html, { chain, signal: options.signal });
+        } catch (error) {
+          // No view is on the page yet, so one reload loses nothing.
+          if (error.reason === 'stale' && window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) return;
+          throw error;
         }
-        // The scripts of the view only register it, so they run first; the
-        // view draws once it is mounted into its markup.
-        await loadStylesheets(fragment);
-        await runContractScripts(fragment, chain);
-        if (superseded()) return;
-        if (!window.SolViews.registered(options.appName)) {
-          throw new Error(`View ${options.appName} didn't register`);
-        }
-        let mounted = null;
-        const place = () => {
-          // A newer move took over before this one was placed (a view
-          // transition runs this later, and skipping one still runs it). It
-          // changes nothing: the view on the page stays, and this one never
-          // mounts, so no view ever mounts at another move's address.
-          if (superseded()) return Promise.resolve();
-          window.SolViews.dispose();
-          applyStylesheets(fragment);
-          target.replaceChildren(contractMarkup(fragment));
-          performance.mark('workspace:inserted');
-          window.solRouter?.placed?.(target);
-          window.solRouter?.watchLoading?.(target);
-          mounted = window.SolViews.mount(options.appName, { reportReady });
-          // The swap waits for the view's first synchronous drawing only.
-          return mounted.then(() => {}, () => {});
-        };
-        if (typeof options.swap === 'function') await options.swap(place);
-        else await place();
-        const instance = await mounted;
+        if (!fragment || superseded()) return;
+        await placeContractView(target, options.appName, fragment, reportReady);
         // The owner may have moved on while this view was still mounting.
         // Publishing it now would announce it over the view they opened.
         if (superseded()) return;
         window.solRouter?.keepFragment?.(options.appName, html);
-        options.onContractMount?.(instance);
       } else {
+        const markup = window.JournalI18n.renderWorkspace(html);
+        const fragment = parseFragment(markup);
         // The head of the page already asked for these on a first mount.
         const preloads = startedEarly ? [] : preloadScripts(fragment);
         try {
@@ -498,4 +548,6 @@
   }
 
   window.mountWorkspaceFragment = mountWorkspaceFragment;
+  window.prepareView = prepareView;
+  window.readFragment = readFragment;
 })();

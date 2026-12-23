@@ -13213,6 +13213,14 @@ journal.window.shared.app.notification.title = Notification
 
 journal.window.shared.app.request.failed = that didn't work. try again in a moment.
 
+journal.window.shared.write.unconfirmed = couldn't confirm this change. it may already be done, so check before trying again.
+
+journal.window.shared.write.not.sent = this change wasn't sent. try again.
+
+journal.window.shared.write.again.question = an earlier change here couldn't be confirmed. it may already have gone through, or still might. make the new change anyway?
+
+journal.window.shared.write.again.action = make the new change
+
 journal.window.shared.app.visible.text.click.to.copy = (click to copy)
 
 journal.window.shared.app.visible.text.copied = (copied)
@@ -13416,6 +13424,16 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 journal.window.shared.mount.workspace.button.label.try.again = try again
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = couldn't load this section
+
+journal.window.shared.move.opening.view = opening the { $view } view…
+
+journal.window.shared.move.opening.place = opening { $place }…
+
+journal.window.shared.move.failed.view = couldn't open the { $view } view
+
+journal.window.shared.move.failed.place = couldn't open { $place }
+
+journal.window.shared.change.not.saved = your change wasn't saved. make it again once your journal reconnects.
 
 journal.window.shared.question.visible.text.cancel = cancel
 

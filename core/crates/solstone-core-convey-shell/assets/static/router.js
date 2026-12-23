@@ -9,6 +9,11 @@
 // to or from any other view, out of the journal, or onto a page whose code
 // this one doesn't have.
 //
+// A move changes nothing until it has what it needs to draw (moves.js). Until
+// then the view on the page stays, with its address, and the owner can go on
+// using it or give the move up. A whole page load waits for the journal the
+// same way, because it would replace a page that works with one that can't load.
+//
 // Each history entry has one owner. The router's own entries are moves to
 // another address path. An entry that keeps the path and changes only the
 // query or the hash belongs to the view (a transcript segment and its tab),
@@ -34,7 +39,16 @@
   let mountedPath = null;
   let entryId = null;
   let entrySerial = 0;
-  let navigation = null;
+  // The place of the entry on the page in this tab's history, and its address.
+  // The browser changes the address on a back before anything is drawn, so
+  // these say what a back that is given up returns to.
+  let position = 0;
+  let drawnHref = null;
+  // The entry before the view's own last back or forward.
+  let previous = null;
+  // Set while the browser walks to the entry of the view that stayed.
+  let restoring = null;
+  let nextMode = null;
   let transition = null;
   let loadingTimer = null;
   let connectSerial = 0;
@@ -77,7 +91,49 @@
 
   function stateWith(id, owner) {
     const base = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-    return Object.assign({}, base, { solRoute: { id, owner } });
+    return Object.assign({}, base, { solRoute: { id, owner, at: position } });
+  }
+
+  function drawn() {
+    return { position, entryId, href: drawnHref };
+  }
+
+  const RESTORE_WAIT_MS = 1000;
+
+  // Puts the address of the view that stayed back in the browser.
+  function putBack(to) {
+    const at = window.history.state?.solRoute?.at;
+    ({ position, entryId, href: drawnHref } = to);
+    mountedPath = new URL(drawnHref).pathname;
+    if (at === position || (at === undefined && window.location.href === drawnHref)) return;
+    if (Number.isInteger(at)) {
+      let done;
+      const walk = { over: new Promise((resolve) => { done = resolve; }) };
+      walk.done = () => {
+        if (restoring === walk) restoring = null;
+        window.clearTimeout(timer);
+        done();
+      };
+      const timer = window.setTimeout(walk.done, RESTORE_WAIT_MS);
+      restoring = walk;
+      window.history.go(position - at);
+      return;
+    }
+    // An entry the browser made has no place to count from, so the address
+    // goes after it.
+    position += 1;
+    entryId = newEntryId();
+    window.history.pushState(stateWith(entryId, 'router'), '', drawnHref);
+  }
+
+  // The address on the page. During a held back the browser's is another one.
+  function here() {
+    return new URL(heldPop() ? drawnHref : window.location.href);
+  }
+
+  function heldPop() {
+    const held = window.solMoves.current();
+    return !!held && held.mode === 'pop' && !held.committed;
   }
 
   function rememberScroll() {
@@ -90,6 +146,8 @@
   // A view's own history entry (`ctx.history`). A new entry gets an id of its
   // own; a replaced one keeps the entry's id.
   function viewEntry(kind, url) {
+    // The browser is on the entry of a back that is still held.
+    if (heldPop()) return;
     let next = null;
     try { next = new URL(url, window.location.href); } catch (_) {}
     // Another view's address is the router's to write. A view writing it
@@ -100,6 +158,7 @@
     if (next && mountedPath && viewOf(next.pathname) !== viewOf(mountedPath)) return;
     if (kind === 'push') {
       rememberScroll();
+      position += 1;
       entryId = newEntryId();
       window.history.pushState(stateWith(entryId, 'view'), '', url);
     } else {
@@ -115,6 +174,7 @@
     if (next && mountedPath && viewOf(next.pathname) === viewOf(mountedPath)) {
       mountedPath = next.pathname;
     }
+    drawnHref = window.location.href;
   }
 
   function fullLoad(url, stampKey, mode) {
@@ -133,67 +193,90 @@
   // Where a link or a day step should go: the router, or the browser.
   function decide(url) {
     if (!active || url.origin !== window.location.origin) return false;
-    const here = window.SolViews?.current()?.name || viewOf(window.location.pathname);
-    const there = viewOf(url.pathname);
-    if (!isPilot(here) || !isPilot(there)) return false;
-    if (url.pathname === window.location.pathname) {
+    const at = here();
+    const from = window.SolViews?.current()?.name || viewOf(at.pathname);
+    if (!isPilot(from) || !isPilot(viewOf(url.pathname))) return false;
+    if (url.pathname === at.pathname) {
       // The same page again is a fresh mount; the same path with another
       // query or hash is the view's own address, left to the browser.
-      return url.search === window.location.search && url.hash === window.location.hash;
+      return url.search === at.search && url.hash === at.hash;
     }
     return true;
   }
 
-  function onClick(event) {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  // A link the browser would load as a page of the journal in place of this one.
+  function leavesPage(url) {
+    const at = here();
+    return url.origin === at.origin && viewOf(url.pathname) !== null
+      && !/^\/app\/[^/]+\/api\//.test(url.pathname)
+      && (url.pathname !== at.pathname || url.search !== at.search);
+  }
+
+  // The address a plain press on a link opens in this tab, or null.
+  function pressedLink(event) {
+    if (event.defaultPrevented || event.button !== 0) return null;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
     const link = event.target?.closest?.('a[href]');
-    if (!link) return;
-    if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
-    let url;
+    if (!link) return null;
+    if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return null;
     try {
-      url = new URL(link.href, window.location.href);
+      return new URL(link.href, window.location.href);
     } catch (_) {
-      return;
+      return null;
     }
-    if (!decide(url)) {
-      // A download, or a navigation the owner cancels, leaves this page up.
-      // Its reads stay with it until a new view actually mounts.
-      return;
-    }
+  }
+
+  function onClick(event) {
+    const url = pressedLink(event);
+    if (!url || !decide(url)) return;
     event.preventDefault();
-    go(url, url.pathname === window.location.pathname ? 'replace' : 'push');
+    go(url, url.pathname === here().pathname ? 'replace' : 'push');
+  }
+
+  // What nothing else took is the browser's. A page load is asked about first,
+  // because one that finds the journal gone leaves nothing on the screen. A
+  // download, or anything else that leaves this page up, just goes.
+  function onLeave(event) {
+    const url = pressedLink(event);
+    if (!url || !leavesPage(url)) return;
+    event.preventDefault();
+    leave(url, 'push');
   }
 
   function onPopState() {
     if (!active) return;
+    if (restoring) {
+      restoring.done();
+      return;
+    }
     const path = window.location.pathname;
-    const id = window.history.state?.solRoute?.id || null;
+    const route = window.history.state?.solRoute;
+    const held = window.solMoves.current();
+    // Back gives up a move that is still out. The browser has already gone
+    // back by then, so it returns to the view that stayed.
+    if (held && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at) && route.at !== position) {
+      const stays = drawn();
+      held.end('cancelled');
+      putBack(stays);
+      return;
+    }
     const current = window.SolViews?.current?.();
     if (path === mountedPath || (current?.ownsSubpaths && viewOf(path) === current.name)) {
-      // The view's own entry: it restores itself.
+      // The view's own entry: it restores itself. A back that was held is over.
+      if (held && !held.committed) {
+        nextMode = 'pop';
+        held.end('superseded');
+      }
+      previous = drawn();
       mountedPath = path;
-      entryId = id;
+      entryId = route?.id || null;
+      if (Number.isInteger(route?.at)) position = route.at;
+      drawnHref = window.location.href;
       return;
     }
     const url = new URL(window.location.href);
-    if (!isPilot(viewOf(path))) {
-      fullLoad(url, null, 'pop');
-      return;
-    }
-    rememberScroll();
-    entryId = id;
-    go(url, 'pop');
-  }
-
-  // Waits for the next view's first reads to answer, or the wait's end.
-  function readsAnswered(early, ms) {
-    const responses = Object.values(early?.reads || {}).map((entry) => entry.response.catch(() => null));
-    if (!responses.length) return Promise.resolve();
-    return Promise.race([
-      Promise.all(responses),
-      new Promise((resolve) => window.setTimeout(resolve, ms))
-    ]);
+    if (!isPilot(viewOf(path))) leave(url, 'pop');
+    else go(url, 'pop');
   }
 
   // While a view transition runs, the browser hit-tests the page as its root
@@ -406,138 +489,306 @@
     return { day: route.day };
   }
 
-  async function go(url, mode) {
-    if (window.solDashboardLock && !(await window.solDashboardLock.beforeNavigation())) {
-      // Reload at the requested address. Its own protected bootstrap resumes
-      // this exact destination after admission, also for a history traversal.
-      return fullLoad(url, null, mode);
+  // What a move is called where it is shown (moves.js): a day of the view on
+  // the page, or the view it goes to.
+  function placeName(url, app) {
+    const route = window.SolViews.routeOf(url);
+    if (route.day && window.SolViews.current()?.name === route.view) {
+      return { place: window.JournalI18n.dateInSentence(window.JournalFormat.dayFull(route.day)) };
     }
-    const name = viewOf(url.pathname);
-    // A page that has learned the journal is another build, or that doesn't
-    // know the view's app, has the old code: it loads the new page instead.
-    if (window.appEvents?.buildChanged?.()) return fullLoad(url, BUILD_RELOAD_STAMP_KEY, mode);
-    const app = knownApp(name);
-    if (!app || !app.workspace_url) return fullLoad(url, SHELL_BUILD_RELOAD_STAMP_KEY, mode);
+    return { view: String(app?.label || route.view) };
+  }
 
-    if (navigation) navigation.abort();
-    releaseScroll();
-    const controller = window.SolStore.createAbort();
-    navigation = controller;
-    // A page that stays would keep every move's marks for its whole life:
-    // only the latest move's are kept.
-    MOVE_MARKS.forEach((mark) => performance.clearMarks?.(mark));
-    try {
-      return await move(url, mode, name, app, controller);
-    } finally {
-      if (navigation === controller) navigation = null;
+  // Starts the page's one move. `commit` is what the move does to the page as
+  // it takes over, after its address is in place.
+  function startMove({ url, mode, to, again, asked = true }, onCommit, job) {
+    const stays = drawn();
+    const popped = mode === 'pop' ? window.history.state?.solRoute || {} : null;
+    const target = { url, whole: false };
+    nextMode = mode;
+    return window.solMoves.run({
+      url: url.href,
+      mode,
+      to,
+      asked,
+      again: again || (() => {
+        // A back that failed has been put back. Trying again is that step again.
+        if (Number.isInteger(popped?.at) && popped.at !== position) window.history.go(popped.at - position);
+        else go(url, mode === 'pop' ? 'push' : mode);
+      }),
+      write() {
+        if (target.whole) return;
+        const address = target.url.pathname + target.url.search + target.url.hash;
+        if (mode !== 'replace') rememberScroll();
+        if (mode === 'push') {
+          position += 1;
+          entryId = newEntryId();
+          window.history.pushState(stateWith(entryId, 'router'), '', address);
+        } else {
+          if (mode === 'pop') {
+            entryId = popped.id || null;
+            if (Number.isInteger(popped.at)) position = popped.at;
+          }
+          if (target.url.href !== window.location.href) window.history.replaceState(window.history.state, '', address);
+        }
+        mountedPath = target.url.pathname;
+        drawnHref = window.location.href;
+        drawnDay = window.JournalClock.today();
+        arrivalMode = mode;
+        onCommit?.();
+      },
+      // The address is still the view's own, except on a back. A newer back
+      // starts from wherever the browser is now.
+      restore: mode === 'pop' ? (result) => {
+        if (result !== 'superseded' || nextMode !== 'pop') putBack(stays);
+      } : undefined
+    }, async (move) => {
+      releaseScroll();
+      if (restoring) await restoring.over;
+      return job(move, target);
+    });
+  }
+
+  // Whether the lock lets the page show another view. A policy that couldn't be
+  // read says nothing, so the move waits and it is read again.
+  const POLICY_AGAIN_MS = 5000;
+
+  async function admitted(move) {
+    for (;;) {
+      const answer = await move.attempt(async () => window.solDashboardLock?.beforeNavigation() ?? 'open');
+      if (move.signal.aborted) throw move.signal.reason;
+      if (answer !== 'unread') return answer === 'open';
+      if ((await window.appEvents.checkLink()) === false) continue;
+      await new Promise((resolve) => {
+        const done = () => {
+          window.clearTimeout(timer);
+          window.removeEventListener('sol-dashboard-unlocked', done);
+          move.signal.removeEventListener('abort', done);
+          resolve();
+        };
+        const timer = window.setTimeout(done, POLICY_AGAIN_MS);
+        window.addEventListener('sol-dashboard-unlocked', done);
+        move.signal.addEventListener('abort', done);
+      });
     }
   }
 
-  async function move(url, mode, name, app, controller) {
-    if (mode === 'push') {
-      rememberScroll();
-      entryId = newEntryId();
-      window.history.pushState(stateWith(entryId, 'router'), '', url.pathname + url.search + url.hash);
-    }
-    // The address is the move's from here on. A back press while the move is
-    // out is then the router's, and supersedes it; the leaving view's own
-    // entries are refused, since the address is no longer its own.
-    mountedPath = url.pathname;
+  // Loads the address as a new page, once the journal is there to give it. Only
+  // the owner's own move does that: one the page started fails instead, and
+  // "try again" is theirs.
+  async function loadWhole(move, target, stampKey, mode) {
+    if (!move.asked) throw new Error('Only a new page can show this');
+    await move.linkReady();
+    target.whole = true;
+    if (move.commit()) fullLoad(target.url, stampKey, mode);
+  }
 
-    // The same view, another day: the view takes it in place.
+  // The lock is up. The owner's move loads the address it asked for, whose own
+  // protected bootstrap resumes there after admission. One the page started ends
+  // behind the lock, and the return after it starts another.
+  async function lockedOut(move, target, mode) {
+    if (move.asked) await loadWhole(move, target, null, mode);
+  }
+
+  // A page off the view contract, on either side of the move.
+  function leave(url, mode) {
+    const app = knownApp(viewOf(url.pathname));
+    return startMove({ url, mode, to: placeName(url, app), again: () => leave(url, 'push') }, null,
+      (move, target) => loadWhole(move, target, null, mode));
+  }
+
+  async function go(url, mode, asked = true) {
+    const name = viewOf(url.pathname);
+    const app = knownApp(name);
     const current = window.SolViews.current();
+    // The same view, another day: the view takes it in place.
     const params = current && current.name === name ? dayParams(url, name) : null;
-    if (params && typeof current.handle?.update === 'function') {
-      mountedPath = url.pathname;
-      window.settleEarly?.();
-      const reportReady = window.beginViewReady(name, { update: true });
-      window.SolViews.update(params, { reportReady });
+    if (params && typeof current.handle?.update === 'function') return step(url, mode, name, params, current.staged, asked);
+    let place = null;
+    return startMove({ url, mode, to: placeName(url, app), asked }, () => place?.(), async (move, target) => {
+      if (!(await admitted(move))) return lockedOut(move, target, mode);
+      // A page that has learned the journal is another build, or that doesn't
+      // know the view's app, has the old code: it loads the new page instead.
+      if (window.appEvents?.buildChanged?.()) return loadWhole(move, target, BUILD_RELOAD_STAMP_KEY, mode);
+      if (!app || !app.workspace_url) return loadWhole(move, target, SHELL_BUILD_RELOAD_STAMP_KEY, mode);
+      return change(move, target, app, mode, (fn) => { place = fn; });
+    });
+  }
+
+  function clearMarks() {
+    // A page that stays would keep every move's marks for its whole life:
+    // only the latest move's are kept.
+    MOVE_MARKS.forEach((mark) => performance.clearMarks?.(mark));
+  }
+
+  // Reads what the view says it needs at `url`, each judged as its own reads
+  // are (`neededAnswer`). Resolves with the answers, as the early reads the view
+  // takes them from. The declared first reads start beside them, so nothing is
+  // asked twice and what the view can do without is on its way too. A lost link
+  // starts all of it over on its return: answers from before it may be old.
+  async function readNeeds(move, name, url, registered) {
+    const route = Object.assign(window.SolViews.routeOf(url), {
+      entry: { push: null, replace: entryId, pop: window.history.state?.solRoute?.id || null }[move.mode]
+    });
+    let early = null;
+    const drop = () => { if (early && !move.committed) window.settleEarly(early); };
+    move.signal.addEventListener('abort', drop, { once: true });
+    await move.attempt(async (signal) => {
+      if (early) window.settleEarly(early);
+      early = window.__solEarlyRoute(url);
+      early.view = name;
+      const declared = Object.keys(early.reads);
+      await registered;
+      await window.SolViews.needs(name, route,
+        (address, { usable } = {}) => window.neededAnswer(address, { signal, early, usable }), declared);
+    });
+    return early;
+  }
+
+  // Another day of the view on the page. A `staged` view reads that day itself
+  // and commits when it has it. For any other the day is read first here, and
+  // the view then turns with the answers waiting.
+  function step(url, mode, name, params, staged, asked) {
+    let reportReady = null;
+    let early = null;
+    const onCommit = () => {
+      clearMarks();
+      if (early) window.installEarly(early, { claimed: true });
+      else window.settleEarly?.();
+      reportReady = window.beginViewReady(name, { update: true });
+      if (staged) window.SolViews.turn({ reportReady });
       // A day still loading at ten seconds says so, as a new view's does.
       watchLoading();
       performance.mark('view:update', { detail: { view: name } });
-      settleAfterMove(mode, null);
-      return true;
-    }
+    };
+    return startMove({ url, mode, to: placeName(url, knownApp(name)), asked }, onCommit, async (move, target) => {
+      if (!(await admitted(move))) return lockedOut(move, target, mode);
+      if (staged) {
+        await window.SolViews.updateStaged(params, move);
+      } else {
+        early = await readNeeds(move, name, url);
+        if (move.commit()) window.SolViews.update(params, { reportReady });
+      }
+      if (move.committed && !move.signal.aborted) settleAfterMove(mode, null);
+    });
+  }
 
+  // Another view. Its markup, its code and what it needs are all here before
+  // the page changes.
+  async function change(move, target, app, mode, onPlace) {
+    const { name } = app;
+    clearMarks();
     // Unused code fetched ahead goes; a fragment that was used stays, one
     // per view, for the life of the page.
     prefetched.forEach((view) => {
       if (view !== name) fragments.delete(view);
     });
     prefetched.clear();
-
-    // The next view's first reads start now, at the move, in a table of
-    // their own; whatever the last move started and nothing took ends here.
-    // An address with no day first learns its day, so the reads are the
-    // day's.
-    window.settleEarly?.();
-    const held = fragments.get(name);
-    const started = Date.now();
     performance.mark('router:start', { detail: { view: name, mode } });
-    let early = null;
+    target.url = await dayFor(app, target.url, move.read);
+    const path = target.url.pathname;
+    const kept = fragments.get(name);
+    // With nothing fetched ahead, the view's code starts now too, beside its
+    // fragment: its scripts would otherwise wait for the fragment and then for
+    // each other. A press that fetched ahead fetched the code.
+    if (!kept) fetchCode(entryTable()[name], path, 'high');
+    const prepared = (async () => {
+      const html = kept?.text ?? (await kept?.pending) ?? await move.attempt((signal) => window.readFragment(app.workspace_url, signal));
+      return window.prepareView(app, { html, path, signal: move.signal });
+    })();
+    let view;
+    let early;
     try {
-      await openDay(app, controller.signal);
+      [view, early] = await Promise.all([prepared, readNeeds(move, name, target.url, prepared)]);
     } catch (error) {
-      if (controller.signal.aborted) return true;
-      // The view can't open without its day, and the leaving view no longer
-      // owns the address. The page loads it, as a move off the contract does.
-      window.logError?.(error, { context: 'router-open-day', view: name });
-      return fullLoad(url, null, mode);
+      if (move.signal.aborted || error?.reason !== 'stale') throw error;
+      // This page's own code can't show the view, so a new page does.
+      return loadWhole(move, target, BUILD_RELOAD_STAMP_KEY, mode);
     }
-    if (controller.signal.aborted) return true;
-    try {
-      early = window.__solEarlyRoute?.(window.location.href, { fragment: !held }) || null;
-      // With nothing fetched ahead, the view's code starts now too, beside
-      // its fragment: its scripts would otherwise wait for the fragment and
-      // then for each other. A press that fetched ahead fetched the code.
-      if (!held) fetchCode(entryTable()[name], window.location.pathname, 'high');
-      mountedPath = window.location.pathname;
-      arrivalMode = mode;
-      await window.mountWorkspaceFragment(app.workspace_url, {
-        appName: name,
-        fragmentText: held && typeof held.text === 'string' ? held.text : undefined,
-        // A press's read of the fragment still out: the mount takes its answer.
-        fragmentPending: held && typeof held.text !== 'string' ? held.pending : undefined,
-        signal: controller.signal,
-        swap: async (place) => {
-          await readsAnswered(early, Math.max(0, TRANSITION_WAIT_MS - (Date.now() - started)));
-          if (controller.signal.aborted) throw new Error('superseded');
-          return swapWith(place);
-        },
-        onContractMount: () => {}
-      });
-    } catch (error) {
-      if (controller.signal.aborted) return true;
-      window.logError?.(error, { context: 'router-navigate', view: name });
-    }
-    if (controller.signal.aborted) return true;
+    if (!view || move.signal.aborted) return;
+    await swapWith(async () => {
+      onPlace(() => window.installEarly(early));
+      if (move.commit()) await view.place();
+    });
+    if (!move.committed || move.signal.aborted) return;
     window.solShellChrome?.markCurrent?.(name);
     document.title = window.JournalI18n.render('journal.window.chrome.view.status.document.title', [
       ['view', String(app.name || '')], ['fallback_label', String(app.label)]
     ]);
     settleAfterMove(mode, app.label);
-    return true;
+  }
+
+  // ---- a new day
+
+  // The addresses that name no day and show the journal's own. Transcripts and
+  // activities put the day they open on in theirs, and a week names itself.
+  const TODAY_PATHS = /^\/app\/(home|body)\/?$/;
+  // The journal's day when the page last drew a view.
+  let drawnDay = null;
+  let renewal = null;
+
+  // Something is open or filled in that a new day would take away.
+  function inHand() {
+    return !!document.querySelector('#main-content form, [data-convey-active-dialog]')
+      || Array.from(document.querySelectorAll('#main-content input, #main-content textarea'))
+        .some((field) => field.value !== field.defaultValue || field.checked !== field.defaultChecked);
+  }
+
+  // A page kept overnight comes back on the day it was left. It takes the new
+  // one before it is shown (mount-workspace.js), as a move nobody pressed. A day
+  // the address names stays, and so does anything the owner has in hand. If the
+  // new day can't be read, the old one stays and the notice says so.
+  function renew() {
+    if (renewal) return renewal;
+    const url = here();
+    if (!active || !TODAY_PATHS.test(url.pathname) || window.JournalClock.today() === drawnDay
+      || window.solContinuity.resting() || window.solMoves.current() || inHand()) return Promise.resolve();
+    renewal = go(url, 'replace', false).finally(() => { renewal = null; });
+    return renewal;
+  }
+
+  // A move of the view's own (`ctx.move`). Its entry is the view's.
+  function moveInView({ url, mode, label, onCommit }, fn) {
+    // The view's own back has already been counted, in `onPopState`.
+    const stays = mode === 'pop' ? previous : null;
+    nextMode = mode;
+    return window.solMoves.run({
+      url: url && url.href,
+      mode,
+      to: label ? { place: label } : placeName(url || here(), knownApp(window.SolViews.current().name)),
+      again: () => moveInView({ url, mode: mode === 'pop' ? 'push' : mode, label, onCommit }, fn),
+      write() {
+        if (url && mode !== 'pop') viewEntry(mode, url.href);
+        onCommit();
+      },
+      restore: stays ? (result) => {
+        if (result !== 'superseded' || nextMode !== 'pop') putBack(stays);
+      } : undefined
+    }, async (move) => {
+      if (restoring) await restoring.over;
+      return fn(move);
+    });
   }
 
   // A view can open on an address with no day, and name a read that picks one
   // on the journal's clock. The page takes that address before the view runs,
   // so the view only ever sees a day in its path. The page's first view and
   // every move to such an address go through here.
-  // A move that was superseded during the read writes nothing: the address
-  // is the newer move's by then.
-  async function openDay(app, signal) {
+  async function dayFor(app, url, read) {
     const open = entryTable()[app.name]?.openDay;
-    if (!open || window.location.pathname !== open.route) return;
-    const { day } = await window.apiJson(open.url, signal ? { signal } : undefined);
-    if (signal?.aborted) return;
+    if (!open || url.pathname !== open.route) return url;
+    const { day } = await read(open.url);
     if (typeof day !== 'string' || !/^\d{8}$/.test(day)) {
       throw new Error('No day to open');
     }
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${open.route}${day}${window.location.search}${window.location.hash}`
-    );
+    return new URL(`${open.route}${day}${url.search}${url.hash}`, url);
+  }
+
+  async function openDay(app) {
+    const url = await dayFor(app, new URL(window.location.href), window.apiJson);
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
   }
 
   // A day step or another in-page move asked for by code. False when the
@@ -549,8 +800,9 @@
     } catch (_) {
       return false;
     }
-    if (!decide(url)) return false;
-    go(url, 'push');
+    if (decide(url)) go(url, 'push');
+    else if (leavesPage(url)) leave(url, 'push');
+    else return false;
     return true;
   }
 
@@ -650,7 +902,7 @@
   // is told twice, by the stream and as the page's return, and is one mount.
   let rereading = false;
   function rereadFailed() {
-    if (!active || navigation || rereading) return false;
+    if (!active || window.solMoves.current() || rereading) return false;
     const view = window.SolViews?.current();
     // The view on the page, or the one whose mount itself failed (its
     // fragment or code never arrived).
@@ -674,10 +926,13 @@
     active = true;
     mountedPath = window.location.pathname;
     entryId = window.history.state?.solRoute?.id || newEntryId();
+    position = window.history.state?.solRoute?.at ?? 0;
     window.history.replaceState(stateWith(entryId, window.history.state?.solRoute?.owner || 'router'), '');
+    drawnHref = window.location.href;
+    drawnDay = window.JournalClock.today();
+    document.addEventListener('click', onClick);
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     if (typeof fragmentText === 'string') fragments.set(name, { text: fragmentText });
-    document.addEventListener('click', onClick);
     window.addEventListener('popstate', onPopState);
     document.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('pointerover', onPointerOver, { passive: true });
@@ -687,6 +942,7 @@
     window.addEventListener('mousedown', onRootMouseDown, { capture: true });
     window.appEvents?.onConnectionState?.(onConnection);
     window.solContinuity.onReturn(rereadFailed);
+    window.solContinuity.onReturn(renew);
   }
 
   // The fragment a mount used, kept for the next move to that view: it is
@@ -698,9 +954,15 @@
     }
   }
 
+  // On every page of the journal, so one off the view contract holds its links
+  // too. On the window, after the view on the page has had its own turn.
+  window.addEventListener('click', onLeave);
+
   window.solRouter = {
     start,
     navigate,
+    renew,
+    moveInView,
     openDay,
     viewEntry,
     watchLoading,

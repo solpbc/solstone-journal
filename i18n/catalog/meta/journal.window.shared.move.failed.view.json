@@ -1,0 +1,21 @@
+{
+  "description": "Shown over the view the owner stayed on when the next one couldn't be loaded.",
+  "context": "Journal window. view is the name of the view that didn't open, as the navigation shows it. Buttons to try again and to close stand beside it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "view",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e815d71bec90e63d7de54659fb715d996d471c5a4e27e8b3fcfff56807861973",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,527 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// What became of a change.
+//
+//     SolWrites.settle(ctx, { subject, intent, send, check, shown, refused, kind, repeatable, late })
+//
+// A change is sent once. Its reply can be lost after the journal has saved
+// it, and the journal can save it and then answer with an error, so a failed
+// reply is not proof that nothing changed. `settle` never sends a change
+// again: it reads the saved state and says what that shows.
+//
+// `subject` is the one thing being set, its id included, and `intent` is all
+// that `send` sends for it. The same intent again, while the first has no
+// answer, is the same act: it waits for that answer and sends nothing, also
+// from a view the owner left and came back to. A new intent takes over the
+// question, and goes only once the older change has been answered. If that
+// answer doesn't come, or the link goes, it is `not_sent`. Nothing here is
+// sent by a timer, a return, a lock or the view going.
+//
+// A change whose reply was lost may still land, however long ago that was, and
+// a read that doesn't show it yet doesn't say otherwise. It could then be made
+// twice, or undo a newer one. So it stays open until a read shows it, and any
+// later press for that subject first reads, then asks the owner, who is told
+// it may already be done.
+//
+// Only `repeatable` sends the same again without asking. It is for setting a
+// value and nothing else: a change that also starts, makes or sends something
+// is not. Every other change has a `kind`, a fixed word such as 'add'. A value
+// may have one too, and then it names that one setting and no other.
+//
+// The kind and the view's name are all that a reload or a lock leaves of a
+// change still open. Afterwards the first press of each change of that kind
+// asks: once for each setting, and for a setting with its own kind just once.
+//
+// `check` reads the saved state and answers true when it shows this change.
+// Better, it answers with what it read and `shown` is asked about that, so a
+// later press can ask it too; a change told by comparing with what was there
+// before has to. Without either, only the reply can confirm a change.
+//
+// `refused` is a list of statuses and reason codes, or a function of the
+// error: only what the endpoint answers before it changes anything.
+//
+// Resolves with `{ state, value, error, earlier }`, and never rejects:
+//
+//   saved        a readable reply said so (`value`), or `check` saw it. A reply
+//                can still say in its body that it did only part. `earlier`: it
+//                was the unconfirmed one before, and this press sent nothing
+//   refused      an answer the caller lists as given before any change
+//   denied       access was refused; if it has ended, the page is on its way out
+//   not_sent     it never left this page; the control must not look saved
+//   unconfirmed  none of these; it may be saved, now or later. If its answer
+//                still comes while the view is there, `late` is called with it
+//   dropped      a newer act took over, or the view went: draw nothing. What
+//                becomes of it after that reaches the owner as a notice
+//
+// `page()` is the context of a page that isn't a view, and of a change that has
+// to outlive the view it was made in.
+(function () {
+  // How long a reply may take before the saved state is read instead, and how
+  // long the whole question may stay open while the page is on screen.
+  const ANSWER_MS = 30000;
+  const LIMIT_MS = 60000;
+  // Between reads that got no answer while the link isn't known to be lost.
+  const AGAIN_MS = 5000;
+  // The views and kinds of change that a reload left with one nobody can speak
+  // for. Never what the change was.
+  const OPEN_KEY = 'solstone.openWrites';
+
+  // The views with a question open, by their context.
+  const pages = new Map();
+
+  // The last change to each subject that nothing has settled, whichever visit
+  // to the view sent it:
+  //   lostAt   when its reply was lost, or null
+  //   doubted  the owner was told it couldn't be confirmed
+  //   done     the reply that said so, after all
+  //   loose    the same change was sent before, and that one may still land
+  //   asking   the acts waiting for its reply
+  const unsettled = new Map();
+  const keyOf = (ctx, subject) => `${ctx.view}\u0000${subject}`;
+
+  function stored() {
+    try {
+      const list = JSON.parse(window.sessionStorage.getItem(OPEN_KEY));
+      return Array.isArray(list) ? list.filter((mark) => typeof mark === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+  const carried = new Set(stored());
+  // Those the owner has answered for since: by subject and intent, so that one
+  // answer never speaks for another change.
+  const vouched = new Set();
+
+  // Changes from before a lock that have no answer yet, without what they were.
+  const sealed = new Set();
+  // Whether what is open was taken out of storage by a lock.
+  let hushed = false;
+
+  const marksOf = (list) => Array.from(list).filter((sent) => !sent.done).map((sent) => sent.mark);
+  const guarded = (mark) => carried.has(mark) || marksOf(sealed).includes(mark);
+
+  function store() {
+    if (hushed) return;
+    const open = new Set([...carried, ...marksOf(sealed), ...marksOf(unsettled.values())]);
+    try {
+      if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(Array.from(open)));
+      else window.sessionStorage.removeItem(OPEN_KEY);
+    } catch { /* A page without storage only forgets on a reload. */ }
+  }
+
+  function forget() {
+    try {
+      window.sessionStorage.removeItem(OPEN_KEY);
+    } catch { /* Nothing was stored. */ }
+  }
+
+  // A clock that stands still while the page is hidden.
+  let hiddenMs = 0;
+  let hiddenAt = document.hidden ? Date.now() : null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt ??= Date.now();
+    else if (hiddenAt !== null) {
+      hiddenMs += Date.now() - hiddenAt;
+      hiddenAt = null;
+    }
+  });
+  const onScreenMs = () => (hiddenAt ?? Date.now()) - hiddenMs;
+
+  function drop(page) {
+    Array.from(page.acts.values()).forEach((act) => act.end({ state: 'dropped' }));
+  }
+
+  function pageOf(ctx) {
+    let page = pages.get(ctx);
+    if (page) return page;
+    page = {
+      acts: new Map(),
+      waiting: new Set() // reads to make on the next return
+    };
+    pages.set(ctx, page);
+    const stopLink = window.appEvents.onLink((lost) => {
+      if (lost) page.acts.forEach((act) => act.unsent?.());
+    });
+    ctx.onReturn(() => { Array.from(page.waiting).forEach((look) => look()); });
+    ctx.onDispose(() => {
+      stopLink();
+      const unsent = Array.from(page.acts.values()).filter((act) => act.held);
+      drop(page);
+      pages.delete(ctx);
+      // A lost change outlives the view, and must not keep it.
+      unsettled.forEach((sent) => { if (sent.page === page) sent.page = sent.late = null; });
+      unsent.forEach((act) => notice(unsettledText('not_sent'), act.where));
+    });
+    return page;
+  }
+
+  // For when nothing on the page is waiting to say it any more. `where` is the
+  // address the change was made at.
+  function notice(title, where) {
+    if (!title) return;
+    window.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action: where });
+  }
+
+  // `send` keeps a refusal from taking the page away, since some are ordinary
+  // answers. If access has really ended, this read takes it.
+  function checkAccess() {
+    window.apiJson('/api/shell', { scope: 'shell' }).catch(() => {});
+  }
+
+  function settle(ctx, {
+    subject, intent, send, check, shown, refused = [], kind = '', repeatable = false, late = null,
+    answerMs = ANSWER_MS, limitMs = LIMIT_MS
+  }) {
+    if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
+    if (!repeatable && !kind) throw new TypeError(`no kind for ${subject}`);
+    if (ctx.disposed) return Promise.resolve({ state: 'dropped' });
+    // The page is in use again, so the lock is over.
+    if (hushed) {
+      hushed = false;
+      store();
+    }
+    const page = pageOf(ctx);
+    const before = page.acts.get(subject);
+    if (before && before.intent === intent) return before.result;
+
+    const key = keyOf(ctx, subject);
+    const mark = `${ctx.view} ${kind || 'value'}`;
+    const voucher = repeatable ? key : `${key}\u0000${intent}`;
+    let finish;
+    let open = true;
+    let overdue = false;
+    let looking = false;
+    let failure = null;
+    let change = null; // this change, or the same one sent by an earlier press
+    let asked = null; // the change whose reply this act is waiting for
+    const ended = window.SolStore.createAbort();
+    const timers = new Set();
+    const act = {
+      intent,
+      where: window.location.pathname,
+      held: false, // it hasn't been sent, and nobody has been asked about it
+      result: new Promise((resolve) => { finish = resolve; })
+    };
+
+    function later(fn, ms) {
+      const id = ctx.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    }
+
+    act.end = (result) => {
+      if (!open) return;
+      open = false;
+      timers.forEach((id) => ctx.clearTimeout(id));
+      page.waiting.delete(look);
+      asked?.asking.delete(act);
+      if (page.acts.get(subject) === act) page.acts.delete(subject);
+      ended.abort();
+      finish(result);
+    };
+
+    function unconfirmed() {
+      if (open && change) change.doubted = true;
+      act.end({ state: 'unconfirmed', error: failure });
+    }
+
+    function wait(on) {
+      asked = on;
+      on.asking.add(act);
+      return on.answer;
+    }
+
+    // Whether the saved state, read now, shows a change; and if so, it is
+    // settled. Another change to the subject can only be asked by its `shown`.
+    async function finds(sent) {
+      const read = await check();
+      if ((sent.shown ? sent.shown(read) : sent.intent === intent && read) !== true) return false;
+      if (unsettled.get(key) === sent) {
+        if (sent.loose) sent.done = { state: 'saved' };
+        else unsettled.delete(key);
+        store();
+      }
+      return true;
+    }
+
+    // Reads the saved state. Only a read that got no answer is asked again.
+    async function look() {
+      if (!open || looking) return;
+      const answered = change.lostAt !== null;
+      if (!check) {
+        if (answered || overdue) unconfirmed();
+        return;
+      }
+      page.waiting.add(look);
+      if (window.solContinuity.resting()) {
+        if (overdue && !document.hidden) unconfirmed();
+        return;
+      }
+      looking = true;
+      let found = false;
+      let again = false;
+      try {
+        found = await finds(change);
+      } catch (error) {
+        const outcome = window.readOutcome(error);
+        if (outcome === 'denied') act.end({ state: 'denied', error });
+        again = outcome === 'transient';
+      } finally {
+        looking = false;
+      }
+      if (!open) return;
+      if (found) act.end({ state: 'saved' });
+      else if (overdue || (answered && !again)) unconfirmed();
+      else if (again) later(look, AGAIN_MS);
+      // The answer went missing while this read was out.
+      else if (change.lostAt !== null) look();
+    }
+
+    // The question's own limit, with one more look before it ends unanswered.
+    function limit(until) {
+      const left = until - onScreenMs();
+      if (left > 0) {
+        later(() => limit(until), document.hidden ? Math.max(left, AGAIN_MS) : left);
+        return;
+      }
+      overdue = true;
+      look();
+    }
+
+    // Sends the change, once. What it leaves in `unsettled` outlives this act
+    // and its view.
+    function dispatch(loose) {
+      const sent = {
+        mark, intent, shown, repeatable, loose, page, late,
+        lostAt: null, doubted: false, done: null, asking: new Set()
+      };
+      unsettled.set(key, sent);
+      store();
+      sent.answer = (async () => {
+        try {
+          const value = await send();
+          return { state: 'saved', value };
+        } catch (error) {
+          return { state: window.writeOutcome(error, { refused }), error };
+        }
+      })().then((answer) => {
+        if (answer.state === 'denied') checkAccess();
+        if (answer.state !== 'unknown' && !sent.loose && sealed.delete(sent)) store();
+        const untold = !sent.asking.size;
+        if (answer.state === 'unknown') {
+          sent.lostAt = Date.now();
+          if (untold && !sent.doubted && unsettled.get(key) === sent) {
+            notice(unsettledText('unconfirmed'), act.where);
+          }
+        } else if (unsettled.get(key) === sent) {
+          const tell = untold && sent.doubted ? sent.late : null;
+          // Told it couldn't be confirmed, the owner who presses the same
+          // again is asking about this one, not for another.
+          const owed = untold && sent.doubted && !tell && !repeatable;
+          if (answer.state === 'saved' && (owed || sent.loose)) sent.done = answer;
+          else if (sent.loose) sent.lostAt = Date.now(); // for the one before it
+          else unsettled.delete(key);
+          store();
+          if (tell) tell(answer);
+          else if (untold && answer.state === 'refused') notice(answer.error?.serverMessage, act.where);
+        }
+        return answer;
+      });
+      return sent;
+    }
+
+    // True once the older change has been answered.
+    async function turn(older) {
+      act.unsent = () => act.end({ state: 'not_sent' });
+      if (window.appEvents.linkLost()) act.unsent();
+      later(act.unsent, answerMs);
+      const answer = await wait(older);
+      older.asking.delete(act);
+      if (answer.state === 'denied') act.end(answer);
+      if (answer.state === 'unknown') act.unsent();
+      act.unsent = null;
+      return open;
+    }
+
+    // True when the saved state shows that the last change was made.
+    async function landed(last) {
+      if (!check) return false;
+      try {
+        return await finds(last);
+      } catch (error) {
+        failure = error;
+        if (window.readOutcome(error) === 'denied') act.end({ state: 'denied', error });
+        else held(last);
+        return false;
+      }
+    }
+
+    function held(last) {
+      if (last?.intent !== intent) act.end({ state: 'not_sent' });
+      else {
+        change = last;
+        unconfirmed();
+      }
+    }
+
+    // The owner is told that an earlier change may already be done, or may
+    // still go through, and says whether this one goes all the same.
+    async function acknowledged() {
+      const answer = await window.SolQuestion.ask({
+        message: window.JournalI18n.render('journal.window.shared.write.again.question'),
+        action: window.JournalI18n.render('journal.window.shared.write.again.action'),
+        signal: ended.signal
+      });
+      return answer !== null && answer !== false;
+    }
+
+    // Whether this change may be sent, given the last one to its subject.
+    // Ends the act when it may not.
+    async function mayGo(last) {
+      const same = last?.intent === intent;
+      if (last ? last.lostAt !== null || (same && last.done && !repeatable) : false) {
+        if (window.appEvents.linkLost()) {
+          held(last);
+          return false;
+        }
+        if (same && last.done && !check) {
+          unsettled.delete(key);
+          act.end({ ...last.done, earlier: true });
+          return false;
+        }
+        const found = await landed(last);
+        if (!open) return false;
+        if (found && same) {
+          act.end({ state: 'saved', earlier: true });
+          return false;
+        }
+        if (found && !last.loose) return true;
+        // It was made, and isn't there any more.
+        if (last.done && !last.loose) return true;
+      }
+      if (same && repeatable) return true;
+      if (last && last.lostAt === null && !last.loose) return true;
+      act.held = false;
+      if (!(await acknowledged())) {
+        held(last);
+        return false;
+      }
+      // It may have landed while the question was open.
+      if (last && await landed(last) && same) act.end({ state: 'saved', earlier: true });
+      // The owner has answered for it.
+      if (!open) return false;
+      unsettled.delete(key);
+      if (!last && repeatable && kind) {
+        carried.delete(mark);
+        sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
+      } else if (!last) vouched.add(voucher);
+      return true;
+    }
+
+    const onItsWay = (sent) => sent && sent.lostAt === null && !sent.done;
+
+    async function run() {
+      act.held = true;
+      let last = unsettled.get(key);
+      if (onItsWay(last) && last.intent !== intent) {
+        if (!(await turn(last))) return;
+        last = unsettled.get(key);
+      }
+      if (onItsWay(last)) {
+        change = last;
+        change.page = page;
+        change.late = late;
+      } else {
+        // With nothing in the way it goes in the same turn as the press.
+        const free = !last && (!guarded(mark) || vouched.has(voucher));
+        if (!free && !(await mayGo(last))) return;
+        // The page, a lock or another press may have ended this one meanwhile.
+        if (!open) return;
+        const now = unsettled.get(key);
+        if (now && now !== last) {
+          act.end({ state: 'not_sent' });
+          return;
+        }
+        change = dispatch(Boolean(now && last.intent === intent && (last.lostAt !== null || last.loose)));
+      }
+      act.held = false;
+      limit(onScreenMs() + limitMs);
+      if (change === last) look();
+      later(look, answerMs);
+      const answer = await wait(change);
+      if (answer.state !== 'unknown') {
+        act.end(answer);
+        return;
+      }
+      failure = answer.error;
+      look();
+    }
+
+    page.acts.set(subject, act);
+    before?.end({ state: 'dropped' });
+    run().catch((error) => {
+      window.logError?.(error, { context: 'writes-settle' });
+      act.end({ state: change ? 'unconfirmed' : 'not_sent', error });
+    });
+    return act.result;
+  }
+
+  // The owner's sentence for a change with no proof either way, or one that
+  // never left. The other states have the view's own words.
+  function unsettledText(state) {
+    if (state === 'unconfirmed') return window.JournalI18n.render('journal.window.shared.write.unconfirmed');
+    if (state === 'not_sent') return window.JournalI18n.render('journal.window.shared.write.not.sent');
+    return '';
+  }
+
+  let whole = null;
+  function wholePage() {
+    whole ||= {
+      view: `page:${String(window.location.pathname).split('/')[2] || ''}`,
+      disposed: false,
+      setTimeout: (fn, ms) => window.setTimeout(fn, ms),
+      clearTimeout: (id) => window.clearTimeout(id),
+      read: (url, options) => window.apiJson(url, options),
+      onReturn: (fn) => window.solContinuity.onReturn(fn),
+      onDispose() {}
+    };
+    return whole;
+  }
+
+  window.SolWrites = {
+    settle,
+    unsettledText,
+    page: wholePage,
+
+    // A read of the view's own has shown an unconfirmed change.
+    settled(ctx, subject) {
+      unsettled.delete(keyOf(ctx, subject));
+      store();
+    },
+
+    // The page is covered, and may be uncovered by the same owner. Nothing open
+    // may draw any more and nothing keeps what the changes were, here or in
+    // storage. In this document it still knows where one is open.
+    lock() {
+      Array.from(pages.values()).forEach(drop);
+      unsettled.forEach((sent) => {
+        if (sent.done) return;
+        sealed.add(sent);
+        sent.intent = sent.shown = sent.page = sent.late = null;
+      });
+      unsettled.clear();
+      forget();
+      hushed = true;
+    },
+
+    // Access has ended, or it may be another owner's from here on.
+    dropAll() {
+      Array.from(pages.values()).forEach(drop);
+      [unsettled, sealed, carried, vouched].forEach((held) => held.clear());
+      forget();
+    }
+  };
+})();

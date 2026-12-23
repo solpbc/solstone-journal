@@ -20,7 +20,9 @@
     } catch (_) {}
     return '/static/sol-status/';
   })();
-  const DISCONNECT_FIRST_PHASE_MS = 5000;
+  // How long something the owner pressed is held on a lost link before the
+  // dialog says so.
+  const DIALOG_DELAY_MS = 400;
   const DISCONNECT_SECOND_PHASE_MS = 30000;
   const RECONNECT_TICK_MS = 250;
   const RECONNECT_ANNOUNCE_DELAY_MS = 50;
@@ -37,7 +39,6 @@
   let lastCaptureStatus = null;
   let lastRenderedStem = null;
   let lastRenderedConnecting = null;
-  let disconnectModalTimerId = null;
   let disconnectLongOutageTimerId = null;
   let reconnectTickTimerId = null;
   let reconnectAnnounceTimerId = null;
@@ -467,6 +468,11 @@
     trackBarEl.className = 'reconnect-modal-track-bar';
     trackEl.appendChild(trackBarEl);
 
+    const unsavedEl = document.createElement('p');
+    unsavedEl.className = 'reconnect-modal-unsaved';
+    unsavedEl.setAttribute('role', 'alert');
+    unsavedEl.hidden = true;
+
     const helperEl = document.createElement('p');
     helperEl.className = 'reconnect-modal-helper';
     helperEl.hidden = true;
@@ -480,6 +486,13 @@
     tryBtn.addEventListener('click', () => reconnectNow());
     actionsEl.appendChild(tryBtn);
 
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'reconnect-modal-cancel';
+    cancelBtn.textContent = window.JournalI18n.render('journal.window.shared.question.visible.text.cancel');
+    cancelBtn.addEventListener('click', cancelWanted);
+    actionsEl.appendChild(cancelBtn);
+
     const liveEl = document.createElement('span');
     liveEl.id = 'reconnect-modal-live';
     liveEl.className = 'visually-hidden';
@@ -489,6 +502,7 @@
 
     card.appendChild(ring);
     card.appendChild(titleEl);
+    card.appendChild(unsavedEl);
     card.appendChild(statusEl);
     card.appendChild(trackEl);
     card.appendChild(helperEl);
@@ -499,6 +513,7 @@
     reconnectModalRefs = {
       overlay,
       titleEl,
+      unsavedEl,
       statusTextEl,
       trackBarEl,
       helperEl,
@@ -524,6 +539,7 @@
     } else if (typeof event.stopPropagation === 'function') {
       event.stopPropagation();
     }
+    cancelWanted();
   }, true);
 
   function announceInReconnectModal(messageKey) {
@@ -579,6 +595,11 @@
     reconnectPhase = phase;
     refs.overlay.setAttribute('data-phase', phase);
     refs.titleEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.title');
+    const unsaved = Array.from(wanted).some((entry) => entry.stopped);
+    if (refs.unsavedEl.hidden === unsaved) {
+      refs.unsavedEl.hidden = !unsaved;
+      refs.unsavedEl.textContent = unsaved ? window.JournalI18n.render('journal.window.shared.change.not.saved') : '';
+    }
 
     if (phase === 'trying') {
       stopReconnectTick();
@@ -651,19 +672,13 @@
     startReconnectTick();
   }
 
-  function armDisconnectTimers(modalDelayMs) {
+  function armDisconnectTimers() {
     if (outOfSight() || connectionState === 'connected' || stoppedForExit) return;
     if (firstDisconnectAt === null) {
       firstDisconnectAt = Date.now();
       reconnectLongOutage = false;
       announcedLongOutage = false;
       announcedOffline = false;
-    }
-    if (!disconnectModalTimerId && !reconnectModalOpen) {
-      disconnectModalTimerId = window.setTimeout(() => {
-        disconnectModalTimerId = null;
-        openReconnectModal();
-      }, modalDelayMs);
     }
     if (!disconnectLongOutageTimerId && !reconnectLongOutage) {
       const remainingLong = Math.max(0, DISCONNECT_SECOND_PHASE_MS - (Date.now() - firstDisconnectAt));
@@ -674,18 +689,36 @@
     }
   }
 
-  function openReconnectModal() {
-    if (reconnectModalOpen || connectionState === 'connected' || stoppedForExit || outOfSight()) return;
-    const returnWait = visibleSince ? RETURN_GRACE_MS - (Date.now() - visibleSince) : 0;
-    if (returnWait > 0) {
-      if (!disconnectModalTimerId) {
-        disconnectModalTimerId = window.setTimeout(() => {
-          disconnectModalTimerId = null;
-          openReconnectModal();
-        }, returnWait);
-      }
+  // What the owner pressed that the lost link is holding up. The dialog is for
+  // these alone. A link that drops while nothing is wanted changes only the
+  // status mark, so nobody reading is interrupted.
+  const wanted = new Set();
+  let dialogTimer = null;
+
+  function offerDialog() {
+    if (unanswered && wanted.size && !stoppedForExit && !outOfSight()) {
+      if (reconnectModalOpen) renderReconnectModal();
+      if (reconnectModalOpen || dialogTimer !== null) return;
+      dialogTimer = window.setTimeout(() => {
+        dialogTimer = null;
+        openReconnectModal();
+      }, DIALOG_DELAY_MS);
       return;
     }
+    window.clearTimeout(dialogTimer);
+    dialogTimer = null;
+    closeReconnectModal(!unanswered);
+  }
+
+  // The owner gave up on what the dialog is about.
+  function cancelWanted() {
+    const all = Array.from(wanted);
+    wanted.clear();
+    offerDialog();
+    all.forEach((entry) => entry.cancel?.());
+  }
+
+  function openReconnectModal() {
     const refs = ensureReconnectModal();
     if (!refs) return;
     if (reconnectRecoveryAnnounceTimerId !== null) {
@@ -817,7 +850,13 @@
   function setUnanswered(next) {
     if (unanswered === next) return;
     unanswered = next;
+    // A press the loss stopped is over once the link is back. What still
+    // waits (a move) ends its own.
+    const stopped = next ? [] : Array.from(wanted).filter((entry) => entry.stopped);
+    stopped.forEach((entry) => wanted.delete(entry));
+    offerDialog();
     linkHandlers.forEach((fn) => fn(next));
+    if (stopped.length) stopped[0].onReturn();
   }
 
   // The link works: the stream opened or spoke, or a question asked here in
@@ -902,10 +941,6 @@
   }
 
   function clearDisconnectState(announceRecovered) {
-    if (disconnectModalTimerId) {
-      window.clearTimeout(disconnectModalTimerId);
-      disconnectModalTimerId = null;
-    }
     if (disconnectLongOutageTimerId) {
       window.clearTimeout(disconnectLongOutageTimerId);
       disconnectLongOutageTimerId = null;
@@ -923,7 +958,7 @@
     transportLost = false;
   }
 
-  function linkLost() {
+  function streamLost() {
     busConnected = false;
     supervisorHadCortex = false;
     latestStatusByTract.clear();
@@ -934,7 +969,7 @@
     if (isBrowserOffline()) askWhileOffline();
     updateStatusIcon('disconnected');
     if (!outOfSight() || reconnectModalOpen) {
-      armDisconnectTimers(DISCONNECT_FIRST_PHASE_MS);
+      armDisconnectTimers();
       enterLongOutagePhase();
       renderReconnectModal();
     }
@@ -1024,12 +1059,16 @@
       .then((response) => ({ response, discard() {} }));
   }
 
-  let probeQuestion = null;
+  const questions = new Set();
+
+  function endQuestions() {
+    questions.forEach((stop) => stop.abort());
+  }
 
   async function ask() {
-    const stop = typeof AbortController === 'function' ? new AbortController() : null;
-    probeQuestion = stop;
-    const attempts = Array.from({ length: PROBE_FANOUT }, () => askOnce(stop?.signal));
+    const stop = new AbortController();
+    questions.add(stop);
+    const attempts = Array.from({ length: PROBE_FANOUT }, () => askOnce(stop.signal));
     try {
       return await new Promise((resolve, reject) => {
         let failed = 0;
@@ -1039,9 +1078,41 @@
         }));
       });
     } finally {
-      stop?.abort();
+      questions.delete(stop);
+      stop.abort();
       attempts.forEach((attempt) => attempt.then((request) => request.discard?.(), () => {}));
     }
+  }
+
+  // Asked when something just got no answer, before that is called a failure.
+  // True: the journal answers. False: the link is lost, and known to be from
+  // here on. Null: the page was hidden or shown meanwhile, so nothing is known.
+  let checking = null;
+
+  function checkLink() {
+    if (unanswered) return Promise.resolve(false);
+    checking ??= (async () => {
+      const before = arrivals;
+      const visit = visits;
+      let response = null;
+      try {
+        response = (await ask()).response;
+      } catch (_) {}
+      checking = null;
+      if (visit !== visits) return null;
+      if (response?.ok) answered();
+      else if (silent(response) && arrivals === before) setUnanswered(true);
+      return !unanswered;
+    })();
+    return checking;
+  }
+
+  // The stream sends something every 5 s. One that is late says nothing by
+  // itself, but it is reason enough to ask.
+  const HEARTBEAT_LATE_MS = 6500;
+
+  function heartbeatLate() {
+    return eventSource?.readyState !== 1 || Date.now() - lastEventAt > HEARTBEAT_LATE_MS;
   }
 
   async function probe() {
@@ -1090,14 +1161,14 @@
     if (!response) {
       // No answer: the link is down. Ask again later, or at once if the
       // network came back while this question was out.
-      if (connectionState !== 'disconnected' || firstDisconnectAt === null) linkLost();
+      if (connectionState !== 'disconnected' || firstDisconnectAt === null) streamLost();
       if (askAgainNow && !isBrowserOffline()) probe();
       else scheduleProbe();
       return;
     }
     if (leaveIfRefused(response)) return;
     if (!response.ok) {
-      if (connectionState !== 'disconnected' || firstDisconnectAt === null) linkLost();
+      if (connectionState !== 'disconnected' || firstDisconnectAt === null) streamLost();
       scheduleProbe();
       return;
     }
@@ -1117,12 +1188,12 @@
     }
     if (response.status === 401 || response.status === 403) {
       stopWatching();
-      window.location.href = '/';
+      window.accessEnded('/');
       return true;
     }
     if (response.redirected && /^\/init(\/|$)/.test(new URL(response.url).pathname)) {
       stopWatching();
-      window.location.href = response.url;
+      window.accessEnded(response.url);
       return true;
     }
     return false;
@@ -1139,10 +1210,6 @@
     probeTimer = null;
     stopAskingOffline();
     endVerify(false);
-    if (disconnectModalTimerId) {
-      window.clearTimeout(disconnectModalTimerId);
-      disconnectModalTimerId = null;
-    }
     if (disconnectLongOutageTimerId) {
       window.clearTimeout(disconnectLongOutageTimerId);
       disconnectLongOutageTimerId = null;
@@ -1161,7 +1228,7 @@
     const now = Date.now();
     const silence = now - lastEventAt;
     if (silence > HARD_SILENCE_MS && connectionState === 'connected') {
-      linkLost();
+      streamLost();
     }
     if (probing || probeTimer !== null) return;
     if (connectionState === 'disconnected' && isBrowserOffline()) return;
@@ -1177,7 +1244,7 @@
       if (wasConnected) {
         updateStatusIcon('connecting');
       } else {
-        linkLost();
+        streamLost();
       }
       if (isBrowserOffline() && connectionState === 'disconnected') {
         renderReconnectModal();
@@ -1241,7 +1308,7 @@
     probeTimer = null;
     reconnectNextProbeAt = 0;
     reconnectWaitTotalMs = 0;
-    linkLost();
+    streamLost();
   }
 
   document.addEventListener('visibilitychange', seenOrHidden);
@@ -1275,8 +1342,9 @@
 
   function seenOrHidden() {
     visits += 1;
-    probeQuestion?.abort();
+    endQuestions();
     stopAskingOffline();
+    offerDialog();
     if (outOfSight()) {
       stopReconnectTick();
       return;
@@ -1284,8 +1352,7 @@
     visibleSince = Date.now();
     if (isBrowserOffline() && transportLost) askWhileOffline();
     if (streamKnownLost() && !reconnectModalOpen) {
-      // Give wake() RETURN_GRACE_MS to heal silently before mounting the modal.
-      armDisconnectTimers(RETURN_GRACE_MS);
+      armDisconnectTimers();
     } else if (reconnectModalOpen) {
       enterLongOutagePhase();
       renderReconnectModal();
@@ -1426,7 +1493,7 @@
       if (source.readyState !== 2) {
         source.close();
       }
-      linkLost();
+      streamLost();
       if (!outOfSight() && !probing && probeTimer === null) {
         if (isBrowserOffline()) {
           renderReconnectModal();
@@ -1533,6 +1600,21 @@
     },
 
     verify,
+    checkLink,
+    heartbeatLate,
+
+    // Something the owner pressed needs the link. While that is lost the dialog
+    // says so, and `cancel` runs if they give up. Returns what ends the wait.
+    // `stopped`: the press was a change that was turned away already. Nothing
+    // waits, the dialog says it wasn't saved, and the link's return ends it.
+    want(cancel, { stopped = false, onReturn = null } = {}) {
+      const entry = { cancel, stopped, onReturn };
+      wanted.add(entry);
+      offerDialog();
+      return () => {
+        if (wanted.delete(entry)) offerDialog();
+      };
+    },
 
     latestStatus(tract) {
       if (!busConnected) return null;
@@ -1642,7 +1724,7 @@
 
   addListenerRecord('navigate', createListenerRecord(function(msg) {
     const path = window.AppServices?.sameOriginPath(msg.path);
-    if (path) window.location.href = path;
+    if (path && !window.solRouter.navigate(path)) window.location.href = path;
   }, {}));
 
   if (document.readyState === 'loading') {

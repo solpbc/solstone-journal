@@ -1,0 +1,288 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// A move the owner asked for, from the press until there is something to show.
+//
+// The view on the page stays as it is, address included, until the move has
+// usable data. Then `commit()` hands the page over in one turn. A read that
+// gets no answer is tried again when the link returns, and only a journal that
+// answers and still can't give the data makes the move fail. One move is out at
+// a time: a newer one ends it, and so do cancel, Back and a real lock.
+//
+// What the owner sees meanwhile is decided here and nowhere else. A slow move
+// says where it is going, with a way out. One the lost link holds up gets the
+// dialog (websocket.js). One that failed says so over the view that stayed.
+(function () {
+  const PROGRESS_MS = 2000;
+  // How long after a press something it set off still counts as its doing.
+  const PRESS_MS = 1000;
+  const CONTROLS = 'a[href], button, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="tab"], [role="option"]';
+
+  const words = (id, args) => window.JournalI18n.render(id, args);
+
+  // `to` is `{ view }`, a view by its name, or `{ place }`, a date or a part of
+  // the view on the page.
+  const opening = (to) => (to.view
+    ? words('journal.window.shared.move.opening.view', [['view', to.view]])
+    : words('journal.window.shared.move.opening.place', [['place', to.place]]));
+  const failed = (to) => (to.view
+    ? words('journal.window.shared.move.failed.view', [['view', to.view]])
+    : words('journal.window.shared.move.failed.place', [['place', to.place]]));
+
+  let out = null;
+  let notice = null;
+  let pressedAt = -Infinity;
+  let stoppedAt = -Infinity;
+
+  // ---- what is shown over the view
+
+  function clearNotice() {
+    if (!notice) return;
+    // A button that is taken away leaves focus on nothing.
+    const { node, back } = notice;
+    notice = null;
+    const focused = node.contains(document.activeElement);
+    node.remove();
+    if (focused && back?.isConnected) back.focus({ preventScroll: true });
+  }
+
+  function showNotice(kind, text, actions) {
+    const back = notice ? notice.back : document.activeElement;
+    clearNotice();
+    const node = document.createElement('div');
+    node.id = 'move-notice';
+    node.className = 'move-notice';
+    node.setAttribute('data-kind', kind);
+    const line = document.createElement('p');
+    line.className = 'move-notice-text';
+    line.setAttribute('role', kind === 'progress' ? 'status' : 'alert');
+    node.appendChild(line);
+    for (const [label, act] of actions) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'move-notice-action';
+      button.textContent = label;
+      button.addEventListener('click', act);
+      node.appendChild(button);
+    }
+    document.body.appendChild(node);
+    // Text put into a live region already on the page is what is announced.
+    line.textContent = text;
+    notice = { node, back };
+  }
+
+  // ---- one move
+
+  function attemptable(held) {
+    if (held.signal.aborted) return Promise.reject(held.signal.reason);
+    if (!window.solContinuity.resting()) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const stop = window.solContinuity.onReturn(() => {
+        stop();
+        held.signal.removeEventListener('abort', gone);
+        // The owner left an edit that couldn't be sent behind this move. Going
+        // now would take it off the screen, so they press again when ready.
+        if (held.unsent) held.end('cancelled');
+        if (held.signal.aborted) reject(held.signal.reason);
+        else resolve();
+      });
+      const gone = () => {
+        stop();
+        reject(held.signal.reason);
+      };
+      held.signal.addEventListener('abort', gone, { once: true });
+    });
+  }
+
+  // Runs `ask(signal)` until it has an answer. A link that is lost meanwhile
+  // ends what is out, since that may never be answered even once the link is
+  // back, and the move waits for the return. No answer on a link that is
+  // thought to work is asked about first: if it does work, that is a failure.
+  async function attempt(held, ask) {
+    for (;;) {
+      await attemptable(held);
+      // A cancel, or another loss, from just before this turn has no event left
+      // to tell.
+      if (held.signal.aborted) throw held.signal.reason;
+      if (window.solContinuity.resting()) continue;
+      const controller = window.SolStore.createAbort();
+      const end = () => controller.abort();
+      let lost = false;
+      held.signal.addEventListener('abort', end, { once: true });
+      const stopLink = window.appEvents.onLink((gone) => {
+        if (!gone) return;
+        lost = true;
+        end();
+      });
+      try {
+        const answer = await ask(controller.signal);
+        if (held.signal.aborted) throw held.signal.reason;
+        // One that came all the same is from before the loss.
+        if (!lost) return answer;
+      } catch (error) {
+        if (held.signal.aborted) throw error;
+        if (lost) continue;
+        if (window.readOutcome(error) !== 'transient' || await window.appEvents.checkLink()) throw error;
+        if (held.signal.aborted) throw error;
+      } finally {
+        stopLink();
+        held.signal.removeEventListener('abort', end);
+      }
+    }
+  }
+
+  // Waits until the journal has just answered. A heartbeat from a moment ago
+  // doesn't say that, and a page load that finds the link gone leaves nothing.
+  async function linkReady(held) {
+    for (;;) {
+      await attemptable(held);
+      const answers = await window.appEvents.checkLink();
+      if (held.signal.aborted) throw held.signal.reason;
+      if (answers) return;
+    }
+  }
+
+  // Runs `job(move)` as the page's one move. Resolves with how it ended:
+  // 'committed', 'cancelled', 'superseded' or 'failed'.
+  // - `to`: what it is called where it is shown.
+  // - `write()`: puts its address in place, inside `commit()`.
+  // - `restore()`: puts the held view's address back, when the browser had
+  //   already changed it (Back).
+  // - `again()`: starts it over, for "try again".
+  // - `asked`: false for one the page starts by itself. Nobody is waiting for
+  //   it, so it says nothing while it is out, and a lost link ends it.
+  async function run({ url = null, mode = 'push', to, write, restore, again, asked = true }, job) {
+    out?.end('superseded');
+    clearNotice();
+    const controller = window.SolStore.createAbort();
+    const { signal } = controller;
+    let ended = null;
+    let committed = false;
+    let release = null;
+    let timer = null;
+
+    const quiet = () => {
+      window.clearTimeout(timer);
+      release?.();
+      release = null;
+      if (out === held) clearNotice();
+    };
+    const held = {
+      url,
+      mode,
+      signal,
+      unsent: Date.now() - stoppedAt < PRESS_MS,
+      get committed() { return committed; },
+      end(result) {
+        if (ended) return;
+        ended = result;
+        quiet();
+        if (out === held) out = null;
+        controller.abort();
+        if (!committed) restore?.(result);
+      }
+    };
+    out = held;
+
+    let slow = false;
+    const progress = () => {
+      // The dialog speaks for a lost link.
+      if (!asked || !slow || window.appEvents.linkLost()) return;
+      showNotice('progress', opening(to), [
+        [words('journal.window.shared.question.visible.text.cancel'), () => held.end('cancelled')]
+      ]);
+    };
+    if (asked) release = window.appEvents.want(() => held.end('cancelled'));
+    timer = window.setTimeout(() => {
+      slow = true;
+      progress();
+      if (window.appEvents.heartbeatLate()) window.appEvents.checkLink();
+    }, PROGRESS_MS);
+    const stopLink = window.appEvents.onLink((lost) => {
+      if (ended || committed) return;
+      if (!lost) progress();
+      else if (asked) clearNotice();
+      else held.end('cancelled');
+    });
+
+    const move = {
+      url,
+      mode,
+      asked,
+      signal,
+      get committed() { return committed; },
+      attempt: (ask) => attempt(held, ask),
+      linkReady: () => linkReady(held),
+      read: (address, options) => attempt(held, (asked) => window.apiJson(address, Object.assign({}, options, {
+        signal: window.SolStore.eitherSignal(options?.signal || null, asked)
+      }))),
+      commit() {
+        if (ended || committed) return false;
+        committed = true;
+        quiet();
+        write?.();
+        return true;
+      }
+    };
+
+    try {
+      await job(move);
+      if (!ended && !committed) held.end('cancelled');
+      return committed ? 'committed' : ended;
+    } catch (error) {
+      if (ended) return committed ? 'committed' : ended;
+      window.logError?.(error, { context: 'move' });
+      if (committed) return 'committed';
+      held.end('failed');
+      showNotice('failed', failed(to), [
+        ...(again ? [[words('journal.window.shared.mount.workspace.button.label.try.again'), () => { clearNotice(); again(); }]] : []),
+        [words('journal.window.chrome.console.action.close'), clearNotice]
+      ]);
+      return 'failed';
+    } finally {
+      stopLink();
+      if (out === held) out = null;
+    }
+  }
+
+  // ---- a change the lost link stopped
+
+  // The last thing the owner did was press a control. A scroll, or a tap on
+  // nothing, isn't one.
+  function onPress(event) {
+    if (event.isTrusted !== false && event.target?.closest?.(CONTROLS)) pressedAt = Date.now();
+  }
+  ['click', 'change', 'submit'].forEach((type) => {
+    document.addEventListener(type, onPress, { capture: true, passive: true });
+  });
+
+  function showUnsaved() {
+    showNotice('unsaved', words('journal.window.shared.change.not.saved'), [
+      [words('journal.window.chrome.console.action.close'), clearNotice]
+    ]);
+  }
+
+  // Every stopped change is shown, because the code that sent it may not say
+  // so itself. The dialog says it when the owner has just pressed something,
+  // and a dialog that goes because the link is back leaves the notice behind:
+  // going without a word would look as if the change had been saved.
+  function changeStopped() {
+    stoppedAt = Date.now();
+    if (out) out.unsent = true;
+    if (Date.now() - pressedAt < PRESS_MS) window.appEvents.want(null, { stopped: true, onReturn: showUnsaved });
+    else showUnsaved();
+  }
+
+  // A real lock ends the move. The cover a move itself puts up doesn't.
+  window.addEventListener('sol-dashboard-lock-engaged', () => {
+    out?.end('cancelled');
+    clearNotice();
+    window.SolWrites.lock();
+  });
+
+  window.solMoves = {
+    run,
+    current: () => out,
+    changeStopped
+  };
+})();

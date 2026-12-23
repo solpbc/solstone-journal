@@ -17,6 +17,8 @@ const markedPath = path.join(conveyShellDir, 'assets/static/vendor/marked/marked
 const marked = require(markedPath);
 const appJsPath = path.join(conveyShellDir, 'assets/static/app.js');
 const appJsCode = fs.readFileSync(appJsPath, 'utf8');
+const continuityPath = path.join(conveyShellDir, 'assets/static/continuity.js');
+const continuityCode = fs.readFileSync(continuityPath, 'utf8');
 const sourceLinkBackPath = path.join(conveyShellDir, 'assets/static/source_link_back.js');
 const sourceLinkBackCode = fs.readFileSync(sourceLinkBackPath, 'utf8');
 
@@ -609,6 +611,8 @@ function createEnvironment(pathname = '/app/home/week/20260308', evalWeek = true
     clearTimeout: clearTimeout,
     setInterval: () => 0,
     clearInterval: () => {},
+    // A link that stays up.
+    appEvents: { linkLost: () => false, onLink: () => () => {}, verify: () => Promise.resolve(true) },
     CustomEvent: CustomEvent,
     Element: Element,
     HTMLElement: Element,
@@ -635,12 +639,14 @@ function createEnvironment(pathname = '/app/home/week/20260308', evalWeek = true
     encodeURIComponent: encodeURIComponent,
     JSON: JSON,
     fetch: null,
+    AbortController: AbortController,
     setTimeout: setTimeout,
     clearTimeout: clearTimeout,
     Promise: Promise
   };
   vm.createContext(sandbox);
   loadWindowCatalog(sandbox);
+  vm.runInContext(continuityCode, sandbox, { filename: 'continuity.js' });
   vm.runInContext(appJsCode, sandbox, { filename: 'app.js' });
   vm.runInContext(sourceLinkBackCode, sandbox, { filename: 'source_link_back.js' });
   if (evalWeek) {

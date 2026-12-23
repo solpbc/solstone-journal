@@ -452,6 +452,8 @@
       localGrant = null; clearEntry();
       node('forgot').open = false;
     }
+    // Another journal answers here now. writes.js comes with the dashboard.
+    if (policy?.journal_id && next.journal_id && policy.journal_id !== next.journal_id) window.SolWrites?.dropAll();
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
@@ -744,11 +746,14 @@
     openDeviceSettings() {
       if (deviceSupported && !covered() && !document.hidden) sendDevice('dashboardLock.openSettings');
     },
+    // Whether the page may show another view: 'open', 'locked', or 'unread'
+    // when the policy couldn't be read, which says nothing about the lock.
     async beforeNavigation() {
-      if (!policy?.enabled && !covered()) { refresh(); return true; }
+      if (!policy?.enabled && !covered()) { refresh(); return 'open'; }
       cover();
       await refresh();
-      return !covered();
+      if (!covered()) return 'open';
+      return offline || !policy ? 'unread' : 'locked';
     },
     get enabled() { return !!policy?.enabled || deviceEnabled; },
     get covered() { return covered(); },

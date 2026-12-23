@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the owner changed something while the journal was known to be out of reach, so nothing was sent and nothing will send it later.",
+  "context": "Journal window. Stands inside the dialog that says the page is reconnecting, where try means the connection, so don't say try again. Also shown alone, beside a close button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "faab74d46f4c43bda6b4b2c1e8de274ee796584a2e8b1de28773ed9b74576083",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

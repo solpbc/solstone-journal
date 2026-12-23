@@ -972,6 +972,10 @@ body.has-managed-dialog .workspace {
     left: var(--chrome-gap);
   }
 
+  .move-notice {
+    bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + var(--chrome-gap));
+  }
+
   /* No side rail exists below 700px; rail-pin offers do nothing on phone. */
   .pin-offer {
     display: none;
@@ -1065,6 +1069,56 @@ body.has-managed-dialog .workspace {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* A move that is slow or failed, and a change that wasn't saved (moves.js).
+   Above the dock, over the view that stays. */
+.move-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--app-dock-safe-bottom) + var(--chrome-gap) + 8px);
+  transform: translateX(-50%);
+  z-index: var(--z-notifications);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.move-notice-text {
+  flex: 1 1 14ch;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+.move-notice-action {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.move-notice-action:hover {
+  border-color: var(--ink-faint);
+}
+.move-notice-action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 /* Notification Card */
@@ -1477,8 +1531,10 @@ a.notification-card:active {
 .reconnect-modal[data-phase="offline"] .reconnect-ring-offline {
   display: inline;
 }
+/* In a face every device has. The dialog opens when the journal can't be
+   reached, and a web font first used here would be asked for just then. */
 .reconnect-modal-title {
-  font-family: var(--font-display);
+  font-family: ui-rounded, system-ui, sans-serif;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.28;
@@ -1556,13 +1612,27 @@ a.notification-card:active {
 .reconnect-modal-helper[hidden] {
   display: none;
 }
+.reconnect-modal-unsaved {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.48;
+  max-width: 32ch;
+}
+.reconnect-modal-unsaved[hidden] {
+  display: none;
+}
 .reconnect-modal-actions {
   margin-top: 18px;
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 10px;
 }
-.reconnect-modal-try-now {
+.reconnect-modal-try-now,
+.reconnect-modal-cancel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1578,14 +1648,20 @@ a.notification-card:active {
   cursor: pointer;
   transition: border-color 0.14s ease, opacity 0.14s ease;
 }
-.reconnect-modal-try-now:hover:not(:disabled) {
+.reconnect-modal-cancel {
+  min-width: 0;
+  background: transparent;
+}
+.reconnect-modal-try-now:hover:not(:disabled),
+.reconnect-modal-cancel:hover {
   border-color: var(--ink-faint);
 }
 .reconnect-modal-try-now:disabled {
   opacity: 0.6;
   cursor: default;
 }
-.reconnect-modal-try-now:focus-visible {
+.reconnect-modal-try-now:focus-visible,
+.reconnect-modal-cancel:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -1609,7 +1685,8 @@ a.notification-card:active {
   .reconnect-modal-card {
     padding: 24px 20px 20px;
   }
-  .reconnect-modal-try-now {
+  .reconnect-modal-try-now,
+  .reconnect-modal-cancel {
     width: 100%;
   }
 }

@@ -430,6 +430,7 @@ function makePage(options = {}) {
     window: win,
     document: doc,
     Element,
+    AbortController,
     MutationObserver: class {
       constructor(callback) { this.callback = () => callback([]); this.on = false; observers.push(this); }
       observe(target, options) { this.on = true; this.target = target; this.options = options || {}; }
@@ -1240,7 +1241,7 @@ async function main() {
     assert.ok(up(p, id), 'it stays, as a notice with no autoDismiss does');
   });
 
-  await test('real websocket reconnect modal takes top focus over error box and report dialog, blocks Escape, keeps focus on try now, and restores on reconnect', async () => {
+  await test('real websocket reconnect modal takes top focus over error box and report dialog, takes Escape for itself, keeps focus on try now, and restores on reconnect', async () => {
     const p = makePage({ notices: true });
     const { sources, probeResolvers } = liveStream(p);
 
@@ -1252,18 +1253,26 @@ async function main() {
     p.frame();
     assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog starts on top');
 
-    // Drop the SSE link, fail first probe so modal opens in waiting state with try now enabled.
+    // Drop the SSE link, fail the first probes, then press something, so modal opens in waiting state with try now enabled.
     sources[0].error(true);
     while (probeResolvers.length) probeResolvers.shift().reject(new TypeError('offline'));
     await settle();
     p.tick(2000);
     while (probeResolvers.length) probeResolvers.shift().reject(new TypeError('offline'));
     await settle();
-    p.tick(3100);
+    p.tick(3000);
     p.frame();
+    assert.strictEqual(p.el('reconnect-modal'), null, 'nothing opens by itself');
+    let givenUp = 0;
+    const press = () => {
+      p.win.appEvents.want(() => { givenUp += 1; });
+      p.tick(400);
+      p.frame();
+      return p.el('reconnect-modal');
+    };
 
-    const reconnect = p.el('reconnect-modal');
-    assert.ok(reconnect, 'websocket.js mounted #reconnect-modal after 5s');
+    let reconnect = press();
+    assert.ok(reconnect, 'websocket.js mounted #reconnect-modal for the press');
     assert.ok(reconnect.hasAttribute('data-convey-active-dialog'), 'reconnect modal becomes active top dialog');
     assert.ok(!reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog yields active marker');
     assert.strictEqual(reportModal.inert, true, 'underlying report dialog is inert');
@@ -1271,18 +1280,22 @@ async function main() {
     assert.strictEqual(p.el('app-rail').inert, true, 'rail is inert');
     assert.strictEqual(p.el('main-content').inert, true, 'workspace is inert');
 
-    const tryBtn = reconnect.querySelector('.reconnect-modal-try-now');
-    assert.ok(tryBtn && !tryBtn.disabled, 'try now button enabled while waiting');
-    assert.strictEqual(p.doc.activeElement, tryBtn, 'focus moves to try now control');
+    assert.strictEqual(p.doc.activeElement, reconnect.querySelector('.reconnect-modal-try-now'), 'focus moves to try now control');
 
-    // Escape must NOT dismiss the reconnect modal, the report dialog, or the error box underneath.
+    // Escape gives up the press, and must NOT dismiss the report dialog or the error box underneath.
     p.key('Escape');
     p.frame();
-    assert.ok(p.el('reconnect-modal'), 'Escape leaves reconnect modal open');
+    assert.strictEqual(p.el('reconnect-modal'), null, 'Escape closes the reconnect modal');
+    assert.strictEqual(givenUp, 1);
     assert.ok(p.doc.querySelector('.report-error-modal'), 'Escape does not close underlying report dialog');
     assert.strictEqual(p.errorOpen(), true, 'Escape does not close underlying error box');
 
+    assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog is on top again');
+
     // Clicking try now disables the button and moves focus onto the modal container rather than dropping to BODY.
+    reconnect = press();
+    const tryBtn = reconnect.querySelector('.reconnect-modal-try-now');
+    assert.ok(!tryBtn.disabled, 'try now button enabled while waiting');
     tryBtn.click();
     assert.strictEqual(tryBtn.disabled, true, 'try now disables while probing');
     assert.strictEqual(p.doc.activeElement, reconnect, 'focus stays on reconnect modal instead of dropping to body');
@@ -1300,7 +1313,7 @@ async function main() {
     assert.strictEqual(reportModal.inert, false, 'report dialog is interactive again');
   });
 
-  // Loses the stream until the reconnect layer is up, and brings it back.
+  // Loses the stream, with something pressed, until the reconnect layer is up, and brings it back.
   async function loseStream(p, { sources, probeResolvers }) {
     sources.at(-1).error(true);
     for (const ms of [2000, 3100]) {
@@ -1308,6 +1321,8 @@ async function main() {
       await settle();
       p.tick(ms);
     }
+    p.win.appEvents.want(() => {});
+    p.tick(400);
     p.frame();
     assert.ok(p.el('reconnect-modal').hasAttribute('data-convey-active-dialog'), 'control: the reconnect layer is up');
   }
@@ -1320,6 +1335,13 @@ async function main() {
     p.frame();
     assert.strictEqual(p.el('reconnect-modal'), null, 'control: the reconnect layer is gone');
   }
+
+  await test('what is drawn over a page that can\'t reach the journal asks for no file', () => {
+    const css = fs.readFileSync(path.join(staticDir, 'app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = css.match(/[^{}]*\.(?:reconnect-|move-notice)[^{}]*\{[^{}]*\}/g);
+    assert.ok(rules.length > 30, 'positive control: the rules are found');
+    assert.deepStrictEqual(rules.filter((rule) => /url\(|--font-display|Comfortaa/.test(rule)), []);
+  });
 
   await test('the reconnect layer gives focus back without moving the page to it', async () => {
     const p = makePage({ notices: true });

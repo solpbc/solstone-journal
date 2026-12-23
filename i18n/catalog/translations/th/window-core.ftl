@@ -3275,6 +3275,14 @@ journal.window.shared.app.notification.title = การแจ้งเตือ
 
 journal.window.shared.app.request.failed = ดำเนินการไม่สำเร็จ ลองอีกครั้งในอีกสักครู่
 
+journal.window.shared.write.unconfirmed = ยืนยันการเปลี่ยนแปลงนี้ไม่ได้ อาจเสร็จแล้ว ตรวจสอบก่อนลองอีกครั้ง
+
+journal.window.shared.write.not.sent = การเปลี่ยนแปลงนี้ไม่ได้ถูกส่ง ลองอีกครั้ง
+
+journal.window.shared.write.again.question = ยืนยันการเปลี่ยนแปลงก่อนหน้านี้ที่นี่ไม่ได้ อาจสำเร็จไปแล้ว หรืออาจยังสำเร็จได้ภายหลัง ต้องการทำการเปลี่ยนแปลงใหม่ต่อไปไหม
+
+journal.window.shared.write.again.action = ทำการเปลี่ยนแปลงใหม่
+
 journal.window.shared.app.visible.text.click.to.copy = (คลิกเพื่อคัดลอก)
 
 journal.window.shared.app.visible.text.copied = (คัดลอกแล้ว)
@@ -3602,6 +3610,16 @@ journal.window.shared.import.item.text.unavailable = ไม่มีข้อค
 journal.window.shared.mount.workspace.button.label.try.again = ลองอีกครั้ง
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = โหลดส่วนนี้ไม่ได้
+
+journal.window.shared.move.opening.view = กำลังเปิดหน้า{ $view }…
+
+journal.window.shared.move.opening.place = กำลังเปิด { $place }…
+
+journal.window.shared.move.failed.view = เปิดหน้า{ $view }ไม่ได้
+
+journal.window.shared.move.failed.place = เปิด { $place } ไม่ได้
+
+journal.window.shared.change.not.saved = ไม่ได้บันทึกการเปลี่ยนแปลงของคุณ ทำอีกครั้งเมื่อเชื่อมต่อกับ journal ของคุณใหม่แล้ว
 
 
 journal.window.shared.question.visible.text.cancel = ยกเลิก

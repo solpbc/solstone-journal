@@ -61,6 +61,8 @@ function websocketHarness(options = {}) {
     setTimeout: options.setTimeout || setTimeout,
     clearTimeout: options.clearTimeout || clearTimeout,
     addEventListener() {},
+    // An address the router leaves to the browser.
+    solRouter: { navigate: () => false },
     AppServices: { sameOriginPath: appHarness().AppServices.sameOriginPath, notifications: { show() {} } },
   };
   window.window = window;
@@ -103,6 +105,7 @@ function appHarness() {
     ConveyIcons: { svg() { return ''; } },
     convey: {},
     CONVEY_COPY: {},
+    solRouter: { navigate: () => false },
     selectFacet() { throw new Error('notification card must not select a global facet'); },
   };
   window.window = window;

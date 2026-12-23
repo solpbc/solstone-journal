@@ -2686,6 +2686,14 @@ journal.window.shared.app.notification.title = Notificação
 
 journal.window.shared.app.request.failed = isso não funcionou. tente novamente em instantes.
 
+journal.window.shared.write.unconfirmed = não foi possível confirmar esta alteração. talvez ela já tenha sido feita, então verifique antes de tentar novamente.
+
+journal.window.shared.write.not.sent = esta alteração não foi enviada. tente novamente.
+
+journal.window.shared.write.again.question = não foi possível confirmar uma alteração anterior aqui. talvez ela já tenha sido feita ou ainda seja feita. fazer a nova alteração mesmo assim?
+
+journal.window.shared.write.again.action = fazer a nova alteração
+
 journal.window.shared.app.visible.text.click.to.copy = (clique para copiar)
 
 journal.window.shared.app.visible.text.copied = (copiado)
@@ -3083,6 +3091,16 @@ journal.window.shared.list.next = { $items }, { $next }
 journal.window.shared.mount.workspace.button.label.try.again = tentar novamente
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = não foi possível carregar esta seção
+
+journal.window.shared.move.opening.view = abrindo a página { $view }…
+
+journal.window.shared.move.opening.place = abrindo { $place }…
+
+journal.window.shared.move.failed.view = não foi possível abrir a página { $view }
+
+journal.window.shared.move.failed.place = não foi possível abrir { $place }
+
+journal.window.shared.change.not.saved = sua alteração não foi salva. faça-a de novo quando seu diário se reconectar.
 
 journal.window.shared.question.visible.text.cancel = cancelar
 

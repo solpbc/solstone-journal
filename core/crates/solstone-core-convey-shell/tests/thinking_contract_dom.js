@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
+const { loadMoves } = require('./moves_dom.js');
 
 const ORIGIN = 'http://journal.test';
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -834,8 +835,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
       page.ready = [];
       return window.SolViews.mount(options.appName, { reportReady: (s) => page.ready.push(s) }).then((view) => { page.view = view; });
     };
-    if (typeof options.swap === 'function') await options.swap(place);
-    else await place();
+    await place();
   };
 
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/">home</a><a href="/app/thinking/">thinking</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
@@ -902,6 +902,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   const shell = env.shellDir;
   vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);

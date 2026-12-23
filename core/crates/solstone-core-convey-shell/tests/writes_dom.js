@@ -1,0 +1,1385 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// What a view may say about a change it sent, over a journal that can save it
+// and then lose the reply, answer with an error, or finish late. The journal
+// here keeps its own count of what was committed: that, not the page, is what
+// says a change happened once. The page is the shell's own api.js, store.js
+// and views.js, on a simulated clock.
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { journalContext } = require('./journal_catalog_dom.js');
+
+const crateDir = process.argv[2];
+assert.ok(crateDir, 'crate directory argument is required');
+const ORIGIN = 'http://journal.test';
+const ITEM = '/app/things/api/one';
+
+async function flush() {
+  for (let i = 0; i < 25; i += 1) await new Promise((resolve) => setImmediate(resolve));
+}
+
+function makeClock() {
+  let now = 0;
+  let sequence = 0;
+  const timers = new Map();
+  const add = (fn, ms, repeat) => {
+    sequence += 1;
+    const delay = Math.max(0, Number(ms) || 0);
+    timers.set(sequence, { at: now + delay, fn, every: repeat ? Math.max(1, delay) : 0 });
+    return sequence;
+  };
+  return {
+    now: () => now,
+    setTimeout: (fn, ms, ...args) => add(() => fn(...args), ms, false),
+    setInterval: (fn, ms, ...args) => add(() => fn(...args), ms, true),
+    clearTimeout: (id) => timers.delete(id),
+    clearInterval: (id) => timers.delete(id),
+    async advance(ms) {
+      const end = now + ms;
+      for (;;) {
+        await flush();
+        let next = null;
+        for (const [id, timer] of timers) {
+          if (timer.at <= end && (!next || timer.at < next[1].at)) next = [id, timer];
+        }
+        if (!next) break;
+        const [id, timer] = next;
+        now = timer.at;
+        if (timer.every) timer.at += timer.every;
+        else timers.delete(id);
+        timer.fn();
+      }
+      now = end;
+      await flush();
+    },
+  };
+}
+
+// A journal holding one value. `commits` is every change it made, in order.
+function makeJournal() {
+  const journal = {
+    value: 'old',
+    commits: [],
+    reads: 0,
+    accessReads: 0,
+    writes: 0,
+    up: true,
+    // What happens to the next change: see `answer`.
+    next: 'ok',
+    readStatus: 200,
+    waiting: [],
+  };
+  const commit = (value) => {
+    journal.value = value;
+    journal.commits.push(value);
+  };
+  const json = (status, body) => new Response(JSON.stringify(body), { status });
+  const lostBody = () => new Response(new ReadableStream({
+    start(controller) { controller.error(new TypeError('network error')); },
+  }), { status: 200 });
+
+  function answer(mode, value, resolve, reject) {
+    if (mode === 'ok') { commit(value); resolve(json(200, { value })); return; }
+    if (mode === 'commit-500') { commit(value); resolve(json(500, { error: 'went wrong' })); return; }
+    if (mode === 'commit-lost-body') { commit(value); resolve(lostBody()); return; }
+    if (mode === 'commit-no-answer') { commit(value); reject(new TypeError('Failed to fetch')); return; }
+    if (mode === 'no-answer') { reject(new TypeError('Failed to fetch')); return; }
+    if (mode === 'late-lost') { journal.waiting.push(() => commit(value)); reject(new TypeError('Failed to fetch')); return; }
+    if (mode === 'late-500') { journal.waiting.push(() => commit(value)); resolve(json(500, {})); return; }
+    if (mode === 'refuse') { resolve(json(409, { error: 'no', reason_code: 'taken' })); return; }
+    if (mode === 'proxy-refused') {
+      resolve(new Response('', { status: 403, headers: { 'X-SPL-Loopback-Refused': '1' } }));
+      return;
+    }
+    if (mode === '401' || mode === '403') { resolve(json(Number(mode), {})); return; }
+    if (mode === 'hold') { journal.waiting.push((then) => answer(then, value, resolve, reject)); return; }
+    if (mode === 'commit-hold') {
+      commit(value);
+      journal.waiting.push((then) => answer(then, value, resolve, reject));
+      return;
+    }
+    throw new Error(`unknown mode ${mode}`);
+  }
+
+  journal.fetch = (url, init = {}) => new Promise((resolve, reject) => {
+    if (String(init.method || 'GET').toUpperCase() === 'GET') {
+      if (String(url).includes('/api/shell')) {
+        journal.accessReads += 1;
+        resolve(json(200, {}));
+        return;
+      }
+      journal.reads += 1;
+      if (!journal.up) { reject(new TypeError('Failed to fetch')); return; }
+      resolve(json(journal.readStatus, { value: journal.value }));
+      return;
+    }
+    journal.writes += 1;
+    answer(journal.next, JSON.parse(init.body).value, resolve, reject);
+  });
+  return journal;
+}
+
+// `after` is the page before a reload: the same tab, journal and time.
+async function makePage(after = null) {
+  const clock = after?.clock || makeClock();
+  const journal = after?.journal || makeJournal();
+  const storage = after?.storage || new Map();
+  const questions = [];
+  const answers = [];
+  const linkFollowers = new Set();
+  const documentFollowers = new Set();
+  const notices = [];
+  const stopped = [];
+  let lost = false;
+  const location = { origin: ORIGIN, pathname: '/app/things/', search: '', hash: '', reload() {} };
+  Object.defineProperty(location, 'href', { get: () => ORIGIN + location.pathname, set() {} });
+  const FakeDate = class extends Date {};
+  FakeDate.now = () => 1_800_000_000_000 + clock.now();
+  const document = {
+    title: '', hidden: false, body: null,
+    addEventListener(type, fn) { if (type === 'visibilitychange') documentFollowers.add(fn); },
+    removeEventListener() {},
+    querySelector: () => null, querySelectorAll: () => [], getElementById: () => null,
+  };
+  const timers = {
+    setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
+    setInterval: clock.setInterval, clearInterval: clock.clearInterval,
+  };
+  const window = {
+    ...timers,
+    location, document,
+    fetch: journal.fetch,
+    addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
+    sessionStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    },
+    // The owner's answer to the question before a change is made again.
+    SolQuestion: {
+      ask({ signal }) {
+        questions.push(signal);
+        return answers.length ? Promise.resolve(answers.shift()) : new Promise(() => {});
+      },
+    },
+    appEvents: {
+      buildChanged: () => false,
+      linkLost: () => lost,
+      onLink(fn) {
+        linkFollowers.add(fn);
+        return () => linkFollowers.delete(fn);
+      },
+      verify: () => Promise.resolve(journal.up),
+      // What the live stream says of itself is not what is asked here.
+      onConnectionState() { throw new Error('the live stream is not the link'); },
+    },
+    AppServices: { notifications: { show: (notice) => notices.push(notice) } },
+    // The shell says so when a change is turned away (moves.js).
+    solMoves: { changeStopped: () => stopped.push(clock.now()) },
+  };
+  const context = journalContext({
+    ...timers,
+    window, document, fetch: journal.fetch, Date: FakeDate,
+    console: { log() {}, warn() {}, error() {} },
+    AbortController, AbortSignal, DOMException, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
+  });
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js']) {
+    vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static', name), 'utf8'), context, { filename: name });
+  }
+  let ctx = null;
+  window.SolViews.register('things', { mount(mounted) { ctx = mounted; } });
+  await window.SolViews.mount('things');
+  // Adding, as against setting: made twice, it is there twice.
+  const things = async () => { await ctx.read(ITEM, { fresh: true, noAuthRedirect: true }); return journal.commits.length; };
+
+  return {
+    clock, journal, window, notices, stopped, storage, questions, answers,
+    get ctx() { return ctx; },
+    leave: () => window.SolViews.dispose(),
+    comeBack: () => window.SolViews.mount('things'),
+    // One press of "add".
+    add(what, options = {}) {
+      const had = journal.commits.length;
+      return this.press(what, {
+        repeatable: false, kind: 'add', check: things, shown: (count) => count > had, ...options,
+      });
+    },
+    setLink(connected) {
+      journal.up = connected;
+      lost = !connected;
+      Array.from(linkFollowers).forEach((fn) => fn(lost));
+    },
+    setHidden(hidden) {
+      document.hidden = hidden;
+      Array.from(documentFollowers).forEach((fn) => fn());
+    },
+    // One press of a control that sets the value.
+    press(value, options = {}) {
+      const promise = window.SolWrites.settle(ctx, {
+        subject: 'one',
+        intent: value,
+        refused: ['taken'],
+        repeatable: true,
+        send: () => ctx.read(ITEM, { method: 'PUT', body: JSON.stringify({ value }), noAuthRedirect: true }),
+        check: async () => (await ctx.read(ITEM, { fresh: true, noAuthRedirect: true })).value === value,
+        ...options,
+      });
+      const seen = { state: null };
+      promise.then((result) => { seen.state = result.state; seen.result = result; });
+      return seen;
+    },
+  };
+}
+
+const cases = [];
+const test = (name, fn) => cases.push([name, fn]);
+
+test('a readable success is saved, without a second read', async () => {
+  const page = await makePage();
+  const press = page.press('new');
+  await flush();
+  assert.strictEqual(press.state, 'saved');
+  assert.deepStrictEqual({ ...press.result.value }, { value: 'new' });
+  assert.strictEqual(page.journal.reads, 0);
+});
+
+for (const mode of ['commit-500', 'commit-lost-body', 'commit-no-answer']) {
+  test(`${mode}: the saved state says it was saved, and it is sent once`, async () => {
+    const page = await makePage();
+    page.journal.next = mode;
+    const press = page.press('new');
+    await page.clock.advance(5000);
+    assert.strictEqual(press.state, 'saved');
+    assert.deepStrictEqual(page.journal.commits, ['new']);
+    assert.strictEqual(page.journal.reads, 1);
+  });
+}
+
+test('no answer and nothing to show for it is unconfirmed, never a failure and never sent again', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  const press = page.press('new');
+  await page.clock.advance(120000);
+  assert.strictEqual(press.state, 'unconfirmed');
+  assert.deepStrictEqual(page.journal.commits, []);
+  assert.strictEqual(page.journal.reads, 1);
+});
+
+test('a change that lands after the read is unconfirmed, not refused', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-500';
+  const press = page.press('new');
+  await flush();
+  assert.strictEqual(press.state, 'unconfirmed');
+  page.journal.waiting.shift()();
+  await page.clock.advance(120000);
+  assert.strictEqual(press.state, 'unconfirmed');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('a second press of the same thing sends nothing, before the reply or while it is being checked', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-hold';
+  const first = page.press('new');
+  const second = page.press('new');
+  await flush();
+  page.setLink(false);
+  page.journal.waiting.shift()('no-answer');
+  await flush();
+  const third = page.press('new');
+  await flush();
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+  page.setLink(true);
+  await page.clock.advance(5000);
+  assert.deepStrictEqual([first.state, second.state, third.state], ['saved', 'saved', 'saved']);
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('a change pressed while the link is known lost is never sent, then or later', async () => {
+  const page = await makePage();
+  page.setLink(false);
+  const press = page.press('new');
+  await flush();
+  assert.strictEqual(press.state, 'not_sent');
+  assert.strictEqual(page.stopped.length, 1, 'the owner is told once');
+  page.setLink(true);
+  await page.clock.advance(120000);
+  assert.strictEqual(page.journal.writes, 0);
+  // It left no question behind: the next press just goes.
+  const again = page.press('new');
+  await flush();
+  assert.strictEqual(again.state, 'saved');
+  assert.strictEqual(page.questions.length, 0);
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('while the link is known lost nothing is asked; the return asks once', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-no-answer';
+  const press = page.press('new');
+  page.setLink(false);
+  await page.clock.advance(20000);
+  assert.strictEqual(page.journal.writes, 1);
+  assert.strictEqual(page.journal.reads, 0);
+  assert.strictEqual(press.state, null);
+  page.setLink(true);
+  await page.clock.advance(1000);
+  assert.strictEqual(press.state, 'saved');
+  assert.strictEqual(page.journal.reads, 1);
+});
+
+test('the question ends at its limit even if the link never returns', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  const press = page.press('new');
+  page.setLink(false);
+  await page.clock.advance(59000);
+  assert.strictEqual(press.state, null);
+  await page.clock.advance(2000);
+  assert.strictEqual(press.state, 'unconfirmed');
+  page.setLink(true);
+  await page.clock.advance(60000);
+  assert.strictEqual(page.journal.reads, 0);
+});
+
+test('a reply that never comes is not waited on for good: the saved state answers', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-hold';
+  const press = page.press('new');
+  await page.clock.advance(29000);
+  assert.strictEqual(press.state, null);
+  await page.clock.advance(2000);
+  assert.strictEqual(press.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('a slow reply still counts while the read shows nothing yet', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const press = page.press('new');
+  await page.clock.advance(35000);
+  assert.strictEqual(press.state, null);
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.strictEqual(press.state, 'saved');
+});
+
+test('only an answer the caller lists is a refusal', async () => {
+  const page = await makePage();
+  page.journal.next = 'refuse';
+  const listed = page.press('new');
+  await flush();
+  assert.strictEqual(listed.state, 'refused');
+  assert.strictEqual(listed.result.error.reasonCode, 'taken');
+  assert.strictEqual(page.journal.reads, 0);
+  const unlisted = page.press('new', { refused: [] });
+  await page.clock.advance(5000);
+  assert.strictEqual(unlisted.state, 'unconfirmed');
+});
+
+for (const mode of ['401', '403']) {
+  test(`${mode} on the change is a denial, and only whether access has ended is read`, async () => {
+    const page = await makePage();
+    page.journal.next = mode;
+    const press = page.press('new');
+    await page.clock.advance(5000);
+    assert.strictEqual(press.state, 'denied');
+    assert.strictEqual(page.journal.reads, 0);
+    assert.strictEqual(page.journal.accessReads, 1);
+  });
+}
+
+test('a read the journal answers with an error is not asked again', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.journal.readStatus = 500;
+  const press = page.press('new');
+  await page.clock.advance(20000);
+  assert.strictEqual(press.state, 'unconfirmed');
+  assert.strictEqual(page.journal.reads, 1);
+});
+
+test('access that ended before the read outranks an unknown reply', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-500';
+  page.journal.readStatus = 403;
+  const press = page.press('new');
+  await page.clock.advance(5000);
+  assert.strictEqual(press.state, 'denied');
+});
+
+// An older change still on its way, then a newer one to the same thing.
+async function overlapped() {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const older = page.press('first');
+  await flush();
+  page.journal.next = 'ok';
+  const newer = page.press('second');
+  await flush();
+  assert.strictEqual(older.state, 'dropped', 'the older one draws nothing more');
+  assert.strictEqual(newer.state, null);
+  assert.deepStrictEqual(page.journal.commits, [], 'the newer one waits');
+  return { page, newer, answerOlder: page.journal.waiting.shift() };
+}
+
+for (const answer of ['ok', 'refuse']) {
+  test(`a newer edit goes once the older is answered (${answer}), and lands last`, async () => {
+    const { page, newer, answerOlder } = await overlapped();
+    answerOlder(answer);
+    await flush();
+    assert.strictEqual(newer.state, 'saved');
+    assert.strictEqual(page.journal.value, 'second');
+  });
+}
+
+for (const answer of ['no-answer', 'commit-500', 'commit-lost-body']) {
+  test(`a newer edit is not sent when the older ends unknown (${answer})`, async () => {
+    const { page, newer, answerOlder } = await overlapped();
+    answerOlder(answer);
+    await page.clock.advance(120000);
+    assert.strictEqual(newer.state, 'not_sent');
+    assert.ok(!page.journal.commits.includes('second'));
+  });
+}
+
+test('a newer edit behind an older one that never answers is not sent, and doesn\'t wait for good', async () => {
+  const { page, newer, answerOlder } = await overlapped();
+  await page.clock.advance(31000);
+  assert.strictEqual(newer.state, 'not_sent');
+  answerOlder('ok');
+  await page.clock.advance(120000);
+  assert.deepStrictEqual(page.journal.commits, ['first']);
+});
+
+test('a newer edit still waiting when the link goes is not sent on the return', async () => {
+  const { page, newer, answerOlder } = await overlapped();
+  page.setLink(false);
+  await flush();
+  assert.strictEqual(newer.state, 'not_sent');
+  page.setLink(true);
+  answerOlder('ok');
+  await page.clock.advance(120000);
+  assert.deepStrictEqual(page.journal.commits, ['first']);
+});
+
+test('a denial of the older change is the newer one\'s answer too', async () => {
+  const { page, newer, answerOlder } = await overlapped();
+  answerOlder('403');
+  await flush();
+  assert.strictEqual(newer.state, 'denied');
+  assert.deepStrictEqual(page.journal.commits, []);
+});
+
+for (const [name, end] of [['a lock', (page) => page.window.SolWrites.lock()], ['ended access', (page) => page.window.SolWrites.dropAll()], ['leaving', (page) => page.leave()]]) {
+  test(`${name} never sends a change that was waiting`, async () => {
+    const { page, newer, answerOlder } = await overlapped();
+    end(page);
+    answerOlder('ok');
+    await page.clock.advance(120000);
+    assert.strictEqual(newer.state, 'dropped');
+    assert.deepStrictEqual(page.journal.commits, ['first']);
+  });
+}
+
+// The first change can still be out when its question ends at the limit. The
+// same change pressed again must not follow it: for some, twice is two.
+for (const [mode, state] of [['ok', 'saved'], ['no-answer', 'unconfirmed'], ['refuse', 'refused']]) {
+  test(`pressed again while the first send is still out, answered ${mode}: ${state}, and sent once`, async () => {
+    const page = await makePage();
+    let sends = 0;
+    const send = () => { sends += 1; return page.ctx.read(ITEM, { method: 'PUT', body: '{"value":"new"}', noAuthRedirect: true }); };
+    page.journal.next = 'hold';
+    const first = page.press('new', { send });
+    await page.clock.advance(61000);
+    assert.strictEqual(first.state, 'unconfirmed');
+    const again = page.press('new', { send });
+    await flush();
+    page.journal.waiting.shift()(mode);
+    await page.clock.advance(61000);
+    assert.strictEqual(again.state, state);
+    assert.strictEqual(sends, 1);
+    assert(page.journal.commits.length <= 1);
+  });
+}
+
+test('once the first send has ended without proof, the owner\'s next press is a new one', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.press('new');
+  await page.clock.advance(5000);
+  page.journal.next = 'ok';
+  const again = page.press('new');
+  await flush();
+  assert.strictEqual(again.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('only a change with no proof has a sentence of its own', async () => {
+  const page = await makePage();
+  const text = page.window.SolWrites.unsettledText;
+  const [unconfirmed, unsent] = [text('unconfirmed'), text('not_sent')];
+  assert(unconfirmed && unsent && unconfirmed !== unsent);
+  ['saved', 'refused', 'denied', 'dropped'].forEach((state) => assert.strictEqual(text(state), ''));
+});
+
+test('a page that isn\'t a view asks its questions the same way', async () => {
+  const page = await makePage();
+  const whole = page.window.SolWrites.page();
+  assert.strictEqual(page.window.SolWrites.page(), whole);
+  page.journal.next = 'commit-no-answer';
+  let state = null;
+  page.window.SolWrites.settle(whole, {
+    subject: 'one',
+    intent: 'new',
+    repeatable: true,
+    send: () => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"new"}', noAuthRedirect: true }),
+    check: async () => (await page.window.apiJson(ITEM, { noAuthRedirect: true })).value === 'new',
+  }).then((result) => { state = result.state; });
+  page.setLink(false);
+  await page.clock.advance(5000);
+  assert.strictEqual(state, null);
+  page.setLink(true);
+  await page.clock.advance(1000);
+  assert.strictEqual(state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('time spent hidden doesn\'t count, and the return looks before anything is said', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-hold';
+  const press = page.press('new');
+  await page.clock.advance(10000);
+  page.setHidden(true);
+  await page.clock.advance(3600000);
+  assert.strictEqual(press.state, null);
+  assert.strictEqual(page.journal.reads, 0);
+  page.setHidden(false);
+  await page.clock.advance(25000);
+  assert.strictEqual(press.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('hidden or not, the question still ends once its time on screen is used up', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const press = page.press('new');
+  await page.clock.advance(20000);
+  page.setHidden(true);
+  await page.clock.advance(600000);
+  page.setHidden(false);
+  await page.clock.advance(39000);
+  assert.strictEqual(press.state, null);
+  await page.clock.advance(2000);
+  assert.strictEqual(press.state, 'unconfirmed');
+});
+
+test('the limit looks once more, so a change that landed late is not called unconfirmed', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const press = page.press('new');
+  await page.clock.advance(45000);
+  page.journal.value = 'new';
+  await page.clock.advance(16000);
+  assert.strictEqual(press.state, 'saved');
+});
+
+test('an unconfirmed change pressed again is looked for first, and not sent if it is there', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-500';
+  const press = page.press('new');
+  await flush();
+  assert.strictEqual(press.state, 'unconfirmed');
+  page.journal.waiting.shift()();
+  page.journal.next = 'ok';
+  const again = page.press('new');
+  await flush();
+  assert.strictEqual(again.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('adding again after an unconfirmed add finds the first, by the first\'s own measure', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-500';
+  const first = page.add('new');
+  await flush();
+  assert.strictEqual(first.state, 'unconfirmed');
+  page.journal.waiting.shift()();
+  page.journal.next = 'ok';
+  const again = page.add('new');
+  await flush();
+  assert.strictEqual(again.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+  // Asked for once more after that, it is a second one.
+  page.add('new');
+  await flush();
+  assert.deepStrictEqual(page.journal.commits, ['new', 'new']);
+});
+
+for (const readable of [true, false]) {
+  const options = readable ? {} : { check: undefined, shown: undefined };
+  const how = readable ? 'a read that doesn\'t show it' : 'nothing to read';
+
+  for (const lost of ['late-lost', 'late-500']) {
+    test(`with ${how}, an add that got ${lost} is never sent again without a yes`, async () => {
+      const page = await makePage();
+      page.journal.next = lost;
+      page.add('new', options);
+      await flush();
+      page.journal.next = 'ok';
+      // However long ago it was.
+      await page.clock.advance(3600000);
+      const again = page.add('new', options);
+      await flush();
+      assert.strictEqual(page.questions.length, 1);
+      assert.strictEqual(again.state, null);
+      assert.strictEqual(page.journal.writes, 1);
+      page.leave();
+      await flush();
+      assert.strictEqual(page.questions[0].aborted, true);
+      assert.strictEqual(page.journal.writes, 1);
+    });
+
+    test(`with ${how}, an add that got ${lost}: a no sends nothing, a yes sends one`, async () => {
+      const page = await makePage();
+      page.journal.next = lost;
+      page.add('new', options);
+      await flush();
+      page.journal.next = 'ok';
+      page.answers.push(null, true);
+      const no = page.add('new', options);
+      await flush();
+      assert.strictEqual(no.state, 'unconfirmed');
+      assert.strictEqual(page.journal.writes, 1);
+      const yes = page.add('new', options);
+      await flush();
+      assert.strictEqual(yes.state, 'saved');
+      assert.strictEqual(page.journal.writes, 2);
+      assert.strictEqual(page.questions.length, 2);
+    });
+
+    test(`with ${how}, leaving and coming back doesn't lose an add that got ${lost}`, async () => {
+      const page = await makePage();
+      page.journal.next = lost;
+      page.add('new', options);
+      await flush();
+      page.leave();
+      await page.comeBack();
+      page.journal.next = 'ok';
+      page.add('new', options);
+      await flush();
+      assert.strictEqual(page.questions.length, 1);
+      assert.strictEqual(page.journal.writes, 1);
+    });
+  }
+
+  test(`with ${how}, an add still unanswered past the limit is joined, here and after coming back`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    const first = page.add('new', options);
+    await page.clock.advance(61000);
+    assert.strictEqual(first.state, 'unconfirmed');
+    page.journal.next = 'ok';
+    await page.clock.advance(600000);
+    const again = page.add('new', options);
+    await page.clock.advance(61000);
+    assert.strictEqual(again.state, 'unconfirmed');
+    page.leave();
+    await page.comeBack();
+    const back = page.add('new', options);
+    await flush();
+    assert.strictEqual(page.journal.writes, 1);
+    assert.strictEqual(page.questions.length, 0);
+    page.journal.waiting.shift()('ok');
+    await flush();
+    assert.strictEqual(back.state, 'saved');
+    assert.deepStrictEqual(page.journal.commits, ['new']);
+  });
+
+  test(`with ${how}, an add saved after "unconfirmed" answers the next press`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page.add('new', options);
+    await page.clock.advance(61000);
+    page.journal.waiting.shift()('ok');
+    await flush();
+    page.journal.next = 'ok';
+    const again = page.add('new', options);
+    await flush();
+    assert.strictEqual(again.state, 'saved');
+    assert.deepStrictEqual(page.journal.commits, ['new']);
+  });
+}
+
+test('one that lands while the question is open isn\'t sent again by a yes', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-lost';
+  page.add('new');
+  await flush();
+  page.journal.next = 'ok';
+  let say;
+  page.window.SolQuestion.ask = () => new Promise((resolve) => { say = resolve; });
+  const again = page.add('new');
+  await flush();
+  page.journal.waiting.shift()();
+  say(true);
+  await flush();
+  assert.strictEqual(again.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('the view is told when the answer comes after "unconfirmed"', async () => {
+  const page = await makePage();
+  const told = [];
+  page.journal.next = 'hold';
+  page.add('new', { late: (result) => told.push(result.state) });
+  await page.clock.advance(61000);
+  assert.deepStrictEqual(told, []);
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual(told, ['saved']);
+  // So the next press is for another.
+  page.journal.next = 'ok';
+  page.add('new', { late: (result) => told.push(result.state) });
+  await flush();
+  assert.deepStrictEqual(page.journal.commits, ['new', 'new']);
+});
+
+for (const away of [false, true]) {
+  test(`one found done long after${away ? ', in a later visit,' : ''} is told as the earlier one, and only the press after that sends`, async () => {
+    const page = await makePage();
+    page.journal.next = 'late-lost';
+    page.add('new');
+    await flush();
+    page.journal.waiting.shift()();
+    if (away) page.leave();
+    await page.clock.advance(3600000);
+    if (away) await page.comeBack();
+    page.journal.next = 'ok';
+    const start = page.add('new');
+    await flush();
+    assert.strictEqual(start.state, 'saved');
+    assert.strictEqual(start.result.earlier, true);
+    assert.strictEqual(page.questions.length, 0);
+    assert.strictEqual(page.journal.writes, 1);
+    const next = page.add('new');
+    await flush();
+    assert.strictEqual(next.state, 'saved');
+    assert.strictEqual(next.result.earlier, undefined);
+    assert.strictEqual(page.journal.writes, 2);
+  });
+}
+
+test('one saved after "unconfirmed" and a later visit still isn\'t sent again', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.add('new', { check: undefined, shown: undefined });
+  await page.clock.advance(61000);
+  page.journal.waiting.shift()('ok');
+  await flush();
+  page.leave();
+  await page.comeBack();
+  page.journal.next = 'ok';
+  const again = page.add('new', { check: undefined, shown: undefined });
+  await flush();
+  assert.strictEqual(again.result.earlier, true);
+  assert.strictEqual(page.journal.writes, 1);
+});
+
+// Everything that can end a press in the same turn as the press.
+const ENDINGS = {
+  'a lock': (page) => page.window.SolWrites.lock(),
+  'ended access': (page) => page.window.SolWrites.dropAll(),
+  leaving: (page) => page.leave(),
+  'another intent': (page) => page.add('other'),
+};
+for (const [name, end] of Object.entries(ENDINGS)) {
+  test(`${name} in the same turn as a press that has to look first: nothing is sent or stored for it`, async () => {
+    const page = await makePage();
+    page.journal.next = 'no-answer';
+    page.add('new');
+    await flush();
+    page.journal.next = 'ok';
+    page.answers.push(true, true);
+    const again = page.add('new');
+    end(page);
+    await flush();
+    assert.strictEqual(again.state, 'dropped');
+    assert.deepStrictEqual(page.journal.commits, name === 'another intent' ? ['other'] : []);
+    if (name === 'a lock' || name === 'ended access') assert.strictEqual(page.storage.size, 0);
+  });
+
+  test(`${name} in the same turn as a first press: it was sent, once, and nothing after it is lost`, async () => {
+    const page = await makePage();
+    page.journal.next = 'ok';
+    const press = page.add('new');
+    assert.strictEqual(page.journal.writes, 1);
+    end(page);
+    await flush();
+    assert.strictEqual(press.state, 'dropped');
+    assert.deepStrictEqual(page.journal.commits, name === 'another intent' ? ['new', 'other'] : ['new']);
+    assert.strictEqual(page.storage.size, 0);
+  });
+}
+
+for (const [name, end] of Object.entries(ENDINGS).filter(([name]) => name !== 'another intent')) {
+  test(`${name} in the same turn as a value sent once more after a lost one: it isn't sent`, async () => {
+    const page = await makePage();
+    page.journal.next = 'no-answer';
+    page.press('new');
+    await flush();
+    page.journal.next = 'ok';
+    page.press('new');
+    await flush();
+    assert.strictEqual(page.journal.writes, 2);
+    const third = page.press('new');
+    end(page);
+    await flush();
+    assert.strictEqual(third.state, 'dropped');
+    assert.strictEqual(page.journal.writes, 2);
+  });
+}
+
+test('a press ended after the owner\'s yes, before its last look is back, sends nothing', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.add('new');
+  await flush();
+  page.journal.next = 'ok';
+  let say;
+  page.window.SolQuestion.ask = () => new Promise((resolve) => { say = resolve; });
+  page.add('new');
+  await flush();
+  say(true);
+  page.window.SolWrites.lock();
+  await flush();
+  assert.strictEqual(page.journal.writes, 1);
+  assert.strictEqual(page.storage.size, 0);
+});
+
+for (const bad of ['5', '{"a":1}', 'null', '"things add"', '[1,null,{}]', 'not json']) {
+  test(`stored ${bad} is taken as nothing`, async () => {
+    const page = await makePage({ storage: new Map([['solstone.openWrites', bad]]) });
+    page.journal.next = 'ok';
+    const press = page.add('new');
+    await flush();
+    assert.strictEqual(press.state, 'saved');
+    assert.strictEqual(page.questions.length, 0);
+  });
+}
+
+test('a reload keeps only where one is open and of what kind', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.add('private words', { subject: 'add:private-id' });
+  await flush();
+  const kept = Array.from(page.storage.values()).join();
+  assert.strictEqual(kept, '["things add"]');
+  assert.ok(!kept.includes('private'));
+});
+
+test('after a reload each change of that kind asks once, and one answer speaks only for its own', async () => {
+  const before = await makePage();
+  before.journal.next = 'late-lost';
+  before.add('first');
+  await flush();
+  const page = await makePage(before);
+  page.journal.next = 'ok';
+  page.answers.push(true);
+  page.add('second', { subject: 'two' });
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.deepStrictEqual(page.journal.commits, ['second']);
+  page.add('second', { subject: 'two' });
+  await flush();
+  assert.strictEqual(page.questions.length, 1, 'answered for already');
+  page.add('first');
+  await flush();
+  assert.strictEqual(page.questions.length, 2, 'the open one still has its guard');
+  const later = await makePage(page);
+  later.add('first');
+  await flush();
+  assert.strictEqual(later.questions.length, 1, 'and keeps it over another reload');
+});
+
+test('after a reload another kind of change, or setting a value, asks nothing', async () => {
+  const before = await makePage();
+  before.journal.next = 'no-answer';
+  before.add('new');
+  await flush();
+  const page = await makePage(before);
+  page.journal.next = 'ok';
+  page.press('new');
+  page.add('gone', { subject: 'three', kind: 'remove' });
+  await flush();
+  assert.strictEqual(page.questions.length, 0);
+  assert.strictEqual(page.journal.writes, 3);
+});
+
+test('after a reload with a value open, each setting asks once and then no more', async () => {
+  const before = await makePage();
+  before.journal.next = 'late-lost';
+  before.press('private words', { subject: 'private-id' });
+  await flush();
+  assert.strictEqual(Array.from(before.storage.values()).join(), '["things value"]');
+  const page = await makePage(before);
+  page.journal.next = 'ok';
+  page.answers.push(true, true);
+  page.press('one', { subject: 'colour' });
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.deepStrictEqual(page.journal.commits, ['one']);
+  page.press('two', { subject: 'colour' });
+  await flush();
+  page.press('three', { subject: 'colour' });
+  await flush();
+  assert.strictEqual(page.questions.length, 1, 'later edits of it ask nothing');
+  assert.deepStrictEqual(page.journal.commits, ['one', 'two', 'three']);
+  page.press('big', { subject: 'size' });
+  await flush();
+  assert.strictEqual(page.questions.length, 2, 'the open one may be this');
+  assert.strictEqual(page.storage.size, 1);
+});
+
+test('after a reload a value with its own kind asks once, and no other setting does', async () => {
+  const before = await makePage();
+  before.journal.next = 'no-answer';
+  before.press('red', { subject: 'colour', kind: 'colour' });
+  await flush();
+  const page = await makePage(before);
+  page.journal.next = 'ok';
+  page.press('big', { subject: 'size', kind: 'size' });
+  await flush();
+  assert.strictEqual(page.questions.length, 0);
+  assert.strictEqual(page.storage.size, 1);
+  page.answers.push(false);
+  page.press('blue', { subject: 'colour', kind: 'colour' });
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.strictEqual(page.storage.size, 1, 'a no leaves it open');
+  page.answers.push(true);
+  page.press('blue', { subject: 'colour', kind: 'colour' });
+  await flush();
+  assert.strictEqual(page.questions.length, 2);
+  assert.strictEqual(page.storage.size, 0, 'a yes settles it');
+  const later = await makePage(page);
+  later.press('green', { subject: 'colour', kind: 'colour' });
+  await flush();
+  assert.strictEqual(later.questions.length, 0);
+});
+
+test('a settled change leaves nothing for a reload', async () => {
+  const page = await makePage();
+  page.journal.next = 'ok';
+  page.add('new');
+  await flush();
+  page.press('other');
+  await flush();
+  assert.strictEqual(page.storage.size, 0);
+});
+
+for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
+  test(`a lock wipes what the changes were, and the same ${name} still asks`, async () => {
+    const page = await makePage();
+    let kept = 0;
+    page.journal.next = 'late-lost';
+    page[press]('new', { shown: () => { kept += 1; return false; } });
+    await flush();
+    assert.strictEqual(page.storage.size, 1);
+    page.window.SolWrites.lock();
+    assert.strictEqual(page.storage.size, 0);
+    kept = 0;
+    page.journal.next = 'ok';
+    page[press]('new');
+    await flush();
+    assert.strictEqual(page.questions.length, 1);
+    assert.strictEqual(page.journal.writes, 1);
+    assert.strictEqual(kept, 0, 'nothing of the first is left to ask');
+    assert.strictEqual(page.storage.size, 1, 'in use again, a reload would keep it too');
+  });
+
+  test(`a lock stores nothing while it lasts, and an answer behind it settles the ${name}`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page[press]('new');
+    await flush();
+    page.window.SolWrites.lock();
+    page.journal.waiting.shift()('ok');
+    await flush();
+    assert.strictEqual(page.storage.size, 0);
+    page.journal.next = 'ok';
+    page[press]('other');
+    await flush();
+    assert.strictEqual(page.questions.length, 0);
+    assert.strictEqual(page.storage.size, 0);
+  });
+
+  test(`with two out behind a lock, one ${name} answered stores nothing of the other`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page[press]('new', { subject: 'one' });
+    page[press]('new', { subject: 'two' });
+    await flush();
+    page.window.SolWrites.lock();
+    page.journal.waiting.shift()('ok');
+    await flush();
+    assert.strictEqual(page.storage.size, 0);
+  });
+
+  test(`a reply lost behind a lock leaves the ${name} open`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page[press]('new');
+    await flush();
+    page.window.SolWrites.lock();
+    page.journal.waiting.shift()('no-answer');
+    await flush();
+    assert.strictEqual(page.storage.size, 0);
+    page[press]('other');
+    await flush();
+    assert.strictEqual(page.questions.length, 1);
+    assert.strictEqual(page.journal.writes, 1);
+  });
+
+  test(`when access has ended nothing is kept of a lost ${name}, here or for a reload`, async () => {
+    const before = await makePage();
+    before.journal.next = 'no-answer';
+    before[press]('new');
+    await flush();
+    const page = await makePage(before);
+    page.journal.next = 'no-answer';
+    page.press('other', { subject: 'other', kind: 'other' });
+    await flush();
+    page.window.SolWrites.lock();
+    page.window.SolWrites.dropAll();
+    assert.strictEqual(page.storage.size, 0);
+    page.journal.next = 'ok';
+    page[press]('new');
+    page.press('again', { subject: 'other', kind: 'other' });
+    await flush();
+    assert.strictEqual(page.questions.length, 0);
+    assert.strictEqual(page.storage.size, 0);
+  });
+}
+
+test('a yes settles the older one, so the press after that asks nothing', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.add('new');
+  await flush();
+  page.journal.next = 'ok';
+  page.answers.push(true);
+  page.add('new');
+  await flush();
+  page.add('new');
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.deepStrictEqual(page.journal.commits, ['new', 'new']);
+});
+
+test('a change that isn\'t setting a value has to say its kind, and every change its intent', async () => {
+  const page = await makePage();
+  assert.throws(() => page.add('new', { kind: undefined }), /no kind/);
+  assert.throws(() => page.press(undefined), /no intent/);
+});
+
+test('once the view has shown an unconfirmed add, the next press adds another', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-500';
+  page.add('new');
+  await flush();
+  page.journal.waiting.shift()();
+  page.window.SolWrites.settled(page.ctx, 'one');
+  page.journal.next = 'ok';
+  page.add('new');
+  await flush();
+  assert.deepStrictEqual(page.journal.commits, ['new', 'new']);
+});
+
+test('a refusal that comes after "unconfirmed" is said in a notice', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('new');
+  await page.clock.advance(61000);
+  page.journal.waiting.shift()('refuse');
+  await flush();
+  assert.strictEqual(page.notices.length, 1);
+});
+
+test('an unconfirmed change pressed again on a lost link is still unconfirmed, and not sent', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.press('new');
+  await page.clock.advance(1000);
+  page.setLink(false);
+  page.journal.next = 'ok';
+  const reads = page.journal.reads;
+  const again = page.press('new');
+  await flush();
+  assert.strictEqual(again.state, 'unconfirmed');
+  assert.strictEqual(page.journal.reads, reads, 'nothing is asked on a link known to be lost');
+  assert.deepStrictEqual(page.journal.commits, []);
+  page.setLink(true);
+  await flush();
+  const third = page.press('new');
+  await flush();
+  assert.strictEqual(third.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('a different value after a lost one asks first, because the lost one could still undo it', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-lost';
+  page.press('new');
+  await flush();
+  page.journal.next = 'ok';
+  const other = page.press('other');
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.strictEqual(page.journal.writes, 1);
+  assert.strictEqual(other.state, null);
+});
+
+test('it asks even after the first value was sent again and saved', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-lost';
+  page.press('new');
+  await flush();
+  page.journal.next = 'ok';
+  const again = page.press('new');
+  await flush();
+  assert.strictEqual(again.state, 'saved');
+  assert.strictEqual(page.questions.length, 0);
+  page.press('other');
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+for (const [said, state, writes] of [[true, 'saved', 2], [null, 'not_sent', 1]]) {
+  test(`told ${said ? 'to go on' : 'no'}, a different value is ${state}`, async () => {
+    const page = await makePage();
+    page.journal.next = 'no-answer';
+    page.press('new');
+    await flush();
+    page.journal.next = 'ok';
+    page.answers.push(said);
+    const other = page.press('other');
+    await flush();
+    assert.strictEqual(other.state, state);
+    assert.strictEqual(page.journal.writes, writes);
+  });
+}
+
+test('it asks also when the second sending of the first value was refused', async () => {
+  const page = await makePage();
+  page.journal.next = 'late-lost';
+  page.press('new');
+  await flush();
+  page.journal.next = 'refuse';
+  const again = page.press('new');
+  await flush();
+  assert.strictEqual(again.state, 'refused');
+  page.journal.next = 'ok';
+  page.press('other');
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.strictEqual(page.journal.writes, 2);
+});
+
+test('a question that can\'t be asked sends nothing and leaves nothing waiting', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.add('new');
+  await flush();
+  page.window.SolQuestion.ask = () => { throw new Error('no dialog'); };
+  const again = page.add('new');
+  await flush();
+  assert.strictEqual(again.state, 'not_sent');
+  assert.strictEqual(page.journal.writes, 1);
+});
+
+test('a lost value that is there after all lets the next one go without a question', async () => {
+  const page = await makePage();
+  const shownAs = (value) => ({
+    check: async () => (await page.ctx.read(ITEM, { fresh: true, noAuthRedirect: true })).value,
+    shown: (stored) => stored === value,
+  });
+  page.journal.next = 'late-lost';
+  page.press('new', shownAs('new'));
+  await flush();
+  page.journal.waiting.shift()();
+  page.journal.next = 'ok';
+  const back = page.press('old', shownAs('old'));
+  await flush();
+  assert.strictEqual(back.state, 'saved');
+  assert.strictEqual(page.questions.length, 0);
+  assert.deepStrictEqual(page.journal.commits, ['new', 'old']);
+});
+
+test('with nothing to read, a lost reply is unconfirmed at once', async () => {
+  const page = await makePage();
+  page.journal.next = 'commit-no-answer';
+  const press = page.press('new', { check: undefined });
+  await flush();
+  assert.strictEqual(press.state, 'unconfirmed');
+});
+
+test('a refusal the view is there to show is not also a notice', async () => {
+  const page = await makePage();
+  page.journal.next = 'refuse';
+  const press = page.press('new');
+  await flush();
+  assert.strictEqual(press.state, 'refused');
+  assert.strictEqual(page.notices.length, 0);
+});
+
+for (const [mode, count] of [['refuse', 1], ['ok', 0], ['no-answer', 1], ['late-500', 1]]) {
+  test(`answered ${mode} after the owner left: ${count ? 'said in a notice that leads back' : 'nothing is said'}`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page.press('new');
+    await flush();
+    page.leave();
+    page.journal.waiting.shift()(mode);
+    await flush();
+    assert.strictEqual(page.notices.length, count);
+    if (!count) return;
+    assert.strictEqual(page.notices[0].action, '/app/things/');
+    assert.strictEqual(page.notices[0].title, mode === 'refuse' ? 'no' : page.window.SolWrites.unsettledText('unconfirmed'));
+  });
+}
+
+test('one still waiting its turn when the owner leaves is said to be unsent', async () => {
+  const { page } = await overlapped();
+  page.leave();
+  await flush();
+  assert.strictEqual(page.notices.length, 1);
+  assert.strictEqual(page.notices[0].title, page.window.SolWrites.unsettledText('not_sent'));
+});
+
+test('a lock says nothing, then or later', async () => {
+  const { page, answerOlder } = await overlapped();
+  page.window.SolWrites.lock();
+  answerOlder('no-answer');
+  await flush();
+  assert.strictEqual(page.notices.length, 0);
+});
+
+test('one the owner was already told about isn\'t said again when its answer goes missing', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('new');
+  await page.clock.advance(61000);
+  page.journal.waiting.shift()('no-answer');
+  await flush();
+  assert.strictEqual(page.notices.length, 0);
+});
+
+test('after not_sent the same press asks about the lost older one, then goes, once', async () => {
+  const { page, newer, answerOlder } = await overlapped();
+  answerOlder('no-answer');
+  await flush();
+  assert.strictEqual(newer.state, 'not_sent');
+  page.answers.push(true);
+  const again = page.press('second');
+  await flush();
+  assert.strictEqual(page.questions.length, 1);
+  assert.strictEqual(again.state, 'saved');
+  assert.deepStrictEqual(page.journal.commits, ['second']);
+});
+
+test('leaving sends nothing more and draws nothing; the change already out still lands', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const press = page.press('new');
+  await flush();
+  page.leave();
+  await flush();
+  assert.strictEqual(press.state, 'dropped');
+  page.journal.waiting.shift()('ok');
+  await page.clock.advance(120000);
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+  assert.strictEqual(page.journal.reads, 0);
+  const after = page.press('again');
+  await flush();
+  assert.strictEqual(after.state, 'dropped');
+  assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+test('told in the view the owner came back to, the late answer is given there', async () => {
+  const page = await makePage();
+  const heard = [];
+  page.journal.next = 'hold';
+  page.press('new', { late: () => heard.push('gone') });
+  await flush();
+  page.leave();
+  await page.comeBack();
+  const again = page.press('new', { check: undefined, late: (answer) => heard.push(answer.state) });
+  await page.clock.advance(61000);
+  assert.strictEqual(again.state, 'unconfirmed');
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual(heard, ['saved']);
+});
+
+test('a lost change doesn\'t keep the view it was made in', async () => {
+  const page = await makePage();
+  const heard = [];
+  page.journal.next = 'hold';
+  page.press('new', { check: undefined, late: () => heard.push('gone') });
+  await page.clock.advance(61000);
+  page.leave();
+  await page.comeBack();
+  page.press('new', { check: undefined, late: () => heard.push('gone too') });
+  await page.clock.advance(61000);
+  page.leave();
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual(heard, []);
+});
+
+test('one the phone app\'s own proxy turned away never left, and is not_sent', async () => {
+  const page = await makePage();
+  page.journal.next = 'proxy-refused';
+  const press = page.press('new');
+  await page.clock.advance(5000);
+  assert.strictEqual(press.state, 'not_sent');
+  assert.strictEqual(page.journal.reads, 0);
+});
+
+test('a lock ends every open question at once', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  const press = page.press('new');
+  await flush();
+  page.window.SolWrites.lock();
+  await flush();
+  assert.strictEqual(press.state, 'dropped');
+});
+
+test('a settled change leaves no timer behind', async () => {
+  const page = await makePage();
+  page.press('new');
+  await flush();
+  assert.strictEqual(page.ctx.held().timeouts, 0);
+});
+
+(async () => {
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (error) {
+      error.message = `${name}: ${error.message}`;
+      throw error;
+    }
+  }
+  console.log(`DOM CASES: ${cases.length} passed`);
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -3413,6 +3413,14 @@ journal.window.shared.app.notification.title = 通知
 
 journal.window.shared.app.request.failed = 刚才没有成功，稍后重试。
 
+journal.window.shared.write.unconfirmed = 未能确认这项更改。它可能已经完成，重试前先检查一下。
+
+journal.window.shared.write.not.sent = 这项更改没有发送。重试。
+
+journal.window.shared.write.again.question = 这里之前的一项更改未能确认。它可能已经生效，也可能稍后生效。仍要进行新的更改吗？
+
+journal.window.shared.write.again.action = 进行新的更改
+
 journal.window.shared.app.visible.text.click.to.copy = （点按以复制）
 
 journal.window.shared.app.visible.text.copied = （已复制）
@@ -3748,6 +3756,16 @@ journal.window.shared.import.item.text.unavailable = 没有可用文本
 journal.window.shared.mount.workspace.button.label.try.again = 重试
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = 无法加载这个部分
+
+journal.window.shared.move.opening.view = 正在打开{ $view }视图…
+
+journal.window.shared.move.opening.place = 正在打开{ $place }…
+
+journal.window.shared.move.failed.view = 无法打开{ $view }视图
+
+journal.window.shared.move.failed.place = 无法打开{ $place }
+
+journal.window.shared.change.not.saved = 你的更改没有保存。重新连接到你的 journal 后，请再做一次。
 
 
 journal.window.shared.question.visible.text.cancel = 取消

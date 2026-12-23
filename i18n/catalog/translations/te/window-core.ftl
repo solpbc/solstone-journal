@@ -3517,6 +3517,14 @@ journal.window.shared.app.notification.title = నోటిఫికేషన్
 
 journal.window.shared.app.request.failed = అది పని చేయలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
+journal.window.shared.write.unconfirmed = ఈ మార్పును నిర్ధారించలేకపోయింది. ఇది ఇప్పటికే పూర్తయి ఉండవచ్చు, కాబట్టి మళ్ళీ ప్రయత్నించే ముందు సరిచూడండి.
+
+journal.window.shared.write.not.sent = ఈ మార్పు పంపబడలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.shared.write.again.question = ఇక్కడ ఇంతకుముందు చేసిన ఒక మార్పును నిర్ధారించలేకపోయింది. అది ఇప్పటికే జరిగి ఉండవచ్చు, లేదా ఇంకా జరగవచ్చు. అయినా కొత్త మార్పు చేయాలా?
+
+journal.window.shared.write.again.action = కొత్త మార్పు చేయండి
+
 journal.window.shared.app.visible.text.click.to.copy = (కాపీ చేయడానికి క్లిక్ చేయండి)
 
 journal.window.shared.app.visible.text.copied = (కాపీ అయింది)
@@ -3869,6 +3877,16 @@ journal.window.shared.import.item.text.unavailable = వచనం అందు�
 journal.window.shared.mount.workspace.button.label.try.again = మళ్ళీ ప్రయత్నించండి
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ఈ విభాగాన్ని లోడ్ చేయలేకపోయింది
+
+journal.window.shared.move.opening.view = { $view } వ్యూ తెరుస్తోంది…
+
+journal.window.shared.move.opening.place = { $place } తెరుస్తోంది…
+
+journal.window.shared.move.failed.view = { $view } వ్యూ తెరవలేకపోయింది
+
+journal.window.shared.move.failed.place = { $place } తెరవలేకపోయింది
+
+journal.window.shared.change.not.saved = మీ మార్పు సేవ్ కాలేదు. మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అయ్యాక దాన్ని మళ్ళీ చేయండి.
 
 
 journal.window.shared.question.visible.text.cancel = రద్దు చేయండి

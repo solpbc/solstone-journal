@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { loadMoves } = require('../../solstone-core-convey-shell/tests/moves_dom.js');
 
 const ORIGIN = 'http://journal.test';
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -825,8 +826,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
       page.ready = [];
       page.view = await window.SolViews.mount(options.appName, { reportReady: (s) => page.ready.push(s) });
     };
-    if (typeof options.swap === 'function') await options.swap(place);
-    else await place();
+    await place();
   };
 
   window.top = window;
@@ -854,6 +854,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   context.self = window;
   loadWindowCatalog(context);
   vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
+  loadMoves(context);
   for (const name of ['store.js', 'views.js', 'router.js', 'focus.js', 'journal-web-host.js']) {
     vm.runInContext(fs.readFileSync(path.join(env.shellDir, name), 'utf8'), context);
   }

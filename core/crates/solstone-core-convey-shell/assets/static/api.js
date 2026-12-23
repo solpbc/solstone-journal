@@ -77,7 +77,7 @@
   }
 
   // Options apiJson reads itself, never passed on to fetch.
-  const REQUEST_OPTION_KEYS = new Set(['headers', 'noAuthRedirect', 'scope', 'bounds', 'retry']);
+  const REQUEST_OPTION_KEYS = new Set(['headers', 'noAuthRedirect', 'scope', 'bounds', 'retry', 'early', 'usable', 'keep', 'resumes']);
 
   function normalizeRequestOptions(opts) {
     const source = opts || {};
@@ -97,7 +97,11 @@
       noAuthRedirect: !!source.noAuthRedirect,
       scope: source.scope === 'shell' ? 'shell' : 'view',
       bounds: source.bounds,
-      retry: source.retry
+      retry: source.retry,
+      early: source.early,
+      usable: source.usable || [],
+      keep: source.keep,
+      resumes: !!source.resumes
     };
   }
 
@@ -283,6 +287,14 @@
     return response?.status === 403
       && typeof response?.headers?.has === 'function'
       && response.headers.has(LOOPBACK_REFUSED_HEADER);
+  }
+
+  // The sign-in is gone, or setup comes first: another owner may be next in
+  // this tab, so nothing of an unanswered change stays behind (writes.js, which
+  // the setup page itself does without).
+  function accessEnded(address) {
+    window.SolWrites?.dropAll();
+    window.location.href = address;
   }
 
   function recoverFromLoopbackRefusal() {
@@ -506,9 +518,8 @@
     return table && table.reads ? table : null;
   }
 
-  function takeEarly(url, init) {
-    const table = earlyTable();
-    if (!table) return null;
+  function takeEarly(url, init, table = earlyTable()) {
+    if (!table?.reads) return null;
     if (String(init?.method || 'GET').toUpperCase() !== 'GET' || init?.body) return null;
     let href;
     try {
@@ -522,10 +533,10 @@
     return entry;
   }
 
-  function earlyIsPlain(entry, response) {
+  function earlyIsPlain(entry, response, usable) {
     const type = response.headers?.get?.('content-type') || '';
     const wanted = entry.expect === 'html' ? 'text/html' : 'application/json';
-    return response.ok && !response.redirected && type.includes(wanted);
+    return (response.ok || usable.includes(response.status)) && !response.redirected && type.includes(wanted);
   }
 
   function countEarly(field) {
@@ -535,12 +546,12 @@
 
   // Resolves as the request would. `ask` makes the ordinary request. A gateway
   // failure comes back as itself, so it spends one of the ordinary retries.
-  function adoptEarly(entry, signal, ask) {
+  function adoptEarly(entry, signal, ask, usable = []) {
     const cancel = () => entry.controller?.abort(reasonOf(signal));
     if (signal.aborted) cancel();
     else signal.addEventListener('abort', cancel, { once: true });
     return entry.response.then((response) => {
-      if (earlyIsPlain(entry, response) || isGatewayFailure(response)) {
+      if (entry.whole || earlyIsPlain(entry, response, usable) || isGatewayFailure(response)) {
         countEarly('adopted');
         return response;
       }
@@ -557,6 +568,37 @@
     return Math.max(1, boundMs - Math.max(0, Date.now() - entry.startedAt));
   }
 
+  // A read the next view can't draw without, made before that view replaces the
+  // one on the page. It is judged as the view's own read would be, and has to
+  // have something in it. The answer is then left in `early`, for the view to
+  // take by its address. `usable` lists the refusals that the view draws as
+  // what they are, such as a day that isn't there.
+  async function neededAnswer(url, { signal, early, usable = [] }) {
+    let kept = null;
+    const payload = await apiJson(url, {
+      signal,
+      scope: 'shell',
+      early,
+      usable,
+      keep(response, text) {
+        if (text !== '') kept = new Response(text, { status: response.status, headers: response.headers });
+      }
+    });
+    if (!kept || payload === null || typeof payload !== 'object') throw new Error(`Nothing usable in the answer from ${url}`);
+    early.reads[new URL(url, window.location.href).href] = {
+      response: Promise.resolve(kept), controller: null, startedAt: Date.now(), expect: 'json', whole: true
+    };
+    return payload;
+  }
+
+  // The page's early reads are now the ones a move made. `claimed` when the
+  // view that takes them is already on the page.
+  function installEarly(early, { claimed = false } = {}) {
+    settleEarly();
+    early.claimed = claimed;
+    window.__solEarly = early;
+  }
+
   // The mount that owns the early reads. A different view, or a later mount,
   // ends whatever hasn't been taken.
   function claimEarlyView(view) {
@@ -571,9 +613,8 @@
   }
 
   // Ends every early read nothing took. After this nothing is adopted.
-  function settleEarly() {
-    const table = earlyTable();
-    if (!table) return;
+  function settleEarly(table = earlyTable()) {
+    if (!table?.reads) return;
     for (const href of Object.keys(table.reads)) {
       countEarly('unclaimed');
       table.reads[href].controller?.abort(ABORT_REASON || undefined);
@@ -585,7 +626,7 @@
   // One attempt of one request, under both clocks. Resolves with the
   // response once its headers are in; `readText()` then reads the body under
   // the stall clock. Any signal in `signals` aborts it.
-  function boundedAttempt(url, fetchOptions, bounds, signals) {
+  function boundedAttempt(url, fetchOptions, bounds, signals, { early: table, usable } = {}) {
     const controller = new Abort();
     const arrived = arrivalsOf(url);
     let failure = null;
@@ -617,12 +658,12 @@
     };
 
     let started;
-    const early = takeEarly(url, fetchOptions);
+    const early = takeEarly(url, fetchOptions, table);
     if (early) {
       if (bounds?.firstByteMs) {
         arm('first-byte', bounds.firstByteMs, earlyFirstByteMs(early, bounds.firstByteMs));
       }
-      started = adoptEarly(early, controller.signal, ask);
+      started = adoptEarly(early, controller.signal, ask, usable);
     } else {
       started = ask();
     }
@@ -673,6 +714,27 @@
 
   // A request under the read bounds, retried as above when it is a read.
   // `signals` abort it; the caller decides what an abort means.
+  // While the link is known to be lost a change isn't tried at all: it could
+  // only fail, or arrive long after the owner stopped expecting it. It is not
+  // kept to send later either. The PIN has its own words for this, and a sender
+  // that `resumes` finds its own place again.
+  function stoppedChange(url, method, resumes) {
+    if (resumes || method === 'GET' || method === 'HEAD' || !window.appEvents.linkLost()) return null;
+    const target = new URL(url, window.location.href);
+    if (target.origin !== window.location.origin || target.pathname.startsWith('/api/dashboard-lock')) return null;
+    window.solMoves.changeStopped();
+    const error = new ApiError({
+      status: 0,
+      statusText: '',
+      serverMessage: window.JournalI18n.render('journal.window.shared.change.not.saved'),
+      url: String(url),
+      cause: 'not_sent',
+      timestamp: Date.now()
+    });
+    writeFailures.set(error, 'not_sent');
+    return error;
+  }
+
   async function boundedRequest(url, fetchOptions, options = {}) {
     const method = String(fetchOptions?.method || 'GET').toUpperCase();
     const bounds = options.bounds === undefined ? readBoundsFor(url) : options.bounds;
@@ -683,10 +745,12 @@
     for (let attempt = 0; ; attempt += 1) {
       let result;
       if (waitsToBeShown(method)) await shownAgain(signals);
+      const stopped = stoppedChange(url, method, options.resumes);
+      if (stopped) throw stopped;
       const sent = window.solDashboardHost?.sending();
       try {
         result = await boundedAttempt(url, fetchOptions, bounds,
-          method === 'GET' ? [...signals, parking.signal] : signals);
+          method === 'GET' ? [...signals, parking.signal] : signals, options);
       } catch (error) {
         if (PARKED && error === PARKED && !parked) {
           parked = true;
@@ -820,8 +884,12 @@
     const method = String(init?.method || (isRequest(input) ? input.method : 'GET')).toUpperCase();
     const shown = () => (waitsToBeShown(method) ? shownAgain(caller ? [caller] : []) : null);
     if (!boundedFetchApplies(input, init)) {
+      const send = () => {
+        const stopped = stoppedChange(url, method, init?.resumes);
+        return stopped ? Promise.reject(stopped) : nativeFetch(input, init);
+      };
       const wait = isOwnUrl(url) && shown();
-      return wait ? wait.then(() => nativeFetch(input, init)) : nativeFetch(input, init);
+      return wait ? wait.then(send) : send();
     }
     const ask = (parked, reasked) => {
       const wait = shown();
@@ -963,6 +1031,15 @@
     return outcomes.get(error) || 'failed';
   }
 
+  // For a read made without `apiJson`: no answer came from the journal, or
+  // only a gateway's saying it couldn't be reached.
+  function noteUnanswered(error, response) {
+    if ((!response || isGatewayFailure(response)) && error !== null && typeof error === 'object') {
+      outcomes.set(error, 'transient');
+    }
+    return error;
+  }
+
   // What a failed write says about the change. Only two things can be told
   // from here. `denied`: the journal refused this page. `not_sent`: the change
   // never reached the journal, because the phone app's proxy refused it.
@@ -992,7 +1069,7 @@
   }
 
   async function apiJson(url, opts) {
-    const { fetchOptions, noAuthRedirect, scope, bounds, retry } = normalizeRequestOptions(opts);
+    const { fetchOptions, noAuthRedirect, scope, bounds, retry, early, usable, keep, resumes } = normalizeRequestOptions(opts);
     const method = String(fetchOptions.method || 'GET').toUpperCase();
     const generation = method === 'GET' && scope !== 'shell' ? viewGeneration.signal : null;
     const callerSignal = fetchOptions.signal || null;
@@ -1017,6 +1094,9 @@
       request = await boundedRequest(url, fetchOptions, {
         bounds: requestBounds,
         retry,
+        early,
+        usable,
+        resumes,
         signals: [callerSignal, generation]
       });
     } catch (error) {
@@ -1061,7 +1141,7 @@
       request.discard();
       const correlationId = response?.headers?.get('X-Solstone-Request-Id') || '';
       const timestamp = Date.now();
-      window.location.href = '/';
+      accessEnded('/');
       const apiError = new ApiError({
         status: response.status,
         statusText: response.statusText,
@@ -1088,7 +1168,7 @@
         timestamp: Date.now()
       });
       pushApiErrorToConsole(apiError, url, fetchOptions);
-      window.location.href = response.url;
+      accessEnded(response.url);
       throw noted(apiError, 'denied');
     }
 
@@ -1118,6 +1198,12 @@
         const parsed = parseJsonPayload(text);
         payload = parsed.ok ? parsed.payload : null;
       }
+      // Only the journal's own words count: a proxy can answer with the same
+      // status and a page of its own.
+      if (payload && usable.includes(response.status)) {
+        keep(response, text);
+        return payload;
+      }
       const payloadError = typeof payload?.error === 'string' && payload.error.trim() ? payload.error.trim() : '';
       const payloadMessage = typeof payload?.message === 'string' && payload.message.trim() ? payload.message.trim() : '';
       const explained = payloadError || payloadMessage;
@@ -1144,6 +1230,7 @@
 
     const parsed = parseJsonPayload(text);
     if (parsed.ok) {
+      keep?.(response, text);
       return parsed.payload;
     }
 
@@ -1218,6 +1305,9 @@
   window.ApiError = ApiError;
   window.ReadDeadlineError = ReadDeadlineError;
   window.boundedRequest = boundedRequest;
+  window.neededAnswer = neededAnswer;
+  window.noteUnanswered = noteUnanswered;
+  window.installEarly = installEarly;
   window.beginViewGeneration = beginViewGeneration;
   window.claimEarlyView = claimEarlyView;
   window.settleEarly = settleEarly;
@@ -1226,6 +1316,7 @@
   window.readOutcome = readOutcome;
   window.writeOutcome = writeOutcome;
   window.isLoopbackRefusal = isLoopbackRefusal;
+  window.accessEnded = accessEnded;
   window.recoverFromLoopbackRefusal = recoverFromLoopbackRefusal;
   window.recoverFromStaleAsset = recoverFromStaleAsset;
   window.reloadOnce = reloadOnce;

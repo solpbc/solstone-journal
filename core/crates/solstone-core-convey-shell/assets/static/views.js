@@ -3,12 +3,27 @@
 
 // The view contract.
 //
-//     SolViews.register(name, { mount(ctx) })
+//     SolViews.register(name, { needs(route, read), mount(ctx) })
 //
 // A view's script only registers; nothing of the view runs when the script
 // loads. `mount(ctx)` draws the view into the page and returns its dispose
 // function, or `{ dispose, update }` when the view can take a change of
 // parameters in place (a day step) without being mounted again.
+//
+// `needs(route, read)` says what the view can't draw without at an address, and
+// runs before the view takes the page: `await read(url, { usable })` for each.
+// The view on the page stays until every one of them has given a usable answer,
+// and `mount` or `update` then gets the same answers from its own reads of the
+// same addresses. `usable` lists the refusals the view draws as what they are,
+// such as `[404]` for a day that isn't there. Something the view can do
+// without doesn't belong here: its failure would keep the view from opening.
+// `route` is the address being opened, since the page's own is still the old
+// one, and `route.entry` is the id of its history entry, null for a new one. A
+// view that still holds what that entry showed has no need to read it again.
+//
+// A view registered with `staged: true` reads a change of parameters itself:
+// `update(params, move)` reads with `move.read`, then draws once
+// `move.commit()` has said yes (moves.js).
 //
 // Everything a view adds to the page outside its own markup goes through
 // `ctx`, which takes it all back when the view goes: listeners on the
@@ -187,6 +202,28 @@
         else bodyClasses.delete(className);
       },
 
+      // A move of the view's own: a new search, filter, facet or year. The view
+      // stays as it is until `fn(move)` has something to draw and calls
+      // `move.commit()` (moves.js). `url` is null for something with no address.
+      // `label` names where it goes. Resolves with how it ended.
+      move(url, { mode = 'push', label = null } = {}, fn) {
+        if (disposed) return Promise.resolve('cancelled');
+        const next = url === null ? null : new URL(url, window.location.href);
+        return window.solRouter.moveInView({
+          url: next,
+          mode,
+          label,
+          onCommit() { if (next) ctx.route = routeOf(next); }
+        }, fn);
+      },
+
+      // Sends a change once. While the link is known to be lost it isn't sent
+      // at all, and rejects at once as `not_sent` (`writeOutcome`). `resumes`
+      // is for a sender that finds its own place again.
+      write(url, options) {
+        return window.apiJson(url, Object.assign({ method: 'POST' }, options));
+      },
+
       // The view's own history entries (a segment, a tab). They keep the
       // entry's place in the page's history, so going back and forward and
       // the scroll restore still know whose entry it is.
@@ -258,6 +295,15 @@
     return ctx;
   }
 
+  // What the view reads before it takes the page at `route`. A view from
+  // another build may not say, and then `early`, its declared first reads,
+  // stand in for it.
+  async function needs(name, route, read, early) {
+    const definition = views.get(name);
+    if (typeof definition.needs === 'function') await definition.needs(route, read);
+    else await Promise.all(early.map((url) => read(url)));
+  }
+
   function register(name, definition) {
     if (!definition || typeof definition.mount !== 'function') {
       throw new Error(`View ${name} needs a mount function`);
@@ -318,6 +364,7 @@
       rereadsItself: !!definition.rereadsOnReconnect,
       // A view that manages its own subpaths through ctx.history and popstate.
       ownsSubpaths: !!definition.ownsSubpaths,
+      staged: !!definition.staged,
       readyWaiters: []
     };
     ctx.reportReady = reporter(instance, options.reportReady || (() => {}));
@@ -334,16 +381,28 @@
     return instance;
   }
 
+  // The view on the page takes the address it has just been given: its route,
+  // and a readiness of its own.
+  function turn(options) {
+    const instance = current;
+    instance.ctx.route = routeOf(options.location || window.location);
+    instance.state = null;
+    if (options.reportReady) instance.ctx.reportReady = reporter(instance, options.reportReady);
+  }
+
   // A change of parameters the mounted view takes in place. False when the
   // view can't, and the caller mounts it again instead.
   function update(params, options = {}) {
     const instance = current;
     if (!instance || typeof instance.handle?.update !== 'function') return false;
-    instance.ctx.route = routeOf(options.location || window.location);
-    instance.state = null;
-    if (options.reportReady) instance.ctx.reportReady = reporter(instance, options.reportReady);
+    turn(options);
     instance.handle.update(params);
     return true;
+  }
+
+  // The same for a `staged` view, which reads first. `move.commit()` turns it.
+  function updateStaged(params, move) {
+    return current.handle.update(params, move);
   }
 
   // Resolves with the mounted view's readiness, or null after `ms`.
@@ -361,6 +420,9 @@
     registered: (name) => views.has(name),
     mount,
     update,
+    updateStaged,
+    turn,
+    needs,
     dispose,
     whenReady,
     current: () => current,

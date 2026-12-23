@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
+const { loadMoves } = require('./moves_dom.js');
 
 const ORIGIN = 'http://journal.test';
 const CLIENTS = '/app/network/api/clients';
@@ -325,6 +326,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
   if (withApi) vm.runInContext(fs.readFileSync(path.join(shell, 'api.js'), 'utf8'), context);
   vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   if (withRouter) vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(env.frameScript, context, { filename: 'selective_sync_frame.js' });
@@ -481,11 +483,12 @@ module.exports = async function sourcesContractCases(manifestDir) {
     const p = makePage(env);
     p.place();
     const keys = p.windowKeys();
+    const listeners = p.window.listenerCount() + p.doc.listenerCount();
     p.loadScript();
     assert.strictEqual(p.calls.length, 0, 'no read at load');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global at load');
     assert.strictEqual(p.media.listenerCount(), 0, 'no media listener at load');
-    assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), 0, 'no listener at load');
+    assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), listeners, 'no listener at load');
     assert.strictEqual(p.timers.size, 0, 'no timer at load');
     assert.strictEqual(p.root().childNodes.length, 0, 'nothing is drawn');
     assert.strictEqual(p.window.SolViews.registered('sources'), true, 'it registers');
@@ -549,6 +552,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     p.loadScript();
     p.place();
     const keys = p.windowKeys();
+    const listeners = p.window.listenerCount() + p.doc.listenerCount();
     await p.mount();
     p.reads()[0].answer(200, { clients: [device('studio', 5)] });
     p.answerSyncs();
@@ -558,7 +562,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
     assert.strictEqual(p.media.listenerCount(), 0, 'no media listener');
-    assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), 0, 'no listener stays');
+    assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), listeners, 'no listener stays');
     assert.strictEqual(p.timers.size, 0, 'no timer stays');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global stays');
     // Again, in the same document.
@@ -1019,18 +1023,10 @@ module.exports = async function sourcesContractCases(manifestDir) {
       dashboard: Object.assign(mkChooseSnap(fid, cid, label).dashboard, { chosen_range: '30d' }),
     });
 
-    p.window.mountWorkspaceFragment = async (_url, opts) => {
-      if (opts && typeof opts.swap === 'function') {
-        await opts.swap(() => {
-          p.window.SolViews.dispose();
-          p.place();
-        });
-      } else {
-        p.window.SolViews.dispose();
-        p.place();
-      }
+    p.window.mountWorkspaceFragment = async () => {
+      p.window.SolViews.dispose();
+      p.place();
       await p.mount();
-      if (opts && typeof opts.onContractMount === 'function') opts.onContractMount();
     };
 
     const setLoc = (pathname, search = '') => {
@@ -1145,6 +1141,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     p.window.location.search = '?add=evernote';
     p.window.location.hash = '';
     p.place();
+    const listeners = p.window.listenerCount();
     const keys = p.windowKeys();
     p.loadScript();
     await p.mount();
@@ -1182,7 +1179,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
     assert.strictEqual(p.timers.size, 0, 'pending deep-link timer cleared on dispose');
-    assert.strictEqual(p.window.listenerCount(), 0, 'hashchange listener removed on dispose');
+    assert.strictEqual(p.window.listenerCount(), listeners, 'hashchange listener removed on dispose');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
   });
 

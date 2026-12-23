@@ -1,0 +1,21 @@
+{
+  "description": "Shown over the view the owner stayed on when another part of it couldn't be loaded.",
+  "context": "Journal window. place is a date in the middle of a sentence, such as tue dec 22, or the name of a part of the view. Buttons to try again and to close stand beside it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3923b61f51b3090ea0a24d3dbf0aa47aa173e969a58b6f8e3e6c4240b9e23ce5",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

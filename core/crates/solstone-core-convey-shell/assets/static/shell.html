@@ -94,47 +94,56 @@
         }
         return { day: day };
       }
-      // Starts what the view at `url` reads first. `opts.code` also asks for
-      // its fragment and preloads its code (the page's own first view);
-      // `opts.fragment` asks for the fragment alone.
-      function startView(early, url, opts) {
-        var path = url.pathname;
+      function entryAt(path) {
         var table = window.__SOL_ENTRY_TABLE__ || {};
         var views = table.views || {};
         var name = (/^\/app\/([^/]+)/.exec(path) || [])[1];
-        if (!name || !Object.prototype.hasOwnProperty.call(views, name)) return;
-        var entry = views[name];
-        early.view = name;
-        if (opts.code || opts.fragment) ask(early, entry.fragment, 'html');
-        if (opts.code) {
-          entry.scripts.forEach(function (script) {
-            if (!script.routePrefix || path.indexOf(script.routePrefix) === 0) preload(script.src, 'script');
-          });
-          entry.styles.forEach(function (href) { preload(href, 'style'); });
-        }
-        // A query or a hash can change what the view reads, so those pages ask
-        // for themselves.
-        if (url.search || url.hash) return;
-        if (entry.openDay && routeDay(entry.openDay.route, path)) ask(early, entry.openDay.url, 'json');
+        if (!name || !Object.prototype.hasOwnProperty.call(views, name)) return null;
+        return { name: name, entry: views[name] };
+      }
+      // What the view at `url` reads first. A query or a hash can change that,
+      // so those pages ask for themselves.
+      function firstReads(url) {
+        var found = entryAt(url.pathname);
+        if (!found || url.search || url.hash) return [];
+        var entry = found.entry;
+        var paths = [];
+        if (entry.openDay && routeDay(entry.openDay.route, url.pathname)) paths.push(entry.openDay.url);
         entry.reads.some(function (row) {
-          var match = routeDay(row.route, path);
+          var match = routeDay(row.route, url.pathname);
           if (!match) return false;
-          row.urls.forEach(function (u) { ask(early, u.replace('{day}', match.day), 'json'); });
+          row.urls.forEach(function (u) { paths.push(u.replace('{day}', match.day)); });
           return true;
         });
+        return paths;
+      }
+      // The page's own first view: its fragment, its code and its first reads.
+      function startView(early, url) {
+        var found = entryAt(url.pathname);
+        if (!found) return;
+        early.view = found.name;
+        ask(early, found.entry.fragment, 'html');
+        found.entry.scripts.forEach(function (script) {
+          if (!script.routePrefix || url.pathname.indexOf(script.routePrefix) === 0) preload(script.src, 'script');
+        });
+        found.entry.styles.forEach(function (href) { preload(href, 'style'); });
+        firstReads(url).forEach(function (path) { ask(early, path, 'json'); });
       }
       function beginEntry() {
         var early = newTable();
         window.__solEarly = early;
         ask(early, '/api/shell', 'json');
         ask(early, '/api/streams/labels', 'json');
-        startView(early, window.location, { code: true });
-        // A move to another view inside the page starts that view's first reads
-        // the same way, at the move, in a table of their own.
-        window.__solEarlyRoute = function (href, opts) {
+        startView(early, window.location);
+        // A move inside the page starts the next view's first reads the same
+        // way, in a table of its own that the page takes over with the view
+        // (router.js). They are only early: what the view can't do without is
+        // for the view to say (`needs`, in views.js).
+        window.__solEarlyRoute = function (url) {
           var next = newTable();
-          startView(next, new URL(href, window.location.href), opts || {});
-          window.__solEarly = next;
+          var found = entryAt(url.pathname);
+          next.view = found && found.name;
+          firstReads(url).forEach(function (path) { ask(next, path, 'json'); });
           return next;
         };
       }
@@ -181,8 +190,10 @@
   <script src="/static/diagnostic-console.js" defer data-shell-part="rest"></script>
   <script src="/static/websocket.js" defer data-shell-part="boot"></script>
   <script src="/static/continuity.js" defer data-shell-part="boot"></script>
+  <script src="/static/writes.js" defer data-shell-part="boot"></script>
   <script src="/static/api.js" defer data-shell-part="boot"></script>
   <script src="/static/store.js" defer data-shell-part="boot"></script>
+  <script src="/static/moves.js" defer data-shell-part="boot"></script>
   <script src="/static/focus.js" defer data-shell-part="boot"></script>
   <script src="/static/views.js" defer data-shell-part="boot"></script>
   <script src="/static/app.js" defer data-shell-part="boot"></script>

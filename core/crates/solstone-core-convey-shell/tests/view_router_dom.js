@@ -197,6 +197,7 @@ class FakeNode extends FakeEventTarget {
   hasAttribute(name) { return this.attributeMap.has(name); }
   removeAttribute(name) { this.attributeMap.delete(name); }
   get id() { return this.getAttribute('id') || ''; }
+  set id(value) { this.setAttribute('id', value); }
   get href() { return this.hasAttribute('href') ? new URL(this.getAttribute('href'), this.ownerDocument.location.href).href : ''; }
   get src() { return this.hasAttribute('src') ? new URL(this.getAttribute('src'), ORIGIN).href : ''; }
   get target() { return this.getAttribute('target') || ''; }
@@ -283,6 +284,7 @@ class FakeNode extends FakeEventTarget {
     const event = { type: 'click', target: this, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
     for (let node = this; node; node = node.parent) FakeEventTarget.prototype.dispatchEvent.call(node, event);
     this.ownerDocument.dispatchEvent(event);
+    this.ownerDocument.defaultView.dispatchEvent(event);
     return event;
   }
 }
@@ -523,6 +525,10 @@ const SEARCH_CODE = `
     window.__searchRuns = (window.__searchRuns || 0) + 1;
     const held = new Map();
     window.SolViews.register('search', {
+      needs: async (route, read) => {
+        const q = new URLSearchParams(route.search).get('q');
+        if (q && held.get(route.entry)?.search !== route.search) await read('/app/search/api/search?q=' + q);
+      },
       mount(ctx) {
         const views = window.__views.search;
         views.mounts += 1;
@@ -579,6 +585,7 @@ const SEARCH_CODE = `
 // own entry.
 const ENTITIES_CODE = `
     window.SolViews.register('entities', {
+      needs: (route, read) => read('/app/entities/api/state'),
       mount(ctx) {
         const views = window.__views.entities;
         views.mounts += 1;
@@ -620,6 +627,7 @@ const ENTITIES_CODE = `
 // a day from its own address, and only a day takes another day in place.
 const SPEAKERS_CODE = `
     window.SolViews.register('speakers', {
+      needs: (route, read) => read('/app/speakers/api/state'),
       mount(ctx) {
         const views = window.__views.speakers;
         views.mounts += 1;
@@ -640,6 +648,7 @@ const SPEAKERS_CODE = `
 // heading. Both inline, with a script that only registers.
 const SOURCES_CODE = `
     window.SolViews.register('sources', {
+      needs: (route, read) => read('/app/network/api/clients'),
       mount(ctx) {
         const views = window.__views.sources;
         views.mounts += 1;
@@ -661,6 +670,7 @@ const SOURCES_CODE = `
 
 const SUPPORT_CODE = `
     window.SolViews.register('support', {
+      needs: async () => {},
       mount(ctx) {
         const views = window.__views.support;
         views.mounts += 1;
@@ -674,6 +684,7 @@ const SUPPORT_CODE = `
 // heading after the router has placed it. ?pair= opens on the first view only.
 const NETWORK_CODE = `
     window.SolViews.register('network', {
+      needs: (route, read) => read('/app/network/api/state'),
       mount(ctx) {
         const views = window.__views.network;
         views.mounts += 1;
@@ -698,6 +709,7 @@ const NETWORK_CODE = `
 // view contract as the real one does.
 const AGENTS_CODE = `
     window.SolViews.register('agents', {
+      needs: (route, read) => Promise.all([read('/app/agents/api/state'), read('/app/agents/api/memories')]),
       mount(ctx) {
         const views = window.__views.agents;
         views.mounts += 1;
@@ -755,6 +767,7 @@ const FRAGMENTS = {
 const VIEW_CODE = {
   '/h/home.js': `
     window.SolViews.register('home', {
+      needs: (route, read) => read('/app/home/api/pulse'),
       mount(ctx) {
         window.__views.home.mounts += 1;
         ctx.on(document, 'keydown', () => {});
@@ -782,6 +795,7 @@ const VIEW_CODE = {
     });`,
   '/t/transcripts.js': `
     window.SolViews.register('transcripts', {
+      needs: (route, read) => read('/app/transcripts/api/day/' + route.day),
       mount(ctx) {
         const views = window.__views.transcripts;
         views.mounts += 1;
@@ -813,6 +827,7 @@ const VIEW_CODE = {
     });`,
   '/m/more.js': `
     window.SolViews.register('more', {
+      needs: async () => {},
       mount(ctx) {
         window.__views.more.mounts += 1;
         ctx.on(document, 'keydown', () => {});
@@ -822,6 +837,7 @@ const VIEW_CODE = {
     });`,
   '/b/body.js': `
     window.SolViews.register('body', {
+      needs: (route, read) => read(route.day ? '/app/body/api/day/' + route.day : '/app/body/api/status'),
       mount(ctx) {
         const views = window.__views.body;
         views.mounts += 1;
@@ -850,6 +866,7 @@ const VIEW_CODE = {
     });`,
   '/a/activities.js': `
     window.SolViews.register('activities', {
+      needs: (route, read) => read('/app/activities/api/day/' + (route.day || '20260102') + '/view'),
       mount(ctx) {
         const views = window.__views.activities;
         views.mounts += 1;
@@ -898,10 +915,17 @@ const VIEW_CODE = {
     });`,
   '/a/map.js': `
     window.SolViews.register('map', {
+      needs: async (route, read) => {
+        const parts = route.pathname.split('/').filter(Boolean);
+        if (parts[2] && !route.day) return;
+        const day = route.day || (await read('/app/map/api/index')).coverage?.end;
+        if (day) await read('/app/map/api/day/' + day);
+      },
       async mount(ctx) {
         const views = window.__views.map;
         views.mounts += 1;
         ctx.onDispose(() => { views.cleanups += 1; });
+        if (views.wait) await views.wait;
         const parts = window.location.pathname.split('/').filter(Boolean);
         const digits = (value, n) => new RegExp('^[0-9]{' + n + '}$').test(value || '');
         const monthNumber = parts[3] ? Number(parts[3].slice(4, 6)) : 0;
@@ -978,10 +1002,10 @@ function headScript() {
     .replace('{/*entry-table*/}', JSON.stringify(ENTRY_TABLE));
 }
 
-function makePage({ pathname = '/app/home/', transitions = false } = {}) {
+function makePage({ pathname = '/app/home/', transitions = false, hosted = false } = {}) {
   const clock = makeClock();
   const server = makeServer();
-  const record = { assigned: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
+  const record = { locks: 0, assigned: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
   const storage = new Map();
   const writes = [];
   let current = new URL(pathname, ORIGIN);
@@ -993,12 +1017,13 @@ function makePage({ pathname = '/app/home/', transitions = false } = {}) {
     get href() { return current.href; },
     set href(value) { record.assigned.push(new URL(value, current.href).pathname); },
     set(url) { current = new URL(url, current.href); },
-    assign(value) { record.assigned.push(new URL(value, current.href).pathname); window.dispatchEvent({ type: 'pageswap', viewTransition: viewTransitionStub(record) }); },
+    assign(value) { record.hrefs.push(new URL(value, current.href).href); record.assigned.push(new URL(value, current.href).pathname); window.dispatchEvent({ type: 'pageswap', viewTransition: viewTransitionStub(record) }); },
     reload() { record.reloads.push(current.pathname); window.dispatchEvent({ type: 'pageswap', viewTransition: viewTransitionStub(record) }); },
   };
   const window = new FakeEventTarget();
   const document = new FakeEventTarget();
   document.location = location;
+  document.defaultView = window;
   document.title = 'journal';
   document.visibilityState = 'visible';
   document.hidden = false;
@@ -1084,6 +1109,19 @@ function makePage({ pathname = '/app/home/', transitions = false } = {}) {
       return () => linkHandlers.delete(fn);
     },
     verify: () => Promise.resolve(!lost),
+    // Whether the journal answers right now. An unanswered question makes the
+    // loss known, as websocket.js does.
+    checkLink() {
+      page.linkChecks += 1;
+      if (page.silent) page.setLinkLost(true);
+      return Promise.resolve(!lost);
+    },
+    heartbeatLate: () => page.late,
+    want(cancel, options = {}) {
+      const entry = { cancel, stopped: !!options.stopped, onReturn: options.onReturn };
+      page.wanted.add(entry);
+      return () => page.wanted.delete(entry);
+    },
     listen(tract, fn) {
       const list = eventListeners.get(tract) || new Set();
       list.add(fn);
@@ -1151,16 +1189,49 @@ function makePage({ pathname = '/app/home/', transitions = false } = {}) {
       })),
     },
     SurfaceState: { error: () => '<div class="surface-state surface-state--error" role="alert"><button class="surface-state-retry">try again</button></div>' },
+    SolWrites: { lock() { record.locks += 1; } },
   });
+  // An app around the page asks how its view stands (dashboard-lock.js).
+  let describe = null;
+  if (hosted) window.solDashboardHost = { onScreen: true, sending: () => 0, describeView(fn) { describe = fn; } };
   journalContext(window);
   vm.runInContext(headScript(), window, { filename: 'shell.html' });
-  for (const name of ['continuity.js', 'api.js', 'store.js', 'views.js', 'mount-workspace.js', 'router.js']) {
+  for (const name of ['journal_clock.js', 'date_format.js', 'continuity.js', 'api.js', 'store.js', 'moves.js', 'views.js', 'mount-workspace.js', 'router.js']) {
     vm.runInContext(staticSource(name), window, { filename: name });
   }
   const view = (name) => window.SolViews.current()?.name === name;
   const page = {
     clock, server, window, document, history, record, writes, observers, location,
     resizers,
+    // What the journal does when asked, and what the owner is waiting for.
+    silent: false,
+    late: false,
+    linkChecks: 0,
+    wanted: new Set(),
+    notice: () => document.getElementById('move-notice'),
+    // A link or a call that ends in a page load: held, asked about, then loaded.
+    async loads(href, act = () => page.click(href)) {
+      const before = record.assigned.length;
+      const taken = act();
+      assert.ok(taken === true || taken.defaultPrevented, `${href} is held until the journal answers`);
+      assert.strictEqual(record.assigned.length, before);
+      const asked = page.linkChecks;
+      await clock.advance(50);
+      assert.ok(page.linkChecks >= asked);
+      assert.deepStrictEqual(Array.from(record.assigned).slice(before), [new URL(href, ORIGIN).pathname], `${href} is a page load`);
+      assert.ok(record.hrefs.at(-1).endsWith(href));
+    },
+    pressNotice(label) {
+      const button = document.getElementById('move-notice').querySelectorAll('button').find((node) => node.textContent === label);
+      assert.ok(button, `the notice offers "${label}": ${document.getElementById('move-notice').textContent}`);
+      button.click();
+    },
+    describeView: () => describe(),
+    // The page's clock time, `ms` further on. Its timers run on `clock`.
+    later(ms) {
+      const at = window.Date;
+      window.Date = class extends at { static now() { return at.now() + ms; } };
+    },
     // The page grows as a view's later reads draw, and the browser's scroll
     // anchoring moves the scroll by as much.
     grow(by) {
@@ -1382,20 +1453,15 @@ asyncCase('router: to or from another view is a page load, health included', asy
   const page = makePage();
   page.answerAll();
   await page.boot('home');
-  for (const href of ['/app/settings/', '/app/health/']) {
-    const event = page.click(href);
-    assert.ok(!event.defaultPrevented, `${href} is the browser's`);
-  }
-  assert.deepStrictEqual(page.record.assigned, ['/app/settings/', '/app/health/']);
+  await page.loads('/app/settings/');
+  await page.loads('/app/health/');
   assert.ok(page.view('home'), 'home stays mounted');
 
   const other = makePage({ pathname: '/app/settings/' });
   other.answerAll();
   await other.boot('settings');
   assert.strictEqual(other.window.solRouter.isActive(), false, 'a page opened on another view never turns the router on');
-  const event = other.click('/app/home/');
-  assert.ok(!event.defaultPrevented);
-  assert.deepStrictEqual(other.record.assigned, ['/app/home/']);
+  await other.loads('/app/home/');
 });
 
 asyncCase('router: home, more and transcripts stay in the page, and settings does not', async () => {
@@ -1452,17 +1518,14 @@ asyncCase('router: home, more and transcripts stay in the page, and settings doe
   assert.ok(page.view('home'));
   assert.deepStrictEqual(page.record.assigned, []);
 
-  page.click('/app/settings/');
+  await page.loads('/app/settings/');
   assert.ok(!page.view('settings'));
-  assert.deepStrictEqual(page.record.assigned, ['/app/settings/']);
 
   const settings = makePage({ pathname: '/app/settings/' });
   settings.answerAll();
   await settings.boot('settings');
   assert.strictEqual(settings.window.solRouter.isActive(), false, 'a page opened on settings never turns the router on');
-  const leaving = settings.click('/app/more/');
-  assert.ok(!leaving.defaultPrevented);
-  assert.deepStrictEqual(settings.record.assigned, ['/app/more/']);
+  await settings.loads('/app/more/');
 });
 
 asyncCase('router: leaving the page does not abort a view read', async () => {
@@ -1520,11 +1583,11 @@ asyncCase('router: a day step on another dated view stays a page load', async ()
   const page = makePage({ pathname: '/app/settings/' });
   page.answerAll();
   await page.boot('settings');
-  assert.strictEqual(page.window.solRouter.navigate('/app/settings/20260102'), false);
+  await page.loads('/app/settings/20260102', () => page.window.solRouter.navigate('/app/settings/20260102'));
   const pilot = makePage();
   pilot.answerAll();
   await pilot.boot('home');
-  assert.strictEqual(pilot.window.solRouter.navigate('/app/settings/20260102'), false, 'leaving a pilot view for another view loads the page');
+  await pilot.loads('/app/settings/20260102', () => pilot.window.solRouter.navigate('/app/settings/20260102'));
 });
 
 asyncCase('router: body stays in the page with home, transcripts and more, and a day change is an update', async () => {
@@ -1604,10 +1667,9 @@ asyncCase('router: body stays in the page with home, transcripts and more, and a
   assert.ok(page.view('body'), 'the dock opens body in the page');
   assert.deepStrictEqual(page.record.assigned, []);
 
-  page.click('/app/settings/');
+  await page.loads('/app/settings/');
   assert.ok(!page.view('settings'));
-  assert.deepStrictEqual(page.record.assigned, ['/app/settings/'], 'settings is still a full load');
-  assert.strictEqual(page.window.solRouter.navigate('/app/health/'), false, 'health is still a full load');
+  await page.loads('/app/health/', () => page.window.solRouter.navigate('/app/health/'));
 });
 
 asyncCase('router: back and forward restore body and where the page was', async () => {
@@ -1734,10 +1796,9 @@ asyncCase('router: activities stays in the page with home, transcripts, more and
   assert.ok(page.view('activities'), 'the dock opens activities in the page');
   assert.deepStrictEqual(page.record.assigned, []);
 
-  page.click('/app/settings/');
+  await page.loads('/app/settings/');
   assert.ok(!page.view('settings'));
-  assert.deepStrictEqual(page.record.assigned, ['/app/settings/'], 'settings is still a full load');
-  assert.strictEqual(page.window.solRouter.navigate('/app/health/'), false, 'health is still a full load');
+  await page.loads('/app/health/', () => page.window.solRouter.navigate('/app/health/'));
 });
 
 asyncCase('router: back and forward restore activities and where the page was', async () => {
@@ -1933,10 +1994,9 @@ asyncCase('router: map stays in the page with home, transcripts, more, body and 
   assert.strictEqual(page.server.of('/app/map/workspace').length, 1, 'later visits keep the fragment');
   assert.deepStrictEqual(page.record.assigned, []);
 
-  page.click('/app/settings/');
+  await page.loads('/app/settings/');
   assert.ok(!page.view('settings'));
-  assert.deepStrictEqual(page.record.assigned, ['/app/settings/'], 'settings is still a full load');
-  assert.strictEqual(page.window.solRouter.navigate('/app/health/'), false, 'health is still a full load');
+  await page.loads('/app/health/', () => page.window.solRouter.navigate('/app/health/'));
 });
 
 asyncCase('router: back and forward restore the map and where the page was', async () => {
@@ -2158,21 +2218,18 @@ asyncCase('router: a mount still waiting publishes nothing, is released once, an
   page.answerAll();
   answerMap(page);
   let release = null;
-  page.server.answers.set('/app/map/api/index', (call) => {
-    release = () => page.server.json({ coverage: { start: '20261001', end: '20261005' } })(call);
-  });
+  page.window.__views.map.wait = new Promise((resolve) => { release = resolve; });
   await page.boot('home');
   const published = [];
   page.document.addEventListener('workspace:mounted', (event) => {
     published.push(event.detail && event.detail.appName);
   });
   page.click('/app/map/');
-  // The swap waits out the index, then the view is mounted and still waiting on it.
   await page.clock.advance(400);
-  assert.ok(release, 'the index read started');
   assert.strictEqual(page.location.pathname, '/app/map/');
   assert.strictEqual(page.window.__views.map.mounts, 1);
   page.click('/app/home/');
+  await page.clock.advance(400);
   release();
   await page.clock.advance(400);
   assert.ok(page.view('home'));
@@ -2249,9 +2306,7 @@ asyncCase('router: a page that learned a new build loads the destination as a ne
   page.answerAll();
   await page.boot('home');
   page.setBuildChanged(true);
-  const event = page.click('/app/transcripts/');
-  assert.ok(event.defaultPrevented);
-  assert.deepStrictEqual(page.record.assigned, ['/app/transcripts/']);
+  await page.loads('/app/transcripts/');
   assert.ok(page.view('home'), 'no new code mounted into this page');
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
   // A view this page's code doesn't know is a page load too.
@@ -2259,8 +2314,7 @@ asyncCase('router: a page that learned a new build loads the destination as a ne
   unknown.answerAll();
   await unknown.boot('home');
   unknown.window.solShellData.apps = unknown.window.solShellData.apps.filter((app) => app.name !== 'transcripts');
-  unknown.click('/app/transcripts/');
-  assert.deepStrictEqual(unknown.record.assigned, ['/app/transcripts/']);
+  await unknown.loads('/app/transcripts/');
 });
 
 asyncCase('router: a fragment naming code from another build loads the whole page, never runs it here', async () => {
@@ -2271,7 +2325,8 @@ asyncCase('router: a fragment naming code from another build loads the whole pag
   await page.boot('home');
   page.click('/app/transcripts/');
   await page.clock.advance(400);
-  assert.deepStrictEqual(page.record.reloads, ['/app/transcripts/20260101'], 'one whole page load of the destination');
+  assert.deepStrictEqual(page.record.assigned, ['/app/transcripts/20260101'], 'one whole page load of the destination');
+  assert.ok(page.view('home'), 'and home is on the page until then');
   assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the other build\'s code never ran');
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
 });
@@ -2604,17 +2659,25 @@ asyncCase('store: a view whose first read failed reads again on the stream\'s co
   assert.strictEqual(reads(), first + 2, 'the next connect reads again');
   assert.strictEqual(page.window.SolViews.current().state, 'content');
   assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101']);
-  // After a day step whose read fails, the next connect still reads again.
+  // A day step whose read fails leaves the day that is there, and a connect
+  // has nothing to put right.
   page.server.answers.set('/app/transcripts/api/day/20260102', (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
   page.window.solRouter.navigate('/app/transcripts/20260102');
   await page.clock.advance(5000);
-  assert.strictEqual(page.window.SolViews.current().state, 'error');
+  assert.strictEqual(page.window.SolViews.current().state, 'content');
+  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
   const stepped = page.server.of('/app/transcripts/api/day/20260102').length;
   page.server.answers.set('/app/transcripts/api/day/20260102', dayAnswer('20260102'));
   page.setConnected(false);
   page.setConnected(true);
   await page.clock.advance(5000);
-  assert.ok(page.server.of('/app/transcripts/api/day/20260102').length > stepped, 'a failed day step reads again on the connect');
+  assert.strictEqual(page.server.of('/app/transcripts/api/day/20260102').length, stepped);
+  page.pressNotice('try again');
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.strictEqual(page.window.__views.transcripts.draws.at(-1), '20260102');
+  assert.strictEqual(page.notice(), null);
 });
 
 asyncCase('return: a view hears one return, and stops hearing when it goes', async () => {
@@ -2767,58 +2830,734 @@ asyncCase('accessibility: a heading the view draws itself is passed over for the
   assert.strictEqual(page.document.activeElement, page.main(), 'focus stays on the workspace, not the page');
 });
 
-asyncCase('accessibility: a view still loading at ten seconds is announced as still working, once', async () => {
-  const page = makePage();
+asyncCase('accessibility: a first view still loading at ten seconds is announced as still working, once', async () => {
+  const page = makePage({ pathname: '/app/transcripts/20260101' });
   page.answerAll();
-  page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  await page.boot('home');
+  await page.boot('transcripts');
   const announcer = page.document.getElementById('view-announcer');
-  page.click('/app/transcripts/');
-  // The swap waits 300 ms for the read, and the name follows 300 ms later.
-  await page.clock.advance(1000);
-  assert.strictEqual(announcer.textContent, 'transcripts');
-  await page.clock.advance(8500);
-  assert.strictEqual(announcer.textContent, 'transcripts');
+  await page.clock.advance(9500);
+  assert.strictEqual(announcer.textContent, '');
   await page.clock.advance(1000);
   assert.strictEqual(announcer.textContent, 'still working…');
   announcer.textContent = '';
   await page.clock.advance(20000);
   assert.strictEqual(announcer.textContent, '', 'said once');
-  // A day step still loading at ten seconds says so too.
   page.server.pending('/app/transcripts/api/day/20260101').forEach((call) => dayAnswer('20260101')(call));
-  await page.clock.advance(1000);
-  announcer.textContent = '';
-  page.window.solRouter.navigate('/app/transcripts/20260102');
-  await page.clock.advance(9500);
-  assert.strictEqual(announcer.textContent, '', 'nothing said for a day step before ten seconds');
-  await page.clock.advance(1000);
-  assert.strictEqual(announcer.textContent, 'still working\u2026', 'a slow day step is announced as still working');
-  page.server.pending('/app/transcripts/api/day/20260102').forEach((call) => dayAnswer('20260102')(call));
   // A view ready before ten seconds is never announced as still working.
-  page.server.pending('/app/transcripts/api/day/20260101').forEach((call) => dayAnswer('20260101')(call));
   page.click('/app/home/');
   await page.clock.advance(15000);
   assert.strictEqual(announcer.textContent, 'home');
+  // A move that is slow says where it is going instead, over the view that stays.
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.server.answers.set('/app/transcripts/api/day/20260102', () => {});
+  await page.clock.advance(1900);
+  assert.strictEqual(page.notice(), null);
+  await page.clock.advance(200);
+  assert.strictEqual(page.notice().querySelector('p').getAttribute('role'), 'status');
+  assert.strictEqual(page.notice().querySelector('p').textContent, 'opening the transcripts view…');
+  await page.clock.advance(15000);
+  assert.strictEqual(announcer.textContent, 'home');
+  page.pressNotice('cancel');
+  assert.strictEqual(page.notice(), null);
+  assert.ok(page.view('home'));
+});
+
+// ---- moves: the view on the page stays until the next one has what it needs
+
+const DAY = '/app/transcripts/api/day/20260102';
+
+// Home on the page, with a move to transcripts whose day waits for the test.
+async function heldMove() {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  page.server.answers.set(DAY, null);
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(400);
+  return page;
+}
+
+function assertHomeStands(page, why) {
+  assert.ok(page.view('home'), why);
+  assert.strictEqual(page.location.pathname, '/app/home/', why);
+  assert.strictEqual(page.window.__views.home.disposes, 0, why);
+  assert.strictEqual(page.window.__views.transcripts.mounts, 0, why);
+  assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []], why);
+}
+
+asyncCase('move: what the view needs is asked for once, and the view draws from those answers', async () => {
+  const page = await heldMove();
+  assertHomeStands(page);
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  await page.clock.advance(400);
+  assert.ok(page.view('transcripts'));
+  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260102']);
+  assert.strictEqual(page.server.of(DAY).length, 1);
+});
+
+asyncCase('move: a link lost while it waits holds it, and its return asks for everything again', async () => {
+  const page = await heldMove();
+  const [before] = page.server.of(DAY);
+  page.setLinkLost(true);
+  await page.clock.advance(60000);
+  assertHomeStands(page);
+  assert.ok(before.aborted, 'an answer that may never come isn\'t waited for');
+  assert.strictEqual(page.server.of(DAY).length, 1, 'nothing is asked while the link is lost');
+  assert.strictEqual(page.wanted.size, 1, 'the dialog has something to offer');
+  assert.strictEqual(page.notice(), null, 'and speaks alone');
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  page.setLinkLost(false);
+  await page.clock.advance(400);
+  assert.ok(page.view('transcripts'));
+  assert.strictEqual(page.server.of(DAY).length, 2);
+  assert.strictEqual(page.wanted.size, 0);
+});
+
+asyncCase('move: a read without an answer asks about the link first, and holds or fails by what it finds', async () => {
+  {
+    const page = await heldMove();
+    page.silent = true;
+    page.server.answers.set(DAY, (call) => call.failTransport());
+    await page.clock.advance(20000);
+    assertHomeStands(page, 'the link is lost');
+    assert.ok(page.window.solMoves.current(), 'the move is held');
+    assert.strictEqual(page.notice(), null);
+    page.silent = false;
+    page.server.answers.set(DAY, dayAnswer('20260102'));
+    page.setLinkLost(false);
+    await page.clock.advance(400);
+    assert.ok(page.view('transcripts'));
+  }
+  for (const end of [(call) => call.failTransport(), (call) => call.respond(503, 'no')]) {
+    const page = await heldMove();
+    page.server.answers.set(DAY, end);
+    await page.clock.advance(20000);
+    assertHomeStands(page, 'the journal answers, but not this');
+    assert.strictEqual(page.window.solMoves.current(), null);
+    assert.ok(page.linkChecks > 0);
+    assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+    assert.strictEqual(page.notice().querySelector('p').getAttribute('role'), 'alert');
+    assert.strictEqual(page.notice().querySelector('p').textContent, 'couldn\'t open the transcripts view');
+    page.window.solRouter.navigate('/app/more/');
+    assert.strictEqual(page.notice(), null, 'the next press takes it away');
+  }
+});
+
+asyncCase('move: cancelling from the dialog ends it, and its answers change nothing afterwards', async () => {
+  const page = await heldMove();
+  page.setLinkLost(true);
+  [...page.wanted][0].cancel();
+  await page.clock.advance(50);
+  assert.strictEqual(page.wanted.size, 0);
+  assert.ok(page.server.of(DAY)[0].aborted);
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  page.setLinkLost(false);
+  await page.clock.advance(20000);
+  assertHomeStands(page);
+  assert.strictEqual(page.server.of(DAY).length, 1);
+  assert.strictEqual(page.notice(), null);
+});
+
+asyncCase('move: a newer one takes over, and the older one\'s late answer is nobody\'s', async () => {
+  const page = await heldMove();
+  const [late] = page.server.of(DAY);
+  page.click('/app/body/');
+  await page.clock.advance(400);
+  assert.ok(late.aborted);
+  assert.ok(page.view('body'));
+  assert.strictEqual(page.wanted.size, 0);
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  await page.clock.advance(400);
+  assert.ok(page.view('body'));
+  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+});
+
+asyncCase('move: a real lock ends it, and the page\'s own cover does not', async () => {
+  const covered = await heldMove();
+  covered.window.dispatchEvent({ type: 'sol-dashboard-locked' });
+  covered.server.answers.set(DAY, dayAnswer('20260102'));
+  await covered.clock.advance(400);
+  assert.ok(covered.view('transcripts'));
+
+  assert.strictEqual(covered.record.locks, 0);
+
+  const locked = await heldMove();
+  locked.window.dispatchEvent({ type: 'sol-dashboard-lock-engaged' });
+  assert.strictEqual(locked.record.locks, 1, 'and what is unanswered is let go');
+  locked.server.answers.set(DAY, dayAnswer('20260102'));
+  await locked.clock.advance(20000);
+  assertHomeStands(locked);
+  assert.strictEqual(locked.window.solMoves.current(), null);
+  assert.strictEqual(locked.notice(), null);
+});
+
+asyncCase('move: a lock policy that can\'t be read waits, and a page that is locked loads the address', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  await page.boot('home');
+  let answer = 'unread';
+  page.window.solDashboardLock = { covered: false, beforeNavigation: async () => answer };
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(12000);
+  assertHomeStands(page);
+  assert.strictEqual(page.server.of(DAY).length, 0, 'nothing is read before the lock is known');
+  answer = 'open';
+  await page.clock.advance(6000);
+  assert.ok(page.view('transcripts'));
+  answer = 'locked';
+  page.window.solRouter.navigate('/app/body/');
+  await page.clock.advance(400);
+  assert.deepStrictEqual(page.record.assigned, ['/app/body/']);
+  assert.ok(page.view('transcripts'));
+});
+
+asyncCase('move: a page load asks whether the journal is there at that moment, and waits for it', async () => {
+  for (const [href, before] of [
+    ['/app/settings/', () => {}],
+    ['/app/transcripts/20260102', (page) => page.setBuildChanged(true)]
+  ]) {
+    const page = makePage();
+    page.answerAll();
+    await page.boot('home');
+    page.setConnected(true);
+    before(page);
+    const checks = page.linkChecks;
+    page.silent = true;
+    page.window.solRouter.navigate(href);
+    await page.clock.advance(20000);
+    assert.strictEqual(page.linkChecks, checks + 1, `${href}: a stream that was fine a moment ago is not an answer`);
+    assertHomeStands(page, href);
+    assert.strictEqual(page.wanted.size, 1);
+    page.silent = false;
+    page.setLinkLost(false);
+    await page.clock.advance(400);
+    assert.deepStrictEqual(page.record.assigned, [href]);
+  }
+});
+
+asyncCase('move: what a view can do without never holds it, and a refusal it draws is no failure', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  const app = page.window.solShellData.apps.find((candidate) => candidate.name === 'more');
+  page.window.solRouter.navigate('/app/more/');
+  await page.clock.advance(400);
+  assert.ok(page.view('more'));
+  assert.ok(app);
+  // A day that isn't there is one of the view's own states.
+  page.server.answers.set('/app/body/workspace', page.server.html('<div class="body-shell"><div id="body-root"></div></div><script>'
+    + `window.SolViews.register('body', {
+      needs: (route, read) => read('/app/body/api/status', { usable: [404] }),
+      mount(ctx) {
+        ctx.read('/app/body/api/status').then(() => ctx.ready('content'), (error) => {
+          window.__gone = [error.status, error.reasonCode];
+          ctx.ready('empty');
+        });
+      }
+    });` + '</script>'));
+  page.server.answers.set('/app/body/api/status', page.server.json({ reason_code: 'no_body', error: 'nothing' }, 404));
+  page.click('/app/body/');
+  await page.clock.advance(400);
+  assert.ok(page.view('body'));
+  assert.deepStrictEqual(Array.from(page.window.__gone), [404, 'no_body']);
+  assert.strictEqual(page.server.of('/app/body/api/status').length, 1);
+  // The same status from a proxy, with a page of its own, isn't the journal's.
+  const proxied = makePage();
+  proxied.answerAll();
+  await proxied.boot('home');
+  proxied.server.answers.set('/app/body/workspace', page.server.answers.get('/app/body/workspace'));
+  proxied.server.answers.set('/app/body/api/status', (call) => call.respond(404, '<p>not here</p>', { 'content-type': 'text/html' }));
+  proxied.click('/app/body/');
+  await proxied.clock.advance(400);
+  assert.ok(proxied.view('home'));
+  assert.strictEqual(proxied.notice().getAttribute('data-kind'), 'failed');
+});
+
+asyncCase('move: a view from another build that says nothing of its needs opens on its declared first reads', async () => {
+  const code = VIEW_CODE['/t/transcripts.js'];
+  const silent = code.replace(/^ *needs: .*\n/m, '');
+  assert.notStrictEqual(silent, code);
+  VIEW_CODE['/t/transcripts.js'] = silent;
+  try {
+    const page = await heldMove();
+    assertHomeStands(page, 'its declared read holds it');
+    page.server.answers.set(DAY, dayAnswer('20260102'));
+    await page.clock.advance(400);
+    assert.ok(page.view('transcripts'));
+    assert.strictEqual(page.server.of(DAY).length, 1);
+  } finally {
+    VIEW_CODE['/t/transcripts.js'] = code;
+  }
+});
+
+asyncCase('move: a back whose view can\'t be read stays, with its address, and try again goes back', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(400);
+  page.click('/app/body/');
+  await page.clock.advance(400);
+  const entries = page.history.entries.length;
+  page.server.answers.set(DAY, (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.ok(page.view('body'));
+  assert.strictEqual(page.location.pathname, '/app/body/');
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  page.pressNotice('try again');
+  await page.clock.advance(400);
+  assert.ok(page.view('transcripts'));
+  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.strictEqual(page.history.entries.length, entries, 'the same step again, not a new entry');
+  assert.strictEqual(page.history.index(), entries - 2);
+});
+
+// A view that turns to another day by itself, and moves inside its own page.
+const STAGED_CODE = `
+    window.SolViews.register('body', {
+      staged: true,
+      needs: (route, read) => read('/app/body/api/day/' + (route.day || '20260102')),
+      mount(ctx) {
+        const views = window.__views.body;
+        const root = document.getElementById('body-root');
+        views.mounts += 1;
+        window.__bodyCtx = ctx;
+        const draw = (answer) => { views.draws.push(answer.day); root.textContent = answer.day; ctx.ready('content'); };
+        ctx.read('/app/body/api/day/' + (ctx.route.day || '20260102')).then(draw, () => ctx.ready('error'));
+        return {
+          async update({ day }, move) {
+            const answer = await move.read('/app/body/api/day/' + day);
+            if (move.commit()) draw(answer);
+          },
+          dispose() { views.disposes += 1; }
+        };
+      }
+    });`;
+
+async function stagedPage() {
+  const page = makePage();
+  page.answerAll();
+  answerBody(page);
+  page.server.answers.set('/app/body/workspace', page.server.html(`<div class="body-shell"><div id="body-root"></div></div><script>${STAGED_CODE}</script>`));
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/body/20260102');
+  await page.clock.advance(400);
+  assert.ok(page.view('body'));
+  return page;
+}
+
+// `job` as the page's own move, so a test holds each of its turns.
+async function ownMove(job, options = {}) {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  page.commits = 0;
+  page.ended = page.window.solMoves.run({ to: { place: 'there' }, write() { page.commits += 1; }, ...options }, (move) => job(move, page));
+  return page;
+}
+
+asyncCase('move: one that ended before a question, or in the turn it was to go, asks nothing and never hangs', async () => {
+  for (const [when, act] of [
+    ['before, on a page at rest', async (move, page) => { page.setLinkLost(true); page.window.solMoves.current().end('cancelled'); }],
+    ['before', async (_move, page) => { page.window.solMoves.current().end('cancelled'); }]
+  ]) {
+    let asked = 0;
+    const page = await ownMove(async (move, own) => {
+      await act(move, own);
+      await move.attempt(async () => { asked += 1; });
+    });
+    let ended = null;
+    page.ended.then((result) => { ended = result; });
+    await page.clock.advance(1000);
+    assert.deepStrictEqual([ended, asked, page.commits], ['cancelled', 0, 0], when);
+  }
+  for (const [what, act, after] of [
+    ['a cancel', (page) => page.window.solMoves.current().end('cancelled'), 0],
+    ['a loss', (page) => page.setLinkLost(true), 1]
+  ]) {
+    let asked = 0;
+    const page = await ownMove(async (move, own) => {
+      const going = move.attempt(async () => { asked += 1; });
+      act(own);
+      await going;
+    });
+    await page.clock.advance(1000);
+    assert.strictEqual(asked, 0, `${what} in the same turn`);
+    page.setLinkLost(false);
+    await page.clock.advance(1000);
+    assert.strictEqual(asked, after, what);
+  }
+});
+
+asyncCase('move: an answer that comes in spite of a lost link is asked for again, and one after a cancel is nobody\'s', async () => {
+  const answers = [];
+  let got = null;
+  const job = async (move) => {
+    got = await move.attempt(() => new Promise((resolve) => { answers.push(resolve); }));
+    move.commit();
+  };
+  const page = await ownMove(job);
+  await page.clock.advance(100);
+  page.setLinkLost(true);
+  answers[0]('from before');
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([got, page.commits], [null, 0]);
+  page.setLinkLost(false);
+  await page.clock.advance(1000);
+  assert.strictEqual(answers.length, 2);
+  answers[1]('from after');
+  assert.strictEqual(await page.ended, 'committed');
+  assert.deepStrictEqual([got, page.commits], ['from after', 1]);
+
+  got = null;
+  answers.length = 0;
+  const cancelled = await ownMove(job);
+  await cancelled.clock.advance(100);
+  cancelled.window.solMoves.current().end('cancelled');
+  answers[0]('too late');
+  assert.strictEqual(await cancelled.ended, 'cancelled');
+  assert.deepStrictEqual([got, cancelled.commits], [null, 0]);
+});
+
+asyncCase('move: a page load cancelled while the link is asked about never loads', async () => {
+  const page = await ownMove(async (move, own) => {
+    own.window.appEvents.checkLink = async () => { own.window.solMoves.current().end('cancelled'); return true; };
+    await move.linkReady();
+    own.loaded = true;
+  });
+  assert.strictEqual(await page.ended, 'cancelled');
+  assert.strictEqual(page.loaded, undefined);
+});
+
+// ---- a page kept past midnight
+
+const PULSE = '/app/home/api/pulse';
+const clockAt = (page, iso) => page.window.JournalClock.setNow(() => Date.parse(iso));
+
+// A view of today drawn on the 1st, and out of use when the 2nd comes.
+async function keptOvernight(name = 'home', options = {}) {
+  const page = makePage({ pathname: `/app/${name}/`, ...options });
+  clockAt(page, '2026-01-01T12:00:00Z');
+  page.answerAll();
+  await page.boot(name);
+  page.setLinkLost(true);
+  clockAt(page, '2026-01-02T12:00:00Z');
+  return page;
+}
+
+asyncCase('new day: a page from another day takes this one before it is shown, and keeps the old one until then', async () => {
+  const page = await keptOvernight('home', { hosted: true });
+  assert.strictEqual(await page.describeView(), 'content', 'out of use it reads nothing');
+  const reads = page.server.of(PULSE).length;
+  page.server.answers.set(PULSE, null);
+  page.setLinkLost(false);
+  let state = null;
+  page.describeView().then((said) => { state = said; });
+  await page.clock.advance(1500);
+  assert.strictEqual(page.server.of(PULSE).length, reads + 1, 'read once, though the return and the app both ask');
+  assert.strictEqual(state, null, 'the app isn\'t told yesterday is ready');
+  let again = null;
+  page.describeView().then((said) => { again = said; });
+  await page.clock.advance(100);
+  assert.strictEqual(again, null, 'nor when it asks once more');
+  await page.clock.advance(20000);
+  assert.strictEqual(page.notice(), null, 'and a slow one says nothing');
+  assert.strictEqual(page.window.__views.home.disposes, 0);
+  assert.strictEqual(page.wanted.size, 0, 'nobody pressed anything, so no dialog');
+  const entries = page.history.length;
+  page.server.answers.set(PULSE, page.server.json({ n: 2 }));
+  await page.clock.advance(400);
+  assert.deepStrictEqual([state, again], ['content', 'content']);
+  assert.strictEqual(page.window.__views.home.draws.at(-1).n, 2);
+  assert.strictEqual(page.window.__views.home.mounts, 2);
+  assert.strictEqual(page.history.length, entries);
+  assert.strictEqual(page.location.pathname, '/app/home/');
+  assert.deepStrictEqual(page.record.assigned, []);
+  // The same day again is no new one.
+  const after = page.server.of(PULSE).length;
+  page.setLinkLost(true);
+  page.setLinkLost(false);
+  assert.strictEqual(await page.describeView(), 'content');
+  await page.clock.advance(400);
+  assert.strictEqual(page.server.of(PULSE).length, after);
+});
+
+asyncCase('new day: one that can\'t be read leaves the old one, says so, and is tried at the next return', async () => {
+  const page = await keptOvernight('home', { hosted: true });
+  page.server.answers.set(PULSE, (call) => call.respond(500, '{}'));
+  page.setLinkLost(false);
+  let state = null;
+  page.describeView().then((said) => { state = said; });
+  await page.clock.advance(20000);
+  assert.strictEqual(state, 'content');
+  assert.strictEqual(page.window.__views.home.disposes, 0);
+  assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+  page.answerAll({ pulse: { n: 3 } });
+  page.setLinkLost(true);
+  page.setLinkLost(false);
+  await page.clock.advance(400);
+  assert.strictEqual(page.window.__views.home.draws.at(-1).n, 3);
+  assert.strictEqual(page.notice(), null);
+});
+
+asyncCase('new day: a link lost while it is read ends it without a word, and the return starts it again', async () => {
+  const page = await keptOvernight('home', { hosted: true });
+  page.server.answers.set(PULSE, null);
+  page.setLinkLost(false);
+  let state = null;
+  page.describeView().then((said) => { state = said; });
+  await page.clock.advance(400);
+  page.setLinkLost(true);
+  await page.clock.advance(400);
+  assert.strictEqual(state, 'content', 'the app isn\'t left waiting');
+  assert.deepStrictEqual([page.notice(), page.wanted.size, page.window.solMoves.current()], [null, 0, null]);
+  assert.strictEqual(page.window.__views.home.disposes, 0);
+  page.answerAll({ pulse: { n: 4 } });
+  page.setLinkLost(false);
+  await page.clock.advance(400);
+  assert.strictEqual(page.window.__views.home.draws.at(-1).n, 4);
+});
+
+asyncCase('new day: a journal that is another build by morning is never loaded without a press', async () => {
+  const stale = {
+    'the page knows': (page) => page.setBuildChanged(true),
+    'its code says so': (page) => {
+      page.window.prepareView = () => Promise.reject(Object.assign(new Error('gone'), { reason: 'stale' }));
+    }
+  };
+  for (const [how, change] of Object.entries(stale)) {
+    const page = await keptOvernight('home', { hosted: true });
+    change(page);
+    page.setLinkLost(false);
+    let state = null;
+    page.describeView().then((said) => { state = said; });
+    await page.clock.advance(20000);
+    assert.strictEqual(state, 'content', how);
+    assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []], how);
+    assert.strictEqual(page.window.__views.home.disposes, 0, how);
+    assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed', `${how}: yesterday isn't passed off as today`);
+    page.pressNotice('try again');
+    await page.clock.advance(1000);
+    assert.strictEqual(page.record.assigned.length + page.record.reloads.length, 1, `${how}: the press loads it, once`);
+  }
+});
+
+asyncCase('new day: behind a real lock nothing is read, loaded or said, and the return after it takes the day', async () => {
+  const page = await keptOvernight('home', { hosted: true });
+  let answer = 'locked';
+  page.window.solDashboardLock = { covered: false, beforeNavigation: async () => answer };
+  const reads = page.server.of(PULSE).length;
+  page.setLinkLost(false);
+  assert.strictEqual(await page.describeView(), 'content');
+  await page.clock.advance(5000);
+  assert.strictEqual(page.server.of(PULSE).length, reads);
+  assert.deepStrictEqual([page.record.assigned, page.record.reloads, page.notice()], [[], [], null]);
+  assert.strictEqual(page.window.__views.home.disposes, 0);
+  answer = 'open';
+  page.answerAll({ pulse: { n: 5 } });
+  page.setLinkLost(true);
+  page.setLinkLost(false);
+  await page.clock.advance(400);
+  assert.strictEqual(page.window.__views.home.draws.at(-1).n, 5);
+});
+
+asyncCase('new day: a day the address names, a view of no day, and anything in hand all stay', async () => {
+  const field = (page, props) => {
+    const input = page.document.createElement('input');
+    Object.assign(input, { defaultValue: '', value: '', defaultChecked: false, checked: false }, props);
+    page.main().appendChild(input);
+  };
+  const inHand = {
+    'a form': (page) => page.main().appendChild(page.document.createElement('form')),
+    'typed text': (page) => field(page, { value: 'half a' }),
+    'a ticked box': (page) => field(page, { checked: true }),
+    'a dialog': (page) => {
+      const dialog = page.document.createElement('div');
+      dialog.setAttribute('data-convey-active-dialog', '');
+      page.document.body.appendChild(dialog);
+    },
+    'a move of the owner\'s': (page) => {
+      page.server.answers.set(DAY, null);
+      page.window.solRouter.navigate('/app/transcripts/20260102');
+    }
+  };
+  for (const [what, hold] of Object.entries(inHand)) {
+    const page = await keptOvernight();
+    hold(page);
+    page.setLinkLost(false);
+    await page.clock.advance(1000);
+    assert.deepStrictEqual([page.window.__views.home.mounts, page.window.__views.home.disposes], [1, 0], what);
+  }
+  const untouched = await keptOvernight();
+  field(untouched, { defaultValue: 'as it came', value: 'as it came' });
+  untouched.setLinkLost(false);
+  await untouched.clock.advance(1000);
+  assert.strictEqual(untouched.window.__views.home.mounts, 2);
+
+  const dated = makePage({ pathname: '/app/activities/20260101' });
+  clockAt(dated, '2026-01-01T12:00:00Z');
+  dated.answerAll();
+  dated.server.answers.set('/app/activities/api/day/20260101', dated.server.json({ day: '20260101' }));
+  await dated.boot('activities');
+  dated.setLinkLost(true);
+  assert.strictEqual(dated.location.pathname, '/app/activities/20260101');
+  clockAt(dated, '2026-01-02T12:00:00Z');
+  const asked = dated.server.of('/app/activities/api/day/20260101').length;
+  dated.setLinkLost(false);
+  await dated.clock.advance(1000);
+  assert.strictEqual(dated.window.__views.activities.mounts, 1);
+  assert.strictEqual(dated.server.of('/app/activities/api/day/20260101').length, asked);
+
+  // Body at its own address does take it. Activities puts its day there.
+  for (const [name, mounts] of [['body', 2], ['activities', 1]]) {
+    const page = await keptOvernight(name);
+    page.setLinkLost(false);
+    await page.clock.advance(1000);
+    assert.strictEqual(page.window.__views[name].mounts, mounts, name);
+  }
+  const week = await keptOvernight();
+  week.location.set('/app/home/week/20260101');
+  week.setLinkLost(false);
+  await week.clock.advance(1000);
+  assert.strictEqual(week.window.__views.home.mounts, 1);
+
+  const other = await keptOvernight('speakers');
+  other.setLinkLost(false);
+  await other.clock.advance(1000);
+  assert.strictEqual(other.window.__views.speakers.mounts, 1);
+});
+
+asyncCase('move: a staged view keeps its day, address and state until the next one is read', async () => {
+  const page = await stagedPage();
+  const next = '/app/body/api/day/20260103';
+  page.server.answers.set(next, null);
+  page.window.solRouter.navigate('/app/body/20260103');
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.pathname, '/app/body/20260102');
+  assert.strictEqual(page.window.SolViews.current().state, 'content');
+  assert.strictEqual(page.window.__bodyCtx.route.day, '20260102');
+  page.server.answers.set(next, page.server.json({ day: '20260103' }));
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.pathname, '/app/body/20260103');
+  assert.strictEqual(page.window.__bodyCtx.route.day, '20260103');
+  assert.deepStrictEqual(page.window.__views.body.draws, ['20260102', '20260103']);
+  assert.strictEqual(page.window.__views.body.mounts, 1);
+  assert.strictEqual(page.server.of(next).length, 1);
+});
+
+asyncCase('move: a view\'s own move writes its entry when it draws, and one that fails names what it was', async () => {
+  const page = await stagedPage();
+  const { move } = page.window.__bodyCtx;
+  const url = '/app/body/20260102?range=year';
+  const go = (label) => move(url, { label }, async (own) => {
+    const answer = await own.read('/app/body/api/year');
+    if (own.commit()) page.window.__drawn = answer.n;
+  });
+  const entries = page.history.entries.length;
+  page.server.answers.set('/app/body/api/year', (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
+  assert.strictEqual(await go('2026'), 'failed');
+  assert.strictEqual(page.location.search, '');
+  assert.strictEqual(page.notice().querySelector('p').textContent, 'couldn\'t open 2026');
+  page.server.answers.set('/app/body/api/year', page.server.json({ n: 7 }));
+  page.pressNotice('try again');
+  await page.clock.advance(50);
+  assert.strictEqual(page.window.__drawn, 7);
+  assert.strictEqual(page.location.search, '?range=year');
+  assert.strictEqual(page.history.entries.length, entries + 1);
+  assert.strictEqual(page.window.__bodyCtx.route.search, '?range=year');
+  // One nothing came of is not an entry.
+  assert.strictEqual(await move('/app/body/20260102?range=week', {}, async () => {}), 'cancelled');
+  assert.strictEqual(page.history.entries.length, entries + 1);
+});
+
+// ---- a change the lost link stopped
+
+asyncCase('change: on a known loss nothing is sent, the caller hears not_sent, and the owner is told where they pressed', async () => {
+  const page = makePage();
+  page.answerAll();
+  await page.boot('home');
+  const { window } = page;
+  page.setLinkLost(true);
+  const change = (send) => send().then(() => null, (error) => window.writeOutcome(error));
+  const sends = {
+    apiJson: () => window.apiJson('/app/x/api/save', { method: 'POST', body: '{}' }),
+    fetch: () => window.fetch('/app/x/api/save', { method: 'DELETE' })
+  };
+  for (const [why, send] of Object.entries(sends)) {
+    // Nobody pressed anything, so there is a line and no dialog.
+    assert.strictEqual(await change(send), 'not_sent', why);
+    assert.strictEqual(page.wanted.size, 0, why);
+    assert.strictEqual(page.notice().getAttribute('data-kind'), 'unsaved', why);
+    page.pressNotice('close');
+    page.later(2000);
+    // The owner's own press gets the dialog, which says it when it goes.
+    page.document.dispatchEvent({ type: 'click', target: page.document.getElementById('app-rail').querySelector('a') });
+    assert.strictEqual(await change(send), 'not_sent', why);
+    assert.strictEqual(page.wanted.size, 1, why);
+    const [entry] = page.wanted;
+    assert.strictEqual(entry.stopped, true, why);
+    assert.strictEqual(page.notice(), null, why);
+    page.wanted.clear();
+    entry.onReturn();
+    assert.strictEqual(page.notice().getAttribute('data-kind'), 'unsaved', why);
+    page.pressNotice('close');
+    page.later(2000);
+  }
+  assert.strictEqual(page.server.of('/app/x/api/save').length, 0);
+  // One that finds its own place again, and the PIN, are sent.
+  window.apiJson('/app/x/api/upload', { method: 'POST', body: '{}', resumes: true }).catch(() => {});
+  window.fetch('/app/x/api/upload', { method: 'PUT', body: 'x', resumes: true }).catch(() => {});
+  window.fetch('/api/dashboard-lock/unlock', { method: 'POST', body: '{}' }).catch(() => {});
+  await page.clock.advance(50);
+  assert.strictEqual(page.server.of('/app/x/api/upload').length, 2);
+  assert.strictEqual(page.server.of('/api/dashboard-lock/unlock').length, 1);
+  assert.strictEqual(page.notice(), null);
+  // Nothing that was stopped goes out by itself.
+  page.setLinkLost(false);
+  await page.clock.advance(60000);
+  assert.strictEqual(page.server.of('/app/x/api/save').length, 0);
+});
+
+asyncCase('change: a move pressed over a change that just failed to go stays put when the link returns', async () => {
+  const page = await heldMove();
+  page.window.solMoves.current().end('cancelled');
+  page.setLinkLost(true);
+  await page.window.apiJson('/app/x/api/save', { method: 'POST', body: '{}' }).catch(() => {});
+  page.server.answers.set(DAY, dayAnswer('20260102'));
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(3000);
+  page.setLinkLost(false);
+  await page.clock.advance(400);
+  assertHomeStands(page, 'the edit is still on the screen');
+  // Pressed again, it goes.
+  page.window.solRouter.navigate('/app/transcripts/20260102');
+  await page.clock.advance(400);
+  assert.ok(page.view('transcripts'));
 });
 
 // ---- transitions and prefetch
 
-asyncCase('transition: the swap waits for the next view\'s reads, at most 300 ms', async () => {
+asyncCase('transition: the swap waits for what the next view needs, and runs once it is here', async () => {
   const page = makePage({ transitions: true });
   page.answerAll();
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
+  page.server.answers.set('/app/transcripts/api/day/20260101', () => {});
   await page.boot('home');
   page.click('/app/transcripts/');
-  await page.clock.advance(200);
+  await page.clock.advance(5000);
   assert.ok(page.main().querySelector('.home'), 'the old view stays while the read is out');
-  await page.clock.advance(150);
-  assert.ok(page.main().querySelector('.tr'), 'swapped at 300 ms with the read still out');
-  assert.strictEqual(page.record.transitions, 1);
-  // A read that answers sooner swaps sooner.
-  answerDays(page);
-  page.click('/app/home/');
+  assert.strictEqual(page.record.transitions, 0);
+  page.server.pending('/app/transcripts/api/day/20260101').forEach((call) => dayAnswer('20260101')(call));
   await page.clock.advance(50);
-  assert.ok(page.main().querySelector('.home'));
+  assert.ok(page.main().querySelector('.tr'));
+  assert.strictEqual(page.record.transitions, 1);
+  assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101']);
 });
 
 asyncCase('prefetch: pressing or hovering on a rail entry fetches its code, never its data', async () => {
@@ -3132,22 +3871,20 @@ asyncCase('superseded: with view transitions, a move placed after a newer one ch
   assert.ok(page.main().querySelector('.body-shell') && !page.main().querySelector('.tr'));
 });
 
-asyncCase('superseded: without a transition, a place whose move ended disposes, inserts and mounts nothing', async () => {
+asyncCase('superseded: a view prepared for a move that ended disposes, inserts and mounts nothing', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
   await page.boot('home');
   const seen = recordMounts(page);
+  const app = page.window.solShellData.apps.find((candidate) => candidate.name === 'transcripts');
   const controller = new page.window.AbortController();
-  await page.window.mountWorkspaceFragment('/app/transcripts/workspace', {
-    appName: 'transcripts',
-    signal: controller.signal,
-    swap: async (place) => {
-      controller.abort();
-      return place();
-    },
+  const prepared = page.window.prepareView(app, {
+    html: FRAGMENTS['/app/transcripts/workspace'], path: '/app/transcripts/20260101', signal: controller.signal
   });
+  controller.abort();
   await page.clock.advance(400);
+  assert.strictEqual(await prepared, null);
   assert.ok(page.view('home'));
   assert.ok(page.main().querySelector('.home'), 'the markup on the page stays');
   assert.strictEqual(page.window.__views.home.disposes, 0);
@@ -3184,38 +3921,40 @@ asyncCase('superseded: a day step made while transcripts reads its open day keep
   assert.deepStrictEqual(seen, []);
 });
 
-asyncCase('superseded: a back press while transcripts reads its day is a move, and the leaving view writes no entry', async () => {
-  const page = makePage({ transitions: true });
+asyncCase('superseded: a back press while transcripts reads its day gives that move up, and search is as it was', async () => {
+  const page = makePage();
   page.answerAll();
   answerDays(page);
   answerSearch(page);
   let openDay = null;
   page.server.answers.set('/app/transcripts/api/open-day', (call) => { openDay = call; });
   await page.boot('home');
-  const frames = heldTransitions(page);
   page.click('/app/search/');
   await page.clock.advance(400);
-  frames.frame();
-  await page.clock.advance(400);
-  assert.ok(page.view('search'));
   const seen = recordMounts(page);
+  const views = page.window.__views.search;
   page.click('/app/transcripts/');
   await page.clock.advance(50);
-  // The leaving view's own entry is refused: the address is the move's.
+  assert.strictEqual(page.location.pathname, '/app/search/', 'search is still the page');
+  // It goes on working, so an entry of its own is written.
   page.window.solRouter.viewEntry('push', '/app/search/?q=alpha');
-  assert.strictEqual(page.location.pathname, '/app/transcripts/');
+  assert.strictEqual(page.location.search, '?q=alpha');
   await page.history.back();
   await page.clock.advance(50);
-  assert.strictEqual(page.location.pathname, '/app/search/');
+  assert.strictEqual(page.window.solMoves.current(), null);
+  assert.strictEqual(page.location.pathname + page.location.search, '/app/search/?q=alpha');
   if (!openDay.settled) dayAnswer('20260101')(openDay);
   await page.clock.advance(400);
-  frames.frame();
-  await page.clock.advance(400);
-  assert.ok(page.view('search'), 'back lands on search');
-  assert.strictEqual(page.location.pathname, '/app/search/');
+  assert.ok(page.view('search'));
   assert.strictEqual(page.window.__views.transcripts.mounts, 0);
-  assert.ok(!page.history.entries.some((entry) => entry.url.includes('/app/transcripts/2026')));
-  assert.deepStrictEqual(seen, [['search', '/app/search/']]);
+  assert.strictEqual(views.disposes, 0);
+  assert.ok(!page.history.entries.some((entry) => entry.url.includes('/app/transcripts/')));
+  assert.deepStrictEqual(seen, []);
+  // The next back is the view's own again.
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.pathname + page.location.search, '/app/search/');
+  assert.ok(page.view('search'));
 });
 
 asyncCase('superseded: across quick moves, back presses and open-day reads, every mount runs at its own address', async () => {
@@ -3235,15 +3974,21 @@ asyncCase('superseded: across quick moves, back presses and open-day reads, ever
     () => page.click('/app/body/'),
     () => frames.frame(),
     () => page.click('/app/search/'),
+    () => frames.frame(),
     () => page.click('/app/transcripts/'),
     () => page.history.back(),
     answerOpenDays,
     () => frames.frame(),
     () => page.click('/app/more/'),
+    () => frames.frame(),
     () => page.click('/app/transcripts/'),
     answerOpenDays,
     () => page.history.back(),
     () => frames.frame(),
+    () => page.click('/app/transcripts/'),
+    answerOpenDays,
+    () => frames.frame(),
+    () => page.history.back(),
     () => page.history.forward(),
     answerOpenDays,
     () => frames.frame(),
@@ -3257,61 +4002,63 @@ asyncCase('superseded: across quick moves, back presses and open-day reads, ever
     frames.frame();
     await page.clock.advance(400);
   }
-  assert.ok(seen.length >= 3, 'views mounted along the way');
+  assert.ok(seen.length >= 3, `views mounted along the way: ${JSON.stringify(seen)}`);
   assertOwnAddresses(seen);
   const now = page.window.SolViews.current();
   assert.ok(now && page.location.pathname.startsWith(`/app/${now.name}/`), 'the view on the page is the address\'s');
   assert.deepStrictEqual(page.record.assigned, []);
 });
 
-asyncCase('failed move: an open-day read that fails loads the page, and a failed fragment leaves the new view\'s error state', async () => {
-  // The day can't be read: the leaving view no longer owns the address, so
-  // the page loads it.
-  {
-    const page = makePage();
-    page.answerAll();
-    answerSearch(page);
-    page.server.answers.set('/app/transcripts/api/open-day', (call) => call.respond(500, 'no'));
-    await page.boot('home');
-    page.click('/app/search/');
-    await page.clock.advance(400);
-    page.click('/app/transcripts/');
-    await page.clock.advance(15000);
-    assert.deepStrictEqual(page.record.assigned, ['/app/transcripts/'], 'the address is loaded as a page');
-    assert.strictEqual(page.window.__views.transcripts.mounts, 0);
-  }
-  // The fragment can't be read: the error state is transcripts', at its
-  // address, with nothing of search still working behind it, and a reconnect
-  // reads transcripts again.
-  {
+asyncCase('failed move: an answer that can\'t be used leaves the view, its address and its work, says so, and try again starts over', async () => {
+  const open = '/app/transcripts/api/open-day';
+  const day = '/app/transcripts/api/day/20260101';
+  const fragment = '/app/transcripts/workspace';
+  const json = { 'content-type': 'application/json' };
+  const broken = {
+    'the day to open can\'t be read': [open, (call) => call.respond(500, 'no')],
+    'there is no day to open': [open, (call) => call.respond(200, '{}', json)],
+    'the markup can\'t be read': [fragment, (call) => call.respond(500, 'no')],
+    'the day answers 500': [day, (call) => call.respond(500, '{}', json)],
+    'the day answers 404': [day, (call) => call.respond(404, '{"error":"no such day"}', json)],
+    'the day answers with a page': [day, (call) => call.respond(200, '<!doctype html><p>sign in</p>', { 'content-type': 'text/html' })],
+    'the day answers with nothing': [day, (call) => call.respond(200, '', json)],
+    'the day answers null': [day, (call) => call.respond(200, 'null', json)]
+  };
+  for (const [why, [address, answer]] of Object.entries(broken)) {
     const page = makePage();
     page.answerAll();
     answerDays(page);
     answerSearch(page);
-    page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-    const fragment = heldFragment(page, '/app/transcripts/workspace');
+    page.server.answers.set(open, page.server.json({ day: '20260101' }));
     await page.boot('home');
-    page.click('/app/search/');
+    page.window.solRouter.navigate('/app/search/?q=alpha');
     await page.clock.advance(400);
-    const before = page.window.__views.search.disposes;
+    const search = page.window.__views.search;
+    const entries = page.history.entries.length;
+    const right = page.server.answers.get(address);
+    page.server.answers.set(address, answer);
     page.click('/app/transcripts/');
-    await page.clock.advance(50);
-    // The early read and its ordinary retry both fail.
-    for (let i = 0; i < 3 && !page.main().querySelector('.surface-state-retry'); i += 1) {
-      fragment.calls.filter((call) => !call.settled).forEach((call) => call.respond(500, 'no'));
-      await page.clock.advance(4000);
-    }
-    assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
-    assert.ok(page.main().querySelector('.surface-state-retry'), 'the error state, with try again');
-    assert.strictEqual(page.window.SolViews.current(), null, 'search is no longer mounted');
-    assert.strictEqual(page.window.__views.search.disposes, before + 1);
+    await page.clock.advance(15000);
+    assert.ok(page.view('search'), why);
+    assert.strictEqual(search.disposes, 0, why);
+    assert.strictEqual(page.location.pathname + page.location.search, '/app/search/?q=alpha', why);
+    assert.strictEqual(page.history.entries.length, entries, why);
+    assert.strictEqual(page.window.__views.transcripts.mounts, 0, why);
+    assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []], why);
+    assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed', why);
+    // A connect has nothing to put right: the view that is there is fine.
     page.setConnected(false);
     page.setConnected(true);
-    await page.clock.advance(50);
-    fragment.release();
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), 'the reconnect read transcripts again');
-    assert.deepStrictEqual(page.record.assigned, []);
+    assert.ok(page.view('search'), why);
+    page.server.answers.set(address, right);
+    page.pressNotice('try again');
+    assert.strictEqual(page.notice(), null, why);
+    await page.clock.advance(400);
+    assert.ok(page.view('transcripts'), why);
+    assert.strictEqual(page.location.pathname, '/app/transcripts/20260101', why);
+    assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101'], why);
+    assert.strictEqual(search.disposes, 1, why);
   }
 });
 
@@ -3793,14 +4540,12 @@ asyncCase('sources and support: between each other, back and forward stay in the
   page.history.forward();
   await page.clock.advance(400);
   assert.ok(page.view('sources'));
-  const event = page.click('/app/health/');
-  assert.ok(!event.defaultPrevented, 'health is the browser\'s');
-  assert.deepStrictEqual(page.record.assigned, ['/app/health/'], 'sources → health is a page load');
+  await page.loads('/app/health/');
 
   const settings = makePage({ pathname: '/app/settings/' });
   settings.answerAll();
   await settings.boot('settings');
-  assert.strictEqual(settings.window.solRouter.navigate('/app/support/'), false, 'settings → support is a page load');
+  await settings.loads('/app/support/', () => settings.window.solRouter.navigate('/app/support/'));
   assert.deepStrictEqual(settings.window.__scriptErrors, []);
 });
 
@@ -3868,14 +4613,13 @@ asyncCase('network: a back or forward onto a ?pair= entry stays in the page and 
   await page.clock.advance(400);
   assert.ok(page.window.__views.network.pairStarts === 1, 'no in-page arrival opens it');
   assert.deepStrictEqual(page.record.assigned, [], 'all in the page');
-  const event = page.click('/app/settings/');
-  assert.ok(!event.defaultPrevented, 'network → settings is the browser\'s');
+  await page.loads('/app/settings/');
   const health = makePage({ pathname: '/app/health/' });
   health.answerAll();
   await health.boot('health');
-  assert.strictEqual(health.window.solRouter.navigate('/app/network/#devices'), false, 'health → network is a page load');
+  await health.loads('/app/network/#devices', () => health.window.solRouter.navigate('/app/network/#devices'));
   for (const href of ['/app/link/', '/app/devices']) {
-    assert.strictEqual(page.window.solRouter.navigate(href), false, `${href} is the browser's`);
+    await page.loads(href, () => page.window.solRouter.navigate(href));
   }
   assert.deepStrictEqual(page.window.__scriptErrors, []);
 });
@@ -4031,9 +4775,7 @@ asyncCase('agents: its own #memories link is left to the browser and opens in pl
   assert.ok(page.window.__views.agents.mounts === mounts, 'no new mount');
   assert.ok(page.history.state.solRoute.id === page.window.solRouter.held().entryId, 'the cleared entry is the router\'s');
   for (const href of ['/app/settings#trash', '/app/settings/?facet=work']) {
-    const before = page.record.assigned.length;
-    page.click(href);
-    assert.ok(page.record.assigned.length === before + 1, `${href} is a page load`);
+    await page.loads(href);
   }
   page.click('/app/entities/');
   await page.clock.advance(400);

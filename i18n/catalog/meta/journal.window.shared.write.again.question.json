@@ -1,0 +1,16 @@
+{
+  "description": "Asked in a small dialog, in any dashboard view, when the owner presses add, delete, start, connect or a setting, and an earlier change to the same thing got no answer from the journal. The earlier one may already have been made or may still be made; the page can't tell. 'the new change' is the one the owner just pressed for: saying yes sends it, and both may then happen. Keep the two changes clearly apart.",
+  "context": "Journal window, any view. The dialog's heading, above a cancel button and the button that makes the new change.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f86878e3e782617bf44f442f54063254f1208317928d624143c31d03d583f1a",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

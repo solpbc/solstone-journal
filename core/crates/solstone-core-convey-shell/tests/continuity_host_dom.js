@@ -308,6 +308,19 @@ test('settled: a PIN set while the page was hidden is found before anything is s
   assert.deepStrictEqual(page.settled().map((message) => message.state), ['content', 'locked']);
 });
 
+test('lock: an answer from another journal lets go of every unanswered change, and one from the same journal of none', async () => {
+  const page = makePage({ pin: true, grant: true });
+  let dropped = 0;
+  page.window.SolWrites = { dropAll() { dropped += 1; }, lock() {} };
+  await page.clock.advance(0);
+  Object.assign(page.policy, { revision: 'r2' });
+  await page.window.solDashboardLock.refresh();
+  assert.strictEqual(dropped, 0);
+  Object.assign(page.policy, { journal_id: 'two', revision: 'r3' });
+  await page.window.solDashboardLock.refresh();
+  assert.strictEqual(dropped, 1);
+});
+
 test('settled: a policy that can\'t be read is said once, then answered when a later read proves it', async () => {
   for (const [name, end, wait] of [['failed', (call) => call.fail(), 0], ['refused', (call) => call.respond(500), 0], ['no answer', () => {}, 5000]]) {
     const page = makePage({ start: state(1, 'visible') });

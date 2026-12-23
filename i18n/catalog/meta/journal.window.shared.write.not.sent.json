@@ -1,0 +1,16 @@
+{
+  "description": "Shown beside a control in any dashboard view when the owner's change never left the page because the connection to the journal was down. Nothing was sent and it won't be sent by itself. The owner can press the control again.",
+  "context": "Journal window, any view. A short line under a control or in a notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c986062539a8151bcd2e0e39b38839663bdbce3aa756e40764179dd07f1720c9",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

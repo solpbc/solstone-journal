@@ -1,0 +1,21 @@
+{
+  "description": "Shown over the view the owner is on while the next one is slow to load.",
+  "context": "Journal window. view is the name of the view being opened, as the navigation shows it, such as map, today or more. A cancel button stands beside it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "view",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3b7f221e1c70c43f6888c0b9dfc3c1253273f65aece1473892b50ad72d57755b",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -659,7 +659,13 @@ function createHarness(options = {}) {
   vm.runInContext(read('mount-workspace.js'), context, { filename: 'mount-workspace.js' });
   // The bundle's read store, view contract and router, in its order: the
   // shell's boot takes an undated address's day through the router.
-  for (const name of ['store.js', 'views.js', 'router.js']) {
+  window.writeOutcome ??= (error, { refused } = {}) => {
+    if (error.outcome) return error.outcome;
+    const named = typeof refused === 'function' ? refused(error) : (refused || []).includes(error.reasonCode);
+    return named ? 'refused' : 'unknown';
+  };
+  window.readOutcome ??= () => 'failed';
+  for (const name of ['store.js', 'moves.js', 'views.js', 'writes.js', 'router.js']) {
     vm.runInContext(read(name), context, { filename: name });
   }
   if (options.boot) {
@@ -2175,7 +2181,7 @@ asyncCase('view readiness reports once per mount, re-arms, and rejects stale rep
 });
 
 asyncCase('a redirected fragment is followed as a page, never mounted', async () => {
-  const h = createHarness({boot: true, fetchResponses: {
+  const h = createHarness({boot: true, api: true, fetchResponses: {
     '/app/home/workspace': {status: 200, redirected: true, url: 'http://localhost/init', body: '<html><body>setup</body></html>'},
   }});
   const target = h.document.getElementById('main-content');
@@ -2654,6 +2660,7 @@ asyncCase('websocket recovery live announcement is not overwritten by status_pan
   };
   harness.context.fetch = harness.window.fetch;
   harness.window.setInterval = () => 0;
+  harness.window.clearInterval = () => {};
   const timers = [];
   const realSetTimeout = harness.window.setTimeout;
   const realClearTimeout = harness.window.clearTimeout;
@@ -2677,12 +2684,12 @@ asyncCase('websocket recovery live announcement is not overwritten by status_pan
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
   await new Promise((r) => setTimeout(r, 30));
 
-  // Trigger disconnect and fire the 5s modal open timer.
+  // Lose the link, and press something that waits for it.
   sources[0].readyState = 2;
   sources[0].onerror({ type: 'error' });
-  const modalTimer = timers.find((t) => t.ms === 5000 && !t.cleared);
-  assert.ok(modalTimer, '5s reconnect modal timer scheduled');
-  modalTimer.fn();
+  await new Promise((r) => setTimeout(r, 30));
+  harness.window.appEvents.want(() => {});
+  await new Promise((r) => setTimeout(r, 450));
   assert.ok(harness.document.getElementById('reconnect-modal'), 'reconnect modal opened');
 
   // Reconnect and allow status_pane to finish refreshing /api/system/status into #status-live-region.

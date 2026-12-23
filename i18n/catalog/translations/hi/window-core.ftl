@@ -3485,6 +3485,14 @@ journal.window.shared.app.notification.title = सूचना
 
 journal.window.shared.app.request.failed = यह काम नहीं हुआ। थोड़ी देर में फिर कोशिश करें।
 
+journal.window.shared.write.unconfirmed = इस बदलाव की पुष्टि नहीं हो सकी। हो सकता है यह पहले ही हो चुका हो, इसलिए फिर कोशिश करने से पहले जाँचें।
+
+journal.window.shared.write.not.sent = यह बदलाव भेजा नहीं गया। फिर कोशिश करें।
+
+journal.window.shared.write.again.question = यहाँ किए गए एक पिछले बदलाव की पुष्टि नहीं हो सकी। हो सकता है वह पहले ही हो चुका हो, या अब भी हो जाए। क्या फिर भी नया बदलाव करना है?
+
+journal.window.shared.write.again.action = नया बदलाव करें
+
 journal.window.shared.app.visible.text.click.to.copy = (कॉपी करने के लिए क्लिक करें)
 
 journal.window.shared.app.visible.text.copied = (कॉपी हो गया)
@@ -3838,6 +3846,16 @@ journal.window.shared.import.item.text.unavailable = कोई टेक्स�
 journal.window.shared.mount.workspace.button.label.try.again = फिर कोशिश करें
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = यह हिस्सा लोड नहीं हो सका
+
+journal.window.shared.move.opening.view = { $view } व्यू खुल रहा है…
+
+journal.window.shared.move.opening.place = { $place } खुल रहा है…
+
+journal.window.shared.move.failed.view = { $view } व्यू नहीं खुल सका
+
+journal.window.shared.move.failed.place = { $place } नहीं खुल सका
+
+journal.window.shared.change.not.saved = आपका बदलाव सहेजा नहीं गया। जर्नल से कनेक्शन फिर बनने पर इसे दोबारा करें।
 
 
 journal.window.shared.question.visible.text.cancel = रद्द करें

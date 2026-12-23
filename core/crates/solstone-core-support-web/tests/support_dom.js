@@ -13,6 +13,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { loadMoves } = require('../../solstone-core-convey-shell/tests/moves_dom.js');
 
 const crateDir = path.join(__dirname, '..');
 const shellDir = path.join(crateDir, '../solstone-core-convey-shell/assets/static');
@@ -145,6 +146,7 @@ function makePage(env) {
     setTimeout, clearTimeout,
   });
   vm.runInContext(fs.readFileSync(path.join(shellDir, 'store.js'), 'utf8'), context);
+  loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shellDir, 'views.js'), 'utf8'), context);
   const page = {
     window, doc, main, errors,
@@ -186,10 +188,11 @@ function makePage(env) {
     p.loadReportFlow();
     p.place();
     const keys = p.windowKeys();
+    const listeners = p.window.listenerCount() + p.doc.listenerCount();
     p.loadScript();
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global at load');
     assert.strictEqual(p.button().listenerCount(), 0, 'no listener on the button at load');
-    assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), 0, 'no page listener at load');
+    assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), listeners, 'no page listener at load');
     assert.strictEqual(p.window.SolViews.registered('support'), true, 'it registers');
     p.button().click();
     assert.strictEqual(p.reports.length, 0, 'the button does nothing before a mount');

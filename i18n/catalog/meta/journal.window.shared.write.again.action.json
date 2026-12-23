@@ -1,0 +1,16 @@
+{
+  "description": "The button that says yes to 'make the new change anyway?'. It sends the change the owner just pressed for, not the earlier one.",
+  "context": "Journal window, any view. A button beside cancel, in the dialog about an earlier change that couldn't be confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2c4258ddac1b88f8575d9d5813db943611fda1dbd80c2f4efd1da214a3aecea7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

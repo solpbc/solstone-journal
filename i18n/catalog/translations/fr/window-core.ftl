@@ -3514,6 +3514,14 @@ journal.window.shared.app.notification.title = Notification
 
 journal.window.shared.app.request.failed = ça n’a pas fonctionné. réessaie dans un instant.
 
+journal.window.shared.write.unconfirmed = impossible de confirmer ce changement. il est peut-être déjà fait, alors vérifie avant de réessayer.
+
+journal.window.shared.write.not.sent = ce changement n’a pas été envoyé. réessaie.
+
+journal.window.shared.write.again.question = impossible de confirmer un changement précédent ici. il est peut-être déjà passé, ou peut encore passer. faire quand même le nouveau changement ?
+
+journal.window.shared.write.again.action = faire le nouveau changement
+
 journal.window.shared.app.visible.text.click.to.copy = (cliquer pour copier)
 
 journal.window.shared.app.visible.text.copied = (copié)
@@ -3897,6 +3905,16 @@ journal.window.shared.import.item.text.unavailable = aucun texte disponible
 journal.window.shared.mount.workspace.button.label.try.again = réessayer
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = impossible de charger cette section
+
+journal.window.shared.move.opening.view = ouverture de la vue { $view }…
+
+journal.window.shared.move.opening.place = ouverture en cours : { $place }…
+
+journal.window.shared.move.failed.view = impossible d’ouvrir la vue { $view }
+
+journal.window.shared.move.failed.place = impossible d’ouvrir { $place }
+
+journal.window.shared.change.not.saved = ta modification n’a pas été enregistrée. refais-la quand la connexion à ton journal sera rétablie.
 
 
 journal.window.shared.question.visible.text.cancel = annuler
