@@ -1411,6 +1411,14 @@ const places = {
 v8.setFlagsFromString('--expose-gc');
 const clearPages = vm.runInNewContext('gc');
 
+// A case that waits for something that never comes would end the run quietly.
+let ended = false;
+process.on('exit', (code) => {
+  if (ended || code) return;
+  console.error('stopped before the last case ended');
+  process.exitCode = 1;
+});
+
 (async () => {
   const only = process.argv[3];
   let ran = 0;
@@ -1423,5 +1431,6 @@ const clearPages = vm.runInNewContext('gc');
   }
   if (!ran) throw new Error('no case ran');
   if (failures) { console.error(`${failures} of ${ran} failed`); process.exit(1); }
+  ended = true;
   console.log(`${ran} link loss and reading place cases passed`);
 })().catch((error) => { console.error(error); process.exit(1); });

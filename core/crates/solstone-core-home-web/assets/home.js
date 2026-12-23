@@ -5,10 +5,25 @@
   // Home on the view contract: everything below runs when home is mounted,
   // and what it adds to the page goes when it is disposed. Home reads again
   // on the stream's reconnect by itself (connectionRecovery).
-  window.SolViews.register('home', { rereadsOnReconnect: true, mount: mountHome });
+  window.SolViews.register('home', { rereadsOnReconnect: true, needs, mount: mountHome });
 
-  function accountTimeFromFragment() {
-    return window.location.hash?.match(/^#today=(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)?.[1];
+  const WEEK_PAGE = '/app/home/week/';
+  const ORIGINALS_PAGE = '/app/home/originals/';
+
+  function accountTimeFromFragment(hash = window.location.hash) {
+    return hash?.match(/^#today=(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)?.[1];
+  }
+
+  const accountQueryAt = (time) => (time ? '?today=' + time : '');
+  const pulseUrl = (time) => '/app/home/api/pulse' + accountQueryAt(time);
+  const weekStem = (pathname) => (pathname.startsWith(WEEK_PAGE) ? pathname.slice(WEEK_PAGE.length).split('/')[0] : '');
+
+  // A week and the originals are pages of home that read only their own.
+  async function needs(route, read) {
+    const stem = weekStem(route.pathname);
+    if (stem) await window.HomeWeek.needs(stem, read);
+    else if (route.pathname.startsWith(ORIGINALS_PAGE)) await window.HomeOriginals.needs(read);
+    else await read(pulseUrl(accountTimeFromFragment(route.hash)));
   }
 
   // Text above the passage being read can change height at any time: a status
@@ -200,16 +215,17 @@
     const reportHomeReady = ctx.ready;
 
     const accountTime = accountTimeFromFragment();
-    const accountQuery = accountTime ? '?today=' + accountTime : '';
-    const PULSE_URL = '/app/home/api/pulse' + accountQuery;
+    const accountQuery = accountQueryAt(accountTime);
+    const PULSE_URL = pulseUrl(accountTime);
     const BRIEFING_URL = '/app/home/api/briefing' + accountQuery;
     const FIRST_MINUTES_URL = '/app/home/api/first-minutes';
     const AGENTS_STATE_URL = '/app/agents/api/state';
     const SHELL_BADGES_URL = '/api/shell/badges';
     const SYSTEM_RESTART_URL = '/api/system/restart';
+    const RESTART_WAIT_MS = 30000;
+    const RESTART_LOOK_MS = 3000;
     const SETUP_ACTION_URL = '/init/api/action';
     const LANGUAGE_NOTE_URL = '/app/home/api/language-note';
-    const ORIGINALS_PAGE = '/app/home/originals/';
     // The page's sections in the order they stand. A live refresh that brings a
     // section back inserts it after whichever of these is already there.
     const SURFACE_ORDER = ['vitals', 'ready-to-shape', 'getting-started', 'account', 'pair', 'welcome'];
@@ -310,6 +326,8 @@
     let agentsRequest = null;
     let downloadTimer = null;
     let speechRetryInFlight = false;
+    let speechRetryError = '';
+    let speechRetryFor = null; // the attempt it's about
 
     function esc(value) {
       return String(value ?? '')
@@ -1907,6 +1925,7 @@
               html += '<div class="pulse-download" data-download="speech" data-download-state="' + esc(state) + '">'
                 + `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.the.speech.model.didn.t.finish')}</p>`
                 + retry
+                + (speechRetryError && (dl.speech.attempt_id ?? null) === speechRetryFor ? '<p role="alert">' + esc(speechRetryError) + '</p>' : '')
                 + '</div>';
             }
           }
@@ -2118,29 +2137,48 @@
       return agentsRequest;
     }
 
-    function handleSpeechRetry(button) {
-      if (speechRetryInFlight) return;
+    // Why a change on this page didn't go through, or that nobody can say.
+    function unmadeText({ state, error }) {
+      return window.SolWrites.unsettledText(state)
+        || (typeof error?.serverMessage === 'string' ? error.serverMessage.trim() : '');
+    }
+
+    // Starting the download again is a new attempt with its own id, so a read
+    // tells whether it began.
+    async function handleSpeechRetry(button) {
+      if (speechRetryInFlight || typeof ctx.write !== 'function') return;
       speechRetryInFlight = true;
+      speechRetryError = '';
       if (button) button.disabled = true;
-      if (typeof ctx.read !== 'function') {
-        speechRetryInFlight = false;
-        if (button) button.disabled = false;
-        return;
-      }
-      ctx.read(SETUP_ACTION_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'retry_speech_download' }),
-        noAuthRedirect: true,
-      })
-        .then(function () {
-          speechRetryInFlight = false;
+      const attempt = (setup) => setup?.downloads?.speech?.attempt_id ?? null;
+      const before = attempt(setupPayload);
+      const result = await window.SolWrites.settle(ctx, {
+        subject: 'speech download',
+        intent: 'retry_speech_download',
+        kind: 'speech-download',
+        refused: ['init_local_only', 'restore_pending', 'invalid_request', 'invalid_operation_for_state', 'status_unreadable', 'lease_unavailable'],
+        send: () => ctx.write(SETUP_ACTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'retry_speech_download' }),
+          noAuthRedirect: true,
+        }),
+        check: () => ctx.read(FIRST_MINUTES_URL, { fresh: true, noAuthRedirect: true }),
+        shown: (read) => attempt(read?.setup) !== null && attempt(read.setup) !== before,
+        late: () => {
+          speechRetryError = '';
           readFirstMinutes();
-        })
-        .catch(function () {
-          speechRetryInFlight = false;
-          if (button) button.disabled = false;
-        });
+        },
+      });
+      if (result.state === 'dropped') return;
+      speechRetryInFlight = false;
+      if (result.state !== 'saved') {
+        speechRetryError = unmadeText(result);
+        speechRetryFor = before;
+        if (button) button.disabled = false;
+        updateGettingStartedSurface();
+      }
+      readFirstMinutes();
     }
 
     function handleCopyAgentCommand(button) {
@@ -2164,35 +2202,57 @@
       button.innerHTML = window.JournalI18n.renderHtml('journal.window.agents.visible.text.copied');
     }
 
-    function handleSecurityRestart(button) {
-      if (securityRestartInFlight) return;
+    const waitsForRestart = (status) => (Array.isArray(status?.security?.flags) ? status.security.flags : [])
+      .some((flag) => flag?.restart === true);
+
+    // The restart ends the very process that would answer, so no reply is the
+    // usual one. The journal has restarted once it no longer asks for it, which
+    // the first reads may still do: it goes down a moment later.
+    async function handleSecurityRestart(button) {
+      if (securityRestartInFlight || typeof ctx.write !== 'function') return;
       securityRestartInFlight = true;
       securityRestartError = '';
       if (button) button.disabled = true;
       if (lastSecurityPayload) renderSecurity(lastSecurityPayload);
-      if (typeof ctx.read !== 'function') {
-        securityRestartInFlight = false;
-        if (button) button.disabled = false;
+      const until = Date.now() + RESTART_WAIT_MS;
+      let answered = false;
+      const status = () => ctx.read('/api/system/status', { fresh: true, noAuthRedirect: true });
+      const result = await window.SolWrites.settle(ctx, {
+        subject: 'restart',
+        intent: 'restart',
+        kind: 'restart',
+        send: () => ctx.write(SYSTEM_RESTART_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+          noAuthRedirect: true,
+        }).catch((error) => {
+          answered = Boolean(error?.status);
+          throw error;
+        }),
+        check: async () => {
+          let now = await status();
+          while (!answered && waitsForRestart(now) && Date.now() < until) {
+            await new Promise((resolve) => ctx.setTimeout(resolve, RESTART_LOOK_MS));
+            now = await status();
+          }
+          return now;
+        },
+        shown: (now) => isPlainObject(now?.security) && !waitsForRestart(now),
+        late: () => {
+          securityRestartError = '';
+          readSecurity({ fresh: true });
+        },
+      });
+      if (result.state === 'dropped') return;
+      securityRestartInFlight = false;
+      if (result.state === 'saved') {
+        readSecurity({ fresh: true });
         return;
       }
-      ctx.read(SYSTEM_RESTART_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-        noAuthRedirect: true,
-      })
-        .then(function () {
-          securityRestartInFlight = false;
-          readSecurity();
-        })
-        .catch(function (error) {
-          securityRestartInFlight = false;
-          const msg = (typeof error?.serverMessage === 'string' && error.serverMessage.trim())
-            || '';
-          securityRestartError = msg;
-          if (lastSecurityPayload) renderSecurity(lastSecurityPayload);
-          else if (button) button.disabled = false;
-        });
+      securityRestartError = unmadeText(result);
+      if (lastSecurityPayload) renderSecurity(lastSecurityPayload);
+      else if (button) button.disabled = false;
     }
 
     function narrativeScope(pulse) {
@@ -3724,8 +3784,8 @@
     function dismissLanguageNote() {
       languageNoteDismissed = true;
       renderLanguageNote(null);
-      if (typeof ctx.read !== 'function') return;
-      ctx.read(LANGUAGE_NOTE_URL, { method: 'PUT', noAuthRedirect: true }).catch(function (error) {
+      if (typeof ctx.write !== 'function') return;
+      ctx.write(LANGUAGE_NOTE_URL, { method: 'PUT', noAuthRedirect: true }).catch(function (error) {
         logError(error, 'home: language note dismissal was not saved');
       });
     }
@@ -3790,8 +3850,8 @@
       if (!root || !surface) return;
       homeInitialized = true;
       const pathname = window.location.pathname || '';
-      if (pathname.startsWith('/app/home/week/')) {
-        const stem = pathname.replace(/^\/app\/home\/week\/?/, '').split('/')[0];
+      if (pathname.startsWith(WEEK_PAGE)) {
+        const stem = weekStem(pathname);
         if (stem && window.HomeWeek) {
           window.HomeWeek.mount(ctx, stem);
         }
@@ -3807,9 +3867,10 @@
       isFirstPage = true;
       place = keepPlace(ctx, root);
       ctx.on(window, 'hashchange', function () {
-        // The browser owns same-path fragment changes. Reload only if the
-        // account clock changes, so reads from the old mount cannot win.
-        if (window.location.pathname === pathname && accountTimeFromFragment() !== accountTime) {
+        // The browser owns same-path fragment changes. Start afresh only if
+        // the account clock changes, so reads from the old mount cannot win.
+        if (window.location.pathname === pathname && accountTimeFromFragment() !== accountTime
+            && !window.solRouter?.navigate?.(window.location.href)) {
           window.location.reload();
         }
       });

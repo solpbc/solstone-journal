@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { withViewRuntime, EXPORT_ANCHOR } = require('./view_runtime');
+const { withWrites, writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
 
 const manifestDir = process.argv[2];
 if (!manifestDir) throw new Error('manifest directory required');
@@ -384,6 +385,7 @@ source = source.replace(
     readFirstMinutes,
     readAgents,
     handleSpeechRetry,
+    renderSecurity,
     updateGettingStartedSurface,
     initHome,
     setSurface: (s) => { surface = s; },
@@ -410,6 +412,7 @@ source = source.replace(
   };
 ${EXPORT_ANCHOR}`,
 );
+source = `${writesSource}\n(${withWrites})(window);\n${source}`;
 
 const doc = new DOMDocument();
 const rootEl = doc.createElement('div');
@@ -484,6 +487,12 @@ const win = { createViewReady: () => () => {},
 };
 win.window = win;
 doc.defaultView = win;
+win.appEvents = { linkLost: () => false, onLink: () => () => {} };
+win.solContinuity = { resting: () => false, onReturn: () => () => {} };
+win.readOutcome = () => 'transient';
+win.writeOutcome = (error, { refused = [] }) => (refused.includes(error.reasonCode) ? 'refused' : 'unknown');
+const questions = [];
+win.SolQuestion = { ask: async (question) => { questions.push(question); return false; } };
 
 vm.runInNewContext(withViewRuntime(source), {
   window: win,
@@ -509,6 +518,7 @@ const {
   readFirstMinutes,
   readAgents,
   handleSpeechRetry,
+  renderSecurity,
   updateGettingStartedSurface,
   initHome,
   setSurface,
@@ -520,6 +530,10 @@ const {
 assert(renderPulse, 'renderPulse exported');
 setSurface(surface);
 setRoot(rootEl);
+
+async function settled() {
+  for (let i = 0; i < 6; i += 1) await new Promise((resolve) => setImmediate(resolve));
+}
 
 async function runTests() {
   // 1. STEP 1 BASELINE TEST:
@@ -1165,7 +1179,7 @@ async function runTests() {
   apiRequests.length = 0;
   apiResolver = (url, options) => {
     if (url === '/init/api/action') {
-      return Promise.reject(new Error('500 server error'));
+      return Promise.reject(Object.assign(new Error('no'), { status: 409, reasonCode: 'invalid_operation_for_state' }));
     }
     return Promise.resolve({});
   };
@@ -1178,10 +1192,99 @@ async function runTests() {
   assert.strictEqual(apiRequests[0].noAuthRedirect, true);
   assert.deepStrictEqual(apiRequests[0].body, { action: 'retry_speech_download' });
 
-  // Flush rejection
-  await Promise.resolve();
-  await Promise.resolve();
+  await settled();
   assert(!speechRetryBtn.disabled, 'button re-enabled after non-2xx POST');
+
+  // The download can have started before the error: a read tells, by its id.
+  const speech = (attempt, state = 'error') => ({
+    window_open: true, devices_known: true, devices: [], checks: { phone: false, thinking: true },
+    setup: { downloads: { speech: { state, attempt_id: attempt } }, actions: true },
+  });
+  const retrySpeech = async (after, error) => {
+    let made = false;
+    apiRequests.length = 0;
+    const now = speech('one');
+    setState({ firstMinutesPayload: now, setupPayload: now.setup, speechRetryInFlight: false });
+    renderPulse(welcomePulse);
+    apiResolver = (url, options) => {
+      if (url === '/init/api/action') { made = true; return Promise.reject(error); }
+      return Promise.resolve(url === '/app/home/api/first-minutes' ? (made ? after : now) : {});
+    };
+    surface.querySelector('[data-speech-retry]').click();
+    await settled();
+    return apiRequests.filter((one) => one.url === '/init/api/action').length;
+  };
+  const unsure = win.SolWrites.unsettledText('unconfirmed');
+  const speechText = () => surface.querySelector('[data-download="speech"]')?.innerHTML || '';
+  assert.strictEqual(await retrySpeech(speech('two', 'downloading'), new TypeError('Failed to fetch')), 1);
+  assert(!surface.querySelector('[data-speech-retry]'), 'it has started, so there is nothing to retry');
+  assert(!speechText().includes(unsure));
+  assert.strictEqual(await retrySpeech(speech('one'), Object.assign(new Error('no'), { status: 500 })), 1);
+  assert(speechText().includes(unsure), speechText());
+  surface.querySelector('[data-speech-retry]').click();
+  await settled();
+  assert.strictEqual(questions.length, 1, 'a second download is the owner\'s to ask for');
+  assert.strictEqual(apiRequests.filter((one) => one.url === '/init/api/action').length, 1);
+
+  // The page locked before the answer: after the lock the button works again,
+  // and the page doesn't say that nothing began.
+  apiResolver = (url) => (url === '/init/api/action' ? new Promise(() => {})
+    : Promise.resolve(url === '/app/home/api/first-minutes' ? speech('one') : {}));
+  setState({ firstMinutesPayload: speech('one'), setupPayload: speech('one').setup, speechRetryInFlight: false });
+  renderPulse(welcomePulse);
+  win.SolQuestion.ask = async () => true;
+  surface.querySelector('[data-speech-retry]').click();
+  await settled();
+  assert(surface.querySelector('[data-speech-retry]').disabled);
+  win.SolWrites.lock();
+  doc.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+  await settled();
+  assert(!surface.querySelector('[data-speech-retry]').disabled, 'usable after the lock');
+  assert(speechText().includes(unsure), speechText());
+  setState({ firstMinutesPayload: speech('two'), setupPayload: speech('two').setup });
+  renderPulse(welcomePulse);
+  assert(!speechText().includes(unsure), 'nothing is unsure about a later try that failed');
+
+  // A restart ends the process that would answer. The page waits for the
+  // journal to be back and not to ask for it any more, and sends nothing else.
+  const banner = doc.createElement('section');
+  banner.id = 'security-banner';
+  rootEl.appendChild(banner);
+  const flagged = { security: { state: 'ok', flags: [{ subject: 'journal', restart: true }] } };
+  const restarted = { security: { state: 'ok', flags: [] } };
+  const pressRestart = async (error, reads) => {
+    apiRequests.length = 0;
+    activeTimers.clear();
+    renderSecurity(flagged);
+    apiResolver = (url) => {
+      if (url === '/api/system/restart') return Promise.reject(error);
+      if (url !== '/api/system/status') return Promise.resolve({});
+      const next = reads.length > 1 ? reads.shift() : reads[0];
+      return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+    };
+    banner.querySelector('[data-security-restart-btn]').click();
+    await settled();
+  };
+  const pass = async (delay) => {
+    const due = [...activeTimers].find(([, timer]) => timer.delay === delay);
+    assert(due, `something waits ${delay} ms`);
+    activeTimers.delete(due[0]);
+    due[1].fn();
+    await settled();
+  };
+  const restarts = () => apiRequests.filter((one) => one.url === '/api/system/restart').length;
+  await pressRestart(new TypeError('Failed to fetch'), [flagged, new TypeError('Failed to fetch'), restarted]);
+  assert(banner.querySelector('[data-security-restart-btn]').disabled, 'it is still going down');
+  await pass(3000);
+  await pass(5000);
+  assert.strictEqual(banner.hidden, true, 'the journal is back and asks for no restart');
+  assert.strictEqual(restarts(), 1);
+  await pressRestart(Object.assign(new Error('no'), { status: 500, serverMessage: 'no' }), [flagged]);
+  assert(banner.innerHTML.includes(unsure), banner.innerHTML);
+  assert(!banner.querySelector('[data-security-restart-btn]').disabled);
+  assert.strictEqual(restarts(), 1);
+  banner.remove?.();
+  activeTimers.clear();
 
   // A missing bundled speech package is a repair, not a download: no retry,
   // and the journal's own guidance is shown.
