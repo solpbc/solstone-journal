@@ -72,20 +72,15 @@ pub use destination_edit::{
     edit_destination,
 };
 pub use engine::{
-    ARCHIVE_TAG, AdmittedArchive, AdmittedCapability, ArchiveAdmissionEffects,
-    ArchiveAdmissionFailure, ArchiveCheckResult, ArchiveError, ArchiveFailure, ArchiveFileVerdict,
+    ARCHIVE_TAG, AdmittedCapability, ArchiveAdmissionEffects, ArchiveError, ArchiveFailure,
     ArchiveRemoteEffects, ArchiveSnapshot, BackupResult, BackupServices, Clock, ClosedToolError,
-    DirectReadFinish, DirectReadFinishOwner, DirectReadFinishState, InstalledArchiveRead,
-    JournalMaintenance, JournalMaintenanceError, NativeJournalMaintenance, NativeRestoreRecorder,
-    OwnedAdmittedArchive, OwnedAdmittedArchiveHold, OwnedArchiveAdmissionFailure,
-    OwnedDirectReadFinish, OwnedInstalledArchiveCreator, OwnedInstalledArchiveRead, PruneResult,
-    RestoreRecorder, UnreadableSources, VerificationResult, admit_archive,
-    admit_archive_with_budget, admit_prepared_archive,
-    admit_prepared_archive_current_read_installed, admit_prepared_archive_owned_creator_installed,
+    DirectReadFinishOwner, DirectReadFinishState, JournalMaintenance, JournalMaintenanceError,
+    NativeJournalMaintenance, NativeRestoreRecorder, OwnedAdmittedArchive,
+    OwnedAdmittedArchiveHold, OwnedArchiveAdmissionFailure, OwnedDirectReadFinish,
+    OwnedInstalledArchiveCreator, OwnedInstalledArchiveRead, PruneResult, RestoreRecorder,
+    UnreadableSources, VerificationResult, admit_prepared_archive_owned_creator_installed,
     admit_prepared_archive_owned_current_read_installed,
-    admit_prepared_archive_owned_read_installed, admit_prepared_archive_read,
-    admit_prepared_archive_read_installed, check_archive_snapshot_files, prepare,
-    run_archive_backup, run_prune, run_verification,
+    admit_prepared_archive_owned_read_installed, prepare, run_prune, run_verification,
 };
 
 // The legacy direct entry points: production goes through admission, so only

@@ -9,6 +9,8 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 
+use solstone_core_backup::archive_admission::ArchiveBudget;
+
 use super::*;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

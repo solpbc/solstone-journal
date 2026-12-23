@@ -415,10 +415,6 @@ fn a_refused_run_says_what_the_page_can_explain() {
             RunEnd::Stalled(OFFLOAD_STALL_BACKUP_NOT_READY),
         ),
         (
-            ArchiveError::ToolFailed { reason: "locked" },
-            RunEnd::Stalled(OFFLOAD_STALL_LOCKED),
-        ),
-        (
             ArchiveError::ToolFailed { reason: "failed" },
             RunEnd::Stalled(OFFLOAD_STALL_ARCHIVE_FAILED),
         ),

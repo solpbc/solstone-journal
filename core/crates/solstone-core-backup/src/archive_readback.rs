@@ -299,16 +299,6 @@ impl<'a> ReadAdmission<'a> {
             native: None,
         }
     }
-    pub fn retain_unqualified_archive(mut self, capture: ArchivePredecessorCapture) -> Self {
-        self.predecessor = Some(ArchivePredecessorCustody::unknown(capture));
-        self
-    }
-    pub fn refuse(self, reason: ReadbackError) -> ReadbackAdmissionError<'a> {
-        ReadbackAdmissionError {
-            reason,
-            owned: AdmissionOwner::Input(Box::new(self)),
-        }
-    }
 }
 
 enum RepositoryBinding {
@@ -983,8 +973,8 @@ impl OwnedReadbackAdmissionError {
         }
     }
     /// End a refused admission that leaves nothing running: unlaunched input,
-    /// or an admitted read whose every child was reaped. A retained earlier
-    /// archive of unknown outcome always holds.
+    /// or an admitted read whose every child was reaped. One that may have
+    /// written an archive always holds.
     pub fn release(self) -> Result<(), Box<Self>> {
         let Self { reason, owned } = self;
         match owned {
@@ -1114,8 +1104,6 @@ impl ReadbackAdmissionError<'_> {
 pub struct ReadOperation<'a> {
     operation: PreparedArchiveOperation<'a>,
     root: Arc<JournalRoot>,
-    #[cfg(all(unix, feature = "full-tests"))]
-    source_observations: std::cell::Cell<(usize, usize)>,
     #[cfg(unix)]
     tool: AdmittedTool,
     #[cfg(windows)]
@@ -1208,9 +1196,6 @@ impl OwnedReadAdmission {
             Err(failure) => Err(close_owned_admission(failure, clock)),
         }
     }
-    pub fn refuse(self, reason: ReadbackError) -> OwnedReadbackAdmissionError {
-        close_owned_admission(self.input.refuse(reason), self.clock)
-    }
 }
 
 /// An active read whose original owned clock cannot be replaced or extracted.
@@ -1262,14 +1247,6 @@ impl OwnedReadOperation {
     ) -> Result<HistoricalSnapshotFiles, ReadbackError> {
         self.read
             .discover_historical_snapshot(snapshot_selector, files)
-    }
-    pub fn read_owned_snapshot(
-        &mut self,
-        snapshot_id: &str,
-        source: &ArchiveSource<'_>,
-        target: OwnedMediaTarget,
-    ) -> Result<(ExactArchiveFile, PreparedMedia), ReadbackFailure> {
-        self.read.read_owned_snapshot(snapshot_id, source, target)
     }
     pub fn read_exact(
         &mut self,
@@ -1360,8 +1337,6 @@ fn close_owned_read(
     let ReadOperation {
         operation,
         root,
-        #[cfg(all(unix, feature = "full-tests"))]
-            source_observations: _,
         #[cfg(unix)]
         tool,
         #[cfg(windows)]
@@ -1486,24 +1461,6 @@ impl ReadbackFailure {
     }
     pub fn reason(&self) -> ReadbackError {
         self.reason
-    }
-
-    #[cfg(all(unix, feature = "full-tests"))]
-    #[doc(hidden)]
-    pub fn prepared_digest_for_test(&self) -> Option<&MediaDigest> {
-        match self.owned.as_ref() {
-            OwnedReadback::Prepared(prepared) => Some(prepared.digest()),
-            OwnedReadback::Target(_) => None,
-        }
-    }
-
-    #[cfg(all(unix, feature = "full-tests"))]
-    #[doc(hidden)]
-    pub fn target_transport_issued_for_test(&self) -> Option<bool> {
-        match self.owned.as_ref() {
-            OwnedReadback::Target(target) => Some(target.helper_transport_issued()),
-            OwnedReadback::Prepared(_) => None,
-        }
     }
 
     /// Unknown writer lifetime never grants cleanup, including on Drop.
@@ -1664,8 +1621,6 @@ impl<'a> ReadOperation<'a> {
         let Self {
             operation,
             root,
-            #[cfg(all(unix, feature = "full-tests"))]
-                source_observations: _,
             #[cfg(unix)]
             tool,
             #[cfg(windows)]
@@ -1819,8 +1774,6 @@ impl<'a> ReadOperation<'a> {
         let mut admitted = Self {
             root: Arc::clone(input.operation.journal_root()),
             operation: input.operation,
-            #[cfg(all(unix, feature = "full-tests"))]
-            source_observations: std::cell::Cell::new((0, 0)),
             restic_path,
             executor,
             env,
@@ -1919,8 +1872,6 @@ impl<'a> ReadOperation<'a> {
         let mut admitted = Self {
             root: Arc::clone(input.operation.journal_root()),
             operation: input.operation,
-            #[cfg(feature = "full-tests")]
-            source_observations: std::cell::Cell::new((0, 0)),
             tool,
             env,
             repository: input.repository,
@@ -1971,12 +1922,6 @@ impl<'a> ReadOperation<'a> {
         }
     }
 
-    #[cfg(all(unix, feature = "full-tests"))]
-    #[doc(hidden)]
-    pub fn source_observations_for_test(&self) -> (usize, usize) {
-        self.source_observations.get()
-    }
-
     /// Recheck retained local admission under the original budget and cancellation.
     /// This does not query the repository or establish readback or release authority.
     /// Callers still check canonical binding and current proof at their effects.
@@ -2021,12 +1966,7 @@ impl<'a> ReadOperation<'a> {
         request: &Request<'_>,
         capture_limit: usize,
     ) -> Result<CompletedChild, (ReadbackError, bool)> {
-        let creator = self
-            .execution
-            .borrow()
-            .predecessor
-            .as_ref()
-            .is_some_and(ArchivePredecessorCustody::creator_executor);
+        let creator = self.execution.borrow().predecessor.is_some();
         self.execution.borrow_mut().attempt();
         #[cfg(not(target_os = "macos"))]
         let completed = if creator {
@@ -2308,12 +2248,6 @@ impl<'a> ReadOperation<'a> {
     fn revalidate_source(&self, source: &ArchiveSource<'_>) -> Result<(), ReadbackError> {
         self.revalidate_local()?;
         let result = source.revalidate();
-        #[cfg(all(unix, feature = "full-tests"))]
-        {
-            let (observed, failed) = self.source_observations.get();
-            self.source_observations
-                .set((observed + 1, failed + usize::from(result.is_err())));
-        }
         self.revalidate_local()?;
         result.map_err(|_| ReadbackError::NativeFailure)
     }
@@ -2402,102 +2336,6 @@ impl<'a> ReadOperation<'a> {
                 .borrow_mut()
                 .accept(DirectInvocation::List, output);
             Ok(file)
-        }
-    }
-
-    /// Discover one retained source's exact snapshot path and independently read
-    /// its bytes. Other group members must have distinct original basenames.
-    pub fn read_owned_snapshot(
-        &mut self,
-        snapshot_id: &str,
-        source: &ArchiveSource<'_>,
-        target: OwnedMediaTarget,
-    ) -> Result<(ExactArchiveFile, PreparedMedia), ReadbackFailure> {
-        self.read_owned_snapshot_inner(snapshot_id, source, target)
-            .inspect_err(|failure| self.execution.borrow_mut().fail(failure.reason))
-    }
-
-    fn read_owned_snapshot_inner(
-        &mut self,
-        snapshot_id: &str,
-        source: &ArchiveSource<'_>,
-        target: OwnedMediaTarget,
-    ) -> Result<(ExactArchiveFile, PreparedMedia), ReadbackFailure> {
-        #[cfg(not(any(unix, windows)))]
-        {
-            let _ = (snapshot_id, source);
-            Err(ReadbackFailure::target(
-                ReadbackError::Unsupported,
-                WriterState::NotLaunched,
-                target,
-                Arc::clone(self.carrier()),
-            ))
-        }
-        #[cfg(windows)]
-        {
-            if target.helper_transport_issued() {
-                return Err(ReadbackFailure::target(
-                    ReadbackError::NativeFailure,
-                    WriterState::Unknown,
-                    target,
-                    Arc::clone(self.carrier()),
-                ));
-            }
-            let discovery = self.discover_owned_snapshot(snapshot_id, source);
-            let file = match discovery {
-                Ok(file) => file,
-                Err(reason) => {
-                    return Err(ReadbackFailure::target(
-                        reason,
-                        WriterState::NotLaunched,
-                        target,
-                        Arc::clone(self.carrier()),
-                    ));
-                }
-            };
-            let prepared = self.read_exact(&file, target)?;
-            if let Err(reason) = self.revalidate_source(source) {
-                return Err(ReadbackFailure {
-                    carrier: Arc::clone(self.carrier()),
-                    reason,
-                    writer: WriterState::QualifiedCompletion,
-                    owned: Box::new(OwnedReadback::Prepared(prepared)),
-                });
-            }
-            Ok((file, prepared))
-        }
-        #[cfg(unix)]
-        {
-            if target.helper_transport_issued() {
-                return Err(ReadbackFailure::target(
-                    ReadbackError::NativeFailure,
-                    WriterState::Unknown,
-                    target,
-                    Arc::clone(self.carrier()),
-                ));
-            }
-            let discovery = self.discover_owned_snapshot(snapshot_id, source);
-            let file = match discovery {
-                Ok(file) => file,
-                Err(reason) => {
-                    return Err(ReadbackFailure::target(
-                        reason,
-                        WriterState::NotLaunched,
-                        target,
-                        Arc::clone(self.carrier()),
-                    ));
-                }
-            };
-            let prepared = self.read_exact(&file, target)?;
-            if let Err(reason) = self.revalidate_source(source) {
-                return Err(ReadbackFailure {
-                    carrier: Arc::clone(self.carrier()),
-                    reason,
-                    writer: WriterState::QualifiedCompletion,
-                    owned: Box::new(OwnedReadback::Prepared(prepared)),
-                });
-            }
-            Ok((file, prepared))
         }
     }
 
