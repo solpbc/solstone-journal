@@ -639,6 +639,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
   const shell = path.join(env.manifestDir, 'assets/static');
   vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  context.window.JournalClock ??= { today: () => '20260101' };
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);

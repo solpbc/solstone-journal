@@ -22,7 +22,6 @@ function loadMoves(context) {
     checkLink: async () => true,
     heartbeatLate: () => false
   }, window.appEvents);
-  window.JournalClock ??= { today: () => '20260101' };
   window.solContinuity ??= { onReturn: () => () => {}, resting: () => false };
   window.__solEarlyRoute ??= () => ({ reads: {} });
   window.installEarly ??= () => {};

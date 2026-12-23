@@ -719,7 +719,7 @@
   // kept to send later either. The PIN has its own words for this, and a sender
   // that `resumes` finds its own place again.
   function stoppedChange(url, method, resumes) {
-    if (resumes || method === 'GET' || method === 'HEAD' || !window.appEvents.linkLost()) return null;
+    if (resumes || method === 'GET' || method === 'HEAD' || !window.appEvents?.linkLost()) return null;
     const target = new URL(url, window.location.href);
     if (target.origin !== window.location.origin || target.pathname.startsWith('/api/dashboard-lock')) return null;
     window.solMoves.changeStopped();
