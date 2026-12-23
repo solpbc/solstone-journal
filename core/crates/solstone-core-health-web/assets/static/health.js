@@ -319,6 +319,14 @@
 
   function focusTechnicalDetails() {
     const target = document.getElementById(window.location.hash.slice(1));
+    // The shell shows a version that needs you above the fold, so a link to
+    // where it usually is waits for the shell to say which.
+    const notice = target?.id === 'healthSystemDetails' ? document.getElementById('healthVersionNotice') : null;
+    if (notice && !notice.dataset.placed) return;
+    if (notice && !notice.hidden) {
+      notice.scrollIntoView({ block: 'start' });
+      return;
+    }
     if (!target?.closest('#technicalDetails, #status-pane')) return;
     openTechnicalDetails();
     target.scrollIntoView({ block: 'start' });
@@ -7232,6 +7240,9 @@
     requestAnimationFrame(() => loadLocalPrograms());
     window.addEventListener('hashchange', focusBackupDetails);
     window.addEventListener('hashchange', focusTechnicalDetails);
+    document.addEventListener('health:version-placed', () => {
+      if (window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
+    });
     focusTechnicalDetails();
     if (typeof focusIntegrityCard === 'function') {
       window.addEventListener('hashchange', focusIntegrityCard);

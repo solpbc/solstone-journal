@@ -221,7 +221,10 @@ window.whenShellReady(() => {
     if (!statusPaneOpen || !initialDestinationPending || !initialHealthReady) return;
     const id = window.location.hash.slice(1);
     if (!['healthSystemDetails', 'quiet-notifs-section', 'registeredClientsCard'].includes(id)) return;
-    const target = document.getElementById(id);
+    // The version can be above the fold: land there, once a status read says so.
+    const notice = id === 'healthSystemDetails' ? document.getElementById('healthVersionNotice') : null;
+    if (notice && !notice.dataset.placed) return;
+    const target = notice && !notice.hidden ? notice : document.getElementById(id);
     if (!target || target.getClientRects().length === 0) return;
     initialDestinationPending = false;
     requestAnimationFrame(() => {
@@ -382,11 +385,13 @@ window.whenShellReady(() => {
             renderSecuritySection(data.security);
             renderAutomaticUpdate(data.version);
           }
+          settleVersionNotice();
         } else {
           lastCaptureStatusForPane = 'unknown';
           silentDeviceCount = 0;
           window.appEvents?.setCaptureStatus?.('unknown');
           syncHomeBadge();
+          settleVersionNotice();
         }
       });
   }
@@ -714,8 +719,9 @@ window.whenShellReady(() => {
     box.style.display = box.childNodes.length ? '' : 'none';
   }
 
-  // While the version has something to act on, it shows above health's closed
-  // technical details, with its update link and buttons. Otherwise it is in them.
+  // While the version has something to act on, or its security check couldn't
+  // finish, it shows above health's closed technical details, with its update
+  // link and buttons. Otherwise it is in them.
   const versionSection = document.getElementById('version-section');
   const afterVersion = document.getElementById('notice-history-link')?.parentElement;
   function placeVersionSection(version, security) {
@@ -723,11 +729,21 @@ window.whenShellReady(() => {
     if (!notice || !versionSection || !afterVersion) return;
     const automatic = version?.package ? null : version?.automatic;
     const needed = version?.availability === 'available' || (!version?.availability && Boolean(version?.update_available))
-      || Boolean(security?.flags?.length)
+      || Boolean(security?.flags?.length) || security?.state === 'unconfirmed'
       || (automatic?.eligible && automatic.choice === 'unasked') || (automatic?.choice === 'on' && Boolean(automatic.paused));
     if (needed && versionSection.parentElement !== notice) notice.appendChild(versionSection);
     if (!needed && versionSection.parentElement !== afterVersion.parentElement) afterVersion.parentElement.insertBefore(versionSection, afterVersion);
     notice.hidden = !needed;
+  }
+
+  // The first status read a page gets, failed or not, settles where the version
+  // is. A link to it waits for that; a later read never moves the page.
+  function settleVersionNotice() {
+    const notice = document.getElementById('healthVersionNotice');
+    if (!statusPaneOpen || !notice || notice.dataset.placed) return;
+    notice.dataset.placed = 'true';
+    document.dispatchEvent(new CustomEvent('health:version-placed'));
+    revealInitialDestination();
   }
 
   // What the security advisory check found. Nothing shows while it checks

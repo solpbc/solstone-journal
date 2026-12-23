@@ -2608,8 +2608,44 @@ asyncCase('a version the owner can act on shows outside the closed technical det
     await reads(settled);
     inside(`after ${label}`);
   }
-  await reads({ current: '2.0.0', availability: 'unknown' }, { state: 'unconfirmed' });
+  await reads({ current: '2.0.0', availability: 'unknown' });
   inside('nothing to act on');
+  await reads({ current: '2.0.0', availability: 'unknown' }, { state: 'unconfirmed' });
+  outside("a security check that couldn't finish");
+});
+
+asyncCase('a link to the version lands above the fold once the first status read says it is there', async () => {
+  const needsYou = { ok: true, capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, security: { state: 'unconfirmed' } };
+  for (const [status, body, landing] of [[200, needsYou, 'healthVersionNotice'], [200, { ...needsYou, security: {} }, 'healthSystemDetails'], [500, {}, 'healthSystemDetails']]) {
+    const harness = createHarness({ fetchResponses: { '/api/system/status': { status, body: JSON.stringify(body) } } });
+    const { document } = harness;
+    const pane = document.getElementById('status-pane');
+    for (const [id, parent] of [['version-section', pane], ['door', pane], ['notice-history-link', 'door']]) {
+      const element = document.createElement('div');
+      element.id = id;
+      (parent === 'door' ? document.getElementById('door') : parent).appendChild(element);
+    }
+    harness.window.setInterval = () => 0;
+    harness.context.setTimeout = () => 0;
+    harness.window.location.hash = '#healthSystemDetails';
+    await harness.window.mountWorkspaceFragment('/app/health/workspace', {
+      appName: 'health',
+      fragmentText: '<section id="healthVersionNotice" hidden></section><section id="healthSystemDetails"></section>',
+    });
+    const landed = [];
+    let placed = 0;
+    for (const id of ['healthVersionNotice', 'healthSystemDetails']) {
+      const element = document.getElementById(id);
+      element.getBoundingClientRect = () => ({ top: 0 });
+      element.scrollIntoView = () => landed.push(id);
+    }
+    document.addEventListener('health:version-placed', () => { placed += 1; });
+    vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+    document.dispatchEvent({ type: 'health:initial-ready' });
+    assert.deepStrictEqual([landed, placed], [[], 0], 'it waits for the read');
+    for (let turn = 0; turn < 6; turn += 1) await new Promise((resolve) => setImmediate(resolve));
+    assert.deepStrictEqual([landed, placed], [[landing], 1], `${status} ${landing}`);
+  }
 });
 
 asyncCase('an empty notification block has no heading', async () => {

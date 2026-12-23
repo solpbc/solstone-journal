@@ -2739,7 +2739,7 @@ test('the technical parts of the page are inside one closed fold', () => {
   assert.ok(before.includes('id="healthVersionNotice"'), 'a version that needs you shows above it');
 });
 
-test('a link to anything under technical details opens the fold and scrolls to it', async () => {
+function createTechnicalDetailsEnvironment() {
   const env = createSpeechEnvironment();
   const listeners = {};
   env.context.window.location = { hash: '' };
@@ -2761,6 +2761,11 @@ test('a link to anything under technical details opens the fold and scrolls to i
     env.context.healthInitialized = false;
     vm.runInContext('initHealth()', env.context);
   };
+  return { env, listeners, fold, parts, outside, open };
+}
+
+test('a link to anything under technical details opens the fold and scrolls to it', async () => {
+  const { env, listeners, fold, parts, open } = createTechnicalDetailsEnvironment();
   for (const [id, part] of Object.entries(parts)) {
     await open('#' + id);
     assert.strictEqual(fold.open, true, `${id} opens as the page starts`);
@@ -2778,6 +2783,28 @@ test('a link to anything under technical details opens the fold and scrolls to i
   env.context.window.location.hash = '#serviceLogs';
   listeners.hashchange.forEach(listener => listener());
   assert.strictEqual(fold.open, true, 'a link followed on the page opens it too');
+});
+
+test('a link to the version lands on it above the fold, and opens the fold only when it is inside', async () => {
+  for (const needsYou of [true, false]) {
+    const { env, fold, parts, open } = createTechnicalDetailsEnvironment();
+    const usual = parts.healthSystemDetails;
+    const notice = env.doc.createElement('section'); notice.id = 'healthVersionNotice'; notice.hidden = true;
+    env.doc.body.appendChild(notice);
+    const landed = () => [notice, usual].map(part => Boolean(part.scrolledIntoView));
+    await open('#healthSystemDetails');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepStrictEqual([fold.open, ...landed()], [false, false, false], 'it waits until the shell says where the version is');
+    notice.hidden = !needsYou;
+    notice.dataset.placed = 'true';
+    env.doc.dispatchEvent({ type: 'health:version-placed' });
+    assert.deepStrictEqual([fold.open, ...landed()], [!needsYou, needsYou, !needsYou]);
+    notice.scrolledIntoView = false;
+    await open('#healthSystemDetails');
+    assert.deepStrictEqual([fold.open, ...landed()], [!needsYou, needsYou, !needsYou], 'and the same once it is known');
+    await open('#serviceLogs');
+    assert.strictEqual(fold.open, true, 'other links still open the fold');
+  }
 });
 
 test('programs that load late are scrolled to once, when they arrive', async () => {
