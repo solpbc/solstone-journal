@@ -115,10 +115,12 @@
     filter.prepend(glyph('filter'));
     root.hidden = false;
     wrap.classList.add('tr-browsing');
+    // On a clock with AM and PM a time takes more room.
+    wrap.classList.toggle('tr-b-am-pm', host.shortClock(780) !== host.clock(780));
     if (header) nav.append(header);
     top?.append(filter);
     root.parentElement.append(overview);
-    const { clock, identity, minutes } = host;
+    const { clock, clockLabel, shortClock, identity, minutes } = host;
     const dialog = element('dialog', 'dialog');
     wrap.append(dialog);
     const detail = element('div', 'dialog-content');
@@ -176,14 +178,14 @@
       if (container.querySelector('.tr-b-jump')) return;
       const targets = new Map();
       for (const stamp of container.querySelectorAll('.tr-entry-time,.tr-md-content :is(h1,h2,h3,h4,h5,h6)')) {
-        const label = stamp.textContent.trim().match(/^(?:[01]\d|2[0-3]):[0-5]\d/)?.[0];
+        const label = (stamp.dataset.clock || stamp.textContent).trim().match(/^(?:[01]\d|2[0-3]):[0-5]\d/)?.[0];
         if (label && !targets.has(label)) targets.set(label, stamp.closest('.tr-entry') || stamp);
       }
       if (targets.size < 3 || container.textContent.length < 1800) return;
       const jump = element('select', 'jump');
       jump.setAttribute('aria-label', render('minute'));
       jump.append(new Option(render('minute'), ''));
-      for (const label of targets.keys()) jump.append(new Option(label, label));
+      for (const label of targets.keys()) jump.append(new Option(clock(minutes(label)), label));
       jump.addEventListener('change', () => {
         const entry = targets.get(jump.value);
         if (!entry) return;
@@ -205,7 +207,7 @@
     const choice = r => r && current && r.id === current.id;
     const pool = () => rows.filter(r => !lane || r.source === lane);
     const timed = () => pool().filter(r => r.start !== null);
-    const windowText = () => clock(at) + ' – ' + clock(at + span);
+    const windowText = () => clock(at) + ' – ' + (at + span === 1440 ? clockLabel(1440) : clock(at + span));
     const segmentClock = r => r.start === null ? render('untimed') : clock(r.start);
 
     function makeRow(seg) {
@@ -408,7 +410,7 @@
       time.id = 'trBrowseTime';
       time.type = 'time';
       time.required = true;
-      time.value = clock(cursor);
+      time.value = host.clockValue(cursor);
       const go = element('button', 'go', render('go'));
       go.type = 'submit';
       form.append(label, box('time-row', time, go));
@@ -484,7 +486,7 @@
       const cursorMark = element('span', 'cursor');
       cursorMark.style.left = cursor / 14.4 + '%';
       marks.append(region, grip, cursorMark);
-      const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', t)));
+      const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', shortClock(t * 60, t))));
       ticks.dir = 'ltr';
       slider.dir = 'ltr';
       return box('coverage', marks, box('scrub', slider), tip, ticks);
@@ -846,7 +848,7 @@
           const frame = frames.get(identity(seg));
           const item = tile(frame, 'thumb');
           if (Number.isFinite(seg.start_sec)) {
-            item.querySelector('time').textContent = clock(frame.start) + ':' + String(seg.start_sec % 60).padStart(2, '0');
+            item.querySelector('time').textContent = clock(frame.start, seg.start_sec % 60);
           }
           films.append(item);
         }

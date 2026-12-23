@@ -1726,7 +1726,30 @@
     // than a 24th hour. "24:00" is not a clock time anyone reads, so name it --
     // and one instant carries one name, so minute 0 is the same midnight and
     // reads the same at both ends. S-12.
-    const clockLabel = (m) => (m % 1440 === 0 ? window.JournalI18n.render('journal.window.transcripts.timeline.midnight') : hhmm(m));
+    const clockLabel = (m) => (m % 1440 === 0 ? window.JournalI18n.render('journal.window.transcripts.timeline.midnight') : readerClock(hhmm(m)));
+
+    // The page keeps every time as a 24-hour one, for its addresses, keys and
+    // matching. This says one the way the reader's own clock does. Anything
+    // that isn't a time of day is said as it is.
+    function readerClock(value) {
+      const text = String(value ?? '');
+      const [, hour, minute, second] = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/.exec(text) || [];
+      if (hour === '24' && minute === '00') return clockLabel(1440);
+      return hour === undefined ? text
+        : window.JournalFormat.segmentTimeOfDay(hour + minute + (second || '00'), { omitMissing: true, seconds: Boolean(second) }) ?? text;
+    }
+    const readerSpan = (start, end, dash = ' – ') => readerClock(start) + dash + readerClock(end);
+
+    // A time where there is little room: `7p` or `7:15p` on a 12-hour clock. A
+    // 24-hour clock has nothing to shorten and keeps `whole`.
+    function shortClock(m, whole = readerClock(hhmm(m % 1440))) {
+      const parts = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' })
+        .formatToParts(new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60));
+      const part = type => parts.find(p => p.type === type)?.value || '';
+      if (!/^[ap]/i.test(part('dayPeriod'))) return whole;
+      return part('hour') + (m % 60 ? ':' + part('minute') : '') + part('dayPeriod')[0].toLowerCase();
+    }
+    const railLabel = (m) => (m % 1440 === 0 ? clockLabel(m) : shortClock(m));
 
     // Zoom utilities - map minutes to pixels within the zoomed range
     const zoomY = (m) => (m - range.start) * zoomPpm;
@@ -2129,7 +2152,7 @@
             const title = isBodySummarySegment() ? window.JournalI18n.render('journal.window.transcripts.body.context') : window.JournalI18n.render('journal.window.transcripts.window.explanation.body.during.this.segment');
             const label = isBodySummarySegment()
               ? window.JournalI18n.render('journal.window.transcripts.body.full.day')
-              : `${selectedSegment?.start || ''}–${selectedSegment?.end || ''}`;
+              : readerSpan(selectedSegment?.start, selectedSegment?.end, '–');
             openBodyWindow(payload, title, label);
           }
         });
@@ -2206,7 +2229,7 @@
             const item = document.createElement('li');
             item.appendChild(node('bdi', row.payee || row.original_name || '—'));
             item.appendChild(node('strong', [row.amount, row.currency?.toUpperCase()].join(' ')));
-            const time = row.time || window.JournalI18n.render('journal.window.transcripts.warning.time.unknown');
+            const time = readerClock(row.time) || window.JournalI18n.render('journal.window.transcripts.warning.time.unknown');
             const pending = row.is_pending && window.JournalI18n.render('journal.window.transcripts.analysis.state.pending');
             item.appendChild(node('small', [time, pending, row.category].filter(Boolean).join(' · ')));
             if (row.notes) item.appendChild(node('span', row.notes));
@@ -2280,15 +2303,16 @@
     // When a written item was sent, from the saved source. An item with no
     // send time is listed by its date, like a note: the time it was filed is
     // never shown as a send time.
-    // An instant as this page writes times: the journal's clock, HH:MM.
+    // An instant as this page writes times: the journal's zone, on the
+    // reader's clock.
     function clockOf(instant) {
       const when = new Date(instant);
       if (Number.isNaN(when.getTime())) return '';
       if (window.JournalClock) {
         const p = window.JournalClock.parts(when);
-        return `${p.hour}:${p.minute}`;
+        return readerClock(`${p.hour}:${p.minute}`);
       }
-      return `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+      return readerClock(hhmm(when.getHours() * 60 + when.getMinutes()));
     }
 
     function conversationWhen(seg) {
@@ -2321,7 +2345,7 @@
       if (isDateOnlyImport(seg)) return window.JournalFormat.filedDay(day);
       const sent = conversationWhen(seg);
       if (sent) return sent;
-      return isMomentSegment(seg) ? seg.start : `${seg.start} – ${seg.end}`;
+      return isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end);
     }
 
     function datedImportLabel(label, date) {
@@ -2336,12 +2360,12 @@
     // name it beside the range so the times read as what they are.
     function segmentRangeLabel(seg) {
       if (transactionTime(seg)) return transactionTime(seg);
-      if (seg.locationRow) return seg.start;
+      if (seg.locationRow) return readerClock(seg.start);
       if (isDateOnlyImport(seg)) return window.JournalFormat.filedDay(day);
       const sent = conversationWhen(seg);
       if (sent) return sent;
       // A screenshot or photo is a moment, so its time alone.
-      const range = isMomentSegment(seg) ? seg.start : `${seg.start} - ${seg.end}`;
+      const range = isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end, ' - ');
       if (!selectedSegmentZone?.differs || !selectedSegmentZone.label) return range;
       const note = window.JournalClock
         ? window.JournalClock.noteText(selectedSegmentZone.label)
@@ -2495,10 +2519,7 @@
       const minHeight = (type === 'image' || type === 'glow') ? 5 : 2;
       el.style.height = Math.max(minHeight, y(endMin) - y(startMin)) + 'px';
       el.classList.add(column === 1 ? 'tr-seg-col-1' : 'tr-seg-col-0');
-      // Zero-padded HH:MM label
-      const _h = Math.floor(startMin / 60);
-      const _m = startMin % 60;
-      const time = `${String(_h).padStart(2, '0')}:${String(_m).padStart(2, '0')}`;
+      const time = readerClock(hhmm(startMin));
       const _label = window.JournalI18n.render('journal.window.transcripts.timeline.segment.start', [['time', time]]);
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
@@ -2514,8 +2535,8 @@
       const stateSuffix = stateLabel ? ' · ' + stateLabel : '';
       const isZeroLengthMoment = startMin === endMin && type === 'image';
       el.title = isZeroLengthMoment
-        ? hhmm(startMin) + ' (' + window.JournalI18n.list([typeDisplay, ...humanizedStreams]) + stateSuffix + ')' + rawSuffix
-        : hhmm(startMin) + ' – ' + hhmm(endMin) + ' (' + window.JournalI18n.list([
+        ? time + ' (' + window.JournalI18n.list([typeDisplay, ...humanizedStreams]) + stateSuffix + ')' + rawSuffix
+        : time + ' – ' + readerClock(hhmm(endMin)) + ' (' + window.JournalI18n.list([
             window.JournalI18n.render('journal.window.transcripts.timeline.duration.minute', [['quantity', window.JournalI18n.cardinalQuantity(endMin - startMin)], ['minutes', String(endMin - startMin)]]),
             ...(omitType ? [] : [typeDisplay]), ...humanizedStreams,
           ]) + stateSuffix + ')' + rawSuffix;
@@ -2614,7 +2635,7 @@
           const lab = document.createElement('div');
           lab.className = 'tr-label';
           lab.style.top = y(h * 60) + 'px';
-          lab.textContent = clockLabel(h * 60);
+          lab.textContent = railLabel(h * 60);
           labels.appendChild(lab);
         }
 
@@ -2663,7 +2684,7 @@
           const lab = document.createElement('div');
           lab.className = 'tr-zoom-label';
           lab.style.top = yPos + 'px';
-          lab.textContent = clockLabel(m);
+          lab.textContent = railLabel(m);
           zoomLabels.appendChild(lab);
         }
       }
@@ -2922,8 +2943,8 @@
       pill.style.top = clampedTop + 'px';
       pill.style.height = clampedHeight + 'px';
 
-      const spanStart = members[0].start;
-      const spanEnd = members[members.length - 1].start;
+      const spanStart = readerClock(members[0].start);
+      const spanEnd = readerClock(members[members.length - 1].start);
       const span = spanStart === spanEnd ? spanStart : `${spanStart} \u2013 ${spanEnd}`;
       const summary = window.JournalI18n.render(kindKey, transcriptCount('count', members.length));
       const streamLabel = humanizeStreamName(stream);
@@ -2990,9 +3011,9 @@
         const option = document.createElement('option');
         option.value = segmentChoiceId(seg);
         const itemLabel = importItemLabel(seg);
-        if (isGlowSegment(seg)) option.textContent = `${seg.start} – ${seg.end} · ${glowHeaderTitle(seg)}`;
+        if (isGlowSegment(seg)) option.textContent = `${readerSpan(seg.start, seg.end)} · ${glowHeaderTitle(seg)}`;
         else if (itemLabel) option.textContent = datedImportLabel(itemLabel, importItemWhen(seg));
-        else option.textContent = `${isMomentSegment(seg) ? seg.start : `${seg.start} – ${seg.end}`} · ${humanizeStreamName(seg.stream)}`;
+        else option.textContent = `${isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end)} · ${humanizeStreamName(seg.stream)}`;
         option.title = seg.stream;
         segmentPicker.appendChild(option);
       });
@@ -3127,8 +3148,8 @@
           const typeTitlePart = omitType ? '' : ' · ' + segmentTypeLabel(typeDesc);
           const typeAriaPart = omitType ? '' : ', ' + typeLabel;
           // A screenshot or photo is a moment, not a stretch: its time alone, no length.
-          const titleSpan = isMoment ? seg.start : seg.start + ' – ' + seg.end + ' · ' + window.JournalI18n.render('journal.window.shared.date.format.duration.minute.count', [['quantity', window.JournalI18n.cardinalQuantity(duration)], ['minutes', String(duration)]]);
-          const ariaSpan = isMoment ? seg.start : seg.start + ' \u2013 ' + seg.end;
+          const titleSpan = isMoment ? readerClock(seg.start) : readerSpan(seg.start, seg.end) + ' · ' + window.JournalI18n.render('journal.window.shared.date.format.duration.minute.count', [['quantity', window.JournalI18n.cardinalQuantity(duration)], ['minutes', String(duration)]]);
+          const ariaSpan = isMoment ? readerClock(seg.start) : readerSpan(seg.start, seg.end);
           pill.title = itemLabel ? datedImportLabel(itemLabel, titleSpan) + statusSuffix :
             titleSpan + typeTitlePart + ' · ' + label + statusSuffix + ' (' + seg.stream + ')';
           if (itemLabel) pill.setAttribute('aria-label', datedImportLabel(itemLabel, ariaSpan) + ariaStatusSuffix);
@@ -3477,7 +3498,7 @@
       titleEl.title = seg.stream;
       if (copyStreamBtn) copyStreamBtn.style.display = '';
       selectedSegmentZone = null;
-      rangeText.textContent = seg.start;
+      rangeText.textContent = readerClock(seg.start);
       deleteBtn.classList.add('visible');
       updateMomentBar();
 
@@ -3917,6 +3938,7 @@
           const stem = tabId.slice(3);
           const content = (stem === 'sense' && segmentData.sense_display) || (segmentData.md_files || {})[stem] || '';
           pane.innerHTML = `<div class="tr-md-content">${window.AppServices.renderMarkdown(content, { literalValues: stem === 'screen_text' })}</div>`;
+          if (stem === 'screen_text') trimHeadingMilliseconds(pane);
         }
       }
 
@@ -4275,7 +4297,7 @@
 
         const timeEl = document.createElement('span');
         timeEl.className = 'tr-folder-ev-time';
-        timeEl.textContent = glowItemClock(data, ev.offset_ms);
+        timeEl.textContent = readerClock(glowItemClock(data, ev.offset_ms));
         li.appendChild(timeEl);
 
         const verbKey = Object.prototype.hasOwnProperty.call(FOLDER_VERB_KEYS, ev.verb)
@@ -4532,7 +4554,7 @@
       // Keep the saved journal day and clock together, even if the owner has
       // since changed zones. Ancillary timestamps have no saved day coordinate.
       if (coord && /^\d{8}$/.test(coord.day) && /^\d{6}_\d+$/.test(coord.key)) {
-        return window.JournalFormat.day(coord.day) + ' · ' + coord.key.slice(0, 2) + ':' + coord.key.slice(2, 4);
+        return window.JournalFormat.day(coord.day) + ' · ' + readerClock(coord.key.slice(0, 2) + ':' + coord.key.slice(2, 4));
       }
       const time = new Date(instant);
       if (Number.isNaN(time.getTime())) return '';
@@ -4996,7 +5018,7 @@
       const [name, ...rest] = desktopActivityParts(item.desktop_activity).filter((part, at, all) => part && all.indexOf(part) === at);
       const line = [name ? `<strong>${escapeHtml(name)}</strong>` : '', ...rest.map(escapeHtml)].filter(Boolean).join(' · ');
       return `<div class="tr-entry tr-entry-transcript tr-entry-desktop" data-idx="${idx}" data-type="desktop_activity" data-timestamp="${item.timestamp ?? ''}" role="listitem" tabindex="0">`
-        + `<div class="tr-entry-time">${escapeHtml(item.time || '')}</div>`
+        + entryTimeHtml(item.time)
         + '<div class="tr-entry-content">'
         + `<div class="tr-entry-text">${line}</div>`
         + `<details class="tr-desktop-details"><summary>${window.JournalI18n.renderHtml('journal.window.transcripts.damaged.details.trigger')}</summary>${window.AppServices.renderMarkdown(item.markdown) || ''}</details>`
@@ -5179,7 +5201,8 @@
 
       const timeEl = document.createElement('span');
       timeEl.className = 'tr-entry-time';
-      timeEl.textContent = glowItemClock(data, item.at_ms);
+      timeEl.dataset.clock = glowItemClock(data, item.at_ms);
+      timeEl.textContent = readerClock(timeEl.dataset.clock);
 
       const content = document.createElement('div');
       content.className = 'tr-entry-content';
@@ -5237,7 +5260,8 @@
 
       const timeEl = document.createElement('span');
       timeEl.className = 'tr-entry-time';
-      timeEl.textContent = glowItemClock(data, item.at_ms);
+      timeEl.dataset.clock = glowItemClock(data, item.at_ms);
+      timeEl.textContent = readerClock(timeEl.dataset.clock);
 
       const body = document.createElement('div');
       body.className = 'tr-glow-typed-body';
@@ -5264,7 +5288,8 @@
 
       const timeEl = document.createElement('span');
       timeEl.className = 'tr-entry-time';
-      timeEl.textContent = glowItemClock(data, item.at_ms);
+      timeEl.dataset.clock = glowItemClock(data, item.at_ms);
+      timeEl.textContent = readerClock(timeEl.dataset.clock);
 
       const content = document.createElement('div');
       content.className = 'tr-entry-content';
@@ -5350,7 +5375,7 @@
 
       const firstClock = glowItemClock(data, frames[0].item.at_ms);
       const lastClock = glowItemClock(data, frames[frames.length - 1].item.at_ms);
-      const timeRange = firstClock === lastClock ? firstClock : `${firstClock} – ${lastClock}`;
+      const timeRange = firstClock === lastClock ? readerClock(firstClock) : readerSpan(firstClock, lastClock);
 
       const repFrame = frames.find(f => Boolean(f.item.image_url));
       const firstDescribed = frames.find(f => f.item.state === 'analyzed' && typeof f.item.description === 'string' && f.item.description.trim());
@@ -5433,7 +5458,7 @@
           img.loading = 'lazy';
           const badge = document.createElement('span');
           badge.className = 'tr-group-item-badge';
-          badge.textContent = `${clock} · ${lensLabel}`;
+          badge.textContent = `${readerClock(clock)} · ${lensLabel}`;
           tile.append(img, badge);
           tile.addEventListener('click', () => {
             if (modalIdx >= 0) openImageModal(modalIdx);
@@ -5444,7 +5469,7 @@
           tile.className = 'tr-group-item tr-glow-burst-item tr-glow-burst-text-tile';
           const tileMeta = document.createElement('div');
           tileMeta.className = 'tr-glow-burst-text-tile-meta';
-          tileMeta.textContent = `${clock} · ${lensLabel}`;
+          tileMeta.textContent = `${readerClock(clock)} · ${lensLabel}`;
           const tileDesc = document.createElement('div');
           tileDesc.className = 'tr-glow-burst-text-tile-desc';
           tileDesc.textContent = textBody;
@@ -5607,7 +5632,7 @@
           liveClips.forEach((clip, index) => {
             const label = liveClips.length > 1
               ? window.JournalI18n.render('journal.window.transcripts.glow.audio.clip.at', [
-                ['time', glowItemClock(data, clip.firstAtMs)],
+                ['time', readerClock(glowItemClock(data, clip.firstAtMs))],
               ])
               : window.JournalI18n.render('journal.window.transcripts.media.audio.label');
             const { player, audioEl } = createGlowAudioPlayer(clip.url, label);
@@ -5692,7 +5717,8 @@
         const meta = document.createElement('div');
         meta.className = 'tr-glow-frame-card-meta';
         const timeEl = document.createElement('span');
-        timeEl.textContent = clock;
+        timeEl.dataset.clock = clock;
+        timeEl.textContent = readerClock(clock);
         const lensEl = document.createElement('span');
         lensEl.textContent = lensLabel;
         meta.append(timeEl, lensEl);
@@ -8634,8 +8660,8 @@
           if (item.audio_url && item.audio_origin !== undefined) {
             audioAttrs = ` data-audio-url="${escapeHtml(item.audio_url)}" data-audio-origin="${item.audio_origin}"`;
           }
-          html += `<div class="tr-entry tr-entry-audio" data-idx="${idx}" data-type="audio" data-timestamp="${item.timestamp}"${audioAttrs} role="listitem" tabindex="0" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.entry.play.from.time', [['time', timeStr]])}">`;
-          html += `<div class="tr-entry-time">${timeStr}</div>`;
+          html += `<div class="tr-entry tr-entry-audio" data-idx="${idx}" data-type="audio" data-timestamp="${item.timestamp}"${audioAttrs} role="listitem" tabindex="0" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.entry.play.from.time', [['time', readerClock(timeStr)]])}">`;
+          html += entryTimeHtml(timeStr);
           html += '<div class="tr-entry-content">';
           html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.audio.variant2')} </span>`;
           html += `<div class="tr-speaker-slot" data-speaker-slot>${renderSpeakerSlot(item, idx, data)}</div>`;
@@ -8647,13 +8673,13 @@
           html += renderDesktopActivityEntry(item, idx);
         } else if (item.type === 'markdown' || item.type === 'transcript') {
           // A caption cue's clock arrives with milliseconds; the line shows seconds.
-          const timeStr = escapeHtml(String(item.time || '').replace(/^(\d{2}:\d{2}:\d{2})\.\d+$/, '$1'));
+          const timeStr = String(item.time || '').replace(/^(\d{2}:\d{2}:\d{2})\.\d+$/, '$1');
           const speaker = item.speaker ? `<strong>${escapeHtml(item.speaker)}:</strong> ` : '';
           const text = item.type === 'transcript'
             ? speaker + escapeHtml(item.text || '').replace(/\n/g, '<br>')
             : window.AppServices.renderMarkdown(item.markdown) || '';
           html += `<div class="tr-entry tr-entry-transcript" data-idx="${idx}" data-type="${escapeHtml(item.type)}" data-timestamp="${item.timestamp ?? ''}" role="listitem" tabindex="0">`;
-          html += `<div class="tr-entry-time">${timeStr}</div>`;
+          html += entryTimeHtml(timeStr);
           html += '<div class="tr-entry-content">';
           html += `<div class="tr-entry-text">${text}</div>`;
           if (selectedSegment?.stream === 'import.facebook') html += messageAttachmentsHtml(item.attachments, selectedSegment.stream);
@@ -8663,7 +8689,7 @@
           const timeStr = item.time || '';
           const text = escapeHtml(item.text || '').replace(/\n/g, '<br>');
           html += `<div class="tr-entry tr-entry-transcript" data-idx="${idx}" data-type="calendar" data-timestamp="${item.timestamp}" role="listitem" tabindex="0">`;
-          html += `<div class="tr-entry-time">${timeStr}</div>`;
+          html += entryTimeHtml(timeStr);
           html += '<div class="tr-entry-content">';
           html += `<div class="tr-entry-text">${text}</div>`;
           html += '</div></div>';
@@ -8674,7 +8700,7 @@
           const siteName = source.site_name || source.site || source.file || window.JournalI18n.render('journal.window.transcripts.kind.pages');
           const title = source.title || '';
           html += `<div class="tr-entry tr-entry-browser" data-idx="${idx}" data-type="browser" data-timestamp="${item.timestamp}" role="listitem">`;
-          html += `<div class="tr-entry-time">${timeStr}</div>`;
+          html += entryTimeHtml(timeStr);
           html += '<div class="tr-entry-content">';
           html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.pages')} </span>`;
           html += `<div class="tr-browser-site">${escapeHtml(siteName)}${title ? `<span class="tr-browser-title">${escapeHtml(title)}</span>` : ''}</div>`;
@@ -8684,7 +8710,7 @@
           html += renderPhotoEntry(item, idx);
         } else if (terminalMoments.has(item)) {
           html += '<div class="tr-entry tr-entry-terminal" role="listitem">';
-          html += `<div class="tr-entry-time">${item.time || ''}</div>`;
+          html += entryTimeHtml(item.time);
           html += '<div class="tr-entry-content">';
           html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.screen.variant2')} </span>`;
           html += `<div class="tr-screen-text">${terminalMoments.get(item).html}</div>`;
@@ -8697,7 +8723,7 @@
             const rawMd = timeStr ? withoutLeadingTimeHeading(item.markdown) : item.markdown;
             const markdown = renderScreenChunkMarkdown(rawMd) || window.JournalI18n.render('journal.window.transcripts.media.screen.activity');
             html += '<div class="tr-entry" role="listitem">';
-            html += `<div class="tr-entry-time">${timeStr}</div>`;
+            html += entryTimeHtml(timeStr);
             html += '<div class="tr-entry-content">';
             html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.screen.variant2')} </span>`;
             html += `<div class="tr-screen-text">${markdown}</div>`;
@@ -8711,7 +8737,7 @@
 
       html += '</div>';
       if (terminalMoments.size > 0) {
-        if (displayItems.length === 0) {
+        if (displayItems.every(item => terminalMoments.has(item) && !terminalMoments.get(item).hasText)) {
           html += `<p class="tr-terminal-empty">${window.JournalI18n.renderHtml('journal.window.transcripts.terminal.empty')}</p>`;
         }
         html += renderTerminalDetails(terminalMoments);
@@ -9026,8 +9052,8 @@
     function renderScreenGroup(group, idx) {
       const count = group.entries.length;
       const timeRange = group.startTime === group.endTime
-        ? group.startTime
-        : `${group.startTime} - ${group.endTime}`;
+        ? readerClock(group.startTime)
+        : readerSpan(group.startTime, group.endTime, ' - ');
       const countText = window.JournalI18n.render('journal.window.transcripts.media.frame.count', transcriptCount('frames', count));
 
       let html = `<div class="tr-group" data-idx="${idx}" role="listitem">`;
@@ -9099,7 +9125,7 @@
       shotLabelSeq += 1;
       const labelId = `tr-photo-label-${shotLabelSeq}`;
       let html = `<div class="tr-entry tr-entry-image tr-entry-photo" data-idx="${idx}" data-frame-idx="${frameIdx}" data-type="image" role="listitem">`;
-      html += `<div class="tr-entry-time">${timeStr}</div>`;
+      html += entryTimeHtml(timeStr);
       html += '<div class="tr-entry-content">';
       if (imageUrl) {
         html += `<button type="button" class="tr-entry-shot-open" aria-labelledby="${labelId}">`
@@ -9160,7 +9186,7 @@
       const size = shot.width && shot.height ? ` width="${Number(shot.width)}" height="${Number(shot.height)}"` : '';
 
       let html = `<div class="tr-entry tr-entry-screen tr-entry-screenshot" data-idx="${idx}" data-frame-idx="${frameIdx}" data-type="screen" role="listitem">`;
-      html += `<div class="tr-entry-time">${timeStr}</div>`;
+      html += entryTimeHtml(timeStr);
       html += '<div class="tr-entry-content">';
       // A screen reader hears J1 once: the visible label names the button that
       // opens the viewer, and is not read again on its own. With no image the
@@ -9204,7 +9230,7 @@
       const frameIdx = findFrameIndex(chunk);
 
       let html = `<div class="tr-entry tr-entry-screen" data-idx="${idx}" data-frame-idx="${frameIdx}" data-type="screen" role="listitem">`;
-      html += `<div class="tr-entry-time">${timeStr}</div>`;
+      html += entryTimeHtml(timeStr);
       html += '<div class="tr-entry-content">';
       html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.screen.variant2')} </span>`;
 
@@ -9278,6 +9304,7 @@
       if (chunk.type !== 'screen' || chunk.source_ref?.analysis?.primary !== 'tmux') return null;
       const source = withoutLeadingTimeHeading(chunk.markdown);
       const payload = TR_TERMINAL_PAYLOAD.exec(source);
+      if (!payload && !source.includes('```json')) return { about: source.trim(), html: '' };
       let saved = null;
       try {
         saved = JSON.parse(payload[1]);
@@ -9293,6 +9320,7 @@
         about: source.slice(0, payload.index).replace(TR_TRAILING_BOLD_HEADING, '').trim(),
         label: rawJsonLabel(saved),
         raw: payload[1],
+        hasText: texts.length > 0,
         html: texts.map(text => `<pre>${escapeHtml(text)}</pre>`).join('') + (after ? renderScreenChunkMarkdown(after) : ''),
       };
     }
@@ -9303,7 +9331,7 @@
         + `<summary>${window.JournalI18n.renderHtml('journal.window.transcripts.damaged.details.trigger')}</summary>`
         + '<div class="tr-entry-desc">'
         + [...abouts].map(about => window.AppServices.renderMarkdown(about) || '').join('')
-        + [...moments].map(([chunk, moment]) => `<p>${escapeHtml([chunk.time, moment.label].filter(Boolean).join(' · '))}</p>`
+        + [...moments].filter(([, moment]) => moment.raw).map(([chunk, moment]) => `<p>${escapeHtml([readerClock(chunk.time), moment.label].filter(Boolean).join(' · '))}</p>`
           + `<pre>${escapeHtml(moment.raw)}</pre>`).join('')
         + '</div></details>';
     }
@@ -9354,21 +9382,27 @@
       return html + (window.AppServices.renderMarkdown(source.slice(cursor)) || '');
     }
 
+    // The time an entry shows, with the 24-hour one it stands for beside it.
+    function entryTimeHtml(time) {
+      return `<div class="tr-entry-time" data-clock="${escapeHtml(time || '')}">${escapeHtml(readerClock(time))}</div>`;
+    }
+
     // Entry headings arrive as HH:MM:SS.mmm. Milliseconds are not a time anyone
     // reads, so the heading shows seconds and keeps the exact value in a title
     // for the case where two entries land in the same second.
-    const TR_HEADING_MS = /^(\d{1,2}:\d{2}:\d{2})\.\d{1,3}$/;
-    const TR_HEADING_SELECTOR = ['.tr-screen-text', '.tr-entry-desc']
+    const TR_HEADING_CLOCK = /^(\d{2}:\d{2}:\d{2})(\.\d{1,3})?$/;
+    const TR_HEADING_SELECTOR = ['.tr-screen-text', '.tr-entry-desc', '.tr-md-content']
       .flatMap(scope => ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map(tag => `${scope} ${tag}`))
       .join(', ');
 
     function trimHeadingMilliseconds(root) {
       root.querySelectorAll(TR_HEADING_SELECTOR).forEach(heading => {
         const text = heading.textContent.trim();
-        const match = TR_HEADING_MS.exec(text);
+        const match = TR_HEADING_CLOCK.exec(text);
         if (!match) return;
-        heading.setAttribute('title', text);
-        heading.textContent = match[1];
+        if (match[2]) heading.setAttribute('title', text);
+        heading.dataset.clock = match[1];
+        heading.textContent = readerClock(match[1]);
       });
     }
 
@@ -9625,7 +9659,7 @@
           <div class="tr-modal-center">
             <div class="tr-modal-header">
               ${shotLabel ? `<span class="tr-modal-badge">${escapeHtml(shotLabel)}</span>` : ''}
-              ${f.time && (glowFrame || frame.seg !== openSegment) ? `<span class="tr-modal-badge">${escapeHtml(f.time)}</span>` : ''}
+              ${f.time && (glowFrame || frame.seg !== openSegment) ? `<span class="tr-modal-badge">${escapeHtml(readerClock(f.time))}</span>` : ''}
               ${monitorPos ? `<span class="tr-modal-badge tr-modal-badge-monitor">${monitorPos}</span>` : ''}
               ${category ? `<span class="tr-modal-badge tr-modal-badge-category">${escapeHtml(category)}</span>` : ''}
               <button class="tr-modal-close" title="${window.JournalI18n.renderHtml('journal.window.transcripts.tooltip.close.esc')}" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.accessible.name.close')}">&times;</button>
@@ -10382,9 +10416,9 @@
               const readings = hasReadings ? s.location_readings : null;
               const text = readings > 0
                 ? window.JournalI18n.render('journal.window.transcripts.location.row.readings', [
-                  ...transcriptCount('readings', readings), ['start_time', s.start],
+                  ...transcriptCount('readings', readings), ['start_time', readerClock(s.start)],
                 ])
-                : s.start;
+                : readerClock(s.start);
               const dataReadingsAttr = hasReadings ? ` data-readings="${readings}"` : '';
               return `<button type="button" class="tr-location-row" data-key="${escapeHtml(s.key)}" data-stream="${escapeHtml(s.stream)}"${dataReadingsAttr}>${escapeHtml(text)}${deviceSuffix}</button>`;
             }).join('')}
@@ -10680,7 +10714,7 @@
         day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
         groups: browserGroups, segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
       }),
-      clock: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
+      clock: (m, second) => readerClock(hhmm(m) + (second === undefined ? '' : ':' + String(second).padStart(2, '0'))), clockLabel, shortClock, clockValue: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
       untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
       kindLabel: kind => {
         const type = ({ both: 'audio + screen', browser: 'pages', markdown: 'import', image: 'photo', screenshots: 'screen' })[kind] || kind;
@@ -10818,6 +10852,7 @@
         const samePair = selectedSegment
           && selectedSegment.key === seg.key
           && selectedSegment.stream === seg.stream;
+        if (samePair && segmentData && activeTab) wantedTab = tabToOpen(wantedTab, segmentData);
         // Another moment of the recording already open is a place of its own:
         // load it again so its line is cued.
         // Coming back to a moment from another recording cues it again.
@@ -11345,7 +11380,7 @@
       streamName.setAttribute('title', seg.stream);
       const dayLabel = isDateOnlyImport(seg) ? window.JournalFormat.filedDay(day) : window.JournalI18n.dateInSentence(window.JournalFormat.day(day));
       const dayName = deleteDialogElement('strong', null, dayLabel);
-      const timeName = deleteDialogElement('strong', null, transactionTime(seg) || (isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? seg.start : `${seg.start} - ${seg.end}`));
+      const timeName = deleteDialogElement('strong', null, transactionTime(seg) || (isLocRow || isScreenshotsStream(seg.stream) || isPhotoSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end, ' - ')));
       meta.append(streamName, deleteDialogElement('span', null, ' · '), dayName);
       if (!isDateOnlyImport(seg)) meta.append(deleteDialogElement('span', null, ' · '), timeName);
 
@@ -12269,8 +12304,8 @@
       if (transactionTime(seg)) return transactionTime(seg);
       if (seg.item && !isDateOnlyImport(seg)) return importItemWhen(seg);
       // A screenshot is a moment, so its time alone.
-      if (isScreenshotsStream(seg.stream)) return seg.start;
-      return renderTranscriptCopy(TRASH_COPY.pickRange, { start: seg.start, end: seg.end });
+      if (isScreenshotsStream(seg.stream)) return readerClock(seg.start);
+      return renderTranscriptCopy(TRASH_COPY.pickRange, { start: readerClock(seg.start), end: readerClock(seg.end) });
     }
 
     function segPickNoteKey(key, erase) {
